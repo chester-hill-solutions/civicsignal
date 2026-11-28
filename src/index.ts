@@ -27,6 +27,7 @@ import { HANSARD_OPENAPI_PATH } from './routes/hansard-contract';
 import { hansardOpenApi } from './routes/hansard-openapi';
 import { gazetteDatabase, matchGazetteRoute, parseGazetteRequest, runGazetteRequest } from './routes/gazette';
 import { GAZETTE_OPENAPI_PATH } from './routes/gazette-contract';
+import { prepareGazettePartThree } from './routes/gazette-part-three';
 import { BILL_OPENAPI_PATH, prepareBillBrief } from './routes/bill-trace';
 import { billTraceOpenApi } from './routes/bill-trace-openapi';
 import { COMMITTEE_OPENAPI_PATH, prepareCommitteeStudyBrief } from './routes/committee-study';
@@ -176,6 +177,8 @@ function matchPreview(url: URL): ((env: Env) => () => Promise<unknown>) | undefi
     const request = parseHansardRequest(hansard, url);
     return () => runHansardRequest(db, request);
   };
+  const gazettePartThree = prepareGazettePartThree(url);
+  if (gazettePartThree) return gazettePartThree;
   const gazette = matchGazetteRoute(url.pathname);
   if (gazette) return (env) => {
     const db = gazetteDatabase(env);

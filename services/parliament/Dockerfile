@@ -16,6 +16,7 @@ WORKDIR /app
 COPY --from=dependencies /app/ /app/
 COPY src/ ./src/
 COPY scripts/ ./scripts/
+COPY services/funding/esdc-collector/html_tree.py ./services/funding/esdc-collector/html_tree.py
 COPY services/parliament/run.py ./services/parliament/run.py
 COPY services/weekly-archive/runtime.py ./services/weekly-archive/runtime.py
 COPY services/institution-coverage/container/snapshot.py ./services/institution-coverage/container/snapshot.py
@@ -25,6 +26,7 @@ COPY test/ ./test/
 COPY migrations/ ./migrations/
 COPY preview/ ./preview/
 COPY docs/evidence/ ./docs/evidence/
+RUN python3 -B scripts/parliament-bill-details.py --help >/dev/null
 
 ENV TZ=America/Toronto
 EXPOSE 8080

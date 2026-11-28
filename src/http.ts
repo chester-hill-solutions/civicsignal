@@ -51,7 +51,7 @@ export class RequestInputError extends Error {
 }
 
 /** Bound bytes before decoding JSON, including when Content-Length is absent or false. */
-export async function readJsonBody(request: Request, maxBytes = 128 * 1024): Promise<unknown> {
+export async function readJsonBody(request: Pick<Request, 'headers' | 'body'>, maxBytes = 128 * 1024): Promise<unknown> {
   const length = request.headers.get('content-length');
   if (length !== null && Number(length) > maxBytes) {
     throw new RequestInputError(`The request body must not exceed ${maxBytes} bytes.`, 413);

@@ -7,7 +7,7 @@
   "verifiedAt": "2026-11-28T03:47:09.922526Z",
   "standingCron": "0 15 * * SAT",
   "firstStandingScheduledAt": "2026-11-28T15:00:00Z",
-  "firstStandingVerified": false,
+  "firstStandingVerified": true,
   "failureIsolation": {
     "receipt": {
       "schemaVersion": 1,
@@ -249,6 +249,232 @@
       },
       "chapters": 6,
       "sources": 5
+    }
+  },
+  "firstStandingReadback": {
+    "start": "2026-11-28T15:01:01.644Z",
+    "end": "2026-11-28T15:01:46.902Z",
+    "workflowVersionId": "ce969185-2780-4b9d-8c88-c0395f2ef72c",
+    "receipt": {
+      "schemaVersion": 1,
+      "scheduledTime": 1795878000000,
+      "instanceId": "gazette-1795878000000",
+      "receiptKey": "weekly/gazette/runs/gazette-1795878000000.json",
+      "status": "complete",
+      "state": {
+        "key": "weekly/gazette/manifests/c9fc58498b7c5ea50f70c21fe19de711c1119b09bd8bad326f415dcb58048bfa.json",
+        "sha256": "c9fc58498b7c5ea50f70c21fe19de711c1119b09bd8bad326f415dcb58048bfa",
+        "bytes": 341
+      },
+      "inputState": {
+        "key": "weekly/gazette/manifests/6da1fac1dd7567be71c6de7080836ba53f56b46c8e4842143edab180da4202c1.json",
+        "sha256": "6da1fac1dd7567be71c6de7080836ba53f56b46c8e4842143edab180da4202c1",
+        "bytes": 341
+      },
+      "report": {
+        "key": "weekly/gazette/reports/88904687381328aeb71049d73edb8f451e2b30434fdb3f1f3308d59525242030.json",
+        "sha256": "88904687381328aeb71049d73edb8f451e2b30434fdb3f1f3308d59525242030",
+        "bytes": 2282
+      }
+    },
+    "currentServingTestsPassed": 1,
+    "annualServingTestsPassed": 2,
+    "partThree": {
+      "complete": true,
+      "publication": {
+        "chapters": 6,
+        "issue": {
+          "indexUrls": {
+            "en": "https://gazette.gc.ca/rp-pr/p3/2025/index-eng.html",
+            "fr": "https://gazette.gc.ca/rp-pr/p3/2025/index-fra.html"
+          },
+          "nominalVolumeYear": 2025,
+          "number": 1,
+          "part": "III",
+          "pdfSha256": "63cbdd28a312e8e4409f3fed62e7e654694a7b5409845100ab7cefa8100c7de1",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2025/g3-04801.pdf",
+          "publicationDate": "2026-04-10",
+          "volume": 48
+        },
+        "manifest": "part-three/latest.json",
+        "manifestSha256": "a0451e4f1075d5a921f86a32e779b4e6796c530e732b8e6c66e8a3d5a5d36085",
+        "sources": 5
+      },
+      "status": "unchanged"
+    },
+    "manifestByteIdentical": true,
+    "independentReadback": {
+      "chunks": 1,
+      "issue": {
+        "part": "III",
+        "volume": 48,
+        "number": 1,
+        "publicationDate": "2026-04-10",
+        "nominalVolumeYear": 2025,
+        "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2025/g3-04801.pdf",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p3/2025/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p3/2025/index-fra.html"
+        },
+        "pdfSha256": "63cbdd28a312e8e4409f3fed62e7e654694a7b5409845100ab7cefa8100c7de1"
+      },
+      "chapters": 6,
+      "sources": 5
+    }
+  },
+  "citationProvider": {
+    "workerVersionId": "9e637527-6d46-4236-826d-9d6a2ac7fc0e",
+    "imageSha256": "3101c4bbdc3e154a286070fc18b4ed9a9376ed3c66de63e773a1ec9d5da667b7",
+    "receipt": {
+      "schemaVersion": 1,
+      "scheduledTime": 1795880059673,
+      "instanceId": "gazette-1795880059673",
+      "receiptKey": "weekly/gazette/runs/gazette-1795880059673.json",
+      "status": "complete",
+      "state": {
+        "key": "weekly/gazette/manifests/c835577b6420481e6fe4a53bb199137f056d209b31a29f8dbf649a43b1041d4b.json",
+        "sha256": "c835577b6420481e6fe4a53bb199137f056d209b31a29f8dbf649a43b1041d4b",
+        "bytes": 341
+      },
+      "inputState": {
+        "key": "weekly/gazette/manifests/c9fc58498b7c5ea50f70c21fe19de711c1119b09bd8bad326f415dcb58048bfa.json",
+        "sha256": "c9fc58498b7c5ea50f70c21fe19de711c1119b09bd8bad326f415dcb58048bfa",
+        "bytes": 341
+      },
+      "report": {
+        "key": "weekly/gazette/reports/da9370b95ac835e4fb5a879ef9c2ac4c905db440da0fce7dd17d1498a1f47c78.json",
+        "sha256": "da9370b95ac835e4fb5a879ef9c2ac4c905db440da0fce7dd17d1498a1f47c78",
+        "bytes": 4592
+      }
+    },
+    "workflowVersionId": "43792672-cac7-4e47-8de9-0bd209c626d1",
+    "independentReadback": {
+      "chunks": 1,
+      "issue": {
+        "part": "III",
+        "volume": 48,
+        "number": 1,
+        "publicationDate": "2026-04-10",
+        "nominalVolumeYear": 2025,
+        "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2025/g3-04801.pdf",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p3/2025/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p3/2025/index-fra.html"
+        },
+        "pdfSha256": "63cbdd28a312e8e4409f3fed62e7e654694a7b5409845100ab7cefa8100c7de1"
+      },
+      "chapters": 6,
+      "sources": 5
+    },
+    "projectionMatchesArchive": true,
+    "records": 6,
+    "privateBindingCheck": {
+      "start": "2026-11-28T15:37:40.553Z",
+      "end": "2026-11-28T15:37:41.253Z",
+      "statuses": {
+        "found": 200,
+        "missing": 404,
+        "duplicate": 400,
+        "unrelated": 404
+      },
+      "fixtureChapter": 2,
+      "temporaryResourcesRemoved": true
+    },
+    "authenticatedPreviewVerifiedWithLocalWorkerd": true,
+    "productionEnabled": false
+  },
+  "commencementReferenceCheck": {
+    "pdfSha256": "63cbdd28a312e8e4409f3fed62e7e654694a7b5409845100ab7cefa8100c7de1",
+    "instruments": 22,
+    "occurrencesPerLanguage": 26,
+    "example": {
+      "registrationNumber": "SI/2025-107",
+      "partTwoVolume": 159,
+      "partTwoPage": 4852,
+      "physicalPages": {
+        "en": [
+          161
+        ],
+        "fr": [
+          163
+        ]
+      },
+      "occurrencesPerLanguage": 1
+    }
+  },
+  "commencementProvider": {
+    "workerVersionId": "68f120e9-a2b0-45e1-8005-6c9bc53b87c6",
+    "imageSha256": "fcdd2229396ef36203bdff1f7e4469fea195df9e5f2c0b6875b0e8ddadd09ef7",
+    "workflowVersionId": "51349efb-e80d-4f31-b6c1-13a5f8593856",
+    "start": "2026-11-28T15:50:08.109Z",
+    "end": "2026-11-28T15:50:52.102Z",
+    "receipt": {
+      "schemaVersion": 1,
+      "scheduledTime": 1795881004125,
+      "instanceId": "gazette-1795881004125",
+      "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json",
+      "status": "complete",
+      "state": {
+        "key": "weekly/gazette/manifests/30606574fc1b1385aa3099672be0aec50f258e2c0a7c6f7eec7e93d115553263.json",
+        "sha256": "30606574fc1b1385aa3099672be0aec50f258e2c0a7c6f7eec7e93d115553263",
+        "bytes": 341
+      },
+      "inputState": {
+        "key": "weekly/gazette/manifests/c835577b6420481e6fe4a53bb199137f056d209b31a29f8dbf649a43b1041d4b.json",
+        "sha256": "c835577b6420481e6fe4a53bb199137f056d209b31a29f8dbf649a43b1041d4b",
+        "bytes": 341
+      },
+      "report": {
+        "key": "weekly/gazette/reports/0ef9f7e01ccc10f7354efdd0a30a401a20fc8a0289c7ffd75f598013b9120fea.json",
+        "sha256": "0ef9f7e01ccc10f7354efdd0a30a401a20fc8a0289c7ffd75f598013b9120fea",
+        "bytes": 5374
+      }
+    },
+    "phase": {
+      "complete": true,
+      "publication": {
+        "checkpoint": "part-three/commencement-references.json",
+        "checkpointSha256": "94475a03e7ab4a7bedc59ec70b3528426654c56b2ea6500c105d578f8221a00c",
+        "issue": {
+          "indexUrls": {
+            "en": "https://gazette.gc.ca/rp-pr/p3/2025/index-eng.html",
+            "fr": "https://gazette.gc.ca/rp-pr/p3/2025/index-fra.html"
+          },
+          "nominalVolumeYear": 2025,
+          "number": 1,
+          "part": "III",
+          "pdfSha256": "63cbdd28a312e8e4409f3fed62e7e654694a7b5409845100ab7cefa8100c7de1",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2025/g3-04801.pdf",
+          "publicationDate": "2026-04-10",
+          "volume": 48
+        },
+        "occurrencesPerLanguage": 26,
+        "referenceCount": 22,
+        "sourceManifestSha256": "a0451e4f1075d5a921f86a32e779b4e6796c530e732b8e6c66e8a3d5a5d36085"
+      },
+      "scope": "gazette-part-three-commencement-references",
+      "status": "verified"
+    },
+    "independentReadback": {
+      "checkpoint": "part-three/commencement-references.json",
+      "checkpointSha256": "94475a03e7ab4a7bedc59ec70b3528426654c56b2ea6500c105d578f8221a00c",
+      "issue": {
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p3/2025/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p3/2025/index-fra.html"
+        },
+        "nominalVolumeYear": 2025,
+        "number": 1,
+        "part": "III",
+        "pdfSha256": "63cbdd28a312e8e4409f3fed62e7e654694a7b5409845100ab7cefa8100c7de1",
+        "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2025/g3-04801.pdf",
+        "publicationDate": "2026-04-10",
+        "volume": 48
+      },
+      "occurrencesPerLanguage": 26,
+      "referenceCount": 22,
+      "sourceManifestSha256": "a0451e4f1075d5a921f86a32e779b4e6796c530e732b8e6c66e8a3d5a5d36085",
+      "replayed": true
     }
   }
 }

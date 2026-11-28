@@ -5,19 +5,25 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "weekly-archive"))
-from runtime import ROOT, Archive, command, run, serve  # noqa: E402
+from runtime import ROOT, Archive, canonical, command, run, serve  # noqa: E402
+sys.path.insert(0, str(ROOT / "scripts"))
+from lib.parliament_intake import atomic_write  # noqa: E402
 
 PREFIX = "weekly/gazette"
 WORKSPACE = Path("/gazette")
 INTAKE = str(ROOT / "scripts/gazette-local.ts")
 PART_THREE = str(ROOT / "scripts/gazette-part-three.py")
 PART_THREE_MANIFEST = "part-three/latest.json"
+COMMENCEMENT_SCOPE = "gazette-part-three-commencement-references"
+COMMENCEMENT_CHECKPOINT = "part-three/commencement-references.json"
+MAX_COMMENCEMENT_DOCUMENT_BYTES = 1024 * 1024
 
 
 def store_status(database):
@@ -74,7 +80,9 @@ def part_three_publication(manifest):
     if not manifest.is_file() or manifest.is_symlink():
         raise ValueError("The Part III manifest is missing or is not a regular file.")
     verified = json.loads(command("python3", "-B", PART_THREE, "--verify-archive", str(manifest), timeout=60))
-    return {"manifest": PART_THREE_MANIFEST, "manifestSha256": sha256(manifest.read_bytes()).hexdigest(), **verified}
+    data = manifest.read_bytes()
+    return {"manifest": PART_THREE_MANIFEST, "manifestSha256": sha256(data).hexdigest(),
+            "records": json.loads(data)["records"], **verified}
 
 
 def part_three(archive, cutoff):
@@ -128,6 +136,76 @@ def part_three(archive, cutoff):
                 "lastVerified": previous}
 
 
+def verified_commencement(source_root, manifest_hash):
+    if not re.fullmatch(r"[a-f0-9]{64}", manifest_hash):
+        raise ValueError("Invalid Part III source manifest hash.")
+    manifest = source_root / "sources" / "inventories" / "gazette-part-three" / f"{manifest_hash}.json"
+    if (not manifest.is_file() or manifest.is_symlink()
+            or not 0 < manifest.stat().st_size <= MAX_COMMENCEMENT_DOCUMENT_BYTES):
+        raise ValueError("The archived Part III source manifest is missing or invalid.")
+    contents = manifest.read_bytes()
+    if sha256(contents).hexdigest() != manifest_hash:
+        raise ValueError("The archived Part III source manifest hash differs.")
+    # The verifier expects the selected manifest alongside the content-addressed sources.
+    with NamedTemporaryFile(dir=source_root, prefix=".commencement-source-", suffix=".json") as replay:
+        replay.write(contents)
+        replay.flush()
+        verified = json.loads(command("python3", "-B", PART_THREE, "--verify-archive", replay.name,
+                                      "--commencement-references", timeout=120))
+    return {"schemaVersion": 1, "scope": COMMENCEMENT_SCOPE, "sourceManifestSha256": manifest_hash,
+            "issue": verified["issue"], **verified["commencementReferences"]}
+
+
+def commencement_publication(checkpoint, expected):
+    contents = checkpoint.read_bytes()
+    if len(contents) > MAX_COMMENCEMENT_DOCUMENT_BYTES or contents != canonical(expected):
+        raise ValueError("The commencement checkpoint differs from its verified Part III source.")
+    return {"checkpoint": COMMENCEMENT_CHECKPOINT, "checkpointSha256": sha256(contents).hexdigest(),
+            **{key: expected[key] for key in ("sourceManifestSha256", "issue", "referenceCount", "occurrencesPerLanguage")}}
+
+
+def commencement(archive, part_three_outcome):
+    target = archive / COMMENCEMENT_CHECKPOINT
+    previous = None
+    stage = "restore"
+    try:
+        if target.exists() or target.is_symlink():
+            if (not target.is_file() or target.is_symlink()
+                    or not 0 < target.stat().st_size <= MAX_COMMENCEMENT_DOCUMENT_BYTES):
+                raise ValueError("The retained commencement checkpoint is not a valid regular file.")
+            retained = json.loads(target.read_bytes())
+            expected = verified_commencement(target.parent, retained["sourceManifestSha256"])
+            previous = commencement_publication(target, expected)
+        stage = "verify"
+        source = part_three_outcome.get("publication" if part_three_outcome["complete"] else "lastVerified")
+        if source is None:
+            raise ValueError("No verified Part III publication is available.")
+        manifest_hash = source["manifestSha256"]
+        issue = source["issue"]
+        if previous:
+            prior = previous["issue"]
+            if ((issue["volume"], issue["number"]) < (prior["volume"], prior["number"])
+                    or issue["publicationDate"] < prior["publicationDate"]):
+                raise ValueError("The Part III source is older than the retained commencement checkpoint.")
+            if previous["sourceManifestSha256"] == manifest_hash:
+                if issue != prior:
+                    raise ValueError("The Part III issue differs from the retained commencement source.")
+                return {"complete": True, "scope": COMMENCEMENT_SCOPE, "status": "unchanged", "publication": previous}
+        verified = verified_commencement(target.parent, manifest_hash)
+        if verified["issue"] != issue:
+            raise ValueError("The Part III issue differs from the verified commencement source.")
+        stage = "archive"
+        with TemporaryDirectory(dir=target.parent, prefix=".commencement-checkpoint-") as scratch:
+            pending = Path(scratch) / target.name
+            atomic_write(pending, canonical(verified))
+            publication = commencement_publication(pending, verified)
+            pending.replace(target)
+        return {"complete": True, "scope": COMMENCEMENT_SCOPE, "status": "verified", "publication": publication}
+    except Exception as error:
+        return {"complete": False, "scope": COMMENCEMENT_SCOPE, "status": "degraded",
+                "reason": f"{stage}: {error}"[-2200:], "lastVerified": previous}
+
+
 def refresh(request):
     storage = Archive("http://archive.gazette.internal/", WORKSPACE, PREFIX)
     storage.restore(request["inputState"])
@@ -142,6 +220,7 @@ def refresh(request):
         except Exception as error:
             report[phase.__name__] = {"complete": False, "reason": str(error)[-2200:]}
     report["partThree"] = part_three(archive, cutoff)
+    report["commencementReferences"] = commencement(archive, report["partThree"])
     report["after"] = after = store_status(database)
     if before["journal"] != after["journal"] or any(
             after["feed"][lang][field] < before["feed"][lang][field]

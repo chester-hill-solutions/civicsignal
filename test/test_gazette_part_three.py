@@ -4,6 +4,7 @@ from functools import partial
 from hashlib import sha256
 import importlib.util
 from pathlib import Path
+from subprocess import CompletedProcess
 import sys
 import tempfile
 import unittest
@@ -15,6 +16,7 @@ sys.path.insert(0, str(SCRIPT.parent))
 SPEC = importlib.util.spec_from_file_location("gazette_part_three", SCRIPT)
 gazette = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(gazette)
+references = importlib.import_module("lib.gazette_part_three_references")
 
 VOLUME = "/rp-pr/p3/2025/"
 PDF_PATH = VOLUME + "g3-04801.pdf"
@@ -52,6 +54,28 @@ def fixture():
                                                  f'<a href="{current}">2025: Gazette, {part}: Volume 48</a></details>')
         urls[gazette.GAZETTE + current] = volume_fixture(language)
     return urls
+
+
+def commencement_fixture():
+    sequence = list(range(1, 23)) + [2, 2, 4, 12]
+    pages = ["CHAPTER 6\nSCHEDULE 2\nOrders and proclamations mentioned in a chapter appendix"]
+    for language, numbers in (("en", sequence), ("fr", sequence[::-1])):
+        if language == "en":
+            title = "ORDERS AND PROCLAMATIONS RELATING TO THE COMING INTO FORCE OF ACTS —"
+            period, conclusion = "1 JANUARY, 2025 TO 31 DECEMBER, 2025", " — Concluded"
+            label, part, prefix = "Canada Gazette", "Part II", "SI"
+        else:
+            title = "DÉCRETS ET PROCLAMATIONS AYANT TRAIT À L’ENTRÉE EN VIGUEUR DES LOIS :"
+            period, conclusion = "1er JANVIER 2025 — 31 DÉCEMBRE 2025", " — Fin"
+            label, part, prefix = "Gazette du Canada", "Partie II", "TR"
+        for printed, items in enumerate((numbers[:16], numbers[16:]), 1):
+            lines = [title, period + (conclusion if printed == 2 else ""), " " * 100 + label, " " * 100 + part]
+            for number in items:
+                lines.append(" " * 102 + f"{prefix}/2025-{number}")
+                lines.append(f"{'Some provisions     1 Jan. 2026':100}Vol. 159, p. {number + 440}")
+            lines.append(f"   {printed}")
+            pages.append("\n".join(lines))
+    return 159, pages
 
 
 class GazettePartThreeTests(unittest.TestCase):
@@ -107,6 +131,76 @@ class GazettePartThreeTests(unittest.TestCase):
             gazette.collect(None, urls.__getitem__, extract=lambda _: COVER.replace("April 10", "April 11"))
         with self.assertRaisesRegex(ValueError, "chapter citations disagree"):
             gazette.collect(None, urls.__getitem__, extract=lambda _: COVER.replace("à 2", "à 3"))
+
+    def test_reconciles_reordered_bilingual_references_and_retains_printed_coordinates(self):
+        result = references.parse_references(*commencement_fixture())
+        self.assertEqual((result["referenceCount"], result["occurrencesPerLanguage"]), (22, 26))
+        self.assertEqual(result["references"][1], {
+            "registrationNumber": "SI/2025-2", "partTwoVolume": 159, "partTwoPage": 442,
+            "physicalPages": {"en": [160, 161], "fr": [162, 163]}, "occurrencesPerLanguage": 3,
+        })
+
+    def test_rejects_unknown_incomplete_and_disagreeing_reference_tables(self):
+        first_page, pages = commencement_fixture()
+        markup = "\f".join(pages)
+        tests = [
+            ("\f".join(pages[-2:]), "No supported bilingual"),
+            (markup.replace(" — Concluded", "", 1), "table continuation on PDF page 161"),
+            (markup.replace("SI/2025-1\n", "SI/2025-x\n", 1), "Unrecognized Part II reference column"),
+            (markup.replace("Vol. 159, p. 441", "", 1), "Unpaired or invalid en Part II registration"),
+            (markup.replace("Vol. 159, p. 441", "Vol. 158, p. 441", 1), "counts or coordinates disagree for SI/2025-1"),
+            (markup.replace("31 DÉCEMBRE 2025", "30 DÉCEMBRE 2025", 1), "reporting period changes"),
+            (markup.replace("\fDÉCRETS", "\f\fDÉCRETS", 1), "pages are incomplete or out of order"),
+        ]
+        for modified, message in tests:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                references.parse_references(first_page, modified.split("\f"))
+
+    def test_reference_verification_is_opt_in_and_leaves_archive_bytes_unchanged(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            manifest = Path(scratch) / "latest.json"
+            source = fixture()
+
+            def extract(_):
+                return COVER
+
+            saved = gazette.archive_inventory(manifest, None, partial(gazette.collect, extract=extract), source.__getitem__)
+            archived_bytes = manifest.read_bytes()
+            with patch("lib.gazette_part_three_references.reference_pages", return_value=commencement_fixture()) as pages:
+                self.assertEqual(gazette.verify_archive(manifest, extract=extract), saved)
+                pages.assert_not_called()
+                checked = gazette.verify_archive(manifest, extract=extract, include_commencement_references=True)
+                pages.assert_called_once_with(PDF)
+            refs = checked.pop("commencementReferences")
+            self.assertEqual(refs["pdfSha256"], sha256(PDF).hexdigest())
+            self.assertEqual(refs["referenceCount"], 22)
+            self.assertEqual(refs["pdfUrl"], PDF_URL)
+            self.assertEqual(checked, saved)
+            self.assertEqual(manifest.read_bytes(), archived_bytes)
+
+    def test_accepts_a_different_year_volume_and_single_page_per_language(self):
+        _, pages = commencement_fixture()
+        en, fr = pages[1], pages[3]
+        en = en.replace("1 JANUARY, 2025 TO 31 DECEMBER, 2025", "1 JANUARY, 2024 TO DECEMBER 31, 2024")
+        fr = fr.replace("1er JANVIER 2025 — 31 DÉCEMBRE 2025", "1er JANVIER 2024 — 31 DÉCEMBRE 2024")
+        en_lines, fr_lines = en.splitlines()[:4], fr.splitlines()[:4]
+        en_lines += [" " * 102 + "SI/2024-46", " " * 100 + "Vol. 158, p. 3588", " " * 102 + "as amended by",
+                     " " * 102 + "SI/2024-53", " " * 100 + "Vol. 158, p. 3940", "1"]
+        fr_lines += [" " * 102 + "TR/2024-46", " " * 100 + "Vol. 158, p. 3588", " " * 102 + "modifié par",
+                     " " * 102 + "TR/2024-53", " " * 100 + "Vol. 158, p. 3940", "1"]
+        result = references.parse_references(400, ["\n".join(en_lines), "\n".join(fr_lines)])
+        self.assertEqual(result["referenceCount"], 2)
+        self.assertEqual(result["references"][0], {"registrationNumber": "SI/2024-46", "partTwoVolume": 158,
+                                                   "partTwoPage": 3588, "physicalPages": {"en": [400], "fr": [401]},
+                                                   "occurrencesPerLanguage": 1})
+
+    def test_pdf_scan_covers_a_bounded_trailing_window(self):
+        metadata = CompletedProcess([], 0, stdout=b"Title: Gazette\nPages: 1567\n")
+        text = CompletedProcess([], 0, stdout=b"Page\f" * 16)
+        with patch.object(references.subprocess, "run", side_effect=[metadata, text]) as run:
+            first_page, pages = references.reference_pages(PDF)
+        self.assertEqual((first_page, len(pages)), (1552, 16))
+        self.assertEqual(run.call_args.args[0], ["pdftotext", "-f", "1552", "-l", "1567", "-layout", "-", "-"])
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@
   "workerVersionId": "c2fe174d-0f11-49fc-b564-7478521809a5",
   "imageSha256": "301760f61b4d9f97bd88a4ba296f07b21e5386054b013e403a2858722271a233",
   "bucket": "civicsignal-stage-weekly",
-  "verifiedAt": "2026-11-28T03:38:59.400324Z",
+  "verifiedAt": "2026-11-28T15:43:16.400470Z",
   "manual": {
     "house": {
       "start": "2026-11-28T03:18:23.376Z",
@@ -371,6 +371,116 @@
           },
           "chunks": 1
         }
+      }
+    }
+  },
+  "structuredNativeQualification": {
+    "scheduledAt": "2026-11-28T15:41:00Z",
+    "temporaryCron": "41,46,51 15 * * SAT",
+    "restoredStandingCrons": [
+      "0 1 * * MON-SAT",
+      "15 12 * * MON-FRI"
+    ],
+    "chambers": {
+      "house": {
+        "start": "2026-11-28T15:41:37.533Z",
+        "end": "2026-11-28T15:42:02.281Z",
+        "workflowVersionId": "b2a601ba-8016-420d-80bc-6e0b281ed6ca",
+        "receipt": {
+          "schemaVersion": 1,
+          "chamber": "house",
+          "scheduledTime": 1795880460000,
+          "instanceId": "chamber-agenda-house-1795880460000",
+          "receiptKey": "weekly/chamber-agenda-house/runs/chamber-agenda-house-1795880460000.json",
+          "status": "complete",
+          "state": {
+            "key": "weekly/chamber-agenda-house/manifests/cee35b7be005fcfebe39038a93f1bd0963fea5ba39f52f7c9abe1d0149eaa2f3.json",
+            "sha256": "cee35b7be005fcfebe39038a93f1bd0963fea5ba39f52f7c9abe1d0149eaa2f3",
+            "bytes": 354
+          },
+          "inputState": {
+            "key": "weekly/chamber-agenda-house/manifests/91be9cf37b2b624e208b0245d21de4896b0bf58e993ed6a9fed989918b3efae7.json",
+            "sha256": "91be9cf37b2b624e208b0245d21de4896b0bf58e993ed6a9fed989918b3efae7",
+            "bytes": 354
+          },
+          "report": {
+            "key": "weekly/chamber-agenda-house/reports/a0cde08a965666708760eadeb3cdd8f0853ee8830c06a2512e4d0a6f2fbad624.json",
+            "sha256": "a0cde08a965666708760eadeb3cdd8f0853ee8830c06a2512e4d0a6f2fbad624",
+            "bytes": 878
+          }
+        },
+        "independentReadback": {
+          "collection": "house-agenda",
+          "observedAt": "2026-11-28T15:41:55.981946Z",
+          "inventorySha256": "97d1960a19809253e0e6c37076725e0a0923e419364515425fb533063b2941fa",
+          "records": 20,
+          "languages": {
+            "en": 10,
+            "fr": 10
+          },
+          "sources": 26,
+          "sourceObjectsVerified": 26,
+          "latest": {
+            "paper": {
+              "number": 175,
+              "date": "2026-11-30"
+            },
+            "projected": {
+              "number": 175,
+              "date": "2026-11-30"
+            }
+          },
+          "chunks": 1
+        },
+        "normalizedReplayIdentical": true
+      },
+      "senate": {
+        "start": "2026-11-28T15:41:38.040Z",
+        "end": "2026-11-28T15:42:02.808Z",
+        "workflowVersionId": "b2a601ba-8016-420d-80bc-6e0b281ed6ca",
+        "receipt": {
+          "schemaVersion": 1,
+          "chamber": "senate",
+          "scheduledTime": 1795880460000,
+          "instanceId": "chamber-agenda-senate-1795880460000",
+          "receiptKey": "weekly/chamber-agenda-senate/runs/chamber-agenda-senate-1795880460000.json",
+          "status": "complete",
+          "state": {
+            "key": "weekly/chamber-agenda-senate/manifests/f79751d6ba0ff649b15335dc0e6e25ec00375eb49b67b442220d1ebad4c4ef24.json",
+            "sha256": "f79751d6ba0ff649b15335dc0e6e25ec00375eb49b67b442220d1ebad4c4ef24",
+            "bytes": 355
+          },
+          "inputState": {
+            "key": "weekly/chamber-agenda-senate/manifests/ce9e9caa0c4dc33443ec5a0ce49139b76b63f0940bc12306458af0d38a38fd91.json",
+            "sha256": "ce9e9caa0c4dc33443ec5a0ce49139b76b63f0940bc12306458af0d38a38fd91",
+            "bytes": 355
+          },
+          "report": {
+            "key": "weekly/chamber-agenda-senate/reports/7bca23ed722e4ee0e66599468f48d8b4fa391c4e117f4f4b4bfec37b54aa43ab.json",
+            "sha256": "7bca23ed722e4ee0e66599468f48d8b4fa391c4e117f4f4b4bfec37b54aa43ab",
+            "bytes": 830
+          }
+        },
+        "independentReadback": {
+          "collection": "senate-agenda",
+          "observedAt": "2026-11-28T15:41:43.240993Z",
+          "inventorySha256": "86c7508542071efd34ca5b1187da68075f37c1ef9d3a65d6f2a5d59ced7ad12e",
+          "records": 4,
+          "languages": {
+            "en": 2,
+            "fr": 2
+          },
+          "sources": 8,
+          "sourceObjectsVerified": 8,
+          "latest": {
+            "paper": {
+              "number": 108,
+              "date": "2026-12-01"
+            }
+          },
+          "chunks": 1
+        },
+        "normalizedReplayIdentical": true
       }
     }
   }

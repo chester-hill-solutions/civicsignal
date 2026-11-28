@@ -23,6 +23,9 @@ export interface Env {
   /** Local Gazette metadata preview, backed by its own edition store. */
   GAZETTE_PREVIEW?: string;
   GAZETTE_DB?: D1Database;
+  /** Opt-in Part III exact citations from the private Gazette archive service. */
+  GAZETTE_PART_THREE_PREVIEW?: string;
+  GAZETTE_PART_THREE?: Fetcher;
   /** Opt-in House written-question retrieval from normalized local/D1 materialization. */
   WRITTEN_QUESTIONS_PREVIEW?: string;
   /** Local bilingual parliamentary catalogues and federal directory in CIVIC_DB. */

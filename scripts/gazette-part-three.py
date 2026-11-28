@@ -12,6 +12,7 @@ import unicodedata
 from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from lib.gazette_part_three_references import commencement_references
 from lib.html_tree import tree
 from lib.parliament_intake import archive_inventory
 
@@ -215,7 +216,7 @@ def collect(_unused, fetch, *, extract=extract_cover):
             "issue": issue, "records": records}
 
 
-def verify_archive(output, *, extract=extract_cover):
+def verify_archive(output, *, extract=extract_cover, include_commencement_references=False):
     contents = output.read_bytes()
     packet = json.loads(contents)
     root = output.parent / "sources"
@@ -227,10 +228,12 @@ def verify_archive(output, *, extract=extract_cover):
     sources = {row["url"]: row for row in packet["sources"]}
     if len(sources) != len(packet["sources"]):
         raise ValueError("Duplicate archived Part III source URL")
+    archived_pdf = None
 
     def replay(url):
+        nonlocal archived_pdf
         row = sources.pop(url, None)
-        _, limit = source_kind(url)
+        media, limit = source_kind(url)
         if not row or not re.fullmatch(r"[a-f0-9]{64}", row["sha256"]):
             raise ValueError(f"Missing archived Part III source reference: {url}")
         key, size = row["sha256"], row["bytes"]
@@ -240,12 +243,16 @@ def verify_archive(output, *, extract=extract_cover):
         body = original.read_bytes()
         if sha256(body).hexdigest() != key:
             raise ValueError(f"Invalid archived Part III source hash: {url}")
+        if include_commencement_references and media == "application/pdf":
+            archived_pdf = body
         return body
 
     verified = collect(None, replay, extract=extract)
     verified["observedAt"] = packet["observedAt"]
     if sources or verified != {key: value for key, value in packet.items() if key != "sources"}:
         raise ValueError("Part III manifest differs from a replay of the archived originals")
+    if include_commencement_references:
+        packet["commencementReferences"] = commencement_references(packet["issue"], archived_pdf)
     return packet
 
 
@@ -254,12 +261,18 @@ def main():
     operation = parser.add_mutually_exclusive_group(required=True)
     operation.add_argument("--output", type=Path, help="Fetch and archive the newest official issue")
     operation.add_argument("--verify-archive", type=Path, help="Replay a local manifest against its archived originals")
+    parser.add_argument("--commencement-references", action="store_true",
+                        help="Report Part II references from a supported bilingual table in a verified Part III archive")
     args = parser.parse_args()
+    if args.commencement_references and not args.verify_archive:
+        parser.error("--commencement-references requires --verify-archive")
     try:
         if args.verify_archive:
-            verified = verify_archive(args.verify_archive)
-            print(json.dumps({"issue": verified["issue"], "chapters": len(verified["records"]),
-                              "sources": len(verified["sources"])}))
+            verified = verify_archive(args.verify_archive, include_commencement_references=args.commencement_references)
+            summary = {"issue": verified["issue"], "chapters": len(verified["records"]), "sources": len(verified["sources"])}
+            if args.commencement_references:
+                summary["commencementReferences"] = verified["commencementReferences"]
+            print(json.dumps(summary))
             return
         result = archive_inventory(args.output, None, collect, fetch_url)
     except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as error:

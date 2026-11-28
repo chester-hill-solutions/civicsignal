@@ -1,12 +1,27 @@
 import { Container, getContainer } from '@cloudflare/containers';
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
 import { z } from 'zod';
+import { GazettePartThreeIssue } from '../../src/corpora/gazette-part-three';
 import { archiveGateway, occurrence, runArchiveRefresh } from '../weekly-archive/refresh';
+import { partThreeCitation, partThreeReport } from './part-three';
 
 export { ContainerProxy } from '@cloudflare/containers';
 
 const base = 'weekly/gazette';
 const schema = z.object({ scheduledTime: occurrence });
+const commencementScope = z.literal('gazette-part-three-commencement-references');
+const checksum = z.string().regex(/^[a-f0-9]{64}$/u);
+const commencementPublication = z.object({
+  checkpoint: z.literal('part-three/commencement-references.json'), checkpointSha256: checksum,
+  sourceManifestSha256: checksum, issue: GazettePartThreeIssue,
+  referenceCount: z.number().int().positive(), occurrencesPerLanguage: z.number().int().positive(),
+}).refine(row => row.referenceCount <= row.occurrencesPerLanguage);
+const commencementReport = z.discriminatedUnion('complete', [
+  z.object({ complete: z.literal(true), scope: commencementScope, status: z.enum(['verified', 'unchanged']),
+    publication: commencementPublication }),
+  z.object({ complete: z.literal(false), scope: commencementScope, status: z.literal('degraded'),
+    reason: z.string().min(1).max(2200), lastVerified: commencementPublication.nullable() }),
+]);
 type Params = z.infer<typeof schema>;
 interface Env {
   ARCHIVE: R2Bucket;
@@ -30,27 +45,17 @@ export class GazetteRefresh extends WorkflowEntrypoint<Env, Params> {
     const id = instance(params);
     if (event.instanceId !== id) throw new Error('Unexpected Gazette occurrence.');
     const complete = z.object({ complete: z.literal(true), servingTestsPassed: z.number().int().positive() });
-    const sha256 = z.string().regex(/^[a-f0-9]{64}$/u);
-    const positiveCount = z.number().int().positive();
-    const publication = z.object({
-      manifest: z.literal('part-three/latest.json'), manifestSha256: sha256,
-      issue: z.object({ part: z.literal('III'), volume: positiveCount, number: positiveCount,
-        nominalVolumeYear: positiveCount, publicationDate: z.iso.date(), pdfSha256: sha256 }),
-      chapters: positiveCount, sources: positiveCount,
-    });
-    const partThree = z.discriminatedUnion('complete', [
-      z.object({ complete: z.literal(true), status: z.enum(['verified', 'unchanged']), publication }),
-      z.object({ complete: z.literal(false), status: z.literal('degraded'), reason: z.string().min(1),
-        lastVerified: publication.nullable() }),
-    ]);
     return runArchiveRefresh(step, this.env.ARCHIVE, getContainer(this.env.RUNTIME, id), params, {
       id: instance, base, label: 'Gazette', schema,
-      report: z.object({ current: complete, annual: complete, partThree }),
+      report: z.object({ current: complete, annual: complete, partThree: partThreeReport, commencementReferences: commencementReport }),
     });
   }
 }
 
 export default {
+  fetch(request: Request, env: Env) {
+    return partThreeCitation(request, env.ARCHIVE);
+  },
   async scheduled(event: ScheduledController, env: Env) {
     const params = { scheduledTime: Math.floor(event.scheduledTime / 60_000) * 60_000 };
     const id = instance(params);

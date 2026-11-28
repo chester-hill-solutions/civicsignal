@@ -1,0 +1,741 @@
+{
+  "schemaVersion": 1,
+  "scope": "Catalogue-driven Parliament bill details and Journal-derived sessional-paper metadata",
+  "session": "45-1",
+  "standingCron": "0 13 * * SAT",
+  "initialBillRun": {
+    "workerVersionId": "bcbaf049-d163-4175-acbd-77e4988cf4b6",
+    "imageSha256": "3e196351f1323e0d209b3e979fbc5f8f804fb5a210515357d405532490607c48",
+    "start": "2026-11-28T15:43:52.074Z",
+    "end": "2026-11-28T15:47:57.115Z",
+    "workflowVersionId": "44af2df3-677e-453c-b038-b5266e8c6018",
+    "receipt": {
+      "schemaVersion": 1,
+      "scheduledTime": 1795880629164,
+      "instanceId": "parliament-1795880629164",
+      "receiptKey": "weekly/parliament/runs/parliament-1795880629164.json",
+      "status": "complete",
+      "state": {
+        "key": "weekly/parliament/manifests/cb947ff5bfa8755fb9713bb5069b0e674543813ac5cee5db843dd3d71ed2b32d.json",
+        "sha256": "cb947ff5bfa8755fb9713bb5069b0e674543813ac5cee5db843dd3d71ed2b32d",
+        "bytes": 3049
+      },
+      "inputState": {
+        "key": "weekly/parliament/manifests/298c3c5f9a4c12512f9d50cdcf4f6550a4e8ebf25fd45eb60cc0af5157f61f01.json",
+        "sha256": "298c3c5f9a4c12512f9d50cdcf4f6550a4e8ebf25fd45eb60cc0af5157f61f01",
+        "bytes": 3047
+      },
+      "report": {
+        "key": "weekly/parliament/reports/3209029e770fb634cd56b86270834dfc39814bc80081acba498db4d4172a538c.json",
+        "sha256": "3209029e770fb634cd56b86270834dfc39814bc80081acba498db4d4172a538c",
+        "bytes": 5761
+      }
+    },
+    "baseCollections": 7,
+    "baseServingChecksPassed": 2,
+    "billDetails": {
+      "catalogueSha256": "9a9c51c6bf54fd8fb324d4f50df4266b69c02eeaa67ffc310f72196f4076b107",
+      "complete": false,
+      "coverage": {
+        "discovered": 204,
+        "failed": 2,
+        "pending": 196,
+        "retained": 6,
+        "verified": 6
+      },
+      "limit": 8,
+      "scope": "current-session-catalogue",
+      "selected": [
+        {
+          "billNumber": "C-1",
+          "lastVerified": null,
+          "reason": "acquire: -B exited 2: usage: parliament-bill-details.py [-h] [--session SESSION] --bill BILL\n                                  --output OUTPUT\nparliament-bill-details.py: error: No publisher bill version IDs in the LEGISinfo export",
+          "status": "degraded"
+        },
+        {
+          "billNumber": "C-2",
+          "lastVerified": null,
+          "reason": "acquire: -B exited 2: usage: parliament-bill-details.py [-h] [--session SESSION] --bill BILL\n                                  --output OUTPUT\nparliament-bill-details.py: error: Invalid LEGISinfo numeric identifier: 0",
+          "status": "degraded"
+        },
+        {
+          "billNumber": "C-3",
+          "publication": {
+            "amendmentEvidence": 2,
+            "billNumber": "C-3",
+            "catalogueFingerprint": "6b54a738242fdd9dd607010c35c40334ba6b95eef61638a01c60d21a556835e5",
+            "catalogueSha256": "9a9c51c6bf54fd8fb324d4f50df4266b69c02eeaa67ffc310f72196f4076b107",
+            "legisInfoId": 13546143,
+            "manifest": "bill-details/sources/inventories/bill-details/bcb507124ecafa76edcebe0b5807593923cf33f9026e8a2ecfa1449ddf1968af.json",
+            "manifestBills": [
+              "C-3"
+            ],
+            "manifestSha256": "bcb507124ecafa76edcebe0b5807593923cf33f9026e8a2ecfa1449ddf1968af",
+            "publications": 4,
+            "sourcesVerified": 12,
+            "stageEvents": 11
+          },
+          "status": "verified"
+        },
+        {
+          "billNumber": "C-4",
+          "publication": {
+            "amendmentEvidence": 1,
+            "billNumber": "C-4",
+            "catalogueFingerprint": "56169458c787ad1105327f6b84b9f3af050b66c87df9bff79692004bed5c98cf",
+            "catalogueSha256": "9a9c51c6bf54fd8fb324d4f50df4266b69c02eeaa67ffc310f72196f4076b107",
+            "legisInfoId": 13539746,
+            "manifest": "bill-details/sources/inventories/bill-details/34b1fc4bf1f4d4553d752940dd059581120fc8ab6658b18fd7f61282cf2bafec.json",
+            "manifestBills": [
+              "C-4"
+            ],
+            "manifestSha256": "34b1fc4bf1f4d4553d752940dd059581120fc8ab6658b18fd7f61282cf2bafec",
+            "publications": 4,
+            "sourcesVerified": 12,
+            "stageEvents": 11
+          },
+          "status": "verified"
+        },
+        {
+          "billNumber": "C-5",
+          "publication": {
+            "amendmentEvidence": 10,
+            "billNumber": "C-5",
+            "catalogueFingerprint": "4d710578186571cc2545d7ea155c74fba091adedc07ce555f68abbea352b019c",
+            "catalogueSha256": "9a9c51c6bf54fd8fb324d4f50df4266b69c02eeaa67ffc310f72196f4076b107",
+            "legisInfoId": 13547622,
+            "manifest": "bill-details/sources/inventories/bill-details/ce52cebadf8c34a77e3143d2640ea5563dfc10195ff66cdb87ca1d31587531f2.json",
+            "manifestBills": [
+              "C-5"
+            ],
+            "manifestSha256": "ce52cebadf8c34a77e3143d2640ea5563dfc10195ff66cdb87ca1d31587531f2",
+            "publications": 4,
+            "sourcesVerified": 12,
+            "stageEvents": 9
+          },
+          "status": "verified"
+        },
+        {
+          "billNumber": "C-6",
+          "publication": {
+            "amendmentEvidence": 0,
+            "billNumber": "C-6",
+            "catalogueFingerprint": "c5bc09680c25c47e6d94b3133b189da2ba4d3d19dc6d33834cf80e490cfa784e",
+            "catalogueSha256": "9a9c51c6bf54fd8fb324d4f50df4266b69c02eeaa67ffc310f72196f4076b107",
+            "legisInfoId": 13561553,
+            "manifest": "bill-details/sources/inventories/bill-details/a8bd19c89db6dc470cf38c9a491cfe0b4f0303771751a0fdcb99d6c17d3c7bf5.json",
+            "manifestBills": [
+              "C-6"
+            ],
+            "manifestSha256": "a8bd19c89db6dc470cf38c9a491cfe0b4f0303771751a0fdcb99d6c17d3c7bf5",
+            "publications": 2,
+            "sourcesVerified": 8,
+            "stageEvents": 9
+          },
+          "status": "verified"
+        },
+        {
+          "billNumber": "C-7",
+          "publication": {
+            "amendmentEvidence": 0,
+            "billNumber": "C-7",
+            "catalogueFingerprint": "2e9b50f7827dae2edd959318bd4aa671c30101a50ce97c12ac93fcc0e1f55308",
+            "catalogueSha256": "9a9c51c6bf54fd8fb324d4f50df4266b69c02eeaa67ffc310f72196f4076b107",
+            "legisInfoId": 13561557,
+            "manifest": "bill-details/sources/inventories/bill-details/fd66b74bf4042e6a77ae788146acb2a6e8e11bcb3b4a9e51ff0a3a671f7af866.json",
+            "manifestBills": [
+              "C-7"
+            ],
+            "manifestSha256": "fd66b74bf4042e6a77ae788146acb2a6e8e11bcb3b4a9e51ff0a3a671f7af866",
+            "publications": 2,
+            "sourcesVerified": 8,
+            "stageEvents": 9
+          },
+          "status": "verified"
+        },
+        {
+          "billNumber": "C-8",
+          "publication": {
+            "amendmentEvidence": 1,
+            "billNumber": "C-8",
+            "catalogueFingerprint": "045ed8758d047bf98f462c72362805e824449420103baa5314863abafe5e4e04",
+            "catalogueSha256": "9a9c51c6bf54fd8fb324d4f50df4266b69c02eeaa67ffc310f72196f4076b107",
+            "legisInfoId": 13563649,
+            "manifest": "bill-details/sources/inventories/bill-details/58aeeac68fbc4b4b1d86fb215453cf6ad69619e9a683cc372d5861c4dc53b9b4.json",
+            "manifestBills": [
+              "C-8"
+            ],
+            "manifestSha256": "58aeeac68fbc4b4b1d86fb215453cf6ad69619e9a683cc372d5861c4dc53b9b4",
+            "publications": 4,
+            "sourcesVerified": 12,
+            "stageEvents": 11
+          },
+          "status": "verified"
+        }
+      ],
+      "stateSha256": "493499f3d79d55f2007aa28de832e333de02fed78b92c1f553dd82f097d28cad",
+      "status": "degraded"
+    },
+    "independentReadback": {
+      "archiveChunks": 15,
+      "selectedVerified": [
+        {
+          "amendmentEvidence": 2,
+          "billNumber": "C-3",
+          "catalogueFingerprint": "6b54a738242fdd9dd607010c35c40334ba6b95eef61638a01c60d21a556835e5",
+          "catalogueSha256": "9a9c51c6bf54fd8fb324d4f50df4266b69c02eeaa67ffc310f72196f4076b107",
+          "legisInfoId": 13546143,
+          "manifest": "bill-details/sources/inventories/bill-details/bcb507124ecafa76edcebe0b5807593923cf33f9026e8a2ecfa1449ddf1968af.json",
+          "manifestBills": [
+            "C-3"
+          ],
+          "manifestSha256": "bcb507124ecafa76edcebe0b5807593923cf33f9026e8a2ecfa1449ddf1968af",
+          "publications": 4,
+          "sourcesVerified": 12,
+          "stageEvents": 11
+        },
+        {
+          "amendmentEvidence": 1,
+          "billNumber": "C-4",
+          "catalogueFingerprint": "56169458c787ad1105327f6b84b9f3af050b66c87df9bff79692004bed5c98cf",
+          "catalogueSha256": "9a9c51c6bf54fd8fb324d4f50df4266b69c02eeaa67ffc310f72196f4076b107",
+          "legisInfoId": 13539746,
+          "manifest": "bill-details/sources/inventories/bill-details/34b1fc4bf1f4d4553d752940dd059581120fc8ab6658b18fd7f61282cf2bafec.json",
+          "manifestBills": [
+            "C-4"
+          ],
+          "manifestSha256": "34b1fc4bf1f4d4553d752940dd059581120fc8ab6658b18fd7f61282cf2bafec",
+          "publications": 4,
+          "sourcesVerified": 12,
+          "stageEvents": 11
+        },
+        {
+          "amendmentEvidence": 10,
+          "billNumber": "C-5",
+          "catalogueFingerprint": "4d710578186571cc2545d7ea155c74fba091adedc07ce555f68abbea352b019c",
+          "catalogueSha256": "9a9c51c6bf54fd8fb324d4f50df4266b69c02eeaa67ffc310f72196f4076b107",
+          "legisInfoId": 13547622,
+          "manifest": "bill-details/sources/inventories/bill-details/ce52cebadf8c34a77e3143d2640ea5563dfc10195ff66cdb87ca1d31587531f2.json",
+          "manifestBills": [
+            "C-5"
+          ],
+          "manifestSha256": "ce52cebadf8c34a77e3143d2640ea5563dfc10195ff66cdb87ca1d31587531f2",
+          "publications": 4,
+          "sourcesVerified": 12,
+          "stageEvents": 9
+        },
+        {
+          "amendmentEvidence": 0,
+          "billNumber": "C-6",
+          "catalogueFingerprint": "c5bc09680c25c47e6d94b3133b189da2ba4d3d19dc6d33834cf80e490cfa784e",
+          "catalogueSha256": "9a9c51c6bf54fd8fb324d4f50df4266b69c02eeaa67ffc310f72196f4076b107",
+          "legisInfoId": 13561553,
+          "manifest": "bill-details/sources/inventories/bill-details/a8bd19c89db6dc470cf38c9a491cfe0b4f0303771751a0fdcb99d6c17d3c7bf5.json",
+          "manifestBills": [
+            "C-6"
+          ],
+          "manifestSha256": "a8bd19c89db6dc470cf38c9a491cfe0b4f0303771751a0fdcb99d6c17d3c7bf5",
+          "publications": 2,
+          "sourcesVerified": 8,
+          "stageEvents": 9
+        },
+        {
+          "amendmentEvidence": 0,
+          "billNumber": "C-7",
+          "catalogueFingerprint": "2e9b50f7827dae2edd959318bd4aa671c30101a50ce97c12ac93fcc0e1f55308",
+          "catalogueSha256": "9a9c51c6bf54fd8fb324d4f50df4266b69c02eeaa67ffc310f72196f4076b107",
+          "legisInfoId": 13561557,
+          "manifest": "bill-details/sources/inventories/bill-details/fd66b74bf4042e6a77ae788146acb2a6e8e11bcb3b4a9e51ff0a3a671f7af866.json",
+          "manifestBills": [
+            "C-7"
+          ],
+          "manifestSha256": "fd66b74bf4042e6a77ae788146acb2a6e8e11bcb3b4a9e51ff0a3a671f7af866",
+          "publications": 2,
+          "sourcesVerified": 8,
+          "stageEvents": 9
+        },
+        {
+          "amendmentEvidence": 1,
+          "billNumber": "C-8",
+          "catalogueFingerprint": "045ed8758d047bf98f462c72362805e824449420103baa5314863abafe5e4e04",
+          "catalogueSha256": "9a9c51c6bf54fd8fb324d4f50df4266b69c02eeaa67ffc310f72196f4076b107",
+          "legisInfoId": 13563649,
+          "manifest": "bill-details/sources/inventories/bill-details/58aeeac68fbc4b4b1d86fb215453cf6ad69619e9a683cc372d5861c4dc53b9b4.json",
+          "manifestBills": [
+            "C-8"
+          ],
+          "manifestSha256": "58aeeac68fbc4b4b1d86fb215453cf6ad69619e9a683cc372d5861c4dc53b9b4",
+          "publications": 4,
+          "sourcesVerified": 12,
+          "stageEvents": 11
+        }
+      ],
+      "coverage": {
+        "discovered": 204,
+        "failed": 2,
+        "pending": 196,
+        "retained": 6,
+        "verified": 6
+      }
+    }
+  },
+  "publisherShapeVerification": {
+    "sourceObjectsVerified": 14,
+    "manifestSha256": "bc8797cc270612ae7ddc1572611a9064b092788afec279900ef7cbb2f4fea11a",
+    "records": [
+      {
+        "billNumber": "C-1",
+        "publishedVersions": 0,
+        "publicationStatus": "publisher-text-unavailable",
+        "significantEvents": 1,
+        "unreachedPlaceholders": 7
+      },
+      {
+        "billNumber": "C-2",
+        "publishedVersions": 1,
+        "publicationStatus": null,
+        "significantEvents": 1,
+        "unreachedPlaceholders": 6
+      },
+      {
+        "billNumber": "S-1",
+        "publishedVersions": 0,
+        "publicationStatus": "publisher-text-unavailable",
+        "significantEvents": 1,
+        "unreachedPlaceholders": 7
+      }
+    ],
+    "verifiedByLiveCollectorAndReplay": true
+  },
+  "continuationRun": {
+    "workerVersionId": "95e3e740-7c80-4765-94e4-373dc1973164",
+    "imageSha256": "0edb3d8e039751b1d58a921332f67bdc68802b50e62e67da59925f1cba086ec2",
+    "start": "2026-11-28T15:50:24.460Z",
+    "end": "2026-11-28T15:54:29.598Z",
+    "workflowVersionId": "44af2df3-677e-453c-b038-b5266e8c6018",
+    "receipt": {
+      "schemaVersion": 1,
+      "scheduledTime": 1795881020966,
+      "instanceId": "parliament-1795881020966",
+      "receiptKey": "weekly/parliament/runs/parliament-1795881020966.json",
+      "status": "complete",
+      "state": {
+        "key": "weekly/parliament/manifests/948b83aa7f396f0c497930b11ca4465e4323547b98c4b0a503da18514556278b.json",
+        "sha256": "948b83aa7f396f0c497930b11ca4465e4323547b98c4b0a503da18514556278b",
+        "bytes": 3433
+      },
+      "inputState": {
+        "key": "weekly/parliament/manifests/cb947ff5bfa8755fb9713bb5069b0e674543813ac5cee5db843dd3d71ed2b32d.json",
+        "sha256": "cb947ff5bfa8755fb9713bb5069b0e674543813ac5cee5db843dd3d71ed2b32d",
+        "bytes": 3049
+      },
+      "report": {
+        "key": "weekly/parliament/reports/9e73a79f6fbf772f578682bd3acf9667bfa2f495683809d7b1db017bf8a4f098.json",
+        "sha256": "9e73a79f6fbf772f578682bd3acf9667bfa2f495683809d7b1db017bf8a4f098",
+        "bytes": 7304
+      }
+    },
+    "baseCollections": 7,
+    "baseServingChecksPassed": 2,
+    "billDetails": {
+      "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+      "complete": false,
+      "coverage": {
+        "discovered": 204,
+        "failed": 3,
+        "pending": 188,
+        "retained": 13,
+        "verified": 13
+      },
+      "limit": 8,
+      "scope": "current-session-catalogue",
+      "selected": [
+        {
+          "billNumber": "C-9",
+          "publication": {
+            "amendmentEvidence": 1,
+            "billNumber": "C-9",
+            "catalogueFingerprint": "e1f3b791dcd8b7bdab0e74e2f84701c346e8fede139350b045125847e4912532",
+            "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+            "legisInfoId": 13590613,
+            "manifest": "bill-details/sources/inventories/bill-details/7b5644783db1863cc0262bf70323514d61abd338a9f324c6059989b018fa065f.json",
+            "manifestBills": [
+              "C-9"
+            ],
+            "manifestSha256": "7b5644783db1863cc0262bf70323514d61abd338a9f324c6059989b018fa065f",
+            "publications": 4,
+            "sourcesVerified": 12,
+            "stageEvents": 12
+          },
+          "status": "verified"
+        },
+        {
+          "billNumber": "C-10",
+          "publication": {
+            "amendmentEvidence": 0,
+            "billNumber": "C-10",
+            "catalogueFingerprint": "1ddd1118f3e4ecb82b18e690787204f6e99b137f93085f2aa159b035b6451bae",
+            "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+            "legisInfoId": 13605049,
+            "manifest": "bill-details/sources/inventories/bill-details/193a13703772c072eef5ba56666a3d777c174b8d6b77a373f431df29590e1dee.json",
+            "manifestBills": [
+              "C-10"
+            ],
+            "manifestSha256": "193a13703772c072eef5ba56666a3d777c174b8d6b77a373f431df29590e1dee",
+            "publications": 3,
+            "sourcesVerified": 10,
+            "stageEvents": 11
+          },
+          "status": "verified"
+        },
+        {
+          "billNumber": "C-11",
+          "publication": {
+            "amendmentEvidence": 8,
+            "billNumber": "C-11",
+            "catalogueFingerprint": "696cf6d49e4b449cf70bdd38e2555d5e1e1cc78dd08efd0a5c571d4ac1eea32e",
+            "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+            "legisInfoId": 13608745,
+            "manifest": "bill-details/sources/inventories/bill-details/b02d1ea8e88b9ed022aba645c04781602f6a0a3ad533a15df01ab45b1fb61157.json",
+            "manifestBills": [
+              "C-11"
+            ],
+            "manifestSha256": "b02d1ea8e88b9ed022aba645c04781602f6a0a3ad533a15df01ab45b1fb61157",
+            "publications": 4,
+            "sourcesVerified": 12,
+            "stageEvents": 12
+          },
+          "status": "verified"
+        },
+        {
+          "billNumber": "C-12",
+          "publication": {
+            "amendmentEvidence": 5,
+            "billNumber": "C-12",
+            "catalogueFingerprint": "fc7e872624199ebf3068ebd48c32cf4df8ea79f4bd0b626b79dc1e2bf50c9cac",
+            "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+            "legisInfoId": 13632609,
+            "manifest": "bill-details/sources/inventories/bill-details/1fedd27e4dc7b8c8123ffc965b03851ae19759679ec0f0db23a2f420854ded0b.json",
+            "manifestBills": [
+              "C-12"
+            ],
+            "manifestSha256": "1fedd27e4dc7b8c8123ffc965b03851ae19759679ec0f0db23a2f420854ded0b",
+            "publications": 4,
+            "sourcesVerified": 12,
+            "stageEvents": 11
+          },
+          "status": "verified"
+        },
+        {
+          "billNumber": "C-13",
+          "publication": {
+            "amendmentEvidence": 0,
+            "billNumber": "C-13",
+            "catalogueFingerprint": "3e48a61e49b446ca4a0c45942641d2e31c8274ff5fef3e604a19edfe7cd51502",
+            "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+            "legisInfoId": 13669451,
+            "manifest": "bill-details/sources/inventories/bill-details/f5ba7303799f2a7274a346a2fcb2bc6e3c327610699bc88e5cac1f281348c888.json",
+            "manifestBills": [
+              "C-13"
+            ],
+            "manifestSha256": "f5ba7303799f2a7274a346a2fcb2bc6e3c327610699bc88e5cac1f281348c888",
+            "publications": 4,
+            "sourcesVerified": 12,
+            "stageEvents": 11
+          },
+          "status": "verified"
+        },
+        {
+          "billNumber": "C-14",
+          "publication": {
+            "amendmentEvidence": 1,
+            "billNumber": "C-14",
+            "catalogueFingerprint": "9c924064c97e9a64ff9e0b253cee8e0cbaa52eee0aead6c995992f28541eee82",
+            "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+            "legisInfoId": 13679516,
+            "manifest": "bill-details/sources/inventories/bill-details/3a51166f7bfcf1bc3fdf8ef1ffe4f512baf3ff8b6cd89c9b304e46542630cc56.json",
+            "manifestBills": [
+              "C-14"
+            ],
+            "manifestSha256": "3a51166f7bfcf1bc3fdf8ef1ffe4f512baf3ff8b6cd89c9b304e46542630cc56",
+            "publications": 4,
+            "sourcesVerified": 12,
+            "stageEvents": 12
+          },
+          "status": "verified"
+        },
+        {
+          "billNumber": "C-15",
+          "lastVerified": null,
+          "reason": "acquire: -B exited 2: usage: parliament-bill-details.py [-h] [--session SESSION] --bill BILL\n                                  --output OUTPUT\nparliament-bill-details.py: error: Unbounded or empty LEGISinfo response from https://www.parl.ca/documentviewer/en/45-1/bill/C-15/royal-assent",
+          "status": "degraded"
+        },
+        {
+          "billNumber": "C-16",
+          "publication": {
+            "amendmentEvidence": 3,
+            "billNumber": "C-16",
+            "catalogueFingerprint": "cf12a9a7e020db1d17254899ed5d846b21333865c8a6b816f5075d788ce891a3",
+            "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+            "legisInfoId": 13813664,
+            "manifest": "bill-details/sources/inventories/bill-details/dff792a19e28364658d10d97b6682b1326df428f8f24bc313593f4cb4ed1fb9c.json",
+            "manifestBills": [
+              "C-16"
+            ],
+            "manifestSha256": "dff792a19e28364658d10d97b6682b1326df428f8f24bc313593f4cb4ed1fb9c",
+            "publications": 4,
+            "sourcesVerified": 12,
+            "stageEvents": 13
+          },
+          "status": "verified"
+        }
+      ],
+      "stateSha256": "a3766f569cf82b3add1bc503e7190dfd7888c6a8173a9c815f3d21a6059586d0",
+      "status": "degraded"
+    },
+    "sessionalPapers": {
+      "complete": true,
+      "publication": {
+        "coverage": {
+          "house": {
+            "bilingualObservations": 2465,
+            "citationGaps": 0,
+            "journalDateMismatches": 0,
+            "journalGaps": 0,
+            "latestVerifiedJournalDate": {
+              "en": "2026-11-27",
+              "fr": "2026-11-27"
+            },
+            "papers": 2464,
+            "unpairedObservations": 0,
+            "verifiedJournalEditions": {
+              "en": 184,
+              "fr": 184
+            }
+          },
+          "senate": {
+            "bilingualObservations": 1687,
+            "citationGaps": 0,
+            "journalDateMismatches": 0,
+            "journalGaps": 0,
+            "latestVerifiedJournalDate": {
+              "en": "2026-11-26",
+              "fr": "2026-11-26"
+            },
+            "papers": 1687,
+            "unpairedObservations": 0,
+            "verifiedJournalEditions": {
+              "en": 107,
+              "fr": 107
+            }
+          }
+        },
+        "inputs": {
+          "house": {
+            "collection": "house-journals",
+            "observedAt": "2026-11-28T15:51:46.227327Z",
+            "sha256": "e5ebdb5ec4f0602763c205d568b56b64e91d6ca53572329bfde0dd8c71e23fab"
+          },
+          "senate": {
+            "collection": "senate-journals",
+            "observedAt": "2026-11-28T15:52:00.641043Z",
+            "sha256": "f32337fc67e0eeb4535e41207d0d086d7e81fb877e0507c3c920c3c3bc52b517"
+          }
+        },
+        "manifest": "sessional-papers/manifests/f17772b1ecd9a3cb7bed0dc6a0a79ed997c9a6e5342aaf7e661f54ed368c1f22.json",
+        "manifestSha256": "f17772b1ecd9a3cb7bed0dc6a0a79ed997c9a6e5342aaf7e661f54ed368c1f22",
+        "metadataRecords": 4151
+      },
+      "scope": "journal-tabling-metadata",
+      "status": "verified"
+    },
+    "independentReadback": {
+      "archiveChunks": 17,
+      "selectedVerified": [
+        {
+          "amendmentEvidence": 1,
+          "billNumber": "C-9",
+          "catalogueFingerprint": "e1f3b791dcd8b7bdab0e74e2f84701c346e8fede139350b045125847e4912532",
+          "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+          "legisInfoId": 13590613,
+          "manifest": "bill-details/sources/inventories/bill-details/7b5644783db1863cc0262bf70323514d61abd338a9f324c6059989b018fa065f.json",
+          "manifestBills": [
+            "C-9"
+          ],
+          "manifestSha256": "7b5644783db1863cc0262bf70323514d61abd338a9f324c6059989b018fa065f",
+          "publications": 4,
+          "sourcesVerified": 12,
+          "stageEvents": 12
+        },
+        {
+          "amendmentEvidence": 0,
+          "billNumber": "C-10",
+          "catalogueFingerprint": "1ddd1118f3e4ecb82b18e690787204f6e99b137f93085f2aa159b035b6451bae",
+          "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+          "legisInfoId": 13605049,
+          "manifest": "bill-details/sources/inventories/bill-details/193a13703772c072eef5ba56666a3d777c174b8d6b77a373f431df29590e1dee.json",
+          "manifestBills": [
+            "C-10"
+          ],
+          "manifestSha256": "193a13703772c072eef5ba56666a3d777c174b8d6b77a373f431df29590e1dee",
+          "publications": 3,
+          "sourcesVerified": 10,
+          "stageEvents": 11
+        },
+        {
+          "amendmentEvidence": 8,
+          "billNumber": "C-11",
+          "catalogueFingerprint": "696cf6d49e4b449cf70bdd38e2555d5e1e1cc78dd08efd0a5c571d4ac1eea32e",
+          "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+          "legisInfoId": 13608745,
+          "manifest": "bill-details/sources/inventories/bill-details/b02d1ea8e88b9ed022aba645c04781602f6a0a3ad533a15df01ab45b1fb61157.json",
+          "manifestBills": [
+            "C-11"
+          ],
+          "manifestSha256": "b02d1ea8e88b9ed022aba645c04781602f6a0a3ad533a15df01ab45b1fb61157",
+          "publications": 4,
+          "sourcesVerified": 12,
+          "stageEvents": 12
+        },
+        {
+          "amendmentEvidence": 5,
+          "billNumber": "C-12",
+          "catalogueFingerprint": "fc7e872624199ebf3068ebd48c32cf4df8ea79f4bd0b626b79dc1e2bf50c9cac",
+          "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+          "legisInfoId": 13632609,
+          "manifest": "bill-details/sources/inventories/bill-details/1fedd27e4dc7b8c8123ffc965b03851ae19759679ec0f0db23a2f420854ded0b.json",
+          "manifestBills": [
+            "C-12"
+          ],
+          "manifestSha256": "1fedd27e4dc7b8c8123ffc965b03851ae19759679ec0f0db23a2f420854ded0b",
+          "publications": 4,
+          "sourcesVerified": 12,
+          "stageEvents": 11
+        },
+        {
+          "amendmentEvidence": 0,
+          "billNumber": "C-13",
+          "catalogueFingerprint": "3e48a61e49b446ca4a0c45942641d2e31c8274ff5fef3e604a19edfe7cd51502",
+          "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+          "legisInfoId": 13669451,
+          "manifest": "bill-details/sources/inventories/bill-details/f5ba7303799f2a7274a346a2fcb2bc6e3c327610699bc88e5cac1f281348c888.json",
+          "manifestBills": [
+            "C-13"
+          ],
+          "manifestSha256": "f5ba7303799f2a7274a346a2fcb2bc6e3c327610699bc88e5cac1f281348c888",
+          "publications": 4,
+          "sourcesVerified": 12,
+          "stageEvents": 11
+        },
+        {
+          "amendmentEvidence": 1,
+          "billNumber": "C-14",
+          "catalogueFingerprint": "9c924064c97e9a64ff9e0b253cee8e0cbaa52eee0aead6c995992f28541eee82",
+          "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+          "legisInfoId": 13679516,
+          "manifest": "bill-details/sources/inventories/bill-details/3a51166f7bfcf1bc3fdf8ef1ffe4f512baf3ff8b6cd89c9b304e46542630cc56.json",
+          "manifestBills": [
+            "C-14"
+          ],
+          "manifestSha256": "3a51166f7bfcf1bc3fdf8ef1ffe4f512baf3ff8b6cd89c9b304e46542630cc56",
+          "publications": 4,
+          "sourcesVerified": 12,
+          "stageEvents": 12
+        },
+        {
+          "amendmentEvidence": 3,
+          "billNumber": "C-16",
+          "catalogueFingerprint": "cf12a9a7e020db1d17254899ed5d846b21333865c8a6b816f5075d788ce891a3",
+          "catalogueSha256": "148beea8bb7d0b0bec6c5dd15c090250fea4bcac63c901100e7dd3361dc6b223",
+          "legisInfoId": 13813664,
+          "manifest": "bill-details/sources/inventories/bill-details/dff792a19e28364658d10d97b6682b1326df428f8f24bc313593f4cb4ed1fb9c.json",
+          "manifestBills": [
+            "C-16"
+          ],
+          "manifestSha256": "dff792a19e28364658d10d97b6682b1326df428f8f24bc313593f4cb4ed1fb9c",
+          "publications": 4,
+          "sourcesVerified": 12,
+          "stageEvents": 13
+        }
+      ],
+      "coverage": {
+        "discovered": 204,
+        "failed": 3,
+        "pending": 188,
+        "retained": 13,
+        "verified": 13
+      },
+      "sessionalPapers": {
+        "coverage": {
+          "house": {
+            "bilingualObservations": 2465,
+            "citationGaps": 0,
+            "journalDateMismatches": 0,
+            "journalGaps": 0,
+            "latestVerifiedJournalDate": {
+              "en": "2026-11-27",
+              "fr": "2026-11-27"
+            },
+            "papers": 2464,
+            "unpairedObservations": 0,
+            "verifiedJournalEditions": {
+              "en": 184,
+              "fr": 184
+            }
+          },
+          "senate": {
+            "bilingualObservations": 1687,
+            "citationGaps": 0,
+            "journalDateMismatches": 0,
+            "journalGaps": 0,
+            "latestVerifiedJournalDate": {
+              "en": "2026-11-26",
+              "fr": "2026-11-26"
+            },
+            "papers": 1687,
+            "unpairedObservations": 0,
+            "verifiedJournalEditions": {
+              "en": 107,
+              "fr": 107
+            }
+          }
+        },
+        "inputs": {
+          "house": {
+            "collection": "house-journals",
+            "observedAt": "2026-11-28T15:51:46.227327Z",
+            "sha256": "e5ebdb5ec4f0602763c205d568b56b64e91d6ca53572329bfde0dd8c71e23fab"
+          },
+          "senate": {
+            "collection": "senate-journals",
+            "observedAt": "2026-11-28T15:52:00.641043Z",
+            "sha256": "f32337fc67e0eeb4535e41207d0d086d7e81fb877e0507c3c920c3c3bc52b517"
+          }
+        },
+        "manifest": "sessional-papers/manifests/f17772b1ecd9a3cb7bed0dc6a0a79ed997c9a6e5342aaf7e661f54ed368c1f22.json",
+        "manifestSha256": "f17772b1ecd9a3cb7bed0dc6a0a79ed997c9a6e5342aaf7e661f54ed368c1f22",
+        "metadataRecords": 4151
+      }
+    }
+  },
+  "largeBillVerification": {
+    "manifestSha256": "3fe7c4bf0809459c91273b42ab74f793c7071e7935632197bdc1325e30abe526",
+    "sourceObjectsVerified": 12,
+    "billNumber": "C-15",
+    "bilingualVersions": 4,
+    "versionHtmlSources": 8,
+    "largestVersionHtmlBytes": 4814035,
+    "metadataByteLimit": 4194304,
+    "versionHtmlByteLimit": 16777216,
+    "verifiedByLiveCollectorAndReplay": true
+  },
+  "correctedBillRunner": {
+    "workerVersionId": "412f88b6-13fe-4d80-9018-ee680972a8c6",
+    "imageSha256": "219e237efac875d9331711b1814fb7d1facc39b6dc1ca473754671407b943b5f",
+    "standingCron": "0 13 * * SAT",
+    "deployed": true,
+    "hostedRetryVerified": false,
+    "publisherShapesVerifiedLocally": true,
+    "containerVersionReadback": 5
+  }
+}
