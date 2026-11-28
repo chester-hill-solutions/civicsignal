@@ -411,6 +411,10 @@ The November 28 native qualification restored the earlier manually published wor
 
 The Receiver General's HTTPS server sent its leaf without the issuing intermediate. The Public Accounts client supplies the existing pinned Entrust intermediate for that exact publisher host and still checks the hostname and a chain to an operating-system trusted root. After the image-only rollout, staging verified the three volumes, three PDFs and three supplement indexes in each language. [Existing intermediate verification](evidence/2026-11-26/departmental-publisher-tls.json)
 
+The expanded qualification ran natively on November 28 at 17:22 UTC. All nine collections restored their previous complete workspaces and produced new immutable receipts. Independent R2 restore verified 494 source objects. The temporary trigger was removed, and dashboard readback confirmed the standing schedule before the next two collectors were deployed. [Expanded qualification](evidence/2026-11-28/publication-archives-expanded-cloudflare.json)
+
+Manually started Cloudflare occurrences for The Daily and the Table of Public Statutes subsequently verified 32 more source objects through independent R2 restores. The deployed schedule readback confirmed the Sunday and weekday triggers. Their first standing occurrences remain pending. [Additional acquisitions and calendar](evidence/2026-11-28/publication-archives-expanded-cloudflare.json)
+
 ## Cloudflare Library of Parliament summary archive
 
 `civicsignal-stage-library-summaries` refreshes 45-1 at 13:30 UTC on Saturdays. Its private Linux container fetches the reconciled LEGISinfo bills and the Library's published bilingual catalogue. It archives each listed PDF, verifies the printed bill and edition, and records both the catalogue and cover dates when the Library's detail page corroborates a difference. The archive and receipts stay private. [Scheduled qualification](evidence/2026-11-27/library-summaries-cloudflare.json)
