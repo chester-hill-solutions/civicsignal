@@ -6,7 +6,8 @@ WORKDIR /app
 COPY scripts/justice-annual-statutes.py scripts/justice-charter-statements.py scripts/oag-reports.py scripts/pbo-publications.py ./scripts/
 COPY scripts/finance-fiscal-releases.py scripts/library-hillnotes.py scripts/orders-in-council.py ./scripts/
 COPY scripts/treasury-estimates.py scripts/public-accounts.py ./scripts/
-COPY scripts/lib/html_tree.py scripts/lib/parliament_intake.py ./scripts/lib/
+COPY scripts/statcan-daily.py scripts/justice-public-statutes-table.py ./scripts/
+COPY scripts/lib/html_tree.py scripts/lib/parliament_intake.py scripts/lib/entrust-ov-tls-issuing-rsa-ca-2.pem ./scripts/lib/
 COPY services/funding/esdc-collector/html_tree.py ./services/funding/esdc-collector/
 COPY services/weekly-archive/runtime.py ./services/weekly-archive/
 COPY services/institution-coverage/container/snapshot.py ./services/institution-coverage/container/
@@ -20,6 +21,8 @@ RUN python3 -B scripts/justice-annual-statutes.py --help >/dev/null \
     && python3 -B scripts/orders-in-council.py --help >/dev/null \
     && python3 -B scripts/treasury-estimates.py --help >/dev/null \
     && python3 -B scripts/public-accounts.py --help >/dev/null \
+    && python3 -B scripts/statcan-daily.py --help >/dev/null \
+    && python3 -B scripts/justice-public-statutes-table.py --help >/dev/null \
     && python3 -B services/publications/run.py --help >/dev/null
 USER 65534:65534
 EXPOSE 8080

@@ -9,7 +9,9 @@ export { ContainerProxy } from '@cloudflare/containers';
 const collections = [
   'justice-annual-statutes', 'charter-statements', 'pbo-publications', 'oag-reports',
   'finance-fiscal-releases', 'library-hillnotes', 'orders-in-council', 'treasury-estimates', 'public-accounts',
+  'statcan-daily', 'justice-public-statutes-table',
 ] as const;
+const dailyReleaseCron = '45 17 * * MON-FRI';
 const schema = z.object({ collection: z.enum(collections), scheduledTime: occurrence });
 type Params = z.infer<typeof schema>;
 
@@ -60,7 +62,8 @@ export class PublicationRefresh extends WorkflowEntrypoint<Env, Params> {
 export default {
   async scheduled(event: ScheduledController, env: Env) {
     const scheduledTime = Math.floor(event.scheduledTime / 60_000) * 60_000;
-    const results = await Promise.allSettled(collections.map(async collection => {
+    const scheduledCollections = event.cron === dailyReleaseCron ? ['statcan-daily'] as const : collections;
+    const results = await Promise.allSettled(scheduledCollections.map(async collection => {
       const params = { collection, scheduledTime };
       const id = instance(params);
       try {

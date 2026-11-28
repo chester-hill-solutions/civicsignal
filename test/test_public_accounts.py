@@ -7,6 +7,7 @@ from pathlib import Path
 import ssl
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
@@ -65,6 +66,12 @@ def fixture():
 
 
 class PublicAccountsTests(unittest.TestCase):
+    def test_receiver_issuer_still_requires_a_trusted_root_and_hostname(self):
+        context = pac.receiver_tls_context()
+        self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+        self.assertTrue(context.check_hostname)
+        self.assertFalse(context.verify_flags & ssl.VERIFY_X509_PARTIAL_CHAIN)
+
     def test_discovers_bilingual_release_and_replays_volumes_supplements_and_history(self):
         sources = fixture()
         with tempfile.TemporaryDirectory() as tmp:
@@ -120,17 +127,35 @@ class PublicAccountsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Receiver General en releases disagree"):
             pac.collect(None, sources.__getitem__)
 
-    def test_platform_trust_fallback_applies_only_to_certificate_failure(self):
-        url = pac.receiver_url(YEAR, "index-eng.html")
+    def test_platform_retry_applies_only_to_recognized_transport_failures(self):
+        failures = (
+            (pac.receiver_url(YEAR, "index-eng.html"), URLError(ssl.SSLCertVerificationError("untrusted certificate"))),
+            (pac.landing_url("en"), TimeoutError("read timed out")),
+            (pac.landing_url("fr"), URLError(ConnectionResetError("connection reset"))),
+        )
         with patch.object(pac, "build_opener") as opener, patch.object(pac, "platform_curl", return_value=b"verified") as curl:
-            opener.return_value.open.side_effect = URLError(ssl.SSLCertVerificationError("untrusted publisher certificate"))
-            self.assertEqual(pac.fetch(url), b"verified")
-            curl.assert_called_once_with(url, "text/html", pac.MAX_HTML_BYTES)
-            curl.reset_mock()
+            for url, failure in failures:
+                with self.subTest(url=url):
+                    opener.return_value.open.side_effect = failure
+                    self.assertEqual(pac.fetch(url), b"verified")
+                    curl.assert_called_once_with(url, "text/html", pac.MAX_HTML_BYTES)
+                    curl.reset_mock()
             opener.return_value.open.side_effect = HTTPError(url, 403, "Forbidden", {}, None)
-            with self.assertRaises(pac.SourceUnavailable):
+            with self.assertRaisesRegex(pac.SourceUnavailable, "HTTP 403"):
                 pac.fetch(url)
             curl.assert_not_called()
+
+    def test_final_http_error_reports_status_and_the_first_transport_failure(self):
+        url = pac.landing_url("en")
+        result = SimpleNamespace(stdout="429 text/html", stderr="", returncode=0)
+        with patch.object(pac, "build_opener") as opener, patch.object(pac.subprocess, "run", return_value=result) as curl:
+            opener.return_value.open.side_effect = TimeoutError("read timed out")
+            with self.assertRaisesRegex(pac.SourceUnavailable, "HTTP 429.*first request: TimeoutError: read timed out"):
+                pac.fetch(url)
+        argv = curl.call_args.args[0]
+        self.assertEqual(argv[-1], url)
+        self.assertNotIn("--insecure", argv)
+        self.assertNotIn("--location", argv)
 
 
 if __name__ == "__main__":

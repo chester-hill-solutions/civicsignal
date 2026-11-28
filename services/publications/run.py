@@ -22,6 +22,8 @@ COLLECTORS = {
     "orders-in-council": ("orders-in-council.py", None),
     "treasury-estimates": ("treasury-estimates.py", "fiscalYear"),
     "public-accounts": ("public-accounts.py", None),
+    "statcan-daily": ("statcan-daily.py", None),
+    "justice-public-statutes-table": ("justice-public-statutes-table.py", None),
 }
 LANGUAGES = ("en", "fr")
 
@@ -98,6 +100,12 @@ def validate_candidate(collection, manifest, previous):
         raise ValueError(f"Finance Canada fiscal release has coverage gaps: {coverage}")
     if collection == "treasury-estimates" and not coverage["complete"]:
         raise ValueError(f"Treasury Board Estimates has coverage gaps: {coverage}")
+    if collection == "statcan-daily" and not coverage["complete"]:
+        raise ValueError(f"Statistics Canada release has coverage gaps: {coverage}")
+    if collection == "justice-public-statutes-table" and (
+        not coverage["bilingualRevisionAligned"] or not all(coverage[language]["pdfArchived"] for language in LANGUAGES)
+    ):
+        raise ValueError(f"Justice Laws Table of Public Statutes has edition gaps: {coverage}")
     if collection == "public-accounts" and any(
         coverage[language]["volumesListed"] != 3 or coverage[language]["volumeHtmlArchived"] != 3
         for language in LANGUAGES
@@ -113,6 +121,15 @@ def validate_candidate(collection, manifest, previous):
     prior_coverage = previous["coverage"]
     if collection == "orders-in-council":
         preserve_orders_in_council(manifest, previous)
+    if collection == "statcan-daily" and coverage["latestReleaseDate"] < prior_coverage["latestReleaseDate"]:
+        raise ValueError("Statistics Canada returned an older release feed")
+    if collection == "justice-public-statutes-table":
+        current = manifest["editions"]["en"]["revision"]
+        prior = previous["editions"]["en"]["revision"]
+        if ((current["statuteYear"], current["statuteChapter"]) < (prior["statuteYear"], prior["statuteChapter"])
+                or (current["gazettePartTwoVolume"], current["gazettePartTwoIssue"])
+                < (prior["gazettePartTwoVolume"], prior["gazettePartTwoIssue"])):
+            raise ValueError("Justice Laws returned an older Table of Public Statutes revision")
     if collection == "public-accounts":
         year, prior_year = manifest["release"]["year"], previous["release"]["year"]
         if year < prior_year:

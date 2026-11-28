@@ -14,7 +14,7 @@
     "name": "civicsignal-stage-publications",
     "image": "./Dockerfile",
     "image_build_context": "../..",
-    "max_instances": 9,
+    "max_instances": 11,
     "instance_type": "standard-1",
     "observability": { "enabled": true }
   }],
@@ -22,5 +22,5 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PublicationRuntime"] }],
   "r2_buckets": [{ "binding": "ARCHIVE", "bucket_name": "civicsignal-stage-weekly" }],
   "workflows": [{ "binding": "PUBLICATIONS", "name": "civicsignal-stage-publications", "class_name": "PublicationRefresh" }],
-  "triggers": { "crons": ["0 17 * * SUN"] }
+  "triggers": { "crons": ["0 17 * * SUN", "45 17 * * MON-FRI"] }
 }

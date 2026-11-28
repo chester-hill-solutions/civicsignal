@@ -3,6 +3,7 @@
 
 import argparse
 from datetime import date, datetime, timezone
+from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -10,9 +11,9 @@ import re
 import ssl
 import subprocess
 from tempfile import TemporaryDirectory
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urljoin, urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 from lib.html_tree import tree
 from lib.parliament_intake import archive_inventory
@@ -60,6 +61,16 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+@lru_cache(maxsize=1)
+def receiver_tls_context():
+    # The Receiver General sends only its leaf. Supply its documented issuer
+    # while still requiring a chain to a trusted root and matching the hostname.
+    context = ssl.create_default_context()
+    context.load_verify_locations(cafile=Path(__file__).with_name("lib") / "entrust-ov-tls-issuing-rsa-ca-2.pem")
+    context.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
+    return context
+
+
 def landing_url(language, year=None):
     return f"{CANADA}{PORTALS[language]}{'/' + str(year) if year else ''}.html"
 
@@ -86,20 +97,26 @@ def source_type(url):
 
 
 def platform_curl(url, media, limit):
-    # Use the platform trust store when Python cannot validate this publisher's TLS chain.
+    # Retry with the platform's normal HTTPS client and trust store.
     with TemporaryDirectory(prefix="public-accounts-https-") as temp:
         target = Path(temp) / "original"
         try:
             result = subprocess.run(["curl", "--disable", "--silent", "--show-error", "--globoff", "--proto", "=https",
-                                     "--max-time", "35", "--max-filesize", str(limit), "--header", f"Accept: {media}",
+                                     "--connect-timeout", "10", "--max-time", "35", "--max-filesize", str(limit),
+                                     "--header", f"Accept: {media}",
                                      "--output", str(target),
                                      "--write-out", "%{http_code} %{content_type}", url], capture_output=True, text=True, timeout=40)
         except (OSError, subprocess.TimeoutExpired) as exc:
-            raise SourceUnavailable(f"Could not validate Publisher HTTPS through the platform trust store: {url}") from exc
-        kind = result.stdout.partition(" ")
-        if (result.returncode or kind[0] != "200" or kind[2].partition(";")[0].strip().lower() != media
+            raise SourceUnavailable(f"Platform curl could not fetch {url}: {exc}") from exc
+        status, _, content_type = result.stdout.strip().partition(" ")
+        if re.fullmatch(r"[1-5]\d{2}", status) and status != "200":
+            raise SourceUnavailable(f"Public Accounts publisher returned HTTP {status}: {url}")
+        if result.returncode:
+            detail = result.stderr.strip()[-500:] or f"exit code {result.returncode}"
+            raise SourceUnavailable(f"Platform curl could not fetch {url}: {detail}")
+        if (status != "200" or content_type.partition(";")[0].strip().lower() != media
                 or not target.is_file() or not 0 < target.stat().st_size <= limit):
-            raise SourceUnavailable(f"The Receiver General did not return a bounded {media} document: {url}")
+            raise SourceUnavailable(f"Public Accounts publisher did not return a bounded {media} document: {url}")
         return target.read_bytes()
 
 
@@ -107,14 +124,22 @@ def fetch(url):
     media, limit = source_type(url)
     request = Request(url, headers={"Accept": media})
     try:
-        with build_opener(NoRedirect()).open(request, timeout=35) as response:
+        handler = HTTPSHandler(context=receiver_tls_context()) if url.startswith(RECEIVER + "/") else HTTPSHandler()
+        with build_opener(NoRedirect(), handler).open(request, timeout=15) as response:
             body = response.read(limit + 1)
             if response.status != 200 or response.headers.get_content_type() != media or not 0 < len(body) <= limit:
-                raise SourceUnavailable(f"Unexpected Public Accounts publisher response: {url}")
+                raise SourceUnavailable(f"Unexpected Public Accounts publisher HTTP {response.status} response: {url}")
+    except HTTPError as exc:
+        raise SourceUnavailable(f"Public Accounts publisher returned HTTP {exc.code}: {url}") from exc
     except (URLError, OSError) as exc:
-        if url.startswith(RECEIVER + "/") and isinstance(getattr(exc, "reason", exc), ssl.SSLCertVerificationError):
-            return platform_curl(url, media, limit)
-        raise SourceUnavailable(f"The Public Accounts publisher did not respond: {url}") from exc
+        reason = getattr(exc, "reason", exc)
+        detail = f"{type(reason).__name__}: {reason}"[-500:]
+        if isinstance(reason, (TimeoutError, ConnectionResetError, ssl.SSLCertVerificationError)):
+            try:
+                return platform_curl(url, media, limit)
+            except SourceUnavailable as retry_error:
+                raise SourceUnavailable(f"{retry_error} (first request: {detail})") from retry_error
+        raise SourceUnavailable(f"The Public Accounts publisher did not respond: {url}: {detail}") from exc
     return body
 
 
@@ -258,7 +283,17 @@ def historical_catalogue(body):
     return [{"year": year, "editions": editions} for year, editions in sorted(years.items())], archive
 
 
-def collect(_unused, acquire):
+def collect(_unused, fetch_source):
+    transport_errors = {}
+
+    def acquire(url):
+        try:
+            return fetch_source(url)
+        except SourceUnavailable as error:
+            if str(error):
+                transport_errors[url] = str(error)[-1200:]
+            raise
+
     advertised = {lang: latest_release(acquire(landing_url(lang)), lang) for lang in LANG}
     if advertised["en"] != advertised["fr"]:
         raise ValueError("The bilingual Public Accounts discovery pages advertise different years")
@@ -369,7 +404,8 @@ def collect(_unused, acquire):
                         "urls": {lang: landing_url(lang, year) for lang in LANG}}, "records": records,
             "supplements": [{"volume": 3, "section": section, "editions": editions} for section, editions in sorted(supplements.items())],
             "history": history, "historicalArchiveUrls": archive_urls,
-            "coverage": {**coverage, "historicalYearsListed": len(history), "gaps": gaps}}
+            "coverage": {**coverage, "historicalYearsListed": len(history), "gaps": gaps,
+                         **({"transportErrors": transport_errors} if transport_errors else {})}}
 
 
 def verify_archive(path):
@@ -384,12 +420,13 @@ def verify_archive(path):
     sources = {row["url"]: row for row in packet["sources"]}
     if len(sources) != len(packet["sources"]):
         raise ValueError("Duplicate Public Accounts archive source URL")
+    transport_errors = packet["coverage"].get("transportErrors", {})
 
     def replay(url):
         _, limit = source_type(url)
         row = sources.pop(url, None)
         if row is None:
-            raise SourceUnavailable(f"No Public Accounts source was archived: {url}")
+            raise SourceUnavailable(transport_errors.get(url, ""))
         digest, size = row["sha256"], row["bytes"]
         if not re.fullmatch(r"[a-f0-9]{64}", digest) or type(size) is not int or not 0 < size <= limit:
             raise ValueError(f"Invalid Public Accounts archive source reference: {url}")

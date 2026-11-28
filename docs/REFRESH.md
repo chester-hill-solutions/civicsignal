@@ -383,7 +383,7 @@ The November 26 written-questions qualification completed in 24 minutes 37 secon
 
 ## Cloudflare public publication archives
 
-`civicsignal-stage-publications` owns the Sunday 17:00 UTC staging refresh. Its private Containers discover editions through official sources and fetch them without publisher accounts or keys. Each collection has its own Workflow instance and archive prefix in `civicsignal-stage-weekly`.
+`civicsignal-stage-publications` owns the Sunday 17:00 UTC staging refresh and the weekday 17:45 UTC refresh for Statistics Canada's The Daily. Its private Containers discover editions through official sources and fetch them without publisher accounts or keys. Each collection has its own Workflow instance and archive prefix in `civicsignal-stage-weekly`.
 
 | Collection | Recurring acquisition and verification |
 | --- | --- |
@@ -396,6 +396,8 @@ The November 26 written-questions qualification completed in 24 minutes 37 secon
 | `orders-in-council` | Search the official bilingual date-made register through its anonymous public form. Reconcile all result pages and archive their bounded public attachments. An explicitly empty bilingual search is a valid outcome. |
 | `treasury-estimates` | Reconcile the latest fiscal year listed on both Main Estimates indexes and its published Supplementary editions. Archive the official bilingual HTML and edition-linked organization summary CSVs. Spring overlap with the ending year's Supplementary editions is separate coverage. |
 | `public-accounts` | Discover the latest bilingual Receiver General release. Archive the three volume indexes, available primary PDFs and Volume III supplementary indexes. Retain publisher-listed historical years as metadata. |
+| `statcan-daily` | Reconcile the publisher's bilingual Atom feeds. Retain metadata for their rolling 100 days and archive up to 12 paired articles from the latest seven-day window on each occurrence. |
+| `justice-public-statutes-table` | Verify the two Justice Laws indexes, complete HTML tables and official PDFs against the same statutory and Gazette revision. Preserve responsible-minister text and separate language inventories. |
 
 Read `weekly/publication-<collection>/latest-attempt.json` for the latest dated outcome and `latest-complete.json` for the last verified workspace. The occurrence receipt links the content-addressed report and workspace. Failed acquisition or verification preserves the previous complete pointer. A decline in the same period's catalogue size or in its PBO PDF or OAG report-page coverage requires review before the reduced result can replace that pointer.
 
@@ -406,6 +408,8 @@ The Orders in Council search uses the occurrence's UTC date as its cutoff. It no
 After an independent R2 restore, run `python3 -B services/publications/run.py --collection <collection> --verify-archive <restored-root>/archive/latest.json`. Compare the manifest digest, record and source counts, and verifier receipt against the dated report. These are private source archives. Public citation retrieval and covered output fields follow [D-08](PLAN.md#decisions-still-required).
 
 The November 28 native qualification restored the earlier manually published workspace for each of the first four collections. Independent R2 restores reproduced all four reports across five workspace chunks. The temporary qualification trigger was removed and the Sunday schedule was read back from the deployed Worker. [Archive qualification](evidence/2026-11-28/publication-archives-cloudflare.json)
+
+The Receiver General's HTTPS server sent its leaf without the issuing intermediate. The Public Accounts client supplies the existing pinned Entrust intermediate for that exact publisher host and still checks the hostname and a chain to an operating-system trusted root. After the image-only rollout, staging verified the three volumes, three PDFs and three supplement indexes in each language. [Existing intermediate verification](evidence/2026-11-26/departmental-publisher-tls.json)
 
 ## Cloudflare Library of Parliament summary archive
 
