@@ -7,6 +7,7 @@ import {
   GAZETTE_ERROR_CODES, GAZETTE_PATHS,
   GazetteErrorSchema, GazetteRecordSchema, GazetteSearchSchema,
   GazetteAnyLookupResponseSchema, GazetteAnySearchResponseSchema,
+  GazettePartThreeRequestSchema, GazettePartThreeResponseSchema,
 } from './gazette-contract';
 
 const example = {
@@ -42,16 +43,25 @@ export function gazetteOpenApi() {
   delete searchErrors['404'];
   const coverageExample = { part: 'I', language: 'en', available: true,
     issues: [{ issueDate: '2026-04-25', volume: 160, issueNumber: 17, recordCount: 22 }] };
+  const partThreeParameters = Object.entries(GazettePartThreeRequestSchema.shape).map(([name, schema]) => ({
+    name, in: 'query', required: true, schema: jsonSchema(schema, true),
+  }));
   return {
     openapi: '3.1.0',
     info: { title: 'CivicSignal Canada Gazette API', version: '0.1.0',
-      description: 'Metadata-only search of Canada Gazette Parts I and II. Responses include explicit edition coverage. The API returns titles, dates, identifiers and official links; it does not return Gazette article or instrument text.' },
+      description: 'Metadata search and lookup for Canada Gazette Parts I and II and a separate Part III citation preview. Responses include edition coverage, titles, dates, identifiers and official links.' },
     servers: [{ url: '/' }],
     security: [{ workspaceKey: [] }],
     components: { securitySchemes: { workspaceKey: { type: 'http', scheme: 'bearer',
       description: 'Workspace API key with the civicsignal.retrieve capability.' } } },
     paths: {
       '/api/gazette/changes': sourceFeedOperation('gazette'),
+      [GAZETTE_PATHS.partThree]: { get: {
+        operationId: 'getGazettePartThreeCitation', summary: 'Look up a statute chapter in the latest verified Gazette Part III issue',
+        description: 'This operation requires the Part III preview and archive binding. Supply the statute year, chapter and edition language once each. A match returns the chapter citation, official Justice Laws link, and the Gazette issue index and PDF links. A successful lookup consumes one workspace unit.',
+        parameters: partThreeParameters,
+        responses: { 200: response('Chapter citation and verified Gazette issue metadata.', GazettePartThreeResponseSchema), ...errors },
+      } },
       [GAZETTE_PATHS.search]: { get: {
         operationId: 'searchCanadaGazette', summary: 'Search Canada Gazette metadata',
         description: 'Search record titles in a selected language and optional Gazette part and inclusive publication date range. Omit editionType or set it to regular for regular editions; set it to extra to search separately numbered extra editions. Coverage reports persisted issue dates for each requested part. A valid search consumes one workspace unit.',

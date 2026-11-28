@@ -189,6 +189,14 @@ describe('Canada Gazette HTTP contract', () => {
     expect(api.paths['/api/gazette'].get.parameters.map((item: { name: string }) => item.name))
       .toEqual(['topic', 'part', 'language', 'editionType', 'since', 'until', 'limit']);
     expect(api.paths['/api/gazette/{id}'].get.responses[200]).toBeDefined();
+    const partThree = api.paths['/api/gazette/part-iii'].get;
+    expect(partThree.parameters.map(parameter => [parameter.name, parameter.required, parameter.schema.type]))
+      .toEqual([['statuteYear', true, 'string'], ['chapter', true, 'string'], ['language', true, 'string']]);
+    expect(partThree.responses[200].content['application/json'].schema).toMatchObject({ properties: {
+      item: { properties: { part: { const: 'III' }, citationUrl: { type: 'string' } } },
+      coverage: { properties: { scope: { const: 'latest-verified-issue' }, gazettePdfUrl: { type: 'string' } } },
+    } });
+    expect(Object.keys(partThree.responses)).toEqual(expect.arrayContaining(['404', '501', '503']));
     const example = api.paths['/api/gazette/changes'].get.responses[200].content['application/json'].example;
     expect(SourceFeedResponseSchema.parse(example).scope.source).toBe('gazette');
     expect(api['x-source-policy']).toMatchObject({ redistribution: 'metadata-only' });

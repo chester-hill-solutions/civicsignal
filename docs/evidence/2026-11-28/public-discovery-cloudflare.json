@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-28T17:54:20.577242+00:00",
+  "apiVersion": "0.1.0",
+  "workers": {
+    "civicsignal-api-guides": "979bbed7-6610-4592-b1cd-5ee02d63907f",
+    "civicsignal-home": "ba834977-6249-4151-b3ef-f0775f0fdace"
+  },
+  "documentation": [
+    {
+      "path": "/.well-known/civicsignal.json",
+      "status": 200,
+      "contentType": "application/json; charset=UTF-8",
+      "sha256": "aca6f897b2d240bfe1624e01fdc4e9c2fc227f18710355ab355cd79407b43316",
+      "finalUrl": "https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json"
+    },
+    {
+      "path": "/llms.txt",
+      "status": 200,
+      "contentType": "text/plain; charset=UTF-8",
+      "sha256": "d9b4de4dd70b071c51a9200a55fe5d359ea6b415fd50bbe2d5ef8a56aec47f00",
+      "finalUrl": "https://api.civicsignal.chesterhillsolutions.ca/llms.txt"
+    },
+    {
+      "path": "/auth.md",
+      "status": 200,
+      "contentType": "text/markdown; charset=UTF-8",
+      "sha256": "9fbd2624c6ebe6d1e4c77feaf5b26f3ad3bf77bbfaac8b1059d9d1225199e818",
+      "finalUrl": "https://api.civicsignal.chesterhillsolutions.ca/auth.md"
+    },
+    {
+      "path": "/docs/agents.md",
+      "status": 200,
+      "contentType": "text/markdown; charset=UTF-8",
+      "sha256": "52e3c3388f9e89231205b80d2ebebdba9cc451cf98cb703dd49441f8e0022593",
+      "finalUrl": "https://api.civicsignal.chesterhillsolutions.ca/docs/agents.md"
+    }
+  ],
+  "documentationHeadAndQueryVariantsVerified": true,
+  "homepage": {
+    "path": "/",
+    "status": 200,
+    "contentType": "text/html; charset=UTF-8",
+    "sha256": "c6b8263c6f6909c6edf5485d830d4651ea02197cb05b59e41284bcf18ca9a70f",
+    "finalUrl": "https://civicsignal.chesterhillsolutions.ca/"
+  },
+  "homepageDiscoveryRedirectsVerified": true,
+  "advertisedHttpPaths": [
+    "/api/brief",
+    "/api/statutes",
+    "/api/news",
+    "/api/bills",
+    "/api/debates"
+  ],
+  "anonymousMcpToolsList": {
+    "status": 200,
+    "tools": [
+      "brief_topic",
+      "cite_provision",
+      "debate_citations",
+      "statute_lookup"
+    ],
+    "matchesManifest": true
+  },
+  "anonymousStatuteLookup": {
+    "status": 401,
+    "code": "KEY_REQUIRED"
+  },
+  "coverageBoundary": "Anonymous verification establishes the advertised interface. Authenticated edition availability and freshness were not verified."
+}

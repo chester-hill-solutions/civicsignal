@@ -13,6 +13,7 @@ import {
 import type { Env } from '../src/types';
 import { committeeStudyOpenApi } from '../src/routes/committee-study-openapi';
 import { COMMITTEE_CORPUS_PATH, matchCommitteeCorpusRoute, prepareCommitteeCorpus } from '../src/routes/committee-corpus';
+import { discoverSources } from '../src/routes/discovery-sources';
 import { testD1 } from './helpers/d1';
 
 describe('committee corpus HTTP contract', () => {
@@ -55,6 +56,9 @@ describe('committee corpus HTTP contract', () => {
     expect(api.paths[`${COMMITTEE_CORPUS_PATH}/coverage`]?.get.operationId).toBe('getCommitteeCorpusCoverage');
     expect(api.paths[`${COMMITTEE_CORPUS_PATH}/{session}/calls`]?.get.operationId).toBe('listCommitteeCalls');
     expect(api.paths[`${COMMITTEE_CORPUS_PATH}/{session}/calls/{callId}`]?.get.operationId).toBe('getCommitteeCall');
+    expect(api.paths[`${COMMITTEE_CORPUS_PATH}/{session}/calls/{callId}`]?.get.parameters).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: 'language', required: false, schema: { type: 'string', enum: ['en', 'fr'], default: 'en' } }),
+    ]));
     expect(api.paths[`${COMMITTEE_CORPUS_PATH}/{session}/documents/{documentId}/passages`]?.get.description)
       .toContain('400 characters');
     expect(api.paths['/api/committees/house/ENVI/studies/freshwater/brief']?.get.operationId)
@@ -201,6 +205,9 @@ describe('committee corpus HTTP contract', () => {
     const schema = readFileSync('preview/committees/migrations/0001_committee_preview.sql', 'utf8');
     const fixture = testD1({ schema });
     const { db } = fixture;
+    const env = { COMMITTEE_CORPUS_PREVIEW: 'on', COMMITTEE_DB: db } as Env;
+    const discovery = () => discoverSources({ env, accessReady: true });
+    expect((await discovery()).find(source => source.id === 'committee-calls')).toMatchObject({ status: 'empty', editions: [] });
     const put = (record: { id: string; language?: 'en' | 'fr'; kind: string; chamber?: string | null;
       committee: string | null; title?: string; status?: string; metadata?: object }) =>
       db.prepare('INSERT INTO cc_records VALUES(?,?,?,?,?,?,?,?,?,?,?)')
@@ -237,12 +244,24 @@ describe('committee corpus HTTP contract', () => {
     await db.prepare('INSERT INTO cc_links VALUES(?,?,?,?,?)').bind('45-1', 'en', 'house-hesa-study-13632808', 'house-hesa-submission-1', 'study-publication').run();
     await db.prepare('INSERT INTO cc_links VALUES(?,?,?,?,?)').bind('45-1', 'en', 'house-hesa-study-13632808', 'house-hesa-notice-1', 'study-publication').run();
 
-    const env = { COMMITTEE_CORPUS_PREVIEW: 'on', COMMITTEE_DB: db } as Env;
     const read = async (path: string): Promise<unknown> => {
       const handler = prepareCommitteeCorpus(new URL(`https://example.test${path}`))?.(env);
       if (!handler) throw new Error(`No committee handler matched ${path}.`);
       return handler();
     };
+
+    const sources = await discovery();
+    expect(sources.find(source => source.id === 'committees')?.status).toBe('empty');
+    const calls = sources.find(source => source.id === 'committee-calls');
+    expect(calls).toMatchObject({ status: 'available', openapi: '/api/committees/openapi.json', editions: [
+      { scope: '45-1', language: 'en', observedAt: '2026-11-24T12:00:00.000Z', request: '/api/committees/45-1/calls?language=en' },
+      { scope: '45-1', language: 'fr', observedAt: '2026-11-24T12:00:00.000Z', request: '/api/committees/45-1/calls?language=fr' },
+    ] });
+    for (const edition of calls?.editions ?? []) {
+      const listed = CommitteeCallsResponseSchema.parse(await read(edition.request));
+      expect(listed.items.length).toBeGreaterThan(0);
+      expect(listed.items.every(item => item.language === edition.language)).toBe(true);
+    }
 
     const open = CommitteeCallsResponseSchema.parse(await read('/api/committees/45-1/calls?language=en&asOf=2026-11-24T18:00:00Z'));
     expect(open.items.map(item => [item.id, item.status, item.statusBasis])).toEqual([

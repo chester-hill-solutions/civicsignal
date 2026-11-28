@@ -1,6 +1,6 @@
 # CivicSignal
 
-CivicSignal retrieves cited Canadian federal statutes and regulations in English and French.
+CivicSignal retrieves cited Canadian federal statutes and regulations in English and French. The release candidate also includes HTTP previews for parliamentary proceedings, federal programs and official publications.
 The production API uses Cloudflare Workers, D1, Vectorize, and an encoder container.
 Cloudflare is the sole v1 deployment target. The Bun/Postgres code and Railway configuration describe an alternative deployment.
 
@@ -53,26 +53,16 @@ The local source patch is not a published upstream release.
 
 ## HTTP and MCP
 
-Start with the deployment’s `/.well-known/civicsignal.json` or `/llms.txt`. The source inventory reports which editions you can query, their dates and the requests an agent can run for questions such as apprenticeship training capacity. [Agent discovery contract](docs/AGENT-DISCOVERY.md)
+The CivicSignal homepage links to the public discovery manifest, agent instructions, and authentication guide. The public `0.1.0` manifest lists advertised HTTP routes and MCP tools. Check authenticated results for edition coverage and freshness. [Public homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Deployment and discovery guide](docs/AGENT-DISCOVERY.md#public-deployment)
 
-The preview contracts below describe the Worker in this checkout. Check the discovery version and the advertised routes before calling a preview on a deployed hostname. The federal institution coverage report is a private Cloudflare staging artifact. Operators read it from R2. [Coverage runbook](docs/REFRESH.md#institution-coverage-report)
+The `1.0.0-rc` Worker in this checkout includes a per-deployment source inventory. It reports queryable editions, dates, example requests and collection OpenAPI documents. Search live `sources[]` for an `available` edition before using a preview. [HTTP source inventory](docs/AGENT-DISCOVERY.md#http-source-inventory-in-the-release-candidate)
 
-The separate [Hansard HTTP preview](docs/HANSARD-API.md) documents House and Senate search and exact retrieval.
-The [Canada Gazette preview](docs/GAZETTE-API.md) covers local replay, bilingual metadata search and exact lookup for Parts I and II.
-The [parliamentary catalogues](docs/PARLIAMENT-CATALOGUE-API.md) cover current-session bills, House and Senate Journals, vote totals and member-by-member voting records. Staff can search a Journal passage or a voting history and open the cited parliamentary edition.
+Scheduled source archives and the federal institution coverage report are private Cloudflare work. The discovery manifest describes the serving deployment. [Private archive inventory](docs/AGENT-DISCOVERY.md#private-scheduled-archives)
 
-The [funding programs API](docs/FUNDING-PROGRAMS-API.md) serves bilingual NSERC College and Community Innovation and ESDC funding catalogues, with cited program terms, edition history and coverage.
-The [consultations API](docs/CONSULTATIONS-API.md) serves the federal Open Dialogue catalogue in both languages, with the published dates, status, department and report links and an open state computed for a queried date.
-The [departmental publications preview](docs/DEPARTMENTAL-PUBLICATIONS.md#http-preview) searches ECCC audits and evaluations, retrieves cited editions and lists their observed versions.
-The [written-questions preview](docs/WRITTEN-QUESTIONS-PREVIEW.md#openapi) searches House questions and retrieves bilingual replies and their cited documents.
-The [federal directory](docs/GEDS-API.md) provides dated people, contact, organization and hierarchy lookups from GEDS snapshots.
-The [bilingual bill and committee brief](docs/BILL-TRACE-API.md) follows S-5 through both chambers, committee amendments, a recorded division and Royal Assent.
-The [committee study brief](docs/BILL-TRACE-API.md#committee-study-action) follows ENVI's freshwater report and government response as of a selected date.
-The [committee corpus API](docs/COMMITTEES-API.md) searches 45-1 House, Senate and joint proceedings and submissions in English and French. It links each result to its official source, exposes coverage by committee and edition, and lists the House studies currently seeking briefs with the published deadline, instructions and open state for a queried date.
-Use the [source change feeds](docs/SOURCE-CHANGE-FEEDS.md) to follow a topic through additions, corrections and removals in the Gazette or either chamber.
+### Release-candidate API contract
 
-Every search route requires `Authorization: Bearer <workspace API key>` with capability `civicsignal.retrieve`.
-A successful search consumes one workspace unit. Validation and retrieval failures, plus MCP protocol messages, consume none.
+Each retrieval requires `Authorization: Bearer <workspace API key>` with capability `civicsignal.retrieve`.
+A successful retrieval consumes one workspace unit. Validation and retrieval failures and MCP initialization, tool listing, and notifications consume zero units.
 A lost usage acknowledgement can return `503/USAGE_UNAVAILABLE` with `uncertain:true` after the usage ledger commits a unit.
 Retain `operationId` and `month` for [reconciliation](docs/V1-OPERATIONS.md#uncertain-usage-acknowledgements); a new request starts a new operation.
 Keep API keys in server code. Public `pk_` keys cannot authorize v1 calls.
@@ -88,7 +78,7 @@ Keep API keys in server code. Public `pk_` keys cannot authorize v1 calls.
 | `GET /api/changes?after=0&limit=50` | Observed additions, changes and removals; metadata and citations |
 | `POST /api/chat` | Cited answers with the caller's generation key |
 | `POST /api/match` | Nearest vectors under the published encoder contract; no answerability claim |
-| `/mcp` | Streamable HTTP; authenticated tool calls |
+| `/mcp` | Streamable HTTP with workspace-key authentication |
 
 Search parameters accept `topic`, repeated `keyword`, `language`, `limit`, `act`, and `section`.
 Supply `act` and `section` together. The HTTP limit is 1–50.
@@ -96,8 +86,7 @@ The only supported jurisdiction is `CA`. Use `/api/changes` for dated changes to
 The change feed accepts `after`, `limit` (1–100), `since`, `until`, and `change`.
 Its dates describe source revisions, not legal commencement dates.
 
-MCP lists tools only when their corpus and backends are available:
-`cite_provision`, `statute_changes`, `statute_lookup`, and `brief_topic`.
+The release-candidate MCP server provides `cite_provision`, `statute_changes`, `statute_lookup`, and `brief_topic` when their corpus and backends are available. Use the workspace key to initialize the session and call `tools/list`. Parliamentary, Gazette, and departmental previews use HTTP. [MCP guide](docs/AGENT-DISCOVERY.md#mcp)
 
 BYOK chat also requires `X-CivicSignal-BYOK-Provider` and `X-CivicSignal-BYOK-Key`.
 Supported providers are Anthropic, OpenAI, Google, and OpenCode Zen (`opencode-zen`).

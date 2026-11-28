@@ -26,6 +26,9 @@ const sessionParameter = { in: 'path', name: 'session', required: true, schema: 
 const committeeParameter = { in: 'path', name: 'committeeId', required: true, schema: { type: 'string', pattern: '^[a-z0-9][a-z0-9._-]{0,99}$' } };
 const documentParameter = { in: 'path', name: 'documentId', required: true, schema: { type: 'string', pattern: '^[a-z0-9][a-z0-9._-]{0,99}$' } };
 const languageParameter = { in: 'query', name: 'language', required: true, schema: { type: 'string', enum: ['en', 'fr'] } };
+const callAsOfParameter = { in: 'query', name: 'asOf', required: false,
+  description: 'ISO date or timestamp for evaluating open state. Defaults to the request time.',
+  schema: { type: 'string', anyOf: [{ format: 'date' }, { format: 'date-time' }] } };
 const paginationParameters = [
   { in: 'query', name: 'offset', required: false, schema: { type: 'integer', minimum: 0 } },
   { in: 'query', name: 'limit', required: false, schema: { type: 'integer', minimum: 1, maximum: 100, default: 20 } },
@@ -56,6 +59,7 @@ export function committeeStudyOpenApi() {
         get: {
           operationId: 'getCommitteeOpenApi',
           summary: 'Discover the committee API contract',
+          security: [],
           responses: { 200: { description: 'OpenAPI 3.1 contract document.', content: { 'application/json': { schema: { type: 'object' } } } } },
         },
       },
@@ -100,14 +104,14 @@ export function committeeStudyOpenApi() {
         get: {
           operationId: 'listCommitteeCalls',
           summary: 'List the published calls for briefs',
-          description: 'Returns the studies the publisher currently lists as seeking input, in either or both language editions. status is computed for asOf: a published deadline settles it, and without one the call is open only while an observation still lists it. The Senate publishes no equivalent listing; the coverage receipt records that gap.',
+          description: 'Lists materialized House calls for briefs in either or both language editions, including retained calls that left the publisher listing. The API computes open, closed or unknown for asOf from the deadline or listing observations. The data route requires the committee corpus preview and storage.',
           parameters: [
             sessionParameter,
             { ...languageParameter, required: false },
             { in: 'query', name: 'query', required: false, schema: { type: 'string', minLength: 1, maxLength: 256 } },
             { in: 'query', name: 'committeeId', required: false, schema: { type: 'string' } },
             { in: 'query', name: 'status', required: false, schema: { type: 'string', enum: ['open', 'closed', 'unknown'] } },
-            { in: 'query', name: 'asOf', required: false, schema: { type: 'string', format: 'date-time' } },
+            callAsOfParameter,
             ...paginationParameters,
           ],
           responses: {
@@ -123,8 +127,8 @@ export function committeeStudyOpenApi() {
           parameters: [
             sessionParameter,
             { in: 'path', name: 'callId', required: true, schema: { type: 'string', pattern: '^[a-z0-9][a-z0-9._-]{0,99}$' } },
-            languageParameter,
-            { in: 'query', name: 'asOf', required: false, schema: { type: 'string', format: 'date-time' } },
+            { ...languageParameter, required: false, schema: { ...languageParameter.schema, default: 'en' } },
+            callAsOfParameter,
           ],
           responses: {
             200: response('The call, its published deadline and instruction excerpt, and counts of the linked study records.', CommitteeCallDetailResponseSchema),

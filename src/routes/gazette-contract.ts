@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { GazetteMetadataSchema } from '../corpora/gazette';
 import { GazetteExtraRecordSchema } from '../corpora/gazette-extra';
+import { GazettePartThreeCitationIdentity, GazettePartThreeCitationQuery, GazettePartThreeEdition, GazettePartThreeIssue } from '../corpora/gazette-part-three';
 
-export const GAZETTE_PATHS = { search: '/api/gazette' } as const;
+export const GAZETTE_PATHS = { search: '/api/gazette', partThree: '/api/gazette/part-iii' } as const;
 export const GAZETTE_OPENAPI_PATH = '/api/gazette/openapi.json';
 
 const date = z.iso.date();
@@ -29,6 +30,28 @@ export const GazetteRecordSchema = GazetteMetadataSchema.extend({
   source: z.string().min(1),
   redistribution: z.literal('metadata-only'),
   attribution: z.string().min(1),
+});
+
+const partThreeLanguage = z.enum(['en', 'fr']);
+export const GazettePartThreeRequestSchema = GazettePartThreeCitationQuery.extend({ language: partThreeLanguage });
+export const GazettePartThreeResponseSchema = z.strictObject({
+  item: GazetteRecordSchema.pick({ source: true, redistribution: true, attribution: true }).extend({
+    part: GazettePartThreeIssue.shape.part,
+    ...GazettePartThreeCitationIdentity.shape,
+    language: partThreeLanguage,
+    title: GazettePartThreeEdition.shape.title,
+    citation: GazettePartThreeEdition.shape.citation,
+    citationUrl: GazettePartThreeEdition.shape.justiceUrl,
+  }),
+  coverage: z.strictObject({
+    scope: z.literal('latest-verified-issue'),
+    volume: GazettePartThreeIssue.shape.volume,
+    number: GazettePartThreeIssue.shape.number,
+    nominalVolumeYear: GazettePartThreeIssue.shape.nominalVolumeYear,
+    publicationDate: GazettePartThreeIssue.shape.publicationDate,
+    gazetteIndexUrl: GazettePartThreeIssue.shape.indexUrls.shape.en,
+    gazettePdfUrl: GazettePartThreeIssue.shape.pdfUrl,
+  }),
 });
 
 export const GazetteCoverageSchema = z.strictObject({

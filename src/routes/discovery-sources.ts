@@ -6,6 +6,7 @@ import { GEDS_OPENAPI_PATH } from '../geds/openapi';
 import type { CorpusAvailability } from '../corpora/types';
 import type { Env } from '../types';
 import { BILL_OPENAPI_PATH, readBillBrief } from './bill-trace';
+import { COMMITTEE_CORPUS_PATH } from './committee-corpus';
 import { COMMITTEE_OPENAPI_PATH, COMMITTEE_STUDY_BRIEF_PATH } from './committee-study';
 import { FUNDING_OPENAPI_PATH } from './funding';
 import { DEPARTMENTAL_OPENAPI_PATH } from './departmental-publications';
@@ -129,6 +130,16 @@ function committees({ env, accessReady }: DiscoveryContext) {
       query: r.language === 'fr' ? 'attente apprentis capacité' : 'apprentice waitlists' })));
 }
 
+function committeeCalls({ env, accessReady }: DiscoveryContext) {
+  return inspect(definition('committee-calls', 'House committee calls for briefs',
+    'Which House committees have asked for briefs, and when are they due?', COMMITTEE_OPENAPI_PATH),
+    env.COMMITTEE_CORPUS_PREVIEW === 'on', accessReady, () => editions(env.COMMITTEE_DB,
+      `SELECT session AS scope,language,max(strftime('%Y-%m-%dT%H:%M:%fZ',json_extract(metadata_json,'$.observedAt'))) AS observedAt
+       FROM cc_records WHERE kind='call' AND chamber='house' AND language IN ('en','fr')
+       GROUP BY session,language ORDER BY session,language`,
+      row => requestPath(`${COMMITTEE_CORPUS_PATH}/${row.scope}/calls`, { language: row.language })));
+}
+
 function parliament({ env, accessReady }: DiscoveryContext) {
   return inspect(definition('parliament', 'Parliamentary catalogues', 'Which bills, proceedings and recorded votes concern my file?', PARLIAMENT_OPENAPI_PATH),
     env.PARLIAMENT_CATALOGUE_PREVIEW === 'on', accessReady, () => editions(env.CIVIC_DB, `SELECT c.collection || '/' || c.session AS scope,
@@ -220,7 +231,8 @@ function changes({ env, accessReady }: DiscoveryContext, source: keyof typeof SO
 export function discoverSources(context: DiscoveryContext) {
   return Promise.all([
     ...FundingSource.options.map(source => funding(context, source)),
-    consultations(context), departmentalPublications(context), committees(context), parliament(context), writtenQuestions(context), directory(context),
+    consultations(context), departmentalPublications(context), committees(context), committeeCalls(context),
+    parliament(context), writtenQuestions(context), directory(context),
     hansard(context, 'house'), hansard(context, 'senate'), gazetteIssues(context), billTrace(context), freshwater(context),
     changes(context, 'gazette'), changes(context, 'house'), changes(context, 'senate'),
   ]);

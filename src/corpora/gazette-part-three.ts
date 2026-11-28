@@ -14,7 +14,7 @@ export const GazettePartThreeCitationQuery = z.strictObject({
   chapter: z.string().regex(/^[1-9][0-9]{0,15}$/u).transform(Number).pipe(chapter),
 });
 
-const GazettePartThreeEdition = z.strictObject({
+export const GazettePartThreeEdition = z.strictObject({
   title: z.string().trim().min(1).max(2000), citation: z.string().min(1).max(80), justiceUrl: officialUrl,
 });
 

@@ -1,14 +1,13 @@
 import { attributionFor } from '@chester-hill-solutions/corpus';
 import { z } from 'zod';
 import { AccessError } from '../access';
-import { GAZETTE_PART_THREE_INTERNAL_PATH, GazettePartThreeCitationQuery, GazettePartThreeLookup } from '../corpora/gazette-part-three';
+import { GAZETTE_PART_THREE_INTERNAL_PATH, GazettePartThreeLookup } from '../corpora/gazette-part-three';
 import { CANADA_GAZETTE } from '../corpora/policies';
 import { readJsonBody, RequestInputError } from '../http';
 import type { Env } from '../types';
+import { GAZETTE_PATHS, GazettePartThreeRequestSchema, GazettePartThreeResponseSchema } from './gazette-contract';
 
-const path = '/api/gazette/part-iii';
-const querySchema = GazettePartThreeCitationQuery.extend({ language: z.enum(['en', 'fr']) });
-type CitationQuery = z.output<typeof querySchema>;
+type CitationQuery = z.output<typeof GazettePartThreeRequestSchema>;
 
 async function lookup(binding: Fetcher, { statuteYear, chapter, language }: CitationQuery) {
   const url = new URL(GAZETTE_PART_THREE_INTERNAL_PATH, 'https://gazette.internal');
@@ -30,18 +29,18 @@ async function lookup(binding: Fetcher, { statuteYear, chapter, language }: Cita
   }
   const { issue, record } = data;
   const edition = record.editions[language];
-  return {
+  return GazettePartThreeResponseSchema.parse({
     item: { part: issue.part, statuteYear, chapter, language, title: edition.title, citation: edition.citation,
       citationUrl: edition.justiceUrl, source: CANADA_GAZETTE.publisher, redistribution: CANADA_GAZETTE.redistribution,
       attribution: attributionFor(CANADA_GAZETTE) },
     coverage: { scope: 'latest-verified-issue', volume: issue.volume, number: issue.number,
       nominalVolumeYear: issue.nominalVolumeYear, publicationDate: issue.publicationDate,
       gazetteIndexUrl: issue.indexUrls[language], gazettePdfUrl: issue.pdfUrl },
-  };
+  });
 }
 
 export function prepareGazettePartThree(url: URL) {
-  if (url.pathname !== path) return undefined;
+  if (url.pathname !== GAZETTE_PATHS.partThree) return undefined;
   return (env: Env) => {
     if (env.GAZETTE_PART_THREE_PREVIEW !== 'on') {
       throw new AccessError('UNSUPPORTED_COVERAGE', 'Gazette Part III preview is disabled on this deployment.', 501);
@@ -49,7 +48,7 @@ export function prepareGazettePartThree(url: URL) {
     if (url.search.length > 256 || url.searchParams.size !== 3) {
       throw new RequestInputError('Supply statuteYear, chapter and language once each.');
     }
-    const query = querySchema.safeParse(Object.fromEntries(url.searchParams));
+    const query = GazettePartThreeRequestSchema.safeParse(Object.fromEntries(url.searchParams));
     if (!query.success) throw new RequestInputError(`${query.error.issues[0]?.path.join('.') || 'query'} is invalid.`);
     const binding = env.GAZETTE_PART_THREE;
     if (!binding) throw new AccessError('RETRIEVAL_UNAVAILABLE', 'The Gazette Part III archive is unavailable.', 503);

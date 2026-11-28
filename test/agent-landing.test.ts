@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import worker from '../src/index';
+import { agentLandingResponse } from '../src/routes/agent-landing';
+import { deploymentCapabilities } from '../src/routes/capabilities';
 import homepage from '../services/home/worker';
 import apiGuides from '../services/api-guides/worker';
 import type { Env } from '../src/types';
@@ -26,19 +28,21 @@ const previews: { path: string; config: Env; bindings?: Env }[] = [
 
 describe('public agent landing page', () => {
   it.each([
-    ['/auth.md', 'Authorization: Bearer'],
-    ['/docs/agents.md', 'Streamable HTTP'],
-  ])('serves the advertised guide %s anonymously on both deployments', async (path, expected) => {
+    { path: '/auth.md', expected: ['Authorization: Bearer', '`0.1.0` deployment allows anonymous MCP tool discovery',
+      '`1.0.0-rc` deployment requires the key for every MCP request, including initialization and `tools/list`', 'civicsignal.retrieve'] },
+    { path: '/docs/agents.md', expected: ['Streamable HTTP', 'status `available`', 'Private staging archives',
+      '`cite_provision`', '`statute_changes`', '`statute_lookup`', '`brief_topic`', '`debate_citations`', 'retrievable debate coverage is unverified'] },
+  ])('serves the advertised guide $path anonymously on both deployments', async ({ path, expected }) => {
     const url = new URL(path, 'https://civicsignal.test');
-    for (const response of [await request(path), apiGuides.fetch(new Request(url))]) {
+    for (const response of [await request(path), await apiGuides.fetch(new Request(url))]) {
       expect(response.status).toBe(200);
       expect(response.headers.get('content-type')).toContain('text/markdown');
       const text = await response.text();
-      expect(text).toContain(expected);
+      for (const phrase of expected) expect(text).toContain(phrase);
       expect(text).toContain(new URL('/.well-known/civicsignal.json', url).href);
     }
-    expect(apiGuides.fetch(new Request(url, { method: 'POST' })).status).toBe(405);
-    expect(await apiGuides.fetch(new Request(url, { method: 'HEAD' })).text()).toBe('');
+    expect((await apiGuides.fetch(new Request(url, { method: 'POST' }))).status).toBe(405);
+    expect(await (await apiGuides.fetch(new Request(url, { method: 'HEAD' }))).text()).toBe('');
     const llms = await request('/llms.txt');
     expect(await llms.text()).toContain(url.href);
   });
@@ -53,9 +57,22 @@ describe('public agent landing page', () => {
     expect(html).toContain('Authorization: Bearer &lt;workspace API key&gt;');
     expect(html).toContain('<code>/mcp</code>');
     expect(html).toContain('curl "$CIVICSIGNAL_URL/.well-known/civicsignal.json"');
-    expect(html).not.toContain('Source previews');
+    expect(html).not.toContain('Available HTTP sources');
     expect(html).not.toContain('/openapi.json');
     expect(html).not.toContain('<script');
+  });
+
+  it('lists the available sources and MCP tools, including sources without an OpenAPI document', async () => {
+    const capabilities = await deploymentCapabilities({}, 'https://civicsignal.test');
+    const available = [{ id: 'statutes-canada', name: 'Federal statutes and regulations', status: 'available' as const,
+      question: 'What does a provision say?', editions: [{ scope: 'CA', language: 'en' as const, request: '/api/statutes' }] }];
+    const disabled = capabilities.sources.filter(source => source.id === 'parliament');
+    const html = await agentLandingResponse('example', { ...capabilities, sources: [...available, ...disabled],
+      mcp: { ...capabilities.mcp, tools: [{ name: 'cite_provision', description: 'Resolve a citation' }] } }).text();
+    expect(html).toContain('Available HTTP sources');
+    expect(html).toContain('<li>Federal statutes and regulations</li>');
+    expect(html).toContain('<code>cite_provision</code>');
+    expect(html).not.toContain('Parliamentary catalogues');
   });
 
   it.each([
@@ -93,7 +110,7 @@ describe('public agent landing page', () => {
     const enabled = await request('/', 'GET', { ...config, ...bindings });
     const html = await enabled.text();
     expect(html).not.toContain(`href="${path}"`);
-    expect(html).not.toContain('href="#previews"');
+    expect(html).not.toContain('href="#sources"');
     expect(html).toContain('href="#http-example"');
 
     const resource = await request(path);
@@ -105,6 +122,56 @@ describe('public agent landing page', () => {
     const response = await request('/', 'POST');
     expect(response.status).toBe(405);
     expect(await response.json()).toMatchObject({ code: 'METHOD_NOT_ALLOWED' });
+  });
+});
+
+describe('public discovery compatibility Worker', () => {
+  const origin = 'https://civicsignal.test';
+  const manifestPath = '/.well-known/civicsignal.json';
+  const legacy = { version: '0.1.0', product: 'CivicSignal', coverage: [{ corpusId: 'statutes-ontario' }],
+    endpoints: [{ path: '/api/statutes' }, { path: '/api/news', description: 'Unverified coverage claim' }],
+    mcp: { tools: [{ name: 'cite_provision' }, { name: 'debate_citations' }] } };
+
+  it('documents the deployed legacy interface without advertising unverified editions', async () => {
+    const fetch = vi.fn(async () => Response.json(legacy));
+    const env = { API: { fetch } as unknown as Fetcher };
+    const manifest = await apiGuides.fetch(new Request(origin + manifestPath + '?v=1', {
+      headers: { Authorization: 'Bearer example', Cookie: 'session=example' },
+    }), env);
+    expect(await manifest.json()).toMatchObject({ version: '0.1.0', coverage: [],
+      endpoints: [{ path: '/api/statutes' }, { path: '/api/news', description: 'Legacy news route.' }],
+      mcp: { tools: [{ name: 'cite_provision' }, { name: 'debate_citations' }] } });
+    const upstream = (fetch.mock.calls as unknown as [Request][])[0]?.[0];
+    expect(upstream?.url).toBe(origin + manifestPath);
+    expect(upstream?.headers.get('Authorization')).toBeNull();
+    expect(upstream?.headers.get('Cookie')).toBeNull();
+    const response = await apiGuides.fetch(new Request(origin + '/llms.txt'), env);
+    const text = await response.text();
+    expect(text).toContain('Legacy news route');
+    expect(text).toContain('Edition availability');
+    expect(text).not.toContain('/docs/licence-register.md');
+    expect(text).not.toContain('statute_changes');
+  });
+
+  it('keeps newer API discovery and edits only documentation routes', async () => {
+    const fetch = vi.fn(async (request: Request) => worker.fetch(request, {}, {
+      waitUntil() {}, passThroughOnException() {}, props: {},
+      get tracing(): never { throw new Error('Public discovery should not require tracing.'); },
+    }));
+    const env = { API: { fetch } as unknown as Fetcher };
+    for (const path of [manifestPath, '/llms.txt']) {
+      const direct = await request(path);
+      const routed = await apiGuides.fetch(new Request(origin + path), env);
+      expect(await routed.text()).toBe(await direct.text());
+      const head = await apiGuides.fetch(new Request(origin + path, { method: 'HEAD' }), env);
+      expect(head.status).toBe(200);
+      expect(await head.text()).toBe('');
+    }
+    const calls = fetch.mock.calls.length;
+    for (const path of ['/mcp', '/api/statutes', '/llms.txt.extra']) {
+      expect((await apiGuides.fetch(new Request(origin + path), env)).status).toBe(404);
+    }
+    expect(fetch).toHaveBeenCalledTimes(calls);
   });
 });
 
@@ -120,6 +187,8 @@ describe('dedicated CivicSignal homepage', () => {
     expect(html).toContain('Canadian policy research, with sources.');
     expect(html).toContain(`<code>${apiOrigin}/mcp</code>`);
     expect(html).toContain(`curl "${apiOrigin}/.well-known/civicsignal.json"`);
+    expect(html).toContain(`href="${apiOrigin}/docs/agents.md"`);
+    expect(html).toContain(`href="${apiOrigin}/auth.md"`);
     for (const path of ['/llms.txt', '/.well-known/civicsignal.json']) {
       expect(html).toContain(`href="${apiOrigin}${path}"`);
       for (const method of ['GET', 'HEAD']) {

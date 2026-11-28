@@ -62,11 +62,11 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
       capabilities: { tools: {} },
       maxToolInputElements: 128,
       instructions: 'Cited Canadian federal statute retrieval in English and French. ' +
-        'See /.well-known/civicsignal.json for additional HTTP sources, coverage dates and research questions. ' +
+        'Use tools/list to confirm available statute and regulation tools. See /.well-known/civicsignal.json for the HTTP source inventory, coverage dates and research questions. ' +
         'Riding, municipality, region, provincial and historical-version filtering are unsupported. ' +
-        'Use cite_provision for exact citations, statute_lookup for topics and statute_changes for observed source updates. ' +
+        'Use cite_provision for exact citations, statute_changes for observed corpus updates, statute_lookup for topic search and brief_topic for cited briefs. ' +
         'Tools are listed only when their published corpus and required backends are available. ' +
-        'Every retrieval tool requires a workspace API key with civicsignal.retrieve and consumes one unit on success. ' +
+        'Every MCP request requires a workspace API key with civicsignal.retrieve. Successful retrievals consume one unit. ' +
         'Initialization, discovery, notifications and retrieval failures consume no units. ' +
         'A lost usage acknowledgement can leave a committed unit and an uncertain usage error; retain the operation ID for reconciliation. ' +
         'Results are not an official version of the law; consult their source links.',

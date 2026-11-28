@@ -1,13 +1,15 @@
 import { securityHeaders } from '../security-headers';
+import { AGENT_GUIDE, AUTH_GUIDE } from './agent-guides';
 
 interface LandingOptions {
   apiOrigin?: string;
   discovery?: { instructions: string; capabilities: string };
-  sourcePreviews?: { path: string; label: string }[];
+  availableSources?: { path?: string; label: string }[];
+  mcpTools?: string[];
 }
 
-function renderLanding({ apiOrigin, discovery, sourcePreviews = [] }: LandingOptions): string {
-  const hasPreviews = sourcePreviews.length > 0;
+function renderLanding({ apiOrigin, discovery, availableSources = [], mcpTools = [] }: LandingOptions): string {
+  const hasSources = availableSources.length > 0;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -141,41 +143,42 @@ function renderLanding({ apiOrigin, discovery, sourcePreviews = [] }: LandingOpt
       <nav aria-label="On this page">
         <a href="#connect">Connect an agent</a>
         <a href="#http-example">HTTP example</a>
-        ${hasPreviews ? '<a href="#previews">Source previews</a>' : ''}
+        ${hasSources ? '<a href="#sources">Available HTTP sources</a>' : ''}
       </nav>
     </div>
   </header>
   <main class="shell layout" id="content">
     <section class="intro" aria-labelledby="page-title">
       <h1 id="page-title">Canadian policy research, with sources.</h1>
-      <p>See which sources this deployment can query, how current each edition is and what questions you can investigate.</p>
+      <p>Find the HTTP routes and MCP tools advertised on your deployment. Use the returned citations to verify the source and date of a record.</p>
       ${discovery ? `
       <nav class="actions" aria-label="Agent resources">
         <a class="action primary" href="${discovery.instructions}">Agent instructions</a>
         <a class="action secondary" href="${discovery.capabilities}">Live capabilities (JSON)</a>
+        <a class="action secondary" href="${apiOrigin ?? ''}${AGENT_GUIDE}">API and MCP guide</a>
       </nav>` : ''}
     </section>
 
     <section class="connect" aria-labelledby="connect">
       <h2 id="connect">Connect an agent</h2>
       <ol>
-        ${discovery ? '<li>Read live capabilities. Choose an available edition and follow its example request.</li>' : ''}
-        <li>Send <code>Authorization: Bearer &lt;workspace API key&gt;</code> with <code>civicsignal.retrieve</code>. Store the key in your agent’s secret store.</li>
-        <li>For MCP, connect to <code>${apiOrigin ?? ''}/mcp</code> using Streamable HTTP. Initialize the session, then discover tools with <code>tools/list</code>. The manifest lists the available statute tools.</li>
+        ${discovery ? '<li>Read live capabilities. Where editions are listed, choose one and follow its example request.</li>' : ''}
+        <li>Configure <code>Authorization: Bearer &lt;workspace API key&gt;</code> in your agent’s secret store. See the <a href="${apiOrigin ?? ''}${AUTH_GUIDE}">authentication guide</a> for key requirements.</li>
+        <li>For MCP, connect to <code>${apiOrigin ?? ''}/mcp</code> using Streamable HTTP. Initialize the session, then discover tools with <code>tools/list</code>.</li>
       </ol>
-      ${discovery ? '<p>Each successful retrieval costs one workspace unit. Reading instructions, checking capabilities, and listing MCP tools are free.</p>' : ''}
+      ${mcpTools.length ? `<p>Available MCP tools include ${mcpTools.map(name => `<code>${name}</code>`).join(', ')}.</p>` : ''}
     </section>
 
     <section class="example" aria-labelledby="http-example">
       <h2 id="http-example">Discover sources over HTTP</h2>
       <pre><code>curl "${apiOrigin ?? '$CIVICSIGNAL_URL'}/.well-known/civicsignal.json"</code></pre>
-      <p>Look under <code>sources</code> for editions and dates. The apprenticeship example under <code>researchQuestions</code> lists the requests you can run and any missing coverage.</p>
-    </section>${hasPreviews ? `
-    <section class="preview" aria-labelledby="previews">
-      <h2 id="previews">Source previews</h2>
-      <p>Preview API requests require a workspace key.</p>
-      <ul class="resource-list">
-        ${sourcePreviews.map(({ path, label }) => `<li><a href="${path}">${label} OpenAPI</a></li>`).join('\n        ')}
+      <p>Check <code>endpoints</code> and <code>mcp.tools</code> for the advertised interface. If the response includes <code>sources</code>, it also lists queryable editions and their dates.</p>
+    </section>${hasSources ? `
+    <section class="preview">
+      <h2 id="sources">Available HTTP sources</h2>
+      <p>Use live capabilities for edition-specific requests. Retrieval requires a workspace key.</p>
+      <ul class="resource-list" role="list">
+        ${availableSources.map(({ path, label }) => path ? `<li><a href="${path}">${label} OpenAPI</a></li>` : `<li>${label}</li>`).join('\n        ')}
       </ul>
     </section>` : ''}
   </main>
