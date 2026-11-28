@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "apiDeployment": "f742b9cf-2721-4278-895d-b48352a183fd",
+  "apiWorkerVersion": "983517c7-7ff7-48b9-a6bd-52746a431beb",
+  "apiWorkerTrafficPercentage": 100,
+  "previousApiWorkerVersion": "4c06fcd8-db2e-47b9-92ad-fc214522e73e",
+  "documentationWorkerVersion": "e79a79e9-b347-49ae-97bb-edf86732dd39",
+  "authDatabase": "civicsignal-api-auth",
+  "corpusSchema": {
+    "applied": [
+      "0006",
+      "0007",
+      "0008",
+      "0009"
+    ],
+    "existingTextMode": "d1"
+  },
+  "corpusBackup": {
+    "timeTravelBookmarkCaptured": true
+  },
+  "zeroTrafficOverride": {
+    "authenticatedCitationStatus": 503,
+    "code": "USAGE_UNAVAILABLE"
+  },
+  "phase": "public",
+  "origin": "https://api.civicsignal.chesterhillsolutions.ca",
+  "observedAt": "2026-11-28T18:09:03.405669+00:00",
+  "checks": {
+    "manifest": {
+      "status": 200,
+      "version": "1.0.0-rc"
+    },
+    "statutes": {
+      "asOf": "2026-10-15",
+      "revision": "0507465393c224c0491fc8c17c88340217acc656",
+      "parserVersion": "legacy",
+      "rowCount": 277857
+    },
+    "/api/news": {
+      "status": 404,
+      "code": "NOT_FOUND"
+    },
+    "/api/bills": {
+      "status": 404,
+      "code": "NOT_FOUND"
+    },
+    "/api/debates": {
+      "status": 404,
+      "code": "NOT_FOUND"
+    },
+    "api landing": {
+      "status": 200
+    },
+    "anonymous MCP": {
+      "status": 401,
+      "code": "KEY_REQUIRED"
+    },
+    "HTTP citation en": {
+      "status": 200
+    },
+    "HTTP citation fr": {
+      "status": 200
+    },
+    "changed expiry rejected": {
+      "status": 401,
+      "code": "KEY_INVALID"
+    },
+    "change feed": {
+      "status": 200
+    },
+    "semantic search": {
+      "status": 200,
+      "resultCount": 3
+    },
+    "authenticated MCP tools": {
+      "status": 200,
+      "names": [
+        "brief_topic",
+        "cite_provision",
+        "statute_changes",
+        "statute_lookup"
+      ]
+    },
+    "MCP citation": {
+      "status": 200
+    },
+    "/llms.txt": {
+      "status": 200
+    },
+    "/auth.md": {
+      "status": 200
+    },
+    "/docs/agents.md": {
+      "status": 200
+    }
+  }
+}

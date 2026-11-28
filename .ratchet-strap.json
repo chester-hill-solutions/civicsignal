@@ -648,7 +648,6 @@
       "src/index.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#2",
       "src/index.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#3",
       "src/index.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#4",
-      "src/index.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#5",
       "src/ingest/hansard.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#1",
       "src/ingest/hansard.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#2",
       "src/ingest/hansard.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#3",

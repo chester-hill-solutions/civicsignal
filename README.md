@@ -53,13 +53,13 @@ The local source patch is not a published upstream release.
 
 ## HTTP and MCP
 
-The CivicSignal homepage links to the public discovery manifest, agent instructions, and authentication guide. The public `0.1.0` manifest lists advertised HTTP routes and MCP tools. Check authenticated results for edition coverage and freshness. [Public homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Deployment and discovery guide](docs/AGENT-DISCOVERY.md#public-deployment)
+The CivicSignal homepage links to the public discovery manifest, agent instructions, and authentication guide. The manifest reports the deployed API version, HTTP sources, and available MCP tools. [Public homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Deployment and discovery guide](docs/AGENT-DISCOVERY.md#public-deployment)
 
-The `1.0.0-rc` Worker in this checkout includes a per-deployment source inventory. It reports queryable editions, dates, example requests and collection OpenAPI documents. Search live `sources[]` for an `available` edition before using a preview. [HTTP source inventory](docs/AGENT-DISCOVERY.md#http-source-inventory-in-the-release-candidate)
+The source inventory reports queryable editions, dates, example requests and collection OpenAPI documents. Search live `sources[]` for an `available` edition before using a preview. [HTTP source inventory](docs/AGENT-DISCOVERY.md#http-source-inventory)
 
 Scheduled source archives and the federal institution coverage report are private Cloudflare work. The discovery manifest describes the serving deployment. [Private archive inventory](docs/AGENT-DISCOVERY.md#private-scheduled-archives)
 
-### Release-candidate API contract
+### API contract
 
 Each retrieval requires `Authorization: Bearer <workspace API key>` with capability `civicsignal.retrieve`.
 A successful retrieval consumes one workspace unit. Validation and retrieval failures and MCP initialization, tool listing, and notifications consume zero units.
@@ -86,7 +86,7 @@ The only supported jurisdiction is `CA`. Use `/api/changes` for dated changes to
 The change feed accepts `after`, `limit` (1–100), `since`, `until`, and `change`.
 Its dates describe source revisions, not legal commencement dates.
 
-The release-candidate MCP server provides `cite_provision`, `statute_changes`, `statute_lookup`, and `brief_topic` when their corpus and backends are available. Use the workspace key to initialize the session and call `tools/list`. Parliamentary, Gazette, and departmental previews use HTTP. [MCP guide](docs/AGENT-DISCOVERY.md#mcp)
+The MCP server provides `cite_provision`, `statute_changes`, `statute_lookup`, and `brief_topic` when their corpus and backends are available. Use the workspace key to initialize the session and call `tools/list`. Parliamentary, Gazette, and departmental previews use HTTP. [MCP guide](docs/AGENT-DISCOVERY.md#mcp)
 
 BYOK chat also requires `X-CivicSignal-BYOK-Provider` and `X-CivicSignal-BYOK-Key`.
 Supported providers are Anthropic, OpenAI, Google, and OpenCode Zen (`opencode-zen`).

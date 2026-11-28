@@ -28,10 +28,10 @@ const previews: { path: string; config: Env; bindings?: Env }[] = [
 
 describe('public agent landing page', () => {
   it.each([
-    { path: '/auth.md', expected: ['Authorization: Bearer', '`0.1.0` deployment allows anonymous MCP tool discovery',
-      '`1.0.0-rc` deployment requires the key for every MCP request, including initialization and `tools/list`', 'civicsignal.retrieve'] },
+    { path: '/auth.md', expected: ['Authorization: Bearer', 'Every MCP request also requires the key',
+      'initialization and `tools/list`', 'civicsignal.retrieve', 'unknown, expired, or revoked keys'] },
     { path: '/docs/agents.md', expected: ['Streamable HTTP', 'status `available`', 'Private staging archives',
-      '`cite_provision`', '`statute_changes`', '`statute_lookup`', '`brief_topic`', '`debate_citations`', 'retrievable debate coverage is unverified'] },
+      '`cite_provision`', '`statute_changes`', '`statute_lookup`', '`brief_topic`'] },
   ])('serves the advertised guide $path anonymously on both deployments', async ({ path, expected }) => {
     const url = new URL(path, 'https://civicsignal.test');
     for (const response of [await request(path), await apiGuides.fetch(new Request(url))]) {
@@ -125,35 +125,33 @@ describe('public agent landing page', () => {
   });
 });
 
-describe('public discovery compatibility Worker', () => {
+describe('public documentation Worker', () => {
   const origin = 'https://civicsignal.test';
   const manifestPath = '/.well-known/civicsignal.json';
-  const legacy = { version: '0.1.0', product: 'CivicSignal', coverage: [{ corpusId: 'statutes-ontario' }],
-    endpoints: [{ path: '/api/statutes' }, { path: '/api/news', description: 'Unverified coverage claim' }],
-    mcp: { tools: [{ name: 'cite_provision' }, { name: 'debate_citations' }] } };
 
-  it('documents the deployed legacy interface without advertising unverified editions', async () => {
-    const fetch = vi.fn(async () => Response.json(legacy));
+  it.each([manifestPath, '/llms.txt'])('forwards only the canonical public request for %s', async (path) => {
+    const fetch = vi.fn(async (_request: Request) => new Response('Test response', {
+      status: 429, headers: { ETag: '"test"', 'Retry-After': '60' },
+    }));
     const env = { API: { fetch } as unknown as Fetcher };
-    const manifest = await apiGuides.fetch(new Request(origin + manifestPath + '?v=1', {
-      headers: { Authorization: 'Bearer example', Cookie: 'session=example' },
-    }), env);
-    expect(await manifest.json()).toMatchObject({ version: '0.1.0', coverage: [],
-      endpoints: [{ path: '/api/statutes' }, { path: '/api/news', description: 'Legacy news route.' }],
-      mcp: { tools: [{ name: 'cite_provision' }, { name: 'debate_citations' }] } });
-    const upstream = (fetch.mock.calls as unknown as [Request][])[0]?.[0];
-    expect(upstream?.url).toBe(origin + manifestPath);
-    expect(upstream?.headers.get('Authorization')).toBeNull();
-    expect(upstream?.headers.get('Cookie')).toBeNull();
-    const response = await apiGuides.fetch(new Request(origin + '/llms.txt'), env);
-    const text = await response.text();
-    expect(text).toContain('Legacy news route');
-    expect(text).toContain('Edition availability');
-    expect(text).not.toContain('/docs/licence-register.md');
-    expect(text).not.toContain('statute_changes');
+    for (const method of ['GET', 'HEAD']) {
+      const response = await apiGuides.fetch(new Request(origin + path + '?session=example', {
+        method, headers: { Origin: 'https://client.example', Authorization: 'Bearer example', Cookie: 'session=example' },
+      }), env);
+      expect(response.status).toBe(429);
+      expect(response.headers.get('ETag')).toBe('"test"');
+      expect(response.headers.get('Retry-After')).toBe('60');
+      expect(await response.text()).toBe(method === 'HEAD' ? '' : 'Test response');
+      const upstream = fetch.mock.lastCall?.[0];
+      expect(upstream?.url).toBe(origin + path);
+      expect(upstream?.method).toBe('GET');
+      expect(upstream?.headers.get('Origin')).toBe('https://client.example');
+      expect(upstream?.headers.get('Authorization')).toBeNull();
+      expect(upstream?.headers.get('Cookie')).toBeNull();
+    }
   });
 
-  it('keeps newer API discovery and edits only documentation routes', async () => {
+  it('serves the API discovery documents and handles only documentation routes', async () => {
     const fetch = vi.fn(async (request: Request) => worker.fetch(request, {}, {
       waitUntil() {}, passThroughOnException() {}, props: {},
       get tracing(): never { throw new Error('Public discovery should not require tracing.'); },
@@ -168,6 +166,9 @@ describe('public discovery compatibility Worker', () => {
       expect(await head.text()).toBe('');
     }
     const calls = fetch.mock.calls.length;
+    const post = await apiGuides.fetch(new Request(origin + manifestPath, { method: 'POST' }), env);
+    expect(post.status).toBe(405);
+    expect(post.headers.get('Allow')).toBe('GET, HEAD');
     for (const path of ['/mcp', '/api/statutes', '/llms.txt.extra']) {
       expect((await apiGuides.fetch(new Request(origin + path), env)).status).toBe(404);
     }

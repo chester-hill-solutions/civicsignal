@@ -4,6 +4,7 @@ import type { MeteredCustomer } from '@chester-hill-solutions/api-billing';
 import { drizzle } from 'drizzle-orm/d1';
 import { eq } from 'drizzle-orm';
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { isExpiredTemporaryKey } from './temporary-keys';
 import type { Env } from './types';
 
 export const RETRIEVE_CAPABILITY = asCapabilityId('civicsignal.retrieve');
@@ -35,6 +36,7 @@ export async function authenticateRequest(env: Env, request: Request): Promise<R
   if (!authorization) throw new AccessError('KEY_REQUIRED', 'A Bearer API key is required.', 401);
   const secret = /^Bearer\s+(\S+)$/i.exec(authorization)?.[1];
   if (!secret) throw new AccessError('KEY_INVALID', 'The authorization header is invalid.', 401);
+  if (isExpiredTemporaryKey(secret)) throw new AccessError('KEY_INVALID', 'The temporary key has expired or is invalid.', 401);
   if (secret.startsWith('pk_')) {
     throw new AccessError('WRONG_KEY_KIND', 'A public browser key cannot authorize this route.', 403);
   }

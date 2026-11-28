@@ -1,6 +1,5 @@
 export interface Env {
   /** Legacy KV binding retained only for export and rollback. */
-  API_KEYS?: KVNamespace;
   /** Preserve this namespace and customer:<workspace id> counter identity. */
   API_KEY_USAGE?: DurableObjectNamespace;
   FREE_MONTHLY_ALLOWANCE?: string;

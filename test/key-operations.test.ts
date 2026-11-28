@@ -1,9 +1,31 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { authenticateRequest } from '../src/access';
 import { prepareKeyRevocation, prepareWorkspaceKey } from '../src/key-operations';
 import { testD1 } from './helpers/d1';
 
 describe('reviewable CHS key operations', () => {
+  it('rejects a modified expiry and stops accepting a temporary key at its deadline', async () => {
+    const fixture = testD1();
+    try {
+      fixture.sqlite.exec("INSERT INTO workspace(id) VALUES('temporary'); INSERT INTO civic_workspace_billing(workspace_id,plan,fuse_limit) VALUES('temporary','free',12)");
+      const expiry = Date.now() + 60_000;
+      const key = prepareWorkspaceKey('temporary', 'Temporary key', expiry);
+      fixture.sqlite.exec(key.sql);
+      const authenticate = (raw: string) => authenticateRequest({ AUTH_DB: fixture.db }, new Request('https://example.test', {
+        headers: { Authorization: `Bearer ${raw}` },
+      }));
+      expect((await authenticate(key.rawKey)).customer.fuseLimit).toBe(12);
+      await expect(authenticate(key.rawKey.replace(String(expiry), String(expiry + 60_000))))
+        .rejects.toMatchObject({ status: 401, code: 'KEY_INVALID' });
+      vi.spyOn(Date, 'now').mockReturnValue(expiry);
+      await expect(authenticate(key.rawKey)).rejects.toMatchObject({ status: 401, code: 'KEY_INVALID' });
+      expect(() => prepareWorkspaceKey('temporary', 'Expired key', expiry)).toThrow('future date');
+    } finally {
+      vi.restoreAllMocks();
+      fixture.close();
+    }
+  });
+
   it('issues and rotates keys without resetting the workspace or accepting revoked secrets', async () => {
     const fixture = testD1();
     try {

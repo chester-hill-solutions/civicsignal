@@ -14,17 +14,15 @@
     "CORPUS_TEXT_MODE": "d1",
     "PUBLIC_API_BASE_URL": "https://api.civicsignal.chesterhillsolutions.ca"
   },
-  "kv_namespaces": [
-    { "binding": "CIVIC_CACHE", "id": "45d4754592494e87aa7e2a62e42abbaa" },
-    { "binding": "API_KEYS", "id": "2d0152b0958c48fab4a98b3046e0c08e" }
-  ],
+  "kv_namespaces": [{ "binding": "CIVIC_CACHE", "id": "45d4754592494e87aa7e2a62e42abbaa" }],
   "d1_databases": [
     {
       "binding": "CIVIC_DB",
       "database_name": "civicsignal",
       "database_id": "8056b1a0-f858-4f89-a332-91f7f350eb7b",
       "migrations_dir": "migrations"
-    }
+    },
+    { "binding": "AUTH_DB", "database_name": "civicsignal-api-auth", "database_id": "e86875e3-77cb-473f-b4a1-8d37c77edafd" }
   ],
   "r2_buckets": [{ "binding": "CORPORA", "bucket_name": "civicsignal-corpus" }],
   "durable_objects": {

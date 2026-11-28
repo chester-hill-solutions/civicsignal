@@ -1719,8 +1719,10 @@ describe('HTTP and MCP access and metering', () => {
     expect(response.status).toBe(200);
     expect(await response.text()).toContain('A verified test provision.');
     expect(await fixture.count()).toBe(1);
-    for (const path of ['/api/news?topic=leave', '/api/debates?topic=leave', '/api/statutes?topic=leave&jurisdiction=ON',
-      '/api/brief?topic=leave&since=2020-01-01']) {
+    for (const path of ['/api/news?topic=leave', '/api/bills?topic=leave', '/api/debates?topic=leave']) {
+      expect((await fixture.send(path)).status).toBe(404);
+    }
+    for (const path of ['/api/statutes?topic=leave&jurisdiction=ON', '/api/brief?topic=leave&since=2020-01-01']) {
       expect((await fixture.send(path)).status).toBe(501);
     }
     expect((await fixture.send('/api/statutes?topic=leave&limit=NaN')).status).toBe(400);

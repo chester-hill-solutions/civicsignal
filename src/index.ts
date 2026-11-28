@@ -2,7 +2,8 @@ import { authenticateRequest, AccessError } from './access';
 import { runBillableChat, runBillableRetrieval, BillableDenied } from './metering';
 import { billableDenialResponse } from '@chester-hill-solutions/api-billing';
 import { buildBrief, type BriefRequest } from './routes/brief';
-import { CORPUSES_BY_ID, assertV1StatuteQuery, loadD1CorpusPublication, UnsupportedCoverageError, type D1CorpusPublication } from './corpora/registry';
+import { assertV1StatuteQuery, loadD1CorpusPublication, UnsupportedCoverageError, type D1CorpusPublication } from './corpora/registry';
+import { statutesCorpus } from './corpora/adapters';
 import { emitCorpusItem, parseCitation } from '@chester-hill-solutions/corpus';
 import { policyFor } from './corpora/policies';
 import { capabilitiesResponse, deploymentCapabilities, llmsTxt } from './routes/capabilities';
@@ -51,12 +52,6 @@ import { prepareGeds } from './routes/geds';
 import { buildGedsOpenApi, GEDS_OPENAPI_PATH } from './geds/openapi';
 
 export { ApiKeyUsageDO } from '@chester-hill-solutions/api-billing/durable-object';
-
-const CORPUS_ROUTES: Record<string, string> = {
-  '/api/statutes': 'statutes-canada',
-  '/api/debates': 'hansard-federal',
-  '/api/bills': 'bills-canada',
-};
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
@@ -153,7 +148,7 @@ function requireMethod(request: Request, expected: string): void {
 }
 
 function isRetrievalPath(path: string): boolean {
-  return ['/api/brief', '/api/news', '/api/changes'].includes(path) || Object.hasOwn(CORPUS_ROUTES, path);
+  return ['/api/statutes', '/api/brief', '/api/changes'].includes(path);
 }
 
 function matchPreview(url: URL): ((env: Env) => () => Promise<unknown>) | undefined {
@@ -292,21 +287,16 @@ async function buildServingBrief(query: BriefRequest, context: CorpusContext, en
 
 async function runQuery(pathname: string, query: CorpusQuery, env: Env, onRetrieval?: (observation: RetrievalObservation) => void, fresh = false): Promise<unknown> {
   if (pathname === '/api/brief') return briefFor(query, env, onRetrieval, fresh);
-  if (pathname === '/api/news') {
-    throw new UnsupportedCoverageError('News retrieval is unavailable in v1.');
-  }
-  const corpus = CORPUSES_BY_ID.get(CORPUS_ROUTES[pathname]!);
-  if (!corpus) throw new AccessError('UNSUPPORTED_COVERAGE', 'The requested corpus is unavailable.', 501);
   assertV1StatuteQuery(query);
-  if (!corpus.supports(query)) throw new RequestInputError('Supply a topic, keywords or an exact act and section.');
+  if (!statutesCorpus.supports(query)) throw new RequestInputError('Supply a topic, keywords or an exact act and section.');
   const publication = await loadD1CorpusPublication(env.CIVIC_DB);
   return readPublishedStatutes(env, publication, async () => {
     const context = corpusContext(env, publication, onRetrieval, fresh);
     if (!query.act && (!context.vector || !context.embedQuery)) {
       throw new AccessError('RETRIEVAL_UNAVAILABLE', 'Semantic retrieval is unavailable.', 503);
     }
-    const raw = await corpus.retrieve(query, context);
-    const policy = policyFor(corpus.id);
+    const raw = await statutesCorpus.retrieve(query, context);
+    const policy = policyFor(statutesCorpus.id);
     return { items: policy ? raw.map((item) => emitCorpusItem(policy, item)) : [], attribution: policy?.attribution ?? '' };
   });
 }

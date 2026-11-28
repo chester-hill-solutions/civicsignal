@@ -4,17 +4,17 @@ Give an agent the API base URL and configure its workspace API key as a secret. 
 
 ## Public deployment
 
-The public API serves version `0.1.0`. Its manifest lists the advertised HTTP routes and MCP tools. Read `coverageNote` for the verification boundary. Edition availability, language coverage, and freshness require authenticated retrieval. On November 28, 2026, anonymous checks verified the homepage, discovery documents, and both Markdown guides. The manifest’s MCP tool names matched the live `tools/list`, and an anonymous statute lookup returned `401 KEY_REQUIRED`. [Homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Agent instructions](https://api.civicsignal.chesterhillsolutions.ca/llms.txt) · [Agent guide](https://api.civicsignal.chesterhillsolutions.ca/docs/agents.md) · [Authentication guide](https://api.civicsignal.chesterhillsolutions.ca/auth.md)
+CivicSignal’s API and MCP contract is `1.0.0-rc`. The live manifest reports the serving deployment’s version, HTTP sources, and available MCP tool names. Use a workspace key to list MCP tools and query data. [Homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Agent instructions](https://api.civicsignal.chesterhillsolutions.ca/llms.txt) · [Agent guide](https://api.civicsignal.chesterhillsolutions.ca/docs/agents.md) · [Authentication guide](https://api.civicsignal.chesterhillsolutions.ca/auth.md)
 
-The public documentation Worker adapts the legacy manifest and agent instructions and uses the serving API’s discovery documents on newer versions. The collection OpenAPI documents below describe the release candidate. [Documentation Worker](../services/api-guides/wrangler.jsonc) · [Public verification receipt](evidence/2026-11-28/public-discovery-cloudflare.json)
+The public documentation Worker serves the Markdown guides and forwards the serving API’s discovery documents. The November 28 cutover verified bilingual citations, semantic statute search, the statute change feed, and MCP retrieval against the served October 15 snapshot. [Documentation Worker](../services/api-guides/wrangler.jsonc) · [Cutover verification](evidence/2026-11-28/public-api-hard-cut.json) · [Previous deployment](evidence/2026-11-28/public-discovery-cloudflare.json)
 
-## HTTP source inventory in the release candidate
+## HTTP source inventory
 
 The `1.0.0-rc` Worker checks its configuration and serving data and reports each discoverable source in `sources[]`. Read `/.well-known/civicsignal.json` for the machine-readable contract or `/llms.txt` for the same sources and research questions in plain text. Use the `request` from an available edition on the same API origin. OpenAPI documents are anonymous and describe the collection contract, including operations that depend on preview configuration or serving data.
 
 | Source | What the authenticated preview can retrieve | Reference |
 | --- | --- | --- |
-| Federal statutes and regulations | Exact provisions, observed corpus changes, topic search and statute briefs. Semantic search and BYOK chat depend on the configured backends. | [Candidate API routes](../README.md#release-candidate-api-contract) |
+| Federal statutes and regulations | Exact provisions, observed corpus changes, topic search and statute briefs. Semantic search and BYOK chat depend on the configured backends. | [API routes](../README.md#api-contract) |
 | House and Senate Hansard | Search and exact lookup of cited excerpts by chamber and language. | [Hansard API](HANSARD-API.md) |
 | Canada Gazette | Part I and II regular and extra issue metadata search and lookup. The separately configured Part III citation preview looks up a statute year and chapter in the latest verified issue. | [Gazette API](GAZETTE-API.md#http-contract) · [Part III citation preview](GAZETTE-API.md#part-iii-citation-preview) |
 | Gazette and Hansard change feeds | Observed additions, corrections and removals in Parts I and II and both chambers’ debates. | [Source change feeds](SOURCE-CHANGE-FEEDS.md) |
@@ -48,7 +48,7 @@ An edition carries a scope such as a parliamentary session, Gazette part or cata
 | `latestRecordDate` | Newest dated record in the edition, such as a Hansard sitting or the date a written question was asked. |
 | `revision` | Stored revision for the edition, when available. |
 
-A missing date means the deployment lacks that timestamp. Use a collection’s coverage operation where available to inspect unresolved editions, missing attachments or metadata-only records. Retrieval on the release candidate requires `civicsignal.retrieve`. Its top-level `coverage` field describes the statute service. A successful empty search can occur within an available edition.
+A missing date means the deployment lacks that timestamp. Use a collection’s coverage operation where available to inspect unresolved editions, missing attachments or metadata-only records. Retrieval requires `civicsignal.retrieve`. The top-level `coverage` field describes the statute service. A successful empty search can occur within an available edition.
 
 ```sh
 curl -fsS "$CIVICSIGNAL_URL/.well-known/civicsignal.json" |
@@ -57,11 +57,9 @@ curl -fsS "$CIVICSIGNAL_URL/.well-known/civicsignal.json" |
 
 ## MCP
 
-Use Streamable HTTP at `/mcp`. Configure the workspace key on the client, initialize the connection, then use `tools/list` for the callable names and input schemas. On the release candidate, initialization, listing and notifications require authentication and consume zero units. A successful retrieval tool call consumes one unit.
+Use Streamable HTTP at `/mcp`. Configure the workspace key on the client, initialize the connection, then use `tools/list` for the callable names and input schemas. Initialization, listing and notifications require authentication and consume zero units. A successful retrieval tool call consumes one unit.
 
-The public `0.1.0` server listed `brief_topic`, `statute_lookup`, `cite_provision`, and `debate_citations` on November 28. Listing confirmed the tool interface. Check authenticated results for source coverage.
-
-The release candidate’s MCP tools focus on federal statutes and regulations. Parliamentary, Gazette and departmental preview retrieval uses HTTP.
+MCP tools cover federal statutes and regulations. Parliamentary, Gazette and departmental preview retrieval uses HTTP.
 
 | Tool | Returns |
 | --- | --- |
