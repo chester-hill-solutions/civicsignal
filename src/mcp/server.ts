@@ -7,6 +7,7 @@ import { RequestInputError } from '../http';
 import { BillableDenied } from '../metering';
 import { AccessError } from '../access';
 import { citeProvision } from './cite';
+import { MCP_TOOL_DESCRIPTIONS } from './tool-descriptions';
 import type { CorpusContext } from '../corpora/types';
 import type { Env } from '../types';
 import { observeRetrievalContext, type RetrievalObservation } from '../corpora/retrieval-observation';
@@ -64,7 +65,8 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
       instructions: 'Cited Canadian federal statute retrieval in English and French. ' +
         'Use tools/list to confirm available statute and regulation tools. See /.well-known/civicsignal.json for the HTTP source inventory, coverage dates and research questions. ' +
         'Riding, municipality, region, provincial and historical-version filtering are unsupported. ' +
-        'Use cite_provision for exact citations, statute_changes for observed corpus updates, statute_lookup for topic search and brief_topic for cited briefs. ' +
+        'Use statute_lookup or brief_topic to identify relevant instruments and sections. Topic results can rank transitional provisions highly when a question uses a former instrument title. Refine with the current title when needed. ' +
+        'Before relying on a provision, use cite_provision with its full official instrument title and section label. Check the returned status and official source URL. Use statute_changes for observed corpus updates. ' +
         'Tools are listed only when their published corpus and required backends are available. ' +
         'Every MCP request requires a workspace API key with civicsignal.retrieve. Successful retrievals consume one unit. ' +
         'Initialization, discovery, notifications and retrieval failures consume no units. ' +
@@ -75,7 +77,7 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
     if (semantic) {
       server.registerTool('brief_topic', {
         title: 'Brief a federal statute topic',
-        description: 'Retrieve cited federal statute provisions. Coverage explicitly identifies unsupported news, debate, bills, tone and geography.',
+        description: MCP_TOOL_DESCRIPTIONS.brief_topic,
         inputSchema: z.object({ topic, keywords, language,
           jurisdiction: z.literal('CA').optional(),
           limit: z.number().int().min(1).max(100).optional(),
@@ -88,7 +90,7 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
 
       server.registerTool('statute_lookup', {
         title: 'Search federal statutes and regulations',
-        description: 'Search the current Canadian federal corpus by topic and optional keywords. Returns accepted matches and official source citations. Provincial and historical law are unavailable.',
+        description: MCP_TOOL_DESCRIPTIONS.statute_lookup,
         inputSchema: z.object({ topic, keywords, language,
           jurisdiction: z.literal('CA').optional(),
           limit: z.number().int().min(1).max(50).optional(),
@@ -104,7 +106,7 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
     if (populated) {
       server.registerTool('cite_provision', {
         title: 'Resolve an exact federal statute citation',
-        description: 'Resolve a provision by instrument title and section label, including repealed provisions. Prefer this tool whenever a question names a section. Results state status and link to the official source.',
+        description: MCP_TOOL_DESCRIPTIONS.cite_provision,
         inputSchema: z.object({
           act: z.string().trim().min(2).max(200), section: z.string().trim().min(1).max(60), language,
           limit: z.number().int().min(1).max(20).optional(),
@@ -117,7 +119,7 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
 
       server.registerTool('statute_changes', {
         title: 'Read observed federal statute changes',
-        description: 'Read corpus additions, changes and removals in ascending ingestion event order. Use nextAfter as the next after cursor. Returns citation and provenance metadata without full text. Source revision dates do not establish when a legal change took effect.',
+        description: MCP_TOOL_DESCRIPTIONS.statute_changes,
         inputSchema: z.object({
           after: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
           limit: z.number().int().min(1).max(100).optional(),

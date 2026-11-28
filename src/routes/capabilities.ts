@@ -7,6 +7,7 @@ import type { Env } from '../types';
 import { discoveryContext, discoverSources, statuteSource, type DiscoverySource } from './discovery-sources';
 import { apprenticeshipQuestions, type ResearchQuestion } from './discovery-questions';
 import { AGENT_GUIDE, AUTH_GUIDE } from './agent-guides';
+import { MCP_TOOL_DESCRIPTIONS } from '../mcp/tool-descriptions';
 
 export interface Capabilities {
   sources: DiscoverySource[];
@@ -53,13 +54,13 @@ function buildCapabilities(env: Env, origin: string, availability: CorpusAvailab
     endpoints.push({ path: '/api/statutes', description: semantic ? 'Look up a federal provision or search by topic.' : 'Look up an exact federal act and section.' });
     endpoints.push({ path: '/api/brief', description: 'Federal statute brief with explicit unavailable and excluded coverage. Exact citations are resolved structurally.' });
     endpoints.push({ path: '/api/changes', description: 'Bounded, paginated metadata for observed statute corpus changes; no full text.' });
-    tools.push({ name: 'cite_provision', description: 'Resolve a federal statute provision exactly, including repealed provisions.' });
-    tools.push({ name: 'statute_changes', description: 'Read observed federal statute corpus changes, with source citations and provenance.' });
+    tools.push({ name: 'cite_provision', description: MCP_TOOL_DESCRIPTIONS.cite_provision });
+    tools.push({ name: 'statute_changes', description: MCP_TOOL_DESCRIPTIONS.statute_changes });
   }
   if (semantic) {
     endpoints.push({ path: '/api/chat', description: 'Cited federal statute chat using the caller\'s generation key. Retrieval uses the CivicSignal key.' });
-    tools.push({ name: 'brief_topic', description: 'Build a cited federal statute brief.' });
-    tools.push({ name: 'statute_lookup', description: 'Search the current federal statute corpus in English or French.' });
+    tools.push({ name: 'brief_topic', description: MCP_TOOL_DESCRIPTIONS.brief_topic });
+    tools.push({ name: 'statute_lookup', description: MCP_TOOL_DESCRIPTIONS.statute_lookup });
   }
   if (populated && env.VECTORIZE) {
     endpoints.push({ path: '/api/match', description: 'Nearest vector matches using the published 768-dimension encoder contract; matches do not assert answerability.' });

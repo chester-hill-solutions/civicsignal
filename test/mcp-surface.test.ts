@@ -8,7 +8,8 @@ import { BillableDenied } from '../src/metering';
 
 interface RpcBody {
   result?: {
-    tools?: { name: string }[];
+    tools?: { name: string; description: string }[];
+    instructions?: string;
     isError?: boolean;
     structuredContent?: { result: { items?: Record<string, unknown>[] } };
   };
@@ -53,7 +54,10 @@ function fixture(populated = true, semantic = false) {
 describe('MCP v1 discovery and retrieval boundary', () => {
   it('keeps initialization, discovery and notifications outside the billable callback', async () => {
     const { rpc, runRetrieval, billed } = fixture();
-    expect((await rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test', version: '1' } })).status).toBe(200);
+    const initialized = await rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
+    expect(initialized.status).toBe(200);
+    expect(initialized.body?.result?.instructions).toContain('Topic results can rank transitional provisions highly');
+    expect(initialized.body?.result?.instructions).toContain('use cite_provision with its full official instrument title and section label');
     expect((await rpc('notifications/initialized', undefined, true)).status).toBe(202);
     const tools = await rpc('tools/list');
     expect(tools.status).toBe(200);
@@ -64,7 +68,11 @@ describe('MCP v1 discovery and retrieval boundary', () => {
 
   it('lists semantic tools only when the required backend and populated corpus exist', async () => {
     const ready = fixture(true, true);
-    expect((await ready.rpc('tools/list')).body?.result?.tools?.map((tool) => tool.name)).toEqual(['brief_topic', 'statute_lookup', 'cite_provision', 'statute_changes']);
+    const tools = (await ready.rpc('tools/list')).body?.result?.tools;
+    expect(tools?.map((tool) => tool.name)).toEqual(['brief_topic', 'statute_lookup', 'cite_provision', 'statute_changes']);
+    expect(tools?.find((tool) => tool.name === 'brief_topic')?.description).toContain('cite_provision');
+    expect(tools?.find((tool) => tool.name === 'statute_lookup')?.description).toContain('current instrument title');
+    expect(tools?.find((tool) => tool.name === 'cite_provision')?.description).toContain('full official instrument title');
     const empty = fixture(false, true);
     expect((await empty.rpc('tools/list')).body?.result?.tools).toEqual([]);
   });
