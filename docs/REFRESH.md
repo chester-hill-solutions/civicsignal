@@ -381,6 +381,32 @@ The November 26 consultation notices qualification published 144 current languag
 
 The November 26 written-questions qualification completed in 24 minutes 37 seconds. Cloudflare rechecked all 3,476 listed editions and verified 16,109 referenced originals. The four existing coverage gaps remained visible. The authenticated Worker case passed. An independent R2 restore verified the serving database, migrations and matching source digest before the Mac weekly step retired. [Qualification evidence](evidence/2026-11-26/written-questions-cloudflare.json)
 
+## Cloudflare public publication archives
+
+`civicsignal-stage-publications` owns the Sunday 17:00 UTC staging refresh. Its private Containers discover editions through official sources and fetch them without publisher accounts or keys. Each collection has its own Workflow instance and archive prefix in `civicsignal-stage-weekly`.
+
+| Collection | Recurring acquisition and verification |
+| --- | --- |
+| `justice-annual-statutes` | Reconcile the latest year on both Justice Laws indexes. Archive the contents and full-text HTML of up to 48 chapters in each language. Check the chapter, available bill and assent facts, and exact-byte replay. |
+| `charter-statements` | Reconcile the two Justice Canada catalogues for 45-1. Verify bill and edition identity for every linked English and French statement. Retain the publisher's potential-effects flags and visible tabling evidence. |
+| `pbo-publications` | Read all pages of the current fiscal-year catalogue from the public endpoint used on the official PBO publications page. Archive the catalogue and bounded main PDFs, with explicit document gaps. |
+| `oag-reports` | Read both current Auditor General catalogues and archive up to 40 latest-year report pages per language. Earlier report entries retain catalogue metadata. Linked component pages and PDFs are separate coverage. |
+| `finance-fiscal-releases` | Reconcile the budget and fiscal-update catalogues. Verify the latest bilingual releases' linked landing and contents HTML and all declared current PDFs. Earlier releases retain catalogue metadata and official links. |
+| `library-hillnotes` | Reconcile both RSS feeds with the complete bilingual publisher catalogues. Archive current feed article HTML and verify explicit reciprocal translation links. Earlier articles retain publisher metadata. |
+| `orders-in-council` | Search the official bilingual date-made register through its anonymous public form. Reconcile all result pages and archive their bounded public attachments. An explicitly empty bilingual search is a valid outcome. |
+| `treasury-estimates` | Reconcile the latest fiscal year listed on both Main Estimates indexes and its published Supplementary editions. Archive the official bilingual HTML and edition-linked organization summary CSVs. Spring overlap with the ending year's Supplementary editions is separate coverage. |
+| `public-accounts` | Discover the latest bilingual Receiver General release. Archive the three volume indexes, available primary PDFs and Volume III supplementary indexes. Retain publisher-listed historical years as metadata. |
+
+Read `weekly/publication-<collection>/latest-attempt.json` for the latest dated outcome and `latest-complete.json` for the last verified workspace. The occurrence receipt links the content-addressed report and workspace. Failed acquisition or verification preserves the previous complete pointer. A decline in the same period's catalogue size or in its PBO PDF or OAG report-page coverage requires review before the reduced result can replace that pointer.
+
+For first installation, generate the private bootstrap with `python3 -B scripts/bootstrap-weekly-empty.py publication-<collection> <new-output-dir>`. Upload and verify the chunk and manifest bytes before writing the bootstrap reference. Workflow parameters are `collection` and `scheduledTime` in epoch milliseconds. The instance ID is `publication-<collection>-<scheduledTime>`.
+
+The Orders in Council search uses the occurrence's UTC date as its cutoff. It normally checks 14 days and can extend to 21 days after one missed week to preserve seven days of overlap. The verifier protects previously archived orders that still fall within the new window. For a longer gap, run dated catch-up occurrences with cutoff dates no more than 14 days apart before resuming the current schedule. The publisher generally posts public orders on the third working day after approval. [Privy Council Office publication terms](https://orders-in-council.canada.ca/index.php?lang=en)
+
+After an independent R2 restore, run `python3 -B services/publications/run.py --collection <collection> --verify-archive <restored-root>/archive/latest.json`. Compare the manifest digest, record and source counts, and verifier receipt against the dated report. These are private source archives. Public citation retrieval and covered output fields follow [D-08](PLAN.md#decisions-still-required).
+
+The November 28 native qualification restored the earlier manually published workspace for each of the first four collections. Independent R2 restores reproduced all four reports across five workspace chunks. The temporary qualification trigger was removed and the Sunday schedule was read back from the deployed Worker. [Archive qualification](evidence/2026-11-28/publication-archives-cloudflare.json)
+
 ## Cloudflare Library of Parliament summary archive
 
 `civicsignal-stage-library-summaries` refreshes 45-1 at 13:30 UTC on Saturdays. Its private Linux container fetches the reconciled LEGISinfo bills and the Library's published bilingual catalogue. It archives each listed PDF, verifies the printed bill and edition, and records both the catalogue and cover dates when the Library's detail page corroborates a difference. The archive and receipts stay private. [Scheduled qualification](evidence/2026-11-27/library-summaries-cloudflare.json)

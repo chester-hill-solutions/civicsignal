@@ -1,0 +1,474 @@
+{
+  "schemaVersion": 1,
+  "verifiedAt": "2026-11-28T16:49:23.304195+00:00",
+  "workflow": "civicsignal-stage-publications",
+  "bucket": "civicsignal-stage-weekly",
+  "deployment": {
+    "workerVersionId": "1c356897-50a0-4daa-b1c8-b4ae2a70af50",
+    "imageSha256": "74d88e920b31cae0748979e44cccc9611dfc4b41e2ffccf4265deb4c5515bc61"
+  },
+  "nativeScheduledTime": 1795884360000,
+  "standingCronsReadBack": [
+    "0 17 * * SUN"
+  ],
+  "collections": {
+    "justice-annual-statutes": {
+      "manual": {
+        "trigger": {
+          "source": "api"
+        },
+        "start": "2026-11-28T16:37:00.659Z",
+        "end": "2026-11-28T16:37:43.899Z",
+        "versionId": "26543918-60d0-43aa-8c98-3c4ac7a737aa",
+        "receipt": {
+          "schemaVersion": 1,
+          "collection": "justice-annual-statutes",
+          "scheduledTime": 1795883818889,
+          "instanceId": "publication-justice-annual-statutes-1795883818889",
+          "receiptKey": "weekly/publication-justice-annual-statutes/runs/publication-justice-annual-statutes-1795883818889.json",
+          "status": "complete",
+          "state": {
+            "key": "weekly/publication-justice-annual-statutes/manifests/2b4911d5b2f3d8a034c1e56bcf23e8380ba633fc6728e88563fbd50ee7d6d1f3.json",
+            "sha256": "2b4911d5b2f3d8a034c1e56bcf23e8380ba633fc6728e88563fbd50ee7d6d1f3",
+            "bytes": 369
+          },
+          "inputState": {
+            "key": "weekly/publication-justice-annual-statutes/manifests/f8eb0c029de351545406bd511056c69128f41e3f0cd9a073a6ebfa2be3c42086.json",
+            "sha256": "f8eb0c029de351545406bd511056c69128f41e3f0cd9a073a6ebfa2be3c42086",
+            "bytes": 361
+          },
+          "report": {
+            "key": "weekly/publication-justice-annual-statutes/reports/7a178eb71cb9afc82e92129ce2a8220bfb0e7dbb8c1c57aae3e7d322f3b2354f.json",
+            "sha256": "7a178eb71cb9afc82e92129ce2a8220bfb0e7dbb8c1c57aae3e7d322f3b2354f",
+            "bytes": 1102
+          }
+        },
+        "independentReadback": {
+          "observedAt": "2026-11-28T16:37:33.712832Z",
+          "manifestSha256": "bdb103aa6a745e70c172114ea856a7acd2031bbe32788d7f33639bc56c0ca548",
+          "records": 25,
+          "sources": 104,
+          "verification": {
+            "collection": "justice-annual-statutes",
+            "manifestSha256": "bdb103aa6a745e70c172114ea856a7acd2031bbe32788d7f33639bc56c0ca548",
+            "observedAt": "2026-11-28T16:37:33.712832Z",
+            "year": 2026,
+            "coverage": {
+              "listedChapters": 25,
+              "selectedChapters": 25,
+              "verifiedBilingualActs": 25,
+              "unselectedChapters": [],
+              "numberingGaps": [],
+              "documentGaps": [],
+              "complete": true
+            },
+            "sourcesVerified": 104
+          },
+          "chunks": 1
+        }
+      },
+      "native": {
+        "trigger": {
+          "source": "binding"
+        },
+        "start": "2026-11-28T16:46:26.107Z",
+        "end": "2026-11-28T16:47:09.092Z",
+        "versionId": "26b8bf8c-bf9c-4903-bf26-accd1a87edda",
+        "receipt": {
+          "schemaVersion": 1,
+          "collection": "justice-annual-statutes",
+          "scheduledTime": 1795884360000,
+          "instanceId": "publication-justice-annual-statutes-1795884360000",
+          "receiptKey": "weekly/publication-justice-annual-statutes/runs/publication-justice-annual-statutes-1795884360000.json",
+          "status": "complete",
+          "state": {
+            "key": "weekly/publication-justice-annual-statutes/manifests/ae52b026394365100ef427c5ae56049e598caee892a9c82dfbb783977431eedd.json",
+            "sha256": "ae52b026394365100ef427c5ae56049e598caee892a9c82dfbb783977431eedd",
+            "bytes": 369
+          },
+          "inputState": {
+            "key": "weekly/publication-justice-annual-statutes/manifests/2b4911d5b2f3d8a034c1e56bcf23e8380ba633fc6728e88563fbd50ee7d6d1f3.json",
+            "sha256": "2b4911d5b2f3d8a034c1e56bcf23e8380ba633fc6728e88563fbd50ee7d6d1f3",
+            "bytes": 369
+          },
+          "report": {
+            "key": "weekly/publication-justice-annual-statutes/reports/62feefc914f02abbda3744792c65cfaca30c7f80adaa6b55590f8fa0228da044.json",
+            "sha256": "62feefc914f02abbda3744792c65cfaca30c7f80adaa6b55590f8fa0228da044",
+            "bytes": 1102
+          }
+        },
+        "independentReadback": {
+          "observedAt": "2026-11-28T16:46:56.147072Z",
+          "manifestSha256": "c39eb1e6813021bae8fdd004008696f8732c4bade7bc414c41ff88da4d9ad58d",
+          "records": 25,
+          "sources": 104,
+          "verification": {
+            "collection": "justice-annual-statutes",
+            "manifestSha256": "c39eb1e6813021bae8fdd004008696f8732c4bade7bc414c41ff88da4d9ad58d",
+            "observedAt": "2026-11-28T16:46:56.147072Z",
+            "year": 2026,
+            "coverage": {
+              "listedChapters": 25,
+              "selectedChapters": 25,
+              "verifiedBilingualActs": 25,
+              "unselectedChapters": [],
+              "numberingGaps": [],
+              "documentGaps": [],
+              "complete": true
+            },
+            "sourcesVerified": 104
+          },
+          "chunks": 1
+        }
+      }
+    },
+    "charter-statements": {
+      "manual": {
+        "trigger": {
+          "source": "api"
+        },
+        "start": "2026-11-28T16:37:02.760Z",
+        "end": "2026-11-28T16:37:46.332Z",
+        "versionId": "26543918-60d0-43aa-8c98-3c4ac7a737aa",
+        "receipt": {
+          "schemaVersion": 1,
+          "collection": "charter-statements",
+          "scheduledTime": 1795883818889,
+          "instanceId": "publication-charter-statements-1795883818889",
+          "receiptKey": "weekly/publication-charter-statements/runs/publication-charter-statements-1795883818889.json",
+          "status": "complete",
+          "state": {
+            "key": "weekly/publication-charter-statements/manifests/253538d65a0d5ac1d6e53296485e0f0df4eada5c6444e400543cfb82ac3cd41c.json",
+            "sha256": "253538d65a0d5ac1d6e53296485e0f0df4eada5c6444e400543cfb82ac3cd41c",
+            "bytes": 362
+          },
+          "inputState": {
+            "key": "weekly/publication-charter-statements/manifests/c128dcb20a0a9b999b06ced765858beb248c5f5c65fa59981550d3ea0767edd8.json",
+            "sha256": "c128dcb20a0a9b999b06ced765858beb248c5f5c65fa59981550d3ea0767edd8",
+            "bytes": 356
+          },
+          "report": {
+            "key": "weekly/publication-charter-statements/reports/513bb8a9acf880a2f5b4bc2c71ce427cef094c9a175c88b744e45fea692d5187.json",
+            "sha256": "513bb8a9acf880a2f5b4bc2c71ce427cef094c9a175c88b744e45fea692d5187",
+            "bytes": 1024
+          }
+        },
+        "independentReadback": {
+          "observedAt": "2026-11-28T16:37:26.832007Z",
+          "manifestSha256": "3209ec9ba6a868d6a386647a651407808d22ed8a393a40d3513b341460f35bf0",
+          "records": 47,
+          "sources": 96,
+          "verification": {
+            "collection": "charter-statements",
+            "session": "45-1",
+            "coverage": {
+              "listedBills": 47,
+              "catalogueCounts": {
+                "en": 47,
+                "fr": 47
+              },
+              "verifiedLanguageEditions": {
+                "en": 47,
+                "fr": 47
+              },
+              "bilingualVerifiedBills": 47,
+              "gaps": []
+            },
+            "manifestSha256": "3209ec9ba6a868d6a386647a651407808d22ed8a393a40d3513b341460f35bf0",
+            "sources": 96
+          },
+          "chunks": 1
+        }
+      },
+      "native": {
+        "trigger": {
+          "source": "binding"
+        },
+        "start": "2026-11-28T16:46:25.788Z",
+        "end": "2026-11-28T16:46:48.253Z",
+        "versionId": "26b8bf8c-bf9c-4903-bf26-accd1a87edda",
+        "receipt": {
+          "schemaVersion": 1,
+          "collection": "charter-statements",
+          "scheduledTime": 1795884360000,
+          "instanceId": "publication-charter-statements-1795884360000",
+          "receiptKey": "weekly/publication-charter-statements/runs/publication-charter-statements-1795884360000.json",
+          "status": "complete",
+          "state": {
+            "key": "weekly/publication-charter-statements/manifests/deaa8e773c365c10ff34603c2a690d293825372a75d6d48f2f782d45ebe10d71.json",
+            "sha256": "deaa8e773c365c10ff34603c2a690d293825372a75d6d48f2f782d45ebe10d71",
+            "bytes": 362
+          },
+          "inputState": {
+            "key": "weekly/publication-charter-statements/manifests/253538d65a0d5ac1d6e53296485e0f0df4eada5c6444e400543cfb82ac3cd41c.json",
+            "sha256": "253538d65a0d5ac1d6e53296485e0f0df4eada5c6444e400543cfb82ac3cd41c",
+            "bytes": 362
+          },
+          "report": {
+            "key": "weekly/publication-charter-statements/reports/278993463c32bea0e1c8fb8b736d2cf49e9ee606f2ffdbb82911636f9392f75f.json",
+            "sha256": "278993463c32bea0e1c8fb8b736d2cf49e9ee606f2ffdbb82911636f9392f75f",
+            "bytes": 1024
+          }
+        },
+        "independentReadback": {
+          "observedAt": "2026-11-28T16:46:42.127646Z",
+          "manifestSha256": "8468035f5c9534b84f5f9622d3cadd8e3c31bf63ac906e6d682d18bc11245085",
+          "records": 47,
+          "sources": 96,
+          "verification": {
+            "collection": "charter-statements",
+            "session": "45-1",
+            "coverage": {
+              "listedBills": 47,
+              "catalogueCounts": {
+                "en": 47,
+                "fr": 47
+              },
+              "verifiedLanguageEditions": {
+                "en": 47,
+                "fr": 47
+              },
+              "bilingualVerifiedBills": 47,
+              "gaps": []
+            },
+            "manifestSha256": "8468035f5c9534b84f5f9622d3cadd8e3c31bf63ac906e6d682d18bc11245085",
+            "sources": 96
+          },
+          "chunks": 1
+        }
+      }
+    },
+    "pbo-publications": {
+      "manual": {
+        "trigger": {
+          "source": "api"
+        },
+        "start": "2026-11-28T16:37:02.010Z",
+        "end": "2026-11-28T16:37:25.954Z",
+        "versionId": "26543918-60d0-43aa-8c98-3c4ac7a737aa",
+        "receipt": {
+          "schemaVersion": 1,
+          "collection": "pbo-publications",
+          "scheduledTime": 1795883818889,
+          "instanceId": "publication-pbo-publications-1795883818889",
+          "receiptKey": "weekly/publication-pbo-publications/runs/publication-pbo-publications-1795883818889.json",
+          "status": "complete",
+          "state": {
+            "key": "weekly/publication-pbo-publications/manifests/e18c7bfbe86e2f99ff1cdb46af0458ad1f8b8d670b2204dd2a7701039caba8fd.json",
+            "sha256": "e18c7bfbe86e2f99ff1cdb46af0458ad1f8b8d670b2204dd2a7701039caba8fd",
+            "bytes": 574
+          },
+          "inputState": {
+            "key": "weekly/publication-pbo-publications/manifests/b3200b19ef31db1c4fe250e29ba520952faee9ea26f1b725eb2e977d348a3a0b.json",
+            "sha256": "b3200b19ef31db1c4fe250e29ba520952faee9ea26f1b725eb2e977d348a3a0b",
+            "bytes": 354
+          },
+          "report": {
+            "key": "weekly/publication-pbo-publications/reports/c757589d6dc8a4ab585855ca83e3dc3d421e8628a5c14521514e4589137b0306.json",
+            "sha256": "c757589d6dc8a4ab585855ca83e3dc3d421e8628a5c14521514e4589137b0306",
+            "bytes": 1056
+          }
+        },
+        "independentReadback": {
+          "observedAt": "2026-11-28T16:37:13.591393Z",
+          "manifestSha256": "843131ce423cec861a54e8a28d97084f6de185b514ad5df029c0a90694508ed7",
+          "records": 37,
+          "sources": 79,
+          "verification": {
+            "collection": "pbo-publications",
+            "manifestSha256": "843131ce423cec861a54e8a28d97084f6de185b514ad5df029c0a90694508ed7",
+            "fiscalYear": "2026-27",
+            "observedAt": "2026-11-28T16:37:13.591393Z",
+            "sources": 79,
+            "records": 37,
+            "bilingualRecords": 37,
+            "series": {
+              "administrative-report": 3,
+              "cost-estimate": 6,
+              "note": 16,
+              "report": 12
+            },
+            "documents": {
+              "archived": 74
+            }
+          },
+          "chunks": 2
+        }
+      },
+      "native": {
+        "trigger": {
+          "source": "binding"
+        },
+        "start": "2026-11-28T16:46:25.705Z",
+        "end": "2026-11-28T16:46:49.580Z",
+        "versionId": "26b8bf8c-bf9c-4903-bf26-accd1a87edda",
+        "receipt": {
+          "schemaVersion": 1,
+          "collection": "pbo-publications",
+          "scheduledTime": 1795884360000,
+          "instanceId": "publication-pbo-publications-1795884360000",
+          "receiptKey": "weekly/publication-pbo-publications/runs/publication-pbo-publications-1795884360000.json",
+          "status": "complete",
+          "state": {
+            "key": "weekly/publication-pbo-publications/manifests/79707c38e5ed92d78178b0aad951a4417430935dea21ed92256011adce1dadff.json",
+            "sha256": "79707c38e5ed92d78178b0aad951a4417430935dea21ed92256011adce1dadff",
+            "bytes": 574
+          },
+          "inputState": {
+            "key": "weekly/publication-pbo-publications/manifests/e18c7bfbe86e2f99ff1cdb46af0458ad1f8b8d670b2204dd2a7701039caba8fd.json",
+            "sha256": "e18c7bfbe86e2f99ff1cdb46af0458ad1f8b8d670b2204dd2a7701039caba8fd",
+            "bytes": 574
+          },
+          "report": {
+            "key": "weekly/publication-pbo-publications/reports/4e609e500d16a3ca96027c5e0e10bc24ea06a37e8618824c62540916e3688fe9.json",
+            "sha256": "4e609e500d16a3ca96027c5e0e10bc24ea06a37e8618824c62540916e3688fe9",
+            "bytes": 1056
+          }
+        },
+        "independentReadback": {
+          "observedAt": "2026-11-28T16:46:36.557261Z",
+          "manifestSha256": "b59a4cf42a097b863fc7201b46bd28053f419a1aad93df3c1b211d73a1eea0f5",
+          "records": 37,
+          "sources": 79,
+          "verification": {
+            "collection": "pbo-publications",
+            "manifestSha256": "b59a4cf42a097b863fc7201b46bd28053f419a1aad93df3c1b211d73a1eea0f5",
+            "fiscalYear": "2026-27",
+            "observedAt": "2026-11-28T16:46:36.557261Z",
+            "sources": 79,
+            "records": 37,
+            "bilingualRecords": 37,
+            "series": {
+              "administrative-report": 3,
+              "cost-estimate": 6,
+              "note": 16,
+              "report": 12
+            },
+            "documents": {
+              "archived": 74
+            }
+          },
+          "chunks": 2
+        }
+      }
+    },
+    "oag-reports": {
+      "manual": {
+        "trigger": {
+          "source": "api"
+        },
+        "start": "2026-11-28T16:39:15.985Z",
+        "end": "2026-11-28T16:41:59.794Z",
+        "versionId": "26543918-60d0-43aa-8c98-3c4ac7a737aa",
+        "receipt": {
+          "schemaVersion": 1,
+          "collection": "oag-reports",
+          "scheduledTime": 1795883950026,
+          "instanceId": "publication-oag-reports-1795883950026",
+          "receiptKey": "weekly/publication-oag-reports/runs/publication-oag-reports-1795883950026.json",
+          "status": "complete",
+          "state": {
+            "key": "weekly/publication-oag-reports/manifests/01161b53aca927aa932b9cbf567b184f3ac5aa858e1dc1793a27e356858981eb.json",
+            "sha256": "01161b53aca927aa932b9cbf567b184f3ac5aa858e1dc1793a27e356858981eb",
+            "bytes": 357
+          },
+          "inputState": {
+            "key": "weekly/publication-oag-reports/manifests/297ba270919578b6f718083b6731d11758284769d0023b70a2609893f9607d45.json",
+            "sha256": "297ba270919578b6f718083b6731d11758284769d0023b70a2609893f9607d45",
+            "bytes": 349
+          },
+          "report": {
+            "key": "weekly/publication-oag-reports/reports/2f56f80a8d547fc7a24f45582b629e3a2351bd90f4f8bcd0cbfa0d939ea8cfa5.json",
+            "sha256": "2f56f80a8d547fc7a24f45582b629e3a2351bd90f4f8bcd0cbfa0d939ea8cfa5",
+            "bytes": 1023
+          }
+        },
+        "independentReadback": {
+          "observedAt": "2026-11-28T16:41:54.110875+00:00",
+          "manifestSha256": "5e11be1c6ea2584ec4b7f14e07b8310769d59190532a846956542600a40d395f",
+          "records": 344,
+          "sources": 62,
+          "verification": {
+            "collection": "oag-reports",
+            "manifestSha256": "5e11be1c6ea2584ec4b7f14e07b8310769d59190532a846956542600a40d395f",
+            "latestYear": 2026,
+            "coverage": {
+              "en": {
+                "indexed": 172,
+                "archived": 30,
+                "unavailable": 0,
+                "verifiedLanguageLinks": 30
+              },
+              "fr": {
+                "indexed": 172,
+                "archived": 30,
+                "unavailable": 0,
+                "verifiedLanguageLinks": 30
+              }
+            },
+            "sources": 62
+          },
+          "chunks": 1
+        }
+      },
+      "native": {
+        "trigger": {
+          "source": "binding"
+        },
+        "start": "2026-11-28T16:46:25.581Z",
+        "end": "2026-11-28T16:49:09.127Z",
+        "versionId": "26b8bf8c-bf9c-4903-bf26-accd1a87edda",
+        "receipt": {
+          "schemaVersion": 1,
+          "collection": "oag-reports",
+          "scheduledTime": 1795884360000,
+          "instanceId": "publication-oag-reports-1795884360000",
+          "receiptKey": "weekly/publication-oag-reports/runs/publication-oag-reports-1795884360000.json",
+          "status": "complete",
+          "state": {
+            "key": "weekly/publication-oag-reports/manifests/c549196020252b3a8275b70c2b418a17a49d3e294400d6c37e627396c0a243a3.json",
+            "sha256": "c549196020252b3a8275b70c2b418a17a49d3e294400d6c37e627396c0a243a3",
+            "bytes": 357
+          },
+          "inputState": {
+            "key": "weekly/publication-oag-reports/manifests/01161b53aca927aa932b9cbf567b184f3ac5aa858e1dc1793a27e356858981eb.json",
+            "sha256": "01161b53aca927aa932b9cbf567b184f3ac5aa858e1dc1793a27e356858981eb",
+            "bytes": 357
+          },
+          "report": {
+            "key": "weekly/publication-oag-reports/reports/c63fe03c74a552c3ab8acc0434c5521ccd66f064f1c77f1ab0c192fbb797fb47.json",
+            "sha256": "c63fe03c74a552c3ab8acc0434c5521ccd66f064f1c77f1ab0c192fbb797fb47",
+            "bytes": 1023
+          }
+        },
+        "independentReadback": {
+          "observedAt": "2026-11-28T16:48:46.573965+00:00",
+          "manifestSha256": "56634027eba79623eb5d0c294451a738b5aae5843319487d1ef10edcd8eed3c4",
+          "records": 344,
+          "sources": 62,
+          "verification": {
+            "collection": "oag-reports",
+            "manifestSha256": "56634027eba79623eb5d0c294451a738b5aae5843319487d1ef10edcd8eed3c4",
+            "latestYear": 2026,
+            "coverage": {
+              "en": {
+                "indexed": 172,
+                "archived": 30,
+                "unavailable": 0,
+                "verifiedLanguageLinks": 30
+              },
+              "fr": {
+                "indexed": 172,
+                "archived": 30,
+                "unavailable": 0,
+                "verifiedLanguageLinks": 30
+              }
+            },
+            "sources": 62
+          },
+          "chunks": 1
+        }
+      }
+    }
+  }
+}
