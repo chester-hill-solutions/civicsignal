@@ -8,10 +8,10 @@ import { BillableDenied } from '../src/metering';
 
 interface RpcBody {
   result?: {
-    tools?: { name: string; description: string }[];
+    tools?: { name: string; description: string; inputSchema: { required?: string[]; properties: Record<string, unknown> } }[];
     instructions?: string;
     isError?: boolean;
-    structuredContent?: { result: { items?: Record<string, unknown>[] } };
+    structuredContent?: { summary: string; result: { items?: Record<string, unknown>[] } };
   };
 }
 
@@ -62,8 +62,28 @@ describe('MCP v1 discovery and retrieval boundary', () => {
     const tools = await rpc('tools/list');
     expect(tools.status).toBe(200);
     expect(tools.body?.result?.tools?.map((tool) => tool.name)).toEqual(['cite_provision', 'statute_changes']);
+    const citeInput = tools.body?.result?.tools?.[0]?.inputSchema;
+    expect(citeInput?.required).toEqual(['act', 'section']);
+    expect(citeInput?.properties.act).toMatchObject({ description: expect.stringContaining('extra.act') });
+    expect(citeInput?.properties.section).toMatchObject({ description: expect.stringContaining('extra.section') });
     expect(runRetrieval).not.toHaveBeenCalled();
     expect(billed()).toBe(0);
+  });
+
+  it('enforces the advertised exact lookup limit when omitted and explains an empty result', async () => {
+    const { rpc, sqlite, billed } = fixture();
+    const insert = sqlite.prepare(`INSERT INTO statute_sections (id, corpus_id, act, section, language, source_url, text, search_text)
+      VALUES (?, 'statutes-canada', 'Example Act', '12', 'en', 'https://example.test/section-12.html', 'Provision text', 'provision text')`);
+    for (let index = 0; index < 21; index++) insert.run(`acts-en-${index}`);
+
+    const found = await rpc('tools/call', { name: 'cite_provision', arguments: { act: 'Example Act', section: '12' } });
+    expect(found.body?.result?.structuredContent?.result.items).toHaveLength(20);
+
+    const empty = await rpc('tools/call', { name: 'cite_provision', arguments: { act: 'Example Act', section: '13' } });
+    expect(empty.body?.result?.structuredContent).toMatchObject({
+      summary: expect.stringContaining('Check the instrument title and section label'), result: { items: [] },
+    });
+    expect(billed()).toBe(2);
   });
 
   it('lists semantic tools only when the required backend and populated corpus exist', async () => {

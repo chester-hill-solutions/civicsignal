@@ -30,9 +30,11 @@ function result(data: object, summary: string) {
 
 const outputSchema = z.object({ summary: z.string(), result: z.record(z.string(), z.unknown()) });
 const annotations = { readOnlyHint: true, idempotentHint: true, openWorldHint: false } as const;
-const topic = z.string().trim().min(1).max(4_000);
-const keywords = z.array(z.string().trim().min(1).max(80)).max(8).optional();
-const language = z.enum(['en', 'fr']).optional().describe('Official language wanted; inferred from the question when absent.');
+const topic = z.string().trim().min(1).max(4_000).describe('A legal question or topic. Include the current instrument title when known.');
+const keywords = z.array(z.string().trim().min(1).max(80)).max(8).optional().describe('Additional terms that help narrow the topic.');
+const searchLanguage = z.enum(['en', 'fr']).optional().describe('Language of the provisions. Inferred from the search text when omitted.');
+const citationLanguage = z.enum(['en', 'fr']).optional().describe('Language of the provision. Inferred from the instrument title when omitted.');
+const federalJurisdiction = z.literal('CA').optional().describe('Federal jurisdiction. Omit for the same federal scope.');
 
 async function runTool(options: CivicSignalMcpOptions, work: (context: CorpusContext, retrieval: RetrievalObservation[]) => Promise<ReturnType<typeof result>>): Promise<ReturnType<typeof result> & { isError?: boolean }> {
   const observed = observeRetrievalContext(options.ctx);
@@ -68,7 +70,7 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
         'Use statute_lookup or brief_topic to identify relevant instruments and sections. Topic results can rank transitional provisions highly when a question uses a former instrument title. Refine with the current title when needed. ' +
         'Before relying on a provision, use cite_provision with its full official instrument title and section label. Check the returned status and official source URL. Use statute_changes for observed corpus updates. ' +
         'Tools are listed only when their published corpus and required backends are available. ' +
-        'Every MCP request requires a workspace API key with civicsignal.retrieve. Successful retrievals consume one unit. ' +
+        'Every MCP request requires a workspace API key with civicsignal.retrieve. Each successful retrieval consumes one workspace unit, including an empty result. ' +
         'Initialization, discovery, notifications and retrieval failures consume no units. ' +
         'A lost usage acknowledgement can leave a committed unit and an uncertain usage error; retain the operation ID for reconciliation. ' +
         'Results are not an official version of the law; consult their source links.',
@@ -78,9 +80,9 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
       server.registerTool('brief_topic', {
         title: 'Brief a federal statute topic',
         description: MCP_TOOL_DESCRIPTIONS.brief_topic,
-        inputSchema: z.object({ topic, keywords, language,
-          jurisdiction: z.literal('CA').optional(),
-          limit: z.number().int().min(1).max(100).optional(),
+        inputSchema: z.object({ topic, keywords, language: searchLanguage,
+          jurisdiction: federalJurisdiction,
+          limit: z.number().int().min(1).max(100).optional().describe('Maximum number of provisions. Defaults to 25.'),
         }).strict(),
         outputSchema, annotations,
       }, async (args) => runTool(options, async (context, retrieval) => {
@@ -91,9 +93,9 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
       server.registerTool('statute_lookup', {
         title: 'Search federal statutes and regulations',
         description: MCP_TOOL_DESCRIPTIONS.statute_lookup,
-        inputSchema: z.object({ topic, keywords, language,
-          jurisdiction: z.literal('CA').optional(),
-          limit: z.number().int().min(1).max(50).optional(),
+        inputSchema: z.object({ topic, keywords, language: searchLanguage,
+          jurisdiction: federalJurisdiction,
+          limit: z.number().int().min(1).max(50).optional().describe('Maximum number of matches. Defaults to 25.'),
         }).strict(),
         outputSchema, annotations,
       }, async (args) => runTool(options, async (context, retrieval) => {
@@ -108,8 +110,10 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
         title: 'Resolve an exact federal statute citation',
         description: MCP_TOOL_DESCRIPTIONS.cite_provision,
         inputSchema: z.object({
-          act: z.string().trim().min(2).max(200), section: z.string().trim().min(1).max(60), language,
-          limit: z.number().int().min(1).max(20).optional(),
+          act: z.string().trim().min(2).max(200).describe('Full official Act or regulation title in the requested language. Use extra.act from a search result.'),
+          section: z.string().trim().min(1).max(60).describe('Provision label as published, such as 12 or 5.1. Use extra.section from a search result.'),
+          language: citationLanguage,
+          limit: z.number().int().min(1).max(20).default(20).describe('Maximum number of matching records. Defaults to 20.'),
         }).strict(),
         outputSchema, annotations,
       }, async (args) => runTool(options, async (context, retrieval) => {
@@ -121,8 +125,8 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
         title: 'Read observed federal statute changes',
         description: MCP_TOOL_DESCRIPTIONS.statute_changes,
         inputSchema: z.object({
-          after: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
-          limit: z.number().int().min(1).max(100).optional(),
+          after: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional().describe('Exclusive event cursor. Use the previous result’s nextAfter to continue. Omit to begin at the first event.'),
+          limit: z.number().int().min(1).max(100).optional().describe('Maximum number of events per page. Defaults to 50.'),
           since: z.string().min(10).max(24).optional().describe('Source revision date or UTC timestamp, inclusive.'),
           until: z.string().min(10).max(24).optional().describe('Source revision date or UTC timestamp, inclusive.'),
           change: z.enum(['added', 'changed', 'removed']).optional(),

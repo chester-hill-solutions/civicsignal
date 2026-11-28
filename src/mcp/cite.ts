@@ -95,7 +95,7 @@ export async function citeProvision(args: CiteArgs, ctx: CorpusContext): Promise
 
   const summary = items.length
     ? items.map((r) => `${r.citation ?? r.title}${r.inForce ? '' : ' (not in force)'}`).join('; ')
-    : `no provision matches "${args.act}" s. ${args.section} in ${language}`;
+    : `no provision matches "${args.act}" s. ${args.section} in ${language}. Check the instrument title and section label, or use statute_lookup if available.`;
 
   return { summary, items, language };
 }
