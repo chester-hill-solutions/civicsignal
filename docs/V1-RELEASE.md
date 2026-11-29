@@ -1,6 +1,6 @@
 # CivicSignal v1 release evidence ledger
 
-**Retained, not active.** CivicSignal is pre-alpha and the v1 release is deferred. This ledger records what was checked and when; it is not the current work order and its gate status does not measure progress. Read [the master plan](PLAN.md) for the active work.
+**Retained, not closed.** CivicSignal is pre-alpha and v1 is not sequenced first. This ledger records what was checked and when; its gate labels group the evidence but do not measure progress. A gate that is unscheduled is still an open defect, listed in [Known defects](MASTER.md#known-defects-and-open-risks). Read [the master plan](PLAN.md) for the active work.
 
 The [master plan](PLAN.md) defines scope, priorities, dependencies, and next steps.
 This ledger retains the ten requirement checks and dated evidence for the v1 goal started on 2026-10-22.
