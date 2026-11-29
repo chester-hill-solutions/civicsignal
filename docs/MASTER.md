@@ -368,3 +368,6 @@ These points were challenged by the assessment and remain as planned:
   8 corrected and 7 narrowed to what was actually examined.
 - Added `bun run check:pipeline-inventory` to `validate` and to CI so the public
   inventory cannot drift from its source document.
+- Recovered the thirteen Gazette issues and extras the audit flagged as missing;
+  2015–2021 now verifies all 547 issues and 88 extras. Recorded in
+  [V1-RELEASE.md](V1-RELEASE.md#november-29-pipeline-queue-audit).
