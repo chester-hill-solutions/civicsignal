@@ -1685,7 +1685,7 @@ makes no hosted retrieval request and no production claim.
 | Typecheck | Four projects pass |
 | Lint ratchet | Passes; the three removed non-null allowances are tightened |
 | Production title fixture | `test/fixtures/act-titles-2026-11-16.json`, 5,198 titles, SHA-256 `eb8daba32315284c495a9a3ac5f38350b747b41c8b95f2d1b96bd906598a1af6` |
-| Source | Working tree after `a3a8173`; not committed |
+| Source | Committed in `912acc0` |
 
 The one full-suite failure is the known protected-state test that requires Bun
 1.3.5. The assessed host has Bun 1.4.4. The failure predates this change.
@@ -1731,7 +1731,7 @@ N-04 is local. It makes no hosted retrieval request and no quality claim.
 | Full suite | 2,629 passed, 1 failed, 234 skipped across 178 files |
 | Typecheck | Four projects pass |
 | Lint ratchet | Passes |
-| Source | Working tree after `a3a8173`; not committed |
+| Source | Committed in `912acc0` |
 
 The one full-suite failure is the known protected-state test that requires Bun
 1.3.5. The host has Bun 1.4.4.
@@ -1777,7 +1777,7 @@ N-05 and N-06 are local. They make no hosted retrieval request.
 | Typecheck | Four projects pass |
 | Lint ratchet | Passes |
 | Runtime guard | Strict check refused Bun 1.4.4. The opt-in check warned and passed. |
-| Source | Working tree after `a3a8173`; not committed |
+| Source | Committed in `912acc0` |
 
 The one full-suite failure is the known protected-state test that requires Bun
 1.3.5. The host has Bun 1.4.4.
@@ -1824,7 +1824,7 @@ This is local MP-03 resilience. It makes no hosted rerun and no D-01 claim.
 | Full suite | 2,647 passed, 1 failed, 234 skipped across 179 files |
 | Typecheck | Four projects pass |
 | Lint ratchet | Passes |
-| Source | Working tree after `912acc0`; not committed |
+| Source | Committed in `ce8e79d` |
 
 The one full-suite failure is the known protected-state test that requires Bun
 1.3.5. The host has Bun 1.4.4.
@@ -1861,3 +1861,72 @@ counts are not separately asserted; the mixed-candidate filter is. No recall
 tuning is included.
 
 [Master state](MASTER.md#implementation-status)
+
+## November 29 pipeline pass
+
+This is local pipeline work. It makes no hosted publication, acquisition or
+serving claim.
+
+| Check | Result |
+| --- | --- |
+| Source | Committed in `bd6d702` |
+| REG-02 recheck | Nine access or transport slots rechecked; all nine remain publisher-side |
+| PAR-19 change | One bounded transient retry in the Board collector |
+| PAR-19 tests | 8 passed; `py_compile` clean |
+| Verified 200 responses | 0 |
+| Live publisher effect | Not established |
+
+### REG-02 consultation notices access recheck
+
+Each of the nine non-missing slots in the gap ledger was requested once with the
+collector User-Agent and a 30-second limit. The CTA slots also had one urllib
+request with redirects disabled.
+
+| Failure class | Slots |
+| --- | ---: |
+| Publisher HTTP 202 without a complete source | 5 |
+| Publisher HTTP 403 | 2 |
+| Publisher TLS or connection failure | 2 |
+| Verified 200 | 0 |
+
+No exact official page returned a verifiable 200, so no profile repair and no URL
+rewrite was added. The collector already applies the existing CTA rewrite before
+fetching. No access-control bypass, proxy or alternate identity was used, and the
+HTTP 202 and 403 responses were not retried.
+
+### REG-02 residual
+
+The nine slots need publisher-side resolution. The other 35 local slots after the
+two CFIA repairs are unlinked or placeholder catalogue entries, which is a
+publisher catalogue gap rather than an access failure. The December 5 native
+occurrence and Gazette Part I and issuer-channel qualification remain open.
+
+### PAR-19 House Board transport retry
+
+`fetch(url)` now retries exactly once after `TimeoutError`, `socket.timeout`,
+`ConnectionResetError`, `ConnectionAbortedError`, or a `URLError` whose reason is
+one of those failures. The retry covers failures raised while reading the body as
+well as while opening the response.
+
+- Not retried: HTTP errors including 403 and 404, SSL certificate failures,
+  redirect rejection, and invalid, empty, oversized or incomplete bodies.
+- Preserved: the same URL, User-Agent, 45-second timeout, redirect policy, byte
+  limit and response-validation order. No sleep, proxy, alternate host or
+  credential logic was added.
+- Tests: timeout, read timeout, connection reset, connection abort, a `URLError`
+  with a timeout reason, HTTP 403 and 404, a Content-Length mismatch, and a
+  successful first call. The suite uses a fake opener and makes no network call.
+
+### PAR-19 residual
+
+This is local transport behaviour only. It does not establish that the 38
+recorded publisher timeouts recover. The next native Board receipt, the remaining
+meeting bodies, by-laws, disclosures, delegation reports, cadence and serving
+remain open.
+
+Files: `scripts/house-board-publications.py`,
+`test/test_house_board_publications.py`,
+[REG-02 access recheck](evidence/2026-11-29/consultation-notices-access-recheck.json),
+and [PAR-19 retry tests](evidence/2026-11-29/house-board-fetch-retry.json).
+
+[Master state](MASTER.md#current-position)
