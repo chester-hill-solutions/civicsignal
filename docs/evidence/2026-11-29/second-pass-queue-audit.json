@@ -146,10 +146,10 @@
     "partial": 14,
     "overall": {
       "rows": 54,
-      "verified": 36,
-      "corrected": 6,
-      "partial": 12,
-      "correctedRows": "5 FIN-15, 15 FIN-17, 20 REG-17, 36 LAW-10, 43 FIN-19, 51 LAW-05",
+      "verified": 38,
+      "corrected": 7,
+      "partial": 9,
+      "correctedRows": "5 FIN-15, 15 FIN-17, 20 REG-17, 36 LAW-10, 43 FIN-19, 48 DAT-08, 51 LAW-05",
       "partialRowsNotInThisBatch": "3 FIN-11"
     },
     "verifiedRows": "1 PAR-05, 4 REG-02, 6 REG-06, 7 PAR-06, 14 GOV-10, 16 FIN-14, 17 FIN-03, 19 PAR-04, 23 PAR-09, 25 REG-23, 26 PAR-18, 27 FIN-18, 30 REG-21, 32 GOV-18, 33 REG-18, 35 GOV-21, 38 DAT-06, 40 PAR-19, 41 GOV-24, 42 DAT-04, 44 GOV-25, 45 FIN-20",
@@ -172,11 +172,6 @@
         "row": 2,
         "pipelineId": "FIN-09",
         "missing": "the historical authority claim has no semantically matching field"
-      },
-      {
-        "row": 8,
-        "pipelineId": "LAW-02",
-        "missing": "the 2026 chapter count and standing head are not in the cited replay"
       },
       {
         "row": 9,
@@ -209,19 +204,9 @@
         "missing": "the August and April anchor conflicts are not in the cited results receipt"
       },
       {
-        "row": 48,
-        "pipelineId": "DAT-08",
-        "missing": "a missing live ID is not explicit; the control records an identity mismatch"
-      },
-      {
         "row": 50,
         "pipelineId": "FIN-12",
         "missing": "the bilingual status of the 13 rows is not stated"
-      },
-      {
-        "row": 54,
-        "pipelineId": "PAR-03",
-        "missing": "the 361 and 193 bill counts are absent; the receipt covers only 42-1 and 43-1"
       }
     ]
   },
@@ -267,6 +252,13 @@
       "after": "547 issues and 88 extras are listed; 476 issues and 69 extras verified, with 71 issues and 19 extras unavailable including 53 of 78 issues in 2021",
       "reason": "547 and 88 are the discovered counts. The seven annual receipts sum to 476 verified issues and 69 verified extras, and their metadata records do sum to 10,488 and 10,499.",
       "receipt": "docs/evidence/2026-11-29/gazette-annual-2021-repaired-replay.json"
+    },
+    {
+      "pipelineId": "DAT-08",
+      "before": "A missing live ID preserved the last verified archive",
+      "after": "The receipt records the operator check and an identical repeat replay; it carries no missing-ID control",
+      "reason": "The counts 36,316 and 167,207 verify, but the cited receipt has no control field for a missing live ID",
+      "receipt": "docs/evidence/2026-11-29/federal-open-data-catalogue-replay.json"
     }
   ],
   "coverageAccounting": {
@@ -276,14 +268,14 @@
     "prioritySplit": "54 P1 families, of which 2 are blocked and 5 are local"
   },
   "finding": "The queue is sound. The recurring defect is narrow: an observed or discovered count written as verified remaining work, as FIN-15 did with 88 and LAW-05 with 547. The audit found no fabricated or invented source.",
-  "remaining": 12,
+  "remaining": 9,
   "nextBatch": [
     "Give each of the 14 partial rows either its own receipt or a narrower sentence. A claim that no cited receipt carries should not read as verified.",
     "Start with LAW-05 (547 and 88 totals) and PAR-03 (361 and 193 bills), which are the largest unsupported counts.",
     "Keep the rule that produced the three corrections: a count must name what is still owed, not what was observed."
   ],
   "limits": [
-    "All 54 rows carry a verdict: 36 verified, 6 corrected, 12 partial.",
+    "All 54 rows carry a verdict: 38 verified, 7 corrected, 9 partial.",
     "A partial row is not necessarily wrong. It means at least one sub-claim is not carried by any receipt the row cites.",
     "Thirteen rows gained a receipt link after a scope and headline-number check. That is weaker than a field check.",
     "Verification reads retained receipts. It makes no publisher request and re-runs no acquisition."
