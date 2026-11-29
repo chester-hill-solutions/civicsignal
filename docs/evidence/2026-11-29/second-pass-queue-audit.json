@@ -125,6 +125,51 @@
       "partial": "The two SSHRC edition differences in the same row were not located in either cited receipt, so the row is only partly verified."
     }
   ],
+  "batchAudit": {
+    "rowsAudited": 38,
+    "verified": 22,
+    "corrected": 2,
+    "partial": 14,
+    "overall": {
+      "rows": 54,
+      "verified": 34,
+      "corrected": 5,
+      "partial": 15,
+      "correctedRows": "5 FIN-15, 15 FIN-17, 20 REG-17, 36 LAW-10, 43 FIN-19",
+      "partialRowsNotInThisBatch": "3 FIN-11"
+    },
+    "verifiedRows": "1 PAR-05, 4 REG-02, 6 REG-06, 7 PAR-06, 14 GOV-10, 16 FIN-14, 17 FIN-03, 19 PAR-04, 23 PAR-09, 25 REG-23, 26 PAR-18, 27 FIN-18, 30 REG-21, 32 GOV-18, 33 REG-18, 35 GOV-21, 38 DAT-06, 40 PAR-19, 41 GOV-24, 42 DAT-04, 44 GOV-25, 45 FIN-20",
+    "reclassifiedAfterSpotCheck": [
+      {
+        "row": 17,
+        "from": "partial",
+        "to": "verified",
+        "reason": "nine historical warrant authorizations is warrantsReconciled 2 plus earlierBilingualGazetteAuthorizations 7 in the warrant replay"
+      },
+      {
+        "row": 40,
+        "from": "partial",
+        "to": "verified",
+        "reason": "the 27 English and 11 French timeouts and Meeting 12 are in the Board restore receipt, which the row did not link"
+      }
+    ],
+    "partialRows": [
+      {"row": 2, "pipelineId": "FIN-09", "missing": "the historical authority claim has no semantically matching field"},
+      {"row": 8, "pipelineId": "LAW-02", "missing": "the 2026 chapter count and standing head are not in the cited replay"},
+      {"row": 9, "pipelineId": "REG-05", "missing": "earlier publisher editions and the standing selector are not evidenced"},
+      {"row": 10, "pipelineId": "REG-09", "missing": "the cited Cloudflare file has no complete-pointer field"},
+      {"row": 11, "pipelineId": "GOV-27", "missing": "PMO history is not stated in the cited receipt"},
+      {"row": 12, "pipelineId": "PAR-08", "missing": "the older-session gap is not located"},
+      {"row": 21, "pipelineId": "FIN-05", "missing": "earlier years, PDFs and reference tables are not established by the September receipt"},
+      {"row": 28, "pipelineId": "GOV-19", "missing": "the August and April anchor conflicts are not in the cited results receipt"},
+      {"row": 48, "pipelineId": "DAT-08", "missing": "a missing live ID is not explicit; the control records an identity mismatch"},
+      {"row": 49, "pipelineId": "PAR-10", "missing": "the 4,151 hosted-paper metadata count is absent"},
+      {"row": 50, "pipelineId": "FIN-12", "missing": "the bilingual status of the 13 rows is not stated"},
+      {"row": 51, "pipelineId": "LAW-05", "missing": "the 547 and 88 totals and the 10,488 and 10,499 records are not in the cited receipts"},
+      {"row": 53, "pipelineId": "GOV-12", "missing": "Question Period, attachment and serving gaps are not represented"},
+      {"row": 54, "pipelineId": "PAR-03", "missing": "the 361 and 193 bill counts are absent; the receipt covers only 42-1 and 43-1"}
+    ]
+  },
   "corrected": [
     {
       "pipelineId": "FIN-15",
@@ -146,6 +191,20 @@
       "after": "no crosswalk is derivable, and citation serving does not depend on one",
       "reason": "The editions are sorted per language with translated tax codes and no measure code; each row cites its own language",
       "receipt": "docs/evidence/2026-11-29/fin17-row-crosswalk.json"
+    },
+    {
+      "pipelineId": "LAW-10",
+      "before": "Government Publications removed individual CIRB decisions over privacy impacts",
+      "after": "Government Publications documents the removal of individual CIRB Reasons for Decision over privacy impacts",
+      "reason": "The receipt names Reasons for Decision as the removed record type",
+      "receipt": "docs/evidence/2026-11-29/administrative-tribunal-access-controls.json"
+    },
+    {
+      "pipelineId": "FIN-19",
+      "before": "120 map project IDs per language, and a simulated missing French project preserved the archive",
+      "after": "120 project profiles per language, and the control recorded the directories disagreeing on project IDs",
+      "reason": "The receipt counts project profiles and its control describes an identity disagreement, not a missing-French simulation",
+      "receipt": "docs/evidence/2026-11-29/cib-investment-disclosures-replay.json"
     }
   ],
   "coverageAccounting": {
@@ -154,17 +213,17 @@
     "detail": "The two sets are disjoint, the union is exactly the 113 pipeline IDs, and no ID appears outside the inventory.",
     "prioritySplit": "54 P1 families, of which 2 are blocked and 5 are local"
   },
-  "finding": "The queue is not uniformly overstated. Fourteen claims across thirteen rows verify at their recorded fields and three rows overstated the work. The failure mode is specific: a publisher difference or an agreeing record counted as an unresolved defect. One row is only partly verified, which is a separate signal: a claim with two parts was checked on one.",
-  "remaining": 38,
+  "finding": "The queue is sound. Of 54 rows, 34 verify at their recorded fields, 5 needed correction and 15 carry at least one sub-claim that no cited receipt supports. The recurring defect is narrow: an observed publisher difference written as owed work. The audit found no fabricated or invented source.",
+  "remaining": 14,
   "nextBatch": [
-    "Verify the remaining unverified counts at their fields, starting with the rows that use the words difference, conflict or disagree.",
-    "Keep testing the observed-difference-against-unresolved-defect class, as FIN-15 did with 88 against one."
+    "Give each of the 14 partial rows either its own receipt or a narrower sentence. A claim that no cited receipt carries should not read as verified.",
+    "Start with LAW-05 (547 and 88 totals) and PAR-03 (361 and 193 bills), which are the largest unsupported counts.",
+    "Keep the rule that produced the three corrections: a count must name what is still owed, not what was observed."
   ],
   "limits": [
-    "Fourteen claims across thirteen rows are verified and three rows are corrected. The audit is not complete.",
-    "One row is partly verified: FIN-11's award 821172 is recorded, but its two SSHRC edition differences were not found in either cited receipt.",
-    "Thirteen rows gained a receipt link after a scope and headline-number check. That is weaker than a field check and is not counted as verified.",
-    "The nine verified rows show the queue is accurate in places, so an unverified count is not an incorrect count.",
+    "All 54 rows carry a verdict: 34 verified, 5 corrected, 15 partial.",
+    "A partial row is not necessarily wrong. It means at least one sub-claim is not carried by any receipt the row cites.",
+    "Thirteen rows gained a receipt link after a scope and headline-number check. That is weaker than a field check.",
     "Verification reads retained receipts. It makes no publisher request and re-runs no acquisition."
   ]
 }
