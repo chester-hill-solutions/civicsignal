@@ -1,6 +1,6 @@
 # CivicSignal master plan
 
-Updated 2026-11-29. CivicSignal is in pre-alpha and stays there until a release is stated. The v1 release gates are deferred, not active: their evidence is retained below and in the release ledger, but it does not set the current order of work. The active work is the publication pipelines. Current state and assessment reconciliation: [master state](MASTER.md).
+Updated 2026-11-29. CivicSignal is in pre-alpha and stays there until a release is stated. The v1 gates are not sequenced first: their evidence is retained below and in the release ledger, and it does not set the current order of work. Not sequenced is not closed. The underlying defects stay listed in [Known defects](MASTER.md#known-defects-and-open-risks). The active work is the publication pipelines. Current state and assessment reconciliation: [master state](MASTER.md).
 
 CivicSignal will give applications and agents source-cited Canadian civic information.
 The live service serves Canadian federal statutes and regulations in English and French.
@@ -243,7 +243,7 @@ The private Cloudflare Gazette Workflow uses one SQLite archive for the current 
 
 ### Release work
 
-Deferred with the v1 milestone. Keep these steps intact for when v1 resumes; they are not the current order of work.
+Open work, not parked work. These steps are not sequenced before the pipelines and none of them is closed; each corresponds to a row in [Known defects](MASTER.md#known-defects-and-open-risks). Keep them intact.
 
 1. **Bind the candidate under MP-01.** Match each operation to its source, checks, and target identities. Use the [candidate inventory](#implementation-progress) to keep local, staging, and production evidence distinct.
 2. **Prepare MP-02 and MP-04 in parallel.** Run the three-role schedule preflight on an authorized staging host. A Cloudflare account token provisioner with Editor access to the staging Worker can issue the credential. The production writer owners must identify the active writers and agree on one maintenance interval. [November 24 operator handoff](V1-RELEASE.md#november-24-offline-readiness-for-mp-02-and-mp-04)
@@ -268,9 +268,9 @@ The release engineer retains contract and acceptance decisions. Resolve any conf
 
 Use the [MP-02 staging handoff](V1-RELEASE.md#mp-02-staging-operator-handoff) and [MP-04 acquisition handoff](V1-RELEASE.md#mp-04-production-capture-handoff) for the current prerequisites.
 
-The pipeline engineer can review the next standing receipts and prepare [PAR-05](PIPELINE-INVENTORY.md#parliament-laws-and-legal-decisions). For Senate business status, use the existing bilingual manual replay as the reference. Check the first native receipt and independent restore before changing its qualification status. Keep both NSERC cadence decisions and the two blocked collectors separate. The [C-5 case](#parliamentary-research-api) follows D-08. The pipeline queue is the active work; release preparation is deferred with the v1 milestone.
+The pipeline engineer can review the next standing receipts and prepare [PAR-05](PIPELINE-INVENTORY.md#parliament-laws-and-legal-decisions). For Senate business status, use the existing bilingual manual replay as the reference. Check the first native receipt and independent restore before changing its qualification status. Keep both NSERC cadence decisions and the two blocked collectors separate. The [C-5 case](#parliamentary-research-api) follows D-08. The pipeline queue is the active work; release preparation is not sequenced first and none of its defects is closed.
 
-Append dated results and limits to the [release ledger](V1-RELEASE.md). Use the reviewed operation packets for hosted actions. Follow each packet's stop and recovery procedure. The v1 gates are recorded, not currently driven.
+Append dated results and limits to the [release ledger](V1-RELEASE.md). Use the reviewed operation packets for hosted actions. Follow each packet's stop and recovery procedure. The v1 gates are recorded and undriven, not closed.
 
 ### Local source and staffer work
 
@@ -280,11 +280,11 @@ Continue local source expansion and staffer review while staging statutes public
 2. Maintain the [current-session Hansard archive](#hansard-http-preview) through the last completed week. A separate [current-week observation](evidence/2026-11-25/pipeline-expansion.json) verified both November 23 House editions with 315 speech rows per language. Both November 24 House XML requests reached the publisher’s missing-document response. The Senate calendar listed no November 23–24 debate. Recheck availability during the next chamber refresh. Confirm each House and Senate calendar outcome before marking a week quiet. Use the repaired committee clone and deterministic House Journals replay checks in the [refresh work](#routine-current-session-refresh).
 3. Extend participation-instruction coverage for linked consultation notices. Follow up the 12 unavailable partner documents and the ten ECCC works that still lack a verified alternate-language document. Use the existing [source sequence](#current-corpus-pipelines-and-apis) and [ECCC acceptance cases](#eccc-implementation-scope).
 
-Local previews and staffer review can proceed alongside v1 preparation. D-06 governs external pilots. D-08 governs hosted source publication and cadence. Historical session backfills stay deferred.
+Local previews and staffer review can proceed alongside the pipeline work. D-06 governs external pilots. D-08 governs hosted source publication and cadence. Historical session backfills stay deferred.
 
 ## Release gates at a glance
 
-Retained with the deferred v1 milestone; this table is a record, not the current work order. The gates are not being driven. The ten [release requirements](V1-RELEASE.md#release-requirements) keep their individual acceptance checks for when v1 resumes.
+The same facts without the gate labels are in [Known defects](MASTER.md#known-defects-and-open-risks). This table is a record, not the current work order; the gates are not sequenced first and none is closed. The ten [release requirements](V1-RELEASE.md#release-requirements) keep their individual acceptance checks.
 
 The November 28 public API cutover verified workspace authentication, bilingual statute citations, a semantic search, the change feed and MCP on the October 15 corpus. Treat those results as smokes for the recorded public Worker. The candidate-specific D-01, D-02 and production corpus migration evidence remains open. [Public cutover receipt](evidence/2026-11-28/public-api-hard-cut.json) · [Release cross-reference](V1-RELEASE.md#november-28-code-assessment-reconciliation)
 

@@ -8,7 +8,7 @@ Clients should discover available HTTP sources and MCP tools from the deployed m
 
 ## Project status
 
-CivicSignal is pre-alpha and will stay pre-alpha until a release is stated. The v1 release gates and their evidence are retained as a record, not as the current plan: do not read gate status, evaluation scores, or the release ledger as a statement about what is being worked on now.
+CivicSignal is pre-alpha and will stay pre-alpha until a release is stated. The v1 gates are not the current plan, but the defects behind them are still open and are listed plainly in [the master state](docs/MASTER.md#known-defects-and-open-risks). Do not read "deferred" as fixed.
 
 Start with [the master state](docs/MASTER.md) for current status and the reconciled assessment.
 Use [the master plan](docs/PLAN.md) for scope, priorities, and the active pipeline work order.

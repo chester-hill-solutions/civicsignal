@@ -2,7 +2,7 @@
 
 **Status:** pre-alpha, until a release is stated. **Last reconciled:** 2026-11-29.
 
-The v1 release gates are deferred. This document retains them and their evidence, but the current work is publication coverage, not release acceptance.
+Known defects stay on this page whether or not a release is planned. The v1 gate table further down groups them; it is not a container that parks them. Nothing here is closed by being unscheduled.
 
 ## Purpose and authority
 
@@ -36,7 +36,7 @@ CivicSignal has three distinct states. Do not treat one as another.
 | State | What it is | Corpus | Retrieval | Status |
 | --- | --- | --- | --- | --- |
 | Live public API | Pre-alpha smoke for agents | `05074653`, 2026-10-15, parser `unversioned`, 277,857 rows | Vector search, BYOK chat, MCP; policy not publicly reported | Available; pre-alpha, not a release |
-| v1 serving candidate | Isolated staging | `855cdfc6`, 2026-11-16, parser `statutes-v2` | Hybrid scope/evidence candidate, `vectorize:hybrid-scope-evidence-v2` | Retained candidate; D-01 failed on record and is not being driven |
+| v1 serving candidate | Isolated staging | `855cdfc6`, 2026-11-16, parser `statutes-v2` | Hybrid scope/evidence candidate, `vectorize:hybrid-scope-evidence-v2` | Retained candidate; D-01 failed on record and is not sequenced first |
 | Phase 4 previews | Local and private staging | Source-specific | Source-specific HTTP APIs | **Disabled in the live manifest** |
 
 The live public API is a working smoke. The November 28 cutover verified workspace
@@ -57,12 +57,28 @@ families: 26 scheduled with standing run evidence, 43 scheduled pending a first
 native receipt, 40 local, and 4 blocked. No family is missing or still in
 discovery. Pipeline work is judged on its own terms: records retained, languages
 paired, identities reconciled, citations verified, and freshness observed. The
-four v1 gates measure the first release slice, which is statutes only. They are
+retained v1 gates measure the first release slice, which is statutes only. They are
 not the measure of the pipeline programme. [How to read the inventory](PIPELINE-INVENTORY.md#how-to-read-the-inventory)
+
+## Known defects and open risks
+
+These are true now, independent of any release decision. Each one has a status and
+the check that would settle it; none is closed by being unscheduled.
+
+| Defect or risk | Status | What is actually wrong | Next check |
+| --- | --- | --- | --- |
+| English retrieval shortfall | **Open** | The hybrid candidate finds 20 of 24 English provisions. The bar is 22. French reaches 23. | Rerun the holdout on a reviewed budget |
+| Unverified chat claims | **Open** | Chat accepted a false claim with a valid retrieved URL. Eight cases are registered and none is independently reviewed. | Capture and review the eight cases |
+| Stale live corpus | **Open** | The live API serves the 2026-10-15 snapshot at 277,857 rows; the last checked source head was 2026-11-16. | Read the statutes export receipts |
+| No scheduled first publication | **Open** | The publication path has never produced a first complete scheduled publication with artifact comparison. | One fresh UTC event with readback |
+| Provider failures | **Open** | Three stored requests returned HTTP 502. A local vector-floor fallback now covers them; the hosted path is unproven. | Rerun with provider observations |
+| Production acquisition and rollback | **Open** | No authenticated production capture, protected copy, or authorization-preserving rollback proof exists. | Name the writers, agree the interval |
+| Benchmark and latency | **Not measured** | The holdout p95 is inside 8 s, but the concurrency benchmark never ran. | Benchmark at concurrency 1 and 4 |
+| 17 disabled sources | **Deliberate scope** | Not a defect. Only statutes are served; the manifest reports the rest as disabled. | Reopen only by an explicit scope decision |
 
 ## Gate status
 
-Retained record of the deferred v1 milestone. The gates are not being driven and their status is not a measure of current work. The table below keeps the evidence for when v1 resumes, including the two serving decisions that control MP-03.
+The same facts in release-gate terms, kept because the evidence is filed that way. A gate label is not a status tracker: read the row, not the word. Nothing in this table is being sequenced first, and nothing in it is closed.
 
 | Gate or decision | Status | Blocking evidence |
 | --- | --- | --- |
@@ -253,7 +269,7 @@ quality of the November staging candidate.
 
 ## Unified work order
 
-Retained with the deferred v1 milestone. The MP-01 through MP-06 order is not the active queue; the active work is the publication pipeline inventory. The assessment added citation work inside MP-01 and MP-03, one transparency item, and test hardening. N-01 through N-06 are done locally; their rows remain for traceability. All hosted gates remain recorded and undriven.
+Kept for traceability. The MP-01 through MP-06 order is not the active queue and none of its items is closed; the active work is the publication pipeline inventory. The same defects are listed plainly under [Known defects and open risks](#known-defects-and-open-risks). The assessment added citation work inside MP-01 and MP-03, one transparency item, and test hardening. N-01 through N-06 are done locally; their rows remain for traceability. All hosted gates remain recorded and undriven.
 
 | Priority | Work | Owner | Acceptance | Document |
 | --- | --- | --- | --- | --- |
