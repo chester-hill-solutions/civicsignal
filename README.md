@@ -29,7 +29,7 @@ bun run build
 
 Refresh the local source previews with `bun run refresh:consultations`, `bun run refresh:committee-calls` or `bun run refresh:daily`; each writes a receipt with additions, removals and field-level changes. [Refresh runbook](docs/REFRESH.md)
 
-Use `bash scripts/validate-workers-build.sh` for source validation in Cloudflare Workers Builds or locally. The command creates dry-run Worker bundles. Scheduled publishing and hosted serving checks run in Cloudflare Workflows. [Validation and build commands](docs/V1-OPERATIONS.md#local-and-cloudflare-build-checks)
+GitHub Actions runs TypeScript and API/MCP smoke tests against local fixtures. Use `bash scripts/validate-workers-build.sh` for full validation in Cloudflare Workers Builds or locally. Collection, publishing and hosted serving checks run in Cloudflare Workflows. [Basic CI](.github/workflows/basic-ci.yml) · [Validation and build commands](docs/V1-OPERATIONS.md#local-and-cloudflare-build-checks)
 Vendored CHS packages include their runtime files and a pinned [file manifest](vendor/chs-manifest.json).
 Run `bun run check:vendor` to check their fingerprints.
 

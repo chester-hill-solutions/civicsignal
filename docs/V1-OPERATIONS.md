@@ -42,6 +42,8 @@ bash scripts/validate-workers-build.sh
 ```
 
 The command runs lint, type checks, Workerd tests, Python operator tests, and Wrangler dry-run builds. Read hosted build logs in Cloudflare. The scheduled publishing and serving checks have their own Workflow receipts. [Cloudflare Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Private serving checks](REFRESH.md#private-daily-product-checks)
+
+The GitHub Actions Basic CI job checks the locked install, TypeScript, and API discovery and MCP smoke tests with local fixtures on pull requests and pushes to `main`. [Basic CI workflow](../.github/workflows/basic-ci.yml)
 The package manifest pins CHS source commit `592aa6cbe4d1f84d6fa57db14e022d1c9681a1f4`.
 It includes the API billing 0.1.2 source patch over base commit `853ffc5a606e5526cb64cf453238180223a39d12`.
 The manifest also pins the reconstructed Git tree and each built file.

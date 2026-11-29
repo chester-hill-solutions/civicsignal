@@ -1,0 +1,34 @@
+name: Basic CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: basic-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.5
+      - name: Install locked dependencies
+        run: bun install --frozen-lockfile
+      - name: Type-check the source
+        run: bun run typecheck
+      - name: Run API discovery and MCP smoke tests
+        run: bun run test test/agent-landing.test.ts test/coverage.test.ts test/mcp-surface.test.ts
