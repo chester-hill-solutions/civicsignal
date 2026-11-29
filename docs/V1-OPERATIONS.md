@@ -33,21 +33,15 @@ pin `AUTH_DB` to the authoritative identity store and keep that binding fixed
 through corpus rollback. An unavailable explicit auth store returns 503. See the
 [corpus rollback procedure](CORPUS-ROLLBACK.md); no deployed binding has changed.
 
-## Local release gates
+## Local and Cloudflare build checks
 
-Use Bun 1.3.5 and Node 24 or later.
-Run these commands from the repository root.
+Use Bun 1.3.5, Node 24 or later, and a Python version that supports the source operators. Run the same validation command locally or as the build command in Cloudflare Workers Builds.
 
 ```sh
-export CI=true WRANGLER_SEND_METRICS=false CIVICSIGNAL_WORKERD_TESTS=1
-bun install --frozen-lockfile
-bun run validate
-python3 -I -B test/protected-state-d1-owned.test.py
-bun run build
+bash scripts/validate-workers-build.sh
 ```
 
-The build commands create local dry-run bundles. The local gate and the [Linux CI job](../.github/workflows/validate.yml) run directly on their respective hosts.
-Include new migrations, fixture inputs, and vendored files in the frozen candidate. Run both checks from clean checkouts of that exact source. Retain its commit, lockfile, logs, and package manifest.
+The command runs lint, type checks, Workerd tests, Python operator tests, and Wrangler dry-run builds. Read hosted build logs in Cloudflare. The scheduled publishing and serving checks have their own Workflow receipts. [Cloudflare Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Private serving checks](REFRESH.md#private-daily-product-checks)
 The package manifest pins CHS source commit `592aa6cbe4d1f84d6fa57db14e022d1c9681a1f4`.
 It includes the API billing 0.1.2 source patch over base commit `853ffc5a606e5526cb64cf453238180223a39d12`.
 The manifest also pins the reconstructed Git tree and each built file.

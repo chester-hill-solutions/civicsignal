@@ -29,11 +29,11 @@ bun run build
 
 Refresh the local source previews with `bun run refresh:consultations`, `bun run refresh:committee-calls` or `bun run refresh:daily`; each writes a receipt with additions, removals and field-level changes. [Refresh runbook](docs/REFRESH.md)
 
-CI runs these commands without production credentials.
+Use `bash scripts/validate-workers-build.sh` for source validation in Cloudflare Workers Builds or locally. The command creates dry-run Worker bundles. Scheduled publishing and hosted serving checks run in Cloudflare Workflows. [Validation and build commands](docs/V1-OPERATIONS.md#local-and-cloudflare-build-checks)
 Vendored CHS packages include their runtime files and a pinned [file manifest](vendor/chs-manifest.json).
 Run `bun run check:vendor` to check their fingerprints.
 
-`bun run check:lint-ratchet` runs ESLint with the [Callcaster lint rules](house-rules/index.mjs) and compares findings against CivicSignal's [identity baseline](.ratchet-strap.json). Callcaster's console exemptions for tests, operational scripts, and services and its function-length exemption for tests apply here too. After removing violations, run `bun run tools:lint-ratchet:tighten` to remove their allowances. CI compares the baseline against the PR base or previous main revision to catch growth.
+`bun run check:lint-ratchet` runs ESLint with the [Callcaster lint rules](house-rules/index.mjs) and compares findings against CivicSignal's [identity baseline](.ratchet-strap.json). Callcaster's console exemptions for tests, operational scripts, and services and its function-length exemption for tests apply here too. After removing violations, run `bun run tools:lint-ratchet:tighten` to remove their allowances. Set `RATCHET_BASE_SHA` to a reachable comparison commit to check baseline growth.
 
 The manifest pins the CHS revision and complete source tree. The billing fix is
 also retained as a hash-verified [source patch](vendor/patches/api-billing-0.1.2.patch)
