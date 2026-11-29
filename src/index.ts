@@ -4,7 +4,7 @@ import { billableDenialResponse } from '@chester-hill-solutions/api-billing';
 import { buildBrief, type BriefRequest } from './routes/brief';
 import { assertV1StatuteQuery, loadD1CorpusPublication, UnsupportedCoverageError, type D1CorpusPublication } from './corpora/registry';
 import { statutesCorpus } from './corpora/adapters';
-import { emitCorpusItem, parseCitation } from '@chester-hill-solutions/corpus';
+import { emitCorpusItem } from '@chester-hill-solutions/corpus';
 import { policyFor } from './corpora/policies';
 import { capabilitiesResponse, deploymentCapabilities, llmsTxt } from './routes/capabilities';
 import { pipelineInventoryResponse } from './routes/pipeline-inventory';
@@ -18,6 +18,7 @@ import { parseQuery } from './routes/query';
 import { BYOK_KEY_HEADER, BYOK_PROVIDER_HEADER, parseChatRequest, parseMatchRequest, runChat } from './routes/chat';
 import { VectorizeIndex } from './vector-index';
 import { loadActTitles } from './corpora/act-titles';
+import { resolveCitationFromText } from './corpora/citation-resolution';
 import { ENCODER_CONTRACT } from './encoder';
 import type { CorpusContext, CorpusQuery } from './corpora/types';
 import { parseChangesQuery, readStatuteChanges } from './routes/changes';
@@ -236,7 +237,8 @@ function corpusContext(env: Env, publication: D1CorpusPublication, onRetrieval?:
     ...(env.VECTORIZE ? { vector: new VectorizeIndex(env.VECTORIZE) } : {}),
     ...(embedQuery ? { embedQuery } : {}),
     ...(env.JEV_KEY ? { jev: { key: env.JEV_KEY } } : {}),
-    ...(env.HYBRID_SEARCH === 'on' ? { hybrid: { key: env.SEARCH_ZEN_KEY, bucket: env.CORPORA } } : {}),
+    ...(env.HYBRID_SEARCH === 'on' && env.SEARCH_ZEN_KEY && env.CORPORA
+      ? { hybrid: { key: env.SEARCH_ZEN_KEY, bucket: env.CORPORA } } : {}),
     corpusAvailability: publication.availability,
     corpusRevision: statutes?.available ? `${statutes.revision}:${statutes.parserVersion}` : 'unknown',
     ...(env.CIVIC_CACHE ? { cache: {
@@ -286,7 +288,7 @@ async function buildServingBrief(query: BriefRequest, context: CorpusContext, en
   let citation = query.citation ?? (query.act && query.section ? { act: query.act, section: query.section } : undefined);
   if (!citation && query.topic) {
     const titles = await loadActTitles(env, `${context.corpusRevision}:${publication.generation}`);
-    if (titles.length) citation = parseCitation(query.topic, titles)?.citation;
+    if (titles.length) citation = resolveCitationFromText(query.topic, titles)?.citation;
   }
   if (!citation && (query.topic || query.keywords?.length) && (!context.vector || !context.embedQuery)) {
     throw new AccessError('RETRIEVAL_UNAVAILABLE', 'Semantic retrieval is unavailable.', 503);

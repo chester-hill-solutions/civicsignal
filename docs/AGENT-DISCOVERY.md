@@ -2,11 +2,23 @@
 
 Give an agent the API base URL and configure its workspace API key as a secret. Discovery documents are anonymous GETs and consume zero workspace units. Authenticated retrieval uses `Authorization: Bearer <workspace API key>`.
 
+## Release status
+
+The public API is a pre-alpha smoke. It serves the October 15 snapshot with parser
+`unversioned`. The current v1 serving candidate is a separate staging build with
+the November 16 corpus and parser `statutes-v2`. All four v1 gates remain open. Read
+[the master state](MASTER.md) before you treat a live response as release
+acceptance. [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json)
+
 ## Public deployment
 
 CivicSignal is in pre-alpha. The API and MCP contracts can change between deployments. The live manifest reports the deployed version, HTTP sources, and available MCP tool names. Use a workspace key to list MCP tools and query data. [Homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Agent instructions](https://api.civicsignal.chesterhillsolutions.ca/llms.txt) · [Agent guide](https://api.civicsignal.chesterhillsolutions.ca/docs/agents.md) · [Authentication guide](https://api.civicsignal.chesterhillsolutions.ca/auth.md)
 
 The public documentation Worker serves the Markdown guides and forwards the serving API’s discovery documents. The November 28 cutover verified bilingual citations, semantic statute search, the statute change feed, and MCP retrieval against the served October 15 snapshot. [Documentation Worker](../services/api-guides/wrangler.jsonc) · [Cutover verification](evidence/2026-11-28/public-api-hard-cut.json) · [Previous deployment](evidence/2026-11-28/public-discovery-cloudflare.json)
+
+## Retrieval policy
+
+The public manifest’s `retrieval` object reports configured topic retrieval: `semantic` indicates topic search availability, `exactCitations` indicates a populated statute corpus, `mode` names the configured path, `policy` identifies its policy version, and `reranker` names the configured reranker or `disabled`. Its `note` explains that the manifest is configuration, not a per-request result; authenticated responses carry the actual per-request observation and provider outcomes.
 
 ## HTTP source inventory
 

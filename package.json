@@ -2,6 +2,7 @@
   "name": "civicsignal",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "bun@1.3.5",
   "type": "module",
   "description": "Cited Canadian federal statute and regulation retrieval in English and French.",
   "scripts": {
@@ -9,8 +10,9 @@
     "deploy": "wrangler deploy",
     "typecheck": "bun run typecheck:worker && bun run typecheck:bun && bun run typecheck:tooling && bun run typecheck:snapshot",
     "test": "vitest run",
-    "validate": "bun run check:vendor && bun run check:lint-ratchet && bun run typecheck && CIVICSIGNAL_WORKERD_TESTS=1 bun run test && bun run check:runtime && bun run check:billing-invariants && bun run check:corpus-invariants",
+    "validate": "bun run check:runtime-version && bun run check:vendor && bun run check:lint-ratchet && bun run typecheck && CIVICSIGNAL_WORKERD_TESTS=1 bun run test && bun run check:runtime && bun run check:billing-invariants && bun run check:corpus-invariants",
     "lint": "eslint .",
+    "check:runtime-version": "bun scripts/check-runtime-version.ts",
     "check:lint-ratchet": "node scripts/check-lint-ratchet.mjs",
     "tools:lint-ratchet:tighten": "ratchet-strap tighten --exec-eslint --write",
     "check:billing-invariants": "node scripts/check-billing-invariants.mjs",
