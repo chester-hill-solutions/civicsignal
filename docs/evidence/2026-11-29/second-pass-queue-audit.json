@@ -148,6 +148,12 @@
       "receipt": "docs/evidence/2026-11-29/fin17-row-crosswalk.json"
     }
   ],
+  "coverageAccounting": {
+    "claim": "43 standing families plus 70 operating gap rows account for all 113 stable IDs",
+    "verified": true,
+    "detail": "The two sets are disjoint, the union is exactly the 113 pipeline IDs, and no ID appears outside the inventory.",
+    "prioritySplit": "54 P1 families, of which 2 are blocked and 5 are local"
+  },
   "finding": "The queue is not uniformly overstated. Fourteen claims across thirteen rows verify at their recorded fields and three rows overstated the work. The failure mode is specific: a publisher difference or an agreeing record counted as an unresolved defect. One row is only partly verified, which is a separate signal: a claim with two parts was checked on one.",
   "remaining": 38,
   "nextBatch": [
