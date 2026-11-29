@@ -18,6 +18,7 @@ Before reporting a pass complete or choosing the next pass, reconcile its result
 1. Review the intended outcome alongside the actual changes, verification results, and findings from every workstream. Check newly discovered sources against the existing inventory and official publisher evidence where available.
 2. Update the affected entries with what was verified, where it ran, and what remains open. For pipeline work, record local replay, hosted acquisition, scheduled execution, and serving verification as each is established. Link dated evidence and note any blocker and what would resolve it.
 3. Fold useful new sources and follow-on work into the existing entries. Rank them by how much they help a team follow the laws and funding it cares about, understand who and what is shaping a decision, and find the next chance to weigh in. Record the next action and its dependencies in this plan.
+4. Keep the documentation and the API in step before reporting. Run `bun run check:pipeline-inventory` after any change to the family rows, and regenerate `src/routes/pipeline-inventory.json` with `bun scripts/build-pipeline-inventory.ts` when the check fails. Update [MASTER.md](MASTER.md) when a release gate or current-state fact changes, and append the receipt to [V1-RELEASE.md](V1-RELEASE.md). A pass that changes a documented fact without updating its document is incomplete.
 
 ## Immediate work order
 
