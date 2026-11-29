@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "scope": "Audit the second-pass gap queue for counts that overstate the remaining work, by checking each claim against its retained receipt.",
+  "recordedAt": "2026-11-29T20:51:02Z",
+  "queue": {
+    "entries": 54,
+    "withDirectEvidenceLink": 39,
+    "runbookOrNoLink": 15,
+    "runbookOnlyRows": ["7 PAR-06", "22 LAW-08", "28 GOV-19", "29 REG-16", "30 REG-21", "32 GOV-18", "33 REG-18", "34 DAT-05", "35 GOV-21", "36 LAW-10", "37 DAT-03", "38 DAT-06", "39 GOV-22", "41 GOV-24", "42 DAT-04"],
+    "note": "A runbook-only row is not automatically unsupported. DAT-05 and GOV-22 both had receipts available and were verified in this pass."
+  },
+  "method": "Extract each row's numeric claims, then read the cited receipt for the field that carries the claim. A claim is verified only when the receipt records the number, not when the number appears somewhere in the file.",
+  "verified": [
+    {
+      "row": 34,
+      "pipelineId": "DAT-05",
+      "claim": "13 station statuses and two names disagree",
+      "receipt": "docs/evidence/2026-11-29/federal-hydrometric-data-replay.json",
+      "field": "openScope",
+      "value": "different name values for two linked IDs and different statuses for 13"
+    },
+    {
+      "row": 24,
+      "pipelineId": "REG-24",
+      "claim": "one pension registration number spans 16 rows per language",
+      "receipt": "docs/evidence/2026-11-29/osfi-financial-publications-replay.json",
+      "field": "directoryByLanguage.pensionPlans.*.duplicateExcessRows",
+      "value": "1 repeated identity value and 15 duplicate excess rows, which is 16 rows"
+    },
+    {
+      "row": 18,
+      "pipelineId": "REG-08",
+      "claim": "43 records have unresolved Part I citations",
+      "receipt": "docs/evidence/2026-11-29/gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "field": "coverage.explicitUnresolvedProposalLinks",
+      "value": 43
+    },
+    {
+      "row": 39,
+      "pipelineId": "GOV-22",
+      "claim": "the historical 2019 core count differs by five",
+      "receipt": "docs/evidence/2026-11-29/federal-workforce-statistics-replay.json",
+      "field": "legacyControls.en.revisionsAgainstCurrent.2019",
+      "value": "legacy core 220310 against current 220315"
+    }
+  ],
+  "corrected": [
+    {
+      "pipelineId": "FIN-15",
+      "before": "88 version count differences and 19 issuer conflicts",
+      "after": "1 version count difference and 3 issuer conflicts",
+      "reason": "87 entries hold identical versions in both sources; 16 issuer differences are department name variants",
+      "receipt": "docs/evidence/2026-11-29/fin15-issuer-and-version-findings.json"
+    },
+    {
+      "pipelineId": "REG-17",
+      "before": "eight publisher IDs appear only in English",
+      "after": "eight publisher IDs are an export asymmetry dated November 25 to 27 against a French cutoff of November 26",
+      "reason": "The exports alone do not show English-only publication",
+      "receipt": "docs/evidence/2026-11-29/reg17-recall-citation-language.json"
+    },
+    {
+      "pipelineId": "FIN-17",
+      "before": "no qualified complete row crosswalk",
+      "after": "no crosswalk is derivable, and citation serving does not depend on one",
+      "reason": "The editions are sorted per language with translated tax codes and no measure code; each row cites its own language",
+      "receipt": "docs/evidence/2026-11-29/fin17-row-crosswalk.json"
+    }
+  ],
+  "remaining": 47,
+  "nextBatch": [
+    "Add the available receipt link to the 13 runbook-only rows that have one.",
+    "Verify the largest absolute counts first: GOV-23 1,582,665 paired corporation numbers, REG-08 1,186 regulations, DAT-03 9,467 records, GOV-09 396 issuer rows, LAW-08 4,438 treaties.",
+    "Check whether any other row counts an observed difference as an unresolved defect, as FIN-15 did."
+  ],
+  "limits": [
+    "Four rows are verified and three are corrected. The audit is not complete.",
+    "Verification reads retained receipts. It makes no publisher request and re-runs no acquisition."
+  ]
+}
