@@ -146,11 +146,12 @@
     "partial": 14,
     "overall": {
       "rows": 54,
-      "verified": 38,
-      "corrected": 7,
-      "partial": 9,
+      "verified": 39,
+      "corrected": 8,
+      "partial": 0,
       "correctedRows": "5 FIN-15, 15 FIN-17, 20 REG-17, 36 LAW-10, 43 FIN-19, 48 DAT-08, 51 LAW-05",
-      "partialRowsNotInThisBatch": "3 FIN-11"
+      "partialRowsNotInThisBatch": "3 FIN-11",
+      "narrowed": 7
     },
     "verifiedRows": "1 PAR-05, 4 REG-02, 6 REG-06, 7 PAR-06, 14 GOV-10, 16 FIN-14, 17 FIN-03, 19 PAR-04, 23 PAR-09, 25 REG-23, 26 PAR-18, 27 FIN-18, 30 REG-21, 32 GOV-18, 33 REG-18, 35 GOV-21, 38 DAT-06, 40 PAR-19, 41 GOV-24, 42 DAT-04, 44 GOV-25, 45 FIN-20",
     "reclassifiedAfterSpotCheck": [
@@ -167,48 +168,12 @@
         "reason": "the 27 English and 11 French timeouts and Meeting 12 are in the Board restore receipt, which the row did not link"
       }
     ],
-    "partialRows": [
-      {
-        "row": 2,
-        "pipelineId": "FIN-09",
-        "missing": "the historical authority claim has no semantically matching field"
-      },
-      {
-        "row": 9,
-        "pipelineId": "REG-05",
-        "missing": "earlier publisher editions and the standing selector are not evidenced"
-      },
-      {
-        "row": 10,
-        "pipelineId": "REG-09",
-        "missing": "the cited Cloudflare file has no complete-pointer field"
-      },
-      {
-        "row": 11,
-        "pipelineId": "GOV-27",
-        "missing": "PMO history is not stated in the cited receipt"
-      },
-      {
-        "row": 12,
-        "pipelineId": "PAR-08",
-        "missing": "the older-session gap is not located"
-      },
-      {
-        "row": 21,
-        "pipelineId": "FIN-05",
-        "missing": "earlier years, PDFs and reference tables are not established by the September receipt"
-      },
-      {
-        "row": 28,
-        "pipelineId": "GOV-19",
-        "missing": "the August and April anchor conflicts are not in the cited results receipt"
-      },
-      {
-        "row": 50,
-        "pipelineId": "FIN-12",
-        "missing": "the bilingual status of the 13 rows is not stated"
-      }
-    ]
+    "partialRows": [],
+    "narrowedRows": {
+      "count": 7,
+      "rows": "2 FIN-09, 3 FIN-11, 9 REG-05, 10 REG-09, 11 GOV-27, 12 PAR-08, 21 FIN-05",
+      "detail": "Each now states that the part in question was not examined, or records the observed absence, instead of implying a measured gap."
+    }
   },
   "corrected": [
     {
@@ -249,8 +214,8 @@
     {
       "pipelineId": "LAW-05",
       "before": "verified 547 regular issue pairs and 88 numbered extra pairs",
-      "after": "547 issues and 88 extras are listed; 476 issues and 69 extras verified, with 71 issues and 19 extras unavailable including 53 of 78 issues in 2021",
-      "reason": "547 and 88 are the discovered counts. The seven annual receipts sum to 476 verified issues and 69 verified extras, and their metadata records do sum to 10,488 and 10,499.",
+      "after": "547 issues and 88 extras are listed; 537 issues and 85 extras verified after the follow-up acquisitions, leaving 10 issues and 3 extras unavailable",
+      "reason": "547 and 88 are the discovered counts. Summing only the initial acquisition stage gives 476 and 69, which is wrong: the follow-up stage recovers 2021 and most of 2020. The remainder is five issues and two extras in 2018, five issues in 2019, and one extra in 2021. The 2018 and 2019 operator runs are both marked complete:false, so their five-issue shortfalls may be recoverable by a rerun rather than publisher gaps.",
       "receipt": "docs/evidence/2026-11-29/gazette-annual-2021-repaired-replay.json"
     },
     {
@@ -259,6 +224,13 @@
       "after": "The receipt records the operator check and an identical repeat replay; it carries no missing-ID control",
       "reason": "The counts 36,316 and 167,207 verify, but the cited receipt has no control field for a missing live ID",
       "receipt": "docs/evidence/2026-11-29/federal-open-data-catalogue-replay.json"
+    },
+    {
+      "pipelineId": "GOV-19",
+      "before": "Three August results anchors conflict with official district numbers",
+      "after": "Three by-election heading anchors disagree across editions, one English and two French",
+      "reason": "The receipt records heading anchor disagreements, not district-number conflicts",
+      "receipt": "docs/evidence/2026-11-29/elections-canada-byelections-replay.json"
     }
   ],
   "coverageAccounting": {
@@ -267,15 +239,16 @@
     "detail": "The two sets are disjoint, the union is exactly the 113 pipeline IDs, and no ID appears outside the inventory.",
     "prioritySplit": "54 P1 families, of which 2 are blocked and 5 are local"
   },
-  "finding": "The queue is sound. The recurring defect is narrow: an observed or discovered count written as verified remaining work, as FIN-15 did with 88 and LAW-05 with 547. The audit found no fabricated or invented source.",
-  "remaining": 9,
+  "finding": "The queue is sound. Every row now states what is verified, what was corrected, or what was not examined. The recurring defect was counting discovered or initial-stage figures as verified results: FIN-15 reported 88 version differences where one remains, LAW-05 reported 547 verified issues where 537 verified, and this audit's own first LAW-05 figure of 476 summed the initial stage and ignored the follow-up.",
+  "remaining": 0,
   "nextBatch": [
     "Give each of the 14 partial rows either its own receipt or a narrower sentence. A claim that no cited receipt carries should not read as verified.",
     "Start with LAW-05 (547 and 88 totals) and PAR-03 (361 and 193 bills), which are the largest unsupported counts.",
     "Keep the rule that produced the three corrections: a count must name what is still owed, not what was observed."
   ],
   "limits": [
-    "All 54 rows carry a verdict: 38 verified, 7 corrected, 9 partial.",
+    "All 54 rows carry a verdict: 39 verified, 8 corrected, 7 narrowed, 0 partial.",
+    "The first LAW-05 correction in this audit was wrong for the same reason the row was: it summed the initial acquisition stage. The final stage is the only one that supports a verified count.",
     "A partial row is not necessarily wrong. It means at least one sub-claim is not carried by any receipt the row cites.",
     "Thirteen rows gained a receipt link after a scope and headline-number check. That is weaker than a field check.",
     "Verification reads retained receipts. It makes no publisher request and re-runs no acquisition."
