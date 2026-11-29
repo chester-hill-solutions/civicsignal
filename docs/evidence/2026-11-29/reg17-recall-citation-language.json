@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "REG-17",
+  "recordedAt": "2026-11-29T20:42:28Z",
+  "scope": "Determine whether the cross-language citations and the edition asymmetry in the Health Canada recall exports are collector defects or publisher data, and whether a paired URL can be derived.",
+  "sourceArchive": {
+    "inventory": "data/corpus/health-canada-recalls/archive/sources/inventories/health-canada-recalls/eb2b15218fec393bc636740786e219acd27e4567b4cdbb78bf9b6b3af6051dbd.json",
+    "observedAt": "2026-11-29T00:31:47.584992+00:00",
+    "englishExport": {
+      "url": "https://recalls-rappels.canada.ca/sites/default/files/opendata-donneesouvertes/HCRSAMOpenData.json",
+      "sha256": "11e40ed6f619c7d3f5e040e2398df98f7bfa2f9ffb0ee5c9f16e59cdac44fcfd",
+      "bytes": 15916646,
+      "rows": 34446
+    },
+    "frenchExport": {
+      "url": "https://recalls-rappels.canada.ca/sites/default/files/opendata-donneesouvertes/SCRSAMDonneesOuvertes.json",
+      "sha256": "5b8afd77bf1c1dd5b168c0a73effd3ba5977019bc12cc594bb76d8faae19d1e1",
+      "bytes": 21016630,
+      "rows": 34438
+    }
+  },
+  "method": {
+    "archive": "Parsed the retained publisher export bytes by content hash. No re-acquisition and no rewriting of the archived rows.",
+    "live": "Sixteen bounded requests to the publisher with the collector User-Agent and a 20-second limit: eight derived French slugs for the English-only IDs, six derived French slugs for sampled French rows that cite English, and two redirect reads. No access-control bypass and no retry of a refusal."
+  },
+  "exportByteFindings": {
+    "englishExportCitationLanguage": {
+      "en": 34438,
+      "fr": 8
+    },
+    "frenchExportCitationLanguage": {
+      "fr": 34061,
+      "en": 377,
+      "fr_node_path": 1
+    },
+    "crossLanguageRows": 385,
+    "crossLanguageTitlesIdenticalToCounterpart": true,
+    "publisherIdsOnlyInEnglish": 8,
+    "publisherIdsOnlyInFrench": 0,
+    "englishOnlyIdDates": ["2026-11-25", "2026-11-25", "2026-11-25", "2026-11-25", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-27"],
+    "englishExportLatestUpdated": "2026-11-27",
+    "frenchExportLatestUpdated": "2026-11-26",
+    "slugLocalization": {
+      "ownLanguagePairs": 34053,
+      "sameSlug": 4854,
+      "differentSlug": 29199
+    }
+  },
+  "finding": {
+    "crossLanguageCitations": "The 8 English rows that cite a French page and the 377 French rows that cite an English page are publisher data, not a collector transform. Each row carries the source-language title as well, so the publisher duplicates one edition into both exports. The collector already preserves the citation verbatim and records citationLanguage.",
+    "pairedUrlNotDerivable": "Substituting the language path segment is invalid. Of 34,053 own-language pairs, 29,199 use different localized slugs, so a mechanical swap would produce a wrong or missing page.",
+    "frenchEditionsCanExist": "Five sampled Transport Canada recalls returned HTTP 302 from /fr/avis-rappel/<english-slug> to the localized French slug, so the French edition exists even where the export does not link it.",
+    "drugSamples": "Six sampled drug and health-product rows returned HTTP 404 for the English slug under /fr/. Because slugs are localized for most records, this does not establish that no French edition exists.",
+    "editionAsymmetry": "The eight English-only publisher IDs are dated November 25 to 27 while the French export's newest record is November 26. The French export is at least partly behind the English export. The exports alone do not settle whether those eight are lagging or withheld from the French export."
+  },
+  "disposition": [
+    "Keep the publisher citation and its language verbatim. Do not synthesize a paired URL.",
+    "Report citationLanguage per record and the cross-language count per edition so a caller knows the linked page is in the other language.",
+    "Treat the eight English-only publisher IDs as an export asymmetry to recheck on the next acquisition, not as English-only publication."
+  ],
+  "limits": [
+    "No French page was confirmed absent. Absence would need a publisher-supported lookup by recall ID.",
+    "The live samples are a bounded check, not a census of the 385 cross-language rows.",
+    "Citation serving, linked originals, CFIA enforcement coverage and standing archival remain open."
+  ]
+}
