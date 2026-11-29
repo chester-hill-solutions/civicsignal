@@ -1,11 +1,10 @@
 # CivicSignal master plan
 
-Updated 2026-11-29. CivicSignal is in pre-alpha. All four v1 release gates remain open.
-Current state and assessment reconciliation: [master state](MASTER.md).
+Updated 2026-11-29. CivicSignal is in pre-alpha and stays there until a release is stated. The v1 release gates are deferred, not active: their evidence is retained below and in the release ledger, but it does not set the current order of work. The active work is the publication pipelines. Current state and assessment reconciliation: [master state](MASTER.md).
 
 CivicSignal will give applications and agents source-cited Canadian civic information.
 The live service serves Canadian federal statutes and regulations in English and French.
-Complete the identified pipeline work, then use the results to refine the scope. Pre-alpha deployments can introduce breaking changes. The v1 milestones cover scheduled first publication, serving acceptance, production migration, and the final release audit.
+Complete the identified pipeline work, then use the results to refine the scope. Pre-alpha deployments can introduce breaking changes. The retained v1 milestones cover scheduled first publication, serving acceptance, production migration, and the final release audit.
 
 This is the single work order for scope, priorities, dependencies, decisions, and next actions.
 Use the [release evidence ledger](V1-RELEASE.md) for dated results and source-specific receipts.
@@ -244,6 +243,8 @@ The private Cloudflare Gazette Workflow uses one SQLite archive for the current 
 
 ### Release work
 
+Deferred with the v1 milestone. Keep these steps intact for when v1 resumes; they are not the current order of work.
+
 1. **Bind the candidate under MP-01.** Match each operation to its source, checks, and target identities. Use the [candidate inventory](#implementation-progress) to keep local, staging, and production evidence distinct.
 2. **Prepare MP-02 and MP-04 in parallel.** Run the three-role schedule preflight on an authorized staging host. A Cloudflare account token provisioner with Editor access to the staging Worker can issue the credential. The production writer owners must identify the active writers and agree on one maintenance interval. [November 24 operator handoff](V1-RELEASE.md#november-24-offline-readiness-for-mp-02-and-mp-04)
 3. **Qualify the MP-03 serving changes.** Bind the local exact-citation and chat follow-up changes to the next candidate. Verify the plain-language citation behavior of `/api/statutes` alongside the brief and MCP paths. Hosted evaluation remains paused for Hansard work. When it resumes, run the candidate's bilingual holdout and benchmarks under D-01 and complete independent claim review under D-02. [Serving work](#mp-03-close-serving-acceptance) · [November 28 evidence](V1-RELEASE.md#november-28-code-assessment-reconciliation)
@@ -267,9 +268,9 @@ The release engineer retains contract and acceptance decisions. Resolve any conf
 
 Use the [MP-02 staging handoff](V1-RELEASE.md#mp-02-staging-operator-handoff) and [MP-04 acquisition handoff](V1-RELEASE.md#mp-04-production-capture-handoff) for the current prerequisites.
 
-The pipeline engineer can review the next standing receipts and prepare [PAR-05](PIPELINE-INVENTORY.md#parliament-laws-and-legal-decisions) alongside release preparation. For Senate business status, use the existing bilingual manual replay as the reference. Check the first native receipt and independent restore before changing its qualification status. Keep both NSERC cadence decisions and the two blocked collectors separate. The [C-5 case](#parliamentary-research-api) follows D-08.
+The pipeline engineer can review the next standing receipts and prepare [PAR-05](PIPELINE-INVENTORY.md#parliament-laws-and-legal-decisions). For Senate business status, use the existing bilingual manual replay as the reference. Check the first native receipt and independent restore before changing its qualification status. Keep both NSERC cadence decisions and the two blocked collectors separate. The [C-5 case](#parliamentary-research-api) follows D-08. The pipeline queue is the active work; release preparation is deferred with the v1 milestone.
 
-Append dated results and limits to the [release ledger](V1-RELEASE.md). Use the reviewed operation packets for hosted actions. Follow each packet's stop and recovery procedure. All four release gates remain open.
+Append dated results and limits to the [release ledger](V1-RELEASE.md). Use the reviewed operation packets for hosted actions. Follow each packet's stop and recovery procedure. The v1 gates are recorded, not currently driven.
 
 ### Local source and staffer work
 
@@ -283,7 +284,7 @@ Local previews and staffer review can proceed alongside v1 preparation. D-06 gov
 
 ## Release gates at a glance
 
-All four gates remain open. The ten [release requirements](V1-RELEASE.md#release-requirements) retain their individual acceptance checks.
+Retained with the deferred v1 milestone; this table is a record, not the current work order. The gates are not being driven. The ten [release requirements](V1-RELEASE.md#release-requirements) keep their individual acceptance checks for when v1 resumes.
 
 The November 28 public API cutover verified workspace authentication, bilingual statute citations, a semantic search, the change feed and MCP on the October 15 corpus. Treat those results as smokes for the recorded public Worker. The candidate-specific D-01, D-02 and production corpus migration evidence remains open. [Public cutover receipt](evidence/2026-11-28/public-api-hard-cut.json) · [Release cross-reference](V1-RELEASE.md#november-28-code-assessment-reconciliation)
 
