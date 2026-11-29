@@ -17,6 +17,7 @@ Use these documents for their stated roles:
 | [V1-EVALUATION.md](V1-EVALUATION.md) | Measurement procedure and D-01/D-02 acceptance criteria |
 | [V1-OPERATIONS.md](V1-OPERATIONS.md) | Operations, key lifecycle, and rollback procedures |
 | [AGENT-DISCOVERY.md](AGENT-DISCOVERY.md) | Deployment discovery and public client guide |
+| [PIPELINE-INVENTORY.md](PIPELINE-INVENTORY.md) | 113-family publication census, acquisition status, and the second-pass gap queue |
 | This document | Current state, assessment reconciliation, and the unified work order |
 
 This document does not create deployment, source, generation, acquisition, or
@@ -47,6 +48,16 @@ Only `statutes-canada` is queryable on the live deployment. The live manifest
 reports the other 17 sources as `disabled`. This is the approved v1 scope. News,
 GDELT, debates, bills, provincial law, riding/municipal/regional filters, tone,
 and geography remain outside v1. [PLAN current scope](PLAN.md#current-release-scope)
+
+**Pipeline coverage is a separate track.** The
+[federal publication inventory](PIPELINE-INVENTORY.md) tracks 113 publication
+families: 26 scheduled with standing run evidence, 43 scheduled pending a first
+native receipt, 40 local, and 4 blocked. No family is missing or still in
+discovery. The remaining federal gaps fall into two classes: publisher refusals
+and incomplete responses such as HTTP 403, HTTP 202 and TLS failures, and native
+receipts that have not fallen due. Pipeline work therefore does not advance the
+four v1 gates. It prepares Phase 4 coverage and the cited records that later
+serving needs. [How to read the inventory](PIPELINE-INVENTORY.md#how-to-read-the-inventory)
 
 ## Gate status
 
@@ -297,7 +308,8 @@ These points were challenged by the assessment and remain as planned:
 | D-07 usage and reconciliation contract | Open | Confirm the unit, retry behavior, and reconciliation |
 | D-08 Phase 4 source use | Open | Confirm terms, cadence, and bilingual coverage per source |
 | Live retrieval policy | Unknown | Read the authenticated `retrieval` observation or expose it in discovery |
-| Production pipeline health | Unknown | Find why the October 15 corpus did not advance to November 16 |
+| Production pipeline health | Partly mapped | Acquisition is inventoried across 113 families with last-good pointers. The live serving corpus is still the October 15 snapshot while the last checked source head was November 16, so the serving advance is the unexplained part. Check the statutes export schedule and its native receipts. |
+| Pipeline bilingual document gaps | Open | Twelve indexed ECCC documents are unavailable and ten ECCC works lack a verified alternate-language edition. [ECCC alternate replay](evidence/2026-11-25/eccc-alternate-replay.json) |
 | Live October 15 quality | Unmeasured | Run a bounded evaluation on the live revision if approved |
 | Chat claim accuracy | Unmeasured | D-02 |
 | Demand and willingness to pay | Unmeasured | Phase 2 |
@@ -330,3 +342,10 @@ These points were challenged by the assessment and remain as planned:
   [V1-RELEASE.md](V1-RELEASE.md#november-29-runtime-guard-and-citation-status-cases).
 - Added the MP-03 hybrid provider fallback locally and recorded it in
   [V1-RELEASE.md](V1-RELEASE.md#november-29-hybrid-provider-fallback).
+- Recorded the November 29 pipeline pass in
+  [V1-RELEASE.md](V1-RELEASE.md#november-29-pipeline-pass): the REG-02 access
+  recheck and the PAR-19 transport retry.
+- Added the pipeline coverage position and the inventory role to this document,
+  and restated production pipeline health as partly mapped.
+- Reconciled four release-ledger source rows with the commits that landed the
+  work (`912acc0`, `ce8e79d`) instead of leaving them as uncommitted trees.
