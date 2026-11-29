@@ -586,7 +586,8 @@ D-02 requires independent claim review. The earlier positive Zen smoke qualifies
 - [x] Add one bounded retry for nonmatching evidence quotes. Reproduce the HTTP error locally and check recovery and repeat mismatch through the HTTP route.
 - [x] Deploy repaired hybrid source `65bd7ff` to isolated staging and bind Worker version `17dcf4a5` to the fresh D-01 request scope.
 - [x] Run formal calibration and holdout on the repaired version. Retain the 86-attempt ledger, results, and key revocation. [Repaired hybrid D-01 result](V1-RELEASE.md#november-23-repaired-hybrid-d-01)
-- [ ] When hosted evaluation resumes, investigate the three provider-stage failures. Qualify the reviewed candidate under the existing D-01 bar, including both benchmark levels. Keep general recall tuning deferred.
+- [x] Investigate the three provider-stage failures. Interpretation and evidence `ProviderJsonError` failures now return one vector-floor observation with the hybrid policy; below-floor or unloaded cases refuse. Invalid quotes remain 502. [Fallback receipt](V1-RELEASE.md#november-29-hybrid-provider-fallback)
+- [ ] When hosted evaluation resumes, qualify the reviewed candidate under the existing D-01 bar, including both benchmark levels. Keep general recall tuning deferred.
 - [x] Resolve recognized citations through one path for HTTP `/api/brief` and both MCP topic tools. The bilingual local regressions cover present and missing provisions.
 - [x] Check the documented `/api/statutes` contract. Use `topic` for semantic search and `act` plus `section` for exact lookup. The bilingual regression covers hits, misses and typed unavailability with the encoder off. Keep `/api/brief` for citations named in questions. [First-batch evidence](V1-RELEASE.md#november-28-first-execution-batch)
 - [x] Use the previous user question when it identifies one subject for a follow-up. An explicit `topic` takes precedence. Preserve empty-evidence and billing behavior.
