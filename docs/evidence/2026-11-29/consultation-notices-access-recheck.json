@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "REG-02",
+  "recordedAt": "2026-11-29T18:15:13Z",
+  "scope": "Bounded recheck of the nine non-missing access or transport slots in the REG-02 gap ledger.",
+  "sourceLedger": "docs/evidence/2026-11-29/consultation-notices-slot-gaps.json",
+  "methods": [
+    "One curl HTTP/1.1 request per exact URL, with the collector User-Agent, 30-second maximum time and 10-second connect timeout.",
+    "One urllib request for each CTA transport failure, with the same User-Agent, a 30-second timeout and redirects disabled.",
+    "No access-control bypass, proxy, alternate identity or retry of an HTTP 403 or 202 response."
+  ],
+  "summary": {
+    "checked": 9,
+    "verified": 0,
+    "remaining": 9,
+    "failureClasses": {
+      "publisher HTTP 202 without a complete source": 5,
+      "publisher access HTTP 403": 2,
+      "publisher TLS trust or connection failure": 2
+    }
+  },
+  "results": [
+    {
+      "consultationId": "crtc_C-000072",
+      "language": "en",
+      "failureClass": "publisher access HTTP 403",
+      "catalogueUrl": "https://crtc.gc.ca/eng/consultation/indg-atch.htm",
+      "rewriteUrl": null,
+      "httpStatus": 403,
+      "bytes": 7921,
+      "verified": false,
+      "detail": "Publisher access remains HTTP 403. The page title and window could not be checked."
+    },
+    {
+      "consultationId": "crtc_C-000072",
+      "language": "fr",
+      "failureClass": "publisher access HTTP 403",
+      "catalogueUrl": "https://crtc.gc.ca/fra/consultation/atch-indg.htm",
+      "rewriteUrl": null,
+      "httpStatus": 403,
+      "bytes": 7918,
+      "verified": false,
+      "detail": "Publisher access remains HTTP 403. The page title and window could not be checked."
+    },
+    {
+      "consultationId": "cta-otc_cta-otc-2026-3",
+      "language": "en",
+      "failureClass": "publisher TLS trust or connection failure",
+      "catalogueUrl": "https://otc-cta.gc.ca/eng/consultation/cpkc-vancouver-logistics-park-consultation",
+      "rewriteUrl": "https://otc-cta.gc.ca/eng/cpkc-vancouver-logistics-park-consultation",
+      "httpStatus": 0,
+      "bytes": 0,
+      "verified": false,
+      "detail": "curl returned 000 after a connection reset and timeout. The urllib fallback failed certificate verification. The existing rewrite is applied by the collector."
+    },
+    {
+      "consultationId": "cta-otc_cta-otc-2026-3",
+      "language": "fr",
+      "failureClass": "publisher TLS trust or connection failure",
+      "catalogueUrl": "https://otc-cta.gc.ca/fra/consultation/consultation-sur-parc-logistique-vancouver-cpkc",
+      "rewriteUrl": "https://otc-cta.gc.ca/fra/cpkc-vancouver-logistics-park-consultation",
+      "httpStatus": 0,
+      "bytes": 0,
+      "verified": false,
+      "detail": "curl returned 000 after a timeout. The urllib fallback failed certificate verification. The existing rewrite is applied by the collector."
+    },
+    {
+      "consultationId": "nrcan-rncan_C-0000173",
+      "language": "en",
+      "failureClass": "publisher HTTP 202 without a complete source",
+      "catalogueUrl": "https://natural-resources.canada.ca/climate-change/canada-changing-climate/canada-changing-climate-national-assessment-process",
+      "rewriteUrl": null,
+      "httpStatus": 202,
+      "bytes": 0,
+      "verified": false,
+      "detail": "Publisher returned HTTP 202 without a complete source."
+    },
+    {
+      "consultationId": "nrcan-rncan_C-0000209",
+      "language": "en",
+      "failureClass": "publisher HTTP 202 without a complete source",
+      "catalogueUrl": "https://natural-resources.canada.ca/energy-sources/renewable-energy/offshore-renewable-energy-regulations-initiative",
+      "rewriteUrl": null,
+      "httpStatus": 202,
+      "bytes": 0,
+      "verified": false,
+      "detail": "Publisher returned HTTP 202 without a complete source."
+    },
+    {
+      "consultationId": "nrcan-rncan_C-0000209",
+      "language": "fr",
+      "failureClass": "publisher HTTP 202 without a complete source",
+      "catalogueUrl": "https://ressources-naturelles.canada.ca/source-energie/energies-renouvelables/initiative-reglement-energie-renouvelable-extracotiere",
+      "rewriteUrl": null,
+      "httpStatus": 202,
+      "bytes": 0,
+      "verified": false,
+      "detail": "Publisher returned HTTP 202 without a complete source."
+    },
+    {
+      "consultationId": "nrcan-rncan_C-0000743",
+      "language": "en",
+      "failureClass": "publisher HTTP 202 without a complete source",
+      "catalogueUrl": "https://natural-resources.canada.ca/corporate/transparency/public-consultations-engagements/strengthening-canada-s-energy-natural-resources",
+      "rewriteUrl": null,
+      "httpStatus": 202,
+      "bytes": 0,
+      "verified": false,
+      "detail": "Publisher returned HTTP 202 without a complete source."
+    },
+    {
+      "consultationId": "nrcan-rncan_C-0000743",
+      "language": "fr",
+      "failureClass": "publisher HTTP 202 without a complete source",
+      "catalogueUrl": "https://ressources-naturelles.canada.ca/organisation/transparence/consultations-seances-engagement-publiques/renforcer-energie-ressources-naturelles-canada",
+      "rewriteUrl": null,
+      "httpStatus": 202,
+      "bytes": 0,
+      "verified": false,
+      "detail": "Publisher returned HTTP 202 without a complete source."
+    }
+  ],
+  "conclusion": "No exact official page returned a verifiable 200 response. No profile repair or URL rewrite was added. The nine access or transport slots remain publisher gaps. The collector already applies the existing CTA rewrite before fetching. The remaining 28 no-URL and 9 placeholder slots are catalogue publisher gaps outside this recheck."
+}
