@@ -41,7 +41,7 @@ vectors passed exact readback, with an independent final count and no pending
 batches. See the [completion receipt](evidence/2026-10-22/stage-vector-restore-complete.json).
 Full text baseline publication and strict audit passed: all 277,857 rows and
 250,978,206 text bytes were verified. A separate D1 read confirmed the exact
-legacy publication, empty retained text, complete references and empty outbox.
+publication with a NULL parser version, empty retained text, complete references and empty outbox.
 See the [completion receipt](evidence/2026-10-22/stage-text-restore-complete.json),
 the
 [resume receipt](evidence/2026-10-22/stage-transfer-resume-state.json) and earlier
@@ -125,7 +125,7 @@ access. These are proposed exact names, not returned resource IDs:
 | API Worker | `civicsignal-v1-stage-api-20261022` | Stage D1/R2/index/cache/encoder; its own `API_KEY_USAGE` namespace |
 | Pipeline Worker | `civicsignal-v1-stage-pipeline-20261022` | Stage D1/R2/index/encoder; its own `PIPELINE_COORDINATOR` namespace |
 | Encoder Worker/container | `civicsignal-v1-stage-encoder-20261022` | Dedicated service binding and DO/container; pinned artifact; maximum one instance |
-| Cache KV | `civicsignal-v1-stage-cache-20261022` | API `CIVIC_CACHE`; no production cache or legacy key KV binding |
+| Cache KV | `civicsignal-v1-stage-cache-20261022` | API `CIVIC_CACHE`; no production cache or original authorization KV binding |
 
 Capture each creation response and independently read its descriptor. Enter the
 actual D1 UUID and KV ID into configs only after the names/account match this
@@ -161,7 +161,7 @@ read-only backup verification, never upsert/delete/rebuild.
 The source/parser pair under review is
 `0507465393c224c0491fc8c17c88340217acc656:statutes-v2`, with source date
 `2026-10-15`, subject to a fresh authoritative head/date check. Local evidence
-records 277,857 rows and a legacy-to-v2 delta of 1,112 changed fingerprints,
+records 277,857 rows and a delta from the unversioned parser to `statutes-v2` of 1,112 changed fingerprints,
 zero added/removed IDs. These are prerequisites to verify again against the
 selected baseline, not hosted results.
 
@@ -170,7 +170,7 @@ selected baseline, not hosted results.
   start competing builders or silently approve repeated full runs.
 - **At most 1,112 document embeddings in total** for the parser reconciliation,
   across requests, slices, alarms and retries. This allowance is conditional on
-  a verified legacy row/vector baseline being copied and restored first. Copying
+  a verified pre-reconciliation row and vector baseline being copied and restored first. Copying
   existing vectors is not re-embedding. Stop if the calculated delta is larger,
   the baseline is missing, or the source revision changes. Never bootstrap an
   empty writer by embedding roughly 254,000 provisions.
@@ -227,7 +227,7 @@ reviewable; they do not establish a hosted result:
    implement a fresh compact-D1/R2 restore protocol with exact resource identity
    headers, binary text uploads with hash readback, ordered checked pages, source
    publication state and a full strict-text audit. The disabled source config has
-   no resource bindings. A full legacy compact bundle has been prepared and
+   no resource bindings. A complete compact bundle for the original snapshot has been prepared and
    verified locally using the pinned source receipt. The isolated restore service
    is deployed; its full hosted restore and audit remain incomplete.
 3. Snapshot configs pin `SNAPSHOT_PINNED_COMMIT` and `SNAPSHOT_PINNED_DATE`.
@@ -242,7 +242,7 @@ reviewable; they do not establish a hosted result:
    these paths. The authenticated stage `GET /control` must show the same tuple,
    cap, submitted and remaining counts before its schedule is enabled; do not
    invent `/run` body overrides or substitute an invocation slice limit.
-4. Legacy preparation now takes an explicit checked `--receipt` and reads the
+4. Preparing the original snapshot takes an explicit checked `--receipt` and reads the
    original root layout with publication parser `null`. It preserves the actual
    old fingerprints beside the copied old vectors. Never use the v2 compact
    bundle for this baseline: doing so would falsely skip the 1,112 changed
@@ -357,9 +357,9 @@ but does not, by itself, prove scheduled discovery/publication. If manual recove
 is needed, distinguish it in the evidence rather than calling the whole run
 unattended. A different source head stops the planned reconciliation/evaluation.
 
-## Phase 3 — verify and restore the legacy baseline
+## Phase 3 — verify and restore the original baseline
 
-The fresh read-only legacy backup is locally verified: 277,857 rows, all vector
+The fresh read-only backup of the original snapshot is locally verified: 277,857 rows, all vector
 positions finite, 254,671 substantive vectors and 23,186 all-zero placeholders.
 The assembled store has 853,576,704 payload bytes plus its 16-byte header. The
 [tracked receipt](evidence/2026-10-22/legacy-backup-receipt.json) pins the two
@@ -371,17 +371,17 @@ not a check of every live stored value. Retain that sample's separate evidence.
 The approved stage baseline copies are in progress. Full hosted audits and the
 stage pipeline run remain incomplete.
 
-Read the original legacy R2 manifest, complete ordered ID/fingerprint index, all
+Read the original root-level R2 manifest, complete ordered ID/fingerprint index, all
 row parts and all positional vector parts. Retain original bytes, record fresh
 hashes and validate sizes/counts, parser/model/dimensions, placeholders and ordered
 index identity. Use the explicit `--parser legacy` assembly/stored-value checks in
 snapshot operations. Historical 329-position equality is not a fresh backup;
-the fresh sample establishes only the sampled positions. Legacy parts without old
+the fresh sample establishes only the sampled positions. Original parts without
 hashes get fresh download hashes, not invented historical checksums.
 
 The new `/vectors` exporter requires completed v2 state and cannot supply this
-pre-reconciliation legacy backup gate. Do not relabel legacy bytes as v2, mix
-index orderings or publish new legacy objects over old ones.
+pre-reconciliation backup check. Do not relabel bytes from the original snapshot as v2, mix
+index orderings or overwrite published objects.
 
 For the vector baseline, the following completed local preflight reads no
 credentials and makes no network request. `cosine` here is an explicitly requested
@@ -431,10 +431,10 @@ credential through a production-resource query. Its exclusive `.lock` prevents
 two processes sharing one journal. After a crash, inspect the owning process and
 journal before removing that exact stale lock; do not delete/reset a journal to
 continue an uncertain copy. A completed-journal replay only reverifies the full
-current legacy values/metadata and count. After v2 reconciliation changes the
+original vector values, metadata, and count. After v2 reconciliation changes the
 index, it must refuse the stale baseline rather than overwrite the newer vectors.
 
-Prepare and verify the real legacy compact bundle with its explicit receipt;
+Prepare and verify the compact bundle for the original snapshot with its explicit receipt;
 review its source publication and page-chain identities. Configure the restore
 client's target JSON using the actual deployed restore origin and exact generated
 `stageId`, `accountId`, `d1Id` and `r2Bucket`; never guess an origin or UUID. Plan
@@ -478,7 +478,7 @@ See [transport validation and resource evidence](TEXT-CUTOVER-VALIDATION.md#conc
 Confirm all metadata/text pairs, non-null old fingerprints, vector IDs/counts,
 completed baseline publication parser `null` (`SHA:legacy`), full strict-text audit
 and an empty vector mutation outbox. The stage must not claim v2 state yet.
-Compute and retain the exact legacy-to-v2 ID/fingerprint diff: 1,112 changed,
+Compute and retain the exact ID and fingerprint diff between the original snapshot and `statutes-v2`: 1,112 changed,
 zero added/removed for this approved revision. Any disagreement stops the writer.
 
 Seed synthetic stage workspaces/keys with capability `civicsignal.retrieve`, plus
@@ -529,7 +529,7 @@ vector manifest; that procedure itself performs no document embeddings.
 
 ## Phase 5 — bounded serving verification
 
-Use the same stage API origin and request-budget ledger started after the legacy
+Use the same stage API origin and request-budget ledger started after the original
 restore. Confirm it now serves the completed v2 state with strict
 `CORPUS_TEXT_MODE=r2`, synthetic auth and its own usage DO. Freeze
 source/index/parser/encoder/decision policy for the run. Capture
@@ -581,7 +581,7 @@ The eight-request reserve and 160 overall ceiling still apply.
 ## Acceptance packet and next approval
 
 Retain actual inventory/binding descriptors, stage version IDs, artifact hashes,
-legacy restore/readback evidence, cumulative embedding/request ledgers, namespace
+baseline restore and readback evidence, cumulative embedding/request ledgers, namespace
 usage checks, hosted Workflow/cycle logs, source-to-publication-to-serving times,
 and raw measurement reports without credentials. Record failed or manually
 recovered steps explicitly. Report any unmet gate as pending.

@@ -19,7 +19,7 @@ function fixture(populated = true) {
   return { ...fixture, ctx };
 }
 
-describe('truthful v1 coverage', () => {
+describe('truthful corpus coverage', () => {
   it('retains future adapters but enables only the implemented federal ingestion', () => {
     expect(CORPUSES.map((corpus) => corpus.id)).toEqual(['statutes-canada']);
     expect(ALL_CORPUSES.map((corpus) => corpus.id)).toEqual(expect.arrayContaining(['hansard-federal', 'news-canada', 'gdelt', 'bills-canada']));
@@ -31,8 +31,8 @@ describe('truthful v1 coverage', () => {
     expect(brief.coverage.find((entry) => entry.corpusId === 'statutes-canada')).toMatchObject({ status: 'no-results', count: 0 });
     expect(brief.coverage.find((entry) => entry.corpusId === 'news-canada')).toMatchObject({ status: 'unavailable', count: 0 });
     expect(brief.coverage.find((entry) => entry.corpusId === 'bills-canada')).toMatchObject({ status: 'excluded', count: 0 });
-    expect(brief.spread.note).toContain('unavailable in v1');
-    expect(brief.sentiment.note).toContain('unavailable in v1');
+    expect(brief.spread.note).toContain('requires an ingested news corpus');
+    expect(brief.sentiment.note).toContain('requires an ingested news corpus');
   });
 
   it('marks an unpublished or disconnected corpus unavailable, rather than no-results', async () => {
@@ -72,7 +72,7 @@ describe('truthful v1 coverage', () => {
 });
 
 describe('machine-readable discovery', () => {
-  it('advertises only verified populated coverage and usable v1 tools', async () => {
+  it('advertises only verified populated coverage and usable tools', async () => {
     const { sqlite } = fixture();
     sqlite.exec(readFileSync('migrations/0005_workspace_auth.sql', 'utf8'));
     sqlite.exec(`INSERT INTO statute_sections(id,corpus_id,act,section,text,source_url,search_text,language)
@@ -80,12 +80,12 @@ describe('machine-readable discovery', () => {
     const env = { CIVIC_DB: localD1(sqlite), API_KEY_USAGE: {}, VECTORIZE: {}, ENCODER_SERVICE: {}, ENCODER_TOKEN: 'configured' } as Env;
     const capabilities = await deploymentCapabilities(env, 'https://api.example');
     expect(capabilities.coverage.map((entry) => entry.corpusId)).toEqual(['statutes-canada']);
-    expect(capabilities.coverage[0]).toMatchObject({ rowCount: 2, revision: 'revision-1', lastRunAt: '2026-10-22T00:00:00Z' });
+    expect(capabilities.coverage[0]).toMatchObject({ rowCount: 2, revision: 'revision-1', parserVersion: 'unversioned', lastRunAt: '2026-10-22T00:00:00Z' });
     expect(capabilities.unavailableCoverage.map((entry) => entry.corpusId)).toEqual(expect.arrayContaining(['statutes-ontario', 'news-canada', 'hansard-federal', 'bills-canada']));
     expect(capabilities.mcp.tools.map((tool) => tool.name).sort())
       .toEqual(['brief_topic', 'cite_provision', 'list_publication_pipelines', 'statute_changes', 'statute_lookup']);
     expect(capabilities.endpoints.map((endpoint) => endpoint.path)).not.toContain('/api/news');
-    expect(capabilities.auth.oauth).toContain('not exposed');
+    expect(capabilities.auth.oauth).toBe('OAuth is unavailable.');
     expect(capabilities.auth.browserKeys).toContain('not accepted');
     expect(capabilities.scopes[0]?.values).toEqual(['topic', 'jurisdiction:CA']);
   });

@@ -9,9 +9,7 @@ served source `0507465393c224c0491fc8c17c88340217acc656`, parser `statutes-v2`,
 with `embeddinggemma-2-270m`, JEV reranking and the unchanged
 `vectorize:federal-authority-v3-observed` policy. The original durable relay
 retains its 160-request cumulative limit. Latency includes the local relay and
-durable reservation overhead. The original vector index was preserved; legacy
-embedding model provenance remains unattested even though its complete backup
-and metadata are verified.
+durable reservation overhead. The original vector index was preserved. The backup and metadata are verified. The original embedding model remains unidentified.
 
 | Measurement | Calibration | Holdout |
 | --- | ---: | ---: |
@@ -230,7 +228,7 @@ The negative set expressly asks for a different authority or source: provincial/
 
 The Canada Health Act source produced a preamble row with section label `8` as well as the real section. Gold uses the actual headed provision identifier, never the preamble row. Existence of an Act/section pair alone is insufficient label verification.
 
-`src/eval/questions.ts` remains the legacy development set for reproducing historical runs. Its historical negatives and thresholds are not release holdout evidence. In particular, the 0.62 Vectorize floor recorded in the handoff was tuned on prior probes. This dataset does not independently validate it until the held-out run is complete.
+`src/eval/questions.ts` remains the original development set for reproducing historical runs. Its historical negatives and thresholds are not release holdout evidence. In particular, the 0.62 Vectorize floor recorded in the handoff was tuned on prior probes. This dataset does not independently validate it until the held-out run is complete.
 
 ## Reproduce label verification
 
@@ -310,7 +308,7 @@ A network run requires an explicit target origin and a JSON provenance file. The
 | `retrievalPolicy`, `reranker` | Deployed policy/version, floor, and reranker mode; state `disabled` if appropriate |
 | `evidence` | Object with `source`, `observedAt`, and `note` identifying the actual state reads |
 
-The release candidate returns bounded `retrieval` observations on HTTP and MCP retrieval results, including refused results and failures. They state backend, source commit, parser version, policy, encoder model, language filter, execution mode, pre-refusal top score, score origin/time, cache state, fallback state, provider outcomes, candidate/result counts, and total retrieval duration. They contain no question, candidate text, credential, or provider exception. Cached scores are marked as originating from an earlier computation; they are not fresh measurements.
+CivicSignal returns bounded `retrieval` observations on HTTP and MCP retrieval results, including refused results and failures. They state backend, source commit, parser version, policy, encoder model, language filter, execution mode, pre-refusal top score, score origin/time, cache state, fallback state, provider outcomes, candidate/result counts, and total retrieval duration. They contain no question, candidate text, credential, or provider exception. Cached scores are marked as originating from an earlier computation; they are not fresh measurements.
 
 The scripts fetch `/.well-known/civicsignal.json` and compare its encoder model when exposed. Successful responses must also carry serving observations matching the supplied backend/source/parser/model/policy. Missing or conflicting observations are invalid measurement responses, not accepted evidence. The context may use a composite cache revision such as `<source commit>:statutes-v2`; the report compares the source commit and parser version separately. Deployment identity, upstream observations, publication timestamps, index/row parity, and freshness still need authoritative operator evidence. Retain those state reads with the report.
 

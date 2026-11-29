@@ -23,7 +23,7 @@ python3 -B scripts/eccc-intake.py \
 
 `--from-cache` replays the archived copies without fetching. The run is transactional and refuses an observation older than the stored cutoff. Originals are content-addressed under `data/corpus/eccc/objects`; the download cache records the published URL, final URL, media type and size.
 
-The intake is deliberately sequential (`--workers 1`). canada.ca resets HTTP/2 streams under parallel load, and the polite crawler user agent is `civicsignal.ca research crawler (info@civicsignal.ca)`. A plain HTTP/1.1 fallback keeps a body that ends with its closing HTML tag or PDF EOF marker, and only when the final URL is a Government of Canada host. Legacy `http` catalogue links are fetched over `https` while the published URL stays the citation.
+The intake is deliberately sequential (`--workers 1`). canada.ca resets HTTP/2 streams under parallel load, and the polite crawler user agent is `civicsignal.ca research crawler (info@civicsignal.ca)`. A plain HTTP/1.1 fallback keeps a body that ends with its closing HTML tag or PDF EOF marker, and only when the final URL is a Government of Canada host. Catalogue links published with `http` are fetched over `https` while the published URL stays the citation.
 
 ## HTTP preview
 

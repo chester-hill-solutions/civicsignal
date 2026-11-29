@@ -250,7 +250,7 @@ export async function buildBrief(
   }))];
 
   const spread = production
-    ? { byJurisdiction: [], byRiding: [], coverage: { attributed: 0, total: 0 }, note: 'Geographic distribution is unavailable in v1; no news corpus is ingested.' }
+    ? { byJurisdiction: [], byRiding: [], coverage: { attributed: 0, total: 0 }, note: 'Geographic distribution requires an ingested news corpus.' }
     : await computeSpread(request, ctx, byId, scope);
 
   return {
@@ -265,7 +265,7 @@ export async function buildBrief(
     legislation: sectionItems['legislation'] ?? [],
     citation,
     bills: sectionItems['bills'] ?? [],
-    sentiment: { series, mean, volume: sentimentRaw.length, note: production ? 'Coverage tone is unavailable in v1; no news or GDELT corpus is ingested.' : SENTIMENT_NOTE },
+    sentiment: { series, mean, volume: sentimentRaw.length, note: production ? 'Measuring coverage tone requires an ingested news corpus.' : SENTIMENT_NOTE },
     spread,
     coverage,
     attribution,

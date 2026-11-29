@@ -17,7 +17,7 @@ The [fixture-only capture core](../scripts/lib/protected-acquisition.ts) now
 implements one bounded protocol: complete KV view A, one continued D1 export
 job, then complete KV view B. It compares inventory metadata and raw value
 bytes, retains private responses and observed HTTP status, and reuses the
-existing legacy auth collector and normalizer. **49 focused acquisition cases**
+existing KV authorization collector and normalizer. **49 focused acquisition cases**
 and the two existing auth-collector cases pass; independent review is clear.
 The [tests](../test/protected-acquisition.test.ts) include repeated cursors,
 same-count value drift, changed export bookmarks, expiry, failed persistence,

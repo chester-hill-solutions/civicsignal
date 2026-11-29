@@ -8,7 +8,7 @@ partitions, verifies artifacts, and conditionally publishes the manifest last.
 All step results are small artifact references; XML and rows remain in R2.
 
 New artifacts live under `snapshots/statutes-v2/`. The manifest records the
-parser identity. Legacy root objects remain readable with an explicit legacy
+parser identity. Root-level objects from the original snapshot remain readable with the `legacy` parser in
 `SnapshotReader` and retain their original vector ordering. Parser changes must
 increment `SNAPSHOT_PARSER_VERSION` before producing different row semantics for
 an already-published corpus revision. Never overwrite old snapshot or vector
@@ -111,7 +111,7 @@ bodies, headers, SQL and credentials are never returned.
 Starting a retry retains the previous failure diagnostic; a successful cycle
 clears it with the failure count. The classification is evidence from the last
 recognized failure signature, not a conclusion about an unobserved incident.
-The legacy checkpoint is validated before use: `pending` must be boolean,
+The checkpoint from before parser versioning is validated before use: `pending` must be boolean,
 `failures` a non-negative safe integer, and optional `lastError` a string of at
 most 500 characters. Malformed persisted state fails closed with a fixed error;
 it is neither returned nor repaired or overwritten. A failure count already at
@@ -260,7 +260,7 @@ an isolation mechanism.
    bunx wrangler d1 migrations apply civicsignal-v1-stage-d1-20261022 --remote --config dist/release/staging/pipeline.json
    ```
 
-   A live legacy D1 must not run an indiscriminate `migrations apply`: pending
+   A live D1 store with the original schema must not run an indiscriminate `migrations apply`: pending
    historical 0004 rebuilds its large table. For an approved additive rollout,
    prepare a reviewed release-only `migrations_dir` containing 0005–0008 and
    retain Wrangler's migration bookkeeping. List exactly that directory against
@@ -290,13 +290,13 @@ an isolation mechanism.
    status. Do not substitute the local build's wall time or sampled heap for a
    successful hosted run.
 
-4. Close the **legacy vector backup gate before any parser reconciliation**.
+4. Close the **vector backup check before reconciling a parser change**.
    Historical handoff evidence of 329 sampled exact vectors is not a fresh
-   backup verification. No complete legacy artifact set is currently present
+   backup verification. No complete artifact set for the original snapshot is currently present
    at `dist/snapshot`. Use read-only `wrangler r2 object get ... --remote --file
-   ...` to download the legacy root `<sha>.manifest.json`, `<sha>.index.jsonl`
+   ...` to download the root-level `<sha>.manifest.json`, `<sha>.index.jsonl`
    and `<sha>.vectors.manifest.json`, plus all row parts needed to verify
-   placeholders. Record the legacy revision and preserve its original bytes.
+   placeholders. Record the original revision and preserve its original bytes.
    With that root layout in `dist/snapshot`, these commands verify the whole
    ordered index before accessing vector objects and compare fresh samples to
    the serving index:
@@ -307,7 +307,7 @@ an isolation mechanism.
    ```
 
    Assembly downloads all vector parts, checks sizes and any recorded hashes,
-   and only renames the local output after success. Legacy manifests may lack
+   and only renames the local output after success. Root-level manifests may lack
    per-part SHA-256; record new download hashes as evidence instead of claiming
    a historical digest that does not exist. Sample equality demonstrates the
    sampled positions; it does not prove every vector equals today's index.
@@ -380,8 +380,8 @@ an isolation mechanism.
    parser, row count, selected fingerprints and an empty outbox. It shares the
    coordinator's exclusive queue with ingestion. Every vector mutated at this
    revision must expose matching indexed `metadata.fingerprint`; an upsert
-   acknowledgement alone does not prove Vectorize visibility. Untouched legacy
-   vectors may omit that metadata. Parts contain finite 768-dimensional
+   acknowledgement alone does not prove Vectorize visibility. Unchanged vectors from the
+   original index may omit that metadata. Parts contain finite 768-dimensional
    float32 values in published index order; absent vectors are allowed only
    for verified placeholder rows. Conditional creates and actual stream
    readback hashes protect parts, receipts and the final manifest. The client
@@ -464,7 +464,7 @@ request but cannot replace an artifact; repeat the driver. Pipeline writes have
 a durable pending checkpoint/alarm and durable D1 outbox replay.
 
 Remaining live acceptance gates are the full hosted staging Workflow and its
-memory/CPU observations, fresh legacy backup verification, isolated baseline
+memory/CPU observations, fresh verification of the backup, isolated baseline
 restore, hosted verification of the implemented revision/embedding controls, approved additive migrations/DO
 creation, and the separately approved compact-text cutover. Local dry runs,
 full XML parity, fault-injection tests and conditional-R2 workerd evidence do not

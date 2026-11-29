@@ -30,7 +30,7 @@ describe('public agent landing page', () => {
   it.each([
     { path: '/auth.md', expected: ['Authorization: Bearer', 'Every MCP request also requires the key',
       'initialization and `tools/list`', 'civicsignal.retrieve', 'unknown, expired, or revoked keys'] },
-    { path: '/docs/agents.md', expected: ['Streamable HTTP', 'status `available`', 'Private staging archives',
+    { path: '/docs/agents.md', expected: ['pre-alpha', 'Streamable HTTP', 'status `available`', 'Private staging archives',
       '`cite_provision`', '`statute_changes`', '`statute_lookup`', '`brief_topic`', '/api/pipelines', '/docs/pipelines.md'] },
   ])('serves the advertised guide $path anonymously on both deployments', async ({ path, expected }) => {
     const url = new URL(path, 'https://civicsignal.test');
@@ -84,6 +84,11 @@ describe('public agent landing page', () => {
     const resource = await request(path);
     expect(resource.status).toBe(200);
     expect(resource.headers.get('content-type')).toContain(contentType);
+    if (path === '/llms.txt') {
+      expect(await resource.text()).toContain('CivicSignal is in pre-alpha');
+    } else {
+      expect(await resource.json()).toMatchObject({ version: '0.1.0-pre-alpha' });
+    }
   });
 
   it.each([

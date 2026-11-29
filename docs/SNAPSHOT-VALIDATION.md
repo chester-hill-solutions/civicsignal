@@ -13,8 +13,8 @@ No live Cloudflare, Vectorize or Railway resources were changed.
 | Index bytes | 26,147,151 |
 | Full build, local wall time | 173.37 s |
 | Build plus complete reference parity | 277.98 s |
-| Added/removed IDs against the legacy snapshot | 0 / 0 |
-| Changed row fingerprints against the legacy snapshot | 1,112 |
+| Added/removed IDs against the original root-level snapshot | 0 / 0 |
+| Changed row fingerprints against the original root-level snapshot | 1,112 |
 
 The 1,112 differences include labelled enacting clauses, not only the two known
 unlabelled examples. They require incremental re-embedding after an approved
@@ -86,7 +86,7 @@ new mutations, finite float32 values, verified placeholder gaps, immutable
 retry/conflict behavior and readback SHA-256. A real SQLite test matched the
 JSON mutation identity used by D1. Both restore/check CLIs rejected same-count
 changed fingerprints before loading credentials or making a remote request,
-for current and explicit legacy parser layouts. The legacy local rebuild now
+for current and unversioned parser layouts. The local rebuild of the unversioned snapshot now
 checks exact index identity and optional part hashes before atomically naming
 its output; sampled live-vector mismatches produce an unsuccessful exit.
 
@@ -95,5 +95,5 @@ snapshot bundle 127.96 KiB (28.27 KiB gzip). All four TypeScript projects passed
 The current-parser export CLI completed an offline full-index dry run at the
 verified corpus identity: 277,857 positions, 28 fixed parts and 853,576,704 bytes.
 The retired local publisher verified all source snapshot part hashes and index
-identity without remote access. A fresh live legacy backup, hosted staging
+identity without remote access. A fresh backup of the live corpus, hosted staging
 execution and approved production deployment remain unperformed gates.

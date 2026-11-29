@@ -6,6 +6,7 @@ import { loadCorpusAvailability, UnsupportedCoverageError } from '../corpora/reg
 import { RequestInputError } from '../http';
 import { BillableDenied } from '../metering';
 import { AccessError } from '../access';
+import { CIVICSIGNAL_VERSION } from '../product-version';
 import { citeProvision } from './cite';
 import { MCP_TOOL_DESCRIPTIONS } from './tool-descriptions';
 import { listPublicationPipelines, publicationPipelineInput, publicationPipelineOutput } from './publication-pipelines';
@@ -62,10 +63,10 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
     const availability = await loadCorpusAvailability(options.ctx);
     const populated = Boolean(options.ctx.db && availability['statutes-canada']?.available);
     const semantic = populated && Boolean(options.ctx.vector && options.ctx.embedQuery);
-    const server = new McpServer({ name: 'CivicSignal', version: '1.0.0-rc' }, {
+    const server = new McpServer({ name: 'CivicSignal', version: CIVICSIGNAL_VERSION }, {
       capabilities: { tools: {} },
       maxToolInputElements: 128,
-      instructions: 'Cited Canadian federal statute retrieval in English and French. ' +
+      instructions: 'CivicSignal pre-alpha provides cited Canadian federal statute retrieval in English and French. ' +
         'Use tools/list to confirm available tools. Use list_publication_pipelines for CivicSignal pipeline IDs and acquisition status. See /.well-known/civicsignal.json for queryable HTTP sources, coverage dates and research questions. ' +
         'Riding, municipality, region, provincial and historical-version filtering are unsupported. ' +
         'Use statute_lookup or brief_topic to identify relevant instruments and sections. Topic results can rank transitional provisions highly when a question uses a former instrument title. Refine with the current title when needed. ' +

@@ -1,8 +1,10 @@
 import { CORPUS_POLICIES } from '../corpora/policies';
+import { publishedParserVersion } from '../corpora/parser-version';
 import { loadD1CorpusPublication } from '../corpora/registry';
 import type { CorpusAvailabilityMap } from '../corpora/types';
 import { ENCODER_CONTRACT, type EncoderContract } from '../encoder';
 import { corsHeaders } from '../http';
+import { CIVICSIGNAL_VERSION } from '../product-version';
 import type { Env } from '../types';
 import { discoveryContext, discoverSources, statuteSource, type DiscoverySource } from './discovery-sources';
 import { apprenticeshipQuestions, type ResearchQuestion } from './discovery-questions';
@@ -42,7 +44,7 @@ function policyAvailable(id: string, sources: DiscoverySource[]) {
     (source.id === 'bill-trace' || (source.id === 'parliament' && source.editions.some(row => row.scope.startsWith('bills/')))))));
 }
 
-/** Only verified, populated v1 corpora appear as supported coverage. */
+/** Supported coverage requires a queryable publication. */
 function buildCapabilities(env: Env, origin: string, availability: CorpusAvailabilityMap, sources: DiscoverySource[], authReady: boolean): Capabilities {
   const baseUrl = origin.replace(/\/$/, '');
   const statutes = availability['statutes-canada'];
@@ -80,7 +82,7 @@ function buildCapabilities(env: Env, origin: string, availability: CorpusAvailab
     sources, researchQuestions: apprenticeshipQuestions(sources),
     product: env.PRODUCT_NAME ?? 'CivicSignal',
     description: 'Canadian federal policy research. Use sources for queryable editions, dates, example requests and API specifications on this deployment.',
-    baseUrl, version: '1.0.0-rc', encoder: ENCODER_CONTRACT,
+    baseUrl, version: CIVICSIGNAL_VERSION, encoder: ENCODER_CONTRACT,
     pricing: {
       model: 'metered successful retrievals', freeMonthlyAllowance: Number(env.FREE_MONTHLY_ALLOWANCE ?? 1000),
       unitPriceUsd: null, billing: 'Workspace usage ledger; paid pricing is determined by the configured billing plan.',
@@ -90,7 +92,8 @@ function buildCapabilities(env: Env, origin: string, availability: CorpusAvailab
       corpusId: policy.id, title: policy.title, publisher: policy.publisher, licence: policy.licence,
       licenceUrl: policy.licenceUrl, redistribution: policy.redistribution, attribution: policy.attribution,
       conditions: policy.conditions, rowCount: statutes?.rowCount ?? 0, revision: statutes?.revision,
-      parserVersion: statutes?.parserVersion, asOf: statutes?.asOf, lastRunAt: statutes?.lastRunAt,
+      parserVersion: statutes?.parserVersion && publishedParserVersion(statutes.parserVersion),
+      asOf: statutes?.asOf, lastRunAt: statutes?.lastRunAt,
     })),
     unavailableCoverage: CORPUS_POLICIES.filter(policy => !policyAvailable(policy.id, sources)).map((policy) => ({
       corpusId: policy.id, title: policy.title,
@@ -98,7 +101,7 @@ function buildCapabilities(env: Env, origin: string, availability: CorpusAvailab
     })),
     auth: {
       serverKeys: 'Authorization: Bearer <workspace API key>', browserKeys: 'Public pk_ keys are not accepted. Keep server keys out of public browser code.',
-      oauth: 'OAuth is not exposed by this v1 service.', header: 'Authorization', capability: 'civicsignal.retrieve',
+      oauth: 'OAuth is unavailable.', header: 'Authorization', capability: 'civicsignal.retrieve',
     },
     endpoints, scopes: [{ parameter: 'scope', format: 'topic or jurisdiction:CA', values: ['topic', 'jurisdiction:CA'],
       note: 'Only the current Canadian federal corpus is supported. Provincial, riding, municipality and region filtering are rejected. Use the change feed for dated source changes.' }],
@@ -140,6 +143,7 @@ function sourceInstructions(source: DiscoverySource): string {
 
 export function llmsTxt(caps: Capabilities): string {
   return [`# ${caps.product}`, '',
+    'CivicSignal is in pre-alpha. API and MCP contracts can change between deployments.',
     `Start with [live capabilities](${caps.baseUrl}/.well-known/civicsignal.json). Resolve request paths on this API origin.`,
     `[Agent guide](${caps.baseUrl}${AGENT_GUIDE}) and [authentication](${caps.baseUrl}${AUTH_GUIDE}).`,
     'Use only available editions. Dates describe the stored records. Recheck the official source for later changes.',

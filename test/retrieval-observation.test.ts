@@ -28,12 +28,14 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 describe('safe serving retrieval observations', () => {
   it('records the actual language-filtered score before a floor refusal without loading text', async () => {
     const f = fixture(0.2);
+    f.ctx.corpusRevision = 'r1:legacy';
     expect(await statutesCorpus.retrieve({ topic: 'private-question', language: 'fr' }, f.ctx)).toEqual([]);
     expect(f.vector).toHaveBeenCalledWith([1], 25, { language: 'fr' });
     expect(f.rows).not.toHaveBeenCalled();
     expect(f.retrieval).toHaveLength(1);
     expect(f.retrieval[0]).toMatchObject({ backend: 'vectorize', revision: 'r1', mode: 'vector-floor', decision: 'refuse', languageFilter: 'fr', preRefusalTopScore: 0.2, scoreSource: 'computed', candidateCount: 1, resultCount: 0, providers: { encoder: 'ok', vector: 'ok', rows: 'not-called', reranker: 'disabled' } });
     expect(f.retrieval[0]!.scoredAt).not.toBeNull();
+    expect(f.retrieval[0]?.parserVersion).toBe('unversioned');
     expect(JSON.stringify(f.retrieval)).not.toContain('private-question');
   });
   it('records Postgres scores and its separate floor through the shared decision path', async () => {

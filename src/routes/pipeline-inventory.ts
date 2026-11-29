@@ -9,7 +9,7 @@ const descriptions = {
   manual: 'Hosted acquisition and archive replay passed. Recurring intake is pending.',
   derived: 'A hosted corpus exists and typed recurring extraction is pending.',
   missing: 'An official publication route was identified and a repeatable collector is pending.',
-  discovery: 'A candidate publisher or series is under review.',
+  discovery: 'A publisher or publication series has been identified and its acquisition route is still being verified.',
 };
 
 const payload = JSON.stringify({ schemaVersion: 1, ...inventory, links: {

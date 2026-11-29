@@ -4,13 +4,13 @@ Give an agent the API base URL and configure its workspace API key as a secret. 
 
 ## Public deployment
 
-CivicSignal’s API and MCP contract is `1.0.0-rc`. The live manifest reports the serving deployment’s version, HTTP sources, and available MCP tool names. Use a workspace key to list MCP tools and query data. [Homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Agent instructions](https://api.civicsignal.chesterhillsolutions.ca/llms.txt) · [Agent guide](https://api.civicsignal.chesterhillsolutions.ca/docs/agents.md) · [Authentication guide](https://api.civicsignal.chesterhillsolutions.ca/auth.md)
+CivicSignal is in pre-alpha. The API and MCP contracts can change between deployments. The live manifest reports the deployed version, HTTP sources, and available MCP tool names. Use a workspace key to list MCP tools and query data. [Homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Agent instructions](https://api.civicsignal.chesterhillsolutions.ca/llms.txt) · [Agent guide](https://api.civicsignal.chesterhillsolutions.ca/docs/agents.md) · [Authentication guide](https://api.civicsignal.chesterhillsolutions.ca/auth.md)
 
 The public documentation Worker serves the Markdown guides and forwards the serving API’s discovery documents. The November 28 cutover verified bilingual citations, semantic statute search, the statute change feed, and MCP retrieval against the served October 15 snapshot. [Documentation Worker](../services/api-guides/wrangler.jsonc) · [Cutover verification](evidence/2026-11-28/public-api-hard-cut.json) · [Previous deployment](evidence/2026-11-28/public-discovery-cloudflare.json)
 
 ## HTTP source inventory
 
-The `1.0.0-rc` Worker checks its configuration and serving data and reports each discoverable source in `sources[]`. Read `/.well-known/civicsignal.json` for the machine-readable contract or `/llms.txt` for the same sources and research questions in plain text. Use the `request` from an available edition on the same API origin. OpenAPI documents are anonymous and describe the collection contract, including operations that depend on preview configuration or serving data.
+The Worker checks its configuration and serving data and reports each discoverable source in `sources[]`. Read `/.well-known/civicsignal.json` for the machine-readable contract or `/llms.txt` for the same sources and research questions in plain text. Use the `request` from an available edition on the same API origin. OpenAPI documents are anonymous and describe the collection contract, including operations that depend on preview configuration or serving data.
 
 Use the public `GET /api/pipelines` for the dated federal publication inventory. Its `pipelines` entries contain each family’s stable ID, name, priority, and acquisition status. The response includes the snapshot date and counts by priority and status. Inventory discovery requires no credentials and consumes zero workspace units. Use the live manifest’s `sources[]` to check which records you can query on this deployment. [Inventory API](https://api.civicsignal.chesterhillsolutions.ca/api/pipelines) · [Pipeline developer docs](https://api.civicsignal.chesterhillsolutions.ca/docs/pipelines.md)
 
@@ -51,6 +51,8 @@ An edition carries a scope such as a parliamentary session, Gazette part or cata
 | `revision` | Stored revision for the edition, when available. |
 
 A missing date means the deployment lacks that timestamp. Use a collection’s coverage operation where available to inspect unresolved editions, missing attachments or metadata-only records. Retrieval requires `civicsignal.retrieve`. The top-level `coverage` field describes the statute service. A successful empty search can occur within an available edition.
+
+In statute coverage and retrieval observations, `parserVersion: "unversioned"` identifies a publication that predates recorded parser versions.
 
 ```sh
 curl -fsS "$CIVICSIGNAL_URL/.well-known/civicsignal.json" |

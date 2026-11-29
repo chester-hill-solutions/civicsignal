@@ -47,9 +47,8 @@ fresh copy and switch, establish that its full rows, parser identity, publicatio
 state, schema and fingerprints are compatible with the retained vectors and
 serving build. Complete the approved parser reconciliation on the original store
 while retaining its D1 text, and verify actual vector visibility/alignment; an
-upsert acknowledgement or empty mutation outbox alone is insufficient. The
-`statutes-v2` snapshot and legacy parser cannot be treated as interchangeable just
-because provision IDs or source commits match.
+upsert acknowledgement or empty mutation outbox alone is insufficient. Check
+parser identity separately, even when the provision IDs and source commit match.
 
 Use only reviewed additive migrations on the existing store; do not replay all
 historical migrations or retry the failed `0004` live column drop. An empty-store
@@ -93,7 +92,7 @@ state; serving fails closed until then.
 The offline protected-state copier preserves auth and history from a sealed
 consistent source into an empty protected target. It refuses populated targets
 and conflicts; it does not synchronize current auth back into an older populated
-corpus store. The legacy auth migration also deliberately keeps existing billing
+corpus store. The migration from KV to workspace authorization also deliberately keeps existing billing
 on conflict and cannot propagate arbitrary current CHS capabilities or profile
 changes. Neither command establishes safe reverse auth synchronization.
 

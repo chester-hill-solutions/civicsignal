@@ -1,7 +1,7 @@
 # Offline protected-state copy
 
 `scripts/protected-state.ts` prepares and tests a protected-state copy from a
-sealed saved SQLite database plus the saved legacy-auth export. It has no cloud,
+sealed saved SQLite database plus the saved authorization KV export. It has no cloud,
 credential, acquisition or production-apply mode. SQLite is read directly; saved
 SQL uses a separate restricted Node importer. The importer feature-detects the
 SQLite authorizer and refuses older runtimes rather than running unrestricted SQL.
@@ -54,7 +54,7 @@ the original SQL hash and materialized SQLite hash are recorded separately.
 
 The source remains read-only. Preparation verifies the complete ID/fingerprint
 sequence, non-text corpus metadata, publication/source/parser and the checked
-cutover bundle. A legacy source cannot be copied into a v2 target. Pending vector
+cutover bundle. A source with an unversioned parser cannot be copied into a v2 target. Pending vector
 outbox payloads, conflicting identities/billing, unknown protected schemas and
 populated target protected tables stop preparation. A matching source-derived
 baseline publication may have its timestamps replaced by the authoritative saved
@@ -72,10 +72,10 @@ text references match it.
 The plan covers every column of workspace, workspace_api_key,
 civic_workspace_billing, corpus_state, corpus_runs, corpus_changes and completed
 corpus_mutations. Explicit run/change IDs and sqlite_sequence high-water marks are
-preserved, including IDs deleted before backup. Known legacy schemas may omit the
+preserved, including IDs deleted before backup. Earlier supported schemas may omit the
 three workspace tables, mutation table and parser columns. Existing CHS key
 capabilities/metadata and billing enabled state survive. Existing revocation is
-never reversed; a disabled legacy key can tighten a matching CHS key to revoked.
+never reversed; a key marked disabled in the KV export can tighten a matching CHS key to revoked.
 Browser keys are not converted into retrieval credentials. No raw key is generated.
 
 Private JSONL pages contain fixed-table bound data, at most 16 rows and 64 KiB.

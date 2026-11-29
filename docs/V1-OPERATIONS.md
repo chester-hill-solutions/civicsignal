@@ -1,18 +1,14 @@
-# CivicSignal v1 operations
+# CivicSignal operations
 
-This procedure describes the release candidate. It does not confirm a production deployment.
-The [master plan](PLAN.md) defines the work order and release gates.
-The [release evidence ledger](V1-RELEASE.md) records completed checks and dated outcomes.
+CivicSignal is in pre-alpha. API and MCP contracts can change between deployments. The master plan tracks pipeline work and v1 milestones. The release evidence ledger records completed checks and dated outcomes. [Master plan](PLAN.md) · [Release evidence ledger](V1-RELEASE.md)
 
 ## Platform and identity
 
-Use Cloudflare for the entire v1 runtime, including the API, corpus pipeline, storage, vector search, and encoder.
+Use Cloudflare for the API, corpus pipeline, storage, vector search, and encoder.
 Keep the current Vectorize index, encoder artifact, usage namespace, and account identity.
 The Worker uses CHS `auth-d1` for workspace-key verification and `api-billing/durable-object` for the usage ledger.
 CHS `auth` supplies the capability check. CHS `corpus` supplies citation parsing and result emission.
-The Bun/Postgres implementation and Railway configuration describe an alternative stack outside the v1 deployment and release gate.
-That implementation uses `api-billing/postgres`. The CHS source also supplies a separate `auth-postgres` package for a future Postgres deployment.
-Any change to legacy infrastructure requires a separate decision.
+The Bun/Postgres implementation is a portability reference that uses `api-billing/postgres`.
 
 | Resource | Identity |
 | --- | --- |
@@ -27,11 +23,9 @@ Any change to legacy infrastructure requires a separate decision.
 The CHS workspace ID equals the former customer ID.
 A new key shares the workspace allowance. A key rotation must preserve that workspace.
 
-The candidate supports an optional `AUTH_DB` binding for CHS keys and workspace
-billing. Without it, both use `CIVIC_DB`. Before a future corpus switch, explicitly
-pin `AUTH_DB` to the authoritative identity store and keep that binding fixed
-through corpus rollback. An unavailable explicit auth store returns 503. See the
-[corpus rollback procedure](CORPUS-ROLLBACK.md); no deployed binding has changed.
+The hosted API binds `AUTH_DB` to `civicsignal-api-auth` for CHS keys and workspace
+billing. Keep that binding and the usage namespace fixed through corpus switches
+and rollback. If the auth store is unavailable, retrieval returns HTTP 503. [Corpus rollback procedure](CORPUS-ROLLBACK.md)
 
 ## Local and Cloudflare build checks
 
@@ -65,7 +59,7 @@ The command can reconstruct the pinned tree from the base commit and checked sou
 It refuses a different tree or altered patch.
 
 The full local checks include a SQLite Durable Object test in workerd.
-It checks concurrent allowance enforcement, legacy counters, and accepted/refused receipt replay.
+It checks concurrent allowance enforcement, persisted usage counters, and accepted and refused receipt replay.
 It also checks immutable R2 creation in workerd.
 
 The [protected-state copier](PROTECTED-STATE-COPY.md) prepares and checks local
@@ -117,7 +111,7 @@ cf d1 query 8056b1a0-f858-4f89-a332-91f7f350eb7b \
 ```
 
 Check the live capabilities document.
-Compare its corpus revision and configured tools with the intended candidate.
+Compare its corpus revision and configured tools with the version being deployed.
 A successful `/health` response only shows process health.
 
 On 2026-10-23 UTC, the query returned 277,857 rows at commit `0507465393c224c0491fc8c17c88340217acc656`.
@@ -137,31 +131,17 @@ Export D1 to a protected directory outside the repository.
 Retain the current snapshot manifests, index fingerprints, and vector manifest.
 Check the snapshot's row counts, offsets, fingerprints, and vector index digest.
 
-Freeze legacy key changes before the KV export.
-The export checks each server key against its secret-hash index.
-It refuses inconsistent identities. It treats either disabled flag as revoked.
-
-```sh
-bun scripts/export-workspace-auth.ts --remote --output /protected/path/legacy-auth.json
-bun scripts/migrate-workspace-auth.ts --input /protected/path/legacy-auth.json --output /protected/path/workspace-auth.sql
-```
-
-Both files contain sensitive account metadata. The commands create new files with mode 0600.
-They do not print raw keys. The SQL preparation command changes no remote data.
-Keep the existing usage namespace. Do not delete or replace any usage object.
+Back up `AUTH_DB` separately from the corpus store. Store the export in a protected directory with mode 0600 on the file. Preserve the existing usage namespace and its objects.
 
 ## Authorization migration
 
-Review the prepared SQL and backup evidence before deployment approval.
-Apply `migrations/0005_workspace_auth.sql` before the prepared identity SQL.
-Apply each reviewed additive migration explicitly.
-Do not run all historical migrations against the live store.
+The hosted API uses workspace authorization and billing in `AUTH_DB`. The November 28 cutover receipt records the authorization migration and its live checks. Review corpus migrations against the target schema and apply each required migration explicitly. [Public API cutover receipt](evidence/2026-11-28/public-api-hard-cut.json)
 
 `0004_drop_search_text.sql` failed on the live table because its rewrite exceeded D1 memory.
 It remains a historical migration for empty stores. The text migration must supersede its live operation.
 Do not retry the standalone column drop.
 
-The candidate also requires these additive migrations:
+The corpus publication and recovery paths depend on these migrations.
 
 - `0006_corpus_mutations.sql`: recovery journal.
 - `0007_provision_text_refs.sql`: immutable text references.
@@ -214,13 +194,12 @@ bun scripts/mint-key.ts --workspace existing_customer_id --revoke wak_existing_i
 
 Apply the reviewed revocation SQL. Check that the old key returns 401.
 Check that the replacement still uses the same workspace allowance.
-The key commands never write legacy KV keys.
 
 ## Snapshot and pipeline release
 
 The snapshot Workflow pins a source commit and parser version.
 It stages the source once, parses bounded groups, sorts index partitions, and publishes the manifest last.
-The current namespace is `snapshots/statutes-v2/`. Keep legacy snapshots intact.
+The current namespace is `snapshots/statutes-v2/`. Preserve published snapshot objects.
 A parser change must use a new snapshot identity. Never overwrite an immutable snapshot.
 
 The pipeline accepts only one writer through its Durable Object coordinator.
@@ -228,7 +207,7 @@ Manual and scheduled requests share that coordinator. A pending checkpoint survi
 The recovery outbox must drain before a new diff starts.
 A completed state requires agreement on both source commit and parser version.
 
-Source discovery in the new candidate uses GitHub's commit-list endpoint with
+Source discovery uses GitHub's commit-list endpoint with
 `per_page=1`, rather than downloading changed-file patches. It makes one attempt,
 with a 15-second deadline and 1 MiB streamed response bound. Redirects, malformed
 revision/date metadata and oversized bodies fail closed. Safe errors retain the
@@ -251,7 +230,7 @@ Check the largest parser group in the Workers runtime.
 A Bun process measurement does not prove the Workers memory limit.
 A local dry-run build does not prove Workflow execution.
 
-Deploy the Workflow and coordinator only after their candidate checks pass.
+Deploy the Workflow and coordinator after their local checks pass.
 Observe one non-empty revision through source discovery, snapshot publication, and completed ingestion.
 Record the source date, discovery time, publication time, and completed cycle time.
 Do not describe a metadata timestamp alone as an end-to-end freshness result.
@@ -271,9 +250,9 @@ The optional in-place path has separate clear/restore plans. It does not reduce 
 Prepare a checked local snapshot with these commands:
 
 ```sh
-bun scripts/prepare-text-cutover.ts --snapshot dist/workflow-validation-v2-bounded --output dist/text-cutover-candidate --revision 0507465393c224c0491fc8c17c88340217acc656:statutes-v2 --objects pack
-bun scripts/prepare-text-cutover.ts --verify dist/text-cutover-candidate
-bun scripts/verify-text-restore.ts --bundle dist/text-cutover-candidate --output dist/text-restore-candidate
+bun scripts/prepare-text-cutover.ts --snapshot dist/workflow-validation-v2-bounded --output dist/text-cutover --revision 0507465393c224c0491fc8c17c88340217acc656:statutes-v2 --objects pack
+bun scripts/prepare-text-cutover.ts --verify dist/text-cutover
+bun scripts/verify-text-restore.ts --bundle dist/text-cutover --output dist/text-restore
 ```
 
 Use a new output path for each preparation or restore check.
@@ -298,7 +277,7 @@ authorization back to a stale copy could reactivate revoked keys or allowances.
 Never reset usage objects or replace the Vectorize index.
 
 The local full snapshot uses parser `statutes-v2`.
-The production store still uses the legacy parser.
+The production store still serves the original October 15 snapshot.
 The parser change alters 1,112 fingerprints and preserves every provision ID.
 Complete the approved normal reconciliation before a production snapshot copy claims matching parser/vector identity.
 A local source snapshot is not a protected backup of production auth or history.
@@ -313,7 +292,7 @@ Use separate Vectorize and Postgres floor evidence.
 Record encoder, reranker, fallback, and cache observations with the result.
 Do not infer production throughput from test timing.
 
-Approve deployment only after every required checklist gate has evidence.
+Run the local release checks before each pre-alpha deployment. Collect the v1 checklist evidence separately.
 Retain the previous Worker version, store backup, snapshot, and key backup for rollback.
 Verify public discovery from an external network before announcing the release and after changing its public route. An agent starting with the API URL alone must receive HTTP 200 for the landing page, discovery manifest, and agent instructions without credentials, cookies, or an MCP session. Run this against the public hostname:
 
@@ -330,10 +309,7 @@ done
 Check that the landing page links to both discovery documents, the manifest identifies the public origin and MCP endpoint, and the instructions point back to the manifest. In staging, verify that discovery still returns HTTP 200 and marks an unreadable collection `unavailable`. Retain the public check results and timestamp with the release evidence. [Agent discovery contract](AGENT-DISCOVERY.md)
 
 After deployment, repeat key, quota, citation, search, change-feed, chat, and MCP checks.
-If checks fail, use a reviewed rollback build that retains the CHS authorization path.
-The old Worker uses legacy KV authorization.
-It can reactivate a key revoked only in the new workspace table.
-Do not switch to that Worker after workspace key changes without a checked legacy revocation reconciliation.
+If checks fail, use a reviewed rollback build with the same `AUTH_DB` binding, workspace-key authorization, and usage namespace.
 Restore corpus data or select the intact previous corpus store through the
 reviewed recovery procedure, retaining current authorization and billing in
 `AUTH_DB` and the same usage objects.
@@ -383,9 +359,9 @@ The initial supported model is `claude-haiku-4-5`, from the current
 CivicSignal workspace authentication remains required. Unsupported Zen models
 and mismatched body/header providers fail before retrieval.
 
-Zen reuses Anthropic message serialization and parsing. The current local candidate
-applies one shared provider exchange to all four BYOK providers: a 30-second total
-deadline and 256 KiB response bound, with redirects, retries and fallback disabled.
+Zen reuses Anthropic message serialization and parsing. All four BYOK providers
+share a 30-second deadline and a 256 KiB response limit. Redirects, retries, and
+fallback are disabled.
 The deadline includes serialization, response streaming, JSON/schema validation
 and cleanup. Synchronous JavaScript cannot be preempted; elapsed-time checks reject
 its result after an overrun. Provider endpoints, authentication, model defaults and

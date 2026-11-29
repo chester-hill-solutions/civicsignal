@@ -713,7 +713,7 @@ python3 -B scripts/fcac-commissioner-decisions.py --verify-archive "<restored-ar
 
 ### Species at Risk Act and registry decisions
 
-The local replay matches all three schedules across both statutory XML editions. Schedule 1 has 670 listed records. Schedules 2 and 3 retain 13 and 55 legacy records respectively. The Act pages print a November 12 consolidation date and the XML embeds September 30. Both report September 25 as the last amendment. Both public registry editions cite the November 4 Gazette order SI/2026-61, which decides against adding the selected population to Schedule 1. The broader registry inventory, other regulatory sources, native cadence and approved serving remain open. [Species at risk replay](evidence/2026-11-29/species-at-risk-listings-replay.json)
+The local replay matches all three schedules across both statutory XML editions. Schedule 1 has 670 listed records. Schedules 2 and 3 retain 13 and 55 records respectively. The Act pages print a November 12 consolidation date and the XML embeds September 30. Both report September 25 as the last amendment. Both public registry editions cite the November 4 Gazette order SI/2026-61, which decides against adding the selected population to Schedule 1. The broader registry inventory, other regulatory sources, native cadence and approved serving remain open. [Species at risk replay](evidence/2026-11-29/species-at-risk-listings-replay.json)
 
 ```sh
 python3 -B scripts/species-at-risk-listings.py --output "<archive>/latest.json"
@@ -762,7 +762,7 @@ python3 -B scripts/field-crop-outlook.py --verify-archive "<restored-archive>/20
 
 ### Federal public service workforce statistics
 
-The Treasury Board collector archives the paired aggregate CSVs and methodology, then checks the legacy CSV and XML and the current bilingual headline pages. The March 2026 headline is 345,282 employees, including 270,477 in the core administration and 74,805 in separate agencies. Preserve suppressed values and their publisher-specific encodings. Compare differently sorted demographic files by year and value distribution. Row-level organization links require separately verified publisher identifiers. Native cadence and D-08 serving remain open. [Workforce restore](evidence/2026-11-29/federal-workforce-statistics-replay.json)
+The Treasury Board collector archives the paired aggregate CSVs and methodology, then checks the historical CSV and XML and the current bilingual headline pages. The March 2026 headline is 345,282 employees, including 270,477 in the core administration and 74,805 in separate agencies. Preserve suppressed values and their publisher-specific encodings. Compare differently sorted demographic files by year and value distribution. Row-level organization links require separately verified publisher identifiers. Native cadence and D-08 serving remain open. [Workforce restore](evidence/2026-11-29/federal-workforce-statistics-replay.json)
 
 ```sh
 python3 -B scripts/federal-workforce-statistics.py --output "<archive>/latest.json"
@@ -893,7 +893,7 @@ python3 -B scripts/osfi-financial-publications.py --verify-archive "<restored-ar
 
 ### Proactive contract disclosures
 
-The local bulk operator streams the official current, legacy, nil-return and small-contract aggregate CSVs. It stores the original catalogue and schema alongside the four files. Replay checks the source bytes, headers and row counts. Keep each disclosure scope distinct when using the bilingual fields. Hosted acquisition, cadence and D-08 remain open. [Official package](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) · [Local replay](evidence/2026-11-29/pipeline-first-pass-opening.json)
+The local bulk operator streams the official current and historical contract CSVs, nil returns, and small-contract aggregates. It stores the original catalogue and schema alongside the four files. Replay checks the source bytes, headers and row counts. Keep each disclosure scope distinct when using the bilingual fields. Hosted acquisition, cadence and D-08 remain open. [Official package](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) · [Local replay](evidence/2026-11-29/pipeline-first-pass-opening.json)
 
 ```sh
 python3 -B scripts/federal-bulk.py refresh proactive-contracts --root data/corpus/federal-proactive-contracts
@@ -1156,7 +1156,7 @@ The 42-1 through 35-1 replay covers 16 official House calendars and 15 bilingual
 
 The archived Senate issue dates include the 1990s. Both English 38-1 routes for issue 4 resolve to the October 7 edition, which matches the one French edition on October 7. The October 8 French route returns an empty document shell. Keep the October 7 citation and preserve the alternate captures in the receipt. Use the detached vote archives to advance original acquisition and derive votes from official Journals where the modern catalogue is empty.
 
-The Library of Parliament archive lists two bilingual 35-1 Senate Journal volumes with 1,600 scans. Four official scan samples replayed. The 35-1 House sitting 69 originals confirm a legacy proceedings layout that needs its own parsing check. [Legacy Journal source controls](evidence/2026-11-29/parliament-legacy-journal-source-controls.json)
+The Library of Parliament archive lists two bilingual 35-1 Senate Journal volumes with 1,600 scans. Four official scan samples replayed. The 35-1 House sitting 69 originals confirm the 35-1 proceedings layout that needs its own parsing check. [35-1 Journal source checks](evidence/2026-11-29/parliament-legacy-journal-source-controls.json)
 
 The 41-2 Senate restore verified 162 Journals and 87 named Journal roll calls per language, with 6,065 positions in each language. Seven HTML pages have stale document titles. The proceedings headings and original PDFs verify the correct issue and date. The French HTML omits one vote each from issues 148 and 153. The original bilingual PDF pages verify their full named positions and retain exact page citations. The dated receipt records the offline verifier and authenticated Worker commands. [41-2 Senate replay](evidence/2026-11-29/senate-41-2-journals-and-derived-roll-calls-replay.json)
 

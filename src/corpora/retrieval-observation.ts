@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ENCODER_CONTRACT } from '../encoder';
 import { MAX_JEV_FAILURE_COUNT } from '../jev';
+import { publishedParserVersion } from './parser-version';
 import type { CorpusContext, CorpusQuery } from './types';
 
 const providerStatus = z.enum(['not-called', 'ok', 'error', 'disabled']);
@@ -49,7 +50,7 @@ export async function retrievalTrace(ctx: CorpusContext, query: CorpusQuery, bac
   const observation: RetrievalObservation = {
     version: 1, corpusId: 'statutes-canada', backend,
     revision: separator >= 0 ? revisionKey!.slice(0, separator) : revisionKey,
-    parserVersion: separator >= 0 ? revisionKey!.slice(separator + 1) : null,
+    parserVersion: separator >= 0 ? publishedParserVersion(revisionKey!.slice(separator + 1)) : null,
     policy: `${backend}:${retrievalPolicyVersion(backend)}`, encoderModel: ENCODER_CONTRACT.model,
     mode, decision: 'unavailable', languageFilter: query.language?.toLowerCase() ?? null,
     preRefusalTopScore: null, scoreSource: 'none', scoredAt: null,

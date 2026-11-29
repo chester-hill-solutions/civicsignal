@@ -1,14 +1,12 @@
 # CivicSignal
 
-CivicSignal retrieves cited Canadian federal statutes and regulations in English and French. The release candidate also includes HTTP previews for parliamentary proceedings, federal programs and official publications.
-The production API uses Cloudflare Workers, D1, Vectorize, and an encoder container.
-Cloudflare is the sole v1 deployment target. The Bun/Postgres code and Railway configuration describe an alternative deployment.
+CivicSignal is in pre-alpha. It retrieves cited Canadian federal statutes and regulations in English and French. The repository also includes HTTP previews for parliamentary proceedings, federal programs, and official publications.
+The hosted API uses Cloudflare Workers, D1, Vectorize, and an encoder container.
 
-The v1 candidate adds workspace keys, shared usage limits, exact citations, semantic search, BYOK chat, and an observed change feed.
-News, debates, bills, provincial law, tone, geographic filters, OAuth, and a portal are outside v1.
-The API reports these limits explicitly. It does not claim that an empty result proves no applicable law exists.
+The API provides workspace keys, shared usage limits, exact citations, semantic search, BYOK chat, and an observed change feed.
+Clients should discover available HTTP sources and MCP tools from the deployed manifest. Routes, response fields, and tools can change between pre-alpha deployments.
 
-## Current release state
+## Project status
 
 Start with [the master plan](docs/PLAN.md) for scope, priorities, release gates, and future phases.
 Use its [work order](docs/PLAN.md#immediate-work-order), [package checklist](docs/PLAN.md#phase-1-close-the-v1-release), and [decision register](docs/PLAN.md#decisions-still-required).
@@ -16,15 +14,12 @@ Read [the release evidence ledger](docs/V1-RELEASE.md) for requirement checks an
 Read [the operations procedure](docs/V1-OPERATIONS.md) before any remote migration or deployment.
 Local tests do not establish production accuracy or performance.
 
-## Check the candidate
+## Validate a change
 
-Use Bun 1.3.5 and Node 24 or later.
+Use Bun 1.3.5, Node 24 or later, and Python 3.14. Run the full check locally before deploying.
 
 ```sh
-bun install --frozen-lockfile
-bun run validate
-python3 -I -B test/protected-state-d1-owned.test.py
-bun run build
+bash scripts/validate-workers-build.sh
 ```
 
 Refresh the local source previews with `bun run refresh:consultations`, `bun run refresh:committee-calls` or `bun run refresh:daily`; each writes a receipt with additions, removals and field-level changes. [Refresh runbook](docs/REFRESH.md)
@@ -65,7 +60,7 @@ Each retrieval requires `Authorization: Bearer <workspace API key>` with capabil
 A successful retrieval consumes one workspace unit. Validation and retrieval failures and MCP initialization, tool listing, and notifications consume zero units.
 A lost usage acknowledgement can return `503/USAGE_UNAVAILABLE` with `uncertain:true` after the usage ledger commits a unit.
 Retain `operationId` and `month` for [reconciliation](docs/V1-OPERATIONS.md#uncertain-usage-acknowledgements); a new request starts a new operation.
-Keep API keys in server code. Public `pk_` keys cannot authorize v1 calls.
+Keep workspace API keys in server code.
 
 | Route | Behavior |
 | --- | --- |

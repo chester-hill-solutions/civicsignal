@@ -39,7 +39,7 @@ requests**. An initial manifest-byte comparison failed because JSON property ord
 differed; the failed run remains preserved. A separately reviewed download-only
 continuation verified semantic equality, durably retained the exact remote manifest,
 and downloaded the existing 28 immutable parts. It did not repeat export or model work.
-Legacy vector model provenance remains unattested.
+The embedding model used for the original vectors remains unverified.
 
 The updated staging API passed deployment/binding verification at **00:27:57 UTC**.
 Its `AUTH_DB` alias uses the same staging D1, strict R2 reads remain enabled, and
@@ -247,7 +247,7 @@ different deployed bundle. The original serving ledger remains **159/160**.
 | V1-01 | CHS auth/auth-d1/api-billing integration, shared HTTP/MCP metering, key lifecycle and quota tests; local full protected-copy client and owned operator | Establish actual production auth authority and a common maintenance interval; acquire a consistent backup; prove hosted identity/history preservation before switching bindings. See [acquisition review](PROTECTED-PRODUCTION-ACQUISITION-REVIEW.md). |
 | V1-02 | Frozen clean-checkout installation, vendored exports and provenance, Worker/Bun/scripts compilation and five dry builds in [Linux CI](evidence/2026-10-24/provider-redirect-linux-ci.json) | Preserve these checks on the final source candidate. |
 | V1-03 | Cache language/decision isolation, no reranking on a warm hit, input limits, Google authentication and browser CORS regressions; native provider redirect repair and [hosted cold/warm recheck](evidence/2026-10-24/staging-api-v7-calibration-recheck-root-observation.json) | Positive OpenCode Zen generation remains unverified. The sealed one-request proposal needs separate approval; the two earlier generation attempts are spent. |
-| V1-04 | Completed non-empty reconciliation, all 277,857 metadata rows, 1,112 changed targets, empty outbox, composite changed-text verification and complete vector backup | Preserve the paused original coordinator and cumulative usage; no recovery replay is required for this completed gate. Legacy vector model provenance remains an explicit limitation. |
+| V1-04 | Completed non-empty reconciliation, all 277,857 metadata rows, 1,112 changed targets, empty outbox, composite changed-text verification and complete vector backup | Preserve the paused original coordinator and cumulative usage. The embedding model used for the original vectors remains unverified. |
 | V1-05 | Manual hosted Workflow: 127 steps and byte parity for all 240 artifacts / 390,423,509 bytes; isolated native first-publication/restart qualification and shared partial-archive rejection now pass | Prepare the remaining diagnostics/operator and qualify actual hosted scheduled discovery and first publication against the complete corpus. The older existing-publication probe cannot establish first publication. See [qualification review](V1-SCHEDULED-PUBLICATION-REVIEW.md). |
 | V1-06 | Full staging baseline restore, strict text audit, manifest/index/fingerprint enforcement, complete vector backup and local protected-copy schema/sequence admission | Qualify production acquisition, isolated hosted protected copy, the production target adapter and the eventual migration/rollback. Staging rows cannot prove original production schema. |
 | V1-07 | Calibration, held-out bilingual results and bounded latency/cache observations are retained in [evaluation evidence](V1-EVALUATION.md) | Investigate held-out misses, false acceptance and provider/hydration errors; prepare new acceptance/performance validation within separately approved usage. A successful single calibration pair does not replace the failed holdout or benchmark. |
@@ -271,7 +271,7 @@ thresholds by tuning on those held-out answers.
   A successful MCP search consumes one unit. Discovery, invalid input, retrieval failures, and exhausted calls consume none.
   A lost usage acknowledgement is distinct: an uncertain 503 can coexist with a committed unit; operation IDs permit reconciliation without another increment.
   The fixture does not prove Cloudflare input-gate concurrency.
-- V1-01: A real local workerd SQLite Durable Object preserves the legacy counter.
+- V1-01: A real local workerd SQLite Durable Object preserves the persisted usage counter.
   Twelve concurrent requests with one operation ID consume one unit.
   Twenty competing new operations consume only the three remaining units.
   Accepted and refused receipt replays preserve the counter.
@@ -285,7 +285,7 @@ thresholds by tuning on those held-out answers.
 - V1-03: Regression tests cover language and policy cache keys, warm-cache reuse, bounded inputs, Google credentials, and BYOK CORS.
   Citation titles now follow the database binding, source revision, and parser version.
 - V1-04: Fault-injection tests cover D1 outbox recovery and Postgres transaction rollback.
-  D1 handles both the live legacy lexical column and a clean post-migration schema.
+  D1 handles both the lexical column in the original serving schema and a clean post-migration schema.
   The single-writer coordinator joins concurrent calls and resumes pending work through alarms.
 - V1-05: The final bounded pinned-source check processes 11,736 files and 277,857 rows.
   Independent checks compare every row, fingerprint, byte offset, and UTF-8 length.
@@ -325,7 +325,7 @@ thresholds by tuning on those held-out answers.
   Automatic plan comments are disabled. The saved plan remains a review artifact; no apply occurred.
   The corrected action reaches planning, but CI supplies an empty `RAILWAY_TOKEN`.
   Railway refuses the plan. No apply occurs.
-  The later scope correction removes this legacy workflow and credential requirement from the v1 release gate.
+  The later scope correction removes the Railway workflow and credential requirement from the v1 release gate.
 - Encoder: The local amd64 image builds from a pinned base and model artifact.
   Network-disabled smoke checks pass for artifact identity, health, authentication, invalid JSON, and empty batches.
   These checks do not measure inference quality or latency.
@@ -335,7 +335,7 @@ thresholds by tuning on those held-out answers.
   Before staging approval, no remote data, index, service, secret, or deployment changed.
   A later read confirms the authoritative source head matches this commit.
   This point-in-time match does not prove automated end-to-end freshness.
-- Staging preparation: The checked legacy receipt covers every row fingerprint and all 277,857 finite vector positions.
+- Staging preparation: The checked October 22 backup receipt covers every row fingerprint and all 277,857 finite vector positions.
   A fresh live sample matches 329/329 substantive vectors, with 27 verified placeholders.
   Full local preflight passes for the isolated vector restore.
   The stage text restore passes 24 focused checks, including four real local workerd D1/R2 checks.
@@ -368,8 +368,8 @@ thresholds by tuning on those held-out answers.
   Its trigger was removed and independently checked. A controlled calendar retry uses the same deterministic instance ID.
   The approved JEV credential is prepared privately for stage reranking. No provider result is claimed.
 - Release scope correction: Cloudflare is the v1 deployment target.
-  The legacy Railway workflow and its credential requirement are removed from release CI.
-  The default validation command no longer runs the optional legacy Railway graph check.
+  The Railway workflow and its credential requirement are removed from release CI.
+  The default validation command no longer runs the optional Railway graph check.
   Bun/Postgres portability remains available independently of Railway hosting.
   Existing Railway services have not been decommissioned; no Railway API apply occurred.
   Linux release CI passes for the copy-fix candidate `06f4c062cef6be0f9e95946005c2cef92f210678`, run `39892412999`.
@@ -444,8 +444,8 @@ thresholds by tuning on those held-out answers.
   count read confirms the original stage index identity, 768 dimensions, cosine
   metric and 254,671 vectors. The last visibility timeout and its readback-only
   recovery remain in the [completion receipt](evidence/2026-10-22/stage-vector-restore-complete.json).
-  This proves equality with the pinned backup; it does not attest the legacy
-  embedding model or replace the separate hosted quality and reconciliation gates.
+  This establishes equality with the pinned backup. The original embedding model
+  remains unidentified. Hosted quality and reconciliation have their own checks.
 
 
 - V1-08 exact-citation correction: A lower-ID preamble can share the real
@@ -472,8 +472,8 @@ thresholds by tuning on those held-out answers.
   establish dispatch, Workflow completion or hosted artifact parity.
 
 - Hosted baseline and Workflow acceptance: The complete strict text audit passed
-  all 277,857 rows and 250,978,206 bytes. An independent D1 read confirms legacy
-  parser NULL, complete compact references, empty retained text and no pending
+  all 277,857 rows and 250,978,206 bytes. An independent D1 read confirms a NULL
+  parser version, complete compact references, empty retained text and no pending
   vector mutations. The canonical snapshot Workflow completed all 127 steps.
   All 240 hosted artifacts match the frozen reference; local verification passes
   all 277,857 rows. Scheduled dispatch remains an unmet gate.
@@ -1147,7 +1147,7 @@ Hosted publication and serving acceptance still need their own execution evidenc
 
 Draft PR #1 is pinned to [`711b4f8`](https://github.com/chester-hill-solutions/civicsignal/commit/711b4f8c80ce60a6e2d65857c8608cd75726e0ad).
 The independent review checked the D1 and Vectorize writer boundaries, CHS quota and chat evidence, and snapshot and restore operations.
-Legacy bootstrap checks now catch alternate spellings of the D1 guard and generated staging index names.
+Bootstrap checks for the original schema now catch alternate spellings of the D1 guard and generated staging index names.
 Claim reviews bind to the provider's effective supported model and the exact candidate and corpus revision.
 The ordinary pipeline can finish an already indexed publication during a GitHub outage. A later cycle checks upstream freshness.
 Fresh isolated restores create their guard during initialization. Existing stores use the reviewed additive migration.
@@ -1454,7 +1454,7 @@ This local worktree starts at `8302892491f4dda2cf8871bd0b001805abbca3e4`. The co
 | --- | --- |
 | Exact citations | HTTP `/api/brief` and MCP `brief_topic` and `statute_lookup` used the same revision-bound resolver. Each successful request used one unit and made zero encoder or vector calls. The English and French tests used `section` for present and missing provisions. The shared parser still needs support for French `article` in free text. Structured exact lookup accepts an Act title and section number in either language. [Endpoint tests](../test/endpoints.test.ts) |
 | Chat follow-ups | The owner selected one previous user question as context for a short follow-up. The bounded query uses both questions. In the HTTP regression, the follow-up retrieved section 1 and called the fixture provider once. An explicit topic requested missing section 99 and skipped generation. Each request used one unit. [Chat tests](../test/chat.test.ts) · [HTTP tests](../test/endpoints.test.ts) |
-| Committee publication | A native APFS clone accepted a fresh migrated target and a legacy serving-only target. A second clone preserved target bookkeeping, migration sequence values and file permissions. An unknown schema or migration left the previous generation intact. The standard materializer passed its replay and rollback tests. [Native and standard tests](../test/test_materialize_committee_corpus.py) |
+| Committee publication | A native APFS clone accepted a fresh migrated target and a serving-only target using the original schema. A second clone preserved target bookkeeping, migration sequence values and file permissions. An unknown schema or migration left the previous generation intact. The standard materializer passed its replay and rollback tests. [Native and standard tests](../test/test_materialize_committee_corpus.py) |
 | House Journals | The bilingual fixture used the November 23 cutoff and exact edition URLs. A failed edition fetch retained the complete prior inventory. The next successful replay returned the same records. [Journals tests](../test/test_parliament_house_journals.py) |
 | Freshwater staffer packet | The offline replay reproduced all five published briefs byte-for-byte. The staffer still needs to review the two deadlines, Q-1010, and the Charlo lead. [Review packet](../preview/policy-files/freshwater-2026-05-25/BRIEFS.md#staffer-review) |
 
@@ -1580,17 +1580,17 @@ The pipeline engineer owns the packet. The staging operator owns execution, with
 
 ### MP-04 production capture handoff
 
-The release engineer owns the common maintenance interval and the capture packet. The November 28 public cutover records deployment `f742b9cf-2721-4278-895d-b48352a183fd` with version `983517c7-7ff7-48b9-a6bd-52746a431beb` at 100% traffic. It records the separate `civicsignal-api-auth` store and corpus migrations through `0009`. Reconfirm all live bindings, schemas, sequence highwaters and usage namespace identity privately. The October legacy API and pipeline inventory predates this cutover. [Public cutover receipt](evidence/2026-11-28/public-api-hard-cut.json) · [Repository bindings](../wrangler.jsonc)
+The release engineer owns the common maintenance interval and the capture packet. The November 28 public cutover records deployment `f742b9cf-2721-4278-895d-b48352a183fd` with version `983517c7-7ff7-48b9-a6bd-52746a431beb` at 100% traffic. It records the separate `civicsignal-api-auth` store and corpus migrations through `0009`. Reconfirm all live bindings, schemas, sequence highwaters and usage namespace identity privately. The October API and pipeline inventory predates this cutover. [Public cutover receipt](evidence/2026-11-28/public-api-hard-cut.json) · [Repository bindings](../wrangler.jsonc)
 
 | Writer owner to confirm | Stop and drain evidence for the common interval |
 | --- | --- |
-| API operator and identity administrator | Cover authenticated HTTP and MCP traffic that updates key timestamps. Gate key mint, revocation, workspace administration and auth migration. Identify any remaining legacy KV writer if the capture includes that store. Drain in-flight authenticated requests and record the effective auth authority. |
+| API operator and identity administrator | Cover authenticated HTTP and MCP traffic that updates key timestamps. Gate key mint, revocation, workspace administration and auth migration. Identify any remaining writer to the original authorization KV store if the capture includes that store. Drain in-flight authenticated requests and record the effective auth authority. |
 | Billing owner | Gate new usage reservations, consumption and billing administration. Drain or reconcile outstanding holds and ambiguous settlements. Record the existing `API_KEY_USAGE` identity and preserve its counters. |
 | Pipeline owner | Gate scheduled, manual and alarm-driven corpus writes. Check the actual pipeline deployment and coordinator. Drain active cycles and confirm coherent D1, snapshot and vector state. Include other jobs that write any captured store. |
 | Release engineer and store administrators | Gate migration and repair scripts. Record each owner’s stop and drain acknowledgement, then the common window. Name who can keep maintenance active, reconcile an ambiguous result or authorize resume. |
 
 The owners still need to name their operators and agree on a UTC interval under D-04. Abort on an active writer, binding or schema drift, an open publication guard, an unsealed read or a budget overrun. On uncertainty, preserve the private evidence and have the named authority reconcile before resume. Never replay an uncertain export start automatically.
 
-The capture operator needs authenticated transport and a reviewed source profile for the current split corpus and auth stores. The [offline fixture](#mp-04-consistent-production-acquisition) proves the older single-export and legacy KV sequence. It does not bind the new auth store. The packet must account for the actual stores and recheck the sealed SQL, schema and original sequence values before handing them to MP-05. Budget preflight, writer controls, all source reads, signed download, local resealing and cleanup under D-03. [Acquisition review](PROTECTED-PRODUCTION-ACQUISITION-REVIEW.md#gaps-conflicts-or-redundancies-to-fix)
+The capture operator needs authenticated transport and a reviewed source profile for the current split corpus and auth stores. The [offline fixture](#mp-04-consistent-production-acquisition) proves the single-export process and KV authorization export. It does not bind the new auth store. The packet must account for the actual stores and recheck the sealed SQL, schema and original sequence values before handing them to MP-05. Budget preflight, writer controls, all source reads, signed download, local resealing and cleanup under D-03. [Acquisition review](PROTECTED-PRODUCTION-ACQUISITION-REVIEW.md#gaps-conflicts-or-redundancies-to-fix)
 
 These handoffs prepare the remaining work. Hosted MP-03 stays paused for Hansard. All four release gates remain open.

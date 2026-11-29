@@ -25,6 +25,8 @@ export function agentGuide(path: string, origin: string): string | undefined {
     return [
       '# CivicSignal agent guide',
       '',
+      'CivicSignal is in pre-alpha. API routes, response fields, and MCP tools can change between deployments.',
+      '',
       `Read ${manifest} for the API version, reported coverage, advertised routes, and MCP tools on this hostname. Under \`sources\`, find the served editions, languages, dates, and example requests.`,
       '',
       '## HTTP API',

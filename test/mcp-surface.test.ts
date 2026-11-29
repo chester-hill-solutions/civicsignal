@@ -10,6 +10,7 @@ interface RpcBody {
   result?: {
     tools?: { name: string; description: string; inputSchema: { required?: string[]; properties: Record<string, unknown> } }[];
     instructions?: string;
+    serverInfo?: { name: string; version: string };
     isError?: boolean;
     structuredContent?: { summary: string; result: { items?: Record<string, unknown>[] } };
   };
@@ -51,11 +52,12 @@ function fixture(populated = true, semantic = false) {
   return { ...fixture, ctx, rpc, runRetrieval, billed: () => billed };
 }
 
-describe('MCP v1 discovery and retrieval boundary', () => {
+describe('MCP discovery and retrieval boundary', () => {
   it('keeps initialization, discovery and notifications outside the billable callback', async () => {
     const { rpc, runRetrieval, billed } = fixture();
     const initialized = await rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
     expect(initialized.status).toBe(200);
+    expect(initialized.body?.result?.serverInfo).toMatchObject({ name: 'CivicSignal', version: '0.1.0-pre-alpha' });
     expect(initialized.body?.result?.instructions).toContain('Topic results can rank transitional provisions highly');
     expect(initialized.body?.result?.instructions).toContain('use cite_provision with its full official instrument title and section label');
     expect((await rpc('notifications/initialized', undefined, true)).status).toBe(202);

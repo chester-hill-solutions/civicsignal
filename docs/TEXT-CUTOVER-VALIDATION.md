@@ -38,23 +38,23 @@ were checked before compression replaced the local uncompressed copies.
 The adjacent `compression-receipt.json` records both sets of hashes.
 Decompress those three files before a resume check against this retained proof.
 
-## Verified legacy staging input
+## Verified October 22 staging input
 
 The retained archive is `dist/text-cutover-full-20261022-v2.tar.gz`.
 Its SHA-256 is `260f06adff3f03a563a503c8e3644bde088473c9836d86d260f45f12d163715a`.
 Extract it with `tar -xzf dist/text-cutover-full-20261022-v2.tar.gz -C dist`.
 The [archive receipt](evidence/2026-10-22/v2-artifact-archive.json) records its checked contents.
 
-The current staging candidate is **`dist/text-cutover-legacy-20261022`**, revision `0507465393c224c0491fc8c17c88340217acc656:legacy`. It was prepared from the six original root-level row parts and sorted index, using the checked receipt `dist/legacy-preflight/legacy-receipt.json` (SHA-256 `600dd529e48cf8209a444455cfe5e5e2a36d9cc530273176d18782d6954d70fc`). Every source artifact was hashed before use and every source row fingerprint was rechecked. Preparation preserves all 277,857 legacy IDs, fingerprints and labels; it does not relabel data as `statutes-v2` or rewrite vectors. Publication uses `parser_version=NULL`, commit date/as-of `2026-10-15`.
+The verified staging input is **`dist/text-cutover-legacy-20261022`**, revision `0507465393c224c0491fc8c17c88340217acc656:legacy`. It was prepared from the six original root-level row parts and sorted index, using the checked receipt `dist/legacy-preflight/legacy-receipt.json` (SHA-256 `600dd529e48cf8209a444455cfe5e5e2a36d9cc530273176d18782d6954d70fc`). Every source artifact was hashed before use and every source row fingerprint was rechecked. Preparation preserves all 277,857 legacy IDs, fingerprints and labels; it does not relabel data as `statutes-v2` or rewrite vectors. Publication uses `parser_version=NULL`, commit date/as-of `2026-10-15`.
 
-The receipt records every vector position as finite, including 254,671 embedded rows and 23,186 zero placeholders. Vector validation/restoration is separate from this text path. The legacy text pack is byte-identical to the v2 text pack; its metadata-page hashes differ. See [legacy staging evidence](evidence/2026-10-22/legacy-text-restore.json).
+The receipt records every vector position as finite, including 254,671 embedded rows and 23,186 zero placeholders. Vector validation/restoration is separate from this text path. The original text pack is byte-identical to the v2 text pack; its metadata-page hashes differ. See [October 22 staging evidence](evidence/2026-10-22/legacy-text-restore.json).
 
 ```sh
 bun build scripts/prepare-text-cutover.ts --target=node --packages=external --outfile=dist/prepare-text-cutover.mjs
 node dist/prepare-text-cutover.mjs --snapshot dist/legacy-preflight --receipt dist/legacy-preflight/legacy-receipt.json --output dist/text-cutover-legacy-new --revision 0507465393c224c0491fc8c17c88340217acc656:legacy --objects pack
 ```
 
-Legacy input requires the explicit receipt and exact pinned SHA. Missing checks, changed source artifacts, a different source index or attempts to attach the legacy receipt to a parser-versioned snapshot fail before preparation.
+Input from the root-level snapshot requires the explicit receipt and exact pinned SHA. Missing checks, changed source artifacts, a different source index or attempts to attach the root-level snapshot receipt to a parser-versioned snapshot fail before preparation.
 
 ## Concrete staging restore protocol
 

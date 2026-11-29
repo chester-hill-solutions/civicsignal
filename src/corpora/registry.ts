@@ -40,7 +40,7 @@ export function assertV1Geography(query: CorpusQuery): void {
   if (query.riding || (query.scope && query.scope.type !== 'topic' &&
       !(query.scope.type === 'jurisdiction' && query.scope.code.toUpperCase() === 'CA')) ||
       (query.jurisdiction && query.jurisdiction.toUpperCase() !== 'CA')) {
-    throw new UnsupportedCoverageError('v1 covers Canadian federal statutes. Provincial, riding, municipality and region filters are unavailable.');
+    throw new UnsupportedCoverageError('CivicSignal covers Canadian federal statutes. Provincial, riding, municipality and region filters are unavailable.');
   }
 }
 
@@ -54,7 +54,7 @@ export function assertV1StatuteQuery(query: CorpusQuery): void {
 function unavailableCorpora(): CorpusAvailabilityMap {
   return Object.fromEntries(ALL_CORPUSES.map((corpus) => [corpus.id, {
     available: false,
-    reason: corpus.id === statutesCorpus.id ? 'The corpus database is not configured.' : 'No production ingestion is available for this corpus in v1.',
+    reason: corpus.id === statutesCorpus.id ? 'The corpus database is not configured.' : 'This deployment has no ingestion configured for this corpus.',
   }]));
 }
 
