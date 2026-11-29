@@ -41,6 +41,12 @@ export function retrievalPolicyVersion(backend: string): string {
   return backend === 'vectorize' ? RETRIEVAL_POLICY_VERSION : 'federal-authority-v4-eligible-floor';
 }
 
+function observationPolicy(mode: RetrievalObservation['mode'], backend: string): string {
+  if (mode === 'exact') return 'exact-citation';
+  if (mode === 'unavailable') return 'unavailable';
+  return `${backend}:${retrievalPolicyVersion(backend)}`;
+}
+
 export async function retrievalTrace(ctx: CorpusContext, query: CorpusQuery, backend: RetrievalBackend,
   mode: RetrievalObservation['mode'], floor: number | null) {
   const started = performance.now();
@@ -51,7 +57,7 @@ export async function retrievalTrace(ctx: CorpusContext, query: CorpusQuery, bac
     version: 1, corpusId: 'statutes-canada', backend,
     revision: separator >= 0 ? revisionKey!.slice(0, separator) : revisionKey,
     parserVersion: separator >= 0 ? publishedParserVersion(revisionKey!.slice(separator + 1)) : null,
-    policy: `${backend}:${retrievalPolicyVersion(backend)}`, encoderModel: ENCODER_CONTRACT.model,
+    policy: observationPolicy(mode, backend), encoderModel: ENCODER_CONTRACT.model,
     mode, decision: 'unavailable', languageFilter: query.language?.toLowerCase() ?? null,
     preRefusalTopScore: null, scoreSource: 'none', scoredAt: null,
     vectorFloor: floor, candidateCount: 0, resultCount: 0,

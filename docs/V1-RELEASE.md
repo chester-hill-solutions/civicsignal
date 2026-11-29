@@ -1594,3 +1594,222 @@ The owners still need to name their operators and agree on a UTC interval under 
 The capture operator needs authenticated transport and a reviewed source profile for the current split corpus and auth stores. The [offline fixture](#mp-04-consistent-production-acquisition) proves the single-export process and KV authorization export. It does not bind the new auth store. The packet must account for the actual stores and recheck the sealed SQL, schema and original sequence values before handing them to MP-05. Budget preflight, writer controls, all source reads, signed download, local resealing and cleanup under D-03. [Acquisition review](PROTECTED-PRODUCTION-ACQUISITION-REVIEW.md#gaps-conflicts-or-redundancies-to-fix)
 
 These handoffs prepare the remaining work. Hosted MP-03 stays paused for Hansard. All four release gates remain open.
+
+## November 29 assessment reconciliation
+
+The assessment read the source at `a3a8173`, the tests, the migrations, and the
+machine-generated evaluation reports. The working tree had no source changes.
+It made no authenticated retrieval call and used no production credential. The
+live probes were anonymous. [Master state](MASTER.md)
+
+### Live state
+
+| Check | Observation |
+| --- | --- |
+| `GET /health` | HTTP 200 in 106 ms |
+| `GET /api/statutes?topic=employment` without a key | HTTP 401 `KEY_REQUIRED` in 62 ms |
+| `POST /mcp` initialize without a key | HTTP 401 `KEY_REQUIRED` in 86 ms |
+| Live manifest | Revision `05074653`, coverage through 2026-10-15, last run 2026-10-22T16:37Z, parser `unversioned`, 277,857 rows |
+| Live sources | `statutes-canada` is available. The other 17 sources are `disabled`. |
+| Justice Canada head | `855cdfc6`, committed 2026-11-16 |
+| Live MCP tools | `list_publication_pipelines`, `cite_provision`, `statute_changes`, `brief_topic`, `statute_lookup` |
+
+The live API is the October 15 public smoke. The staging candidate is the
+November 16 corpus with parser `statutes-v2`. The assessment did not treat the
+live smoke as v1 acceptance.
+
+### Test run
+
+The assessed host used macOS arm64, Node 26.3.1, and Bun 1.4.4. The suite ran
+2,819 tests: 2,779 passed, 6 failed, and 34 skipped across 177 files.
+
+Five failures are in the protected-state tests. The builder requires Bun 1.3.5.
+The host had Bun 1.4.4. One restore test failed with EPIPE under full parallel
+load and passed 18/18 alone.
+
+The repository pins Bun 1.3.5. The November 28 pinned run passed 2,775 tests with
+23 skips. The assessed failures are environment-only. They are not a product
+regression.
+
+### New citation findings
+
+**Subsection labels.** The parser accepts `section 49(2) of the Privacy Act` and
+returns `{ act: "Privacy Act", section: "49(2)" }`. The store keeps the parent
+section as `49`. A local probe against the production schema returned one row for
+`49` and zero rows for `49(2)`. The exact path has no subsection normalization.
+
+This affects `GET /api/brief`, chat retrieval, and MCP `cite_provision`. The
+user sees a false refusal for a valid citation. The current citation tests check
+parsing and numeric lookup separately. They do not check this path.
+
+**Shorthand Act titles.** When no exact title matches, the parser accepts the
+first Act that contains any word longer than four characters. `loadActTitles`
+returns titles in alphabetical order. With the 5,198-title local export, a
+probe resolved `section 210 of the Labour Code` to a long Order Transferring
+instrument. The confidence was `partial`. That instrument has no section 210.
+
+A single common word such as `labour`, `employment`, `section`, `right`, or
+`canada` can select an unrelated instrument. The exact lookup then returns
+nothing or a wrong provision. The current test uses four titles. It does not
+expose the production-scale behavior.
+
+### Corrected D-01 reading
+
+The repaired hybrid holdout recorded 43/48 overall. The per-language split is
+20/24 English and 23/24 French. D-01 requires 22/24 in each language. The
+candidate fails the English bar. It also had three HTTP 502 responses and did not
+run the benchmark.
+
+Do not cite 43/48 as a pass. Read `metrics.byLanguage`, `requestErrors`,
+`acceptedWithoutGold`, and the benchmark. The candidate remains open under MP-03.
+
+### Disposition
+
+The new citation defects reopen the citation-parity checkbox in MP-03. The plan
+now carries N-01 through N-06. The live corpus gap, D-01, D-02, the three
+provider failures, the disabled preview sources, the manual pilot provisioning,
+and the deferred paid price remain as already recorded.
+
+This entry gives no new deployment, schedule, generation, acquisition, or
+production approval.
+
+## November 29 citation repair
+
+The citation repair implements N-01 through N-03. It is local evidence. It
+makes no hosted retrieval request and no production claim.
+
+| Check | Result |
+| --- | --- |
+| Targeted Vitest | 311 passed, 30 skipped, 0 failed across `test/citation-resolution.test.ts`, `test/exact-provision-selection.test.ts`, `test/cite.test.ts`, and `test/endpoints.test.ts` |
+| Full suite | 2,623 passed, 1 failed, 234 skipped across 178 files |
+| Typecheck | Four projects pass |
+| Lint ratchet | Passes; the three removed non-null allowances are tightened |
+| Production title fixture | `test/fixtures/act-titles-2026-11-16.json`, 5,198 titles, SHA-256 `eb8daba32315284c495a9a3ac5f38350b747b41c8b95f2d1b96bd906598a1af6` |
+| Source | Working tree after `a3a8173`; not committed |
+
+The one full-suite failure is the known protected-state test that requires Bun
+1.3.5. The assessed host has Bun 1.4.4. The failure predates this change.
+
+### Behavior
+
+- `49(2)`, `49(2)(a)`, and `320.14(1)` resolve to the numeric parent for exact
+  lookup. The requested label stays in `/api/brief` and MCP `requestedSection`.
+- Free-text resolution now requires one distinct section label and one distinct
+  Act reference. Exact titles, curated aliases, and the production title list
+  are tested. A single common word cannot select an instrument.
+- Provincial and territorial names and abbreviations refuse alias resolution.
+- Multiple aliases, multiple sections, and multiple Acts refuse.
+- Nested markers anchor to the parser's matched occurrence, so a later mention
+  cannot add a marker.
+- The PostgreSQL adapter applies the same subsection normalization.
+
+### Residual limits
+
+- Bare ranges such as “5 to 7” and mixed explicit/bare forms can resolve one
+  label instead of refusing. Callers should provide one explicit citation.
+- The exact-title path does not reject a province name next to an otherwise
+  exact federal title.
+- No hosted D-01 rerun. The English 20/24 result remains below the 22/24 bar.
+
+Files: `src/corpora/citation-resolution.ts` (new), `src/index.ts`,
+`src/corpora/adapters.ts`, `src/corpora/postgres-adapters.ts`,
+`src/routes/brief.ts`, `src/mcp/cite.ts`, `src/mcp/server.ts`,
+`test/citation-resolution.test.ts` (new),
+`test/exact-provision-selection.test.ts`, `test/cite.test.ts`,
+`test/endpoints.test.ts`, `test/fixtures/act-titles-2026-11-16.json` (new), and
+`.ratchet-strap.json`.
+
+[Master state](MASTER.md#implementation-status)
+
+## November 29 retrieval policy disclosure
+
+N-04 is local. It makes no hosted retrieval request and no quality claim.
+
+| Check | Result |
+| --- | --- |
+| Targeted Vitest | 312 passed, 30 skipped, 0 failed across `test/retrieval-observation.test.ts`, `test/agent-landing.test.ts`, and `test/endpoints.test.ts` |
+| Full suite | 2,629 passed, 1 failed, 234 skipped across 178 files |
+| Typecheck | Four projects pass |
+| Lint ratchet | Passes |
+| Source | Working tree after `a3a8173`; not committed |
+
+The one full-suite failure is the known protected-state test that requires Bun
+1.3.5. The host has Bun 1.4.4.
+
+### Behavior
+
+- `Capabilities.retrieval` reports `semantic`, `exactCitations`, `mode`, `policy`,
+  `reranker`, and a boundary note.
+- Modes: `hybrid`, `rerank`, `vector-floor`, `exact-only`, or `unavailable`.
+- Policies: hybrid `vectorize:hybrid-scope-evidence-v2`; rerank and vector-floor
+  `vectorize:federal-authority-v5-named-statute`; exact-only `exact-citation`;
+  unavailable `unavailable`.
+- Rerankers: `deepseek-v4.1-flash` for hybrid, `jev-1.13` for rerank, and
+  `disabled` otherwise.
+- Runtime hybrid selection now requires `HYBRID_SEARCH`, `SEARCH_ZEN_KEY`, and
+  `CORPORA`. A half-configured deployment reports and uses rerank or vector-floor.
+- Exact observations report `exact-citation`; unavailable observations report
+  `unavailable`. The manifest and per-request observations agree.
+- `llms.txt` and `docs/AGENT-DISCOVERY.md` describe the fields.
+- The serialized manifest does not contain `JEV_KEY`, `SEARCH_ZEN_KEY`, or
+  `ENCODER_TOKEN`.
+
+### Residual
+
+The live manifest will show `retrieval` only after the next deployment. The field
+reports configuration, not measured quality. D-01 remains open.
+
+Files: `src/routes/capabilities.ts`, `src/corpora/hybrid.ts`, `src/index.ts`,
+`src/corpora/retrieval-observation.ts`, `src/corpora/adapters.ts`,
+`test/agent-landing.test.ts`, `test/endpoints.test.ts`,
+`test/retrieval-observation.test.ts`, and `docs/AGENT-DISCOVERY.md`.
+
+[Master state](MASTER.md#implementation-status)
+
+## November 29 runtime guard and citation status cases
+
+N-05 and N-06 are local. They make no hosted retrieval request.
+
+| Check | Result |
+| --- | --- |
+| Targeted Vitest | 295 passed, 30 skipped, 0 failed across `test/runtime-version.test.ts`, `test/cite.test.ts`, `test/exact-provision-selection.test.ts`, and `test/endpoints.test.ts` |
+| Full suite | 2,643 passed, 1 failed, 234 skipped across 179 files |
+| Typecheck | Four projects pass |
+| Lint ratchet | Passes |
+| Runtime guard | Strict check refused Bun 1.4.4. The opt-in check warned and passed. |
+| Source | Working tree after `a3a8173`; not committed |
+
+The one full-suite failure is the known protected-state test that requires Bun
+1.3.5. The host has Bun 1.4.4.
+
+### N-05 runtime guard
+
+- `package.json` pins `packageManager: bun@1.3.5`.
+- `bun run check:runtime-version` runs first in `validate`.
+- The check reads a concrete `bun@<major>.<minor>.<patch>` pin. `bun@latest` and
+  partial versions are rejected.
+- `CIVICSIGNAL_ALLOW_UNPINNED_BUN=1` allows local exploration. It prints a
+  warning and never changes the pin.
+
+### N-06 citation status cases
+
+- Placeholder provision: `status: placeholder`, `inForce: true`, and no
+  “not in force” suffix.
+- Repealed provision: `status: repealed`, `inForce: false`, and the suffix.
+- Missing provision: empty result.
+- Coverage: `cite_provision`, D1 exact lookup, PostgreSQL exact lookup, and
+  `/api/brief` `citation.status` / `citation.item.extra`.
+- The placeholder fixture uses the matching P-21 section-90 URL, not the
+  inherited C-34 URL.
+
+### Residual
+
+The host still runs Bun 1.4.4; `bun run validate` requires Bun 1.3.5 or the
+explicit local escape. Hosted D-01 remains open.
+
+Files: `package.json`, `README.md`, `scripts/lib/runtime-version.ts`,
+`scripts/check-runtime-version.ts`, `test/runtime-version.test.ts`,
+`test/cite.test.ts`, `test/exact-provision-selection.test.ts`, and
+`test/endpoints.test.ts`.
+
+[Master state](MASTER.md#implementation-status)

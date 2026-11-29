@@ -38,6 +38,13 @@ describe('safe serving retrieval observations', () => {
     expect(f.retrieval[0]?.parserVersion).toBe('unversioned');
     expect(JSON.stringify(f.retrieval)).not.toContain('private-question');
   });
+  it('marks an unavailable vector path with the unavailable policy', async () => {
+    const f = fixture();
+    f.ctx.vector = undefined;
+    f.ctx.embedQuery = undefined;
+    expect(await statutesCorpus.retrieve({ topic: 'private-question' }, f.ctx)).toEqual([]);
+    expect(f.retrieval[0]).toMatchObject({ mode: 'unavailable', policy: 'unavailable', decision: 'unavailable' });
+  });
   it('records Postgres scores and its separate floor through the shared decision path', async () => {
     const f = fixture(0.7);
     await postgresStatutesCorpus.retrieve({ topic: 'private-question', language: 'fr' }, f.ctx);
@@ -159,7 +166,7 @@ describe('safe serving retrieval observations', () => {
   it.each([statutesCorpus, postgresStatutesCorpus])('observes exact lookups without inventing a vector score', async (corpus) => {
     const f = fixture();
     await corpus.retrieve({ act: 'Test Act', section: '1', language: 'fr' }, f.ctx);
-    expect(f.retrieval[0]).toMatchObject({ mode: 'exact', decision: 'answer', preRefusalTopScore: null, scoreSource: 'none', vectorFloor: null, providers: { encoder: 'not-called', vector: 'not-called', rows: 'ok' } });
+    expect(f.retrieval[0]).toMatchObject({ mode: 'exact', policy: 'exact-citation', decision: 'answer', preRefusalTopScore: null, scoreSource: 'none', vectorFloor: null, providers: { encoder: 'not-called', vector: 'not-called', rows: 'ok' } });
     expect(f.vector).not.toHaveBeenCalled();
   });
   it('observes a failed encoder exactly once and preserves the retrieval failure', async () => {

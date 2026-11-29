@@ -85,9 +85,14 @@ describe('public agent landing page', () => {
     expect(resource.status).toBe(200);
     expect(resource.headers.get('content-type')).toContain(contentType);
     if (path === '/llms.txt') {
-      expect(await resource.text()).toContain('CivicSignal is in pre-alpha');
+      const text = await resource.text();
+      expect(text).toContain('CivicSignal is in pre-alpha');
+      expect(text).toContain('Topic retrieval: unavailable (unavailable); reranker: disabled. The manifest reports the configured topic policy; authenticated responses report the policy and provider outcomes actually used for the request.');
     } else {
-      expect(await resource.json()).toMatchObject({ version: '0.1.0-pre-alpha' });
+      expect(await resource.json()).toMatchObject({
+        version: '0.1.0-pre-alpha',
+        retrieval: { semantic: false, exactCitations: false, mode: 'unavailable', reranker: 'disabled' },
+      });
     }
   });
 

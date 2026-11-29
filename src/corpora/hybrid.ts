@@ -30,6 +30,7 @@ Use {"status":"outside"} for non-federal rules or live outside facts, {"status":
 Use {"status":"supported","candidate":1,"quote":"exact supporting words"} only if a numbered candidate states the requested rule in the correct jurisdiction. Copy a short continuous excerpt, usually 8 to 25 words, directly from that candidate's text. Preserve punctuation. Do not add an ellipsis or join excerpts.`;
 const EVIDENCE_RETRY = EVIDENCE + '\nThe previous quote did not match the selected passage. Copy a shorter continuous excerpt, at least 24 characters long. Preserve spaces, subsection markers, and punctuation exactly as supplied.';
 const DECISION_TIMEOUT_MS = 5000;
+export const HYBRID_RETRIEVAL_POLICY = 'vectorize:hybrid-scope-evidence-v2';
 
 async function ask<T>(ctx: CorpusContext, key: string, prompt: string, input: object, parse: (value: unknown) => T,
   timeoutMs = DECISION_TIMEOUT_MS): Promise<T> {
@@ -54,7 +55,7 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
   const language = query.language === 'en' || query.language === 'fr' ? query.language : detectLanguage(question);
   const trace = await retrievalTrace(ctx, { ...query, language }, 'vectorize', 'hybrid', floor);
   const observation = trace.observation;
-  observation.policy = 'vectorize:hybrid-scope-evidence-v2';
+  observation.policy = HYBRID_RETRIEVAL_POLICY;
   observation.cache = 'bypass';
   observation.providers.reranker = 'disabled';
   const stages: NonNullable<typeof observation.hybrid> = { interpretation: false, lexical: false, evidence: false, scope: 'insufficient' };
