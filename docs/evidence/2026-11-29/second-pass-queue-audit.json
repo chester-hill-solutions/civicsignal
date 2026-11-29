@@ -252,5 +252,14 @@
     "A partial row is not necessarily wrong. It means at least one sub-claim is not carried by any receipt the row cites.",
     "Thirteen rows gained a receipt link after a scope and headline-number check. That is weaker than a field check.",
     "Verification reads retained receipts. It makes no publisher request and re-runs no acquisition."
+  ],
+  "followUps": [
+    {
+      "pipelineId": "LAW-05",
+      "recordedAt": "2026-11-29T23:33:53Z",
+      "result": "A re-run of 2018, 2019 and 2021 recovered all ten issues and three extras. The 2015-2021 archive now verifies 547 of 547 issues and 88 of 88 extras.",
+      "finding": "The 2018 sources were byte-identical before and after, so the shortfall was an incomplete run, not a publisher gap.",
+      "evidence": "docs/evidence/2026-11-29/law05-gazette-annual-recovery.json"
+    }
   ]
 }

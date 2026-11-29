@@ -1975,8 +1975,13 @@ the publisher listed, and use the final acquisition stage.
 
 ### Residual
 
-Ten LAW-05 issues and three extras remain unavailable, in 2018 and 2019. Both
-years' operator runs are marked `complete: false`, so a rerun may recover them.
+The audit left ten LAW-05 issues and three extras unavailable in 2018 and 2019,
+with both years' operator runs marked `complete: false`. A November 29 re-run of
+2018, 2019 and 2021 recovered all thirteen, so the 2015–2021 annual archive now
+verifies all 547 issues and 88 extras. The 2018 run archived byte-identical sources
+before and after, which makes the earlier shortfall a run failure rather than a
+publisher gap. [Annual recovery](evidence/2026-11-29/law05-gazette-annual-recovery.json)
+
 Publisher access gaps and native receipts for the other families are unchanged by
 this audit.
 
