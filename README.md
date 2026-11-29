@@ -8,8 +8,10 @@ Clients should discover available HTTP sources and MCP tools from the deployed m
 
 ## Project status
 
+CivicSignal is pre-alpha and will stay pre-alpha until a release is stated. The v1 release gates and their evidence are retained as a record, not as the current plan: do not read gate status, evaluation scores, or the release ledger as a statement about what is being worked on now.
+
 Start with [the master state](docs/MASTER.md) for current status and the reconciled assessment.
-Use [the master plan](docs/PLAN.md) for scope, priorities, release gates, and future phases.
+Use [the master plan](docs/PLAN.md) for scope, priorities, and the active pipeline work order.
 Use its [work order](docs/PLAN.md#immediate-work-order), [package checklist](docs/PLAN.md#phase-1-close-the-v1-release), and [decision register](docs/PLAN.md#decisions-still-required).
 Read [the release evidence ledger](docs/V1-RELEASE.md) for requirement checks and dated outcomes.
 Read [the operations procedure](docs/V1-OPERATIONS.md) before any remote migration or deployment.

@@ -1,6 +1,8 @@
 # CivicSignal master state
 
-**Status:** pre-alpha. **Last reconciled:** 2026-11-29.
+**Status:** pre-alpha, until a release is stated. **Last reconciled:** 2026-11-29.
+
+The v1 release gates are deferred. This document retains them and their evidence, but the current work is publication coverage, not release acceptance.
 
 ## Purpose and authority
 
@@ -33,8 +35,8 @@ CivicSignal has three distinct states. Do not treat one as another.
 
 | State | What it is | Corpus | Retrieval | Status |
 | --- | --- | --- | --- | --- |
-| Live public API | Pre-alpha smoke for agents | `05074653`, 2026-10-15, parser `unversioned`, 277,857 rows | Vector search, BYOK chat, MCP; policy not publicly reported | Available; **not v1 release acceptance** |
-| v1 serving candidate | Isolated staging | `855cdfc6`, 2026-11-16, parser `statutes-v2` | Hybrid scope/evidence candidate, `vectorize:hybrid-scope-evidence-v2` | **D-01 fail**; D-02 open; benchmark missing |
+| Live public API | Pre-alpha smoke for agents | `05074653`, 2026-10-15, parser `unversioned`, 277,857 rows | Vector search, BYOK chat, MCP; policy not publicly reported | Available; pre-alpha, not a release |
+| v1 serving candidate | Isolated staging | `855cdfc6`, 2026-11-16, parser `statutes-v2` | Hybrid scope/evidence candidate, `vectorize:hybrid-scope-evidence-v2` | Retained candidate; D-01 failed on record and is not being driven |
 | Phase 4 previews | Local and private staging | Source-specific | Source-specific HTTP APIs | **Disabled in the live manifest** |
 
 The live public API is a working smoke. The November 28 cutover verified workspace
@@ -60,8 +62,7 @@ not the measure of the pipeline programme. [How to read the inventory](PIPELINE-
 
 ## Gate status
 
-All four v1 release gates remain open. The table below adds the two serving
-decisions that control MP-03.
+Retained record of the deferred v1 milestone. The gates are not being driven and their status is not a measure of current work. The table below keeps the evidence for when v1 resumes, including the two serving decisions that control MP-03.
 
 | Gate or decision | Status | Blocking evidence |
 | --- | --- | --- |
@@ -252,10 +253,7 @@ quality of the November staging candidate.
 
 ## Unified work order
 
-The existing MP-01 through MP-06 order remains. The assessment adds citation work
-inside MP-01 and MP-03, one transparency item, and test hardening. N-01 through
-N-06 are done locally; their rows remain for traceability. All hosted gates
-remain open.
+Retained with the deferred v1 milestone. The MP-01 through MP-06 order is not the active queue; the active work is the publication pipeline inventory. The assessment added citation work inside MP-01 and MP-03, one transparency item, and test hardening. N-01 through N-06 are done locally; their rows remain for traceability. All hosted gates remain recorded and undriven.
 
 | Priority | Work | Owner | Acceptance | Document |
 | --- | --- | --- | --- | --- |
