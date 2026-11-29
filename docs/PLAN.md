@@ -1,6 +1,7 @@
 # CivicSignal master plan
 
 Updated 2026-11-29. CivicSignal is in pre-alpha. All four v1 release gates remain open.
+Current state and assessment reconciliation: [master state](MASTER.md).
 
 CivicSignal will give applications and agents source-cited Canadian civic information.
 The live service serves Canadian federal statutes and regulations in English and French.
@@ -286,7 +287,7 @@ The November 28 public API cutover verified workspace authentication, bilingual 
 | Gate | Packages | Completion evidence |
 | --- | --- | --- |
 | Scheduled first publication | MP-02 | A scheduled event creates a distinct instance and first complete publication; all artifacts match; canonical state and cleanup pass |
-| Serving acceptance | MP-03 | Bilingual search and benchmark meet D-01. Positive hosted Zen chat, independent claim review under D-02, and advertised route checks pass for the qualified candidate. |
+| Serving acceptance | MP-03 | Bilingual search and benchmark meet D-01. Citation acceptance passes. Positive hosted Zen chat, independent claim review under D-02, and advertised route checks pass for the qualified candidate. |
 | Production migration | MP-04, MP-05 | Consistent production capture, hosted protected-copy proof, compatible switch, and authorization-preserving rollback |
 | Final release | MP-06 | The exact final source passes engineering checks; all requirements reconcile; the approved production switch passes |
 
@@ -404,6 +405,9 @@ Unspent slots do not authorize another operation, reset, retry, or replacement l
 | Qualified base | `44ce56f` includes the memory fix and serving guards. Clean local checks and Linux CI passed for that source. [Base candidate](V1-RELEASE.md#november-23-clean-mp-03-candidate) |
 | Last recorded hybrid staging target | `65bd7ff` on Worker version `17dcf4a5` used corpus `855cdfc` and a matching R2 lexical index. D-01 remains open. [Hybrid receipt](V1-RELEASE.md#november-23-repaired-hybrid-d-01) |
 | Last recorded production corpus | The November 22 observation found the October 15 corpus and six ingestion memory failures. Plan a snapshot-backed recovery through staging and the guarded rollout. [Production observation](V1-RELEASE.md#november-22-live-source-freshness-audit) |
+| November 29 assessment | The public smoke still serves the October 15 snapshot. The repaired hybrid is at 20/24 English and 23/24 French, so D-01 remains open. Two new citation defects affect subsection labels and shorthand Act titles. [Reconciliation](MASTER.md#reconciliation-of-the-2026-11-29-assessment) · [Ledger](V1-RELEASE.md#november-29-assessment-reconciliation) |
+| November 29 citation repair | N-01 through N-03 pass locally through `/api/statutes`, `/api/brief`, chat, and MCP. The 5,198-title fixture reproduces the production decoy. Hosted D-01 remains open; N-05 and N-06 are now done locally. [Repair](V1-RELEASE.md#november-29-citation-repair) |
+| November 29 retrieval policy | N-04 reports the configured topic mode, policy, and reranker in discovery and `llms.txt`, without credentials. Exact-only and unavailable observations match the manifest. [Receipt](V1-RELEASE.md#november-29-retrieval-policy-disclosure) |
 
 The [memory fix receipt](V1-RELEASE.md#november-22-incremental-ingestion-memory-fix) covers `3f16f93`. The preceding [`711b4f8` candidate](V1-RELEASE.md#november-22-draft-candidate-qualification) retains complete local and Linux receipts.
 The earlier **`9771a8b`** [local gate](evidence/2026-10-31/integrated-candidate-local-validation-v11.json) and [clean Linux gate](evidence/2026-10-31/candidate-9771a8b-linux-ci-validation.json) cover 2,192 tests and 477 source and fixture inputs.
@@ -473,6 +477,7 @@ The October 31 chat candidate retains its local and clean Linux receipts. The No
 - [x] Pass the complete local gate on the exact source.
 - [x] Record the successful Linux CI run and match its exact merge tree to the candidate.
 - [x] Qualify the memory fix with local targeted checks, the pinned November replay, and matching complete Linux CI on `3f16f93`.
+- [x] N-05 Pin the test runtime. Fail fast on an unsupported Bun version or update the pin with a full pass. `validate` now checks `packageManager` before any other step; the opt-in local escape warns. [Master state](MASTER.md#n-05-pin-the-test-runtime)
 - [ ] Bind each operator, bundle, dependency, and source receipt to the qualified source it uses.
 - [ ] Connect actual deployed identities and current requirement dispositions to the operation packet.
 
@@ -589,6 +594,11 @@ D-02 requires independent claim review. The earlier positive Zen smoke qualifies
 - [ ] Approve a separate eight-attempt D-02 staging scope. To capture before D-01 closes, explicitly approve that sequence for staging evaluation.
 - [ ] If hybrid search qualifies, publish its lexical index for each corpus revision before serving that revision. Check the index and R2 catalog against the exact served corpus under MP-02 and MP-05.
 - [ ] Confirm that the answerable English election prompt retrieves its provision on the selected serving policy. Restore staging Jev if that policy uses its reranker.
+- [x] N-01 Normalize subsection citation labels. `section 49(2)` must resolve to the parent row or return the requested subsection. Cover `/api/brief`, chat retrieval, and MCP `cite_provision`. Local regressions pass through all four surfaces. [Master state](MASTER.md#n-01-normalize-subsection-citation-labels)
+- [x] N-02 Replace the partial Act-title fallback. A single common word must never select an instrument. Use a curated alias or a distinctive multiword match, and test with the production title list. The 5,198-title fixture and adversarial alias, province, and ambiguity regressions pass. [Master state](MASTER.md#n-02-replace-the-partial-act-title-fallback)
+- [x] N-03 Reopen citation acceptance. Add numeric, decimal, subsection, shorthand, bilingual, repealed, placeholder, and missing cases through HTTP, chat, and MCP. The local matrix passes; hosted D-01 remains open. [Master state](MASTER.md#n-03-reopen-citation-acceptance)
+- [x] N-04 Publish the serving policy and reranker state in discovery or the agent guide. Keep credentials out of the report. The manifest `retrieval` object and `llms.txt` report mode, policy, and reranker; the discovery guide documents them. Tests cover exact-only, rerank, hybrid, unavailable, and half-configured hybrid. [Master state](MASTER.md#n-04-publish-the-serving-policy)
+- [x] N-06 Add placeholder, repealed, and missing citation cases. D1, PostgreSQL, MCP, and brief status cases pass. [Master state](MASTER.md#n-06-add-citation-data-quality-cases)
 - [ ] Review broad acceptance and refresh management target evidence.
 - [x] Verify Zen recovery with one positive staging chat using `deepseek-v4.1-flash`.
 - [ ] Capture the registered bilingual D-02 answers on the selected model and independently review every factual claim.
@@ -1456,7 +1466,7 @@ Use each reference for its stated role; use this file for the next task.
 
 | Role | Documents |
 | --- | --- |
-| Entry point and history | [README](../README.md), [former product plan](PLAN-HISTORY.md) |
+| Entry point and history | [README](../README.md), [master state](MASTER.md), [former product plan](PLAN-HISTORY.md) |
 | Domain terminology | [CivicSignal glossary](../CONTEXT.md) |
 | Requirement evidence and operations | [release ledger](V1-RELEASE.md), [v1 operations](V1-OPERATIONS.md), [evaluation](V1-EVALUATION.md) |
 | Scheduled publication | [qualification review](V1-SCHEDULED-PUBLICATION-REVIEW.md), [snapshot operations](../services/snapshot/OPERATIONS.md) |
@@ -1478,6 +1488,7 @@ Their historical status paragraphs do not override a newer source-specific recei
 ## Plan maintenance
 
 Update this plan when scope, priority, dependencies, or requirement disposition changes.
+Update the [master state](MASTER.md) when a release gate, assessment disposition, or current-state fact changes.
 Keep scope, priorities, dependencies, and next actions in this file.
 Append detailed execution evidence to the release ledger and link the exact source and receipt.
 Update package status here without copying the execution log.

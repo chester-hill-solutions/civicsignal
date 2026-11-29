@@ -434,6 +434,78 @@ it('verifies eligible combined cases through the authenticated product after a b
 });
 
 describe('deployment discovery', () => {
+  it('reports exact citation retrieval when the populated corpus has no semantic backends', async () => {
+    const fixture = await setup();
+    expect((await manifest(fixture)).retrieval).toMatchObject({
+      exactCitations: true, semantic: false, mode: 'exact-only', policy: 'exact-citation', reranker: 'disabled',
+    });
+    const exact = await fixture.send('/api/statutes?act=Test+Act&section=1');
+    expect(exact.status).toBe(200);
+    expect(await exact.json()).toMatchObject({
+      retrieval: [expect.objectContaining({ mode: 'exact', policy: 'exact-citation' })],
+    });
+  });
+
+  it('reports Jev reranking when semantic backends are configured', async () => {
+    const fixture = await setup();
+    fixture.env.VECTORIZE = { async query() { return { matches: [] }; } };
+    fixture.env.ENCODER_TOKEN = 'fixture-encoder-token';
+    fixture.env.ENCODER_SERVICE = { async fetch() { return Response.json({ vectors: [Array(768).fill(0.1)] }); } };
+    fixture.env.JEV_KEY = 'fixture-jev-secret';
+    fixture.env.SEARCH_ZEN_KEY = 'fixture-search-zen-secret';
+
+    const capabilities = await manifest(fixture);
+    expect(capabilities.retrieval).toMatchObject({
+      exactCitations: true, semantic: true, mode: 'rerank',
+      policy: 'vectorize:federal-authority-v5-named-statute', reranker: 'jev-1.13',
+    });
+    const serialized = JSON.stringify(capabilities);
+    expect(serialized).not.toContain('fixture-jev-secret');
+    expect(serialized).not.toContain('fixture-search-zen-secret');
+    expect(serialized).not.toContain('fixture-encoder-token');
+  });
+
+  it('reports hybrid only when all hybrid bindings are configured', async () => {
+    const fixture = await setup();
+    fixture.env.VECTORIZE = { async query() { return { matches: [] }; } };
+    fixture.env.ENCODER_TOKEN = 'fixture-encoder-token';
+    fixture.env.ENCODER_SERVICE = { async fetch() { return Response.json({ vectors: [Array(768).fill(0.1)] }); } };
+    fixture.env.HYBRID_SEARCH = 'on';
+    fixture.env.SEARCH_ZEN_KEY = 'fixture-search-zen-secret';
+    fixture.env.JEV_KEY = 'fixture-jev-secret';
+    fixture.env.CORPORA = { async get() { return null; } } as unknown as R2Bucket;
+
+    const capabilities = await manifest(fixture);
+    expect(capabilities.retrieval).toMatchObject({
+      exactCitations: true, semantic: true, mode: 'hybrid',
+      policy: 'vectorize:hybrid-scope-evidence-v2', reranker: 'deepseek-v4.1-flash',
+    });
+    const serialized = JSON.stringify(capabilities);
+    expect(serialized).not.toContain('fixture-jev-secret');
+    expect(serialized).not.toContain('fixture-search-zen-secret');
+    expect(serialized).not.toContain('fixture-encoder-token');
+  });
+
+  it.each([true, false])('does not advertise half-configured hybrid (Jev=%s)', async (withJev) => {
+    const fixture = await setup();
+    fixture.env.VECTORIZE = { async query() { return { matches: [{ id: 'acts-en-one', score: 0.9 }] }; } };
+    fixture.env.ENCODER_TOKEN = 'fixture-encoder-token';
+    fixture.env.ENCODER_SERVICE = { async fetch() { return Response.json({ vectors: [Array(768).fill(0.1)] }); } };
+    fixture.env.HYBRID_SEARCH = 'on';
+    if (withJev) fixture.env.JEV_KEY = 'fixture-jev-secret';
+
+    const retrieval = (await manifest(fixture)).retrieval;
+    expect(retrieval.mode).toBe(withJev ? 'rerank' : 'vector-floor');
+    expect(retrieval.policy).toBe('vectorize:federal-authority-v5-named-statute');
+    expect(retrieval.reranker).toBe(withJev ? 'jev-1.13' : 'disabled');
+
+    if (!withJev) {
+      const response = await fixture.send('/api/statutes?topic=' + encodeURIComponent('What does the Test Act say?'));
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({ retrieval: [expect.objectContaining({ mode: 'vector-floor' })] });
+    }
+  });
+
   it('discovers and serves the separate consultations and funding databases through one authenticated API', async () => {
     const fixture = await setup();
     const consultations = testD1({ schema: '' });
@@ -1967,6 +2039,138 @@ describe('HTTP and MCP access and metering', () => {
     expect(await fixture.count()).toBe(units + 2);
     expect(vectorQuery).not.toHaveBeenCalled();
   });
+
+  it('resolves subsection citations across brief, chat, and MCP without selecting title decoys', async () => {
+    const fixture = await setup(8);
+    const decoyAct = 'A Long Order Transferring Employment Standards and Labour Relations Responsibilities under the Canada Labour Code';
+    const decoyRegulation = 'Regulations Respecting the Tax Act and Employment Standards Act under the Canada Labour Code';
+    const insert = fixture.sqlite.prepare(`INSERT INTO statute_sections
+      (id,corpus_id,act,citation,section,status,text,source_url,jurisdiction,in_force,language)
+      VALUES(?,'statutes-canada',?,?,?,'in-force',?,?, 'CA',1,'en')`);
+    insert.run('acts-en-privacy-49', 'Privacy Act', 'P-21', '49', 'A parent Privacy Act provision.',
+      'https://laws-lois.justice.gc.ca/en/acts/P-21/section-49.html');
+    insert.run('acts-en-labour-210', 'Canada Labour Code', 'L-2', '210', 'A verified Canada Labour Code provision.',
+      'https://laws-lois.justice.gc.ca/en/acts/L-2/section-210.html');
+    insert.run('acts-en-decoy-210', decoyAct, 'SOR/2020-1', '210', 'An unrelated decoy provision.',
+      'https://laws-lois.justice.gc.ca/en/regulations/SOR-2020-1/section-210.html');
+    insert.run('acts-en-decoy-regulation-210', decoyRegulation, 'SOR/2020-2', '210', 'A second unrelated decoy provision.',
+      'https://laws-lois.justice.gc.ca/en/regulations/SOR-2020-2/section-210.html');
+
+    const direct = await fixture.send('/api/brief?act=Privacy%20Act&section=49(2)');
+    expect(direct.status).toBe(200);
+    expect(await direct.json()).toMatchObject({
+      citation: { act: 'Privacy Act', section: '49(2)', resolved: true },
+      legislation: [expect.objectContaining({ extra: expect.objectContaining({ section: '49' }) })],
+    });
+
+    const topic = 'What does section 49(2) of the Privacy Act say?';
+    const fromTopic = await fixture.send('/api/brief?topic=' + encodeURIComponent(topic));
+    expect(fromTopic.status).toBe(200);
+    expect(await fromTopic.json()).toMatchObject({
+      citation: { act: 'Privacy Act', section: '49(2)', resolved: true },
+      legislation: [expect.objectContaining({ extra: expect.objectContaining({ section: '49' }) })],
+    });
+
+    const nestedTopic = 'What does section 49(2)(a) of the Privacy Act say?';
+    const nestedBrief = await fixture.send('/api/brief?topic=' + encodeURIComponent(nestedTopic));
+    expect(nestedBrief.status).toBe(200);
+    expect(await nestedBrief.json()).toMatchObject({
+      citation: { act: 'Privacy Act', section: '49(2)(a)', resolved: true },
+      legislation: [expect.objectContaining({ extra: expect.objectContaining({ section: '49' }) })],
+    });
+
+    const statute = await fixture.send('/api/statutes?act=Privacy%20Act&section=49(2)');
+    expect(statute.status).toBe(200);
+    const statuteBody = await statute.json() as { items: { extra?: { section?: string } }[] };
+    expect(statuteBody.items).toHaveLength(1);
+    expect(statuteBody.items[0]?.extra?.section).toBe('49');
+
+    const mcp = await fixture.rpc('tools/call', {
+      name: 'cite_provision',
+      arguments: { act: 'Privacy Act', section: '49(2)' },
+    });
+    const mcpText = await mcp.text();
+    const mcpData = mcp.headers.get('content-type')?.includes('text/event-stream')
+      ? mcpText.split('\n').find((line) => line.startsWith('data: '))?.slice(6)
+      : mcpText;
+    const mcpBody = JSON.parse(mcpData ?? '') as {
+      result?: { structuredContent?: { result?: { items?: unknown[]; requestedSection?: string } } };
+    };
+    expect(mcpBody.result?.structuredContent?.result).toMatchObject({
+      requestedSection: '49(2)',
+      items: [expect.objectContaining({ title: 'Privacy Act s. 49' })],
+    });
+
+    const citationUrl = 'https://laws-lois.justice.gc.ca/en/acts/L-2/section-210.html';
+    const generate = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      expect(String(input)).toBe(generationEndpoints.openai);
+      return Response.json(providerText('openai', `See ${citationUrl}`));
+    });
+    const chat = await fixture.send('/api/chat', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-civicsignal-byok-provider': 'openai',
+        'x-civicsignal-byok-key': 'fixture-only',
+      },
+      body: JSON.stringify({
+        topic: 'What does section 210 of the Labour Code say?',
+        messages: [{ role: 'user', content: 'Explain this cited provision.' }],
+      }),
+    });
+    expect(chat.status).toBe(200);
+    const chatBody = await chat.json() as { cited: { title: string; citationUrl: string }[] };
+    expect(chatBody.cited).toEqual([expect.objectContaining({
+      title: 'Canada Labour Code s. 210',
+      citationUrl,
+    })]);
+    expect(chatBody.cited.map((item) => item.title)).not.toContain(decoyAct);
+    expect(chatBody.cited.map((item) => item.title)).not.toContain(decoyRegulation);
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports placeholder and repealed status for exact citations in a brief', async () => {
+    const fixture = await setup();
+    const insert = fixture.sqlite.prepare(`INSERT INTO statute_sections
+      (id,corpus_id,act,citation,section,status,text,source_url,jurisdiction,in_force,language)
+      VALUES(?,'statutes-canada','Privacy Act','P-21',?,?,?,?,'CA',?,'en')`);
+    insert.run(
+      'acts-en-privacy-90',
+      '90',
+      'placeholder',
+      '[Amendment]',
+      'https://laws-lois.justice.gc.ca/en/acts/P-21/section-90.html',
+      1,
+    );
+    insert.run(
+      'acts-en-privacy-91',
+      '91',
+      'repealed',
+      '[Repealed]',
+      'https://laws-lois.justice.gc.ca/en/acts/P-21/section-91.html',
+      0,
+    );
+
+    for (const expected of [
+      { section: '90', status: 'placeholder', inForce: true },
+      { section: '91', status: 'repealed', inForce: false },
+    ]) {
+      const response = await fixture.send(
+        `/api/brief?act=Privacy%20Act&section=${expected.section}`,
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({
+        citation: {
+          act: 'Privacy Act',
+          section: expected.section,
+          resolved: true,
+          status: expected.status,
+          item: { extra: { status: expected.status, inForce: expected.inForce } },
+        },
+      });
+    }
+  });
+
   it.each((['http', 'mcp'] as const).flatMap(transport =>
     (['missing-source', 'corpus-mismatch'] as const).map(fault => ({ transport, fault }))))(
     'rejects $fault before successful $transport brief usage', async ({ transport, fault }) => {
