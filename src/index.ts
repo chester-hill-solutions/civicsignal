@@ -9,7 +9,7 @@ import { policyFor } from './corpora/policies';
 import { capabilitiesResponse, deploymentCapabilities, llmsTxt } from './routes/capabilities';
 import { pipelineInventoryResponse } from './routes/pipeline-inventory';
 import { agentLandingResponse } from './routes/agent-landing';
-import { AGENT_GUIDE, AUTH_GUIDE, agentGuide } from './routes/agent-guides';
+import { AGENT_GUIDE, AUTH_GUIDE, PIPELINE_INVENTORY_DOC, PIPELINE_INVENTORY_PATH, agentGuide } from './routes/agent-guides';
 import { createCivicSignalMcpHandler } from './mcp/server';
 import { corsHeaders, errorResponse, jsonResponse, newCorrelationId, readJsonBody, RequestInputError } from './http';
 import type { Env } from './types';
@@ -59,19 +59,16 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const correlationId = newCorrelationId();
     const url = new URL(request.url);
-    const inventory = pipelineInventoryResponse(url.pathname, request.method);
-    if (inventory) return inventory;
     const origin = request.headers.get('Origin');
     const retrieval: RetrievalObservation[] = [];
     const observe = (observation: RetrievalObservation) => { retrieval.push(observation); };
     const fresh = request.headers.get('X-CivicSignal-Evaluation') === 'fresh';
     if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: corsHeaders(env, origin, correlationId) });
+      return publicResponse(request, url, env, origin, correlationId);
     }
     try {
-      if (['/', '/health', '/.well-known/civicsignal.json', '/llms.txt', AGENT_GUIDE, AUTH_GUIDE, HANSARD_OPENAPI_PATH, GAZETTE_OPENAPI_PATH, BILL_OPENAPI_PATH, COMMITTEE_OPENAPI_PATH, FUNDING_OPENAPI_PATH, CONSULTATIONS_OPENAPI_PATH, DEPARTMENTAL_OPENAPI_PATH, PARLIAMENT_OPENAPI_PATH, GEDS_OPENAPI_PATH, WRITTEN_QUESTIONS_OPENAPI_PATH].includes(url.pathname)) {
-        requireMethod(request, 'GET');
-        return publicGet(url, env, origin, correlationId);
+      if (['/', '/health', '/.well-known/civicsignal.json', '/llms.txt', AGENT_GUIDE, AUTH_GUIDE, PIPELINE_INVENTORY_PATH, PIPELINE_INVENTORY_DOC, HANSARD_OPENAPI_PATH, GAZETTE_OPENAPI_PATH, BILL_OPENAPI_PATH, COMMITTEE_OPENAPI_PATH, FUNDING_OPENAPI_PATH, CONSULTATIONS_OPENAPI_PATH, DEPARTMENTAL_OPENAPI_PATH, PARLIAMENT_OPENAPI_PATH, GEDS_OPENAPI_PATH, WRITTEN_QUESTIONS_OPENAPI_PATH].includes(url.pathname)) {
+        return publicResponse(request, url, env, origin, correlationId);
       }
       if (url.pathname === '/mcp') {
         const identity = await authenticateRequest(env, request);
@@ -185,6 +182,14 @@ function matchPreview(url: URL): ((env: Env) => () => Promise<unknown>) | undefi
     return () => runGazetteRequest(db, request);
   };
   return undefined;
+}
+
+function publicResponse(request: Request, url: URL, env: Env, origin: string | null, correlationId: string) {
+  const inventory = pipelineInventoryResponse(url.pathname, request.method);
+  if (inventory) return inventory;
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(env, origin, correlationId) });
+  requireMethod(request, 'GET');
+  return publicGet(url, env, origin, correlationId);
 }
 
 async function publicGet(url: URL, env: Env, origin: string | null, correlationId: string): Promise<Response> {

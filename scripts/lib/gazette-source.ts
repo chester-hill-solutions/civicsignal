@@ -89,27 +89,44 @@ const translatedMastheads: Readonly<Record<string, Pick<GazetteIssueKey, 'volume
   '2016-12-31': { volume: 150, issueNumber: 53, language: 'fr' },
 };
 
-function legacyIssueHeadingMatches(title: string, heading: string, dateText: string,
-  description: string, issued: string, key: GazetteIssueKey): boolean {
+interface GazetteIndexMetadata {
+  language: string;
+  title: string;
+  heading: string;
+  dateText: string;
+  description: string;
+  issued: string;
+}
+
+function legacyIssueHeadingMatches({ title, heading, dateText, description, issued }: GazetteIndexMetadata, key: GazetteIssueKey): boolean {
   const legacyTitle = key.language === 'en' ? 'Canada Gazette – Index' : 'Gazette du Canada – Index';
   if (normalizedText(title) !== legacyTitle || issued !== key.issueDate || !gazetteDescriptionMatchesIssue(description, key)) return false;
-  if (key.part === 'I') {
-    const previouslyPublished = key.language === 'en' ? 'This notice was previously published.' : 'Cet avis a déjà été publié.';
-    const printedDate = normalizedText(dateText);
-    const issueLabel = normalizedText(heading);
-    const oppositeLanguage = key.language === 'en' ? 'fr' : 'en';
-    const oppositeKey = { ...key, language: oppositeLanguage } as const;
-    // These originals have a translated masthead. The title, description and issue date still match their edition.
-    const translated = translatedMastheads[key.issueDate];
-    if (translated?.volume === key.volume && translated.issueNumber === key.issueNumber && translated.language === key.language &&
-        parseIssueHeading(issueLabel, oppositeKey) && matchesPublishedDate(printedDate, oppositeKey)) return true;
-    return (parseIssueHeading(issueLabel, key) && (printedDate === previouslyPublished ||
-      (key.language === 'en' && /^Mai\s/u.test(printedDate) && matchesPublishedDate(printedDate.replace(/^Mai\s/u, 'May '), key)))) ||
-      (/:\s*titre$/u.test(issueLabel) && parseIssueHeading(issueLabel.replace(/:\s*titre$/u, ': Index'), key) && matchesPublishedDate(printedDate, key));
-  }
+  if (key.part === 'I') return legacyPartOneMastheadMatches(normalizedText(heading), normalizedText(dateText), key);
   const masthead = /^Vol\.\s+(\d+),\s+No\.?\s+(\d+)\s+[—–]\s+(.+)$/iu.exec(normalizedText(dateText));
   return normalizedText(heading) === 'INDEX' && Number(masthead?.[1]) === key.volume && Number(masthead?.[2]) === key.issueNumber &&
     !!masthead?.[3] && matchesPublishedDate(masthead[3], key);
+}
+
+function legacyPartOneMastheadMatches(issueLabel: string, printedDate: string, key: GazetteIssueKey): boolean {
+  const previouslyPublished = key.language === 'en' ? 'This notice was previously published.' : 'Cet avis a déjà été publié.';
+  const oppositeKey = { ...key, language: key.language === 'en' ? 'fr' : 'en' } as const;
+  // These originals have a translated masthead. The title, description and issue date still match their edition.
+  const translated = translatedMastheads[key.issueDate];
+  if (translated?.volume === key.volume && translated.issueNumber === key.issueNumber && translated.language === key.language &&
+      parseIssueHeading(issueLabel, oppositeKey) && matchesPublishedDate(printedDate, oppositeKey)) return true;
+  return (parseIssueHeading(issueLabel, key) && (printedDate === previouslyPublished ||
+    (key.language === 'en' && /^Mai\s/u.test(printedDate) && matchesPublishedDate(printedDate.replace(/^Mai\s/u, 'May '), key)))) ||
+    (/:\s*titre$/u.test(issueLabel) && parseIssueHeading(issueLabel.replace(/:\s*titre$/u, ': Index'), key) && matchesPublishedDate(printedDate, key));
+}
+
+function validateGazetteIndex(metadata: GazetteIndexMetadata, expected: GazetteIssueKey): void {
+  const { language, title, heading, dateText } = metadata;
+  const visibleHeading = normalizedText(heading || title.replace(/\s*[-–|].*$/u, ''));
+  const issueHeading = [title, heading].some((value) => parseIssueHeading(normalizedText(value), expected));
+  const issueMetadataMatches = (issueHeading && matchesPublishedDate(dateText, expected)) || legacyIssueHeadingMatches(metadata, expected);
+  if ((language && !language.toLowerCase().startsWith(expected.language)) || !issueMetadataMatches || !visibleHeading) {
+    throw new Error(`Gazette index metadata mismatch (lang=${language || 'missing'}, heading=${normalizedText(heading)}, date=${normalizedText(dateText)}).`);
+  }
 }
 
 function citationPath(href: string, key: GazetteIssueKey, base: URL): URL | undefined {
@@ -299,13 +316,7 @@ export async function parseGazetteIssue(html: string, expected: GazetteIssueKey,
   rewriter.on('a[href] br', { element() { if (activeHref) activeTitleHasBreak = true; } });
   rewriter.transform(html);
 
-  const visibleHeading = normalizedText(h1 || title.replace(/\s*[-–|].*$/u, ''));
-  const issueHeading = [title, h1].some((value) => parseIssueHeading(normalizedText(value), expected));
-  const issueMetadataMatches = (issueHeading && matchesPublishedDate(dateText, expected)) ||
-    legacyIssueHeadingMatches(title, h1, dateText, description, issued, expected);
-  if ((language && !language.toLowerCase().startsWith(expected.language)) || !issueMetadataMatches || !visibleHeading) {
-    throw new Error(`Gazette index metadata mismatch (lang=${language || 'missing'}, heading=${normalizedText(h1)}, date=${normalizedText(dateText)}).`);
-  }
+  validateGazetteIndex({ language, title, heading: h1, description, issued, dateText }, expected);
 
   const seen = new Set<string>();
   const records: GazetteRecord[] = [];

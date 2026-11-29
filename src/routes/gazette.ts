@@ -179,6 +179,10 @@ export async function runGazetteRequest(db: D1Database, request: GazetteRequest)
   const query = request.query;
   if (query.editionType === 'extra') return runGazetteExtraSearch(db, query);
   if (query.editionType === 'supplement') return searchGazetteSupplements(db, query);
+  return searchGazetteRegular(db, query);
+}
+
+async function searchGazetteRegular(db: D1Database, query: GazetteSearchRequest) {
   const predicates = ['language=?'];
   const values: (string | number)[] = [query.language];
   if (query.part) { predicates.push('part=?'); values.push(query.part); }

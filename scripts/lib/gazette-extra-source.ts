@@ -89,13 +89,18 @@ export function parseGazetteExtraEdition(html: string, expected: GazetteExtraIss
     title, citationUrl: url.href, ...(parsed.number ? { registrationNumber: parsed.number } : {}) };
   const records = [record];
   if (isAugust2015ElectionExtra(expected)) {
-    const withdrawal = /<h2\b[^>]*\bid=["']e22["'][^>]*>[^<]*<\/h2>\s*<h3\b[^>]*>[^<]*<\/h3>\s*<h4\b[^>]*>\s*<cite>([^<]+)<\/cite>\s*<\/h4>/iu.exec(html)?.[1];
-    const title = textValue(withdrawal ?? '');
-    const expectedTitle = expected.language === 'en' ? 'Withdrawal of Three By-election Writs' : 'Retrait de trois brefs pour des élections partielles';
-    if (title !== expectedTitle) throw new Error('The Gazette extra does not confirm its separately linked withdrawal notice.');
-    records.push({ ...record, id: gazetteExtraRecordId(expected, 'e22'), title, citationUrl: `${url.href}#e22` });
+    records.push({ ...record, id: gazetteExtraRecordId(expected, 'e22'),
+      title: electionWithdrawalTitle(html, expected.language), citationUrl: `${url.href}#e22` });
   }
   return { ...expected, records };
+}
+
+function electionWithdrawalTitle(html: string, language: GazetteExtraIssueKey['language']): string {
+  const withdrawal = /<h2\b[^>]*\bid=["']e22["'][^>]*>[^<]*<\/h2>\s*<h3\b[^>]*>[^<]*<\/h3>\s*<h4\b[^>]*>\s*<cite>([^<]+)<\/cite>\s*<\/h4>/iu.exec(html)?.[1];
+  const title = textValue(withdrawal ?? '');
+  const expected = language === 'en' ? 'Withdrawal of Three By-election Writs' : 'Retrait de trois brefs pour des élections partielles';
+  if (title !== expected) throw new Error('The Gazette extra does not confirm its separately linked withdrawal notice.');
+  return title;
 }
 
 function hasFrenchElectionMastheadError(key: GazetteExtraIssueKey): boolean {
