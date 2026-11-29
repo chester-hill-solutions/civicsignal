@@ -332,24 +332,40 @@ def repo_path(path: Path) -> str:
         return str(path)
 
 
-def load_prior_verified(root: Path) -> dict[str, dict]:
-    receipt_path = root / "dist" / "receipt.json"
-    if not receipt_path.exists():
-        return {}
+def checked_report_pointer(root: Path, receipt_path: Path) -> dict:
     pointer = json.loads(receipt_path.read_text(encoding="utf-8"))
     report_path = inside_root(root, pointer.get("reportPath", ""))
     raw = report_path.read_bytes()
     if digest(raw) != pointer.get("reportSha256"):
         raise ValueError("Prior regulatory plan report failed its SHA-256 check")
-    previous = json.loads(raw)
-    return {row["editionId"]: row for row in previous.get("planEditions", []) if row.get("editionId")}
+    report = json.loads(raw)
+    if report.get("collection") != "federal-regulatory-plans" or report.get("runId") != pointer.get("runId"):
+        raise ValueError("Prior regulatory plan report does not match its receipt")
+    return report
+
+
+def load_prior_verified(root: Path) -> dict[str, dict]:
+    editions = {}
+    for name in ("latest-complete.json", "receipt.json"):
+        pointer = root / "dist" / name
+        if not pointer.is_file():
+            continue
+        report = checked_report_pointer(root, pointer)
+        for attempt in report.get("attempts", []):
+            if attempt.get("priorVerifiedVersions") and attempt.get("editionId"):
+                editions[attempt["editionId"]] = {"issuerKey": attempt["issuerKey"],
+                                                   "verifiedVersions": attempt["priorVerifiedVersions"]}
+        editions.update({row["editionId"]: row for row in report.get("planEditions", []) if row.get("editionId")})
+    return editions
 
 
 def fetch_plan_page(url: str) -> tuple[bytes, str, str, int]:
     try:
         return _editions.fetch_page(url)
     except _editions.FetchError as error:
-        if error.http_status is not None or "connection reset" not in str(error).casefold():
+        if urlsplit(url).hostname == "www.canada.ca" or error.http_status is not None or not any(
+            detail in str(error).casefold() for detail in ("connection reset", "read operation timed out")
+        ):
             raise
         return _editions._fetch_with_platform_curl(url, MAX_PAGE_BYTES, error)
 
@@ -516,6 +532,8 @@ def _refresh_locked(root: Path, edition_root: Path, max_archive_bytes: int, work
                "reportSha256": digest(report_bytes), "summary": report["summary"]}
     atomic_json(root / "dist" / "receipt.json", receipt)
     atomic_json(root / "dist" / "latest-attempt.json", receipt)
+    if status == "complete":
+        atomic_json(root / "dist" / "latest-complete.json", receipt)
     return {"receipt": str(root / "dist" / "receipt.json"), "report": str(report_path),
             "runId": run_id, "status": status, "summary": report["summary"]}
 
@@ -528,6 +546,11 @@ def replay(root: Path = DEFAULT_ROOT, run_id: str | None = None) -> dict:
     raw = report_path.read_bytes()
     if selected == pointer.get("runId") and digest(raw) != pointer.get("reportSha256"):
         raise ValueError("Latest regulatory plan report checksum mismatch")
+    complete_path = root / "dist" / "latest-complete.json"
+    if complete_path.is_file():
+        complete_pointer = json.loads(complete_path.read_text(encoding="utf-8"))
+        if selected == complete_pointer.get("runId") and digest(raw) != complete_pointer.get("reportSha256"):
+            raise ValueError("Last complete regulatory plan report checksum mismatch")
     report = json.loads(raw)
     if report.get("collection") != "federal-regulatory-plans" or report.get("runId") != selected:
         raise ValueError("Requested generation is not a federal regulatory plan report")

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import { gunzipSync } from 'node:zlib';
 import {
@@ -106,7 +106,7 @@ interface ArchivedNoticeSection {
   fragment?: string;
 }
 
-export function archivedNoticeEditions(db: DatabaseSync, revision: string, consultationId: string) {
+export function archivedNoticeEditions(db: DatabaseSync, revision: string, consultationId: string, archiveRoot = '.') {
   const rows = db.prepare(`SELECT language, status, sources_json, sections_json FROM notices
     WHERE catalogue_revision=? AND consultation_id=? ORDER BY language`).all(revision, consultationId);
   return rows.map(row => {
@@ -114,7 +114,7 @@ export function archivedNoticeEditions(db: DatabaseSync, revision: string, consu
     const fetched = sources.filter(source => source.status === 'fetched');
     for (const source of fetched) {
       if (!source.objectPath) throw new Error(`Missing archived notice for ${source.sourceUrl}`);
-      const bytes = gunzipSync(readFileSync(source.objectPath));
+      const bytes = gunzipSync(readFileSync(resolve(archiveRoot, source.objectPath)));
       const html = bytes.toString('utf8');
       const url = new URL(source.sourceUrl);
       if (!html.trim() || /<noscript\b[^>]*>[\s\S]*?we need to verify that you're not a robot/i.test(html)

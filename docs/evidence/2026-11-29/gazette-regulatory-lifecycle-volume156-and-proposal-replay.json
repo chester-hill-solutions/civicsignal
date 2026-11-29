@@ -1,0 +1,3026 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "REG-08",
+  "recordedAt": "2026-11-29T10:22:44.261881+00:00",
+  "scope": "Private local archives acquired from official Gazette sources and independently replayed from detached restores. Coverage counts track publication volume and language.",
+  "coverage": {
+    "regularIssuePairs": 105,
+    "separatelyNumberedExtraPairs": 14,
+    "supplements": 1,
+    "SORRegistrationsPerLanguage": 1186,
+    "SIRegistrationsPerLanguage": 297,
+    "verifiedProposalLinks": 123,
+    "explicitUnresolvedProposalLinks": 43,
+    "currentYearSeparateEvidence": "gazette-regulatory-lifecycle-2026-part-two-replay.json"
+  },
+  "years": {
+    "2022": {
+      "archiveRoot": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/regular-with-proposals",
+      "regularIssues": 26,
+      "firstIssue": "2022-01-05",
+      "lastIssue": "2022-12-21",
+      "regulationsPerLanguage": 300,
+      "proposalStatuses": {
+        "no-supported-prepublication-reference": 254,
+        "unresolved-part-one-reference": 10,
+        "verified-bilingual-proposal": 33,
+        "exemption-discussed": 3
+      },
+      "correctionEditionsByLanguage": {
+        "en": 2,
+        "fr": 2
+      },
+      "regularManifestSha256ByIssue": {
+        "2022-01-05": "a01fee62b1c26fee64b37192556fae98d9885d7781f5f6d239fec1ee91b492a2",
+        "2022-01-19": "73d6d37eaaa4d0c5196648f657781c5db88f5307cd4015c89a5b72dd5dc9f1fc",
+        "2022-02-02": "8a46f815b93cda59267e859de0e2430c3f77256d16a5251aec79ad413ee648c5",
+        "2022-02-16": "616b435ec13a77069fe4b41149f3c995903789a7fe2fbe9ebfa24009fdc916cb",
+        "2022-03-02": "955788af63ed702547db2272b403160dd3d6fd2e9c41a30aaa19fd561d6099e1",
+        "2022-03-16": "e12bae287a2e26f07173af2143ec06419947abe504271dcf4d00bd3a5aa1dbe7",
+        "2022-03-30": "7eafe5cf8e737f04707a83dc9a7051ba3ee928ce322192af8baaff548adea3f6",
+        "2022-04-13": "05b99d6dac722c636f26d8f47e8d667cdd175dd473b0d19580ce85b9596e84d2",
+        "2022-04-27": "b7d2e2f66b6b1a2ffbae4873e83eb14bf31e037095f51eb29313c4efc71c3ca0",
+        "2022-05-11": "5bcec5a8c285503131abf8f72cdb5194a80bfda30c95fd155ac390227b3eeb18",
+        "2022-05-25": "d3afb3c1d21ef8c4fc15a889af3eededdabb49ea76b5d2908fdad969a57ac65e",
+        "2022-06-08": "6be491f8bdfb5fab188b753fc2fad719069da0ed4d73b362fed8a40119e682aa",
+        "2022-06-22": "7e0f2d1a65bcf499e139f68c8d2540daf88c4b24132e16ef4f3664fc76edf38d",
+        "2022-07-06": "b594740dcaf5862eb6f87a1dfeab45bd2a3a4e9f79f3ee24da74687e5a110751",
+        "2022-07-20": "6e2ae51008f03d6b109d8748001301f22f2beddda45ac70013d9cf64184a364c",
+        "2022-08-03": "047fa3f88e73df76c3a3f19fd6fe3d3cb6d5f77b2e2d50e4113c80b54249cce3",
+        "2022-08-17": "c025e7458dce07fa9398e7071987911e36297ae13c9a46bed93493635120df92",
+        "2022-08-31": "194325f3ffbba92c86a6503a6b96b16b58a599c9369f2f399be752b2a58093b8",
+        "2022-09-14": "0738fd0a30c3265023de2e84eb43c3909a75fca8f6309857779906f52137a483",
+        "2022-09-28": "ef391c831424f94b85e5ff3b8b2279fdcfc46df2756732fdfd4df45909fb776a",
+        "2022-10-12": "de5d416b4b88ea6c1abb4e92ec108088ac616f07d47368b73a0c6c11de5eab28",
+        "2022-10-26": "5b4570c58455700822f13c6ee1cfb37bb33a719e968cd74b74bfd195fb07a7a5",
+        "2022-11-09": "db3f83d3a1146b222efb2e073670c197fd80d794b969ba6fbf843b4a7cf1421f",
+        "2022-11-23": "562aba70726316bf42b128042f0b125b8a5baecaa9f7378dc96cf8c693ad0f34",
+        "2022-12-07": "883471b9878424bed7e40904b8363d354db2b9da9b5ced931ea49ce0316a6916",
+        "2022-12-21": "e91b997096b38c755d7dbcc17b97e1520d1d56dd9c7093b410150dd08c4854e3"
+      },
+      "originalSpecialEditions": [
+        {
+          "id": "SOR/2022-20",
+          "publishedAt": "2022-02-15",
+          "publicationKind": "extra",
+          "originals": {
+            "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-02-15-x1/html/sor-dors20-eng.html",
+            "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-02-15-x1/html/sor-dors20-fra.html"
+          },
+          "regularIssueReferences": {
+            "en": {
+              "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2022/2022-03-02/html/sor-dors20-eng.html",
+              "issueDate": "2022-03-02",
+              "statement": "(Published as an Extra on February 15, 2022)"
+            },
+            "fr": {
+              "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2022/2022-03-02/html/sor-dors20-fra.html",
+              "issueDate": "2022-03-02",
+              "statement": "(Publiée en édition spéciale le 15 février 2022)"
+            }
+          }
+        },
+        {
+          "id": "SOR/2022-21",
+          "publishedAt": "2022-02-15",
+          "publicationKind": "extra",
+          "originals": {
+            "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-02-15-x1/html/sor-dors21-eng.html",
+            "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-02-15-x1/html/sor-dors21-fra.html"
+          },
+          "regularIssueReferences": {
+            "en": {
+              "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2022/2022-03-02/html/sor-dors21-eng.html",
+              "issueDate": "2022-03-02",
+              "statement": "(Published as an Extra on February 15, 2022)"
+            },
+            "fr": {
+              "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2022/2022-03-02/html/sor-dors21-fra.html",
+              "issueDate": "2022-03-02",
+              "statement": "(Publié en édition spéciale le 15 février 2022)"
+            }
+          }
+        },
+        {
+          "id": "SOR/2022-22",
+          "publishedAt": "2022-02-15",
+          "publicationKind": "extra",
+          "originals": {
+            "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-02-15-x1/html/sor-dors22-eng.html",
+            "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-02-15-x1/html/sor-dors22-fra.html"
+          },
+          "regularIssueReferences": {
+            "en": {
+              "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2022/2022-03-02/html/sor-dors22-eng.html",
+              "issueDate": "2022-03-02",
+              "statement": "(Published as an Extra on February 15, 2022)"
+            },
+            "fr": {
+              "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2022/2022-03-02/html/sor-dors22-fra.html",
+              "issueDate": "2022-03-02",
+              "statement": "(Publié en édition spéciale le 15 février 2022)"
+            }
+          }
+        },
+        {
+          "id": "SOR/2022-26",
+          "publishedAt": "2022-02-23",
+          "publicationKind": "extra",
+          "originals": {
+            "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-02-23-x2/html/sor-dors26-eng.html",
+            "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-02-23-x2/html/sor-dors26-fra.html"
+          },
+          "regularIssueReferences": {
+            "en": {
+              "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2022/2022-03-02/html/sor-dors26-eng.html",
+              "issueDate": "2022-03-02",
+              "statement": "(Published as an Extra on February 23, 2022)"
+            },
+            "fr": {
+              "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2022/2022-03-02/html/sor-dors26-fra.html",
+              "issueDate": "2022-03-02",
+              "statement": "(Publiée en édition spéciale le 23 février 2022)"
+            }
+          }
+        }
+      ]
+    },
+    "2023": {
+      "archiveRoot": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2023",
+      "regularIssues": 26,
+      "firstIssue": "2023-01-04",
+      "lastIssue": "2023-12-20",
+      "regulationsPerLanguage": 293,
+      "proposalStatuses": {
+        "no-supported-prepublication-reference": 254,
+        "verified-bilingual-proposal": 24,
+        "unresolved-part-one-reference": 13,
+        "exemption-discussed": 2
+      },
+      "correctionEditionsByLanguage": {
+        "en": 4,
+        "fr": 4
+      },
+      "regularManifestSha256ByIssue": {
+        "2023-01-04": "de6c10e412f52376819fb1e58714b33194734df70287c385b8302daaa066cdd3",
+        "2023-01-18": "772f9de9743f15c68892a27e8dff6d22710e014edae02d7635fc54d90d7bf48d",
+        "2023-02-01": "7003a4fe297ee3bfc878387c3acc3b9621d7e77dd0a4364449be90229ac6177c",
+        "2023-02-15": "b80cf72b1168cd94f7f34a608de6bc90ebae0b259477bd754d42b3ea71c2a89c",
+        "2023-03-01": "52448bfdeba5db968a46aa7416988fd782aafc423086d3095e00495c3e71e9ad",
+        "2023-03-15": "0d86f346500dbda8c0a4c05a82e34e672aa9437d94d0ead003eaac21c3024ffa",
+        "2023-03-29": "3c7570476ba0177faab5b0af65db801b6d35f412840250201a202281b38c35f2",
+        "2023-04-12": "047f8b3ae5dc749bedeb9ed56d8b822fe1c0eb15789253acd32c004656a6ede9",
+        "2023-04-26": "a56e4184cb5af2862aea2fc63c5eb222645e5200495f4bc898be89cf1851ce71",
+        "2023-05-10": "c50c7150f505d3fe9585a5377bd13ce86bd113f4b83436840dc6e178c03a86d6",
+        "2023-05-24": "9e1e74447d70d197972d34c504c4e70401d8e265589c14a55d04ad416c08d28e",
+        "2023-06-07": "9c0c7e8ea1729603b3c06d18e27a9de700b0025ee6e84bcbd1177c083800f537",
+        "2023-06-21": "a3793196d79e1d5b01455487fc9b8fb182fa1ef86d611ecce350a929908c6244",
+        "2023-07-05": "b615e50e701b7ff9f5fbaaaefdee367895e5be05c8198fdffddae18bfcf16dca",
+        "2023-07-19": "7bd5fc23c2dbec66a1de32415f143749627123a999cc049fb1fd046aad9bfe49",
+        "2023-08-02": "63d1c1adbfb24362e9b51fbd438aa7f1c5378bee5af4eb8a1ed7a9921e0c77b1",
+        "2023-08-16": "74813c17304fd7e8cb31bb85a5d1a86722061f3d3ccc0dbfa62fdf900492ea16",
+        "2023-08-30": "db8accb3ddad12052d6e00cdde0bf77bcd3c9ba9baf049d3b3720ed97ef260e6",
+        "2023-09-13": "975863190a601a8adc94e7895428ee787b51bd6551da4146a22771d74b6726f7",
+        "2023-09-27": "e92e30bda8b7774472ff553bd12abb44766cb552360220bf652ad0cd32571844",
+        "2023-10-11": "2908a7040cbd9fec58a5d4158b943cfb6cacbb74aebf151de9b94fe4c8739b9d",
+        "2023-10-25": "56e7d90b77efa70cd3cbec267c9fce9b8435809dbf406b615dc18e4fd633ee9e",
+        "2023-11-08": "b0a84c30728595a0e8e04665a1f2c5ea7072ccaefc79d3b726ff31a9986e0705",
+        "2023-11-22": "cc60e95a56574b7b9d6856f33e99ecd3679260f7f662c43826f669fd7b089683",
+        "2023-12-06": "e33babb453f87daa9960c981db95f0f9ff5d794f7ac0ce4ce867c7c705c8cf62",
+        "2023-12-20": "9abf7379fe81b0439b862ad463ae0f0b261783e80f5962bac486c1e3dcefdee6"
+      }
+    },
+    "2024": {
+      "archiveRoot": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024",
+      "regularIssues": 26,
+      "firstIssue": "2024-01-03",
+      "lastIssue": "2024-12-18",
+      "regulationsPerLanguage": 274,
+      "proposalStatuses": {
+        "unresolved-part-one-reference": 14,
+        "exemption-discussed": 2,
+        "no-supported-prepublication-reference": 225,
+        "verified-bilingual-proposal": 33
+      },
+      "correctionEditionsByLanguage": {
+        "fr": 2,
+        "en": 1
+      },
+      "regularManifestSha256ByIssue": {
+        "2024-01-03": "854ae783d6cfa7004fa6abd6de3027c6f5709b75ae61295cd55228d444e11b61",
+        "2024-01-17": "bd43e1edeb06859822e04cc4d95bebd55dda673c21e0c6252662047e8bd62f5b",
+        "2024-01-31": "5079076e54548a6f690a4223c5dbd59436e97b6887a9ac38a1ebd6a3f16c5c3f",
+        "2024-02-14": "3fb1e5869096726e74be89981a56f736ef001bceb4ff8103cb0b691c5620f6ab",
+        "2024-02-28": "8b361e1668bbd28b3e67ee3a2429aa92fcd826cab55aebb35ff37eb903d92766",
+        "2024-03-13": "fe7c0d8239644651998523e6d9a7c111b223b02781173749df51b183a048ad1f",
+        "2024-03-27": "41fa9fd18b3d53b3c0401c8e5d194b211cc7e03125da1dd143059577ffe04353",
+        "2024-04-10": "d88d2ceb3724fe39b2d2e47b59de6ae91e3ebb490f320afa04e8e61b14b1cc62",
+        "2024-04-24": "da7941a5cdc34f7829bf991331f9877f2b5b7f9a407db19e8d98397c32d73cb1",
+        "2024-05-08": "d484ba7b799aefe2020968bd33d8dfc1d7bc9c8e4387122013c069d72f3b0e56",
+        "2024-05-22": "782fa9d4102079eff7a772f810525e403bd69981cb081f82723f98a67aff5831",
+        "2024-06-05": "95623c41aa6c4353cf03dbc337d639febcd613c25ebda06fc3ab41ff0bd3d6e5",
+        "2024-06-19": "4852b9cfc611166b491951dbc238672de458fbb4b0bd626e84bd40b62c2e88e9",
+        "2024-07-03": "a631d3ea3df59512d2dea12d917590a1145d308685b3f9007fe5aa35559f7318",
+        "2024-07-17": "357a408b9004b670981c5097ccb85c1f33f42f5356e00752e0a1001d247ec372",
+        "2024-07-31": "72eca8744e273aff802f3744c09a59b952100ffe3df0f503b3d6d9e128e64903",
+        "2024-08-14": "64ca0c064928c96d3c52a63e7c405ea20b8616f1326d83f63fabf4aaf057322e",
+        "2024-08-28": "1b60b85ee6b9418c50d1fa548de0a6020ef4d6fc8d91ed17923b27128e102b18",
+        "2024-09-11": "6b325d78b46640e5a473203f6fbf41cc443f9610a5f64dbaec8d5d384e6f336c",
+        "2024-09-25": "ff497582a7b921751f615c8d60db44522bba90500fe18c6785c4e13a90caf8d2",
+        "2024-10-09": "ef354e779ffdada1c033d1dba11ce7432949ffd3baca423fa009c1e49b8fe3fd",
+        "2024-10-23": "d5f2a3484483df34d3298e9c7387594d2e5db9e16995e0575c387c3d86287d01",
+        "2024-11-06": "d466435c486050c9c0c333119e3d259cdceeb38c9c2a1f3b3d27ee92fbd56e59",
+        "2024-11-20": "d3edd48695be26f25d267d60d6cfd7c29243c8e3781146e7795d1b16c063ff40",
+        "2024-12-04": "292399dd9475857d0d74a7fcdedc14f8cd087189556201a13f519c72f3427bcf",
+        "2024-12-18": "1469a55006e04fe848a6cc47a1ff51eab368e493a6fa77af7ce30c6d3603b33c"
+      }
+    },
+    "2025": {
+      "archiveRoot": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2025",
+      "regularIssues": 27,
+      "firstIssue": "2025-01-01",
+      "lastIssue": "2025-12-31",
+      "regulationsPerLanguage": 319,
+      "proposalStatuses": {
+        "no-supported-prepublication-reference": 280,
+        "verified-bilingual-proposal": 33,
+        "unresolved-part-one-reference": 6
+      },
+      "correctionEditionsByLanguage": {
+        "en": 6,
+        "fr": 6
+      },
+      "regularManifestSha256ByIssue": {
+        "2025-01-01": "1f8c2bb8d97eef67262f440c9de0edc65935543752e0dca5db1279f8bf5fe0d2",
+        "2025-01-15": "53489edb64c7e0c35820e224f21f66e88dc4baccba11bcfdee25e9e8b95e2be4",
+        "2025-01-29": "47dc3dc79e0732dcf880523d18e74442a96c89e050012d50818bdc5456d0fd65",
+        "2025-02-12": "93c2f432c1efbb9ec6b172266899842dead4634fd503a6828fd0db7287ad2b0d",
+        "2025-02-26": "f273fd51c1d57b69e9f0488549bc6052a2c10ed3c9aed198fb627ca38bd92eab",
+        "2025-03-12": "ee8d6fdb22b1aef03df3c44fe17b6889ce67ba1c331223bbcf2de8c38fa68e16",
+        "2025-03-26": "f4dd0a66b6118799bd8383183b513f66929d4e1229dbfd2fe2fa1961d836b2bd",
+        "2025-04-09": "9dd42a6a86edd89fbdf9d00d97ef33600ae6b9c74cee82e083d9620dd1c991b4",
+        "2025-04-23": "193e2f8fdae8bb265dba2ef2161bf6bea3f7a03e965808d69c947e95fc7a5d4c",
+        "2025-05-07": "942c94644be6459c948a88cb16bc539ec96ce6ac345f4289e400a29a8ee8cb0c",
+        "2025-05-21": "0913273820f5ffc585ae02b8d20ce9a0fde12198288bbec51fde75367e479864",
+        "2025-06-04": "2ecd78e50ba3370f4458d8dd735c1d49015dac9c502837e39ef73329e69e58fd",
+        "2025-06-18": "98eeb49cfcc83d0cf42f3928c5a43886f478b330f1d9389278440d89f4c98ef6",
+        "2025-07-02": "fb8ec7f68a18b4ecf89488b6327f8b3e4aae30ad5542f45894b795fcd9dfbe00",
+        "2025-07-16": "34c7c77759ba1dfe47c3ded1824bcded98adee8d19ed4962b2f48f9bad9f01ac",
+        "2025-07-30": "47b4461feb23b81a70d40f7823bb77149009b11732e5eff537e3dc0ded4961e5",
+        "2025-08-13": "b0e0de6adabbe4a0fc145075205ea3caaf9f5596bb8e69882ba6dc94b7d8a94e",
+        "2025-08-27": "42218e082d0ccd63e79d571a4a143b573acf0f59cac2ada783149d00b612a1d0",
+        "2025-09-10": "fe2c0d7433aa8ef348ea396dfed1e1fbb4a38efca4cbbb7cdb30f3ff0f867339",
+        "2025-09-24": "6f479d0264d9b2984552e065f1b171744c9b32d36566ef803dc83edb9a710833",
+        "2025-10-08": "c13b20686f44afbc0bccb34e4f15ef86da6cf36cc2c308c3464ab4980af20e0b",
+        "2025-10-22": "5293b7bcb3eb27eb84d7ec642fcc02f5917419d49f7c45ef5500a6ae550dfa9d",
+        "2025-11-05": "23fa6ef6fd7676dc4e87ef85e763ab8e0460a99405a34e34e5153e6d57073753",
+        "2025-11-19": "c6b807e3949cdf490bb6990dbd8f577b53181177ac5b2a81513760f967e49613",
+        "2025-12-03": "c75b80fe585e8bc05c6b2ef436ef11c853ed0808f83a90e72c771a92cd89f0d5",
+        "2025-12-17": "2c54b72ef904d6f8995c2aa5b4f255ba5cadfda93809ec298243f11f1a5fc697",
+        "2025-12-31": "afc3cf7a0f0984c9153a31dca7f715df014d3bf08e8cb796cf3eeca22d32ca94"
+      }
+    }
+  },
+  "volume156OfficialIndexes": {
+    "en": {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2022/index-eng.html",
+      "sha256": "934fcb339a440292f1f4ffa3dcce0cd488c275b68bc367f8d4724adb59e95a1c",
+      "bytes": 35938,
+      "regularIssues": 26,
+      "extraIssues": 5,
+      "volume": 156
+    },
+    "fr": {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2022/index-fra.html",
+      "sha256": "48f4ea8f9c552049b8c57ba2c59b340359ce55817ec3d6bebd4f5832cdf81a4b",
+      "bytes": 36644,
+      "regularIssues": 26,
+      "extraIssues": 5,
+      "volume": 156
+    }
+  },
+  "volume156Statutory": {
+    "manifestPath": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/statutory/latest.json",
+    "replay": {
+      "collection": "gazette-statutory-instruments",
+      "manifestSha256": "c49265e8fd62153c576cd9002d5ab4999f5769282e69be174f8631b2c233a9cd",
+      "coverage": {
+        "complete": true,
+        "regularIssues": 26,
+        "extraIssues": 5,
+        "distinctInstruments": 45,
+        "publicationsPerLanguage": 48
+      },
+      "sourcesVerified": 151
+    }
+  },
+  "volume156TypographyRepair": {
+    "registrationId": "SOR/2022-26",
+    "regularIssue": "2022-03-02",
+    "originalExtra": "2022-02-23",
+    "difference": "The French title differs only in straight and curved apostrophes. Exact registered dates matched."
+  },
+  "checkedOlderPartOneIndexRoutes": {
+    "retrieved": 80,
+    "publisher-index-unavailable": 26
+  },
+  "newProposalLinks": {
+    "SOR/2022-128": {
+      "registeredAt": "2022-06-10",
+      "volumeYear": "2022",
+      "issueDate": "2022-06-22",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2021-05-15",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2021/2021-05-15/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2021/2021-05-15/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-05-15/html/reg1-eng.html",
+          "title": "Code of Professional Conduct for College of Immigration and Citizenship Consultants Licensees"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-05-15/html/reg1-fra.html",
+          "title": "Code de déontologie des titulaires de permis du Collège des consultants en immigration et en citoyenneté"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-06-22/html/sor-dors128-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-06-22/html/sor-dors128-fra.html"
+      }
+    },
+    "SOR/2022-131": {
+      "registeredAt": "2022-06-10",
+      "volumeYear": "2022",
+      "issueDate": "2022-06-22",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2021-12-18",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2021/2021-12-18/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2021/2021-12-18/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-12-18/html/reg2-eng.html",
+          "title": "Regulations Amending the Canada Student Financial Assistance Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-12-18/html/reg2-fra.html",
+          "title": "Règlement modifiant le Règlement fédéral sur l’aide financière aux étudiants"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-06-22/html/sor-dors131-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-06-22/html/sor-dors131-fra.html"
+      }
+    },
+    "SOR/2022-142": {
+      "registeredAt": "2022-06-21",
+      "volumeYear": "2022",
+      "issueDate": "2022-07-06",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2021-07-10",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2021/2021-07-10/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2021/2021-07-10/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-07-10/html/reg2-eng.html",
+          "title": "Regulations Amending the Immigration and Refugee Protection Regulations (Temporary Foreign Workers)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-07-10/html/reg2-fra.html",
+          "title": "Règlement modifiant le Règlement sur l’immigration et la protection des réfugiés (travailleurs étrangers temporaires)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-07-06/html/sor-dors142-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-07-06/html/sor-dors142-fra.html"
+      }
+    },
+    "SOR/2022-146": {
+      "registeredAt": "2022-06-21",
+      "volumeYear": "2022",
+      "issueDate": "2022-07-06",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2021-06-26",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-26/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-26/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-26/html/reg4-eng.html",
+          "title": "Regulations Amending the Natural Health Products Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-26/html/reg4-fra.html",
+          "title": "Règlement modifiant le Règlement sur les produits de santé naturels"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-07-06/html/sor-dors146-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-07-06/html/sor-dors146-fra.html"
+      }
+    },
+    "SOR/2022-228": {
+      "registeredAt": "2022-11-04",
+      "volumeYear": "2022",
+      "issueDate": "2022-11-23",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2022-07-16",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-16/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-16/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-16/html/reg1-eng.html",
+          "title": "Regulations Amending Certain Regulations Made Under the Canada Labour Code (Medical Leave with Pay)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-16/html/reg1-fra.html",
+          "title": "Règlement modifiant certains règlements pris en vertu du Code canadien du travail (congé payé pour raisons médicales)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-11-23/html/sor-dors228-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-11-23/html/sor-dors228-fra.html"
+      }
+    },
+    "SOR/2022-244": {
+      "registeredAt": "2022-11-25",
+      "volumeYear": "2022",
+      "issueDate": "2022-12-07",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2022-04-09",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-09/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-09/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-09/html/reg2-eng.html",
+          "title": "Order Amending Schedule 1 to the Canada National Parks Act"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-09/html/reg2-fra.html",
+          "title": "Décret modifiant l’annexe 1 de la Loi sur les parcs nationaux du Canada"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-12-07/html/sor-dors244-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-12-07/html/sor-dors244-fra.html"
+      }
+    },
+    "SOR/2022-265": {
+      "registeredAt": "2022-12-07",
+      "volumeYear": "2022",
+      "issueDate": "2022-12-21",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2022-04-02",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-02/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-02/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-02/html/reg5-eng.html",
+          "title": "Regulations Amending the Energy Efficiency Regulations, 2016 (Amendment 17)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-02/html/reg5-fra.html",
+          "title": "Règlement modifiant le Règlement de 2016 sur l’efficacité énergétique (modification 17)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-12-21/html/sor-dors265-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-12-21/html/sor-dors265-fra.html"
+      }
+    },
+    "SOR/2022-272": {
+      "registeredAt": "2022-12-15",
+      "volumeYear": "2023",
+      "issueDate": "2023-01-04",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2020-12-19",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2020/2020-12-19/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2020/2020-12-19/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2020/2020-12-19/html/reg4-eng.html",
+          "title": "Regulations Amending the Hazardous Products Regulations (GHS, Seventh Revised Edition)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2020/2020-12-19/html/reg4-fra.html",
+          "title": "Règlement modifiant le Règlement sur les produits dangereux (SGH, septième édition révisée)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-01-04/html/sor-dors272-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-01-04/html/sor-dors272-fra.html"
+      }
+    },
+    "SOR/2022-278": {
+      "registeredAt": "2022-12-15",
+      "volumeYear": "2023",
+      "issueDate": "2023-01-04",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2022-05-07",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-05-07/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2022/2022-05-07/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-05-07/html/reg3-eng.html",
+          "title": "Regulations Amending the Transportation Information Regulations (Freight Rail Data)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-05-07/html/reg3-fra.html",
+          "title": "Règlement modifiant le Règlement sur les renseignements relatifs au transport (données sur le transport ferroviaire de marchandises)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-01-04/html/sor-dors278-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-01-04/html/sor-dors278-fra.html"
+      }
+    },
+    "SOR/2022-40": {
+      "registeredAt": "2022-03-04",
+      "volumeYear": "2022",
+      "issueDate": "2022-03-16",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2021-03-27",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2021/2021-03-27/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2021/2021-03-27/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-03-27/html/reg2-eng.html",
+          "title": "Regulations Amending Certain Regulations Administered by the Department of Industry"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-03-27/html/reg2-fra.html",
+          "title": "Règlement modifiant certains règlements relevant du ministère de l'Industrie"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-03-16/html/sor-dors40-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-03-16/html/sor-dors40-fra.html"
+      }
+    },
+    "SOR/2022-41": {
+      "registeredAt": "2022-03-04",
+      "volumeYear": "2022",
+      "issueDate": "2022-03-16",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2021-06-26",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-26/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-26/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-26/html/reg1-eng.html",
+          "title": "Regulations Amending Certain Regulations Made Under the Canada Labour Code"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-26/html/reg1-fra.html",
+          "title": "Règlement modifiant certains règlements pris en vertu du Code canadien du travail"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-03-16/html/sor-dors41-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-03-16/html/sor-dors41-fra.html"
+      }
+    },
+    "SOR/2022-69": {
+      "registeredAt": "2022-03-28",
+      "volumeYear": "2022",
+      "issueDate": "2022-04-13",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2022-01-01",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-01-01/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2022/2022-01-01/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-01-01/html/reg2-eng.html",
+          "title": "Regulations Amending the Veterans Health Care Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-01-01/html/reg2-fra.html",
+          "title": "Règlement modifiant le Règlement sur les soins de santé pour anciens combattants"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-04-13/html/sor-dors69-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-04-13/html/sor-dors69-fra.html"
+      }
+    },
+    "SOR/2022-73": {
+      "registeredAt": "2022-04-04",
+      "volumeYear": "2022",
+      "issueDate": "2022-04-13",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2021-01-02",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2021/2021-01-02/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2021/2021-01-02/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-01-02/html/reg1-eng.html",
+          "title": "Regulations Amending the Fishery (General) Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-01-02/html/reg1-fra.html",
+          "title": "Règlement modifiant le Règlement de pêche (dispositions générales)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-04-13/html/sor-dors73-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-04-13/html/sor-dors73-fra.html"
+      }
+    },
+    "SOR/2022-91": {
+      "registeredAt": "2022-05-02",
+      "volumeYear": "2022",
+      "issueDate": "2022-05-11",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2021-06-26",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-26/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-26/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-26/html/reg5-eng.html",
+          "title": "Regulations Amending Certain Regulations Made Under the Firearms Act"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-26/html/reg5-fra.html",
+          "title": "Règlement modifiant certains règlements pris en vertu de la Loi sur les armes à feu"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-05-11/html/sor-dors91-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-05-11/html/sor-dors91-fra.html"
+      }
+    },
+    "SOR/2022-92": {
+      "registeredAt": "2022-05-02",
+      "volumeYear": "2022",
+      "issueDate": "2022-05-11",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2021-06-19",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-19/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-19/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-19/html/reg5-eng.html",
+          "title": "Regulations Amending the Canadian Aviation Security Regulations, 2012 (Various Amendments)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-19/html/reg5-fra.html",
+          "title": "Règlement modifiant le Règlement canadien de 2012 sur la sûreté aérienne (modifications diverses)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-05-11/html/sor-dors92-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-05-11/html/sor-dors92-fra.html"
+      }
+    },
+    "SOR/2023-101": {
+      "registeredAt": "2023-05-19",
+      "volumeYear": "2023",
+      "issueDate": "2023-06-07",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2022-06-11",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-11/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-11/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-11/html/reg3-eng.html",
+          "title": "Carriages and Strollers Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-11/html/reg3-fra.html",
+          "title": "Règlement sur les landaus et poussettes"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-07/html/sor-dors101-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-07/html/sor-dors101-fra.html"
+      }
+    },
+    "SOR/2023-151": {
+      "registeredAt": "2023-06-23",
+      "volumeYear": "2023",
+      "issueDate": "2023-07-05",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2023-03-18",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2023/2023-03-18/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2023/2023-03-18/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-03-18/html/reg2-eng.html",
+          "title": "Rules Amending Certain Rules Made Under the Tax Court of Canada Act"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-03-18/html/reg2-fra.html",
+          "title": "Règles modifiant certaines règles établies en vertu de la Loi sur la Cour canadienne de l’impôt"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-07-05/html/sor-dors151-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-07-05/html/sor-dors151-fra.html"
+      }
+    },
+    "SOR/2023-227": {
+      "registeredAt": "2023-11-03",
+      "volumeYear": "2023",
+      "issueDate": "2023-11-22",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2023-06-24",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-24/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-24/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-24/html/reg2-eng.html",
+          "title": "Regulations Amending the Canada Student Loans Regulations and the Canada Student Financial Assistance Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-24/html/reg2-fra.html",
+          "title": "Règlement modifiant le Règlement fédéral sur les prêts aux étudiants et le Règlement fédéral sur l’aide financière aux étudiants"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/sor-dors227-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/sor-dors227-fra.html"
+      }
+    },
+    "SOR/2023-24": {
+      "registeredAt": "2023-02-10",
+      "volumeYear": "2023",
+      "issueDate": "2023-03-01",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2022-06-18",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-18/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-18/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-18/html/reg1-eng.html",
+          "title": "Copyright Board Rules of Practice and Procedure"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-18/html/reg1-fra.html",
+          "title": "Règles de pratique et de procédure de la Commission du droit d’auteur"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-03-01/html/sor-dors24-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-03-01/html/sor-dors24-fra.html"
+      }
+    },
+    "SOR/2023-240": {
+      "registeredAt": "2023-11-09",
+      "volumeYear": "2023",
+      "issueDate": "2023-11-22",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2022-10-29",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-10-29/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2022/2022-10-29/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-10-29/html/reg2-eng.html",
+          "title": "Regulations Amending the Output-Based Pricing System Regulations and the Environmental Violations Administrative Monetary Penalties Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-10-29/html/reg2-fra.html",
+          "title": "Règlement modifiant le Règlement sur le système de tarification fondé sur le rendement et le Règlement sur les pénalités administratives en matière d’environnement"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/sor-dors240-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/sor-dors240-fra.html"
+      }
+    },
+    "SOR/2023-241": {
+      "registeredAt": "2023-11-09",
+      "volumeYear": "2023",
+      "issueDate": "2023-11-22",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2023-06-24",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-24/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-24/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-24/html/reg3-eng.html",
+          "title": "Regulations Amending the Wild Animal and Plant Trade Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-24/html/reg3-fra.html",
+          "title": "Règlement modifiant le Règlement sur le commerce d’espèces animales et végétales sauvages"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/sor-dors241-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/sor-dors241-fra.html"
+      }
+    },
+    "SOR/2024-11": {
+      "registeredAt": "2024-02-02",
+      "volumeYear": "2024",
+      "issueDate": "2024-02-14",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2022-04-09",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-09/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-09/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-09/html/reg1-eng.html",
+          "title": "Regulations Amending the Immigration and Refugee Protection Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-09/html/reg1-fra.html",
+          "title": "Règlement modifiant le Règlement sur l’immigration et la protection des réfugiés"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-14/html/sor-dors11-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-14/html/sor-dors11-fra.html"
+      }
+    },
+    "SOR/2024-116": {
+      "registeredAt": "2024-05-31",
+      "volumeYear": "2024",
+      "issueDate": "2024-06-19",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2024-02-10",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2024/2024-02-10/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2024/2024-02-10/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-02-10/html/reg4-eng.html",
+          "title": "Order Grouping Ministers’ Offices for the Purpose of a Pay Equity Plan"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-02-10/html/reg4-fra.html",
+          "title": "Décret groupant des cabinets de ministres en vue d’un plan d’équité salariale"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors116-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors116-fra.html"
+      }
+    },
+    "SOR/2024-122": {
+      "registeredAt": "2024-06-10",
+      "volumeYear": "2024",
+      "issueDate": "2024-06-19",
+      "resolution": {
+        "basis": "both-final-editions-cite-proposal-article",
+        "issueDate": "2023-02-18",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2023/2023-02-18/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2023/2023-02-18/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-02-18/html/reg5-eng.html",
+          "title": "Tang.ɢwan — ḥačxwiqak — Tsig̱is Marine Protected Area Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-02-18/html/reg5-fra.html",
+          "title": "Règlement sur la zone de protection marine Tang.ɢwan — ḥačxwiqak — Tsig̱is"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors122-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors122-fra.html"
+      }
+    },
+    "SOR/2024-165": {
+      "registeredAt": "2024-07-24",
+      "volumeYear": "2024",
+      "issueDate": "2024-08-14",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2023-12-23",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2023/2023-12-23/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2023/2023-12-23/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-12-23/html/reg2-eng.html",
+          "title": "Order No. 2 Designating the Tuvaijuittuq Marine Protected Area"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-12-23/html/reg2-fra.html",
+          "title": "Arrêté no 2 sur la zone de protection marine de Tuvaijuittuq"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-08-14/html/sor-dors165-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-08-14/html/sor-dors165-fra.html"
+      }
+    },
+    "SOR/2024-181": {
+      "registeredAt": "2024-09-20",
+      "volumeYear": "2024",
+      "issueDate": "2024-10-09",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2023-05-06",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2023/2023-05-06/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2023/2023-05-06/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-05-06/html/reg2-eng.html",
+          "title": "Regulations Amending the Corrections and Conditional Release Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-05-06/html/reg2-fra.html",
+          "title": "Règlement modifiant le Règlement sur le système correctionnel et la mise en liberté sous condition"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-10-09/html/sor-dors181-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-10-09/html/sor-dors181-fra.html"
+      }
+    },
+    "SOR/2024-210": {
+      "registeredAt": "2024-10-25",
+      "volumeYear": "2024",
+      "issueDate": "2024-11-06",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2024-06-29",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-29/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-29/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-29/html/reg3-eng.html",
+          "title": "Regulations Amending the Canada Student Loans Regulations and the Canada Student Financial Assistance Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-29/html/reg3-fra.html",
+          "title": "Règlement modifiant le Règlement fédéral sur les prêts aux étudiants et le Règlement fédéral sur l’aide financière aux étudiants"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-11-06/html/sor-dors210-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-11-06/html/sor-dors210-fra.html"
+      }
+    },
+    "SOR/2024-216": {
+      "registeredAt": "2024-11-08",
+      "volumeYear": "2024",
+      "issueDate": "2024-11-20",
+      "resolution": {
+        "basis": "both-final-editions-cite-proposal-article",
+        "issueDate": "2024-02-10",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2024/2024-02-10/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2024/2024-02-10/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-02-10/html/reg2-eng.html",
+          "title": "Regulations Amending the Safe Food for Canadians Regulations (City of Lloydminster)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-02-10/html/reg2-fra.html",
+          "title": "Règlement modifiant le Règlement sur la salubrité des aliments au Canada (ville de Lloydminster)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-11-20/html/sor-dors216-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-11-20/html/sor-dors216-fra.html"
+      }
+    },
+    "SOR/2024-240": {
+      "registeredAt": "2024-11-29",
+      "volumeYear": "2024",
+      "issueDate": "2024-12-18",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2024-03-09",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2024/2024-03-09/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2024/2024-03-09/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-03-09/html/reg1-eng.html",
+          "title": "Regulations Amending the Immigration and Refugee Protection Regulations (International Experience Canada)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-03-09/html/reg1-fra.html",
+          "title": "Règlement modifiant le Règlement sur l’immigration et la protection des réfugiés (Expérience internationale Canada)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors240-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors240-fra.html"
+      }
+    },
+    "SOR/2024-26": {
+      "registeredAt": "2024-02-19",
+      "volumeYear": "2024",
+      "issueDate": "2024-02-28",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2022-06-18",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-18/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-18/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-18/html/reg6-eng.html",
+          "title": "Canada-Nova Scotia Offshore Area Petroleum Operations Framework Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-18/html/reg6-fra.html",
+          "title": "Règlement-cadre sur les opérations relatives aux hydrocarbures dans la zone extracôtière Canada — Nouvelle-Écosse"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-28/html/sor-dors26-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-28/html/sor-dors26-fra.html"
+      }
+    },
+    "SOR/2024-49": {
+      "registeredAt": "2024-03-25",
+      "volumeYear": "2024",
+      "issueDate": "2024-04-10",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2023-06-10",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-10/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-10/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-10/html/reg3-eng.html",
+          "title": "Regulations Amending the Administrative Monetary Penalties and Notices (CSA 2001) Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-10/html/reg3-fra.html",
+          "title": "Règlement modifiant le Règlement sur les sanctions administratives pécuniaires et les avis (LMMC 2001)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-04-10/html/sor-dors49-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-04-10/html/sor-dors49-fra.html"
+      }
+    },
+    "SOR/2024-95": {
+      "registeredAt": "2024-05-27",
+      "volumeYear": "2024",
+      "issueDate": "2024-06-05",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2023-06-24",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-24/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-24/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-24/html/reg4-eng.html",
+          "title": "Regulations Amending the Pension Benefits Standards Regulations, 1985 (Negotiated Contribution Plans)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-24/html/reg4-fra.html",
+          "title": "Règlement modifiant le Règlement de 1985 sur les normes de prestation de pension (régimes à cotisations négociées)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-05/html/sor-dors95-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-05/html/sor-dors95-fra.html"
+      }
+    },
+    "SOR/2025-100": {
+      "registeredAt": "2025-03-12",
+      "volumeYear": "2025",
+      "issueDate": "2025-03-26",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2024-06-01",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-01/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-01/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-01/html/reg1-eng.html",
+          "title": "Regulations Amending the Wildlife Area Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-01/html/reg1-fra.html",
+          "title": "Règlement modifiant le Règlement sur les réserves d’espèces sauvages"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors100-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors100-fra.html"
+      }
+    },
+    "SOR/2025-110": {
+      "registeredAt": "2025-03-20",
+      "volumeYear": "2025",
+      "issueDate": "2025-04-09",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2024-06-22",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-22/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-22/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-22/html/reg1-eng.html",
+          "title": "Regulations Amending the Energy Efficiency Regulations, 2016 (Amendment 18)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-22/html/reg1-fra.html",
+          "title": "Règlement modifiant le Règlement de 2016 sur l’efficacité énergétique (modification 18)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-04-09/html/sor-dors110-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-04-09/html/sor-dors110-fra.html"
+      }
+    },
+    "SOR/2025-219": {
+      "registeredAt": "2025-10-30",
+      "volumeYear": "2025",
+      "issueDate": "2025-11-19",
+      "resolution": {
+        "basis": "both-final-editions-cite-proposal-article",
+        "issueDate": "2022-11-12",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-11-12/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2022/2022-11-12/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-11-12/html/reg1-eng.html",
+          "title": "Nuclear Security Regulations, 2023"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-11-12/html/reg1-fra.html",
+          "title": "Règlement sur la sécurité nucléaire (2023)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-11-19/html/sor-dors219-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-11-19/html/sor-dors219-fra.html"
+      }
+    },
+    "SOR/2025-240": {
+      "registeredAt": "2025-11-28",
+      "volumeYear": "2025",
+      "issueDate": "2025-12-17",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2025-06-28",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2025/2025-06-28/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2025/2025-06-28/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2025/2025-06-28/html/reg1-eng.html",
+          "title": "Regulations Amending Certain Regulations Made Under the Canada Labour Code (Leave Related to Pregnancy Loss, Bereavement Leave and Leave for Placement of Child)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2025/2025-06-28/html/reg1-fra.html",
+          "title": "Règlement modifiant certains règlements pris en vertu du Code canadien du travail (congé en cas de perte de grossesse, congé de décès et congé pour placement d’un enfant)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors240-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors240-fra.html"
+      }
+    },
+    "SOR/2025-255": {
+      "registeredAt": "2025-12-05",
+      "volumeYear": "2025",
+      "issueDate": "2025-12-17",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2024-12-21",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2024/2024-12-21/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2024/2024-12-21/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-12-21/html/reg5-eng.html",
+          "title": "Regulations Amending the Accessible Canada Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-12-21/html/reg5-fra.html",
+          "title": "Règlement modifiant le Règlement canadien sur l’accessibilité"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors255-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors255-fra.html"
+      }
+    },
+    "SOR/2025-272": {
+      "registeredAt": "2025-12-12",
+      "volumeYear": "2025",
+      "issueDate": "2025-12-31",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2023-05-13",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2023/2023-05-13/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2023/2023-05-13/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-05-13/html/reg2-eng.html",
+          "title": "Regulations Amending the Small Vessel Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-05-13/html/reg2-fra.html",
+          "title": "Règlement modifiant le Règlement sur les petits bâtiments"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors272-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors272-fra.html"
+      }
+    },
+    "SOR/2025-279": {
+      "registeredAt": "2025-12-12",
+      "volumeYear": "2025",
+      "issueDate": "2025-12-31",
+      "resolution": {
+        "basis": "both-final-editions-cite-proposal-article",
+        "issueDate": "2024-06-29",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-29/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-29/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-29/html/reg5-eng.html",
+          "title": "Regulations Respecting the Reduction in the Release of Methane (Waste Sector)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-29/html/reg5-fra.html",
+          "title": "Règlement sur la réduction des rejets de méthane (secteur des déchets)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors279-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors279-fra.html"
+      }
+    },
+    "SOR/2025-35": {
+      "registeredAt": "2025-02-26",
+      "volumeYear": "2025",
+      "issueDate": "2025-03-12",
+      "resolution": {
+        "basis": "both-final-editions-cite-proposal-article",
+        "issueDate": "2024-06-29",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-29/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-29/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-29/html/reg2-eng.html",
+          "title": "Canada Disability Benefit Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-29/html/reg2-fra.html",
+          "title": "Règlement sur la prestation canadienne pour les personnes handicapées"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors35-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors35-fra.html"
+      }
+    },
+    "SOR/2025-60": {
+      "registeredAt": "2025-02-28",
+      "volumeYear": "2025",
+      "issueDate": "2025-03-12",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2024-07-27",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2024/2024-07-27/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2024/2024-07-27/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-07-27/html/reg1-eng.html",
+          "title": "Order Designating Certain Excluded Classes of Projects"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-07-27/html/reg1-fra.html",
+          "title": "Arrêté désignant certaines catégories de projets à exclure"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors60-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors60-fra.html"
+      }
+    },
+    "SOR/2025-67": {
+      "registeredAt": "2025-03-04",
+      "volumeYear": "2025",
+      "issueDate": "2025-03-26",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2024-11-30",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2024/2024-11-30/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2024/2024-11-30/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-11-30/html/reg2-eng.html",
+          "title": "Proceeds of Crime (Money Laundering) and Terrorist Financing Reporting of Goods Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-11-30/html/reg2-fra.html",
+          "title": "Règlement sur la déclaration des marchandises — recyclage des produits de la criminalité et financement des activités terroristes"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors67-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors67-fra.html"
+      }
+    },
+    "SOR/2025-88": {
+      "registeredAt": "2025-03-07",
+      "volumeYear": "2025",
+      "issueDate": "2025-03-26",
+      "resolution": {
+        "basis": "cited-date-with-paired-proposal-titles",
+        "issueDate": "2024-02-24",
+        "indexUrls": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2024/2024-02-24/html/index-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2024/2024-02-24/html/index-fra.html"
+        }
+      },
+      "proposalEditions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-02-24/html/reg1-eng.html",
+          "title": "Reduction in the Release of Volatile Organic Compounds (Storage and Loading of Volatile Petroleum Liquids) Regulations"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-02-24/html/reg1-fra.html",
+          "title": "Règlement sur la réduction des rejets de composés organiques volatils (stockage et chargement de liquides pétroliers volatils)"
+        }
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors88-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors88-fra.html"
+      }
+    }
+  },
+  "unresolvedProposalLinks": [
+    {
+      "id": "REG-08-PROPOSAL-SOR-2021-268",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2021-268",
+      "volumeYear": "2022",
+      "issueDate": "2022-01-05",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/regular-with-proposals/2022-01-05/latest.json",
+      "lastGoodManifestSha256": "a01fee62b1c26fee64b37192556fae98d9885d7781f5f6d239fec1ee91b492a2",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-index-and-identity-check",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-01-05/html/sor-dors268-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-01-05/html/sor-dors268-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2008-04-26",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2008/2008-04-26/html/index-eng.html",
+          "status": "publisher-index-unavailable"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2008-04-26",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2008/2008-04-26/html/index-fra.html",
+          "status": "publisher-index-unavailable"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2021-278",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2021-278",
+      "volumeYear": "2022",
+      "issueDate": "2022-01-19",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/regular-with-proposals/2022-01-19/latest.json",
+      "lastGoodManifestSha256": "73d6d37eaaa4d0c5196648f657781c5db88f5307cd4015c89a5b72dd5dc9f1fc",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-01-19/html/sor-dors278-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-01-19/html/sor-dors278-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2018-02-10",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2018/2018-02-10/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2018-02-10",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2018/2018-02-10/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2022-105",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2022-105",
+      "volumeYear": "2022",
+      "issueDate": "2022-06-08",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/regular-with-proposals/2022-06-08/latest.json",
+      "lastGoodManifestSha256": "6be491f8bdfb5fab188b753fc2fad719069da0ed4d73b362fed8a40119e682aa",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-06-08/html/sor-dors105-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-06-08/html/sor-dors105-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2019-06-01",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2019/2019-06-01/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2019-06-01",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2019/2019-06-01/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2022-110",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2022-110",
+      "volumeYear": "2022",
+      "issueDate": "2022-06-08",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/regular-with-proposals/2022-06-08/latest.json",
+      "lastGoodManifestSha256": "6be491f8bdfb5fab188b753fc2fad719069da0ed4d73b362fed8a40119e682aa",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-06-08/html/sor-dors110-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-06-08/html/sor-dors110-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2020-11-14",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2020/2020-11-14/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2020-11-14",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2020/2020-11-14/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2022-111",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2022-111",
+      "volumeYear": "2022",
+      "issueDate": "2022-06-08",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/regular-with-proposals/2022-06-08/latest.json",
+      "lastGoodManifestSha256": "6be491f8bdfb5fab188b753fc2fad719069da0ed4d73b362fed8a40119e682aa",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-06-08/html/sor-dors111-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-06-08/html/sor-dors111-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2021-03-06",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-03-06/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2021-03-06",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-03-06/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {
+        "fr": "https://gazette.gc.ca/rp-pr/p1/2021/2021-03-06/html/reg1-fra.html"
+      },
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2022-121",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2022-121",
+      "volumeYear": "2022",
+      "issueDate": "2022-06-22",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/regular-with-proposals/2022-06-22/latest.json",
+      "lastGoodManifestSha256": "7e0f2d1a65bcf499e139f68c8d2540daf88c4b24132e16ef4f3664fc76edf38d",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-06-22/html/sor-dors121-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-06-22/html/sor-dors121-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2019-05-18",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2019/2019-05-18/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2019-05-18",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2019/2019-05-18/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "en",
+          "citedDate": "2021-06-05",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-05/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2021-06-05",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-05/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2022-135",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2022-135",
+      "volumeYear": "2022",
+      "issueDate": "2022-06-22",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/regular-with-proposals/2022-06-22/latest.json",
+      "lastGoodManifestSha256": "7e0f2d1a65bcf499e139f68c8d2540daf88c4b24132e16ef4f3664fc76edf38d",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-06-22/html/sor-dors135-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-06-22/html/sor-dors135-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2021-06-05",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-05/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2021-06-05",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-06-05/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2022-162",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2022-162",
+      "volumeYear": "2022",
+      "issueDate": "2022-07-06",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/regular-with-proposals/2022-07-06/latest.json",
+      "lastGoodManifestSha256": "b594740dcaf5862eb6f87a1dfeab45bd2a3a4e9f79f3ee24da74687e5a110751",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-07-06/html/sor-dors162-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-07-06/html/sor-dors162-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-07-01",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-01/html/index-eng.html",
+          "status": "cited-date-is-not-before-registration"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-07-01",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-01/html/index-fra.html",
+          "status": "cited-date-is-not-before-registration"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2022-194",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2022-194",
+      "volumeYear": "2022",
+      "issueDate": "2022-09-28",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/regular-with-proposals/2022-09-28/latest.json",
+      "lastGoodManifestSha256": "ef391c831424f94b85e5ff3b8b2279fdcfc46df2756732fdfd4df45909fb776a",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-09-28/html/sor-dors194-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-09-28/html/sor-dors194-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-04-30",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-30/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-04-30",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-30/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2022-222",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2022-222",
+      "volumeYear": "2022",
+      "issueDate": "2022-11-09",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/regular-with-proposals/2022-11-09/latest.json",
+      "lastGoodManifestSha256": "db3f83d3a1146b222efb2e073670c197fd80d794b969ba6fbf843b4a7cf1421f",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-index-and-identity-check",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2022/2022-11-09/html/sor-dors222-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2022/2022-11-09/html/sor-dors222-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-06-21",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-21/html/index-eng.html",
+          "status": "publisher-index-unavailable"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-06-21",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-21/html/index-fra.html",
+          "status": "publisher-index-unavailable"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2023-18",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2023-18",
+      "volumeYear": "2023",
+      "issueDate": "2023-02-15",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2023/2023-02-15/latest.json",
+      "lastGoodManifestSha256": "b80cf72b1168cd94f7f34a608de6bc90ebae0b259477bd754d42b3ea71c2a89c",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-02-15/html/sor-dors18-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-02-15/html/sor-dors18-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2019-05-11",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2019/2019-05-11/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2019-05-11",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2019/2019-05-11/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2019/2019-05-11/html/reg2-eng.html"
+      },
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Check the expressly linked May 11, 2019 Part I reg2 editions against the differently worded French proposal title."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2023-40",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2023-40",
+      "volumeYear": "2023",
+      "issueDate": "2023-03-29",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2023/2023-03-29/latest.json",
+      "lastGoodManifestSha256": "3c7570476ba0177faab5b0af65db801b6d35f412840250201a202281b38c35f2",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-03-29/html/sor-dors40-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-03-29/html/sor-dors40-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-07-02",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-02/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-07-02",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-02/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-02/html/reg1-eng.html"
+      },
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Check July 2, 2022 Part I reg1, including the French candidate label and draft hours and age restrictions."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2023-47",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2023-47",
+      "volumeYear": "2023",
+      "issueDate": "2023-03-29",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2023/2023-03-29/latest.json",
+      "lastGoodManifestSha256": "3c7570476ba0177faab5b0af65db801b6d35f412840250201a202281b38c35f2",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-03-29/html/sor-dors47-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-03-29/html/sor-dors47-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-02-26",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-02-26/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-02-26",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-02-26/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2023-79",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2023-79",
+      "volumeYear": "2023",
+      "issueDate": "2023-05-10",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2023/2023-05-10/latest.json",
+      "lastGoodManifestSha256": "c50c7150f505d3fe9585a5377bd13ce86bd113f4b83436840dc6e178c03a86d6",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-05-10/html/sor-dors79-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-05-10/html/sor-dors79-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-10-01",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-10-01/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-10-01",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-10-01/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2023-104",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2023-104",
+      "volumeYear": "2023",
+      "issueDate": "2023-06-07",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2023/2023-06-07/latest.json",
+      "lastGoodManifestSha256": "9c0c7e8ea1729603b3c06d18e27a9de700b0025ee6e84bcbd1177c083800f537",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-07/html/sor-dors104-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-07/html/sor-dors104-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-06-11",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-11/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-06-11",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-11/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2023-113",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2023-113",
+      "volumeYear": "2023",
+      "issueDate": "2023-06-21",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2023/2023-06-21/latest.json",
+      "lastGoodManifestSha256": "a3793196d79e1d5b01455487fc9b8fb182fa1ef86d611ecce350a929908c6244",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-21/html/sor-dors113-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-21/html/sor-dors113-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-12-31",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-12-31/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-12-31",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-12-31/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-12-31/html/reg2-eng.html"
+      },
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2023-118",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2023-118",
+      "volumeYear": "2023",
+      "issueDate": "2023-06-21",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2023/2023-06-21/latest.json",
+      "lastGoodManifestSha256": "a3793196d79e1d5b01455487fc9b8fb182fa1ef86d611ecce350a929908c6244",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-index-and-identity-check",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-21/html/sor-dors118-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-21/html/sor-dors118-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-07-18",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-18/html/index-eng.html",
+          "status": "publisher-index-unavailable"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-07-18",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-18/html/index-fra.html",
+          "status": "publisher-index-unavailable"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2023-138",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2023-138",
+      "volumeYear": "2023",
+      "issueDate": "2023-07-05",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2023/2023-07-05/latest.json",
+      "lastGoodManifestSha256": "b615e50e701b7ff9f5fbaaaefdee367895e5be05c8198fdffddae18bfcf16dca",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-index-and-identity-check",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-07-05/html/sor-dors138-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-07-05/html/sor-dors138-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-04-20",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-20/html/index-eng.html",
+          "status": "publisher-index-unavailable"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-04-20",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-04-20/html/index-fra.html",
+          "status": "publisher-index-unavailable"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2023-156",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2023-156",
+      "volumeYear": "2023",
+      "issueDate": "2023-07-05",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2023/2023-07-05/latest.json",
+      "lastGoodManifestSha256": "b615e50e701b7ff9f5fbaaaefdee367895e5be05c8198fdffddae18bfcf16dca",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-07-05/html/sor-dors156-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-07-05/html/sor-dors156-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-12-24",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-12-24/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-12-24",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-12-24/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-12-24/html/reg2-eng.html"
+      },
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2023-203",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2023-203",
+      "volumeYear": "2023",
+      "issueDate": "2023-10-11",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2023/2023-10-11/latest.json",
+      "lastGoodManifestSha256": "2908a7040cbd9fec58a5d4158b943cfb6cacbb74aebf151de9b94fe4c8739b9d",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-10-11/html/sor-dors203-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-10-11/html/sor-dors203-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2023-05-20",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-05-20/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2023-05-20",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-05-20/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2023-206",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2023-206",
+      "volumeYear": "2023",
+      "issueDate": "2023-10-25",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2023/2023-10-25/latest.json",
+      "lastGoodManifestSha256": "56e7d90b77efa70cd3cbec267c9fce9b8435809dbf406b615dc18e4fd633ee9e",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-10-25/html/sor-dors206-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-10-25/html/sor-dors206-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-06-25",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-25/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-06-25",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-25/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2023-216",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2023-216",
+      "volumeYear": "2023",
+      "issueDate": "2023-10-25",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2023/2023-10-25/latest.json",
+      "lastGoodManifestSha256": "56e7d90b77efa70cd3cbec267c9fce9b8435809dbf406b615dc18e4fd633ee9e",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-10-25/html/sor-dors216-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-10-25/html/sor-dors216-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2023-08-05",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-08-05/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2023-08-05",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-08-05/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2023-269",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2023-269",
+      "volumeYear": "2023",
+      "issueDate": "2023-12-20",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2023/2023-12-20/latest.json",
+      "lastGoodManifestSha256": "9abf7379fe81b0439b862ad463ae0f0b261783e80f5962bac486c1e3dcefdee6",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-index-and-identity-check",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-12-20/html/sor-dors269-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-12-20/html/sor-dors269-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2023-02-24",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-02-24/html/index-eng.html",
+          "status": "publisher-index-unavailable"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2023-02-24",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-02-24/html/index-fra.html",
+          "status": "publisher-index-unavailable"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2023-276",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2023-276",
+      "volumeYear": "2024",
+      "issueDate": "2024-01-03",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024/2024-01-03/latest.json",
+      "lastGoodManifestSha256": "854ae783d6cfa7004fa6abd6de3027c6f5709b75ae61295cd55228d444e11b61",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/sor-dors276-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/sor-dors276-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2023-09-02",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-09-02/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2023-09-02",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-09-02/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-16",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-16",
+      "volumeYear": "2024",
+      "issueDate": "2024-02-14",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024/2024-02-14/latest.json",
+      "lastGoodManifestSha256": "3fb1e5869096726e74be89981a56f736ef001bceb4ff8103cb0b691c5620f6ab",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-14/html/sor-dors16-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-14/html/sor-dors16-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2023-06-10",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-10/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2023-06-10",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-10/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-20",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-20",
+      "volumeYear": "2024",
+      "issueDate": "2024-02-28",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024/2024-02-28/latest.json",
+      "lastGoodManifestSha256": "8b361e1668bbd28b3e67ee3a2429aa92fcd826cab55aebb35ff37eb903d92766",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-28/html/sor-dors20-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-28/html/sor-dors20-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2020-03-14",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2020/2020-03-14/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2020-03-14",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2020/2020-03-14/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-29",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-29",
+      "volumeYear": "2024",
+      "issueDate": "2024-02-28",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024/2024-02-28/latest.json",
+      "lastGoodManifestSha256": "8b361e1668bbd28b3e67ee3a2429aa92fcd826cab55aebb35ff37eb903d92766",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-index-and-identity-check",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-28/html/sor-dors29-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-28/html/sor-dors29-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2023-06-07",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-07/html/index-eng.html",
+          "status": "publisher-index-unavailable"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2023-06-07",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-07/html/index-fra.html",
+          "status": "publisher-index-unavailable"
+        },
+        {
+          "language": "en",
+          "citedDate": "2024-04-01",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-04-01/html/index-eng.html",
+          "status": "cited-date-is-not-before-registration"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2024-04-01",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-04-01/html/index-fra.html",
+          "status": "cited-date-is-not-before-registration"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Check both final editions’ direct April 8, 2023 Part I reg1 link and separate the coming-into-force date from the consultation date."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-41",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-41",
+      "volumeYear": "2024",
+      "issueDate": "2024-03-13",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024/2024-03-13/latest.json",
+      "lastGoodManifestSha256": "fe7c0d8239644651998523e6d9a7c111b223b02781173749df51b183a048ad1f",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-03-13/html/sor-dors41-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-03-13/html/sor-dors41-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-11-26",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-11-26/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-11-26",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-11-26/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-11-26/html/reg1-eng.html"
+      },
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the November 26, 2022 Part I reg1 French title and affected regulations against its enacted text."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-46",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-46",
+      "volumeYear": "2024",
+      "issueDate": "2024-04-10",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024/2024-04-10/latest.json",
+      "lastGoodManifestSha256": "d88d2ceb3724fe39b2d2e47b59de6ae91e3ebb490f320afa04e8e61b14b1cc62",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-04-10/html/sor-dors46-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-04-10/html/sor-dors46-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2023-09-02",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-09-02/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2023-09-02",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-09-02/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-94",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-94",
+      "volumeYear": "2024",
+      "issueDate": "2024-06-05",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024/2024-06-05/latest.json",
+      "lastGoodManifestSha256": "95623c41aa6c4353cf03dbc337d639febcd613c25ebda06fc3ab41ff0bd3d6e5",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-05/html/sor-dors94-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-05/html/sor-dors94-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2023-12-30",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-12-30/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2023-12-30",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-12-30/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-109",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-109",
+      "volumeYear": "2024",
+      "issueDate": "2024-06-19",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024/2024-06-19/latest.json",
+      "lastGoodManifestSha256": "4852b9cfc611166b491951dbc238672de458fbb4b0bd626e84bd40b62c2e88e9",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors109-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors109-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-12-24",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-12-24/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-12-24",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-12-24/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Check the December 24, 2022 Part I reg1 links in both final editions and compare the French proposal wording."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-121",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-121",
+      "volumeYear": "2024",
+      "issueDate": "2024-06-19",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024/2024-06-19/latest.json",
+      "lastGoodManifestSha256": "4852b9cfc611166b491951dbc238672de458fbb4b0bd626e84bd40b62c2e88e9",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors121-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors121-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-05-07",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-05-07/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-05-07",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-05-07/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-132",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-132",
+      "volumeYear": "2024",
+      "issueDate": "2024-07-03",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024/2024-07-03/latest.json",
+      "lastGoodManifestSha256": "a631d3ea3df59512d2dea12d917590a1145d308685b3f9007fe5aa35559f7318",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-index-and-identity-check",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors132-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors132-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2021-10-15",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-10-15/html/index-eng.html",
+          "status": "publisher-index-unavailable"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2021-10-15",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2021/2021-10-15/html/index-fra.html",
+          "status": "publisher-index-unavailable"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Check the June 12, 2021 Part I reg1 links and trace the renamed Feeds Regulations from the draft consultation."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-133",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-133",
+      "volumeYear": "2024",
+      "issueDate": "2024-07-03",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024/2024-07-03/latest.json",
+      "lastGoodManifestSha256": "a631d3ea3df59512d2dea12d917590a1145d308685b3f9007fe5aa35559f7318",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors133-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors133-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-06-25",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-25/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-06-25",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-25/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-25/html/reg1-eng.html"
+      },
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Check the June 25, 2022 Part I reg1 links and verify the renamed French title in the draft body."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-150",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-150",
+      "volumeYear": "2024",
+      "issueDate": "2024-07-03",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024/2024-07-03/latest.json",
+      "lastGoodManifestSha256": "a631d3ea3df59512d2dea12d917590a1145d308685b3f9007fe5aa35559f7318",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-index-and-identity-check",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors150-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors150-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2023-06-05",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-05/html/index-eng.html",
+          "status": "publisher-index-unavailable"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2023-06-05",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-06-05/html/index-fra.html",
+          "status": "publisher-index-unavailable"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-152",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-152",
+      "volumeYear": "2024",
+      "issueDate": "2024-07-03",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024/2024-07-03/latest.json",
+      "lastGoodManifestSha256": "a631d3ea3df59512d2dea12d917590a1145d308685b3f9007fe5aa35559f7318",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors152-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors152-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-07-02",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-02/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-07-02",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-02/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-02/html/reg3-eng.html"
+      },
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-239",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-239",
+      "volumeYear": "2024",
+      "issueDate": "2024-12-18",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2024/2024-12-18/latest.json",
+      "lastGoodManifestSha256": "1469a55006e04fe848a6cc47a1ff51eab368e493a6fa77af7ce30c6d3603b33c",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors239-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors239-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-07-02",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-02/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-07-02",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-02/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-02/html/reg2-eng.html"
+      },
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-266",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-266",
+      "volumeYear": "2025",
+      "issueDate": "2025-01-01",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2025/2025-01-01/latest.json",
+      "lastGoodManifestSha256": "1f8c2bb8d97eef67262f440c9de0edc65935543752e0dca5db1279f8bf5fe0d2",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/sor-dors266-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/sor-dors266-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2024-07-06",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-07-06/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2024-07-06",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-07-06/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2024-270",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2024-270",
+      "volumeYear": "2025",
+      "issueDate": "2025-01-01",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2025/2025-01-01/latest.json",
+      "lastGoodManifestSha256": "1f8c2bb8d97eef67262f440c9de0edc65935543752e0dca5db1279f8bf5fe0d2",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/sor-dors270-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/sor-dors270-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2023-12-16",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-12-16/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2023-12-16",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-12-16/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2025-37",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2025-37",
+      "volumeYear": "2025",
+      "issueDate": "2025-03-12",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2025/2025-03-12/latest.json",
+      "lastGoodManifestSha256": "ee8d6fdb22b1aef03df3c44fe17b6889ce67ba1c331223bbcf2de8c38fa68e16",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors37-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors37-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2023-12-16",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-12-16/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2023-12-16",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-12-16/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2025-76",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2025-76",
+      "volumeYear": "2025",
+      "issueDate": "2025-03-26",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2025/2025-03-26/latest.json",
+      "lastGoodManifestSha256": "f4dd0a66b6118799bd8383183b513f66929d4e1229dbfd2fe2fa1961d836b2bd",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-index-and-identity-check",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors76-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors76-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2024-12-09",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-12-09/html/index-eng.html",
+          "status": "publisher-index-unavailable"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2024-12-09",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-12-09/html/index-fra.html",
+          "status": "publisher-index-unavailable"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2025-116",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2025-116",
+      "volumeYear": "2025",
+      "issueDate": "2025-04-09",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2025/2025-04-09/latest.json",
+      "lastGoodManifestSha256": "9dd42a6a86edd89fbdf9d00d97ef33600ae6b9c74cee82e083d9620dd1c991b4",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-04-09/html/sor-dors116-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-04-09/html/sor-dors116-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2022-11-26",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-11-26/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2022-11-26",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2022/2022-11-26/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    },
+    {
+      "id": "REG-08-PROPOSAL-SOR-2025-167",
+      "pipelineId": "REG-08",
+      "priority": "P1",
+      "registrationId": "SOR/2025-167",
+      "volumeYear": "2025",
+      "issueDate": "2025-09-10",
+      "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025/2025/2025-09-10/latest.json",
+      "lastGoodManifestSha256": "fe2c0d7433aa8ef348ea396dfed1e1fbb4a38efca4cbbb7cdb30f3ff0f867339",
+      "condition": "No qualifying bilingual Part I pair at the checked scope.",
+      "classification": "publisher-citation-or-proposal-identity",
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-09-10/html/sor-dors167-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-09-10/html/sor-dors167-fra.html"
+      },
+      "partOneChecks": [
+        {
+          "language": "en",
+          "citedDate": "2024-06-08",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-08/html/index-eng.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        },
+        {
+          "language": "fr",
+          "citedDate": "2024-06-08",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-08/html/index-fra.html",
+          "status": "archived-index-without-qualified-bilingual-pair"
+        }
+      ],
+      "verifiedProposalCitations": {},
+      "feedImpact": "The final regulation is available in both languages with its cited date evidence. A typed proposal relationship is unverified.",
+      "nextAction": "Compare the exact cited issues, Part I article and dated final consultation wording. Use the annual publisher calendar or the official archived issue PDF where an index route is unavailable."
+    }
+  ],
+  "verification": {
+    "affectedIssuesWithRecoveredLinks": 29,
+    "restoreNetworkRequests": 0,
+    "volume156RepeatReplayIdentical": true,
+    "retainedLastGoodControl": {
+      "control": "Publisher-unavailable body at a previously verified French Part I index",
+      "indexUrl": "https://gazette.gc.ca/rp-pr/p1/2020/2020-12-19/html/index-fra.html",
+      "rejectedRegistration": "SOR/2022-272",
+      "lastGoodUnchanged": true,
+      "replaySha256": "de6c10e412f52376819fb1e58714b33194734df70287c385b8302daaa066cdd3",
+      "archiveSourceObjectsReplayed": 57
+    },
+    "restoreCommands": [
+      "python3 -B scripts/gazette-regulatory-lifecycle.py --verify-year <restored-year> --catalogue-issue <restored-year>/<first-issue>/latest.json",
+      "python3 -B scripts/gazette-regulatory-lifecycle.py --verify-archive <restored-statutory>/latest.json"
+    ],
+    "pythonTestsPassed": 676
+  },
+  "lastVerifiedHostedLifecyclePublication": null,
+  "current2026Comparison": {
+    "scope": "Existing Volume 160 local archive through 2026-11-18",
+    "scopeReceipt": "gazette-regulatory-lifecycle-2026-part-two-replay.json",
+    "scopeManifestCount": 23,
+    "proposalStatuses": {
+      "no-supported-prepublication-reference": 202,
+      "verified-bilingual-proposal": 27,
+      "exemption-discussed": 5
+    },
+    "explicitUnresolvedProposalLinks": 0
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "pipelineId": "FIN-12",
+  "observedAt": "2026-11-29T05:04:14.286917+00:00",
+  "scope": "Direct NRCan access checks for the Green Jobs departmental plans, service reports and programme pages.",
+  "results": {
+    "nrcan-plan-en": {
+      "requestedUrl": "https://natural-resources.canada.ca/corporate/planning-reporting/departmental-plan/nrcan-2026-27-departmental-plan/details-transfer-payment-programs-under-5-million",
+      "curlExit": 0,
+      "httpStatus": 202,
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 0,
+      "effectiveUrl": "https://natural-resources.canada.ca/corporate/planning-reporting/departmental-plan/nrcan-2026-27-departmental-plan/details-transfer-payment-programs-under-5-million",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observedAt": "2026-11-29T05:04:14.126042+00:00"
+    },
+    "nrcan-plan-fr": {
+      "requestedUrl": "https://ressources-naturelles.canada.ca/organisation/planification-rapports/plan-ministeriel/rncan-2026-2027-plan-ministeriel/renseignements-programmes-paiements-transferts-dont-total-depenses-prevues-moins-5-millions-dollars",
+      "curlExit": 0,
+      "httpStatus": 202,
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 0,
+      "effectiveUrl": "https://ressources-naturelles.canada.ca/organisation/planification-rapports/plan-ministeriel/rncan-2026-2027-plan-ministeriel/renseignements-programmes-paiements-transferts-dont-total-depenses-prevues-moins-5-millions-dollars",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observedAt": "2026-11-29T05:04:14.136356+00:00"
+    },
+    "nrcan-std-en": {
+      "requestedUrl": "https://natural-resources.canada.ca/corporate/transparency/natural-resources-canada-s-service-standards-transfer-payment-programs",
+      "curlExit": 0,
+      "httpStatus": 202,
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 0,
+      "effectiveUrl": "https://natural-resources.canada.ca/corporate/transparency/natural-resources-canada-s-service-standards-transfer-payment-programs",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observedAt": "2026-11-29T05:04:14.127445+00:00"
+    },
+    "nrcan-std-fr": {
+      "requestedUrl": "https://ressources-naturelles.canada.ca/organisation/transparence/normes-service-programmes-paiement-transfert-propre-ministere-ressources-naturelles-canada",
+      "curlExit": 0,
+      "httpStatus": 202,
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 0,
+      "effectiveUrl": "https://ressources-naturelles.canada.ca/organisation/transparence/normes-service-programmes-paiement-transfert-propre-ministere-ressources-naturelles-canada",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observedAt": "2026-11-29T05:04:14.125972+00:00"
+    },
+    "nrcan-app-en": {
+      "requestedUrl": "https://natural-resources.canada.ca/funding-partnerships/science-technology-internship-program-stip-green-jobs",
+      "curlExit": 0,
+      "httpStatus": 202,
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 0,
+      "effectiveUrl": "https://natural-resources.canada.ca/funding-partnerships/science-technology-internship-program-stip-green-jobs",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observedAt": "2026-11-29T05:04:14.126029+00:00"
+    },
+    "nrcan-app-fr": {
+      "requestedUrl": "https://ressources-naturelles.canada.ca/financement-partenariats/programme-stages-sciences-technologie-psst-emplois-verts",
+      "curlExit": 0,
+      "httpStatus": 202,
+      "contentType": "text/html; charset=UTF-8",
+      "bytes": 0,
+      "effectiveUrl": "https://ressources-naturelles.canada.ca/financement-partenariats/programme-stages-sciences-technologie-psst-emplois-verts",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "observedAt": "2026-11-29T05:04:14.286917+00:00"
+    }
+  },
+  "observedFailure": "HTTP 202 with an empty body returned at all six official URLs.",
+  "latestQualifiedBaseline": {
+    "evidence": "transfer-payment-source-followup.json",
+    "serviceId": "SRV02915",
+    "programId": "BTO08",
+    "knownStandardIDs": [
+      "STAN00005393",
+      "STAN00005394",
+      "STAN00005395"
+    ]
+  },
+  "lastVerifiedHostedPublicationForJoin": null,
+  "nextVerification": "Acquire both programme terms and service reports using a supported publisher representation that returns the source content. Compare the departmental plan’s effective classification and the benchmark periods to service SRV02915 without conflating it with Canada Summer Jobs."
+}

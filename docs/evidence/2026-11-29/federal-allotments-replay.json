@@ -1,0 +1,113 @@
+{
+  "collection": "federal-allotments",
+  "manifestSha256": "429a2b8755648c0781bd972dd75c83cb0e73e4738d422bf87ab82231d7a0f11a",
+  "coverage": {
+    "complete": true,
+    "scope": "2025–26 frozen allotments, 2026–27 central allocations and 2026 Treasury Board portfolio",
+    "languages": {
+      "en": {
+        "frozenVoteRows": 76,
+        "centralVoteRows": 125,
+        "yearEndPortfolioAmountRows": 39
+      },
+      "fr": {
+        "frozenVoteRows": 76,
+        "centralVoteRows": 125,
+        "yearEndPortfolioAmountRows": 39
+      }
+    }
+  },
+  "sourcesVerified": 10,
+  "pipelineId": "FIN-20",
+  "observedAt": "2026-11-29T05:00:52.822354+00:00",
+  "verifiedAt": "2026-11-29T05:01:18.791929+00:00",
+  "environment": "live official HTML and CSV acquisition and independent local archive restore",
+  "archive": "data/corpus/federal-allotments/2026-11-29/latest.json",
+  "normalOperatorVerified": true,
+  "repeatReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "originals": [
+    {
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/supplementary-estimates/supplementary-estimates-c-2025-26/frozen-allotments-voted-authorities.html",
+      "sha256": "d43b0ff09066c4c04be270026bced93adf11864eb36d95b08d70a4d7af0fa165",
+      "bytes": 117658
+    },
+    {
+      "url": "https://www.canada.ca/content/dam/tbs-sct/documents/planned-government-spending/supplementary-estimates/frozen-allotments-supplementary-estimates-c-2025-26.csv",
+      "sha256": "ea4efebf20e84bbd119557d27460062fd82f89942adb615418e6a4a350f050ee",
+      "bytes": 21806
+    },
+    {
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/supplementary-estimates/supplementary-estimates-b-2026-27/allocations-central-votes.html",
+      "sha256": "c599acdd6931c62ffc0ecbdc9d1ae2d30212c2aa69717bdfb1856dcc63900785",
+      "bytes": 91002
+    },
+    {
+      "url": "https://www.canada.ca/content/dam/tbs-sct/documents/planned-government-spending/supplementary-estimates/allocations-central-votes-supplementary-estimates-b-2026-27.csv",
+      "sha256": "31ed338082cfe6d1c8283a10eb1b282aedd644aac30e84f66869f9cd5393ffbc",
+      "bytes": 13284
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol2/sct-tbs/dba-bda-eng.html",
+      "sha256": "34c75b3d86e147fb3f113fb5c9aac596d63474f81cf5a584bc1f2765941084c7",
+      "bytes": 45928
+    },
+    {
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/depenses-prevues/budgets-supplementaires/budget-supplementaire-depenses-c-2025-2026/affectations-bloquees-autorisations-votees.html",
+      "sha256": "1a231a7eea1422ffb6cc1fddc2bc5bab93b90d0d4992b4c3c836dd6bd1f78ec4",
+      "bytes": 117734
+    },
+    {
+      "url": "https://www.canada.ca/content/dam/tbs-sct/documents/planned-government-spending/supplementary-estimates/affectations-bloques-budget-supplementaire-depenses-c-2025-2026.csv",
+      "sha256": "496f995dc99009b149a5569e70b2169e29040f2f072a071458c0a366d5793fed",
+      "bytes": 24641
+    },
+    {
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/depenses-prevues/budgets-supplementaires/budget-supplementaire-depenses-b-2026-2027/affectations-credits-centraux.html",
+      "sha256": "5b5190ca6cde62a347b5a5af52731940ee87055a729c7cc076568a3e04989361",
+      "bytes": 95515
+    },
+    {
+      "url": "https://www.canada.ca/content/dam/tbs-sct/documents/planned-government-spending/supplementary-estimates/affectations-credits-centraux-budget-supplementaire-depenses-b-2026-2027.csv",
+      "sha256": "3300a9f8ba7bb86dd904106633e7d2b3f860fe5b145b365aec6e129ae3034683",
+      "bytes": 15112
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol2/sct-tbs/dba-bda-fra.html",
+      "sha256": "680d0780be53348d2e76821efc778510ce49cfb5161add7713fcd4efa4f5f26a",
+      "bytes": 47625
+    }
+  ],
+  "frozenAnnexAsOf": "2026-02-05",
+  "frozenTotals": {
+    "reprofileCad": 5893960867,
+    "transferOrReallocationCad": 9881405,
+    "reductionCad": 245967972,
+    "otherCad": 1229351455,
+    "totalCad": 7379161699
+  },
+  "centralVoteTotals": {
+    "5": 35700003,
+    "10": 0,
+    "15": 4530986,
+    "25": 1801917998,
+    "30": 0,
+    "35": 750000000,
+    "50": 0
+  },
+  "centralVoteTotalCad": 2592148987,
+  "accountsScope": "2026 Public Accounts Volume II Treasury Board portfolio, specific allotment and expense lines",
+  "lastVerifiedHostedPublication": null,
+  "lastGoodControl": {
+    "changedSource": "https://www.canada.ca/content/dam/tbs-sct/documents/planned-government-spending/supplementary-estimates/affectations-bloques-budget-supplementaire-depenses-c-2025-2026.csv",
+    "observedError": "Frozen allotment HTML and CSV amounts differ: fr",
+    "preservedAndReplayed": true,
+    "priorManifestSha256": "429a2b8755648c0781bd972dd75c83cb0e73e4738d422bf87ab82231d7a0f11a"
+  },
+  "initialLocalTransportFailure": {
+    "source": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol2/sct-tbs/dba-bda-eng.html",
+    "error": "Python certificate validation could not find the local issuer chain.",
+    "recovery": "The normal collector uses the system curl trust store with TLS certificate validation enabled."
+  },
+  "remaining": "Other portfolios and previous annexes, statutory authority joins, documented public cash-release coverage, native cadence and D-08 serving."
+}

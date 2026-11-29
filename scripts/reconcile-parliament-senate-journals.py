@@ -172,16 +172,44 @@ def reconcile(journal_payload, vote_payload, cutoff="2026-06-18", positive_contr
             "postCutoff": post_cutoff, "unresolvedDifferences": unresolved}
 
 
+def unique_citations(journal_payload, vote_payload, cutoff):
+    journal_events, _ = journal_rollcalls(journal_payload)
+    vote_events = vote_index_events(vote_payload)
+    urls = {(record["language"], record["key"]): record["url"] for record in vote_payload["records"]}
+    fields = ("yeas", "nays", "abstentions")
+    citations = []
+    for (language, day), votes in sorted(vote_events.items()):
+        if day > cutoff:
+            continue
+        blocks = journal_events.get((language, day), [])
+        for vote in votes:
+            tallies = {field: vote[field] for field in fields}
+            if sum(all(other[field] == tallies[field] for field in fields) for other in votes) != 1:
+                continue
+            found = [block for block in blocks if all(block[field] == tallies[field] for field in fields)]
+            if len(found) != 1:
+                continue
+            block = found[0]
+            citations.append({"id": vote["key"], "language": language, "date": day, "tallies": tallies,
+                              "journalIssue": block["issue"], "rollCallOrdinal": block["sourceVoteBlockOrdinal"],
+                              "journalUrl": block["citation"], "voteUrl": urls[language, vote["key"]]})
+    return citations
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--journals", required=True, help="senate-journals.json")
     parser.add_argument("--votes", required=True, help="senate-votes.json")
     parser.add_argument("--cutoff", default="2026-06-18", help="inclusive last vote date to reconcile")
     parser.add_argument("--positive-control", default="2026-06-18", help="known date that must match in both sources")
+    parser.add_argument("--emit-citations", action="store_true", help="include unambiguous date and tally joins")
     args = parser.parse_args(argv)
     try:
-        result = reconcile(json.loads(Path(args.journals).read_text()), json.loads(Path(args.votes).read_text()),
-                           args.cutoff, args.positive_control)
+        journals = json.loads(Path(args.journals).read_text())
+        votes = json.loads(Path(args.votes).read_text())
+        result = reconcile(journals, votes, args.cutoff, args.positive_control)
+        if args.emit_citations:
+            result["uniqueLocalizedMatches"] = unique_citations(journals, votes, result["cutoff"])
     except Exception as exc:
         parser.error(str(exc))
     print(json.dumps(result, ensure_ascii=False, indent=2))

@@ -23,6 +23,7 @@ PREFIX = 'weekly/institution-coverage'
 ARCHIVE = 'http://objects.coverage.internal/'
 LIMIT = 16 * 1024 ** 2
 EXPECTED_EXTRACTOR = 'pdftotext version 26.01.0'
+RETRY_SOURCES = ('federal-procurement', 'federal-regulatory-plans', 'departmental-report-editions')
 
 # The commands are the same producers used by the Mac runner. Tests of the
 # local serving Worker are separate from the acquisition contract here.
@@ -221,7 +222,12 @@ def run_coverage(request):
         catalogue = prepare_bulk_inputs(ROOT, object_read, request['discovery'])
         print(json.dumps({'instanceId': instance, 'catalogue': catalogue}), flush=True)
     producers = PRODUCERS if mode == 'refresh' else tuple(step for step in PRODUCERS if step[0] == retry_source)
+    issuer_replay = (ROOT / 'data/corpus/departmental-report-editions/scoped-replays' / instance
+                     if retry_source == 'departmental-report-editions' else None)
     for name, commands, timeout in producers:
+        if issuer_replay is not None:
+            # Keep the pinned inventory and its downstream HTML receipts together.
+            commands = tuple((*command[:2], '--root', str(issuer_replay), *command[2:]) for command in commands)
         Handler.progress('acquire', name, len(attempts))
         print(json.dumps({'instanceId': instance, 'source': name, 'event': 'started'}), flush=True)
         started = time.monotonic()
@@ -248,6 +254,23 @@ def run_coverage(request):
         raise ValueError(f'Coverage reducer exited with status {code} on {Handler.extractor}.\n{log_tail(SCRATCH / "coverage.log", 2950)}')
     report = report_path.read_bytes()
     payload = json.loads(report)
+    if issuer_replay is not None:
+        pointer = json.loads((issuer_replay / 'latest-attempt.json').read_bytes())
+        if not re.fullmatch('[a-f0-9]{32}', pointer['runId']):
+            raise ValueError('Issuer replay receipt contains an invalid generation ID.')
+        generation = issuer_replay / 'generations' / f"{pointer['runId']}.json"
+        if generation.relative_to(issuer_replay).as_posix() != pointer['reportPath']:
+            raise ValueError('Issuer replay receipt does not identify its generation.')
+        raw = generation.read_bytes()
+        if sha(raw) != pointer['reportSha256'] or len(raw) != pointer['reportBytes']:
+            raise ValueError('Issuer replay generation differs from its receipt.')
+        result = json.loads(raw)
+        payload['scopedIssuerReplay'] = {
+            'path': generation.relative_to(ROOT).as_posix(), 'sha256': pointer['reportSha256'],
+            'bytes': pointer['reportBytes'], 'runId': result['runId'], 'status': result['status'],
+            'summary': result['summary'],
+        }
+        report = canonical(payload)
     report_ref = put_object(f'{PREFIX}/reports/{sha(report)}.json', report)
     state = request['state']
     if mode == 'refresh' or retry_source:
@@ -307,7 +330,8 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length))
             if not re.fullmatch(r'institution-coverage-[1-9][0-9]{0,15}', body['instanceId']) or body['mode'] not in ('replay', 'refresh'):
                 raise ValueError('Invalid coverage request identity.')
-            if body.get('retrySource') not in (None, 'federal-regulatory-plans') or (body.get('retrySource') and body['mode'] != 'replay'):
+            retry_source = body.get('retrySource')
+            if retry_source is not None and (retry_source not in RETRY_SOURCES or body['mode'] != 'replay'):
                 raise ValueError('Invalid coverage source retry.')
         except (KeyError, TypeError, ValueError):
             return self.response(400, {'status': 'invalid-request'})

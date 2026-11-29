@@ -2,6 +2,7 @@
 
 import importlib.util
 from pathlib import Path
+import tempfile
 import unittest
 import sys
 
@@ -42,6 +43,20 @@ class ParliamentVotesTests(unittest.TestCase):
         self.assertEqual(votes.parse_listing(listing, "en", 45, 1), {1, 2})
         with self.assertRaisesRegex(ValueError, "contains no"):
             votes.parse_listing(b"<html>no links</html>", "en", 45, 1)
+
+    def test_historical_session_requests_filtered_sources_and_replays(self):
+        sources = {
+            "https://www.ourcommons.ca/Members/en/votes/xml?s=44-1": EN.replace(b">45<", b">44<"),
+            "https://www.ourcommons.ca/deputes/fr/votes/xml?s=44-1": FR.replace(b">45<", b">44<"),
+            "https://www.ourcommons.ca/Members/en/votes?s=44-1": b'<a href="/Members/en/votes/44/1/1">No. 1</a>',
+            "https://www.ourcommons.ca/deputes/fr/votes?s=44-1": b'<a href="/deputes/fr/votes/44/1/1">No. 1</a>',
+        }
+        with tempfile.TemporaryDirectory() as root:
+            output = Path(root) / "latest.json"
+            votes.archive_inventory(output, "44-1", votes.collect, sources.__getitem__)
+            replay = votes.verify_archive(output)
+        self.assertEqual(replay["coverage"]["divisionsByLanguage"], {"en": 1, "fr": 1})
+        self.assertEqual(replay["sourcesVerified"], 4)
 
     def test_rejects_empty_invalid_and_out_of_session_downloads(self):
         with self.assertRaises(ValueError):

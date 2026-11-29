@@ -49,16 +49,16 @@ const definition = (id: string, name: string, question: string, openapi: string)
 
 interface DiscoveryContext { env: Env; accessReady: boolean }
 
-export async function discoveryContext(env: Env): Promise<DiscoveryContext> {
+export async function discoveryContext(env: Env): Promise<DiscoveryContext & { authReady: boolean }> {
   const db = env.AUTH_DB ?? env.CIVIC_DB;
-  if (!db || !env.API_KEY_USAGE) return { env, accessReady: false };
+  if (!db) return { env, authReady: false, accessReady: false };
   try {
     // Check the retrieval schema without reading or touching any workspace key or usage record.
     const result = await db.prepare(`SELECT 1 FROM workspace_api_key k JOIN civic_workspace_billing b USING (workspace_id)
       WHERE k.status='active' AND b.enabled=1 LIMIT 0`).all();
-    return { env, accessReady: result.success };
+    return { env, authReady: result.success, accessReady: result.success && Boolean(env.API_KEY_USAGE) };
   } catch {
-    return { env, accessReady: false };
+    return { env, authReady: false, accessReady: false };
   }
 }
 

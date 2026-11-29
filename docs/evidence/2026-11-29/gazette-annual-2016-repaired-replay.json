@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "LAW-05",
+  "recordedAt": "2026-11-29T14:09:12.819616+00:00",
+  "year": 2016,
+  "scope": "Official 2016 Gazette Parts I and II regular and separately numbered extra metadata through December 31 in both languages.",
+  "acquisition": {
+    "receipt": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gazette-part-two-history/20261129/annual-operator-2016/repaired/receipts/2016-through-2016-12-31/2016-through-2016-12-31-2026-11-29T14-03-15-341Z-5497d14b-bbcb-4d61-ac01-a3bf1832f9ee.json",
+    "counts": {
+      "discoveredIssues": 79,
+      "verifiedIssues": 79,
+      "unavailableIssues": 0,
+      "discoveredExtras": 4,
+      "verifiedExtras": 4,
+      "unavailableExtras": 0,
+      "unsupportedRegularRows": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 3584895
+    },
+    "publisherRequestsAfterRepair": [
+      "https://gazette.gc.ca/rp-pr/p1/2016/2016-09-10/html/index-eng.html",
+      "https://gazette.gc.ca/rp-pr/p1/2016/2016-09-10/html/index-fra.html"
+    ],
+    "precedingReceipt": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gazette-part-two-history/20261129/annual-operator-2016/operated/receipts/2016-through-2016-12-31/2016-through-2016-12-31-2026-11-29T13-58-16-228Z-9481d925-6af8-4ea8-a651-576440638413.json"
+  },
+  "repairs": [
+    "French Part I listing dates are checked against each exact official issue path and its weekday. The September 10 French row transposes the month and day.",
+    "The June 4 English and December 31 French Part I mastheads are printed in the opposite language. The official same-language title and description and the issued date corroborate the version."
+  ],
+  "metadataRecordsByLanguage": {
+    "en": 1525,
+    "fr": 1530
+  },
+  "independentReplay": {
+    "archive": "/private/tmp/civicsignal-gazette-2016-restore.E9fKS6/publisher",
+    "database": "/private/tmp/civicsignal-gazette-2016-restore.E9fKS6/restored.sqlite",
+    "acquisitionRun": "2016-through-2016-12-31-2026-11-29T14-03-15-341Z-5497d14b-bbcb-4d61-ac01-a3bf1832f9ee",
+    "restoredReceipt": "/private/tmp/civicsignal-gazette-2016-restore.E9fKS6/replayed/receipts/2016-through-2016-12-31/2016-through-2016-12-31-2026-11-29T14-03-51-605Z-12dd164e-90cb-4a6f-a62a-e1c9f7f6acbb.json",
+    "catchupReceipt": "/private/tmp/civicsignal-gazette-2016-restore.E9fKS6/replayed/catchups/2016-through-2016-12-31/catchup-2016-through-2016-12-31-2026-11-29T14-03-51-912Z-2f9242b4-f054-40e4-a26d-8b8205b9d624.json",
+    "outageReceipt": "/private/tmp/civicsignal-gazette-2016-restore.E9fKS6/outage/receipts/2016-through-2016-12-31/2016-through-2016-12-31-2026-11-29T14-03-52-055Z-8636765d-0cfd-47e8-8eff-1a5ca8e034e4.json",
+    "archiveSourceReferences": 170,
+    "publisherRequestsDuringReplay": 0,
+    "restore": {
+      "discoveredIssues": 79,
+      "verifiedIssues": 79,
+      "unavailableIssues": 0,
+      "discoveredExtras": 4,
+      "verifiedExtras": 4,
+      "unavailableExtras": 0,
+      "unsupportedRegularRows": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 3584895
+    },
+    "catchup": {
+      "discoveredIssues": 79,
+      "newlyVerifiedIssues": 0,
+      "archiveVerifiedPairs": 79,
+      "unavailableIssues": 0,
+      "corruptArchivePairs": 0,
+      "unsupportedRegularRows": 0,
+      "discoveredExtras": 4,
+      "newlyVerifiedExtras": 0,
+      "archiveVerifiedExtras": 4,
+      "unavailableExtras": 0,
+      "corruptArchiveExtras": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 153276
+    },
+    "outage": {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2016/2016-09-10/html/index-fra.html",
+      "status": 503,
+      "counts": {
+        "discoveredIssues": 79,
+        "verifiedIssues": 78,
+        "unavailableIssues": 1,
+        "discoveredExtras": 4,
+        "verifiedExtras": 4,
+        "unavailableExtras": 0,
+        "unsupportedRegularRows": 0,
+        "unsupportedExtraRows": 0,
+        "archivedSourceBytes": 3566280
+      }
+    },
+    "unchangedFeedHead": 3055,
+    "recovered": [
+      {
+        "issue_date": "2016-06-04",
+        "language": "en",
+        "records": 19
+      },
+      {
+        "issue_date": "2016-06-04",
+        "language": "fr",
+        "records": 19
+      },
+      {
+        "issue_date": "2016-09-10",
+        "language": "en",
+        "records": 18
+      },
+      {
+        "issue_date": "2016-09-10",
+        "language": "fr",
+        "records": 18
+      },
+      {
+        "issue_date": "2016-12-31",
+        "language": "en",
+        "records": 22
+      },
+      {
+        "issue_date": "2016-12-31",
+        "language": "fr",
+        "records": 24
+      }
+    ],
+    "recordsByScope": {
+      "gazette_records": [
+        {
+          "part": "I",
+          "language": "en",
+          "records": 1136
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "records": 1142
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "records": 385
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "records": 384
+        }
+      ],
+      "gazette_extra_records": [
+        {
+          "part": "I",
+          "language": "en",
+          "records": 3
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "records": 3
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "records": 1
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "records": 1
+        }
+      ]
+    }
+  },
+  "localAuthenticatedServing": {
+    "command": "bun run test test/endpoints.test.ts -t 'serves a cited record from each verified annual Gazette edition|serves separately numbered bilingual extras'",
+    "passed": 2,
+    "scope": "Exact lookup for a record in each verified regular language edition and search and exact lookup for numbered extras."
+  },
+  "additionalIssueLevelSupplementReferences": {
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-02-20/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-02-20/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-02-20/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-02-20/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-04-23/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-04-23/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-04-23/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-04-23/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-05-28/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-05-28/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-05-28/html/sup2-eng.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-05-28/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-05-28/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-05-28/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-05-28/html/sup2-fra.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-05-28/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-04/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-04/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-04/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-04/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-11/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-11/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-11/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-11/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-18/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-18/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-18/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-18/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-25/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-25/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-25/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-06-25/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-12-10/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-12-10/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-12-10/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-12-10/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-12-17/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-12-17/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2016/2016-12-17/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2016/2016-12-17/html/index-fra.html"
+  },
+  "nextScopes": [
+    "Twenty issue-level Part I supplement URLs form ten bilateral pairs. Verify their originals and a separate searchable supplement contract.",
+    "2015 and earlier volumes, exempt instruments and D-08-reviewed historical serving remain open."
+  ]
+}

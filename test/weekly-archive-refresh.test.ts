@@ -41,9 +41,14 @@ it('preserves the archive head when a completed report names a different workspa
   const destroy = vi.fn(async () => {});
   const runtime = {
     destroy,
-    async fetch(url: string) {
-      return url.endsWith('/start') ? new Response(null, { status: 202 }) :
-        Response.json({ status: 'complete', instanceId: 'library-2', report, state: actual });
+    async fetch(url: string, init?: RequestInit) {
+      if (url.endsWith('/start')) {
+        const request = new Request(url, init);
+        expect(request.headers.get('Content-Type')).toBe('application/json');
+        expect(await request.json()).toEqual({ instanceId: 'library-2', scheduledTime: 2, inputState: previous });
+        return new Response(null, { status: 202 });
+      }
+      return Response.json({ status: 'complete', instanceId: 'library-2', report, state: actual });
     },
   };
   await expect(runArchiveRefresh(step as unknown as WorkflowStep, bucket as unknown as R2Bucket, runtime, { scheduledTime: 2 }, {

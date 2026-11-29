@@ -1,0 +1,484 @@
+{
+  "pipelineId": "DAT-03",
+  "scope": "NRC repository metadata dated January 1 through November 28, 2026.",
+  "verifiedAt": "2026-11-29T03:56:36.789341+00:00",
+  "window": {
+    "from": "2026-01-01",
+    "until": "2026-11-28"
+  },
+  "repository": {
+    "baseUrl": "https://oai-pmh.nrc-cnrc.gc.ca/ctrl",
+    "deletedRecord": "no",
+    "earliestDatestamp": "1930-01-02T00:00:00Z"
+  },
+  "officialCatalogue": "https://open.canada.ca/data/en/dataset/21e9e429-951e-47c8-a0f3-49ba2b2ef66b",
+  "independentRestoreWindows": [
+    {
+      "month": "2026-01",
+      "archive": "data/corpus/nrc-publication-metadata/20261129-backfill/2026-01/latest.json",
+      "observedAt": "2026-11-29T03:53:09.217234+00:00",
+      "window": {
+        "from": "2026-01-01",
+        "until": "2026-01-31"
+      },
+      "replay": {
+        "collection": "nrc-publication-metadata",
+        "manifestSha256": "4c08aad122aaf1317869f05a27e89a83924afe73c82d1ec03f0f6e389b554bed",
+        "coverage": {
+          "complete": true,
+          "reportedRecords": 9,
+          "archivedRecords": 9,
+          "pageSizes": [
+            9
+          ],
+          "publicationLanguages": {
+            "eng": 9
+          },
+          "citationInterfaces": {
+            "en": 9,
+            "fr": 9
+          },
+          "deletionMarkers": 0
+        },
+        "sourcesVerified": 2
+      }
+    },
+    {
+      "month": "2026-02",
+      "archive": "data/corpus/nrc-publication-metadata/20261129-backfill/2026-02/latest.json",
+      "observedAt": "2026-11-29T03:53:06.612159+00:00",
+      "window": {
+        "from": "2026-02-01",
+        "until": "2026-02-28"
+      },
+      "replay": {
+        "collection": "nrc-publication-metadata",
+        "manifestSha256": "28fddd9581af9178b709c336e1fd8627a452c9c27c24ef3bb0067eefa45ad13e",
+        "coverage": {
+          "complete": true,
+          "reportedRecords": 312,
+          "archivedRecords": 312,
+          "pageSizes": [
+            100,
+            100,
+            100,
+            12
+          ],
+          "publicationLanguages": {
+            "deu": 6,
+            "eng": 87,
+            "unspecified": 219
+          },
+          "citationInterfaces": {
+            "en": 312,
+            "fr": 312
+          },
+          "deletionMarkers": 0
+        },
+        "sourcesVerified": 5
+      }
+    },
+    {
+      "month": "2026-03",
+      "archive": "data/corpus/nrc-publication-metadata/20261129-backfill/2026-03/latest.json",
+      "observedAt": "2026-11-29T03:53:02.199564+00:00",
+      "window": {
+        "from": "2026-03-01",
+        "until": "2026-03-31"
+      },
+      "replay": {
+        "collection": "nrc-publication-metadata",
+        "manifestSha256": "6e75ae4055d28973cd3fddba486546f960b3bbee960f2fcba4ce2f36c8b67b93",
+        "coverage": {
+          "complete": true,
+          "reportedRecords": 71,
+          "archivedRecords": 71,
+          "pageSizes": [
+            71
+          ],
+          "publicationLanguages": {
+            "eng": 71
+          },
+          "citationInterfaces": {
+            "en": 71,
+            "fr": 71
+          },
+          "deletionMarkers": 0
+        },
+        "sourcesVerified": 2
+      }
+    },
+    {
+      "month": "2026-04",
+      "archive": "data/corpus/nrc-publication-metadata/20261129-backfill/2026-04/latest.json",
+      "observedAt": "2026-11-29T03:52:59.246671+00:00",
+      "window": {
+        "from": "2026-04-01",
+        "until": "2026-04-30"
+      },
+      "replay": {
+        "collection": "nrc-publication-metadata",
+        "manifestSha256": "df5da9c3dc28510be41569cbb8cf7ed11764b09d2858d4d212883db2349c7a49",
+        "coverage": {
+          "complete": true,
+          "reportedRecords": 49,
+          "archivedRecords": 49,
+          "pageSizes": [
+            49
+          ],
+          "publicationLanguages": {
+            "eng": 49
+          },
+          "citationInterfaces": {
+            "en": 49,
+            "fr": 49
+          },
+          "deletionMarkers": 0
+        },
+        "sourcesVerified": 2
+      }
+    },
+    {
+      "month": "2026-05",
+      "archive": "data/corpus/nrc-publication-metadata/20261129-backfill/2026-05/latest.json",
+      "observedAt": "2026-11-29T03:52:56.374270+00:00",
+      "window": {
+        "from": "2026-05-01",
+        "until": "2026-05-31"
+      },
+      "replay": {
+        "collection": "nrc-publication-metadata",
+        "manifestSha256": "05b55c90ef4eb826fad30c27809abc86de6aa4b33b2efbdd987c478b6c7ec8f2",
+        "coverage": {
+          "complete": true,
+          "reportedRecords": 125,
+          "archivedRecords": 125,
+          "pageSizes": [
+            100,
+            25
+          ],
+          "publicationLanguages": {
+            "eng": 90,
+            "fas": 4,
+            "unspecified": 31
+          },
+          "citationInterfaces": {
+            "en": 125,
+            "fr": 125
+          },
+          "deletionMarkers": 0
+        },
+        "sourcesVerified": 3
+      }
+    },
+    {
+      "month": "2026-06",
+      "archive": "data/corpus/nrc-publication-metadata/20261129-backfill/2026-06/latest.json",
+      "observedAt": "2026-11-29T03:52:52.810374+00:00",
+      "window": {
+        "from": "2026-06-01",
+        "until": "2026-06-30"
+      },
+      "replay": {
+        "collection": "nrc-publication-metadata",
+        "manifestSha256": "c2dd1e9fa864f69f304e6841276eaae96379bcfa68b69880511683e43bd921f6",
+        "coverage": {
+          "complete": true,
+          "reportedRecords": 79,
+          "archivedRecords": 79,
+          "pageSizes": [
+            79
+          ],
+          "publicationLanguages": {
+            "eng": 79
+          },
+          "citationInterfaces": {
+            "en": 79,
+            "fr": 79
+          },
+          "deletionMarkers": 0
+        },
+        "sourcesVerified": 2
+      }
+    },
+    {
+      "month": "2026-07",
+      "archive": "data/corpus/nrc-publication-metadata/20261129-backfill/2026-07/latest.json",
+      "observedAt": "2026-11-29T03:52:49.835168+00:00",
+      "window": {
+        "from": "2026-07-01",
+        "until": "2026-07-31"
+      },
+      "replay": {
+        "collection": "nrc-publication-metadata",
+        "manifestSha256": "5345ef67fd60381de872bd684d6d1ae1f8128d8716e83ce701fd8bd91b3bd028",
+        "coverage": {
+          "complete": true,
+          "reportedRecords": 34,
+          "archivedRecords": 34,
+          "pageSizes": [
+            34
+          ],
+          "publicationLanguages": {
+            "eng": 34
+          },
+          "citationInterfaces": {
+            "en": 34,
+            "fr": 34
+          },
+          "deletionMarkers": 0
+        },
+        "sourcesVerified": 2
+      }
+    },
+    {
+      "month": "2026-08",
+      "archive": "data/corpus/nrc-publication-metadata/20261129-backfill/2026-08/latest.json",
+      "observedAt": "2026-11-29T03:52:47.133116+00:00",
+      "window": {
+        "from": "2026-08-01",
+        "until": "2026-08-31"
+      },
+      "replay": {
+        "collection": "nrc-publication-metadata",
+        "manifestSha256": "82e010dd24876596cfbd7478812a7e238651de519fd53dcbfeee0d1c2b628793",
+        "coverage": {
+          "complete": true,
+          "reportedRecords": 9,
+          "archivedRecords": 9,
+          "pageSizes": [
+            9
+          ],
+          "publicationLanguages": {
+            "eng": 8,
+            "zho": 1
+          },
+          "citationInterfaces": {
+            "en": 9,
+            "fr": 9
+          },
+          "deletionMarkers": 0
+        },
+        "sourcesVerified": 2
+      }
+    },
+    {
+      "month": "2026-09",
+      "archive": "data/corpus/nrc-publication-metadata/20261129-backfill/2026-09/latest.json",
+      "observedAt": "2026-11-29T03:52:44.524600+00:00",
+      "window": {
+        "from": "2026-09-01",
+        "until": "2026-09-30"
+      },
+      "replay": {
+        "collection": "nrc-publication-metadata",
+        "manifestSha256": "3caed3b6d39f488926148aa36913cb3967687abb7220a3e690b7b834c41a6346",
+        "coverage": {
+          "complete": true,
+          "reportedRecords": 2859,
+          "archivedRecords": 2859,
+          "pageSizes": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            59
+          ],
+          "publicationLanguages": {
+            "eng": 2533,
+            "fra": 145,
+            "por": 1,
+            "unspecified": 180
+          },
+          "citationInterfaces": {
+            "en": 2859,
+            "fr": 2859
+          },
+          "deletionMarkers": 0
+        },
+        "sourcesVerified": 30
+      }
+    },
+    {
+      "month": "2026-10",
+      "archive": "data/corpus/nrc-publication-metadata/20261129-backfill/2026-10/latest.json",
+      "observedAt": "2026-11-29T03:52:24.931588+00:00",
+      "window": {
+        "from": "2026-10-01",
+        "until": "2026-10-31"
+      },
+      "replay": {
+        "collection": "nrc-publication-metadata",
+        "manifestSha256": "e732d0164cde7d94285ce9112cbad03de5db815b9657a4cbbba7583570215945",
+        "coverage": {
+          "complete": true,
+          "reportedRecords": 4755,
+          "archivedRecords": 4755,
+          "pageSizes": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            55
+          ],
+          "publicationLanguages": {
+            "deu": 1,
+            "eng": 4365,
+            "fra": 386,
+            "ita": 1,
+            "por": 1,
+            "unspecified": 1
+          },
+          "citationInterfaces": {
+            "en": 4755,
+            "fr": 4755
+          },
+          "deletionMarkers": 0
+        },
+        "sourcesVerified": 49
+      }
+    },
+    {
+      "month": "2026-11",
+      "archive": "data/corpus/nrc-publication-metadata/20261129/latest.json",
+      "observedAt": "2026-11-29T02:37:22.849786+00:00",
+      "window": {
+        "from": "2026-11-01",
+        "until": "2026-11-28"
+      },
+      "replay": {
+        "collection": "nrc-publication-metadata",
+        "manifestSha256": "6443566d8db6a16e596967268c101f1bba52fd9c212e98c3c56e5e6f61d42d2a",
+        "coverage": {
+          "complete": true,
+          "reportedRecords": 1165,
+          "archivedRecords": 1165,
+          "pageSizes": [
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            100,
+            65
+          ],
+          "publicationLanguages": {
+            "eng": 1083,
+            "fra": 63,
+            "unspecified": 19
+          },
+          "citationInterfaces": {
+            "en": 1165,
+            "fr": 1165
+          },
+          "deletionMarkers": 0
+        },
+        "sourcesVerified": 13
+      }
+    }
+  ],
+  "counts": {
+    "archivedRecords": 9467,
+    "reportedRecords": 9467,
+    "deletionMarkers": 0,
+    "sourceObjectsVerified": 112
+  },
+  "publicationLanguages": {
+    "deu": 7,
+    "eng": 8408,
+    "fas": 4,
+    "fra": 594,
+    "ita": 1,
+    "por": 2,
+    "unspecified": 450,
+    "zho": 1
+  },
+  "citationInterfaces": {
+    "en": 9467,
+    "fr": 9467
+  },
+  "distinctOaiIdentifiers": 9467,
+  "distinctOfficialCitationObjects": 9467,
+  "repeatedReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "failureRecovery": {
+    "test": "remove one row from the final page while keeping the published count",
+    "result": "NRC reported 1165 records and returned 1164",
+    "lastGoodManifestPreserved": true
+  },
+  "previousControl": "nrc-publication-metadata-replay.json",
+  "lastVerifiedHostedPublication": null,
+  "remaining": "NRC metadata dated earlier than 2026; newer updates, withdrawals, linked originals and research data; NRCan, ECCC, DFO, Agriculture and other repositories; D-08 and scheduled serving."
+}

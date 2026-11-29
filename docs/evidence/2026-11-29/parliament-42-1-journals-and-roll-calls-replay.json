@@ -1,0 +1,553 @@
+{
+  "schemaVersion": 1,
+  "pipelineIds": [
+    "PAR-02",
+    "PAR-03"
+  ],
+  "recordedAt": "2026-11-29T12:29:28.264729+00:00",
+  "session": "42-1",
+  "collections": {
+    "house-journals": {
+      "archive": "data/corpus/parliament-intake/20261129-42-1/house-journals/latest.json",
+      "replay": {
+        "collection": "house-journals",
+        "manifestSha256": "b65aed0ca9f952ea54031434af8bba793462c4e09c95d98f59531fb09c3ad5dd",
+        "coverage": {
+          "through": "2026-11-29",
+          "editionsByLanguage": {
+            "en": 460,
+            "fr": 460
+          }
+        },
+        "sourcesVerified": 921
+      }
+    },
+    "house-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-42-1/house-votes/latest.json",
+      "replay": {
+        "collection": "house-votes",
+        "manifestSha256": "a05c5f2ab9af18c9b338468ea371c9250b781851ae266b8f6177ac3c1dd53d54",
+        "coverage": {
+          "divisionsByLanguage": {
+            "en": 1379,
+            "fr": 1379
+          }
+        },
+        "sourcesVerified": 4
+      }
+    },
+    "house-roll-calls": {
+      "archive": "data/corpus/parliament-intake/20261129-42-1/house-roll-calls/latest.json",
+      "replay": {
+        "collection": "house-roll-calls",
+        "manifestSha256": "aa683f247fa053d6b1e2ec82db150d7034729784c1285d7b0f8f5429d4af3499",
+        "coverage": {
+          "complete": true,
+          "divisionsByLanguage": {
+            "en": 1379,
+            "fr": 1379
+          },
+          "positionRowsByLanguage": {
+            "en": 336585,
+            "fr": 336585
+          },
+          "journalRestoredDivisions": [
+            "71",
+            "106",
+            "136",
+            "150",
+            "175",
+            "713",
+            "724",
+            "871"
+          ],
+          "journalInventorySha256": "b65aed0ca9f952ea54031434af8bba793462c4e09c95d98f59531fb09c3ad5dd"
+        },
+        "sourcesVerified": 2758
+      }
+    },
+    "senate-journals": {
+      "archive": "data/corpus/parliament-intake/20261129-42-1/senate-journals/latest.json",
+      "replay": {
+        "collection": "senate-journals",
+        "manifestSha256": "47493f9fe0df6bd2691a9234da5ffcd547ba68af52deb80b8371a2ab5438e325",
+        "coverage": {
+          "issuesByLanguage": {
+            "en": 308,
+            "fr": 308
+          }
+        },
+        "sourcesVerified": 618
+      }
+    },
+    "senate-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-42-1/senate-votes/latest.json",
+      "replay": {
+        "collection": "senate-votes",
+        "manifestSha256": "10bfe35ea4edb13927077e0026395cc61f7852a0b2f9a71ea31ec83af9090b59",
+        "sourcesVerified": 2
+      }
+    },
+    "senate-roll-calls": {
+      "archive": "data/corpus/parliament-intake/20261129-42-1/senate-roll-calls/latest.json",
+      "replay": {
+        "collection": "senate-roll-calls",
+        "manifestSha256": "f2ef6e183c89de91ddcdc25614e232ed9dd2d79389ab447b0ecc084f4e045f15",
+        "coverage": {
+          "complete": true,
+          "divisionsByLanguage": {
+            "en": 197,
+            "fr": 197
+          },
+          "positionRowsByLanguage": {
+            "en": 15050,
+            "fr": 15050
+          }
+        },
+        "sourcesVerified": 394
+      }
+    }
+  },
+  "detachedRestore": {
+    "workspace": "/private/tmp/civicsignal-parliament-42-1-restore.WVxYnm",
+    "networkRequests": 0
+  },
+  "acquisition": {
+    "houseDetails": {
+      "path": "data/corpus/parliament-intake/20261129-42-1/house-roll-calls/acquisition-verified.json",
+      "sha256": "23163fef24815ffd8fb77f4eb629e2031c4f9d993a1887faf2d0f6c186494358"
+    },
+    "senateDetails": {
+      "path": "data/corpus/parliament-intake/20261129-42-1/senate-roll-calls/acquisition-verified.json",
+      "sha256": "acf687de1605ff62b59100934a01b89a3fdd48b07a186e7ba19c2914484c7a52"
+    }
+  },
+  "houseConcordance": {
+    "perLanguage": 1379,
+    "exactTallyMatchesPerLanguage": 1374,
+    "discrepancyReport": {
+      "path": "/private/tmp/civicsignal-parliament-42-1-restore.WVxYnm/house-journal-tally-differences.json",
+      "sha256": "7acb705294fc674adb267347bd8cf728db1fccc4859b02a03f4974838feb47f4"
+    },
+    "publisherTallyConflicts": [
+      {
+        "language": "en",
+        "vote": "509",
+        "sitting": "274",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/en/42-1/house/sitting-274/journals#DOC--9730972",
+        "sittingDate": "2018-03-22",
+        "decisionDate": "2018-03-22",
+        "voteUrl": "https://www.ourcommons.ca/Members/en/votes/42/1/509",
+        "catalogueTally": [
+          153,
+          57
+        ],
+        "journalTally": [
+          153,
+          56
+        ],
+        "reason": "catalogue and Journal tallies differ"
+      },
+      {
+        "language": "fr",
+        "vote": "509",
+        "sitting": "274",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/fr/42-1/chambre/seance-274/journaux#DOC--9730972",
+        "sittingDate": "2018-03-22",
+        "decisionDate": "2018-03-22",
+        "voteUrl": "https://www.ourcommons.ca/deputes/fr/votes/42/1/509",
+        "catalogueTally": [
+          153,
+          57
+        ],
+        "journalTally": [
+          153,
+          56
+        ],
+        "reason": "catalogue and Journal tallies differ"
+      },
+      {
+        "language": "en",
+        "vote": "824",
+        "sitting": "315",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/en/42-1/house/sitting-315/journals#DOC--9983735",
+        "sittingDate": "2018-06-14",
+        "decisionDate": "2018-06-14",
+        "voteUrl": "https://www.ourcommons.ca/Members/en/votes/42/1/824",
+        "catalogueTally": [
+          124,
+          23
+        ],
+        "journalTally": [
+          125,
+          23
+        ],
+        "reason": "catalogue and Journal tallies differ"
+      },
+      {
+        "language": "fr",
+        "vote": "824",
+        "sitting": "315",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/fr/42-1/chambre/seance-315/journaux#DOC--9983735",
+        "sittingDate": "2018-06-14",
+        "decisionDate": "2018-06-14",
+        "voteUrl": "https://www.ourcommons.ca/deputes/fr/votes/42/1/824",
+        "catalogueTally": [
+          124,
+          23
+        ],
+        "journalTally": [
+          125,
+          23
+        ],
+        "reason": "catalogue and Journal tallies differ"
+      },
+      {
+        "language": "en",
+        "vote": "871",
+        "sitting": "317",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/en/42-1/house/sitting-317/journals#DOC--9996615",
+        "sittingDate": "2018-06-19",
+        "decisionDate": "2018-06-19",
+        "voteUrl": "https://www.ourcommons.ca/Members/en/votes/42/1/871",
+        "catalogueTally": [
+          null,
+          null
+        ],
+        "journalTally": [
+          172,
+          134
+        ],
+        "reason": "catalogue and Journal tallies differ"
+      },
+      {
+        "language": "fr",
+        "vote": "871",
+        "sitting": "317",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/fr/42-1/chambre/seance-317/journaux#DOC--9996615",
+        "sittingDate": "2018-06-19",
+        "decisionDate": "2018-06-19",
+        "voteUrl": "https://www.ourcommons.ca/deputes/fr/votes/42/1/871",
+        "catalogueTally": [
+          null,
+          null
+        ],
+        "journalTally": [
+          172,
+          134
+        ],
+        "reason": "catalogue and Journal tallies differ"
+      },
+      {
+        "language": "en",
+        "vote": "983",
+        "sitting": "371",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/en/42-1/house/sitting-371/journals#DOC--10274219",
+        "sittingDate": "2018-12-13",
+        "decisionDate": "2018-12-13",
+        "voteUrl": "https://www.ourcommons.ca/Members/en/votes/42/1/983",
+        "catalogueTally": [
+          68,
+          189
+        ],
+        "journalTally": [
+          67,
+          189
+        ],
+        "reason": "catalogue and Journal tallies differ"
+      },
+      {
+        "language": "fr",
+        "vote": "983",
+        "sitting": "371",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/fr/42-1/chambre/seance-371/journaux#DOC--10274219",
+        "sittingDate": "2018-12-13",
+        "decisionDate": "2018-12-13",
+        "voteUrl": "https://www.ourcommons.ca/deputes/fr/votes/42/1/983",
+        "catalogueTally": [
+          68,
+          189
+        ],
+        "journalTally": [
+          67,
+          189
+        ],
+        "reason": "catalogue and Journal tallies differ"
+      },
+      {
+        "language": "en",
+        "vote": "1007",
+        "sitting": "392",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/en/42-1/house/sitting-392/journals#DOC--10375274",
+        "sittingDate": "2019-03-19",
+        "decisionDate": "2019-03-19",
+        "voteUrl": "https://www.ourcommons.ca/Members/en/votes/42/1/1007",
+        "catalogueTally": [
+          85,
+          222
+        ],
+        "journalTally": [
+          85,
+          223
+        ],
+        "reason": "catalogue and Journal tallies differ"
+      },
+      {
+        "language": "fr",
+        "vote": "1007",
+        "sitting": "392",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/fr/42-1/chambre/seance-392/journaux#DOC--10375274",
+        "sittingDate": "2019-03-19",
+        "decisionDate": "2019-03-19",
+        "voteUrl": "https://www.ourcommons.ca/deputes/fr/votes/42/1/1007",
+        "catalogueTally": [
+          85,
+          222
+        ],
+        "journalTally": [
+          85,
+          223
+        ],
+        "reason": "catalogue and Journal tallies differ"
+      }
+    ],
+    "sittingAndDecisionDatesDiffer": [
+      {
+        "language": "en",
+        "vote": "949",
+        "sitting": "357",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/en/42-1/house/sitting-357/journals#DOC--10209464",
+        "sittingDate": "2018-11-23",
+        "decisionDate": "2018-11-24",
+        "voteUrl": "https://www.ourcommons.ca/Members/en/votes/42/1/949",
+        "catalogueTally": [
+          37,
+          169
+        ],
+        "journalTally": [
+          37,
+          169
+        ]
+      },
+      {
+        "language": "en",
+        "vote": "950",
+        "sitting": "357",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/en/42-1/house/sitting-357/journals#DOC--10209466",
+        "sittingDate": "2018-11-23",
+        "decisionDate": "2018-11-24",
+        "voteUrl": "https://www.ourcommons.ca/Members/en/votes/42/1/950",
+        "catalogueTally": [
+          166,
+          43
+        ],
+        "journalTally": [
+          166,
+          43
+        ]
+      },
+      {
+        "language": "fr",
+        "vote": "949",
+        "sitting": "357",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/fr/42-1/chambre/seance-357/journaux#DOC--10209464",
+        "sittingDate": "2018-11-23",
+        "decisionDate": "2018-11-24",
+        "voteUrl": "https://www.ourcommons.ca/deputes/fr/votes/42/1/949",
+        "catalogueTally": [
+          37,
+          169
+        ],
+        "journalTally": [
+          37,
+          169
+        ]
+      },
+      {
+        "language": "fr",
+        "vote": "950",
+        "sitting": "357",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/fr/42-1/chambre/seance-357/journaux#DOC--10209466",
+        "sittingDate": "2018-11-23",
+        "decisionDate": "2018-11-24",
+        "voteUrl": "https://www.ourcommons.ca/deputes/fr/votes/42/1/950",
+        "catalogueTally": [
+          166,
+          43
+        ],
+        "journalTally": [
+          166,
+          43
+        ]
+      },
+      {
+        "language": "en",
+        "vote": "1145",
+        "sitting": "393",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/en/42-1/house/sitting-393/journals#DOC--10380973",
+        "sittingDate": "2019-03-20",
+        "decisionDate": "2019-03-22",
+        "voteUrl": "https://www.ourcommons.ca/Members/en/votes/42/1/1145",
+        "catalogueTally": [
+          118,
+          43
+        ],
+        "journalTally": [
+          118,
+          43
+        ]
+      },
+      {
+        "language": "fr",
+        "vote": "1145",
+        "sitting": "393",
+        "citation": "https://www.ourcommons.ca/DocumentViewer/fr/42-1/chambre/seance-393/journaux#DOC--10380973",
+        "sittingDate": "2019-03-20",
+        "decisionDate": "2019-03-22",
+        "voteUrl": "https://www.ourcommons.ca/deputes/fr/votes/42/1/1145",
+        "catalogueTally": [
+          118,
+          43
+        ],
+        "journalTally": [
+          118,
+          43
+        ]
+      }
+    ]
+  },
+  "senateConcordance": {
+    "exactTallyMatchesPerLanguage": 197,
+    "conflicts": 0,
+    "citations": {
+      "path": "/private/tmp/civicsignal-parliament-42-1-restore.WVxYnm/senate-tally-comparison.json",
+      "sha256": "ab92a858dcbc093621e8a89bc11dc19d62bfbd5593484266cd7a2bff831c4238"
+    }
+  },
+  "houseJournalRosters": {
+    "audit": {
+      "path": "data/corpus/parliament-intake/20261129-42-1/house-roll-calls/roster-audit.json",
+      "sha256": "544694b0b92c2d17400b535b77070e07a7f67f98eeb1cc7eaa10e08f78569faf"
+    },
+    "rostersWithoutProfileIds": [
+      "71",
+      "106",
+      "136",
+      "150",
+      "175",
+      "713",
+      "724",
+      "871"
+    ],
+    "journalValidatedPositionsPerLanguage": 2363
+  },
+  "authenticatedLocalServing": {
+    "database": {
+      "path": "data/corpus/parliament-intake/20261129-42-1/catalogues.sqlite",
+      "sha256": "3f9380b5fa7275134ae225e0493b4f005b647a02e7f115bbcb55d983e08059fa"
+    },
+    "workerTestsPassed": 4,
+    "workerTestsFailed": 0,
+    "verification": "test/endpoints.test.ts, serves all seven archived parliamentary collections",
+    "searchPaginationAndExactLookup": true,
+    "journal871MembersPerLanguage": 306,
+    "recordsPerLanguage": {
+      "bills": 441,
+      "senate-votes": 197,
+      "senate-journals": 308,
+      "senate-roll-calls": 197,
+      "house-votes": 1379,
+      "house-journals": 460,
+      "house-roll-calls": 1379
+    },
+    "repeatChangedNone": true,
+    "failedRefresh": {
+      "path": "data/corpus/parliament-intake/20261129-42-1/house-roll-calls/failed-refresh.json",
+      "sha256": "0e1058ea839934178635e75b67170bd71ee51fa2fca18350ca311b6bd0a7f031",
+      "session": "42-1",
+      "injection": "Substituted the English first detail for the French edition",
+      "observedFailure": "official page language is 'en', expected fr",
+      "verifiedBeforeSha256": "aa683f247fa053d6b1e2ec82db150d7034729784c1285d7b0f8f5429d4af3499",
+      "verifiedAfterSha256": "aa683f247fa053d6b1e2ec82db150d7034729784c1285d7b0f8f5429d4af3499",
+      "lastGoodPreserved": true
+    }
+  },
+  "open": [
+    "Resolve five House catalogue and Journal aggregate tally differences, retaining both publisher versions.",
+    "Reconcile stable member IDs for eight Journal-derived rosters against additional official evidence where available.",
+    "Qualify earlier originals, per-bill stage records, native historical acquisition and D-08 reviewed hosted serving."
+  ],
+  "billDecisionLinks": {
+    "path": "data/corpus/parliament-intake/20261129-42-1/bill-decision-links.json",
+    "sha256": "737255a3b953d2a72f2c97799f6d65a0997159dbe6ed2dd7d395ec17f8653190",
+    "offlineReplayedIdentically": true,
+    "coverage": {
+      "house": {
+        "divisionsByLanguage": {
+          "en": 559,
+          "fr": 559
+        },
+        "inventoryByLanguage": {
+          "en": 1379,
+          "fr": 1379
+        },
+        "distinctBills": 164
+      },
+      "senate": {
+        "divisionsByLanguage": {
+          "en": 171,
+          "fr": 171
+        },
+        "inventoryByLanguage": {
+          "en": 197,
+          "fr": 197
+        },
+        "distinctBills": 48
+      }
+    },
+    "billsWithRecordedDecisionsInBothChambers": [
+      "c-10",
+      "c-14",
+      "c-15",
+      "c-16",
+      "c-2",
+      "c-210",
+      "c-23",
+      "c-24",
+      "c-25",
+      "c-26",
+      "c-262",
+      "c-29",
+      "c-4",
+      "c-44",
+      "c-45",
+      "c-46",
+      "c-48",
+      "c-49",
+      "c-51",
+      "c-55",
+      "c-57",
+      "c-58",
+      "c-59",
+      "c-6",
+      "c-63",
+      "c-68",
+      "c-69",
+      "c-71",
+      "c-75",
+      "c-76",
+      "c-83",
+      "c-85",
+      "c-86",
+      "c-89",
+      "c-93",
+      "c-95",
+      "s-203",
+      "s-217",
+      "s-228",
+      "s-245",
+      "s-3"
+    ],
+    "publisherLinkConflicts": []
+  }
+}

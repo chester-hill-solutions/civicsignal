@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "LAW-05",
+  "recordedAt": "2026-11-29T14:50:43.884874+00:00",
+  "year": 2015,
+  "scope": "Official 2015 Gazette Parts I and II regular and separately numbered extra metadata through December 31 in both languages.",
+  "acquisition": {
+    "receipt": "data/corpus/gazette-part-two-history/20261129/annual-operator-2015/repaired/receipts/2015-through-2015-12-31/2015-through-2015-12-31-2026-11-29T14-11-26-615Z-054a71fd-fe51-4527-9fd0-5d2a3bf98ff2.json",
+    "counts": {
+      "discoveredIssues": 78,
+      "verifiedIssues": 78,
+      "unavailableIssues": 0,
+      "discoveredExtras": 19,
+      "verifiedExtras": 19,
+      "unavailableExtras": 0,
+      "unsupportedRegularRows": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 4566497
+    },
+    "publisherRequestsAfterRepair": [
+      "https://gazette.gc.ca/rp-pr/p1/2015/2015-11-06-x9/pdf/g1-149x9.pdf"
+    ],
+    "precedingReceipt": "dist/gazette/backfills/receipts/2015-through-2015-12-31/2015-through-2015-12-31-2026-11-29T14-07-13-803Z-054b3dc5-a538-4525-b37c-b31fbf06c3e1.json"
+  },
+  "repairs": [
+    "Four English February indexes print a space before the date comma. Two French Part I indexes have English issue headings and date labels. The original language, document description, and issued date corroborate the correct identity.",
+    "The August 6 Part I extra index links its separate withdrawal notice to #e22 and PDF page 3. Both originals verify the title and anchor. The French November 6 extra HTML masthead prints 44. Its same-language description and official bilingual PDF verify extra 9."
+  ],
+  "metadataRecordsByLanguage": {
+    "en": 1408,
+    "fr": 1406
+  },
+  "independentReplay": {
+    "archive": "/private/tmp/civicsignal-gazette-2015-restore.0Q4ypF/publisher",
+    "database": "/private/tmp/civicsignal-gazette-2015-restore.0Q4ypF/restored.sqlite",
+    "acquisitionRun": "2015-through-2015-12-31-2026-11-29T14-11-26-615Z-054a71fd-fe51-4527-9fd0-5d2a3bf98ff2",
+    "restoredReceipt": "/private/tmp/civicsignal-gazette-2015-restore.0Q4ypF/replayed/receipts/2015-through-2015-12-31/2015-through-2015-12-31-2026-11-29T14-11-46-149Z-e8837095-13fb-4b62-aca3-822f04ab9f7c.json",
+    "catchupReceipt": "/private/tmp/civicsignal-gazette-2015-restore.0Q4ypF/replayed/catchups/2015-through-2015-12-31/catchup-2015-through-2015-12-31-2026-11-29T14-11-46-622Z-62bee175-48ea-438c-8e45-0e7dc0632b0e.json",
+    "outageReceipt": "/private/tmp/civicsignal-gazette-2015-restore.0Q4ypF/outage/receipts/2015-through-2015-12-31/2015-through-2015-12-31-2026-11-29T14-11-47-102Z-f88b8bb6-7e59-4902-8791-f18998cb1ea5.json",
+    "archiveSourceReferences": 207,
+    "publisherRequestsDuringReplay": 0,
+    "restore": {
+      "discoveredIssues": 78,
+      "verifiedIssues": 78,
+      "unavailableIssues": 0,
+      "discoveredExtras": 19,
+      "verifiedExtras": 19,
+      "unavailableExtras": 0,
+      "unsupportedRegularRows": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 4566497
+    },
+    "catchup": {
+      "discoveredIssues": 78,
+      "newlyVerifiedIssues": 0,
+      "archiveVerifiedPairs": 78,
+      "unavailableIssues": 0,
+      "corruptArchivePairs": 0,
+      "unsupportedRegularRows": 0,
+      "discoveredExtras": 19,
+      "newlyVerifiedExtras": 0,
+      "archiveVerifiedExtras": 19,
+      "unavailableExtras": 0,
+      "corruptArchiveExtras": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 165353
+    },
+    "outage": {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2015/2015-11-06-x9/pdf/g1-149x9.pdf",
+      "status": 503,
+      "counts": {
+        "discoveredIssues": 78,
+        "verifiedIssues": 78,
+        "unavailableIssues": 0,
+        "discoveredExtras": 19,
+        "verifiedExtras": 18,
+        "unavailableExtras": 1,
+        "unsupportedRegularRows": 0,
+        "unsupportedExtraRows": 0,
+        "archivedSourceBytes": 4463544
+      }
+    },
+    "unchangedFeedHead": 2814,
+    "recovered": [
+      {
+        "issue_date": "2015-08-06",
+        "language": "en",
+        "id": "gazette:extra:pi:en:2015-08-06:v149:x2:e22",
+        "title": "Withdrawal of Three By-election Writs",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p1/2015/2015-08-06-x2/html/extra2-eng.html#e22"
+      },
+      {
+        "issue_date": "2015-08-06",
+        "language": "fr",
+        "id": "gazette:extra:pi:fr:2015-08-06:v149:x2:e22",
+        "title": "Retrait de trois brefs pour des élections partielles",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p1/2015/2015-08-06-x2/html/extra2-fra.html#e22"
+      },
+      {
+        "issue_date": "2015-11-06",
+        "language": "en",
+        "id": "gazette:extra:pi:en:2015-11-06:v149:x9:extra-issue",
+        "title": "Canada Gazette, Part I, Volume 149, Number 9: EXTRA",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p1/2015/2015-11-06-x9/html/extra9-eng.html"
+      },
+      {
+        "issue_date": "2015-11-06",
+        "language": "fr",
+        "id": "gazette:extra:pi:fr:2015-11-06:v149:x9:extra-issue",
+        "title": "Rapport de député(e)s élu(e)s à la 42e élection générale",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p1/2015/2015-11-06-x9/html/extra9-fra.html"
+      }
+    ],
+    "recordsByScope": {
+      "gazette_records": [
+        {
+          "part": "I",
+          "language": "en",
+          "records": 1030
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "records": 1029
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "records": 355
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "records": 354
+        }
+      ],
+      "gazette_extra_records": [
+        {
+          "part": "I",
+          "language": "en",
+          "records": 15
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "records": 15
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "records": 8
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "records": 8
+        }
+      ]
+    }
+  },
+  "localAuthenticatedServing": {
+    "command": "bun run test test/endpoints.test.ts -t 'serves a cited record from each verified annual Gazette edition|serves separately numbered bilingual extras'",
+    "passed": 2,
+    "scope": "Exact lookup for a record in each verified regular language edition and search and exact lookup for each numbered extra record."
+  },
+  "localChangeFeed": {
+    "directObservation": "An initial filtered poll returned the anchored 2015 withdrawal notice as an added event in each language. The resumed poll returned no further events.",
+    "records": [
+      {
+        "issue_date": "2015-08-06",
+        "language": "en",
+        "id": "gazette:extra:pi:en:2015-08-06:v149:x2:e22",
+        "title": "Withdrawal of Three By-election Writs",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p1/2015/2015-08-06-x2/html/extra2-eng.html#e22"
+      },
+      {
+        "issue_date": "2015-08-06",
+        "language": "fr",
+        "id": "gazette:extra:pi:fr:2015-08-06:v149:x2:e22",
+        "title": "Retrait de trois brefs pour des élections partielles",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p1/2015/2015-08-06-x2/html/extra2-fra.html#e22"
+      }
+    ]
+  },
+  "additionalIssueLevelSupplementReferences": {
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-03-28/html/sup-eng.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-03-28/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-03-28/html/sup-fra.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-03-28/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-05-30/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-05-30/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-05-30/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-05-30/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-06/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-06/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-06/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-06/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-13/html/sup2-eng.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-13/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-13/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-13/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-13/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-13/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-13/html/sup2-fra.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-13/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-20/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-20/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-20/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-06-20/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-07-04/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-07-04/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-07-04/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-07-04/html/index-fra.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-11-21/html/sup1-eng.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-11-21/html/index-eng.html",
+    "https://gazette.gc.ca/rp-pr/p1/2015/2015-11-21/html/sup1-fra.html": "https://gazette.gc.ca/rp-pr/p1/2015/2015-11-21/html/index-fra.html"
+  },
+  "nextScopes": [
+    "The 2015 and 2016 Part I indexes declare 18 bilingual issue-level supplement pairs. All 36 linked originals were captured. Their detached replay and typed serving are open.",
+    "The 2014 and earlier volumes, exempt instruments and D-08-reviewed historical serving remain open."
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "collection": "open-government-action-plan",
+  "manifestSha256": "1a4b7437dab0da2b21e1cbb93cfea0436b31f5061c794141e34cc05b73502dbb",
+  "coverage": {
+    "complete": true,
+    "scope": "Sixth Open Government Action Plan reporting CSV and both tracker indexes",
+    "commitments": 4,
+    "milestones": 19,
+    "indicatorsPerLanguage": 65,
+    "reportedUpdatesByPeriod": {
+      "2025-12": 65,
+      "2026-06": 48
+    },
+    "latestIndicatorPeriods": {
+      "2025-12": 17,
+      "2026-06": 48
+    },
+    "latestStatuses": {
+      "C": 13,
+      "LP": 13,
+      "NS": 20,
+      "SP": 19
+    },
+    "latestUpdatePeriod": "2026-06"
+  },
+  "sourcesVerified": 21,
+  "pipelineId": "GOV-21",
+  "observedAt": "2026-11-29T03:48:45.914292+00:00",
+  "verifiedAt": "2026-11-29T03:49:57.485604+00:00",
+  "environment": "official local acquisition and independent archive restore",
+  "archive": "data/corpus/open-government-action-plan/2026-11-29/latest.json",
+  "repeatReplayIdentical": true,
+  "lastGoodControl": "Returning French page 1 when page 2 was requested caused a page identity failure and preserved the last good manifest byte-for-byte.",
+  "lastVerifiedHostedPublication": null,
+  "catalogue": {
+    "packageId": "059f7416-cfb3-44e9-a6f8-4c5f74bd5b4f",
+    "resourceId": "c515847c-9209-4841-8207-1afc412b5791",
+    "licence": "ca-ogl-lgo",
+    "declaredFrequency": "P3M",
+    "resourceLastModified": "2026-11-28T06:59:32.099884"
+  },
+  "editions": {
+    "en": {
+      "index": "https://search.open.canada.ca/nap6/",
+      "pages": 7,
+      "indicators": 65,
+      "exactDetailChecks": [
+        {
+          "indicator": "C01.1.1",
+          "requestedPeriod": "2025-12",
+          "displayedPeriods": [
+            "2025-12",
+            "2026-06"
+          ],
+          "url": "https://search.open.canada.ca/nap6/record/2025-12,C01.1.1"
+        },
+        {
+          "indicator": "C01.1.1",
+          "requestedPeriod": "2026-06",
+          "displayedPeriods": [
+            "2025-12",
+            "2026-06"
+          ],
+          "url": "https://search.open.canada.ca/nap6/record/2026-06,C01.1.1"
+        }
+      ]
+    },
+    "fr": {
+      "index": "https://rechercher.ouvert.canada.ca/pan6/",
+      "pages": 7,
+      "indicators": 65,
+      "exactDetailChecks": [
+        {
+          "indicator": "C01.1.1",
+          "requestedPeriod": "2025-12",
+          "displayedPeriods": [
+            "2025-12",
+            "2026-06"
+          ],
+          "url": "https://rechercher.ouvert.canada.ca/pan6/record/2025-12,C01.1.1"
+        },
+        {
+          "indicator": "C01.1.1",
+          "requestedPeriod": "2026-06",
+          "displayedPeriods": [
+            "2025-12",
+            "2026-06"
+          ],
+          "url": "https://rechercher.ouvert.canada.ca/pan6/record/2026-06,C01.1.1"
+        }
+      ]
+    }
+  },
+  "originals": [
+    {
+      "url": "https://open.canada.ca/data/api/action/package_show?id=059f7416-cfb3-44e9-a6f8-4c5f74bd5b4f",
+      "sha256": "b75bfd14ea6dda1c01c304527d8fdfe438d988c76a155b679df4b227adeaa071",
+      "bytes": 7825
+    },
+    {
+      "url": "https://open.canada.ca/data/recombinant-published-schema/nap6.json",
+      "sha256": "470a75c16e4f9da527573f5837a91b1126bb9e0eae33a5d838ed42ceb0231865",
+      "bytes": 60017
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/059f7416-cfb3-44e9-a6f8-4c5f74bd5b4f/resource/c515847c-9209-4841-8207-1afc412b5791/download/nap6.csv",
+      "sha256": "55b6d355f708e67be32e7d3905eb6c58a565b96ea1c799b1e9692f790ec3dedb",
+      "bytes": 221693
+    },
+    {
+      "url": "https://search.open.canada.ca/nap6/",
+      "sha256": "509d107541eff329adb4d8b8176bdb9bdc04073543bb64a6ccefff4acf959693",
+      "bytes": 126990
+    },
+    {
+      "url": "https://search.open.canada.ca/nap6/?page=2",
+      "sha256": "c81d92b8c6684c41db56aafcf6b2ebcfdb617d9cf8fba99379ba5ac4dfca91b9",
+      "bytes": 126291
+    },
+    {
+      "url": "https://search.open.canada.ca/nap6/?page=3",
+      "sha256": "be0ab66cc35d2e229295c46c4655a576f41f2ae2f29dff21a9c8be6bca8afb31",
+      "bytes": 127398
+    },
+    {
+      "url": "https://search.open.canada.ca/nap6/?page=4",
+      "sha256": "bdc54f4426f42b2cd92d33e2832059ffd0cd134480c50bd59acb23a9b93e927c",
+      "bytes": 126145
+    },
+    {
+      "url": "https://search.open.canada.ca/nap6/?page=5",
+      "sha256": "f90f3ad37ba1db212390ac4840270b60efa4c5ee9c85a49a9849064fad5533a2",
+      "bytes": 127105
+    },
+    {
+      "url": "https://search.open.canada.ca/nap6/?page=6",
+      "sha256": "94f8cdd1ae9c94b7279a1154a2390364a6f5abc11ce6e69cd1252107e6fa3857",
+      "bytes": 126045
+    },
+    {
+      "url": "https://search.open.canada.ca/nap6/?page=7",
+      "sha256": "0c6d63705312471b0873291fda518ef8631033536c003f694aeeff8b37d385eb",
+      "bytes": 120292
+    },
+    {
+      "url": "https://search.open.canada.ca/nap6/record/2025-12,C01.1.1",
+      "sha256": "df30bc5fdc402aef3fd1b559ce43211ef0c0c6f52dbed00a27562731dfd26537",
+      "bytes": 78051
+    },
+    {
+      "url": "https://search.open.canada.ca/nap6/record/2026-06,C01.1.1",
+      "sha256": "df30bc5fdc402aef3fd1b559ce43211ef0c0c6f52dbed00a27562731dfd26537",
+      "bytes": 78051
+    },
+    {
+      "url": "https://rechercher.ouvert.canada.ca/pan6/",
+      "sha256": "f0a46be0da220f8d4bcfd291c49cf994963be47af67f8626c9d84b32c7467b71",
+      "bytes": 132321
+    },
+    {
+      "url": "https://rechercher.ouvert.canada.ca/pan6/?page=2",
+      "sha256": "ae8990493706f9cce2b0207f77c9e5784da4301de2f1db8f468547e0528efcc8",
+      "bytes": 131009
+    },
+    {
+      "url": "https://rechercher.ouvert.canada.ca/pan6/?page=3",
+      "sha256": "ee1ad4535027d94af90f43c3cf39f439c0f10689742566092df7b69cb39364ed",
+      "bytes": 132808
+    },
+    {
+      "url": "https://rechercher.ouvert.canada.ca/pan6/?page=4",
+      "sha256": "79aa07d8a33efe7837749b09cefcf4a60d3c3f9431d990b5c96f813580834f2f",
+      "bytes": 131112
+    },
+    {
+      "url": "https://rechercher.ouvert.canada.ca/pan6/?page=5",
+      "sha256": "16158787bcee7cf7f3ceb60dd4252b85399227cedec5f553333c36193eb0c611",
+      "bytes": 132422
+    },
+    {
+      "url": "https://rechercher.ouvert.canada.ca/pan6/?page=6",
+      "sha256": "46c7a0515498e6f96cd8b9a89d66a8a84cfdcf7c9b281bfbd624e4d06c308324",
+      "bytes": 131215
+    },
+    {
+      "url": "https://rechercher.ouvert.canada.ca/pan6/?page=7",
+      "sha256": "3b78a0c9025fc7407a94cd9c006987730a4587a5ea3eee4267750ed822af23c3",
+      "bytes": 124864
+    },
+    {
+      "url": "https://rechercher.ouvert.canada.ca/pan6/record/2025-12,C01.1.1",
+      "sha256": "735aac9191d5fbc956c70d5c2cdf14260fb65a70324898c991cbee1de2c3fdb2",
+      "bytes": 81443
+    },
+    {
+      "url": "https://rechercher.ouvert.canada.ca/pan6/record/2026-06,C01.1.1",
+      "sha256": "735aac9191d5fbc956c70d5c2cdf14260fb65a70324898c991cbee1de2c3fdb2",
+      "bytes": 81443
+    }
+  ],
+  "openScope": "Seventeen indicators show December 2025 as their latest update. The June 2026 report has 48 updates. The November CKAN resource timestamp is separate. Both tested period-specific URLs display the indicator’s full reporting history. Other plans, future updates and corrections, cadence, and approved serving remain open."
+}

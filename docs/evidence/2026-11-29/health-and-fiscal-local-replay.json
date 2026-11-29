@@ -1,0 +1,603 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29T00:40:03.572648+00:00",
+  "environment": "local official acquisition and independent local archive directory restore",
+  "pipelineReceipts": {
+    "REG-17": {
+      "acquiredAt": "2026-11-29T00:31:47.584992+00:00",
+      "manifestPath": "data/corpus/health-canada-recalls/archive/latest.json",
+      "manifestSha256": "eb2b15218fec393bc636740786e219acd27e4567b4cdbb78bf9b6b3af6051dbd",
+      "sourceObjects": [
+        {
+          "url": "https://open.canada.ca/data/api/3/action/package_show?id=d38de914-c94c-429b-8ab1-8776c31643e3",
+          "sha256": "e6445d19ca100756713310a6168fe28919f581b91c54b1cd7ed75d5d32e43240",
+          "bytes": 10164
+        },
+        {
+          "url": "https://recalls-rappels.canada.ca/sites/default/files/opendata-donneesouvertes/HCRSAMOpenData.json",
+          "sha256": "11e40ed6f619c7d3f5e040e2398df98f7bfa2f9ffb0ee5c9f16e59cdac44fcfd",
+          "bytes": 15916646
+        },
+        {
+          "url": "https://recalls-rappels.canada.ca/sites/default/files/opendata-donneesouvertes/SCRSAMDonneesOuvertes.json",
+          "sha256": "5b8afd77bf1c1dd5b168c0a73effd3ba5977019bc12cc594bb76d8faae19d1e1",
+          "bytes": 21016630
+        }
+      ],
+      "localRestore": {
+        "observedAt": "2026-11-29T00:31:47.584992+00:00",
+        "manifestSha256": "eb2b15218fec393bc636740786e219acd27e4567b4cdbb78bf9b6b3af6051dbd",
+        "records": 68884,
+        "sources": 3,
+        "verification": {
+          "collection": "health-canada-recalls",
+          "manifestSha256": "eb2b15218fec393bc636740786e219acd27e4567b4cdbb78bf9b6b3af6051dbd",
+          "coverage": {
+            "complete": true,
+            "scope": "Health Canada bilingual bulk JSON export",
+            "editions": {
+              "en": {
+                "records": 34446,
+                "archived": 14476,
+                "undated": 2717,
+                "oldestUpdated": "1991-07-17",
+                "latestUpdated": "2026-11-27",
+                "citationOtherLanguage": 8
+              },
+              "fr": {
+                "records": 34438,
+                "archived": 14476,
+                "undated": 2717,
+                "oldestUpdated": "1991-07-17",
+                "latestUpdated": "2026-11-26",
+                "citationOtherLanguage": 377
+              }
+            },
+            "pairedPublisherIds": 34438,
+            "englishOnlyPublisherIds": [
+              "82935",
+              "83015",
+              "83016",
+              "83017",
+              "83018",
+              "83019",
+              "83020",
+              "83022"
+            ],
+            "frenchOnlyPublisherIds": []
+          },
+          "sourcesVerified": 3
+        }
+      },
+      "verifyCommand": "python3 -B services/publications/run.py --collection health-canada-recalls --verify-archive data/corpus/health-canada-recalls/archive/latest.json",
+      "nativeStandingReceipt": null,
+      "authenticatedServingReceipt": null,
+      "observedChanges": {
+        "priorObservedAt": "2026-11-29T00:29:26.485606+00:00",
+        "observedAt": "2026-11-29T00:31:47.584992+00:00",
+        "priorManifestPath": "data/corpus/health-canada-recalls/opening-check/latest.json",
+        "priorManifestSha256": "5606047df8e0ba43d2b387e25fd44021f3d60d24960fb69f09e3372b10d3521e",
+        "counts": {
+          "en:added": 12,
+          "en:corrected": 2
+        },
+        "changes": [
+          {
+            "id": "63636/en",
+            "kind": "corrected",
+            "citationUrl": "https://recalls-rappels.canada.ca/en/alert-recall/health-canada-warns-products-sold-kerela-ayurvedic-natural-herbal-consultation-toronto"
+          },
+          {
+            "id": "82870/en",
+            "kind": "corrected",
+            "citationUrl": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026509-ford"
+          },
+          {
+            "id": "82935/en",
+            "kind": "added",
+            "citationUrl": "https://recalls-rappels.canada.ca/en/alert-recall/benzocaine-crystalline-powder-usp-hydroquinone-crystalline-powder-usp-and-coal-tar"
+          },
+          {
+            "id": "82998/en",
+            "kind": "added",
+            "citationUrl": "https://recalls-rappels.canada.ca/en/alert-recall/origami-extraction-inc-recalls-smoke-ops-shatter-10-g-due-labelling-issue"
+          },
+          {
+            "id": "83004/en",
+            "kind": "added",
+            "citationUrl": "https://recalls-rappels.canada.ca/en/alert-recall/mckesson-radiology-and-change-healthcare-radiology-solutions"
+          },
+          {
+            "id": "83013/en",
+            "kind": "added",
+            "citationUrl": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026540-bmw"
+          },
+          {
+            "id": "83014/en",
+            "kind": "added",
+            "citationUrl": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026546-yokohama"
+          },
+          {
+            "id": "83015/en",
+            "kind": "added",
+            "citationUrl": "https://recalls-rappels.canada.ca/en/alert-recall/winter-proof-kleen-flo-motomaster-and-prestone-lock-icers-recalled-due-potential"
+          },
+          {
+            "id": "83016/en",
+            "kind": "added",
+            "citationUrl": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026542-honda"
+          },
+          {
+            "id": "83017/en",
+            "kind": "added",
+            "citationUrl": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026543-harley-davidson"
+          },
+          {
+            "id": "83018/en",
+            "kind": "added",
+            "citationUrl": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026545-daimler-truck-north-america"
+          },
+          {
+            "id": "83019/en",
+            "kind": "added",
+            "citationUrl": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026547-rosenbauer"
+          },
+          {
+            "id": "83020/en",
+            "kind": "added",
+            "citationUrl": "https://recalls-rappels.canada.ca/en/alert-recall/transport-canada-recall-2026548-indian-motorcycle-company"
+          },
+          {
+            "id": "83022/en",
+            "kind": "added",
+            "citationUrl": "https://recalls-rappels.canada.ca/en/alert-recall/cold-grind-brand-organic-turmeric-powder-recalled-due-non-permitted-colour"
+          }
+        ],
+        "unobservedEditions": []
+      }
+    },
+    "FIN-05": {
+      "acquiredAt": "2026-11-29T00:39:10.612383+00:00",
+      "manifestPath": "data/corpus/fiscal-monitor/archive/latest.json",
+      "manifestSha256": "5703adc9a9cf96adb5582c41f3f228ca9c1d6c9799714e7c664b889aefd08890",
+      "sourceObjects": [
+        {
+          "url": "https://www.canada.ca/content/dam/fin/documents/publications/pub-rep/json.json",
+          "sha256": "68cc8940bd69cd93db4fd5868cccbc6a8f54095e5b3cd6ce15dfecc964a8d387",
+          "bytes": 141759
+        },
+        {
+          "url": "https://open.canada.ca/data/api/3/action/package_show?id=f5f4327b-2a09-484a-a518-64ca26405386",
+          "sha256": "33ecd0e8fcf3a153643dfa24faf6539ec3b29b6c01fd003fee2009c2118346ca",
+          "bytes": 23315
+        },
+        {
+          "url": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/01.html",
+          "sha256": "e68a9330b28710dbfb216b3d76855259f0970490a18879662f2469a522fad4d1",
+          "bytes": 98901
+        },
+        {
+          "url": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/01.html",
+          "sha256": "643714de51deea9ce04ecacb87f72dd344deffd7312b82b7238c78ff8d6b6370",
+          "bytes": 110379
+        },
+        {
+          "url": "https://open.canada.ca/data/dataset/f5f4327b-2a09-484a-a518-64ca26405386/resource/259860de-d97d-4467-abb9-9f3ffec7fcf3/download/2026-01.zip",
+          "sha256": "ee817762629e90781bc6352342f0516488c33ec9bb634813987e5aa8397f0b2c",
+          "bytes": 17369
+        },
+        {
+          "url": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/02.html",
+          "sha256": "4e2421a509602d4f18c8d841938e1bb28f8147025076a53ccdbb74c51dd286b5",
+          "bytes": 97634
+        },
+        {
+          "url": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/02.html",
+          "sha256": "651e3c300a1192b178d8b1374ee27d0ed479db9154e59c94aa014053bf51b7a1",
+          "bytes": 107987
+        },
+        {
+          "url": "https://open.canada.ca/data/dataset/f5f4327b-2a09-484a-a518-64ca26405386/resource/8ed01e19-6aa3-4902-9cf5-6519f68fc622/download/2026-02.zip",
+          "sha256": "ecf48a4f1c821c7e8296fc6cc31670aa2e9ca953c7ed5f19caa52ec8303e8b9f",
+          "bytes": 17348
+        },
+        {
+          "url": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html",
+          "sha256": "59cc3295b006d7c2c57260c5d06c955672812e6aaea8f37bf50262651f9b226e",
+          "bytes": 101838
+        },
+        {
+          "url": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/03.html",
+          "sha256": "1f569fa042f624b410a196708814c3f9f693be21b28db87fd830bff8809cbe8a",
+          "bytes": 112694
+        },
+        {
+          "url": "https://open.canada.ca/data/dataset/f5f4327b-2a09-484a-a518-64ca26405386/resource/8adc9a04-2abf-429f-a0e8-dc31a112b387/download/2026-03.zip",
+          "sha256": "fe00ff4a0af189e55f3890424be881e33e112f565ecb8e9f6ce3ab7a35558716",
+          "bytes": 18205
+        },
+        {
+          "url": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/04.html",
+          "sha256": "217ff5c7080fcb3c134cd1d8fd21c37f47f7cd2623c344e9a41b2d4cbcf98321",
+          "bytes": 129063
+        },
+        {
+          "url": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/04.html",
+          "sha256": "8f45e2c50971690a8c98fd05bebd82a3a69f4a5d695c3c98a4f768352ff2d195",
+          "bytes": 137552
+        },
+        {
+          "url": "https://open.canada.ca/data/dataset/f5f4327b-2a09-484a-a518-64ca26405386/resource/69d256ee-6648-496a-a2a2-2a118719fdc7/download/2026-04.zip",
+          "sha256": "3b2c99e7b36b742f7f38e1e4321e543d8f1516d8f36686328be0a664695d95c6",
+          "bytes": 15909
+        },
+        {
+          "url": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/06.html",
+          "sha256": "166376ee1609560a3bab76dfaaa849a076bdf5bb8b17d732b329dc0ec7317d60",
+          "bytes": 140138
+        },
+        {
+          "url": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/06.html",
+          "sha256": "83830c9785427a32678187a946bbbb0ab43462a629b5bed091920bfaded224f3",
+          "bytes": 152659
+        },
+        {
+          "url": "https://open.canada.ca/data/dataset/f5f4327b-2a09-484a-a518-64ca26405386/resource/7f6cd535-d625-447a-bfb3-a2831fc7fe40/download/2026-06.zip",
+          "sha256": "2eca356aa2c0fade2eaef42e9fce0aeaba700214cf2e815ea7775990a6f85a4d",
+          "bytes": 15561
+        },
+        {
+          "url": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/07.html",
+          "sha256": "67a209b626455b6b2def8508932197d56528a891bbc539ae3237e6bf797e3a6c",
+          "bytes": 139642
+        },
+        {
+          "url": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/07.html",
+          "sha256": "da7a6aa6ef70e759ba6631cc3d4cbf7423fd418f21666e958c9c2fec814bbe61",
+          "bytes": 150813
+        },
+        {
+          "url": "https://open.canada.ca/data/dataset/f5f4327b-2a09-484a-a518-64ca26405386/resource/f284e751-5db2-4af7-a1ad-1b3d4be9172a/download/2026-07.zip",
+          "sha256": "b06456989753570aa7c01c31a2a07f22b8d7a58117ea979cc568201651c8aa9b",
+          "bytes": 15698
+        },
+        {
+          "url": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/08.html",
+          "sha256": "dd2e65a3e351c5c7ca6d864b2c4eb237b6742d2ad6f2182f12d147a840ef18fb",
+          "bytes": 139815
+        },
+        {
+          "url": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/08.html",
+          "sha256": "1cc3ed3d30f33763721419438f12929bb89c3b2baa9f0ff0cd39854c525c5f66",
+          "bytes": 152197
+        },
+        {
+          "url": "https://open.canada.ca/data/dataset/f5f4327b-2a09-484a-a518-64ca26405386/resource/726daedb-8748-4011-a05f-321ca3d586cc/download/2026-08.zip",
+          "sha256": "20acf698a8aebb05da05fc98b0f697a301a8c1a9e44034d255810035adbb7435",
+          "bytes": 15831
+        },
+        {
+          "url": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/09.html",
+          "sha256": "8a7afa06c424291eacf94261d9f2008f4e1c42ca8aa860aed5dce68c6a84c406",
+          "bytes": 160774
+        },
+        {
+          "url": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/09.html",
+          "sha256": "c0254afe7985a69e476f2eb66b8633e7f28ed145b1c5d378051a32543b362e54",
+          "bytes": 177319
+        }
+      ],
+      "localRestore": {
+        "observedAt": "2026-11-29T00:39:10.612383+00:00",
+        "manifestSha256": "5703adc9a9cf96adb5582c41f3f228ca9c1d6c9799714e7c664b889aefd08890",
+        "records": 8,
+        "sources": 25,
+        "verification": {
+          "collection": "fiscal-monitor",
+          "manifestSha256": "5703adc9a9cf96adb5582c41f3f228ca9c1d6c9799714e7c664b889aefd08890",
+          "coverage": {
+            "complete": true,
+            "releaseCount": 8,
+            "editionsPerLanguage": 8,
+            "latestPeriod": "2026-09",
+            "bundlesArchived": 7,
+            "periodsWithoutListedBundle": [
+              "2026-09"
+            ]
+          },
+          "sourcesVerified": 25
+        }
+      },
+      "verifyCommand": "python3 -B services/publications/run.py --collection fiscal-monitor --verify-archive data/corpus/fiscal-monitor/archive/latest.json",
+      "nativeStandingReceipt": null,
+      "authenticatedServingReceipt": null,
+      "releases": [
+        {
+          "id": "2026-01",
+          "publishedAt": "2026-03-27",
+          "editions": {
+            "en": {
+              "citationUrl": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/01.html",
+              "numberedTables": 7
+            },
+            "fr": {
+              "citationUrl": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/01.html",
+              "numberedTables": 7
+            }
+          },
+          "bundle": {
+            "url": "https://open.canada.ca/data/dataset/f5f4327b-2a09-484a-a518-64ca26405386/resource/259860de-d97d-4467-abb9-9f3ffec7fcf3/download/2026-01.zip",
+            "csvRows": {
+              "charts_1.csv": 15,
+              "charts_2.csv": 17,
+              "charts_3.csv": 19,
+              "graphique_1.csv": 15,
+              "graphique_2.csv": 17,
+              "graphique_3.csv": 19,
+              "Table_1.csv": 17,
+              "Table_2.csv": 20,
+              "Table_3.csv": 29,
+              "Table_4.csv": 21,
+              "Table_5.csv": 13,
+              "Table_6.csv": 17,
+              "Table 7.csv": 34,
+              "Tableau_1.csv": 17,
+              "Tableau_2.csv": 20,
+              "Tableau_3.csv": 29,
+              "Tableau_4.csv": 21,
+              "Tableau_5.csv": 13,
+              "Tableau_6.csv": 17,
+              "Tableau_7.csv": 34
+            }
+          }
+        },
+        {
+          "id": "2026-02",
+          "publishedAt": "2026-04-24",
+          "editions": {
+            "en": {
+              "citationUrl": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/02.html",
+              "numberedTables": 7
+            },
+            "fr": {
+              "citationUrl": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/02.html",
+              "numberedTables": 7
+            }
+          },
+          "bundle": {
+            "url": "https://open.canada.ca/data/dataset/f5f4327b-2a09-484a-a518-64ca26405386/resource/8ed01e19-6aa3-4902-9cf5-6519f68fc622/download/2026-02.zip",
+            "csvRows": {
+              "charts_1.csv": 15,
+              "charts_2.csv": 17,
+              "charts_3.csv": 19,
+              "graphique_1.csv": 15,
+              "graphique_2.csv": 17,
+              "graphique_3.csv": 19,
+              "Table_1.csv": 17,
+              "Table_2.csv": 20,
+              "Table_3.csv": 29,
+              "Table_4.csv": 21,
+              "Table_5.csv": 13,
+              "Table_6.csv": 17,
+              "Table 7.csv": 34,
+              "Tableau_1.csv": 17,
+              "Tableau_2.csv": 20,
+              "Tableau_3.csv": 29,
+              "Tableau_4.csv": 21,
+              "Tableau_5.csv": 13,
+              "Tableau_6.csv": 17,
+              "Tableau_7.csv": 34
+            }
+          }
+        },
+        {
+          "id": "2026-03",
+          "publishedAt": "2026-05-29",
+          "editions": {
+            "en": {
+              "citationUrl": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/03.html",
+              "numberedTables": 7
+            },
+            "fr": {
+              "citationUrl": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/03.html",
+              "numberedTables": 7
+            }
+          },
+          "bundle": {
+            "url": "https://open.canada.ca/data/dataset/f5f4327b-2a09-484a-a518-64ca26405386/resource/8adc9a04-2abf-429f-a0e8-dc31a112b387/download/2026-03.zip",
+            "csvRows": {
+              "Tableau_7.csv": 34,
+              "charts_1.csv": 15,
+              "charts_2.csv": 17,
+              "charts_3.csv": 19,
+              "graphique_1.csv": 15,
+              "graphique_2.csv": 17,
+              "graphique_3.csv": 19,
+              "Table_1.csv": 17,
+              "Table_2.csv": 20,
+              "Table_3.csv": 29,
+              "Table_4.csv": 21,
+              "Table_5.csv": 13,
+              "Table_6.csv": 17,
+              "Table 7.csv": 34,
+              "Tableau_1.csv": 17,
+              "Tableau_2.csv": 20,
+              "Tableau_3.csv": 29,
+              "Tableau_4.csv": 21,
+              "Tableau_5.csv": 13,
+              "Tableau_6.csv": 17
+            }
+          }
+        },
+        {
+          "id": "2026-04",
+          "publishedAt": "2026-07-31",
+          "editions": {
+            "en": {
+              "citationUrl": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/04.html",
+              "numberedTables": 6
+            },
+            "fr": {
+              "citationUrl": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/04.html",
+              "numberedTables": 6
+            }
+          },
+          "bundle": {
+            "url": "https://open.canada.ca/data/dataset/f5f4327b-2a09-484a-a518-64ca26405386/resource/69d256ee-6648-496a-a2a2-2a118719fdc7/download/2026-04.zip",
+            "csvRows": {
+              "Tableau_6.csv": 17,
+              "charts_1.csv": 15,
+              "charts_2.csv": 17,
+              "charts_3.csv": 19,
+              "graphique_1.csv": 15,
+              "graphique_2.csv": 17,
+              "graphique_3.csv": 19,
+              "Table_1.csv": 17,
+              "Table_2.csv": 19,
+              "Table_3.csv": 28,
+              "Table_4.csv": 21,
+              "Table_5.csv": 13,
+              "Table_6.csv": 17,
+              "Tableau_1.csv": 17,
+              "Tableau_2.csv": 19,
+              "Tableau_3.csv": 28,
+              "Tableau_4.csv": 21,
+              "Tableau_5.csv": 13
+            }
+          }
+        },
+        {
+          "id": "2026-06",
+          "publishedAt": "2026-08-28",
+          "editions": {
+            "en": {
+              "citationUrl": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/06.html",
+              "numberedTables": 6
+            },
+            "fr": {
+              "citationUrl": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/06.html",
+              "numberedTables": 6
+            }
+          },
+          "bundle": {
+            "url": "https://open.canada.ca/data/dataset/f5f4327b-2a09-484a-a518-64ca26405386/resource/7f6cd535-d625-447a-bfb3-a2831fc7fe40/download/2026-06.zip",
+            "csvRows": {
+              "Tableau_6.csv": 17,
+              "charts_1.csv": 15,
+              "charts_2.csv": 17,
+              "charts_3.csv": 18,
+              "graphique_1.csv": 15,
+              "graphique_2.csv": 17,
+              "graphique_3.csv": 18,
+              "Table_1.csv": 17,
+              "Table_2.csv": 19,
+              "Table_3.csv": 28,
+              "Table_4.csv": 21,
+              "Table_5.csv": 13,
+              "Table_6.csv": 17,
+              "Tableau_1.csv": 17,
+              "Tableau_2.csv": 19,
+              "Tableau_3.csv": 28,
+              "Tableau_4.csv": 21,
+              "Tableau_5.csv": 13
+            }
+          }
+        },
+        {
+          "id": "2026-07",
+          "publishedAt": "2026-09-25",
+          "editions": {
+            "en": {
+              "citationUrl": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/07.html",
+              "numberedTables": 6
+            },
+            "fr": {
+              "citationUrl": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/07.html",
+              "numberedTables": 6
+            }
+          },
+          "bundle": {
+            "url": "https://open.canada.ca/data/dataset/f5f4327b-2a09-484a-a518-64ca26405386/resource/f284e751-5db2-4af7-a1ad-1b3d4be9172a/download/2026-07.zip",
+            "csvRows": {
+              "Tableau_6.csv": 17,
+              "charts_1.csv": 15,
+              "charts_2.csv": 17,
+              "charts_3.csv": 18,
+              "graphique_1.csv": 15,
+              "graphique_2.csv": 17,
+              "graphique_3.csv": 18,
+              "Table_1.csv": 17,
+              "Table_2.csv": 19,
+              "Table_3.csv": 28,
+              "Table_4.csv": 21,
+              "Table_5.csv": 13,
+              "Table_6.csv": 17,
+              "Tableau_1.csv": 17,
+              "Tableau_2.csv": 19,
+              "Tableau_3.csv": 28,
+              "Tableau_4.csv": 21,
+              "Tableau_5.csv": 13
+            }
+          }
+        },
+        {
+          "id": "2026-08",
+          "publishedAt": "2026-10-30",
+          "editions": {
+            "en": {
+              "citationUrl": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/08.html",
+              "numberedTables": 6
+            },
+            "fr": {
+              "citationUrl": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/08.html",
+              "numberedTables": 6
+            }
+          },
+          "bundle": {
+            "url": "https://open.canada.ca/data/dataset/f5f4327b-2a09-484a-a518-64ca26405386/resource/726daedb-8748-4011-a05f-321ca3d586cc/download/2026-08.zip",
+            "csvRows": {
+              "Tableau_6.csv": 17,
+              "charts_1.csv": 15,
+              "charts_2.csv": 17,
+              "charts_3.csv": 17,
+              "graphique_1.csv": 15,
+              "graphique_2.csv": 17,
+              "graphique_3.csv": 17,
+              "Table_1.csv": 17,
+              "Table_2.csv": 19,
+              "Table_3.csv": 28,
+              "Table_4.csv": 21,
+              "Table_5.csv": 13,
+              "Table_6.csv": 17,
+              "Tableau_1.csv": 17,
+              "Tableau_2.csv": 19,
+              "Tableau_3.csv": 28,
+              "Tableau_4.csv": 21,
+              "Tableau_5.csv": 13
+            }
+          }
+        },
+        {
+          "id": "2026-09",
+          "publishedAt": "2026-11-27",
+          "editions": {
+            "en": {
+              "citationUrl": "https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor/2026/09.html",
+              "numberedTables": 7
+            },
+            "fr": {
+              "citationUrl": "https://www.canada.ca/fr/ministere-finances/services/publications/revue-financiere/2026/09.html",
+              "numberedTables": 7
+            }
+          },
+          "bundle": null
+        }
+      ],
+      "priorAttempt": {
+        "phase": "acquisition",
+        "failure": "Read timeout for a listed ZIP before manifest creation",
+        "recovery": "All seven official ZIPs returned HTTP 200 separately and a subsequent bounded-retry acquisition archived all seven"
+      }
+    }
+  }
+}

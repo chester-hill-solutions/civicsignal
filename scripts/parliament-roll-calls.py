@@ -4,7 +4,10 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 import fcntl
+from functools import partial
+import gzip
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import re
@@ -15,10 +18,12 @@ from urllib.request import Request, urlopen
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib.parliament_intake import atomic_write, save_atomic
-from lib.parliament_ballots import HOUSE_DETAIL, SENATE_DETAIL, parse_roll, reconcile
+from lib.parliament_intake import archive_inventory, atomic_write, replay_inventory, save_atomic
+from lib.house_journal_rosters import HouseJournalRosters
+from lib.parliament_ballots import HOUSE_DETAIL, SENATE_DETAIL, HouseRosterUnavailable, RosterTallyMismatch, parse_roll, reconcile
 
 MAX_WORKERS = 4
+MAX_CAPTURE_BYTES = 6 * 1024**2
 LANGUAGES = ("en", "fr")
 
 
@@ -150,23 +155,35 @@ def _expected_details(record):
     return {"yeas": details.get("yeas"), "nays": details.get("nays"), "abstentions": details.get("abstentions")}
 
 
-def _collect(payload, output):
-    kind, collection, session, by_vote = _validate_parent(payload)
-    root = Path(output).resolve().parent / "sources" / f"{kind}-roll-calls"
-    root.mkdir(parents=True, exist_ok=True)
-    cache_state = _page_cache(root)
-    cache_path, cache = cache_state
+def _vote_urls(kind, session, by_vote):
     urls = {}
+    parliament, session_number = session.split("-", 1)
     for key, pair in by_vote.items():
         for language in LANGUAGES:
             record = pair[language]
-            parliament, session_number = session.split("-", 1)
             expected = (HOUSE_DETAIL[language].format(language=language, parliament=parliament, session=session_number, number=key)
                         if kind == "house" else SENATE_DETAIL[language].format(number=key, session=session))
             if record["url"].rstrip("/").casefold() != expected.rstrip("/").casefold():
                 raise ValueError(f"parent division {key} URL does not match the official {language} session route")
             urls[(key, language)] = expected
+    return urls
 
+
+def _division_records(kind, key, pair, editions, urls):
+    reconcile(editions["en"], editions["fr"], _expected_details(pair["en"]), kind, key)
+    return [{"key": key, "language": language, "title": pair[language]["title"],
+             "summary": pair[language]["summary"], "date": pair[language]["date"], "url": urls[key, language],
+             "details": {"kind": f"{kind}-roll-call", "members": list(editions[language].values())}}
+            for language in LANGUAGES]
+
+
+def _collect(payload, output):
+    kind, collection, session, by_vote = _validate_parent(payload)
+    urls = _vote_urls(kind, session, by_vote)
+    root = Path(output).resolve().parent / "sources" / f"{kind}-roll-calls"
+    root.mkdir(parents=True, exist_ok=True)
+    cache_state = _page_cache(root)
+    cache_path, cache = cache_state
     parsed = {}
     errors = []
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
@@ -198,16 +215,7 @@ def _collect(payload, output):
             item = parsed[(key, language)]
             sources.append({"url": item["url"], "sha256": item["sha256"], "bytes": item["bytes"]})
             editions[language] = item["roster"]
-        reconcile(editions["en"], editions["fr"], _expected_details(pair["en"]), kind, key)
-        for language in LANGUAGES:
-            parent = pair[language]
-            out_members = list(editions[language].values())
-            records.append({
-                "key": key, "language": language, "title": parent["title"],
-                "summary": parent["summary"], "date": parent["date"],
-                "url": urls[(key, language)],
-                "details": {"kind": f"{kind}-roll-call", "members": out_members},
-            })
+        records.extend(_division_records(kind, key, pair, editions, urls))
     save_atomic(cache_path, cache)
     result = {
         "collection": collection, "session": session,
@@ -223,13 +231,98 @@ def _collect(payload, output):
     return result
 
 
+def _collect_captures(_, read, *, payload, parent_digest, house_journals=None):
+    kind, collection, session, by_vote = _validate_parent(payload)
+    urls = _vote_urls(kind, session, by_vote)
+    records = []
+    unavailable = []
+    recovered = []
+    for key in sorted(by_vote, key=int):
+        editions = {}
+        for language in LANGUAGES:
+            url = urls[key, language]
+            with gzip.GzipFile(fileobj=BytesIO(read(url))) as stream:
+                body = stream.read(MAX_CAPTURE_BYTES + 1)
+            if not 0 < len(body) <= MAX_CAPTURE_BYTES:
+                raise ValueError(f"Invalid archived detail source length: {url}")
+            try:
+                number, roster = parse_roll(body, language, session, url, kind)
+            except HouseRosterUnavailable:
+                if any(value is not None for value in _expected_details(by_vote[key][language]).values()):
+                    raise
+                continue
+            if str(number) != key:
+                raise ValueError(f"source detail identity {number} does not match parent division {key}")
+            editions[language] = roster
+        if not editions:
+            if house_journals is None:
+                unavailable.append(key)
+            else:
+                records.extend(house_journals.recover(key, by_vote[key]))
+                recovered.append(key)
+            continue
+        if len(editions) != len(LANGUAGES):
+            raise ValueError(f"House division {key} has a roster in only one official language")
+        try:
+            records.extend(_division_records(kind, key, by_vote[key], editions, urls))
+        except RosterTallyMismatch:
+            if house_journals is None:
+                raise
+            records.extend(house_journals.recover(key, by_vote[key]))
+            recovered.append(key)
+    if not records:
+        raise ValueError("No bilingual roll-call rosters were verified")
+    position_rows = dict.fromkeys(LANGUAGES, 0)
+    for record in records:
+        position_rows[record["language"]] += len(record["details"]["members"])
+    coverage = {"complete": not unavailable, "divisionsByLanguage": dict.fromkeys(LANGUAGES, len(by_vote) - len(unavailable)),
+                "positionRowsByLanguage": position_rows}
+    if unavailable:
+        coverage["unavailableDivisions"] = unavailable
+    if recovered:
+        coverage["journalRestoredDivisions"] = recovered
+        coverage["journalInventorySha256"] = house_journals.sha256
+    return {"collection": collection, "session": session,
+            "observedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+            "sourceCompression": "gzip",
+            "parentInventory": {"collection": payload["collection"], "observedAt": payload["observedAt"],
+                                "manifestSha256": parent_digest},
+            "coverage": coverage,
+            "records": records}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--votes", required=True, help="parent House or Senate vote inventory JSON")
-    parser.add_argument("--output", required=True, help="output packet JSON path")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output", type=Path, help="output packet JSON path")
+    mode.add_argument("--verify-archive", type=Path, help="verify a compressed historical archive offline")
+    parser.add_argument("--captures", type=Path, help="read compressed details from language/number.html.gz files")
+    parser.add_argument("--house-journals", type=Path, help="same-session compressed Journal archive for House roster recovery")
     args = parser.parse_args(argv)
+    if args.house_journals and not (args.captures or args.verify_archive):
+        parser.error("--house-journals requires --captures or --verify-archive")
     try:
-        output = Path(args.output)
+        if args.captures or args.verify_archive:
+            raw_parent = Path(args.votes).read_bytes()
+            payload = json.loads(raw_parent)
+            kind, collection, session, by_vote = _validate_parent(payload)
+            if args.house_journals and kind != "house":
+                parser.error("--house-journals requires a House vote catalogue")
+            journals = HouseJournalRosters(args.house_journals, session) if args.house_journals else None
+            collect = partial(_collect_captures, payload=payload, parent_digest=sha256(raw_parent).hexdigest(),
+                              house_journals=journals)
+            if args.verify_archive:
+                result = replay_inventory(args.verify_archive, collection, collect, lambda _: MAX_CAPTURE_BYTES + 64 * 1024)
+                print(json.dumps(result))
+                return
+            sources = {url: args.captures / language / f"{key}.html.gz"
+                       for (key, language), url in _vote_urls(kind, session, by_vote).items()}
+            result = archive_inventory(args.output, session, collect, lambda url: sources[url].read_bytes(),
+                                       retain_complete=True)
+            print(json.dumps(result["coverage"]))
+            return
+        output = args.output
         output.parent.mkdir(parents=True, exist_ok=True)
         with output.with_suffix(output.suffix + ".lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)

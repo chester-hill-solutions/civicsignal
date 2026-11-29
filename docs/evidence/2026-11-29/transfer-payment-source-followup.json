@@ -1,0 +1,210 @@
+{
+  "pipelineId": "FIN-12",
+  "verifiedAt": "2026-11-29T05:02:22.261841+00:00",
+  "scope": "Publisher availability and candidate program-to-service relationships before qualification.",
+  "sourceArchive": "data/corpus/transfer-payment-source-preflight/2026-11-29",
+  "sources": {
+    "yess-terms-en": {
+      "url": "https://www.canada.ca/en/employment-social-development/programs/summer-work-experience/terms-conditions.html",
+      "bytes": 54128,
+      "sha256": "aea4722cd82b081b826817ef897047145f5139ebae65716c3c99516d6e9edb1a"
+    },
+    "yess-terms-fr": {
+      "url": "https://www.canada.ca/fr/emploi-developpement-social/programmes/experience-emploi-ete/modalites-application.html",
+      "bytes": 61328,
+      "sha256": "f17230a47286de60d301ddc56e43132ed568d088757cb8aa2d0c8a7201bb63d6"
+    },
+    "yess-plan-en": {
+      "url": "https://www.canada.ca/en/employment-social-development/corporate/reports/departmental-plan/2026-2027/transfer-payment-programs.html",
+      "bytes": 225862,
+      "sha256": "41095885cdac884d3a614fde85c86745188fb8e7509be51de5f9fdd4c91f8250"
+    },
+    "yess-plan-fr": {
+      "url": "https://www.canada.ca/fr/emploi-developpement-social/ministere/rapports/plan-ministeriel/2026-2027/programmes-paiements-transfert.html",
+      "bytes": 267042,
+      "sha256": "73b3acca7a1eed4d5d9b75de8bc3947578bba0a1acb2068eb3be22b0973e7f98"
+    },
+    "yess-service-en": {
+      "url": "https://www.canada.ca/en/employment-social-development/services/funding/canada-summer-jobs/applicant-guide/after-you-apply.html",
+      "bytes": 29949,
+      "sha256": "8164d702064c8aa4ad815b31da0fb825111f59d993eb790e6cbfea49a7b40693"
+    },
+    "yess-service-fr": {
+      "url": "https://www.canada.ca/fr/emploi-developpement-social/services/financement/emplois-ete-canada/guide-demandeur/apres-avoir-soumis-votre-demande.html",
+      "bytes": 32467,
+      "sha256": "14d29e5cb825644f7a88a6bbd642c177226280d50e3be88976c88a998f8d507a"
+    },
+    "tbs-13525-en": {
+      "url": "https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=13525",
+      "bytes": 244,
+      "sha256": "63bd5484833be17358b9bfa4ab394e38b3ed30844357c0dc349f7a434a336f46",
+      "bodyTitle": "Request Rejected"
+    },
+    "tbs-13525-fr": {
+      "url": "https://www.tbs-sct.canada.ca/pol/doc-fra.aspx?id=13525",
+      "bytes": 244,
+      "sha256": "f0141a184e5a24b5a2daae1c25657670ea0b68e61222c1b747e07321b07966af",
+      "bodyTitle": "Request Rejected"
+    },
+    "tbs-13526-en": {
+      "url": "https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=13526",
+      "bytes": 244,
+      "sha256": "69dd0931fb775656223a2a3dd8444bbb37641b8c66117890af7c5e4fdb159e3d",
+      "bodyTitle": "Request Rejected"
+    },
+    "tbs-13526-fr": {
+      "url": "https://www.tbs-sct.canada.ca/pol/doc-fra.aspx?id=13526",
+      "bytes": 244,
+      "sha256": "6017bcf5a3efaf00053f6c1b29e42a88c6159112324ec0a77d83e122591b6ad1",
+      "bodyTitle": "Request Rejected"
+    },
+    "tbs-19421-en": {
+      "url": "https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=19421",
+      "bytes": 244,
+      "sha256": "ab1e6f3b740f4ca598350520b41805bce01eb5ee3125105104f7503de236f6a4",
+      "bodyTitle": "Request Rejected"
+    },
+    "tbs-19421-fr": {
+      "url": "https://www.tbs-sct.canada.ca/pol/doc-fra.aspx?id=19421",
+      "bytes": 244,
+      "sha256": "d9b70f98700b80ba66c9ff87f4a636814f8ceb9961c1d7ab2feebeea8a9016f6",
+      "bodyTitle": "Request Rejected"
+    },
+    "service-package": {
+      "url": "https://open.canada.ca/data/api/action/package_show?id=3ac0d080-6149-499a-8b06-7ce5f00ec56c",
+      "bytes": 11672,
+      "sha256": "c07e8dff09012f85406860f0b53b733a36438b031338ac2ed99a597782a5cae3",
+      "httpStatus": 200
+    },
+    "service-identification": {
+      "url": "https://open.canada.ca/data/dataset/3ac0d080-6149-499a-8b06-7ce5f00ec56c/resource/c0cf9766-b85b-48c3-b295-34f72305aaf6/download/service.csv",
+      "bytes": 8069121,
+      "sha256": "e32ddc810fc44caf1de8fe47f531e7fa3d2bb7416407aad0c2aaa538f4c223e2",
+      "httpStatus": 200
+    },
+    "service-standards": {
+      "url": "https://open.canada.ca/data/dataset/3ac0d080-6149-499a-8b06-7ce5f00ec56c/resource/8736cd7e-9bf9-4a45-9eee-a6cb3c43c07e/download/service-std.csv",
+      "bytes": 5867750,
+      "sha256": "f58bcfb176c7b7cacf255de964dd63215cf485c892b5b16312932b9892ad507f",
+      "httpStatus": 200
+    }
+  },
+  "authorityControl": {
+    "program": "Youth Employment and Skills Strategy",
+    "appropriation": "ESDC Vote 5",
+    "departmentalPlan": {
+      "fiscalYear": "2026-2027",
+      "printedTermsFiscalYear": "2024-2025",
+      "enAnchor": "h2.1-33",
+      "frAnchor": "h2.1-31"
+    },
+    "termsEffectiveMonth": "2026-06",
+    "termsNameCanadaSummerJobs": true,
+    "applicantGuideModified": "2026-10-27",
+    "applicantGuideDecisionWindow": "Early April to end of June",
+    "dedicatedServiceMatchesByNameOrPublishedServiceUrl": []
+  },
+  "serviceInventoryRowsByFiscalYear": {
+    "service-identification": {
+      "2023-2024": 1721,
+      "2024-2025": 1732,
+      "2025-2026": 845
+    },
+    "service-standards": {
+      "2023-2024": 2351,
+      "2024-2025": 2435,
+      "2025-2026": 1544
+    }
+  },
+  "greenJobsCandidate": {
+    "service-identification": [
+      {
+        "fiscal_yr": "2023-2024",
+        "service_id": "SRV02915",
+        "program_id": "BTO08",
+        "program_name_en": "\"Youth Employment and Skills Strategy - Science and Technology Internship Program (Green Jobs)\"",
+        "program_name_fr": "\"La Stratégie emploi et compétences jeunesse - Programme de stages en sciences et technologie (Emplois verts)\"",
+        "service_uri_en": "https://natural-resources.canada.ca/climate-change/canadas-green-future/green-jobs/87",
+        "service_uri_fr": "https://www.rncan.gc.ca/changements-climatiques/lavenir-vert-canada/emplois-verts-ressources-naturelles/88"
+      },
+      {
+        "fiscal_yr": "2024-2025",
+        "service_id": "SRV02915",
+        "program_id": "BTO08",
+        "program_name_en": "\"Youth Employment and Skills Strategy - Science and Technology Internship Program (Green Jobs)\"",
+        "program_name_fr": "\"La Stratégie emploi et compétences jeunesse - Programme de stages en sciences et technologie (Emplois verts)\"",
+        "service_uri_en": "https://natural-resources.canada.ca/corporate/careers/green-jobs",
+        "service_uri_fr": "https://ressources-naturelles.canada.ca/organisation/carrieres/emplois-verts-ressources-naturelles"
+      },
+      {
+        "fiscal_yr": "2025-2026",
+        "service_id": "SRV02915",
+        "program_id": "BTO08",
+        "program_name_en": "\"Youth Employment and Skills Strategy - Science and Technology Internship Program (Green Jobs)\"",
+        "program_name_fr": "\"La Stratégie emploi et compétences jeunesse - Programme de stages en sciences et technologie (Emplois verts)\"",
+        "service_uri_en": "https://natural-resources.canada.ca/funding-partnerships/science-technology-internship-program-stip-green-jobs",
+        "service_uri_fr": "https://ressources-naturelles.canada.ca/financement-partenariats/programme-stages-sciences-technologie-psst-emplois-verts"
+      }
+    ],
+    "service-standards": [
+      {
+        "fiscal_yr": "2023-2024",
+        "service_id": "SRV02915",
+        "service_standard_id": "STAN00005393",
+        "service_standard_en": "Acknowledging receipt of proposal (5 business days)",
+        "service_standard_fr": "Accusé de réception de la proposition (5 jours ouvrables)",
+        "target": "0.95"
+      },
+      {
+        "fiscal_yr": "2023-2024",
+        "service_id": "SRV02915",
+        "service_standard_id": "STAN00005394",
+        "service_standard_en": "Providing funding decision (60 business days)",
+        "service_standard_fr": "Fournir une décision de financement (60 jours ouvrables)",
+        "target": "0.9"
+      },
+      {
+        "fiscal_yr": "2023-2024",
+        "service_id": "SRV02915",
+        "service_standard_id": "STAN00005395",
+        "service_standard_en": "Issuing payment (30 business days)",
+        "service_standard_fr": "Émission de paiement (30 jours ouvrables)",
+        "target": "0.9"
+      },
+      {
+        "fiscal_yr": "2024-2025",
+        "service_id": "SRV02915",
+        "service_standard_id": "STAN00005393",
+        "service_standard_en": "Acknowledging receipt of proposal (5 business days)",
+        "service_standard_fr": "Accusé de réception de la proposition (5 jours ouvrables)",
+        "target": "0.95"
+      },
+      {
+        "fiscal_yr": "2024-2025",
+        "service_id": "SRV02915",
+        "service_standard_id": "STAN00005394",
+        "service_standard_en": "Providing funding decision (60 business days)",
+        "service_standard_fr": "Fournir une décision de financement (60 jours ouvrables)",
+        "target": "0.9"
+      },
+      {
+        "fiscal_yr": "2024-2025",
+        "service_id": "SRV02915",
+        "service_standard_id": "STAN00005395",
+        "service_standard_en": "Issuing payment (30 business days)",
+        "service_standard_fr": "Émission de paiement (30 jours ouvrables)",
+        "target": "0.9"
+      },
+      {
+        "fiscal_yr": "2025-2026",
+        "service_id": "SRV02915",
+        "service_standard_id": "STAN00005395",
+        "service_standard_en": "Issuing payment (30 business days)",
+        "service_standard_fr": "Émission de paiement (30 jours ouvrables)",
+        "target": "0.9"
+      }
+    ]
+  },
+  "lastVerifiedHostedPublicationForJoin": null,
+  "nextVerification": "Check the official NRCan program terms and funding sources for BTO08 and SRV02915. Resolve which terms edition applies by decision date, verify the central policy instruments from accepted publisher content, and keep the Canada Summer Jobs applicant decision window distinct from the Green Jobs formal service standards."
+}

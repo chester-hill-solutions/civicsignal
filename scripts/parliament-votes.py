@@ -3,16 +3,20 @@
 
 import argparse
 from datetime import datetime, timezone
+import json
+from pathlib import Path
 import re
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
 
-from lib.parliament_intake import archive_inventory
+from lib.parliament_intake import archive_inventory, replay_inventory
 
 
 BASE = "https://www.ourcommons.ca"
-XML_URL = BASE + "/Members/{language}/Votes/XML"
+VOTE_LISTINGS = {"en": BASE + "/Members/en/votes", "fr": BASE + "/deputes/fr/votes"}
+MAX_SOURCE_BYTES = 16 * 1024 * 1024
 DETAIL_URL = {
     "en": BASE + "/Members/en/votes/{parliament}/{session}/{division}",
     "fr": BASE + "/deputes/fr/votes/{parliament}/{session}/{division}",
@@ -37,11 +41,19 @@ def fetch_url(url):
     with urlopen(request, timeout=45) as response:
         if response.status != 200:
             raise ValueError(f"House returned HTTP {response.status}: {url}")
-        return response.read()
+        wanted, final = urlsplit(url), urlsplit(response.geturl())
+        if (wanted.scheme, wanted.netloc, wanted.path.lower(), wanted.query) != (
+                final.scheme, final.netloc, final.path.lower(), final.query):
+            raise ValueError(f"House vote catalogue redirected away from its requested edition: {url}")
+        data = response.read(MAX_SOURCE_BYTES + 1)
+        if not 0 < len(data) <= MAX_SOURCE_BYTES:
+            raise ValueError(f"Invalid House vote source length: {url}")
+        return data
 
 
-def listing_url(language):
-    return BASE + f"/Members/{language}/votes"
+def listing_url(language, session, *, xml=False):
+    route = VOTE_LISTINGS[language] + ("/xml" if xml else "")
+    return f"{route}?s={session}"
 
 
 def _text(node, name):
@@ -154,11 +166,11 @@ def combine_editions(english, french):
 def collect(session, fetch=fetch_url):
     parliament, session_number = parse_session(session)
     editions = {
-        language: parse_edition(fetch(XML_URL.format(language=language)), language, parliament, session_number)
+        language: parse_edition(fetch(listing_url(language, session, xml=True)), language, parliament, session_number)
         for language in LANGUAGES
     }
     for language in LANGUAGES:
-        listed = parse_listing(fetch(listing_url(language)), language, parliament, session_number)
+        listed = parse_listing(fetch(listing_url(language, session)), language, parliament, session_number)
         xml_keys = set(editions[language])
         if listed != xml_keys:
             raise ValueError(
@@ -171,15 +183,26 @@ def collect(session, fetch=fetch_url):
         "collection": "house-votes",
         "observedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "records": records,
+        "coverage": {"divisionsByLanguage": {language: len(edition) for language, edition in editions.items()}},
     }
+
+
+def verify_archive(output):
+    session = json.loads(output.read_bytes())["session"]
+    return replay_inventory(output, "house-votes", lambda _, read: collect(session, read), lambda _: MAX_SOURCE_BYTES)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session", default="45-1", help="parliament-session, for example 45-1")
-    parser.add_argument("--output", required=True, help="output JSON path")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output", type=Path, help="output JSON path")
+    mode.add_argument("--verify-archive", type=Path, help="replay a saved session catalogue without publisher requests")
     args = parser.parse_args(argv)
     try:
+        if args.verify_archive:
+            print(json.dumps(verify_archive(args.verify_archive)))
+            return
         payload = archive_inventory(args.output, args.session, collect, fetch_url)
     except Exception as exc:
         parser.error(str(exc))

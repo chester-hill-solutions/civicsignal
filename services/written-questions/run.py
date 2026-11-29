@@ -1,11 +1,15 @@
 """Refresh a private snapshot of the House written-question archive on Linux."""
+import argparse
 from contextlib import closing
+from hashlib import file_digest
+import importlib.util
 import json
 import os
 from pathlib import Path
 import shutil
 import sqlite3
 import sys
+from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "weekly-archive"))
 from runtime import ROOT, Archive, command, serve  # noqa: E402
@@ -58,6 +62,48 @@ def acceptance(serving, coverage, result_path):
     if result["numPassedTests"] != 1 or result["numFailedTests"] != 0:
         raise ValueError("The authenticated written-question serving check did not pass.")
     return 1
+
+
+def verify_archive(archive):
+    """Independently reconcile restored originals, coverage and authenticated serving."""
+    corpus = archive / CORPUS_PATH
+    coverage = corpus / "coverage.json"
+    stored = archive_coverage(coverage)
+    catalogue = read_json(corpus / "catalogue.json")
+    source = corpus / "questions.sqlite"
+    serving = archive / "d1" / D1_PATH / SERVING_NAME
+    intake_path = ROOT / "scripts/written-questions.py"
+    sys.path.insert(0, str(intake_path.parent))
+    try:
+        spec = importlib.util.spec_from_file_location("written_questions_intake", intake_path)
+        intake = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(intake)
+    finally:
+        sys.path.pop(0)
+
+    with closing(sqlite3.connect(source.resolve(strict=True).as_uri() + "?mode=ro", uri=True)) as db:
+        if db.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+            raise ValueError("The restored written-question acquisition database failed integrity verification.")
+        db.row_factory = sqlite3.Row
+        verified = intake.inventory(db, corpus, catalogue, verify=True)
+    if any(stored.get(key) != value for key, value in verified.items() if key != "observedAt"):
+        raise ValueError("The restored written-question originals or inventory differ from the acquisition receipt.")
+
+    check_ledgers(serving)
+    with source.open("rb") as stream:
+        checksum = file_digest(stream, "sha256").hexdigest()
+    with closing(sqlite3.connect(serving.resolve(strict=True).as_uri() + "?mode=ro", uri=True)) as db:
+        if db.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+            raise ValueError("The restored written-question serving database failed integrity verification.")
+        state = db.execute("SELECT source_sha256 FROM wq_materialization_state WHERE singleton=1").fetchone()
+    if state != (checksum,):
+        raise ValueError("The restored serving database names a different written-question acquisition.")
+
+    with TemporaryDirectory(prefix="civicsignal-written-questions-acceptance-") as destination:
+        passed = acceptance(serving, coverage, Path(destination) / "written-questions-vitest.json")
+    return {"sourceSha256": checksum, "sourceCutoff": verified["sourceCutoff"], "catalogue": verified["catalogue"],
+            "objectVerification": verified["objectVerification"], "responseCoverage": verified["responseCoverage"],
+            "documents": verified["documents"], "gaps": verified["gaps"], "servingTestsPassed": passed}
 
 
 def refresh(request):
@@ -127,4 +173,10 @@ def identity(request):
 
 
 if __name__ == "__main__":
-    serve(refresh, identity)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verify-archive", type=Path)
+    args = parser.parse_args()
+    if args.verify_archive is not None:
+        print(json.dumps(verify_archive(args.verify_archive), ensure_ascii=False))
+    else:
+        serve(refresh, identity)

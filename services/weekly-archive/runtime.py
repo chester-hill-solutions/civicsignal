@@ -105,8 +105,8 @@ def serve(refresh, identity):
                         or type(state["bytes"]) is not int or not 0 < state["bytes"] <= CHUNK_SIZE
                         or state["key"] != f"{prefix}/manifests/{state['sha256']}.json"):
                     raise ValueError("invalid identity")
-            except (ValueError, KeyError, TypeError):
-                return self.respond(400, {"status": "invalid-request"})
+            except (ValueError, KeyError, TypeError) as error:
+                return self.respond(400, {"status": "invalid-request", "reason": str(error)[:160]})
             with self.lock:
                 current = type(self).job
                 if current:

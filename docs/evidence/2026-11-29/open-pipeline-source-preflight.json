@@ -1,0 +1,1190 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29T00:29:20.250693+00:00",
+  "environment": "local public HTTPS preflight",
+  "scope": "First two official routes from each Missing, Discovery or Derived family. A successful response gives an acquisition candidate. Inventory, coverage and Cloudflare qualification remain separate checks.",
+  "requestBounds": {
+    "followHttpsRedirects": 3,
+    "timeoutSeconds": 14,
+    "maxResponseBytes": 4194304
+  },
+  "families": {
+    "FIN-03": {
+      "priority": "P1",
+      "inventoryStateAtObservation": "Derived",
+      "checks": [
+        {
+          "requestedUrl": "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/governor-general-special-warrants.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/governor-general-special-warrants.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 22207,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Governor General's Special Warrants - Canada.ca",
+          "sha256": "4f0df955d02cee94f48b64bb49cadb96b77b88418ac22ad306ec96c600d19449"
+        }
+      ],
+      "nextVerification": "Match the 2025–26 Treasury Board special-warrant statement to Gazette Part I volume 159 issues 15 and 22 and to P.C. 2025-462 and P.C. 2025-467. Trace the appropriation chapters through LAW-02 separately.",
+      "feedImpact": "Annual Acts and estimates provide authority evidence while special warrants and vote relationships remain separate coverage gaps.",
+      "lastGoodServingForUncoveredScope": null,
+      "relatedVerifiedBaseline": "publication-justice-annual-statutes-1795884360000, 2026 annual Acts"
+    },
+    "FIN-14": {
+      "priority": "P1",
+      "inventoryStateAtObservation": "Derived",
+      "checks": [
+        {
+          "requestedUrl": "https://canadabuys.canada.ca/en/support/searching-tender-opportunities",
+          "httpStatus": 200,
+          "resolvedUrl": "https://canadabuys.canada.ca/en/support/searching-tender-opportunities",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 50137,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Searching for tender opportunities on CanadaBuys | CanadaBuys",
+          "sha256": "4284689c1274435a72996e40bde17fe44fd27db1f301c6d4ecdf6d32c3e7c482"
+        }
+      ],
+      "nextVerification": "Re-run the typed CanadaBuys snapshot verifier for both notice-type columns and the reference/amendment keys. Identify a publisher-stated procurement forecast source before broadening planned purchase coverage.",
+      "feedImpact": "The bounded open snapshot recognizes buyer engagement labels. Release forecasts and records with no type remain visible gaps.",
+      "lastGoodServingForUncoveredScope": null,
+      "relatedVerifiedBaseline": "publication-canadabuys-tender-notices-1795893638263, upstream private CSV archive"
+    },
+    "PAR-04": {
+      "priority": "P1",
+      "inventoryStateAtObservation": "Derived",
+      "checks": [
+        {
+          "requestedUrl": "https://www.ourcommons.ca/documentviewer/en/house/latest/order-notice",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/house/latest/order-notice",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 150484,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Order Paper and Notice Paper No. 175 - November 30, 2026 (45-1) - House of Commons of Canada",
+          "sha256": "f435292145d2f1a246a5b1a5c499904c937187c12c3faa21c45ec604c4217428"
+        }
+      ],
+      "nextVerification": "Read the current Notice Paper and the C-5 sitting 20, TRAN report and Minutes, and Senate issue 16 control. Reconcile 23 committee amendments, 26 House notices, 14 moved amendments, grouped divisions, and four Senate dispositions.",
+      "feedImpact": "Bill details cite selected amendment evidence. The feed lacks a complete two-chamber motion and disposition series.",
+      "lastGoodServingForUncoveredScope": null,
+      "relatedVerifiedBaseline": "evidence/2026-11-28/c5-amendment-trace.md and bounded LEGISinfo link metadata"
+    },
+    "REG-08": {
+      "priority": "P1",
+      "inventoryStateAtObservation": "Derived",
+      "checks": [
+        {
+          "requestedUrl": "https://gazette.gc.ca/rp-pr/publications-eng.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://gazette.gc.ca/rp-pr/publications-eng.html",
+          "contentType": "text/html",
+          "receivedBytes": 29262,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Canada Gazette publications - Canada.ca",
+          "sha256": "2a659b100d0e5e097e4e5ea5689b072a0d914f5e222e9af999da2319dc057bca"
+        }
+      ],
+      "nextVerification": "Match a Part I proposed instrument to a Part II final instrument using an explicit citation or publisher identifier. Verify its impact statement, consultation summary, corrections and effective date separately.",
+      "feedImpact": "Gazette publication items exist. Proposed-to-final and implementation relationships are not comprehensively typed.",
+      "lastGoodServingForUncoveredScope": null,
+      "relatedVerifiedBaseline": "evidence/2026-11-27/gazette-part-three-cloudflare.json, private Gazette source archive"
+    },
+    "DAT-02": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://www.statcan.gc.ca/en/developers/wds",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.statcan.gc.ca/en/developers/wds",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 21768,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Web Data Service (WDS)",
+          "sha256": "1974c1333aba31290d721d6101a3ee5398134b1a31ff1764f6883313cd0cae1c"
+        },
+        {
+          "requestedUrl": "https://search.open.canada.ca/opendata/?owner_org=statcan",
+          "httpStatus": 200,
+          "resolvedUrl": "https://search.open.canada.ca/opendata/?owner_org=statcan",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 318548,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Open Government Portal",
+          "sha256": "33ea525be87ebafdd1422caf64b2404568a29e36ed16a40e8c347a043682aadd"
+        }
+      ],
+      "nextVerification": "Reconcile the Statistics Canada WDS product/cube list and changed-product inventory. Replay a corrected table by official product identifier and release date and verify language-specific metadata.",
+      "feedImpact": "Current release articles do not include qualified table editions or revision history.",
+      "lastGoodServingForUncoveredScope": null
+    },
+    "DAT-03": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://www.ised-isde.canada.ca/site/science/en/open-science/open-science-publications",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.ised-isde.canada.ca/site/science/en/open-science/open-science-publications",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 27524,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Open science publications",
+          "sha256": "63c87e30fff9acbc633e5eb7502c9301e1b2f747cd8f543416c61d7cb06b3156"
+        },
+        {
+          "requestedUrl": "https://www.cnrc.canada.ca/en/research-development/research-collaboration/library-data-collections",
+          "httpStatus": 403,
+          "resolvedUrl": "https://www.cnrc.canada.ca/en/research-development/research-collaboration/library-data-collections",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 21882,
+          "curlExit": 0,
+          "access": "publisher refused or limited request",
+          "pageTitle": "Vérification de sécurité / Security Check"
+        }
+      ],
+      "nextVerification": "Run python3 -B scripts/nrc-publication-metadata.py --verify-archive on each immutable manifest in the year receipt. Harvest earlier monthly windows using the same OAI endpoint. Reconcile withdrawal evidence against an authoritative publisher inventory, then qualify linked originals, research data, other science repositories and approved cadence and serving.",
+      "feedImpact": "All 9,467 NRC metadata records reported for January 1 to November 28 replayed. The archives include 8,408 English and 594 French publication-language tags and both citation interfaces for every ID.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "bounded metadata history, no publisher deletion feed, additional publishers, standing evidence and D-08",
+      "latestReceipt": "nrc-publication-2026-backfill-replay.json",
+      "currentScopeState": "Local"
+    },
+    "DAT-04": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://www.phac-aspc.gc.ca/fluwatch/indexA-eng.php",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.phac-aspc.gc.ca/fluwatch/indexA-eng.php",
+          "contentType": "text/html",
+          "receivedBytes": 24493,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "FluWatch - Public Health Agency of Canada",
+          "sha256": "d8d7504841c8e64fdbca06ef46f3e4985d0f2b06e7cebe7304b0ae47c9e9453c"
+        },
+        {
+          "requestedUrl": "https://open.canada.ca/data/en/dataset/9525c8c0-554a-461b-a763-f1657acb9c9d",
+          "httpStatus": 200,
+          "resolvedUrl": "https://open.canada.ca/data/en/dataset/9525c8c0-554a-461b-a763-f1657acb9c9d",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 43097,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Canadian Chronic Disease Surveillance System - Open Government Portal",
+          "sha256": "21a8db8bc6633f713f5d02b3845f48daa125bdf95778e14a16affa7ab703bcdf"
+        }
+      ],
+      "nextVerification": "Run python3 -B scripts/health-surveillance-exports.py --verify-archive data/corpus/health-surveillance-exports/2026-11-29/latest.json. Repeat the exact bilingual source controls in the receipt, qualify archived weekly releases, and reconcile further chronic conditions and product reference inputs separately.",
+      "feedImpact": "120 national weekly laboratory and 72 national weekly clinical records per language through November 21, plus 1,008 detailed rows per language in the selected 2025 diabetes prevalence dataset. Published labels and blank cells are retained.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "publisher summary control, additional publication coverage, standing cadence and D-08",
+      "latestReceipt": "health-surveillance-exports-replay.json",
+      "currentScopeState": "Local"
+    },
+    "DAT-05": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://search.open.canada.ca/opendata/?owner_org=ec",
+          "httpStatus": 200,
+          "resolvedUrl": "https://search.open.canada.ca/opendata/?owner_org=ec",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 334977,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Open Government Portal",
+          "sha256": "8bc9cdc3b790dca74e8ef1b6f5ef8fefa962dd658849fd6f432aef4f86451fa5"
+        },
+        {
+          "requestedUrl": "https://open.canada.ca/data/en/dataset/0b30719a-f7a6-4f3c-ae37-000acfe9f5a3",
+          "httpStatus": 200,
+          "resolvedUrl": "https://open.canada.ca/data/en/dataset/0b30719a-f7a6-4f3c-ae37-000acfe9f5a3",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 51184,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Environment Canada Hydrometric stations and network information, 1850- - Open Government Portal",
+          "sha256": "561dac7a34c04f603936fc1896f2fb0848aa73a024d8dcfc6515ab6411e2f224"
+        }
+      ],
+      "nextVerification": "Run python3 -B scripts/federal-hydrometric-data.py --verify-archive data/corpus/federal-hydrometric-data/2026-11-29/latest.json. Retain station-level differences by edition. Inventory the publisher’s near-real-time level and flow collections. Verify timestamp, provisional flags, corrections, and coverage against the station register. Then qualify emissions, pollutants, climate, and energy series, native cadence, and serving under D-08.",
+      "feedImpact": "The local archive verifies 8,057 live station metadata records in each language and the same station identities in the October 19 historical release, including original data tables. Provisional observations and the other environmental and energy series lack verified intake here.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "publisher value differences across dates, incomplete series scope, standing evidence and D-08",
+      "latestReceipt": "federal-hydrometric-data-replay.json",
+      "currentScopeState": "Local"
+    },
+    "DAT-06": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://agriculture.canada.ca/en/agriculture-and-agri-food-canada/canadas-agriculture-sectors/crops/reports-and-statistics-data-canadian-principal-field-crops",
+          "httpStatus": 200,
+          "resolvedUrl": "https://agriculture.canada.ca/en/agriculture-and-agri-food-canada/canadas-agriculture-sectors/crops/reports-and-statistics-data-canadian-principal-field-crops",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 27120,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Reports and statistics data for Canadian Principal Field Crops - agriculture.canada.ca",
+          "sha256": "0953b55dfa72d5efaa77952daf45e917ee02ef2546c04550936a65d0488b8b50"
+        },
+        {
+          "requestedUrl": "https://www.ised-isde.canada.ca/site/sme-research-statistics/en/survey-data-and-analysis/credit-conditions-survey",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.ised-isde.canada.ca/site/sme-research-statistics/en/survey-data-and-analysis/credit-conditions-survey",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 35993,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Credit Conditions Survey",
+          "sha256": "886159d2a98a673c44d6cfe0efe5ddbff490615492a732459e80bab073dbeda5"
+        }
+      ],
+      "nextVerification": "Run python3 -B scripts/field-crop-outlook.py --verify-archive against each dated manifest in the receipt. Use the ten exact 404 routes and the publisher’s supported historical copy service to check the April to August editions, then compare Statistics Canada area, yield, production, supply and disposition editions from the source links and qualify other sector series. Run the federal web archive replay from its receipt for the August French edition. Check remaining monthly exact URLs and the publisher’s original series.",
+      "feedImpact": "Eighteen verified issue PDFs per language across 2025 and 2026, including all three listed current HTML editions through November 19. The current issues have 69 tables per language and 2,304 corresponding cells. The separate LAC archive verifies the August 20 French issue and original PDF.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "historical publication coverage and publisher 404s, additional collections, standing evidence and D-08",
+      "latestReceipt": "federal-web-archive-replay.json",
+      "currentScopeState": "Local"
+    },
+    "FIN-05": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://www.canada.ca/en/department-finance/services/publications.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/department-finance/services/publications.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 203922,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Publications and Reports - Canada.ca",
+          "sha256": "4f93c5691ee1ef38cef9a696d39b2a4d9f3b95843bf43765e910941cdc685dc9"
+        },
+        {
+          "requestedUrl": "https://www.canada.ca/en/public-services-procurement/corporate/transparency/financial-report.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/public-services-procurement/corporate/transparency/financial-report.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 35128,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Financial report - Canada.ca",
+          "sha256": "b5e3f9ec8b654b42cefd677b6c805b4dd44f5bd72bd8b84c6c7a3fcd2ff83a8b"
+        }
+      ],
+      "nextVerification": "Reconcile the Fiscal Monitor publication archive and a departmental quarterly financial report series separately by month or quarter and language. Verify that supporting tables match the report period.",
+      "feedImpact": "Audited Public Accounts cannot provide the missing in-year fiscal and quarterly figures.",
+      "lastGoodServingForUncoveredScope": null
+    },
+    "FIN-12": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Derived",
+      "checks": [
+        {
+          "requestedUrl": "https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=13525",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=13525",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 77894,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Policy on Transfer Payments- Canada.ca",
+          "sha256": "668de3555b9721cecfdfc952d0d6d60360e6f1dc15f84348f35035f354c18641"
+        },
+        {
+          "requestedUrl": "https://open.canada.ca/data/en/dataset/3ac0d080-6149-499a-8b06-7ce5f00ec56c",
+          "httpStatus": 200,
+          "resolvedUrl": "https://open.canada.ca/data/en/dataset/3ac0d080-6149-499a-8b06-7ce5f00ec56c",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 69199,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "GC Service Inventory - Open Government Portal",
+          "sha256": "b5470c87ecc3ad6932a1d8715f381125d162b78efec65f5177a72baf96341884"
+        }
+      ],
+      "nextVerification": "python3 -B scripts/transfer-payment-program-terms.py --verify-archive data/corpus/transfer-payment-program-terms/2026-11-29/latest.json. Recheck current TBS policy, directive and guideline pages in each language and find a publisher-backed applicable terms edition by decision date. Reconcile the two missing 2025–26 Service Inventory rows against the departmental reports. Extend to other programs and qualify the reviewed recurring and serving scope.",
+      "feedImpact": "The local archive joins both NRCan departmental plan editions, both Estimates editions, both published terms editions, and 10 departmental results years per language. The Service Inventory retains five registration years and 13 bilingual standard records. The 2022–23 funding decision standard was 37 business days.",
+      "lastGoodServingForUncoveredScope": null,
+      "relatedVerifiedBaseline": "evidence/2026-11-26/coverage-source-cutover.json, current service and guidance inputs",
+      "gapClass": "terms version, current policy access, standing scope and D-08",
+      "latestReceipt": "transfer-payment-program-terms-replay.json",
+      "currentScopeState": "Local"
+    },
+    "FIN-18": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://www.canada.ca/en/treasury-board-secretariat/services/reporting-government-spending/inventory-government-organizations/crown-corporations-financial-data.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/treasury-board-secretariat/services/reporting-government-spending/inventory-government-organizations/crown-corporations-financial-data.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 41275,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Crown Corporations Financial Data - Canada.ca",
+          "sha256": "3c522f5c7e3d25abd362b6dde76242caa0ec884fc5814e6a106a1a7de49f449f"
+        },
+        {
+          "requestedUrl": "https://www.canada.ca/en/treasury-board-secretariat/services/guidance-crown-corporations/list-crown-corporations.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/treasury-board-secretariat/services/guidance-crown-corporations/list-crown-corporations.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 48930,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "List of Crown corporations - Canada.ca",
+          "sha256": "4c30f93d6b0fa7b0780cbc692f5283c74514166614c4fe596ae544c4968ca407"
+        }
+      ],
+      "nextVerification": "Use the Crown corporation roster to compare the Treasury Board financial table and one current annual and quarterly report series by issuer, fiscal period and language.",
+      "feedImpact": "There is no qualified cross-issuer Crown corporation reporting archive.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "collection implementation and source inventory",
+      "latestReceipt": "open-pipeline-source-preflight.json"
+    },
+    "FIN-19": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Discovery",
+      "checks": [
+        {
+          "requestedUrl": "https://cib-bic.ca/en/corporate-reporting-and-financial-results/",
+          "httpStatus": 200,
+          "resolvedUrl": "https://cib-bic.ca/en/corporate-reporting-and-financial-results/",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 93793,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Corporate Reporting and Financial Results | Canada Infrastructure Bank (CIB)",
+          "sha256": "2fc1794977ce1d348a355eca6dce275e09b002283e9d0a8e5219272db91a501e"
+        },
+        {
+          "requestedUrl": "https://www.canada.ca/en/treasury-board-secretariat/services/reporting-government-spending/inventory-government-organizations.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/treasury-board-secretariat/services/reporting-government-spending/inventory-government-organizations.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 23401,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Inventory of Federal Organizations and Interests - Canada.ca",
+          "sha256": "efe290b78ecac517390fe0b4578dd193b4770c9a27a730c58e0caf7bd598f9b2"
+        }
+      ],
+      "nextVerification": "python3 -B scripts/cib-investment-disclosures.py --verify-archive data/corpus/cib-investment-disclosures/2026-11-29/latest.json. Verify the pinned bilingual annual and map editions. Use official project notices to substantiate annual report row links. Extend to other CIB periods, issuers and instruments. Qualify standing cadence and source use.",
+      "feedImpact": "The local archive reproduces every annual row in scope and both map profile sets. Other issuers, commitment cash flows and repayments remain unqualified.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "additional official publication coverage, standing cadence and D-08",
+      "latestReceipt": "cib-investment-disclosures-replay.json",
+      "currentScopeState": "Local"
+    },
+    "GOV-14": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://open.canada.ca/data/en/dataset/009f9a49-c2d9-4d29-a6d4-1a228da335ce",
+          "httpStatus": 200,
+          "resolvedUrl": "https://open.canada.ca/data/en/dataset/009f9a49-c2d9-4d29-a6d4-1a228da335ce",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 73640,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Proactive Disclosure - Travel Expenses - Open Government Portal",
+          "sha256": "530986924b3552b98bb01664350c0297b95c815294afe2ca2aa5a7822fc6215b"
+        },
+        {
+          "requestedUrl": "https://open.canada.ca/data/en/dataset/b9f51ef4-4605-4ef2-8231-62a2edda1b54",
+          "httpStatus": 200,
+          "resolvedUrl": "https://open.canada.ca/data/en/dataset/b9f51ef4-4605-4ef2-8231-62a2edda1b54",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 68263,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Proactive Disclosure - Hospitality Expenses - Open Government Portal",
+          "sha256": "92ed43d944649069fa189b7cd58004b0d16a43d43d01d2fcf3b9c874041d8157"
+        }
+      ],
+      "nextVerification": "Reconcile official travel and hospitality package/resource IDs and the current quarter or reporting period in each stream. Identify any adjustment and null returns independently.",
+      "feedImpact": "Travel, hospitality and other personnel disclosures are outside source coverage.",
+      "lastGoodServingForUncoveredScope": null
+    },
+    "GOV-18": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://search.open.canada.ca/opendata/?collection=parliament_report",
+          "httpStatus": 200,
+          "resolvedUrl": "https://search.open.canada.ca/opendata/?collection=parliament_report",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 268415,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Open Government Portal",
+          "sha256": "63adbbf1983a47384a381c89775d9cd0fd63845a92b2123eab24588326671c69"
+        },
+        {
+          "requestedUrl": "https://www.canada.ca/en/procurement-ombudsman.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/procurement-ombudsman.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 25255,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Office of the Procurement Ombud - Canada.ca",
+          "sha256": "1525d31b681937fc7b28c4bbea5a827338ae02675377acad891c6585c0d14927"
+        }
+      ],
+      "nextVerification": "Run python3 -B scripts/procurement-ombud-reports.py --verify-archive data/corpus/procurement-ombud-reports/2026-11-29/latest.json. Check the exact publisher discrepancies from the dated receipt. Enumerate the other Ombud categories and the independent officer annual, findings and compliance indexes separately.",
+      "feedImpact": "The local Ombud archive verifies 18 annual reports and PDFs, 44 practice reviews, 28 complaint reports and 20 follow-ups per language. The latest fiscal period is 2025–26. Ten follow-up records have a linked or title-confirmed practice-review reference in each language.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "publisher metadata and hyperlink defects, unqualified additional series, standing evidence and D-08",
+      "latestReceipt": "procurement-ombud-reports-replay.json",
+      "currentScopeState": "Local"
+    },
+    "GOV-19": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://search.open.canada.ca/opendata/?owner_org=elections",
+          "httpStatus": 200,
+          "resolvedUrl": "https://search.open.canada.ca/opendata/?owner_org=elections",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 283678,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Open Government Portal",
+          "sha256": "c545c87a7c30ec9ae8c73d519cbcb3a7cf4d5ecf68e06b6606a85d4105bb3f0f"
+        },
+        {
+          "requestedUrl": "https://www.elections.ca/WPAPPS/WPF/EN/CC/Index?act=C2&returnStatus=1&returntype=1",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.elections.ca/WPAPPS/WPF/EN/CC/Index?act=C2&returnStatus=1&returntype=1",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 86545,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Candidate Campaign Returns : Search for Candidates",
+          "sha256": "c097d3f3fa98fb8b8d0cf8f795f39ae2195fd72840d6db7e2f38e7c082a85b4e"
+        }
+      ],
+      "nextVerification": "Run the detailed archive verifier in the refresh runbook. Check the August 31, 2026 event page and the legislated reports indexes for the first raw-data release. Inventory candidate and party returns and amendments by election and reporting period.",
+      "feedImpact": "The local archive verifies 343 general election districts and seven later by-election district results per language. The August 2025 and April 2026 detail releases include all 22 official CSVs for four districts. August 2026 has validated results. Earlier history, calendars, nominations, campaign finance and hosted serving remain unverified.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "additional source inventory, event-driven acquisition and D-08 serving",
+      "latestReceipt": "elections-canada-byelections-replay.json",
+      "currentScopeState": "Local"
+    },
+    "GOV-21": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://search.open.canada.ca/nap6/",
+          "httpStatus": 200,
+          "resolvedUrl": "https://search.open.canada.ca/nap6/",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 126990,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Search National Action Plan on Open Government Tracker",
+          "sha256": "1b16c6d38a2dc6e649d1b40f35e72c8cdc9a02ccdd0c49633fbbb93c803e5442"
+        },
+        {
+          "requestedUrl": "https://www.canada.ca/en/environment-climate-change/services/climate-change/federal-sustainable-development-strategy.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/environment-climate-change/services/climate-change/federal-sustainable-development-strategy.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 26061,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Federal sustainable development strategy - Canada.ca",
+          "sha256": "e0f9f7d724269c221fe2dcc9152deda6bfc73a23c9d61bf3879eb493a22bb128"
+        }
+      ],
+      "nextVerification": "Run python3 -B scripts/open-government-action-plan.py --verify-archive data/corpus/open-government-action-plan/2026-11-29/latest.json. Read the next CSV and both tracker indexes and compare by the composite period and indicator ID. Inventory the horizontal initiatives, sustainability, accessibility and reconciliation plans by accountable office and period. Qualify cadence and serving under D-08.",
+      "feedImpact": "The local archive qualifies all 65 indicator identities per language under 19 milestones and four commitments, with 113 updates across the December 2025 and June 2026 reporting periods. The CSV retains bilingual labels, leads, deadlines and status codes.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "reporting-period coverage, unqualified additional publication series, standing evidence and D-08",
+      "latestReceipt": "open-government-action-plan-replay.json",
+      "currentScopeState": "Local"
+    },
+    "GOV-25": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Discovery",
+      "checks": [
+        {
+          "requestedUrl": "https://publications.gc.ca/site/eng/home.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://publications.gc.ca/site/eng/home.html",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 82038,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Government of Canada Publications - Canada.ca",
+          "sha256": "71d7ce4d9eb661b93fc5c95d58dcb3d1128369d213d17c9308d8460da7c3a1f2"
+        },
+        {
+          "requestedUrl": "https://webarchiveweb.bac-lac.canada.ca/",
+          "httpStatus": 200,
+          "resolvedUrl": "https://webarchiveweb.bac-lac.canada.ca/",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 56074,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Government of Canada Web Archive",
+          "sha256": "fc0348531986bf90323b9168dd1349aecc2814fd3bb7eba74d11d0afdbe3483e"
+        }
+      ],
+      "nextVerification": "python3 -B scripts/federal-public-inquiries.py --verify-archive data/corpus/federal-public-inquiries/2026-11-29/latest.json. Recheck the native publisher archives and PCO rows lacking source links in the federal bibliography. Verify additional inquiry originals and their authority, response, recommendations and source-use decisions.",
+      "feedImpact": "The archive gives published links for 370 register rows per language and records selected report, mandate, procedure and hearing indexes. It does not give archive originals for linked reports or complete recommendation coverage.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "additional official publication coverage, standing cadence and D-08",
+      "latestReceipt": "federal-public-inquiries-replay.json",
+      "currentScopeState": "Local"
+    },
+    "LAW-08": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://www.treaty-accord.gc.ca/search-recherche.aspx",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.treaty-accord.gc.ca/search-recherche.aspx",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 52191,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Search - Canada.ca",
+          "sha256": "413d7211af30f88da7fd2ca203998d9dff84a5bf12f3341e5f37cb3f418e399e"
+        }
+      ],
+      "nextVerification": "Run python3 -B scripts/canada-treaty-register.py --verify-archive data/corpus/canada-treaty-register/2026-11-29/latest.json. Repeat the published Show More action separately by language. Qualify a supported full inventory or published listing partitions. Verify treaty texts, reservations and relevant historical index years outside these packages before standing and D-08.",
+      "feedImpact": "All 50 first-page details per language, 21 printed entry-into-force fields and 18 matching Treaty Series identifiers per language. All 20 index PDFs in the two historical packages replay, including the recovered 1991 original. The full register denominator is not archived.",
+      "lastGoodServingForUncoveredScope": null,
+      "latestSourceControl": "treaty-register-control.json",
+      "gapClass": "publisher pagination failure, bounded current and historical coverage, standing evidence and D-08",
+      "latestReceipt": "canada-treaty-register-replay.json",
+      "currentScopeState": "Local"
+    },
+    "LAW-10": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://cirb-ccri.gc.ca/en/decisions/decisions",
+          "httpStatus": 200,
+          "resolvedUrl": "https://cirb-ccri.gc.ca/en/decisions/decisions",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 48044,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Decisions - Canada Industrial Relations Board",
+          "sha256": "3b5537019e5465ee1a1582513c7c20bd7102d9106a57d0b2dcd12ecf803f8554"
+        },
+        {
+          "requestedUrl": "https://decisions.sst-tss.gc.ca/sst-tss/en/nav.do",
+          "httpStatus": 200,
+          "resolvedUrl": "https://decisions.sst-tss.gc.ca/sst-tss/en/nav.do",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 28417,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Decisions - Social Security Tribunal of Canada",
+          "sha256": "1b5a7301453908fc059cecb5dd2d3dc5ae2f03c23e7710a8309187d9cf0f2eb8"
+        }
+      ],
+      "nextVerification": "Use curl -sS --max-time 25 -o <response.html> -w '%{http_code}' '<requestedUrl>' for each public route. Verify the outer-shell title and the nested frame response separately. Use publisher-supported routes for the actual decisions. Apply the documented privacy disposition to Government Publications copies and inventory immigration and human-rights sources separately.",
+      "feedImpact": "Publisher search instructions, wrappers, and historical-series metadata are verified. No tribunal decision archive or feed can be verified from these routes.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "publisher access validation, publisher privacy removal, unqualified additional collections and D-08",
+      "latestReceipt": "administrative-tribunal-access-controls.json",
+      "currentScopeState": "Blocked"
+    },
+    "PAR-09": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Derived",
+      "checks": [
+        {
+          "requestedUrl": "https://sencanada.ca/en/in-the-chamber/journals/45-1",
+          "httpStatus": 200,
+          "resolvedUrl": "https://sencanada.ca/en/in-the-chamber/journals/45-1",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 92397,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Journals of the Senate - 45-1",
+          "sha256": "7f8874879c3c03ffd7b708d64cb85c015c67aed515c8459603e9ef93eacf1b99"
+        },
+        {
+          "requestedUrl": "https://sencanada.ca/en/about/procedural-references/rules/chapter-four-order-of-business/",
+          "httpStatus": 200,
+          "resolvedUrl": "https://sencanada.ca/en/about/procedural-references/rules/chapter-four-order-of-business/",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 117015,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Chapter Four: Order of Business",
+          "sha256": "f0742c2c94b6159f7e3c040cdba61232e9f415c023a26850c357a786ad611900"
+        }
+      ],
+      "nextVerification": "Check the Senate Journal written-question and delayed-answer headings for one complete session in each language. Follow tabling links and test that each cited response carries the question identity.",
+      "feedImpact": "Journal metadata alone cannot supply all Senate question-to-answer records and attachments.",
+      "lastGoodServingForUncoveredScope": null,
+      "relatedVerifiedBaseline": "evidence/2026-11-26/parliament-cloudflare.json, Senate Journals archive"
+    },
+    "PAR-10": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Derived",
+      "checks": [
+        {
+          "requestedUrl": "https://www.ourcommons.ca/procedure/procedure-and-practice-4/ch10-4-e.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.ourcommons.ca/procedure/procedure-and-practice-4/ch10-4-e.html",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 571533,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Chapter 10: Daily Routine of Business - The Daily Program - Procedure and Practice, Fourth Edition, 2025 - ProceduralInfo - House of Commons of Canada",
+          "sha256": "cc76707cdf0000cb6b81e90670ee69902a30d46194a70621ba29c324b9fe338e"
+        }
+      ],
+      "nextVerification": "python3 -B scripts/library-sessional-papers.py --verify-archive data/corpus/library-sessional-papers/2026-11-29/latest.json. Reconcile the four related Senate tablings with the Senate document register, and extend Library exact-number discovery to additional House series. Validate source-specific approved cadence and serving.",
+      "feedImpact": "The local archive adds four bilingual PDFs by exact paper number, including 8560-451-1411-04. The 4,151-paper hosted publication remains the metadata baseline.",
+      "lastGoodServingForUncoveredScope": null,
+      "relatedVerifiedBaseline": "evidence/2026-11-28/parliament-publications-cloudflare.json, tabling metadata",
+      "gapClass": "additional issuers, source-linked Senate originals, standing cadence and D-08",
+      "latestReceipt": "ircc-sessional-paper-library-replay.json",
+      "currentScopeState": "Local"
+    },
+    "PAR-18": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://www.ourcommons.ca/procedure",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.ourcommons.ca/procedure",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 276542,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Overview - ProceduralInfo - House of Commons of Canada",
+          "sha256": "40d1dfe4f9d8f5b94e28687c6f007bfd62b85fabd83304ab3a6cd80b46a2dcd2"
+        },
+        {
+          "requestedUrl": "https://sencanada.ca/en/about/procedural-references",
+          "httpStatus": 200,
+          "resolvedUrl": "https://sencanada.ca/en/about/procedural-references",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 53924,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Procedural References",
+          "sha256": "0ac78e5f4895a339b71ba11546539ab186feaf7b26bf1bf279ea3af8ba914302"
+        }
+      ],
+      "nextVerification": "Walk the House Procedure and Senate Procedural References indexes in both languages. For a selected Speaker ruling inventory, record sitting, decision date, cited precedents, and printed revision identifiers.",
+      "feedImpact": "Procedure and ruling citations cannot be searched as a qualified family.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "collection implementation and source inventory",
+      "latestReceipt": "open-pipeline-source-preflight.json"
+    },
+    "REG-16": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://www.canada.ca/en/services/health/consultations.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/services/health/consultations.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 23838,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Health-related consultations - Canada.ca",
+          "sha256": "ed5ace8d311aa8b9c401f1b94c0130c9c3c1db792ce12ffc8cb5ae40455728bb"
+        },
+        {
+          "requestedUrl": "https://open.canada.ca/data/en/dataset/a661b339-305f-4a41-96a3-2f5b12bcbf55",
+          "httpStatus": 200,
+          "resolvedUrl": "https://open.canada.ca/data/en/dataset/a661b339-305f-4a41-96a3-2f5b12bcbf55",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 75419,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Notice of Compliance Database (NOC) API - Open Government Portal",
+          "sha256": "7d8adca8e028ec00f6106c5ab23ff3deb46862deb3452da586c652af4ed6dd67"
+        }
+      ],
+      "nextVerification": "Run python3 -B scripts/health-canada-notices-of-compliance.py --verify-archive data/corpus/health-canada-notices-of-compliance/2026-11-29/latest.json. Compare a later bilingual snapshot after restore. Inventory linked PDFs, early listings, the documented veterinary backfill, draft guidance and PMRA decision registers separately.",
+      "feedImpact": "The local weekly archive reconciles 38,390 notice and 78,710 product IDs. The nightly API verifies 38,429 notices and 78,794 product IDs in each language, with authorization dates through November 26. Hosted serving is unverified.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "publisher data correction and historical coverage, other collection implementation, standing evidence and D-08",
+      "latestReceipt": "health-canada-notices-of-compliance-replay.json",
+      "currentScopeState": "Local"
+    },
+    "REG-17": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://open.canada.ca/data/en/dataset/d38de914-c94c-429b-8ab1-8776c31643e3",
+          "httpStatus": 200,
+          "resolvedUrl": "https://open.canada.ca/data/en/dataset/d38de914-c94c-429b-8ab1-8776c31643e3",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 49217,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Recalls and Safety Alerts - Open Government Portal",
+          "sha256": "6102c3b48a574ef2bcc57e6019b5f33583822a3caa84e94c63af18a338d27398"
+        },
+        {
+          "requestedUrl": "https://inspection.canada.ca/en/making-trading-food/food-safety-industry/food-chemistry-and-microbiology/testing-reports-and-journal-articles",
+          "httpStatus": 200,
+          "resolvedUrl": "https://inspection.canada.ca/en/making-trading-food/food-safety-industry/food-chemistry-and-microbiology/testing-reports-and-journal-articles",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 395822,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Food safety testing reports and journal articles - inspection.canada.ca",
+          "sha256": "64fcd2d1103a4418b2d5b6dde2f28ef48b638312a4c451702a7154145db1f83e"
+        }
+      ],
+      "nextVerification": "Reconcile the official recalls dataset and a CFIA food-testing report series at their own cutoffs. Match identifiers, dates and updates with the publisher pages and retain enforcement and inspection scope separately.",
+      "feedImpact": "Recall, enforcement and inspection coverage require independent qualification.",
+      "lastGoodServingForUncoveredScope": null
+    },
+    "REG-18": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 54774,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Species at risk public registry - Canada.ca",
+          "sha256": "418c2a08aa5da0e9bd9070c0ea418d7d532a2616f79d7fac54120f52613d6c57"
+        },
+        {
+          "requestedUrl": "https://www.canada.ca/en/environment-climate-change/services/environmental-enforcement/responsibilities-activities.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/environment-climate-change/services/environmental-enforcement/responsibilities-activities.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 30701,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Enforcement responsibilities and activities - Canada.ca",
+          "sha256": "856ece23800d45c8f54fb02ec3458459a42e5e49b08ba415a26ed6526267c546"
+        }
+      ],
+      "nextVerification": "Run python3 -B scripts/species-at-risk-listings.py --verify-archive data/corpus/species-at-risk-listings/2026-11-29/latest.json. Reconcile both Justice consolidation horizons independently. Enumerate both editions of registry profiles and linked recovery instruments by public registry ID. Inventory CEPA notices, fisheries orders, protected areas, and enforcement sources by publisher and cutoff, then qualify cadence and serving under D-08.",
+      "feedImpact": "The local archive verifies all 670 Schedule 1 listings, 13 Schedule 2 and 55 Schedule 3 legacy entries per language. Both editions of SI/2026-61 establish the decision against listing the selected population. The broader registry and regulatory collections have no qualified coverage here.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "publisher consolidation date discrepancy, incomplete publisher and collection scope, standing evidence and D-08",
+      "latestReceipt": "species-at-risk-listings-replay.json",
+      "currentScopeState": "Local"
+    },
+    "REG-19": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://www.osfi-bsif.gc.ca/en/supervision/supervisory-practices/guide-administrative-monetary-penalties",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.osfi-bsif.gc.ca/en/supervision/supervisory-practices/guide-administrative-monetary-penalties",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 80702,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Guide to Administrative Monetary Penalties - Office of the Superintendent of Financial Institutions",
+          "sha256": "233234ec20c7e187bd53b285aa7a1aea789e90be659734c3601da823717e85e9"
+        },
+        {
+          "requestedUrl": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/administrative-monetary-penalties-framework.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/administrative-monetary-penalties-framework.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 32308,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "FCAC Administrative Monetary Penalties Framework - Canada.ca",
+          "sha256": "6265edc68508d2b975ceea46fe3c5bd9622c226ab54cc9be6100f7fcb5d4cd5b"
+        }
+      ],
+      "nextVerification": "python3 -B scripts/pmprb-proceedings.py --verify-archive data/corpus/pmprb-proceedings/2026-11-29/latest.json. Replay the PMPRB and FCAC scopes separately. Test the cited appeal originals through supported court routes and qualify remaining PMPRB decision bodies, OSFI orders, FINTRAC notices, native cadence and approved serving.",
+      "feedImpact": "The PMPRB collector adds 32 headings per language and verifies the Procysbi notices, merits and orders. The FCAC archive retains 146 editions per language. OSFI order and FINTRAC enforcement records remain unqualified.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "additional edition or regulator coverage, standing cadence and D-08",
+      "latestReceipt": "pmprb-proceedings-replay.json",
+      "currentScopeState": "Local"
+    },
+    "REG-20": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://search.open.canada.ca/opendata/?owner_org=dfatd-maecd",
+          "httpStatus": 200,
+          "resolvedUrl": "https://search.open.canada.ca/opendata/?owner_org=dfatd-maecd",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 325506,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Open Government Portal",
+          "sha256": "939ff34c244ecc97b9e53fd6acec78a3843f8cebc39a5bb079d5a262d9e612a1"
+        },
+        {
+          "requestedUrl": "https://www.cbsa-asfc.gc.ca/publications/dm-md/menu-eng.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.cbsa-asfc.gc.ca/publications/dm-md/menu-eng.html",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 16703,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Departmental memoranda",
+          "sha256": "956289b45ee8eafc1bc199375497958c112f5d5f4e666487298e8d81a095b096"
+        }
+      ],
+      "nextVerification": "Walk the GAC trade-control and sanctions catalogue and CBSA D-memoranda index separately. Record instrument identity, amendments, legal authority, supersession and both language links.",
+      "feedImpact": "The feed lacks qualified trade controls, sanctions and customs guidance history.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "collection implementation and source inventory",
+      "latestReceipt": "open-pipeline-source-preflight.json"
+    },
+    "REG-21": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://open.canada.ca/data/en/dataset/08132980-c6b8-45e5-a9e0-9a88f9808c8a",
+          "httpStatus": 200,
+          "resolvedUrl": "https://open.canada.ca/data/en/dataset/08132980-c6b8-45e5-a9e0-9a88f9808c8a",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 72437,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Monthly aviation occurrence statistics - Open Government Portal",
+          "sha256": "17679b79652e0f3261aca857f0e292fece0e92207cbcfbc33f603875515a343b"
+        },
+        {
+          "requestedUrl": "https://tc.canada.ca/en/corporate-services/responses-transportation-safety-board-recommendations",
+          "httpStatus": 200,
+          "resolvedUrl": "https://tc.canada.ca/en/corporate-services/responses-transportation-safety-board-recommendations",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 38442,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Responses to Transportation Safety Board Recommendations",
+          "sha256": "0105796102708b73f1352f9918f6225af5036ca37d0781f4c10a99f6fd14456b"
+        }
+      ],
+      "nextVerification": "Run python3 -B scripts/transportation-safety-sources.py --verify-archive data/corpus/transportation-safety-sources/2026-11-29/latest.json. Recheck the four failed primary URLs and inventory published Government Publications series for full report and recommendation originals, then reconcile Transport Canada responses and TSB assessments by code.",
+      "feedImpact": "The local archive verifies nine aviation catalogue entries per language and two original editions of R19W0002 and SOR/2026-141. The Gazette explicitly cites R22-05. Current assessment text and monthly aviation report originals remain unverified.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "publisher access and unqualified series, standing evidence and D-08",
+      "latestReceipt": "transportation-safety-sources-replay.json",
+      "currentScopeState": "Local"
+    },
+    "REG-23": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://open.canada.ca/data/en/dataset/f82f66f2-a22b-4511-bccf-e1d74db39ae5",
+          "httpStatus": 200,
+          "resolvedUrl": "https://open.canada.ca/data/en/dataset/f82f66f2-a22b-4511-bccf-e1d74db39ae5",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 124726,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Temporary Foreign Worker Program (TFWP): Negative Labour Market Impact Assessment (LMIA) Employers List - Open Government Portal",
+          "sha256": "5a004caf4995b2892241333065b252ac3354b13e7b21f2b3a0f80bf4c9dbec50"
+        },
+        {
+          "requestedUrl": "https://www.canada.ca/en/employment-social-development/services/foreign-workers/employer-compliance.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/employment-social-development/services/foreign-workers/employer-compliance.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 29488,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Employer compliance - Canada.ca",
+          "sha256": "df2ed1ddeed06e5018fdeae910a6c338f7f2751dc1cf676a1e4d1f270f89f1a7"
+        }
+      ],
+      "nextVerification": "Read the current positive and negative LMIA quarter resources and check reporting period, employer identity and geographic scope. Compare a compliance list edition separately and retain decision and penalty dates.",
+      "feedImpact": "Employer assessments and compliance findings have no verified intake.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "collection implementation and source inventory",
+      "latestReceipt": "open-pipeline-source-preflight.json"
+    },
+    "REG-24": {
+      "priority": "P2",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://www.osfi-bsif.gc.ca/en/data-forms/open-government-osfi-financial-data/working-open-government-data",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.osfi-bsif.gc.ca/en/data-forms/open-government-osfi-financial-data/working-open-government-data",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 81309,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Working with Open Government data - Office of the Superintendent of Financial Institutions",
+          "sha256": "8ce0b872414f3bbedabaec819ddba434754b8e0b97e809c6f333297349661ac6"
+        }
+      ],
+      "nextVerification": "Resolve the monthly regulated-institution CSV and public financial returns from the OSFI data guide. Verify the key and reporting period for each institution class before importing.",
+      "feedImpact": "The feed has no verified OSFI institution identity and reporting-series archive.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "collection implementation and source inventory",
+      "latestReceipt": "open-pipeline-source-preflight.json"
+    },
+    "DAT-07": {
+      "priority": "P3",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://open.canada.ca/en/about-open-maps",
+          "httpStatus": 403,
+          "resolvedUrl": "https://open.canada.ca/en/about-open-maps",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 16455,
+          "curlExit": 0,
+          "access": "interactive or access response",
+          "pageTitle": "Access denied | Open Government - Government of Canada"
+        },
+        {
+          "requestedUrl": "https://maps.canada.ca/en/index.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://maps.canada.ca/en/index.html",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 8540,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "FGP",
+          "sha256": "b934ac10edf9fc05806c7d9f815eac48a7006d20a7a5a30edca0462694a9567d"
+        }
+      ],
+      "nextVerification": "Recheck the Open Maps public access response, then independently enumerate an identified Federal Geospatial Platform or GeoGratis feed using its approved annex and licence. Derive a size budget before downloading map files.",
+      "feedImpact": "A responsive platform landing page gives a candidate route. Bulk geospatial maps and archives remain unqualified.",
+      "lastGoodServingForUncoveredScope": null
+    },
+    "DAT-08": {
+      "priority": "P3",
+      "inventoryStateAtObservation": "Discovery",
+      "checks": [
+        {
+          "requestedUrl": "https://open.canada.ca/data/en/dataset/c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7",
+          "httpStatus": 200,
+          "resolvedUrl": "https://open.canada.ca/data/en/dataset/c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 94355,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Open Data Portal Catalogue - Open Government Portal",
+          "sha256": "f73783f982817c898509e080ba660e63a7c2d698493d2e288706f8dd0d8dbf0f"
+        }
+      ],
+      "nextVerification": "python3 -B scripts/federal-open-data-catalogue.py --verify-archive data/corpus/federal-open-data-catalogue/2026-11-29/latest.json. Sort by source publisher and resource/subject class. Reconcile published freshness and versions, prove original payloads and endpoint semantics, then qualify approved serving.",
+      "feedImpact": "The local archive verifies 36,316 exact federal package IDs with bilingual titles and 167,207 resource declarations. It preserves recurring, explicitly unplanned, irregular and unknown frequencies.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "additional originals and endpoint scope, standing cadence and D-08",
+      "latestReceipt": "federal-open-data-catalogue-replay.json",
+      "currentScopeState": "Local"
+    },
+    "FIN-20": {
+      "priority": "P3",
+      "inventoryStateAtObservation": "Discovery",
+      "checks": [
+        {
+          "requestedUrl": "https://www.canada.ca/en/environment-climate-change/corporate/transparency/briefing-materials/corporate-book/departmental-financial-budget-cycle.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/environment-climate-change/corporate/transparency/briefing-materials/corporate-book/departmental-financial-budget-cycle.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 30199,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Departmental financial and budget cycle - Canada.ca",
+          "sha256": "fc065b83ad02c89ff64d1f1ad6ba56dba11fe71cbd37b0b4e44890dfbde18fee"
+        }
+      ],
+      "nextVerification": "python3 -B scripts/federal-allotments.py --verify-archive data/corpus/federal-allotments/2026-11-29/latest.json. Reconcile other annual portfolios and Estimates editions and seek separately published cash releases before extending the feed. Qualify cadence and D-08.",
+      "feedImpact": "Both languages have 76 frozen votes, 125 central allocations and 39 Treasury Board year-end amount rows in the named periods. Separate cash releases, other portfolios and earlier records remain unqualified.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "additional portfolio and cash-release coverage, cadence and D-08",
+      "latestReceipt": "federal-allotments-replay.json",
+      "currentScopeState": "Local"
+    },
+    "GOV-22": {
+      "priority": "P3",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://open.canada.ca/data/en/dataset/367006f5-4df7-4e1b-97b3-587659877f7d",
+          "httpStatus": 200,
+          "resolvedUrl": "https://open.canada.ca/data/en/dataset/367006f5-4df7-4e1b-97b3-587659877f7d",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 56617,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Population of the Federal Public Service - Open Government Portal",
+          "sha256": "f427d184db591b22e93c2d0a30161b9837e972acfc7a0a0e6bae9a9b8d851e50"
+        },
+        {
+          "requestedUrl": "https://www.canada.ca/en/public-service-commission/services/publications/annual-reports.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/public-service-commission/services/publications/annual-reports.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 7642,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Annual Reports - Canada.ca",
+          "sha256": "8fd758871d92e0f4f83719fb6ab6a119be874768725f8d67697817b1880114ef"
+        }
+      ],
+      "nextVerification": "Run python3 -B scripts/federal-workforce-statistics.py --verify-archive data/corpus/federal-workforce-statistics/2026-11-29/latest.json. Use the dated per-year distributions to verify agency labels and numeric revisions independently. Inventory Public Service Commission staffing and employment-equity series separately. Qualify native cadence and serving under D-08.",
+      "feedImpact": "The local archive verifies all 15 Treasury Board CSV series and 56,944 records per language. Both official headline tables verify 345,282 federal public servants for March 2026. Preserve suppression and revision scope by original file.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "publisher data differences and revisions, unqualified additional publications, standing evidence and D-08",
+      "latestReceipt": "federal-workforce-statistics-replay.json",
+      "currentScopeState": "Local"
+    },
+    "GOV-23": {
+      "priority": "P3",
+      "inventoryStateAtObservation": "Discovery",
+      "checks": [
+        {
+          "requestedUrl": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services",
+          "httpStatus": 200,
+          "resolvedUrl": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 27477,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Data services",
+          "sha256": "00f21f3ce18b6a8a814b9ab507236ff921b1ca06ecf0fdfcb92c80c445922d06"
+        },
+        {
+          "requestedUrl": "https://ised-isde.canada.ca/site/corporations-canada/en/business-corporations/public-disclosure-corporate-information",
+          "httpStatus": 200,
+          "resolvedUrl": "https://ised-isde.canada.ca/site/corporations-canada/en/business-corporations/public-disclosure-corporate-information",
+          "contentType": "text/html; charset=UTF-8",
+          "receivedBytes": 29657,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Public disclosure of corporate information",
+          "sha256": "6d33f5f820364f0f7caf9b552a438af1bba0e5725f330962ce3031b00dc42c95"
+        }
+      ],
+      "nextVerification": "python3 -B scripts/federal-corporations.py --verify-archive data/corpus/federal-corporations/2026-11-29/latest.json. Verify subsequent revivals and other amendments before interpreting status changes. Obtain authorized API scope, corp ID lookup and D-08 source-use decisions before qualifying cadence and serving.",
+      "feedImpact": "All eight files supply identity and status observations for 1,582,665 corporation numbers per language. The archive adds three monthly transaction categories while withholding unproven status and ownership relationships.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "additional edition or regulator coverage, standing cadence and D-08",
+      "latestReceipt": "federal-corporations-replay.json",
+      "currentScopeState": "Local"
+    },
+    "GOV-24": {
+      "priority": "P3",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://webarchiveweb.bac-lac.canada.ca/",
+          "httpStatus": 200,
+          "resolvedUrl": "https://webarchiveweb.bac-lac.canada.ca/",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 56074,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Government of Canada Web Archive",
+          "sha256": "fc0348531986bf90323b9168dd1349aecc2814fd3bb7eba74d11d0afdbe3483e"
+        }
+      ],
+      "nextVerification": "Run python3 -B scripts/federal-web-archive.py --verify-archive data/corpus/federal-web-archive/2026-11-29/latest.json. Use the documented exact URL search and public capture indexes. Compare additional pinned federal recovery targets and verify the actual origin and capture date. Measure publisher limits before enabling cadence or hosting.",
+      "feedImpact": "Four exact URL lookups and six dated captures replayed. The August 20 French crop capture led to a verified original PDF. Budget and NRC library entries retain the true original and capture dates.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "publisher rate limit, exact URL no-capture result, additional recovery targets, cadence and D-08",
+      "latestReceipt": "federal-web-archive-replay.json",
+      "currentScopeState": "Local"
+    },
+    "PAR-19": {
+      "priority": "P3",
+      "inventoryStateAtObservation": "Missing",
+      "checks": [
+        {
+          "requestedUrl": "https://www.ourcommons.ca/boie/en/meetings",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.ourcommons.ca/boie/en/meetings",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 441750,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Meetings - Board of Internal Economy - House of Commons of Canada",
+          "sha256": "56efb95e767ec54da1e0d7cf7cd5852433d67c8f8b04267ce9505b1f4412ad18"
+        },
+        {
+          "requestedUrl": "https://sencanada.ca/en/proactive/",
+          "httpStatus": 200,
+          "resolvedUrl": "https://sencanada.ca/en/proactive/",
+          "contentType": "text/html; charset=utf-8",
+          "receivedBytes": 52495,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Financial Reports",
+          "sha256": "49ba2a1fb95b6e5574179712b23ec8a01479beab070bb05b176f7e50c63449b5"
+        }
+      ],
+      "nextVerification": "Run python3 -B scripts/house-board-publications.py --verify-archive data/corpus/house-board-publications/2026-11-29/latest.json. Test the exact meeting 11 agenda paths in the receipt, then qualify additional originals, the published by-laws and the chamber, association and delegation disclosures. Qualify cadence and D-08 separately.",
+      "feedImpact": "The index tiers cover 173 meetings and 339 document links per language. Four official policy PDFs per language and seven English meeting originals replay. No French meeting original replayed.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "publisher transport timeouts, unverified meeting documents and disclosures, standing cadence and D-08",
+      "latestReceipt": "house-board-publications-replay.json",
+      "currentScopeState": "Local"
+    },
+    "REG-22": {
+      "priority": "P3",
+      "inventoryStateAtObservation": "Discovery",
+      "checks": [
+        {
+          "requestedUrl": "https://www.canada.ca/en/treasury-board-secretariat/services/reporting-government-spending/inventory-government-organizations.html",
+          "httpStatus": 200,
+          "resolvedUrl": "https://www.canada.ca/en/treasury-board-secretariat/services/reporting-government-spending/inventory-government-organizations.html",
+          "contentType": "text/html;charset=utf-8",
+          "receivedBytes": 23401,
+          "curlExit": 0,
+          "access": "publisher response received",
+          "pageTitle": "Inventory of Federal Organizations and Interests - Canada.ca",
+          "sha256": "4b6e6c539db76dc5ca9028b446c4f3f8df58e12ae407d67edb7104599dd397f2"
+        }
+      ],
+      "nextVerification": "python3 -B scripts/insolvency-decisions.py --verify-archive data/corpus/insolvency-decisions/2026-11-29/latest.json. Check the English row 71 and category conflict at row 200 against both linked originals. Verify the disposition of T-2987-24 through the court. Inventory remaining agencies and qualify cadence and approved serving.",
+      "feedImpact": "282 official index rows per language and original decisions for files 1162867 and 1014326 are available locally. The docket note on T-2987-24 is attributable to the OSB publisher.",
+      "lastGoodServingForUncoveredScope": null,
+      "gapClass": "additional edition or regulator coverage, standing cadence and D-08",
+      "latestReceipt": "insolvency-decisions-replay.json",
+      "currentScopeState": "Local"
+    }
+  },
+  "updatedAt": "2026-11-29T05:59:48.428970+00:00"
+}

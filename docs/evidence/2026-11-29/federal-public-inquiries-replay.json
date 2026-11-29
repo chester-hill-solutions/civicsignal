@@ -1,0 +1,272 @@
+{
+  "collection": "federal-public-inquiries",
+  "manifestSha256": "62d41f394f6f60e188ef9ab195340dde5f42a5f23fccdd291fdfb1c2f639c68b",
+  "coverage": {
+    "complete": true,
+    "scope": "The PCO register and two named inquiry publication indexes",
+    "languages": {
+      "en": {
+        "registerRows": 372,
+        "linkedRegisterRows": 370,
+        "registerLinkOccurrences": 378,
+        "distinctRegisterLinks": 378,
+        "emergencyReportVolumes": 5,
+        "hogueFinalReportVolumes": 7,
+        "hogueProcedureDocuments": 55,
+        "hogueHearingDays": 39,
+        "hogueHearingDetailControls": 1,
+        "hogueHearingSlugDayDisagreements": []
+      },
+      "fr": {
+        "registerRows": 372,
+        "linkedRegisterRows": 370,
+        "registerLinkOccurrences": 378,
+        "distinctRegisterLinks": 378,
+        "emergencyReportVolumes": 5,
+        "hogueFinalReportVolumes": 7,
+        "hogueProcedureDocuments": 55,
+        "hogueHearingDays": 39,
+        "hogueHearingDetailControls": 3,
+        "hogueHearingSlugDayDisagreements": [
+          7,
+          9
+        ]
+      }
+    },
+    "registerSourceReportPairs": 359
+  },
+  "sourcesVerified": 20,
+  "pipelineId": "GOV-25",
+  "observedAt": "2026-11-29T04:53:08.995541+00:00",
+  "verifiedAt": "2026-11-29T04:53:49.066520+00:00",
+  "environment": "live public publisher acquisition and copy-based independent local archive restore",
+  "archive": "data/corpus/federal-public-inquiries/2026-11-29/latest.json",
+  "normalOperatorVerified": true,
+  "repeatReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "lastVerifiedHostedPublication": null,
+  "lastGoodControl": {
+    "changedSource": "https://commissionsurletatdurgence.ca/rapport-final/",
+    "observedError": "Inquiry final report volume links are incomplete: https://commissionsurletatdurgence.ca/rapport-final/",
+    "priorManifestSha256": "62d41f394f6f60e188ef9ab195340dde5f42a5f23fccdd291fdfb1c2f639c68b",
+    "preservedAndReplayed": true
+  },
+  "originals": [
+    {
+      "url": "https://www.canada.ca/en/privy-council/services/commissions-inquiry.html",
+      "sha256": "96cc3fe8e1c40d78dd4a30ede09cf2b0a91f88815c8d96da605355acd50db334",
+      "bytes": 268502
+    },
+    {
+      "url": "https://publicorderemergencycommission.ca/final-report/",
+      "sha256": "491a64ef845675d4911051abdf38208f1f202741ff064f434aab56fefbb4ced8",
+      "bytes": 47239
+    },
+    {
+      "url": "https://foreigninterferencecommission.ca/",
+      "sha256": "d7ebbd08a79ee45f172f77870cd6270cb19e052a9006bdb550f68680fcfd3fe2",
+      "bytes": 37094
+    },
+    {
+      "url": "https://foreigninterferencecommission.ca/about/commission-mandate",
+      "sha256": "b6d76c81931239647845d33b6c06bdf6cfdee3ffa037304734010847af156883",
+      "bytes": 30354
+    },
+    {
+      "url": "https://foreigninterferencecommission.ca/documents/procedural-documents",
+      "sha256": "da7ff56c6593a08bca16cdb6b16cc81632966e55884801831e5b6962d90a9804",
+      "bytes": 76394
+    },
+    {
+      "url": "https://foreigninterferencecommission.ca/public-hearings",
+      "sha256": "7c95a8b2c6ac54b1ab15b38c37b7e472e1a7b7ae8fb4c52691eea1dd823b46bd",
+      "bytes": 52896
+    },
+    {
+      "url": "https://foreigninterferencecommission.ca/reports/final-report",
+      "sha256": "c94918d4a2cef5eba7e8aeeb24630994077cec04569a8395521eb7dc870519d5",
+      "bytes": 62166
+    },
+    {
+      "url": "https://www.canada.ca/en/democratic-institutions/news/2025/01/statement-from-minister-sahota-and-minister-mcguinty-on-the-final-report-from-the-commissioner-for-the-public-inquiry-into-foreign-interference-in-.html",
+      "sha256": "1f32146ad61dbc2ca409b4ff1fe5f728a24d97aea44fa7b0427d3684eb1be3c2",
+      "bytes": 33603
+    },
+    {
+      "url": "https://www.canada.ca/fr/conseil-prive/services/commissions-enquete.html",
+      "sha256": "12e7224389eefa506810abc474c3377e289838cde987dc70906b1cf6953f799c",
+      "bytes": 285283
+    },
+    {
+      "url": "https://commissionsurletatdurgence.ca/rapport-final/",
+      "sha256": "c69edd536c3be626c7331e1fcb3d6bcd13d980ded5567a6dc3d51485b0f0fdf9",
+      "bytes": 46241
+    },
+    {
+      "url": "https://commissioningerenceetrangere.ca/",
+      "sha256": "9d6e5c0badad4258f2e17cc258ffe631ca9b16f5619df619d3e6258f95d035f8",
+      "bytes": 38064
+    },
+    {
+      "url": "https://commissioningerenceetrangere.ca/a-propos/mandat-de-la-commission",
+      "sha256": "6f14fb98323251652e99c92f806d041660cee46cdc0fccacacbef7f62f402d44",
+      "bytes": 30834
+    },
+    {
+      "url": "https://commissioningerenceetrangere.ca/documents/documents-proceduraux",
+      "sha256": "effd1b35acdfea347bc659511977e03ae7556dd2770b2a5b2f60c2a519ae9814",
+      "bytes": 79519
+    },
+    {
+      "url": "https://commissioningerenceetrangere.ca/audiences-publiques",
+      "sha256": "d8e7aefd82115ab2dd1cac7091f49dd1773c493b176f6b3929100f40d77f9b89",
+      "bytes": 54736
+    },
+    {
+      "url": "https://commissioningerenceetrangere.ca/rapports/rapport-final",
+      "sha256": "25ada97d11991580bc0b601b738cbe48c0f7c1502338f154a191da1e857f9d97",
+      "bytes": 62468
+    },
+    {
+      "url": "https://www.canada.ca/fr/institutions-democratiques/nouvelles/2025/01/declaration-de-la-ministre-sahota-et-du-ministre-mcguinty-sur-le-rapport-final-de-la-commissaire-chargee-de-lenquete-publique-sur-lingerence-etrang.html",
+      "sha256": "619bb2709b78ab39b9139d59b05d186e87a444e64bfeba6ff475d7395756e6a5",
+      "bytes": 35715
+    },
+    {
+      "url": "https://foreigninterferencecommission.ca/public-hearings/day-21-september-24",
+      "sha256": "fd16bdf432e510cc5d015a6f28dfbdb187c36ff8d979985b9ab9fb147ed504b8",
+      "bytes": 40388
+    },
+    {
+      "url": "https://commissioningerenceetrangere.ca/audiences-publiques/jour-6-28-mars",
+      "sha256": "d498ed67c06b6cd7cc32bb6b36ed1dead77065094936deb2c4d9d2c8e9628b43",
+      "bytes": 40989
+    },
+    {
+      "url": "https://commissioningerenceetrangere.ca/audiences-publiques/jour-8-2-avril-1",
+      "sha256": "526726905cea738a963fdcf84e2ea82e9122812ffec2461509e315d151343335",
+      "bytes": 40984
+    },
+    {
+      "url": "https://commissioningerenceetrangere.ca/audiences-publiques/jour-21-21-septembre",
+      "sha256": "1274cd5c795260a6832d7769d4540b26976ca6b8ebf363c460e5298a2c3719e8",
+      "bytes": 41076
+    }
+  ],
+  "unlinkedIndexRows": {
+    "en": [
+      126,
+      335
+    ],
+    "fr": [
+      126,
+      335
+    ]
+  },
+  "hogueHearingDetailControls": {
+    "en": {
+      "21": {
+        "label": "Day 21 - September 24",
+        "citationUrl": "https://foreigninterferencecommission.ca/public-hearings/day-21-september-24",
+        "indexDateLabel": "September 24",
+        "slugDay": 21,
+        "verifiedHearingDate": "2024-09-24",
+        "publisherCounterpartUrl": "https://commissioningerenceetrangere.ca/audiences-publiques/jour-21-21-septembre",
+        "transcriptLinks": [
+          {
+            "label": "PIFI – Public Hearings - Volume 21 - September 24, 2024-English Interpretation (pdf)",
+            "citationUrl": "https://foreigninterferencecommission.ca/fileadmin/user_upload/PIFI_-_Public_Hearings_-_Volume_21_-_September_24_2024-English_Interpretation.pdf"
+          },
+          {
+            "label": "PIFI - Public Hearings - Volume 21 - September 24, 2024-Floor transcript (pdf)",
+            "citationUrl": "https://foreigninterferencecommission.ca/fileadmin/user_upload/PIFI_-_Public_Hearings_-_Volume_21_-_September_24__2024-Floor_transcript.pdf"
+          },
+          {
+            "label": "PIFI – Public Hearings - Volume 21 - September 24, 2024-French interpretation (pdf)",
+            "citationUrl": "https://foreigninterferencecommission.ca/fileadmin/user_upload/PIFI_-_Public_Hearings_-_Volume_21_-_September_24__2024-French_interpretation.pdf"
+          }
+        ]
+      }
+    },
+    "fr": {
+      "7": {
+        "label": "Jour 7 - 28 mars",
+        "citationUrl": "https://commissioningerenceetrangere.ca/audiences-publiques/jour-6-28-mars",
+        "indexDateLabel": "28 mars",
+        "slugDay": 6,
+        "verifiedHearingDate": "2024-03-28",
+        "publisherCounterpartUrl": "https://foreigninterferencecommission.ca/public-hearings/day-7-march-28",
+        "transcriptLinks": [
+          {
+            "label": "EPIE – Audiences Publiques – Volume 7 – 28 mars 2024 – Interprétation française (pdf)",
+            "citationUrl": "https://commissioningerenceetrangere.ca/fileadmin/user_upload/PIFI_-_Public_Hearings_-_Volume_7_-_March_28__2024_-_Interpretation_francaise.pdf"
+          },
+          {
+            "label": "EPIE – Audiences Publiques – Volume 7 – 28 mars 2024 – Interprétation anglaise (pdf)",
+            "citationUrl": "https://commissioningerenceetrangere.ca/fileadmin/user_upload/PIFI_-_Public_Hearings_-_Volume_7_-_March_28__2024_-_English_Interpretation.pdf"
+          },
+          {
+            "label": "EPIE – Audiences Publiques – Volume 7 – 28 mars 2024 – Plancher bilingue (pdf)",
+            "citationUrl": "https://commissioningerenceetrangere.ca/fileadmin/user_upload/PIFI_-_Public_Hearings_-_Volume_7_-_March_28__2024_-_Floor_transcript.pdf"
+          }
+        ]
+      },
+      "9": {
+        "label": "Jour 9 - 3 avril",
+        "citationUrl": "https://commissioningerenceetrangere.ca/audiences-publiques/jour-8-2-avril-1",
+        "indexDateLabel": "3 avril",
+        "slugDay": 8,
+        "verifiedHearingDate": "2024-04-03",
+        "publisherCounterpartUrl": "https://foreigninterferencecommission.ca/public-hearings/day-9-april-3",
+        "transcriptLinks": [
+          {
+            "label": "EPIE - Audiences publiques - Volume 9 -le 3 avril, 2024- Interprétation française (pdf)",
+            "citationUrl": "https://commissioningerenceetrangere.ca/fileadmin/user_upload/EPIE_-_Audiences_publiques_-_Volume_9_-le_3_avril__2024-Interpretation_francaise.pdf"
+          },
+          {
+            "label": "EPIE - Audiences publiques - Volume 9 -le 3 avril 3, 2024- plancher bilingue (pdf)",
+            "citationUrl": "https://commissioningerenceetrangere.ca/fileadmin/user_upload/EPIE_-_Audiences_publiques_-_Volume_9_-le_3_avril_3__2024-plancher_bilingue.pdf"
+          },
+          {
+            "label": "EPIE – Audiences Publiques – Volume 9 – 3 avril 2024 – Interprétation anglaise (pdf)",
+            "citationUrl": "https://commissioningerenceetrangere.ca/fileadmin/user_upload/PIFI_-_Public_Hearings_-_Volume_9_-_April_3__2024_-_English_Interpretation.pdf"
+          }
+        ]
+      },
+      "21": {
+        "label": "Jour 21 - 24 septembre",
+        "citationUrl": "https://commissioningerenceetrangere.ca/audiences-publiques/jour-21-21-septembre",
+        "indexDateLabel": "24 septembre",
+        "slugDay": 21,
+        "verifiedHearingDate": "2024-09-24",
+        "publisherCounterpartUrl": "https://foreigninterferencecommission.ca/public-hearings/day-21-september-24",
+        "transcriptLinks": [
+          {
+            "label": "EPIE -Audiences publiques - Volume 21 - le 24 septembre, 2024-Interprétation française (pdf)",
+            "citationUrl": "https://commissioningerenceetrangere.ca/fileadmin/user_upload/EPIE_-Audiences_publiques__-_Volume_21_-le_24_septembre__2024-Interpretation_francaise.pdf"
+          },
+          {
+            "label": "EPIE -Audiences publiques - Volume 21 - le 24 septembre, 2024-plancher bilingue (pdf)",
+            "citationUrl": "https://commissioningerenceetrangere.ca/fileadmin/user_upload/EPIE_-Audiences_publiques_-_Volume_21_-_le_24_septembre__2024-plancher_bilingue.pdf"
+          },
+          {
+            "label": "EPIE -Audiences publiques - Volume 21 - le 24 septembre, 2024-Interprétation anglaise (pdf)",
+            "citationUrl": "https://commissioningerenceetrangere.ca/fileadmin/user_upload/EPIE_-Audiences_publiques__-_Volume_21_-_le_24_septembre__2024-Interpretation_anglaise.pdf"
+          }
+        ]
+      }
+    }
+  },
+  "hogueMandateOrderIds": [
+    "2023-0882",
+    "2023-0883",
+    "2023-0884",
+    "2023-0885",
+    "2023-1316",
+    "2024-0994",
+    "2024-1210"
+  ],
+  "hogueFinalReportReleaseDate": "2025-01-28",
+  "reportScope": "Publisher link metadata only for volumes, hearing transcripts and procedural files.",
+  "remaining": "Resolve 13 register rows per language without a qualified report pair, and separate linkless or unavailable originals from missing coverage. Cross-check Hogue and other inquiries against the federal bibliography and LAC captures, qualify more report, mandate, hearing and government-response records, native cadence and D-08 serving."
+}

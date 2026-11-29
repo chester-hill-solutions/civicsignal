@@ -1,0 +1,72 @@
+{
+  "pipeline": "DAT-03",
+  "scope": "NRC only, indexed Dublin Core metadata whose OAI-PMH datestamps fall in the pinned inclusive window.",
+  "verifiedAt": "2026-11-29T02:38:06.336304+00:00",
+  "sourceObservedAt": "2026-11-29T02:37:22.849786+00:00",
+  "window": {
+    "from": "2026-11-01",
+    "until": "2026-11-28"
+  },
+  "repository": {
+    "baseUrl": "https://oai-pmh.nrc-cnrc.gc.ca/ctrl",
+    "deletedRecord": "no",
+    "earliestDatestamp": "1930-01-02T00:00:00Z"
+  },
+  "officialCatalogue": "https://open.canada.ca/data/en/dataset/21e9e429-951e-47c8-a0f3-49ba2b2ef66b",
+  "localImmutableManifest": "data/corpus/nrc-publication-metadata/20261129/latest.json",
+  "restoredChunks": 1,
+  "workspaceSha256": "b1542c01ca3f35e46ac4e4d42dfa78f581a382af69aca9f2c01f2a9367e1a0c8",
+  "independentReplay": {
+    "collection": "nrc-publication-metadata",
+    "manifestSha256": "6443566d8db6a16e596967268c101f1bba52fd9c212e98c3c56e5e6f61d42d2a",
+    "coverage": {
+      "complete": true,
+      "reportedRecords": 1165,
+      "archivedRecords": 1165,
+      "pageSizes": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        65
+      ],
+      "publicationLanguages": {
+        "eng": 1083,
+        "fra": 63,
+        "unspecified": 19
+      },
+      "citationInterfaces": {
+        "en": 1165,
+        "fr": 1165
+      },
+      "deletionMarkers": 0
+    },
+    "sourcesVerified": 13
+  },
+  "replayNetworkRequests": 0,
+  "unchangedReplayRepeated": true,
+  "distinctOaiPublicationIdentifiers": 1165,
+  "legacyNumericIdentifiers": 866,
+  "recordsWithBothCitationInterfaces": 1165,
+  "failureRecovery": {
+    "test": "remove one row from the final page while keeping the published count",
+    "result": "NRC reported 1165 records and returned 1164",
+    "lastGoodManifestPreserved": true
+  },
+  "previousSourceCheck": "The separately linked NRC library landing route returned 403 in the federal preflight. The Open Government-listed harvest service returned 200 for the exact repository and pinned collection.",
+  "reproducibleAcquisition": "python3 -B scripts/nrc-publication-metadata.py --from-day 2026-11-01 --through-day 2026-11-28 --output <archive>/latest.json",
+  "reproducibleReplay": "python3 -B scripts/nrc-publication-metadata.py --verify-archive data/corpus/nrc-publication-metadata/20261129/latest.json",
+  "lastVerifiedHostedPublication": null,
+  "remaining": [
+    "Earlier metadata windows, remaining agency repositories, archived full originals and supporting data links",
+    "Source withdrawal reconciliation when the service supplies no deleted-record feed",
+    "Approved cadence and authenticated metadata and change serving under D-08"
+  ]
+}

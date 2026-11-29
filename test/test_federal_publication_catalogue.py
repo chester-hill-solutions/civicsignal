@@ -24,6 +24,8 @@ class PublicationCatalogueTests(unittest.TestCase):
                 with ZipFile(archive, "w") as output:
                     output.writestr("input.xml", '<modsCollection xmlns="http://www.loc.gov/mods/v3"><mods>'
                                     '<titleInfo><title>Évaluation publique</title></titleInfo>'
+                                    '<titleInfo type="alternative" displayLabel="Antérieurement publié sous le titre:">'
+                                    '<title>Examen public</title></titleInfo>'
                                     '<name type="corporate"><namePart>Office A</namePart><role><roleTerm>auteur</roleTerm></role></name>'
                                     '<recordInfo><recordIdentifier source="CaOODSP">9.100</recordIdentifier></recordInfo>'
                                     '</mods></modsCollection>')
@@ -49,6 +51,8 @@ class PublicationCatalogueTests(unittest.TestCase):
             rows = catalogue.lookup(db, None, "ÉVALUATION", 10)["items"]
             self.assertEqual(len(rows), 4)
             self.assertEqual(rows[0]["metadata"]["corporateNames"], [{"label": "Office A", "roles": ["auteur"]}])
+            self.assertEqual(rows[0]["metadata"]["titleVariants"],
+                             [{"title": "Examen public", "label": "Antérieurement publié sous le titre:"}])
             self.assertEqual(rows[-1]["source"], "weekly-checklists")
             self.assertEqual(rows[-1]["metadata"]["corporateNames"][0]["roles"], ["issuing body"])
             self.assertEqual(rows[-1]["metadata"]["publicationStatements"][0]["function"], "publication")

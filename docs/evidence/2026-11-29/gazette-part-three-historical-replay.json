@@ -1,0 +1,2141 @@
+{
+  "pipelines": [
+    "LAW-02",
+    "LAW-06"
+  ],
+  "verifiedAt": "2026-11-29T02:22:47.626341+00:00",
+  "scope": "Dated local restores of bilingual Canada Gazette Part III indexed issues. Chapter coordinates are physical PDF page numbers.",
+  "coverage": {
+    "officialIssuePdfs": 78,
+    "officialIndexEditionsPerLanguage": 28,
+    "verifiedChapterPagesPerLanguage": 861,
+    "preJusticeIndexChapterPagesPerLanguage": 111,
+    "justiceSupplementChapterPagesPerLanguage": 63,
+    "unresolvedOriginalJusticeNumberingGaps": {},
+    "fullyRestoredVolumes": 28,
+    "partiallyRestoredVolumes": 0,
+    "indexedChapterPagesPerLanguage": 861,
+    "indexedIssuePdfs": 78,
+    "additionalTrailingChaptersOutsideJusticeIndex": [
+      {
+        "year": 2004,
+        "chapters": [
+          27,
+          28
+        ]
+      },
+      {
+        "year": 2009,
+        "chapters": [
+          34
+        ]
+      },
+      {
+        "year": 2015,
+        "chapters": [
+          42
+        ]
+      },
+      {
+        "year": 2019,
+        "chapters": [
+          31
+        ]
+      }
+    ],
+    "distinctVerifiedActIdentitiesPerLanguageAcrossJusticeAndGazette": 862
+  },
+  "archives": {
+    "1998": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/1998/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/1998/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/1998/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:03:55.351475+00:00",
+      "workspaceSha256": "1e5088dd3f47c6cd481e565ef53470eeff81d1e45e7626c40259efea0a43fb5f",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 10260872,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "23c08521596e4abc3362e674f58e3625d17eee0473c7c8b7fbdef04bd77b3e6a",
+        "coverage": {
+          "complete": true,
+          "issues": 3,
+          "indexedChapters": 40,
+          "verifiedBilingualChapterPages": 40,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 5
+      },
+      "verifiedByLanguage": {
+        "en": 40,
+        "fr": 40
+      },
+      "recoveredJusticeOmissions": [],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": null,
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "1999": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/1999/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/1999/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/1999/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:07:24.626175+00:00",
+      "workspaceSha256": "84feac157a2049e8bead41179500d800af0aa65ae62eaf62b4d62f495b7e8c45",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 5529832,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "57b4bdd0833cbb966eae5624e5a4bc7b84eb1bd4c2c262f5b3d1df1270d927fe",
+        "coverage": {
+          "complete": true,
+          "issues": 4,
+          "indexedChapters": 36,
+          "verifiedBilingualChapterPages": 36,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 6
+      },
+      "verifiedByLanguage": {
+        "en": 36,
+        "fr": 36
+      },
+      "recoveredJusticeOmissions": [],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": null,
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2000": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2000/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2000/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2000/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:03:54.904787+00:00",
+      "workspaceSha256": "215fa3deb4465aa773813b9fdbf0cb4a933552e17f4851e8c4d99346c40afcd5",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 6173478,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "34723f926410f364203f37ea6b89bad6bba551a14001ba04c77321ca6aad1f61",
+        "coverage": {
+          "complete": true,
+          "issues": 4,
+          "indexedChapters": 35,
+          "verifiedBilingualChapterPages": 35,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 6
+      },
+      "verifiedByLanguage": {
+        "en": 35,
+        "fr": 35
+      },
+      "recoveredJusticeOmissions": [],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": null,
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2001": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2001/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2001/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2001/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:03:58.627140+00:00",
+      "workspaceSha256": "7457101a96285cc625380953217e0c5d093bded9701e6c5ed75ba1a231173fd4",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 15176285,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "8d1c75204a85ef4760c616130b5e394e6d40603cbf21cb145e8d2faf2f73335d",
+        "coverage": {
+          "complete": true,
+          "issues": 5,
+          "indexedChapters": 41,
+          "verifiedBilingualChapterPages": 41,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 7
+      },
+      "verifiedByLanguage": {
+        "en": 41,
+        "fr": 41
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2001,
+          "chapter": 1,
+          "volume": 24,
+          "issueNumber": 1,
+          "publicationDate": "2001-06-18",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2001/g3-02401.pdf",
+          "pdfSha256": "20606e498aababe54ba0ecb1123f8004a01963a1fb79619408086fbf53b29668",
+          "pdfPage": 3,
+          "citations": {
+            "en": "S.C. 2001, c. 1",
+            "fr": "L.C. 2001, ch. 1"
+          }
+        },
+        {
+          "statuteYear": 2001,
+          "chapter": 2,
+          "volume": 24,
+          "issueNumber": 1,
+          "publicationDate": "2001-06-18",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2001/g3-02401.pdf",
+          "pdfSha256": "20606e498aababe54ba0ecb1123f8004a01963a1fb79619408086fbf53b29668",
+          "pdfPage": 40,
+          "citations": {
+            "en": "S.C. 2001, c. 2",
+            "fr": "L.C. 2001, ch. 2"
+          }
+        },
+        {
+          "statuteYear": 2001,
+          "chapter": 24,
+          "volume": 24,
+          "issueNumber": 3,
+          "publicationDate": "2001-09-07",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2001/g3-02403.pdf",
+          "pdfSha256": "d1f70715c42679659e85a0609f5346cf339d507ae12392bfec205d6df765fb45",
+          "pdfPage": 872,
+          "citations": {
+            "en": "S.C. 2001, c. 24",
+            "fr": "L.C. 2001, ch. 24"
+          }
+        },
+        {
+          "statuteYear": 2001,
+          "chapter": 39,
+          "volume": 24,
+          "issueNumber": 5,
+          "publicationDate": "2002-02-13",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2001/g3-02405.pdf",
+          "pdfSha256": "53e26ce97b1af2998d66bccb676213b8ca0a18e920873e6d908d2c22e7ea23ea",
+          "pdfPage": 539,
+          "citations": {
+            "en": "S.C. 2001, c. 39",
+            "fr": "L.C. 2001, ch. 39"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        1,
+        2,
+        24,
+        39
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2002": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2002/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2002/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2002/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:03:59.091057+00:00",
+      "workspaceSha256": "3765c2b79a9577f28043bb722a95e157bc6377ac1f7b807cf179d7b4a70b95de",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 7647400,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "09ca47a3bb1d24f7a768cee9118d501095c34086f72a128e2742f667cdc6c485",
+        "coverage": {
+          "complete": true,
+          "issues": 3,
+          "indexedChapters": 29,
+          "verifiedBilingualChapterPages": 29,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 5
+      },
+      "verifiedByLanguage": {
+        "en": 29,
+        "fr": 29
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2002,
+          "chapter": 5,
+          "volume": 25,
+          "issueNumber": 1,
+          "publicationDate": "2002-05-02",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2002/g3-02501.pdf",
+          "pdfSha256": "f689d6b8f60636b53b12fd4fe6eb1f32e1710697b8230c0688948e4816b1b592",
+          "pdfPage": 201,
+          "citations": {
+            "en": "S.C. 2002, c. 5",
+            "fr": "L.C. 2002, ch. 5"
+          }
+        },
+        {
+          "statuteYear": 2002,
+          "chapter": 6,
+          "volume": 25,
+          "issueNumber": 1,
+          "publicationDate": "2002-05-02",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2002/g3-02501.pdf",
+          "pdfSha256": "f689d6b8f60636b53b12fd4fe6eb1f32e1710697b8230c0688948e4816b1b592",
+          "pdfPage": 238,
+          "citations": {
+            "en": "S.C. 2002, c. 6",
+            "fr": "L.C. 2002, ch. 6"
+          }
+        },
+        {
+          "statuteYear": 2002,
+          "chapter": 21,
+          "volume": 25,
+          "issueNumber": 2,
+          "publicationDate": "2002-08-02",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2002/g3-02502.pdf",
+          "pdfSha256": "874dd7d59d29ac1b25fed5dfaf49a504ae384596c018257cdac59fe06aa6dd71",
+          "pdfPage": 300,
+          "citations": {
+            "en": "S.C. 2002, c. 21",
+            "fr": "L.C. 2002, ch. 21"
+          }
+        },
+        {
+          "statuteYear": 2002,
+          "chapter": 27,
+          "volume": 25,
+          "issueNumber": 3,
+          "publicationDate": "2003-01-31",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2002/g3-02503.pdf",
+          "pdfSha256": "4b6359daab7276cba88d26b988d471c90371b1edd10bc4f104c81dc12bbdea0a",
+          "pdfPage": 214,
+          "citations": {
+            "en": "S.C. 2002, c. 27",
+            "fr": "L.C. 2002, ch. 27"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        5,
+        6,
+        21,
+        27
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2003": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2003/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2003/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2003/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:03:58.442742+00:00",
+      "workspaceSha256": "8d48b2b410bccc8eadeb777c9bcafbdb4f4cc9a0252760f64153e22dd8722e8f",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 5261883,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "c3d90830f1102b8b71847c9cc94b4fb87b122a153c9b06494a6967d8567ef8a0",
+        "coverage": {
+          "complete": true,
+          "issues": 3,
+          "indexedChapters": 28,
+          "verifiedBilingualChapterPages": 28,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 5
+      },
+      "verifiedByLanguage": {
+        "en": 28,
+        "fr": 28
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2003,
+          "chapter": 3,
+          "volume": 26,
+          "issueNumber": 1,
+          "publicationDate": "2003-05-14",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2003/g3-02601.pdf",
+          "pdfSha256": "6bbd477a85d38d1b56183d8c1e2c93c0ddd8c306013439706033db19ab1eda0d",
+          "pdfPage": 26,
+          "citations": {
+            "en": "S.C. 2003, c. 3",
+            "fr": "L.C. 2003, ch. 3"
+          }
+        },
+        {
+          "statuteYear": 2003,
+          "chapter": 4,
+          "volume": 26,
+          "issueNumber": 1,
+          "publicationDate": "2003-05-14",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2003/g3-02601.pdf",
+          "pdfSha256": "6bbd477a85d38d1b56183d8c1e2c93c0ddd8c306013439706033db19ab1eda0d",
+          "pdfPage": 56,
+          "citations": {
+            "en": "S.C. 2003, c. 4",
+            "fr": "L.C. 2003, ch. 4"
+          }
+        },
+        {
+          "statuteYear": 2003,
+          "chapter": 13,
+          "volume": 26,
+          "issueNumber": 2,
+          "publicationDate": "2003-07-25",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2003/g3-02602.pdf",
+          "pdfSha256": "0fd7fa3d0d431688bf686f72b379782d90b24dbada26be79c11506345f6521b8",
+          "pdfPage": 188,
+          "citations": {
+            "en": "S.C. 2003, c. 13",
+            "fr": "L.C. 2003, ch. 13"
+          }
+        },
+        {
+          "statuteYear": 2003,
+          "chapter": 25,
+          "volume": 26,
+          "issueNumber": 3,
+          "publicationDate": "2004-01-20",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2003/g3-02603.pdf",
+          "pdfSha256": "3c0fe395714d1ed52827bec56fdfe8a064e8032248c138bfd55bf45e7b0f3bc6",
+          "pdfPage": 412,
+          "citations": {
+            "en": "S.C. 2003, c. 25",
+            "fr": "L.C. 2003, ch. 25"
+          }
+        },
+        {
+          "statuteYear": 2003,
+          "chapter": 28,
+          "volume": 26,
+          "issueNumber": 3,
+          "publicationDate": "2004-01-20",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2003/g3-02603.pdf",
+          "pdfSha256": "3c0fe395714d1ed52827bec56fdfe8a064e8032248c138bfd55bf45e7b0f3bc6",
+          "pdfPage": 488,
+          "citations": {
+            "en": "S.C. 2003, c. 28",
+            "fr": "L.C. 2003, ch. 28"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [
+        29
+      ],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        3,
+        4,
+        13,
+        25,
+        28
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2004": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2004/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2004/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2004/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:04:01.686381+00:00",
+      "workspaceSha256": "690eaf171cb3861f712444ad40acff9fd0fa306a2a9afa32cf7d4356d0c461cc",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 4057282,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "f66b222a726808c99b6c4d8fffdeca87261ff7c575f1da01e10677abd5e21432",
+        "coverage": {
+          "complete": true,
+          "issues": 3,
+          "indexedChapters": 28,
+          "verifiedBilingualChapterPages": 28,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 5
+      },
+      "verifiedByLanguage": {
+        "en": 28,
+        "fr": 28
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2004,
+          "chapter": 5,
+          "volume": 27,
+          "issueNumber": 1,
+          "publicationDate": "2004-06-04",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2004/g3-02701.pdf",
+          "pdfSha256": "3644c47a107e8da884f157dca39bafd14fc8835bf3a4f868df7ead4e7e3cd0ff",
+          "pdfPage": 66,
+          "citations": {
+            "en": "S.C. 2004, c. 5",
+            "fr": "L.C. 2004, ch. 5"
+          }
+        },
+        {
+          "statuteYear": 2004,
+          "chapter": 8,
+          "volume": 27,
+          "issueNumber": 1,
+          "publicationDate": "2004-06-04",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2004/g3-02701.pdf",
+          "pdfSha256": "3644c47a107e8da884f157dca39bafd14fc8835bf3a4f868df7ead4e7e3cd0ff",
+          "pdfPage": 147,
+          "citations": {
+            "en": "S.C. 2004, c. 8",
+            "fr": "L.C. 2004, ch. 8"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        5,
+        8,
+        27,
+        28
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2005": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2005/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2005/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2005/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:04:05.734032+00:00",
+      "workspaceSha256": "5a71d13cae5cd511bfa6b650719f509671b4f513527c8ac24621ed37b4bf3c5b",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 12514672,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "38376b90d44aee27e0259bc566eead5fc420f8f70627ed8ebf6f96f4b90d59a3",
+        "coverage": {
+          "complete": true,
+          "issues": 5,
+          "indexedChapters": 55,
+          "verifiedBilingualChapterPages": 55,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 7
+      },
+      "verifiedByLanguage": {
+        "en": 55,
+        "fr": 55
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2005,
+          "chapter": 4,
+          "volume": 28,
+          "issueNumber": 1,
+          "publicationDate": "2005-04-13",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2005/g3-02801.pdf",
+          "pdfSha256": "219d41036ca78a30dd760f70127d1e0b25918fcb65de0d2099d8a468f7b22c02",
+          "pdfPage": 192,
+          "citations": {
+            "en": "S.C. 2005, c. 4",
+            "fr": "L.C. 2005, ch. 4"
+          }
+        },
+        {
+          "statuteYear": 2005,
+          "chapter": 5,
+          "volume": 28,
+          "issueNumber": 1,
+          "publicationDate": "2005-04-13",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2005/g3-02801.pdf",
+          "pdfSha256": "219d41036ca78a30dd760f70127d1e0b25918fcb65de0d2099d8a468f7b22c02",
+          "pdfPage": 195,
+          "citations": {
+            "en": "S.C. 2005, c. 5",
+            "fr": "L.C. 2005, ch. 5"
+          }
+        },
+        {
+          "statuteYear": 2005,
+          "chapter": 12,
+          "volume": 28,
+          "issueNumber": 2,
+          "publicationDate": "2005-05-10",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2005/g3-02802.pdf",
+          "pdfSha256": "fa9f9a713f4ce27c640e5a1d3510fa50d5244047c6e38fcbe1cdc0966edd0c7c",
+          "pdfPage": 250,
+          "citations": {
+            "en": "S.C. 2005, c. 12",
+            "fr": "L.C. 2005, ch. 12"
+          }
+        },
+        {
+          "statuteYear": 2005,
+          "chapter": 13,
+          "volume": 28,
+          "issueNumber": 2,
+          "publicationDate": "2005-05-10",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2005/g3-02802.pdf",
+          "pdfSha256": "fa9f9a713f4ce27c640e5a1d3510fa50d5244047c6e38fcbe1cdc0966edd0c7c",
+          "pdfPage": 285,
+          "citations": {
+            "en": "S.C. 2005, c. 13",
+            "fr": "L.C. 2005, ch. 13"
+          }
+        },
+        {
+          "statuteYear": 2005,
+          "chapter": 28,
+          "volume": 28,
+          "issueNumber": 4,
+          "publicationDate": "2005-09-19",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2005/g3-02804.pdf",
+          "pdfSha256": "6e1f7f8ab811a7bbacd67b47805fa1df5e54bb03856906a9c8b145cac3a98e7b",
+          "pdfPage": 37,
+          "citations": {
+            "en": "S.C. 2005, c. 28",
+            "fr": "L.C. 2005, ch. 28"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        4,
+        5,
+        12,
+        13,
+        28
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2006": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2006/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2006/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2006/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:04:02.515957+00:00",
+      "workspaceSha256": "d147fe1282cdf197efbd611a850802fdb06ee526876def651e15b3961afbc4ea",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 5221458,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "7f3e4aa29576ad6384796926bee25770d8670d104c521ef9abb8ecc4162b8398",
+        "coverage": {
+          "complete": true,
+          "issues": 2,
+          "indexedChapters": 14,
+          "verifiedBilingualChapterPages": 14,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 4
+      },
+      "verifiedByLanguage": {
+        "en": 14,
+        "fr": 14
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2006,
+          "chapter": 2,
+          "volume": 29,
+          "issueNumber": 1,
+          "publicationDate": "2006-08-04",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2006/g3-02901.pdf",
+          "pdfSha256": "8ed5fd18aa8c9c16da90ede9f86494fb58ba015739d81dbb53f483d17887fa88",
+          "pdfPage": 6,
+          "citations": {
+            "en": "S.C. 2006, c. 2",
+            "fr": "L.C. 2006, ch. 2"
+          }
+        },
+        {
+          "statuteYear": 2006,
+          "chapter": 6,
+          "volume": 29,
+          "issueNumber": 2,
+          "publicationDate": "2007-01-31",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2006/g3-02902.pdf",
+          "pdfSha256": "eb2f659c1aefc540dae8714eb4ef7a22f95e9259780071550fd24a7981e27a07",
+          "pdfPage": 16,
+          "citations": {
+            "en": "S.C. 2006, c. 6",
+            "fr": "L.C. 2006, ch. 6"
+          }
+        },
+        {
+          "statuteYear": 2006,
+          "chapter": 7,
+          "volume": 29,
+          "issueNumber": 2,
+          "publicationDate": "2007-01-31",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2006/g3-02902.pdf",
+          "pdfSha256": "eb2f659c1aefc540dae8714eb4ef7a22f95e9259780071550fd24a7981e27a07",
+          "pdfPage": 107,
+          "citations": {
+            "en": "S.C. 2006, c. 7",
+            "fr": "L.C. 2006, ch. 7"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        2,
+        6,
+        7
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2007": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2007/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2007/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2007/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:04:07.753202+00:00",
+      "workspaceSha256": "fab873461ee2558b5d49b9e9eedd7ea73a0735d86cea36e5c456e1cc41e31135",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 9112741,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "e25d1b16d0143b93a85c6f768604ed43d427b78287af87fa2a215110394f9b3f",
+        "coverage": {
+          "complete": true,
+          "issues": 3,
+          "indexedChapters": 37,
+          "verifiedBilingualChapterPages": 37,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 5
+      },
+      "verifiedByLanguage": {
+        "en": 37,
+        "fr": 37
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2007,
+          "chapter": 3,
+          "volume": 30,
+          "issueNumber": 1,
+          "publicationDate": "2007-05-15",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2007/g3-03001.pdf",
+          "pdfSha256": "b5350a9f12d90ec53856757ae3eb4e71b14eac9177bc44947d3c379150c5dbb4",
+          "pdfPage": 173,
+          "citations": {
+            "en": "S.C. 2007, c. 3",
+            "fr": "L.C. 2007, ch. 3"
+          }
+        },
+        {
+          "statuteYear": 2007,
+          "chapter": 4,
+          "volume": 30,
+          "issueNumber": 1,
+          "publicationDate": "2007-05-15",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2007/g3-03001.pdf",
+          "pdfSha256": "b5350a9f12d90ec53856757ae3eb4e71b14eac9177bc44947d3c379150c5dbb4",
+          "pdfPage": 205,
+          "citations": {
+            "en": "S.C. 2007, c. 4",
+            "fr": "L.C. 2007, ch. 4"
+          }
+        },
+        {
+          "statuteYear": 2007,
+          "chapter": 23,
+          "volume": 30,
+          "issueNumber": 2,
+          "publicationDate": "2007-07-31",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2007/g3-03002.pdf",
+          "pdfSha256": "18b61474a1079c183197f27570e16bc5827b93d55df068db23de468b433fa610",
+          "pdfPage": 340,
+          "citations": {
+            "en": "S.C. 2007, c. 23",
+            "fr": "L.C. 2007, ch. 23"
+          }
+        },
+        {
+          "statuteYear": 2007,
+          "chapter": 34,
+          "volume": 30,
+          "issueNumber": 3,
+          "publicationDate": "2008-01-18",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2007/g3-03003.pdf",
+          "pdfSha256": "0bfe55b3303dbd000d4854c62b01695e9a15ad1df133c5d4334ae3c49a4fbba6",
+          "pdfPage": 63,
+          "citations": {
+            "en": "S.C. 2007, c. 34",
+            "fr": "L.C. 2007, ch. 34"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        3,
+        4,
+        23,
+        34
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2008": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2008/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2008/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2008/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:04:05.261276+00:00",
+      "workspaceSha256": "d1c386b484763a4375202b9a5f87a377510517ac673af81078f4b89c7fed75f5",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 4080894,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "b3db629c992da777ac2417ce4be03daf3043d7e96188745ddd96b87d1180a403",
+        "coverage": {
+          "complete": true,
+          "issues": 2,
+          "indexedChapters": 33,
+          "verifiedBilingualChapterPages": 33,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 4
+      },
+      "verifiedByLanguage": {
+        "en": 33,
+        "fr": 33
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2008,
+          "chapter": 10,
+          "volume": 31,
+          "issueNumber": 1,
+          "publicationDate": "2008-05-21",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2008/g3-03101.pdf",
+          "pdfSha256": "48a80a834935fb8d71d4b4d3e59079c81131b6f6ce0e2d78b393a805d07ea892",
+          "pdfPage": 147,
+          "citations": {
+            "en": "S.C. 2008, c. 10",
+            "fr": "L.C. 2008, ch. 10"
+          }
+        },
+        {
+          "statuteYear": 2008,
+          "chapter": 11,
+          "volume": 31,
+          "issueNumber": 1,
+          "publicationDate": "2008-05-21",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2008/g3-03101.pdf",
+          "pdfSha256": "48a80a834935fb8d71d4b4d3e59079c81131b6f6ce0e2d78b393a805d07ea892",
+          "pdfPage": 192,
+          "citations": {
+            "en": "S.C. 2008, c. 11",
+            "fr": "L.C. 2008, ch. 11"
+          }
+        },
+        {
+          "statuteYear": 2008,
+          "chapter": 24,
+          "volume": 31,
+          "issueNumber": 2,
+          "publicationDate": "2008-07-24",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2008/g3-03102.pdf",
+          "pdfSha256": "64facc4ba055fc1ab7905e5e220d4ae32b64a8498205dba434346e2a27712a2d",
+          "pdfPage": 117,
+          "citations": {
+            "en": "S.C. 2008, c. 24",
+            "fr": "L.C. 2008, ch. 24"
+          }
+        },
+        {
+          "statuteYear": 2008,
+          "chapter": 25,
+          "volume": 31,
+          "issueNumber": 2,
+          "publicationDate": "2008-07-24",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2008/g3-03102.pdf",
+          "pdfSha256": "64facc4ba055fc1ab7905e5e220d4ae32b64a8498205dba434346e2a27712a2d",
+          "pdfPage": 176,
+          "citations": {
+            "en": "S.C. 2008, c. 25",
+            "fr": "L.C. 2008, ch. 25"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        10,
+        11,
+        24,
+        25
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2009": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2009/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2009/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2009/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:04:11.468742+00:00",
+      "workspaceSha256": "8a05ebbacf07ca11f0447c2a48c40a08d502e08a72b42094a9dd8bfbf599bc69",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 10156637,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "77d86755f511f44704162d22da235ef131a109610b12b9cbf3f26cf2c9e5aa7e",
+        "coverage": {
+          "complete": true,
+          "issues": 3,
+          "indexedChapters": 34,
+          "verifiedBilingualChapterPages": 34,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 5
+      },
+      "verifiedByLanguage": {
+        "en": 34,
+        "fr": 34
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2009,
+          "chapter": 1,
+          "volume": 32,
+          "issueNumber": 1,
+          "publicationDate": "2009-05-05",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2009/g3-03201.pdf",
+          "pdfSha256": "025df31a161ca809bd74101d4f6a4f8a99f1785b473e54e6f404d1e272c420db",
+          "pdfPage": 3,
+          "citations": {
+            "en": "S.C. 2009, c. 1",
+            "fr": "L.C. 2009, ch. 1"
+          }
+        },
+        {
+          "statuteYear": 2009,
+          "chapter": 3,
+          "volume": 32,
+          "issueNumber": 1,
+          "publicationDate": "2009-05-05",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2009/g3-03201.pdf",
+          "pdfSha256": "025df31a161ca809bd74101d4f6a4f8a99f1785b473e54e6f404d1e272c420db",
+          "pdfPage": 604,
+          "citations": {
+            "en": "S.C. 2009, c. 3",
+            "fr": "L.C. 2009, ch. 3"
+          }
+        },
+        {
+          "statuteYear": 2009,
+          "chapter": 4,
+          "volume": 32,
+          "issueNumber": 1,
+          "publicationDate": "2009-05-05",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2009/g3-03201.pdf",
+          "pdfSha256": "025df31a161ca809bd74101d4f6a4f8a99f1785b473e54e6f404d1e272c420db",
+          "pdfPage": 642,
+          "citations": {
+            "en": "S.C. 2009, c. 4",
+            "fr": "L.C. 2009, ch. 4"
+          }
+        },
+        {
+          "statuteYear": 2009,
+          "chapter": 25,
+          "volume": 32,
+          "issueNumber": 2,
+          "publicationDate": "2009-07-21",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2009/g3-03202.pdf",
+          "pdfSha256": "8896afebed165e60bda1edbdebc5868328176fc9733af63432c6ce682a8b788b",
+          "pdfPage": 878,
+          "citations": {
+            "en": "S.C. 2009, c. 25",
+            "fr": "L.C. 2009, ch. 25"
+          }
+        },
+        {
+          "statuteYear": 2009,
+          "chapter": 26,
+          "volume": 32,
+          "issueNumber": 2,
+          "publicationDate": "2009-07-21",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2009/g3-03202.pdf",
+          "pdfSha256": "8896afebed165e60bda1edbdebc5868328176fc9733af63432c6ce682a8b788b",
+          "pdfPage": 943,
+          "citations": {
+            "en": "S.C. 2009, c. 26",
+            "fr": "L.C. 2009, ch. 26"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        1,
+        3,
+        4,
+        25,
+        26,
+        34
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2010": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2010/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2010/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2010/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:04:11.324317+00:00",
+      "workspaceSha256": "3d9343faa2c24e3a0f75a9b213e4d2a941b3d089260d5039b2290a2fd48e66ef",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 9037051,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "4897eef41a3bb3f32b3726909b8f03a4d67891205bbe46b79b683d5a76e51625",
+        "coverage": {
+          "complete": true,
+          "issues": 3,
+          "indexedChapters": 25,
+          "verifiedBilingualChapterPages": 25,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 5
+      },
+      "verifiedByLanguage": {
+        "en": 25,
+        "fr": 25
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2010,
+          "chapter": 1,
+          "volume": 33,
+          "issueNumber": 1,
+          "publicationDate": "2010-09-14",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2010/g3-03301.pdf",
+          "pdfSha256": "c8d06190cc924fc1687ced4268b37ff236c55efd3be8b0361e73e3f88c6bc161",
+          "pdfPage": 3,
+          "citations": {
+            "en": "S.C. 2010, c. 1",
+            "fr": "L.C. 2010, ch. 1"
+          }
+        },
+        {
+          "statuteYear": 2010,
+          "chapter": 2,
+          "volume": 33,
+          "issueNumber": 1,
+          "publicationDate": "2010-09-14",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2010/g3-03301.pdf",
+          "pdfSha256": "c8d06190cc924fc1687ced4268b37ff236c55efd3be8b0361e73e3f88c6bc161",
+          "pdfPage": 44,
+          "citations": {
+            "en": "S.C. 2010, c. 2",
+            "fr": "L.C. 2010, ch. 2"
+          }
+        },
+        {
+          "statuteYear": 2010,
+          "chapter": 10,
+          "volume": 33,
+          "issueNumber": 1,
+          "publicationDate": "2010-09-14",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2010/g3-03301.pdf",
+          "pdfSha256": "c8d06190cc924fc1687ced4268b37ff236c55efd3be8b0361e73e3f88c6bc161",
+          "pdfPage": 174,
+          "citations": {
+            "en": "S.C. 2010, c. 10",
+            "fr": "L.C. 2010, ch. 10"
+          }
+        },
+        {
+          "statuteYear": 2010,
+          "chapter": 11,
+          "volume": 33,
+          "issueNumber": 1,
+          "publicationDate": "2010-09-14",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2010/g3-03301.pdf",
+          "pdfSha256": "c8d06190cc924fc1687ced4268b37ff236c55efd3be8b0361e73e3f88c6bc161",
+          "pdfPage": 241,
+          "citations": {
+            "en": "S.C. 2010, c. 11",
+            "fr": "L.C. 2010, ch. 11"
+          }
+        },
+        {
+          "statuteYear": 2010,
+          "chapter": 24,
+          "volume": 33,
+          "issueNumber": 3,
+          "publicationDate": "2011-02-28",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2010/g3-03303.pdf",
+          "pdfSha256": "005a98ce40df07306d2f4b7fded510df1d2083d69681bded56bdbda965b13529",
+          "pdfPage": 289,
+          "citations": {
+            "en": "S.C. 2010, c. 24",
+            "fr": "L.C. 2010, ch. 24"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        1,
+        2,
+        10,
+        11,
+        24
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2011": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2011/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2011/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2011/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:04:12.381427+00:00",
+      "workspaceSha256": "a59ac640eea186263e492c859746b53a2ded1e278279b2a0ef6531d6f10680c9",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 6842947,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "70546aed5268c14f4edcdb63e978b64eae9ff372b183206aa1ff2c7eb1b5ee75",
+        "coverage": {
+          "complete": true,
+          "issues": 3,
+          "indexedChapters": 26,
+          "verifiedBilingualChapterPages": 26,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 5
+      },
+      "verifiedByLanguage": {
+        "en": 26,
+        "fr": 26
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2011,
+          "chapter": 18,
+          "volume": 34,
+          "issueNumber": 2,
+          "publicationDate": "2012-01-16",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2011/g3-03402.pdf",
+          "pdfSha256": "01bc5cd8fd5c11743904a3dac0f2e16acced2701608898036a6f2cad32a53c0d",
+          "pdfPage": 85,
+          "citations": {
+            "en": "S.C. 2011, c. 18",
+            "fr": "L.C. 2011, ch. 18"
+          }
+        },
+        {
+          "statuteYear": 2011,
+          "chapter": 19,
+          "volume": 34,
+          "issueNumber": 2,
+          "publicationDate": "2012-01-16",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2011/g3-03402.pdf",
+          "pdfSha256": "01bc5cd8fd5c11743904a3dac0f2e16acced2701608898036a6f2cad32a53c0d",
+          "pdfPage": 182,
+          "citations": {
+            "en": "S.C. 2011, c. 19",
+            "fr": "L.C. 2011, ch. 19"
+          }
+        },
+        {
+          "statuteYear": 2011,
+          "chapter": 23,
+          "volume": 34,
+          "issueNumber": 3,
+          "publicationDate": "2012-03-19",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2011/g3-03403.pdf",
+          "pdfSha256": "7724c31d32a28d82f418466cb0575ca99df4494f0eaa477e3b6fe7890946d5cf",
+          "pdfPage": 8,
+          "citations": {
+            "en": "S.C. 2011, c. 23",
+            "fr": "L.C. 2011, ch. 23"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        18,
+        19,
+        23
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2012": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2012/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2012/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2012/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:04:17.880274+00:00",
+      "workspaceSha256": "3338fdb7a9ad37e8321800029a31f5491236135b0617c5edc5d41bce48ea5459",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 9721396,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "b39f58c4d94fc0ada517e80a26bb392685f4f0b444636f95ad5ce1d331a1ae2a",
+        "coverage": {
+          "complete": true,
+          "issues": 3,
+          "indexedChapters": 31,
+          "verifiedBilingualChapterPages": 31,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 5
+      },
+      "verifiedByLanguage": {
+        "en": 31,
+        "fr": 31
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2012,
+          "chapter": 3,
+          "volume": 35,
+          "issueNumber": 1,
+          "publicationDate": "2012-05-24",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2012/g3-03501.pdf",
+          "pdfSha256": "1da8224ab1ae3939753063d0abf9def7ee36581edc535cedc39da96e498905e9",
+          "pdfPage": 133,
+          "citations": {
+            "en": "S.C. 2012, c. 3",
+            "fr": "L.C. 2012, ch. 3"
+          }
+        },
+        {
+          "statuteYear": 2012,
+          "chapter": 4,
+          "volume": 35,
+          "issueNumber": 1,
+          "publicationDate": "2012-05-24",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2012/g3-03501.pdf",
+          "pdfSha256": "1da8224ab1ae3939753063d0abf9def7ee36581edc535cedc39da96e498905e9",
+          "pdfPage": 186,
+          "citations": {
+            "en": "S.C. 2012, c. 4",
+            "fr": "L.C. 2012, ch. 4"
+          }
+        },
+        {
+          "statuteYear": 2012,
+          "chapter": 10,
+          "volume": 35,
+          "issueNumber": 2,
+          "publicationDate": "2012-08-30",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2012/g3-03502.pdf",
+          "pdfSha256": "11ef56ce69977c8162391373953de9cf3df1583940c534e10c92e0e265096495",
+          "pdfPage": 60,
+          "citations": {
+            "en": "S.C. 2012, c. 10",
+            "fr": "L.C. 2012, ch. 10"
+          }
+        },
+        {
+          "statuteYear": 2012,
+          "chapter": 11,
+          "volume": 35,
+          "issueNumber": 2,
+          "publicationDate": "2012-08-30",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2012/g3-03502.pdf",
+          "pdfSha256": "11ef56ce69977c8162391373953de9cf3df1583940c534e10c92e0e265096495",
+          "pdfPage": 136,
+          "citations": {
+            "en": "S.C. 2012, c. 11",
+            "fr": "L.C. 2012, ch. 11"
+          }
+        },
+        {
+          "statuteYear": 2012,
+          "chapter": 28,
+          "volume": 35,
+          "issueNumber": 3,
+          "publicationDate": "2013-02-25",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2012/g3-03503.pdf",
+          "pdfSha256": "0210f0140b7beac10558d5b7e28b757c475e601c52a0f5013aa4daa0f10f0cd4",
+          "pdfPage": 219,
+          "citations": {
+            "en": "S.C. 2012, c. 28",
+            "fr": "L.C. 2012, ch. 28"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        3,
+        4,
+        10,
+        11,
+        28
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2013": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2013/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2013/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2013/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:04:21.677600+00:00",
+      "workspaceSha256": "126e8edb4aca0c8844b05adbd84e7fc7de38071a233d13c9fe9bff33a59de587",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 14324137,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "fabd082fc06a089a9d321565a0402adc7c2c08e3e94523fa76ae32c73cd84394",
+        "coverage": {
+          "complete": true,
+          "issues": 4,
+          "indexedChapters": 40,
+          "verifiedBilingualChapterPages": 40,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 6
+      },
+      "verifiedByLanguage": {
+        "en": 40,
+        "fr": 40
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2013,
+          "chapter": 4,
+          "volume": 36,
+          "issueNumber": 1,
+          "publicationDate": "2013-08-15",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2013/g3-03601.pdf",
+          "pdfSha256": "e9f702329e4b99ed57be8cbe6e7e78884eeff345479a837722b17b25857fc4d5",
+          "pdfPage": 15,
+          "citations": {
+            "en": "S.C. 2013, c. 4",
+            "fr": "L.C. 2013, ch. 4"
+          }
+        },
+        {
+          "statuteYear": 2013,
+          "chapter": 5,
+          "volume": 36,
+          "issueNumber": 1,
+          "publicationDate": "2013-08-15",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2013/g3-03601.pdf",
+          "pdfSha256": "e9f702329e4b99ed57be8cbe6e7e78884eeff345479a837722b17b25857fc4d5",
+          "pdfPage": 54,
+          "citations": {
+            "en": "S.C. 2013, c. 5",
+            "fr": "L.C. 2013, ch. 5"
+          }
+        },
+        {
+          "statuteYear": 2013,
+          "chapter": 22,
+          "volume": 36,
+          "issueNumber": 2,
+          "publicationDate": "2013-09-12",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2013/g3-03602.pdf",
+          "pdfSha256": "1f7f0a4c524501958fccd60af74e8824f637c3bcfbf2bc9050a6d8c10f583fda",
+          "pdfPage": 63,
+          "citations": {
+            "en": "S.C. 2013, c. 22",
+            "fr": "L.C. 2013, ch. 22"
+          }
+        },
+        {
+          "statuteYear": 2013,
+          "chapter": 23,
+          "volume": 36,
+          "issueNumber": 2,
+          "publicationDate": "2013-09-12",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2013/g3-03602.pdf",
+          "pdfSha256": "1f7f0a4c524501958fccd60af74e8824f637c3bcfbf2bc9050a6d8c10f583fda",
+          "pdfPage": 138,
+          "citations": {
+            "en": "S.C. 2013, c. 23",
+            "fr": "L.C. 2013, ch. 23"
+          }
+        },
+        {
+          "statuteYear": 2013,
+          "chapter": 39,
+          "volume": 36,
+          "issueNumber": 4,
+          "publicationDate": "2014-02-13",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2013/g3-03604.pdf",
+          "pdfSha256": "4ea579b039239cae01761991e29b1e9f51924731d12f2af4b14a6d4f61077390",
+          "pdfPage": 12,
+          "citations": {
+            "en": "S.C. 2013, c. 39",
+            "fr": "L.C. 2013, ch. 39"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        4,
+        5,
+        22,
+        23,
+        39
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2014": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2014/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2014/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2014/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:04:22.472334+00:00",
+      "workspaceSha256": "e985bd269052c5ca1b39525656229f3362c9d0da478cdd96f7618127f8e6038f",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 13413867,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "cbcc32049756f81cbd789d66a018d54d28f843990d69400601f3a13a9b55787f",
+        "coverage": {
+          "complete": true,
+          "issues": 3,
+          "indexedChapters": 41,
+          "verifiedBilingualChapterPages": 41,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 5
+      },
+      "verifiedByLanguage": {
+        "en": 41,
+        "fr": 41
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2014,
+          "chapter": 3,
+          "volume": 37,
+          "issueNumber": 1,
+          "publicationDate": "2014-07-17",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2014/g3-03701.pdf",
+          "pdfSha256": "c2e13d2be004fd98400e8f22fb053a0f5f6acd502db5c3661be3c0305ee85f3d",
+          "pdfPage": 249,
+          "citations": {
+            "en": "S.C. 2014, c. 3",
+            "fr": "L.C. 2014, ch. 3"
+          }
+        },
+        {
+          "statuteYear": 2014,
+          "chapter": 4,
+          "volume": 37,
+          "issueNumber": 1,
+          "publicationDate": "2014-07-17",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2014/g3-03701.pdf",
+          "pdfSha256": "c2e13d2be004fd98400e8f22fb053a0f5f6acd502db5c3661be3c0305ee85f3d",
+          "pdfPage": 279,
+          "citations": {
+            "en": "S.C. 2014, c. 4",
+            "fr": "L.C. 2014, ch. 4"
+          }
+        },
+        {
+          "statuteYear": 2014,
+          "chapter": 15,
+          "volume": 37,
+          "issueNumber": 2,
+          "publicationDate": "2014-09-03",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2014/g3-03702.pdf",
+          "pdfSha256": "1b95e1672fb02ffc3f04e4d6b48b8ba0ef62c85be67184cb044f640ce22f3172",
+          "pdfPage": 600,
+          "citations": {
+            "en": "S.C. 2014, c. 15",
+            "fr": "L.C. 2014, ch. 15"
+          }
+        },
+        {
+          "statuteYear": 2014,
+          "chapter": 16,
+          "volume": 37,
+          "issueNumber": 2,
+          "publicationDate": "2014-09-03",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2014/g3-03702.pdf",
+          "pdfSha256": "1b95e1672fb02ffc3f04e4d6b48b8ba0ef62c85be67184cb044f640ce22f3172",
+          "pdfPage": 660,
+          "citations": {
+            "en": "S.C. 2014, c. 16",
+            "fr": "L.C. 2014, ch. 16"
+          }
+        },
+        {
+          "statuteYear": 2014,
+          "chapter": 33,
+          "volume": 37,
+          "issueNumber": 3,
+          "publicationDate": "2015-02-17",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2014/g3-03703.pdf",
+          "pdfSha256": "158d445b01749ca04daaec5d5f453df685f9c97c720f3d9a8460783acddd8905",
+          "pdfPage": 412,
+          "citations": {
+            "en": "S.C. 2014, c. 33",
+            "fr": "L.C. 2014, ch. 33"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        3,
+        4,
+        15,
+        16,
+        33
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2015": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2015/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2015/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2015/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:04:22.220418+00:00",
+      "workspaceSha256": "0607e545150fa8dd6f32934fb8012bda04fe9336e77e175c67f406058a46e8e8",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 8324301,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "d4d4f069251d554e666792dc7c00298ef168d74bdca51fc9095e8951200ed123",
+        "coverage": {
+          "complete": true,
+          "issues": 3,
+          "indexedChapters": 42,
+          "verifiedBilingualChapterPages": 42,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 5
+      },
+      "verifiedByLanguage": {
+        "en": 42,
+        "fr": 42
+      },
+      "recoveredJusticeOmissions": [
+        {
+          "statuteYear": 2015,
+          "chapter": 7,
+          "volume": 38,
+          "issueNumber": 1,
+          "publicationDate": "2015-05-07",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2015/g3-03801.pdf",
+          "pdfSha256": "3946555c1d75d7cdd2f4dd03a4063bcfa46eb0b22c59386dc95a048d6c8bc1a7",
+          "pdfPage": 360,
+          "citations": {
+            "en": "S.C. 2015, c. 7",
+            "fr": "L.C. 2015, ch. 7"
+          }
+        },
+        {
+          "statuteYear": 2015,
+          "chapter": 8,
+          "volume": 38,
+          "issueNumber": 1,
+          "publicationDate": "2015-05-07",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2015/g3-03801.pdf",
+          "pdfSha256": "3946555c1d75d7cdd2f4dd03a4063bcfa46eb0b22c59386dc95a048d6c8bc1a7",
+          "pdfPage": 389,
+          "citations": {
+            "en": "S.C. 2015, c. 8",
+            "fr": "L.C. 2015, ch. 8"
+          }
+        },
+        {
+          "statuteYear": 2015,
+          "chapter": 25,
+          "volume": 38,
+          "issueNumber": 2,
+          "publicationDate": "2015-08-27",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2015/g3-03802.pdf",
+          "pdfSha256": "acf771ffe628d179e2b4a1428fc72005cbe33c62cbb73687599b6259374ef496",
+          "pdfPage": 358,
+          "citations": {
+            "en": "S.C. 2015, c. 25",
+            "fr": "L.C. 2015, ch. 25"
+          }
+        },
+        {
+          "statuteYear": 2015,
+          "chapter": 26,
+          "volume": 38,
+          "issueNumber": 2,
+          "publicationDate": "2015-08-27",
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2015/g3-03802.pdf",
+          "pdfSha256": "acf771ffe628d179e2b4a1428fc72005cbe33c62cbb73687599b6259374ef496",
+          "pdfPage": 419,
+          "citations": {
+            "en": "S.C. 2015, c. 26",
+            "fr": "L.C. 2015, ch. 26"
+          }
+        }
+      ],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        7,
+        8,
+        25,
+        26,
+        42
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2016": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2016/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2016/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2016/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:06:34.285873+00:00",
+      "workspaceSha256": "d390c3553dde839acde4597d19c0581968baf9b37d1300c4a8f144a0b30ad25f",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 7135996,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "da6708fffa987f0a236843d40a3cf7ce29d87b674acccac21b0a7b8d0f353248",
+        "coverage": {
+          "complete": true,
+          "issues": 2,
+          "indexedChapters": 14,
+          "verifiedBilingualChapterPages": 14,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 4
+      },
+      "verifiedByLanguage": {
+        "en": 14,
+        "fr": 14
+      },
+      "recoveredJusticeOmissions": [],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2017": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2017/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2017/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2017/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:06:36.525944+00:00",
+      "workspaceSha256": "cf1d5b48c73443a8c98d38479f301589fd809e175e7c6689ac86beeafd464743",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 13450707,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "8354b99fde537de0b74a1620ae3fa50ba842157ec01273d0dcb7eaf2a6f1e47c",
+        "coverage": {
+          "complete": true,
+          "issues": 2,
+          "indexedChapters": 34,
+          "verifiedBilingualChapterPages": 34,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 4
+      },
+      "verifiedByLanguage": {
+        "en": 34,
+        "fr": 34
+      },
+      "recoveredJusticeOmissions": [],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2018": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2018/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2018/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2018/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:06:42.770989+00:00",
+      "workspaceSha256": "3dc86c18c9cc703acb84912561fee82693b1392bedb65cab4c1e7ffd15c4d378",
+      "restoredChunks": 2,
+      "workspaceCompressedBytes": 23005221,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "ad4bafc4e539a41ebd6bb10b9407122e68b1c055a3f5a0b3b5a76fb11e4a8e8a",
+        "coverage": {
+          "complete": true,
+          "issues": 2,
+          "indexedChapters": 31,
+          "verifiedBilingualChapterPages": 31,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 4
+      },
+      "verifiedByLanguage": {
+        "en": 31,
+        "fr": 31
+      },
+      "recoveredJusticeOmissions": [],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2019": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2019/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2019/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2019/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:06:44.822884+00:00",
+      "workspaceSha256": "7bc85eb667c6a27c285eb3fc4ab410b1eb2bcc0c49ed59ca35644c7e1a8dc94d",
+      "restoredChunks": 2,
+      "workspaceCompressedBytes": 19658443,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "ca9d4a267d0ccd74791ddeab0ae706eef6a6c63d84761f9c4cbf30b2ea36d15e",
+        "coverage": {
+          "complete": true,
+          "issues": 2,
+          "indexedChapters": 31,
+          "verifiedBilingualChapterPages": 31,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 4
+      },
+      "verifiedByLanguage": {
+        "en": 31,
+        "fr": 31
+      },
+      "recoveredJusticeOmissions": [],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [
+        31
+      ],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2020": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2020/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2020/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2020/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:11:28.634546+00:00",
+      "workspaceSha256": "0aa6a34372c5935760f90a7ec32a95b22f39ebcb8c2c3bed9ca0a84c72e7d011",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 7037659,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "0606126aca9f4174992d7e0b3e1af575254aa9c34bcfdaa94a3a107ba414852d",
+        "coverage": {
+          "complete": true,
+          "issues": 2,
+          "indexedChapters": 15,
+          "verifiedBilingualChapterPages": 15,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 4
+      },
+      "verifiedByLanguage": {
+        "en": 15,
+        "fr": 15
+      },
+      "recoveredJusticeOmissions": [],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [],
+      "coverYearConflicts": [
+        {
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2020/g3-04302.pdf",
+          "pdfSha256": "35f932b92d26e2ff10fba61f7a8f92cfe6de0ecb926f4b417fae22a1dba5c479",
+          "coverStatuteYear": 2021
+        }
+      ],
+      "indexDateConflicts": []
+    },
+    "2021": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2021/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2021/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2021/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:21:55.224550+00:00",
+      "workspaceSha256": "c7df026c328e9ffe08f2e63548f317df4d8c559c988cc858232c6332a630a44b",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 10434415,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "e847f14d802a0f3245f3aa86debe05d2a03c709e208db952c176e08c1cf1e8ec",
+        "coverage": {
+          "complete": true,
+          "issues": 2,
+          "indexedChapters": 27,
+          "verifiedBilingualChapterPages": 27,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 6
+      },
+      "verifiedByLanguage": {
+        "en": 27,
+        "fr": 27
+      },
+      "recoveredJusticeOmissions": [],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [],
+      "indexDateConflicts": [],
+      "coverYearConflicts": [],
+      "publisherRecovery": {
+        "originalRouteFailure": {
+          "type": "publisher access failure",
+          "volume": 44,
+          "issueNumber": 2,
+          "chapters": [
+            24,
+            25,
+            26,
+            27
+          ],
+          "url": "https://gazette.gc.ca/rp-pr/p3/2021/g3-04402.pdf",
+          "reproducibleCheck": "curl --fail --proto '=https' --connect-timeout 10 --max-time 80 --max-filesize 25165824 https://gazette.gc.ca/rp-pr/p3/2021/g3-04402.pdf -o <new-file>",
+          "result": "Two standard source requests timed out. Bounded curl timed out after 80 seconds with zero bytes. A separate web fetch timed out.",
+          "feedImpact": "Justice originals still cover all 27 chapters per language. Four Part III physical page citations remain absent."
+        },
+        "previousVerifiedScope": "2021 volume 44 issue 1 and its 23 chapter pages in both languages",
+        "previousScopedManifest": "data/corpus/gazette-part-three-history/20261129/2021-issue-1/latest.json",
+        "catalogue": "https://publications.gc.ca/site/eng/9.500170/publication.html",
+        "mirroredIssue": {
+          "volume": 44,
+          "number": 2,
+          "pdfUrl": "https://publications.gc.ca/collections/collection_2022/gazette/SP2-11-44-2.pdf",
+          "publicationDate": "2022-03-24",
+          "chapters": [
+            24,
+            25,
+            26,
+            27
+          ],
+          "indexedPdfUrl": "https://gazette.gc.ca/rp-pr/p3/2021/g3-04402.pdf",
+          "pdfSha256": "30289fc6d60f78c8fa7d1152ae67551232fef8ab078fe2ea9a5544126680b172"
+        },
+        "recoveredPrintedChapters": [
+          {
+            "statuteYear": 2021,
+            "chapter": 24,
+            "volume": 44,
+            "issueNumber": 2,
+            "publicationDate": "2022-03-24",
+            "pdfUrl": "https://publications.gc.ca/collections/collection_2022/gazette/SP2-11-44-2.pdf",
+            "pdfSha256": "30289fc6d60f78c8fa7d1152ae67551232fef8ab078fe2ea9a5544126680b172",
+            "pdfPage": 3,
+            "citations": {
+              "en": "S.C. 2021, c. 24",
+              "fr": "L.C. 2021, ch. 24"
+            }
+          },
+          {
+            "statuteYear": 2021,
+            "chapter": 25,
+            "volume": 44,
+            "issueNumber": 2,
+            "publicationDate": "2022-03-24",
+            "pdfUrl": "https://publications.gc.ca/collections/collection_2022/gazette/SP2-11-44-2.pdf",
+            "pdfSha256": "30289fc6d60f78c8fa7d1152ae67551232fef8ab078fe2ea9a5544126680b172",
+            "pdfPage": 10,
+            "citations": {
+              "en": "S.C. 2021, c. 25",
+              "fr": "L.C. 2021, ch. 25"
+            }
+          },
+          {
+            "statuteYear": 2021,
+            "chapter": 26,
+            "volume": 44,
+            "issueNumber": 2,
+            "publicationDate": "2022-03-24",
+            "pdfUrl": "https://publications.gc.ca/collections/collection_2022/gazette/SP2-11-44-2.pdf",
+            "pdfSha256": "30289fc6d60f78c8fa7d1152ae67551232fef8ab078fe2ea9a5544126680b172",
+            "pdfPage": 46,
+            "citations": {
+              "en": "S.C. 2021, c. 26",
+              "fr": "L.C. 2021, ch. 26"
+            }
+          },
+          {
+            "statuteYear": 2021,
+            "chapter": 27,
+            "volume": 44,
+            "issueNumber": 2,
+            "publicationDate": "2022-03-24",
+            "pdfUrl": "https://publications.gc.ca/collections/collection_2022/gazette/SP2-11-44-2.pdf",
+            "pdfSha256": "30289fc6d60f78c8fa7d1152ae67551232fef8ab078fe2ea9a5544126680b172",
+            "pdfPage": 101,
+            "citations": {
+              "en": "S.C. 2021, c. 27",
+              "fr": "L.C. 2021, ch. 27"
+            }
+          }
+        ],
+        "reproduce": "python3 -B scripts/gazette-part-three-history.py --year 2021 --mirror-issue 2 --output <new-archive>/2021/latest.json"
+      }
+    },
+    "2022": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2022/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2022/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2022/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:09:34.448639+00:00",
+      "workspaceSha256": "7999e79b4f8e905a0b5e197c0a4f2f03b1f110e42b5fc3bac1c834f85a702513",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 12373761,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "2476793b17734cefcadb3776f8043b18a8fbebda6e7439ec17d48995cc2c8fb5",
+        "coverage": {
+          "complete": true,
+          "issues": 2,
+          "indexedChapters": 21,
+          "verifiedBilingualChapterPages": 21,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 4
+      },
+      "verifiedByLanguage": {
+        "en": 21,
+        "fr": 21
+      },
+      "recoveredJusticeOmissions": [],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [],
+      "coverYearConflicts": [],
+      "indexDateConflicts": [
+        {
+          "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2022/g3-04501.pdf",
+          "pdfSha256": "6b1eca61034148316d06f41f0456afcd9313311c3f2a1f9326287bbd0d8b333a",
+          "publicationDate": "2022-11-02",
+          "indexPublicationDates": {
+            "en": "2022-12-02",
+            "fr": "2022-11-02"
+          }
+        }
+      ]
+    },
+    "2023": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2023/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2023/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2023/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:08:31.619410+00:00",
+      "workspaceSha256": "46e1e0d9be0b489afe8e5e449d9aff6921d4a7cb2c33a62ca347dd4149f3f44b",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 14319714,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "b7a2c68c63638fb4ec65ccfc93f03d6e075ee9359eb3f3f726d2418808ed5c40",
+        "coverage": {
+          "complete": true,
+          "issues": 2,
+          "indexedChapters": 33,
+          "verifiedBilingualChapterPages": 33,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 4
+      },
+      "verifiedByLanguage": {
+        "en": 33,
+        "fr": 33
+      },
+      "recoveredJusticeOmissions": [],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2024": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2024/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2024/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2024/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:08:34.394979+00:00",
+      "workspaceSha256": "2e714593a65aa227c7cbe780e80e8ccef320d7c3a591278287247d76b555c4b5",
+      "restoredChunks": 2,
+      "workspaceCompressedBytes": 20022969,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "8d50e83cef3143fb9eb00558c1ef494437ed25dffe400e2627b1734e7f4bc780",
+        "coverage": {
+          "complete": true,
+          "issues": 2,
+          "indexedChapters": 34,
+          "verifiedBilingualChapterPages": 34,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 4
+      },
+      "verifiedByLanguage": {
+        "en": 34,
+        "fr": 34
+      },
+      "recoveredJusticeOmissions": [],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    },
+    "2025": {
+      "localManifest": "data/corpus/gazette-part-three-history/20261129/2025/latest.json",
+      "officialIndexes": {
+        "en": "https://gazette.gc.ca/rp-pr/p3/2025/index-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p3/2025/index-fra.html"
+      },
+      "observedAt": "2026-11-29T02:08:26.934246+00:00",
+      "workspaceSha256": "b4af82aec5048a1c4910bb5fd718accf2d6c4ca575b10546cbe61a6afc21a98d",
+      "restoredChunks": 1,
+      "workspaceCompressedBytes": 2221154,
+      "replay": {
+        "collection": "gazette-part-three-history",
+        "manifestSha256": "90dec1fbf40f0e8a7b6bf5fcc29d8debef1f9c3f9153ca0e39eedadcc076732e",
+        "coverage": {
+          "complete": true,
+          "issues": 1,
+          "indexedChapters": 6,
+          "verifiedBilingualChapterPages": 6,
+          "unlocatedChapters": []
+        },
+        "sourcesVerified": 3
+      },
+      "verifiedByLanguage": {
+        "en": 6,
+        "fr": 6
+      },
+      "recoveredJusticeOmissions": [],
+      "unresolvedJusticeOmissions": [],
+      "justiceListedMissingGazetteChapterPage": [],
+      "gazetteChapterPagesOutsideJusticeIndex": [],
+      "coverYearConflicts": [],
+      "indexDateConflicts": []
+    }
+  },
+  "catalogues": {
+    "en": "https://gazette.gc.ca/rp-pr/publications-eng.html",
+    "fr": "https://gazette.gc.ca/rp-pr/publications-fra.html"
+  },
+  "reproducibleReplay": "python3 -B scripts/gazette-part-three-history.py --verify-archive data/corpus/gazette-part-three-history/20261129/<year>/latest.json",
+  "unchangedReplayRepeatedYears": [
+    1999,
+    2001,
+    2015,
+    2020,
+    2021,
+    2022,
+    2025
+  ],
+  "replayNetworkRequests": 0,
+  "sourceIndexRepairs": [
+    "1999 issues 3 and 4 use paired chapter listings on the covers.",
+    "The 2020 French chapter 13 label truncates the citation. The Justice URL, the English index and the bilingual printed head agree.",
+    "The 2020 issue 2 cover calls chapters 13–15 2021 acts. All three separate bilingual chapter pages print 2020.",
+    "Three 2021 English index links append 23 after the printed citation. The official Justice paths and the mirrored Part III chapter pages verify the IDs.",
+    "The 2022 volume 45 issue 1 English index states December 2. The original bilingual PDF cover verifies November 2, also listed by the French index."
+  ],
+  "lastVerifiedHostedPublications": {
+    "LAW-02": "publication-justice-annual-statutes-1795886520000",
+    "LAW-06": "gazette-1795881004125"
+  },
+  "remaining": [
+    "Compare Part III volumes for 1974–1997 with Government of Canada Publications and Library and Archives Canada.",
+    "Retain the 2025 Part III scope until the publisher lists a later volume.",
+    "Verify approved historical authenticated serving and changes under D-08."
+  ],
+  "scopeNote": {
+    "year": 2003,
+    "chapter": 29,
+    "reason": "Private Act S-21 is outside Part III public-Act scope. Justice originals include it.",
+    "parliamentOriginal": "https://www.parl.ca/Content/Bills/372/Private/S-21/S-21_4/S-21_4.PDF"
+  },
+  "currentPublisherGap": {
+    "type": "confirmed publication gap",
+    "latestListedNominalVolumeYear": 2025,
+    "latestIssuePublicationDate": "2026-04-10",
+    "observed2026VolumeIndexHttpStatus": {
+      "en": 404,
+      "fr": 404
+    }
+  },
+  "earlierSourceCatalogue": "https://publications.gc.ca/site/eng/9.508740/publication.html",
+  "linkedCommencementReceipt": "gazette-part-two-2025-commencement-replay.json",
+  "earlierPartThreePreflight": {
+    "scope": "Nominal volumes before 1998, beginning with the initial 1974 issue",
+    "classification": "coverage and publisher route qualification",
+    "digitalSeries": "https://publications.gc.ca/site/eng/9.500170/publication.html",
+    "physicalSeries": "https://publications.gc.ca/site/eng/9.508740/publication.html",
+    "gazetteArchiveDirectory": "https://gazette.gc.ca/resources-ressources/index-eng.html",
+    "observations": [
+      {
+        "url": "https://gazette.gc.ca/rp-pr/archives-eng.html",
+        "result": "HTTP 404 on the Gazette resources page archival link"
+      },
+      {
+        "url": "https://www.bac-lac.gc.ca/eng/discover/politics-government/canada-gazette/Pages/canada-gazette.aspx",
+        "result": "Timed out fetching the legacy Library and Archives Canada link"
+      },
+      {
+        "url": "https://publications.gc.ca/site/eng/9.508740/publication.html",
+        "result": "Physical catalogue provides early edition identities, including volume 20 issues 1–3, and no matching direct originals in that record."
+      },
+      {
+        "url": "https://publications.gc.ca/site/eng/9.500170/publication.html",
+        "result": "Digital SP2-11-PDF listing does not include 1996 or 1997."
+      }
+    ],
+    "nextAction": "Start with volume 20 issues 1–3 in the official physical catalogue. Obtain a current Library and Archives Canada collection route and match digitized originals by volume, issue and date before expanding the census.",
+    "feedImpact": "The verified 1998–2025 Part III PDF archive covers 861 bilingual chapter pages. Earlier chapters and commencement references remain outside the verified archive."
+  }
+}

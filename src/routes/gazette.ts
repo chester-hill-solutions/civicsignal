@@ -1,8 +1,9 @@
 import { attributionFor } from '@chester-hill-solutions/corpus';
 import { AccessError } from '../access';
 import { CANADA_GAZETTE } from '../corpora/policies';
-import { gazetteExtraIssueId, gazetteExtraRecordBelongsToIssue, parseGazetteExtraRecordId, type GazetteExtraRecord } from '../corpora/gazette-extra';
+import { gazetteExtraRecordBelongsToIssue, parseGazetteExtraRecordId, type GazetteExtraRecord } from '../corpora/gazette-extra';
 import { GAZETTE_PREVIEW_ISSUES, isGazetteCitationForIssue, isGazetteIssueSupported, isGazetteRecordIdForIssue, parseGazetteRecordId, type GazetteIssueKey, type GazetteRecord } from '../corpora/gazette';
+import { parseGazetteSupplementRecordId } from '../corpora/gazette-supplement';
 import { RequestInputError } from '../http';
 import type { Env } from '../types';
 import { normalizeForSearch } from '../text';
@@ -12,6 +13,7 @@ import {
   GazetteExtraSearchResponseSchema, GazetteExtraLookupResponseSchema,
   type GazetteCoverage, type GazetteSearchRequest,
 } from './gazette-contract';
+import { lookupGazetteSupplement, searchGazetteSupplements } from './gazette-supplement';
 
 interface GazetteRoute { pathId?: string }
 type GazetteRequest =
@@ -56,7 +58,9 @@ export function parseGazetteRequest({ pathId }: GazetteRoute, url: URL): Gazette
   if (pathId === undefined) return { operation: 'search', query: parseSearch(url) };
   if (url.search) throw new RequestInputError('A Gazette exact lookup takes no query parameters.');
   const id = decodeId(pathId);
-  if (!id || id.length > 512 || (!parseGazetteRecordId(id) && !parseGazetteExtraRecordId(id))) throw new RequestInputError('Supply a Gazette record ID returned by search.');
+  if (!id || id.length > 512 || (!parseGazetteRecordId(id) && !parseGazetteExtraRecordId(id) && !parseGazetteSupplementRecordId(id))) {
+    throw new RequestInputError('Supply a Gazette record ID returned by search.');
+  }
   return { operation: 'lookup', id };
 }
 
@@ -139,25 +143,24 @@ async function readEditions(db: D1Database, keys: readonly GazetteIssueKey[], pa
 
 export async function runGazetteRequest(db: D1Database, request: GazetteRequest) {
   if (request.operation === 'lookup') {
+    const supplementKey = parseGazetteSupplementRecordId(request.id);
+    if (supplementKey) return lookupGazetteSupplement(db, request.id, supplementKey);
     const extraKey = parseGazetteExtraRecordId(request.id);
     if (extraKey) {
-      const issueKey = { part: extraKey.part, language: extraKey.language, issueDate: extraKey.issueDate,
-        volume: extraKey.volume, extraNumber: extraKey.extraNumber };
-      const edition = await db.prepare(`SELECT record_count FROM gazette_extra_editions
-        WHERE part=? AND language=? AND issue_date=? AND volume=? AND extra_number=?`)
-        .bind(issueKey.part, issueKey.language, issueKey.issueDate, issueKey.volume, issueKey.extraNumber)
-        .first<{ record_count: number }>().catch(() => { throw new AccessError('RETRIEVAL_UNAVAILABLE', 'The Gazette extra store is unavailable.', 503); });
-      if (!edition) throw new AccessError('UNSUPPORTED_COVERAGE', 'This Gazette extra edition is outside persisted coverage.', 501);
-      const rows = await db.prepare(`SELECT part,language,issue_date,volume,extra_number,record_count FROM gazette_extra_editions
-        WHERE part=? AND language=? AND issue_date=? AND volume=? AND extra_number=?`)
-        .bind(issueKey.part, issueKey.language, issueKey.issueDate, issueKey.volume, issueKey.extraNumber).all<GazetteExtraEditionRow>()
-        .catch(() => { throw new AccessError('RETRIEVAL_UNAVAILABLE', 'The Gazette extra store is unavailable.', 503); });
-      const records = await db.prepare(`SELECT id,edition_type AS editionType,part,language,issue_date,volume,extra_number AS extraNumber,
-        kind,title,citation_url,registration_number,registration_date,consultation_deadline,effective_date FROM gazette_extra_records WHERE id=?`)
-        .bind(request.id).all<GazetteExtraDbRow>().catch(() => { throw new AccessError('RETRIEVAL_UNAVAILABLE', 'The Gazette extra store is unavailable.', 503); });
-      const items = records.results.map(extraRecordFromRow);
-      if (!items.length) throw new AccessError('NOT_FOUND', 'No Gazette extra record has that ID.', 404);
-      return GazetteExtraLookupResponseSchema.parse({ item: items[0], coverage: extraCoverage([issueKey.part], issueKey.language, rows.results)[0] });
+      const { part, language, issueDate, volume, extraNumber } = extraKey;
+      const scope = 'part=? AND language=? AND issue_date=? AND volume=? AND extra_number=?';
+      const values = [part, language, issueDate, volume, extraNumber];
+      const [editions, records] = await db.batch<GazetteExtraEditionRow | GazetteExtraDbRow>([
+        db.prepare(`SELECT part,language,issue_date,volume,extra_number,record_count FROM gazette_extra_editions WHERE ${scope}`).bind(...values),
+        db.prepare(`SELECT id,edition_type AS editionType,part,language,issue_date,volume,extra_number AS extraNumber,
+          kind,title,citation_url,registration_number,registration_date,consultation_deadline,effective_date FROM gazette_extra_records
+          WHERE ${scope} AND id=?`).bind(...values, request.id),
+      ]).catch(() => { throw new AccessError('RETRIEVAL_UNAVAILABLE', 'The Gazette extra store is unavailable.', 503); });
+      const rows = editions.results as GazetteExtraEditionRow[];
+      if (!rows.length) throw new AccessError('UNSUPPORTED_COVERAGE', 'This Gazette extra edition is outside persisted coverage.', 501);
+      const item = records.results[0] as GazetteExtraDbRow | undefined;
+      if (!item) throw new AccessError('NOT_FOUND', 'No Gazette extra record has that ID.', 404);
+      return GazetteExtraLookupResponseSchema.parse({ item: extraRecordFromRow(item), coverage: extraCoverage([part], language, rows)[0] });
     }
     const key = parseGazetteRecordId(request.id);
     if (!key) throw new RequestInputError('Supply a Gazette record ID returned by search.');
@@ -175,6 +178,7 @@ export async function runGazetteRequest(db: D1Database, request: GazetteRequest)
   }
   const query = request.query;
   if (query.editionType === 'extra') return runGazetteExtraSearch(db, query);
+  if (query.editionType === 'supplement') return searchGazetteSupplements(db, query);
   const predicates = ['language=?'];
   const values: (string | number)[] = [query.language];
   if (query.part) { predicates.push('part=?'); values.push(query.part); }

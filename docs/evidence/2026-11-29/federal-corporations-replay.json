@@ -1,0 +1,291 @@
+{
+  "collection": "federal-corporations",
+  "manifestSha256": "29cdb35f74d6a90dfb862d827d9e6a767f3448bd0e4a3fdf5b52329d1f406435",
+  "coverage": {
+    "complete": true,
+    "scope": "Four bilingual bulk subsets and three September 2026 corporate transaction categories",
+    "pairedCorporations": 1582665,
+    "bulkScopes": {
+      "activeCbca": {
+        "pairedRows": 646205,
+        "statuses": {
+          "en": {
+            "Active": 646205
+          },
+          "fr": {
+            "Actif": 646205
+          }
+        },
+        "publisherFieldGaps": []
+      },
+      "activeOther": {
+        "pairedRows": 51449,
+        "statuses": {
+          "en": {
+            "Active": 51449
+          },
+          "fr": {
+            "Actif": 51449
+          }
+        },
+        "publisherFieldGaps": []
+      },
+      "inactiveCbca": {
+        "pairedRows": 841941,
+        "statuses": {
+          "en": {
+            "Inactive": 97294,
+            "Dissolved": 744646,
+            "": 1
+          },
+          "fr": {
+            "Inactif": 97294,
+            "Dissoute": 744646,
+            "": 1
+          }
+        },
+        "publisherFieldGaps": [
+          {
+            "corporationNumber": "15083222",
+            "field": "status",
+            "languages": [
+              "en",
+              "fr"
+            ]
+          }
+        ]
+      },
+      "inactiveOther": {
+        "pairedRows": 43070,
+        "statuses": {
+          "en": {
+            "Dissolved": 41923,
+            "Inactive": 1147
+          },
+          "fr": {
+            "Dissoute": 41923,
+            "Inactif": 1147
+          }
+        },
+        "publisherFieldGaps": []
+      }
+    },
+    "eventsPerLanguage": {
+      "dissolution": 4353,
+      "nameChange": 345,
+      "certificateNotice": 10
+    }
+  },
+  "sourcesVerified": 19,
+  "pipelineId": "GOV-23",
+  "observedAt": "2026-11-29T05:10:26.261508+00:00",
+  "verifiedAt": "2026-11-29T05:12:37.263664+00:00",
+  "environment": "live official open data and monthly issuer originals, then independent local archive copies",
+  "archive": "data/corpus/federal-corporations/2026-11-29/latest.json",
+  "normalOperatorVerified": true,
+  "repeatReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "originalBytes": 584632988,
+  "originals": [
+    {
+      "url": "https://open.canada.ca/data/api/action/package_show?id=0032ce54-c5dd-4b66-99a0-320a7b5e99f2",
+      "sha256": "b7d04945afb70967df05ef1d95267049a9be526ae0cffa781d0b91fe5aef8369",
+      "bytes": 20799
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services/monthly-transactions",
+      "sha256": "f23a5d13560a452db6ec6f43fc29d63680fb8b8d788168443ff319993e0c63cc",
+      "bytes": 24531
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services/monthly-transactions/september-2026",
+      "sha256": "8a0ff01d56eb9900387f4ad00c70e14ec74423545b7b6f4ad271aed2f4528f52",
+      "bytes": 34809
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services/monthly-transactions/certificates-dissolution-cbca-section-212",
+      "sha256": "13ff0c252de1436fe29c521420573962e05c5fdf208cec48202996e90fcb8176",
+      "bytes": 1109413
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services/monthly-transactions/certificates-amendment-cbca-name-changes",
+      "sha256": "45ac4ae5565d6d22a0140a415aad4014942401aa97776a55b0e003a29d354ac4",
+      "bytes": 140654
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services/monthly-transactions/notices-correction-cancellation-certificates-cbca",
+      "sha256": "c94767478469aee92279fbfd2a4d62eea03d54b81e90a3b2e80ff47e0de88ca6",
+      "bytes": 30484
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/corporations-canada/fr/services-donnees/transactions-mensuelles",
+      "sha256": "fc71eb97abe91f0186d5f9b6a9f711c34f034fb9d8ed887d44e0117698b25881",
+      "bytes": 24842
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/corporations-canada/fr/services-donnees/transactions-mensuelles/septembre-2026",
+      "sha256": "bcd7cba497fb88624e01050e579b97531e5d6a9e5e3f22df83fe0f74b5e5b83d",
+      "bytes": 35299
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/corporations-canada/fr/services-donnees/transactions-mensuelles/certificats-dissolution-lcsa-article-212",
+      "sha256": "bbbf70dc9cb891955a979dcf0b206e3f69841132836df22131addb8901611a92",
+      "bytes": 1109416
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/corporations-canada/fr/services-donnees/transactions-mensuelles/certificats-modification-lcsa-changements-nom",
+      "sha256": "967ef7dedee40330b9b03cba905967df680e94d0b8c5f4e2cf8f782f8f7e9f25",
+      "bytes": 140714
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/corporations-canada/fr/services-donnees/transactions-mensuelles/avis-rectifications-annulation-certificats-lcsa",
+      "sha256": "503c9bc5983ebdf035a6a7792c036252060a43137295869f2dee5803653235ce",
+      "bytes": 30759
+    },
+    {
+      "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-active-cbca-en.csv",
+      "sha256": "c453c27caa5c3d62fa9372af0f46a718bb1a79a9507f4181247b88134ba608ad",
+      "bytes": 103930195
+    },
+    {
+      "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-actives-lcsa-fr.csv",
+      "sha256": "64f2e7d796efd707825fc835c9e76d907d989f988621a8261c202a6ef41484e5",
+      "bytes": 111781528
+    },
+    {
+      "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-active-non-cbca-en.csv",
+      "sha256": "f84025a5f44702a9edc82befdde62bbc878e89c8e432f2c69b83e0df914d7d5e",
+      "bytes": 9251166
+    },
+    {
+      "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-actives-non-lcsa-fr.csv",
+      "sha256": "6ac275bbf6a901381190895e118a6963eb2e54439559f94598ea513638211f97",
+      "bytes": 10125030
+    },
+    {
+      "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-inactive-or-dissolved-cbca-en.csv",
+      "sha256": "95c079d9470ac987e64ef0c16d0abf3407ce0317877ae275e038c1fbda785c07",
+      "bytes": 159439911
+    },
+    {
+      "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-inactives-ou-dissoutes-lcsa-fr.csv",
+      "sha256": "2e90573aa1541c415d36d722066e725c9f9eb47a15765b5f320639cc6093c859",
+      "bytes": 169346262
+    },
+    {
+      "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-inactive-or-dissolved-non-cbca-en.csv",
+      "sha256": "facb313bc31854cc735cc968643aaa09819534990a5267352034a9474d584c78",
+      "bytes": 8626273
+    },
+    {
+      "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-inactives-ou-dissoutes-non-lcsa-fr.csv",
+      "sha256": "3827a4d11f531595e2ceb3a243989e2916177dedb9a058d58028bf0182f7aab9",
+      "bytes": 9430903
+    }
+  ],
+  "package": {
+    "id": "0032ce54-c5dd-4b66-99a0-320a7b5e99f2",
+    "metadataModified": "2026-11-29T05:01:09.153133",
+    "licence": "ca-ogl-lgo",
+    "frequency": "P1D",
+    "csvResources": {
+      "activeCbca": {
+        "en": {
+          "resourceId": "7b6dd154-aa04-46ce-8880-ce4a5fa0a680",
+          "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-active-cbca-en.csv",
+          "lastModified": "2026-11-28T11:06:06.827299"
+        },
+        "fr": {
+          "resourceId": "a1cbafa3-df2b-44c9-8488-833b31b76e01",
+          "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-actives-lcsa-fr.csv",
+          "lastModified": "2026-11-28T11:06:18.940332"
+        }
+      },
+      "activeOther": {
+        "en": {
+          "resourceId": "eb1a8f01-b85b-4190-9aa7-65dde7c623b9",
+          "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-active-non-cbca-en.csv",
+          "lastModified": "2026-11-28T11:06:08.681064"
+        },
+        "fr": {
+          "resourceId": "7801dcbb-c2d1-4928-b78d-fd32c32d90c3",
+          "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-actives-non-lcsa-fr.csv",
+          "lastModified": "2026-11-28T11:06:20.522366"
+        }
+      },
+      "inactiveCbca": {
+        "en": {
+          "resourceId": "95b36c01-e21b-4a8a-8bdf-0c128928dc27",
+          "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-inactive-or-dissolved-cbca-en.csv",
+          "lastModified": "2026-11-28T11:06:13.562090"
+        },
+        "fr": {
+          "resourceId": "b84ce3e2-8c56-4736-bb4b-06ca5042a598",
+          "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-inactives-ou-dissoutes-lcsa-fr.csv",
+          "lastModified": "2026-11-28T11:06:25.320788"
+        }
+      },
+      "inactiveOther": {
+        "en": {
+          "resourceId": "e9f89fec-428d-4a30-a9e8-fc8e42d91bf6",
+          "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-inactive-or-dissolved-non-cbca-en.csv",
+          "lastModified": "2026-11-28T11:06:14.952199"
+        },
+        "fr": {
+          "resourceId": "96b12d9e-f562-4fbd-bf42-d200e496e3d7",
+          "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-inactives-ou-dissoutes-non-lcsa-fr.csv",
+          "lastModified": "2026-11-28T11:06:26.673136"
+        }
+      }
+    }
+  },
+  "monthCoverage": {
+    "en": {
+      "editionUrl": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services/monthly-transactions/september-2026",
+      "publishedCategoryLinks": 32,
+      "distinctCategoryLinks": 31
+    },
+    "fr": {
+      "editionUrl": "https://ised-isde.canada.ca/site/corporations-canada/fr/services-donnees/transactions-mensuelles/septembre-2026",
+      "publishedCategoryLinks": 32,
+      "distinctCategoryLinks": 31
+    }
+  },
+  "snapshotComparisons": {
+    "dissolution": {
+      "snapshotAgrees": 4268,
+      "absentFromSnapshot": 0,
+      "snapshotDiffers": 85
+    },
+    "nameChange": {
+      "snapshotAgrees": 329,
+      "absentFromSnapshot": 0,
+      "snapshotDiffers": 16
+    },
+    "certificateNotice": {
+      "presentInSnapshot": 10,
+      "absentFromSnapshot": 0,
+      "snapshotDiffers": 0
+    }
+  },
+  "effectiveMonths": {
+    "dissolution": {
+      "2026-09": 4353
+    },
+    "nameChange": {
+      "2026-09": 332,
+      "2026-10": 7,
+      "2026-08": 4,
+      "2026-05": 1,
+      "2026-07": 1
+    }
+  },
+  "lastGoodControl": {
+    "changedSource": "https://ised-isde.canada.ca/site/corporations-canada/fr/services-donnees/transactions-mensuelles/certificats-modification-lcsa-changements-nom",
+    "observedError": "Published bilingual corporation event identities differ: nameChange",
+    "preservedAndReplayed": true,
+    "priorManifestSha256": "29cdb35f74d6a90dfb862d827d9e6a767f3448bd0e4a3fdf5b52329d1f406435"
+  },
+  "lastVerifiedHostedPublication": null,
+  "remaining": "Resolve current snapshot disagreement on 85 dissolution and 16 name-change events, qualify remaining monthly categories and archived months, and obtain approved field-level terms and authorized access for the API and ISC disclosure scope."
+}

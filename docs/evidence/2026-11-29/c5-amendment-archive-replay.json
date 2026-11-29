@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29T01:12:59.815698+00:00",
+  "pipeline": "PAR-04",
+  "scope": "Bill C-5, 45-1. First TRAN report and Minutes, House report-stage notices and dispositions, Senate third-reading amendments.",
+  "acquisition": "prior-publisher-capture",
+  "manifestPath": "data/corpus/c5-amendments/archive/latest.json",
+  "independentLocalRestore": {
+    "collection": "c5-amendments",
+    "manifestSha256": "2203b02184933472c0c52ab37dcf06905b824b9329c9a0cc3068b8bb99719069",
+    "coverage": {
+      "complete": true,
+      "committeeReportedPerLanguage": 23,
+      "houseNoticesPerLanguage": 26,
+      "houseMovedPerLanguage": 14,
+      "houseAgreedPerLanguage": 5,
+      "senateMovedPerLanguage": 4,
+      "senateRecordedDivisionsPerLanguage": 3
+    },
+    "sourcesVerified": 9
+  },
+  "originalCaptures": [
+    {
+      "url": "https://www.ourcommons.ca/Content/House/451/NoticeOrder/020/ordpaper020.PDF",
+      "sha256": "8fb154aeb6e9243f0e81d097502956664b582bcf27a06f65eb8bef0ba7b3bb7a",
+      "bytes": 795629,
+      "captureFilename": "house-notice-20.pdf",
+      "captureFileModifiedAt": "2026-11-28T18:33:22.266151+00:00"
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/TRAN/report-1",
+      "sha256": "776ba12bceb83f9344bb452fbb5eed91f40f42e809e6be1a9b1468c832f0c9aa",
+      "bytes": 105397,
+      "captureFilename": "TRAN-report-1-en.html",
+      "captureFileModifiedAt": "2026-11-28T18:33:23.145043+00:00"
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/TRAN/meeting-3/minutes",
+      "sha256": "56946026c0435f6fb3f3394aab95e89bb11b62ee21cb77b95eaf841d6fc5cfea",
+      "bytes": 582896,
+      "captureFilename": "TRAN-minutes-3-en.html",
+      "captureFileModifiedAt": "2026-11-28T18:36:53.339447+00:00"
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-20/journals",
+      "sha256": "145ee61a96a2477b2ca3f096e580296b238c837abdb17a6d8af73837b33176f3",
+      "bytes": 442151,
+      "captureFilename": "house-journals-20-en.html",
+      "captureFileModifiedAt": "2026-11-28T18:33:22.314308+00:00"
+    },
+    {
+      "url": "https://sencanada.ca/en/content/sen/chamber/451/journals/016jr_2025-06-26-e",
+      "sha256": "970e9c36501f495138edd5dae0c905f4f27727d579b15392ece9134fb31b7a53",
+      "bytes": 117711,
+      "captureFilename": "senate-journals-16-en.html",
+      "captureFileModifiedAt": "2026-11-28T18:33:22.628886+00:00"
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/fr/45-1/TRAN/report-1",
+      "sha256": "6567edb86b5827a1ff492e94937bc494b6c67bee2c1a295abe48a065e01175da",
+      "bytes": 138517,
+      "captureFilename": "TRAN-report-1-fr.html",
+      "captureFileModifiedAt": "2026-11-28T18:34:29.837472+00:00"
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/fr/45-1/TRAN/reunion-3/proces-verbal",
+      "sha256": "50911701db399462a18df56a9a9bf1fdde4eca036b3e873306fb2e5f40699513",
+      "bytes": 623641,
+      "captureFilename": "TRAN-minutes-3-fr.html",
+      "captureFileModifiedAt": "2026-11-28T18:36:53.285074+00:00"
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/fr/45-1/house/sitting-20/journals",
+      "sha256": "cb8d80753c2b072b1965297bc82e2824b45132c86f165399b99a720b7fa37812",
+      "bytes": 479090,
+      "captureFilename": "house-journals-20-fr.html",
+      "captureFileModifiedAt": "2026-11-28T18:34:29.628445+00:00"
+    },
+    {
+      "url": "https://sencanada.ca/fr/content/sen/chamber/451/journals/016jr_2025-06-26-f",
+      "sha256": "a320eb8376c792457c5c841e87e8a569a80bfc4a58aa5f4f217680057f74f548",
+      "bytes": 122243,
+      "captureFilename": "senate-journals-16-fr.html",
+      "captureFileModifiedAt": "2026-11-28T18:34:28.933508+00:00"
+    }
+  ],
+  "liveAttempt": {
+    "status": "failed",
+    "details": "The French House Journal route returned an HTTP 302 to a publisher error page. Other direct English and French retries timed out. The earlier publisher captures supplied all nine originals."
+  },
+  "correctedFacts": {
+    "houseMotion16": {
+      "en": {
+        "division": 27,
+        "divisionBasis": "applied",
+        "tally": {
+          "yeas": 307,
+          "nays": 30
+        },
+        "disposition": "agreed",
+        "citationUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-20/journals"
+      },
+      "fr": {
+        "division": 27,
+        "divisionBasis": "applied",
+        "tally": {
+          "yeas": 307,
+          "nays": 30
+        },
+        "disposition": "agreed",
+        "citationUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/house/sitting-20/journals"
+      }
+    },
+    "senateMcPhedran": {
+      "en": {
+        "divisionBasis": "recorded",
+        "tally": {
+          "yeas": 6,
+          "nays": 67,
+          "abstentions": 7
+        },
+        "disposition": "negatived",
+        "citationUrl": "https://sencanada.ca/en/content/sen/chamber/451/journals/016jr_2025-06-26-e"
+      },
+      "fr": {
+        "divisionBasis": "recorded",
+        "tally": {
+          "yeas": 6,
+          "nays": 67,
+          "abstentions": 7
+        },
+        "disposition": "negatived",
+        "citationUrl": "https://sencanada.ca/fr/content/sen/chamber/451/journals/016jr_2025-06-26-f"
+      }
+    },
+    "noticePaperPhysicalPages": [
+      27,
+      28,
+      29,
+      30,
+      31
+    ]
+  },
+  "recordCount": 53,
+  "nativeStandingReceipt": null,
+  "authenticatedServingReceipt": null,
+  "verifyCommand": "python3 -B scripts/c5-amendments.py --verify-archive data/corpus/c5-amendments/archive/latest.json"
+}

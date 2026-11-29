@@ -1,0 +1,1717 @@
+{
+  "collection": "fcac-commissioner-decisions",
+  "manifestSha256": "dd6f8d1a510ee53349af0dd9fb116a64436037f0b96d7ee8192f453fde9fd16b",
+  "coverage": {
+    "complete": true,
+    "scope": "Published FCAC current and historical decision and proceeding-summary originals plus court-index metadata",
+    "publicationsPerLanguage": 146,
+    "countsPerLanguage": {
+      "current-decision": 33,
+      "current-summary": 5,
+      "historical-decision": 108
+    },
+    "courtReferencesPerLanguage": 2,
+    "differingIndexedDates": 2
+  },
+  "sourcesVerified": 298,
+  "pipelineId": "REG-19",
+  "observedAt": "2026-11-29T03:10:32.691826+00:00",
+  "verifiedAt": "2026-11-29T03:13:01.724905+00:00",
+  "environment": "official local acquisition and independent archive restore",
+  "archive": "data/corpus/fcac-commissioner-decisions/2026-11-29/latest.json",
+  "repeatReplayIdentical": true,
+  "lastGoodControl": "A damaged French catalogue retained the last verified archive byte-for-byte.",
+  "latestPublicationByLanguage": {
+    "en": "2026-06-25",
+    "fr": "2026-06-25"
+  },
+  "indexDateDifferences": [
+    {
+      "kind": "decision",
+      "authorityId": "124",
+      "period": "current",
+      "editions": {
+        "en": {
+          "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-124.html",
+          "indexLabel": "Decision #124",
+          "posted": "2015-06-04",
+          "printedDate": "Posted on June 4, 2015",
+          "title": "Decision #124",
+          "publishedAlternateUrl": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-124.html"
+        },
+        "fr": {
+          "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-124.html",
+          "indexLabel": "Décision no 124",
+          "posted": "2016-06-04",
+          "printedDate": "Publiée le 4 juin 2016",
+          "title": "Décision no 124",
+          "publishedAlternateUrl": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-124.html"
+        }
+      },
+      "indexDatesAgree": false
+    },
+    {
+      "kind": "summary",
+      "authorityId": "3",
+      "period": "current",
+      "editions": {
+        "en": {
+          "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/summary-proceeding-3.html",
+          "indexLabel": "Summary of proceeding #3",
+          "posted": "2025-09-29",
+          "printedDate": "Posted on September 29, 2025",
+          "title": "Summary of proceeding #3",
+          "publishedAlternateUrl": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/resume-procedure-3.html"
+        },
+        "fr": {
+          "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/resume-procedure-3.html",
+          "indexLabel": "Résumé de la procédure no 3",
+          "posted": "2025-09-02",
+          "printedDate": "Publié le 2 septembre 2025",
+          "title": "Résumé de la procédure no 3",
+          "publishedAlternateUrl": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/summary-proceeding-3.html"
+        }
+      },
+      "indexDatesAgree": false
+    }
+  ],
+  "courtCatalogueLinks": {
+    "en": {
+      "2012 FC 407": {
+        "label": "Mega International Commercial Bank (Canada) v. Attorney General of Canada (2012 FC 407)",
+        "url": "http://decisions.fct-cf.gc.ca/site/fc-cf/decisions/en/item/60877/index.do"
+      },
+      "2004 FC 1665": {
+        "label": "MBNA Canada Bank v. Canada (Commissioner, Financial Consumer Agency) (2004 FC 1665)",
+        "url": "http://reports.fja.gc.ca/eng/2006/2004fc1665.html"
+      }
+    },
+    "fr": {
+      "2012 FC 407": {
+        "label": "Banque Internationale de Commerce Mega (Canada) c. Procureur général du Canada (2012 FC 407)",
+        "url": "http://decisions.fct-cf.gc.ca/site/fc-cf/decisions/fr/item/60877/index.do"
+      },
+      "2004 FC 1665": {
+        "label": "Banque MBNA Canada c. Canada (Commissaire, Agence de la consommation en matière financière) (2004 CF 1665",
+        "url": "http://reports.fja.gc.ca/fra/2006/2004cf1665.html"
+      }
+    }
+  },
+  "originals": [
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions.html",
+      "sha256": "a72d303b8319fb579985e78cdfb8cddd7213d679fb618e4c7093c409a3657785",
+      "bytes": 42124
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire.html",
+      "sha256": "82145c129bed7a196093179a3b4f4107369b0abd49352f59a960006a9e24c452",
+      "bytes": 46599
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/archived-decisions.html",
+      "sha256": "aa0fbe718f27aa3953158ece63d06ef4940db17c1337a56c82544a75feaa54ef",
+      "bytes": 71427
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decisions-archivees.html",
+      "sha256": "4aec6060814e18daaf293a0c531fb418bebed64c386e3fe8439a0f571073df72",
+      "bytes": 83158
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/court-decisions.html",
+      "sha256": "b912a6ec7259c602f76bad143885b1f3dfe8fbb1051ddb2bed87c78970b7b508",
+      "bytes": 20495
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decisions-judiciaires.html",
+      "sha256": "3266150d950cc8204eb0646f8e2dd8bf6adc44143df35e77e99cee783d09e596",
+      "bytes": 21051
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-113.html",
+      "sha256": "58932aba1ee3fdc832ce61ecc91f9bd18fd329beca1db6d8a75ff8987dc9de06",
+      "bytes": 42793
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-113.html",
+      "sha256": "6fe7a52644767b1003b637600eed37c76d327dfb82bf95054e24361be8c46b08",
+      "bytes": 48513
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-114.html",
+      "sha256": "e0839cd5ff8f7a44b4cb077ab03efd4840a7fc0f1ab6167a4c1751e227752b0a",
+      "bytes": 27772
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-114.html",
+      "sha256": "4dd65eac7882d7fd5b53ff0f690e85671d6ca9a5a24ccbaf18b1a33ddd82e2cd",
+      "bytes": 29402
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-115.html",
+      "sha256": "39571b6d022e3a0f4c78af508a00cca1ba10d9940efa3c57e03ab752e4ef4ff7",
+      "bytes": 27167
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-115.html",
+      "sha256": "0157675271d33a104760d90fd0e2fb07a16dc7833d6f69c6ef9b67f083bdfa85",
+      "bytes": 28922
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-116.html",
+      "sha256": "753ff68f1ab9c0509de00bc28997dfa5d26aef03c10235583a694a80c5fb73ab",
+      "bytes": 27193
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-116.html",
+      "sha256": "6e203fc3c209d967281ec9c7e350e4bcefed7f73f8b254e0b151ef5b90bf0243",
+      "bytes": 28776
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-117.html",
+      "sha256": "f074923348852130586b9beb8272ec0d8aa70486a864626eadbc24bcefa6f840",
+      "bytes": 33475
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-117.html",
+      "sha256": "26f9ad95e3a2e741e5957869ae328e9c1e0195f577edbf0967fa11367c841d44",
+      "bytes": 36580
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-118.html",
+      "sha256": "8e7c05fa7c44727df18745a73c7d0c22a8612e594bef60b8e9e1bb9964b5ab56",
+      "bytes": 27605
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-118.html",
+      "sha256": "bfa951e83facdf6b6c0e216d8eed37cb56914bfd7c376eaa19ab8399d432303c",
+      "bytes": 29212
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-119.html",
+      "sha256": "392b469712d77c135c487ffeeefc275accc786f57ed5dff4da88cc292286f62a",
+      "bytes": 43015
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-119.html",
+      "sha256": "f0decb17edcd40558b7fe54983265c1b078cbaea1bbfdf574f6928f115ec501a",
+      "bytes": 47626
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-120.html",
+      "sha256": "8f45b0c250085a5b5522eac3dd36f0fd694cd09600a0d19a28406d45c05a1209",
+      "bytes": 38602
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-120.html",
+      "sha256": "ea8644dd7f62ce74150dbea425c7211d7ed43bd7fd77af393b57728a4f944bda",
+      "bytes": 41707
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-121.html",
+      "sha256": "1a0862272eb5649b6429f210130e5c980e8880d3842d708634e897c313be892e",
+      "bytes": 50637
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-121.html",
+      "sha256": "3527023769544530e38e3ab1ccfcb8248377155f17e8829b8c17704bf4fdb089",
+      "bytes": 56825
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-122.html",
+      "sha256": "98f901b63d837ed8a1c8b472ba7b0b15d0b624a5f4d8fca5675c96f9ca553f78",
+      "bytes": 36115
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-122.html",
+      "sha256": "640c3817002acbea02642f0432ca4a2e6f94bd6efacff2570aa95bf1b4200b05",
+      "bytes": 39300
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-123.html",
+      "sha256": "0fe06a5e2ba2fe66d2ad18dabe9566f30b85b989d0bc0b5e25d9660dc24c564b",
+      "bytes": 61849
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-123.html",
+      "sha256": "cd819d849299ab9e4fb8a03d15368780eac3669b17529a4f304e53d5bbeb1fa3",
+      "bytes": 73345
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-124.html",
+      "sha256": "4d5c0a3c2bcdab6e80dc768471a0fadadffaea734d64f8d9cbbfc4265516b76e",
+      "bytes": 27635
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-124.html",
+      "sha256": "52ce97f50493a9aeb896cbd9d7fdc72b004a88eae5faee5ca6d59a96f01cfb83",
+      "bytes": 28843
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/commissioner-decision-125.html",
+      "sha256": "56a3773d6c6603ec91259fb929d2627e97c5e77dc2ffdd3fd8d0180e9c7ed66a",
+      "bytes": 27151
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-commissaire-125.html",
+      "sha256": "27faf2bc4c3a490d398e01e632e0876be46c6e6b23e4f10a3e809db4da5d03a5",
+      "bytes": 28302
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/commissioner-decision-126.html",
+      "sha256": "b7d9b89bc947e35c1ba40e0281cbf3b79d26460cadc4daaeac2c12c828f44dd5",
+      "bytes": 33150
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-commissaire-126.html",
+      "sha256": "f865cbc6e42f1ec8457fc784f89b2cc06e7c2e2afe4b9e077c18987e4fd6dc2d",
+      "bytes": 36394
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-127.html",
+      "sha256": "54c19fba060d6e4409599a70f83f4d896bcb8346eba50998a8c99bc4eae51097",
+      "bytes": 33801
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-commissaire-127.html",
+      "sha256": "65f29383f85f183c66010c365b45b7699c5cb45fbadb6ec2c39e0ea58e0b6cfe",
+      "bytes": 37170
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-128.html",
+      "sha256": "7217b1715fa45d9291c4b3b00206aca5d8756ac974efe1573dcb8d7580893ba5",
+      "bytes": 69272
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-commissaire-128.html",
+      "sha256": "90457940f29e39b7f6744e5ccf96b3b153251f8ac1767781a6a394837b29817f",
+      "bytes": 76586
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-129.html",
+      "sha256": "87543e50d45f0fcad8ce6d85587784c59f567e21f3e3a4c44535eaa00eb49d4b",
+      "bytes": 32771
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-commissaire-129.html",
+      "sha256": "4879aa6cf13e02da509ea43a64e683cd65b1347e0fc87e9da6302d291e58d762",
+      "bytes": 35159
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-130.html",
+      "sha256": "e3f47d7ca61a7e835aa6b409e876fedfb16d25b105733e05ac0697685e228f8a",
+      "bytes": 37627
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-commissaire-130.html",
+      "sha256": "b8abedeb7f8b3c7ac749a284f018c4f341b16a13970886248caa3c637658df58",
+      "bytes": 41155
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-131.html",
+      "sha256": "2043eeb5849c32efa6d6e727e5bfcc7ba057e1f6f198dbc0afbcb057a8aefbad",
+      "bytes": 30644
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-commissaire-131.html",
+      "sha256": "d236506c3037124c686848b12fb6d62ead1a43e01b663189405b383db01c2321",
+      "bytes": 32891
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-132.html",
+      "sha256": "be561698688ba04da0970c7750c961c3dfdc7a03ad3b4de8462d7520b19ac05c",
+      "bytes": 31174
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-commissaire-132.html",
+      "sha256": "aec88f5a5ff555a75f679a34bb46a1d00733ccd8a272d6393b3dac14a40f07bf",
+      "bytes": 32879
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-133.html",
+      "sha256": "1ea9a630feb6a98e7adc700c5e70f22990f9c36478783c8c55cf7ef7e8bf0026",
+      "bytes": 22763
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-commissaire-133.html",
+      "sha256": "efbb72c536a053b06ede96b47681dcb2a6b7cba8967b0b05dea238215521f1b6",
+      "bytes": 23926
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-134.html",
+      "sha256": "09d89c712e6cefddeb52c0564daf9514c6ec39af6d2a377d4ba2f4f80ce48a47",
+      "bytes": 35086
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-commissaire-134.html",
+      "sha256": "e75f08e939cc5c329864eefe698b710aa9102ea80861c158fbff902c0828e135",
+      "bytes": 38405
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-135.html",
+      "sha256": "c53cb38f144a36a68b4104d2fc8e860e58dd97c9a831785147d230ad0835eb75",
+      "bytes": 46028
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-135.html",
+      "sha256": "d4f369cfe009414a9c8f8a62c3385eade3da17737b8a2ea00bafaf8d33ac6faf",
+      "bytes": 52276
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-136.html",
+      "sha256": "a844208cc7dd9a59eaa4f3e8e40dd2faf735d50f1d88a8b9165d3dc01730718a",
+      "bytes": 32853
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-136.html",
+      "sha256": "6073b020f4306c826589660d918d14e80af184c8bcdcb488e47f4fba79966125",
+      "bytes": 36175
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-137.html",
+      "sha256": "7fe179496bdb825b32694d15b05d6fb06f514da2efd0b780a536b4fe3cb1fbee",
+      "bytes": 30485
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-137.html",
+      "sha256": "6ded28137b582a788517ac7f7d87419fc59c59731fe9ad6245bb1b9d9b70b5f6",
+      "bytes": 32666
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-138.html",
+      "sha256": "7cdd4e34f33b2e9bd1890bc560ccc45f3f18961bc7864c19816665ce3613d522",
+      "bytes": 32370
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-138.html",
+      "sha256": "d4ae53b305fc3908ad0384577600e9e3ac6fc6a03781374920c05a9e904aa8be",
+      "bytes": 36570
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-139.html",
+      "sha256": "9da7aa0aa68462d624155b6efbdee0b3ba0afe8d09e314662a3c58c8e4c9f423",
+      "bytes": 50039
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-139.html",
+      "sha256": "168aa78f82d60426eb56d2287e181e1a9d8e73c0680fc7602e8a3d1573004312",
+      "bytes": 57111
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-140.html",
+      "sha256": "53e7166fec026cb9c9fe138c28bffa2e035f7980d430b927b27a1679a4f58847",
+      "bytes": 36007
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-140.html",
+      "sha256": "8645c0dafd1128519433c93af557130b42928df8b8de72ffce8cae18abf68398",
+      "bytes": 39445
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-141.html",
+      "sha256": "85452e3ba1c6a7ec56175dd89ae4e8622da51d5d4c81ea84918294f8305564e4",
+      "bytes": 39538
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-141.html",
+      "sha256": "e6c2d32f1b000c0d1087454e731ec6b9f327eb1982baaa189f3837094552d449",
+      "bytes": 43289
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-142.html",
+      "sha256": "032d1cafcfba32df924ea864839d88086a33db9dd8124ec48840ee8d0e66af4f",
+      "bytes": 37427
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-142.html",
+      "sha256": "20eebb3e5baa3ee6e4f05bd1692fcf258337b2518f2d1c37b55e1bafdaa88456",
+      "bytes": 41151
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-143.html",
+      "sha256": "a6c1470e06dfb1e4efa92dddc08491c9ead810a3e07e54a8e212d979e9a2c312",
+      "bytes": 42914
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-143.html",
+      "sha256": "8ead3912cc7faace06225a922fe75d3773d9d576018a5f355828d52d6a4a0ce9",
+      "bytes": 49572
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-144.html",
+      "sha256": "be8a45b913f57cc2bef6e640ff316eff40130ba391f39c285cd0e92c366518ae",
+      "bytes": 35157
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-144.html",
+      "sha256": "57e69baae8ea6d8cd13da5564bce3a0d60b3953a2e93d8867c9acbe2332317f4",
+      "bytes": 40629
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-145.html",
+      "sha256": "4ab931a5a1c78e100f6086553aa4e48874388312a12e5aa6ed82c2694d650292",
+      "bytes": 49458
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-145.html",
+      "sha256": "a2b9bca3d106e49a2bf828233c360bcf8a1e35143f2cea817a8ae3c6403c6ef1",
+      "bytes": 56731
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/summary-proceeding-1.html",
+      "sha256": "2c4380a40d356d5cb000ae37d52d92ec7954fc72f6fbac8dc189e2dc6fd5cdbd",
+      "bytes": 22219
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/resume-procedure-1.html",
+      "sha256": "b115157cd7f022bc3a50fee5185df631bd44a5cee291e7ea73beff95d802e75a",
+      "bytes": 23105
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/summary-proceeding-2.html",
+      "sha256": "33af59071f2610a36198bb8a4d1ccd0ef243291513c4d91d41f3116303995ef5",
+      "bytes": 21541
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/resume-procedure-2.html",
+      "sha256": "223d2d75cf0e326104a7c7b38f1cd27e47aac10e7d5da16189255187f24fc4db",
+      "bytes": 22601
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/summary-proceeding-3.html",
+      "sha256": "89308813a2515e73e1c260478c24d0b19b6bf88324e9123904e09a4331d0222f",
+      "bytes": 22116
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/resume-procedure-3.html",
+      "sha256": "22c45e78550e3e98142b36f55472638da14cc218fa328c1c18012dbcac417f1c",
+      "bytes": 22964
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/summary-proceeding-4.html",
+      "sha256": "04c04971f5366ab07ee85937ecbb256c99e5e603ae0ae7c3c8688403fbb5e790",
+      "bytes": 22183
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/resume-procedure-4.html",
+      "sha256": "1dfd06918854faf931c4cf194a5170e623f10043957287e6b1a6f714e0230f61",
+      "bytes": 22873
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/summary-proceeding-5.html",
+      "sha256": "eda0ff773eca02a1bdb409f199383eac214cecf157b99b4aa11506d31dcb4638",
+      "bytes": 21770
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/resume-procedure-5.html",
+      "sha256": "76735e4dd64db406572e06553746c275be90bae45efb76743d387db40f5e32d4",
+      "bytes": 22182
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-100.html",
+      "sha256": "b2d68af8afcf80d3eb33a109b574d7f3f6e088d24ac52412c640401b2b9ad32a",
+      "bytes": 35173
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-100.html",
+      "sha256": "fba0dff6b6099ccb9dfcb7937d418741d334005a077f263b52d0ed030ecc4591",
+      "bytes": 38245
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-101.html",
+      "sha256": "4248dafe6254e62e6a5a0ef0806a609dd6cbfac53d7d6b7e46b2193978d062e2",
+      "bytes": 28541
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-101.html",
+      "sha256": "8dfeef94b620e9a0617af3cc2d064cd3621e05e8ce1ac4eed12476b6b37704b9",
+      "bytes": 31012
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-102.html",
+      "sha256": "938f88567f13654f2d589c01216dc5de13cdb511b8ff9751c58239d60d7394ac",
+      "bytes": 27091
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-102.html",
+      "sha256": "9f30bf0a36ddc318eddff63a5a6052194f03433ca7809e97564be37e88b468c0",
+      "bytes": 28818
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-103.html",
+      "sha256": "c135c96b3fd17eef530c36ca7d5d407d23355c3fcd5f0289b0ea769726ab9eca",
+      "bytes": 22910
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-103.html",
+      "sha256": "7c9705de2472c407b9963576e91fcfad3b005f98a8ac073fffe6b89941529a75",
+      "bytes": 24029
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-104.html",
+      "sha256": "151deda3d320b7efe245214e26c8d641ab70de7cfa9eb37afe144e4565b166a2",
+      "bytes": 40759
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-104.html",
+      "sha256": "129425a58a67bec3e9c58931905bfda79a80857450d3adac61111f7d61031191",
+      "bytes": 45026
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-105.html",
+      "sha256": "cb73d59e29acfd081a92b6f12f8df56b5ee1a29ad01fb4e5d682a83e6887188f",
+      "bytes": 50183
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-105.html",
+      "sha256": "323d9ed1ecc3c336519030e905ff659d50ed553c35e5f08d42c896d2a9d33362",
+      "bytes": 54445
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-106.html",
+      "sha256": "29217ce164b30e137b09415907240671f2999234248d37ba01dbba4d9568a0c8",
+      "bytes": 26838
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-106.html",
+      "sha256": "72e2a1ebb49c4a46a848b3cd118ef79304f9e52ce8d51e7c0123083311633977",
+      "bytes": 28998
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-107.html",
+      "sha256": "f98a880f14133326062fb6a7d01d02f613d080816063cd1b7debc137fcab598c",
+      "bytes": 28861
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-107.html",
+      "sha256": "5714310cc7d1d9e59dba3887b980cd79da4e34cbdbd2969db3fa05833b11951d",
+      "bytes": 31198
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-108.html",
+      "sha256": "654cea548fb736b0663b7d043e118fd26a17a20ff4be81cc6401fa182eede038",
+      "bytes": 55526
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-108.html",
+      "sha256": "5fbe3aa80a75a03137737e67427bc0abbbf3bc663bfb3b7a93ca222b1dff75bb",
+      "bytes": 61700
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-109.html",
+      "sha256": "5edc098c813b20cad5a1394faa2b72cf8370cacc1233971e424ef75667e50c36",
+      "bytes": 31109
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-109.html",
+      "sha256": "aa6e8134bfae68ba6076194f26cb8a61cad20a3bdd44ea58024aba47f8bf510a",
+      "bytes": 34630
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-110.html",
+      "sha256": "c421fa5c825e409d8f119cde72151551e4dfdb0f53255a6a8ea9df78bab58423",
+      "bytes": 28689
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-110.html",
+      "sha256": "cb3814233f01d6a64f32602222e30bad0d79ae9d25fdb4502d46b33d63ee177b",
+      "bytes": 30738
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-111.html",
+      "sha256": "3e51b35f2c7ebdcf43c37e300292b253902c7d98f7d895103ae3af59c31c3463",
+      "bytes": 26454
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-111.html",
+      "sha256": "df844848d2912af39f2da88127def6cea0cec340c26b6ea49b0c9229baddae90",
+      "bytes": 28214
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-112.html",
+      "sha256": "8b225b203bd4fc18ae3be3733c1ce7d003dce2dd8ae5b6aba7a8ac0468feeee2",
+      "bytes": 35202
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-112.html",
+      "sha256": "1f515ac90105df761b43ab5089226f27544e3cd96958650ca35a3a47e2bd8edc",
+      "bytes": 38845
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-15661-489Q206.html",
+      "sha256": "2fe52ab912d05072ada330e50c637a9a258b580f86cd09f42528b5b66ab84641",
+      "bytes": 22955
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-15661-489Q206.html",
+      "sha256": "18c570b8e2e62c210dd6b6e807ce903d4af80ab8ae6f03ea36ba700427bf9322",
+      "bytes": 24954
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-17115-443Q203.html",
+      "sha256": "6c66e03ff069f96a3f6ff697489a3a2a5b243bc92e381075668b2beefa38691f",
+      "bytes": 24373
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-17115-443Q203.html",
+      "sha256": "8e51caae9cfb5233d4775e610f3976a87ffa7080b055a2de5c9bda330c726497",
+      "bytes": 26701
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-17381-336Q107.html",
+      "sha256": "7d89c2ae770eb601cff9a286d68f642e93a44d23b89e55141b4db024fb13cba6",
+      "bytes": 22761
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-17381-336Q107.html",
+      "sha256": "3f09a0753ea43ec8d47cbc37f0efea57befd36b401ac009c069d37d36cd1dc07",
+      "bytes": 24303
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-19744-463Q205.html",
+      "sha256": "b9edaeda3d586ca94cd6cbca577d8e1fe16cb7cd7196aaf56394a345014d6a2a",
+      "bytes": 23870
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-19744-463Q205.html",
+      "sha256": "d46721bc7ab7b4b1eb7b54e15dbb51af99474d8f8c9297ad9a56d723a0011fb9",
+      "bytes": 24918
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-21588-05Q203.html",
+      "sha256": "b9a34728bd042633eb927669ecc8b27ec3d0b0d4af43e7f5415deff316efebdd",
+      "bytes": 24339
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-21588-05Q203.html",
+      "sha256": "53f44e60c46819d3355f91dc232f81a1e76b3221acdf6f7af61a17fb2f4534db",
+      "bytes": 25179
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-22113-136Q307.html",
+      "sha256": "594682ecc8d3a2f2cf3421a9f2fa0d9bd786778ba8be95b09273a6a0ecf569cd",
+      "bytes": 25506
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-22113-136Q307.html",
+      "sha256": "272ff5d4b3dfc3e3e66301ef2519a5de4425634c7f1cd067fddceded43c1c6e8",
+      "bytes": 26791
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-22343-492Q204.html",
+      "sha256": "9a1682c0a58d9ed504c0c1929149ecda7e60e440146b66213f85a630a77f4809",
+      "bytes": 23767
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-22343-492Q204.html",
+      "sha256": "e80569f5c3f643508c6b8306a781e722bf9a709ca97e9b9159cb8a3bd4e78273",
+      "bytes": 24679
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-22693-776Q307.html",
+      "sha256": "f8310362ce783061c9f9002fd62339f8f8f78d4e007b023a312e468d6250b98a",
+      "bytes": 30948
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-22693-776Q307.html",
+      "sha256": "8753ff736a47406ff000da0f545bbaea460841c527906d6967938a0ffda3bb9e",
+      "bytes": 32892
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-22817-896Q203.html",
+      "sha256": "3359f067b8d5d17cb3666fa992b9e4a5e911e30c710c5d29cc6ed94c0b8d595a",
+      "bytes": 24302
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-22817-896Q203.html",
+      "sha256": "3791a535f320f204b96cee2dd51c988e6958c768f18eee089a97763ef768662e",
+      "bytes": 25191
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-238159-616Q307.html",
+      "sha256": "af13a4cff9d087ce0ed64db989172df48cd5dd0431ab97b6a0e5029a2142f781",
+      "bytes": 23712
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-238159-616Q307.html",
+      "sha256": "4cf9c95a140a8bcc978a162945664081ee58e7b4f91d74aaf86b15bc688c4aaf",
+      "bytes": 24840
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-23826-293Q204.html",
+      "sha256": "c8fb2ef6a3a171f9fd98509bc4e1c39801b1e7e27288b2b34cb211124e95cab1",
+      "bytes": 24891
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-23826-293Q204.html",
+      "sha256": "a98f6d1ef34b0b5f73b8be3ff6b6c75ab1982894f83028acb6cd406f395c7165",
+      "bytes": 26364
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-23936-307Q204.html",
+      "sha256": "777535b6eb27e7c8dc214993add9a81389a0f8350e9005de0ea19546544fc65f",
+      "bytes": 23191
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-23936-307Q204.html",
+      "sha256": "9a6bb78650dc4888d1bc6766f0460e40efe8395c997bc34ce0c741fbc4cd683b",
+      "bytes": 25155
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-25217-263Q205.html",
+      "sha256": "e91e48b715a8bab678d989f66f6e2dfa9c87e308f4ba268f11332719b0ee7210",
+      "bytes": 23215
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-25217-263Q205.html",
+      "sha256": "7ee7a148f87d90d04f2caac300fb8ad3c15cce2f4973c7cab8bcbbf2ad6530bc",
+      "bytes": 24542
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-25548-660Q404.html",
+      "sha256": "14077ec700241fc2ffb9d88d63dfbec1992875e81617884f2e48a69f263211cd",
+      "bytes": 23213
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-25548-660Q404.html",
+      "sha256": "1e063a01ee3e5b48130df62f8ba6ea06b05ef4eb5b14cf5f0254c81e4e0128c7",
+      "bytes": 24875
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-26195-54Q203.html",
+      "sha256": "e85717b86f53cd5490517ac18a12c8c14cd7a88830bc6616e81b9b703acb63a0",
+      "bytes": 23045
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-26195-54Q203.html",
+      "sha256": "fd234f5a1719c919502e01e43d344a3ee497426264b2e5247aa93ad365f253fb",
+      "bytes": 23863
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-26425-614Q204.html",
+      "sha256": "d1c07fb7eeadd6e9573f4710c37d85215e8a969ba115c1fc8cba126f38762131",
+      "bytes": 24610
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-26425-614Q204.html",
+      "sha256": "f240496f5b05e29343e3bbdf7c438f32e357786f32e45c0d5384ea2d318513e2",
+      "bytes": 25747
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-27731-483Q404.html",
+      "sha256": "6177235e461e1611dcc5726da14a7c70a19877fffe34d5005a4eab04947f1c27",
+      "bytes": 25007
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-27731-483Q404.html",
+      "sha256": "37afb65c12c5cf294300bbdcec0f9e6351eb6292ba0ab201b8e1c54ca623b948",
+      "bytes": 25861
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-289111-014Q206.html",
+      "sha256": "9788103fbff8af5cc2d13088476bc1fadd346cfa4e2f958f192712d63d1d35db",
+      "bytes": 24170
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-289111-014Q206.html",
+      "sha256": "ad6289de1761e457d565538c1cb7c20e9846d59188434d4aeb7d3efc2e93b5f2",
+      "bytes": 25382
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-28929-694Q104.html",
+      "sha256": "77bc0c3a5da691795c2922178607ffbae9eacc6af5f119119e1cac5f12ffe542",
+      "bytes": 23848
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-28929-694Q104.html",
+      "sha256": "76f0df1e725e58661cb60c08e67264b7264f75ac986eacaeb60dfc2cf89ace81",
+      "bytes": 24648
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-29157-387Q307.html",
+      "sha256": "80040aef705413a79783ec4cb3cfcfeab4cd97e14f617c023d82e345459f4d96",
+      "bytes": 25099
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-29157-387Q307.html",
+      "sha256": "945c1432c7a1722e8ad3052770bc9fe9a8bc007811ac2fbfe63dc98d87272c0d",
+      "bytes": 25937
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-29470-281Q206.html",
+      "sha256": "5869d68223f20da94286544ee7c67f790a2341bdf5eb166fe16d5ec8a98b8c3d",
+      "bytes": 25066
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-29470-281Q206.html",
+      "sha256": "58b077957190ac344d7a2a4dadc63f56766354d1a5be145ed2482a797d36679b",
+      "bytes": 26147
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-31244-347Q106.html",
+      "sha256": "1779be1bfd095d3d35ec458b83c5a41b8e5a4770a4231ffa2b55bf230a814b7e",
+      "bytes": 22509
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-31244-347Q106.html",
+      "sha256": "45ef7a5b0379cf52c3c73c090f36a3849fb2f9df294e8a128f2beb3f38524d69",
+      "bytes": 23106
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-32369-58Q403.html",
+      "sha256": "979a23294ce9d8b49419122d675a9df38363e5ade83a89564866bda774d6dd0c",
+      "bytes": 24907
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-32369-58Q403.html",
+      "sha256": "3a4df4865703c647741b315f3b873b2ebb6d58a772e5bfc92dbd6c9064bd0c4f",
+      "bytes": 25991
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-32493-82Q402.html",
+      "sha256": "72587a6566dd79cc6369f338de2910b31925b65f517e51defe234b556a097adb",
+      "bytes": 23280
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-32493-82Q402.html",
+      "sha256": "0f092b67767e431a6e3c8f464df150e2b931c6e5b38e3b2b2db0541e2b2d8d83",
+      "bytes": 24079
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-32714-321Q105.html",
+      "sha256": "6c4956ac64a6217454636b2ae2dc7e1e750e77309bf538caf0b39e79b89805cb",
+      "bytes": 22850
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-32714-321Q105.html",
+      "sha256": "8ff35ef5c26a1dd61df58e959ad4c1a3fe710720417be4e9e6a8d6cfe1dcc326",
+      "bytes": 23693
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-33739-660Q204.html",
+      "sha256": "df09a13c7d19c54e8c01f0b13c6b55ff80f29549821e76b389abf47191ff10df",
+      "bytes": 25456
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-33739-660Q204.html",
+      "sha256": "e45c034dc8a86e23832fda58d7739419c0a32645d0906ae34cfe10283285d35b",
+      "bytes": 26658
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-34848-371Q404.html",
+      "sha256": "ff62d2676ea57b999e13259528dae7385cf02466731befccbea9c30bd4767d72",
+      "bytes": 23856
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-34848-371Q404.html",
+      "sha256": "7eed36798b5440b638bece9707730a213c70fdae11843d7d9d0816c670c6e096",
+      "bytes": 25050
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-35434-838Q204.html",
+      "sha256": "f279b6178958743c1b68bdbe022031381e2c81b73538ac9f7d7f3ca74978fee2",
+      "bytes": 25058
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-35434-838Q204.html",
+      "sha256": "15a53ebe57f7be47590635819a8d12fe2d62d00333ed3e4f4d1d2ea5636c7b54",
+      "bytes": 26232
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-35440-290Q404.html",
+      "sha256": "59d561894e8faa2ca26f3e2c650f76319295f8248870ad0ed5cb729836af01aa",
+      "bytes": 23015
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-35440-290Q404.html",
+      "sha256": "2408bdce5d306f7ce9b064ed75ba6f56d6ff1920bcd33ff8652fdca2fec38d86",
+      "bytes": 23720
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-36262-509Q107.html",
+      "sha256": "185f155b1b406819431efb8306751032a0fb052b48aedf1dba50a229362d2a80",
+      "bytes": 25575
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-36262-509Q107.html",
+      "sha256": "a61f35a914cc2623d3067e9f24ad5ad99073e12e29ba8162012952670b7f3d94",
+      "bytes": 26590
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-37815-497Q203.html",
+      "sha256": "ce46297e6ba70a79c5bda5b3c44b39def9228087f85137829d186bba4b7e2985",
+      "bytes": 24029
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-37815-497Q203.html",
+      "sha256": "daaa5820a991a29ebe845d08c23a6ee0d122bfbe704a0b93310dc363c36e048b",
+      "bytes": 24864
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-37923-585Q205.html",
+      "sha256": "db2559ab7c2f55207e6b5fdaa9d731f51a7d24b3e56c64c2739819705814b206",
+      "bytes": 24143
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-37923-585Q205.html",
+      "sha256": "5d7e73907863f1dc00cf9960dd5fad374981cbcc7de99f7951272dab109f2091",
+      "bytes": 24890
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-38730-132Q404.html",
+      "sha256": "21ba81ec7258c8127afbca00ee57fc82c959f02a9055359134a76f3b6e12c034",
+      "bytes": 25575
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-38730-132Q404.html",
+      "sha256": "04bd63a30b5beb298555ee2cf7a4f2dc640b1037243bcafb5e2d89e03eef21bf",
+      "bytes": 26239
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-41641-375Q107.html",
+      "sha256": "73af40313cda855d01f7e1335f6c970dddd5e110cb26e4cc5ff5092d54240a3c",
+      "bytes": 24901
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-41641-375Q107.html",
+      "sha256": "d7506b290ffbf55bbb136944050892d65a1acd7c7cdf491e1c62e6ccd43f5754",
+      "bytes": 25802
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-42228-937Q304.html",
+      "sha256": "222cb636e5b89411262eb3b3ffb8cada6d69a4f68759640cb02559258d563ed8",
+      "bytes": 22267
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-42228-937Q304.html",
+      "sha256": "b31ef8fcff8047452585cb24e51302cfd2ebe5247d545848ce1e77802f1c3ac9",
+      "bytes": 22922
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-42416-644Q203.html",
+      "sha256": "73286177b48177ffa14e1ab87b7e55fb097c5528888760d1da0ec141e13dba7d",
+      "bytes": 24969
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-42416-644Q203.html",
+      "sha256": "277b4a6b9bf857d98a78ebb2f95aa65647dc4a68517f0211328baf93fc2ebc9d",
+      "bytes": 25921
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-42715-441Q303.html",
+      "sha256": "325dc25acd9deb0da36dbae6995ec1050aa7920959532f540fe58afbd20229aa",
+      "bytes": 23850
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-42715-441Q303.html",
+      "sha256": "1c4307ca01ba36b5babd4ed9a83f077025f5c70755b091cf8bde046683b7a2f5",
+      "bytes": 24585
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-42873-939Q307.html",
+      "sha256": "5d59a0c9afdc721dda94211f18ccf2d305731aff8cbb1f54e9229270e4a99a9b",
+      "bytes": 25168
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-42873-939Q307.html",
+      "sha256": "1f9797606d6bfc7b7132e43deeafecb4742a7cea682d7b42586e2943227d36d9",
+      "bytes": 26341
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-45347-967Q404.html",
+      "sha256": "7ae43b484a1c91d8d6e574ba99e5f5a6b16d54565bc4030590392239757d44cc",
+      "bytes": 22657
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-45347-967Q404.html",
+      "sha256": "754f66f9b6770d840d1765b8a926eededc0998fea81b3fdc2b7adbd297258d37",
+      "bytes": 23472
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-45493-85Q402.html",
+      "sha256": "e287e37a9889fe4918ea9b2b430850e2d43749ff10ad757b1f1653670dca3f58",
+      "bytes": 23327
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-45493-85Q402.html",
+      "sha256": "51e2522151d4a627a65be4659ac39cc6a4bf2fba167f955111efcc1f2f2c2fe3",
+      "bytes": 24196
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-45930-688Q204.html",
+      "sha256": "4b362119d77c844f21bef22db12c6970b4e46289910c964b1f8e87add3c128b9",
+      "bytes": 24180
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-45930-688Q204.html",
+      "sha256": "084cd36c09fcf37f033432283607dfb47a9bb8de0df507032c81edca84889946",
+      "bytes": 26056
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-460115-682Q307.html",
+      "sha256": "baa187b5a3817a1c19328ff1df1205fa97b8b18b50f4d2c93009255177f298d8",
+      "bytes": 26479
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-460115-682Q307.html",
+      "sha256": "3506ecac4ebeb2bebc1962281de7032ce013433b85e4f336117aaa050d679fde",
+      "bytes": 27988
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-46382-174Q307.html",
+      "sha256": "35a755793d7d650829e6d3def1c557f48b864380afe9a081a48a34895961b855",
+      "bytes": 30667
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-46382-174Q307.html",
+      "sha256": "061d56ff1f612ff14f7bbdbc07f8e0e63f0185afbda325e316e5517f44d4db93",
+      "bytes": 32854
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-467114-585Q206.html",
+      "sha256": "a020321440aa425e4bae875af668544fa31874de1b5bcf9e6e3ef3185be8b978",
+      "bytes": 23800
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-467114-585Q206.html",
+      "sha256": "126ec80b2a587113fabfd54126e0728400310d0d09ca239b53836f8755caa8c9",
+      "bytes": 25026
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-47619-035Q103.html",
+      "sha256": "6bf4fc77812a81cf2ebda62708b3c026708967b1e291636fb4dd3fd906bfa2cd",
+      "bytes": 23869
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-47619-035Q103.html",
+      "sha256": "4c287b6ae55a59f67db11427716b4cd1abedd22cf7ac9f5213a3c4492b8f2f98",
+      "bytes": 24604
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-47830-516Q404.html",
+      "sha256": "f312c8fc02355ec069f17aec5c3d73e43d2cddbc280853ce499de580ce3a22be",
+      "bytes": 26233
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-47830-516Q404.html",
+      "sha256": "3331396023d8fa1f62bc382b1ac85c7fd567645ef807ccbea7639b7cbae6ba89",
+      "bytes": 27506
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-48617-159Q203.html",
+      "sha256": "838e1243e3f67f45c68787921146aa994364b07fcc2feaf9a948409b0788762e",
+      "bytes": 25029
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-48617-159Q203.html",
+      "sha256": "19fe5e20b9ed9d8339eb28fdc4b2e3b035a1f5c94b53b52df06a3095fff03bf1",
+      "bytes": 25935
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-493123-757Q307.html",
+      "sha256": "d7e903cafff03ab59a4ba40b1431f0d4eb822e7e9f80bc7c190472474d620597",
+      "bytes": 26789
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-493123-757Q307.html",
+      "sha256": "80bb53ed3cf298f24e4246f5ac835ce62576f1419b40998952d52e29980e507a",
+      "bytes": 27899
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-49930-716Q204.html",
+      "sha256": "6b7e1e5c834703cea9cdb55463ffea99d31a7de98e4b2a1e3342976a23d79940",
+      "bytes": 25314
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-49930-716Q204.html",
+      "sha256": "d87b72279a2bf92c3688bb8fbdbaeb8314218d12b37701399cebc879e48a0bc4",
+      "bytes": 26461
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-51152-552Q207.html",
+      "sha256": "f006ebcf87f2f093386280a2aa340b8d3c5c4fb0fd7d4a3910628090f2cd29af",
+      "bytes": 23634
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-51152-552Q207.html",
+      "sha256": "79466e1b900a0bae465b97db0bb19e393614a0aa577e23a83d2e4bbcfbfc69ab",
+      "bytes": 24666
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-51521-801Q403.html",
+      "sha256": "6eb4386adddea8dc71c72ebd2c5a0a21ce248ae05ba8d9c727d4ab16281099b0",
+      "bytes": 23979
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-51521-801Q403.html",
+      "sha256": "3e455ec3210f5dd164b859ed06a95baac775f164868dadb61181b4f08ddcd97f",
+      "bytes": 24660
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-51715-257Q103.html",
+      "sha256": "7371275b8f9fbeaee1d0fc4ee15772f61473eeb6dfa913c703ecd6b4beadcd4a",
+      "bytes": 24248
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-51715-257Q103.html",
+      "sha256": "8ce1fcfbfa65771a1505a0ed07213ab9113a001879d434b0ac3ad15bb23fc110",
+      "bytes": 25096
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-52219-505Q203.html",
+      "sha256": "b2c5b2a397218e79c8dd8429f02a204df8ccb014ebcbcc74eca1c62fc25f38eb",
+      "bytes": 24195
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-52219-505Q203.html",
+      "sha256": "3b172855bd723289c6cba5a7c3872a8f015362fe8961e410b9d1f3a62fc9a40d",
+      "bytes": 25166
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-53031-821Q404.html",
+      "sha256": "3c5e818184e897e3738b17bee59415f3787805a98873f99325353e0c2451f29a",
+      "bytes": 25185
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-53031-821Q404.html",
+      "sha256": "e1ef741fc06040ec2650fcd280b07355760f3431269667756c8cfe90fa8b9544",
+      "bytes": 26264
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-54139-659Q404.html",
+      "sha256": "325baeb41ac92eb9c4c907e7cd83ec9d25bf26028e41e1615b9fb5b62d879611",
+      "bytes": 25666
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-54139-659Q404.html",
+      "sha256": "44a3281526527c9dcc598950f8181b200339bb0d624beb9616457c856e5134f1",
+      "bytes": 26880
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-54988-577Q306.html",
+      "sha256": "545e437c2fb782d5cd88bee1497f80bcc728f2099b6157b20448042b7513328a",
+      "bytes": 24384
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-54988-577Q306.html",
+      "sha256": "e430e91cc2ab7a1d22c9a0de57e641bfc64bb6a520bcce91ba146d9251e6edaa",
+      "bytes": 24877
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-554322-84Q204.html",
+      "sha256": "434d53e2696a01aa2f4073f7a67bf57ab28cff3b282a57036e4408bbe6ed2206",
+      "bytes": 23665
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-554322-84Q204.html",
+      "sha256": "bfdfa3672409ac4b500d27db9ef08e8be0b72e60754b10302d5d164462e82034",
+      "bytes": 24525
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-55719-512Q304.html",
+      "sha256": "9b30432a2541dd5a582d0a3397064a389f51c538a4eff68e1238405d401ba7f3",
+      "bytes": 23568
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-55719-512Q304.html",
+      "sha256": "2fcfc3ed89a15d5c1636f9bf4ac23db0e38bdc6809ced0cbd32d0fe6c80f5e28",
+      "bytes": 24538
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-56170-248Q206.html",
+      "sha256": "01990ef3d265244924fe5fbb42bd756be1b6f34be607fc1629369f804542ac7b",
+      "bytes": 25024
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-56170-248Q206.html",
+      "sha256": "c8ce635ace84b26686809b6545275c53e14d2272855b58d68aa9a88cd07e55e8",
+      "bytes": 26206
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-56328-297Q403.html",
+      "sha256": "5e2fd6020047695f5913b5554ab31b26537b0d454a70298f062b473d8d1acfcd",
+      "bytes": 24757
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-56328-297Q403.html",
+      "sha256": "808648e0a35b99c540b9ae5d17e23b544879641ab1a7aba03316e5962eed6d70",
+      "bytes": 26122
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-56531-409Q106.html",
+      "sha256": "ec64e151b3e930837b5e7a35d71318c61e0685628131038f886e9defae0c8470",
+      "bytes": 24027
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-56531-409Q106.html",
+      "sha256": "e4cfa4fb517ce0a86277f382704f98e3855eaed0ef393817887a2f4d121f3145",
+      "bytes": 24662
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-56611-622Q203.html",
+      "sha256": "8b75cda4abd850579ac77a13b8b9644806cb6cff0dcd8ecc1a9d40f18dfe8b33",
+      "bytes": 23825
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-56611-622Q203.html",
+      "sha256": "8fdd12d6704ed993bf8919123ef23f3324e36375ce55a9250ec4e40808645f53",
+      "bytes": 24519
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-58529-630Q403.html",
+      "sha256": "1d4613315e712f84cc46b9f5d3a69ca19a427dc2efafc6be6fcb1ea9c29afa84",
+      "bytes": 24222
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-58529-630Q403.html",
+      "sha256": "356553bacf7130e78e83b5b2026bea64a9b28f967a312430133bf7878043ab1c",
+      "bytes": 24882
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-59113-049Q307.html",
+      "sha256": "4f984a3979ad1c891ff24dcc837244cfdc9af4488143538fd0f4d1e54dfc84fd",
+      "bytes": 26177
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-59113-049Q307.html",
+      "sha256": "7ef20aa565c8ecc70cc9a60e94b92684e49728365eddbdaf04155bee9fab61f5",
+      "bytes": 26840
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-61410-119Q403.html",
+      "sha256": "149c81150643720d2bea42842bf8e3a08a371618743508f77445af63bbc02846",
+      "bytes": 25962
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-61410-119Q403.html",
+      "sha256": "f625374eb0b3e37031360e843353b6b40dfe9f3183aa732ad1bb7fa924f6504d",
+      "bytes": 26887
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-61493-87Q402.html",
+      "sha256": "3ada00bc93b76ef7664a07bfd279e9eea61db8ef95ef05e04a2ebce508bfeb78",
+      "bytes": 23226
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-61493-87Q402.html",
+      "sha256": "0b9876c94355e181c7b7b3c5042524b34bd55335081fba0fb56539e76e3a973a",
+      "bytes": 24015
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-61650-095Q205.html",
+      "sha256": "58f68701d599e09c9f1ccf6f76c37ca7da9d328b4d6b600e81468b37ae13c9ad",
+      "bytes": 24305
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-61650-095Q205.html",
+      "sha256": "f98d37676202ef50f1f9cd7b3dc7d139c523c13d4516719694ef4c2e1d477db2",
+      "bytes": 24923
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-61710-680Q203.html",
+      "sha256": "104a447c7dcb2668cddc98617139875c621ee70e49ce88cdbdb141a57d5a1bd9",
+      "bytes": 25283
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-61710-680Q203.html",
+      "sha256": "ef5003c89abc52b6755bc138348cb3ac868d323eb146bb3e682e2b286fa212d6",
+      "bytes": 26517
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-62781-952Q107.html",
+      "sha256": "2bd674565f54a69764aaae56ec4a577c8b43f971d465717aef8cd0c6c44f3880",
+      "bytes": 25205
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-62781-952Q107.html",
+      "sha256": "07c3c757954b13fdf1b69cf3f4ca92c1ebb803f102404b94b3a39a443b34ac02",
+      "bytes": 26376
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-63356-25Q103.html",
+      "sha256": "e2b14f7f05ddba513d29f5d2b599d60429f74e47746931563fdf43b1131a497a",
+      "bytes": 25066
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-63356-25Q103.html",
+      "sha256": "88fef98dcc369b816a8a5c5eeeb88cf9eb3f5228a64742e8fae4f2632c893aa3",
+      "bytes": 26105
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-63867-205Q205.html",
+      "sha256": "fe178833df8fe249be0275eacb450475b2b590d204f4a2ff70b1b629d215d86a",
+      "bytes": 23301
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-63867-205Q205.html",
+      "sha256": "e86e57859d8f3fd99518fb763dba4fa1d932f6aa2aaec314ef7108f9d8bb534a",
+      "bytes": 24107
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-64418-835Q203.html",
+      "sha256": "02e2403237352df32560a632383585b83651e4486afb69061b3afff935cccadf",
+      "bytes": 24268
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-64418-835Q203.html",
+      "sha256": "c304f51a7b97ba79af8088d2972b7c73d42a38b176dbf47f0f1c7dc05924441d",
+      "bytes": 25241
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-65331-177Q404.html",
+      "sha256": "5966c4cf40e241fadb212e822ed5585bd10380ce73edd8979650174f2ba486d7",
+      "bytes": 24654
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-65331-177Q404.html",
+      "sha256": "4c61ad79fb078608220541b4ee40517f613620ab0f8a0db9fd31c7676f2855ae",
+      "bytes": 25246
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-66228-073Q204.html",
+      "sha256": "a6a7bdb4a83b0d2911a2d7b8bf476266e7cb03247aa44fc47846031daa2fc81a",
+      "bytes": 26727
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-66228-073Q204.html",
+      "sha256": "bffae0237549cf915939bf53d476786b56741b7ecb2d289be780538870cecfaa",
+      "bytes": 27986
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-66493-86Q402.html",
+      "sha256": "fca0d43bcad55b02924ef088492107fdc34e2f07d61fc4ef5b240da76540b62b",
+      "bytes": 23809
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-66493-86Q402.html",
+      "sha256": "b495c269223d8a3ff18cc2cbc0c52d7d50cdf14d290cab06bedbe0b79e2b2db4",
+      "bytes": 24774
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-67237-846Q206.html",
+      "sha256": "3360ffb07f883aa3a2e01d34ba0463b58302aceabc75c5224e6307910123f3b7",
+      "bytes": 24747
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-67237-846Q206.html",
+      "sha256": "4498bca49a75fb9a87ca9bf96d2a6f0c676d98d64b6389bbf1196acfb8976340",
+      "bytes": 25861
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-68235-422Q206.html",
+      "sha256": "d8e233c4bbb229f1310a2e77bf329c3cc0a2c22968c56c5a665820ef6049d961",
+      "bytes": 25290
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-68235-422Q206.html",
+      "sha256": "1bf3688aa718291dca4083022c42ceb8bef68196d4be4769e40e749458ba3c06",
+      "bytes": 26711
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-68630-369Q104.html",
+      "sha256": "66d2de865f7c87f036e7c00c540c674b1e296fb43152b66080e156190626ac83",
+      "bytes": 24052
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-68630-369Q104.html",
+      "sha256": "fa42e0c9bd6b9654260128d218730f2f030925be66a4c57b97b38c0ce6b40dfe",
+      "bytes": 25023
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-77155-828Q307.html",
+      "sha256": "6c1436635746ae8e707a9ca8e4ce0d9cd4859bab727bd1e43620e4c8bfa5ca05",
+      "bytes": 23786
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-77155-828Q307.html",
+      "sha256": "6b6201353c0cf59991f145e3748b6e9bdaf9e931596f0ab21dfae08a4d924541",
+      "bytes": 24582
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-79274-750q305.html",
+      "sha256": "5a893731cf743834990f4d473c99dcdde2cc426ce9f063b985dd87fcfaa34b58",
+      "bytes": 23648
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-79274-750Q305.html",
+      "sha256": "d4a7a92701079058a7bfdf51e9f4b7bb166e2677528dc5f276ede3f7950ce464",
+      "bytes": 25262
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-82454-73Q103.html",
+      "sha256": "b10b53a45041edbecd89187eee97b3705124b08f98be8a7c3f1193fed72d6479",
+      "bytes": 24133
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-82454-73Q103.html",
+      "sha256": "c96b37f16e142fe979a602272ac430d252cf007a59f58be0fb9a674e125039af",
+      "bytes": 25155
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-82571-273Q407.html",
+      "sha256": "521569136d68d14e4c28e5c4c62bfbd5a1a865ef96d776b6d0bbe69fccd5bd4d",
+      "bytes": 25870
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-82571-273Q407.html",
+      "sha256": "a7ad010d92c7e9ba0e7d3fb811eb1679e592f57ed49905befc6c290d7af1fe7e",
+      "bytes": 27396
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-841390-42Q204.html",
+      "sha256": "9160b536d582eda5c31a06ee36e5a0226ab4580d7f5aedb320e4915130300013",
+      "bytes": 23806
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-841390-42Q204.html",
+      "sha256": "79333c027c2be987ea7021084a210434ec724704d44e61aecde875299d769da1",
+      "bytes": 24555
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-84493-39Q103.html",
+      "sha256": "ecf7255e3b93a530d08328e6b55ed6888acc4a7b73eaa84305118aa5d5664d51",
+      "bytes": 24883
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-84493-39Q103.html",
+      "sha256": "0e6c09b9e2d3b1b3defa9b63255892dbb3de17445d1967b6178f5f5054bca3bb",
+      "bytes": 25609
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-86316-192Q103.html",
+      "sha256": "8237935071f9a8ed35e50066f999d30f8c7751446594e47014206e0363b21912",
+      "bytes": 23771
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-86316-192Q103.html",
+      "sha256": "437472f37522542448c5fe50e4e3b4de046bbe5d9ec9a3ec41e3ab57b472ffa2",
+      "bytes": 24499
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-87131-858Q204.html",
+      "sha256": "231e903e1d1ab311877c0696f25abd05e9acc846981e1211e75ae12e1346bc4e",
+      "bytes": 25462
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-87131-858Q204.html",
+      "sha256": "abdd29c60522fcd04f70fd9f7c9e8acd8391f6b17be639b93c1620d7c10c580a",
+      "bytes": 26315
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-91314-750Q204.html",
+      "sha256": "199d09da58caa448f39be67a01c9d405b96ff22ab3e0f19b07f1d0195f939e08",
+      "bytes": 22270
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-91314-750Q204.html",
+      "sha256": "39130963467c3df07cd5a816f65a890376bebc43f0c0ff9b0376418df3d91969",
+      "bytes": 22886
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-918160-129Q307.html",
+      "sha256": "47758506b29b91a7782cffa2adc041dc074cc25dba553fba49c4bda901a0eb29",
+      "bytes": 26071
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-918160-129Q307.html",
+      "sha256": "c37351f3cb190073fc8a05195d8e7278375b0f5d050e6eef2674b771f418bfc2",
+      "bytes": 27181
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-94410-933Q203.html",
+      "sha256": "fa4d192c46bc059387c1cf3c806f10341a0eaed414853526de0b5ee1d79f6044",
+      "bytes": 24374
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-94410-933Q203.html",
+      "sha256": "d233df4b9ebe183a693a8f30881a194eba437f209d4145f2ce5654388553f2c2",
+      "bytes": 25019
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-94835-398Q106.html",
+      "sha256": "c90c0cbcdae3812900368332fa11510e45be557bc0bfd7dc208cfff3af9f6167",
+      "bytes": 24402
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-94835-398Q106.html",
+      "sha256": "b0b1fd94cfed60549ee925cf87c08fd5e3e1e6e90e758ca08846446dffbee4d3",
+      "bytes": 25362
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-96129-353Q307.html",
+      "sha256": "79f42d5da6399adf58c4c1a6716174ed224842ceedaff88fab360777504f73e1",
+      "bytes": 27034
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-96129-353Q307.html",
+      "sha256": "a4af0ff68b45cc9e1c3c457aa5d3489a15e983e2c95f53ad899cc1238abb593e",
+      "bytes": 28414
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-97815-974Q203.html",
+      "sha256": "d90823d9faa7cacaaed0ae9ca20a3609810b4c5f5f02860f150c2aa7351f480e",
+      "bytes": 23542
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-97815-974Q203.html",
+      "sha256": "041c753c4304b198adb408129a1d0ec3be419ffd1c01e096a23da5bf2da69e76",
+      "bytes": 24311
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-98660-75Q402.html",
+      "sha256": "7fc50fbfd1c88c313d21968731b0f0562a9869b3981749427a503650e180ec2f",
+      "bytes": 24558
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-98660-75Q402.html",
+      "sha256": "0f1af3ffc5af85106ae216aa575cd901a2e1eedc1ac7de8625c77e0f804d2480",
+      "bytes": 25523
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-99242-815Q204.html",
+      "sha256": "e14fe288549ff51532877ede1040a6311bd3e634152ea0c0d498c1e8ff58e773",
+      "bytes": 24027
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-99242-815Q204.html",
+      "sha256": "a84ef4ed957dccc49a060eed43c53db2e10a6496a72fe7e15f70d2b062eca71e",
+      "bytes": 24878
+    },
+    {
+      "url": "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/decision-99257-02Q103.html",
+      "sha256": "a783d2967cc13d354549a9062fec993ccac7cb96c045d8a57aa9d94109a2cab8",
+      "bytes": 25446
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decision-99257-02Q103.html",
+      "sha256": "2d166c4bf991bb5ccf12aa757eb7f8058fd15d17b8a7b1570f267cd8851a671a",
+      "bytes": 27088
+    }
+  ],
+  "openScope": [
+    "Linked Federal Court originals and current independent case inventory",
+    "OSFI orders, FINTRAC penalty notices and PMPRB proceedings and undertakings",
+    "Recurring acquisition, verified dated change events and D-08 serving"
+  ],
+  "lastVerifiedHostedPublication": null,
+  "courtDocumentAccess": {
+    "observedAt": "2026-11-29T03:25:23.746313+00:00",
+    "checks": [
+      {
+        "language": "en",
+        "citation": "2012 FC 407",
+        "wrapperUrl": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/item/60877/index.do",
+        "wrapperFile": "court-control-2012-en-shell.html",
+        "wrapperSha256": "7091b4e02252ad7b5fa38d66fe1d8961a8debb21f08631a6711da84b15fb8b2a",
+        "contentRequestedUrl": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/item/60877/index.do?iframe=true",
+        "status": 403,
+        "contentResolvedUrl": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/item/60877/index.do?iframe=true",
+        "contentBytes": 3371,
+        "contentSha256": "8311f8af3ca2c78e044b12e7aa78af6786bdc108445b9d84f7dee1a57e91ebd3",
+        "contentFile": "court-control-2012-en-content.html",
+        "citationVerified": false,
+        "wrapperOriginal": "data/corpus/fcac-commissioner-decisions/2026-11-29/court-source-controls/court-control-2012-en-shell.html",
+        "contentOriginal": "data/corpus/fcac-commissioner-decisions/2026-11-29/court-source-controls/court-control-2012-en-content.html"
+      },
+      {
+        "language": "fr",
+        "citation": "2004 FC 1665",
+        "wrapperUrl": "https://reports.fja.gc.ca/fja-cmf/d/fr/item/338926/index.do",
+        "wrapperFile": "court-control-2004-fr-shell.html",
+        "wrapperSha256": "5ec4838c7886b8aae30e023f0858f0065a6ee85e24b52b1d7da9e5f4ae9be94c",
+        "contentRequestedUrl": "https://reports.fja.gc.ca/fja-cmf/d/fr/item/338926/index.do?iframe=true",
+        "status": 403,
+        "contentResolvedUrl": "https://reports.fja.gc.ca/fja-cmf/d/fr/item/338926/index.do?iframe=true",
+        "contentBytes": 3532,
+        "contentSha256": "3792428b5ef18170f7d5bb369bcd09d03ec673b744bb5d085f34e25b09f5ea63",
+        "contentFile": "court-control-2004-fr-content.html",
+        "citationVerified": false,
+        "wrapperOriginal": "data/corpus/fcac-commissioner-decisions/2026-11-29/court-source-controls/court-control-2004-fr-shell.html",
+        "contentOriginal": "data/corpus/fcac-commissioner-decisions/2026-11-29/court-source-controls/court-control-2004-fr-content.html"
+      },
+      {
+        "language": "fr",
+        "citation": "2012 FC 407",
+        "wrapperUrl": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/fr/item/60877/index.do",
+        "wrapperFile": "court-control-2012-fr-shell.html",
+        "wrapperSha256": "3a2f2fb0a136397b24e07c0f6f633f6cf231ab790d925fb7a997f2a9c29e7110",
+        "contentRequestedUrl": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/fr/item/60877/index.do?iframe=true",
+        "status": 403,
+        "contentResolvedUrl": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/fr/item/60877/index.do?iframe=true",
+        "contentBytes": 3536,
+        "contentSha256": "dc8004f7b15e57228eed195abb1931004257c1ac9ca20160286b9f982ee279db",
+        "contentFile": "court-control-2012-fr-content.html",
+        "citationVerified": false,
+        "wrapperOriginal": "data/corpus/fcac-commissioner-decisions/2026-11-29/court-source-controls/court-control-2012-fr-shell.html",
+        "contentOriginal": "data/corpus/fcac-commissioner-decisions/2026-11-29/court-source-controls/court-control-2012-fr-content.html"
+      },
+      {
+        "language": "en",
+        "citation": "2004 FC 1665",
+        "wrapperUrl": "https://reports.fja.gc.ca/fja-cmf/d/en/item/338926/index.do?alternatelocale=en",
+        "wrapperFile": "court-control-2004-en-shell.html",
+        "wrapperSha256": "a6d88f60d1c30403c3856d5a57b860a9a4c1e2adc27c2c3d11c71a9b1b2a5f3a",
+        "contentRequestedUrl": "https://reports.fja.gc.ca/fja-cmf/d/en/item/338926/index.do?alternatelocale=en&iframe=true",
+        "status": 403,
+        "contentResolvedUrl": "https://reports.fja.gc.ca/fja-cmf/d/en/item/338926/index.do?alternatelocale=en&iframe=true",
+        "contentBytes": 3389,
+        "contentSha256": "f8b1daf57e1fc14efdb60dd9be70e6e41e405594a2e95211848b3912ee573341",
+        "contentFile": "court-control-2004-en-content.html",
+        "citationVerified": false,
+        "wrapperOriginal": "data/corpus/fcac-commissioner-decisions/2026-11-29/court-source-controls/court-control-2004-en-shell.html",
+        "contentOriginal": "data/corpus/fcac-commissioner-decisions/2026-11-29/court-source-controls/court-control-2004-en-content.html"
+      }
+    ],
+    "listedRouteObservations": {
+      "observedAt": "2026-11-29T03:21:01.990632+00:00",
+      "checks": [
+        {
+          "language": "en",
+          "citation": "2012 FC 407",
+          "listedUrl": "http://decisions.fct-cf.gc.ca/site/fc-cf/decisions/en/item/60877/index.do",
+          "requestedUrl": "https://decisions.fct-cf.gc.ca/site/fc-cf/decisions/en/item/60877/index.do",
+          "resolvedUrl": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/item/60877/index.do",
+          "httpStatus": 200,
+          "bytes": 92579,
+          "sha256": "7091b4e02252ad7b5fa38d66fe1d8961a8debb21f08631a6711da84b15fb8b2a",
+          "file": "court-en-2012-FC-407.html"
+        },
+        {
+          "language": "en",
+          "citation": "2004 FC 1665",
+          "listedUrl": "http://reports.fja.gc.ca/eng/2006/2004fc1665.html",
+          "requestedUrl": "https://reports.fja.gc.ca/eng/2006/2004fc1665.html",
+          "resolvedUrl": "https://reports.fja.gc.ca/fja-cmf/d/fr/item/338926/index.do",
+          "httpStatus": 200,
+          "bytes": 18891,
+          "sha256": "5ec4838c7886b8aae30e023f0858f0065a6ee85e24b52b1d7da9e5f4ae9be94c",
+          "file": "court-en-2004-FC-1665.html"
+        },
+        {
+          "language": "fr",
+          "citation": "2012 FC 407",
+          "listedUrl": "http://decisions.fct-cf.gc.ca/site/fc-cf/decisions/fr/item/60877/index.do",
+          "requestedUrl": "https://decisions.fct-cf.gc.ca/site/fc-cf/decisions/fr/item/60877/index.do",
+          "resolvedUrl": "https://decisions.fct-cf.gc.ca/fc-cf/decisions/fr/item/60877/index.do",
+          "httpStatus": 200,
+          "bytes": 95270,
+          "sha256": "3a2f2fb0a136397b24e07c0f6f633f6cf231ab790d925fb7a997f2a9c29e7110",
+          "file": "court-fr-2012-FC-407.html"
+        },
+        {
+          "language": "fr",
+          "citation": "2004 FC 1665",
+          "listedUrl": "http://reports.fja.gc.ca/fra/2006/2004cf1665.html",
+          "requestedUrl": "https://reports.fja.gc.ca/fra/2006/2004cf1665.html",
+          "resolvedUrl": "https://reports.fja.gc.ca/404.html",
+          "httpStatus": 403,
+          "bytes": 3334,
+          "sha256": "45ef261add7d0e4f5fc805737caeaf4796d522e9d7ba4cf6bc233bd1ecf6f9c7",
+          "file": "court-fr-2004-FC-1665.html"
+        }
+      ]
+    }
+  },
+  "updatedAt": "2026-11-29T03:26:58.373258+00:00"
+}

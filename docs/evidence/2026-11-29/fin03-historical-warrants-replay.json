@@ -1,0 +1,434 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "FIN-03",
+  "recordedAt": "2026-11-29T10:10:26.029060+00:00",
+  "manifestPath": "data/corpus/special-warrants/20261129-historical/latest.json",
+  "acquiredAt": "2026-11-29T10:09:07.660814+00:00",
+  "scope": "All three bilingual statements listed in the historical Government Publications catalogues. The 2011–12 warrant schedules and seven earlier authorizations reconcile to their bilingual Gazette and statutory references.",
+  "sourceReplay": {
+    "collection": "special-warrants",
+    "manifestSha256": "f2b977fc3692932d9a4125dc587f8f634b21413e812d9a0c3288957216fcc1e1",
+    "coverage": {
+      "complete": true,
+      "publisherCatalogueReportPairs": 3,
+      "fiscalYearsWithReports": [
+        "2000-01",
+        "2005-06",
+        "2006-07",
+        "2011-12"
+      ],
+      "warrantsReconciled": 2,
+      "reconciledFiscalYear": "2011-12",
+      "earlierBilingualGazetteAuthorizations": 7,
+      "combined2011AuthorizationCad": 24535522230,
+      "departmentRows": {
+        "en": [
+          132,
+          129
+        ],
+        "fr": [
+          132,
+          129
+        ]
+      }
+    },
+    "sourcesVerified": 20
+  },
+  "repeatReplayIdentical": true,
+  "networkRequestsDuringRestore": 0,
+  "sources": [
+    {
+      "url": "https://www.publications.gc.ca/site/eng/9.506397/publication.html?wbdisable=false",
+      "sha256": "376fafea4d134f3dbeaeaf93ab102d4f404a66a2aac90d5f2e0cdc5065f592c0",
+      "bytes": 90759
+    },
+    {
+      "url": "https://publications.gc.ca/site/fra/395839/publication.html",
+      "sha256": "ecaec3d1988db820a7aae834e6372804ec53ce7e33862baa4ea5402abd41f0a5",
+      "bytes": 91234
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2011/2011-04-23/html/gh-rg-eng.html",
+      "sha256": "d34b062d4aa9aa2bf553dc38cdd9e23d5b18bfc24ebaa8830094951246f81c14",
+      "bytes": 277911
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2011/2011-04-23/html/gh-rg-fra.html",
+      "sha256": "f8d532d39210c46ccf4eb2bc42c52f98c73e3408e3cd92a6a5b2a75e9542d568",
+      "bytes": 286032
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2011/2011-05-28/html/gh-rg-eng.html",
+      "sha256": "f418b08cda326dbf55e074373c5b357a309ccd1b4128992648037d8a0ae9791f",
+      "bytes": 291914
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2011/2011-05-28/html/gh-rg-fra.html",
+      "sha256": "ab12d5d3b4303014e651efa5e41a202d0ab31258edc5206e48255056c1a73e0f",
+      "bytes": 305017
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2000/2000-12-23/pdf/g1-13452.pdf",
+      "sha256": "15c354624f1eaaeeb859e7cbf910fd5169c4057260bee379cb9d1929a4516b47",
+      "bytes": 521923
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2001/2001-01-27/pdf/g1-13504.pdf",
+      "sha256": "ed5e5aa7a889810de3abb188153696a8c63e91c95a6a21a9bf88d06f902e682f",
+      "bytes": 1206321
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2001/2001-02-10/pdf/g1-13506.pdf",
+      "sha256": "ee19cb8ec092700df7b4dcbaed54b278eac278500034a143ae188d1dd4a6dd4b",
+      "bytes": 1288242
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2006/2006-01-21/pdf/g1-14003.pdf",
+      "sha256": "ff09c684ddd26b6dec5ec37badbf71e32373f507980bf8d0d83170aeafddb17d",
+      "bytes": 359539
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2006/2006-02-18/pdf/g1-14007.pdf",
+      "sha256": "eebb7b8b2cd36f69910b4fb93420758aea7e2ec6ff171dc4ad5d9444b7f723ac",
+      "bytes": 401925
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2006/2006-03-18/pdf/g1-14011.pdf",
+      "sha256": "c80f63968cb226d31e49d015d058f7c1d037d8b7ef7e8c580db166afb876b3c4",
+      "bytes": 689703
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2006/2006-04-08/pdf/g1-14014.pdf",
+      "sha256": "6b12264631c0bb4440875dc4e86ca3a4c010c216a250e62fa61aa9d02c680be0",
+      "bytes": 829284
+    },
+    {
+      "url": "https://publications.gc.ca/collections/Collection/BT31-8-2001E.pdf",
+      "sha256": "19552a8cf54009c0949d0e2f16d5cc25e76ebb8a1fc4b9be069314a5bff7becd",
+      "bytes": 278443
+    },
+    {
+      "url": "https://publications.gc.ca/collections/Collection/BT31-8-2001F.pdf",
+      "sha256": "3c0b57a7925336f2c311447e231915625a7fd01615a369091e28a5bdd21a761a",
+      "bytes": 277597
+    },
+    {
+      "url": "https://publications.gc.ca/collections/Collection/BT31-8-2007E.pdf",
+      "sha256": "109e6fc94fbf3c5cb459316a5e629d36ae7390bd5677c28303b94c6b638bbb96",
+      "bytes": 1566193
+    },
+    {
+      "url": "https://publications.gc.ca/collections/Collection/BT31-8-2007F.pdf",
+      "sha256": "1a5e5e004a3e9453b1f6b9cd83a4d7e68f7f974659f24560926952ad4c2cf907",
+      "bytes": 1729514
+    },
+    {
+      "url": "https://publications.gc.ca/collections/collection_2011/sct-tbs/BT31-8-2011-eng.pdf",
+      "sha256": "cfc26fad0375bfe5a8cc6c5564fa2049ac6d7bf78cdb3b0f3d2747591bc1d47f",
+      "bytes": 431811
+    },
+    {
+      "url": "https://publications.gc.ca/collections/collection_2011/sct-tbs/BT31-8-2011-fra.pdf",
+      "sha256": "fe25cafb32d9168fbd2761fd17b92d92a34eaf5755882595aab713d820af4f6a",
+      "bytes": 424738
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p3/2011/g3-03402.pdf",
+      "sha256": "01bc5cd8fd5c11743904a3dac0f2e16acced2701608898036a6f2cad32a53c0d",
+      "bytes": 2281020
+    }
+  ],
+  "reports": [
+    {
+      "fiscalYears": [
+        "2000-01"
+      ],
+      "editions": {
+        "en": {
+          "citationUrl": "https://publications.gc.ca/collections/Collection/BT31-8-2001E.pdf",
+          "catalogueUrl": "https://www.publications.gc.ca/site/eng/9.506397/publication.html?wbdisable=false",
+          "coverPdfPage": 1,
+          "authorizationPdfPages": {
+            "pc:2000-1785": [
+              4
+            ],
+            "pc:2001-46": [
+              4
+            ],
+            "pc:2001-127": [
+              4
+            ]
+          }
+        },
+        "fr": {
+          "citationUrl": "https://publications.gc.ca/collections/Collection/BT31-8-2001F.pdf",
+          "catalogueUrl": "https://publications.gc.ca/site/fra/395839/publication.html",
+          "coverPdfPage": 1,
+          "authorizationPdfPages": {
+            "pc:2000-1785": [
+              4
+            ],
+            "pc:2001-46": [
+              4
+            ],
+            "pc:2001-127": [
+              4
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fiscalYears": [
+        "2005-06",
+        "2006-07"
+      ],
+      "editions": {
+        "en": {
+          "citationUrl": "https://publications.gc.ca/collections/Collection/BT31-8-2007E.pdf",
+          "catalogueUrl": "https://www.publications.gc.ca/site/eng/9.506397/publication.html?wbdisable=false",
+          "coverPdfPage": 1,
+          "authorizationPdfPages": {
+            "pc:2005-2337": [
+              18,
+              34
+            ],
+            "pc:2006-4": [
+              18,
+              34
+            ],
+            "pc:2006-106": [
+              18,
+              34
+            ],
+            "pc:2006-185": [
+              18,
+              219
+            ]
+          }
+        },
+        "fr": {
+          "citationUrl": "https://publications.gc.ca/collections/Collection/BT31-8-2007F.pdf",
+          "catalogueUrl": "https://publications.gc.ca/site/fra/395839/publication.html",
+          "coverPdfPage": 1,
+          "authorizationPdfPages": {
+            "pc:2005-2337": [
+              19,
+              37
+            ],
+            "pc:2006-4": [
+              19,
+              37
+            ],
+            "pc:2006-106": [
+              19,
+              37
+            ],
+            "pc:2006-185": [
+              19,
+              233
+            ]
+          }
+        }
+      }
+    },
+    {
+      "fiscalYears": [
+        "2011-12"
+      ],
+      "editions": {
+        "en": {
+          "citationUrl": "https://publications.gc.ca/collections/collection_2011/sct-tbs/BT31-8-2011-eng.pdf",
+          "catalogueUrl": "https://www.publications.gc.ca/site/eng/9.506397/publication.html?wbdisable=false",
+          "coverPdfPage": 1,
+          "totalsPdfPage": 17
+        },
+        "fr": {
+          "citationUrl": "https://publications.gc.ca/collections/collection_2011/sct-tbs/BT31-8-2011-fra.pdf",
+          "catalogueUrl": "https://publications.gc.ca/site/fra/395839/publication.html",
+          "coverPdfPage": 1,
+          "totalsPdfPage": 17
+        }
+      }
+    }
+  ],
+  "amountColumns": [
+    "budgetary",
+    "nonBudgetary",
+    "total"
+  ],
+  "warrants": [
+    {
+      "id": "pc:2011-546",
+      "orderMadeAt": "2011-04-01",
+      "effectiveFrom": "2011-04-01",
+      "requirementsThrough": "2011-05-15",
+      "amountsCad": [
+        13383384945,
+        9825375,
+        13393210320
+      ],
+      "editions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2011/2011-04-23/html/gh-rg-eng.html",
+          "departmentRows": 132
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2011/2011-04-23/html/gh-rg-fra.html",
+          "departmentRows": 132
+        }
+      }
+    },
+    {
+      "id": "pc:2011-557",
+      "orderMadeAt": "2011-05-06",
+      "effectiveFrom": "2011-05-16",
+      "requirementsThrough": "2011-06-29",
+      "amountsCad": [
+        11132486535,
+        9825375,
+        11142311910
+      ],
+      "editions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2011/2011-05-28/html/gh-rg-eng.html",
+          "departmentRows": 129
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2011/2011-05-28/html/gh-rg-fra.html",
+          "departmentRows": 129
+        }
+      }
+    }
+  ],
+  "confirmedByAct": {
+    "id": "SC-2011-c18",
+    "section": "2.1",
+    "citationUrl": "https://gazette.gc.ca/rp-pr/p3/2011/g3-03402.pdf#page=86",
+    "confirmedWarrants": [
+      "pc:2011-546",
+      "pc:2011-557"
+    ],
+    "confirmedAmountCad": 24535522230
+  },
+  "currentWarrantReceipt": "fin03-warrant-authority-replay.json",
+  "check": "python3 -B scripts/special-warrants.py --verify-archive <detached-historical-archive>/latest.json",
+  "remainingEvidence": [
+    "Departmental schedules and separate Privy Council order file verification for 2000–01 and 2005–07.",
+    "Historical publication coverage outside the captured Government Publications catalogue entries.",
+    "Standing archival and serving under D-08."
+  ],
+  "earlierAuthorizations": [
+    {
+      "id": "pc:2000-1785",
+      "fiscalYear": "2000-01",
+      "amountCad": 178015355,
+      "gazettePublishedAt": "2000-12-23",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2000/2000-12-23/pdf/g1-13452.pdf#page=4",
+      "gazettePrintedPage": 3774,
+      "pdfPage": 4
+    },
+    {
+      "id": "pc:2001-46",
+      "fiscalYear": "2000-01",
+      "amountCad": 1768942701,
+      "gazettePublishedAt": "2001-01-27",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2001/2001-01-27/pdf/g1-13504.pdf#page=4",
+      "gazettePrintedPage": 208,
+      "pdfPage": 4
+    },
+    {
+      "id": "pc:2001-127",
+      "fiscalYear": "2000-01",
+      "amountCad": 1562952856,
+      "gazettePublishedAt": "2001-02-10",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2001/2001-02-10/pdf/g1-13506.pdf#page=4",
+      "gazettePrintedPage": 314,
+      "pdfPage": 4
+    },
+    {
+      "id": "pc:2005-2337",
+      "fiscalYear": "2005-06",
+      "amountCad": 1130433505,
+      "gazettePublishedAt": "2006-01-21",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2006/2006-01-21/pdf/g1-14003.pdf#page=4",
+      "gazettePrintedPage": 128,
+      "pdfPage": 4
+    },
+    {
+      "id": "pc:2006-4",
+      "fiscalYear": "2005-06",
+      "amountCad": 755767252,
+      "gazettePublishedAt": "2006-02-18",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2006/2006-02-18/pdf/g1-14007.pdf#page=4",
+      "gazettePrintedPage": 314,
+      "pdfPage": 4
+    },
+    {
+      "id": "pc:2006-106",
+      "fiscalYear": "2005-06",
+      "amountCad": 2291725056,
+      "gazettePublishedAt": "2006-03-18",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2006/2006-03-18/pdf/g1-14011.pdf#page=4",
+      "gazettePrintedPage": 554,
+      "pdfPage": 4
+    },
+    {
+      "id": "pc:2006-185",
+      "fiscalYear": "2006-07",
+      "amountCad": 11470229998,
+      "gazettePublishedAt": "2006-04-08",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2006/2006-04-08/pdf/g1-14014.pdf#page=8",
+      "gazettePrintedPage": 712,
+      "pdfPage": 8
+    }
+  ],
+  "earlierStatutoryConfirmations": [
+    {
+      "actId": "SC-2001-c1",
+      "section": "3",
+      "fiscalYear": "2000-01",
+      "confirmedOrders": [
+        "pc:2000-1785",
+        "pc:2001-46",
+        "pc:2001-127"
+      ],
+      "confirmedAmountCad": 3509910912,
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p3/2001/g3-02401.pdf#page=4",
+      "sourceSha256": "20606e498aababe54ba0ecb1123f8004a01963a1fb79619408086fbf53b29668",
+      "partThreeArchiveManifestSha256": "8d1c75204a85ef4760c616130b5e394e6d40603cbf21cb145e8d2faf2f73335d"
+    },
+    {
+      "actId": "SC-2006-c2",
+      "section": "2.1",
+      "fiscalYear": "2006-07",
+      "confirmedOrders": [
+        "pc:2006-185"
+      ],
+      "confirmedAmountCad": 11470229998,
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p3/2006/g3-02901.pdf#page=9",
+      "sourceSha256": "8ed5fd18aa8c9c16da90ede9f86494fb58ba015739d81dbb53f483d17887fa88",
+      "partThreeArchiveManifestSha256": "7f3e4aa29576ad6384796926bee25770d8670d104c521ef9abb8ecc4162b8398"
+    },
+    {
+      "actId": "SC-2006-c2",
+      "section": "2.2",
+      "fiscalYear": "2005-06",
+      "confirmedOrders": [
+        "pc:2005-2337",
+        "pc:2006-4",
+        "pc:2006-106"
+      ],
+      "confirmedAmountCad": 4177925813,
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p3/2006/g3-02901.pdf#page=9",
+      "sourceSha256": "8ed5fd18aa8c9c16da90ede9f86494fb58ba015739d81dbb53f483d17887fa88",
+      "partThreeArchiveManifestSha256": "7f3e4aa29576ad6384796926bee25770d8670d104c521ef9abb8ecc4162b8398"
+    }
+  ],
+  "failedRefresh": {
+    "control": "Replace the French 2000–01 statement with an HTML notice",
+    "lastGoodUnchanged": true,
+    "manifestSha256": "f2b977fc3692932d9a4125dc587f8f634b21413e812d9a0c3288957216fcc1e1"
+  },
+  "earlierActCheck": "Read the cited detached Gazette Part III pages and verify both section versions against each set of PC IDs and the summed authorization."
+}

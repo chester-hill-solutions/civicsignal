@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "LAW-05",
+  "recordedAt": "2026-11-29T12:49:18.819836+00:00",
+  "annualInventoryYears": [
+    2023,
+    2024,
+    2025
+  ],
+  "metadataRecordsPerLanguageThrough2025": {
+    "en": 3966,
+    "fr": 3967
+  },
+  "repairAndReplayOperator": {
+    "path": "data/corpus/gazette-part-two-history/20261129/annual-link-repair-verification/replay.ts",
+    "sha256": "8c672c36c7200dc4a3b30b339f56ebca7b076afd6f4b352678837b56aef026bc"
+  },
+  "replayPublisherRequests": 0,
+  "byYear": {
+    "2023": {
+      "priorReceipt": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2023/restored/receipts/2023-through-2023-12-31/2023-through-2023-12-31-2026-11-29T06-14-01-319Z-7bae6e0c-a797-4657-a866-351293670d0e.json",
+      "repairedArchiveReceipt": {
+        "path": "data/corpus/gazette-part-two-history/20261129/annual-link-repair-verification/2023/archive/receipts/2023-through-2023-12-31/2023-through-2023-12-31-2026-11-29T12-43-49-400Z-108be945-e94b-4466-9a6b-d213623c8aa2.json",
+        "sha256": "8febea329a78468466e07518ef9f8d0942ed15c65744640f227a2a8ca2e2165e"
+      },
+      "detachedCatchupReceipt": {
+        "path": "/private/tmp/civicsignal-gazette-link-repair-2023.WwmNNj/archive/catchups/2023-through-2023-12-31/catchup-2023-through-2023-12-31-2026-11-29T12-43-49-823Z-de10a384-d0e9-4639-96ae-d08cb1c9b261.json",
+        "sha256": "581af0884d687d678a544b8e8d6f5d18e2f1eecaff47e17e989c3709e52e07f0"
+      },
+      "detachedDatabase": {
+        "path": "/private/tmp/civicsignal-gazette-link-repair-2023.WwmNNj/catalogues.sqlite",
+        "sha256": "f754326f1c08ce6bebd587ac46351c943d880fc02babaad6c35e67ce6d9daa5c"
+      },
+      "verifiedCatalogueCounts": {
+        "en": 1246,
+        "fr": 1246
+      },
+      "totalAnnualIssuePairs": 78,
+      "totalAnnualExtraPairs": 4,
+      "witnesses": [
+        {
+          "issueDate": "2023-07-22",
+          "issueNumber": 29,
+          "part": "I",
+          "originalIndex": {
+            "url": "https://gazette.gc.ca/rp-pr/p1/2023/2023-07-22/html/index-eng.html",
+            "status": 200,
+            "contentType": "text/html",
+            "bytes": 18033,
+            "sha256": "117dcc32e1baadf0d391e1db425f46f22be4761441b7c4bc4579948df81ac16e",
+            "file": "objects/117dcc32e1baadf0d391e1db425f46f22be4761441b7c4bc4579948df81ac16e.html"
+          },
+          "articleWitness": {
+            "url": "https://gazette.gc.ca/rp-pr/p1/2023/2023-07-22/html/notice-avis-eng.html",
+            "status": 200,
+            "contentType": "text/html",
+            "bytes": 69598,
+            "sha256": "bc259a09a3fbe21cac4e2bc87934b63572eb8dbfa20710644d4acebb7da16262",
+            "file": "objects/bc259a09a3fbe21cac4e2bc87934b63572eb8dbfa20710644d4acebb7da16262.html"
+          }
+        },
+        {
+          "issueDate": "2023-12-06",
+          "issueNumber": 25,
+          "part": "II",
+          "originalIndex": {
+            "url": "https://gazette.gc.ca/rp-pr/p2/2023/2023-12-06/html/index-eng.html",
+            "status": 200,
+            "contentType": "text/html",
+            "bytes": 17181,
+            "sha256": "92d0288ea5ae27f714b6328458166b1e93a172946bc5173ce329db185b3667a6",
+            "file": "objects/92d0288ea5ae27f714b6328458166b1e93a172946bc5173ce329db185b3667a6.html"
+          },
+          "articleWitness": {
+            "url": "https://gazette.gc.ca/rp-pr/p2/2023/2023-12-06/html/si-tr76-eng.html",
+            "status": 200,
+            "contentType": "text/html",
+            "bytes": 16061,
+            "sha256": "fef8637cd10e87c006acefc60fc9b8246d202aa7f942a040295dcf5767cb3748",
+            "file": "objects/fef8637cd10e87c006acefc60fc9b8246d202aa7f942a040295dcf5767cb3748.html"
+          }
+        }
+      ],
+      "newChangeEvents": [
+        {
+          "language": "en",
+          "kind": "corrected",
+          "publication_date": "2023-07-22",
+          "record_id": "gazette:pi:en:2023-07-22:v157:n29:notice-avis-ne5",
+          "citation_url": "https://gazette.gc.ca/rp-pr/p1/2023/2023-07-22/html/notice-avis-eng.html#ne5"
+        },
+        {
+          "language": "en",
+          "kind": "added",
+          "publication_date": "2023-07-22",
+          "record_id": "gazette:pi:en:2023-07-22:v157:n29:notice-avis-ne6",
+          "citation_url": "https://gazette.gc.ca/rp-pr/p1/2023/2023-07-22/html/notice-avis-eng.html#ne6"
+        },
+        {
+          "language": "en",
+          "kind": "added",
+          "publication_date": "2023-12-06",
+          "record_id": "gazette:pii:en:2023-12-06:v157:n25:si-tr76",
+          "citation_url": "https://gazette.gc.ca/rp-pr/p2/2023/2023-12-06/html/si-tr76-eng.html"
+        }
+      ],
+      "unchangedCatchupEvents": 0,
+      "retainedPublicationOnMissingSource": {
+        "control": {
+          "path": "data/corpus/gazette-part-two-history/20261129/annual-link-repair-verification/2023/bad-witness/archive/receipts/2023-through-2023-12-31/2023-through-2023-12-31-2026-11-29T12-43-50-057Z-07796d62-c380-473f-b1bd-2688bede4df1.json",
+          "sha256": "ece5cebb286fa81f1cf8f3056dab363f92f2bb22801a2ec6dca4b7a98f751dd9"
+        },
+        "failedIssuePairs": 1,
+        "changeFeedHead": 2493
+      },
+      "authenticatedWorkerTestsPassed": 3
+    },
+    "2024": {
+      "priorReceipt": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2024/restored/receipts/2024-through-2024-12-31/2024-through-2024-12-31-2026-11-29T06-09-17-358Z-3db62cce-b061-4f3e-aa5e-230bcde97d6a.json",
+      "repairedArchiveReceipt": {
+        "path": "data/corpus/gazette-part-two-history/20261129/annual-link-repair-verification/2024/archive/receipts/2024-through-2024-12-31/2024-through-2024-12-31-2026-11-29T12-43-50-370Z-bd8ba663-d3ee-4b57-9516-9908e8214d3c.json",
+        "sha256": "0baea2301086816ada3374b3eb7979f220910fe7784d56a207beac98d405c579"
+      },
+      "detachedCatchupReceipt": {
+        "path": "/private/tmp/civicsignal-gazette-link-repair-2024.KO5Eyy/archive/catchups/2024-through-2024-12-31/catchup-2024-through-2024-12-31-2026-11-29T12-43-50-780Z-0f12e4a8-8d36-4830-95b9-0e151861afe6.json",
+        "sha256": "4895efb9b6e3d9f583fecbd78ac9f90597b0136314fc177cc9ed396fc3df94d4"
+      },
+      "detachedDatabase": {
+        "path": "/private/tmp/civicsignal-gazette-link-repair-2024.KO5Eyy/catalogues.sqlite",
+        "sha256": "004bda7936b753901e3ebde7187122c9d777443cc031a1dedb81169ef8a0e1bc"
+      },
+      "verifiedCatalogueCounts": {
+        "en": 1260,
+        "fr": 1261
+      },
+      "totalAnnualIssuePairs": 78,
+      "totalAnnualExtraPairs": 13,
+      "witnesses": [
+        {
+          "issueDate": "2024-04-06",
+          "issueNumber": 14,
+          "part": "I",
+          "originalIndex": {
+            "url": "https://gazette.gc.ca/rp-pr/p1/2024/2024-04-06/html/index-eng.html",
+            "status": 200,
+            "contentType": "text/html",
+            "bytes": 18565,
+            "sha256": "6ca76ae947234d612c74453aa214a780eec6f6a0b7045d2b8e005ad7bb2e73ed",
+            "file": "objects/6ca76ae947234d612c74453aa214a780eec6f6a0b7045d2b8e005ad7bb2e73ed.html"
+          },
+          "articleWitness": {
+            "url": "https://gazette.gc.ca/rp-pr/p1/2024/2024-04-06/html/commis-eng.html",
+            "status": 200,
+            "contentType": "text/html",
+            "bytes": 22177,
+            "sha256": "31989e4b1d8c83865b59ea82d00da1946f0b0323b675840bb25cc30b2cdb8ae3",
+            "file": "objects/31989e4b1d8c83865b59ea82d00da1946f0b0323b675840bb25cc30b2cdb8ae3.html"
+          }
+        }
+      ],
+      "newChangeEvents": [
+        {
+          "language": "en",
+          "kind": "added",
+          "publication_date": "2024-04-06",
+          "record_id": "gazette:pi:en:2024-04-06:v158:n14:commis-cs3",
+          "citation_url": "https://gazette.gc.ca/rp-pr/p1/2024/2024-04-06/html/commis-eng.html#cs3"
+        }
+      ],
+      "unchangedCatchupEvents": 0,
+      "retainedPublicationOnMissingSource": {
+        "control": {
+          "path": "data/corpus/gazette-part-two-history/20261129/annual-link-repair-verification/2024/bad-witness/archive/receipts/2024-through-2024-12-31/2024-through-2024-12-31-2026-11-29T12-43-51-134Z-c3f81f7b-daf9-403e-969a-58597cfbf603.json",
+          "sha256": "22d97c2e8035f9b5f7f37923b5fedcd7dfc44683b789ce831705bb04b0ff0d3c"
+        },
+        "failedIssuePairs": 1,
+        "changeFeedHead": 2521
+      },
+      "authenticatedWorkerTestsPassed": 3
+    }
+  },
+  "confirmedPublisherLanguageDisposition": {
+    "issueDate": "2024-01-03",
+    "registration": "DORS/2023-240",
+    "publishedCorrectionLanguage": "fr",
+    "authenticatedFrenchLookupVerified": true,
+    "sources": [
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/erratum-errata-eng.html",
+        "path": "data/corpus/gazette-part-two-history/20261129/annual-followup/objects/012ae3aa15cdbef426cda673b18877c00cbfdd74e23c2294ef42456e7c65a721",
+        "sha256": "012ae3aa15cdbef426cda673b18877c00cbfdd74e23c2294ef42456e7c65a721"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/erratum-errata-fra.html",
+        "path": "data/corpus/gazette-part-two-history/20261129/annual-followup/objects/ccb12e88afb73e6c53dc72b803a8a7cc98aea8bdb8d477dc01ad1b2ee1d11f6b",
+        "sha256": "ccb12e88afb73e6c53dc72b803a8a7cc98aea8bdb8d477dc01ad1b2ee1d11f6b"
+      }
+    ],
+    "open": "Make the publisher language disposition explicit in the lifecycle coverage response."
+  },
+  "remaining": [
+    "Separate edition identity and December 31 publisher reference for the December 17, 2025 SOR/2025-248 supplement",
+    "Earlier annual volumes, exempt instruments and reviewed historical hosted serving"
+  ]
+}

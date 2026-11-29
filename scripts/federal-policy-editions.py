@@ -83,6 +83,12 @@ def candidates(db_path, guidance):
                 provenance = {"checklistRecordSha256": meta["fingerprint"], "listedInIssues": meta["seenInIssues"]}
             else:
                 dates, languages, provenance = meta["datesIssued"], meta["languages"], {}
+                former_titles = [variant for variant in meta.get("titleVariants", [])
+                                 if normalize(variant.get("label") or "") in {
+                                     "formerly published under title", "formerly published under the title",
+                                     "anterieurement publie sous le titre"} and variant.get("title")]
+                if former_titles:
+                    provenance["catalogueFormerTitles"] = former_titles
             for (policy_id, lang), policy_url in editions.items():
                 if (policy_id, lang) not in register:
                     continue
@@ -121,6 +127,13 @@ def edition_identity(row, pages):
     if row["titleCheck"] == "matched":
         return {"verified": True, "method": "catalogue-title-first-three-pages"}
     if has_unambiguous_language(row):
+        for variant in row.get("catalogueFormerTitles", []):
+            term = normalize(variant["title"])
+            for passage in pages:
+                if passage["page"] <= 3 and len(term) >= 10 and normalize(passage["text"]) == term:
+                    return {"verified": True, "method": "printed-former-catalogue-title",
+                            "sourceTitle": variant["title"], "catalogueLabel": variant["label"],
+                            "printedTitle": passage["text"], "page": passage["page"]}
         titles = [(title, title, "printed-catalogue-title") for title in row["catalogueTitle"].split(" = ")]
         for entry in row.get("indexEntries", []):
             label = entry["label"]

@@ -1,0 +1,459 @@
+{
+  "collection": "federal-hydrometric-data",
+  "manifestSha256": "02b901cd72261b7e0b3c2388419f5d30b50d107955d99de12111e4436e4c1b07",
+  "coverage": {
+    "complete": true,
+    "scope": "National bilingual monitoring station inventory and official HYDAT SQLite release",
+    "apiStationsPerLanguage": 8057,
+    "hydatStations": 8057,
+    "sharedStationIds": 8057,
+    "apiStationStatus": {
+      "Discontinued": 5152,
+      "Active": 2896,
+      "Unspecified": 9
+    },
+    "apiUnspecifiedStatusIds": [
+      "05JF901",
+      "05JG901",
+      "05TG004",
+      "07BF901",
+      "07BF910",
+      "08NK023",
+      "10GC004",
+      "10KB901",
+      "10KC901"
+    ],
+    "apiRealTimeStations": 2627,
+    "sharedStationsWithFieldDifferences": 15,
+    "hydatDate": "2026-10-19"
+  },
+  "sourcesVerified": 27,
+  "pipelineId": "DAT-05",
+  "observedAt": "2026-11-29T03:39:13.874731+00:00",
+  "verifiedAt": "2026-11-29T03:44:25.242438+00:00",
+  "environment": "official local acquisition and independent archive restore",
+  "archive": "data/corpus/federal-hydrometric-data/2026-11-29/latest.json",
+  "repeatReplayIdentical": true,
+  "lastGoodControl": "Removing the first English next-page link failed pagination and preserved the latest manifest byte-for-byte.",
+  "lastVerifiedHostedPublication": null,
+  "originals": [
+    {
+      "url": "https://open.canada.ca/data/api/action/package_show?id=46763060-e859-4812-8da5-2361d99b4c34",
+      "sha256": "6c4754398df6be450d5b48571b12e6ab6172d704b6e19da3fa729c261233ba19",
+      "bytes": 14578
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations?f=json",
+      "sha256": "52d63338391c614e16d91749a378b2e5c501d51336b7fc7c393c0a9336b6d46f",
+      "bytes": 3162
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?f=json&limit=1000",
+      "sha256": "5a92a35f9e4b7e686f4fec2b2c953450410f5e03463e057a5afb2bf4e68df16d",
+      "bytes": 2076610
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=1000&limit=1000",
+      "sha256": "0c09c27fcce1ee511259e8133eb090227f2d3f1d2797ea512e3fd0f243a2f490",
+      "bytes": 2025617
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=2000&limit=1000",
+      "sha256": "0eba3b8308a0a551e53dbc0ecf35b2194e01ff2509bcb1d6561e3def5e7e4653",
+      "bytes": 2040827
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=3000&limit=1000",
+      "sha256": "1f2a1af2036d900080bd8d38542b2f6310979f611040ce2487374de25d213de7",
+      "bytes": 2016175
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=4000&limit=1000",
+      "sha256": "df9c75438fc7504f8382fa85bc082f7996564560f95e956a466f8c2c90b0250b",
+      "bytes": 2086193
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=5000&limit=1000",
+      "sha256": "85e3022dbf16734ebc4d5ceed84ee5717c0439b8f2269ea63fcd7d60028c8f77",
+      "bytes": 2022254
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=6000&limit=1000",
+      "sha256": "f244a70d046bdb4932d388940050f07c942a66b5993de5e8d80d6f7be3850238",
+      "bytes": 1928106
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=7000&limit=1000",
+      "sha256": "653ef9d570e0aabfed4f579a0fb9c43d322c7b48d4f2417b51bf49e3a0b509b4",
+      "bytes": 1989322
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=8000&limit=1000",
+      "sha256": "ab03175e86daec80ddd8ecea900c7d5e43c6efc25531777e07e35226b7736909",
+      "bytes": 109254
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items/01AA002?f=json",
+      "sha256": "85ae78da1acfb74439ebda9c78c26564be4d3f4e24cfb80f62bf899cbad55284",
+      "bytes": 2982
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items/11AF005?f=json",
+      "sha256": "333ae5428d1bd524146bb38165e06140cab34bd799d71a78382c9bae15f59bac",
+      "bytes": 3191
+    },
+    {
+      "url": "https://api.meteo.gc.ca/collections/hydrometric-stations?f=json&lang=fr",
+      "sha256": "c87d4a74b4395ec0e749c0d7aae7bc59d5166a96266b84fdd6617a09e5091189",
+      "bytes": 3315
+    },
+    {
+      "url": "https://api.meteo.gc.ca/collections/hydrometric-stations/items?f=json&limit=1000&lang=fr",
+      "sha256": "0274e0b959f6a2575bd5cf1cc55166b3cd62eb2df607dc46ffc5d4aba8b67120",
+      "bytes": 2076663
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=1000&limit=1000&lang=fr",
+      "sha256": "04ab153c675edff6af51b0fda3f9d2f9a9ae62f0ef493a4a97d11a7209219ca7",
+      "bytes": 2025678
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=2000&limit=1000&lang=fr",
+      "sha256": "bcdcb9207410a285264e1d9f0fd5a1e1f79eb75ff5547fea5998174e05c23134",
+      "bytes": 2040888
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=3000&limit=1000&lang=fr",
+      "sha256": "882b7bf39c44500201f68a6f6a18d6ec8b78a90a00d24120d40a9aea2c3dd3d2",
+      "bytes": 2016236
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=4000&limit=1000&lang=fr",
+      "sha256": "1deb515a71b6637be4687255df82c9d78e29e3e26401adb0d35892d4aa8477d7",
+      "bytes": 2086254
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=5000&limit=1000&lang=fr",
+      "sha256": "e28de15ba3aed1365b4096e12e976204cb99145fc73b102912e15dfe1f37ee67",
+      "bytes": 2022315
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=6000&limit=1000&lang=fr",
+      "sha256": "3750226ca9d16d109a3c877cd81f9afaf6e7d874614cc97e0173e7dbb96eb112",
+      "bytes": 1928167
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=7000&limit=1000&lang=fr",
+      "sha256": "ea7f19b26a56113fa7a68c7155499cd79316538f7b6252828041872afda6b4c4",
+      "bytes": 1989383
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=8000&limit=1000&lang=fr",
+      "sha256": "36de71ad81334346205cbcac0eb84b6400be9bee4fbe690de31f0d6b6330dd73",
+      "bytes": 109307
+    },
+    {
+      "url": "https://api.meteo.gc.ca/collections/hydrometric-stations/items/01AA002?f=json&lang=fr",
+      "sha256": "71c46059f598b071d49bcec1f56b911ea65045af78480297df5ae34968636ea4",
+      "bytes": 3003
+    },
+    {
+      "url": "https://api.meteo.gc.ca/collections/hydrometric-stations/items/11AF005?f=json&lang=fr",
+      "sha256": "8243e81fc1d1d1d92af9dd64ddaecaafab5fee69e4607c342eb001d748885a68",
+      "bytes": 3212
+    },
+    {
+      "url": "https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/",
+      "sha256": "4101a3c45b39399d6e930a5ab61aa1d146ec81b741cecbceaa90503a6462aa7d",
+      "bytes": 5059
+    },
+    {
+      "url": "https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/Hydat_sqlite3_20261019.zip",
+      "sha256": "644d0b262963a0dd48ac25cd960d3194f02d993eed9aba8cf84f99523c602ed4",
+      "bytes": 279999388
+    }
+  ],
+  "openScope": "The live API and October HYDAT archive have different name values for two linked IDs and different statuses for 13. The live API supplies station metadata. Live flow and level observations, the other environment and energy collections, cadence, and approved serving remain open.",
+  "catalogue": {
+    "datasetId": "46763060-e859-4812-8da5-2361d99b4c34",
+    "licence": "ca-ogl-lgo",
+    "modified": "2025-10-16T14:22:04.085297"
+  },
+  "stationChecks": {
+    "en": {
+      "title": "Hydrometric Data - Monitoring Stations",
+      "metadataUrl": "https://api.weather.gc.ca/collections/hydrometric-stations?f=json",
+      "numberMatched": 8057,
+      "pageOffsets": [
+        0,
+        1000,
+        2000,
+        3000,
+        4000,
+        5000,
+        6000,
+        7000,
+        8000
+      ],
+      "exactStationLookups": {
+        "01AA002": "https://api.weather.gc.ca/collections/hydrometric-stations/items/01AA002?f=json",
+        "11AF005": "https://api.weather.gc.ca/collections/hydrometric-stations/items/11AF005?f=json"
+      }
+    },
+    "fr": {
+      "title": "Données hydrométriques - Stations de surveillance",
+      "metadataUrl": "https://api.meteo.gc.ca/collections/hydrometric-stations?f=json&lang=fr",
+      "numberMatched": 8057,
+      "pageOffsets": [
+        0,
+        1000,
+        2000,
+        3000,
+        4000,
+        5000,
+        6000,
+        7000,
+        8000
+      ],
+      "exactStationLookups": {
+        "01AA002": "https://api.meteo.gc.ca/collections/hydrometric-stations/items/01AA002?f=json&lang=fr",
+        "11AF005": "https://api.meteo.gc.ca/collections/hydrometric-stations/items/11AF005?f=json&lang=fr"
+      }
+    }
+  },
+  "hydat": {
+    "version": "1.0",
+    "internalRelease": "2026-10-19 07:27:03.999",
+    "tableCount": 33,
+    "series": {
+      "ANNUAL_INSTANT_PEAKS": {
+        "storedRows": 183736,
+        "firstYear": 1869,
+        "lastYear": 2025,
+        "distinctStations": 4340
+      },
+      "ANNUAL_STATISTICS": {
+        "storedRows": 202651,
+        "firstYear": 1860,
+        "lastYear": 2025,
+        "distinctStations": 6829
+      },
+      "DLY_FLOWS": {
+        "storedRows": 1784491,
+        "firstYear": 1860,
+        "lastYear": 2026,
+        "distinctStations": 6479
+      },
+      "DLY_LEVELS": {
+        "storedRows": 845942,
+        "firstYear": 1850,
+        "lastYear": 2026,
+        "distinctStations": 3743
+      }
+    },
+    "url": "https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/Hydat_sqlite3_20261019.zip",
+    "publishedReleaseDate": "2026-10-19"
+  },
+  "stationCrosscheck": {
+    "apiOnlyIds": [],
+    "hydatOnlyIds": [],
+    "differingSharedFields": [
+      {
+        "stationNumber": "01AH003",
+        "hydat": {
+          "name": "TOBIQUE RIVER AT PLASTER ROCK",
+          "jurisdiction": "NB",
+          "status": "A"
+        },
+        "api": {
+          "name": "TOBIQUE RIVER AT PLASTER ROCK",
+          "jurisdiction": "NB",
+          "status": "Discontinued"
+        }
+      },
+      {
+        "stationNumber": "08DA012",
+        "hydat": {
+          "name": "KELLY CREEK NEAR STEWART",
+          "jurisdiction": "BC",
+          "status": "D"
+        },
+        "api": {
+          "name": "KELLY CREEK NEAR STEWART",
+          "jurisdiction": "BC",
+          "status": "Active"
+        }
+      },
+      {
+        "stationNumber": "08HB083",
+        "hydat": {
+          "name": "COURTENAY RIVER AT 5TH STREET BRIDGE",
+          "jurisdiction": "BC",
+          "status": "A"
+        },
+        "api": {
+          "name": "COURTENAY RIVER AT 5TH AVENUE BRIDGE",
+          "jurisdiction": "BC",
+          "status": "Active"
+        }
+      },
+      {
+        "stationNumber": "08JB013",
+        "hydat": {
+          "name": "NORTH BEACH CREEK ABOVE ALLIN CREEK",
+          "jurisdiction": "BC",
+          "status": "D"
+        },
+        "api": {
+          "name": "NORTH BEACH CREEK ABOVE ALLIN CREEK",
+          "jurisdiction": "BC",
+          "status": "Active"
+        }
+      },
+      {
+        "stationNumber": "08KH030",
+        "hydat": {
+          "name": "PENFOLD CREEK NEAR THE MOUTH",
+          "jurisdiction": "BC",
+          "status": "D"
+        },
+        "api": {
+          "name": "PENFOLD CREEK NEAR THE MOUTH",
+          "jurisdiction": "BC",
+          "status": "Active"
+        }
+      },
+      {
+        "stationNumber": "08MC049",
+        "hydat": {
+          "name": "BORLAND CREEK ABOVE VALLEY CREEK",
+          "jurisdiction": "BC",
+          "status": "D"
+        },
+        "api": {
+          "name": "BORLAND CREEK ABOVE VALLEY CREEK",
+          "jurisdiction": "BC",
+          "status": "Active"
+        }
+      },
+      {
+        "stationNumber": "08MH044",
+        "hydat": {
+          "name": "FRASER RIVER AT ALBION",
+          "jurisdiction": "BC",
+          "status": "A"
+        },
+        "api": {
+          "name": "FRASER RIVER AT WHONOCK",
+          "jurisdiction": "BC",
+          "status": "Active"
+        }
+      },
+      {
+        "stationNumber": "08NB016",
+        "hydat": {
+          "name": "SPLIT CREEK AT THE MOUTH",
+          "jurisdiction": "BC",
+          "status": "D"
+        },
+        "api": {
+          "name": "SPLIT CREEK AT THE MOUTH",
+          "jurisdiction": "BC",
+          "status": "Active"
+        }
+      },
+      {
+        "stationNumber": "08NE008",
+        "hydat": {
+          "name": "BEATON CREEK NEAR BEATON",
+          "jurisdiction": "BC",
+          "status": "D"
+        },
+        "api": {
+          "name": "BEATON CREEK NEAR BEATON",
+          "jurisdiction": "BC",
+          "status": "Active"
+        }
+      },
+      {
+        "stationNumber": "08NH016",
+        "hydat": {
+          "name": "DUCK CREEK NEAR WYNNDEL",
+          "jurisdiction": "BC",
+          "status": "D"
+        },
+        "api": {
+          "name": "DUCK CREEK NEAR WYNNDEL",
+          "jurisdiction": "BC",
+          "status": "Active"
+        }
+      },
+      {
+        "stationNumber": "08NH138",
+        "hydat": {
+          "name": "HUMPHRIES CREEK NEAR TROUT LAKE",
+          "jurisdiction": "BC",
+          "status": "D"
+        },
+        "api": {
+          "name": "HUMPHRIES CREEK NEAR TROUT LAKE",
+          "jurisdiction": "BC",
+          "status": "Active"
+        }
+      },
+      {
+        "stationNumber": "08NN028",
+        "hydat": {
+          "name": "LOST HORSE CREEK NEAR CHRISTIAN VALLEY",
+          "jurisdiction": "BC",
+          "status": "D"
+        },
+        "api": {
+          "name": "LOST HORSE CREEK NEAR CHRISTIAN VALLEY",
+          "jurisdiction": "BC",
+          "status": "Active"
+        }
+      },
+      {
+        "stationNumber": "08NP003",
+        "hydat": {
+          "name": "HOWELL CREEK ABOVE CABIN CREEK",
+          "jurisdiction": "BC",
+          "status": "D"
+        },
+        "api": {
+          "name": "HOWELL CREEK ABOVE CABIN CREEK",
+          "jurisdiction": "BC",
+          "status": "Active"
+        }
+      },
+      {
+        "stationNumber": "08OA003",
+        "hydat": {
+          "name": "PREMIER CREEK NEAR DAAJING GIIDS",
+          "jurisdiction": "BC",
+          "status": "D"
+        },
+        "api": {
+          "name": "PREMIER CREEK NEAR DAAJING GIIDS",
+          "jurisdiction": "BC",
+          "status": "Active"
+        }
+      },
+      {
+        "stationNumber": "09FB001",
+        "hydat": {
+          "name": "PORCUPINE RIVER BELOW BELL RIVER",
+          "jurisdiction": "YT",
+          "status": "A"
+        },
+        "api": {
+          "name": "PORCUPINE RIVER BELOW BELL RIVER",
+          "jurisdiction": "YT",
+          "status": "Discontinued"
+        }
+      }
+    ]
+  },
+  "seriesCountUnit": "Stored SQLite rows. Daily flow and level table rows contain daily values for a month."
+}

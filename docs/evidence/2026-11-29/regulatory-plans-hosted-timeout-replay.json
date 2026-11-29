@@ -1,0 +1,400 @@
+{
+  "pipeline": "REG-06",
+  "verifiedAt": "2026-11-29T02:28:19.371415+00:00",
+  "scope": "Pinned same issuer workspace after enabling the existing capped curl fallback for read timeouts.",
+  "provider": {
+    "status": "complete",
+    "trigger": {
+      "source": "api"
+    },
+    "start": "2026-11-29T02:05:58.299Z",
+    "end": "2026-11-29T02:22:36.160Z",
+    "versionId": "8725d26e-3aea-40c6-b279-728ff6f45547"
+  },
+  "deployment": {
+    "workerVersionId": "ad08add2-1050-4ba7-87c3-1f47014d4828",
+    "containerSha256": "6e01991d0d201c7faf4c1165ec0871746f3af6dcb62fc904cc22d127308f6eda"
+  },
+  "receipt": {
+    "instanceId": "institution-coverage-1795917955017",
+    "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795917955017.json",
+    "status": "replay",
+    "mode": "replay",
+    "inputState": {
+      "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+      "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+      "bytes": 33047
+    },
+    "state": {
+      "key": "weekly/institution-coverage/manifests/e8b6af752f594ecfbd4558e0cda6c3b33ff0dbf1eac80866387fcbbc996c1d84.json",
+      "sha256": "e8b6af752f594ecfbd4558e0cda6c3b33ff0dbf1eac80866387fcbbc996c1d84",
+      "bytes": 33047
+    },
+    "report": {
+      "key": "weekly/institution-coverage/reports/0278c56381d54de644d81c16ac096d223a5d67fc483205c08bb6f24956ddca3f.json",
+      "sha256": "0278c56381d54de644d81c16ac096d223a5d67fc483205c08bb6f24956ddca3f",
+      "bytes": 2766142
+    }
+  },
+  "receiptSha256": "70985b4f5e9bf63a4bd84150577b623fa2fccb37d0856d4a13c27d0aa5b0af87",
+  "producerExitCodes": [
+    2,
+    0
+  ],
+  "producerStatus": "partial",
+  "independentRestore": {
+    "chunksVerified": 159,
+    "archiveSha256": "cfc18246488c0de773dbb465a89ad960718a221e8ca73155ac3b8c969c89ccc6",
+    "replay": {
+      "attempts": 70,
+      "complete": true,
+      "planEditions": 37,
+      "relatedInitiatives": 79,
+      "runId": "20261129T020724482305Z-1255d0802d15",
+      "sourceSha256": "9546e21b1bda0da8b3dfa376fb600bf43f12e90eeb19428a1b771cc474eee2dc",
+      "verifiedArchives": 37
+    },
+    "generationSha256": "0c3456438dd289aab44015e3ff75eed31342461cf8362f9aa430bc0b2a7a6708"
+  },
+  "replayNetworkRequests": 0,
+  "previousTargetedReceipt": "weekly/institution-coverage/runs/institution-coverage-1795914228692.json",
+  "targetIdentityComparison": {
+    "sameTargets": 70,
+    "sameFailedTargets": 33,
+    "unchangedSuccessfulBodyHashes": 36,
+    "changedSuccessfulBodies": [
+      {
+        "language": "en",
+        "url": "https://www.veterans.gc.ca/en/about-vac/what-we-do/accessibility-veterans-affairs-canada/forward-regulatory-plan",
+        "previousSha256": "e3de1a377790bd144d21e3c6f917a14cd81e38754a307491b60574beaf5aa72c",
+        "currentSha256": "b00fcec4c39ac4959900564d6c43cb037064c1cddb2330e02f3e4eafa7954ddf"
+      }
+    ]
+  },
+  "failureCounts": {
+    "curl: (92)": 27,
+    "curl: (28)": 6
+  },
+  "targetsByLanguage": {
+    "en": {
+      "discovered": 36,
+      "verified": 20,
+      "namedInitiatives": 40
+    },
+    "fr": {
+      "discovered": 34,
+      "verified": 17,
+      "namedInitiatives": 39
+    }
+  },
+  "failures": [
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/acts-regulations/forward-regulatory-plan.html",
+      "issuerLabel": "Canada Revenue Agency",
+      "editionId": "aa549d7b9473b76084110907938f643727ceead412270873fb30401a4210ec8c",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/canadian-heritage/corporate/transparency/laws-regulations/forward-regulatory-plan.html",
+      "issuerLabel": "Canadian Heritage",
+      "editionId": "5ddbc36fc716e929f26cdab20fdb1f63c624e831820747ff8315ee83c5ad3498",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/farm-products-council/services/acts-and-regulations/forward-regulatory-plan-farm-products-council-of-canada.html",
+      "issuerLabel": "Farm Products Council of Canada",
+      "editionId": "18428772dfa631653f35469937d695d6b52a6c2331a6cc4834dbf5bcb8509f49",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/department-finance/corporate/laws-regulations/forward-regulatory-plan.html",
+      "issuerLabel": "Finance Canada",
+      "editionId": "80c30b0485347937c1f95a69e873ef53e764af49b1a6f079a88c94739cab496a",
+      "detail": "curl: (28) Operation timed out after 30002 milliseconds with 0 bytes received"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/health-canada/corporate/about-health-canada/legislation-guidelines/acts-regulations/forward-regulatory-plan.html",
+      "issuerLabel": "Health Canada",
+      "editionId": "2c114822208fe5f1a584e568cb0d15bb811f2f5e302987adf77dc550b009b487",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/acts-regulations/forward-regulatory-plan.html",
+      "issuerLabel": "Immigration, Refugees and Citizenship Canada",
+      "editionId": "74ef3faf275ed8a16b1beefad6de8e624c8963540dc17c7b663ea8659ce533db",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/impact-assessment-agency/corporate/acts-regulations/forward-regulatory-plan.html",
+      "issuerLabel": "Impact Assessment Agency of Canada",
+      "editionId": "f439a8c5d3675fde1c84b6548c77b1695da83500a336e0be81d0c23668ed3a4e",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/impact-assessment-agency/corporate/acts-regulations.html",
+      "issuerLabel": "Impact Assessment Agency of Canada",
+      "editionId": "7949023e81a6932367475a30f3721d3829957b9ed09c2187f14a36858c898688",
+      "detail": "curl: (28) Operation timed out after 30002 milliseconds with 0 bytes received"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/department-national-defence/corporate/policies-standards/acts-regulations/forward-regulatory-plan.html",
+      "issuerLabel": "National Defence",
+      "editionId": "2a82d8bc5da095d73c3814da6f20f13ea63e9404fb45675ce8685a5283752603",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/patented-medicine-prices-review/services/legislation/forward-regulatory-plan.html",
+      "issuerLabel": "Patented Medicines Prices Review Board",
+      "editionId": "fc50fcafa85c32e6d5c74b653dc956d86f0c10e7eb413e1247cfb1bdb9546036",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/employment-social-development/programs/laws-regulations/labour/forward-regulatory-plan.html",
+      "issuerLabel": "Labour Program",
+      "editionId": "375e1dad2c81d4e634d573a0f62b1662a570272aab250dab5f09e90748d3d2ec",
+      "detail": "curl: (28) Operation timed out after 30002 milliseconds with 0 bytes received"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/public-health/corporate/mandate/about-agency/acts-regulations/forward-regulatory-plan.html",
+      "issuerLabel": "Public Health Agency of Canada",
+      "editionId": "29b08c41c068562eb15cf71a87e87f8c494e02c4a4aacf09a9c829f9c6a9dbe3",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/public-service-commission/services/acts-regulations/forward-regulatory-plan.html",
+      "issuerLabel": "Public Service Commission of Canada",
+      "editionId": "f9529cd7b813330cd50b840f9660d4094cf1dc64a54dc1cebec00d860a42b795",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/public-services-procurement/corporate/acts-regulations/forward-regulatory-plan.html",
+      "issuerLabel": "Public Services and Procurement Canada",
+      "editionId": "704eeca4beadb0209e89f6b47fc9ccaa68993ffa6b896acacf9dfe9c61236614",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/rcmp-external-review-committee/corporate/transparency/forward-regulatory-plan.html",
+      "issuerLabel": "Royal Canadian Mounted Police External Review Committee",
+      "editionId": "eca3e08b56c202b88449ce0e380bd2760c71742392e91e5876f8a5e61363246c",
+      "detail": "curl: (28) Operation timed out after 30002 milliseconds with 0 bytes received"
+    },
+    {
+      "language": "en",
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan.html",
+      "issuerLabel": "Treasury Board of Canada Secretariat",
+      "editionId": "eed5204a15a6880bb5db82332c7165f912c45751724006dcbcb49c6245ea18e6",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/agence-revenu/programmes/a-propos-agence-revenu-canada-arc/lois-reglements/plan-prospectif-reglementation.html",
+      "issuerLabel": "Agence du revenu du Canada",
+      "editionId": "ff0e2936c9d3b154416444fff37c4d90e128b4b1e7814ba8e6ae4f0310ba6281",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/sante-publique/organisation/mandat/a-propos-agence/lois-reglements/plan-prospectif-reglementation.html",
+      "issuerLabel": "Agence de la santé publique du Canada",
+      "editionId": "4548363cf2e52d7ead3b3a1044364ce79311032a07a92bc21d61961306c34c17",
+      "detail": "curl: (28) Operation timed out after 30001 milliseconds with 0 bytes received"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/agence-evaluation-impact/organisation/lois-reglements.html",
+      "issuerLabel": "Agence d’évaluation d’impact du Canada",
+      "editionId": "89873a58857f65292d4ce12c453fab0006a2a1eb4ef9910f295c1eb9c97693df",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/agence-evaluation-impact/organisation/lois-reglements/plan-prospectif-reglementation.html",
+      "issuerLabel": "Agence d’évaluation d’impact du Canada",
+      "editionId": "24756dcc41dec13816245c98437afb434fe749a6aee62862a5318be74f3d6e9a",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/comite-externe-examen-grc/organisation/transparence/plan-prospectif-reglementation.html",
+      "issuerLabel": "Comité externe d’examen de la GRC",
+      "editionId": "db410ffac5e3c78fb87f7e92529718e564f54b072c4063f7518c68e046fd6bd9",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/commission-fonction-publique/services/loi-reglements/initiatives-reglementaires-plan-prospectif-reglementation.html",
+      "issuerLabel": "Commission de la fonction publique du Canada",
+      "editionId": "aee4bb9cd70fbd446d59c3f7d76e4214f4f550a3b664d191f43153b8a7a5f1cb",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/conseil-produits-agricoles/services/lois-et-reglements/plan-prospectif-de-la-reglementation-conseil-des-produits-agricoles-du-canada.html",
+      "issuerLabel": "Conseil des produits agricoles du Canada",
+      "editionId": "6bc661b4fe7233610bf7b66f848c21bc5804717c04a3654bd58bff7384f55efc",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/ministere-defense-nationale/organisation/politiques-normes/lois-reglements/plan-prospectif-reglementation.html",
+      "issuerLabel": "Défense nationale",
+      "editionId": "0a45047e581c1978d580a0affaf7894ffc25e1dba97dd950968a859fa70e3c72",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/examen-prix-medicaments-brevetes/services/legislation/plan-prospectif-reglementation.html",
+      "issuerLabel": "Conseil d’examen du prix des médicaments brevetés Canada",
+      "editionId": "59433a90940cf96ba8b11bafe36f9f52d95847b1057700e693db8c2c2c1a59f3",
+      "detail": "curl: (28) Operation timed out after 30002 milliseconds with 0 bytes received"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/environnement-changement-climatique/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html",
+      "issuerLabel": "Environnement et Changement climatique Canada",
+      "editionId": "ef7c27f54961bbc1137f9ba33af57d840bbe6dde4bc2e34340f9222655c33f57",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/ministere-finances/organisation/lois-reglements/plan-prospectif-reglementation.html",
+      "issuerLabel": "Finances Canada",
+      "editionId": "fc2675d452a6f6f6633cfc6f20ed4a01086d575117b41b9c6db35851da48809e",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/mandat/lois-reglements/plan-prospectif-reglementation.html",
+      "issuerLabel": "Immigration, Réfugiés et Citoyenneté Canada",
+      "editionId": "bf3b3a998c63894007f373847b80cb8320e048752046149e34744f6d2ebec0d7",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/patrimoine-canadien/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html",
+      "issuerLabel": "Patrimoine canadien",
+      "editionId": "8742e52be6ed5b525c12fb22675cbcf2e8ef50d2645dbf7c39fb6d3fb4192be7",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/emploi-developpement-social/programmes/lois-reglements/travail/prospectif-reglementation.html",
+      "issuerLabel": "Programme du travail",
+      "editionId": "aaae69cbd77d26b8119416550f1d4f859105e489fdf601056c7780a64a8d5e89",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/sante-canada/organisation/a-propos-sante-canada/legislation-lignes-directrices/lois-reglements/plan-prospectif-reglementation.html",
+      "issuerLabel": "Santé Canada",
+      "editionId": "76a38768048021616601720d60bea0f184088993c1531d6101a119798f8c45b9",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html",
+      "issuerLabel": "Secrétariat du Conseil du Trésor du Canada",
+      "editionId": "06f974cd5fb6df694aaa8210ddd97b831a7becf7be6291da3f71b83ad309cd81",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "url": "https://www.canada.ca/fr/services-publics-approvisionnement/organisation/lois-reglements/plan-prospectif-reglementation.html",
+      "issuerLabel": "Services publics et Approvisionnement Canada",
+      "editionId": "fe99c633de4db1e1b687f3822b6f8882372dd25c81f370ea398eab5be44977c1",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    }
+  ],
+  "lastVerifiedFullyAcquiredSource": {
+    "instanceId": "institution-coverage-1795755810228",
+    "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795755810228.json",
+    "report": {
+      "key": "weekly/institution-coverage/reports/55d255509a28c713bd7f4f15ff75810dfaccad8bb33397e18ac4c9fd6527d8cb.json",
+      "sha256": "55d255509a28c713bd7f4f15ff75810dfaccad8bb33397e18ac4c9fd6527d8cb",
+      "bytes": 2764161
+    },
+    "state": {
+      "key": "weekly/institution-coverage/manifests/f7989f9e0a190cf29c810616b795278cd6577c4d3c718f1ad491df3ce48c7e7f.json",
+      "sha256": "f7989f9e0a190cf29c810616b795278cd6577c4d3c718f1ad491df3ce48c7e7f",
+      "bytes": 28988
+    },
+    "archiveChunksVerified": 139
+  },
+  "lastVerifiedFullyAcquiredSourceEditionCounts": {
+    "en": 36,
+    "fr": 34,
+    "namedInitiatives": 95
+  },
+  "standingAttempt": {
+    "instanceId": "institution-coverage-1795881638000",
+    "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+    "status": "degraded"
+  },
+  "standingCompletePointer": {
+    "status": 404,
+    "key": "weekly/institution-coverage/latest-complete.json"
+  },
+  "nextNativeOccurrence": {
+    "expectedAtUtc": "2026-12-05T16:00:00Z",
+    "instanceId": "institution-coverage-1796486400000"
+  },
+  "nextAction": "Compare endpoint transport for the 33 exact links using a supported publisher route. The same failure set occurred in the staging and local intake operators. Two independent simple fetch controls returned HTTP 200. Carry the last fully acquired producer archive and check the December 5 native occurrence.",
+  "olderLocalControl": {
+    "observedAt": "2026-11-25T10:02:04+00:00",
+    "localManifest": "data/corpus/federal-regulatory-plans/dist/generations/20261125T100151538201Z-3f360931ba7e.json",
+    "reproduce": "python3 -B scripts/federal-regulatory-plans.py replay 20261125T100151538201Z-3f360931ba7e --root data/corpus/federal-regulatory-plans",
+    "verifiedArchives": 70,
+    "exactStagingTargetUrlsAlsoPresent": 70,
+    "exactStagingFailedTargetUrlsWithOlderOriginals": 33,
+    "scope": "Historical complete control for the exact endpoint and language pairs. Current observation remains a separate check."
+  },
+  "freshLocalControl": {
+    "sourceObservedAt": "2026-11-29T02:34:58+00:00",
+    "verifiedAt": "2026-11-29T02:37:35.641946+00:00",
+    "runId": "20261129T022548844871Z-28169d600fe1",
+    "status": "partial",
+    "manifestSha256": "492a05d2252a527f5580a8e3c5448ace9389c2cc393e315b8cdd9d8732adcede",
+    "matchesStagingFailedUrls": 33,
+    "allTargets": 70,
+    "byLanguage": {
+      "en": {
+        "verified": 20,
+        "failed": 16
+      },
+      "fr": {
+        "verified": 17,
+        "failed": 17
+      }
+    },
+    "errors": {
+      "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)": 33
+    },
+    "workspaceSha256": "27e1c2fa7b6d396e0fbb60916f0c1cc98a3290d7105c96d7304e5ee05cf4772c",
+    "restoredChunks": 1,
+    "replay": {
+      "attempts": 70,
+      "complete": true,
+      "planEditions": 37,
+      "relatedInitiatives": 79,
+      "runId": "20261129T022548844871Z-28169d600fe1",
+      "sourceSha256": "b4ee3cddb0d3f84619686721ab435900139529ef42f41293a098c5924af89cc5",
+      "verifiedArchives": 37
+    },
+    "sourceCatalogue": "a separate November 25 issuer snapshot with the same 70 exact target URLs and languages"
+  }
+}

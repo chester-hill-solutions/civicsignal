@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import { GazetteMetadataSchema } from '../corpora/gazette';
 import { GazetteExtraRecordSchema } from '../corpora/gazette-extra';
+import { GazetteCorrectionSchema } from '../corpora/gazette-correction';
+import { GazetteSupplementIssueSchema, GazetteSupplementRecordSchema } from '../corpora/gazette-supplement';
 import { GazettePartThreeCitationIdentity, GazettePartThreeCitationQuery, GazettePartThreeEdition, GazettePartThreeIssue } from '../corpora/gazette-part-three';
 
-export const GAZETTE_PATHS = { search: '/api/gazette', partThree: '/api/gazette/part-iii' } as const;
+export const GAZETTE_PATHS = { search: '/api/gazette', partThree: '/api/gazette/part-iii', corrections: '/api/gazette/corrections' } as const;
 export const GAZETTE_OPENAPI_PATH = '/api/gazette/openapi.json';
 
 const date = z.iso.date();
@@ -18,7 +20,7 @@ export const GazetteSearchSchema = z.strictObject({
   topic: z.string().trim().min(1).max(300).describe('Words or phrase matched against Gazette metadata.'),
   part: z.enum(['I', 'II']).optional().describe('Gazette part; omit to search both parts.'),
   language: z.enum(['en', 'fr']).describe('Language of the published edition.'),
-  editionType: z.enum(['regular', 'extra']).optional().describe('Edition class. Omit to search regular editions.'),
+  editionType: z.enum(['regular', 'extra', 'supplement']).optional().describe('Edition class. Omit to search regular editions.'),
   since: date.optional().describe('First publication date to include.'),
   until: date.optional().describe('Last publication date to include.'),
   limit: z.number().int().min(1).max(100).default(20).describe('Maximum number of records.'),
@@ -86,8 +88,31 @@ export const GazetteLookupResponseSchema = z.strictObject({
   item: GazetteRecordSchema,
   coverage: GazetteCoverageSchema,
 });
-export const GazetteAnySearchResponseSchema = z.union([GazetteSearchResponseSchema, GazetteExtraSearchResponseSchema]);
-export const GazetteAnyLookupResponseSchema = z.union([GazetteLookupResponseSchema, GazetteExtraLookupResponseSchema]);
+export const GazetteSupplementRecordResponseSchema = GazetteSupplementRecordSchema.extend({
+  source: z.string().min(1), redistribution: z.literal('metadata-only'), attribution: z.string().min(1),
+});
+export const GazetteSupplementCoverageSchema = z.strictObject({
+  part: z.literal('II'), editionType: z.literal('supplement'), language: z.enum(['en', 'fr']), available: z.literal(true),
+  issues: z.array(GazetteSupplementIssueSchema.omit({ language: true, part: true }).extend({ recordCount: z.number().int().positive() })).min(1),
+});
+export const GazetteSupplementSearchResponseSchema = z.strictObject({
+  items: z.array(GazetteSupplementRecordResponseSchema).max(100), count: z.number().int().min(0).max(100),
+  coverage: z.tuple([GazetteSupplementCoverageSchema]),
+});
+export const GazetteSupplementLookupResponseSchema = z.strictObject({
+  item: GazetteSupplementRecordResponseSchema, coverage: GazetteSupplementCoverageSchema,
+});
+export const GazetteAnySearchResponseSchema = z.union([GazetteSearchResponseSchema, GazetteExtraSearchResponseSchema, GazetteSupplementSearchResponseSchema]);
+export const GazetteAnyLookupResponseSchema = z.union([GazetteLookupResponseSchema, GazetteExtraLookupResponseSchema, GazetteSupplementLookupResponseSchema]);
+export const GazetteCorrectionRequestSchema = z.strictObject({
+  registrationNumber: z.string().trim().max(24).regex(/^(?:SOR|DORS)\/\d{4}-[1-9]\d*$/iu)
+    .describe('The published SOR or DORS registration number.'),
+});
+export const GazetteCorrectionResponseSchema = z.strictObject({
+  registrationNumber: GazetteCorrectionSchema.shape.registrationNumber,
+  items: z.array(GazetteCorrectionSchema).min(1), scope: z.literal('verified-corrections'),
+  source: z.string().min(1), redistribution: z.literal('metadata-only'), attribution: z.string().min(1),
+});
 
 export const GAZETTE_ERROR_CODES = {
   400: ['INVALID_ARGUMENT'],

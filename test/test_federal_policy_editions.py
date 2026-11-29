@@ -100,6 +100,17 @@ class FederalPolicyEditionTests(unittest.TestCase):
         self.assertFalse(policies.edition_identity(row, [{**passage, "text": "See " + passage["text"]}])["verified"])
         self.assertFalse(policies.edition_identity({**row, "language": "fr"}, [passage])["verified"])
 
+    def test_former_catalogue_title_requires_an_exact_opening_passage(self):
+        row = {"catalogueTitle": "Directive sur les examens", "language": "fr",
+               "catalogueLanguages": ["fre"], "multiplePolicyIds": False, "titleCheck": "review",
+               "catalogueFormerTitles": [{"title": "Directive sur les évaluations",
+                                           "label": "Antérieurement publié sous le titre:"}]}
+        passage = {"text": "Directive sur les évaluations", "page": 1}
+        self.assertEqual(policies.edition_identity(row, [passage])["method"], "printed-former-catalogue-title")
+        self.assertFalse(policies.edition_identity(row, [{**passage, "page": 4}])["verified"])
+        self.assertFalse(policies.edition_identity(row, [{**passage, "text": "Voir " + passage["text"]}])["verified"])
+        self.assertFalse(policies.edition_identity({**row, "multiplePolicyIds": True}, [passage])["verified"])
+
     def test_layout_verification_accepts_only_the_complete_first_line_on_a_page(self):
         row = {"language": "en", "catalogueLanguages": ["eng"], "multiplePolicyIds": False, "catalogueTitle": "Internal Services Guideline"}
         doc = {"object": "test", "bodySha256": "a"*64, "bodyBytes": 10}

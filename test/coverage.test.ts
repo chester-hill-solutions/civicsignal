@@ -82,7 +82,8 @@ describe('machine-readable discovery', () => {
     expect(capabilities.coverage.map((entry) => entry.corpusId)).toEqual(['statutes-canada']);
     expect(capabilities.coverage[0]).toMatchObject({ rowCount: 2, revision: 'revision-1', lastRunAt: '2026-10-22T00:00:00Z' });
     expect(capabilities.unavailableCoverage.map((entry) => entry.corpusId)).toEqual(expect.arrayContaining(['statutes-ontario', 'news-canada', 'hansard-federal', 'bills-canada']));
-    expect(capabilities.mcp.tools.map((tool) => tool.name).sort()).toEqual(['brief_topic', 'cite_provision', 'statute_changes', 'statute_lookup']);
+    expect(capabilities.mcp.tools.map((tool) => tool.name).sort())
+      .toEqual(['brief_topic', 'cite_provision', 'list_publication_pipelines', 'statute_changes', 'statute_lookup']);
     expect(capabilities.endpoints.map((endpoint) => endpoint.path)).not.toContain('/api/news');
     expect(capabilities.auth.oauth).toContain('not exposed');
     expect(capabilities.auth.browserKeys).toContain('not accepted');

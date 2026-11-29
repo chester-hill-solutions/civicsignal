@@ -1,0 +1,122 @@
+{
+  "collection": "cib-investment-disclosures",
+  "manifestSha256": "e0883fda25bf31c63867b3204d938471026a14ab1e86e9181eb15be1d89566e8",
+  "coverage": {
+    "complete": true,
+    "scope": "CIB 2025–26 annual closes, Q2 2026–27 summary and public project map",
+    "financialClosesByLanguage": {
+      "en": 17,
+      "fr": 17
+    },
+    "pairedFinancialCloses": 17,
+    "projectProfilesByLanguage": {
+      "en": 120,
+      "fr": 120
+    },
+    "pairedProjectProfiles": 120
+  },
+  "sourcesVerified": 11,
+  "pipelineId": "FIN-19",
+  "observedAt": "2026-11-29T04:53:03.571724+00:00",
+  "verifiedAt": "2026-11-29T04:53:48.310314+00:00",
+  "environment": "live public publisher acquisition and copy-based independent local archive restore",
+  "archive": "data/corpus/cib-investment-disclosures/2026-11-29/latest.json",
+  "normalOperatorVerified": true,
+  "repeatReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "lastVerifiedHostedPublication": null,
+  "lastGoodControl": {
+    "changedSource": "https://cib-bic.ca/admin/actions/graphql/api#siteId=2",
+    "observedError": "The official bilingual project directories disagree on project IDs",
+    "priorManifestSha256": "e0883fda25bf31c63867b3204d938471026a14ab1e86e9181eb15be1d89566e8",
+    "preservedAndReplayed": true
+  },
+  "originals": [
+    {
+      "url": "https://cib-bic.ca/dist/scripts/main.js?id=79217103f97e6f19b39c1201fbf7cb35",
+      "sha256": "aaffaaded375205cafa4f5475c17894511adaba9636459c5229742d6f50cfd1b",
+      "bytes": 225546
+    },
+    {
+      "url": "https://cib-bic.ca/en/corporate-reporting-and-financial-results/",
+      "sha256": "2fc1794977ce1d348a355eca6dce275e09b002283e9d0a8e5219272db91a501e",
+      "bytes": 93793
+    },
+    {
+      "url": "https://cib-bic.ca/en/investments/",
+      "sha256": "185866a7ee4c3c23be77c57fae13e981f77ad8166b2393fbb9e64adb7eccb2b5",
+      "bytes": 51310
+    },
+    {
+      "url": "https://cdn.cib-bic.ca/files/documents/reports/en/2026-06-AR-25-26_EN_Final.pdf",
+      "sha256": "106d56212b30fdb7d35c7cc6822c8da23c764344fb1b2e605d5be5369f68e755",
+      "bytes": 8565655
+    },
+    {
+      "url": "https://cdn.cib-bic.ca/files/documents/reports/en/Q2-F2026-27-QuarterlyFinancialReport_EN.pdf",
+      "sha256": "f88e493f3b3653bbe6185b52a7c335d84a9203d5c58e7e71dd2640039a1f65af",
+      "bytes": 2297004
+    },
+    {
+      "url": "https://cib-bic.ca/admin/actions/graphql/api#siteId=1",
+      "sha256": "04f7e68472873e104bf7320de1cbfc3dc830d4c2f2bd31b93e740d6ae06d1029",
+      "bytes": 56609
+    },
+    {
+      "url": "https://cib-bic.ca/fr/rapports-dentreprise-et-resultats-financiers/",
+      "sha256": "3e221354855dd52debb23353f2ecfc1bcfa27faa9dd2c18603e2814d4c6c3be3",
+      "bytes": 96552
+    },
+    {
+      "url": "https://cib-bic.ca/fr/investissements/",
+      "sha256": "6f34b2034088fcb4d676e0d146ea35dd543d530415ec3aa058ca594ed28a40d8",
+      "bytes": 52612
+    },
+    {
+      "url": "https://cdn.cib-bic.ca/files/documents/reports/fr/2026-06-AR-25-26_FR-Final.pdf",
+      "sha256": "463b07d5c8acaed0c6c0342cbb0c5fa2b2da400e0cebcb311b1bf2a87398c751",
+      "bytes": 6942921
+    },
+    {
+      "url": "https://cdn.cib-bic.ca/files/documents/reports/fr/Q2-F2026-27-QuarterlyFinancialReport_FR.pdf",
+      "sha256": "0bab5a84b95fcdd2d62801e68198fee722e6f83c0af2c683ec0d0ae7192806b7",
+      "bytes": 2696998
+    },
+    {
+      "url": "https://cib-bic.ca/admin/actions/graphql/api#siteId=2",
+      "sha256": "04c68f23ebbfe5d2d23de921bbad44653e9aad4a9aac498f5c22c81bf249a179",
+      "bytes": 60984
+    }
+  ],
+  "annualTotals": {
+    "newCommitmentsCad": 2722286863,
+    "priorYearRevisionsCad": 296356971,
+    "totalCommitmentsCad": 3018643834
+  },
+  "quarterlyMetrics": {
+    "halfYearFinancialClosesCadRounded": 1400000000,
+    "lifeToDateCommitmentsCadRounded": 19800000000,
+    "committedProjects": 116,
+    "underConstruction": 83,
+    "completedProjects": 21,
+    "approvedProjectCapitalCadRounded": 58000000000
+  },
+  "archiveNamespaces": {
+    "financialCloses": "printed annual table and exact CAD commitments",
+    "mapProfiles": "official project IDs and published profile strings",
+    "quarterlyMetrics": "unaudited report aggregates rounded by publisher"
+  },
+  "projectListRequests": {
+    "en": {
+      "url": "https://cib-bic.ca/admin/actions/graphql/api",
+      "method": "POST",
+      "query": "{entries(section:\"projects\", orderBy:\"homepageOrder asc\", showOnHomepage:null, showOnPartnershipMap:true, siteId:1){id title url ... on project_Entry {commitment launch location sector{id title} provinces{id title} participationCategories{id title}}}}"
+    },
+    "fr": {
+      "url": "https://cib-bic.ca/admin/actions/graphql/api",
+      "method": "POST",
+      "query": "{entries(section:\"projects\", orderBy:\"homepageOrder asc\", showOnHomepage:null, showOnPartnershipMap:true, siteId:2){id title url ... on project_Entry {commitment launch location sector{id title} provinces{id title} participationCategories{id title}}}}"
+    }
+  },
+  "remaining": "Trace annual rows to official project IDs where documentary evidence agrees. Reconcile prior-year revisions, older reports and other issuers and instrument classes. Keep commitments, cash disbursements, guarantees, repaid sums and outstanding balances separate. Native cadence and D-08 serving remain open."
+}

@@ -1,0 +1,281 @@
+{
+  "schemaVersion": 1,
+  "pipelineIds": [
+    "PAR-02",
+    "PAR-03"
+  ],
+  "recordedAt": "2026-11-29T12:07:04.807236+00:00",
+  "session": "43-1",
+  "collections": {
+    "house-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-43-1/house-votes/latest.json",
+      "coverage": {
+        "en": {
+          "editions": 26,
+          "earliest": "2019-12-10",
+          "latest": "2020-05-26"
+        },
+        "fr": {
+          "editions": 26,
+          "earliest": "2019-12-10",
+          "latest": "2020-05-26"
+        }
+      },
+      "replay": {
+        "collection": "house-votes",
+        "manifestSha256": "82d9b4820fa0b3e681f312b0465a61750d885e1bf831dd2543cfb4708b978a77",
+        "coverage": {
+          "divisionsByLanguage": {
+            "en": 26,
+            "fr": 26
+          }
+        },
+        "sourcesVerified": 4
+      }
+    },
+    "house-journals": {
+      "archive": "data/corpus/parliament-intake/20261129-43-1/house-journals/latest.json",
+      "coverage": {
+        "en": {
+          "editions": 60,
+          "earliest": "2019-12-05",
+          "latest": "2020-08-12"
+        },
+        "fr": {
+          "editions": 60,
+          "earliest": "2019-12-05",
+          "latest": "2020-08-12"
+        }
+      },
+      "replay": {
+        "collection": "house-journals",
+        "manifestSha256": "46a84534646d7924170bf3f06a1507cd53e52773c8192ad74772a965e7bf0c3d",
+        "coverage": {
+          "through": "2026-11-29",
+          "editionsByLanguage": {
+            "en": 60,
+            "fr": 60
+          }
+        },
+        "sourcesVerified": 121
+      }
+    },
+    "house-roll-calls": {
+      "archive": "data/corpus/parliament-intake/20261129-43-1/house-roll-calls/latest.json",
+      "coverage": {
+        "en": {
+          "editions": 26,
+          "earliest": "2019-12-10",
+          "latest": "2020-05-26"
+        },
+        "fr": {
+          "editions": 26,
+          "earliest": "2019-12-10",
+          "latest": "2020-05-26"
+        }
+      },
+      "replay": {
+        "collection": "house-roll-calls",
+        "manifestSha256": "f60d743ab483e0ac15e5d552c635a8f94c980fa9397e607ad613614a75714ca4",
+        "coverage": {
+          "complete": true,
+          "divisionsByLanguage": {
+            "en": 26,
+            "fr": 26
+          },
+          "positionRowsByLanguage": {
+            "en": 6252,
+            "fr": 6252
+          }
+        },
+        "sourcesVerified": 52
+      }
+    },
+    "senate-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-43-1/senate-votes/latest.json",
+      "coverage": {
+        "en": {
+          "editions": 5,
+          "earliest": "2020-02-25",
+          "latest": "2020-06-18"
+        },
+        "fr": {
+          "editions": 5,
+          "earliest": "2020-02-25",
+          "latest": "2020-06-18"
+        }
+      },
+      "replay": {
+        "collection": "senate-votes",
+        "manifestSha256": "1ac8b48d29fe85f676e4dd3b33c7ba2a1b591d53089b37c8d832dbb613499369",
+        "sourcesVerified": 2
+      }
+    },
+    "senate-journals": {
+      "archive": "data/corpus/parliament-intake/20261129-43-1/senate-journals/latest.json",
+      "coverage": {
+        "en": {
+          "editions": 29,
+          "earliest": "2019-12-05",
+          "latest": "2020-07-27"
+        },
+        "fr": {
+          "editions": 29,
+          "earliest": "2019-12-05",
+          "latest": "2020-07-27"
+        }
+      },
+      "replay": {
+        "collection": "senate-journals",
+        "manifestSha256": "5f87ed2000d9de537e0b23121718815449d9a09740a69ae2f914341f37ba7d10",
+        "coverage": {
+          "issuesByLanguage": {
+            "en": 29,
+            "fr": 29
+          }
+        },
+        "sourcesVerified": 60
+      }
+    },
+    "senate-roll-calls": {
+      "archive": "data/corpus/parliament-intake/20261129-43-1/senate-roll-calls/latest.json",
+      "coverage": {
+        "en": {
+          "editions": 5,
+          "earliest": "2020-02-25",
+          "latest": "2020-06-18"
+        },
+        "fr": {
+          "editions": 5,
+          "earliest": "2020-02-25",
+          "latest": "2020-06-18"
+        }
+      },
+      "replay": {
+        "collection": "senate-roll-calls",
+        "manifestSha256": "305c1ec6f688afde32dd99e5a52364778283649e316f1faf7de3bd8885bbf1f3",
+        "coverage": {
+          "complete": true,
+          "divisionsByLanguage": {
+            "en": 5,
+            "fr": 5
+          },
+          "positionRowsByLanguage": {
+            "en": 297,
+            "fr": 297
+          }
+        },
+        "sourcesVerified": 10
+      }
+    }
+  },
+  "totalChamberSources": 249,
+  "detachedRestore": {
+    "workspace": "/private/tmp/civicsignal-parliament-43-1-restore.RXc4sb",
+    "networkRequests": 0
+  },
+  "rollCallAcquisition": {
+    "path": "data/corpus/parliament-intake/20261129-43-1/roll-call-acquisition.json",
+    "sha256": "77199c52cf285d2a3c6eb77f0cbc37fef714b843be44b770f4fe3a3373b1bdb6",
+    "bilingualDetailPages": 62
+  },
+  "houseTallyReconciliation": {
+    "path": "data/corpus/parliament-intake/20261129-43-1/house-journal-vote-joins.json",
+    "sha256": "3eba44007edc17273bf0d0fec9892353c75f1e3bb91ebdb92eed68d560d6ac05",
+    "matchedByLanguage": {
+      "en": 26,
+      "fr": 26
+    },
+    "sittingDateDifferences": []
+  },
+  "senateTallyReconciliation": {
+    "path": "data/corpus/parliament-intake/20261129-43-1/senate-journal-citations.json",
+    "sha256": "694264e29aa3386583557409d4016395738f1024c1745b07a0e5dd3b507b6042",
+    "matchedByLanguage": {
+      "en": 5,
+      "fr": 5
+    },
+    "mismatches": 0,
+    "additionalJournalOnlyVotes": 0,
+    "journalCutoff": "2020-07-27"
+  },
+  "billDecisionLinks": {
+    "path": "data/corpus/parliament-intake/20261129-43-1/bill-decision-links.json",
+    "sha256": "f5d38e0b3b8e0fbe7e182178338fb37a0f956900deb6a2f42ea31ae7c714af81",
+    "replayedIdentically": true,
+    "coverage": {
+      "house": {
+        "divisionsByLanguage": {
+          "en": 4,
+          "fr": 4
+        },
+        "inventoryByLanguage": {
+          "en": 26,
+          "fr": 26
+        },
+        "distinctBills": 2
+      },
+      "senate": {
+        "divisionsByLanguage": {
+          "en": 0,
+          "fr": 0
+        },
+        "inventoryByLanguage": {
+          "en": 5,
+          "fr": 5
+        },
+        "distinctBills": 0
+      }
+    },
+    "crossChamberBills": []
+  },
+  "authenticatedLocalPreview": {
+    "database": {
+      "path": "data/corpus/parliament-intake/20261129-43-1/catalogues.sqlite",
+      "sha256": "e2c54864aed07e0516c923c14262a9d22365ffe771fc1fa0f7ea4fcefa8dc3ea"
+    },
+    "check": "test/endpoints.test.ts",
+    "selector": "serves all seven archived parliamentary collections",
+    "runsPassed": 3,
+    "runsFailed": 0,
+    "verifiedSessions": [
+      "43-1",
+      "43-2",
+      "44-1"
+    ],
+    "sessionCollectionCountsPerLanguage": {
+      "bills": 86,
+      "house-votes": 26,
+      "house-journals": 60,
+      "house-roll-calls": 26,
+      "senate-votes": 5,
+      "senate-journals": 29,
+      "senate-roll-calls": 5
+    },
+    "checks": [
+      "workspace authorization",
+      "coverage",
+      "paginated search",
+      "known exact votes and member lookup"
+    ],
+    "unchanged": {
+      "path": "data/corpus/parliament-intake/20261129-43-1/unchanged.jsonl",
+      "sha256": "5e0cea2e81087839b348bfa4dd12b371c4fab93b2fc7c864ba63dcf726b5dccc"
+    },
+    "failingRefresh": {
+      "path": "data/corpus/parliament-intake/20261129-43-1/failed-refresh.json",
+      "sha256": "79f0f02f5ec46f8732581883dddc47aa9adc07fa6ea369d68f486f3a0ba08393",
+      "source": "https://sencanada.ca/fr/dans-la-chambre/votes/details/536888/43-1",
+      "control": "Substituted the English capture for the first French Senate roll call",
+      "observedFailure": "official page language is 'en', expected fr",
+      "manifestBefore": "305c1ec6f688afde32dd99e5a52364778283649e316f1faf7de3bd8885bbf1f3",
+      "manifestAfter": "305c1ec6f688afde32dd99e5a52364778283649e316f1faf7de3bd8885bbf1f3",
+      "lastGoodPreserved": true
+    }
+  },
+  "outstanding": [
+    "Session 42-1 and earlier chamber originals and votes",
+    "43-1 bill details outside the archived LEGISinfo index",
+    "Reviewed historical D-08 hosting and native Cloudflare acquisition"
+  ]
+}

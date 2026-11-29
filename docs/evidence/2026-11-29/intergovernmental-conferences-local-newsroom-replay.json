@@ -1,0 +1,178 @@
+{
+  "pipeline": "GOV-27",
+  "verifiedAt": "2026-11-29T02:31:05.090252+00:00",
+  "sourceObservedAt": "2026-11-29T02:30:31.021814Z",
+  "scope": "Latest official bounded Secretariat newsroom cohort",
+  "sourceIndexes": {
+    "en": "https://scics.ca/en/newsroom/",
+    "fr": "https://scics.ca/fr/salle-de-presse/"
+  },
+  "byLanguage": {
+    "en": {
+      "listing": 12,
+      "conference": 6,
+      "publication": 1
+    },
+    "fr": {
+      "listing": 12,
+      "conference": 6,
+      "publication": 1
+    }
+  },
+  "pairedConferences": [
+    {
+      "reference": "842-208",
+      "en": "https://scics.ca/en/conference/videoconference-of-federal-provincial-and-territorial-deputy-ministers-responsible-for-internal-trade-8/",
+      "fr": "https://scics.ca/fr/conference/videoconference-des-sous-ministres-federale-provinciaux-et-territoriaux-responsables-du-commerce-interieur-3/"
+    },
+    {
+      "reference": "842-203",
+      "en": "https://scics.ca/en/conference/videoconference-of-federal-provincial-and-territorial-deputy-ministers-responsible-for-labour-market-3/",
+      "fr": "https://scics.ca/fr/conference/videoconference-des-sous-ministres-federal-provinciaux-et-territoriaux-responsables-du-marche-du-travail-4/"
+    },
+    {
+      "reference": "842-196",
+      "en": "https://scics.ca/en/conference/videoconference-of-the-deputy-ministers-of-the-canadian-council-of-forest-ministers-3/",
+      "fr": "https://scics.ca/fr/conference/videoconference-des-sous-ministres-du-conseil-canadien-des-ministres-des-forets-3/"
+    },
+    {
+      "reference": "842-205",
+      "en": "https://scics.ca/en/conference/videoconference-of-the-acdme-executive-committee/",
+      "fr": "https://scics.ca/fr/conference/videoconference-du-comite-executif-du-ccsme/"
+    },
+    {
+      "reference": "831-653",
+      "en": "https://scics.ca/en/conference/meeting-of-the-canadian-council-of-tourism-ministers-cctm/",
+      "fr": "https://scics.ca/fr/conference/reunion-du-conseil-canadien-des-ministres-du-tourisme-ccmt/"
+    },
+    {
+      "reference": "831-661",
+      "en": "https://scics.ca/en/conference/videoconference-of-federal-provincial-and-territorial-ministers-responsible-for-red-tape-reduction/",
+      "fr": "https://scics.ca/fr/conference/videoconference-des-ministres-federal-provinciaux-et-territoriaux-responsables-du-fardeau-administratif/"
+    }
+  ],
+  "immutableLocalManifest": "data/corpus/cics-local/20261129/latest.json",
+  "restoredChunks": 1,
+  "workspaceSha256": "2a9871b25febb6fc18493df15a10274e2081ee4c01b36cfb1e2e1f2048399c58",
+  "replay": {
+    "collection": "intergovernmental-conferences",
+    "manifestSha256": "7a06640e4dca4a36f625fd5541ef698b77e950cfde3843f34d0a31ab85d75622",
+    "coverage": {
+      "recentListings": {
+        "en": 12,
+        "fr": 12
+      },
+      "discovery": {
+        "en": "newsroom",
+        "fr": "newsroom"
+      },
+      "conferenceDetails": 12,
+      "pairedConferenceReferences": 6,
+      "publicationOriginals": 2,
+      "detailsPerLanguageLimit": 6,
+      "productsPerConferenceEditionLimit": 4,
+      "complete": true
+    },
+    "sourcesVerified": 16
+  },
+  "unchangedReplayRepeated": true,
+  "replayNetworkRequests": 0,
+  "officialOriginalsVerified": 16,
+  "lastVerifiedHostedSecretariatPublication": {
+    "collection": "intergovernmental-conferences",
+    "scheduledTime": 1795919480209,
+    "instanceId": "publication-intergovernmental-conferences-1795919480209",
+    "receiptKey": "weekly/publication-intergovernmental-conferences/runs/publication-intergovernmental-conferences-1795919480209.json",
+    "status": "complete",
+    "state": {
+      "key": "weekly/publication-intergovernmental-conferences/manifests/a5b2798799b64c177f27246a489a86b6ac519aa9bc29ca3c74ee474c359658d7.json",
+      "sha256": "a5b2798799b64c177f27246a489a86b6ac519aa9bc29ca3c74ee474c359658d7",
+      "bytes": 373
+    }
+  },
+  "previousHostedAttempt": {
+    "instanceId": "publication-intergovernmental-conferences-1795904563674",
+    "status": "degraded",
+    "failureUrl": "https://scics.ca/en/sitemap_index.xml",
+    "httpStatus": 415
+  },
+  "separateLastGoodPmoPublication": "publication-first-ministers-publications-1795904635504",
+  "remaining": [
+    "Recurring Secretariat cadence, a native occurrence and hosted serving",
+    "Conference detail and package history outside the first six per language",
+    "D-08 historical authenticated serving"
+  ],
+  "reproduce": "python3 -B scripts/intergovernmental-conferences.py --verify-archive data/corpus/cics-local/20261129/latest.json",
+  "independentHostedReplay": {
+    "instanceId": "publication-intergovernmental-conferences-1795919480209",
+    "receiptKey": "weekly/publication-intergovernmental-conferences/runs/publication-intergovernmental-conferences-1795919480209.json",
+    "collection": "intergovernmental-conferences",
+    "scheduledTime": 1795919480209,
+    "trigger": "api",
+    "workflowVersion": "e4316f9b-ea0c-4ce1-87fa-157880591e12",
+    "workflowCompletedAt": "2026-11-29T02:31:47.583Z",
+    "status": "complete",
+    "latestAttempt": "publication-intergovernmental-conferences-1795919480209",
+    "lastGood": {
+      "collection": "intergovernmental-conferences",
+      "scheduledTime": 1795919480209,
+      "instanceId": "publication-intergovernmental-conferences-1795919480209",
+      "receiptKey": "weekly/publication-intergovernmental-conferences/runs/publication-intergovernmental-conferences-1795919480209.json",
+      "status": "complete",
+      "state": {
+        "key": "weekly/publication-intergovernmental-conferences/manifests/a5b2798799b64c177f27246a489a86b6ac519aa9bc29ca3c74ee474c359658d7.json",
+        "sha256": "a5b2798799b64c177f27246a489a86b6ac519aa9bc29ca3c74ee474c359658d7",
+        "bytes": 373
+      }
+    },
+    "report": {
+      "key": "weekly/publication-intergovernmental-conferences/reports/0a3e4fd07df9969b135dd4a422a5bc0fd4c93c7b96f62b18ee2abd769e21d4ca.json",
+      "sha256": "0a3e4fd07df9969b135dd4a422a5bc0fd4c93c7b96f62b18ee2abd769e21d4ca",
+      "bytes": 1165
+    },
+    "inputState": {
+      "key": "weekly/publication-intergovernmental-conferences/manifests/6fc74d4efe7325b385cba7e6943da014396fe4a37d6ea2c6586705bbf64846f0.json",
+      "sha256": "6fc74d4efe7325b385cba7e6943da014396fe4a37d6ea2c6586705bbf64846f0",
+      "bytes": 367
+    },
+    "state": {
+      "key": "weekly/publication-intergovernmental-conferences/manifests/a5b2798799b64c177f27246a489a86b6ac519aa9bc29ca3c74ee474c359658d7.json",
+      "sha256": "a5b2798799b64c177f27246a489a86b6ac519aa9bc29ca3c74ee474c359658d7",
+      "bytes": 373
+    },
+    "chunksVerified": 1,
+    "replay": {
+      "observedAt": "2026-11-29T02:31:28.563030Z",
+      "manifestSha256": "6b18af7474517d90b92a0af10b92021f342ad49e001bde0e3408532380fab277",
+      "records": 38,
+      "sources": 16,
+      "verification": {
+        "collection": "intergovernmental-conferences",
+        "manifestSha256": "6b18af7474517d90b92a0af10b92021f342ad49e001bde0e3408532380fab277",
+        "coverage": {
+          "recentListings": {
+            "en": 12,
+            "fr": 12
+          },
+          "discovery": {
+            "en": "newsroom",
+            "fr": "newsroom"
+          },
+          "conferenceDetails": 12,
+          "pairedConferenceReferences": 6,
+          "publicationOriginals": 2,
+          "detailsPerLanguageLimit": 6,
+          "productsPerConferenceEditionLimit": 4,
+          "complete": true
+        },
+        "sourcesVerified": 16
+      }
+    }
+  },
+  "newsroomMeetingWindow": {
+    "earliest": "2026-10-16",
+    "latest": "2026-11-27"
+  },
+  "publisherScope": "The Secretariat newsroom assembles documents for conferences already served. The publisher generally does not post future meetings.",
+  "hostedVerification": "python3 -B scripts/verify-publication-occurrence.py intergovernmental-conferences 1795919480209 --trigger api"
+}

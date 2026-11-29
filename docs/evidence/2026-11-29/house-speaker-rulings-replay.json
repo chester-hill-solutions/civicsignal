@@ -1,0 +1,1119 @@
+{
+  "pipeline": "PAR-18",
+  "sourceObservedAt": "2026-11-29T01:44:51.126523+00:00",
+  "independentReplayAt": "2026-11-29T01:49:05.034424+00:00",
+  "status": "House catalogue and every cited edition verified locally",
+  "localManifest": "data/corpus/house-speaker-rulings/archive/latest.json",
+  "manifestSha256": "016f420ddc23210fb400f5c8446b76a85d254fa4b459811e011b4141a96c27ad",
+  "sourcesVerified": 2,
+  "replayNetworkRequests": 0,
+  "sourceObjects": [
+    {
+      "url": "https://www.ourcommons.ca/speaker/en/rulings",
+      "sha256": "3eaec591ccae2ded61bff5b49c1c237f56c960669d146c41a0c0178ed5696d55",
+      "bytes": 121966
+    },
+    {
+      "url": "https://www.noscommunes.ca/speaker/fr/decisions",
+      "sha256": "54b5d088be2e266b9c303a39161b9811c7dc1f485b05d35470fb7e29f6df204a",
+      "bytes": 155437
+    }
+  ],
+  "houseCoverage": {
+    "complete": true,
+    "scope": "Publisher 45-1 catalogue and cited intervention IDs",
+    "rulingsByLanguage": {
+      "en": 31,
+      "fr": 31
+    },
+    "firstRuling": "2025-06-19",
+    "lastRuling": "2026-11-17"
+  },
+  "controlInterventions": {
+    "observedAt": "2026-11-29T01:45:14.861741+00:00",
+    "checks": [
+      {
+        "language": "en",
+        "publishedRulingDate": "2026-11-17",
+        "publisherPublicationId": "14341603",
+        "interventionId": "Int-13699589",
+        "citationUrl": "https://www.ourcommons.ca/DocumentViewer/en/14341603#Int-13699589",
+        "sitting": 166,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-166/hansard",
+        "sha256": "0c0b9d13373e99fc2feb4b0b89dcf103a36190c6d8fe458bca12b93dc93b3609",
+        "bytes": 1190192,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/0c0b9d13373e99fc2feb4b0b89dcf103a36190c6d8fe458bca12b93dc93b3609.html"
+      },
+      {
+        "language": "en",
+        "publishedRulingDate": "2026-06-17",
+        "publisherPublicationId": "14200934",
+        "interventionId": "Int-13590036",
+        "citationUrl": "https://www.ourcommons.ca/DocumentViewer/en/14200934#Int-13590036",
+        "sitting": 138,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-138/hansard",
+        "sha256": "9713e50ad8a3a3a6c0683ec68b5363fbed690987d4af2471ce6bcee98e9a33f9",
+        "bytes": 1256154,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/9713e50ad8a3a3a6c0683ec68b5363fbed690987d4af2471ce6bcee98e9a33f9.html"
+      },
+      {
+        "language": "fr",
+        "publishedRulingDate": "2026-11-17",
+        "publisherPublicationId": "14341603",
+        "interventionId": "Int-13699589",
+        "citationUrl": "https://www.ourcommons.ca/DocumentViewer/fr/14341603#Int-13699589",
+        "sitting": 166,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-166/debats",
+        "sha256": "0eb7623c59b66460894e8878b9294812b7504deefd4d0aa6546cb9c94959d035",
+        "bytes": 1313452,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/0eb7623c59b66460894e8878b9294812b7504deefd4d0aa6546cb9c94959d035.html"
+      },
+      {
+        "language": "fr",
+        "publishedRulingDate": "2026-06-17",
+        "publisherPublicationId": "14200934",
+        "interventionId": "Int-13590036",
+        "citationUrl": "https://www.ourcommons.ca/DocumentViewer/fr/14200934#Int-13590036",
+        "sitting": 138,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-138/debats",
+        "sha256": "4d54ac99b9617a156d85d0bb3273067ca414d4a689fbd99e7c2ffe825ca64675",
+        "bytes": 1373724,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/4d54ac99b9617a156d85d0bb3273067ca414d4a689fbd99e7c2ffe825ca64675.html"
+      }
+    ]
+  },
+  "senateIndexDiscoveryByLanguage": {
+    "en": {
+      "citationUrl": "https://sencanada.ca/en/speakers/rulings/",
+      "listedHistoricalCompilations": [
+        "https://sencanada.ca/media/mqcndmkt/trb_manual_speakersruling2015-2023_e_final.pdf",
+        "https://sencanada.ca/portal/rulings/Rulings41st-en.pdf",
+        "https://sencanada.ca/portal/rulings/Rulings40th-en.pdf",
+        "https://sencanada.ca/portal/rulings/Rulings39th-en.pdf",
+        "https://sencanada.ca/portal/rulings/Ruling94-05-en.pdf",
+        "https://sencanada.ca/portal/rulings/Ruling84-93-en.pdf"
+      ],
+      "archiveSha256": "d62efaedbe6861b1e52306df67f6164a0e1366645208bd19c9e4a334a75c1f30",
+      "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/senate-rulings-en.html"
+    },
+    "fr": {
+      "citationUrl": "https://sencanada.ca/fr/presidents/decisions/",
+      "listedHistoricalCompilations": [
+        "https://sencanada.ca/media/v4sb55zv/trb-_manual_speakersruling2015-2023_f_final.pdf",
+        "https://sencanada.ca/portal/rulings/Rulings41st-fr.pdf",
+        "https://sencanada.ca/portal/rulings/Rulings40th-fr.pdf",
+        "https://sencanada.ca/portal/rulings/Rulings39th-fr.pdf",
+        "https://sencanada.ca/portal/rulings/Ruling94-05-fr.pdf",
+        "https://sencanada.ca/portal/rulings/Ruling84-93-fr.pdf"
+      ],
+      "archiveSha256": "dd7ea1a3235e679978017ec96513fdc500316712ea7ad2a4590c73beed756076",
+      "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/senate-rulings-fr.html"
+    }
+  },
+  "remaining": [
+    "Acquire the scoped House procedural reference editions and corrections.",
+    "Trace current Senate decisions through the chamber records and confirm each historical compilation original.",
+    "Qualify recurring intake and authenticated citation serving under D-08.",
+    "Verify citations to procedural authorities and precedents separately from the intervention texts."
+  ],
+  "lastVerifiedHostedPublication": null,
+  "reproducibleReplay": "python3 -B scripts/house-speaker-rulings.py --verify-archive data/corpus/house-speaker-rulings/archive/latest.json --citation-control data/corpus/house-speaker-rulings/citation-controls/full-citation-coverage.json",
+  "completeHouseCitationReplay": {
+    "citedEditions": 62,
+    "originalsVerified": 54,
+    "sittingsVerified": 27,
+    "controlsObservedAt": "2026-11-29T01:47:45.302775+00:00",
+    "localSourceLedger": "data/corpus/house-speaker-rulings/citation-controls/full-citation-coverage.json",
+    "sourceLedgerSha256": "ebfc695d048ad2583dd43c5ccf84eb80982ba038d8ef31f75176fac286396505",
+    "sources": [
+      {
+        "language": "en",
+        "publisherPublicationId": "13573516",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13573516",
+        "expectedInterventionIds": [
+          "Int-13105886"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13105886"
+        ],
+        "sitting": 19,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-19/hansard",
+        "sha256": "69025aae24a3053e870b071b95ad6be616109fe81e4a419d28bd7f33c89be519",
+        "bytes": 1292517,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/69025aae24a3053e870b071b95ad6be616109fe81e4a419d28bd7f33c89be519.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "13576163",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13576163",
+        "expectedInterventionIds": [
+          "Int-13108739",
+          "Int-13108736"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13108736",
+          "Int-13108739"
+        ],
+        "sitting": 20,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-20/hansard",
+        "sha256": "c05d5494168e68dfc4961ba42d7c7ba1538703378b3fe916f9da7a90ee68609b",
+        "bytes": 1372850,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/c05d5494168e68dfc4961ba42d7c7ba1538703378b3fe916f9da7a90ee68609b.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "13621822",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13621822",
+        "expectedInterventionIds": [
+          "Int-13147717"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13147717"
+        ],
+        "sitting": 31,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-31/hansard",
+        "sha256": "2670c8421a5c4f55fff31b602fda257b57a3c87d4a5d59f2aa8f2e470d300617",
+        "bytes": 898809,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/2670c8421a5c4f55fff31b602fda257b57a3c87d4a5d59f2aa8f2e470d300617.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "13676069",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13676069",
+        "expectedInterventionIds": [
+          "Int-13177118"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13177118"
+        ],
+        "sitting": 39,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-39/hansard",
+        "sha256": "dcc33ef9c30615ded4e967616a4e0f56f7922566f40c1f3a51bbad28f8a41896",
+        "bytes": 1155545,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/dcc33ef9c30615ded4e967616a4e0f56f7922566f40c1f3a51bbad28f8a41896.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "13719990",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13719990",
+        "expectedInterventionIds": [
+          "Int-13216150"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13216150"
+        ],
+        "sitting": 49,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-49/hansard",
+        "sha256": "653b7e38f4d03f8ba7265f5968358df77af7b118db5d19ab935477ce46d4579e",
+        "bytes": 1209590,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/653b7e38f4d03f8ba7265f5968358df77af7b118db5d19ab935477ce46d4579e.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "13723537",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13723537",
+        "expectedInterventionIds": [
+          "Int-13220099"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13220099"
+        ],
+        "sitting": 50,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-50/hansard",
+        "sha256": "c5bb03a71beb291ba3b5a339c932971089f28b2359f743a6c87de672812a609d",
+        "bytes": 1079566,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/c5bb03a71beb291ba3b5a339c932971089f28b2359f743a6c87de672812a609d.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "13732872",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13732872",
+        "expectedInterventionIds": [
+          "Int-13229162"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13229162"
+        ],
+        "sitting": 52,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-52/hansard",
+        "sha256": "d0cf694997798c8514846c2f41fc3c02023f02018659778b9cdcf01ef7bdc795",
+        "bytes": 1262540,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/d0cf694997798c8514846c2f41fc3c02023f02018659778b9cdcf01ef7bdc795.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "13762569",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13762569",
+        "expectedInterventionIds": [
+          "Int-13248679"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13248679"
+        ],
+        "sitting": 57,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-57/hansard",
+        "sha256": "d7c19e437f1d5585639295ef1a31b35fed442d99813bbce4e90b870011bbf90f",
+        "bytes": 1301291,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/d7c19e437f1d5585639295ef1a31b35fed442d99813bbce4e90b870011bbf90f.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "13777127",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13777127",
+        "expectedInterventionIds": [
+          "Int-13263296"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13263296"
+        ],
+        "sitting": 60,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-60/hansard",
+        "sha256": "e15d262771a35d30dabf562523a5ae12a70119561155bd3f3b91a04eac98fb19",
+        "bytes": 1840198,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/e15d262771a35d30dabf562523a5ae12a70119561155bd3f3b91a04eac98fb19.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "13799966",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13799966",
+        "expectedInterventionIds": [
+          "Int-13280133"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13280133"
+        ],
+        "sitting": 65,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-65/hansard",
+        "sha256": "902e15f70931b56294220dade929a8812cca8f64679dac432bd8caccdf63659f",
+        "bytes": 1305560,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/902e15f70931b56294220dade929a8812cca8f64679dac432bd8caccdf63659f.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "13825386",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13825386",
+        "expectedInterventionIds": [
+          "Int-13301148"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13301148"
+        ],
+        "sitting": 70,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-70/hansard",
+        "sha256": "245b05b1f49a2ff7f73c92851492aa9459470031f2889dd39e70fb0ba53ab88a",
+        "bytes": 1390814,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/245b05b1f49a2ff7f73c92851492aa9459470031f2889dd39e70fb0ba53ab88a.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "13873917",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13873917",
+        "expectedInterventionIds": [
+          "Int-13326298",
+          "Int-13326288"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13326288",
+          "Int-13326298"
+        ],
+        "sitting": 77,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-77/hansard",
+        "sha256": "0322faa915ffbe8bb25693e8fe72b4eb9d25ab2306a95afa4aea062b7375f945",
+        "bytes": 1177151,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/0322faa915ffbe8bb25693e8fe72b4eb9d25ab2306a95afa4aea062b7375f945.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "13934703",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13934703",
+        "expectedInterventionIds": [
+          "Int-13373339"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13373339"
+        ],
+        "sitting": 88,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-88/hansard",
+        "sha256": "d1bf5b58cc448ee0906819e43771e1af38bdc5cc2ff2f6857f3112350ed5c233",
+        "bytes": 1324637,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/d1bf5b58cc448ee0906819e43771e1af38bdc5cc2ff2f6857f3112350ed5c233.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "13968456",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13968456",
+        "expectedInterventionIds": [
+          "Int-13401639"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13401639"
+        ],
+        "sitting": 95,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-95/hansard",
+        "sha256": "9dd8e69b23eeb726461d460026c08b026945d4ab54dfc44f9cd08fbfcfec6b0a",
+        "bytes": 1298799,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/9dd8e69b23eeb726461d460026c08b026945d4ab54dfc44f9cd08fbfcfec6b0a.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "13991574",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/13991574",
+        "expectedInterventionIds": [
+          "Int-13420786"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13420786"
+        ],
+        "sitting": 99,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-99/hansard",
+        "sha256": "ef44aad6558935c343e0334d2d4b5a170bf98f4c1df2c32d14ab04f2f44385de",
+        "bytes": 843383,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/ef44aad6558935c343e0334d2d4b5a170bf98f4c1df2c32d14ab04f2f44385de.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "14021166",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/14021166",
+        "expectedInterventionIds": [
+          "Int-13444161"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13444161"
+        ],
+        "sitting": 104,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-104/hansard",
+        "sha256": "4f024f12ee7efcb2f16391179773a84758deb8a6dfacae0b4220f20e18cc98a7",
+        "bytes": 1186103,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/4f024f12ee7efcb2f16391179773a84758deb8a6dfacae0b4220f20e18cc98a7.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "14032410",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/14032410",
+        "expectedInterventionIds": [
+          "Int-13457163"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13457163"
+        ],
+        "sitting": 107,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-107/hansard",
+        "sha256": "91c2436bf99b0d3c8975700e111529c0018fb0ca76c9515efec96b7b77d9375d",
+        "bytes": 1208771,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/91c2436bf99b0d3c8975700e111529c0018fb0ca76c9515efec96b7b77d9375d.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "14115404",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/14115404",
+        "expectedInterventionIds": [
+          "Int-13515254"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13515254"
+        ],
+        "sitting": 121,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-121/hansard",
+        "sha256": "6a206b86cdb40cf2532bca536b49cbe96be1961c6d1f83140c25389691bb7e2b",
+        "bytes": 1306427,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/6a206b86cdb40cf2532bca536b49cbe96be1961c6d1f83140c25389691bb7e2b.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "14139226",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/14139226",
+        "expectedInterventionIds": [
+          "Int-13538296"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13538296"
+        ],
+        "sitting": 126,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-126/hansard",
+        "sha256": "23ebf158c3c9919bf13289702489d7ececa936dae853d56425349207e9ca84af",
+        "bytes": 1188227,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/23ebf158c3c9919bf13289702489d7ececa936dae853d56425349207e9ca84af.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "14154498",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/14154498",
+        "expectedInterventionIds": [
+          "Int-13552869"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13552869"
+        ],
+        "sitting": 129,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-129/hansard",
+        "sha256": "e45fb1d5cb4d1d7acf384c4914400992a8521da6ba3a7f773c82cf38fc2e4e46",
+        "bytes": 1312045,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/e45fb1d5cb4d1d7acf384c4914400992a8521da6ba3a7f773c82cf38fc2e4e46.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "14168802",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/14168802",
+        "expectedInterventionIds": [
+          "Int-13564565"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13564565"
+        ],
+        "sitting": 132,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-132/hansard",
+        "sha256": "38a7101a1a67e3486a85324ed8b0d7aac9a5d8a1c8282bb0f7b94fa6d4be8db3",
+        "bytes": 1741832,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/38a7101a1a67e3486a85324ed8b0d7aac9a5d8a1c8282bb0f7b94fa6d4be8db3.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "14195147",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/14195147",
+        "expectedInterventionIds": [
+          "Int-13585529"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13585529"
+        ],
+        "sitting": 137,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-137/hansard",
+        "sha256": "91e6cd31cb05dc105a51c7f639c0cf51a21d905a5484104670af6bbf313f1ea6",
+        "bytes": 1575903,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/91e6cd31cb05dc105a51c7f639c0cf51a21d905a5484104670af6bbf313f1ea6.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "14200934",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/14200934",
+        "expectedInterventionIds": [
+          "Int-13590036"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13590036"
+        ],
+        "sitting": 138,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-138/hansard",
+        "sha256": "9713e50ad8a3a3a6c0683ec68b5363fbed690987d4af2471ce6bcee98e9a33f9",
+        "bytes": 1256154,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/9713e50ad8a3a3a6c0683ec68b5363fbed690987d4af2471ce6bcee98e9a33f9.html",
+        "reusedControl": true
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "14279241",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/14279241",
+        "expectedInterventionIds": [
+          "Int-13643891"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13643891"
+        ],
+        "sitting": 153,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-153/hansard",
+        "sha256": "37add9d30b9564fea86590583b9902b301272740e9ecf95c04fd3aa43e01a742",
+        "bytes": 1232127,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/37add9d30b9564fea86590583b9902b301272740e9ecf95c04fd3aa43e01a742.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "14299467",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/14299467",
+        "expectedInterventionIds": [
+          "Int-13664197"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13664197"
+        ],
+        "sitting": 158,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-158/hansard",
+        "sha256": "6588612051d9492fc19fa34c6a73492e5fe19496dc7130563104a0751317d601",
+        "bytes": 1251917,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/6588612051d9492fc19fa34c6a73492e5fe19496dc7130563104a0751317d601.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "14312328",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/14312328",
+        "expectedInterventionIds": [
+          "Int-13675807",
+          "Int-13675539"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13675539",
+          "Int-13675807"
+        ],
+        "sitting": 161,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-161/hansard",
+        "sha256": "0100e17a17dc5b2f36734096a5bff092f8d426a4b95f7134cbdbddd73a53f0e8",
+        "bytes": 1298024,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/0100e17a17dc5b2f36734096a5bff092f8d426a4b95f7134cbdbddd73a53f0e8.html",
+        "reusedControl": false
+      },
+      {
+        "language": "en",
+        "publisherPublicationId": "14341603",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/en/14341603",
+        "expectedInterventionIds": [
+          "Int-13699595",
+          "Int-13699589"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13699589",
+          "Int-13699595"
+        ],
+        "sitting": 166,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-166/hansard",
+        "sha256": "0c0b9d13373e99fc2feb4b0b89dcf103a36190c6d8fe458bca12b93dc93b3609",
+        "bytes": 1190192,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/0c0b9d13373e99fc2feb4b0b89dcf103a36190c6d8fe458bca12b93dc93b3609.html",
+        "reusedControl": true
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13573516",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13573516",
+        "expectedInterventionIds": [
+          "Int-13105886"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13105886"
+        ],
+        "sitting": 19,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-19/debats",
+        "sha256": "f56e50c692de6a8b8ecbed90c2bde6b077a2849bc892d72a35e2ea50a5b1aa6a",
+        "bytes": 1431425,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/f56e50c692de6a8b8ecbed90c2bde6b077a2849bc892d72a35e2ea50a5b1aa6a.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13576163",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13576163",
+        "expectedInterventionIds": [
+          "Int-13108739",
+          "Int-13108736"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13108736",
+          "Int-13108739"
+        ],
+        "sitting": 20,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-20/debats",
+        "sha256": "087fb0dcf7f3c9ddd51e3472666c55f74c2d7a327ac5297f0a74525b203f87b5",
+        "bytes": 1485096,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/087fb0dcf7f3c9ddd51e3472666c55f74c2d7a327ac5297f0a74525b203f87b5.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13621822",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13621822",
+        "expectedInterventionIds": [
+          "Int-13147717"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13147717"
+        ],
+        "sitting": 31,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-31/debats",
+        "sha256": "93df2c87ae0abb0e406e220816429940a7058855d6654ffe2cfc5725ae7e5a14",
+        "bytes": 990442,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/93df2c87ae0abb0e406e220816429940a7058855d6654ffe2cfc5725ae7e5a14.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13676069",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13676069",
+        "expectedInterventionIds": [
+          "Int-13177118"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13177118"
+        ],
+        "sitting": 39,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-39/debats",
+        "sha256": "f2af11e8bbd64add10271f486966bd64b8d21e6870242ce4d861033d12017b3e",
+        "bytes": 1288723,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/f2af11e8bbd64add10271f486966bd64b8d21e6870242ce4d861033d12017b3e.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13719990",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13719990",
+        "expectedInterventionIds": [
+          "Int-13216150"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13216150"
+        ],
+        "sitting": 49,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-49/debats",
+        "sha256": "d9390ff101441daf61779ec5a0a5430af7f8d8206f38986182ff02ba2d7605d7",
+        "bytes": 1346259,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/d9390ff101441daf61779ec5a0a5430af7f8d8206f38986182ff02ba2d7605d7.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13723537",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13723537",
+        "expectedInterventionIds": [
+          "Int-13220099"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13220099"
+        ],
+        "sitting": 50,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-50/debats",
+        "sha256": "52a20e076eb1485b09b85a7394f3b6498624fa431ed0fe34c420ff88760aeedd",
+        "bytes": 1189066,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/52a20e076eb1485b09b85a7394f3b6498624fa431ed0fe34c420ff88760aeedd.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13732872",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13732872",
+        "expectedInterventionIds": [
+          "Int-13229162"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13229162"
+        ],
+        "sitting": 52,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-52/debats",
+        "sha256": "415f1d3de8e034aa979453889741a2173e33ab0cf640f5848de11ad3b400eec9",
+        "bytes": 1404197,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/415f1d3de8e034aa979453889741a2173e33ab0cf640f5848de11ad3b400eec9.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13762569",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13762569",
+        "expectedInterventionIds": [
+          "Int-13248679"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13248679"
+        ],
+        "sitting": 57,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-57/debats",
+        "sha256": "4f958db3bd85822347ba5c42a204f58fd468a8c83056cce8f50f3ffb174e9427",
+        "bytes": 1445443,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/4f958db3bd85822347ba5c42a204f58fd468a8c83056cce8f50f3ffb174e9427.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13777127",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13777127",
+        "expectedInterventionIds": [
+          "Int-13263296"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13263296"
+        ],
+        "sitting": 60,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-60/debats",
+        "sha256": "298332f11f2ad43db1436e4f55d79f3bfc0c2622aa1040541cbc662cf97bf296",
+        "bytes": 2037279,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/298332f11f2ad43db1436e4f55d79f3bfc0c2622aa1040541cbc662cf97bf296.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13799966",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13799966",
+        "expectedInterventionIds": [
+          "Int-13280133"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13280133"
+        ],
+        "sitting": 65,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-65/debats",
+        "sha256": "57ce4668d08a0dce62786c61e57ba8e8e199e27bb74d8f98913d3810e3ebb778",
+        "bytes": 1452996,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/57ce4668d08a0dce62786c61e57ba8e8e199e27bb74d8f98913d3810e3ebb778.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13825386",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13825386",
+        "expectedInterventionIds": [
+          "Int-13301148"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13301148"
+        ],
+        "sitting": 70,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-70/debats",
+        "sha256": "632e9b927ce780bb9a0a42ddc1cc2bef52bb1ef56d9e93a4f10c63d65f5b8b0d",
+        "bytes": 1532575,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/632e9b927ce780bb9a0a42ddc1cc2bef52bb1ef56d9e93a4f10c63d65f5b8b0d.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13873917",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13873917",
+        "expectedInterventionIds": [
+          "Int-13326298",
+          "Int-13326288"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13326288",
+          "Int-13326298"
+        ],
+        "sitting": 77,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-77/debats",
+        "sha256": "11ccaeedc49432076d94ac1d74c3d0c8e35c59c1471f3f8d089c1d41c30a40e6",
+        "bytes": 1307663,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/11ccaeedc49432076d94ac1d74c3d0c8e35c59c1471f3f8d089c1d41c30a40e6.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13934703",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13934703",
+        "expectedInterventionIds": [
+          "Int-13373339"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13373339"
+        ],
+        "sitting": 88,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-88/debats",
+        "sha256": "56527345e6c14e1a338a1c3e3069ae310b310e7ecc48785eb223c10c9b094320",
+        "bytes": 1464207,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/56527345e6c14e1a338a1c3e3069ae310b310e7ecc48785eb223c10c9b094320.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13968456",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13968456",
+        "expectedInterventionIds": [
+          "Int-13401639"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13401639"
+        ],
+        "sitting": 95,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-95/debats",
+        "sha256": "2aabe4f2e01fcfb41527c57de7e848f3b8696df6c49acc9ba8f99615483b8fbd",
+        "bytes": 1432554,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/2aabe4f2e01fcfb41527c57de7e848f3b8696df6c49acc9ba8f99615483b8fbd.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "13991574",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/13991574",
+        "expectedInterventionIds": [
+          "Int-13420786"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13420786"
+        ],
+        "sitting": 99,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-99/debats",
+        "sha256": "17af43866e580fbd31fcb5d81b7e1be5adffaaadee096570cc734eb7b8f9cfb5",
+        "bytes": 920238,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/17af43866e580fbd31fcb5d81b7e1be5adffaaadee096570cc734eb7b8f9cfb5.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "14021166",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/14021166",
+        "expectedInterventionIds": [
+          "Int-13444161"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13444161"
+        ],
+        "sitting": 104,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-104/debats",
+        "sha256": "1e10c6a5fca148e55ffae5f50bb3afcea9a920dd6e2bb183db3ab05f2b7d7c83",
+        "bytes": 1325008,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/1e10c6a5fca148e55ffae5f50bb3afcea9a920dd6e2bb183db3ab05f2b7d7c83.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "14032410",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/14032410",
+        "expectedInterventionIds": [
+          "Int-13457163"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13457163"
+        ],
+        "sitting": 107,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-107/debats",
+        "sha256": "f315c7935fdec4d8169cbcc92e3efa0cecb33726e8739be2e08506b3f4c08875",
+        "bytes": 1335818,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/f315c7935fdec4d8169cbcc92e3efa0cecb33726e8739be2e08506b3f4c08875.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "14115404",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/14115404",
+        "expectedInterventionIds": [
+          "Int-13515254"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13515254"
+        ],
+        "sitting": 121,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-121/debats",
+        "sha256": "1a2c0812cea8d04c32e2ae4d91e166c73289dd26f95eb40c83097b099ddf6647",
+        "bytes": 1433331,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/1a2c0812cea8d04c32e2ae4d91e166c73289dd26f95eb40c83097b099ddf6647.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "14139226",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/14139226",
+        "expectedInterventionIds": [
+          "Int-13538296"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13538296"
+        ],
+        "sitting": 126,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-126/debats",
+        "sha256": "27b4f04c26698c16c7a9ecf1c1bc0f673502ab8c9223ac046a439a23a4fd2e5a",
+        "bytes": 1310996,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/27b4f04c26698c16c7a9ecf1c1bc0f673502ab8c9223ac046a439a23a4fd2e5a.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "14154498",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/14154498",
+        "expectedInterventionIds": [
+          "Int-13552869"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13552869"
+        ],
+        "sitting": 129,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-129/debats",
+        "sha256": "38a657f6e0dedb246b6e9366f4de369cdc3bca228ecf78180b1ac73d3d173b91",
+        "bytes": 1448887,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/38a657f6e0dedb246b6e9366f4de369cdc3bca228ecf78180b1ac73d3d173b91.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "14168802",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/14168802",
+        "expectedInterventionIds": [
+          "Int-13564565"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13564565"
+        ],
+        "sitting": 132,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-132/debats",
+        "sha256": "51438320df9cfd7e2f16cd81be5ae931440fa0d1e0ccd1969fb20bec24d70502",
+        "bytes": 1919678,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/51438320df9cfd7e2f16cd81be5ae931440fa0d1e0ccd1969fb20bec24d70502.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "14195147",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/14195147",
+        "expectedInterventionIds": [
+          "Int-13585529"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13585529"
+        ],
+        "sitting": 137,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-137/debats",
+        "sha256": "c02b08ebb4b5dcd2f90a8c8d3efd472b22c8f7473a6b575711c19bc2611eb284",
+        "bytes": 1724486,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/c02b08ebb4b5dcd2f90a8c8d3efd472b22c8f7473a6b575711c19bc2611eb284.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "14200934",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/14200934",
+        "expectedInterventionIds": [
+          "Int-13590036"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13590036"
+        ],
+        "sitting": 138,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-138/debats",
+        "sha256": "4d54ac99b9617a156d85d0bb3273067ca414d4a689fbd99e7c2ffe825ca64675",
+        "bytes": 1373724,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/4d54ac99b9617a156d85d0bb3273067ca414d4a689fbd99e7c2ffe825ca64675.html",
+        "reusedControl": true
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "14279241",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/14279241",
+        "expectedInterventionIds": [
+          "Int-13643891"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13643891"
+        ],
+        "sitting": 153,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-153/debats",
+        "sha256": "94fbe1376d48c8f08d094d03f3c9cdff248222bfb385fa61aee24bde8a82d4df",
+        "bytes": 1347119,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/94fbe1376d48c8f08d094d03f3c9cdff248222bfb385fa61aee24bde8a82d4df.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "14299467",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/14299467",
+        "expectedInterventionIds": [
+          "Int-13664197"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13664197"
+        ],
+        "sitting": 158,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-158/debats",
+        "sha256": "576c6bfd8e03fc5024311f412f12c29d7e00ebb8ea211b0d3e5fd4946296fc23",
+        "bytes": 1391648,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/576c6bfd8e03fc5024311f412f12c29d7e00ebb8ea211b0d3e5fd4946296fc23.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "14312328",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/14312328",
+        "expectedInterventionIds": [
+          "Int-13675807",
+          "Int-13675539"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13675539",
+          "Int-13675807"
+        ],
+        "sitting": 161,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-161/debats",
+        "sha256": "1a164319ae84ce0989bfb95e5e568feded805b0075f93b18ea6e75932bbc1a83",
+        "bytes": 1443280,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/1a164319ae84ce0989bfb95e5e568feded805b0075f93b18ea6e75932bbc1a83.html",
+        "reusedControl": false
+      },
+      {
+        "language": "fr",
+        "publisherPublicationId": "14341603",
+        "originalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/14341603",
+        "expectedInterventionIds": [
+          "Int-13699595",
+          "Int-13699589"
+        ],
+        "status": "complete",
+        "verifiedInterventionIds": [
+          "Int-13699589",
+          "Int-13699595"
+        ],
+        "sitting": 166,
+        "resolvedUrl": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-166/debats",
+        "sha256": "0eb7623c59b66460894e8878b9294812b7504deefd4d0aa6546cb9c94959d035",
+        "bytes": 1313452,
+        "localOriginal": "data/corpus/house-speaker-rulings/citation-controls/0eb7623c59b66460894e8878b9294812b7504deefd4d0aa6546cb9c94959d035.html",
+        "reusedControl": true
+      }
+    ]
+  }
+}

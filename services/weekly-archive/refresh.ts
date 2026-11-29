@@ -65,8 +65,14 @@ export async function runArchiveRefresh<P extends { scheduledTime: number }>(
   const inputState = pinned.state;
   const request = { ...config.containerInputs, ...params, instanceId, inputState };
   const start = async () => {
-    const response = await runtime.fetch('http://runtime/start', { method: 'POST', body: JSON.stringify(request) });
-    if (!response.ok) throw new Error(`${label} container returned HTTP ${response.status}.`);
+    const response = await runtime.fetch('http://runtime/start', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: new TextEncoder().encode(JSON.stringify(request)),
+    });
+    if (!response.ok) {
+      const result = await response.text();
+      throw new Error(`${label} container returned HTTP ${response.status}: ${result.slice(0, 250)}`);
+    }
   };
   await step.do(`start the ${label} acquisition container`, start);
   let result: Exclude<z.infer<typeof progress>, { status: 'empty' | 'running' }> | undefined;

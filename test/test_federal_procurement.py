@@ -42,6 +42,28 @@ def row_for(kind):
 
 
 class ProcurementTests(unittest.TestCase):
+    def test_discovers_datasets_directly_from_the_contracting_data_index(self):
+        datasets = {
+            "tender-notices": "https://open.canada.ca/data/en/dataset/6abd20d4-7a1c-4b38-baa2-9525d0bb2fd2",
+            "award-notices": "https://open.canada.ca/data/en/dataset/a1acb126-9ce8-40a9-b889-5da2b1dd20cb",
+            "contract-history": "https://open.canada.ca/data/en/dataset/4fe645a1-ffcd-40c1-9385-2c771be956a4",
+        }
+
+        class FakeReader:
+            def read(self, url):
+                if url != procurement.DATA_INDEX:
+                    raise AssertionError(f"Unexpected discovery request {url}")
+                links = "".join(f'<a href="{target}">{kind.replace("-", " ").capitalize()}</a>'
+                                for kind, target in datasets.items())
+                return links.encode(), {"url": url}
+
+        self.assertEqual(procurement.find_dataset_links(FakeReader()), {
+            "registeredSupport": procurement.SUPPORT,
+            "dataIndex": procurement.DATA_INDEX,
+            "disclosureIndex": procurement.DISCLOSURE,
+            "datasets": datasets,
+        })
+
     def test_fiscal_year_boundaries_are_april_to_march(self):
         self.assertEqual(procurement.current_fiscal_year(procurement.date(2026, 3, 31)), "2025-2026")
         self.assertEqual(procurement.current_fiscal_year(procurement.date(2026, 4, 1)), "2026-2027")
@@ -165,6 +187,15 @@ class ProcurementTests(unittest.TestCase):
                 procurement.publish(root, {**observation, "resources": failed_resources})
             with sqlite3.connect(root / "publications.sqlite") as db:
                 self.assertEqual(db.execute("SELECT generation,resources_json FROM observations").fetchone(), old)
+
+            restored = root.with_name(root.name + "-restore")
+            try:
+                root.rename(restored)
+                verification = procurement.verify(restored)
+                self.assertEqual(verification["generation"], old[0])
+                self.assertEqual([item["rows"] for item in verification["verified"]], [1, 1])
+            finally:
+                restored.rename(root)
 
 
 if __name__ == "__main__":

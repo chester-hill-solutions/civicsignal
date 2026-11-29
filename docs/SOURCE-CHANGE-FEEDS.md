@@ -41,6 +41,8 @@ With a topic, an event is delivered when either version matches. For example, a 
 
 Each page includes `scope.editions`, with the publication date and the time CivicSignal first observed the edition or last changed its stored contents. An unchanged replay adds zero events. Use the coverage and dates to tell the reader which issues or sittings were checked. For Gazette, use exact record lookup for any verified consultation, registration or effective date. A Gazette metadata change alone establishes no change to the law in force.
 
+When a local historical Gazette archive is first loaded, the feed reports its initial records as additions. The August 6, 2015 Part I withdrawal notice appears under the `e22` record ID in each language, with `2015-08-06` as its publication date and `#e22` in its citation. Resuming from the returned cursor produced an empty page in both language checks. [2015 detached replay](evidence/2026-11-29/gazette-annual-2015-repaired-replay.json)
+
 ## Preview access and local replay
 
 The three data routes require a workspace Bearer key with `civicsignal.retrieve`. Each successful page costs one workspace unit, including an empty poll. An invalid cursor or mismatched filters return `400 INVALID_ARGUMENT`. Missing requested coverage returns `503 RETRIEVAL_UNAVAILABLE`. Disabled previews return `501 UNSUPPORTED_COVERAGE`. The public OpenAPI 3.1 documents are at `/api/gazette/openapi.json` and `/api/debates/openapi.json`. [Runtime schemas](../src/routes/source-feed-contract.ts)

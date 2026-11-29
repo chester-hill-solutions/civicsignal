@@ -48,6 +48,13 @@ describe('Gazette extra edition identity and materialization', () => {
     expect(() => validateGazetteExtraPdfText(text.replace('No. 4', 'No. 5'), key)).toThrow(/does not confirm/u);
   });
 
+  it('retains the printed French ordinal on the first of a month', () => {
+    const key = { part: 'II', language: 'fr', issueDate: '2020-05-01', volume: 154, extraNumber: 3 } as const;
+    const text = 'EXTRA Vol. 154, No. 3 ÉDITION SPÉCIALE Vol. 154, no 3 Canada Gazette Part II Gazette du Canada Partie II OTTAWA Friday, May 1, 2020 OTTAWA LE vendredi 1er mai 2020';
+    expect(validateGazetteExtraPdfText(text, key)).toMatchObject({ frenchDate: '1er mai 2020' });
+    expect(() => validateGazetteExtraPdfText(text.replace('1er mai', '11 mai'), key)).toThrow(/does not confirm/u);
+  });
+
   it('keeps an extra distinct from a regular issue with the same part, language, date and volume', () => {
     const result = run();
     const key = { part: 'II', language: 'en', issueDate: '2026-06-08', volume: 160, extraNumber: 1 };

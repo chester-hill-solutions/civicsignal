@@ -1,0 +1,442 @@
+{
+  "pipeline": "PAR-08",
+  "observedAt": "2026-11-29T01:23:18.494062+00:00",
+  "workflow": {
+    "status": "complete",
+    "trigger": {
+      "source": "api"
+    },
+    "params": {
+      "scheduledTime": 1795913859629
+    },
+    "versionId": "bb8a13fb-5ca7-4603-9ade-d95128996386",
+    "start": "2026-11-29T00:57:40.997Z",
+    "end": "2026-11-29T01:22:35.812Z",
+    "error": null
+  },
+  "lastComplete": {
+    "scheduledTime": 1795745700000,
+    "instanceId": "written-questions-1795745700000",
+    "receiptKey": "weekly/written-questions/runs/written-questions-1795745700000.json",
+    "status": "complete",
+    "state": {
+      "key": "weekly/written-questions/manifests/3cd20d230959ee000c2e0d159fb8f404bb82cbe4f1e3c76749d1714f33afdd18.json",
+      "sha256": "3cd20d230959ee000c2e0d159fb8f404bb82cbe4f1e3c76749d1714f33afdd18",
+      "bytes": 27755
+    }
+  },
+  "receipt": {
+    "schemaVersion": 1,
+    "scheduledTime": 1795913859629,
+    "instanceId": "written-questions-1795913859629",
+    "receiptKey": "weekly/written-questions/runs/written-questions-1795913859629.json",
+    "status": "degraded",
+    "inputState": {
+      "key": "weekly/written-questions/manifests/3cd20d230959ee000c2e0d159fb8f404bb82cbe4f1e3c76749d1714f33afdd18.json",
+      "sha256": "3cd20d230959ee000c2e0d159fb8f404bb82cbe4f1e3c76749d1714f33afdd18",
+      "bytes": 27755
+    },
+    "reason": "acquisition: The official sources introduced 16 new written-question acquisition gaps.",
+    "report": {
+      "key": "weekly/written-questions/reports/8e3aa5ad21e15ef56b31a9151132b5733f1dd16a97cc353cf4c184d0dc5c5752.json",
+      "sha256": "8e3aa5ad21e15ef56b31a9151132b5733f1dd16a97cc353cf4c184d0dc5c5752",
+      "bytes": 9784
+    }
+  },
+  "report": {
+    "acquisition": {
+      "catalogue": {
+        "complete": true,
+        "detailsFetched": 3500,
+        "detailsRefetched": 3500,
+        "detailsReused": 0,
+        "enumeratedEn": 1750,
+        "enumeratedFr": 1750,
+        "officialReported": 1750,
+        "pageSize": 20,
+        "pages": 88
+      },
+      "catalogueChanges": 46,
+      "documents": [
+        {
+          "availability": "gap",
+          "count": 1,
+          "kind": "attachment",
+          "language": "en"
+        },
+        {
+          "availability": "searchable",
+          "count": 5,
+          "kind": "attachment",
+          "language": "en"
+        },
+        {
+          "availability": "searchable",
+          "count": 1263,
+          "kind": "cover_page",
+          "language": "en"
+        },
+        {
+          "availability": "searchable",
+          "count": 5740,
+          "kind": "reply",
+          "language": "en"
+        },
+        {
+          "availability": "gap",
+          "count": 1,
+          "kind": "attachment",
+          "language": "fr"
+        },
+        {
+          "availability": "searchable",
+          "count": 10,
+          "kind": "attachment",
+          "language": "fr"
+        },
+        {
+          "availability": "searchable",
+          "count": 1263,
+          "kind": "cover_page",
+          "language": "fr"
+        },
+        {
+          "availability": "searchable",
+          "count": 5740,
+          "kind": "reply",
+          "language": "fr"
+        }
+      ],
+      "editions": [
+        {
+          "acquisition": "complete",
+          "count": 1540,
+          "language": "en",
+          "status": "answered"
+        },
+        {
+          "acquisition": "gap",
+          "count": 2,
+          "language": "en",
+          "status": "answered"
+        },
+        {
+          "acquisition": "complete",
+          "count": 202,
+          "language": "en",
+          "status": "awaiting_response"
+        },
+        {
+          "acquisition": "complete",
+          "count": 6,
+          "language": "en",
+          "status": "withdrawn"
+        },
+        {
+          "acquisition": "complete",
+          "count": 1524,
+          "language": "fr",
+          "status": "answered"
+        },
+        {
+          "acquisition": "gap",
+          "count": 18,
+          "language": "fr",
+          "status": "answered"
+        },
+        {
+          "acquisition": "complete",
+          "count": 202,
+          "language": "fr",
+          "status": "awaiting_response"
+        },
+        {
+          "acquisition": "complete",
+          "count": 6,
+          "language": "fr",
+          "status": "withdrawn"
+        }
+      ],
+      "editionsChecked": 3500,
+      "gaps": [
+        {
+          "error": "[\"8555-451-105: Library record 99665539002616 matches 8555-451-105 but publishes no digital file manifest (HTTP 404)\",\"response_13584248_missing_material\"]",
+          "language": "en",
+          "number": 105,
+          "url": "https://www.ourcommons.ca/written-questions/45-1/q-105"
+        },
+        {
+          "error": "[\"8555-451-105: Library record 99665539002616 matches 8555-451-105 but publishes no digital file manifest (HTTP 404)\",\"response_13584248_missing_material\"]",
+          "language": "fr",
+          "number": 105,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-105"
+        },
+        {
+          "error": "[\"response_13117226_debates_fetch_TimeoutError\",\"response_13117226_missing_material\"]",
+          "language": "fr",
+          "number": 213,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-213"
+        },
+        {
+          "error": "[\"response_13117230_debates_fetch_TimeoutError\",\"response_13117230_missing_material\"]",
+          "language": "fr",
+          "number": 215,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-215"
+        },
+        {
+          "error": "[\"response_13117233_debates_fetch_TimeoutError\",\"response_13117233_missing_material\"]",
+          "language": "fr",
+          "number": 216,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-216"
+        },
+        {
+          "error": "[\"response_13117245_debates_fetch_TimeoutError\",\"response_13117245_missing_material\"]",
+          "language": "fr",
+          "number": 224,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-224"
+        },
+        {
+          "error": "[\"response_13117247_debates_fetch_TimeoutError\",\"response_13117247_missing_material\"]",
+          "language": "fr",
+          "number": 225,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-225"
+        },
+        {
+          "error": "[\"response_13117249_debates_fetch_TimeoutError\",\"response_13117249_missing_material\"]",
+          "language": "fr",
+          "number": 228,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-228"
+        },
+        {
+          "error": "[\"response_13117276_debates_fetch_TimeoutError\",\"response_13117276_missing_material\"]",
+          "language": "fr",
+          "number": 229,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-229"
+        },
+        {
+          "error": "[\"response_13117279_debates_fetch_TimeoutError\",\"response_13117279_missing_material\"]",
+          "language": "fr",
+          "number": 234,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-234"
+        },
+        {
+          "error": "[\"response_13117282_debates_fetch_TimeoutError\",\"response_13117282_missing_material\"]",
+          "language": "fr",
+          "number": 236,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-236"
+        },
+        {
+          "error": "[\"response_13117283_debates_fetch_TimeoutError\",\"response_13117283_missing_material\"]",
+          "language": "fr",
+          "number": 238,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-238"
+        },
+        {
+          "error": "[\"response_13117288_debates_fetch_TimeoutError\",\"response_13117288_missing_material\"]",
+          "language": "fr",
+          "number": 240,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-240"
+        },
+        {
+          "error": "[\"response_13117292_debates_fetch_TimeoutError\",\"response_13117292_missing_material\"]",
+          "language": "fr",
+          "number": 241,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-241"
+        },
+        {
+          "error": "[\"response_13117294_debates_fetch_TimeoutError\",\"response_13117294_missing_material\"]",
+          "language": "fr",
+          "number": 242,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-242"
+        },
+        {
+          "error": "[\"response_13117296_debates_fetch_TimeoutError\",\"response_13117296_missing_material\"]",
+          "language": "fr",
+          "number": 243,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-243"
+        },
+        {
+          "error": "[\"response_13117300_debates_fetch_TimeoutError\",\"response_13117300_missing_material\"]",
+          "language": "fr",
+          "number": 244,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-244"
+        },
+        {
+          "error": "[\"response_13117302_debates_fetch_TimeoutError\",\"response_13117302_missing_material\"]",
+          "language": "fr",
+          "number": 246,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-246"
+        },
+        {
+          "error": "[\"wq:45-1:q338:r13716811:section:prairiescan:attachment:0: http_404\"]",
+          "language": "en",
+          "number": 338,
+          "url": "https://www.ourcommons.ca/written-questions/45-1/q-338"
+        },
+        {
+          "error": "[\"wq:45-1:q338:r13716811:section:prairiescan:attachment:0: http_404\"]",
+          "language": "fr",
+          "number": 338,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-338"
+        }
+      ],
+      "journalEvents": 28016,
+      "objectVerification": {
+        "invalid": [],
+        "referenced": 16110
+      },
+      "observedAt": "2026-11-29T01:22:26+00:00",
+      "publishedResponses": [
+        {
+          "language": "en",
+          "responses": 1546
+        },
+        {
+          "language": "fr",
+          "responses": 1546
+        }
+      ],
+      "responseCoverage": [
+        {
+          "answered": 1542,
+          "language": "en",
+          "withSearchableReply": 1541,
+          "withStoredReply": 1541
+        },
+        {
+          "answered": 1542,
+          "language": "fr",
+          "withSearchableReply": 1541,
+          "withStoredReply": 1541
+        }
+      ],
+      "session": "45-1",
+      "sessionsInventoried": 16,
+      "sourceCutoff": "2026-11-29T01:04:23.369484+00:00",
+      "sourceOverview": {
+        "counts": {
+          "Questions awaiting a response": 202,
+          "Questions expecting a response by December 2, 2026": 15,
+          "Questions last answered on November 23, 2026": 23,
+          "Questions submitted this session": 1750
+        },
+        "url": "https://www.ourcommons.ca/written-questions/overview"
+      }
+    },
+    "catalogue": {
+      "complete": true,
+      "detailsFetched": 3500,
+      "detailsRefetched": 3500,
+      "detailsReused": 0,
+      "enumeratedEn": 1750,
+      "enumeratedFr": 1750,
+      "observedAt": "2026-11-29T01:04:23.369484+00:00",
+      "officialReported": 1750,
+      "pageSize": 20,
+      "pages": 88
+    },
+    "complete": false,
+    "failedPhase": "acquisition",
+    "freeBeforeRestore": 18633035776,
+    "newGaps": [
+      {
+        "error": "[\"response_13117226_debates_fetch_TimeoutError\",\"response_13117226_missing_material\"]",
+        "language": "fr",
+        "number": 213,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-213"
+      },
+      {
+        "error": "[\"response_13117230_debates_fetch_TimeoutError\",\"response_13117230_missing_material\"]",
+        "language": "fr",
+        "number": 215,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-215"
+      },
+      {
+        "error": "[\"response_13117233_debates_fetch_TimeoutError\",\"response_13117233_missing_material\"]",
+        "language": "fr",
+        "number": 216,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-216"
+      },
+      {
+        "error": "[\"response_13117245_debates_fetch_TimeoutError\",\"response_13117245_missing_material\"]",
+        "language": "fr",
+        "number": 224,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-224"
+      },
+      {
+        "error": "[\"response_13117247_debates_fetch_TimeoutError\",\"response_13117247_missing_material\"]",
+        "language": "fr",
+        "number": 225,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-225"
+      },
+      {
+        "error": "[\"response_13117249_debates_fetch_TimeoutError\",\"response_13117249_missing_material\"]",
+        "language": "fr",
+        "number": 228,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-228"
+      },
+      {
+        "error": "[\"response_13117276_debates_fetch_TimeoutError\",\"response_13117276_missing_material\"]",
+        "language": "fr",
+        "number": 229,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-229"
+      },
+      {
+        "error": "[\"response_13117279_debates_fetch_TimeoutError\",\"response_13117279_missing_material\"]",
+        "language": "fr",
+        "number": 234,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-234"
+      },
+      {
+        "error": "[\"response_13117282_debates_fetch_TimeoutError\",\"response_13117282_missing_material\"]",
+        "language": "fr",
+        "number": 236,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-236"
+      },
+      {
+        "error": "[\"response_13117283_debates_fetch_TimeoutError\",\"response_13117283_missing_material\"]",
+        "language": "fr",
+        "number": 238,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-238"
+      },
+      {
+        "error": "[\"response_13117288_debates_fetch_TimeoutError\",\"response_13117288_missing_material\"]",
+        "language": "fr",
+        "number": 240,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-240"
+      },
+      {
+        "error": "[\"response_13117292_debates_fetch_TimeoutError\",\"response_13117292_missing_material\"]",
+        "language": "fr",
+        "number": 241,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-241"
+      },
+      {
+        "error": "[\"response_13117294_debates_fetch_TimeoutError\",\"response_13117294_missing_material\"]",
+        "language": "fr",
+        "number": 242,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-242"
+      },
+      {
+        "error": "[\"response_13117296_debates_fetch_TimeoutError\",\"response_13117296_missing_material\"]",
+        "language": "fr",
+        "number": 243,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-243"
+      },
+      {
+        "error": "[\"response_13117300_debates_fetch_TimeoutError\",\"response_13117300_missing_material\"]",
+        "language": "fr",
+        "number": 244,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-244"
+      },
+      {
+        "error": "[\"response_13117302_debates_fetch_TimeoutError\",\"response_13117302_missing_material\"]",
+        "language": "fr",
+        "number": 246,
+        "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-246"
+      }
+    ],
+    "reason": "acquisition: The official sources introduced 16 new written-question acquisition gaps.",
+    "scheduledTime": 1795913859629
+  }
+}

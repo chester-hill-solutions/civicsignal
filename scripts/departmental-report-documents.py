@@ -45,7 +45,9 @@ USER_AGENT = "CivicSignal local departmental report document index/1.0"
 PDF_EXTENSIONS = {".pdf"}
 MAX_HTML_BYTES = 2 * 1024 * 1024
 MAX_HTML_TARGETS_PER_BATCH = 40
-HTML_PARSER_VERSION = 2
+HTML_PARSER_VERSION = 3
+FISCAL_HEADING_LINK_EVIDENCE = "family-link-label-and-fiscal-year-heading"
+FRENCH_LEGACY_PLAN_TITLE = "rapport sur les plans et les priorités"
 PUBLISHER_PDF_RECOVERIES = {
     "https://epe.lac-bac.gc.ca/100/202/301/treasury_board/estimates_report_plans/canada_customs_revenue_agency/2002-03.pdf": {
         "family": "departmental-plans", "language": "en", "issueYear": "2002-2003",
@@ -726,8 +728,14 @@ def collect_html_candidates(report: dict) -> list[dict]:
                 continue
             label = link.get("label") or ""
             url = link.get("url") or ""
-            if not YEAR_TOKEN.search(label) or not any(normalized(term) in normalized(label)
-                    for term in HTML_FAMILY_TERMS[family][language]):
+            year_label = link.get("year_label") or ""
+            fiscal_heading = (link.get("evidence") == FISCAL_HEADING_LINK_EVIDENCE
+                              and YEAR_RANGE.fullmatch(year_label))
+            terms = HTML_FAMILY_TERMS[family][language]
+            if fiscal_heading and family == "departmental-plans" and language == "fr":
+                terms += (FRENCH_LEGACY_PLAN_TITLE,)
+            if not (YEAR_TOKEN.search(label) or fiscal_heading) or not any(normalized(term) in normalized(label)
+                    for term in terms):
                 continue
             path = urlsplit(url).path
             suffix = Path(path.rsplit("/", 1)[-1]).suffix.casefold()
@@ -742,7 +750,7 @@ def collect_html_candidates(report: dict) -> list[dict]:
                 "landingSha256": link.get("landing_sha256"),
                 "sourceIndexUrl": page.get("source_index_url"), "sourceIndexSha256": page.get("source_index_sha256"),
                 "label": label, "heading": link.get("heading"), "yearLabel": link.get("year_label"),
-                "issueYear": source_year(label, link.get("year_label", "")),
+                "issueYear": source_year(label, year_label),
                 "url": url, "fetchUrl": fetch_url, "evidence": link.get("evidence"),
                 "policyDisposition": "allowed" if committee_files.fetchable(url) else "out-of-policy"})
     return candidates
@@ -876,7 +884,12 @@ class HtmlReportParser(LegacyHtmlReportParser):
         super().handle_endtag(tag)
 
 
-def _analyze_html(body: bytes, candidates: list[dict], parser_type) -> dict:
+def verified_fiscal_year(pattern_source: str, expected: str) -> bool:
+    return any(first + "-" + (last if len(last) == 4 else first[:2] + last) == expected
+               for first, last in YEAR_RANGE.findall(pattern_source))
+
+
+def _analyze_html(body: bytes, candidates: list[dict], parser_type, *, publisher_fiscal_ranges: bool = False) -> dict:
     parser = parser_type()
     parser.feed(body.decode("utf-8-sig", errors="replace"))
     parser.close()
@@ -888,13 +901,29 @@ def _analyze_html(body: bytes, candidates: list[dict], parser_type) -> dict:
         lang_attr = page["htmlLanguage"].split("-", 1)[0]
         lang = "match" if lang_attr == candidate["language"] else ("mismatch" if lang_attr in {"en", "fr"} else "unresolved")
         terms = HTML_FAMILY_ALIASES[candidate["family"]][candidate["language"]]
+        fiscal_heading = publisher_fiscal_ranges and candidate.get("evidence") == FISCAL_HEADING_LINK_EVIDENCE
+        if fiscal_heading and candidate["family"] == "departmental-plans" and candidate["language"] == "fr":
+            terms += (FRENCH_LEGACY_PLAN_TITLE,)
         family = "match" if any(normalized(term) in title_heading for term in terms) else "mismatch"
         year_forms = [candidate["issueYear"] or candidate["yearLabel"] or ""]
         if year_forms[0] and "-" in year_forms[0]:
             first, last = year_forms[0].split("-", 1)
             year_forms.extend([first + " to " + last, first + " à " + last,
                                first + "-" + last[-2:], first + "–" + last])
-        year = "match" if any(normalized(form) in title_heading for form in year_forms if form) else "mismatch"
+        year_matches = any(normalized(form) in title_heading for form in year_forms if form)
+        if not year_matches and fiscal_heading:
+            expected_year = year_forms[0]
+            year_matches = verified_fiscal_year(title_heading, expected_year)
+            if not year_matches and not YEAR_RANGE.search(title_heading):
+                # Some reports put the full report title and year on the cover text immediately below H1.
+                cover = text[:256]
+                year_matches = any(
+                    verified_fiscal_year(match[0], expected_year)
+                    for term in terms
+                    for label in re.finditer(r"\b" + re.escape(normalized(term)) + " ", cover)
+                    if (match := YEAR_RANGE.match(cover, label.end()))
+                )
+        year = "match" if year_matches else "mismatch"
         issuer_label = normalized(candidate["issuerLabel"])
         issuer = "named-in-text" if issuer_label in text else "mismatch"
         if len(page["text"]) < 100:
@@ -913,8 +942,8 @@ def _analyze_html(body: bytes, candidates: list[dict], parser_type) -> dict:
     return {**page, "citations": results}
 
 
-def analyze_html(body: bytes, candidates: list[dict]) -> dict:
-    return _analyze_html(body, candidates, HtmlReportParser)
+def analyze_html(body: bytes, candidates: list[dict], parser_version: int = HTML_PARSER_VERSION) -> dict:
+    return _analyze_html(body, candidates, HtmlReportParser, publisher_fiscal_ranges=parser_version >= 3)
 
 
 def analyze_html_legacy(body: bytes, candidates: list[dict]) -> dict:
@@ -930,6 +959,8 @@ def fetch_html(url: str) -> tuple[bytes, str, int, str]:
     """Fetch one small official HTML landing document with strict redirects and byte bounds."""
     if not committee_files.fetchable(url):
         raise HtmlFetchError("HTML URL outside official HTTPS acquisition policy")
+    if urlsplit(url).hostname == "www.canada.ca":
+        return fetch_html_curl(url, user_agent=None)
 
     class CheckedRedirect(urllib.request.HTTPRedirectHandler):
         def __init__(self):
@@ -969,17 +1000,19 @@ def fetch_html(url: str) -> tuple[bytes, str, int, str]:
         raise HtmlFetchError(str(error)[:1000]) from error
 
 
-def fetch_html_curl(url: str, original_error: Exception) -> tuple[bytes, str, int, str]:
-    """Fallback to curl's normal platform trust only for urllib certificate-validation failures."""
+def fetch_html_curl(url: str, original_error: Exception | None = None, *,
+                    user_agent: str | None = USER_AGENT) -> tuple[bytes, str, int, str]:
+    """Fetch HTML with bounded downloads and checked HTTPS redirects."""
     current=url
     with tempfile.TemporaryDirectory(prefix="departmental-report-html-") as temp:
         target=Path(temp)/"source.html"
         for _ in range(MAX_REDIRECTS+1):
             if not committee_files.official(current):
                 raise HtmlFetchError("redirect outside official HTTPS hosts") from original_error
-            command=["curl","--silent","--show-error","--globoff","--proto","=https","--max-redirs","0",
+            identity = ["--user-agent", user_agent] if user_agent else []
+            command=["curl","--disable","--silent","--show-error","--globoff","--proto","=https","--max-redirs","0",
                      "--max-time","30","--connect-timeout","10","--max-filesize",str(MAX_HTML_BYTES),
-                     "--user-agent",USER_AGENT,"--header","Accept: text/html,application/xhtml+xml;q=0.9",
+                     *identity,"--header","Accept: text/html,application/xhtml+xml;q=0.9",
                      "--output",str(target),"--write-out","%{http_code}\n%{content_type}\n%{redirect_url}",
                      quote(current,safe=":/?#[]@!$&'()*+,;=%")]
             result=subprocess.run(command,capture_output=True,text=True)
@@ -1158,7 +1191,7 @@ def html_refresh(root: Path = DEFAULT_ROOT, edition_root: Path = EDITION_ROOT,
                 for lang in ("en","fr"):
                     coverage[f"{fam}/{lang}"]={"citations":sum(1 for c in candidates if c["family"]==fam and c["language"]==lang),"targets":len({c["url"] for c in candidates if c["family"]==fam and c["language"]==lang}),"accepted":db.execute("SELECT COUNT(*) FROM html_citations WHERE source_report_sha256=? AND family=? AND language=? AND status='accepted'",(source_sha,fam,lang)).fetchone()[0],"pending":db.execute("SELECT COUNT(*) FROM html_citations WHERE source_report_sha256=? AND family=? AND language=? AND status='pending'",(source_sha,fam,lang)).fetchone()[0]}
             status="pending" if remaining or due_remaining else ("complete" if all(x in {"accepted"} for x in [r[0] for r in db.execute("SELECT DISTINCT status FROM html_citations WHERE source_report_sha256=?",(source_sha,))]) else "partial")
-            report={"collection":"departmental-report-html-documents","htmlParserVersion":HTML_PARSER_VERSION,"runId":run_id,"status":status,"observedAt":now,"sourceEditionRunId":source_run_id,"sourceCurrentReportSha256":source_sha,"candidateCitations":len(candidates),"candidateTargets":len(by_url),"batchLimit":batch_size,"processedTargets":len(outputs),"remainingPending":remaining,"dueRecheckTargets":due_remaining,"recheckPolicy":{"days":recheck_after_days,"failedTargetBackoffDays":"7,14,28,30 (capped)","retryableStatuses":["fetch-failed","source-refused","not-found"]},"transportPolicy":{"tls":"urllib verification; curl system trust fallback only after certificate-verification failure","tlsVerificationDisabled":False,"redirects":"manual, official HTTPS hosts only, at most five","maxResponseBytes":MAX_HTML_BYTES},"targetStatusCounts":counts,"byFamilyLanguage":coverage,"targets":[{k:v for k,v in r.items() if k!="citations"} for r in outputs],"citations":[c for r in outputs for c in r["citations"]],"scope":"HTML landing pages are accepted only when title/H1 identify family and year, the html lang matches, and the visible text names the attributed issuer. Matching URLs carry their last archived assessment into a new inventory snapshot until a due recheck. Missing links in one partial inventory are not treated as removals. This is page-level identification, not complete report-text coverage."}
+            report={"collection":"departmental-report-html-documents","htmlParserVersion":HTML_PARSER_VERSION,"runId":run_id,"status":status,"observedAt":now,"sourceEditionRunId":source_run_id,"sourceCurrentReportSha256":source_sha,"candidateCitations":len(candidates),"candidateTargets":len(by_url),"batchLimit":batch_size,"processedTargets":len(outputs),"remainingPending":remaining,"dueRecheckTargets":due_remaining,"recheckPolicy":{"days":recheck_after_days,"failedTargetBackoffDays":"7,14,28,30 (capped)","retryableStatuses":["fetch-failed","source-refused","not-found"]},"transportPolicy":{"tls":"curl platform trust for www.canada.ca; urllib verification with curl fallback for certificate-verification failures on other hosts","tlsVerificationDisabled":False,"redirects":"manual, official HTTPS hosts only, at most five","maxResponseBytes":MAX_HTML_BYTES},"targetStatusCounts":counts,"byFamilyLanguage":coverage,"targets":[{k:v for k,v in r.items() if k!="citations"} for r in outputs],"citations":[c for r in outputs for c in r["citations"]],"scope":"HTML landing pages are accepted only when title/H1 identify family and year, the html lang matches, and the visible text names the attributed issuer. Matching URLs carry their last archived assessment into a new inventory snapshot until a due recheck. Missing links in one partial inventory are not treated as removals. This is page-level identification, not complete report-text coverage."}
             rel=f"html-generations/{run_id}.json"; path=root/rel
             report_sha, report_bytes=write_json(path,report)
             db.execute("UPDATE html_runs SET completed_at=?,processed_targets=?,remaining_pending=?,report_path=?,report_sha256=?,status=? WHERE run_id=?",(utc_now(),len(outputs),remaining,rel,report_sha,status,run_id))
@@ -1189,12 +1222,15 @@ def html_replay(run_id: str, root: Path = DEFAULT_ROOT) -> dict:
         report_raw=(root/run["report_path"]).read_bytes()
         if hashlib.sha256(report_raw).hexdigest()!=run["report_sha256"]: raise ValueError("HTML generation report hash failed")
         generation=json.loads(report_raw)
-        parser=analyze_html if generation.get("htmlParserVersion", 1) >= HTML_PARSER_VERSION else analyze_html_legacy
+        version=generation.get("htmlParserVersion", 1)
+        if not 1 <= version <= HTML_PARSER_VERSION:
+            raise ValueError(f"Unsupported HTML report parser version {version}")
         by_url=_candidate_report(collect_html_candidates(report))
         for row in db.execute("SELECT * FROM html_run_targets WHERE run_id=? AND body_sha256 IS NOT NULL",(run_id,)):
             body=read_gzip(root,row["object_path"],row["body_sha256"],row["body_bytes"],MAX_HTML_BYTES)
             if row["media_type"] in {"text/html","application/xhtml+xml"}:
-                parsed=parser(body,by_url[row["target_url"]])
+                parsed=(analyze_html_legacy(body,by_url[row["target_url"]]) if version == 1
+                        else analyze_html(body,by_url[row["target_url"]],version))
                 text=parsed["text"].encode("utf-8")
                 if hashlib.sha256(text).hexdigest()!=row["text_sha256"] or parsed["title"]!=row["page_title"] or json.dumps(parsed["h1s"],ensure_ascii=False)!=row["h1_json"]:
                     raise ValueError("HTML replay differs for "+row["target_url"])

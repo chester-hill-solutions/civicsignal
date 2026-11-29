@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "REG-20",
+  "observedAt": "2026-11-29T01:49:30.239342+00:00",
+  "sourceCapturedAt": "2026-11-29T01:48:21.901681+00:00",
+  "indexes": {
+    "en": {
+      "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d1-d23-eng.html",
+      "dataUrl": "https://www.cbsa-asfc.gc.ca/publications/dm-md/dmemoranda-datasource-eng.json",
+      "renderedPageSize": 25
+    },
+    "fr": {
+      "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d1-d23-fra.html",
+      "dataUrl": "https://www.cbsa-asfc.gc.ca/publications/dm-md/dmemoranda-datasource-fra.json",
+      "renderedPageSize": 25
+    }
+  },
+  "controls": {
+    "en": {
+      "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d1/d1-2-1-eng.html",
+      "heading": "Special Services Memorandum D1-2-1"
+    },
+    "fr": {
+      "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d1/d1-2-1-fra.html",
+      "heading": "Services spéciaux Mémorandum D1-2-1"
+    }
+  },
+  "verified": {
+    "collection": "cbsa-d-memoranda",
+    "manifestSha256": "4f0f0634fe1d057effde33ae1c86b5dd0e7e4a3ce5d1b3a24e041f551eef9a17",
+    "coverage": {
+      "complete": true,
+      "byLanguage": {
+        "en": {
+          "active": 360,
+          "cancelled": 38
+        },
+        "fr": {
+          "active": 360,
+          "cancelled": 38
+        }
+      },
+      "pairedIds": 398,
+      "englishOnly": [],
+      "frenchOnly": [],
+      "metadataDifferences": {
+        "status": [],
+        "published": [
+          "D23-1-1"
+        ],
+        "updated": [
+          "D2-6-1",
+          "D23-1-1"
+        ],
+        "cancelledAt": [
+          "D20-1-5"
+        ]
+      }
+    },
+    "sourcesVerified": 6
+  },
+  "originals": [
+    {
+      "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d1-d23-eng.html",
+      "sha256": "c8a3e38b1d1f70145f7d72c796e5dd985426988de44a3ea6ea346a58b1f48c14",
+      "bytes": 23978
+    },
+    {
+      "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/dmemoranda-datasource-eng.json",
+      "sha256": "034d81d4fe21b6cfb7b7e413ef696602377cde6d141f0c4e03f618a0aa92cea2",
+      "bytes": 166611
+    },
+    {
+      "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d1-d23-fra.html",
+      "sha256": "fcac38884e89b4d38f07d4456f7423a3f53d0816dadc842cda28b1b3d568f331",
+      "bytes": 24519
+    },
+    {
+      "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/dmemoranda-datasource-fra.json",
+      "sha256": "14d1937085acc7953ced72cc69907cd70628ac909398210ad761b326740e9c3d",
+      "bytes": 181125
+    },
+    {
+      "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d1/d1-2-1-eng.html",
+      "sha256": "5b5413daf49df831f1d1ea6ee8f512615ebedbf59467d96afac4d8f674e3e7d6",
+      "bytes": 46846
+    },
+    {
+      "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d1/d1-2-1-fra.html",
+      "sha256": "549a5b86429363d3b4011b614f9ba7775643c1a916d04b3cc6677475ad4c2f67",
+      "bytes": 54139
+    }
+  ],
+  "sourceDisagreements": [
+    {
+      "id": "D2-6-1",
+      "editions": {
+        "en": {
+          "title": "Residential Status of Travellers Arriving in Canada",
+          "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d2/d2-6-1-eng.html",
+          "status": "active",
+          "published": "2017-07-05",
+          "updated": "2017-07-05",
+          "cancelledAt": null,
+          "series": "D2 – International Travel",
+          "department": "CBSA"
+        },
+        "fr": {
+          "title": "Qualité de résident des voyageurs qui arrivent au Canada",
+          "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d2/d2-6-1-fra.html",
+          "status": "active",
+          "published": "2017-07-05",
+          "updated": "2017-06-22",
+          "cancelledAt": null,
+          "series": "D2 – Voyage international",
+          "department": "ASFC"
+        }
+      }
+    },
+    {
+      "id": "D20-1-5",
+      "editions": {
+        "en": {
+          "title": "Cancelled - 2023-01-14",
+          "url": null,
+          "status": "cancelled",
+          "published": "1994-01-01",
+          "updated": "1994-01-01",
+          "cancelledAt": "2023-01-14",
+          "series": "D20 – Exportations",
+          "department": "CBSA"
+        },
+        "fr": {
+          "title": "Annulé - 2023-01-15",
+          "url": null,
+          "status": "cancelled",
+          "published": "1994-01-01",
+          "updated": "1994-01-01",
+          "cancelledAt": "2023-01-15",
+          "series": "D20 – Exportations",
+          "department": "ASFC"
+        }
+      }
+    },
+    {
+      "id": "D23-1-1",
+      "editions": {
+        "en": {
+          "title": "Partners in Protection Program",
+          "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d23/d23-1-1-eng.html",
+          "status": "active",
+          "published": "2026-04-28",
+          "updated": "2026-04-28",
+          "cancelledAt": null,
+          "series": "D23 – Trusted Traders",
+          "department": "CBSA"
+        },
+        "fr": {
+          "title": "Programme partenaires en protection",
+          "url": "https://www.cbsa-asfc.gc.ca/publications/dm-md/d23/d23-1-1-fra.html",
+          "status": "active",
+          "published": "2026-04-24",
+          "updated": "2026-04-24",
+          "cancelledAt": null,
+          "series": "D23 – Négociants fiables",
+          "department": "ASFC"
+        }
+      }
+    }
+  ],
+  "statusCoverageByLanguage": {
+    "en": {
+      "cancelledWithoutPublishedDate": 17,
+      "updatedBeforePublication": 13
+    },
+    "fr": {
+      "cancelledWithoutPublishedDate": 17,
+      "updatedBeforePublication": 14
+    }
+  },
+  "independentRestore": {
+    "workspaceSha256": "19f8ece95db9e83eb4a1f30132873b25a9eefdc962d6b03192a484ab427ef26f",
+    "chunksVerified": 1,
+    "publisherRequestsDuringReplay": 0
+  },
+  "unchangedComparison": {
+    "addedIds": [],
+    "unlistedIds": [],
+    "editionChanges": []
+  },
+  "syntheticChangeControl": {
+    "cancelledId": "D1-3-1",
+    "correctedId": "D1-4-1",
+    "unlistedId": "D1-6-1",
+    "editionChanges": 4,
+    "unlistedIds": [
+      "D1-6-1"
+    ]
+  },
+  "remaining": [
+    "Bilingual date differences and cancelled records with no date",
+    "Complete linked memo corpus and editorial history",
+    "Separate trade control, tariff notice and sanctions inventories",
+    "Standing archive, authenticated serving and D-08"
+  ]
+}

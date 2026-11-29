@@ -439,6 +439,8 @@ bun scripts/check-chat-claim-evidence.ts \
 
 The checker verifies the evidence bindings, coverage and excerpts. Claim identification and factual support depend on the independent review. This is a release check on the preregistered cases.
 
+The November 28 local chat probe accepted a false claim carrying a retrieved official URL and rejected the same claim with an unretrieved URL. Keep destination validation in the local regression checks. Use the registered bilingual cases and independent review to judge factual support on the qualified hosted candidate. [Probe evidence](V1-RELEASE.md#november-28-code-assessment-reconciliation)
+
 The current eight-case packet is ready for review. The default capture order follows D-01 qualification. The product owner can explicitly approve earlier capture for staging evaluation under a separate request budget. Early chat evidence leaves the serving and production gates open. [Offline packet](V1-RELEASE.md#november-23-d-02-offline-packet)
 
 ## Verification status and remaining prerequisites

@@ -1,0 +1,1573 @@
+{
+  "pipelineId": "GOV-09",
+  "recordedAt": "2026-11-29T07:42:35.809831+00:00",
+  "scope": "Pinned federal directory inventory issuer landing pages, and a bounded follow-up for the CRA PDF and court results editions. Searchable coverage and all report originals require separate qualification.",
+  "previousStanding": {
+    "receipt": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+    "issuerFailures": 214,
+    "failedCanadaCaTimeouts": 176,
+    "sourceEvidence": "institution-coverage-replay-gaps.json"
+  },
+  "transportControls": [
+    {
+      "language": "en",
+      "previous": "HTTP 202",
+      "url": "https://natural-resources.canada.ca/corporate/planning-reporting/departmental-plan",
+      "client": "default",
+      "exitCode": 0,
+      "status": "202",
+      "http": "2",
+      "bytes": 2423,
+      "redirect": "",
+      "detail": null
+    },
+    {
+      "language": "en",
+      "previous": "HTTP 202",
+      "url": "https://natural-resources.canada.ca/corporate/planning-reporting/departmental-plan",
+      "client": "collector",
+      "exitCode": 0,
+      "status": "202",
+      "http": "2",
+      "bytes": 2431,
+      "redirect": "",
+      "detail": null
+    },
+    {
+      "language": "en",
+      "previous": "HTTP 403",
+      "url": "https://crtc.gc.ca/eng/publications1.htm",
+      "client": "default",
+      "exitCode": 0,
+      "status": "403",
+      "http": "2",
+      "bytes": 21575,
+      "redirect": "",
+      "detail": null
+    },
+    {
+      "language": "en",
+      "previous": "HTTP 403",
+      "url": "https://crtc.gc.ca/eng/publications1.htm",
+      "client": "collector",
+      "exitCode": 0,
+      "status": "403",
+      "http": "2",
+      "bytes": 21703,
+      "redirect": "",
+      "detail": null
+    },
+    {
+      "language": "en",
+      "previous": "The read operation timed out",
+      "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports.html",
+      "client": "default",
+      "exitCode": 0,
+      "status": "200",
+      "http": "2",
+      "bytes": 51496,
+      "redirect": "",
+      "detail": null
+    },
+    {
+      "language": "en",
+      "previous": "The read operation timed out",
+      "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports.html",
+      "client": "collector",
+      "exitCode": 92,
+      "status": "000",
+      "http": "0",
+      "bytes": 0,
+      "redirect": "",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "en",
+      "previous": "The read operation timed out",
+      "url": "https://www.canada.ca/en/atlantic-canada-opportunities/corporate/transparency/parliamentaryreports.html",
+      "client": "default",
+      "exitCode": 0,
+      "status": "200",
+      "http": "2",
+      "bytes": 34268,
+      "redirect": "",
+      "detail": null
+    },
+    {
+      "language": "en",
+      "previous": "The read operation timed out",
+      "url": "https://www.canada.ca/en/atlantic-canada-opportunities/corporate/transparency/parliamentaryreports.html",
+      "client": "collector",
+      "exitCode": 92,
+      "status": "000",
+      "http": "0",
+      "bytes": 0,
+      "redirect": "",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "en",
+      "previous": "curl: (60) SSL certificate problem: unable to get local issuer certificate",
+      "url": "https://otc-cta.gc.ca/eng/corporate-reports",
+      "client": "default",
+      "exitCode": 35,
+      "status": "000",
+      "http": "0",
+      "bytes": 0,
+      "redirect": "",
+      "detail": "curl: (35) Recv failure: Connection reset by peer"
+    },
+    {
+      "language": "en",
+      "previous": "curl: (60) SSL certificate problem: unable to get local issuer certificate",
+      "url": "https://otc-cta.gc.ca/eng/corporate-reports",
+      "client": "collector",
+      "exitCode": 35,
+      "status": "000",
+      "http": "0",
+      "bytes": 0,
+      "redirect": "",
+      "detail": "curl: (35) Recv failure: Connection reset by peer"
+    },
+    {
+      "language": "fr",
+      "previous": "HTTP 202",
+      "url": "https://ressources-naturelles.canada.ca/organisation/planification-rapports/plan-ministeriel",
+      "client": "default",
+      "exitCode": 0,
+      "status": "202",
+      "http": "2",
+      "bytes": 2423,
+      "redirect": "",
+      "detail": null
+    },
+    {
+      "language": "fr",
+      "previous": "HTTP 202",
+      "url": "https://ressources-naturelles.canada.ca/organisation/planification-rapports/plan-ministeriel",
+      "client": "collector",
+      "exitCode": 0,
+      "status": "202",
+      "http": "2",
+      "bytes": 2431,
+      "redirect": "",
+      "detail": null
+    },
+    {
+      "language": "fr",
+      "previous": "HTTP 403",
+      "url": "https://www.tsb.gc.ca/fra/publications/index.html",
+      "client": "default",
+      "exitCode": 0,
+      "status": "403",
+      "http": "1.1",
+      "bytes": 179,
+      "redirect": "",
+      "detail": null
+    },
+    {
+      "language": "fr",
+      "previous": "HTTP 403",
+      "url": "https://www.tsb.gc.ca/fra/publications/index.html",
+      "client": "collector",
+      "exitCode": 0,
+      "status": "403",
+      "http": "1.1",
+      "bytes": 179,
+      "redirect": "",
+      "detail": null
+    },
+    {
+      "language": "fr",
+      "previous": "The read operation timed out",
+      "url": "https://www.canada.ca/fr/sante-publique/organisation/transparence/rapports-gestion/rapport-plans-priorites.html",
+      "client": "default",
+      "exitCode": 0,
+      "status": "200",
+      "http": "2",
+      "bytes": 29729,
+      "redirect": "",
+      "detail": null
+    },
+    {
+      "language": "fr",
+      "previous": "The read operation timed out",
+      "url": "https://www.canada.ca/fr/sante-publique/organisation/transparence/rapports-gestion/rapport-plans-priorites.html",
+      "client": "collector",
+      "exitCode": 92,
+      "status": "000",
+      "http": "0",
+      "bytes": 0,
+      "redirect": "",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "previous": "The read operation timed out",
+      "url": "https://www.canada.ca/fr/agence-eau-canada/organisation/transparence/priorites/plans-ministeriels.html",
+      "client": "default",
+      "exitCode": 0,
+      "status": "200",
+      "http": "2",
+      "bytes": 22552,
+      "redirect": "",
+      "detail": null
+    },
+    {
+      "language": "fr",
+      "previous": "The read operation timed out",
+      "url": "https://www.canada.ca/fr/agence-eau-canada/organisation/transparence/priorites/plans-ministeriels.html",
+      "client": "collector",
+      "exitCode": 92,
+      "status": "000",
+      "http": "0",
+      "bytes": 0,
+      "redirect": "",
+      "detail": "curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    {
+      "language": "fr",
+      "previous": "curl: (60) SSL certificate problem: unable to get local issuer certificate",
+      "url": "https://otc-cta.gc.ca/fra/rapports-administratifs",
+      "client": "default",
+      "exitCode": 28,
+      "status": "000",
+      "http": "0",
+      "bytes": 0,
+      "redirect": "",
+      "detail": "curl: (28) SSL connection timeout"
+    },
+    {
+      "language": "fr",
+      "previous": "curl: (60) SSL certificate problem: unable to get local issuer certificate",
+      "url": "https://otc-cta.gc.ca/fra/rapports-administratifs",
+      "client": "collector",
+      "exitCode": 28,
+      "status": "000",
+      "http": "0",
+      "bytes": 0,
+      "redirect": "",
+      "detail": "curl: (28) SSL connection timeout"
+    },
+    {
+      "language": "fr",
+      "previous": "redirect outside official HTTPS hosts or exceeds redirect limit",
+      "url": "https://www.rcmp-grc.gc.ca/fr/lois-et-reglements",
+      "client": "default",
+      "exitCode": 0,
+      "status": "301",
+      "http": "1.1",
+      "bytes": 0,
+      "redirect": "https://grc.ca/fr/",
+      "detail": null
+    },
+    {
+      "language": "fr",
+      "previous": "redirect outside official HTTPS hosts or exceeds redirect limit",
+      "url": "https://www.rcmp-grc.gc.ca/fr/lois-et-reglements",
+      "client": "collector",
+      "exitCode": 0,
+      "status": "301",
+      "http": "1.1",
+      "bytes": 0,
+      "redirect": "https://grc.ca/fr/",
+      "detail": null
+    }
+  ],
+  "localIssuerReplay": {
+    "root": "data/corpus/departmental-report-transport/2026-11-29/issuer-editions",
+    "receipt": "data/corpus/departmental-report-transport/2026-11-29/issuer-editions/latest-attempt.json",
+    "report": "data/corpus/departmental-report-transport/2026-11-29/issuer-editions/generations/2f63b5b5fb2bc49cfe113ff8f81ab912.json",
+    "reportSha256": "de78508adfd0b7ca5a7b02ea8eaa9f1f28744bbc63a0a8e06441d705b8f0eda6",
+    "runId": "2f63b5b5fb2bc49cfe113ff8f81ab912",
+    "status": "partial",
+    "sourceDirectoryInventory": {
+      "inventoryObservedAt": "2026-11-25T07:48:49+00:00",
+      "inventoryPath": "data/corpus/federal-report-directories/inventories/4f6bb6a55a52d5ec2aa90c93ca349a085c20128b89448b92353d9778bfd23e17.json",
+      "inventorySha256": "4f6bb6a55a52d5ec2aa90c93ca349a085c20128b89448b92353d9778bfd23e17",
+      "receiptPath": "data/corpus/federal-report-directories/dist/receipt.json"
+    },
+    "summary": {
+      "acquisitionFailures": 38,
+      "byFamilyLanguage": {
+        "departmental-plans/en": {
+          "directEditionLinks": 26,
+          "expectedPages": 86,
+          "failedPages": 8,
+          "fetchedPages": 78,
+          "gaps": 54,
+          "indexLinks": 777,
+          "labelledDiscoveryLinks": 0,
+          "skippedPages": 0,
+          "yearLabelledLinks": 803
+        },
+        "departmental-plans/fr": {
+          "directEditionLinks": 26,
+          "expectedPages": 86,
+          "failedPages": 8,
+          "fetchedPages": 78,
+          "gaps": 56,
+          "indexLinks": 760,
+          "labelledDiscoveryLinks": 0,
+          "skippedPages": 0,
+          "yearLabelledLinks": 786
+        },
+        "departmental-results/en": {
+          "directEditionLinks": 36,
+          "expectedPages": 86,
+          "failedPages": 8,
+          "fetchedPages": 78,
+          "gaps": 57,
+          "indexLinks": 792,
+          "labelledDiscoveryLinks": 0,
+          "skippedPages": 0,
+          "yearLabelledLinks": 828
+        },
+        "departmental-results/fr": {
+          "directEditionLinks": 29,
+          "expectedPages": 86,
+          "failedPages": 8,
+          "fetchedPages": 78,
+          "gaps": 59,
+          "indexLinks": 756,
+          "labelledDiscoveryLinks": 0,
+          "skippedPages": 0,
+          "yearLabelledLinks": 785
+        },
+        "regulatory-plans/en": {
+          "directEditionLinks": 0,
+          "expectedPages": 45,
+          "failedPages": 3,
+          "fetchedPages": 42,
+          "gaps": 3,
+          "indexLinks": 0,
+          "labelledDiscoveryLinks": 70,
+          "skippedPages": 0,
+          "yearLabelledLinks": 0
+        },
+        "regulatory-plans/fr": {
+          "directEditionLinks": 0,
+          "expectedPages": 46,
+          "failedPages": 3,
+          "fetchedPages": 42,
+          "gaps": 7,
+          "indexLinks": 0,
+          "labelledDiscoveryLinks": 47,
+          "skippedPages": 1,
+          "yearLabelledLinks": 0
+        }
+      },
+      "directEditionLinks": 117,
+      "gaps": 236,
+      "indexLinks": 3085,
+      "issuerLandingPagesExpected": 435,
+      "issuerLandingPagesFailed": 38,
+      "issuerLandingPagesFetched": 396,
+      "issuerLandingPagesPending": 0,
+      "issuerLandingPagesSkipped": 1,
+      "labelledDiscoveryLinks": 117,
+      "yearLabelledLinks": 3202
+    },
+    "exactTimedOutRowsRecovered": {
+      "departmental-plans/en": 35,
+      "departmental-plans/fr": 35,
+      "departmental-results/en": 35,
+      "departmental-results/fr": 35,
+      "regulatory-plans/en": 18,
+      "regulatory-plans/fr": 18
+    },
+    "independentReplay": {
+      "exitCode": 0,
+      "networkRequests": 0,
+      "sameRecordedLinkAndGapDispositions": true
+    }
+  },
+  "remainingIssuerPages": [
+    {
+      "family": "departmental-plans",
+      "language": "en",
+      "issuerKey": "schedule-IV-ordinal-14",
+      "issuerLabel": "Canadian Radio-Television and Telecommunications Commission",
+      "publishedUrl": "https://crtc.gc.ca/eng/publications1.htm#dp",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "en",
+      "issuerKey": "schedule-IV-ordinal-17",
+      "issuerLabel": "Canadian Transportation Agency",
+      "publishedUrl": "https://otc-cta.gc.ca/eng/corporate-reports",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "curl: (28) SSL connection timeout"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "en",
+      "issuerKey": "schedule-V-ordinal-16",
+      "issuerLabel": "National Research Council of Canada",
+      "publishedUrl": "https://nrc.canada.ca/en/corporate/planning-reporting/financial-performance-reporting",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "en",
+      "issuerKey": "schedule-I-ordinal-16",
+      "issuerLabel": "Natural Resources Canada",
+      "publishedUrl": "https://natural-resources.canada.ca/corporate/planning-reporting/departmental-plan",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 202"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "en",
+      "issuerKey": "schedule-IV-ordinal-40",
+      "issuerLabel": "Office of the Commissioner of Lobbying of Canada",
+      "publishedUrl": "https://lobbycanada.gc.ca/en/reports-and-publications/",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "en",
+      "issuerKey": "official-host:oci-bec.gc.ca",
+      "issuerLabel": "Office of the Correctional Investigator Canada",
+      "publishedUrl": "https://oci-bec.gc.ca/en/content/departmental-plan",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "en",
+      "issuerKey": "schedule-IV-ordinal-60",
+      "issuerLabel": "Statistics Canada",
+      "publishedUrl": "https://www150.statcan.gc.ca/n1/en/catalogue/11-635-X",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "en",
+      "issuerKey": "official-host:www.tsb.gc.ca",
+      "issuerLabel": "Transportation Safety Board of Canada",
+      "publishedUrl": "https://www.tsb.gc.ca/eng/publications/index.html",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "fr",
+      "issuerKey": "official-host:www.tsb.gc.ca",
+      "issuerLabel": "Bureau de la sécurité des transports du Canada",
+      "publishedUrl": "https://www.tsb.gc.ca/fra/publications/index.html",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "fr",
+      "issuerKey": "official-host:lobbycanada.gc.ca",
+      "issuerLabel": "Commissariat au lobbying du Canada",
+      "publishedUrl": "https://lobbycanada.gc.ca/fr/rapports-et-publications/",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "fr",
+      "issuerKey": "schedule-IV-ordinal-14",
+      "issuerLabel": "Conseil de la radiodiffusion et des télécommunications canadiennes",
+      "publishedUrl": "https://crtc.gc.ca/fra/publications1.htm",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "fr",
+      "issuerKey": "official-host:nrc.canada.ca",
+      "issuerLabel": "Conseil national de recherches Canada",
+      "publishedUrl": "https://nrc.canada.ca/fr/organisation/planification-rapports/rapports-financiers-performance",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "fr",
+      "issuerKey": "official-host:oci-bec.gc.ca",
+      "issuerLabel": "L’Enquêteur correctionnel Canada",
+      "publishedUrl": "https://oci-bec.gc.ca/fr/content/plans-ministeriels",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "fr",
+      "issuerKey": "schedule-IV-ordinal-17",
+      "issuerLabel": "Office des transports du Canada",
+      "publishedUrl": "https://otc-cta.gc.ca/fra/rapports-administratifs",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "curl: (28) SSL connection timeout"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "fr",
+      "issuerKey": null,
+      "issuerLabel": "Ressources naturelles Canada",
+      "publishedUrl": "https://ressources-naturelles.canada.ca/organisation/planification-rapports/plan-ministeriel",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 202"
+    },
+    {
+      "family": "departmental-plans",
+      "language": "fr",
+      "issuerKey": "schedule-IV-ordinal-60",
+      "issuerLabel": "Statistique Canada",
+      "publishedUrl": "https://www150.statcan.gc.ca/n1/fr/catalogue/11-635-X",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-results",
+      "language": "en",
+      "issuerKey": "schedule-IV-ordinal-14",
+      "issuerLabel": "Canadian Radio-Television and Telecommunications Commission",
+      "publishedUrl": "https://crtc.gc.ca/eng/publications1.htm#dpr",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-results",
+      "language": "en",
+      "issuerKey": "schedule-IV-ordinal-17",
+      "issuerLabel": "Canadian Transportation Agency",
+      "publishedUrl": "https://otc-cta.gc.ca/eng/search/site/departmental%20plan?f%5B0%5D=type%3Apublication&f%5B1%5D=field_publication_type%3A1136",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "curl: (28) SSL connection timeout"
+    },
+    {
+      "family": "departmental-results",
+      "language": "en",
+      "issuerKey": "schedule-V-ordinal-16",
+      "issuerLabel": "National Research Council of Canada",
+      "publishedUrl": "https://nrc.canada.ca/en/corporate/planning-reporting/financial-performance-reporting",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-results",
+      "language": "en",
+      "issuerKey": "schedule-I-ordinal-16",
+      "issuerLabel": "Natural Resources Canada",
+      "publishedUrl": "https://natural-resources.canada.ca/corporate/planning-reporting/departmental-results-reports",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 202"
+    },
+    {
+      "family": "departmental-results",
+      "language": "en",
+      "issuerKey": "schedule-IV-ordinal-40",
+      "issuerLabel": "Office of the Commissioner of Lobbying of Canada",
+      "publishedUrl": "https://lobbycanada.gc.ca/en/reports-and-publications/",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-results",
+      "language": "en",
+      "issuerKey": "official-host:oci-bec.gc.ca",
+      "issuerLabel": "Office of the Correctional Investigator Canada",
+      "publishedUrl": "https://oci-bec.gc.ca/en/content/departmental-results-report",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-results",
+      "language": "en",
+      "issuerKey": "schedule-IV-ordinal-60",
+      "issuerLabel": "Statistics Canada",
+      "publishedUrl": "https://www150.statcan.gc.ca/n1/en/catalogue/11-628-X",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-results",
+      "language": "en",
+      "issuerKey": "official-host:www.tsb.gc.ca",
+      "issuerLabel": "Transportation Safety Board of Canada",
+      "publishedUrl": "https://www.tsb.gc.ca/eng/publications/index.html",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-results",
+      "language": "fr",
+      "issuerKey": "official-host:www.tsb.gc.ca",
+      "issuerLabel": "Bureau de la sécurité des transports du Canada",
+      "publishedUrl": "https://www.tsb.gc.ca/fra/publications/index.html",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-results",
+      "language": "fr",
+      "issuerKey": "official-host:lobbycanada.gc.ca",
+      "issuerLabel": "Commissariat au lobbying du Canada",
+      "publishedUrl": "https://lobbycanada.gc.ca/fr/rapports-et-publications/#drr",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-results",
+      "language": "fr",
+      "issuerKey": "schedule-IV-ordinal-14",
+      "issuerLabel": "Conseil de la radiodiffusion et des télécommunications canadiennes",
+      "publishedUrl": "https://crtc.gc.ca/fra/publications1.htm#rrm",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-results",
+      "language": "fr",
+      "issuerKey": "official-host:nrc.canada.ca",
+      "issuerLabel": "Conseil national de recherches Canada",
+      "publishedUrl": "https://nrc.canada.ca/fr/organisation/planification-rapports/rapports-financiers-performance",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-results",
+      "language": "fr",
+      "issuerKey": "official-host:oci-bec.gc.ca",
+      "issuerLabel": "L’Enquêteur correctionnel Canada",
+      "publishedUrl": "https://oci-bec.gc.ca/fr/content/rapports-sur-resultats-ministeriels",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "departmental-results",
+      "language": "fr",
+      "issuerKey": "schedule-IV-ordinal-17",
+      "issuerLabel": "Office des transports du Canada",
+      "publishedUrl": "https://otc-cta.gc.ca/fra/recherche/site/departmental%20plan?f%5B0%5D=type%3Apublication&f%5B1%5D=field_publication_type%3A1128",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "curl: (28) SSL connection timeout"
+    },
+    {
+      "family": "departmental-results",
+      "language": "fr",
+      "issuerKey": null,
+      "issuerLabel": "Ressources naturelles Canada",
+      "publishedUrl": "https://ressources-naturelles.canada.ca/organisation/planification-rapports/rapports-resultats-ministeriels?_gl=1*cgdnuk*_ga*NjE3MjE2OTc5LjE3NjkwOTE5NzA.*_ga_C2N57Y7DX5*czE3NjkwOTIzMTkkbzEkZzAkdDE3NjkwOTIzMTkkajYwJGwwJGgw",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 202"
+    },
+    {
+      "family": "departmental-results",
+      "language": "fr",
+      "issuerKey": "schedule-IV-ordinal-60",
+      "issuerLabel": "Statistique Canada",
+      "publishedUrl": "https://www150.statcan.gc.ca/n1/fr/catalogue/11-628-X",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 403"
+    },
+    {
+      "family": "regulatory-plans",
+      "language": "en",
+      "issuerKey": "Canadian Transportation Agency",
+      "issuerLabel": "Canadian Transportation Agency",
+      "publishedUrl": "https://otc-cta.gc.ca/eng/acts-and-regulations",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "curl: (28) SSL connection timeout"
+    },
+    {
+      "family": "regulatory-plans",
+      "language": "en",
+      "issuerKey": "Natural Resources Canada",
+      "issuerLabel": "Natural Resources Canada",
+      "publishedUrl": "https://natural-resources.canada.ca/corporate/transparency/acts-regulations",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 202"
+    },
+    {
+      "family": "regulatory-plans",
+      "language": "en",
+      "issuerKey": "Royal Canadian Mounted Police",
+      "issuerLabel": "Royal Canadian Mounted Police",
+      "publishedUrl": "http://www.rcmp-grc.gc.ca/en/acts-and-regulations",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "redirect outside official HTTPS hosts or exceeds redirect limit"
+    },
+    {
+      "family": "regulatory-plans",
+      "language": "fr",
+      "issuerKey": "Gendarmerie royale du Canada",
+      "issuerLabel": "Gendarmerie royale du Canada",
+      "publishedUrl": "https://web.archive.org/web/20250812200712/http://www.rcmp-grc.gc.ca/fr/plan-prospectif-de-la-reglementation",
+      "finalUrl": null,
+      "status": "skipped",
+      "detail": "Publisher-listed issuer URL is outside official HTTPS acquisition policy"
+    },
+    {
+      "family": "regulatory-plans",
+      "language": "fr",
+      "issuerKey": "Gendarmerie royale du Canada",
+      "issuerLabel": "Gendarmerie royale du Canada",
+      "publishedUrl": "https://www.rcmp-grc.gc.ca/fr/lois-et-reglements",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "redirect outside official HTTPS hosts or exceeds redirect limit"
+    },
+    {
+      "family": "regulatory-plans",
+      "language": "fr",
+      "issuerKey": "Office des transports du Canada",
+      "issuerLabel": "Office des transports du Canada",
+      "publishedUrl": "https://otc-cta.gc.ca/fra/lois-et-reglements-accueil",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "curl: (28) SSL connection timeout"
+    },
+    {
+      "family": "regulatory-plans",
+      "language": "fr",
+      "issuerKey": "Ressources naturelles Canada",
+      "issuerLabel": "Ressources naturelles Canada",
+      "publishedUrl": "https://ressources-naturelles.canada.ca/organisation/transparence/lois-reglements?_gl=1*1ihsk*_ga*MjEzMzIzNTc5LjE3NDc3NjIxNTA.*_ga_C2N57Y7DX5*czE3NTQ0MTg0NjUkbzIkZzAkdDE3NTQ0MTg0NjUkajYwJGwwJGgw",
+      "finalUrl": null,
+      "status": "failed",
+      "detail": "HTTP 202"
+    }
+  ],
+  "fiscalHeadingExtractionControl": {
+    "issuer": "Administrative Tribunals Support Service of Canada",
+    "controls": [
+      {
+        "family": "departmental-plans",
+        "language": "en",
+        "publisherUrl": "https://www.canada.ca/en/administrative-tribunals-support-service/reports.html",
+        "archivePath": "objects/9d/9d0e0bba8246225668e17c48364aafa56674876a96c2227530fe4dee2700c288.source.gz",
+        "sha256": "9d0e0bba8246225668e17c48364aafa56674876a96c2227530fe4dee2700c288",
+        "currentYearLabelLinks": 0,
+        "publisherFamilyLinksUnderFiscalHeading": [
+          {
+            "fiscalHeading": "2026-2027",
+            "anchor": "Departmental Plan",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/dp-2026-27.html"
+          },
+          {
+            "fiscalHeading": "2025-2026",
+            "anchor": "Departmental Plan",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/dp-2025-26.html"
+          },
+          {
+            "fiscalHeading": "2025-2026",
+            "anchor": "Departmental plan at a glance",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/dp-2025-26-at-a-glance.html"
+          },
+          {
+            "fiscalHeading": "2024-2025",
+            "anchor": "Departmental Plan",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/2024-25-dp-full-plan.html"
+          },
+          {
+            "fiscalHeading": "2024-2025",
+            "anchor": "Departmental plan at a glance",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/2024-25-dp-at-a-glance.html"
+          },
+          {
+            "fiscalHeading": "2023-2024",
+            "anchor": "Departmental Plan",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/dp-2023-24.html"
+          },
+          {
+            "fiscalHeading": "2022-2023",
+            "anchor": "Departmental Plan",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/dp-2022-23.html"
+          },
+          {
+            "fiscalHeading": "2021-2022",
+            "anchor": "Departmental Plan",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/departmentalplan-202122-en.html"
+          },
+          {
+            "fiscalHeading": "2020-2021",
+            "anchor": "Departmental Plan",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/departmentalplan-202021-en.html"
+          },
+          {
+            "fiscalHeading": "2019-2020",
+            "anchor": "Departmental Plan",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/dp-201920-en.html"
+          },
+          {
+            "fiscalHeading": "2018-2019",
+            "anchor": "Departmental Plan",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/dp-201819-en.html"
+          },
+          {
+            "fiscalHeading": "2017-2018",
+            "anchor": "Departmental Plan",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/departmental-plan-1718-en.html"
+          },
+          {
+            "fiscalHeading": "2016-2017",
+            "anchor": "Report on Plans and Priorities",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/transparency/rpp20162017.html"
+          },
+          {
+            "fiscalHeading": "2015-2016",
+            "anchor": "Report on Plans and Priorities",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/transparency/rpp20152016.html"
+          }
+        ]
+      },
+      {
+        "family": "departmental-plans",
+        "language": "fr",
+        "publisherUrl": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports.html",
+        "archivePath": "objects/8f/8f9310c949801b5d3a629b5d62e1253122b9c3e3923609dfc19bce38c78a0eb4.source.gz",
+        "sha256": "8f9310c949801b5d3a629b5d62e1253122b9c3e3923609dfc19bce38c78a0eb4",
+        "currentYearLabelLinks": 0,
+        "publisherFamilyLinksUnderFiscalHeading": [
+          {
+            "fiscalHeading": "2026-2027",
+            "anchor": "Plan ministériel",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/pm-2026-27.html"
+          },
+          {
+            "fiscalHeading": "2025-2026",
+            "anchor": "Plan ministériel",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/pm-2025-26.html"
+          },
+          {
+            "fiscalHeading": "2025-2026",
+            "anchor": "Plan ministériel en un coup d'œil",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/pm-2025-26-en-un-coup-doeil.html"
+          },
+          {
+            "fiscalHeading": "2024-2025",
+            "anchor": "Plan ministériel",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/2024-2025-pm-plan-complet.html"
+          },
+          {
+            "fiscalHeading": "2024-2025",
+            "anchor": "Plan ministériel en un coup d'œil",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/2024-2025-pm-en-un-coup-doeil.html"
+          },
+          {
+            "fiscalHeading": "2023-2024",
+            "anchor": "Plan ministériel",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/pm-2023-24.html"
+          },
+          {
+            "fiscalHeading": "2022-2023",
+            "anchor": "Plan ministériel",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/pm-2022-23.html"
+          },
+          {
+            "fiscalHeading": "2021-2022",
+            "anchor": "Plan ministériel",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/planministeriel-202122-fr.html"
+          },
+          {
+            "fiscalHeading": "2020-2021",
+            "anchor": "Plan ministériel",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/planministeriel-202021-fr.html"
+          },
+          {
+            "fiscalHeading": "2019-2020",
+            "anchor": "Plan ministériel",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/dp-201920-fr.html"
+          },
+          {
+            "fiscalHeading": "2018-2019",
+            "anchor": "Plan ministériel",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/dp-201819-fr.html"
+          },
+          {
+            "fiscalHeading": "2017-2018",
+            "anchor": "Plan ministériel",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/departmental-plan-1718-fr.html"
+          },
+          {
+            "fiscalHeading": "2016-2017",
+            "anchor": "Service canadien d’appui aux tribunaux administratifs Rapport sur les plans et les priorités",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/transparence/rpp20162017.html"
+          },
+          {
+            "fiscalHeading": "2015-2016",
+            "anchor": "Rapport sur les plans et les priorités",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/transparence/rpp20152016.html"
+          }
+        ]
+      },
+      {
+        "family": "departmental-results",
+        "language": "en",
+        "publisherUrl": "https://www.canada.ca/en/administrative-tribunals-support-service/reports.html",
+        "archivePath": "objects/ab/ab8a72b745496cffd63bc3206bfab6cc714dbc88633ce3e7f7b6fda3e4e678e8.source.gz",
+        "sha256": "ab8a72b745496cffd63bc3206bfab6cc714dbc88633ce3e7f7b6fda3e4e678e8",
+        "currentYearLabelLinks": 0,
+        "publisherFamilyLinksUnderFiscalHeading": [
+          {
+            "fiscalHeading": "2025-2026",
+            "anchor": "Departmental Results Report",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/departmental-results-report/2025-2026/atssc-departmental-results-report-2025-26.html"
+          },
+          {
+            "fiscalHeading": "2024-2025",
+            "anchor": "Departmental Results Report",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/drr-2024-2025.html"
+          },
+          {
+            "fiscalHeading": "2023-2024",
+            "anchor": "Departmental Results Report",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/drr-2023-2024-full-report.html"
+          },
+          {
+            "fiscalHeading": "2022-2023",
+            "anchor": "Departmental Results Report",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/drr-2022-23.html"
+          },
+          {
+            "fiscalHeading": "2021-2022",
+            "anchor": "Departmental Results Report",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/drr-2021-22.html"
+          },
+          {
+            "fiscalHeading": "2020-2021",
+            "anchor": "Departmental Results Report",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/drr-2020-21.html"
+          },
+          {
+            "fiscalHeading": "2019-2020",
+            "anchor": "Departmental Results Report",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/drr-201920.html"
+          },
+          {
+            "fiscalHeading": "2018-2019",
+            "anchor": "Departmental Results Report",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/drr-201819.html"
+          },
+          {
+            "fiscalHeading": "2017-2018",
+            "anchor": "Departmental Results Report",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/departmental-results-1718-en.html"
+          },
+          {
+            "fiscalHeading": "2016-2017",
+            "anchor": "Departmental Results Report",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/departmental-results-1617-en.html"
+          },
+          {
+            "fiscalHeading": "2015-2016",
+            "anchor": "Departmental Performance Report",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/dpr-2015-2016-en.html"
+          },
+          {
+            "fiscalHeading": "2014-2015",
+            "anchor": "Departmental Performance Report",
+            "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports/20142015dpr.html"
+          }
+        ]
+      },
+      {
+        "family": "departmental-results",
+        "language": "fr",
+        "publisherUrl": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports.html",
+        "archivePath": "objects/ca/cad904e418d0ae90058068838c89a5ee8cb2cfa8e694e2114b920765e44ed162.source.gz",
+        "sha256": "cad904e418d0ae90058068838c89a5ee8cb2cfa8e694e2114b920765e44ed162",
+        "currentYearLabelLinks": 0,
+        "publisherFamilyLinksUnderFiscalHeading": [
+          {
+            "fiscalHeading": "2025-2026",
+            "anchor": "Rapport sur les résultats ministériels",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/rapport-sur-les-resultats-ministeriels/2025-2026/scdata-rapport-sur-les-resultats-ministeriels-2025-2026.html"
+          },
+          {
+            "fiscalHeading": "2024-2025",
+            "anchor": "Rapport sur les résultats ministériels",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/rrm-2024-2025.html"
+          },
+          {
+            "fiscalHeading": "2023-2024",
+            "anchor": "Rapport sur les résultats ministériels",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/rrm-2023-2024-rapport-complet.html"
+          },
+          {
+            "fiscalHeading": "2022-2023",
+            "anchor": "Rapport sur les résultats ministériels",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/rrm-2022-23.html"
+          },
+          {
+            "fiscalHeading": "2021-2022",
+            "anchor": "Rapport sur les résultats ministériels",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/rrm-2021-22.html"
+          },
+          {
+            "fiscalHeading": "2020-2021",
+            "anchor": "Rapport sur les résultats ministériels",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/rrm-2020-21.html"
+          },
+          {
+            "fiscalHeading": "2019-2020",
+            "anchor": "Rapport sur les résultats ministériels",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/rrm-201920.html"
+          },
+          {
+            "fiscalHeading": "2018-2019",
+            "anchor": "Rapport sur les résultats ministériels",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/rrm-201819.html"
+          },
+          {
+            "fiscalHeading": "2017-2018",
+            "anchor": "Rapport sur les résultats ministériels",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/departmental-results-1718-fr.html"
+          },
+          {
+            "fiscalHeading": "2016-2017",
+            "anchor": "Rapport sur les résultats ministériels",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/departmental-results-1617-fr.html"
+          },
+          {
+            "fiscalHeading": "2015-2016",
+            "anchor": "Rapport sur les résultats ministériels",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/dpr-2015-2016-fr.html"
+          },
+          {
+            "fiscalHeading": "2014-2015",
+            "anchor": "Rapport sur les résultats ministériels",
+            "url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports/rmr20142015.html"
+          }
+        ]
+      }
+    ],
+    "remaining": "The versioned extraction now qualifies matching bare or issuer-prefixed titles under exact fiscal headings. The 48 additions passed local official acquisition and independent replay. Quality checks for typed report detail and native hosting remain open."
+  },
+  "documentControls": {
+    "archiveRoot": "data/corpus/departmental-report-transport/2026-11-29/document-controls",
+    "courtResultsIndexes": [
+      {
+        "finalUrl": "https://www.cas-satj.gc.ca/en/pages/publications/dpr",
+        "language": "en",
+        "reports": [
+          {
+            "candidate": {
+              "family": "departmental-results",
+              "issueYear": "2023-2024",
+              "issuerLabel": "Courts Administration Service",
+              "label": "Departmental Results Report 2023-24",
+              "language": "en",
+              "policyDisposition": "allowed",
+              "url": "https://www.cas-satj.gc.ca/en/pages/publications/dpr/report-2023-24",
+              "yearLabel": "2023-2024"
+            },
+            "disposition": "accepted",
+            "finalUrl": "https://www.cas-satj.gc.ca/en/pages/publications/dpr/report-2023-24",
+            "fiscalYear": "2023-2024",
+            "language": "en",
+            "publisherIndexLink": "https://www.cas-satj.gc.ca/en/pages/publications/dpr/report-2023-24/report-at-a-glance",
+            "source": {
+              "archivePath": "sources/objects/b0/b04d2a84c9d69ea210b258249012c5a434ee4e379defa82c3b2f430bf6ecf426.source.gz",
+              "bytes": 83430,
+              "sha256": "b04d2a84c9d69ea210b258249012c5a434ee4e379defa82c3b2f430bf6ecf426"
+            },
+            "url": "https://www.cas-satj.gc.ca/en/pages/publications/dpr/report-2023-24"
+          },
+          {
+            "candidate": {
+              "family": "departmental-results",
+              "issueYear": "2024-2025",
+              "issuerLabel": "Courts Administration Service",
+              "label": "Departmental Results Report 2024-25",
+              "language": "en",
+              "policyDisposition": "allowed",
+              "url": "https://www.cas-satj.gc.ca/en/pages/publications/dpr/report-2024-25",
+              "yearLabel": "2024-2025"
+            },
+            "disposition": "accepted",
+            "finalUrl": "https://www.cas-satj.gc.ca/en/pages/publications/dpr/report-2024-25",
+            "fiscalYear": "2024-2025",
+            "language": "en",
+            "publisherIndexLink": "https://www.cas-satj.gc.ca/en/pages/publications/dpr/report-2024-25",
+            "source": {
+              "archivePath": "sources/objects/45/459718913e763d6b6e7bb9038ad9d0f9802faf3106fa375763eaf8adf14c0ebf.source.gz",
+              "bytes": 101699,
+              "sha256": "459718913e763d6b6e7bb9038ad9d0f9802faf3106fa375763eaf8adf14c0ebf"
+            },
+            "url": "https://www.cas-satj.gc.ca/en/pages/publications/dpr/report-2024-25"
+          }
+        ],
+        "source": {
+          "archivePath": "sources/objects/4b/4b18a0b467a70fb1856d3e37ed3d9fd6bec93e52701d236942175e43a03d9ec1.source.gz",
+          "bytes": 18107,
+          "sha256": "4b18a0b467a70fb1856d3e37ed3d9fd6bec93e52701d236942175e43a03d9ec1"
+        },
+        "url": "https://www.cas-satj.gc.ca/en/pages/publications/dpr"
+      },
+      {
+        "finalUrl": "https://www.cas-satj.gc.ca/fr/pages/publications/rmr",
+        "language": "fr",
+        "reports": [
+          {
+            "candidate": {
+              "family": "departmental-results",
+              "issueYear": "2023-2024",
+              "issuerLabel": "Service administratif des tribunaux judiciaires",
+              "label": "Rapport sur les résultats ministériels 2023-2024",
+              "language": "fr",
+              "policyDisposition": "allowed",
+              "url": "https://www.cas-satj.gc.ca/fr/pages/publications/rmr/rapport-2023-2024",
+              "yearLabel": "2023-2024"
+            },
+            "disposition": "accepted",
+            "finalUrl": "https://www.cas-satj.gc.ca/fr/pages/publications/rmr/rapport-2023-2024",
+            "fiscalYear": "2023-2024",
+            "language": "fr",
+            "publisherIndexLink": "https://www.cas-satj.gc.ca/fr/pages/publications/rmr/rapport-2023-2024/rapport-en-un-coup-doeil",
+            "source": {
+              "archivePath": "sources/objects/3b/3b881400f24a8d44775603111ee7de40ba37c1ffbe9f452f27ccfb4f3ed73729.source.gz",
+              "bytes": 98716,
+              "sha256": "3b881400f24a8d44775603111ee7de40ba37c1ffbe9f452f27ccfb4f3ed73729"
+            },
+            "url": "https://www.cas-satj.gc.ca/fr/pages/publications/rmr/rapport-2023-2024"
+          },
+          {
+            "candidate": {
+              "family": "departmental-results",
+              "issueYear": "2024-2025",
+              "issuerLabel": "Service administratif des tribunaux judiciaires",
+              "label": "Rapport sur les résultats ministériels 2024-2025",
+              "language": "fr",
+              "policyDisposition": "allowed",
+              "url": "https://www.cas-satj.gc.ca/fr/pages/publications/rmr/rapport-2024-2025",
+              "yearLabel": "2024-2025"
+            },
+            "disposition": "accepted",
+            "finalUrl": "https://www.cas-satj.gc.ca/fr/pages/publications/rmr/rapport-2024-2025",
+            "fiscalYear": "2024-2025",
+            "language": "fr",
+            "publisherIndexLink": "https://www.cas-satj.gc.ca/fr/pages/publications/rmr/rapport-2024-2025",
+            "source": {
+              "archivePath": "sources/objects/38/380513078920ebcf4e05d48edc9e0246dd9bb9217dd84b6bbb0eb6c3f9325c47.source.gz",
+              "bytes": 123555,
+              "sha256": "380513078920ebcf4e05d48edc9e0246dd9bb9217dd84b6bbb0eb6c3f9325c47"
+            },
+            "url": "https://www.cas-satj.gc.ca/fr/pages/publications/rmr/rapport-2024-2025"
+          }
+        ],
+        "source": {
+          "archivePath": "sources/objects/d2/d23188c3f2f8bde742812c363b5023ca21f844ae161e97826029211d8760b835.source.gz",
+          "bytes": 18762,
+          "sha256": "d23188c3f2f8bde742812c363b5023ca21f844ae161e97826029211d8760b835"
+        },
+        "url": "https://www.cas-satj.gc.ca/fr/pages/publications/rmr"
+      }
+    ],
+    "cra2004Link": {
+      "familyMarkers": [
+        "plans and priorities",
+        "report on plans and priorities"
+      ],
+      "finalUrl": "https://publications.gc.ca/collections/collection_2015/arc-cra/Rv1-28-2004-eng.pdf",
+      "firstPageSha256": "fe3fd6f531076c0263a743716d82977044ff8b0c054e0b88b50845864a4f9554",
+      "httpStatus": 200,
+      "media": "application/pdf",
+      "pagesExtracted": 10,
+      "publisherEvidence": {
+        "continueHref": "https://publications.gc.ca/collections/collection_2015/arc-cra/Rv1-28-2004-eng.pdf",
+        "noticeArchive": {
+          "archivePath": "sources/objects/e3/e3fc62e3f5fe8ea5c34b6fbfbfe6577f72f16582a160812d4ddfe5435c6f602e.source.gz",
+          "bytes": 18521,
+          "sha256": "e3fc62e3f5fe8ea5c34b6fbfbfe6577f72f16582a160812d4ddfe5435c6f602e"
+        },
+        "noticeBytes": 18521,
+        "noticeSha256": "e3fc62e3f5fe8ea5c34b6fbfbfe6577f72f16582a160812d4ddfe5435c6f602e",
+        "noticeUrl": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2015%2Farc-cra%2FRv1-28-2004-eng.pdf",
+        "targetUrl": "https://publications.gc.ca/collections/collection_2015/arc-cra/Rv1-28-2004-eng.pdf"
+      },
+      "source": {
+        "archivePath": "sources/objects/72/72a714dcc2d08dc36c9c6549f490710289bad3f28a12734b4622264c802c1dae.source.gz",
+        "bytes": 1602234,
+        "sha256": "72a714dcc2d08dc36c9c6549f490710289bad3f28a12734b4622264c802c1dae"
+      },
+      "target": {
+        "family": "departmental-plans",
+        "issueYear": "2004-2005",
+        "issuerLabel": "Canada Revenue Agency",
+        "language": "en",
+        "url": "https://publications.gc.ca/collections/collection_2015/arc-cra/Rv1-28-2004-eng.pdf",
+        "yearLabel": "2004-2005"
+      },
+      "url": "https://publications.gc.ca/collections/collection_2015/arc-cra/Rv1-28-2004-eng.pdf",
+      "year": "match"
+    },
+    "observedAt": "2026-11-29T06:55:06+00:00",
+    "pipelineId": "GOV-09",
+    "restoreNetworkRequests": 0,
+    "receipt": "data/corpus/departmental-report-transport/2026-11-29/document-controls/receipt.json",
+    "receiptSha256": "2fcd13e0ddde157fc1314a23f8497dc7a0ec31127bdf01a260a60e38644146cf"
+  },
+  "privateStaging": {
+    "workerVersionId": "d411e39b-417b-4dc8-b2cf-642009bc1d65",
+    "imageSha256": "ec5f73f7ba5c8d52b50c40fbd3034e98b2283b79fb6cba14cfe7240e31f3562e",
+    "workflowInstance": "institution-coverage-1795936643545",
+    "inputState": {
+      "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+      "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+      "bytes": 33047
+    },
+    "trigger": "api",
+    "status": "scoped producer candidate independently restored and replayed",
+    "applicationVersion": 22,
+    "failedStartupAttempts": [
+      {
+        "instanceId": "institution-coverage-1795935422755",
+        "status": "errored",
+        "reason": "Coverage container start returned HTTP 400: {\"status\":\"invalid-request\"}",
+        "endedAt": "2026-11-29T07:02:18.666Z"
+      }
+    ],
+    "localLinuxStartStatus": 202,
+    "failedArchiveAttempts": [
+      {
+        "instanceId": "institution-coverage-1795935835924",
+        "source": "departmental-report-editions",
+        "status": "reducer-rejected-changed-issuer-inventory",
+        "reason": "The pinned HTML archive still references the older issuer inventory. The rejected replay published no scoped evidence.",
+        "endedAt": "2026-11-29T07:10:03.433Z"
+      }
+    ],
+    "recoveryAction": "Write the candidate into an occurrence-specific subdirectory of the already archived issuer root. Keep the pinned inventory for the full reducer and bind the independent scoped generation hash into the coverage report.",
+    "scopedImage": {
+      "imageSha256": "ce505e8305fd9756d4266f89ffa292c4af43664292b40292d19f7eddda3f8c61",
+      "workerVersionId": "6e5a9588-ad9a-440f-a05f-7c71fb173989",
+      "calendar": "0 16 * * SAT",
+      "qualifiedLocally": true,
+      "providerImagePreparation": "ready",
+      "providerAppImageReadback": {
+        "applicationVersion": 23,
+        "updatedAt": "2026-11-29T07:16:45.382000128Z"
+      },
+      "independentArchiveVerification": "verified Linux AMD64 replay with networking disabled"
+    },
+    "workflowVersionId": "200ec141-3c70-4f0b-af9c-d12e26d45d80",
+    "startedAt": "2026-11-29T07:17:24.774Z",
+    "restoredProof": {
+      "path": "data/corpus/departmental-report-transport/2026-11-29/hosted/verification.json",
+      "sha256": "5fb306c06bbbb5a34ab57fb8f9b8f790c505d25b490a02abee65aba1718a0b01",
+      "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795936643545.json",
+      "report": {
+        "key": "weekly/institution-coverage/reports/a1e88f4694239a37c4e891919724aaa02e51dd9d4ef55c5cf6c77209a2f40de4.json",
+        "sha256": "a1e88f4694239a37c4e891919724aaa02e51dd9d4ef55c5cf6c77209a2f40de4",
+        "bytes": 2325724
+      },
+      "state": {
+        "key": "weekly/institution-coverage/manifests/2602e218312e4873bbffd8ec075cfafb8211273c4cf484663be25ce3736dea2f.json",
+        "sha256": "2602e218312e4873bbffd8ec075cfafb8211273c4cf484663be25ce3736dea2f",
+        "bytes": 33048
+      },
+      "scopedIssuerReplay": {
+        "bytes": 6678511,
+        "path": "data/corpus/departmental-report-editions/scoped-replays/institution-coverage-1795936643545/generations/58c46382045e98690fe5a588a47028b1.json",
+        "runId": "58c46382045e98690fe5a588a47028b1",
+        "sha256": "7b72529348f04b136602722c4d64707a4d7eb75971ff74e73cdf1645dcede565",
+        "status": "partial",
+        "summary": {
+          "acquisitionFailures": 38,
+          "byFamilyLanguage": {
+            "departmental-plans/en": {
+              "directEditionLinks": 26,
+              "expectedPages": 86,
+              "failedPages": 8,
+              "fetchedPages": 78,
+              "gaps": 53,
+              "indexLinks": 789,
+              "labelledDiscoveryLinks": 0,
+              "skippedPages": 0,
+              "yearLabelledLinks": 815
+            },
+            "departmental-plans/fr": {
+              "directEditionLinks": 26,
+              "expectedPages": 86,
+              "failedPages": 8,
+              "fetchedPages": 78,
+              "gaps": 55,
+              "indexLinks": 772,
+              "labelledDiscoveryLinks": 0,
+              "skippedPages": 0,
+              "yearLabelledLinks": 798
+            },
+            "departmental-results/en": {
+              "directEditionLinks": 36,
+              "expectedPages": 86,
+              "failedPages": 8,
+              "fetchedPages": 78,
+              "gaps": 56,
+              "indexLinks": 804,
+              "labelledDiscoveryLinks": 0,
+              "skippedPages": 0,
+              "yearLabelledLinks": 840
+            },
+            "departmental-results/fr": {
+              "directEditionLinks": 29,
+              "expectedPages": 86,
+              "failedPages": 8,
+              "fetchedPages": 78,
+              "gaps": 58,
+              "indexLinks": 768,
+              "labelledDiscoveryLinks": 0,
+              "skippedPages": 0,
+              "yearLabelledLinks": 797
+            },
+            "regulatory-plans/en": {
+              "directEditionLinks": 0,
+              "expectedPages": 45,
+              "failedPages": 3,
+              "fetchedPages": 42,
+              "gaps": 3,
+              "indexLinks": 0,
+              "labelledDiscoveryLinks": 70,
+              "skippedPages": 0,
+              "yearLabelledLinks": 0
+            },
+            "regulatory-plans/fr": {
+              "directEditionLinks": 0,
+              "expectedPages": 46,
+              "failedPages": 3,
+              "fetchedPages": 42,
+              "gaps": 7,
+              "indexLinks": 0,
+              "labelledDiscoveryLinks": 47,
+              "skippedPages": 1,
+              "yearLabelledLinks": 0
+            }
+          },
+          "directEditionLinks": 117,
+          "gaps": 232,
+          "indexLinks": 3133,
+          "issuerLandingPagesExpected": 435,
+          "issuerLandingPagesFailed": 38,
+          "issuerLandingPagesFetched": 396,
+          "issuerLandingPagesPending": 0,
+          "issuerLandingPagesSkipped": 1,
+          "labelledDiscoveryLinks": 117,
+          "yearLabelledLinks": 3250
+        }
+      },
+      "chunks": {
+        "verified": 159,
+        "compressedBytes": 2665563769,
+        "aggregateSha256": "33b10dc2ded40b53eb731398688084f876c45192ae71175f23b8ddb9ae3801fe"
+      },
+      "workflow": {
+        "status": "complete",
+        "start": "2026-11-29T07:17:24.774Z",
+        "end": "2026-11-29T07:25:44.860Z",
+        "trigger": {
+          "source": "api"
+        },
+        "versionId": "200ec141-3c70-4f0b-af9c-d12e26d45d80"
+      },
+      "restoredRoot": "data/corpus/departmental-report-transport/2026-11-29/hosted/restored",
+      "exactEarlierTimeoutsRecovered": {
+        "departmental-plans/en": 35,
+        "departmental-plans/fr": 35,
+        "departmental-results/en": 35,
+        "departmental-results/fr": 35,
+        "regulatory-plans/en": 18,
+        "regulatory-plans/fr": 18
+      },
+      "remainingAcquisitionFailures": {
+        "HTTP 403": 24,
+        "curl: (60) SSL certificate problem: unable to get local issuer certificate": 6,
+        "HTTP 202": 6,
+        "redirect outside official HTTPS hosts or exceeds redirect limit": 2
+      },
+      "independentReplayExitCode": 0,
+      "replayRuntime": "exact deployed linux/amd64 image with no network",
+      "crossRuntimeObservation": "The initial replay under local Mac Python 3.14 reported a changed extraction for one French Parole Board page. The exact deployed Linux image reproduced the full archived run.",
+      "inContainerAttemptExitCodes": [
+        2
+      ],
+      "runnerFollowup": "The deployed scoped command appended --root after the replay placeholder, so the built-in replay was skipped. The worktree keeps the placeholder last. Separate Linux restore and replay passed.",
+      "standingPointersAfterReplay": {
+        "latest-attempt.json": "institution-coverage-1795881638000",
+        "state-latest.json": "institution-coverage-1795881638000",
+        "latest-complete.json": null
+      }
+    },
+    "runnerCorrectionDeployment": {
+      "applicationVersion": 24,
+      "workerVersionId": "22d846e9-649d-4b6f-8835-285ce2fdfd79",
+      "imageSha256": "d54586b74f5e4914a6357b2edf0106fe79fa986af8b4edec69c30f77b2d2807c",
+      "applicationReadbackAt": "2026-11-29T07:41:57.396Z",
+      "calendar": "0 16 * * SAT",
+      "nativeReceipt": "pending"
+    }
+  },
+  "nextNativeOccurrence": {
+    "instanceId": "institution-coverage-1796486400000",
+    "expectedAtUtc": "2026-12-05T16:00:00Z"
+  },
+  "reproduce": {
+    "issuerArchive": "python3 -B scripts/departmental-report-editions.py replay 2f63b5b5fb2bc49cfe113ff8f81ab912 --root data/corpus/departmental-report-transport/2026-11-29/issuer-editions",
+    "documentArchive": "Restore and hash the court indexes, four court edition originals, the CRA PDF, and the publisher’s archive notice. Re-run analyze_html with each recorded candidate and pdftotext on the original CRA PDF."
+  },
+  "fiscalHeadingDocumentReplay": {
+    "evidence": "departmental-fiscal-heading-replay.json",
+    "issuerRunId": "d2bc30aa42597c7cca0b1786b78d6660",
+    "verifiedDocumentsByFamilyLanguage": {
+      "departmental-plans/en": 12,
+      "departmental-plans/fr": 12,
+      "departmental-results/en": 12,
+      "departmental-results/fr": 12
+    },
+    "archiveRestores": [
+      "2cff430ddbeda4a79591f8a1e710680c",
+      "16b05470d80ab0e10a92bfcdc404aeb0"
+    ]
+  },
+  "publisherAlternates": {
+    "observedAt": "2026-11-29T07:07:43.148009+00:00",
+    "results": [
+      {
+        "url": "https://web.crtc.gc.ca/eng/publications1.htm",
+        "httpStatus": "000",
+        "mediaType": "",
+        "bytes": 0,
+        "redirect": "",
+        "curlExitStatus": 28,
+        "detail": "curl: (28) Failed to connect to web.crtc.gc.ca port 443 after 5010 ms: Timeout was reached"
+      },
+      {
+        "url": "https://web.crtc.gc.ca/fra/publications1.htm",
+        "httpStatus": "000",
+        "mediaType": "",
+        "bytes": 0,
+        "redirect": "",
+        "curlExitStatus": 28,
+        "detail": "curl: (28) Failed to connect to web.crtc.gc.ca port 443 after 5010 ms: Timeout was reached"
+      },
+      {
+        "url": "https://tsb.gc.ca/eng/publications/index.html",
+        "httpStatus": "403",
+        "mediaType": "text/html",
+        "bytes": 179,
+        "redirect": "",
+        "curlExitStatus": 0,
+        "detail": null
+      },
+      {
+        "url": "https://tsb.gc.ca/fra/publications/index.html",
+        "httpStatus": "403",
+        "mediaType": "text/html",
+        "bytes": 179,
+        "redirect": "",
+        "curlExitStatus": 0,
+        "detail": null
+      },
+      {
+        "url": "https://bst-tsb.gc.ca/eng/publications/index.html",
+        "httpStatus": "403",
+        "mediaType": "text/html",
+        "bytes": 179,
+        "redirect": "",
+        "curlExitStatus": 0,
+        "detail": null
+      },
+      {
+        "url": "https://bst-tsb.gc.ca/fra/publications/index.html",
+        "httpStatus": "403",
+        "mediaType": "text/html",
+        "bytes": 179,
+        "redirect": "",
+        "curlExitStatus": 0,
+        "detail": null
+      },
+      {
+        "url": "https://publications.gc.ca/site/eng/9.830663/publication.html",
+        "httpStatus": "200",
+        "mediaType": "text/html; charset=utf-8",
+        "bytes": 97089,
+        "redirect": "",
+        "curlExitStatus": 0,
+        "detail": null
+      },
+      {
+        "url": "https://publications.gc.ca/collections/collection_2026/otc-cta/TT2-8-2026-eng.pdf",
+        "httpStatus": "307",
+        "mediaType": "",
+        "bytes": 154,
+        "redirect": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2026%2Fotc-cta%2FTT2-8-2026-eng.pdf",
+        "curlExitStatus": 0,
+        "detail": null
+      },
+      {
+        "url": "https://publications.gc.ca/collections/collection_2026/crtc/BC9-26-2026-eng.pdf",
+        "httpStatus": "307",
+        "mediaType": "",
+        "bytes": 152,
+        "redirect": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2026%2Fcrtc%2FBC9-26-2026-eng.pdf",
+        "curlExitStatus": 0,
+        "detail": null
+      }
+    ]
+  },
+  "catalogueAlternativeReplay": {
+    "evidence": "departmental-catalogue-2026-27-plan-replay.json",
+    "verifiedByLanguage": {
+      "en": 3,
+      "fr": 3
+    },
+    "issuers": [
+      "CTA",
+      "CRTC",
+      "NRC"
+    ],
+    "catalogueLinkGaps": [
+      "TSB",
+      "NRCan"
+    ]
+  },
+  "validation": {
+    "pythonTestsPassed": 656,
+    "workerTypecheckPassed": true
+  }
+}

@@ -1,0 +1,2426 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29T01:27:56.475079+00:00",
+  "instanceId": "institution-coverage-1795914228692",
+  "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795914228692.json",
+  "report": {
+    "key": "weekly/institution-coverage/reports/acae194ea286d8d1ac8538932bff28d34a0bdf1ccac576b2b6532bb8111faa6a.json",
+    "sha256": "acae194ea286d8d1ac8538932bff28d34a0bdf1ccac576b2b6532bb8111faa6a",
+    "bytes": 2766142
+  },
+  "manifest": {
+    "key": "weekly/institution-coverage/manifests/3f72b0b4a1471a010e0d4f8c7f39b8112ca63503e88d4f802667ea60f275e614.json",
+    "sha256": "3f72b0b4a1471a010e0d4f8c7f39b8112ca63503e88d4f802667ea60f275e614",
+    "bytes": 33047
+  },
+  "independentRestore": {
+    "chunksVerified": 159,
+    "archiveSha256": "9b1d5c11566663387ad5dbc545186df75b75bf7c60ba55b3740002fbdd6a6d6c",
+    "replay": {
+      "attempts": 70,
+      "complete": true,
+      "planEditions": 37,
+      "relatedInitiatives": 79,
+      "runId": "20261129T010524353336Z-9d454db908b8",
+      "sourceSha256": "9546e21b1bda0da8b3dfa376fb600bf43f12e90eeb19428a1b771cc474eee2dc",
+      "verifiedArchives": 37
+    }
+  },
+  "readOnlyPublisherControl": {
+    "observedAt": "2026-11-29T01:26:53.403606+00:00",
+    "client": "default curl direct HTTPS",
+    "controls": [
+      {
+        "pipeline": "REG-06",
+        "url": "https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/acts-regulations/forward-regulatory-plan.html",
+        "language": "en",
+        "httpStatus": 200,
+        "exitCode": 0,
+        "contentType": "text/html;charset=utf-8",
+        "bytes": 23540,
+        "sha256": "b83de03b86abe3a624b1d22b72b39f91ea45f7a5af82f01179a5d917a5f2e6da",
+        "error": null
+      },
+      {
+        "pipeline": "GOV-09",
+        "url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports.html",
+        "language": "en",
+        "httpStatus": 200,
+        "exitCode": 0,
+        "contentType": "text/html;charset=utf-8",
+        "bytes": 51495,
+        "sha256": "153d2a17d6d1a2b57a4583a48963d46a5a8cf7b74dcbe7b95731c082fd40b5be",
+        "error": null
+      },
+      {
+        "pipeline": "REG-06",
+        "url": "https://www.canada.ca/fr/sante-publique/organisation/mandat/a-propos-agence/lois-reglements/plan-prospectif-reglementation.html",
+        "language": "fr",
+        "httpStatus": 200,
+        "exitCode": 0,
+        "contentType": "text/html;charset=utf-8",
+        "bytes": 24124,
+        "sha256": "0bf4138d812d75c6296207163b3a7f0ab79978993be106678b3731cae6ffad8c",
+        "error": null
+      },
+      {
+        "pipeline": "GOV-09",
+        "url": "https://www.canada.ca/fr/sante-publique/organisation/transparence/rapports-gestion/rapport-plans-priorites.html",
+        "language": "fr",
+        "httpStatus": 200,
+        "exitCode": 0,
+        "contentType": "text/html;charset=utf-8",
+        "bytes": 29728,
+        "sha256": "b892fc8f534d61099ab1c37f7bb788faf901928ab0b6fa7f461b996278974a03",
+        "error": null
+      }
+    ]
+  },
+  "REG-06": {
+    "receiptScope": "targeted replay with partial acquisition",
+    "runId": "20261129T010524353336Z-9d454db908b8",
+    "byLanguage": {
+      "en": {
+        "targets": 36,
+        "verified": 20,
+        "failed": 16
+      },
+      "fr": {
+        "targets": 34,
+        "verified": 17,
+        "failed": 17
+      }
+    },
+    "namedInitiatives": 79,
+    "timedOutTargets": [
+      {
+        "editionId": "aa549d7b9473b76084110907938f643727ceead412270873fb30401a4210ec8c",
+        "issuerLabel": "Canada Revenue Agency",
+        "language": "en",
+        "url": "https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/acts-regulations/forward-regulatory-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "5ddbc36fc716e929f26cdab20fdb1f63c624e831820747ff8315ee83c5ad3498",
+        "issuerLabel": "Canadian Heritage",
+        "language": "en",
+        "url": "https://www.canada.ca/en/canadian-heritage/corporate/transparency/laws-regulations/forward-regulatory-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "18428772dfa631653f35469937d695d6b52a6c2331a6cc4834dbf5bcb8509f49",
+        "issuerLabel": "Farm Products Council of Canada",
+        "language": "en",
+        "url": "https://www.canada.ca/en/farm-products-council/services/acts-and-regulations/forward-regulatory-plan-farm-products-council-of-canada.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "80c30b0485347937c1f95a69e873ef53e764af49b1a6f079a88c94739cab496a",
+        "issuerLabel": "Finance Canada",
+        "language": "en",
+        "url": "https://www.canada.ca/en/department-finance/corporate/laws-regulations/forward-regulatory-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "2c114822208fe5f1a584e568cb0d15bb811f2f5e302987adf77dc550b009b487",
+        "issuerLabel": "Health Canada",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/corporate/about-health-canada/legislation-guidelines/acts-regulations/forward-regulatory-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "74ef3faf275ed8a16b1beefad6de8e624c8963540dc17c7b663ea8659ce533db",
+        "issuerLabel": "Immigration, Refugees and Citizenship Canada",
+        "language": "en",
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/acts-regulations/forward-regulatory-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "f439a8c5d3675fde1c84b6548c77b1695da83500a336e0be81d0c23668ed3a4e",
+        "issuerLabel": "Impact Assessment Agency of Canada",
+        "language": "en",
+        "url": "https://www.canada.ca/en/impact-assessment-agency/corporate/acts-regulations/forward-regulatory-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "7949023e81a6932367475a30f3721d3829957b9ed09c2187f14a36858c898688",
+        "issuerLabel": "Impact Assessment Agency of Canada",
+        "language": "en",
+        "url": "https://www.canada.ca/en/impact-assessment-agency/corporate/acts-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "375e1dad2c81d4e634d573a0f62b1662a570272aab250dab5f09e90748d3d2ec",
+        "issuerLabel": "Labour Program",
+        "language": "en",
+        "url": "https://www.canada.ca/en/employment-social-development/programs/laws-regulations/labour/forward-regulatory-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "2a82d8bc5da095d73c3814da6f20f13ea63e9404fb45675ce8685a5283752603",
+        "issuerLabel": "National Defence",
+        "language": "en",
+        "url": "https://www.canada.ca/en/department-national-defence/corporate/policies-standards/acts-regulations/forward-regulatory-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "fc50fcafa85c32e6d5c74b653dc956d86f0c10e7eb413e1247cfb1bdb9546036",
+        "issuerLabel": "Patented Medicines Prices Review Board",
+        "language": "en",
+        "url": "https://www.canada.ca/en/patented-medicine-prices-review/services/legislation/forward-regulatory-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "29b08c41c068562eb15cf71a87e87f8c494e02c4a4aacf09a9c829f9c6a9dbe3",
+        "issuerLabel": "Public Health Agency of Canada",
+        "language": "en",
+        "url": "https://www.canada.ca/en/public-health/corporate/mandate/about-agency/acts-regulations/forward-regulatory-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "f9529cd7b813330cd50b840f9660d4094cf1dc64a54dc1cebec00d860a42b795",
+        "issuerLabel": "Public Service Commission of Canada",
+        "language": "en",
+        "url": "https://www.canada.ca/en/public-service-commission/services/acts-regulations/forward-regulatory-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "704eeca4beadb0209e89f6b47fc9ccaa68993ffa6b896acacf9dfe9c61236614",
+        "issuerLabel": "Public Services and Procurement Canada",
+        "language": "en",
+        "url": "https://www.canada.ca/en/public-services-procurement/corporate/acts-regulations/forward-regulatory-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "eca3e08b56c202b88449ce0e380bd2760c71742392e91e5876f8a5e61363246c",
+        "issuerLabel": "Royal Canadian Mounted Police External Review Committee",
+        "language": "en",
+        "url": "https://www.canada.ca/en/rcmp-external-review-committee/corporate/transparency/forward-regulatory-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "eed5204a15a6880bb5db82332c7165f912c45751724006dcbcb49c6245ea18e6",
+        "issuerLabel": "Treasury Board of Canada Secretariat",
+        "language": "en",
+        "url": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "4548363cf2e52d7ead3b3a1044364ce79311032a07a92bc21d61961306c34c17",
+        "issuerLabel": "Agence de la santé publique du Canada",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-publique/organisation/mandat/a-propos-agence/lois-reglements/plan-prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "ff0e2936c9d3b154416444fff37c4d90e128b4b1e7814ba8e6ae4f0310ba6281",
+        "issuerLabel": "Agence du revenu du Canada",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/agence-revenu/programmes/a-propos-agence-revenu-canada-arc/lois-reglements/plan-prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "89873a58857f65292d4ce12c453fab0006a2a1eb4ef9910f295c1eb9c97693df",
+        "issuerLabel": "Agence d’évaluation d’impact du Canada",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/agence-evaluation-impact/organisation/lois-reglements.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "24756dcc41dec13816245c98437afb434fe749a6aee62862a5318be74f3d6e9a",
+        "issuerLabel": "Agence d’évaluation d’impact du Canada",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/agence-evaluation-impact/organisation/lois-reglements/plan-prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "db410ffac5e3c78fb87f7e92529718e564f54b072c4063f7518c68e046fd6bd9",
+        "issuerLabel": "Comité externe d’examen de la GRC",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/comite-externe-examen-grc/organisation/transparence/plan-prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "aee4bb9cd70fbd446d59c3f7d76e4214f4f550a3b664d191f43153b8a7a5f1cb",
+        "issuerLabel": "Commission de la fonction publique du Canada",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/commission-fonction-publique/services/loi-reglements/initiatives-reglementaires-plan-prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "6bc661b4fe7233610bf7b66f848c21bc5804717c04a3654bd58bff7384f55efc",
+        "issuerLabel": "Conseil des produits agricoles du Canada",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/conseil-produits-agricoles/services/lois-et-reglements/plan-prospectif-de-la-reglementation-conseil-des-produits-agricoles-du-canada.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "59433a90940cf96ba8b11bafe36f9f52d95847b1057700e693db8c2c2c1a59f3",
+        "issuerLabel": "Conseil d’examen du prix des médicaments brevetés Canada",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/examen-prix-medicaments-brevetes/services/legislation/plan-prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "0a45047e581c1978d580a0affaf7894ffc25e1dba97dd950968a859fa70e3c72",
+        "issuerLabel": "Défense nationale",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/ministere-defense-nationale/organisation/politiques-normes/lois-reglements/plan-prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "ef7c27f54961bbc1137f9ba33af57d840bbe6dde4bc2e34340f9222655c33f57",
+        "issuerLabel": "Environnement et Changement climatique Canada",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/environnement-changement-climatique/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "fc2675d452a6f6f6633cfc6f20ed4a01086d575117b41b9c6db35851da48809e",
+        "issuerLabel": "Finances Canada",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/ministere-finances/organisation/lois-reglements/plan-prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "bf3b3a998c63894007f373847b80cb8320e048752046149e34744f6d2ebec0d7",
+        "issuerLabel": "Immigration, Réfugiés et Citoyenneté Canada",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/mandat/lois-reglements/plan-prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "8742e52be6ed5b525c12fb22675cbcf2e8ef50d2645dbf7c39fb6d3fb4192be7",
+        "issuerLabel": "Patrimoine canadien",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/patrimoine-canadien/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "aaae69cbd77d26b8119416550f1d4f859105e489fdf601056c7780a64a8d5e89",
+        "issuerLabel": "Programme du travail",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/emploi-developpement-social/programmes/lois-reglements/travail/prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "76a38768048021616601720d60bea0f184088993c1531d6101a119798f8c45b9",
+        "issuerLabel": "Santé Canada",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/organisation/a-propos-sante-canada/legislation-lignes-directrices/lois-reglements/plan-prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "06f974cd5fb6df694aaa8210ddd97b831a7becf7be6291da3f71b83ad309cd81",
+        "issuerLabel": "Secrétariat du Conseil du Trésor du Canada",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "editionId": "fe99c633de4db1e1b687f3822b6f8882372dd25c81f370ea398eab5be44977c1",
+        "issuerLabel": "Services publics et Approvisionnement Canada",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/services-publics-approvisionnement/organisation/lois-reglements/plan-prospectif-reglementation.html",
+        "detail": "The read operation timed out"
+      }
+    ],
+    "lastCompleteCoverageReport": null
+  },
+  "GOV-09": {
+    "archives": {
+      "departmental-issuer-editions": {
+        "path": "data/corpus/departmental-report-editions/generations/b00e2c366b28371776aa4cf6bde007b5.json",
+        "sha256": "ff41d376e6eb3b7161cef19a0d88f54874b28c5d4d06729c9058c788cd991da9"
+      },
+      "departmental-report-pdfs": {
+        "path": "data/corpus/departmental-report-documents/generations/4071343a95673b77780c3efd6650b1de.json",
+        "sha256": "123fcbb221a320041cf13c5548d957c740d7c74d18476e38a313962861a453d5"
+      },
+      "departmental-report-html": {
+        "path": "data/corpus/departmental-report-documents/html-generations/42972b3a15549c45bef0a4c62403dbdc.json",
+        "sha256": "221c8f7f35745dcca50b08d1308c1bd3fd4a3d5e9ccee5913829e7613f867015"
+      }
+    },
+    "issuerFailureCounts": {
+      "The read operation timed out": 176,
+      "HTTP 403": 24,
+      "curl: (60) SSL certificate problem: unable to get local issuer certificate": 6,
+      "HTTP 202": 6,
+      "redirect outside official HTTPS hosts or exceeds redirect limit": 2
+    },
+    "issuerPageFailures": [
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-1",
+        "issuer_label": "Administrative Tribunals Support Service of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-2",
+        "issuer_label": "Atlantic Canada Opportunities Agency",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/atlantic-canada-opportunities/corporate/transparency/parliamentaryreports.html#DP",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-25",
+        "issuer_label": "Canada Economic Development for Quebec Regions",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/economic-development-quebec-regions/corporate/departmental-publications/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-V-ordinal-2",
+        "issuer_label": "Canada Revenue Agency",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/revenue-agency/corporate/about-canada-revenue-agency-cra/departmental-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-7",
+        "issuer_label": "Canada Water Agency",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/canada-water-agency/corporate/transparency/priorities/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-I-ordinal-3",
+        "issuer_label": "Canadian Heritage",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/canadian-heritage/corporate/publications/plans-reports.html#a1",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-14",
+        "issuer_label": "Canadian Radio-Television and Telecommunications Commission",
+        "language": "en",
+        "landing_url": "https://crtc.gc.ca/eng/publications1.htm#dp",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-17",
+        "issuer_label": "Canadian Transportation Agency",
+        "language": "en",
+        "landing_url": "https://otc-cta.gc.ca/eng/corporate-reports",
+        "detail": "curl: (60) SSL certificate problem: unable to get local issuer certificate\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the webpage mentioned above."
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-21",
+        "issuer_label": "Correctional Service Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/correctional-service/corporate/transparency/reporting/departmental-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Department of Finance Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/department-finance/corporate/transparency/plans-performance.html#dp",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-I-ordinal-6",
+        "issuer_label": "Employment and Social Development Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/employment-social-development/corporate/reports/departmental-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-I-ordinal-19",
+        "issuer_label": "Environment and Climate Change Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/environment-climate-change/corporate/transparency/priorities-management/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-I-ordinal-10",
+        "issuer_label": "Health Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/health-canada/corporate/transparency/corporate-management-reporting/report-plans-priorities.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-I-ordinal-4",
+        "issuer_label": "Immigration, Refugees and Citizenship Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-30",
+        "issuer_label": "Impact Assessment Agency of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/impact-assessment-agency/corporate/transparency/accountability-performance-financial-reporting.html#dp",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-32",
+        "issuer_label": "Law Commission of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/law-commission-canada/corporate-documents.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-33",
+        "issuer_label": "Library and Archives Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/library-archives/corporate/transparency/reports-publications/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-34",
+        "issuer_label": "Military Grievances External Review Committee",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/military-grievances-external-review/corporate/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "National Defence and the Canadian Armed Forces",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/department-national-defence/corporate/reports-publications/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-V-ordinal-15",
+        "issuer_label": "National Film Board",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/national-film-board/corporate/publications/plans-reports/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-V-ordinal-16",
+        "issuer_label": "National Research Council of Canada",
+        "language": "en",
+        "landing_url": "https://nrc.canada.ca/en/corporate/planning-reporting/financial-performance-reporting",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-I-ordinal-16",
+        "issuer_label": "Natural Resources Canada",
+        "language": "en",
+        "landing_url": "https://natural-resources.canada.ca/corporate/planning-reporting/departmental-plan",
+        "detail": "HTTP 202"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-V-ordinal-20",
+        "issuer_label": "Office of the Auditor General of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/auditor-general/transparency/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-40",
+        "issuer_label": "Office of the Commissioner of Lobbying of Canada",
+        "language": "en",
+        "landing_url": "https://lobbycanada.gc.ca/en/reports-and-publications/",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "official-host:oci-bec.gc.ca",
+        "issuer_label": "Office of the Correctional Investigator Canada",
+        "language": "en",
+        "landing_url": "https://oci-bec.gc.ca/en/content/departmental-plan",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-V-ordinal-22",
+        "issuer_label": "Office of the Intelligence Commissioner",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/intelligence-commissioner/corporate-management-reporting/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-47",
+        "issuer_label": "Pacific Economic Development Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/pacific-economic-development/corporate/transparency/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-48",
+        "issuer_label": "Parole Board of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/parole-board/corporate/transparency/reporting-to-canadians/report-on-plans-and-priorities.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-49",
+        "issuer_label": "Patented Medicine Prices Review Board Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/patented-medicine-prices-review/corporate/transparency/departmental-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-V-ordinal-5",
+        "issuer_label": "Polar Knowledge Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/polar-knowledge/reports/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-I-ordinal-23",
+        "issuer_label": "Prairies Economic Development Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/prairies-economic-development/corporate/transparency/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-52",
+        "issuer_label": "Privy Council Office",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/privy-council/corporate/transparency/planned-spending.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-53",
+        "issuer_label": "Public Health Agency of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/public-health/corporate/transparency/corporate-management-reporting/reports-plans-priorities.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-54",
+        "issuer_label": "Public Service Commission of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/public-service-commission/services/publications.html#dp",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-I-ordinal-18",
+        "issuer_label": "Public Services and Procurement Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/public-services-procurement/corporate/transparency/departmental-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-56",
+        "issuer_label": "RCMP External Review Committee",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/rcmp-external-review-committee/corporate/reports-information-resources/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-57",
+        "issuer_label": "Secretariat of the National Security and Intelligence Committee of Parliamentarians",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/secretariat-national-security-intelligence-committee-parliamentarians/corporate/transparency/departmental-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-58",
+        "issuer_label": "Shared Services Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/shared-services/corporate/about-us/transparency/departmental-plan.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-60",
+        "issuer_label": "Statistics Canada",
+        "language": "en",
+        "landing_url": "https://www150.statcan.gc.ca/n1/en/catalogue/11-635-X",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "The National Battlefields Commission",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/national-battlefields-commission/corporate/publications/plans-reports.html#toc1",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "official-host:www.tsb.gc.ca",
+        "issuer_label": "Transportation Safety Board of Canada",
+        "language": "en",
+        "landing_url": "https://www.tsb.gc.ca/eng/publications/index.html",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Treasury Board of Canada Secretariat",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/treasury-board-secretariat/corporate/reports/tbs-departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-I-ordinal-1",
+        "issuer_label": "Women and Gender Equality Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/women-gender-equality/transparency/departmental-plans.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-53",
+        "issuer_label": "Agence de la santé publique du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/sante-publique/organisation/transparence/rapports-gestion/rapport-plans-priorites.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Agence de l’eau du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/agence-eau-canada/organisation/transparence/priorites/plans-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-2",
+        "issuer_label": "Agence de promotion économique du Canada atlantique",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/promotion-economique-canada-atlantique/organisation/transparence/rapportsparlementaires.html#PM",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-V-ordinal-2",
+        "issuer_label": "Agence du revenu du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/agence-revenu/organisation/a-propos-agence-revenu-canada-arc/plan-ministeriel.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Agence d’évaluation d’impact du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/agence-evaluation-impact/organisation/transparence/responsabilite-rendement-et-rapports-financiers.html#pm",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Bibliothèque et Archives Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/bibliotheque-archives/organisation/transparence/rapports-publications/plans-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "official-host:www.tsb.gc.ca",
+        "issuer_label": "Bureau de la sécurité des transports du Canada",
+        "language": "fr",
+        "landing_url": "https://www.tsb.gc.ca/fra/publications/index.html",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-52",
+        "issuer_label": "Bureau du Conseil privé",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/conseil-prive/organisation/transparence/depenses-prevues.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-V-ordinal-22",
+        "issuer_label": "Bureau du commissaire au renseignement",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/commissaire-renseignement/rapports-de-gestion-ministerielle/plan-ministeriel.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-V-ordinal-20",
+        "issuer_label": "Bureau du vérificateur général du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/verificateur-general/transparence/plans-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Comité externe d’examen de la GRC",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/comite-externe-examen-grc/organisation/rapports-ressources-information/plans-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-34",
+        "issuer_label": "Comité externe d’examen des griefs militaires",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/externe-examen-griefs-militaires/organisation/plans-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "official-host:lobbycanada.gc.ca",
+        "issuer_label": "Commissariat au lobbying du Canada",
+        "language": "fr",
+        "landing_url": "https://lobbycanada.gc.ca/fr/rapports-et-publications/",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Commission de la fonction publique du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/commission-fonction-publique/services/publications.html#dp",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Commission des champs de bataille nationaux",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/commission-champs-bataille-nationaux/organisation/publications/plans-rapports.html#toc1",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-48",
+        "issuer_label": "Commission des libérations conditionnelles du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/commission-liberations-conditionnelles/organisation/transparence/rendre-compte-aux-canadiens/rapport-sur-les-plans-et-priorites.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-32",
+        "issuer_label": "Commission du droit du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/commission-droit-canada/documents-dentreprise.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-14",
+        "issuer_label": "Conseil de la radiodiffusion et des télécommunications canadiennes",
+        "language": "fr",
+        "landing_url": "https://crtc.gc.ca/fra/publications1.htm",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Conseil d’examen du prix des médicaments brevetés Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/examen-prix-medicaments-brevetes/organisation/transparence/plan-ministeriel.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "official-host:nrc.canada.ca",
+        "issuer_label": "Conseil national de recherches Canada",
+        "language": "fr",
+        "landing_url": "https://nrc.canada.ca/fr/organisation/planification-rapports/rapports-financiers-performance",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Défense nationale et Forces armées canadiennes",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/ministere-defense-nationale/organisation/rapports-publications/plans-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Développement économique Canada pour le Pacifique",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/developpement-economique-pacifique/organisation/transparence/plans-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Développement économique Canada pour les Prairies",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/developpement-economique-prairies/organisation/transparence/plans-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Développement économique Canada pour les régions du Québec",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/developpement-economique-regions-quebec/organisation/publications-ministerielles/plans-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Emploi et Développement social Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/emploi-developpement-social/ministere/rapports/plan-ministeriel.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Environnement et Changement climatique Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/environnement-changement-climatique/organisation/transparence/priorites-gestion/plans-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Femmes et Égalité des genres Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/femmes-egalite-genres/transparence/plans-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Immigration, Réfugiés et Citoyenneté Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/plans-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "official-host:oci-bec.gc.ca",
+        "issuer_label": "L’Enquêteur correctionnel Canada",
+        "language": "fr",
+        "landing_url": "https://oci-bec.gc.ca/fr/content/plans-ministeriels",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Ministère des Finances Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/ministere-finances/organisation/transparence/plans-rendement.html#pm",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-17",
+        "issuer_label": "Office des transports du Canada",
+        "language": "fr",
+        "landing_url": "https://otc-cta.gc.ca/fra/rapports-administratifs",
+        "detail": "curl: (60) SSL certificate problem: unable to get local issuer certificate\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the webpage mentioned above."
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-V-ordinal-15",
+        "issuer_label": "Office national du film",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/office-national-film/organisation/publications/plans-rapports/plans-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Patrimoine canadien",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/patrimoine-canadien/organisation/publications/plans-rapports.html#a1",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Ressources naturelles Canada",
+        "language": "fr",
+        "landing_url": "https://ressources-naturelles.canada.ca/organisation/planification-rapports/plan-ministeriel",
+        "detail": "HTTP 202"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Santé Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/sante-canada/organisation/transparence/rapports-gestion/rapport-plans-priorites.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Savoir polaire Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/savoir-polaire/rapports/plans-ministeriel.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-57",
+        "issuer_label": "Secrétariat du Comité des parlementaires sur la sécurité nationale et le renseignement",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/secretariat-comite-parlementaires-securite-nationale-renseignement/organisation/transparence/plan-ministeriel.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Secrétariat du Conseil du Trésor du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/rapports/sct-plans-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-1",
+        "issuer_label": "Service canadien d’appui aux tribunaux administratifs",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Service correctionnel Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/service-correctionnel/organisation/transparence/rendre-comptes/plan-ministeriel.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-58",
+        "issuer_label": "Services partagés Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/services-partages/organisation/propos-nous/transparence/plan-ministeriel.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": null,
+        "issuer_label": "Services publics et Approvisionnement Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/services-publics-approvisionnement/organisation/transparence/plan-ministeriel.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-plans",
+        "issuer_key": "schedule-IV-ordinal-60",
+        "issuer_label": "Statistique Canada",
+        "language": "fr",
+        "landing_url": "https://www150.statcan.gc.ca/n1/fr/catalogue/11-635-X",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-1",
+        "issuer_label": "Administrative Tribunals Support Service of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/administrative-tribunals-support-service/reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-2",
+        "issuer_label": "Atlantic Canada Opportunities Agency",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/atlantic-canada-opportunities/corporate/transparency/parliamentaryreports.html#DRR",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-25",
+        "issuer_label": "Canada Economic Development for Quebec Regions",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/economic-development-quebec-regions/corporate/departmental-publications/departmental-results-report.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-V-ordinal-2",
+        "issuer_label": "Canada Revenue Agency",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/revenue-agency/corporate/about-canada-revenue-agency-cra/departmental-performance-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-7",
+        "issuer_label": "Canada Water Agency",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/canada-water-agency/corporate/transparency/priorities/departmental-results-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-I-ordinal-3",
+        "issuer_label": "Canadian Heritage",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/canadian-heritage/corporate/publications/plans-reports.html#a3",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-14",
+        "issuer_label": "Canadian Radio-Television and Telecommunications Commission",
+        "language": "en",
+        "landing_url": "https://crtc.gc.ca/eng/publications1.htm#dpr",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-17",
+        "issuer_label": "Canadian Transportation Agency",
+        "language": "en",
+        "landing_url": "https://otc-cta.gc.ca/eng/search/site/departmental%20plan?f%5B0%5D=type%3Apublication&f%5B1%5D=field_publication_type%3A1136",
+        "detail": "curl: (60) SSL certificate problem: unable to get local issuer certificate\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the webpage mentioned above."
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-21",
+        "issuer_label": "Correctional Service Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/correctional-service/corporate/transparency/reporting/departmental-results-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Department of Finance Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/department-finance/corporate/transparency/plans-performance.html#drr",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-I-ordinal-6",
+        "issuer_label": "Employment and Social Development Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/employment-social-development/corporate/reports/departmental-results.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-I-ordinal-19",
+        "issuer_label": "Environment and Climate Change Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/environment-climate-change/corporate/transparency/priorities-management/departmental-results-report.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-I-ordinal-10",
+        "issuer_label": "Health Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/health-canada/corporate/transparency/corporate-management-reporting/departmental-performance-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-I-ordinal-4",
+        "issuer_label": "Immigration, Refugees and Citizenship Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/departmental-results-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-30",
+        "issuer_label": "Impact Assessment Agency of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/impact-assessment-agency/corporate/transparency/accountability-performance-financial-reporting.html#drr",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-32",
+        "issuer_label": "Law Commission of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/law-commission-canada/corporate-documents.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-33",
+        "issuer_label": "Library and Archives Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/library-archives/corporate/transparency/reports-publications/departmental-results-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-34",
+        "issuer_label": "Military Grievances External Review Committee",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/military-grievances-external-review/corporate/departmental-results-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "National Defence and the Canadian Armed Forces",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/department-national-defence/corporate/reports-publications/departmental-results-report.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-V-ordinal-15",
+        "issuer_label": "National Film Board",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/national-film-board/corporate/publications/plans-reports/departmental-results-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-V-ordinal-16",
+        "issuer_label": "National Research Council of Canada",
+        "language": "en",
+        "landing_url": "https://nrc.canada.ca/en/corporate/planning-reporting/financial-performance-reporting",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-I-ordinal-16",
+        "issuer_label": "Natural Resources Canada",
+        "language": "en",
+        "landing_url": "https://natural-resources.canada.ca/corporate/planning-reporting/departmental-results-reports",
+        "detail": "HTTP 202"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-V-ordinal-20",
+        "issuer_label": "Office of the Auditor General of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/auditor-general/transparency/departmental-results-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-40",
+        "issuer_label": "Office of the Commissioner of Lobbying of Canada",
+        "language": "en",
+        "landing_url": "https://lobbycanada.gc.ca/en/reports-and-publications/",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "official-host:oci-bec.gc.ca",
+        "issuer_label": "Office of the Correctional Investigator Canada",
+        "language": "en",
+        "landing_url": "https://oci-bec.gc.ca/en/content/departmental-results-report",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-V-ordinal-22",
+        "issuer_label": "Office of the Intelligence Commissioner",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/intelligence-commissioner/corporate-management-reporting/departmental-results-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-47",
+        "issuer_label": "Pacific Economic Development Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/pacific-economic-development/corporate/transparency/departmental-results-report.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-48",
+        "issuer_label": "Parole Board of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/parole-board/corporate/transparency/reporting-to-canadians/departmental-performance-report.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-49",
+        "issuer_label": "Patented Medicine Prices Review Board Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/patented-medicine-prices-review/corporate/transparency/departmental-results-report.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-V-ordinal-5",
+        "issuer_label": "Polar Knowledge Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/polar-knowledge/reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-I-ordinal-23",
+        "issuer_label": "Prairies Economic Development Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/prairies-economic-development/corporate/transparency/departmental-results-report.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-52",
+        "issuer_label": "Privy Council Office",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/privy-council/corporate/transparency/reporting-spending.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-53",
+        "issuer_label": "Public Health Agency of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/public-health/corporate/transparency/corporate-management-reporting/departmental-performance-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-54",
+        "issuer_label": "Public Service Commission of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/public-service-commission/services/publications.html#drr",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-I-ordinal-18",
+        "issuer_label": "Public Services and Procurement Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/public-services-procurement/corporate/transparency/departmental-results-report.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-56",
+        "issuer_label": "RCMP External Review Committee",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/rcmp-external-review-committee/corporate/reports-information-resources/departmental-results-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-57",
+        "issuer_label": "Secretariat of the National Security and Intelligence Committee of Parliamentarians",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/secretariat-national-security-intelligence-committee-parliamentarians/corporate/transparency/departmental-results-report.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-58",
+        "issuer_label": "Shared Services Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/shared-services/corporate/about-us/transparency/departmental-results-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-60",
+        "issuer_label": "Statistics Canada",
+        "language": "en",
+        "landing_url": "https://www150.statcan.gc.ca/n1/en/catalogue/11-628-X",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "The National Battlefields Commission",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/national-battlefields-commission/corporate/publications/plans-reports.html#toc4",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "official-host:www.tsb.gc.ca",
+        "issuer_label": "Transportation Safety Board of Canada",
+        "language": "en",
+        "landing_url": "https://www.tsb.gc.ca/eng/publications/index.html",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Treasury Board of Canada Secretariat",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/treasury-board-secretariat/corporate/reports/tbs-departmental-results-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-I-ordinal-1",
+        "issuer_label": "Women and Gender Equality Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/women-gender-equality/transparency/departmental-results-reports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-53",
+        "issuer_label": "Agence de la santé publique du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/sante-publique/organisation/transparence/rapports-gestion/rapports-ministeriels-rendement.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Agence de l’eau du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/agence-eau-canada/organisation/transparence/priorites/rapport-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-2",
+        "issuer_label": "Agence de promotion économique du Canada atlantique",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/promotion-economique-canada-atlantique/organisation/transparence/rapportsparlementaires.html#RRM",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-V-ordinal-2",
+        "issuer_label": "Agence du revenu du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/agence-revenu/organisation/a-propos-agence-revenu-canada-arc/rapports-ministeriels-rendement.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Agence d’évaluation d’impact du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/agence-evaluation-impact/organisation/transparence/responsabilite-rendement-et-rapports-financiers.html#rrm",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Bibliothèque et Archives Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/bibliotheque-archives/organisation/transparence/rapports-publications/rapports-ministeriels-rendement.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "official-host:www.tsb.gc.ca",
+        "issuer_label": "Bureau de la sécurité des transports du Canada",
+        "language": "fr",
+        "landing_url": "https://www.tsb.gc.ca/fra/publications/index.html",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-52",
+        "issuer_label": "Bureau du Conseil privé",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/conseil-prive/organisation/transparence/etablissement-rapports-depenses.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-V-ordinal-22",
+        "issuer_label": "Bureau du commissaire au renseignement",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/commissaire-renseignement/rapports-de-gestion-ministerielle/rapport-sur-les-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-V-ordinal-20",
+        "issuer_label": "Bureau du vérificateur général du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/verificateur-general/transparence/rapports-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Comité externe d’examen de la GRC",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/comite-externe-examen-grc/organisation/rapports-ressources-information/rapports-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-34",
+        "issuer_label": "Comité externe d’examen des griefs militaires",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/externe-examen-griefs-militaires/organisation/rapports-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "official-host:lobbycanada.gc.ca",
+        "issuer_label": "Commissariat au lobbying du Canada",
+        "language": "fr",
+        "landing_url": "https://lobbycanada.gc.ca/fr/rapports-et-publications/#drr",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Commission de la fonction publique du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/commission-fonction-publique/services/publications.html#drr",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Commission des champs de bataille nationaux",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/commission-champs-bataille-nationaux/organisation/publications/plans-rapports.html#toc3",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-48",
+        "issuer_label": "Commission des libérations conditionnelles du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/commission-liberations-conditionnelles/organisation/transparence/rendre-compte-aux-canadiens/rapport-ministeriel-sur-le-rendement.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-32",
+        "issuer_label": "Commission du droit du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/commission-droit-canada/documents-dentreprise.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-14",
+        "issuer_label": "Conseil de la radiodiffusion et des télécommunications canadiennes",
+        "language": "fr",
+        "landing_url": "https://crtc.gc.ca/fra/publications1.htm#rrm",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Conseil d’examen du prix des médicaments brevetés Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/examen-prix-medicaments-brevetes/organisation/transparence/rapport-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "official-host:nrc.canada.ca",
+        "issuer_label": "Conseil national de recherches Canada",
+        "language": "fr",
+        "landing_url": "https://nrc.canada.ca/fr/organisation/planification-rapports/rapports-financiers-performance",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Défense nationale et Forces armées canadiennes",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/ministere-defense-nationale/organisation/rapports-publications/rapports-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Développement économique Canada pour le Pacifique",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/developpement-economique-pacifique/organisation/transparence/rapport-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Développement économique Canada pour les Prairies",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/developpement-economique-prairies/organisation/transparence/rapport-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Développement économique Canada pour les régions du Québec",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/developpement-economique-regions-quebec/organisation/publications-ministerielles/rapports-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Emploi et Développement social Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/emploi-developpement-social/ministere/rapports/resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Environnement et Changement climatique Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/environnement-changement-climatique/organisation/transparence/priorites-gestion/rapport-sur-les-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Femmes et Égalité des genres Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/femmes-egalite-genres/transparence/rapports-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Immigration, Réfugiés et Citoyenneté Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/rapports-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "official-host:oci-bec.gc.ca",
+        "issuer_label": "L’Enquêteur correctionnel Canada",
+        "language": "fr",
+        "landing_url": "https://oci-bec.gc.ca/fr/content/rapports-sur-resultats-ministeriels",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Ministère des Finances Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/ministere-finances/organisation/transparence/plans-rendement.html#rrm",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-17",
+        "issuer_label": "Office des transports du Canada",
+        "language": "fr",
+        "landing_url": "https://otc-cta.gc.ca/fra/recherche/site/departmental%20plan?f%5B0%5D=type%3Apublication&f%5B1%5D=field_publication_type%3A1128",
+        "detail": "curl: (60) SSL certificate problem: unable to get local issuer certificate\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the webpage mentioned above."
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-V-ordinal-15",
+        "issuer_label": "Office national du film",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/office-national-film/organisation/publications/plans-rapports/rapports-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Patrimoine canadien",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/patrimoine-canadien/organisation/publications/plans-rapports.html#a3",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Ressources naturelles Canada",
+        "language": "fr",
+        "landing_url": "https://ressources-naturelles.canada.ca/organisation/planification-rapports/rapports-resultats-ministeriels?_gl=1*cgdnuk*_ga*NjE3MjE2OTc5LjE3NjkwOTE5NzA.*_ga_C2N57Y7DX5*czE3NjkwOTIzMTkkbzEkZzAkdDE3NjkwOTIzMTkkajYwJGwwJGgw",
+        "detail": "HTTP 202"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Santé Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/sante-canada/organisation/transparence/rapports-gestion/rapports-ministeriels-rendement.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Savoir polaire Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/savoir-polaire/rapports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-57",
+        "issuer_label": "Secrétariat du Comité des parlementaires sur la sécurité nationale et le renseignement",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/secretariat-comite-parlementaires-securite-nationale-renseignement/organisation/transparence/rapport-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Secrétariat du Conseil du Trésor du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/rapports/sct-rapports-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-1",
+        "issuer_label": "Service canadien d’appui aux tribunaux administratifs",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/service-canadien-appui-tribunaux-administratifs/rapports.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Service correctionnel Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/service-correctionnel/organisation/transparence/rendre-comptes/rapports-resultats-ministeriel.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-58",
+        "issuer_label": "Services partagés Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/services-partages/organisation/propos-nous/transparence/rapports-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": null,
+        "issuer_label": "Services publics et Approvisionnement Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/services-publics-approvisionnement/organisation/transparence/rapport-resultats-ministeriels.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "departmental-results",
+        "issuer_key": "schedule-IV-ordinal-60",
+        "issuer_label": "Statistique Canada",
+        "language": "fr",
+        "landing_url": "https://www150.statcan.gc.ca/n1/fr/catalogue/11-628-X",
+        "detail": "HTTP 403"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Canada Revenue Agency",
+        "issuer_label": "Canada Revenue Agency",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/acts-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Canadian Heritage",
+        "issuer_label": "Canadian Heritage",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/canadian-heritage/corporate/transparency/laws-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Canadian Transportation Agency",
+        "issuer_label": "Canadian Transportation Agency",
+        "language": "en",
+        "landing_url": "https://otc-cta.gc.ca/eng/acts-and-regulations",
+        "detail": "curl: (60) SSL certificate problem: unable to get local issuer certificate\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the webpage mentioned above."
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Correctional Service Canada",
+        "issuer_label": "Correctional Service Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/correctional-service/corporate/acts-regulations-policy.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Employment and Social Development Canada",
+        "issuer_label": "Employment and Social Development Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/employment-social-development/corporate/transparency/laws-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Farm Products Council of Canada",
+        "issuer_label": "Farm Products Council of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/farm-products-council/corporate/acts-and-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Finance Canada",
+        "issuer_label": "Finance Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/department-finance/corporate/laws-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Health Canada",
+        "issuer_label": "Health Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/health-canada/corporate/about-health-canada/legislation-guidelines/acts-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Immigration, Refugees and Citizenship Canada",
+        "issuer_label": "Immigration, Refugees and Citizenship Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/acts-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Impact Assessment Agency of Canada",
+        "issuer_label": "Impact Assessment Agency of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/impact-assessment-agency/corporate/acts-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Labour Program",
+        "issuer_label": "Labour Program",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/employment-social-development/programs/laws-regulations/labour.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "National Defence",
+        "issuer_label": "National Defence",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/department-national-defence/corporate/policies-standards/acts-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Natural Resources Canada",
+        "issuer_label": "Natural Resources Canada",
+        "language": "en",
+        "landing_url": "https://natural-resources.canada.ca/corporate/transparency/acts-regulations",
+        "detail": "HTTP 202"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Parole Board of Canada",
+        "issuer_label": "Parole Board of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/parole-board/corporate/acts-and-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Patented Medicines Prices Review Board",
+        "issuer_label": "Patented Medicines Prices Review Board",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/patented-medicine-prices-review/services/legislation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Public Health Agency of Canada",
+        "issuer_label": "Public Health Agency of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/public-health/corporate/mandate/about-agency/acts-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Public Service Commission of Canada",
+        "issuer_label": "Public Service Commission of Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/public-service-commission/services/acts-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Public Services and Procurement Canada",
+        "issuer_label": "Public Services and Procurement Canada",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/public-services-procurement/corporate/acts-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Royal Canadian Mounted Police",
+        "issuer_label": "Royal Canadian Mounted Police",
+        "language": "en",
+        "landing_url": "http://www.rcmp-grc.gc.ca/en/acts-and-regulations",
+        "detail": "redirect outside official HTTPS hosts or exceeds redirect limit"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Royal Canadian Mounted Police External Review Committee",
+        "issuer_label": "Royal Canadian Mounted Police External Review Committee",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/rcmp-external-review-committee/corporate/transparency.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Treasury Board of Canada Secretariat",
+        "issuer_label": "Treasury Board of Canada Secretariat",
+        "language": "en",
+        "landing_url": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Agence de la santé publique du Canada",
+        "issuer_label": "Agence de la santé publique du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/sante-publique/organisation/mandat/a-propos-agence/lois-reglements.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Agence du revenu du Canada",
+        "issuer_label": "Agence du revenu du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/agence-revenu/programmes/a-propos-agence-revenu-canada-arc/lois-reglements.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Agence d’évaluation d’impact du Canada",
+        "issuer_label": "Agence d’évaluation d’impact du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/agence-evaluation-impact/organisation/lois-reglements.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Comité externe d’examen de la GRC",
+        "issuer_label": "Comité externe d’examen de la GRC",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/comite-externe-examen-grc/organisation/transparence.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Commission de la fonction publique du Canada",
+        "issuer_label": "Commission de la fonction publique du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/commission-fonction-publique/services/loi-reglements.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Conseil des produits agricoles du Canada",
+        "issuer_label": "Conseil des produits agricoles du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/conseil-produits-agricoles/entreprise/lois-et-reglements.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Conseil d’examen du prix des médicaments brevetés Canada",
+        "issuer_label": "Conseil d’examen du prix des médicaments brevetés Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/examen-prix-medicaments-brevetes/services/legislation.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Défense nationale",
+        "issuer_label": "Défense nationale",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/ministere-defense-nationale/organisation/politiques-normes/lois-reglements.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Emploi et Développement social Canada",
+        "issuer_label": "Emploi et Développement social Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/emploi-developpement-social/ministere/transparence/lois-reglements.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Environnement et Changement climatique Canada",
+        "issuer_label": "Environnement et Changement climatique Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/environnement-changement-climatique/organisation/transparence/lois-reglements.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Finances Canada",
+        "issuer_label": "Finances Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/ministere-finances/organisation/lois-reglements.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Gendarmerie royale du Canada",
+        "issuer_label": "Gendarmerie royale du Canada",
+        "language": "fr",
+        "landing_url": "https://www.rcmp-grc.gc.ca/fr/lois-et-reglements",
+        "detail": "redirect outside official HTTPS hosts or exceeds redirect limit"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Immigration, Réfugiés et Citoyenneté Canada",
+        "issuer_label": "Immigration, Réfugiés et Citoyenneté Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/mandat/lois-reglements.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Office des transports du Canada",
+        "issuer_label": "Office des transports du Canada",
+        "language": "fr",
+        "landing_url": "https://otc-cta.gc.ca/fra/lois-et-reglements-accueil",
+        "detail": "curl: (60) SSL certificate problem: unable to get local issuer certificate\nMore details here: https://curl.se/docs/sslcerts.html\n\ncurl failed to verify the legitimacy of the server and therefore could not\nestablish a secure connection to it. To learn more about this situation and\nhow to fix it, please visit the webpage mentioned above."
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Patrimoine canadien",
+        "issuer_label": "Patrimoine canadien",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/patrimoine-canadien/organisation/transparence/lois-reglements.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Programme du travail",
+        "issuer_label": "Programme du travail",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/emploi-developpement-social/programmes/lois-reglements/travail.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Ressources naturelles Canada",
+        "issuer_label": "Ressources naturelles Canada",
+        "language": "fr",
+        "landing_url": "https://ressources-naturelles.canada.ca/organisation/transparence/lois-reglements?_gl=1*1ihsk*_ga*MjEzMzIzNTc5LjE3NDc3NjIxNTA.*_ga_C2N57Y7DX5*czE3NTQ0MTg0NjUkbzIkZzAkdDE3NTQ0MTg0NjUkajYwJGwwJGgw",
+        "detail": "HTTP 202"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Santé Canada",
+        "issuer_label": "Santé Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/sante-canada/organisation/a-propos-sante-canada/legislation-lignes-directrices/lois-reglements.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Secrétariat du Conseil du Trésor du Canada",
+        "issuer_label": "Secrétariat du Conseil du Trésor du Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Service correctionnel Canada",
+        "issuer_label": "Service correctionnel Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/service-correctionnel/organisation/lois-reglements-politiques.html",
+        "detail": "The read operation timed out"
+      },
+      {
+        "family": "regulatory-plans",
+        "issuer_key": "Services publics et Approvisionnement Canada",
+        "issuer_label": "Services publics et Approvisionnement Canada",
+        "language": "fr",
+        "landing_url": "https://www.canada.ca/fr/services-publics-approvisionnement/organisation/lois-reglements.html",
+        "detail": "The read operation timed out"
+      }
+    ],
+    "issuerSummaryByLanguage": {
+      "departmental-plans/en": {
+        "directEditionLinks": 9,
+        "expectedPages": 86,
+        "failedPages": 43,
+        "fetchedPages": 43,
+        "gaps": 33,
+        "indexLinks": 497,
+        "labelledDiscoveryLinks": 0,
+        "skippedPages": 0,
+        "yearLabelledLinks": 506
+      },
+      "departmental-plans/fr": {
+        "directEditionLinks": 9,
+        "expectedPages": 86,
+        "failedPages": 43,
+        "fetchedPages": 43,
+        "gaps": 33,
+        "indexLinks": 491,
+        "labelledDiscoveryLinks": 0,
+        "skippedPages": 0,
+        "yearLabelledLinks": 500
+      },
+      "departmental-results/en": {
+        "directEditionLinks": 23,
+        "expectedPages": 86,
+        "failedPages": 43,
+        "fetchedPages": 43,
+        "gaps": 33,
+        "indexLinks": 571,
+        "labelledDiscoveryLinks": 0,
+        "skippedPages": 0,
+        "yearLabelledLinks": 594
+      },
+      "departmental-results/fr": {
+        "directEditionLinks": 23,
+        "expectedPages": 86,
+        "failedPages": 43,
+        "fetchedPages": 43,
+        "gaps": 33,
+        "indexLinks": 541,
+        "labelledDiscoveryLinks": 0,
+        "skippedPages": 0,
+        "yearLabelledLinks": 564
+      },
+      "regulatory-plans/en": {
+        "directEditionLinks": 0,
+        "expectedPages": 45,
+        "failedPages": 21,
+        "fetchedPages": 24,
+        "gaps": 2,
+        "indexLinks": 0,
+        "labelledDiscoveryLinks": 40,
+        "skippedPages": 0,
+        "yearLabelledLinks": 0
+      },
+      "regulatory-plans/fr": {
+        "directEditionLinks": 0,
+        "expectedPages": 46,
+        "failedPages": 21,
+        "fetchedPages": 24,
+        "gaps": 6,
+        "indexLinks": 0,
+        "labelledDiscoveryLinks": 24,
+        "skippedPages": 1,
+        "yearLabelledLinks": 0
+      }
+    },
+    "pdfDocumentFailures": [
+      {
+        "status": "failed",
+        "fetch_url": "https://publications.gc.ca/collections/collection_2015/arc-cra/Rv1-28-2004-eng.pdf",
+        "target_url": "https://publications.gc.ca/collections/collection_2015/arc-cra/Rv1-28-2004-eng.pdf",
+        "http_status": 502,
+        "detail": "HTTP 502"
+      }
+    ],
+    "pdfCitationReviews": [
+      {
+        "citation_id": "0f924303657854db417e4cca4f8003db",
+        "language": "en",
+        "issuer_label": "Canada Revenue Agency",
+        "target_url": "https://publications.gc.ca/collections/collection_2015/arc-cra/Rv1-28-2004-eng.pdf",
+        "year_label": "2004-2005",
+        "disposition": "failed",
+        "language_disposition": null,
+        "year_disposition": null,
+        "detail": "HTTP 502"
+      },
+      {
+        "citation_id": "497901e355d25c5a76fc34e17a3e6066",
+        "language": "fr",
+        "issuer_label": "Agence du revenu du Canada",
+        "target_url": "https://publications.gc.ca/Collection/BT31-4-10-2001F.pdf",
+        "year_label": "2000-2001",
+        "disposition": "review",
+        "language_disposition": "match",
+        "year_disposition": "match",
+        "detail": null
+      },
+      {
+        "citation_id": "b6d3a6dad97f3a07c5db8930deecc25a",
+        "language": "fr",
+        "issuer_label": "Services partagés Canada",
+        "target_url": "https://publications.gc.ca/collections/collection_2018/spc-ssc/P115-6-2018-eng.pdf",
+        "year_label": "2018-2019",
+        "disposition": "review",
+        "language_disposition": "source-link-conflict",
+        "year_disposition": "match",
+        "detail": null
+      },
+      {
+        "citation_id": "a6255b2b5a8ff81dee04469722520bba",
+        "language": "en",
+        "issuer_label": "Courts Administration Service",
+        "target_url": "https://www.cas-satj.gc.ca/Content/assets/pdf/base/publications/dpr-rmr/2023-24/2023-24-CAS-Financial-Statements-modified-EN.pdf",
+        "year_label": "2023-2024",
+        "disposition": "review",
+        "language_disposition": "unresolved",
+        "year_disposition": "mismatch",
+        "detail": null
+      },
+      {
+        "citation_id": "4a1f4e263c940b5a326dea2ba527f1b3",
+        "language": "en",
+        "issuer_label": "Shared Services Canada",
+        "target_url": "https://publications.gc.ca/collections/collection_2017/spc-ssc/P115-7-2017-fra.pdf",
+        "year_label": "2016-2017",
+        "disposition": "review",
+        "language_disposition": "source-link-conflict",
+        "year_disposition": "match",
+        "detail": null
+      },
+      {
+        "citation_id": "1f142ebf67fb73e532ac4a9802dec390",
+        "language": "en",
+        "issuer_label": "Shared Services Canada",
+        "target_url": "https://publications.gc.ca/collections/collection_2017/spc-ssc/P115-7-2017-eng.pdf",
+        "year_label": "2017-2018",
+        "disposition": "review",
+        "language_disposition": "multilingual",
+        "year_disposition": "mismatch",
+        "detail": null
+      },
+      {
+        "citation_id": "8793a618e34142f5c306b3aee03cc2f1",
+        "language": "en",
+        "issuer_label": "Shared Services Canada",
+        "target_url": "https://publications.gc.ca/collections/collection_2018/spc-ssc/P115-7-2018-eng.pdf",
+        "year_label": "2018-2019",
+        "disposition": "review",
+        "language_disposition": "multilingual",
+        "year_disposition": "mismatch",
+        "detail": null
+      },
+      {
+        "citation_id": "4dbb3fb20e5f782e08dd11a375be1cf0",
+        "language": "en",
+        "issuer_label": "Shared Services Canada",
+        "target_url": "https://publications.gc.ca/collections/collection_2020/spc-ssc/P115-7-2019-eng.pdf",
+        "year_label": "2019-2020",
+        "disposition": "review",
+        "language_disposition": "multilingual",
+        "year_disposition": "mismatch",
+        "detail": null
+      },
+      {
+        "citation_id": "e0b85a3d3cb275ef3707221c3d6f52f4",
+        "language": "en",
+        "issuer_label": "Shared Services Canada",
+        "target_url": "https://publications.gc.ca/collections/collection_2020/spc-ssc/P115-7-2020-eng.pdf",
+        "year_label": "2020-2021",
+        "disposition": "review",
+        "language_disposition": "multilingual",
+        "year_disposition": "mismatch",
+        "detail": null
+      },
+      {
+        "citation_id": "03926485b0cb22ea656f271c2be2c035",
+        "language": "en",
+        "issuer_label": "Shared Services Canada",
+        "target_url": "https://publications.gc.ca/collections/collection_2022/spc-ssc/P115-7-2021-eng.pdf",
+        "year_label": "2021-2022",
+        "disposition": "review",
+        "language_disposition": "multilingual",
+        "year_disposition": "mismatch",
+        "detail": null
+      },
+      {
+        "citation_id": "a2cfe9cdfcee96af2596eb674a1132a4",
+        "language": "fr",
+        "issuer_label": "Femmes et Égalité des genres Canada",
+        "target_url": "https://www.canada.ca/content/dam/wage-fegc/documents/transparency/departmental-results-reports/fegc-rrm-2018-2019.pdf",
+        "year_label": "2020-2021",
+        "disposition": "review",
+        "language_disposition": "match",
+        "year_disposition": "mismatch",
+        "detail": null
+      },
+      {
+        "citation_id": "4035e20b443150ef9008a65dc0f0038e",
+        "language": "fr",
+        "issuer_label": "Service administratif des tribunaux judiciaires",
+        "target_url": "https://www.cas-satj.gc.ca/Content/assets/pdf/base/publications/dpr-rmr/2023-24/2023-24-CAS-Financial-Statements-modified-FR.pdf",
+        "year_label": "2023-2024",
+        "disposition": "review",
+        "language_disposition": "unresolved",
+        "year_disposition": "mismatch",
+        "detail": null
+      },
+      {
+        "citation_id": "6a36008ef131349e452193a0f4dd29db",
+        "language": "fr",
+        "issuer_label": "Service administratif des tribunaux judiciaires",
+        "target_url": "https://www.cas-satj.gc.ca/Content/assets/pdf/base/publications/dpr-rmr/2024-25/2024-25-CAS-Financial-Statements-modified-FR.pdf",
+        "year_label": "2024-2025",
+        "disposition": "review",
+        "language_disposition": "match",
+        "year_disposition": "mismatch",
+        "detail": null
+      }
+    ],
+    "htmlTargetStatuses": {
+      "fetch-failed": 2,
+      "fetched": 1677,
+      "not-found": 4,
+      "out-of-policy": 12,
+      "unreadable": 1
+    },
+    "lastCompleteCoverageReport": null
+  },
+  "GOV-10": {
+    "archives": {
+      "policy-suite": {
+        "path": "data/corpus/federal-policy-editions/reports/25a873630ed7b543550ec204b9df516ad4d4c6aab465de3a328fd175cf7eaf8a.json",
+        "sha256": "25a873630ed7b543550ec204b9df516ad4d4c6aab465de3a328fd175cf7eaf8a"
+      },
+      "ircc-guidance": {
+        "path": "data/corpus/ircc-guidance-documents/reports/bc01bf23758749e4a6633a71e95b2283c3a54574f07414edd27aba9ce07cdca2.json",
+        "sha256": "bc01bf23758749e4a6633a71e95b2283c3a54574f07414edd27aba9ce07cdca2"
+      }
+    },
+    "irccRetainedReportCompletedAt": "2026-11-27T04:44:24.339977+00:00",
+    "irccFailedEditions": [
+      {
+        "language": "en",
+        "status": "failed",
+        "url": "https://www.canada.ca/content/canadasite/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/application-authorization-permanent-resident-a25-r307-r66.html",
+        "scope": "ircc-document"
+      },
+      {
+        "language": "fr",
+        "status": "failed",
+        "url": "https://www.canada.ca/content/canadasite/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/demande-autorisation-resident-permanent-l25-r307-r66.html",
+        "scope": "ircc-document"
+      }
+    ],
+    "policyFailedCurrentFetches": [
+      "https://publications.gc.ca/collections/collection_2017/sct-tbs/BT22-172-2016-fra.pdf",
+      "https://publications.gc.ca/collections/collection_2017/sct-tbs/BT66-33-2017-eng.pdf",
+      "https://publications.gc.ca/collections/collection_2018/sct-tbs/B73-9-2013-eng.pdf",
+      "https://publications.gc.ca/collections/collection_2018/sct-tbs/BT22-153-2015-fra.pdf",
+      "https://publications.gc.ca/collections/collection_2024/sct-tbs/BT22-281-2024-eng.pdf"
+    ],
+    "policyEditionIdentityReviews": [
+      {
+        "catalogueId": "9.885947",
+        "language": "fr",
+        "editionIdentity": {
+          "method": "review",
+          "verified": false
+        },
+        "publishedPdfUrl": "https://publications.gc.ca/collections/collection_2020/sct-tbs/BT22-226-7-2020-fra.pdf"
+      }
+    ],
+    "lastCompleteCoverageReport": null,
+    "directPublisherControls": {
+      "observedAt": "2026-11-29T01:30:52.050836+00:00",
+      "checks": [
+        {
+          "scope": "IRCC guidance",
+          "language": "en",
+          "requestedUrl": "https://www.canada.ca/content/canadasite/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/application-authorization-permanent-resident-a25-r307-r66.html",
+          "httpStatus": 404,
+          "contentType": "text/html;charset=utf-8",
+          "finalUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/application-authorization-permanent-resident-a25-r307-r66.html",
+          "bytes": 14979,
+          "exitCode": 0,
+          "detail": null
+        },
+        {
+          "scope": "IRCC guidance",
+          "language": "fr",
+          "requestedUrl": "https://www.canada.ca/content/canadasite/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/demande-autorisation-resident-permanent-l25-r307-r66.html",
+          "httpStatus": 404,
+          "contentType": "text/html;charset=utf-8",
+          "finalUrl": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/demande-autorisation-resident-permanent-l25-r307-r66.html",
+          "bytes": 15057,
+          "exitCode": 0,
+          "detail": null
+        },
+        {
+          "scope": "policy PDF",
+          "language": "fr",
+          "requestedUrl": "https://publications.gc.ca/collections/collection_2017/sct-tbs/BT22-172-2016-fra.pdf",
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "finalUrl": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2017%2Fsct-tbs%2FBT22-172-2016-fra.pdf",
+          "bytes": 18533,
+          "exitCode": 0,
+          "detail": null
+        },
+        {
+          "scope": "policy PDF",
+          "language": "en",
+          "requestedUrl": "https://publications.gc.ca/collections/collection_2017/sct-tbs/BT66-33-2017-eng.pdf",
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "finalUrl": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2017%2Fsct-tbs%2FBT66-33-2017-eng.pdf",
+          "bytes": 18527,
+          "exitCode": 0,
+          "detail": null
+        },
+        {
+          "scope": "policy PDF",
+          "language": "en",
+          "requestedUrl": "https://publications.gc.ca/collections/collection_2018/sct-tbs/B73-9-2013-eng.pdf",
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "finalUrl": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2018%2Fsct-tbs%2FB73-9-2013-eng.pdf",
+          "bytes": 18515,
+          "exitCode": 0,
+          "detail": null
+        },
+        {
+          "scope": "policy PDF",
+          "language": "fr",
+          "requestedUrl": "https://publications.gc.ca/collections/collection_2018/sct-tbs/BT22-153-2015-fra.pdf",
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "finalUrl": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2018%2Fsct-tbs%2FBT22-153-2015-fra.pdf",
+          "bytes": 18533,
+          "exitCode": 0,
+          "detail": null
+        },
+        {
+          "scope": "policy PDF",
+          "language": "en",
+          "requestedUrl": "https://publications.gc.ca/collections/collection_2024/sct-tbs/BT22-281-2024-eng.pdf",
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "finalUrl": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2024%2Fsct-tbs%2FBT22-281-2024-eng.pdf",
+          "bytes": 18533,
+          "exitCode": 0,
+          "detail": null
+        }
+      ]
+    }
+  },
+  "updatedAt": "2026-11-29T01:32:12Z"
+}

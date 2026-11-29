@@ -1,0 +1,442 @@
+{
+  "collection": "sessional-paper-originals",
+  "manifestSha256": "5c5773fe6f8b9a7ba81e106546379f13665dd66a2fc6cd4e2f58366215f8b199",
+  "coverage": {
+    "complete": true,
+    "scope": "House Journal 172 recovery and selected House and Senate paper originals",
+    "houseCommitteePaperPairs": 9,
+    "senateFiscalPaperPairs": 3,
+    "recoveredHouseJournal172PaperPairs": 3,
+    "historicalWithdrawalOrderPairs": 1
+  },
+  "sourcesVerified": 64,
+  "pipelineId": "PAR-10",
+  "observedAt": "2026-11-29T05:39:05.098745+00:00",
+  "verifiedAt": "2026-11-29T05:40:06.829288+00:00",
+  "environment": "live official publisher acquisition and copy-based independent local archive restore",
+  "archive": "data/corpus/sessional-paper-originals/2026-11-29/latest.json",
+  "normalOperatorVerified": true,
+  "repeatReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "originals": [
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-170/journals",
+      "sha256": "f818f5c676dd35a03d3afc607e30668a0d6d78beec611313f9e2b84c920204f6",
+      "bytes": 263710
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-171/journals",
+      "sha256": "b57e067ae25bef4a14be1810ddae2c36459c7536227ddd32cbba3785d014f5f7",
+      "bytes": 247384
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-172/journals",
+      "sha256": "735b29769ebac6650ac91fbfce98491807af22f92745f682147148d76abd570a",
+      "bytes": 241321
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/SECU/report-8",
+      "sha256": "16183dd333468f7a67e9ff99f3ee3805c59d689d4341ba7c74a1217ea4e24cf4",
+      "bytes": 94270
+    },
+    {
+      "url": "https://www.ourcommons.ca/Content/Committee/451/SECU/Reports/RP14312469/securp08/securp08-e.pdf",
+      "sha256": "64e89b17695bc33e04d59c3248eff70fdfba8618c0234178467ab6dea5ee068f",
+      "bytes": 4145235
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/SECU/report-9",
+      "sha256": "435572f8e667d9e1bdd5027c1f7254e1e3dc7227948a236b9ea6286c6584804d",
+      "bytes": 94242
+    },
+    {
+      "url": "https://www.ourcommons.ca/Content/Committee/451/SECU/Reports/RP14339114/securp09/securp09-e.pdf",
+      "sha256": "e715dc0bb23391a814a2ac9b66128ead66f7906f027f612268a732f038996b6d",
+      "bytes": 3885632
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/HESA/report-8",
+      "sha256": "ecb8cdc92f8458500a7c8be5246486dadde9635380b74aee1fc202403df74295",
+      "bytes": 94230
+    },
+    {
+      "url": "https://www.ourcommons.ca/Content/Committee/451/HESA/Reports/RP14319649/hesarp08/hesarp08-e.pdf",
+      "sha256": "4246386fa52b637cca459e60547614fe1afed143da1f3da1a9998de94c43fbe9",
+      "bytes": 3824854
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/FOPO/report-8",
+      "sha256": "6e700d20b9eebee7aa2e398115d2eaab227ec21e692b9effa929dc594d312405",
+      "bytes": 92601
+    },
+    {
+      "url": "https://www.ourcommons.ca/content/Committee/451/FOPO/Reports/RP14346105/451_FOPO_Rpt8_PDF/451_FOPO_Rpt8-e.pdf",
+      "sha256": "6c74bdcaf3564eb85a47cc8725cc8ddd724c8b1ddf7c2228c1705bc9025950ec",
+      "bytes": 4268532
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/ETHI/report-7",
+      "sha256": "d12be3f11be16f5c330d47a655de8c02929cb47c2428ffef8987b1f319cd9d11",
+      "bytes": 92579
+    },
+    {
+      "url": "https://www.ourcommons.ca/content/Committee/451/ETHI/Reports/RP14335403/451_ETHI_Rpt7_PDF/451_ETHI_Rpt7-e.pdf",
+      "sha256": "c51f5879208d01d1c8e19c5615c3b1e8ca182c76990cf423083301d118dace59",
+      "bytes": 4315102
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/FEWO/report-7",
+      "sha256": "bed85488fe28f1e43fee6a8fb8e3d129fbbea64fa334ff6fb6005996eea05692",
+      "bytes": 94173
+    },
+    {
+      "url": "https://www.ourcommons.ca/Content/Committee/451/FEWO/Reports/RP14352934/feworp07/feworp07-e.pdf",
+      "sha256": "7a42eb7bc621e911534a030d77e1050234868b3497c25d7dc0469c4d082b2d60",
+      "bytes": 4014062
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/LANG/report-7",
+      "sha256": "6d2032889eaa2d3e0554107387f0ea2b27eae98ff7d0d72658d18481c5389576",
+      "bytes": 94273
+    },
+    {
+      "url": "https://www.ourcommons.ca/Content/Committee/451/LANG/Reports/RP14361011/langrp07/langrp07-e.pdf",
+      "sha256": "dec5401a93908077cf9fb09c6f792affe0ab6a7f6c084675d6f01551abc36466",
+      "bytes": 3609667
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/INDU/report-9",
+      "sha256": "b99ff1ce6423f00b590f5d3dd14186e2cf808dcada86428569a4cc55e5fa17c1",
+      "bytes": 94143
+    },
+    {
+      "url": "https://www.ourcommons.ca/Content/Committee/451/INDU/Reports/RP14366601/indurp09/indurp09-e.pdf",
+      "sha256": "ac4c2f7bb993ff34d35a0194743a3bbdbd74e47c2c21ff2cfa049ae6ae7e8551",
+      "bytes": 3310752
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/CC39/report-1",
+      "sha256": "c614ff1bcda66a476e63db02fd1af4a91b7abcb62be6d411d964e99abe9bc027",
+      "bytes": 105350
+    },
+    {
+      "url": "https://sencanada.ca/en/content/sen/chamber/451/journals/102jr_2026-11-17-e",
+      "sha256": "bbcc54f130db223234a413a4dce7d654fd89ccbdc42a5852098fe2a7a14e5ac6",
+      "bytes": 113296
+    },
+    {
+      "url": "https://budget.canada.ca/2026/home-accueil-en.html",
+      "sha256": "35078f6c45950a20fa13597463bfe87cc25f6ab87fd0e861e306467017ef2738",
+      "bytes": 54874
+    },
+    {
+      "url": "https://budget.canada.ca/2026/report-rapport/pdf/budget-2026.pdf",
+      "sha256": "e2c634a60e583d2f95936bf6f7d25e0553c845d79a50d5e4e4a43ee138f4a6d0",
+      "bytes": 11862778
+    },
+    {
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/supplementary-estimates/supplementary-estimates-b-2026-27.html",
+      "sha256": "80db19c409e613e71a3397c48cbcb95a2b7461fadde30ead97712ef20cd22d68",
+      "bytes": 1371282
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/index-eng.html",
+      "sha256": "cb11580480c3dc1d72f67710645baef54c9b6e4122029f1f2090af65fc6ad5ec",
+      "bytes": 18264
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol1/intro-eng.html",
+      "sha256": "240ae1fbb17c66bcdfdc8c047f656c49c0952d007b932cf4715341a001ab7cfa",
+      "bytes": 19177
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/pdf/2026-vol1-eng.pdf",
+      "sha256": "4641cd5476fe1a34139edfae612d3d906d050519f485517154c268f948a3f19e",
+      "bytes": 9713521
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol2/intro-eng.html",
+      "sha256": "f6b98362b398ea062d9162c09726bb73f4680c73b089ab6a2322c0478f734d78",
+      "bytes": 21287
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/pdf/2026-vol2-eng.pdf",
+      "sha256": "bc9561df45866f9e30a7a7cba597af9a6901572c559eae3dedaa80a75b70283e",
+      "bytes": 10072909
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol3/intro-eng.html",
+      "sha256": "e0c14ddaf67fd59a60a450ecca67e1ab384da48621e0f1657aa244e1f0f56307",
+      "bytes": 18468
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/pdf/2026-vol3-eng.pdf",
+      "sha256": "1d0db8bf55ce0615e0d33ce3c1780a5be8a7347b1d1383a021475d866509b65e",
+      "bytes": 7163825
+    },
+    {
+      "url": "https://sencanada.ca/en/content/sen/chamber/391/journals/042jr_2006-10-30-e",
+      "sha256": "2b87d88278f4691a683d216c7fd33186acbb8152f4fa58b87a20b00dca03682f",
+      "bytes": 59130
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/chambre/seance-170/journaux",
+      "sha256": "75f5b3fd8fb4a5827b017da9cde199e21bcaf92ce0f839577d92d664a084c682",
+      "bytes": 299798
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/chambre/seance-171/journaux",
+      "sha256": "0c25d273be9fdbae6a7c2accd5a914c2cac2e37225ec1afa3906dd5da76a6d18",
+      "bytes": 281512
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/chambre/seance-172/journaux",
+      "sha256": "ef3a7671ac09ba59d0bccdc0fbafc213bcbad5b159fe7ff57be251b64e7a48b8",
+      "bytes": 275065
+    },
+    {
+      "url": "https://www.noscommunes.ca/documentviewer/fr/45-1/SECU/rapport-8",
+      "sha256": "cf1f7bb2f84c7ed61bcc843b01026ad082aa4902c419e0c4061af3bfe5ca0138",
+      "bytes": 125859
+    },
+    {
+      "url": "https://www.noscommunes.ca/Content/Committee/451/SECU/Reports/RP14312469/securp08/securp08-f.pdf",
+      "sha256": "eef80c8da1b593dc19cf989185b34ecd8930bf2bacfa090d0ab722d239c883d8",
+      "bytes": 4305561
+    },
+    {
+      "url": "https://www.noscommunes.ca/documentviewer/fr/45-1/SECU/rapport-9",
+      "sha256": "5488557332f2985dd9a68ec27a2205f59bdabbb5e9432b98b6309fb493bf68cc",
+      "bytes": 125838
+    },
+    {
+      "url": "https://www.noscommunes.ca/Content/Committee/451/SECU/Reports/RP14339114/securp09/securp09-f.pdf",
+      "sha256": "2f62977cd615ad41f0ebf06ef57d4bf0c5f18591d6b780304d7d74c3eda240c4",
+      "bytes": 3889147
+    },
+    {
+      "url": "https://www.noscommunes.ca/documentviewer/fr/45-1/HESA/rapport-8",
+      "sha256": "0cdab4dd879a257f6db14ca51f80e5cc9c57598de6c883ba7b4bd55a201971fc",
+      "bytes": 125961
+    },
+    {
+      "url": "https://www.noscommunes.ca/Content/Committee/451/HESA/Reports/RP14319649/hesarp08/hesarp08-f.pdf",
+      "sha256": "7fc57d6cad39268accc76703b9b87d26b2a659cb8310c0a5ab016dfe794c3e25",
+      "bytes": 3948697
+    },
+    {
+      "url": "https://www.noscommunes.ca/documentviewer/fr/45-1/FOPO/rapport-8",
+      "sha256": "2e58c6eba8b0641c388a9bd4a58386edce9418259886db2d0534078859e5bdd1",
+      "bytes": 124265
+    },
+    {
+      "url": "https://www.noscommunes.ca/content/Committee/451/FOPO/Reports/RP14346105/451_FOPO_Rpt8_PDF/451_FOPO_Rpt8-f.pdf",
+      "sha256": "a5a03ca353f5cdab2a33563228374896106a0e7db27ccb76b83c6f94937fafe9",
+      "bytes": 4326306
+    },
+    {
+      "url": "https://www.noscommunes.ca/documentviewer/fr/45-1/ETHI/rapport-7",
+      "sha256": "11fd883e5e95e328c47fc070af12102e0345dd9d518334c7274523d3d885afe4",
+      "bytes": 124350
+    },
+    {
+      "url": "https://www.noscommunes.ca/content/Committee/451/ETHI/Reports/RP14335403/451_ETHI_Rpt7_PDF/451_ETHI_Rpt7-f.pdf",
+      "sha256": "76a5c59e58b9e153cb201800d7c3f6980bc0f7a742d49fb8d38bcc673d8d5dfe",
+      "bytes": 4508860
+    },
+    {
+      "url": "https://www.noscommunes.ca/documentviewer/fr/45-1/FEWO/rapport-7",
+      "sha256": "97c36cebe43b0543d85a4bf664a5428259d3a504831bfd781a191f83b1b1a6ee",
+      "bytes": 125824
+    },
+    {
+      "url": "https://www.noscommunes.ca/Content/Committee/451/FEWO/Reports/RP14352934/feworp07/feworp07-f.pdf",
+      "sha256": "9561e653329299e90e2410c8ff326fe96ccf4e31bda016c32c81642f8dc7c105",
+      "bytes": 4012595
+    },
+    {
+      "url": "https://www.noscommunes.ca/documentviewer/fr/45-1/LANG/rapport-7",
+      "sha256": "1d0f469373b3afb4073628bda5b46464b7ba434597d0528558647dad5b4afac8",
+      "bytes": 125996
+    },
+    {
+      "url": "https://www.noscommunes.ca/Content/Committee/451/LANG/Reports/RP14361011/langrp07/langrp07-f.pdf",
+      "sha256": "cfe93c072bc0bba5fc34bad5a0c540eea87461abdad39b3071eea21f4e17689c",
+      "bytes": 3599989
+    },
+    {
+      "url": "https://www.noscommunes.ca/documentviewer/fr/45-1/INDU/rapport-9",
+      "sha256": "92b4114c70f025239ac94fc9e501ff42b690c0b983740eab969374f49a868876",
+      "bytes": 125703
+    },
+    {
+      "url": "https://www.noscommunes.ca/Content/Committee/451/INDU/Reports/RP14366601/indurp09/indurp09-f.pdf",
+      "sha256": "89259afc605eae18346ec81204822629184ed605c11cfa997654a0185b43b224",
+      "bytes": 3676829
+    },
+    {
+      "url": "https://www.noscommunes.ca/documentviewer/fr/45-1/CC39/rapport-1",
+      "sha256": "ca886f41f3d96a0e69c1e3c831413550e7d83627984628d049fea8056cab66eb",
+      "bytes": 138260
+    },
+    {
+      "url": "https://sencanada.ca/fr/content/sen/chamber/451/journals/102jr_2026-11-17-f",
+      "sha256": "4f740275f038b175975d08320b9646c5ba59f1db55ca491d1eec8170911a1d2b",
+      "bytes": 120160
+    },
+    {
+      "url": "https://budget.canada.ca/2026/home-accueil-fr.html",
+      "sha256": "d283a5a54e57d6a4ab410112cf5ce900109b3be83863c5d51eb20ad49934b374",
+      "bytes": 61090
+    },
+    {
+      "url": "https://budget.canada.ca/2026/report-rapport/pdf/budget-de-2026.pdf",
+      "sha256": "6edfdd9c10dbb0997382f14f1535bab8c26c49bdaef24f8d5c968df2aace944e",
+      "bytes": 14362396
+    },
+    {
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/depenses-prevues/budgets-supplementaires/budget-supplementaire-depenses-b-2026-2027.html",
+      "sha256": "1140ab0704e2b3e1b4d929323e2926b5665e90357b61cf92eea777ae7089788b",
+      "bytes": 1510922
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/index-fra.html",
+      "sha256": "a5067f7425b5854cb1141172b04944235db2818c1bc513bc0068b544ae383826",
+      "bytes": 19533
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol1/intro-fra.html",
+      "sha256": "6f17dd22cbca106708553e54023e0bf776b865e461d7af57272cc615dc4d7c2f",
+      "bytes": 20520
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/pdf/2026-vol1-fra.pdf",
+      "sha256": "ba9b830bbbf537768e1c4a18e00c58c9953dd126825d487a931558a09a091ad1",
+      "bytes": 10502475
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol2/intro-fra.html",
+      "sha256": "2ecc628fc0277bd611692ec3bb17d9b9c2895c453a57d6deca1f6fc5a42a24d3",
+      "bytes": 21519
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/pdf/2026-vol2-fra.pdf",
+      "sha256": "f0c505de79ea98a588f9c58173f8d4d407696ee375058eca83b1f168a5093b78",
+      "bytes": 11239625
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/vol3/intro-fra.html",
+      "sha256": "8dfbba2f4669a7daaea0c28dca1e353d529be3dde1fe0d301cf04dc67ec4d0e3",
+      "bytes": 19980
+    },
+    {
+      "url": "https://www.tpsgc-pwgsc.gc.ca/recgen/cpc-pac/2026/pdf/2026-vol3-fra.pdf",
+      "sha256": "8de715903385545fe209b937c197625f1758a87f36e3048bb21f556e898ce11b",
+      "bytes": 7474872
+    },
+    {
+      "url": "https://sencanada.ca/fr/content/sen/chamber/391/journals/042jr_2006-10-30-f",
+      "sha256": "c234cf21daa5fa634d55788cefc53259c24c7cfaf47b01f12b75f1755d06e5a0",
+      "bytes": 61284
+    }
+  ],
+  "localJournalRecovery": "house-journal-172-recovered.json",
+  "lastVerifiedHostedMetadata": {
+    "evidence": "../2026-11-28/parliament-publications-cloudflare.json",
+    "manifest": "sessional-papers/manifests/f17772b1ecd9a3cb7bed0dc6a0a79ed997c9a6e5342aaf7e661f54ed368c1f22.json",
+    "sha256": "f17772b1ecd9a3cb7bed0dc6a0a79ed997c9a6e5342aaf7e661f54ed368c1f22",
+    "records": 4151,
+    "coverage": {
+      "house": {
+        "bilingualObservations": 2465,
+        "citationGaps": 0,
+        "journalDateMismatches": 0,
+        "journalGaps": 0,
+        "latestVerifiedJournalDate": {
+          "en": "2026-11-27",
+          "fr": "2026-11-27"
+        },
+        "papers": 2464,
+        "unpairedObservations": 0,
+        "verifiedJournalEditions": {
+          "en": 184,
+          "fr": 184
+        }
+      },
+      "senate": {
+        "bilingualObservations": 1687,
+        "citationGaps": 0,
+        "journalDateMismatches": 0,
+        "journalGaps": 0,
+        "latestVerifiedJournalDate": {
+          "en": "2026-11-26",
+          "fr": "2026-11-26"
+        },
+        "papers": 1687,
+        "unpairedObservations": 0,
+        "verifiedJournalEditions": {
+          "en": 107,
+          "fr": 107
+        }
+      }
+    }
+  },
+  "houseReportNumbers": [
+    "8510-451-211",
+    "8510-451-212",
+    "8510-451-213",
+    "8510-451-214",
+    "8510-451-215",
+    "8510-451-216",
+    "8510-451-217",
+    "8510-451-218",
+    "8510-451-219"
+  ],
+  "housePublishersAsOf": "Sittings 170–172, November 23–25, 2026. Archived all nine linked reports in the three verified journals.",
+  "c39CommitteeAmendmentParagraphsPerLanguage": 28,
+  "publisherWrongLinkChecks": {
+    "observedAt": "2026-11-29T05:39:25.065317+00:00",
+    "checks": [
+      {
+        "request": "https://www.ourcommons.ca/webresource/en/document/14370300",
+        "curlExit": 0,
+        "httpStatus": 302,
+        "redirectPath": "/ErrorPage/Default.aspx",
+        "publisherErrorCode": "404"
+      },
+      {
+        "request": "https://www.ourcommons.ca/webresource/fr/document/14370300",
+        "curlExit": 0,
+        "httpStatus": 302,
+        "redirectPath": "/ErrorPage/Default.aspx",
+        "publisherErrorCode": "404"
+      },
+      {
+        "request": "https://www.ourcommons.ca/webresource/en/document/14370317",
+        "curlExit": 0,
+        "httpStatus": 302,
+        "redirectPath": "/ErrorPage/Default.aspx",
+        "publisherErrorCode": "404"
+      },
+      {
+        "request": "https://www.ourcommons.ca/webresource/fr/document/14370317",
+        "curlExit": 0,
+        "httpStatus": 302,
+        "redirectPath": "/ErrorPage/Default.aspx",
+        "publisherErrorCode": "404"
+      }
+    ]
+  },
+  "senateFinanceScope": "Two 2026 Budget PDFs, two Estimates HTML versions, and all six 2026 Public Accounts volume PDFs.",
+  "historicalWithdrawal": {
+    "date": "2006-10-30",
+    "scope": "Official Senate order to withdraw the sixth report. The order gives no sessional paper number."
+  },
+  "lastGoodControl": {
+    "changedSource": "https://budget.canada.ca/2026/report-rapport/pdf/budget-de-2026.pdf",
+    "observedError": "Publisher did not supply a complete PDF: https://budget.canada.ca/2026/report-rapport/pdf/budget-de-2026.pdf",
+    "preservedAndReplayed": true,
+    "priorManifestSha256": "5c5773fe6f8b9a7ba81e106546379f13665dd66a2fc6cd4e2f58366215f8b199"
+  },
+  "remaining": "House and Senate originals outside the named scope, citation-only items, older sessions and explicit disposition evidence, native cadence for originals and D-08 serving."
+}

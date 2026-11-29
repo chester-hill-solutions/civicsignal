@@ -1,0 +1,1014 @@
+{
+  "pipelines": [
+    "LAW-05",
+    "LAW-06"
+  ],
+  "verifiedAt": "2026-11-29T02:14:49.063146+00:00",
+  "cutoff": "2025-12-31",
+  "byPartAndLanguage": {
+    "I": {
+      "en": {
+        "regularIssues": 52,
+        "regularRecords": 986
+      },
+      "fr": {
+        "regularIssues": 52,
+        "regularRecords": 986
+      }
+    },
+    "II": {
+      "en": {
+        "regularIssues": 27,
+        "regularRecords": 451
+      },
+      "fr": {
+        "regularIssues": 27,
+        "regularRecords": 451
+      }
+    }
+  },
+  "officialAnnualIndexEditions": [
+    {
+      "part": "I",
+      "language": "en",
+      "regularRows": 52,
+      "sha256": "046fe0e0ca3632dc62dc22c1587770bc038044024455c3bf16107383993e466d",
+      "bytes": 47548
+    },
+    {
+      "part": "I",
+      "language": "fr",
+      "regularRows": 52,
+      "sha256": "2edfca36d25c8f30859a6460d0da86a52672cf10d0d396196b3c3e2666d5c684",
+      "bytes": 49632
+    },
+    {
+      "part": "II",
+      "language": "en",
+      "regularRows": 27,
+      "sha256": "c31001a47154ffee56720ead016894db2c5c45325c3ec9a87f359f87951b982b",
+      "bytes": 37473
+    },
+    {
+      "part": "II",
+      "language": "fr",
+      "regularRows": 27,
+      "sha256": "7d7d816bcd38b732a12b6c72db5ab0ddc6ce3bcc288181883e4c4fa18a9c5849",
+      "bytes": 39722
+    }
+  ],
+  "sourceReceiptSha256": "ab37ed14393074c4940cfda6e914bdf6fea60efbcaca11194e85d7dbe17d72f0",
+  "localImmutableReceipt": "data/corpus/gazette-part-two-history/20261129/official-sources/receipt.json",
+  "verifiedSourceObjects": 195,
+  "verifiedSourceBytes": 4542684,
+  "localRestoredDatabase": "data/corpus/gazette-part-two-history/20261129/independent.sqlite",
+  "replay": {
+    "publisherRequests": 0,
+    "archiveRequests": 392,
+    "unchangedRegularLanguageEditions": 158,
+    "unchangedExtraLanguageEditions": 32,
+    "duplicateAdditionEvents": 0,
+    "eventsByLanguageAndKind": [
+      [
+        "en",
+        "added",
+        1453
+      ],
+      [
+        "fr",
+        "added",
+        1453
+      ]
+    ]
+  },
+  "commencementCheck": {
+    "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2025/g3-04801.pdf",
+    "pdfSha256": "63cbdd28a312e8e4409f3fed62e7e654694a7b5409845100ab7cefa8100c7de1",
+    "referenceCount": 22,
+    "occurrencesPerLanguage": 26,
+    "references": [
+      {
+        "registrationNumber": "SI/2025-1",
+        "partTwoVolume": 159,
+        "partTwoPage": 442,
+        "physicalPages": {
+          "en": [
+            160
+          ],
+          "fr": [
+            162
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-1",
+            "issueDate": "2025-01-01",
+            "issueNumber": 1,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/si-tr1-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-1",
+            "issueDate": "2025-01-01",
+            "issueNumber": 1,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/si-tr1-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-2",
+        "partTwoVolume": 159,
+        "partTwoPage": 446,
+        "physicalPages": {
+          "en": [
+            160,
+            161
+          ],
+          "fr": [
+            162
+          ]
+        },
+        "occurrencesPerLanguage": 3,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-2",
+            "issueDate": "2025-01-01",
+            "issueNumber": 1,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/si-tr2-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-2",
+            "issueDate": "2025-01-01",
+            "issueNumber": 1,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/si-tr2-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-3",
+        "partTwoVolume": 159,
+        "partTwoPage": 458,
+        "physicalPages": {
+          "en": [
+            160
+          ],
+          "fr": [
+            162
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-3",
+            "issueDate": "2025-01-01",
+            "issueNumber": 1,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/si-tr3-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-3",
+            "issueDate": "2025-01-01",
+            "issueNumber": 1,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/si-tr3-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-4",
+        "partTwoVolume": 159,
+        "partTwoPage": 461,
+        "physicalPages": {
+          "en": [
+            160
+          ],
+          "fr": [
+            162
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-4",
+            "issueDate": "2025-01-01",
+            "issueNumber": 1,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/si-tr4-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-4",
+            "issueDate": "2025-01-01",
+            "issueNumber": 1,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/si-tr4-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-5",
+        "partTwoVolume": 159,
+        "partTwoPage": 465,
+        "physicalPages": {
+          "en": [
+            160
+          ],
+          "fr": [
+            162
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-5",
+            "issueDate": "2025-01-01",
+            "issueNumber": 1,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/si-tr5-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-5",
+            "issueDate": "2025-01-01",
+            "issueNumber": 1,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/si-tr5-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-12",
+        "partTwoVolume": 159,
+        "partTwoPage": 887,
+        "physicalPages": {
+          "en": [
+            160
+          ],
+          "fr": [
+            162
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-12",
+            "issueDate": "2025-02-26",
+            "issueNumber": 5,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-02-26/html/si-tr12-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-12",
+            "issueDate": "2025-02-26",
+            "issueNumber": 5,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-02-26/html/si-tr12-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-21",
+        "partTwoVolume": 159,
+        "partTwoPage": 1555,
+        "physicalPages": {
+          "en": [
+            161
+          ],
+          "fr": [
+            163
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-21",
+            "issueDate": "2025-03-12",
+            "issueNumber": 6,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/si-tr21-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-21",
+            "issueDate": "2025-03-12",
+            "issueNumber": 6,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/si-tr21-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-22",
+        "partTwoVolume": 159,
+        "partTwoPage": 1559,
+        "physicalPages": {
+          "en": [
+            160
+          ],
+          "fr": [
+            162
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-22",
+            "issueDate": "2025-03-12",
+            "issueNumber": 6,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/si-tr22-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-22",
+            "issueDate": "2025-03-12",
+            "issueNumber": 6,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/si-tr22-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-23",
+        "partTwoVolume": 159,
+        "partTwoPage": 1567,
+        "physicalPages": {
+          "en": [
+            161
+          ],
+          "fr": [
+            162
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-23",
+            "issueDate": "2025-03-12",
+            "issueNumber": 6,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/si-tr23-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-23",
+            "issueDate": "2025-03-12",
+            "issueNumber": 6,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/si-tr23-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-24",
+        "partTwoVolume": 159,
+        "partTwoPage": 2679,
+        "physicalPages": {
+          "en": [
+            160,
+            161
+          ],
+          "fr": [
+            162,
+            163
+          ]
+        },
+        "occurrencesPerLanguage": 2,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-24",
+            "issueDate": "2025-03-26",
+            "issueNumber": 7,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/si-tr24-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-24",
+            "issueDate": "2025-03-26",
+            "issueNumber": 7,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/si-tr24-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-25",
+        "partTwoVolume": 159,
+        "partTwoPage": 2695,
+        "physicalPages": {
+          "en": [
+            160
+          ],
+          "fr": [
+            163
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-25",
+            "issueDate": "2025-03-26",
+            "issueNumber": 7,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/si-tr25-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-25",
+            "issueDate": "2025-03-26",
+            "issueNumber": 7,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/si-tr25-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-26",
+        "partTwoVolume": 159,
+        "partTwoPage": 2698,
+        "physicalPages": {
+          "en": [
+            161
+          ],
+          "fr": [
+            162
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-26",
+            "issueDate": "2025-03-26",
+            "issueNumber": 7,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/si-tr26-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-26",
+            "issueDate": "2025-03-26",
+            "issueNumber": 7,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/si-tr26-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-27",
+        "partTwoVolume": 159,
+        "partTwoPage": 2710,
+        "physicalPages": {
+          "en": [
+            161
+          ],
+          "fr": [
+            162
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-27",
+            "issueDate": "2025-03-26",
+            "issueNumber": 7,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/si-tr27-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-27",
+            "issueDate": "2025-03-26",
+            "issueNumber": 7,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/si-tr27-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-28",
+        "partTwoVolume": 159,
+        "partTwoPage": 2715,
+        "physicalPages": {
+          "en": [
+            160
+          ],
+          "fr": [
+            162
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-28",
+            "issueDate": "2025-03-26",
+            "issueNumber": 7,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/si-tr28-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-28",
+            "issueDate": "2025-03-26",
+            "issueNumber": 7,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/si-tr28-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-88",
+        "partTwoVolume": 159,
+        "partTwoPage": 3505,
+        "physicalPages": {
+          "en": [
+            160
+          ],
+          "fr": [
+            163
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-88",
+            "issueDate": "2025-07-16",
+            "issueNumber": 15,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-07-16/html/si-tr88-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-88",
+            "issueDate": "2025-07-16",
+            "issueNumber": 15,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-07-16/html/si-tr88-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-102",
+        "partTwoVolume": 159,
+        "partTwoPage": 4215,
+        "physicalPages": {
+          "en": [
+            161
+          ],
+          "fr": [
+            162
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-102",
+            "issueDate": "2025-10-08",
+            "issueNumber": 21,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-10-08/html/si-tr102-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-102",
+            "issueDate": "2025-10-08",
+            "issueNumber": 21,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-10-08/html/si-tr102-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-106",
+        "partTwoVolume": 159,
+        "partTwoPage": 4849,
+        "physicalPages": {
+          "en": [
+            160
+          ],
+          "fr": [
+            163
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-106",
+            "issueDate": "2025-11-19",
+            "issueNumber": 24,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-11-19/html/si-tr106-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-106",
+            "issueDate": "2025-11-19",
+            "issueNumber": 24,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-11-19/html/si-tr106-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-107",
+        "partTwoVolume": 159,
+        "partTwoPage": 4852,
+        "physicalPages": {
+          "en": [
+            161
+          ],
+          "fr": [
+            163
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-107",
+            "issueDate": "2025-11-19",
+            "issueNumber": 24,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-11-19/html/si-tr107-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-107",
+            "issueDate": "2025-11-19",
+            "issueNumber": 24,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-11-19/html/si-tr107-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-108",
+        "partTwoVolume": 159,
+        "partTwoPage": 5674,
+        "physicalPages": {
+          "en": [
+            161
+          ],
+          "fr": [
+            163
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-108",
+            "issueDate": "2025-12-17",
+            "issueNumber": 26,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/si-tr108-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-108",
+            "issueDate": "2025-12-17",
+            "issueNumber": 26,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/si-tr108-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-112",
+        "partTwoVolume": 159,
+        "partTwoPage": 5691,
+        "physicalPages": {
+          "en": [
+            160,
+            161
+          ],
+          "fr": [
+            163
+          ]
+        },
+        "occurrencesPerLanguage": 2,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-112",
+            "issueDate": "2025-12-17",
+            "issueNumber": 26,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/si-tr112-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-112",
+            "issueDate": "2025-12-17",
+            "issueNumber": 26,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/si-tr112-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-128",
+        "partTwoVolume": 159,
+        "partTwoPage": 6460,
+        "physicalPages": {
+          "en": [
+            160
+          ],
+          "fr": [
+            163
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-128",
+            "issueDate": "2025-12-31",
+            "issueNumber": 27,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/si-tr128-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-128",
+            "issueDate": "2025-12-31",
+            "issueNumber": 27,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/si-tr128-fra.html"
+          }
+        }
+      },
+      {
+        "registrationNumber": "SI/2025-129",
+        "partTwoVolume": 159,
+        "partTwoPage": 6463,
+        "physicalPages": {
+          "en": [
+            160
+          ],
+          "fr": [
+            162
+          ]
+        },
+        "occurrencesPerLanguage": 1,
+        "partTwoEditions": {
+          "en": {
+            "registrationNumber": "SI/2025-129",
+            "issueDate": "2025-12-31",
+            "issueNumber": 27,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/si-tr129-eng.html"
+          },
+          "fr": {
+            "registrationNumber": "TR/2025-129",
+            "issueDate": "2025-12-31",
+            "issueNumber": 27,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/si-tr129-fra.html"
+          }
+        }
+      }
+    ]
+  },
+  "joinedCommencementRegistrationIdentitiesPerLanguage": {
+    "en": 22,
+    "fr": 22
+  },
+  "regularPartTwoIssuesCited": [
+    1,
+    5,
+    6,
+    7,
+    15,
+    21,
+    24,
+    26,
+    27
+  ],
+  "regularPartTwoCitationScope": "Registration number, issue and exact official article URLs. Part III printed Part II page coordinates are preserved as cited.",
+  "remaining": [
+    {
+      "type": "implementation defect",
+      "scope": "2025 Part II extras 1, 2 and 3, in both languages",
+      "exactFailure": "The annual extra parser expects one issue-level language HTML link. The publisher lists multiple separate instrument links on these PDF-backed issue rows.",
+      "feedImpact": "All three issue PDFs and their seven instrument articles per language replay locally. The general annual operator does not discover or import them automatically.",
+      "nextAction": "Qualify the bilingual whole-issue PDF and validate every instrument href and registration against the extra issue identity before publication.",
+      "annualIndexEng": "https://gazette.gc.ca/rp-pr/p2/2025/index-eng.html",
+      "annualIndexFra": "https://gazette.gc.ca/rp-pr/p2/2025/index-fra.html",
+      "observations": [
+        {
+          "part": "II",
+          "language": "en",
+          "date": "2025-03-24",
+          "text": "March&nbsp;24,&nbsp;2025 Extra n/a SI/2025-57 to 59 Part&nbsp;II, volume&nbsp;159, Extra number&nbsp;3 SI/2025-57 SI/2025-58 SI/2025-59 Part&nbsp;II, volume&nbsp;159, Extra number&nbsp;3 (407KB) (expected one language-matched HTML link, found 0)",
+          "reason": "unrecognized-extra-row"
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "date": "2025-03-15",
+          "text": "March&nbsp;15,&nbsp;2025 Extra SOR/2025-107 to 108 n/a Part&nbsp;II, volume&nbsp;159, Extra number&nbsp;2 SOR-DOR107 SOR-DOR108 Part&nbsp;II, volume&nbsp;159, Extra number&nbsp;2 (586KB) (expected one language-matched HTML link, found 0)",
+          "reason": "unrecognized-extra-row"
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "date": "2025-01-06",
+          "text": "January&nbsp;6,&nbsp;2025 Extra n/a SI/2025-9 to 10 Part&nbsp;II, volume&nbsp;159, Extra number&nbsp;1 SI/2025-9 SI/2025-10 Part&nbsp;II, volume&nbsp;159, Extra number&nbsp;1 (201KB) (expected one language-matched HTML link, found 0)",
+          "reason": "unrecognized-extra-row"
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "date": "2025-03-24",
+          "text": "24&nbsp;mars&nbsp;2025 Édition spéciale s/o TR/2025-57 à 59 Partie&nbsp;II, volume&nbsp;159, édition spéciale numéro&nbsp;3 TR/2025-57 TR/2025-58 TR/2025-59 Partie&nbsp;II, volume&nbsp;159, édition spéciale numéro&nbsp;3 (407Ko) (expected one language-matched HTML link, found 0)",
+          "reason": "unrecognized-extra-row"
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "date": "2025-03-15",
+          "text": "15&nbsp;mars&nbsp;2025 Édition spéciale DORS/2025-107 à 108 s/o Partie&nbsp;II, volume&nbsp;159, édition spéciale numéro&nbsp;2 DORS/2025-107 DORS/2025-108 Partie&nbsp;II, volume&nbsp;159, édition spéciale numéro&nbsp;2 (586Ko) (expected one language-matched HTML link, found 0)",
+          "reason": "unrecognized-extra-row"
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "date": "2025-01-06",
+          "text": "6&nbsp;janvier&nbsp;2025 Édition spéciale s/o TR/2025-9 à 10 Partie&nbsp;II, volume&nbsp;159, édition spéciale numéro&nbsp;1 TR/2025-9 TR/2025-10 Partie&nbsp;II, volume&nbsp;159, édition spéciale numéro&nbsp;1 (201Ko) (expected one language-matched HTML link, found 0)",
+          "reason": "unrecognized-extra-row"
+        }
+      ]
+    },
+    {
+      "type": "outstanding approval",
+      "scope": "Shared authenticated historical archive, citation serving and changes under D-08"
+    }
+  ],
+  "reproducibleAcquisition": "bun scripts/gazette-local.ts sync-year <new-sqlite> 2025 2025-12-31",
+  "reproduciblePartThreeSource": "python3 -B scripts/gazette-part-three-history.py --verify-archive data/corpus/gazette-part-three-history/20261129/2025/latest.json",
+  "lastVerifiedHostedPublication": "gazette-1795881004125",
+  "multiArticleExtrasLocalRecovery": {
+    "scope": "Part II 2025 extras 1 to 3, independently replayed with per-article validation and transaction-level issue import.",
+    "sourceObjects": [
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-06-x1/pdf/g2-159x1.pdf",
+        "bytes": 206255,
+        "sha256": "025029dd9033b66c691e036b9c0bf8ffb60f6e470a4358750b73a5afc8f5533f",
+        "media": "application/pdf"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-06-x1/html/si-tr10-eng.html",
+        "bytes": 15416,
+        "sha256": "a8b45739e76e42f4f7ad162fe62ebb12e730cca653145a315932184730ddb491",
+        "media": "text/html"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-06-x1/html/si-tr9-eng.html",
+        "bytes": 15270,
+        "sha256": "5a7e99e02439e22b569525ab10d27693ae7e8ed192fa77a6bf2826be360a68a6",
+        "media": "text/html"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-06-x1/html/si-tr10-fra.html",
+        "bytes": 16452,
+        "sha256": "abde1816c3eded35ff7a95f9599239b04d063a49faf0ab890c40183f1c1815dc",
+        "media": "text/html"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-06-x1/html/si-tr9-fra.html",
+        "bytes": 16163,
+        "sha256": "a374968fffcb0f4db7dfc40f45f2f5ec2f3db57a718155644fc2ec08f6c6fd56",
+        "media": "text/html"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/pdf/g2-159x2.pdf",
+        "bytes": 599572,
+        "sha256": "9adc13b9616dd02c3424d9ba8825b8f12fd29d583ac1bd1b48d16fa9191b02df",
+        "media": "application/pdf"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors107-eng.html",
+        "bytes": 67511,
+        "sha256": "e77fef9cf1df3fb949eff8160c99a50664791f93b66940e5812028afb76268a9",
+        "media": "text/html"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors108-eng.html",
+        "bytes": 32524,
+        "sha256": "476bf0caaec93d272c476511edca2f4fa82c3666fd1a2465789e39e671005cee",
+        "media": "text/html"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors107-fra.html",
+        "bytes": 79556,
+        "sha256": "b4820452bfc4db8f7ff2f95632fa5a3e69d4eba67f6229164ff957c0bffd45b5",
+        "media": "text/html"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors108-fra.html",
+        "bytes": 37996,
+        "sha256": "37c561509d4113810b7e8dec0ca6d054159adde0c4623d65de08c288563f2709",
+        "media": "text/html"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/pdf/g2-159x3.pdf",
+        "bytes": 417121,
+        "sha256": "5ddbffaa56d1dd191adb77c40bf03eff99d0a6de2da9ae6642b9ae8d4d57e269",
+        "media": "application/pdf"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr57-eng.html",
+        "bytes": 15332,
+        "sha256": "f15f626be31dbf13ca6e6dffce45b04a1e94749d7bbc7a34eaa936c8d2942ba8",
+        "media": "text/html"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr58-eng.html",
+        "bytes": 15533,
+        "sha256": "9537c8b35974e5d444534f00c102bd0deb5d9f504ccca370818e0fa1ba23a605",
+        "media": "text/html"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr59-eng.html",
+        "bytes": 15506,
+        "sha256": "6e06552c69a1f522ecc77956340d854146388f22f9093f6c25611b2cafa216c1",
+        "media": "text/html"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr57-fra.html",
+        "bytes": 16052,
+        "sha256": "b6bd7ce2ce6649e926752f48e1bdf037cfe49e5c28de37555cf6c64d38fd120a",
+        "media": "text/html"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr58-fra.html",
+        "bytes": 16477,
+        "sha256": "c00f7e8a1772a65a6e0a170ed641de9c353b0491d0264c3d95106d07a444fb59",
+        "media": "text/html"
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr59-fra.html",
+        "bytes": 16277,
+        "sha256": "743207b2ff9519da66f05906e7735e88b48b463fdee7a4c47b24ccf51bfe2da9",
+        "media": "text/html"
+      }
+    ],
+    "sourceObjectsVerified": 17,
+    "pdfsVerified": 3,
+    "issueEditionsVerifiedByLanguage": {
+      "en": 3,
+      "fr": 3
+    },
+    "instrumentArticlesVerifiedByLanguage": {
+      "en": 7,
+      "fr": 7
+    },
+    "registrations": [
+      {
+        "language": "en",
+        "date": "2025-01-06",
+        "extraNumber": 1,
+        "sources": [
+          {
+            "registrationNumber": "SI/2025-10",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-06-x1/html/si-tr10-eng.html"
+          },
+          {
+            "registrationNumber": "SI/2025-9",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-06-x1/html/si-tr9-eng.html"
+          }
+        ]
+      },
+      {
+        "language": "fr",
+        "date": "2025-01-06",
+        "extraNumber": 1,
+        "sources": [
+          {
+            "registrationNumber": "TR/2025-10",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-06-x1/html/si-tr10-fra.html"
+          },
+          {
+            "registrationNumber": "TR/2025-9",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-06-x1/html/si-tr9-fra.html"
+          }
+        ]
+      },
+      {
+        "language": "en",
+        "date": "2025-03-15",
+        "extraNumber": 2,
+        "sources": [
+          {
+            "registrationNumber": "SOR/2025-107",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors107-eng.html"
+          },
+          {
+            "registrationNumber": "SOR/2025-108",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors108-eng.html"
+          }
+        ]
+      },
+      {
+        "language": "fr",
+        "date": "2025-03-15",
+        "extraNumber": 2,
+        "sources": [
+          {
+            "registrationNumber": "DORS/2025-107",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors107-fra.html"
+          },
+          {
+            "registrationNumber": "DORS/2025-108",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors108-fra.html"
+          }
+        ]
+      },
+      {
+        "language": "en",
+        "date": "2025-03-24",
+        "extraNumber": 3,
+        "sources": [
+          {
+            "registrationNumber": "SI/2025-57",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr57-eng.html"
+          },
+          {
+            "registrationNumber": "SI/2025-58",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr58-eng.html"
+          },
+          {
+            "registrationNumber": "SI/2025-59",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr59-eng.html"
+          }
+        ]
+      },
+      {
+        "language": "fr",
+        "date": "2025-03-24",
+        "extraNumber": 3,
+        "sources": [
+          {
+            "registrationNumber": "TR/2025-57",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr57-fra.html"
+          },
+          {
+            "registrationNumber": "TR/2025-58",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr58-fra.html"
+          },
+          {
+            "registrationNumber": "TR/2025-59",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr59-fra.html"
+          }
+        ]
+      }
+    ],
+    "secondReplayRowsWritten": 0,
+    "secondReplayAddedEvents": 0,
+    "networkRequestsDuringReplay": 0,
+    "localReceipt": "data/corpus/gazette-part-two-history/20261129/multi-article-extras/result.json",
+    "localRestoredDatabase": "data/corpus/gazette-part-two-history/20261129/multi-article-extras/restored/gazette.sqlite",
+    "reproducibleNextCheck": "Use the official bilingual annual indexes to resolve the exact PDF and all article URLs listed in this receipt. Reparse with inspectGazetteExtraPdf and parseGazetteExtraEdition. Commit each complete issue edition with importGazetteExtraEditionBatch."
+  },
+  "localVerifiedExtraIssuesPerLanguage": 19
+}

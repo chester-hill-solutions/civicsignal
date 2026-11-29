@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "worker": "civicsignal-stage-publications",
+  "environment": "private Cloudflare staging",
+  "manualQualificationVersion": "72154667-41c1-4fa2-963c-2aa610dd0e76",
+  "manualAcquisitionAndRestore": {
+    "federal-announcements": {
+      "instanceId": "publication-federal-announcements-1795895937904",
+      "receiptKey": "weekly/publication-federal-announcements/runs/publication-federal-announcements-1795895937904.json",
+      "reportRef": {
+        "key": "weekly/publication-federal-announcements/reports/df21b187106b65f6a7e9b6406385f31cdcd2f609b6ca23b6302d10e02c9db1d5.json",
+        "sha256": "df21b187106b65f6a7e9b6406385f31cdcd2f609b6ca23b6302d10e02c9db1d5",
+        "bytes": 1393
+      },
+      "state": {
+        "key": "weekly/publication-federal-announcements/manifests/6a66694e51ce54ca61c1012f8726b623b55042d8e108cf7c4edbae173b519046.json",
+        "sha256": "6a66694e51ce54ca61c1012f8726b623b55042d8e108cf7c4edbae173b519046",
+        "bytes": 365
+      },
+      "workflowCompletedAt": "2026-11-28T19:59:24.113Z",
+      "independentRestoreVerified": true,
+      "records": 300,
+      "sources": 12,
+      "manifestSha256": "9d2e02a5ee3b21c7e0a906b18a7f2199ddebdddf1dba9f2bfbb3d2e7785d75df",
+      "coverage": {
+        "feedEntries": {
+          "finance-en": 50,
+          "finance-fr": 50,
+          "ised-en": 50,
+          "ised-fr": 50,
+          "health-en": 50,
+          "health-fr": 50
+        },
+        "feedUpdatedAt": {
+          "finance-en": "2026-11-27T13:27:55-05:00",
+          "finance-fr": "2026-11-27T13:27:55-05:00",
+          "ised-en": "2026-11-27T09:40:27-05:00",
+          "ised-fr": "2026-11-26T12:44:41-05:00",
+          "health-en": "2026-11-17T13:26:52-05:00",
+          "health-fr": "2026-11-17T12:42:34-05:00"
+        },
+        "sampledOriginals": 6,
+        "sampledOriginalGaps": 0,
+        "sampleScope": "newest entry per configured organization and language",
+        "gaps": [],
+        "complete": true
+      }
+    },
+    "consultation-submissions": {
+      "instanceId": "publication-consultation-submissions-1795895937904",
+      "receiptKey": "weekly/publication-consultation-submissions/runs/publication-consultation-submissions-1795895937904.json",
+      "reportRef": {
+        "key": "weekly/publication-consultation-submissions/reports/05254f4752b1d2e8eb75aaf10abf7969cbe246cce0b609a5aaf9ec8203ec6fbb.json",
+        "sha256": "05254f4752b1d2e8eb75aaf10abf7969cbe246cce0b609a5aaf9ec8203ec6fbb",
+        "bytes": 3931
+      },
+      "state": {
+        "key": "weekly/publication-consultation-submissions/manifests/c48cced0f371d84809399eaecafc961b86281bf116399ece25f54ca6ccb85e6c.json",
+        "sha256": "c48cced0f371d84809399eaecafc961b86281bf116399ece25f54ca6ccb85e6c",
+        "bytes": 372
+      },
+      "workflowCompletedAt": "2026-11-28T19:59:44.853Z",
+      "independentRestoreVerified": true,
+      "records": 68,
+      "sources": 69,
+      "manifestSha256": "0abd9980657d2720198008b85c1c210eba4bf0e28f7bca61c83150ba7bc885c3",
+      "coverage": {
+        "complete": true,
+        "declaredResources": 68,
+        "attemptedResources": 68,
+        "verifiedOriginals": 68,
+        "failedDownloads": 0,
+        "formatCounts": {
+          "RTF": 44,
+          "PDF": 24
+        },
+        "outcomeSubstantiveSubmissionCount": 78,
+        "outcomeCountRelationship": "publisher report count is separate from catalogued resource count; no missing records inferred"
+      }
+    }
+  },
+  "standingDeploymentVersion": "b4937210-876f-4a06-a6be-72f6ae1c2c66",
+  "verifiedContainerDigest": "sha256:bee745dc4cd2301a7bc4019070d0a9dcdfec1bf5c7a4ca1529df0c598dcd3e5a",
+  "remoteCronTriggersUtc": [
+    "0 17 * * SUN",
+    "0 18 * * SUN",
+    "30 14 * * *",
+    "45 17 * * MON-FRI"
+  ],
+  "remoteDispatcherMembership": {
+    "30 14 * * *": [
+      "canadabuys-tender-notices",
+      "crtc-proceedings",
+      "federal-announcements"
+    ],
+    "0 18 * * SUN": [
+      "gazette-consultation-comments",
+      "finance-draft-legislation",
+      "iaac-assessment-registry",
+      "consultation-submissions"
+    ]
+  },
+  "firstStandingReceiptsPending": {
+    "federal-announcements": "2026-11-29T14:30:00Z",
+    "consultation-submissions": "2026-11-29T18:00:00Z"
+  }
+}

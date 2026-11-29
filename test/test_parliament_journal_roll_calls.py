@@ -96,6 +96,23 @@ class JournalRollCallsTest(unittest.TestCase):
         self.assertTrue(all(en[name]["position"] == fr[name]["position"] for name in en))
         self.assertEqual(len(en), 80)
 
+    def test_legacy_bilingual_journal_reads_comma_separated_names_and_printed_totals(self):
+        for language, labels in {"en": ("YEAS", "NAYS", "The Honourable Senators", "Nil"),
+                                 "fr": ("POUR", "CONTRE", "Les honorables sénateurs", "Aucun")}.items():
+            yea, nay, members, zero = labels
+            body = (f'<html><div id="content-viewer-document"><p>{yea}</p><p>{members}</p>'
+                    f'<p>Smith (<i>A, B</i>), White&#8212;2</p><p>{nay}</p><p>{members}</p><p>Watt&#8212;1</p>'
+                    f'<p>ABSTENTIONS</p><p>{members}</p><p>{zero}</p></div></html>')
+            block, = rollcalls.parse_rollcall_blocks(body, language)
+            rollcalls._validate_block(block, language, {"yeas": 2, "nays": 1, "abstentions": 0})
+            self.assertEqual([row["name"] for row in block["members"]], ["Smith (A, B)", "White", "Watt"])
+            inline = body.replace(f"<p>{members}</p><p>Watt", f"<p>{members}, Watt")
+            self.assertEqual(rollcalls.parse_rollcall_blocks(inline, language), [block])
+            combined = f"He Honourable Senators—{members}" if language == "fr" else members
+            self.assertEqual(rollcalls.parse_rollcall_blocks(body.replace(members, combined + ","), language), [block])
+            with self.assertRaisesRegex(ValueError, "names do not account"):
+                rollcalls.parse_rollcall_blocks(body.replace("White&#8212;2", "White&#8212;3"), language)
+
     def test_supplement_reconciles_archived_editions_and_preserves_unknown_ids(self):
         with tempfile.TemporaryDirectory() as directory:
             journal_path, journals, base_votes, indexed, reports = fixture_inputs(directory)

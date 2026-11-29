@@ -1,0 +1,197 @@
+{
+  "collection": "federal-web-archive",
+  "manifestSha256": "35e28bd30f8818ac68bc480a460f70f004740d8d5dce6afd6bba0cba248f0a9b",
+  "coverage": {
+    "complete": true,
+    "scope": "Pinned federal web captures and exact-URL archive lookup controls",
+    "exactUrlLookups": 4,
+    "capturePagesVerified": 6,
+    "originalPdfsRecovered": 1
+  },
+  "sourcesVerified": 17,
+  "pipelineId": "GOV-24",
+  "observedAt": "2026-11-29T04:22:18.252822+00:00",
+  "verifiedAt": "2026-11-29T04:27:37.750797+00:00",
+  "environment": "public publisher acquisition and independent local archive restore",
+  "archive": "data/corpus/federal-web-archive/2026-11-29/latest.json",
+  "repeatReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "lastGoodControl": "Replaying the observed publisher rate-limit response during refresh caused a validation failure and preserved the previous manifest.",
+  "lastVerifiedHostedPublication": null,
+  "originals": [
+    {
+      "url": "https://webarchiveweb.bac-lac.canada.ca/",
+      "sha256": "fc0348531986bf90323b9168dd1349aecc2814fd3bb7eba74d11d0afdbe3483e",
+      "bytes": 56074
+    },
+    {
+      "url": "https://webarchiveweb.bac-lac.canada.ca/fr/",
+      "sha256": "881ad3fa0693d3683e3ce5546a3deac8213afc602b98f82898844ecfa46c1fc5",
+      "bytes": 57072
+    },
+    {
+      "url": "https://www.canada.ca/en/library-archives/services/government/web-social-media-preservation-program/search-web-archive.html",
+      "sha256": "1f3e8f50584bf1deb361a152d0b2d713269ff412f926fde9f639fb83bf374ebe",
+      "bytes": 36947
+    },
+    {
+      "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/http://cisti-icist.nrc-cnrc.gc.ca/",
+      "sha256": "870fb5a41b9a15f20aada6244f705078d11a122fdca59b6193adf70916f1a3e4",
+      "bytes": 23400
+    },
+    {
+      "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/timemap/cdx?url=http://cisti-icist.nrc-cnrc.gc.ca/",
+      "sha256": "ed791d7ebf2e042f377e69ee4fd91b722656f1a93bc611e1d8956a308ffa15d9",
+      "bytes": 116446
+    },
+    {
+      "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/https://budget.canada.ca/home-accueil-en.html",
+      "sha256": "3593e2722fd4592c547549c5a7599f96923a04ada1134fc5a71e0ced325ce825",
+      "bytes": 23851
+    },
+    {
+      "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/timemap/cdx?url=https://budget.canada.ca/home-accueil-en.html",
+      "sha256": "7df1d1c8b2523b9c08f81131bbaabffe91107f890703cbf930f5223e4bdfa572",
+      "bytes": 26658
+    },
+    {
+      "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-08-20",
+      "sha256": "d7b8ce251bf5f02c6a8025a0540ec5daa83c6a7397496bc328efa83453e0992f",
+      "bytes": 5193
+    },
+    {
+      "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20",
+      "sha256": "a7f01f03c9092553bd358a59c73048ad5421ccc084ea64b8e4ab33a4df0a97f8",
+      "bytes": 27377
+    },
+    {
+      "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/timemap/cdx?url=https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20",
+      "sha256": "a3e57c5ad249dd59559093218b3a758fb075605330ecd28b7f845ccff710203a",
+      "bytes": 431
+    },
+    {
+      "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20071116000948/http://cisti-icist.nrc-cnrc.gc.ca/",
+      "sha256": "4acf8526b4c30781ef764c34fce60ef246085ef8b26e26893458ac1579a7875f",
+      "bytes": 9447
+    },
+    {
+      "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20071116000530/http://cisti-icist.nrc-cnrc.gc.ca/main_e.html",
+      "sha256": "c3f59e10b4bd54c288c4d47511cf3a521ce6a3b02bf56c143c9a67680ade99f3",
+      "bytes": 23017
+    },
+    {
+      "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20071116000829/http://cisti-icist.nrc-cnrc.gc.ca/main_f.html",
+      "sha256": "62f0c3887211e01dd1221b12f3c7b70c7b4cf4ccedefae598d814417b3964194",
+      "bytes": 23636
+    },
+    {
+      "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20250106160149/https://budget.canada.ca/home-accueil-en.html",
+      "sha256": "2cbfe51d675c72d4d63b0a587346cdeb59d5d0ebe6d904d1b2de252c9adc0751",
+      "bytes": 23881
+    },
+    {
+      "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20250106160233/https://budget.canada.ca/home-accueil-fr.html",
+      "sha256": "0478e5e0d05ffbbc23ddf97ab50ffc8cb7867a646fab55f3355756e511a9d2f4",
+      "bytes": 25362
+    },
+    {
+      "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20261121044131/https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20",
+      "sha256": "ca31e3253ee6bfe83c3ddce4a592c14ee219ae7268c97333f1ae9b0862479f8d",
+      "bytes": 222781
+    },
+    {
+      "url": "https://agriculture.canada.ca/sites/default/files/documents/2026-08/Canada%20perspectives%20des%20principales%20grandes%20cultures_202608.pdf",
+      "sha256": "db3850e6b7494b3cf152463cdbfaa188093729e7d651727073235d843b51356a",
+      "bytes": 614468
+    }
+  ],
+  "capturePages": {
+    "cisti": {
+      "title": "Canada Institute for Scientific and Technical Information: Splash page / Institut canadien de l'information scientifique et technique : page initiale",
+      "captureAt": "2007-11-16T00:09:48+00:00",
+      "archiveTimestamp": "20071116000948",
+      "originalUrl": "http://cisti-icist.nrc-cnrc.gc.ca/",
+      "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20071116000948/http://cisti-icist.nrc-cnrc.gc.ca/",
+      "language": "en/fr"
+    },
+    "cisti-en": {
+      "title": "Canada Institute for Scientific and Technical Information",
+      "captureAt": "2007-11-16T00:05:30+00:00",
+      "archiveTimestamp": "20071116000530",
+      "originalUrl": "http://cisti-icist.nrc-cnrc.gc.ca/main_e.html",
+      "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20071116000530/http://cisti-icist.nrc-cnrc.gc.ca/main_e.html",
+      "language": "en"
+    },
+    "cisti-fr": {
+      "title": "Institut canadien de l'information scientifique et technique",
+      "captureAt": "2007-11-16T00:08:29+00:00",
+      "archiveTimestamp": "20071116000829",
+      "originalUrl": "http://cisti-icist.nrc-cnrc.gc.ca/main_f.html",
+      "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20071116000829/http://cisti-icist.nrc-cnrc.gc.ca/main_f.html",
+      "language": "fr"
+    },
+    "budget-en": {
+      "title": "Federal Budget",
+      "captureAt": "2025-01-06T16:01:49+00:00",
+      "archiveTimestamp": "20250106160149",
+      "originalUrl": "https://budget.canada.ca/home-accueil-en.html",
+      "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20250106160149/https://budget.canada.ca/home-accueil-en.html",
+      "language": "en"
+    },
+    "budget-fr": {
+      "title": "Budget fédéraux",
+      "captureAt": "2025-01-06T16:02:33+00:00",
+      "archiveTimestamp": "20250106160233",
+      "originalUrl": "https://budget.canada.ca/home-accueil-fr.html",
+      "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20250106160233/https://budget.canada.ca/home-accueil-fr.html",
+      "language": "fr"
+    },
+    "crops-fr": {
+      "title": "Canada : perspectives des principales grandes cultures, 2026-08-20 - agriculture.canada.ca",
+      "captureAt": "2026-11-21T04:41:31+00:00",
+      "archiveTimestamp": "20261121044131",
+      "originalUrl": "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20",
+      "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20261121044131/https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20",
+      "language": "fr"
+    }
+  },
+  "exactUrlCalendarResults": {
+    "cisti": {
+      "originalUrl": "http://cisti-icist.nrc-cnrc.gc.ca/",
+      "calendarUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/http://cisti-icist.nrc-cnrc.gc.ca/",
+      "routeStatus": "captures listed",
+      "distinctCaptureIndexRows": 434
+    },
+    "budget-en": {
+      "originalUrl": "https://budget.canada.ca/home-accueil-en.html",
+      "calendarUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/https://budget.canada.ca/home-accueil-en.html",
+      "routeStatus": "captures listed",
+      "distinctCaptureIndexRows": 97
+    },
+    "crops-en": {
+      "originalUrl": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-08-20",
+      "calendarUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-08-20",
+      "routeStatus": "no capture at checked URL",
+      "distinctCaptureIndexRows": 0
+    },
+    "crops-fr": {
+      "originalUrl": "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20",
+      "calendarUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20",
+      "routeStatus": "captures listed",
+      "distinctCaptureIndexRows": 1
+    }
+  },
+  "recoveredCropEdition": {
+    "language": "fr",
+    "publicationDate": "2026-08-20",
+    "originalPdfUrl": "https://agriculture.canada.ca/sites/default/files/documents/2026-08/Canada%20perspectives%20des%20principales%20grandes%20cultures_202608.pdf",
+    "discoveredFromCapture": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20261121044131/https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20"
+  },
+  "rateLimitedFollowup": {
+    "originalUrl": "http://cisti-icist.nrc-cnrc.gc.ca/",
+    "responseStatus": 200,
+    "bodyTitle": "Rate limit reached",
+    "bodySha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39"
+  },
+  "remaining": "Additional recovery priority URLs, complete asset coverage, current dispositions for unavailable URLs, and periodic cadence with publisher rate limits and approved serving."
+}

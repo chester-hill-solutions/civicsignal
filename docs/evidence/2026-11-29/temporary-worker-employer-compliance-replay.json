@@ -1,0 +1,62 @@
+{
+  "pipeline": "REG-23",
+  "sourceObservedAt": "2026-11-29T01:40:23.572188+00:00",
+  "independentReplayAt": "2026-11-29T01:43:06.211065+00:00",
+  "status": "complete for the observed local compliance snapshot",
+  "localManifest": "data/corpus/tfwp-employer-compliance/verify-20261129/latest.json",
+  "manifestSha256": "a4e70717591c5ffb0c40897d6436d760a57212e8be6b390acee641d9a6cb790a",
+  "sourcesVerified": 3,
+  "replayNetworkRequests": 0,
+  "sources": [
+    {
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/work-canada/employers-non-compliant.html",
+      "sha256": "13a89865b67a8aa7d580f844a42a1b6930c9f2179ba955085fae8100d9d416d1",
+      "bytes": 36819
+    },
+    {
+      "url": "https://www.canada.ca/fr/immigration-refugies-citoyennete/services/travailler-canada/employeurs-non-conformes.html",
+      "sha256": "d710c9a51df6c281b183593e351866ad65c014220aef1c2256e7f29f9a661309",
+      "bytes": 38550
+    },
+    {
+      "url": "https://www.canada.ca/content/dam/ircc/documents/json/non_compliant.json",
+      "sha256": "933296900a3ca79730d38df3587626ccb052ddd9996da8656120500db1aa484b",
+      "bytes": 701835
+    }
+  ],
+  "coverage": {
+    "sourceRows": 1564,
+    "distinctSourceRowFingerprints": 1564,
+    "fieldCountsByLanguage": {
+      "en": {
+        "bn_address": 1564,
+        "penalty": 1564,
+        "status": 1564
+      },
+      "fr": {
+        "bn_address": 1564,
+        "penalty": 1564,
+        "status": 1564
+      }
+    },
+    "earliestIsoDecisionDate": "2016-06-30",
+    "latestIsoDecisionDate": "2026-11-20",
+    "nonIsoOrInvalidPublisherDates": {
+      "2/29/2019": 1
+    },
+    "publisherSuppliesDecisionId": false
+  },
+  "citationByLanguage": {
+    "en": "https://www.canada.ca/en/immigration-refugees-citizenship/services/work-canada/employers-non-compliant.html",
+    "fr": "https://www.canada.ca/fr/immigration-refugies-citoyennete/services/travailler-canada/employeurs-non-conformes.html"
+  },
+  "latestAssessmentReceipt": "lmia-employer-publications-replay.json",
+  "limitations": [
+    "The two publisher language views use one data source. Counts describe shared findings.",
+    "The source does not publish stable decision identifiers. Archive row numbers locate original text in this snapshot and provide no cross-snapshot identity.",
+    "The invalid published date is retained without a normalized decision date.",
+    "Historical corrections, current-status transitions, hosting and serving remain open."
+  ],
+  "lastVerifiedHostedPublication": null,
+  "reproducibleReplay": "python3 -B scripts/tfwp-employer-compliance.py --verify-archive data/corpus/tfwp-employer-compliance/verify-20261129/latest.json"
+}

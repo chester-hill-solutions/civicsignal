@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "FIN-07",
+  "recordedAt": "2026-11-29T14:06:55.801231+00:00",
+  "scope": "Current public CIHR ResearchNet archive search across both languages. Program metadata plus six representative bilingual detail originals. The separate catalogue of older archived opportunities is open.",
+  "acquisitionManifest": "data/corpus/cihr-funding-history/20261129/verified/latest.json",
+  "observedAt": "2026-11-29T14:06:23.717479+00:00",
+  "independentReplay": {
+    "collection": "cihr-archived-opportunities",
+    "manifestSha256": "6f881cc9da874e500ee9da7f69faeb52633aa2f694f90fd47ddfa6f144459e7e",
+    "coverage": {
+      "complete": true,
+      "english": {
+        "advertised": 1836,
+        "pagesAdvertised": 74,
+        "fullResultUrl": "https://www.researchnet-recherchenet.ca/rnr16/srch.do?all=1&search=true&org=CIHR&view=browseArchive&browseArc=true&language=E"
+      },
+      "french": {
+        "advertised": 1836,
+        "pagesAdvertised": 74,
+        "fullResultUrl": "https://www.researchnet-recherchenet.ca/rnr16/srch.do?all=1&search=true&org=CIHR&view=browseArchive&browseArc=true&language=F"
+      },
+      "archiveBadges": 1828,
+      "alsoCurrent": [
+        "4076",
+        "4393",
+        "4412",
+        "4436",
+        "4438",
+        "4475",
+        "4515",
+        "4530"
+      ],
+      "unclassified": [],
+      "sampledLaunchDates": {
+        "149": "2007-07-17",
+        "4560": "2026-08-28",
+        "4530": "2026-06-30"
+      },
+      "deadlineKnown": {
+        "en": 4,
+        "fr": 4
+      }
+    },
+    "sourcesVerified": 16
+  },
+  "publisherRequestsDuringReplay": 0,
+  "stableProgramIds": 1836,
+  "unchangedReplay": {
+    "stableRecords": 1836,
+    "sameRecordsCoverageAndSources": true
+  },
+  "failedRefresh": {
+    "expected": 1836,
+    "returned": 25,
+    "error": "Unexpected ResearchNet archive result range: https://www.researchnet-recherchenet.ca/rnr16/srch.do?all=1&search=true&org=CIHR&view=browseArchive&browseArc=true&language=F",
+    "lastGoodManifestPreserved": true
+  },
+  "separateCurrentArchive": "publication-cihr-funding-opportunities-1795902363311",
+  "publisherControls": {
+    "testedPages": [
+      1,
+      2,
+      74
+    ],
+    "directLinksWithoutSearchContext": "HTTP 200 with no records. The explicit search=true organization scope preserves the filter."
+  },
+  "limitations": [
+    "Official archive listing presents TBD in English and À déterminer in French for 1,832 rows per language. Historic application deadlines require program originals.",
+    "Three programme detail originals per language confirm launch dates. Those dates are sample results.",
+    "The CIHR glossary distinguishes the older archive at May 14, 2007. Its coverage and publisher route remain open.",
+    "Native scheduling and historical serving require qualification and D-08 review."
+  ],
+  "evidenceSources": [
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/srch.do?search=true&org=CIHR&view=browseArchive&browseArc=true&language=E",
+      "sha256": "dcfbbea3c87c99c2853c6299ac43e0e8e5f9ec2a40f0a4c567d4f2643a8db7d1",
+      "bytes": 34198
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/srch.do?all=1&search=true&org=CIHR&view=browseArchive&browseArc=true&language=E",
+      "sha256": "3ae0225f0a3854432355034b54c72a7aa0737755d9e032aa98266cab0be74413",
+      "bytes": 1596168
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/srch.do?next=2&search=true&org=CIHR&view=browseArchive&browseArc=true&language=E",
+      "sha256": "4ef68ce0b3cae29ab11ba05c953549c711903d837e34acf5c74e94e2c26fa8ae",
+      "bytes": 34233
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/srch.do?next=74&search=true&org=CIHR&view=browseArchive&browseArc=true&language=E",
+      "sha256": "0cc8a21b3ae68417413d769accd416e19ea3ce700c7b1d3bbd007db5c8b72cad",
+      "bytes": 22517
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/srch.do?all=1&language=E&masterList=true&org=CIHR&search=true&sort=program&view=currentOpps",
+      "sha256": "2efcb81608ce06d366a705ae106ebf263f83c32129c6b3a106161eb4f043a6db",
+      "bytes": 22992
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/srch.do?search=true&org=CIHR&view=browseArchive&browseArc=true&language=F",
+      "sha256": "1c94ef45f635b6a488bef6cbe8e332a38e3db0efbab880c8a6e2868d4e558a8f",
+      "bytes": 35026
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/srch.do?all=1&search=true&org=CIHR&view=browseArchive&browseArc=true&language=F",
+      "sha256": "b40d3c6174ea83f2c0133356e4d7f85ba7ec00114e30038a86a1fe790606e275",
+      "bytes": 1615207
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/srch.do?next=2&search=true&org=CIHR&view=browseArchive&browseArc=true&language=F",
+      "sha256": "040b6c3c33c0504e25570106bb4bd88d7484bd6f266954eadd62f9a599c3661c",
+      "bytes": 34721
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/srch.do?next=74&search=true&org=CIHR&view=browseArchive&browseArc=true&language=F",
+      "sha256": "0bf38568ee5a4b4d0f18725273dac746cf382c39bc8012c4c307e00e6e27edb2",
+      "bytes": 23344
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/srch.do?all=1&language=F&masterList=true&org=CIHR&search=true&sort=program&view=currentOpps",
+      "sha256": "11803fd4b2dd709c8ab3295e85f7983e869e66f5a22e4f8f4cb3e06a6e64b739",
+      "bytes": 24104
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/vwOpprtntyDtls.do?prog=149&view=browseArchive&browseArc=true&org=CIHR&type=EXACT&resultCount=25&next=1&all=1&language=E",
+      "sha256": "8421bf82ad80886a6af9dca58fef0c4cd5d71dd1029c9f6851f6755e7ed0d8ae",
+      "bytes": 28513
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/vwOpprtntyDtls.do?prog=149&view=browseArchive&browseArc=true&org=CIHR&type=EXACT&resultCount=25&next=1&all=1&language=F",
+      "sha256": "ad27df60dcafdfed60839e5625b6fc73091cb2665e4a88f29453a35d8bd98c4a",
+      "bytes": 32779
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/vwOpprtntyDtls.do?prog=4560&view=browseArchive&browseArc=true&org=CIHR&type=EXACT&resultCount=25&next=1&all=1&language=E",
+      "sha256": "1d9386930393a256583f5fb2f8fa80ede402ac65ac173073cebfd92d6a8ccbd5",
+      "bytes": 63378
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/vwOpprtntyDtls.do?prog=4560&view=browseArchive&browseArc=true&org=CIHR&type=EXACT&resultCount=25&next=1&all=1&language=F",
+      "sha256": "efd83488f83cf4e6cc7e4bb832f85fffd20e1de6556ad92e8cd10c26f84926ee",
+      "bytes": 75225
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/vwOpprtntyDtls.do?prog=4530&view=browseArchive&browseArc=true&org=CIHR&type=EXACT&resultCount=25&next=1&all=1&language=E",
+      "sha256": "cffc35095d9ad5113cbcf12bf822d0613945ac7f1f52736e5b219c30a190bf29",
+      "bytes": 72192
+    },
+    {
+      "url": "https://www.researchnet-recherchenet.ca/rnr16/vwOpprtntyDtls.do?prog=4530&view=browseArchive&browseArc=true&org=CIHR&type=EXACT&resultCount=25&next=1&all=1&language=F",
+      "sha256": "13ec5be417faf9521e3c22160d8717e8ffe0291d1e0be7c3cfcf79280d5e8e54",
+      "bytes": 83268
+    }
+  ]
+}

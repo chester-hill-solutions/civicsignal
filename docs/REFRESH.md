@@ -86,6 +86,8 @@ cf r2 objects get "committee/house-calls/runs/$house_instance.json" --bucket-nam
 
 If House acquisition is interrupted after retaining pages, restart the same incomplete instance to reuse verified originals and request timestamps. For a confirmed publisher 403, read the refusal under `committee/house-calls/failures/<instanceId>.json` and the combined report. Use the dated receipt when investigating a completed occurrence. A new calendar occurrence makes fresh publisher requests. The Cloudflare Workflow status names the failed step. The completion receipt records the R2 inventory digest, committed call counts, both language checks, and product usage. If a Senate probe is unreadable, its checkpoint records that outcome. A missing House page fails acquisition.
 
+The November 29 local restore verified both House directory editions and all 244 Work and Meetings HTML originals. There are 61 committee directory entries per language, including six joint routes, and 1,483 paired meeting notices. The fresh catalogue parsed 1,344 of 1,346 study routes. Both languages of PROC study 13086260 return HTTP 404, and the current Meetings indexes still cite them. To refresh the index, run `python3 -B scripts/committee-catalogue.py --chamber house --merge-existing --finalize --workers 4 --output <isolated-catalogue.json>`. Use the dated commands to regenerate publication parts for that exact catalogue before rebuilding the local SQLite candidate. The recorded rebuild used retained originals and an identical replay added zero events. The latest follow-up replayed the English SECU meeting 12 minutes and found 46 unchanged passages. The French language-switch link returns HTTP 404. Verify the fresh study pages, brief listings and linked originals before qualifying a native run. [House catalogue and corpus replay](evidence/2026-11-29/house-committee-source-controls.json) · [Publisher link follow-up](evidence/2026-11-29/house-committee-publisher-link-followup.json)
+
 For the latest completed D1 observation, compare all hosted call rows with a replay through the local intake operator using the hosted originals and the prepublication snapshot. The command writes its replay database to a temporary directory.
 
 ```sh
@@ -106,6 +108,8 @@ cf r2 objects get "daily/runs/$daily_instance.json" --bucket-name civicsignal-st
 Use the report's `status` as the outcome. A complete run refreshed and verified all four sources. A degraded run records a failed or timed-out intake alongside the successful intake and serving checks. A failed report indicates a verification error or an unproven House fallback. Cloudflare shows the coordinator as complete once it has retained any of these reports.
 
 For a House 403, the source outcome includes the exact publisher URL, status and immutable failure receipt. The coordinator compares D1 fingerprints of the House call rows, links, publication head and cutoff before and after the failure. It also checks the prior completion receipt in R2. When those match, it verifies the English and French product responses against that saved House observation. The report marks this verification `last-good` and retains the current successful receipts for consultations and both funding catalogues.
+
+The November 27 standing run verified the retained House publication after a 403. The November 28 standing run acquired and published a new House observation and passed all nine authenticated checks with a `current` verification basis. The weekly committee base cutoff remained November 25. [Standing receipts](evidence/2026-11-28/standing-pipeline-readback.json)
 
 Use an operator-triggered occurrence only when the calendar and other manual occurrences are idle. Its child IDs use the same timestamp as the coordinator, so the report identifies the exact attempts.
 
@@ -259,6 +263,19 @@ The native November 26 qualification published all four CSVs with 27,495 rows in
 
 The institution coverage report reads the latest complete Service Inventory receipt and verifies every resource checkpoint, archive hash, header and row count before publishing the report. Its source entries retain the hosted receipt and checkpoint hashes. The Cloudflare Workflow uses its R2 binding and the local fallback uses `cf`. The Mac weekly runner no longer fetches Service Inventory CSVs from the publisher. [Coverage cutover](evidence/2026-11-26/coverage-service-cutover.json)
 
+### Green Jobs funding terms and service standards
+
+The local FIN-12 collector reads the publicly published English and French Natural Resources departmental plan tables, Treasury Board supplementary estimates, ESDC horizontal terms, departmental service reports, and four registered Service Inventory CSVs. It retains the original publisher bytes and verifies the Green Jobs program and service identifiers against their bilingual names.
+
+```sh
+python3 -B scripts/transfer-payment-program-terms.py --output data/corpus/transfer-payment-program-terms/2026-11-29/latest.json
+python3 -B scripts/transfer-payment-program-terms.py --verify-archive data/corpus/transfer-payment-program-terms/2026-11-29/latest.json
+```
+
+The November 29 independent restore checked all 13 originals. Both departmental reports cover 2016–17 through 2025–26, and the Service Inventory supplies five registration years and 13 bilingual standard records. Its 2022–23 edition specifies 37 business days for funding decisions. In 2025–26 the registry includes the payment record for 43 cases, and both departmental tables report zero proposal acknowledgements and funding decisions. The two corresponding registry rows remain absent. Replacing the French report with the English edition fails qualification and preserves the previous complete archive. [Replay and source checks](evidence/2026-11-29/transfer-payment-program-terms-replay.json)
+
+The NRCan plan cites the 2024–25 terms. The separately published horizontal terms give a June 2026 effective month. Verify which edition governs each decision date and acquire the current central Treasury Board policy, directive and guideline before expanding this scope. Native cadence, broader program coverage and D-08 serving remain open.
+
 ### Institution coverage report
 
 The private coverage Workflow pins the latest complete titles, Service Inventory and federal discovery receipts. It reads grouped consultation publishers from staging D1, which the combined daily Cloudflare refresh populates. The Linux container restores the input workspace from digest-verified R2 objects. It uses the hosted federal register for access-request and grant CSVs, the bibliography exports, and Treasury Board and IRCC index pages. The existing source operators acquire the remaining inputs from official publishers and the existing report script verifies and attributes them. Cloudflare operators retrieve the report through private R2 and inspect its run through Workflows. [Workflow configuration](../services/institution-coverage/wrangler.jsonc)
@@ -283,7 +300,13 @@ Use `latest-complete.json` in the same prefix to select the last fully successfu
 
 For the initial archive, `python3 -B scripts/bootstrap-institution-coverage.py` verifies and uploads a stable workspace to private R2 and writes the manifest reference to stdout. Only the initial occurrence needs the bootstrap reference at `weekly/institution-coverage/bootstrap.json`. Later runs use the workspace manifest from their predecessor. The pinned PDF extractor replays each policy PDF against its checked archive. Cloudflare's x86 extractor can wrap paragraphs differently, so the hosted replay verifies the exact words, order and citation on each page. On November 26 the Cloudflare replay matched the independent reference byte for byte across all 33 source groups. [Replay evidence](evidence/2026-11-26/institution-coverage-cloudflare.json)
 
-The standing staging schedule is Saturday at 16:00 UTC, two hours after the federal register and 45 minutes after the combined daily refresh starts. The first occurrence on this schedule is due November 28. The initial November 26 native occurrences published verified reports across 33 source groups and 18 series. A subsequent November 26 occurrence in Toronto restored the R2 workspace and repeated the source acquisitions. Its receipt is `degraded` and lists the source gaps and the prior UTC day's register and consultation inputs. [Initial native runs](evidence/2026-11-26/institution-coverage-cloudflare.json) · [Follow-up and source cutovers](evidence/2026-11-26/coverage-source-cutover.json)
+The standing staging schedule is Saturday at 16:00 UTC, two hours after the federal register and 45 minutes after the combined daily refresh starts. The first regular run on November 28 completed with a `degraded` publication report. The register and consultation inputs were fresh, and nine of 16 source checks passed. A pinned Cloudflare replay restored the 159-chunk workspace, reproduced the report byte for byte and passed all three authenticated ECCC and GEDS checks. Independent R2 readback verified the replay and confirmed the attempt and state pointers still named the standing occurrence. The complete pointer is still absent. [Standing closeout](evidence/2026-11-28/standing-pipeline-closeout.json) · [Workspace replay](evidence/2026-11-28/pipeline-qualification-followup.json)
+
+The CanadaBuys awards and contract history producer reads the public download index directly. The November 29 pinned staging replay verified 5,106 award notices and 2,905 contract history rows. Use `python3 -B scripts/federal-procurement.py verify --root <restored-procurement>` to verify a separate copy. The verifier resolves source files by digest within the copy. Check the December 5 full standing occurrence separately. [Official download index](https://canadabuys.canada.ca/en/procurement-and-contracting-data) · [Matched source hashes](evidence/2026-11-29/canadabuys-procurement-links-replay.json)
+
+To compare current awards and contract history with the five fiscal tender exports and both current tender snapshots, run `python3 -B scripts/canadabuys-procurement-links.py --tender-since 2022-2023 --output <archive>/latest.json`. Independently replay a copied archive with `--verify-archive <restored-archive>/latest.json`. Match solicitation number and both issuer fields. Require the contract number for the award-to-history link. The manifest preserves placeholders, issuer conflicts, separate amendments and published version counts. The November 29 restore reproduced every source and preserved its verified head after an incomplete award export. Qualify D-08 and hosted retrieval separately. [Linked records and failure check](evidence/2026-11-29/canadabuys-procurement-links-replay.json)
+
+Pass `--include-consolidated-history` to archive the separate June 2023 onward export with the same controls. The November 29 restore verified 24,632 rows. The source leaves solicitation and status blank for 1,761 rows. The comparison resolved 33 fiscal version count differences and found one more version for another group. Use the per-contract receipt to investigate the 88 groups that still differ. [Consolidated comparison](evidence/2026-11-29/canadabuys-procurement-links-replay.json)
 
 To rerun the authenticated ECCC and GEDS checks inside Cloudflare, set `state` to the `.state` object from the dated refresh receipt you want to verify. The Workflow restores that exact archive and saves the check counts in `servingReplay` on its dated receipt.
 
@@ -297,7 +320,64 @@ cf workflows instances create "$workflow" --body "$body"
 cf workflows instances get "$instance" --workflow-name "$workflow"
 ```
 
-Use `retrySource: "federal-regulatory-plans"` with the same pinned replay request to reacquire and replay the regulatory plans from the archived issuer pages. The dated replay receipt records the single producer attempt and its separate workspace and report. The scheduled attempt and workspace pointers stay on their existing occurrence.
+Use `retrySource: "federal-regulatory-plans"` to reacquire regulatory plans from the archived issuer pages or `retrySource: "federal-procurement"` to verify the direct CanadaBuys downloads with the same pinned replay request. Use `retrySource: "departmental-report-editions"` for issuer landing pages. The dated replay receipt records the single producer attempt and its separate workspace and report. The scheduled attempt and workspace pointers stay on their existing occurrence.
+
+The November 29 departmental issuer check applied the same bounded Canada.ca transport to the pinned directory inventory. An independent local replay verified 396 of 435 issuer rows and 3,202 year-labelled report links. The 176 recovered timeouts include 35 rows in each departmental family and language and 18 regulatory rows per language. Thirty-eight rows failed and one was skipped. The private start failure `institution-coverage-1795935422755` occurred before acquisition. The retry `institution-coverage-1795935835924` reached the reducer, which rejected a report assembled from different issuer and HTML inventory generations. Issuer-only retries now store their candidate under `departmental-report-editions/scoped-replays/<instanceId>` and bind its generation hash into the private report. The combined reducer uses the original matched issuer and HTML inputs. Scoped replay `institution-coverage-1795936643545` wrote its candidate under `scopedIssuerReplay`. The independent 159-chunk restore and offline replay in the deployed Linux image verified 396 issuer rows and 3,250 citations. Local Mac Python reported one French parsing difference. The built-in replay command skipped its step because the scoped root flag followed the receipt argument. The deployed runner correction keeps the receipt argument last. The full standing head stays on the degraded November 28 occurrence. The dated evidence includes four local bilingual court results originals and the recovered 2004–05 CRA plan PDF. [Issuer and document recovery](evidence/2026-11-29/departmental-issuer-transport-recovery.json)
+
+```sh
+python3 -B scripts/departmental-report-editions.py replay 2f63b5b5fb2bc49cfe113ff8f81ab912 \
+  --root data/corpus/departmental-report-transport/2026-11-29/issuer-editions
+```
+
+The 2026–27 Publications Canada plan check verified three English and three French current originals for the Canadian Transportation Agency, CRTC and National Research Council. The checked TSB and Natural Resources Canada series lack links matching the current PDF edition. The alternate catalogue evidence covers those exact plans and leaves the issuer directories and results inventory open. [Publications Canada plan replay](evidence/2026-11-29/departmental-catalogue-2026-27-plan-replay.json)
+
+The new issuer extractor accepts an exact family title or an issuer-prefixed family title under an exact consecutive fiscal-year heading. The document collector verifies the title, language, issuer and fiscal year against the archived original. The independent local replay added 48 verified editions and brought the issuer inventory to 3,250 report links. Older generations retain their original extraction rules. Verify the two HTML generations in the dated receipt. [Fiscal-heading replay](evidence/2026-11-29/departmental-fiscal-heading-replay.json)
+
+```sh
+python3 -B scripts/departmental-report-editions.py replay d2bc30aa42597c7cca0b1786b78d6660 \
+  --root data/corpus/departmental-report-transport/2026-11-29/final-fiscal-editions
+python3 -B scripts/departmental-report-documents.py html-replay 2cff430ddbeda4a79591f8a1e710680c \
+  --root data/corpus/departmental-report-transport/2026-11-29/final-fiscal-documents
+python3 -B scripts/departmental-report-documents.py html-replay 16b05470d80ab0e10a92bfcdc404aeb0 \
+  --root data/corpus/departmental-report-transport/2026-11-29/final-fiscal-documents
+```
+
+
+The November 29 targeted regulatory-plan replays pinned the same November 28 standing workspace. The second run `institution-coverage-1795917955017` used the bounded curl fallback for read timeouts. It archived 37 of 70 plans and recorded 27 HTTP/2 stream errors and six timeouts on the same 33 outstanding URLs. The 159-chunk independent restore reproduced the 37 originals and 79 initiatives. Acquisition exited 2 and archive replay exited 0. The November 26 producer receipt remains the last fully acquired plan archive. The standing attempt still names the November 28 degraded report and the complete pointer is absent. [Transport and restore receipt](evidence/2026-11-29/regulatory-plans-hosted-timeout-replay.json)
+
+```sh
+python3 -B scripts/federal-regulatory-plans.py replay 20261129T020724482305Z-1255d0802d15 --root <restored-root>/data/corpus/federal-regulatory-plans
+```
+
+
+The November 29 guidance archive replay verified all 5,972 editions in the IRCC inventory. The collector uses Government of Canada Web Archive copies for two April 11, 2025 updates whose exact live URLs returned 404. The targeted retry recovered the 1,491 French editions that hit storage errors and reused 4,481 verified outcomes. Use `refresh --retry-failed --guidance <pinned-guidance>` to repeat failed editions in the same inventory. Use `replay --guidance <restored-guidance>` to verify a copied workspace against its pinned inventory and originals. Exact title lookup cites the official archival URL. [Guidance and policy recovery](evidence/2026-11-29/gov10-guidance-and-policy-recovery.json)
+
+```sh
+python3 -B scripts/ircc-guidance-documents.py \
+  --root data/corpus/gov10-recovery/2026-11-29/ircc-reconciled \
+  replay --report 28d00de8d1bb1e35b981789f4212323b0f1cebafc21778f4590331bca72853d7
+python3 -B scripts/federal-policy-editions.py \
+  --root data/corpus/gov10-recovery/2026-11-29/policy-final \
+  replay --portable-layout --report 4148b9a0aed760709843f44f9f49ab95a16572661a4099d6d00c771aac37b775
+```
+
+The November 29 policy replay verified 537 dated targets. Fresh acquisition succeeded for 536 and the French copy of `BT22-148-2009-fra.pdf` reuses its verified retained PDF. The former French training directive title is a distinct, verified original supported by the catalogue's title note. Private staging has the verified archive and policy collection code. Verify the next native institution coverage occurrence on December 5 at 16:00 UTC. [Guidance and policy recovery](evidence/2026-11-29/gov10-guidance-and-policy-recovery.json)
+
+
+The later November 29 repair used curl's default client identifier on `www.canada.ca`. The public fetch applies the HTTPS publisher allowlist, response size and timeout limits. Both local acquisition and the targeted staging replay verified all 70 linked plans (36 English and 34 French) and 95 named initiatives (45 English and 50 French), including all 33 previous failures. The staging producer exited 0 for acquisition and 0 for replay. Its independent restore verified all 159 R2 chunks. Unchanged local inputs preserved edition version counts. Two partial local attempts retained the last complete publication and all five prior versions of the affected edition. The API-triggered replay `institution-coverage-1795934230300` left the standing pointers on the degraded November 28 run. Check the native Workflow `institution-coverage-1796486400000` after December 5 at 16:00 UTC. [Forward-plan recovery and restore](evidence/2026-11-29/regulatory-plans-transport-recovery.json)
+
+```sh
+python3 -B scripts/federal-regulatory-plans.py replay 20261129T062802387613Z-36f4cfefc4da --root data/corpus/federal-regulatory-plans-transport/2026-11-29
+```
+
+For the private staging restore, read the dated `weekly/institution-coverage/runs/institution-coverage-1795934230300.json` receipt in `civicsignal-stage-weekly`. Verify its report and state references, each R2 chunk and the aggregate workspace hash. Independently restore the regulatory-plan subtree, then verify the producer generation from the restored receipt.
+
+```sh
+python3 -B scripts/federal-regulatory-plans.py replay 20261129T063830274351Z-e61de7a42777 \
+  --root <restored-root>/data/corpus/federal-regulatory-plans
+```
+
+The separate stock-review check followed exact links from issuer landings, verified plan originals and one publisher language switch. It independently restored all 64 archived responses. After deduplicating equal bodies, the archive contains 32 English and 26 French stock-review page bodies, including earlier Treasury Board editions. The dated URL ledger and archive hashes support further issuer, edition and language reconciliation. Qualify the typed review schedules and source-use disposition before serving them. [Stock-review replay](evidence/2026-11-29/regulatory-stock-review-source-replay.json)
 
 Departmental PDF attribution records the current acquisition status. For a current citation with a temporary fetch failure, the report can retain a previously verified edition after checking its archived PDF and extracted text against their recorded hashes. The report identifies the retained generations in `retainedEvidence`. A current removal, a changed citation or a newer unverified assessment closes that historical match. A replay of the second staging workspace recovered all 51 editions affected by the fetch timeouts. [Replay evidence](evidence/2026-11-26/institution-coverage-cloudflare.json)
 
@@ -381,9 +461,23 @@ The November 26 consultation notices qualification published 144 current languag
 
 The November 26 written-questions qualification completed in 24 minutes 37 seconds. Cloudflare rechecked all 3,476 listed editions and verified 16,109 referenced originals. The four existing coverage gaps remained visible. The authenticated Worker case passed. An independent R2 restore verified the serving database, migrations and matching source digest before the Mac weekly step retired. [Qualification evidence](evidence/2026-11-26/written-questions-cloudflare.json)
 
+The November 28 standing notices and written-questions runs both published degraded receipts and preserved their previous verified complete pointers. The consultation notices candidate showed 62 new fetch failures and 58 regressed editions. Written questions reported six new language-edition gaps after three attachment pairs timed out. [Standing closeout](evidence/2026-11-28/standing-pipeline-closeout.json)
+
+On November 29 UTC the retained complete pointers still matched those reports. Local checks with the shared CivicSignal crawler identifier recovered all 31 consultation references and three written-question attachments per language. [Local recovery evidence](evidence/2026-11-29/pipeline-first-pass-opening.json)
+
+The shared identifier and one same-request retry for connection resets qualified staging publication `consultation-notices-1795914249896`. The November 28 catalogue published with zero novel failures and zero lost editions. The authenticated check passed. An independent two-chunk restore verified 49 of 72 editions per language. A concurrent successful acquisition left the complete pointer on the verified winner. For manual Workflow starts, use `--body` with an object in `params`. An encoded string fails schema validation before acquisition. [Corrected run and restore](evidence/2026-11-29/consultation-notices-corrected-retry.json) · [Recovery and concurrency evidence](evidence/2026-11-29/publication-first-pass.json)
+
+To reproduce the 46 gaps at the private staging cutoff, restore the pinned archive and query `archive/data/corpus/consultations/notice-index.sqlite` for the recorded revision and exact consultation ID and language. The direct retry reproduced publisher HTTP 403, incomplete HTTP 202 and the CTA certificate verification failure. The gap receipt includes the dated checks for the canonical CTA and linked CRTC notice routes. [Exact gap ledger](evidence/2026-11-29/consultation-notices-slot-gaps.json)
+
+The CFIA repair resolves two of those staging gaps in the local preview. It requires the exact ID, raw profile value and consultation dates. Both HTTPS originals confirm the expected heading and translation link. Use `refresh --only-id cfia-acia_C-000249` with the pinned catalogue and a detached notice index. Set `CIVICSIGNAL_CONSULTATION_NOTICE_ARCHIVE_ROOT` to the restored root for the authenticated test. The local archive passes at 50 of 72 originals per language. The native December 5 check remains due. [CFIA profile repair](evidence/2026-11-29/consultation-notices-cfia-profile-repair.json)
+
+The split publisher transports resolved 194 Library sessional-paper refusals per language. Sharing the French sitting body recovered all 16 remaining reply timeouts. The November 29 manual recovery `written-questions-1795915953713` advanced private staging. Its 142-chunk restore verified 16,109 source objects and passed the authenticated serving check. Each language has 1,750 questions and searchable replies for 1,541 of 1,542 answered questions. Q-105 and Q-338 retain their known publisher gaps. The next native run is December 5 at 17:00 UTC. [Staging recovery and restore](evidence/2026-11-29/written-questions-shared-sitting-restore.json)
+
+After restoring a complete written-questions workspace into an isolated directory, run `python3 -B services/written-questions/run.py --verify-archive <restored-root>/archive`. This rechecks source hashes, the recorded acquisition inventory, both SQLite stores, the serving database's source digest and the authenticated lookup against the restored publication.
+
 ## Cloudflare public publication archives
 
-`civicsignal-stage-publications` owns the Sunday 17:00 UTC staging refresh and the weekday 17:45 UTC refresh for Statistics Canada's The Daily. Its private Containers discover editions through official sources and fetch them without publisher accounts or keys. Each collection has its own Workflow instance and archive prefix in `civicsignal-stage-weekly`.
+`civicsignal-stage-publications` owns the Sunday 17:00 UTC staging refresh and the weekday 17:45 UTC refresh for Statistics Canada's The Daily. CanadaBuys tenders, the CRTC feeds, federal announcements and CIHR run daily at 14:30 UTC. Additional publications run Sundays at 18:00 and 19:00 UTC as listed below. Its private Containers discover editions through official sources and fetch them without publisher accounts or keys. Each collection has its own Workflow instance and archive prefix in `civicsignal-stage-weekly`.
 
 | Collection | Recurring acquisition and verification |
 | --- | --- |
@@ -398,14 +492,71 @@ The November 26 written-questions qualification completed in 24 minutes 37 secon
 | `public-accounts` | Discover the latest bilingual Receiver General release. Archive the three volume indexes, available primary PDFs and Volume III supplementary indexes. Retain publisher-listed historical years as metadata. |
 | `statcan-daily` | Reconcile the publisher's bilingual Atom feeds. Retain metadata for their rolling 100 days and archive up to 12 paired articles from the latest seven-day window on each occurrence. |
 | `justice-public-statutes-table` | Verify the two Justice Laws indexes, complete HTML tables and official PDFs against the same statutory and Gazette revision. Preserve responsible-minister text and separate language inventories. |
+| `canadabuys-tender-notices` | Verify the official CKAN package and both current new and open tender CSVs. Preserve solicitation, amendment, issuer, status and published closing fields. |
+| `crtc-proceedings` | Verify both official daily Atom feeds and pair editions by publication number. Archive linked originals when available. The receipt distinguishes verified feed coverage from gaps in linked originals. |
+| `gazette-consultation-comments` | Verify the closeout index and the public reader's manifest and paginated comments for up to six proposals per language. Deduplicate comments served by a shared bilingual endpoint and record attachment availability as unknown. |
+| `finance-draft-legislation` | Verify both catalogues and archive the twelve most recent listed originals per language and their supported linked documents. Retain earlier links as publisher metadata. |
+| `iaac-assessment-registry` | Verify the first 50 search results in each language and eight recent projects with paired detail pages. Retain published decision and participation references and explicit language and document gaps. |
+| `federal-announcements` | Verify the English and French Canada.ca feeds for Finance Canada, ISED and Health Canada. Preserve up to 50 publisher entries per feed with their article types and try the newest linked original for each feed. |
+| `consultation-submissions` | Verify the configured Treasury Board CKAN package and reacquire each declared public PDF and RTF by resource ID. Retain the outcome report's submission count separately. The complete pointer advances after all declared files pass format and archive checks. |
+| `cihr-funding-opportunities` | Daily 14:30 UTC. Reconcile the bilingual advance notices and ResearchNet indexes. Link opportunities by the explicit publisher program ID and preserve preview estimates and live deadlines separately. |
+| `cer-project-dockets` | Sunday 18:00 UTC. Archive both public project and participant funding indexes, both editions of the selected project and the REGDOCS recent decisions index when it is available. |
+| `cra-tax-technical-publications` | Sunday 18:00 UTC. Archive both published folio, memoranda and technical information bulletin indexes. Verify selected linked originals and preserve explicit Justice Laws references. |
+| `cnsc-commission-proceedings` | Sunday 18:00 UTC. Verify the current bilingual Commission document windows and sampled participant-funding notice and decision PDFs. Preserve the separate deadline and history gaps. |
+| `competition-bureau-proceedings` | Sunday 18:00 UTC. Verify both closed consultation indexes and the weekly commenced and concluded merger review tables. Retain direct draft, outcome and participation references. |
+| `transport-trade-proceedings` | Sunday 18:00 UTC. Verify CITT active trade-remedy and issued-decision indexes and sampled findings pages. Verify CTA's ongoing adjudication API when available. A refresh that loses previously verified CTA acquisition keeps the last full archive. |
+| `first-ministers-publications` | Sunday 18:00 UTC. Verify the Prime Minister’s Office bilingual readout, statement and release listings. Archive linked First Ministers originals in the first six pages per language and type. Verify a window with no matching titles through the publisher’s listing pages. |
+| `copyright-board-cases` | Sunday 19:00 UTC. Reconcile both official active-case indexes by case ID and archive linked case detail editions. Retain each page's publisher-stated titles and periods. |
+| `gc-infobase-spending` | Sunday 19:00 UTC. Verify seven registered Treasury Board fiscal CSVs and replay each table's fiscal-year inventory. Keep authorities, expenditures, forecasts, lapses and transfers separate. |
+| `federal-cabinet` | Sunday 19:00 UTC. Verify the Prime Minister's bilingual Cabinet rosters and committee mandates and membership. |
+| `accessibility-standards-reviews` | Sunday 19:00 UTC. Archive the work program and both public-review indexes. An empty review window requires an explicit publisher statement. |
+| `parliamentarian-directories` | Sunday 19:00 UTC. Verify the two House and two Senate current rosters. Preserve published identifiers and language-specific Senate slugs. |
+| `sshrc-funding-opportunities` | Sunday 19:00 UTC. Verify both SSHRC opportunity indexes, official data module and bilingual Connection Grants originals. Replay the published competition deadlines. |
+| `public-ethics-declarations` | Sunday 19:00 UTC. Archive the bilingual registry first pages and first English investigation-report page. Replay bounded office and report metadata without fetching individual declaration profiles. |
+| `justice-point-in-time` | Sunday 19:00 UTC. Compare both previous-version indexes for the designated Act and regulation, then verify the two newest archived intervals per instrument and language. |
+| `governor-in-council-appointments` | Sunday 19:00 UTC. Reconcile both organization indexes and verify the Canada Energy Regulator's paired profiles, appointment terms, vacancy statements and ministerial responsibility. The current occurrence requires schema version 2. |
+| `federal-court-judgments` | Sunday 19:00 UTC. Archive the SCC and Federal Court of Appeal summary indexes, Federal Court bulletin indexes and directly linked English and French Federal Court decision originals from the bounded sample. |
+
+The first expected standing occurrences for these P1 collections are November 29 at 14:30, 18:00 and 19:00 UTC. Manual acquisition and independent R2 restore have passed. Track the standing receipts separately. [P1 pipeline receipts](evidence/2026-11-28/p1-publication-pipelines.json)
+
+On November 29 UTC the shared dispatcher enabled 40 collections across six cron expressions. House and Senate business status, the two NSERC collections and federal tax expenditures moved onto the calendar after independent private restore. Lobbying disclosures have unresolved publisher access. The scheduled `first-ministers-publications` collection covers the Prime Minister’s Office window. The separate Secretariat newsroom archive passed manual recovery and awaits a recurring run. [Dispatch map](../services/publications/worker.ts#L9) · [Dated verification](evidence/2026-11-29/publication-first-pass.json)
+
+For the CRTC, the manually verified head and detached local run covered the same four publication pairs. The eight linked archive pages and the selected 2026-47 and 2026-47-1 routes returned HTTP 403. Reproduce the original checks from the dated receipt. Use the publisher's Atom timestamp for freshness. The local candidate guard holds the prior complete pointer on loss of an already archived original that remains in the rolling feed. [CRTC access and replay evidence](evidence/2026-11-29/crtc-publication-access-and-docket-control.json)
+
+When a collection moves to the standing calendar, check its first dated native receipt and independently verify its restored archive.
+
+| Collection | Manual acquisition and verification |
+| --- | --- |
+| `parliament-business-status` | Daily 14:30 UTC. Require both 45-1 Senate Progress of Legislation editions and replay their inventory from the archived HTML. |
+| `nserc-review-committees` | Sunday 18:00 UTC. Reconcile the two published 2024 ARTI roster editions, preserve member and staff roles, and archive the bilingual current program guide and CCI reviewer expression-of-interest notice. Record the years and roles separately. |
+| `nserc-arti-award-trace` | Sunday 19:00 UTC. Verify the bilingual Budget 2023 proposal and NSERC award announcement and reconcile 54 public award IDs with the scoped result exports. Record the explicit budget relationship and the inferred match between the award query and announcement. |
+| `house-business-status` | Daily 14:30 UTC. Require the official session 45-1 bilingual PDF, matching cover dates and contents, and aligned bill headings. Preserve the complete pointer when a candidate is older or the same dated edition loses verified pages or bill headings. |
+| `federal-tax-expenditures` | Sunday 20:00 UTC. Verify the official package and both language data and dictionary workbooks. Preserve the publisher's reporting year and verify the language totals independently. |
+| `lobbying-disclosures` | Match both official CKAN records by resource ID. Verify the two publisher ZIPs and XLSX dictionaries. The registration ZIP failed in Cloudflare and all four files returned HTTP 403 from the local host on November 29. Both local reporting-period list checks returned HTTP 403. The November 29 follow-up also got HTTP 403 for the default English view. Use a supported publisher route and qualify the source archive before relying on a complete pointer. [Access control](evidence/2026-11-29/lobbying-publisher-access-control.json) [Default view check](evidence/2026-11-29/lobbying-registry-followup.json) |
+| `intergovernmental-conferences` | Archive the official bilingual newsroom or its published conference sitemap, up to six conference pages per language and up to four linked originals per conference edition. Match reciprocal URLs and the official reference. The November 29 manual retry recovered from the previous HTTP 415. Verify the dated R2 workspace with `python3 -B scripts/verify-publication-occurrence.py intergovernmental-conferences 1795919480209 --trigger api`. [Local and R2 restores](evidence/2026-11-29/intergovernmental-conferences-local-newsroom-replay.json) |
 
 Read `weekly/publication-<collection>/latest-attempt.json` for the latest dated outcome and `latest-complete.json` for the last verified workspace. The occurrence receipt links the content-addressed report and workspace. Failed acquisition or verification preserves the previous complete pointer. A decline in the same period's catalogue size or in its PBO PDF or OAG report-page coverage requires review before the reduced result can replace that pointer.
 
 For first installation, generate the private bootstrap with `python3 -B scripts/bootstrap-weekly-empty.py publication-<collection> <new-output-dir>`. Upload and verify the chunk and manifest bytes before writing the bootstrap reference. Workflow parameters are `collection` and `scheduledTime` in epoch milliseconds. The instance ID is `publication-<collection>-<scheduledTime>`.
 
+After a Container rollout, confirm a newly registered collector can start before launching the full batch. The Worker can accept a collection while the previous image still handles Container starts. If a run reports HTTP 400 with `Unknown publication collection` during rollout, allow propagation and start a fresh occurrence. Verify its archive schema and read back its receipt before enabling its standing cadence.
+
+Start a manual occurrence with a JSON `params` object in the request body. The CLI's `--params` option sends a string, which the Workflow rejects before acquisition.
+
+```sh
+collection=nserc-review-committees
+scheduled=$(python3 -c 'import time; print(time.time_ns() // 1_000_000)')
+instance="publication-$collection-$scheduled"
+body=$(jq -cn --arg id "$instance" --arg collection "$collection" --argjson scheduled "$scheduled" \
+  '{instance_id:$id,params:{collection:$collection,scheduledTime:$scheduled}}')
+cf workflows instances create civicsignal-stage-publications --body "$body"
+```
+
 The Orders in Council search uses the occurrence's UTC date as its cutoff. It normally checks 14 days and can extend to 21 days after one missed week to preserve seven days of overlap. The verifier protects previously archived orders that still fall within the new window. For a longer gap, run dated catch-up occurrences with cutoff dates no more than 14 days apart before resuming the current schedule. The publisher generally posts public orders on the third working day after approval. [Privy Council Office publication terms](https://orders-in-council.canada.ca/index.php?lang=en)
 
 After an independent R2 restore, run `python3 -B services/publications/run.py --collection <collection> --verify-archive <restored-root>/archive/latest.json`. Compare the manifest digest, record and source counts, and verifier receipt against the dated report. These are private source archives. Public citation retrieval and covered output fields follow [D-08](PLAN.md#decisions-still-required).
+
+On November 28 all three manually started candidates completed on one Cloudflare deployment. Independent R2 restores reproduced the Senate verification for both editions, the 61 roster and authority records from six NSERC pages, and the 57 award-trace records from eleven sources, including 54 individual award IDs. The standing Sunday and weekday schedules retain their existing collections. [Private staging receipts](evidence/2026-11-28/policy-file-sources-cloudflare.json)
 
 The November 28 native qualification restored the earlier manually published workspace for each of the first four collections. Independent R2 restores reproduced all four reports across five workspace chunks. The temporary qualification trigger was removed and the Sunday schedule was read back from the deployed Worker. [Archive qualification](evidence/2026-11-28/publication-archives-cloudflare.json)
 
@@ -414,6 +565,671 @@ The Receiver General's HTTPS server sent its leaf without the issuing intermedia
 The expanded qualification ran natively on November 28 at 17:22 UTC. All nine collections restored their previous complete workspaces and produced new immutable receipts. Independent R2 restore verified 494 source objects. The temporary trigger was removed, and dashboard readback confirmed the standing schedule before the next two collectors were deployed. [Expanded qualification](evidence/2026-11-28/publication-archives-expanded-cloudflare.json)
 
 Manually started Cloudflare occurrences for The Daily and the Table of Public Statutes subsequently verified 32 more source objects through independent R2 restores. The deployed schedule readback confirmed the Sunday and weekday triggers. Their first standing occurrences remain pending. [Additional acquisitions and calendar](evidence/2026-11-28/publication-archives-expanded-cloudflare.json)
+
+On November 28 independent restores verified the CanadaBuys, CRTC, Gazette comments, Finance drafts and Impact Assessment Registry archives. Their first standing receipts are due November 29. The four earlier HTTP 400 errors occurred before source acquisition. For a similar failure, inspect the Workflow's container start step. It records the runtime response for an invalid request. Before qualifying a new image, read the image digest from the application after rollout. [Deployment and replay evidence](evidence/2026-11-28/policy-publication-intakes-cloudflare.json)
+
+The follow-up restored and replayed 300 entries and six sampled originals from the announcement feeds, and all 68 originals from the Treasury Board package. Verify both first regular receipts on November 29. [Follow-up archive and calendar evidence](evidence/2026-11-28/additional-public-source-intakes-cloudflare.json)
+
+### Verify a dated publication occurrence
+
+Use the exact UTC epoch milliseconds of an occurrence on the [standing calendar](evidence/2026-11-29/standing-publication-queue.json). Set `CLOUDFLARE_ACCOUNT_ID` to the staging account and run `python3 -B scripts/verify-publication-occurrence.py <collection> <epoch-ms>` from an authorized host. The verifier matches the Workflow trigger and parameters, reads the dated receipt and both pointers, restores the workspace from R2, and compares replay with the report. Use `--trigger api` for a specifically identified manual occurrence. Compare binding-triggered qualification runs with the actual deployed calendar before using them as standing evidence.
+
+For a local Annual Statutes backfill, use a separate output archive per year. The `--year` option checks both official landing pages before collecting the chosen year's full chapters. The standing collector still follows the latest common year. Replay uses the archived selection and compares both language inventories and the stored official chapter originals.
+
+The November 29 restore verified all 683 Justice-indexed chapters per language for 2001–2025. The official indexes omit 63 chapters within their observed numbering spans. The Gazette original PDFs account for all 63 and five additional chapters beyond the observed spans. Parliament independently verifies the four internal 2015 omissions. The standalone replay preserves the dated evidence for a nonconsecutive index. The shared staging qualifier requires consecutive numbering for its enrolled latest-year scope. [Justice restore](evidence/2026-11-29/annual-statutes-2001-2021-replay.json) · [Gazette restore](evidence/2026-11-29/gazette-part-three-historical-replay.json) · [2015 supply act originals](evidence/2026-11-29/annual-statutes-2015-supply-act-replay.json)
+
+```sh
+python3 -B scripts/justice-annual-statutes.py --year 2025 --output <archive>/2025/latest.json
+python3 -B services/publications/run.py --collection justice-annual-statutes --verify-archive <archive>/2025/latest.json
+python3 -B scripts/justice-annual-statutes.py --verify-archive data/corpus/justice-annual-statutes/backfill/20261129/2015/latest.json
+```
+
+### Historical Gazette and annual statutes
+
+Keep one dated Part III archive per nominal volume year. The collector compares the official language indexes, verifies the shared PDF masthead and records physical page coordinates. A separate `--issue` archive preserves a verified subset when a volume cannot be collected in full. The 1998–2025 independent restore verified all 78 PDFs and 861 chapter pages per language. The exact Gazette link for 2021 volume 44 issue 2 timed out. The collector recovered the four chapter pages using the Government of Canada Publications catalogue and its public archival notice. Both nominal 2026 index URLs returned 404 on November 29. [Volume-by-volume receipt](evidence/2026-11-29/gazette-part-three-historical-replay.json)
+
+```sh
+python3 -B scripts/gazette-part-three-history.py --year 2001 --output <archive>/2001/latest.json
+python3 -B scripts/gazette-part-three-history.py --verify-archive data/corpus/gazette-part-three-history/20261129/2001/latest.json
+python3 -B scripts/gazette-part-three-history.py --year 2021 --mirror-issue 2 --output <archive>/2021/latest.json
+python3 -B scripts/gazette-part-three-history.py --verify-archive data/corpus/gazette-part-three-history/20261129/2021/latest.json
+bun scripts/gazette-local.ts sync-year <new-sqlite> 2025 2025-12-31
+```
+
+### Gazette annual editions and extras
+
+Run `bun scripts/gazette-local.ts sync-year <new-sqlite> <year> <year>-12-31` to reconcile both languages of the annual Parts I and II indexes. Use `sync-year-catchup` from the same archive root to verify previously stored editions against the original hashes and current listing identities. For annual rows with several instrument articles, the collector verifies the shared bilingual PDF and requires every declared registration from both indexes to agree with the PDF and the actual article pages before it commits either language.
+
+The November 29 restore verified 235 regular issues and 36 extras per language through 2025. The annual archives contain 3,963 searchable English metadata records and 3,967 French. Authenticated local exact lookup sampled every regular edition, and search and lookup checked every extra record. A missing French article and a registration list inconsistent with the PDF both preserved the verified data and feed positions. Synthetic corrections and withdrawals produced the expected change events. Unchanged replay added none. [2023–25 annual replay](evidence/2026-11-29/gazette-annual-2023-2025-replay.json)
+
+The original annual receipt records the 2023 invalid registration date and the separately archived 2025 Part II supplement. The follow-up replay verified three English rows from archived issue indexes and article witnesses. The July 22, 2023 Directive resolves to `#ne6` and the telecommunications notice keeps `#ne5`. SI/2023-76 retains its original English citation and December 6 registration date. The April 6, 2024 CRTC notice resolves to `#cs3`. The amended archives replay all 156 regular issue pairs for 2023 and 2024 and preserve the 2025 scope. [Annual index repairs](evidence/2026-11-29/gazette-annual-link-repairs-2023-2024-replay.json)
+
+The 2022 annual archive independently verified 79 regular issues and seven extras per language. The restored originals verified three English notices and one French notice omitted by malformed or incomplete links. For the March 5 English filing notice, use the publisher's whole-page citation where the original has no section anchor. The 2022 catalogue contains 1,425 records per language. Unchanged replay produced zero events, and an unavailable article preserved the last verified head. [2022 annual replay](evidence/2026-11-29/gazette-annual-2022-repaired-replay.json)
+
+The 2020 and 2021 archives independently verified 78 regular issues per year and 10 and 15 numbered extras respectively. In 2020 the annual labels and two sort keys required recovery, and the May 1 bilingual PDF uses the French ordinal day. In 2021 volume 155 issue 19 is explicitly empty in both languages. Keep both index originals and the zero-record edition receipts. The two archives replayed with zero publisher requests and zero new events. Both authenticated annual checks passed for each year. [2020 replay](evidence/2026-11-29/gazette-annual-2020-repaired-replay.json) · [2021 replay](evidence/2026-11-29/gazette-annual-2021-repaired-replay.json)
+
+The 2019 archive verified all 78 regular and 19 numbered extra issue pairs from 204 retained sources. Run detached catch-up to reproduce the same counts and zero change events. The March 16 English index requires its original notice article to corroborate the corrected anchor. A missing witness preserves the existing feed. Both local authenticated annual checks passed. [2019 detached replay](evidence/2026-11-29/gazette-annual-2019-repaired-replay.json)
+
+The 2018 archive verifies 78 regular issue pairs and seven numbered extra pairs from 175 retained sources. The early Part II layout uses a bare index heading and a printed masthead. Validate the official document description and issue date as well as the masthead. The replay verifies both old extra formats. A simulated French index failure preserved the verified head. Both authenticated annual checks passed. [2018 detached replay](evidence/2026-11-29/gazette-annual-2018-repaired-replay.json)
+
+The 2017 archive verifies 78 regular issue pairs and 14 numbered extras from 232 retained source references. Keep the original French article witness for the June 14 date repair. The September 7 grouped extra must reconcile its annual listings, bilingual PDF and all 22 articles per language. The detached replay uses zero publisher requests. [2017 detached replay](evidence/2026-11-29/gazette-annual-2017-repaired-replay.json)
+
+The 2016 archive verifies all 79 regular issue pairs and four numbered extra pairs from 170 retained sources. Keep the issued date and original description for the June 4 English and December 31 French mixed-language mastheads. The French annual index prints the September 10 date in transposed order. Both authenticated annual checks passed and a repeat replay wrote zero events. Ten matched Part I supplements are linked from individual indexes and require their own verification. [2016 detached replay](evidence/2026-11-29/gazette-annual-2016-repaired-replay.json)
+
+The 2015 archive verifies 78 regular issue pairs and 19 numbered extra pairs from 207 retained sources. Keep the original indexes for the February date punctuation and the July 25 and December 19 French mastheads. The August 6 extra has a separate withdrawal notice at `#e22`. Keep the bilingual PDF for the November 6 French Extra 9 masthead repair. Authenticated local search and lookup and the bilingual change feed retain the anchored notice. Withholding the PDF preserves the last verified feed. The 36 captured Part I supplement originals from 2015 and 2016 still require independent replay and typed serving. [2015 detached replay](evidence/2026-11-29/gazette-annual-2015-repaired-replay.json)
+
+For a repaired issue, keep the original index and its `linkRepairSource` article in the annual receipt. Use catch-up to revalidate both hashes before comparing the edition digest. The January 3, 2024 erratum explicitly applies to the French original. Its exact French lookup passes. Volumes before 2015, separate exempt instruments and wider hosted serving remain open under D-08.
+
+For the French-only erratum, independently verify the January 2024 correction and November 2023 original lifecycle manifests. Bring the original edition into the Gazette database, then run `bun scripts/gazette-local.ts sync-corrections <sqlite-file> <correction-manifest> <original-manifest>`. Use authenticated `/api/gazette/corrections?registrationNumber=SOR%2F2023-240` for both original citations and the correction's language disposition. Only the published French correction produces a correction event. [Erratum replay and serving](evidence/2026-11-29/gazette-erratum-2024-01-03-independent-replay.json)
+
+For a Part II supplement referenced from a regular issue, use `scripts/gazette-regulatory-lifecycle.py --issue YYYY-MM-DD --output <archive>/latest.json --verify-supplement-pdf` with the later regular issue date. Verify a detached archive and import it with `bun scripts/gazette-local.ts sync-supplements <sqlite-file> <archive>/latest.json`. Search using `editionType=supplement`. The December 17, 2025 issue imports as Supplement 1 of parent issue 26, with the December 31 regular issue 27 citation in each language. The local Worker verified coverage, search, lookup and cursor resumption. [Supplement replay](evidence/2026-11-29/gazette-supplement-2025-independent-replay.json)
+
+The 2025 Part III commencement check matched 22 registrations to nine Part II issues and exact article URLs in both languages. The Part II store retains `SI` in English and `TR` in French. [Commencement citation replay](evidence/2026-11-29/gazette-part-two-2025-commencement-replay.json)
+
+### Historical CIHR ResearchNet opportunities
+
+Archive and replay to a distinct output path for the historical catalogue.
+
+```sh
+python3 -B scripts/cihr-funding-opportunities.py --historical --output <archive>/latest.json
+python3 -B scripts/cihr-funding-opportunities.py --historical --verify-archive <restored-archive>/latest.json
+```
+
+Preserve `search=true` on the full and paginated requests. The bare publisher controls return zero rows from a fresh request. The November 29 archive verifies 1,836 shared IDs, including 1,828 marked archived and eight found in the current catalogue, across 74 reported pages per language. It checks pages 1, 2 and 74 against the complete result. Only four archive rows per language print dates in the listing. Collect further dates from the originals, qualify the older collection separately and apply D-08 before historical serving. A truncated French refresh preserved the prior manifest. [ResearchNet archive replay](evidence/2026-11-29/cihr-researchnet-historical-archive-replay.json)
+
+### Statistics Canada table catalogue
+
+The local Web Data Service collector captures the current table metadata inventory and one explicitly dated change list. The November 27 control verified 8,262 product IDs with paired titles, 747 products with correction metadata and 40 distinct changed product IDs. The publisher returned HTTP 409 for November 28 and the previous verified manifest was preserved. An empty release requires a successful publisher response. Complete statistical tables, release history, survey methods, hosted acquisition and authenticated serving remain separate checks. [Acquisition and replay](evidence/2026-11-29/publication-first-pass.json)
+
+```sh
+python3 -B scripts/statcan-wds-catalogue.py --release-day 2026-11-27 --output <archive>/latest.json
+python3 -B scripts/statcan-wds-catalogue.py --verify-archive <archive>/latest.json
+```
+
+### Federal geospatial metadata
+
+Keep the official JSONL snapshot, response headers and the two live CKAN count responses together. The independent restore reproduced 2,280 Federal Geospatial Platform packages and 9,799 GeoGratis packages, all with paired English and French titles. The two collections contain 16,627 and 27,210 resource entries, respectively. Resource language counts use the publisher's declared metadata. File downloads, map service content, edition history and authenticated serving have separate acceptance. [Official snapshot record](https://open.canada.ca/data/en/dataset/c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7) · [November 29 restore](evidence/2026-11-29/geospatial-metadata-replay.json)
+
+```sh
+curl -fsS --max-time 90 --max-filesize 180000000 --dump-header publisher-headers.txt \
+  --output od-do-canada.jsonl.gz https://open.canada.ca/static/od-do-canada.jsonl.gz
+python3 -B scripts/geospatial-open-data-metadata.py od-do-canada.jsonl.gz
+for collection in fgp geogratis; do
+  curl -fsSG --max-time 25 --data-urlencode "fq=jurisdiction:federal AND collection:$collection" \
+    --data-urlencode 'rows=0' https://open.canada.ca/data/api/3/action/package_search
+done
+```
+
+### Federal tax expenditures
+
+The `federal-tax-expenditures` collector archives the official 2026 CKAN package and four English and French XLSX data and dictionary resources. It keeps the publisher's cost figures separate from cash spending. The November 29 Cloudflare occurrence and independent R2 replay verified 373 English and 367 French rows for 2020–2027. The Sunday 20:00 UTC process checks for a revised official release. The first standing receipt, row-level translation pairs, historical reports and D-08 serving scope remain open. [Finance Canada report](https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-2.html) · [Private staging verification](evidence/2026-11-29/publication-first-pass.json)
+
+```sh
+python3 -B scripts/federal-tax-expenditures.py --output <archive>/latest.json
+python3 -B services/publications/run.py --collection federal-tax-expenditures --verify-archive <archive>/latest.json
+```
+
+### Crown corporation financial reports
+
+The Treasury Board collector archives both 44-entry rosters and all 43 linked consolidated financial releases per language. The latest consolidated release is 2024–25 Q3. Four index labels call their linked Q3 release a second quarter. Use the original report’s heading and retain the index label. Keep printed cell values unchanged, including values with nonstandard thousands separators. The VIA Rail control independently verifies the 2025 annual report, 2026 second and third quarters, and 2026–2030 corporate plan in both languages. Verify other issuers and the tabling and budget relationships separately before qualifying the current feed. [Financial replay](evidence/2026-11-29/crown-corporation-financial-replay.json)
+
+```sh
+python3 -B scripts/crown-corporation-reports.py --output "<archive>/latest.json"
+python3 -B scripts/crown-corporation-reports.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Elections Canada voting results
+
+The local GOV-19 general-election collector verifies the April 28, 2025 polling date in both legislated-report indexes. It archives the 13 official summary tables, 343 district files in each poll format, and the nationwide polling-day registrations archive. Both language indexes link the same bilingual originals. Each district's candidate totals reconcile against the official summary. Nine direct downloads matched the archived district members byte for byte. [General election replay](evidence/2026-11-29/elections-canada-results-replay.json)
+
+The by-election collector independently verified seven district results and 298 candidates per language for August 18, 2025, April 13, 2026, and August 31, 2026. It resolves three conflicting August 2026 heading anchors through the official district table. The detailed mode replays all 22 files linked from both August 2025 and April 2026 raw-data indexes. Candidate names and votes reconcile for all four districts. The April French index title and dataset agree with April 13, 2026, and its printed heading says September 16, 2024. Check the August 2026 event and legislated reports for the detailed release. Earlier results, calendars, nominations, finance returns, recurring acquisition and D-08 serving remain open. [By-election replay](evidence/2026-11-29/elections-canada-byelections-replay.json)
+
+```sh
+python3 -B scripts/elections-canada-results.py --output "<archive>/latest.json"
+python3 -B scripts/elections-canada-results.py --verify-archive "<restored-archive>/latest.json"
+python3 -B scripts/elections-canada-byelections.py --output "<by-election-archive>/latest.json"
+python3 -B scripts/elections-canada-byelections.py --verify-archive "<restored-by-election-archive>/latest.json"
+python3 -B scripts/elections-canada-byelections.py --detailed --output "<by-election-detail-archive>/latest.json"
+python3 -B scripts/elections-canada-byelections.py --detailed --verify-archive "<restored-by-election-detail-archive>/latest.json"
+```
+
+### Procurement Ombud reports
+
+The two language catalogues independently replayed 18 annual reports from 2008–09 through 2025–26, 44 practice reviews, 28 complaint reports and 20 follow-up reports per language. All 36 linked annual PDFs were verified. The latest annual report was tabled September 22 and published online October 7, 2026. One French follow-up is tagged English in HTML. The English Health Canada follow-up links to a different department’s review. The title in both editions matches the correct official Health Canada and Public Health Agency report. Preserve the conflicting link in the receipt. The remaining Ombud categories, other oversight issuers, native cadence and D-08 serving require separate evidence. [Procurement Ombud replay](evidence/2026-11-29/procurement-ombud-reports-replay.json)
+
+```sh
+python3 -B scripts/procurement-ombud-reports.py --output "<archive>/latest.json"
+python3 -B scripts/procurement-ombud-reports.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### FCAC decisions and proceeding summaries
+
+The current and 2003–2011 historical indexes list 141 decision originals and five proceeding summaries per language. The replay checks stable case identifiers, reciprocal original links and printed index dates. Decision 124 and summary 3 carry differing dates across languages. Two cited court records have publisher wrappers. Both language frames for both records returned HTTP 403. Continue court, OSFI, FINTRAC and PMPRB collection separately and qualify native cadence and D-08 serving before claiming hosted coverage. [FCAC decision replay](evidence/2026-11-29/fcac-commissioner-decisions-replay.json)
+
+```sh
+python3 -B scripts/fcac-commissioner-decisions.py --output "<archive>/latest.json"
+python3 -B scripts/fcac-commissioner-decisions.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Species at Risk Act and registry decisions
+
+The local replay matches all three schedules across both statutory XML editions. Schedule 1 has 670 listed records. Schedules 2 and 3 retain 13 and 55 legacy records respectively. The Act pages print a November 12 consolidation date and the XML embeds September 30. Both report September 25 as the last amendment. Both public registry editions cite the November 4 Gazette order SI/2026-61, which decides against adding the selected population to Schedule 1. The broader registry inventory, other regulatory sources, native cadence and approved serving remain open. [Species at risk replay](evidence/2026-11-29/species-at-risk-listings-replay.json)
+
+```sh
+python3 -B scripts/species-at-risk-listings.py --output "<archive>/latest.json"
+python3 -B scripts/species-at-risk-listings.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Hydrometric stations and HYDAT
+
+The local replay verifies all nine national station API pages and two exact station lookups per language, plus the original October 19 HYDAT release. All 8,057 station IDs match. Preserve nine unspecified live statuses, 13 status differences and two name differences between the releases. The SQLite integrity check extracts the release into temporary storage and requires its uncompressed size plus 256 MB of free space. The four series counts in the receipt describe stored rows. Daily flows and levels use monthly rows containing daily values. The live station inventory supplies metadata. Collect provisional level and flow observations, the other environment and energy series, and qualified cadence and serving separately. [Hydrometric replay](evidence/2026-11-29/federal-hydrometric-data-replay.json)
+
+```sh
+python3 -B scripts/federal-hydrometric-data.py --output "<archive>/latest.json"
+python3 -B scripts/federal-hydrometric-data.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Open Government Action Plan reporting
+
+The local replay checks the bilingual CSV against Treasury Board’s schema and catalogue size and checksum. It then checks the latest reporting period and status for every indicator across both seven-page trackers. The archive preserves all 113 update rows for 65 indicators under 19 milestones and four commitments. Of the latest statuses, 13 are complete, 19 have substantial progress, 13 have limited progress and 20 have not started. The November resource timestamp and the June reporting cutoff describe different events. Seventeen indicators still show December 2025 as their latest reported period. Both period-specific URLs for C01.1.1 display the same two-period history. Use the CSV reporting-period key when distinguishing updates. Other government-wide plans, cadence and approved serving remain open. [Open Government plan replay](evidence/2026-11-29/open-government-action-plan-replay.json)
+
+```sh
+python3 -B scripts/open-government-action-plan.py --output "<archive>/latest.json"
+python3 -B scripts/open-government-action-plan.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Administrative tribunal decision sources
+
+Verify the outer directory and its embedded decision inventory as separate requests. Both language wrappers returned HTTP 200, while both decision-inventory frames, both CIRB RSS frames and both Social Security Tribunal recent-additions routes presented HTTP 403 validation challenges. Both Government Publications series entries explain the privacy-related removal of individual CIRB decisions. Preserve this disposition and verify supported inventory access with the publishers. The dated receipt gives the exact routes and observed response hashes. [Tribunal checks](evidence/2026-11-29/administrative-tribunal-access-controls.json)
+
+### NRC research publication metadata
+
+The Open Government-listed NRC OAI-PMH service supplies Dublin Core metadata. The local archive independently replayed all 9,467 reported records from eleven date windows. Use metadata datestamps to select windows and the record’s separate publication-date fields for publication dates. There are 8,408 English and 594 French publication-language tags, with other languages and 450 unspecified. Both official citation interfaces exist for all 9,467 IDs. Citation interface language does not establish a translated publication. The repository supplies no deletion feed. Check last-good behavior by repeating the window and validating the declared total before replacing the archive. Older windows, full-text originals, other agencies and approved cadence and serving remain open. [NRC restore](evidence/2026-11-29/nrc-publication-2026-backfill-replay.json)
+
+```sh
+python3 -B scripts/nrc-publication-metadata.py --from-day 2026-10-01 --through-day 2026-10-31 --output "<archive>/latest.json"
+python3 -B scripts/nrc-publication-metadata.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Principal field crop outlooks
+
+The independent restore checks both AAFC current indexes and both Government Publications serial catalogues. It verifies 18 issue PDFs per language across 2025 and 2026. For the September, October and November 2026 HTML editions it checks all 69 tables, with citations tied to the published table anchors. Use Poppler’s `pdftotext` for dated PDF cover verification. The December 2025 PDFs are filed under the 2026 deposit year. Keep their cover dates and the latest 2026 outlook date of November 19. The separate LAC restore recovered the August French issue and linked the original PDF. April through July and the August English issue remain outside verified coverage. Reconcile older originals and the linked Statistics Canada tables separately, then qualify cadence and approved serving. [Archive recovery](evidence/2026-11-29/federal-web-archive-replay.json) · [Crop outlook replay](evidence/2026-11-29/field-crop-outlook-replay.json)
+
+```sh
+python3 -B scripts/field-crop-outlook.py --year 2026 --output "<archive>/2026/latest.json"
+python3 -B scripts/field-crop-outlook.py --verify-archive "<restored-archive>/2026/latest.json"
+```
+
+### Federal public service workforce statistics
+
+The Treasury Board collector archives the paired aggregate CSVs and methodology, then checks the legacy CSV and XML and the current bilingual headline pages. The March 2026 headline is 345,282 employees, including 270,477 in the core administration and 74,805 in separate agencies. Preserve suppressed values and their publisher-specific encodings. Compare differently sorted demographic files by year and value distribution. Row-level organization links require separately verified publisher identifiers. Native cadence and D-08 serving remain open. [Workforce restore](evidence/2026-11-29/federal-workforce-statistics-replay.json)
+
+```sh
+python3 -B scripts/federal-workforce-statistics.py --output "<archive>/latest.json"
+python3 -B scripts/federal-workforce-statistics.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Public health surveillance exports
+
+The collector opens the official English and French Health Infobase pages in an isolated headless Chrome profile. It captures the four publisher-generated weekly CSVs and compares them with the national rows reconstructed from the public raw attachments. The November 27 release matches 120 laboratory and 72 clinical records per language through November 21. Preserve the publisher’s printed labels and release marker. The checked chronic summary controls produced no CSV. The official detailed download reconciles 1,008 records per language for the selected diabetes series and preserves missing measurements and starred years. The national subset has 72 rows, matching the browser’s displayed table size. Older releases, other conditions and reference products, native cadence and serving remain open. [Current replay](evidence/2026-11-29/health-surveillance-exports-replay.json) · [Publisher routes](evidence/2026-11-29/health-surveillance-source-routes.json)
+
+Use Node with native WebSocket support and Chrome for a fresh browser capture. Provide the Chrome executable as the optional second argument if it is installed outside the default macOS path. Replay uses the archived bytes.
+
+```sh
+node scripts/capture-health-surveillance-exports.mjs "<browser-exports-dir>"
+python3 -B scripts/health-surveillance-exports.py --browser-exports "<browser-exports-dir>" --output "<archive>/latest.json"
+python3 -B scripts/health-surveillance-exports.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Canada Infrastructure Bank investment disclosures
+
+The local operator uses Poppler’s `pdftotext` to replay the original 2025–26 financial-close tables and the Q2 2026–27 reports. The annual reports list 17 closes per language. Their exact values sum to $2,722,286,863 in new commitments. Prior-year revisions add $296,356,971. The public investment map replies use the two published site IDs and yield matching sets of 120 project IDs and categories. The quarterly report covers 116 committed projects through September 2026. Keep dated quarter totals, currently advertised profiles, annual commitments and cash flows in their respective scopes. A simulated dropped French profile failed the bilingual check and preserved the last verified local archive. Other periods, issuer coverage, unduplicated report-to-project links, native cadence and D-08 serving remain open. [CIB disclosure replay](evidence/2026-11-29/cib-investment-disclosures-replay.json)
+
+```sh
+python3 -B scripts/cib-investment-disclosures.py --output "<archive>/latest.json"
+python3 -B scripts/cib-investment-disclosures.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Federal allotments and central votes
+
+The local operator uses curl with TLS certificate verification to archive the official HTML and CSV for two Estimates annexes and the bilingual Treasury Board portfolio statement in the 2026 Public Accounts. The 2025–26 frozen annex verifies 76 vote rows and $7,379,161,699 as of February 5, 2026. The 2026–27 (B) central allocation annex verifies 125 rows across four votes, with a further three votes showing zero. It preserves the published authority and recipient-vote fields where provided. The portfolio statements verify 39 amount rows per language, preserving the published display for amounts shown as zero or rounded to zero. A changed French CSV total failed comparison and preserved the last verified archive. Other portfolios, earlier periods, cash releases, native cadence and D-08 serving remain open. [Allotment replay](evidence/2026-11-29/federal-allotments-replay.json)
+
+```sh
+python3 -B scripts/federal-allotments.py --output "<archive>/latest.json"
+python3 -B scripts/federal-allotments.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Federal corporations and monthly transactions
+
+The local collector follows the Open Government package’s eight registered CSV resource IDs. Both November 28 editions reconcile 646,205 active CBCA, 51,449 other active, 841,941 inactive or dissolved CBCA and 43,070 other inactive or dissolved corporation numbers. One inactive-file number has a blank status in both editions. The September monthly editions list 32 category links per language, of which 31 are distinct. The verified categories contain 4,353 dissolution certificates, 345 name changes and 10 certificate notices. Some effective dates fall outside the issue month. Preserve dated transactions and the time of the later snapshot when their statuses or names differ. The original source bundle occupies about 585 MB before any independent copy. Keep the archive local while the API, significant-control fields and other serving decisions are open. [Corporate replay](evidence/2026-11-29/federal-corporations-replay.json)
+
+```sh
+python3 -B scripts/federal-corporations.py --output "<archive>/latest.json"
+python3 -B scripts/federal-corporations.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Patented Medicine Prices Review Board proceedings
+
+The local collector uses curl and Poppler’s `pdftotext`. It verifies 32 decision and order headings per language. The current status page and the scoped 2025 report tables list zero proceedings. The Procysbi notice (official reference 1422) and final order replay in both languages. The regulator labels the September 1, 2022 merits decision English-only. The October 13 order’s three payment amounts reconcile to $22,028,977.26 in both 2022 annual reports. Other cases, court outcomes, native cadence and D-08 serving remain open. [PMPRB replay](evidence/2026-11-29/pmprb-proceedings-replay.json)
+
+```sh
+python3 -B scripts/pmprb-proceedings.py --output "<archive>/latest.json"
+python3 -B scripts/pmprb-proceedings.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Insolvency licensing and professional conduct decisions
+
+The local collector retains both Superintendent of Bankruptcy indexes and four originals for two decisions. The 282 rows per language include the published decision type and the visible date. Keep the publisher’s sort value as a separate field. For file 1162867, both originals and visible rows confirm September 23, 2026. The English sort value is October 23 and the French is August 27. The two indexes classify row 200 differently. The English date at row 71 lacks a digit. The French date at row 248 uses the English spelling of November, and both editions give November 9, 2001. The 2024 file 1014326 includes the publisher’s note on T-2987-24. Verify the separate court docket, other originals and regulators, standing cadence and D-08 serving. [Insolvency replay](evidence/2026-11-29/insolvency-decisions-replay.json)
+
+```sh
+python3 -B scripts/insolvency-decisions.py --output "<archive>/latest.json"
+python3 -B scripts/insolvency-decisions.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Federal Open Data catalogue and endpoint inventory
+
+The local collector archives the Treasury Board daily JSONL snapshot and four live CKAN responses. It compares every public package name, the total count, and the federal publisher, frequency and package-type facets. A live count, name or facet mismatch preserves the prior inventory. The November 28 snapshot contains 48,364 public identities. The federal index retains 36,316 bilingual titles and 167,207 resource declarations. The recurrence fields identify 6,989 periodic or continual packages, 21,625 as needed, 189 irregular, 1,962 unknown and 5,551 with no planned update. The 417 API, 5,514 web-service and 4,053 active Datastore declarations describe published metadata. Qualify content, access, versions and licences per resource, then verify cadence and D-08 serving. [Catalogue replay](evidence/2026-11-29/federal-open-data-catalogue-replay.json)
+
+```sh
+python3 -B scripts/federal-open-data-catalogue.py --output "<archive>/latest.json"
+python3 -B scripts/federal-open-data-catalogue.py --verify-archive "<restored-archive>/latest.json"
+python3 -B scripts/federal-open-data-catalogue.py --lookup "<restored-archive>/latest.json" c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7
+```
+
+### Sessional paper originals and archived Journals
+
+The local originals operator uses curl and Poppler’s `pdftotext`. It follows the House Journals for sittings 170–172 to all nine committee reports, using the official viewers to verify eight PDF pairs and the C-39 report’s 28 HTML amendment paragraphs per language. Two Journal links return the publisher's 404 error redirect in both languages. Their canonical viewers and bodies are archived. The Senate Journal for November 17 identifies the Budget, Supplementary Estimates (B) and Public Accounts. The replay verifies the two full Budget PDFs, the complete publisher Estimates pages and all six Public Accounts volume PDFs. A bilingual 2006 Journal records an explicit report-withdrawal order without a sessional paper number. Keep that disposition separate from an access error or a citation with no linked document. The independent local House replay recovers sitting 172 and verifies 182 editions per language through November 25. The hosted metadata edition is newer. Other originals, native custody and approved serving remain open. [Originals replay](evidence/2026-11-29/sessional-paper-originals-replay.json) · [Journal recovery](evidence/2026-11-29/house-journal-172-recovered.json)
+
+```sh
+python3 -B scripts/sessional-paper-originals.py --output "<archive>/latest.json"
+python3 -B scripts/sessional-paper-originals.py --verify-archive "<restored-archive>/latest.json"
+python3 -B scripts/parliament-sessional-papers.py --session 45-1 \
+  --house-journals "<house-archive>/house-journals.json" \
+  --senate-journals "<senate-archive>/senate-journals.json" --output "<archive>/sessional-papers.json"
+```
+
+The Library of Parliament collector resolves the four House papers in the IRCC `8560-451-1411` series. It preserves the exact paper numbers, Library record and file IDs, and House citations. Both Library records returned identical bilingual PDFs for each paper. The independent restore verified 28 source receipts, with targeted checks for PDF completeness, both language sections, and edition-specific dates. Four related Senate tablings replay in both languages. Resolve their published document references before linking the originals to Senate paper IDs. An omitted French file reference fails publication and leaves the verified archive available. [IRCC Library replay](evidence/2026-11-29/ircc-sessional-paper-library-replay.json)
+
+```sh
+python3 -B scripts/library-sessional-papers.py --output data/corpus/library-sessional-papers/2026-11-29/latest.json
+python3 -B scripts/library-sessional-papers.py --verify-archive data/corpus/library-sessional-papers/2026-11-29/latest.json
+```
+
+### Federal public inquiry indexes
+
+The local operator replays both PCO register tables and the Public Order Emergency Commission and Hogue final-report indexes. The PCO source lists 372 rows and 378 distinct publication links per language. Explicit publisher report links support 359 pairs. The Hogue index records 39 hearing days, 55 procedural document links, seven mandate orders and seven final-volume links in each language. The emergency commission lists five final volumes per language. For Hogue hearing days 7 and 9, use the French day labels and the publisher's cross-language links as the identifiers. The English and French detail pages for day 21 both cite September 24, 2024. The report, hearing transcript and procedural PDFs are retained as citation metadata. Check unmatched rows and original documents against the bibliography and LAC before qualifying wider collection coverage, cadence or serving. [Inquiry index replay](evidence/2026-11-29/federal-public-inquiries-replay.json)
+
+```sh
+python3 -B scripts/federal-public-inquiries.py --output "<archive>/latest.json"
+python3 -B scripts/federal-public-inquiries.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### House Board of Internal Economy publications
+
+The bilingual meeting indexes list 173 entries across the 41st through 45th Parliaments. Twelve entries are in the current Parliament through November 19, 2026. Verify listed links and attached originals separately. The local replay verifies seven English meeting originals and four policy PDFs in each language. On the observed cutoff the latest entry links an agenda and lacks linked minutes and transcripts. The four Board by-law entries per language supply metadata. The dated access checks identify timeouts on the remaining scoped DocumentViewer originals. Poppler’s `pdfinfo` verifies the policy originals. Use `--meeting-original` for a verified URL from one of the retained indexes. The refresh carries its verified original selection forward. [Board replay](evidence/2026-11-29/house-board-publications-replay.json)
+
+```sh
+python3 -B scripts/house-board-publications.py --output "<archive>/latest.json"
+python3 -B scripts/house-board-publications.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Library and Archives Canada web captures
+
+Follow the LAC exact-URL calendar and its linked capture index. Keep the original URL, selected capture timestamp and actual fetched edition separate. The restore verifies the NRC library and federal Budget captures with both language destinations and one August French crop outlook. The archived outlook links a live departmental PDF, whose cover date verifies the issue. Poppler’s `pdftotext` checks that cover. A follow-up calendar request returned a rate-limit notice inside HTTP 200. Treat the notice as a failed refresh and preserve the last verified capture. The corresponding English crop URL has an explicit no-capture result at the checked archive route. [Web archive replay](evidence/2026-11-29/federal-web-archive-replay.json)
+
+```sh
+python3 -B scripts/federal-web-archive.py --output "<archive>/latest.json"
+python3 -B scripts/federal-web-archive.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### OSFI registers and financial returns
+
+The local collector retains the November 2 English and French financial institution and pension registers, the OSFI publisher catalogue, the latest reported M4 month for each of five institution classes, and the full official LR CSV for four classes. The independent replay matches the CKAN inventory, exact filtered row totals and archived source hashes. The directory has 345 institution and 1,012 pension rows in each language. Institution names and pension registrations can repeat. Keep the catalogue’s publication date separate from the reporting period. The last retail-association M4 and LR periods in these resources are in 2016. Foreign bank branches have an M4 resource and no LR resource in the captured catalogue. Historical M4, the remaining 61 return resources, automatic refresh and hosted serving remain open. [Local restore](evidence/2026-11-29/osfi-financial-publications-replay.json)
+
+```sh
+python3 -B scripts/osfi-financial-publications.py --output "<archive>/latest.json"
+python3 -B scripts/osfi-financial-publications.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Proactive contract disclosures
+
+The local bulk operator streams the official current, legacy, nil-return and small-contract aggregate CSVs. It stores the original catalogue and schema alongside the four files. Replay checks the source bytes, headers and row counts. Keep each disclosure scope distinct when using the bilingual fields. Hosted acquisition, cadence and D-08 remain open. [Official package](https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b) · [Local replay](evidence/2026-11-29/pipeline-first-pass-opening.json)
+
+```sh
+python3 -B scripts/federal-bulk.py refresh proactive-contracts --root data/corpus/federal-proactive-contracts
+python3 -B scripts/federal-bulk.py verify proactive-contracts --root data/corpus/federal-proactive-contracts
+```
+
+### Proactive travel and hospitality disclosures
+
+The local operator archives each Treasury Board catalogue and schema with its current expense and nil-return CSVs. The November 29 independent restore verified 158,013 travel expenses and 2,729 travel nil returns, plus 68,768 hospitality expenses and 5,199 hospitality nil returns. Descriptions have English and French fields in the same expense rows. Preserve the publisher's date values, including the travel date in year 0206 and the December 2026 hospitality nil period. Qualify date corrections, previous editions, other disclosures, and reviewed hosted use separately. [Travel package](https://open.canada.ca/data/en/dataset/009f9a49-c2d9-4d29-a6d4-1a228da335ce) · [Hospitality package](https://open.canada.ca/data/en/dataset/b9f51ef4-4605-4ef2-8231-62a2edda1b54) · [November 29 restore](evidence/2026-11-29/proactive-expense-replay.json)
+
+```sh
+python3 -B scripts/federal-bulk.py refresh proactive-travel --root <archive>
+python3 -B scripts/federal-bulk.py refresh proactive-hospitality --root <archive>
+python3 -B scripts/federal-bulk.py verify proactive-travel --root <restored-archive>
+python3 -B scripts/federal-bulk.py verify proactive-hospitality --root <restored-archive>
+```
+
+### Labour Market Impact Assessment employer workbooks
+
+The November 29 independent local restore verified both ESDC catalogue responses and the four 2026 Q2 workbooks. Each language contains 7,344 positive rows and 2,242 negative rows. The report retains separate counts for the published approved and requested figures, along with the dated resource IDs and worksheet scope. Both catalogues end at Q2, and a Q3 check preserved the previous verified manifest. The French positive Q1 worksheet prints January–March 2025 while its catalogue entry names 2026. Resolve that edition before qualifying Q1. Historical originals, recurring acquisition and D-08 serving remain open. Verify the compliance register separately. [Positive catalogue](https://open.canada.ca/data/en/dataset/90fed587-1364-4f33-a9ee-208181dc0b97) · [Negative catalogue](https://open.canada.ca/data/en/dataset/f82f66f2-a22b-4511-bccf-e1d74db39ae5) · [Workbook replay](evidence/2026-11-29/lmia-employer-publications-replay.json)
+
+```sh
+python3 -B scripts/tfwp-lmia-publications.py --quarter 2026Q2 --output <archive>/2026Q2/latest.json
+python3 -B scripts/tfwp-lmia-publications.py --verify-archive <restored-archive>/2026Q2/latest.json
+```
+
+### House Speaker rulings
+
+The local collector verifies both 45-1 catalogue editions by publisher publication ID, speech intervention ID and decision date. The November 29 restore reproduced 31 entries per language from June 19, 2025 through November 17, 2026. A separate restore verified all 62 citations in 54 originals from 27 sittings. Keep the procedural authorities, precedents, Senate rulings and approved cadence and serving as separate checks. The Senate catalogue links six historical compilations in each language. [Catalogue replay and citation controls](evidence/2026-11-29/house-speaker-rulings-replay.json)
+
+```sh
+python3 -B scripts/house-speaker-rulings.py --output "<archive>/latest.json"
+python3 -B scripts/house-speaker-rulings.py --verify-archive "<restored-archive>/latest.json"
+python3 -B scripts/house-speaker-rulings.py --verify-archive "<restored-archive>/latest.json" \
+  --citation-control "<restored-citations>/full-citation-coverage.json"
+```
+
+### Temporary worker employer compliance
+
+Both official IRCC language pages reference the same compliance JSON. The collector archives all three originals and checks the fields used by each language view. The independent restore verified 1,564 findings. Parsed final-decision dates span June 30, 2016 to November 20, 2026. The published value `2/29/2019` has no normalized date. The publisher supplies no stable finding ID. Keep these register findings separate from LMIA assessments and qualify revisions, standing acquisition and D-08 serving. [Compliance replay](evidence/2026-11-29/temporary-worker-employer-compliance-replay.json)
+
+```sh
+python3 -B scripts/tfwp-employer-compliance.py --output "<archive>/latest.json"
+python3 -B scripts/tfwp-employer-compliance.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### CBSA D-memoranda
+
+The consolidated English and French index pages link the full publisher JSON behind their paginated tables. The November 29 restore verified 398 shared IDs, 360 active and 38 cancelled in each language. Memo D1-2-1 is the document control. Preserve the differing date fields for D2-6-1, D20-1-5 and D23-1-1 and the 17 undated cancellations in each language. Unchanged replay yields zero changes. The controlled comparison reports publisher cancellation status and absence from the index separately. Full linked originals, past editions, a native schedule, and public serving have separate acceptance. [Official index](https://www.cbsa-asfc.gc.ca/publications/dm-md/d1-d23-eng.html) · [Verified catalogue replay](evidence/2026-11-29/cbsa-d-memoranda-replay.json)
+
+```sh
+python3 -B scripts/cbsa-d-memoranda.py --output <archive>/2026-11-29/latest.json
+python3 -B scripts/cbsa-d-memoranda.py --verify-archive <restored-archive>/2026-11-29/latest.json
+python3 -B scripts/cbsa-d-memoranda.py --compare-archive <restored-archive>/2026-11-29/latest.json --prior <older-archive>/latest.json
+```
+
+### Health Canada recalls and safety alerts
+
+Acquire the official catalogue and both language exports. The November 29 local restore verified 34,446 English rows and 34,438 French rows, including archived alerts. A citation can point to the other language. Preserve the publisher's archive flag and treat a missing edition as unobserved until there is evidence of withdrawal. Linked originals, standing qualification and serving remain separate checks. [Official catalogue](https://open.canada.ca/data/dataset/d38de914-c94c-429b-8ab1-8776c31643e3) · [Local restore](evidence/2026-11-29/health-and-fiscal-local-replay.json)
+
+```sh
+python3 -B scripts/health-canada-recalls.py --output <archive>/latest.json
+python3 -B services/publications/run.py --collection health-canada-recalls --verify-archive <archive>/latest.json
+python3 -B scripts/health-canada-recalls.py --compare-archive <archive>/latest.json --prior <older-archive>/latest.json
+```
+
+### Health Canada Notices of Compliance
+
+The weekly November 20 extract and nightly public API have separate cutoffs. Independent restore verified the seven weekly tables and both language APIs, including exact lookup for the lowest and newest stable notice IDs. The nightly inventory contains 38,429 notices and 78,794 product rows per language through November 26. It has 39 more notice IDs and 84 more product keys than the extract. Shared notice dates and status flags agree. Exact bilingual lookups confirm the nightly DIN for the one conflicting product. All nightly update-date fields carry a placeholder. Use dated snapshots to observe changes. The partial French response control preserved the preceding verified archive. Earlier listings, linked PDFs, veterinary backfill, related guidance and pesticide publications, native cadence and D-08 serving require separate evidence. [Notice of Compliance replay](evidence/2026-11-29/health-canada-notices-of-compliance-replay.json)
+
+```sh
+python3 -B scripts/health-canada-notices-of-compliance.py --output "<archive>/latest.json"
+python3 -B scripts/health-canada-notices-of-compliance.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Transportation safety publications
+
+The local collector archives the aviation CKAN package and both language editions of TSB rail report R19W0002 and Gazette registration SOR/2026-141. Government Publications provides the report PDFs from the public archive notice. Replay verifies the original report identifier and recommendation pages and the Gazette's explicit citation to R22-05. Both cited Board assessment pages and both September aviation originals returned HTTP 403. The catalogue's nine months per language represent advertised editions. Keep report, regulation, response and assessment evidence distinct and apply D-08 before qualifying hosted use. [Transportation safety replay](evidence/2026-11-29/transportation-safety-sources-replay.json)
+
+```sh
+python3 -B scripts/transportation-safety-sources.py --output "<archive>/latest.json"
+python3 -B scripts/transportation-safety-sources.py --verify-archive "<restored-archive>/latest.json"
+```
+
+### Finance Canada Fiscal Monitor
+
+The 2026 operator archives each bilingual HTML report from Finance Canada's publication catalogue and all data bundles listed for those issues by the Open Government Portal. The November 29 restore verified eight issues per language and seven bundles. April and May share one published issue. The September HTML includes numbered tables. The catalogue did not list its bundle at this observation. Linked PDFs, other years, departmental publications and the standing run have separate acceptance. [Finance Canada issue index](https://www.canada.ca/en/department-finance/services/publications/fiscal-monitor.html) · [Official data package](https://open.canada.ca/data/en/dataset/f5f4327b-2a09-484a-a518-64ca26405386) · [Local restore](evidence/2026-11-29/health-and-fiscal-local-replay.json)
+
+```sh
+python3 -B scripts/fiscal-monitor.py --output <archive>/latest.json
+python3 -B services/publications/run.py --collection fiscal-monitor --verify-archive <archive>/latest.json
+```
+
+The November 29 outcome replay verified 12 recent explicit HTML reports per language from the pinned November 25 catalogue. The collector accepts the report title variants observed on these official pages. It recovered 20 earlier validation rejections and replayed the restored archive with zero requests. Use the pinned catalogue and exact selection in the receipt. Other titles, PDFs, earlier reports and standing and serving qualification remain open. [Outcome replay](evidence/2026-11-29/consultation-outcomes-recent-replay.json)
+
+### Canada Gazette regulatory lifecycle
+
+The Volume 160 replay covers all 23 regular issues and one separately numbered extra through November 18, 2026. It verified 234 SOR registrations, 61 SI registrations and 27 bilingual proposal links. Preserve both the June 8 extra and the June 17 regular republication of SI/2026-29 under one registration identity. For five proposal links the actual Part I editions resolve discrepant dates or missing wording in Part II. Keep the original text and use the verified Part I date. The PDFs establish October 21 for SOR/2026-204 and preserve the October 7 HTML date as a discrepancy. [Part II replay](evidence/2026-11-29/gazette-regulatory-lifecycle-2026-part-two-replay.json)
+
+The local operator verifies each regular Part II issue against both annual indexes. Where the catalogue and issue HTML disagree, it verifies the issue date and registration roles from the publisher's shared PDF using `pdftotext`. The operator retains the printed commencement clauses and original index URLs. It matches proposals against the official Part I indexes and articles. Run each issue into a separate directory and use one statutory instrument archive per year. [Local replay](evidence/2026-11-29/gazette-regulatory-lifecycle-replay.json)
+
+The 2023–2025 restore verified all 79 regular issues, nine numbered extras and one supplement. Seven regulations retain the original extra or supplement and the later regular-issue reference. The June 2023 erratum changes the registration date for SI/2023-15 from May 12 to May 17. Both dates remain cited. The January 2024 English notice identifies the SOR/2023-240 erratum as French-only. [2023–2025 baseline](evidence/2026-11-29/gazette-regulatory-lifecycle-2023-2025-replay.json)
+
+The Volume 156 restore verifies all 26 regular issues and five extras, 300 SOR and 45 SI registrations per language, and 33 proposal links. Use `--reconcile-proposals` to check a one-sided cited date against both titles, or verify an original proposal linked in the publication wording of both final editions. The follow-up recovered 30 links in 2023–2025 and 13 in 2022. If the refresh loses a previously qualified link, the issue pointer retains its last verified archive. Use the ledger for 43 remaining explicit 2022–2025 references. Qualify standing acquisition and authenticated corrections, withdrawals and serving under D-08. [Volume 156 and proposal replay](evidence/2026-11-29/gazette-regulatory-lifecycle-volume156-and-proposal-replay.json)
+
+```sh
+python3 -B scripts/gazette-regulatory-lifecycle.py --issue 2026-11-18 --output <archive>/2026-11-18/latest.json
+python3 -B scripts/gazette-regulatory-lifecycle.py --issue 2023-01-04 --reconcile-proposals --output <archive>/2023-01-04/latest.json
+python3 -B scripts/gazette-regulatory-lifecycle.py --verify-archive <archive>/2026-11-18/latest.json
+python3 -B scripts/gazette-regulatory-lifecycle.py --verify-year "<archive>/2026-verified-proposals" \
+  --catalogue-issue "<archive>/2026-verified-proposals/2026-10-21/latest.json"
+python3 -B scripts/gazette-regulatory-lifecycle.py --statutory-year 2026 --output "<archive>/2026-statutory-instruments/latest.json"
+python3 -B scripts/gazette-regulatory-lifecycle.py --verify-archive "<archive>/2026-statutory-instruments/latest.json"
+python3 -B scripts/gazette-regulatory-lifecycle.py --verify-year "<restored-archive>/2025" \
+  --catalogue-issue "<restored-archive>/2025/2025-01-01/latest.json"
+python3 -B scripts/gazette-regulatory-lifecycle.py --verify-archive "<restored-statutory-archive>/2025/latest.json"
+```
+
+### Appropriation Acts and Estimates votes
+
+The November 29 local restore verifies 127 appropriation Acts and assent dates in 1998–2026. The registry joins the Justice reference tables to 66 Gazette Part III source PDFs and four bilingual Justice originals for 2026. The official chapters resolve three differences in the French reference table. The Treasury Board index supplies 92 title pairs and 71 scoped bill links. Preserve the pinned Gazette year manifests and referenced objects alongside the registry archive. `pdftotext` is required for the replay. [Acts and votes replay](evidence/2026-11-29/fin03-appropriation-and-estimates-replay.json)
+
+Replay the Treasury Board HTML and CSV archive for the current year and any selected historical fiscal year. The vote replay checks section 2 and the schedules of four 2026 Acts. It keeps the interim and remaining statutory totals and the gross Main schedule amounts in separate fields. Supplementary Estimates (B) has 108 proposed votes per language at the scoped Justice cutoff. Recheck the annual catalogue before assigning an enacted chapter. Qualify historical schedules, standalone standing archival and serving under D-08.
+
+```sh
+python3 -B scripts/treasury-estimates.py --fiscal-year 2025-26 --output <archive>/estimates-2025/latest.json
+python3 -B scripts/federal-appropriation-acts.py --verify-archive <restore>/registry/latest.json \
+  --gazette-root <restore>/gazette --latest-justice-archive <restore>/justice-2026/latest.json
+python3 -B scripts/federal-appropriation-votes.py \
+  --justice-archive <archive>/justice-2026/latest.json \
+  --estimates-archive <archive>/estimates-2026/latest.json \
+  --estimates-archive <archive>/estimates-2025/latest.json \
+  --output <archive>/votes/latest.json
+python3 -B scripts/federal-appropriation-votes.py --verify-archive <restore>/votes/latest.json
+```
+
+### Governor General special warrants
+
+The 2025–26 local archive reconciles the two Privy Council orders and four Gazette notices with the Treasury Board statement in both languages. Each warrant has 129 departmental rows per language. Both versions of Appropriation Act No. 1, section 2(a), explicitly cite the orders. The verifier also replays the original six-source observation. [2025–26 restore receipt](evidence/2026-11-29/fin03-warrant-authority-replay.json)
+
+Run the historical mode into a separate archive. It restores all three report pairs listed in the Government Publications catalogues. The two 2011–12 warrants total $24,535,522,230 and verify 132 and 129 departmental rows per language. S.C. 2011, c. 18, section 2.1 confirms them. The seven 2000–01 and 2005–07 amounts reconcile to the bilingual notices and reports. Separate reads of S.C. 2001, c. 1, section 3 and S.C. 2006, c. 2, sections 2.1 and 2.2 confirm the exact references. Earlier departmental schedules and direct Privy Council order files remain open. [Historical restore receipt](evidence/2026-11-29/fin03-historical-warrants-replay.json)
+
+```sh
+python3 -B scripts/special-warrants.py --output <archive>/latest.json
+python3 -B scripts/special-warrants.py --verify-archive <archive>/latest.json
+python3 -B scripts/special-warrants.py --historical --output <historical-archive>/latest.json
+python3 -B scripts/special-warrants.py --verify-archive <restored-historical-archive>/latest.json
+```
+
+### Bill C-5 amendment records
+
+Use the local operator to reconcile the C-5 TRAN report and Minutes, bilingual House Notice Paper, House Journal and Senate Journal. The House parser attributes an applied vote to the preceding recorded division. The Senate parser follows a pending amendment when debate resumes. The November 29 live House Journal control redirected to a publisher error page, and other retries timed out. The verified local edition rearchives the November 28 official captures and reads all nine originals on replay. Broader bill discovery, fresh acquisition and serving remain separate checks. [Source trace](evidence/2026-11-28/c5-amendment-trace.md) · [Archive replay](evidence/2026-11-29/c5-amendment-archive-replay.json)
+
+```sh
+python3 -B scripts/c5-amendments.py --output <archive>/latest.json
+python3 -B scripts/c5-amendments.py --verify-archive <archive>/latest.json
+```
+
+To rearchive previously acquired originals, use `--source-dir <publisher-captures>` with `--output`. The operator's `CAPTURE_NAMES` lists the expected file names. Each capture is checked against the official sitting, report or amendment relationships during replay.
+
+### Historical LEGISinfo catalogues and bill decisions
+
+Both LEGISinfo selectors list the same 20 sessions, from 35-1 through 45-1. The dated local archive verifies each session’s two HTML listings and two JSON exports. The counts reconcile to 7,161 records per language. Preserve publisher suffixes such as the separate 37-2 bills `C-10A` and `C-10B`. A simulated French export missing one 44-1 record preserved the complete catalogue. The local Worker verified all 20 coverage counts, bilingual exact lookup and revision-pinned pagination. Qualify version originals, stages, chamber messages, native acquisition and reviewed D-08 serving separately. [Catalogue and local serving replay](evidence/2026-11-29/legisinfo-20-session-catalogue-replay.json)
+
+```sh
+python3 -B scripts/parliament-bills.py --session 44-1 --gzip-sources --output <sessions>/44-1/latest.json
+python3 -B scripts/parliament-bills.py --verify-archive <restored-session>/latest.json
+bun scripts/materialize-parliament.ts <local-sqlite> <sessions>/*/latest.json
+CIVICSIGNAL_BILL_HISTORY_SQLITE=<local-sqlite> bun run test test/endpoints.test.ts -t 'serves the bilingual LEGISinfo catalogue'
+```
+
+The 44-1 decision replay used the published bill code in each House XML export and the related-bill link on each Senate vote page. It links 461 House divisions and 111 Senate votes per language to the Journals and LEGISinfo. Forty-six bills have verified decisions in both chambers. For Senate vote `624639`, both related-bill URLs use the 42-1 C-48 ID `8936657`. The matched Journal motion names the 44-1 bill and exact title in both languages, confirming ID `12426046`. The replay preserves both IDs and citations. The initial receipt also identified 23 procedural subjects per language. The [procedural vote archive](#procedural-bill-motions-and-house-roll-calls) supplies the subsequent motion checks. [Decision and publisher-link replay](evidence/2026-11-29/parliament-44-1-bill-decision-links-replay.json)
+
+```sh
+python3 -B scripts/parliament-bill-decision-links.py \
+  --bills <restored-bills>/latest.json --house-votes <restored-house-votes>/latest.json \
+  --house-journals <house-journal-vote-joins>.json --senate-votes <restored-senate-votes>/latest.json \
+  --senate-rolls <restored-indexed-senate-roll-calls>/latest.json \
+  --senate-journals docs/evidence/2026-11-29/senate-44-1-journals-and-roll-calls-replay.json \
+  --senate-journal-archive <restored-senate-journals>/latest.json --output <replayed-links>.json
+```
+
+The 44-1 details replay covers all 46 bills with recorded decisions in both chambers and five additional bills identified by the procedural subjects. The 526 publisher sources confirm 161 version pairs, 554 stage events and 47 inter-chamber activity records. All 11 events labelled as transmissions matched a bilingual Senate Journal order to send or a recorded receipt. For C-11, retain the Commons extract dated March 30 and the Senate Journal receipt dated April 18. The other 361 bill details in 44-1, earlier originals and reviewed hosted serving remain open. [Selected original details and message replay](evidence/2026-11-29/legisinfo-44-1-51-bill-details-replay.json)
+
+```sh
+python3 -B scripts/parliament-bill-details.py --session 44-1 --bill C-11 --gzip-sources --output <details>/c-11/latest.json
+python3 -B scripts/parliament-bill-details.py --verify-archive <restored-details>/c-11/latest.json
+```
+
+### Procedural bill motions and House roll calls
+
+The 44-1 replay verified 22 House and one Senate procedure-related bill motions per language. House detail pages supplied the classified motion text and exact Journal anchor. Each of the eight amendments to a government business order links to its parent order division. Senate Journal issue 177 confirms the C-62 amendment to government motion 152 and its defeated outcome. The 22 House detail pairs verified 7,088 member positions per language against both official rosters and published tallies. Replacing one French detail with the English edition preserved the last verified archive. The isolated local Worker checked authenticated coverage and exact member position lookup. The later [full House replay](#complete-house-roll-calls-for-session-44-1) reproduced these 22 rosters exactly. [Procedural motion and roster replay](evidence/2026-11-29/parliament-44-1-procedural-votes-replay.json)
+
+```sh
+python3 -B scripts/parliament-procedural-votes.py \
+  --bills <restored-bills>/latest.json \
+  --decision-receipt docs/evidence/2026-11-29/parliament-44-1-bill-decision-links-replay.json \
+  --house-votes <restored-house-votes>/latest.json --house-matches <house-journal-vote-joins>.json \
+  --senate-receipt docs/evidence/2026-11-29/senate-44-1-journals-and-roll-calls-replay.json \
+  --senate-journals <restored-senate-journals>/latest.json --verify-archive <restored-procedural>/latest.json
+```
+
+Use `--captures <root>` and `--output <new-procedural>/latest.json` to rebuild from the official compressed House detail pages recorded in the acquisition report. Run the `serves the scoped bilingual 44-1 procedural roll calls` Worker test with `CIVICSIGNAL_PROCEDURAL_ROLL_CALLS_SQLITE` pointing to the SQLite preview named in the receipt.
+
+### House historical Journals and recorded divisions
+
+The detached 44-1 restore verified the House calendar and all 816 Journal editions, with 408 per language, including 17 lettered issues. Both official XML exports and both session-filtered HTML listings agree on 928 divisions per language. The comparison verified every vote number, exact Journal citation, yea count and nay count. Both XML exports give after-midnight timestamps on June 22 for votes 407 and 408, and the Journals identify June 21 as the date sitting 218 began. Preserve both dates. A simulated missing French edition preserved the last complete archive. [House acquisition, reconciliation and recovery receipt](evidence/2026-11-29/house-44-1-journals-and-divisions-replay.json)
+
+```sh
+python3 -B scripts/parliament-votes.py --session 44-1 --output <votes>/latest.json
+python3 -B scripts/parliament-house-journals.py --session 44-1 --gzip-sources --output <journals>/latest.json
+python3 -B scripts/parliament-votes.py --verify-archive <restored-votes>/latest.json
+python3 -B scripts/parliament-house-journals.py --verify-archive <restored-journals>/latest.json \
+  --compare-votes <restored-votes>/latest.json
+bun scripts/materialize-parliament.ts <local-sqlite> <restored-journals>/latest.json <restored-votes>/latest.json
+CIVICSIGNAL_HOUSE_HISTORY_SQLITE=<local-sqlite> bun run test test/endpoints.test.ts -t 'serves the archived 44-1 House divisions'
+```
+
+Repeating the local build retained both catalogue revisions. The local Worker verifies coverage, exact vote lookup, scoped Journal passages and revision-pinned pagination in both languages. Earlier sessions and reviewed historical hosting remain open.
+
+### Complete House roll calls for session 44-1
+
+The November 29 detached restore verified all 1,856 House detail pages against the pinned 928-division catalogue. Each language contains 296,291 named positions across 348 distinct members. Every pair reconciled official member IDs, positions and published tallies. Replacing the French division 1 page with the English edition preserved the complete publication. The confirmed local 44-1 SQLite preview serves all seven parliamentary collections with authenticated coverage, exact member lookup and revision-pinned pagination. Rebuilding the House roll-call index preserved its revision. Earlier sessions and the reviewed historical Cloudflare scope remain open. [Full acquisition, replay and Worker receipt](evidence/2026-11-29/house-44-1-full-roll-calls-replay.json)
+
+```sh
+python3 -B scripts/parliament-roll-calls.py --votes <votes>/latest.json \
+  --captures <publisher-captures> --output <roll-calls>/latest.json
+python3 -B scripts/parliament-roll-calls.py --votes <restored-votes>/latest.json \
+  --verify-archive <restored-roll-calls>/latest.json
+CIVICSIGNAL_PARLIAMENT_44_1_SQLITE=<local-sqlite> bun run test test/endpoints.test.ts \
+  -t 'serves all seven archived parliamentary collections for session 44-1'
+```
+
+The capture root uses `en/<division>.html.gz` and `fr/<division>.html.gz`. Use the exact edition URLs in the acquisition report. The manifest binds the parent vote catalogue by SHA-256 and records all compressed source objects. The SQLite path and source closure are in the dated receipt.
+
+### Historical session 43-2
+
+The detached restore verified 131 House Journals, 185 House divisions, 56 Senate Journals and 36 Senate standing votes per language. All 442 bilingual detail pages reconcile to the official tallies, with 59,813 House member positions and 2,680 Senate positions per language. House division 102 occurred at 01:52 on April 29, 2021, during sitting 90, which the Journals date April 28. Preserve both dates. The June 29 control matches all three Senate votes in both languages. A wrong-language Senate detail preserved the last complete archive. [Session 43-2 replay](evidence/2026-11-29/parliament-43-2-journals-and-roll-calls-replay.json)
+
+```sh
+python3 -B scripts/parliament-house-journals.py --session 43-2 --gzip-sources --output <archive>/house-journals/latest.json
+python3 -B scripts/parliament-senate-votes.py --verify-archive <restored-senate-votes>/latest.json
+python3 -B scripts/reconcile-parliament-senate-journals.py --journals <restored-senate-journals>/latest.json \
+  --votes <restored-senate-votes>/latest.json --cutoff 2021-06-29 --positive-control 2021-06-29 --emit-citations
+CIVICSIGNAL_PARLIAMENT_43_2_SQLITE=<local-sqlite> bun run test test/endpoints.test.ts \
+  -t 'serves all seven archived parliamentary collections for session 43-2'
+```
+
+The authenticated local preview checked coverage for all seven collections. The reproduced structural links cover 108 House and 24 Senate decisions per language, including eight bills with decisions in both chambers. House division 177 follows Government Business No. 9 on C-12 and retains its original motion and Journal citation. The eight selected bill-detail restores verified 29 publication pairs, 89 stage events and three C-7 transmissions. The Senate Journals record the House's March 11 message on March 15 and the adopted March 17 reply on vote `555864`. The receipt records archive paths and publisher citations for each check. The other 193 bill details in 43-2, earlier chamber sessions and reviewed historical hosting remain open. [Session 43-2 replay](evidence/2026-11-29/parliament-43-2-journals-and-roll-calls-replay.json)
+
+### Historical session 43-1
+
+Detached restores verified 249 source objects, including 60 House Journals, 26 House divisions, 29 Senate Journals and five Senate votes per language. The roster totals are 6,252 House positions and 297 Senate positions per language. Each division matched a unique Journal citation. The archived XML links four House divisions to two bills. The authenticated local Worker checked all seven collections, including the 86-bill catalogue. Replaying the materialization changed none of them. A French roll-call refresh given the English source preserved the last verified manifest. [Session 43-1 replay](evidence/2026-11-29/parliament-43-1-journals-and-roll-calls-replay.json)
+
+Use the same operators as for 43-2 with `43-1` and the archive paths in the receipt. For the Senate tally check use `--cutoff 2020-07-27 --positive-control 2020-06-18`. Set `CIVICSIGNAL_PARLIAMENT_43_1_SQLITE` to the verified local database for the seven-collection Worker test. Verify native acquisition and authenticated hosted serving within the reviewed historical scope separately.
+
+### Earlier parliamentary publication inventories
+
+The 42-1 through 35-1 replay covers 16 official House calendars and 15 bilingual Senate Journal indexes. Nine House XML exports match their respective HTML listings and bilingual division identities. Both modern House listings return 404 from 37-3 through 35-1, with matching empty XML exports. The modern Senate vote indexes list 197 votes per language in 42-1 and have no published rows for the preceding 15 sessions. Both 35-1 Senate Journal calendars explicitly report unavailable documents. Retain these as source-specific gaps and check alternate official holdings before inferring historical coverage. [Earlier inventory replay](evidence/2026-11-29/parliament-earlier-publication-inventories.json)
+
+The archived Senate issue dates include the 1990s. Both English 38-1 routes for issue 4 resolve to the October 7 edition, which matches the one French edition on October 7. The October 8 French route returns an empty document shell. Keep the October 7 citation and preserve the alternate captures in the receipt. Use the detached vote archives to advance original acquisition and derive votes from official Journals where the modern catalogue is empty.
+
+The Library of Parliament archive lists two bilingual 35-1 Senate Journal volumes with 1,600 scans. Four official scan samples replayed. The 35-1 House sitting 69 originals confirm a legacy proceedings layout that needs its own parsing check. [Legacy Journal source controls](evidence/2026-11-29/parliament-legacy-journal-source-controls.json)
+
+The 41-2 Senate restore verified 162 Journals and 87 named Journal roll calls per language, with 6,065 positions in each language. Seven HTML pages have stale document titles. The proceedings headings and original PDFs verify the correct issue and date. The French HTML omits one vote each from issues 148 and 153. The original bilingual PDF pages verify their full named positions and retain exact page citations. The dated receipt records the offline verifier and authenticated Worker commands. [41-2 Senate replay](evidence/2026-11-29/senate-41-2-journals-and-derived-roll-calls-replay.json)
+
+### Historical session 42-1
+
+The detached replay verified 1,379 House and 197 Senate named roll calls per language. The Senate names and tallies reconcile to all 308 indexed Journals. The House identified all 1,379 votes in the 460 Journals. Five aggregate tallies differ between official sources. Journal names and printed totals recovered eight House rosters. The latest authenticated local preview returns a citation to sitting 317 and 306 named positions for division 871. Its modern detail page reports a tie and has no named roster. Keep the two source observations in the ledger. [42-1 archive and Worker checks](evidence/2026-11-29/parliament-42-1-journals-and-roll-calls-replay.json)
+
+```sh
+python3 -B scripts/parliament-roll-calls.py --votes <restored-votes>/latest.json \
+  --house-journals <restored-journals>/latest.json --verify-archive <restored-roll-calls>/latest.json
+CIVICSIGNAL_PARLIAMENT_42_1_SQLITE=<local-sqlite> bun run test test/endpoints.test.ts \
+  -t 'serves all seven archived parliamentary collections for session 42-1'
+```
+
+Keep the verified Journal archive with the roster archive for replay. The roster manifest binds the Journal manifest hash and lists the eight recovered divisions. Keep the printed member names, leaving profile IDs unset until they can be verified. A wrong-language detail refresh preserved the last verified manifest. Materializing all seven collections again produced no changes.
+
+Detached source replays verified structural bill links for 559 House and 171 Senate divisions per language. Forty-one bills have recorded decisions in both chambers. The replay joins the original XML bill codes, Senate detail links and Journal citations. The House tally discrepancies remain recorded separately. [Decision link replay](evidence/2026-11-29/parliament-42-1-journals-and-roll-calls-replay.json)
+
+### Historical session 41-2
+
+The House restore verifies 240 Journals, 467 vote catalogue records and 467 named roll calls with 123,356 member positions per language. All 467 division links match the Journals. The House Journals print 175 and 274 yeas for divisions 2 and 325. The vote catalogue and named rosters give 171 and 273. The combined authenticated preview also includes the 162 Senate Journals and 87 Journal-derived roll calls per language. [41-2 House replay](evidence/2026-11-29/house-41-2-journals-and-roll-calls-replay.json) · [41-2 Senate replay](evidence/2026-11-29/senate-41-2-journals-and-derived-roll-calls-replay.json)
+
+```sh
+python3 -B scripts/parliament-house-journals.py --verify-archive <restored-journals>/latest.json \
+  --compare-votes <restored-votes>/latest.json --report-tally-differences
+CIVICSIGNAL_SENATE_41_2_SQLITE=<local-sqlite> bun run test test/endpoints.test.ts \
+  -t 'serves the restored 41-2 House and Senate collections'
+```
+
+### Senate historical Journals and roll calls
+
+The Senate 44-1 archive contains 250 Journals and 130 indexed standing votes in each language. All indexed tallies match one Journal block on the same date. The member pages replay 260 indexed editions. The Journals add the November 6, 2024 roll call `j236-1`, with 22 yeas, 37 nays and four abstentions. Both Journal editions verify the positions of all 63 named members. The supplemented archive contains 131 roll calls per language. The collector skips the live latest-issue link in the older calendar’s navigation and still validates each listed issue against its session. [44-1 Senate replay](evidence/2026-11-29/senate-44-1-journals-and-roll-calls-replay.json)
+
+```sh
+python3 -B scripts/parliament-senate-journals.py --session 44-1 --gzip-sources --output <archive>/journals/latest.json
+python3 -B scripts/parliament-senate-journals.py --verify-archive <restored-journals>/latest.json
+python3 -B scripts/parliament-senate-votes.py --session 44-1 --output <archive>/votes/latest.json
+python3 -B scripts/parliament-roll-calls.py --votes <archive>/votes/latest.json --output <archive>/roll-calls/latest.json
+python3 -B scripts/parliament-journal-roll-calls.py --journals <archive>/journals/latest.json \
+  --votes <archive>/votes/latest.json --roll-calls <archive>/roll-calls/latest.json \
+  --control-date 2024-12-17 --output <archive>/roll-calls/supplemented.json
+```
+
+### Senate written-question tablings
+
+The existing sessional-paper operator can replay numbered written-question responses from a retained Senate Journals inventory. It keeps separate sessional-paper IDs when the Senate files multiple responses to one question. The November 29 replay reproduced 63 bilingual tablings for 53 questions after rechecking 105 Journal editions per language. The source entries in this window cite their sessional papers and contain no links to the answer originals. Check the original Order Paper notices, reply documents and attachments separately. [Tabling replay](evidence/2026-11-29/senate-written-question-tablings.json)
+
+```sh
+python3 -B scripts/parliament-sessional-papers.py --senate-responses \
+  --senate-journals <archive>/senate-journals.json --session 45-1 \
+  --output <archive>/senate-written-question-responses.json
+```
+
+### Canada Treaty Information register
+
+Load the public result page and submit its Show More Treaties form in the same session. Compare distinct detail IDs and the reported count. The latest English and French forms both returned HTTP 500. The earlier French control reached 100 once. The local replay verifies the first 50 details per language and all 20 historical index PDFs from the two official catalogues. The 1991 Government Publications catalogue links a 50-page PDF. Its route can return an archive notice. The refresh rejects the notice and preserves the restored original. The bounded detail archive contains metadata and published reference fields. Qualify true register pagination, treaty texts, reservations and standing operation separately. Use `pdfinfo` to verify historical PDF structure. [Replay and route evidence](evidence/2026-11-29/canada-treaty-register-replay.json)
+
+```sh
+python3 -B scripts/canada-treaty-register.py --output "<archive>/latest.json"
+python3 -B scripts/canada-treaty-register.py --verify-archive "<restored-archive>/latest.json"
+```
+
+## Policy-file source verification
+
+- **Senate business status.** Run `python3 -B scripts/parliament-business-status.py --chamber senate --output <archive>/latest.json`. In an independent restored workspace run `python3 -B services/publications/run.py --collection parliament-business-status --verify-archive <restored-archive>/latest.json`. Private staging version 22 acquired and independently replayed 103 current bill IDs in each language, including S-1001. The collector also replays the earlier 102-ID archive. Preserve the version 2 reader for a container backout. Verify the native 14:30 UTC workflow and keep its receipt. [Current repair and historical restore](evidence/2026-11-29/senate-progress-history-replay.json)
+- **Historical Senate status.** Run `python3 -B scripts/senate-progress-history.py --output <archive>/latest.json`, then `python3 -B scripts/senate-progress-history.py --verify-archive <restored-archive>/latest.json`. The November 29 restore verified 19 Senate editions and 1,756 bill rows per language, two publisher absence notices for 35-1, and 20 LEGISinfo inventories. Compare stage dates in UTC and retain the original LEGISinfo timestamp and the printed Senate cell. The bilingual enacted statutes and Journals resolve four current cases. Use the per-session comparisons to qualify remaining historical stage claims. [Historical replay and controls](evidence/2026-11-29/senate-progress-history-replay.json)
+- **Consultation outcomes.** Run `python3 -B scripts/consultation-outcomes.py --catalogue <catalogue.sqlite> --observed-at <catalogue-observation> --consultation-id tbs-sct_C-011124 --store <archive>/outcomes.sqlite --objects <archive>/objects --archive-root <archive>`. Replay verified two saved HTML editions with zero requests and cited the 29 organizations named in each edition and the report's account of how it used the input. The earlier requests timed out. The shared crawler identifier recovered both official HTML originals on November 29 UTC. Replay made zero requests. The earlier catalogue PDF links returned an archive notice. [Bilingual recovery](evidence/2026-11-29/pipeline-first-pass-opening.json) The separate `consultation-submissions` Cloudflare archive verified the corresponding Treasury Board CKAN package and all 68 listed files. A fresh hosted route for the outcome report remains open. [English outcome](https://www.canada.ca/en/government/system/laws/developing-improving-federal-regulations/regulatory-evaluation-results/what-we-heard-report-consultation-on-the-annual-regulatory-modernization-bill.html) · [Hosted submission archive](evidence/2026-11-28/additional-public-source-intakes-cloudflare.json)
+- **Funding decisions.** Run `python3 -B scripts/funding-decision-trace.py --funding-inventory data/corpus/funding/nserc.json --record-id nserc-applied-research-and-development-grants --grant-root data/corpus/federal-bulk`. Pass `--cci-results-report <saved-official-html>` to verify the historical report against its pinned hash. The English trace linked the retained program terms to NSERC's reported $24.1 million in 2020–21 program investment. The retained award data has no shared program identifier for this program. The replay reports individual awards only when it can establish a publisher-scoped program identifier and agency match. [NSERC historical results](https://nserc-crsng.canada.ca/en/book/export/html/2127)
+- **ARTI roster and awards.** Run `python3 -B scripts/nserc-review-committees.py --output <archive>/latest.json` and `python3 -B scripts/nserc-arti-award-trace.py --output <archive>/latest.json` in separate workspaces. Replace `--output` with `--verify-archive` to replay each archive. Local verification used six official originals for the rosters and guidance and eleven for the award trace. The verified 2023 competition query contains 54 public award IDs totaling $9,391,591. The separate 2024 competition query listed 31 awards. [ARTI program guide](https://nserc-crsng.canada.ca/en/funding-opportunity/applied-research-tools-and-instruments-grants) · [NSERC awards catalogue](https://nserc-crsng.canada.ca/en/awards-database)
+- **CCI reviewer rosters and policies.** Run `python3 -B scripts/nserc-cci-review-rosters.py --output <archive>/latest.json`, then use `--verify-archive <restored-archive>/latest.json` from a separate copy. The November 29 restore verifies reciprocal language links, declared competition years, six rosters, 108 person-role records per language and the current membership, conflict-of-interest and appeals policies. Preserve the separate Technology Access Centres stages and the blank Social Innovation Fund affiliation. [Roster and policy evidence](evidence/2026-11-29/nserc-cci-competition-coverage-replay.json)
+- **Complete published ARTI award IDs.** Run `python3 -B scripts/nserc-arti-awards-inventory.py --output <archive>/latest.json` and independently replay with `--verify-archive <restored-archive>/latest.json`. The unbounded search advertises a ten-page limit. The fiscal filters reconcile all 410 IDs with both official CSVs. An extra page advertised for fiscal 2024–25 returns no results after the 25th verified row. Both detail pages for award 821172 supply competition year 2024 and fiscal year 2025–26. Keep the reported 31 search hits separate from the 32 detail-reconciled awards for the 2024 competition. Qualify the broader scope under D-08. [Award reconciliation and controls](evidence/2026-11-29/nserc-cci-competition-coverage-replay.json)
+- **CIHR fiscal investment workbooks.** Run `python3 -B scripts/cihr-investment-workbooks.py --output <archive>/latest.json`. Use `--verify-archive <restored-archive>/latest.json --funding-reference 203680_1` on a separate copy to verify the archive and return the exact worksheet rows for that reference. The November 29 restore verified the catalogue, bilingual dictionary and 27 workbooks. The current Q2 workbook runs through September 30, 2026 and leaves all 7,136 fiscal-year payment cells blank. Preserve the publisher's separate investment and decision dates and keep the quarter and worksheet citation with each row. [Workbook and decision checks](evidence/2026-11-29/agency-award-source-replay.json)
+- **SSHRC Connection Grants recipients.** Run `python3 -B scripts/sshrc-connection-awards.py --output <archive>/latest.json`, then `--verify-archive <restored-archive>/latest.json` on a separate copy. The November 29 restore verified all 34 linked editions in each language. The August 2017 French index points to a not-found page. The publisher's shared French 2017 edition supplies the exact August fragment and all 46 rows. The receipt pins the unequal November 2017 and November 2023 counts, the blank French title and four irregular funding strings. Verify D-08 scope, native acquisition and authenticated serving before adding either agency collection to hosted coverage. [Edition replay and failure controls](evidence/2026-11-29/agency-award-source-replay.json)
 
 ## Cloudflare Library of Parliament summary archive
 
@@ -462,6 +1278,18 @@ python3 -B services/committee-replay/run.py carry-forward \
   --retained "$FROZEN_ACQUISITION" --receipt "$RETAINED_RECEIPT" \
   --originals "$ORIGINALS_ROOT" --base "$LATER_SHADOW_PREVIEW" --output "$NEW_SHADOW_SQLITE"
 ```
+
+## Federal briefing package originals
+
+The November 29 detached replay verified all 27 catalogue pages, which declared 1,298 packages and 5,257 resources. The scoped original restores verified 129 portal resources in each declared language. All 245 listings across the four ESDC and CRA committee indexes verified, with 123 English and 122 French. A separate restore verified 16 transition PDFs from exact portal package and resource IDs. The receipt records the official evidence for corrected links and 40 HTML originals with explicit redaction markers. Both CRA 2024 transition landing URLs and four child routes returned HTTP 404. A simulated HTTP 503 preserved the last verified archive. [Catalogue, issuer and PDF replay](evidence/2026-11-29/gov12-briefing-package-originals-replay.json)
+
+```sh
+python3 -B scripts/federal-disclosures.py --root <portal-archive>
+python3 -B scripts/federal-briefing-packages.py --disclosure-root <portal-archive> --output <issuer-archive>/latest.json
+python3 -B scripts/federal-briefing-packages.py --disclosure-root <restored-portal> --verify-archive <restored-issuer>/latest.json
+```
+
+For a detached replay of the PDF selection, repeat `--package <exact-portal-package-id>` for the eight IDs in the receipt. Use the [institution coverage procedure](#institution-coverage-report) for the December 5 standing metadata receipt `institution-coverage-1796486400000`. The original-body checks are local. Additional publishers, nested attachments, Question Period packages, native originals acquisition and D-08 serving need their own evidence.
 
 ## Weekly local refresh
 

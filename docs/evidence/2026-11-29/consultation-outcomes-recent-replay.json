@@ -1,0 +1,278 @@
+{
+  "pipeline": "REG-05",
+  "selectedScope": "Report-flagged closed 2025–2026 consultations selected by explicit outcome HTML labels in the November 25 catalogue. The cohort is separate from the prior Treasury Board control.",
+  "sourceObservedAt": "2026-11-25T11:15:04.749Z",
+  "catalogueRevision": "f2ce0ab9cb278e6f284866fcd82b54d0be85df773683396697242a28ec25b182",
+  "independentReplayAt": "2026-11-29T01:57:46.933705+00:00",
+  "localArchiveRoot": "data/corpus/consultations/outcomes-2025-2026",
+  "selectedIds": [
+    "cfia-acia_C-000200",
+    "ec_C-0033771",
+    "hc-sc_C-0001005",
+    "hc-sc_C-0001116",
+    "hc-sc_C-0001144",
+    "ic_C-0271",
+    "statcan_STC0000079",
+    "tc_1020",
+    "tc_1023",
+    "tc_1143",
+    "tc_1187",
+    "tc_1200"
+  ],
+  "selectedOutcomeReports": 24,
+  "pinnedCatalogueSha256": "66a470d3d97414c4cefb8e17e52b1b4d0c776b0ade9da192947614b5693e38e6",
+  "firstAttemptRejectedAsTitleVariant": 20,
+  "passedByLanguage": {
+    "en": 12,
+    "fr": 12
+  },
+  "replayNetworkRequests": 0,
+  "rows": [
+    {
+      "consultation_id": "cfia-acia_C-000200",
+      "language": "en",
+      "source_url": "https://inspection.canada.ca/en/about-cfia/transparency/consultations-and-engagement/completed/milk-ingredients/what-we-heard",
+      "final_url": "https://inspection.canada.ca/en/about-cfia/transparency/consultations-and-engagement/milk-ingredients/what-we-heard",
+      "media_type": "text/html",
+      "body_sha256": "95b8faeae6b67347cbb515d9e24fabd02b55db36aece7cca590e09a22ea5a674",
+      "body_bytes": 28385,
+      "object_path": "objects/95/95b8faeae6b67347cbb515d9e24fabd02b55db36aece7cca590e09a22ea5a674.html.gz"
+    },
+    {
+      "consultation_id": "cfia-acia_C-000200",
+      "language": "fr",
+      "source_url": "https://inspection.canada.ca/fr/propos-lacia/transparence/consultations-participation/terminees/ingredients-laitiers/ce-que-nous-avons-entendu",
+      "final_url": "https://inspection.canada.ca/fr/propos-lacia/transparence/consultations-participation/ingredients-laitiers/ce-que-nous-avons-entendu",
+      "media_type": "text/html",
+      "body_sha256": "b4878ddadd4e2673e17b2b3a2d497a66aa021cc99bdd62834787f9263c86ee92",
+      "body_bytes": 30425,
+      "object_path": "objects/b4/b4878ddadd4e2673e17b2b3a2d497a66aa021cc99bdd62834787f9263c86ee92.html.gz"
+    },
+    {
+      "consultation_id": "ec_C-0033771",
+      "language": "en",
+      "source_url": "https://canada.ca/en/environment-climate-change/services/climate-change/federal-sustainable-development-strategy/what-we-heard-report-2026-2029.html",
+      "final_url": "https://www.canada.ca/en/environment-climate-change/services/climate-change/federal-sustainable-development-strategy/what-we-heard-report-2026-2029.html",
+      "media_type": "text/html",
+      "body_sha256": "4271e2d0000ac3d45e958ec639630cb237ad8937bb0b76e0cfeb4bb1516e3204",
+      "body_bytes": 43356,
+      "object_path": "objects/42/4271e2d0000ac3d45e958ec639630cb237ad8937bb0b76e0cfeb4bb1516e3204.html.gz"
+    },
+    {
+      "consultation_id": "ec_C-0033771",
+      "language": "fr",
+      "source_url": "https://canada.ca/fr/environnement-changement-climatique/services/changements-climatiques/strategie-federale-developpement-durable/rapport-nous-avous-entendu-2026-2029.html",
+      "final_url": "https://www.canada.ca/fr/environnement-changement-climatique/services/changements-climatiques/strategie-federale-developpement-durable/rapport-nous-avous-entendu-2026-2029.html",
+      "media_type": "text/html",
+      "body_sha256": "20f724f3b4dfb705dfc42f33c45dabf5b77586a5a7c2c95a8e5d7d30f6c6a7f7",
+      "body_bytes": 47851,
+      "object_path": "objects/20/20f724f3b4dfb705dfc42f33c45dabf5b77586a5a7c2c95a8e5d7d30f6c6a7f7.html.gz"
+    },
+    {
+      "consultation_id": "hc-sc_C-0001005",
+      "language": "en",
+      "source_url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/drug-shortages/what-we-heard-report.html",
+      "final_url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/drug-shortages/what-we-heard-report.html",
+      "media_type": "text/html",
+      "body_sha256": "e690a1396e36d5e8ae7d64e6209d695446aba35f0c6db984a4dadceaee232e60",
+      "body_bytes": 54986,
+      "object_path": "objects/e6/e690a1396e36d5e8ae7d64e6209d695446aba35f0c6db984a4dadceaee232e60.html.gz"
+    },
+    {
+      "consultation_id": "hc-sc_C-0001005",
+      "language": "fr",
+      "source_url": "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/medicaments/penuries-medicaments/ce-que-nous-avons-entendu.html",
+      "final_url": "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/medicaments/penuries-medicaments/ce-que-nous-avons-entendu.html",
+      "media_type": "text/html",
+      "body_sha256": "02af0b6bae72d47aaebe5fd5ae11e57fee86c313dd4c7f31fbab24b21de532b2",
+      "body_bytes": 65362,
+      "object_path": "objects/02/02af0b6bae72d47aaebe5fd5ae11e57fee86c313dd4c7f31fbab24b21de532b2.html.gz"
+    },
+    {
+      "consultation_id": "hc-sc_C-0001116",
+      "language": "en",
+      "source_url": "https://www.canada.ca/en/health-canada/programs/consultation-modernizing-framework-clinical-trials/what-we-heard.html",
+      "final_url": "https://www.canada.ca/en/health-canada/programs/consultation-modernizing-framework-clinical-trials/what-we-heard.html",
+      "media_type": "text/html",
+      "body_sha256": "401df70880b642641fbf288e98325a3127d62b735924323b5ccebb0bcde1e682",
+      "body_bytes": 29456,
+      "object_path": "objects/40/401df70880b642641fbf288e98325a3127d62b735924323b5ccebb0bcde1e682.html.gz"
+    },
+    {
+      "consultation_id": "hc-sc_C-0001116",
+      "language": "fr",
+      "source_url": "https://www.canada.ca/fr/sante-canada/programmes/consultation-modernisation-cadre-essais-cliniques/ce-que-nous-avons-entendu.html",
+      "final_url": "https://www.canada.ca/fr/sante-canada/programmes/consultation-modernisation-cadre-essais-cliniques/ce-que-nous-avons-entendu.html",
+      "media_type": "text/html",
+      "body_sha256": "6d976f5aaf778bf608ca79abddd0a9eef3acf3d83b849f8da58d30bc556d1ba7",
+      "body_bytes": 32381,
+      "object_path": "objects/6d/6d976f5aaf778bf608ca79abddd0a9eef3acf3d83b849f8da58d30bc556d1ba7.html.gz"
+    },
+    {
+      "consultation_id": "hc-sc_C-0001144",
+      "language": "en",
+      "source_url": "https://www.canada.ca/en/services/health/publications/healthy-living/what-we-heard-national-conversation-men-boys-health-wellbeing.html",
+      "final_url": "https://www.canada.ca/en/services/health/publications/healthy-living/what-we-heard-national-conversation-men-boys-health-wellbeing.html",
+      "media_type": "text/html",
+      "body_sha256": "eaed9d2eb2d07d0ddcbfc8ae1cba1371e6e63db014988cbc74abc974b3cd4c95",
+      "body_bytes": 123112,
+      "object_path": "objects/ea/eaed9d2eb2d07d0ddcbfc8ae1cba1371e6e63db014988cbc74abc974b3cd4c95.html.gz"
+    },
+    {
+      "consultation_id": "hc-sc_C-0001144",
+      "language": "fr",
+      "source_url": "https://www.canada.ca/fr/services/sante/publications/vie-saine/ce-que-nous-avons-entendu-conversation-nationale-sante-bien-etre-hommes-garcons.html",
+      "final_url": "https://www.canada.ca/fr/services/sante/publications/vie-saine/ce-que-nous-avons-entendu-conversation-nationale-sante-bien-etre-hommes-garcons.html",
+      "media_type": "text/html",
+      "body_sha256": "c9cbf365c8029b67b6337760809ed10100763d5f5094548d7688886ecddf5bc1",
+      "body_bytes": 148258,
+      "object_path": "objects/c9/c9cbf365c8029b67b6337760809ed10100763d5f5094548d7688886ecddf5bc1.html.gz"
+    },
+    {
+      "consultation_id": "ic_C-0271",
+      "language": "en",
+      "source_url": "https://ised-isde.canada.ca/site/measurement-canada/en/consultations/proposed-revisions-type-approval-specifications-and-test-procedures-electric-vehicle-supply/what-we-heard-report",
+      "final_url": "https://ised-isde.canada.ca/site/measurement-canada/en/consultations/proposed-revisions-type-approval-specifications-and-test-procedures-electric-vehicle-supply/what-we-heard-report",
+      "media_type": "text/html",
+      "body_sha256": "dd384c279a00ab18b02723fd2e61de9e51248b740fa0c95e8da27f7c16c9fe02",
+      "body_bytes": 26520,
+      "object_path": "objects/dd/dd384c279a00ab18b02723fd2e61de9e51248b740fa0c95e8da27f7c16c9fe02.html.gz"
+    },
+    {
+      "consultation_id": "ic_C-0271",
+      "language": "fr",
+      "source_url": "https://ised-isde.canada.ca/site/mesures-canada/fr/consultations/consultation-revisions-proposees-norme-aux-procedures-dessai-relatives-lapprobation-type-bornes/rapport-nous-avons-entendu",
+      "final_url": "https://ised-isde.canada.ca/site/mesures-canada/fr/consultations/consultation-revisions-proposees-norme-aux-procedures-dessai-relatives-lapprobation-type-bornes/rapport-nous-avons-entendu",
+      "media_type": "text/html",
+      "body_sha256": "6b756b65a23ebadb7b032baf3bf99c33c94bf5c302666a7d3d07777f7ab15314",
+      "body_bytes": 28139,
+      "object_path": "objects/6b/6b756b65a23ebadb7b032baf3bf99c33c94bf5c302666a7d3d07777f7ab15314.html.gz"
+    },
+    {
+      "consultation_id": "statcan_STC0000079",
+      "language": "en",
+      "source_url": "https://www.statcan.gc.ca/en/consultation/2025/rbo/what-we-heard",
+      "final_url": "https://www.statcan.gc.ca/en/consultation/2025/rbo/what-we-heard",
+      "media_type": "text/html",
+      "body_sha256": "20fd1bfb180bb12a083711b0f2d45fbbc389bb6b9dbf66cf247ec366051ac240",
+      "body_bytes": 27139,
+      "object_path": "objects/20/20fd1bfb180bb12a083711b0f2d45fbbc389bb6b9dbf66cf247ec366051ac240.html.gz"
+    },
+    {
+      "consultation_id": "statcan_STC0000079",
+      "language": "fr",
+      "source_url": "https://www.statcan.gc.ca/fr/consultation/2025/obr/ce-que-nous-avons-entendu",
+      "final_url": "https://www.statcan.gc.ca/fr/consultation/2025/obr/ce-que-nous-avons-entendu",
+      "media_type": "text/html",
+      "body_sha256": "5e133c61756f853beced94479f75a48f6cc44c64fd8285e2b28b7ee324c82423",
+      "body_bytes": 30106,
+      "object_path": "objects/5e/5e133c61756f853beced94479f75a48f6cc44c64fd8285e2b28b7ee324c82423.html.gz"
+    },
+    {
+      "consultation_id": "tc_1020",
+      "language": "en",
+      "source_url": "https://tc.canada.ca/en/corporate-services/consultations/let-s-talk-transportation-domestic-vessel-oversight-review/what-we-heard-report-public-consultation-domestic-vessel-oversight-review",
+      "final_url": "https://tc.canada.ca/en/corporate-services/consultations/let-s-talk-transportation-domestic-vessel-oversight-review/what-we-heard-report-public-consultation-domestic-vessel-oversight-review",
+      "media_type": "text/html",
+      "body_sha256": "76514c7952c7e2a3bdedf90461081ed12399d6aa83a0eaf9380693f018671f35",
+      "body_bytes": 45939,
+      "object_path": "objects/76/76514c7952c7e2a3bdedf90461081ed12399d6aa83a0eaf9380693f018671f35.html.gz"
+    },
+    {
+      "consultation_id": "tc_1020",
+      "language": "fr",
+      "source_url": "https://tc.canada.ca/fr/services-generaux/consultations/parlons-transport-examen-surveillance-batiments-canadiens/ce-que-nous-avons-entendu-consultation-publique-examen-surveillance-batiments-canadiens",
+      "final_url": "https://tc.canada.ca/fr/services-generaux/consultations/parlons-transport-examen-surveillance-batiments-canadiens/ce-que-nous-avons-entendu-consultation-publique-examen-surveillance-batiments-canadiens",
+      "media_type": "text/html",
+      "body_sha256": "db08f3cc04a2e4d304906b93188ffc93069c1dc52b48079657e08a55f531e7b2",
+      "body_bytes": 50369,
+      "object_path": "objects/db/db08f3cc04a2e4d304906b93188ffc93069c1dc52b48079657e08a55f531e7b2.html.gz"
+    },
+    {
+      "consultation_id": "tc_1023",
+      "language": "en",
+      "source_url": "https://tc.canada.ca/en/corporate-services/consultations/what-we-heard-potential-regulations-increase-access-marine-emergency-services-improve-response-pollution-incidents",
+      "final_url": "https://tc.canada.ca/en/corporate-services/consultations/what-we-heard-potential-regulations-increase-access-marine-emergency-services-improve-response-pollution-incidents",
+      "media_type": "text/html",
+      "body_sha256": "94cbb76eee379d59ee6d2972917ae7319f178e4f4877f8d5f16e67ccf01c1ddf",
+      "body_bytes": 61733,
+      "object_path": "objects/94/94cbb76eee379d59ee6d2972917ae7319f178e4f4877f8d5f16e67ccf01c1ddf.html.gz"
+    },
+    {
+      "consultation_id": "tc_1023",
+      "language": "fr",
+      "source_url": "https://tc.canada.ca/fr/services-generaux/consultations/ce-que-nous-avons-entendu-reglements-potentiels-visant-ameliorer-acces-services-urgence-mer-ameliorer-intervention-cas-incidents-pollution",
+      "final_url": "https://tc.canada.ca/fr/services-generaux/consultations/ce-que-nous-avons-entendu-reglements-potentiels-visant-ameliorer-acces-services-urgence-mer-ameliorer-intervention-cas-incidents-pollution",
+      "media_type": "text/html",
+      "body_sha256": "ce26c61dc283f587364a20ebd189c38387183c4281326306a8910de11f37aed6",
+      "body_bytes": 70571,
+      "object_path": "objects/ce/ce26c61dc283f587364a20ebd189c38387183c4281326306a8910de11f37aed6.html.gz"
+    },
+    {
+      "consultation_id": "tc_1143",
+      "language": "en",
+      "source_url": "https://tc.canada.ca/en/corporate-services/consultations/what-we-heard-public-consultation-future-uses-pickering-lands",
+      "final_url": "https://tc.canada.ca/en/corporate-services/consultations/what-we-heard-public-consultation-future-uses-pickering-lands",
+      "media_type": "text/html",
+      "body_sha256": "1ad3495dc213a9d89bc9f60a39d7e610195ae1dfde2367077fef670ed752fbc2",
+      "body_bytes": 71911,
+      "object_path": "objects/1a/1ad3495dc213a9d89bc9f60a39d7e610195ae1dfde2367077fef670ed752fbc2.html.gz"
+    },
+    {
+      "consultation_id": "tc_1143",
+      "language": "fr",
+      "source_url": "https://tc.canada.ca/fr/services-generaux/consultations/ce-que-nous-avons-entendu-consultation-publique-utilisation-future-biens-fonds-pickering",
+      "final_url": "https://tc.canada.ca/fr/services-generaux/consultations/ce-que-nous-avons-entendu-consultation-publique-utilisation-future-biens-fonds-pickering",
+      "media_type": "text/html",
+      "body_sha256": "9f8dd7371ef22b3798722dc3c628269c8f4ceb6f9adde08cc495c0011ecf6d10",
+      "body_bytes": 81212,
+      "object_path": "objects/9f/9f8dd7371ef22b3798722dc3c628269c8f4ceb6f9adde08cc495c0011ecf6d10.html.gz"
+    },
+    {
+      "consultation_id": "tc_1187",
+      "language": "en",
+      "source_url": "https://tc.canada.ca/en/corporate-services/consultations/strengthening-one-canadian-economy-through-trade-transportation/what-we-heard-strengthening-one-canadian-economy-through-trade-transportation",
+      "final_url": "https://tc.canada.ca/en/corporate-services/consultations/strengthening-one-canadian-economy-through-trade-transportation/what-we-heard-strengthening-one-canadian-economy-through-trade-transportation",
+      "media_type": "text/html",
+      "body_sha256": "ea4616f031d2155e8dc0849df20b292a5e50cf1dac9df849765b4723eeda1068",
+      "body_bytes": 97910,
+      "object_path": "objects/ea/ea4616f031d2155e8dc0849df20b292a5e50cf1dac9df849765b4723eeda1068.html.gz"
+    },
+    {
+      "consultation_id": "tc_1187",
+      "language": "fr",
+      "source_url": "https://tc.canada.ca/fr/services-generaux/consultations/renforcer-economie-canadienne-commerce-transports/ce-que-nous-avons-entendu-renforcer-unite-economie-canadienne-commerce-transports",
+      "final_url": "https://tc.canada.ca/fr/services-generaux/consultations/renforcer-economie-canadienne-commerce-transports/ce-que-nous-avons-entendu-renforcer-unite-economie-canadienne-commerce-transports",
+      "media_type": "text/html",
+      "body_sha256": "dfcbe3e3163060384965452a307772fe446f09e6c2decfa1297566fe79cab293",
+      "body_bytes": 118556,
+      "object_path": "objects/df/dfcbe3e3163060384965452a307772fe446f09e6c2decfa1297566fe79cab293.html.gz"
+    },
+    {
+      "consultation_id": "tc_1200",
+      "language": "en",
+      "source_url": "https://tc.canada.ca/en/corporate-services/consultations/strengthening-one-canadian-economy-through-trade-transportation/what-we-heard-strengthening-transportation-security-clearances-one-canadian-economy",
+      "final_url": "https://tc.canada.ca/en/corporate-services/consultations/strengthening-one-canadian-economy-through-trade-transportation/what-we-heard-strengthening-transportation-security-clearances-one-canadian-economy",
+      "media_type": "text/html",
+      "body_sha256": "1485b14556471b050968975d947398aca42da01d975713ce23f7e148ec54c283",
+      "body_bytes": 66131,
+      "object_path": "objects/14/1485b14556471b050968975d947398aca42da01d975713ce23f7e148ec54c283.html.gz"
+    },
+    {
+      "consultation_id": "tc_1200",
+      "language": "fr",
+      "source_url": "https://tc.canada.ca/fr/services-generaux/consultations/renforcer-economie-canadienne-commerce-transports/ce-que-nous-avons-entendu-renforcer-habilitations-securite-matiere-transport-unite-economie-canadienne",
+      "final_url": "https://tc.canada.ca/fr/services-generaux/consultations/renforcer-economie-canadienne-commerce-transports/ce-que-nous-avons-entendu-renforcer-habilitations-securite-matiere-transport-unite-economie-canadienne",
+      "media_type": "text/html",
+      "body_sha256": "226c83c1f418060459e7f1f85c635a96370eeacea9ed0c027dcc456f364eee4b",
+      "body_bytes": 79106,
+      "object_path": "objects/22/226c83c1f418060459e7f1f85c635a96370eeacea9ed0c027dcc456f364eee4b.html.gz"
+    }
+  ],
+  "lastVerifiedHostedPublication": null,
+  "remaining": [
+    "Reconcile the remainder of the federal catalogue, including other report names and PDF-only reports.",
+    "Add standardized evidence for report contents and publisher corrections.",
+    "Qualify cadence and authenticated serving under approved D-08 source use."
+  ]
+}

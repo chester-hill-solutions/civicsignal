@@ -1,0 +1,904 @@
+{
+  "pipeline": "REG-08",
+  "independentReplayAt": "2026-11-29T02:00:04.062792+00:00",
+  "scope": "All regular 2026 Part II publication issues listed at the observed cutoff. Covers SOR regulations and listed SOR errata.",
+  "officialIndexes": {
+    "en": "https://gazette.gc.ca/rp-pr/p2/2026/index-eng.html",
+    "fr": "https://gazette.gc.ca/rp-pr/p2/2026/index-fra.html"
+  },
+  "catalogueManifest": "data/corpus/gazette-regulatory-lifecycle/2026-10-21/latest.json",
+  "year": "2026",
+  "regularIssuesVerified": 23,
+  "distinctRegistrations": 234,
+  "firstIssue": "2026-01-14",
+  "lastIssue": "2026-11-18",
+  "regulationIdsByRegistrationYear": {
+    "2025": 1,
+    "2026": 233
+  },
+  "distinctOfficialOriginalsVerified": 570,
+  "replayNetworkRequests": 0,
+  "issues": [
+    {
+      "day": "2026-01-14",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "3e557ccacf02c50e7b8ce6f07c5af947e200d547a21bfcb5554b7b3dd4d58d6a",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 1,
+            "archivedFinals": 1,
+            "impactStatements": 0,
+            "commencementClauses": 1,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 1,
+            "archivedFinals": 1,
+            "impactStatements": 0,
+            "commencementClauses": 1,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 6,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-01-14/latest.json",
+      "issueNumber": 1
+    },
+    {
+      "day": "2026-01-28",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "68c4dba162b9936e79f0979d4abf3b08dfddfb40c4482780edd228dd18e4c780",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 2,
+            "archivedFinals": 2,
+            "impactStatements": 1,
+            "commencementClauses": 2,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 2,
+            "archivedFinals": 2,
+            "impactStatements": 1,
+            "commencementClauses": 2,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 8,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-01-28/latest.json",
+      "issueNumber": 2
+    },
+    {
+      "day": "2026-02-11",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "4e685738b954a24001de053d189c0f22f4b6bec2bfd23ef74d8f314d0500965d",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 12,
+            "archivedFinals": 12,
+            "impactStatements": 7,
+            "commencementClauses": 11,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 12,
+            "archivedFinals": 12,
+            "impactStatements": 7,
+            "commencementClauses": 11,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 28,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-02-11/latest.json",
+      "issueNumber": 3
+    },
+    {
+      "day": "2026-02-25",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "8d1d500bc3b985c570d0ad9caf61a7fa153496f2be984bfe444fcf9f71092a04",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 15,
+            "archivedFinals": 15,
+            "impactStatements": 12,
+            "commencementClauses": 15,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 15,
+            "archivedFinals": 15,
+            "impactStatements": 12,
+            "commencementClauses": 15,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 34,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-02-25/latest.json",
+      "issueNumber": 4
+    },
+    {
+      "day": "2026-03-11",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "bceafaea90504968f92f938f5b3f04952f35137bde45fa7e064b0614c0efc10d",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 12,
+            "archivedFinals": 12,
+            "impactStatements": 8,
+            "commencementClauses": 11,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 12,
+            "archivedFinals": 12,
+            "impactStatements": 8,
+            "commencementClauses": 11,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 29,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-03-11/latest.json",
+      "issueNumber": 5
+    },
+    {
+      "day": "2026-03-25",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "2bacaa0653ed1e21ee89f49fd89230068405b671e783dbe5fc8a3501a7898276",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 7,
+            "archivedFinals": 7,
+            "impactStatements": 6,
+            "commencementClauses": 6,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 7,
+            "archivedFinals": 7,
+            "impactStatements": 6,
+            "commencementClauses": 6,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 20,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-03-25/latest.json",
+      "issueNumber": 6
+    },
+    {
+      "day": "2026-04-08",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "cb50ca5fcec48a95b2f24750d9dc45b2647ed53ff21b89fae71c165baf506f04",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 16,
+            "archivedFinals": 16,
+            "impactStatements": 12,
+            "commencementClauses": 13,
+            "verifiedProposals": 4
+          },
+          "fr": {
+            "officialFinals": 16,
+            "archivedFinals": 16,
+            "impactStatements": 12,
+            "commencementClauses": 13,
+            "verifiedProposals": 4
+          }
+        }
+      },
+      "sourcesVerified": 52,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-04-08/latest.json",
+      "issueNumber": 7
+    },
+    {
+      "day": "2026-04-22",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "6a41635afc0327a361e233fbd95292cab7a44db44e439c096c5d9f43991406aa",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 3,
+            "archivedFinals": 3,
+            "impactStatements": 2,
+            "commencementClauses": 2,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 3,
+            "archivedFinals": 3,
+            "impactStatements": 2,
+            "commencementClauses": 2,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 10,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-04-22/latest.json",
+      "issueNumber": 8
+    },
+    {
+      "day": "2026-05-06",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "41fc6c5bacc7ce514caadb17169c83dce85c10a050249b0d568c23312cb91741",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 9,
+            "archivedFinals": 9,
+            "impactStatements": 7,
+            "commencementClauses": 9,
+            "verifiedProposals": 1
+          },
+          "fr": {
+            "officialFinals": 9,
+            "archivedFinals": 9,
+            "impactStatements": 7,
+            "commencementClauses": 9,
+            "verifiedProposals": 1
+          }
+        }
+      },
+      "sourcesVerified": 26,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-05-06/latest.json",
+      "issueNumber": 9
+    },
+    {
+      "day": "2026-05-20",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "1b0faa10b64ecb97c2c43cf9e66089ef6ef49936cebdefa7feea66942e9e356e",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 5,
+            "archivedFinals": 5,
+            "impactStatements": 3,
+            "commencementClauses": 3,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 5,
+            "archivedFinals": 5,
+            "impactStatements": 3,
+            "commencementClauses": 3,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 14,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-05-20/latest.json",
+      "issueNumber": 10
+    },
+    {
+      "day": "2026-06-03",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "8b474e0d170f2d0f03ed792b0fb6fc8105addd1b5ad7c1c4a2dafc7b962e1125",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 7,
+            "archivedFinals": 7,
+            "impactStatements": 5,
+            "commencementClauses": 7,
+            "verifiedProposals": 1
+          },
+          "fr": {
+            "officialFinals": 7,
+            "archivedFinals": 7,
+            "impactStatements": 5,
+            "commencementClauses": 7,
+            "verifiedProposals": 1
+          }
+        }
+      },
+      "sourcesVerified": 22,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-06-03/latest.json",
+      "issueNumber": 11
+    },
+    {
+      "day": "2026-06-17",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "934c9896a58cbab35d9810c5a35dc49679c09526c41fc5b3156436b36a590c0d",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 28,
+            "archivedFinals": 28,
+            "impactStatements": 20,
+            "commencementClauses": 27,
+            "verifiedProposals": 1
+          },
+          "fr": {
+            "officialFinals": 28,
+            "archivedFinals": 28,
+            "impactStatements": 20,
+            "commencementClauses": 27,
+            "verifiedProposals": 1
+          }
+        }
+      },
+      "sourcesVerified": 64,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-06-17/latest.json",
+      "issueNumber": 12
+    },
+    {
+      "day": "2026-07-01",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "1588b2a9e046e49dbbac56306ad8f20491ebffb0a0a80f6e8a6bec33ac2be029",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 41,
+            "archivedFinals": 41,
+            "impactStatements": 31,
+            "commencementClauses": 36,
+            "verifiedProposals": 4
+          },
+          "fr": {
+            "officialFinals": 41,
+            "archivedFinals": 41,
+            "impactStatements": 31,
+            "commencementClauses": 36,
+            "verifiedProposals": 4
+          }
+        }
+      },
+      "sourcesVerified": 102,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-07-01/latest.json",
+      "issueNumber": 13
+    },
+    {
+      "day": "2026-07-15",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "d3a8f20580a0678f9f042d068e673d23753036fb1d1e7e07e7463de8ae4b3515",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 3,
+            "archivedFinals": 3,
+            "impactStatements": 2,
+            "commencementClauses": 3,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 3,
+            "archivedFinals": 3,
+            "impactStatements": 2,
+            "commencementClauses": 3,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 10,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-07-15/latest.json",
+      "issueNumber": 14
+    },
+    {
+      "day": "2026-07-29",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "08dac44a2e5ce947094689168bfec5dedf0d7343731701a3312bb0504e038211",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 0,
+            "archivedFinals": 0,
+            "impactStatements": 0,
+            "commencementClauses": 0,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 0,
+            "archivedFinals": 0,
+            "impactStatements": 0,
+            "commencementClauses": 0,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 4,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-07-29/latest.json",
+      "issueNumber": 15
+    },
+    {
+      "day": "2026-08-12",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "4c728951c61ed6fdc259c86eea47fae350ca0e8ab6dfc872db0debfe195dde1c",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 9,
+            "archivedFinals": 9,
+            "impactStatements": 4,
+            "commencementClauses": 8,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 9,
+            "archivedFinals": 9,
+            "impactStatements": 4,
+            "commencementClauses": 8,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 22,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-08-12/latest.json",
+      "issueNumber": 16
+    },
+    {
+      "day": "2026-08-26",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "f5655e75a84b2c0a3063a54a074b18d7c8490a485954288ee3a35b8a314d650c",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 10,
+            "archivedFinals": 10,
+            "impactStatements": 9,
+            "commencementClauses": 10,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 10,
+            "archivedFinals": 10,
+            "impactStatements": 9,
+            "commencementClauses": 10,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 26,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-08-26/latest.json",
+      "issueNumber": 17
+    },
+    {
+      "day": "2026-09-09",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "a39326561491e7ea227f4cd2a02828180f5a754d0de95e0982ab723547c87cbe",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 3,
+            "archivedFinals": 3,
+            "impactStatements": 3,
+            "commencementClauses": 2,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 3,
+            "archivedFinals": 3,
+            "impactStatements": 3,
+            "commencementClauses": 2,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 10,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-09-09/latest.json",
+      "issueNumber": 18
+    },
+    {
+      "day": "2026-09-23",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "f4a706f28ea0215d1446849ad701caffc027696ca9aca91187b0fa24422f828e",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 8,
+            "archivedFinals": 8,
+            "impactStatements": 4,
+            "commencementClauses": 8,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 8,
+            "archivedFinals": 8,
+            "impactStatements": 4,
+            "commencementClauses": 8,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 22,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-09-23/latest.json",
+      "issueNumber": 19
+    },
+    {
+      "day": "2026-10-07",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "ce83e73c60da0acaef8f6094a79a85e344657645aaf95219d424c0bba6763e7e",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 10,
+            "archivedFinals": 10,
+            "impactStatements": 7,
+            "commencementClauses": 10,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 10,
+            "archivedFinals": 10,
+            "impactStatements": 7,
+            "commencementClauses": 10,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 24,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-10-07/latest.json",
+      "issueNumber": 20
+    },
+    {
+      "day": "2026-10-21",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "ebce72c3d3a7a6a69a0abf509bdd0082c75fa90b14b52a77280168be559ff56d",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 6,
+            "archivedFinals": 6,
+            "impactStatements": 4,
+            "commencementClauses": 5,
+            "verifiedProposals": 1
+          },
+          "fr": {
+            "officialFinals": 6,
+            "archivedFinals": 6,
+            "impactStatements": 4,
+            "commencementClauses": 5,
+            "verifiedProposals": 1
+          }
+        }
+      },
+      "sourcesVerified": 20,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-10-21/latest.json",
+      "issueNumber": 21
+    },
+    {
+      "day": "2026-11-04",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "cd9f261d5574ec744559b80ad2398ca077b855cfdd3ef548ab18dca621fb5bb1",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 20,
+            "archivedFinals": 20,
+            "impactStatements": 13,
+            "commencementClauses": 17,
+            "verifiedProposals": 3
+          },
+          "fr": {
+            "officialFinals": 20,
+            "archivedFinals": 20,
+            "impactStatements": 13,
+            "commencementClauses": 17,
+            "verifiedProposals": 3
+          }
+        }
+      },
+      "sourcesVerified": 54,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-11-04/latest.json",
+      "issueNumber": 22
+    },
+    {
+      "day": "2026-11-18",
+      "collection": "gazette-regulatory-lifecycle",
+      "manifestSha256": "8d16a70ed7263211b20f2bb119d2c2263894ee144ef7548a50b02eb0665d4ae7",
+      "coverage": {
+        "complete": true,
+        "scope": "Part II SOR entries in the declared regular issue",
+        "byLanguage": {
+          "en": {
+            "officialFinals": 7,
+            "archivedFinals": 7,
+            "impactStatements": 7,
+            "commencementClauses": 7,
+            "verifiedProposals": 0
+          },
+          "fr": {
+            "officialFinals": 7,
+            "archivedFinals": 7,
+            "impactStatements": 7,
+            "commencementClauses": 7,
+            "verifiedProposals": 0
+          }
+        }
+      },
+      "sourcesVerified": 18,
+      "manifestPath": "data/corpus/gazette-regulatory-lifecycle/2026-11-18/latest.json",
+      "issueNumber": 23
+    }
+  ],
+  "byLanguage": {
+    "en": {
+      "officialFinals": 234,
+      "archivedFinals": 234,
+      "impactStatements": 167,
+      "commencementClauses": 213,
+      "verifiedProposals": 15
+    },
+    "fr": {
+      "officialFinals": 234,
+      "archivedFinals": 234,
+      "impactStatements": 167,
+      "commencementClauses": 213,
+      "verifiedProposals": 15
+    }
+  },
+  "proposalDispositions": {
+    "no-supported-prepublication-reference": 207,
+    "verified-bilingual-proposal": 15,
+    "unresolved-part-one-reference": 7,
+    "exemption-discussed": 5
+  },
+  "unresolvedPartOneReferences": [
+    {
+      "registration": "SOR/2026-62",
+      "publicationIssue": "2026-04-08",
+      "citedDates": {
+        "en": [
+          "2023-07-24"
+        ],
+        "fr": [
+          "2023-07-24"
+        ]
+      },
+      "unavailablePartOneIndexes": [
+        {
+          "language": "en",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-07-24/html/index-eng.html",
+          "reason": "publisher index unavailable"
+        },
+        {
+          "language": "fr",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-07-24/html/index-fra.html",
+          "reason": "publisher index unavailable"
+        }
+      ]
+    },
+    {
+      "registration": "SOR/2026-68",
+      "publicationIssue": "2026-05-06",
+      "citedDates": {
+        "en": [
+          "2024-12-21"
+        ],
+        "fr": []
+      },
+      "unavailablePartOneIndexes": []
+    },
+    {
+      "registration": "SOR/2026-112",
+      "publicationIssue": "2026-06-17",
+      "citedDates": {
+        "en": [
+          "2022-11-16"
+        ],
+        "fr": []
+      },
+      "unavailablePartOneIndexes": []
+    },
+    {
+      "registration": "SOR/2026-145",
+      "publicationIssue": "2026-07-01",
+      "citedDates": {
+        "en": [
+          "2025-12-13"
+        ],
+        "fr": []
+      },
+      "unavailablePartOneIndexes": []
+    },
+    {
+      "registration": "SOR/2026-175",
+      "publicationIssue": "2026-08-26",
+      "citedDates": {
+        "en": [
+          "2026-04-06"
+        ],
+        "fr": [
+          "2026-04-06"
+        ]
+      },
+      "unavailablePartOneIndexes": [
+        {
+          "language": "en",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2026/2026-04-06/html/index-eng.html",
+          "reason": "publisher index unavailable"
+        },
+        {
+          "language": "fr",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2026/2026-04-06/html/index-fra.html",
+          "reason": "publisher index unavailable"
+        }
+      ]
+    },
+    {
+      "registration": "SOR/2026-198",
+      "publicationIssue": "2026-10-07",
+      "citedDates": {
+        "en": [
+          "2026-05-02"
+        ],
+        "fr": []
+      },
+      "unavailablePartOneIndexes": []
+    },
+    {
+      "registration": "SOR/2026-207",
+      "publicationIssue": "2026-10-21",
+      "citedDates": {
+        "en": [
+          "2026-06-20"
+        ],
+        "fr": []
+      },
+      "unavailablePartOneIndexes": []
+    }
+  ],
+  "correctionEditions": [
+    {
+      "id": "SOR/2026-28",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2026-03-11",
+      "title": "Décret modifiant l’annexe 3 de la Loi canadienne sur la protection de l’environnement (1999) : DORS/2026-28",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2026/2026-03-11/html/sor-dors28-fra.html",
+      "citedOriginalIssueDate": "2026-02-25",
+      "citedOriginalPublications": []
+    },
+    {
+      "id": "SOR/2026-17",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2026-03-25",
+      "title": "Regulations Amending the Special Economic Measures (Russia) Regulations: SOR/2026-17",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2026/2026-03-25/html/sor-dors17-eng.html",
+      "citedOriginalIssueDate": "2026-02-25",
+      "citedOriginalPublications": []
+    },
+    {
+      "id": "SOR/2026-17",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2026-03-25",
+      "title": "Règlement modifiant le Règlement sur les mesures économiques spéciales visant la Russie : DORS/2026-17",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2026/2026-03-25/html/sor-dors17-fra.html",
+      "citedOriginalIssueDate": "2026-02-25",
+      "citedOriginalPublications": []
+    },
+    {
+      "id": "SOR/2026-154",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2026-09-23",
+      "title": "Order Amending the United States Surtax Remission Order (2025): SOR/2026-154",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2026/2026-09-23/html/sor-dors154-eng.html",
+      "citedOriginalIssueDate": "2026-07-01",
+      "citedOriginalPublications": []
+    },
+    {
+      "id": "SOR/2026-154",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2026-09-23",
+      "title": "Décret modifiant le Décret de remise de la surtaxe des États-Unis (2025) : DORS/2026-154",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2026/2026-09-23/html/sor-dors154-fra.html",
+      "citedOriginalIssueDate": "2026-07-01",
+      "citedOriginalPublications": []
+    }
+  ],
+  "articleEditionDateConflicts": [
+    {
+      "registration": "SOR/2026-204",
+      "language": "en",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2026/2026-10-21/html/sor-dors204-eng.html",
+      "indexedIssueDate": "2026-10-21",
+      "articleMetadataDate": "2026-10-07"
+    },
+    {
+      "registration": "SOR/2026-204",
+      "language": "fr",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2026/2026-10-21/html/sor-dors204-fra.html",
+      "indexedIssueDate": "2026-10-21",
+      "articleMetadataDate": "2026-10-07"
+    }
+  ],
+  "excludedScopes": [
+    "SI statutory instruments",
+    "Part II extra issue published June 8, 2026",
+    "Earlier annual volumes",
+    "Proposal title and date reconciliation for seven unresolved SOR records",
+    "Standing schedules and authenticated lifecycle serving require D-08"
+  ],
+  "reproducibleReplay": "python3 -B scripts/gazette-regulatory-lifecycle.py --verify-year data/corpus/gazette-regulatory-lifecycle --catalogue-issue data/corpus/gazette-regulatory-lifecycle/2026-10-21/latest.json",
+  "lastVerifiedHostedLifecyclePublication": null,
+  "dateConflictResolution": {
+    "observedAt": "2026-11-29T02:02:03.512605+00:00",
+    "registration": "SOR/2026-204",
+    "pdfs": [
+      {
+        "date": "2026-10-07",
+        "issueNumber": 20,
+        "sourceUrl": "https://gazette.gc.ca/rp-pr/p2/2026/2026-10-07/pdf/g2-16020.pdf",
+        "bytes": 2252510,
+        "sha256": "224ac1fe1d52e8371ce8cffcb98e8d81fa3e0bf34475b38a1e4dac68cd18956f",
+        "pdfPagesWithRegistrationHeader": [],
+        "localFile": "data/corpus/gazette-regulatory-lifecycle/edition-date-control/2026-10-07.pdf"
+      },
+      {
+        "date": "2026-10-21",
+        "issueNumber": 21,
+        "sourceUrl": "https://gazette.gc.ca/rp-pr/p2/2026/2026-10-21/pdf/g2-16021.pdf",
+        "bytes": 1724333,
+        "sha256": "4357c84c34f1f7c137e4dcf510be9fd60cad7790478c5dcbcd231fe5907bfc5e",
+        "pdfPagesWithRegistrationHeader": [
+          9,
+          10,
+          11,
+          12
+        ],
+        "localFile": "data/corpus/gazette-regulatory-lifecycle/edition-date-control/2026-10-21.pdf"
+      }
+    ],
+    "verifiedPublicationDate": "2026-10-21",
+    "verifiedVolume": 160,
+    "verifiedIssueNumber": 21,
+    "htmlMetadataDisposition": "Both HTML article editions report the October 7 issue in metadata. Preserve the discrepancy alongside the official PDF publication date."
+  }
+}

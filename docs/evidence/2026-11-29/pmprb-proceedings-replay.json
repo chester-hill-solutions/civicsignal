@@ -1,0 +1,120 @@
+{
+  "collection": "pmprb-proceedings",
+  "manifestSha256": "86149114c217734afcbb6c5517b9abb5a08aa31b73a1e70738fbf662c7e40af1",
+  "coverage": {
+    "complete": true,
+    "scope": "PMPRB published indexes and Procysbi notice, merits and order",
+    "languages": {
+      "en": {
+        "decisionIndexHeadings": 32,
+        "ongoingStatusRows": 0,
+        "annual2025ProceedingRows": 0
+      },
+      "fr": {
+        "decisionIndexHeadings": 32,
+        "ongoingStatusRows": 0,
+        "annual2025ProceedingRows": 0
+      }
+    }
+  },
+  "sourcesVerified": 13,
+  "pipelineId": "REG-19",
+  "observedAt": "2026-11-29T05:14:59.877135+00:00",
+  "verifiedAt": "2026-11-29T05:15:27.778570+00:00",
+  "environment": "live official regulator index and case acquisition and independent local archive restore",
+  "archive": "data/corpus/pmprb-proceedings/2026-11-29/latest.json",
+  "normalOperatorVerified": true,
+  "repeatReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "originals": [
+    {
+      "url": "https://www.canada.ca/en/patented-medicine-prices-review/services/hearings/decisions-and-orders.html",
+      "sha256": "a6705563ea7f89421a7cd72c22705a66c8c60f9f20709fa8c06e100751208c43",
+      "bytes": 112959
+    },
+    {
+      "url": "https://www.canada.ca/en/patented-medicine-prices-review/services/hearings/status-ongoing-proceedings.html",
+      "sha256": "c8971e852d4ef7250887e4de0054a8a11d840a479d92b8fb079ce2a8af91046a",
+      "bytes": 20912
+    },
+    {
+      "url": "https://www.canada.ca/en/patented-medicine-prices-review/services/annual-reports/annual-report-2025.html",
+      "sha256": "2af108d92541a0d28182eebab8008b7cbe81589dab3db0e4665d5909ad4e1c01",
+      "bytes": 294095
+    },
+    {
+      "url": "https://www.pmprb-cepmb.gc.ca/view.asp?ccid=1422",
+      "sha256": "bd398b780ffb0be44d0dae6f45f516f581ba3dda8e8185330029d8ac000b0bb8",
+      "bytes": 15381
+    },
+    {
+      "url": "https://www.canada.ca/en/patented-medicine-prices-review/services/hearings/decisions-and-orders/board-order-procysbi.html",
+      "sha256": "9d805b59e8534c647f0fc51f4dc9084e11f5003abfeb2ef6c3431eac11fbe056",
+      "bytes": 21051
+    },
+    {
+      "url": "https://www.canada.ca/en/patented-medicine-prices-review/services/annual-reports/annual-report-2022.html",
+      "sha256": "fac959d349e4b77e7e800c9491f44b01299276fef352766f4a9541da2db64600",
+      "bytes": 392358
+    },
+    {
+      "url": "https://www.canada.ca/fr/examen-prix-medicaments-brevetes/services/audiences/decisions-et-ordonnances.html",
+      "sha256": "0dd0ed3645cbdc16571ec02956e1b78e709a43ce99de85ffbb8db772854490ea",
+      "bytes": 118617
+    },
+    {
+      "url": "https://www.canada.ca/fr/examen-prix-medicaments-brevetes/services/audiences/etat-avancement-affaires-cours.html",
+      "sha256": "9b8363f42d8b20282963f9f093df71f3cdb917662c8460d1d74fcab67725120b",
+      "bytes": 21279
+    },
+    {
+      "url": "https://www.canada.ca/fr/examen-prix-medicaments-brevetes/services/rapports-annuels/rapport-annuel-2025.html",
+      "sha256": "183ec610b86805c245c1e57c4e993aa1c451ad23504c1ba7d51baf9494560cec",
+      "bytes": 339819
+    },
+    {
+      "url": "https://www.pmprb-cepmb.gc.ca/view.asp?ccid=1422&lang=fr",
+      "sha256": "20749fff6700b98007548d72849c1c55be05bc7e68679f8fe87353ff889158e1",
+      "bytes": 16844
+    },
+    {
+      "url": "https://www.canada.ca/fr/examen-prix-medicaments-brevetes/services/audiences/decisions-et-ordonnances/ordonnance-conseil-procysbi.html",
+      "sha256": "65772e14502ad64efb21ad1f1936d4c0e6c78f3fff2c5d11e816adce3312bcd4",
+      "bytes": 22030
+    },
+    {
+      "url": "https://www.canada.ca/fr/examen-prix-medicaments-brevetes/services/rapports-annuels/rapport-annuel-2022.html",
+      "sha256": "dc7859ccce5d9685385528758708ec84a4e995ab0d96ca130efe734d5934674b",
+      "bytes": 475761
+    },
+    {
+      "url": "https://www.canada.ca/content/dam/pmprb-cepmb/documents/hearings/decisions-and-orders/PMPRB-Procysbi-Merits-Decision-Public-Version-EN.pdf",
+      "sha256": "4cd6578c028d46b67bfd89e5ce71c1ee17da934320266efa61b2b40be0bc7c7e",
+      "bytes": 964794
+    }
+  ],
+  "procysbi": {
+    "officialNoticeReference": "1422",
+    "noticeIssuedOn": "2019-01-14",
+    "decisionDate": "2022-09-01",
+    "orderDate": "2022-10-13",
+    "meritsUrl": "https://www.canada.ca/content/dam/pmprb-cepmb/documents/hearings/decisions-and-orders/PMPRB-Procysbi-Merits-Decision-Public-Version-EN.pdf",
+    "meritsLanguages": [
+      "en"
+    ],
+    "totalOrderedCad": "22028977.26"
+  },
+  "verifiedPaymentsCad": [
+    "20776942.09",
+    "956995.84",
+    "295039.33"
+  ],
+  "lastGoodControl": {
+    "changedSource": "https://www.canada.ca/fr/examen-prix-medicaments-brevetes/services/audiences/decisions-et-ordonnances.html",
+    "observedError": "Procysbi case is missing official decision, order or hearing links: fr",
+    "preservedAndReplayed": true,
+    "priorManifestSha256": "86149114c217734afcbb6c5517b9abb5a08aa31b73a1e70738fbf662c7e40af1"
+  },
+  "lastVerifiedHostedPublication": null,
+  "remaining": "Resolve the other proceedings and publication identities, remaining merits and judicial-review originals, OSFI orders, FINTRAC enforcement, native cadence and D-08 serving."
+}

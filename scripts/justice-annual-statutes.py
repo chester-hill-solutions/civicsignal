@@ -123,7 +123,8 @@ def catalogue(body, year, language, source):
         if cited.casefold() not in {canonical.casefold(), canonical[:-1].casefold()} or number in chapters:
             raise ValueError(f"Invalid or duplicate Annual Statutes chapter link: {cited}")
         bill = row.find(lambda item: cls(item, "bill"))
-        indicated = re.fullmatch(rf"\({BILL[language]} ([CS]-[1-9][0-9]*)\)", bill.text()) if bill else None
+        indicated = re.fullmatch(rf"\({BILL[language]} ([CS]-[1-9][0-9]*[A-Z]?) ?\)",
+                                 bill.text().replace("–", "-")) if bill else None
         if bill and not indicated:
             raise ValueError(f"Unrecognized Annual Statutes bill identifier at {cited}")
         chapters[number] = {"title": candidates[0].text(), "catalogueUrl": source, "listedUrl": cited, "contentsUrl": canonical,
@@ -134,22 +135,23 @@ def catalogue(body, year, language, source):
     return chapters
 
 
-def use_document_heading(main, year, chapter, language):
+def use_document_heading(main, year, chapter, language, listed_title, schema_version):
     _, _, _, abbreviation, citation = LANGUAGES[language]
     suffix = f"{citation} {year}, {abbreviation} {chapter}"
     title = heading(main)
-    if not title.endswith(f" ({suffix})"):
+    omitted = schema_version >= 3 and title == f"{listed_title} ()"
+    if not omitted and not title.endswith(f" ({suffix})"):
         raise ValueError("Justice Laws chapter heading does not match the indexed identity")
     return suffix
 
 
-def acquire_edition(raw_fetch, year, chapter, language, edition):
+def acquire_edition(raw_fetch, year, chapter, language, edition, schema_version):
     source = edition["contentsUrl"]
     base = source
     try:
         contents = raw_fetch(source)
         main = main_content(contents, language)
-        citation = use_document_heading(main, year, chapter, language)
+        citation = use_document_heading(main, year, chapter, language, edition["title"], schema_version)
         header = main.find(lambda item: item.attrs.get("id") == "printAll")
         fulltext = base + LANGUAGES[language][2]
         listed = [urljoin(base, link.attrs["href"]) for link in links(header)] if header else []
@@ -158,13 +160,21 @@ def acquire_edition(raw_fetch, year, chapter, language, edition):
         source = fulltext
         document = raw_fetch(source)
         main = main_content(document, language)
-        use_document_heading(main, year, chapter, language)
+        use_document_heading(main, year, chapter, language, edition["title"], schema_version)
         container = main.find(lambda item: item.attrs.get("id") == "docCont")
         intro = container.find(lambda item: cls(item, "intro")) if container else None
         identity = intro.find(lambda item: cls(item, "ChapterNumber")) if intro else None
         assent = intro.find(lambda item: cls(item, "AssentedDate")) if intro else None
         published_assent = assent_date(assent.text(), language, year) if assent else None
-        if not identity or identity.text() != citation or not container.find(lambda item: cls(item, "LongTitle")):
+        chapter_verified = identity is not None and identity.text() == citation
+        if identity is None and schema_version >= 2 and intro:
+            # Some official editions cite the chapter in the page heading only.
+            # Match the printed Act title and assent to the index as well.
+            title = intro.find(lambda item: cls(item, "Title-of-Act"))
+            chapter_verified = (title is not None and title.text() == edition["title"]
+                                and published_assent is not None and published_assent == edition["assentDate"]
+                                and container.find(lambda item: cls(item, "sectionLabel")) is not None)
+        if not chapter_verified or not container.find(lambda item: cls(item, "LongTitle")):
             raise ValueError("Justice Laws full text lacks the indexed chapter identity or legislative content")
         if edition["assentDate"] and published_assent and published_assent != edition["assentDate"]:
             raise ValueError("Justice Laws catalogue and full text give different royal assent dates")
@@ -175,7 +185,7 @@ def acquire_edition(raw_fetch, year, chapter, language, edition):
                 "reason": str(error)[-1200:]}
 
 
-def collect(_unused, fetch, *, max_chapters=DEFAULT_CHAPTERS, requested=()):
+def collect(_unused, fetch, *, max_chapters=DEFAULT_CHAPTERS, requested=(), requested_year=None, schema_version=3):
     remaining = MAX_RUN_BYTES
 
     def bounded(url):
@@ -191,9 +201,14 @@ def collect(_unused, fetch, *, max_chapters=DEFAULT_CHAPTERS, requested=()):
 
     roots = {language: ORIGIN + spec[0] for language, spec in LANGUAGES.items()}
     advertised = {language: advertised_years(bounded(url), language, url) for language, url in roots.items()}
-    year = max(advertised["en"])
-    if year != max(advertised["fr"]):
-        raise ValueError("English and French Justice Laws catalogues disagree on the latest available year")
+    if requested_year is None:
+        year = max(advertised["en"])
+        if year != max(advertised["fr"]):
+            raise ValueError("English and French Justice Laws catalogues disagree on the latest available year")
+    else:
+        year = requested_year
+        if any(year not in urls for urls in advertised.values()):
+            raise ValueError("Requested year is absent from the official bilingual Annual Statutes index")
     indexes = {language: urls[year] for language, urls in advertised.items()}
     editions = {language: catalogue(bounded(url), year, language, url) for language, url in indexes.items()}
     en, fr = editions["en"], editions["fr"]
@@ -217,16 +232,19 @@ def collect(_unused, fetch, *, max_chapters=DEFAULT_CHAPTERS, requested=()):
             facts[field] = next(iter(values), None)
         if chapter in selected:
             for language, edition in versions.items():
-                edition["document"] = acquire_edition(bounded, year, chapter, language, edition)
+                edition["document"] = acquire_edition(bounded, year, chapter, language, edition, schema_version)
                 if edition["document"]["status"] != "verified":
                     gaps.append({"chapter": chapter, "language": language, **edition["document"]})
             paired += all(edition["document"]["status"] == "verified" for edition in versions.values())
         records.append({"key": f"{year}:{chapter}", "year": year, "chapter": chapter, **facts, "editions": versions})
     numbering = sorted(set(range(1, max(en) + 1)) - set(en))
-    return {"schemaVersion": 1, "collection": COLLECTION,
+    selection = {"maxChapters": max_chapters, "requested": list(requested)}
+    if requested_year is not None:
+        selection["year"] = requested_year
+    return {"schemaVersion": schema_version, "collection": COLLECTION,
             "observedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "year": year, "catalogues": {"roots": roots, "yearIndexes": indexes},
-            "selection": {"maxChapters": max_chapters, "requested": list(requested)},
+            "selection": selection,
             "coverage": {"listedChapters": len(en), "selectedChapters": len(selected), "verifiedBilingualActs": paired,
                          "unselectedChapters": sorted(set(en) - selected), "numberingGaps": numbering,
                          "documentGaps": gaps, "complete": paired == len(en) and not numbering}, "records": records}
@@ -262,7 +280,10 @@ def verify_archive(output):
         return body
 
     selection = packet["selection"]
-    expected = collect(None, replay, max_chapters=selection["maxChapters"], requested=selection["requested"])
+    if packet["schemaVersion"] not in (1, 2, 3):
+        raise ValueError("Unknown Annual Statutes manifest version")
+    expected = collect(None, replay, max_chapters=selection["maxChapters"], requested=selection["requested"],
+                       requested_year=selection.get("year"), schema_version=packet["schemaVersion"])
     expected["observedAt"] = packet["observedAt"]
     if sources or expected != {key: value for key, value in packet.items() if key != "sources"}:
         raise ValueError("Annual Statutes manifest differs from a replay of the retained publisher evidence")
@@ -275,15 +296,18 @@ def main():
     operation = parser.add_mutually_exclusive_group(required=True)
     operation.add_argument("--output", type=Path)
     operation.add_argument("--verify-archive", type=Path)
+    parser.add_argument("--year", type=int, help="Select an advertised historical year for a separate archive")
     parser.add_argument("--max-chapters", type=int, default=DEFAULT_CHAPTERS)
     parser.add_argument("--chapter", type=int, action="append", default=[])
     args = parser.parse_args()
     try:
         if args.verify_archive:
+            if args.year is not None:
+                parser.error("archive replay uses the year in the retained manifest")
             print(json.dumps(verify_archive(args.verify_archive)))
             return
-        fetch = partial(collect, max_chapters=args.max_chapters, requested=args.chapter)
-        packet = archive_inventory(args.output, None, fetch, fetch_url)
+        fetch = partial(collect, max_chapters=args.max_chapters, requested=args.chapter, requested_year=args.year)
+        packet = archive_inventory(args.output, None, fetch, fetch_url, retain_complete=True)
         print(f"Archived {packet['coverage']['verifiedBilingualActs']} bilingual Acts from the {packet['year']} annual catalogue")
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.error(str(error))

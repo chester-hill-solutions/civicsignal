@@ -1,0 +1,255 @@
+{
+  "observedAt": "2026-11-29T02:31:36.095754+00:00",
+  "verifiedAt": "2026-11-29T02:32:08.374069+00:00",
+  "pipelineId": "GOV-19",
+  "environment": "isolated local acquisition and independent restore",
+  "archive": "data/corpus/elections-canada-results/2026-11-29/latest.json",
+  "archiveRestore": "Copy the complete archive directory with its sources tree and run the verifier against the copy.",
+  "replayCommand": "python3 -B scripts/elections-canada-results.py --verify-archive <restored-archive>/latest.json",
+  "repeatReplayIdentical": true,
+  "tamperControl": {
+    "original": "table_tableau12.csv",
+    "mutation": "Changed one byte in the restored copy.",
+    "result": "Rejected with a source hash mismatch. A final restore replay passed after replacing the exact original."
+  },
+  "election": 45,
+  "pollDate": "2025-04-28",
+  "pollDateCitations": {
+    "en": "https://www.elections.ca/content.aspx?dir=rep/off&document=index&lang=e&section=res#45GE",
+    "fr": "https://www.elections.ca/content.aspx?dir=rep/off&document=index&lang=f&section=res#45GE"
+  },
+  "collection": "elections-canada-results",
+  "manifestSha256": "f66c9c8964c0f91f84fc415fc2c66c1001956ae665ce078b161f098dcccf3239",
+  "coverage": {
+    "complete": true,
+    "scope": "45th general election official summary and nationwide poll datasets",
+    "indexLanguages": [
+      "en",
+      "fr"
+    ],
+    "summaryTables": 13,
+    "districts": 343,
+    "candidateResults": 1959,
+    "validVotes": 19641663,
+    "districtFiles": {
+      "format1": 343,
+      "format2": 343,
+      "registrations": 343
+    },
+    "rowsByFormat": {
+      "format1": 82309,
+      "format2": 476685,
+      "registrations": 73853
+    },
+    "shortPublisherMarkerRows": {
+      "format1": 1,
+      "format2": 0,
+      "registrations": 308
+    }
+  },
+  "sourcesVerified": 26,
+  "originals": [
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=rep/off&document=index&lang=e&section=res",
+      "sha256": "d969ff2ad2d7aabeffec72f8221f01d6e694c8b3498f83f7e6055f109dc2a644",
+      "bytes": 56732
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=rep/off&document=index&lang=f&section=res",
+      "sha256": "43874bef79ba93889dfb4acf7ed8afd0d178c7243547eef82486a9b98cfdbdde",
+      "bytes": 61773
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=rep/off/45gedata&document=summary&lang=e&section=res",
+      "sha256": "c365c9dee7d6838f958b1e1507f832318aca15f85cd90479327c64a2d0a3452b",
+      "bytes": 19206
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=rep/off/45gedata&document=summary&lang=f&section=res",
+      "sha256": "3cceaba14aca51d1fe4d013c8211591dadbfada75cfe292a3f52aefad9644926",
+      "bytes": 20277
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=rep/off/45gedata&document=bypro&lang=e&section=res",
+      "sha256": "2571fe76133f79124fcc5d8a977eb016f85a649e5456a1884724821bc2fed70e",
+      "bytes": 26610
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=rep/off/45gedata&document=bypro&lang=f&section=res",
+      "sha256": "0990f26ab88899c6f3970ec02374cb57bdaa7f001c86619bf507e12c3ed6d115",
+      "bytes": 28435
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=rep/off/45gedata&document=byed&lang=e&section=res",
+      "sha256": "c1139fd828af5860a0bc3d9dfbc44174589ddd2d9b132407c7a9ec6631801fe1",
+      "bytes": 179171
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=rep/off/45gedata&document=byed&lang=f&section=res",
+      "sha256": "2d30d6fab1249871c0ed8868235599a90555be7c28cfc11697491230573a28cf",
+      "bytes": 191735
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=rep/off/45gedata&document=reg&lang=e&section=res",
+      "sha256": "8732f127dadaf855050db205ab4c72204197c25c73e23c56d2fe7aa942e880f9",
+      "bytes": 122527
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=rep/off/45gedata&document=reg&lang=f&section=res",
+      "sha256": "4a843b049fdb527c4adb6bd09d8ce7ee629c8a33e7c2514dd4431aabac69278c",
+      "bytes": 129400
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau01.csv",
+      "sha256": "3e18825062618cd456a11d5e0bb083a13f561f70764f3c963d44ca632429baf4",
+      "bytes": 948
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau02.csv",
+      "sha256": "bbba9680bcfa56f3b598b5a611c2e5b08a9e9ada49c1aad7c65b95f1e670ee9d",
+      "bytes": 1703
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau03.csv",
+      "sha256": "300198af5759df065bd112e2fa3e8b98b683ddae90c1b7372b739b6632b35d63",
+      "bytes": 1316
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau04.csv",
+      "sha256": "66582c72ff011cc64730e521039ce5b944b82e8eb2786448c48e49ee5a65f32f",
+      "bytes": 1967
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau05.csv",
+      "sha256": "b6349059d61fb2305fcc5a184e10455876a3b000895c5f458b71bf681e38b30f",
+      "bytes": 1024
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau06.csv",
+      "sha256": "169c8347c79cfb4d79e854c9a20766b1736a988c8a13798af672506876651bb9",
+      "bytes": 728
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau07.csv",
+      "sha256": "03be2263f2b92f67bba16a5352e927466f360e909789de1ecdd2aa86bca84e5e",
+      "bytes": 2408
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau08.csv",
+      "sha256": "fce688afcfb1822b6d372ebd417141d2d89039d034b59b323d331e126fda3af1",
+      "bytes": 2353
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau09.csv",
+      "sha256": "76401d341a2ebfddd363d56ab777c621c649c3a96e76fc9a954f19aab2bcdb76",
+      "bytes": 2571
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau10.csv",
+      "sha256": "30b66ef6f31f2d705a6cb458962b03409d815b1fc406b5361ad5919d6380b50b",
+      "bytes": 1348
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau11.csv",
+      "sha256": "7a406ddd90b4ef9dfc96c718c04addfca5628ccbc657539626de54f26505cf82",
+      "bytes": 48201
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau12.csv",
+      "sha256": "6ec3f8e1d8a555db36366223324bc53d95f4d095914012f27b6d0043cd6f90f9",
+      "bytes": 351402
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau13.csv",
+      "sha256": "3c8a1a42d51f3e459b784d40d22f8ddff24f57be5a1aa131dfe37f2bb33b2bdd",
+      "bytes": 41416
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/pollbypoll_bureauparbureauCanada.zip",
+      "sha256": "b7c767071258f9d9c4bb38e75de005bd40eb6c518e0b7cbac0408429fb782160",
+      "bytes": 1499552
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/pollresults_resultatsbureauCanada.zip",
+      "sha256": "df0d560559a3bb1e20888e7ac03cfe1c8fc8fa81ae0fffeefdda60b097e8b373",
+      "bytes": 3583912
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/polldayregistrations_enregistjourduscrutinCanada.zip",
+      "sha256": "07539c413660f17eb316221085c803d74d7724d0f647d5a39518586df64e7313",
+      "bytes": 875093
+    }
+  ],
+  "standaloneDistrictControls": [
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/pollbypoll_bureauparbureau10001.csv",
+      "bytes": 17058,
+      "sha256": "ca7486ac95a15935b1a81324f3e750908084fdab0ac52ad7047a4222b47b7f43",
+      "nationwideArchiveMemberSha256": "ca7486ac95a15935b1a81324f3e750908084fdab0ac52ad7047a4222b47b7f43",
+      "match": true
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/pollbypoll_bureauparbureau35062.csv",
+      "bytes": 26575,
+      "sha256": "343a822e4144e5f7a7bef1b96e56c9a3fd01e6d835c606dbddde875b6865370a",
+      "nationwideArchiveMemberSha256": "343a822e4144e5f7a7bef1b96e56c9a3fd01e6d835c606dbddde875b6865370a",
+      "match": true
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/pollbypoll_bureauparbureau62001.csv",
+      "bytes": 5769,
+      "sha256": "ff98ecad9c108d68754b61f366d99bbc244f63ba02ced6abc4303684c0994e41",
+      "nationwideArchiveMemberSha256": "ff98ecad9c108d68754b61f366d99bbc244f63ba02ced6abc4303684c0994e41",
+      "match": true
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/polldayregistrations_enregistjourduscrutin10001.csv",
+      "bytes": 13382,
+      "sha256": "8afd760dd1c44d181954a4672eb0a00d5e88fc19f0d27c4d2f0153e600e032fa",
+      "nationwideArchiveMemberSha256": "8afd760dd1c44d181954a4672eb0a00d5e88fc19f0d27c4d2f0153e600e032fa",
+      "match": true
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/polldayregistrations_enregistjourduscrutin35062.csv",
+      "bytes": 21198,
+      "sha256": "0542bc98c536f46551b59445748b29cbcdc78b8638e14534140219188b89d61d",
+      "nationwideArchiveMemberSha256": "0542bc98c536f46551b59445748b29cbcdc78b8638e14534140219188b89d61d",
+      "match": true
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/polldayregistrations_enregistjourduscrutin62001.csv",
+      "bytes": 2835,
+      "sha256": "977050af211cf17fb755eb546baa8ef817b881a909cf628981781796d081e119",
+      "nationwideArchiveMemberSha256": "977050af211cf17fb755eb546baa8ef817b881a909cf628981781796d081e119",
+      "match": true
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/pollresults_resultatsbureau10001.csv",
+      "bytes": 120090,
+      "sha256": "a3f45f6c2e22a753ce8950d3d74767a7ca9da0825b95bbfb7e4866ad1c6809f9",
+      "nationwideArchiveMemberSha256": "a3f45f6c2e22a753ce8950d3d74767a7ca9da0825b95bbfb7e4866ad1c6809f9",
+      "match": true
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/pollresults_resultatsbureau35062.csv",
+      "bytes": 233983,
+      "sha256": "a9596f3f47743d3dd9a4b8d38694c417f229d7210237263b57f9f7ad65af2f69",
+      "nationwideArchiveMemberSha256": "a9596f3f47743d3dd9a4b8d38694c417f229d7210237263b57f9f7ad65af2f69",
+      "match": true
+    },
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/pollresults_resultatsbureau62001.csv",
+      "bytes": 29325,
+      "sha256": "f0ae754ac6130c2e83d742cdba3110b46c435785a7247905b51b76eec45fb370",
+      "nationwideArchiveMemberSha256": "f0ae754ac6130c2e83d742cdba3110b46c435785a7247905b51b76eec45fb370",
+      "match": true
+    }
+  ],
+  "openScope": [
+    "Earlier general elections and separate by-election results",
+    "Official future writ, polling and nomination schedules",
+    "Candidate and party campaign returns, published identifier crosswalks and amendments",
+    "Event-driven refresh and D-08 serving"
+  ],
+  "lastVerifiedHostedPublication": null
+}

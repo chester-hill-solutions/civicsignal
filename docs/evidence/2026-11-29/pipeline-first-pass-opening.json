@@ -1,0 +1,1990 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29T00:16:45.481365+00:00",
+  "scope": "First batch of the federal publication inventory pass",
+  "familyBaseline": {
+    "families": 113,
+    "byStatus": {
+      "Scheduled pending": 37,
+      "Scheduled": 26,
+      "Derived": 7,
+      "Manual": 3,
+      "Blocked": 4,
+      "Local": 2,
+      "Missing": 28,
+      "Discovery": 6
+    },
+    "byPriority": {
+      "P1": 54,
+      "P2": 51,
+      "P3": 8
+    },
+    "byId": {
+      "PAR-01": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "PAR-02": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled"
+      },
+      "PAR-03": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled"
+      },
+      "PAR-04": {
+        "priority": "P1",
+        "statusAtPassStart": "Derived"
+      },
+      "PAR-05": {
+        "priority": "P1",
+        "statusAtPassStart": "Manual"
+      },
+      "PAR-06": {
+        "priority": "P1",
+        "statusAtPassStart": "Blocked"
+      },
+      "PAR-07": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "PAR-08": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled"
+      },
+      "PAR-09": {
+        "priority": "P2",
+        "statusAtPassStart": "Derived"
+      },
+      "PAR-10": {
+        "priority": "P2",
+        "statusAtPassStart": "Derived"
+      },
+      "PAR-11": {
+        "priority": "P2",
+        "statusAtPassStart": "Blocked"
+      },
+      "PAR-12": {
+        "priority": "P1",
+        "statusAtPassStart": "Blocked"
+      },
+      "PAR-13": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled"
+      },
+      "PAR-14": {
+        "priority": "P1",
+        "statusAtPassStart": "Local"
+      },
+      "PAR-15": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "PAR-16": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled"
+      },
+      "PAR-17": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "PAR-18": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "PAR-19": {
+        "priority": "P3",
+        "statusAtPassStart": "Missing"
+      },
+      "LAW-01": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled"
+      },
+      "LAW-02": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "LAW-03": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "LAW-04": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "LAW-05": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled"
+      },
+      "LAW-06": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled"
+      },
+      "LAW-07": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "LAW-08": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "LAW-09": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "LAW-10": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "FIN-01": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "FIN-02": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "FIN-03": {
+        "priority": "P1",
+        "statusAtPassStart": "Derived"
+      },
+      "FIN-04": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "FIN-05": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "FIN-06": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled"
+      },
+      "FIN-07": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "FIN-08": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "FIN-09": {
+        "priority": "P1",
+        "statusAtPassStart": "Manual"
+      },
+      "FIN-10": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled"
+      },
+      "FIN-11": {
+        "priority": "P1",
+        "statusAtPassStart": "Manual"
+      },
+      "FIN-12": {
+        "priority": "P2",
+        "statusAtPassStart": "Derived"
+      },
+      "FIN-13": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "FIN-14": {
+        "priority": "P1",
+        "statusAtPassStart": "Derived"
+      },
+      "FIN-15": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled"
+      },
+      "FIN-16": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "FIN-17": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "FIN-18": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "FIN-19": {
+        "priority": "P2",
+        "statusAtPassStart": "Discovery"
+      },
+      "FIN-20": {
+        "priority": "P3",
+        "statusAtPassStart": "Discovery"
+      },
+      "FIN-21": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "FIN-22": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "REG-01": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled"
+      },
+      "REG-02": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled"
+      },
+      "REG-03": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "REG-04": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "REG-05": {
+        "priority": "P1",
+        "statusAtPassStart": "Local"
+      },
+      "REG-06": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled"
+      },
+      "REG-07": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "REG-08": {
+        "priority": "P1",
+        "statusAtPassStart": "Derived"
+      },
+      "REG-09": {
+        "priority": "P1",
+        "statusAtPassStart": "Blocked"
+      },
+      "REG-10": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "REG-11": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "REG-12": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "REG-13": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "REG-14": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "REG-15": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "REG-16": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "REG-17": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "REG-18": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "REG-19": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "REG-20": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "REG-21": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "REG-22": {
+        "priority": "P3",
+        "statusAtPassStart": "Discovery"
+      },
+      "REG-23": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "REG-24": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "REG-25": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "REG-26": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "GOV-01": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled"
+      },
+      "GOV-02": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled"
+      },
+      "GOV-03": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled"
+      },
+      "GOV-04": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "GOV-05": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "GOV-06": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "GOV-07": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled"
+      },
+      "GOV-08": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled"
+      },
+      "GOV-09": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled"
+      },
+      "GOV-10": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled"
+      },
+      "GOV-11": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled"
+      },
+      "GOV-12": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled"
+      },
+      "GOV-13": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled"
+      },
+      "GOV-14": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "GOV-15": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled"
+      },
+      "GOV-16": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "GOV-17": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled"
+      },
+      "GOV-18": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "GOV-19": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "GOV-20": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "GOV-21": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "GOV-22": {
+        "priority": "P3",
+        "statusAtPassStart": "Missing"
+      },
+      "GOV-23": {
+        "priority": "P3",
+        "statusAtPassStart": "Discovery"
+      },
+      "GOV-24": {
+        "priority": "P3",
+        "statusAtPassStart": "Missing"
+      },
+      "GOV-25": {
+        "priority": "P2",
+        "statusAtPassStart": "Discovery"
+      },
+      "GOV-26": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "GOV-27": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "GOV-28": {
+        "priority": "P1",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "DAT-01": {
+        "priority": "P2",
+        "statusAtPassStart": "Scheduled pending"
+      },
+      "DAT-02": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "DAT-03": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "DAT-04": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "DAT-05": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "DAT-06": {
+        "priority": "P2",
+        "statusAtPassStart": "Missing"
+      },
+      "DAT-07": {
+        "priority": "P3",
+        "statusAtPassStart": "Missing"
+      },
+      "DAT-08": {
+        "priority": "P3",
+        "statusAtPassStart": "Discovery"
+      }
+    }
+  },
+  "pendingP1StandingReceipts": {
+    "source": "docs/evidence/2026-11-28/p1-publication-pipelines.json",
+    "expectedUtc": [
+      "2026-11-29T14:30:00Z",
+      "2026-11-29T18:00:00Z",
+      "2026-11-29T19:00:00Z"
+    ],
+    "byFamily": {
+      "FIN-07": "cihr-funding-opportunities",
+      "REG-26": "copyright-board-cases",
+      "GOV-05": "governor-in-council-appointments",
+      "FIN-22": "gc-infobase-spending",
+      "GOV-04": "federal-cabinet",
+      "GOV-06": "parliamentarian-directories",
+      "GOV-26": "public-ethics-declarations",
+      "REG-25": "accessibility-standards-reviews",
+      "REG-12": "cer-project-dockets",
+      "FIN-08": "sshrc-funding-opportunities",
+      "LAW-03": "justice-point-in-time",
+      "GOV-27": "first-ministers-publications",
+      "GOV-28": "cra-tax-technical-publications",
+      "REG-13": "cnsc-commission-proceedings",
+      "LAW-09": "federal-court-judgments",
+      "REG-14": "competition-bureau-proceedings",
+      "REG-15": "transport-trade-proceedings"
+    }
+  },
+  "privateStagingPointers": {
+    "consultation-notices": {
+      "attempt": {
+        "key": "weekly/consultation-notices/latest-attempt.json",
+        "status": "degraded",
+        "instanceId": "consultation-notices-1795885200000",
+        "scheduledTime": 1795885200000,
+        "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795885200000.json"
+      },
+      "complete": {
+        "key": "weekly/consultation-notices/latest-complete.json",
+        "status": "complete",
+        "instanceId": "consultation-notices-1795746480000",
+        "scheduledTime": 1795746480000,
+        "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795746480000.json",
+        "state": {
+          "key": "weekly/consultation-notices/manifests/864be627b265f57f6ec4a1523ccdc589da3c2fabc047da4650b0612dceb19ad2.json",
+          "sha256": "864be627b265f57f6ec4a1523ccdc589da3c2fabc047da4650b0612dceb19ad2",
+          "bytes": 356
+        }
+      }
+    },
+    "institution-coverage": {
+      "attempt": {
+        "key": "weekly/institution-coverage/latest-attempt.json",
+        "status": "degraded",
+        "instanceId": "institution-coverage-1795881638000",
+        "scheduledTime": 1795881638000,
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json"
+      },
+      "complete": {
+        "key": "weekly/institution-coverage/latest-complete.json",
+        "status": 404
+      }
+    },
+    "publication-canadabuys-tender-notices": {
+      "attempt": {
+        "key": "weekly/publication-canadabuys-tender-notices/latest-attempt.json",
+        "status": "complete",
+        "instanceId": "publication-canadabuys-tender-notices-1795893638263",
+        "scheduledTime": 1795893638263,
+        "receiptKey": "weekly/publication-canadabuys-tender-notices/runs/publication-canadabuys-tender-notices-1795893638263.json",
+        "state": {
+          "key": "weekly/publication-canadabuys-tender-notices/manifests/205a6f4a3d670aba4dee2fae7fe71846529e97f4ce085bdbe9b13b9d83f0b74b.json",
+          "sha256": "205a6f4a3d670aba4dee2fae7fe71846529e97f4ce085bdbe9b13b9d83f0b74b",
+          "bytes": 371
+        }
+      },
+      "complete": {
+        "key": "weekly/publication-canadabuys-tender-notices/latest-complete.json",
+        "status": "complete",
+        "instanceId": "publication-canadabuys-tender-notices-1795893638263",
+        "scheduledTime": 1795893638263,
+        "receiptKey": "weekly/publication-canadabuys-tender-notices/runs/publication-canadabuys-tender-notices-1795893638263.json",
+        "state": {
+          "key": "weekly/publication-canadabuys-tender-notices/manifests/205a6f4a3d670aba4dee2fae7fe71846529e97f4ce085bdbe9b13b9d83f0b74b.json",
+          "sha256": "205a6f4a3d670aba4dee2fae7fe71846529e97f4ce085bdbe9b13b9d83f0b74b",
+          "bytes": 371
+        }
+      }
+    },
+    "publication-cihr-funding-opportunities": {
+      "attempt": {
+        "key": "weekly/publication-cihr-funding-opportunities/latest-attempt.json",
+        "status": "complete",
+        "instanceId": "publication-cihr-funding-opportunities-1795902363311",
+        "scheduledTime": 1795902363311,
+        "receiptKey": "weekly/publication-cihr-funding-opportunities/runs/publication-cihr-funding-opportunities-1795902363311.json",
+        "state": {
+          "key": "weekly/publication-cihr-funding-opportunities/manifests/0afc3c9bc66c656fcfe5b5447a71e49392d3dc9d34da80e8f3290a8aa251a4f2.json",
+          "sha256": "0afc3c9bc66c656fcfe5b5447a71e49392d3dc9d34da80e8f3290a8aa251a4f2",
+          "bytes": 370
+        }
+      },
+      "complete": {
+        "key": "weekly/publication-cihr-funding-opportunities/latest-complete.json",
+        "status": "complete",
+        "instanceId": "publication-cihr-funding-opportunities-1795902363311",
+        "scheduledTime": 1795902363311,
+        "receiptKey": "weekly/publication-cihr-funding-opportunities/runs/publication-cihr-funding-opportunities-1795902363311.json",
+        "state": {
+          "key": "weekly/publication-cihr-funding-opportunities/manifests/0afc3c9bc66c656fcfe5b5447a71e49392d3dc9d34da80e8f3290a8aa251a4f2.json",
+          "sha256": "0afc3c9bc66c656fcfe5b5447a71e49392d3dc9d34da80e8f3290a8aa251a4f2",
+          "bytes": 370
+        }
+      }
+    },
+    "publication-crtc-proceedings": {
+      "attempt": {
+        "key": "weekly/publication-crtc-proceedings/latest-attempt.json",
+        "status": "complete",
+        "instanceId": "publication-crtc-proceedings-1795893682532",
+        "scheduledTime": 1795893682532,
+        "receiptKey": "weekly/publication-crtc-proceedings/runs/publication-crtc-proceedings-1795893682532.json",
+        "state": {
+          "key": "weekly/publication-crtc-proceedings/manifests/13d707d4f20e8a1779ef6a58fe6d0a5691dd3a3b6508f81676dbb0621dddc479.json",
+          "sha256": "13d707d4f20e8a1779ef6a58fe6d0a5691dd3a3b6508f81676dbb0621dddc479",
+          "bytes": 356
+        }
+      },
+      "complete": {
+        "key": "weekly/publication-crtc-proceedings/latest-complete.json",
+        "status": "complete",
+        "instanceId": "publication-crtc-proceedings-1795893682532",
+        "scheduledTime": 1795893682532,
+        "receiptKey": "weekly/publication-crtc-proceedings/runs/publication-crtc-proceedings-1795893682532.json",
+        "state": {
+          "key": "weekly/publication-crtc-proceedings/manifests/13d707d4f20e8a1779ef6a58fe6d0a5691dd3a3b6508f81676dbb0621dddc479.json",
+          "sha256": "13d707d4f20e8a1779ef6a58fe6d0a5691dd3a3b6508f81676dbb0621dddc479",
+          "bytes": 356
+        }
+      }
+    },
+    "publication-federal-announcements": {
+      "attempt": {
+        "key": "weekly/publication-federal-announcements/latest-attempt.json",
+        "status": "complete",
+        "instanceId": "publication-federal-announcements-1795895937904",
+        "scheduledTime": 1795895937904,
+        "receiptKey": "weekly/publication-federal-announcements/runs/publication-federal-announcements-1795895937904.json",
+        "state": {
+          "key": "weekly/publication-federal-announcements/manifests/6a66694e51ce54ca61c1012f8726b623b55042d8e108cf7c4edbae173b519046.json",
+          "sha256": "6a66694e51ce54ca61c1012f8726b623b55042d8e108cf7c4edbae173b519046",
+          "bytes": 365
+        }
+      },
+      "complete": {
+        "key": "weekly/publication-federal-announcements/latest-complete.json",
+        "status": "complete",
+        "instanceId": "publication-federal-announcements-1795895937904",
+        "scheduledTime": 1795895937904,
+        "receiptKey": "weekly/publication-federal-announcements/runs/publication-federal-announcements-1795895937904.json",
+        "state": {
+          "key": "weekly/publication-federal-announcements/manifests/6a66694e51ce54ca61c1012f8726b623b55042d8e108cf7c4edbae173b519046.json",
+          "sha256": "6a66694e51ce54ca61c1012f8726b623b55042d8e108cf7c4edbae173b519046",
+          "bytes": 365
+        }
+      }
+    },
+    "publication-nserc-arti-award-trace": {
+      "attempt": {
+        "key": "weekly/publication-nserc-arti-award-trace/latest-attempt.json",
+        "status": "complete",
+        "instanceId": "publication-nserc-arti-award-trace-1795890094823",
+        "scheduledTime": 1795890094823,
+        "receiptKey": "weekly/publication-nserc-arti-award-trace/runs/publication-nserc-arti-award-trace-1795890094823.json",
+        "state": {
+          "key": "weekly/publication-nserc-arti-award-trace/manifests/6edadedef6966803d919ea78f0fe553e2eadd33b16fbdb6433a28b3f86a7f6af.json",
+          "sha256": "6edadedef6966803d919ea78f0fe553e2eadd33b16fbdb6433a28b3f86a7f6af",
+          "bytes": 366
+        }
+      },
+      "complete": {
+        "key": "weekly/publication-nserc-arti-award-trace/latest-complete.json",
+        "status": "complete",
+        "instanceId": "publication-nserc-arti-award-trace-1795890094823",
+        "scheduledTime": 1795890094823,
+        "receiptKey": "weekly/publication-nserc-arti-award-trace/runs/publication-nserc-arti-award-trace-1795890094823.json",
+        "state": {
+          "key": "weekly/publication-nserc-arti-award-trace/manifests/6edadedef6966803d919ea78f0fe553e2eadd33b16fbdb6433a28b3f86a7f6af.json",
+          "sha256": "6edadedef6966803d919ea78f0fe553e2eadd33b16fbdb6433a28b3f86a7f6af",
+          "bytes": 366
+        }
+      }
+    },
+    "publication-nserc-review-committees": {
+      "attempt": {
+        "key": "weekly/publication-nserc-review-committees/latest-attempt.json",
+        "status": "complete",
+        "instanceId": "publication-nserc-review-committees-1795890094823",
+        "scheduledTime": 1795890094823,
+        "receiptKey": "weekly/publication-nserc-review-committees/runs/publication-nserc-review-committees-1795890094823.json",
+        "state": {
+          "key": "weekly/publication-nserc-review-committees/manifests/a31af7c7eb6d57c5e79eb10eecc67cb254c475346c590b81ccc27659dc58e719.json",
+          "sha256": "a31af7c7eb6d57c5e79eb10eecc67cb254c475346c590b81ccc27659dc58e719",
+          "bytes": 365
+        }
+      },
+      "complete": {
+        "key": "weekly/publication-nserc-review-committees/latest-complete.json",
+        "status": "complete",
+        "instanceId": "publication-nserc-review-committees-1795890094823",
+        "scheduledTime": 1795890094823,
+        "receiptKey": "weekly/publication-nserc-review-committees/runs/publication-nserc-review-committees-1795890094823.json",
+        "state": {
+          "key": "weekly/publication-nserc-review-committees/manifests/a31af7c7eb6d57c5e79eb10eecc67cb254c475346c590b81ccc27659dc58e719.json",
+          "sha256": "a31af7c7eb6d57c5e79eb10eecc67cb254c475346c590b81ccc27659dc58e719",
+          "bytes": 365
+        }
+      }
+    },
+    "publication-parliament-business-status": {
+      "attempt": {
+        "key": "weekly/publication-parliament-business-status/latest-attempt.json",
+        "status": "complete",
+        "instanceId": "publication-parliament-business-status-1795890094823",
+        "scheduledTime": 1795890094823,
+        "receiptKey": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1795890094823.json",
+        "state": {
+          "key": "weekly/publication-parliament-business-status/manifests/d6cd56e959a6aff3e09b1d63a70a72387d9b3241b4e5ffb44ed249e52770480c.json",
+          "sha256": "d6cd56e959a6aff3e09b1d63a70a72387d9b3241b4e5ffb44ed249e52770480c",
+          "bytes": 368
+        }
+      },
+      "complete": {
+        "key": "weekly/publication-parliament-business-status/latest-complete.json",
+        "status": "complete",
+        "instanceId": "publication-parliament-business-status-1795890094823",
+        "scheduledTime": 1795890094823,
+        "receiptKey": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1795890094823.json",
+        "state": {
+          "key": "weekly/publication-parliament-business-status/manifests/d6cd56e959a6aff3e09b1d63a70a72387d9b3241b4e5ffb44ed249e52770480c.json",
+          "sha256": "d6cd56e959a6aff3e09b1d63a70a72387d9b3241b4e5ffb44ed249e52770480c",
+          "bytes": 368
+        }
+      }
+    },
+    "written-questions": {
+      "attempt": {
+        "key": "weekly/written-questions/latest-attempt.json",
+        "status": "degraded",
+        "instanceId": "written-questions-1795885200000",
+        "scheduledTime": 1795885200000,
+        "receiptKey": "weekly/written-questions/runs/written-questions-1795885200000.json"
+      },
+      "complete": {
+        "key": "weekly/written-questions/latest-complete.json",
+        "status": "complete",
+        "instanceId": "written-questions-1795745700000",
+        "scheduledTime": 1795745700000,
+        "receiptKey": "weekly/written-questions/runs/written-questions-1795745700000.json",
+        "state": {
+          "key": "weekly/written-questions/manifests/3cd20d230959ee000c2e0d159fb8f404bb82cbe4f1e3c76749d1714f33afdd18.json",
+          "sha256": "3cd20d230959ee000c2e0d159fb8f404bb82cbe4f1e3c76749d1714f33afdd18",
+          "bytes": 27755
+        }
+      }
+    }
+  },
+  "priorDegradedReports": {
+    "consultation-notices": {
+      "key": "weekly/consultation-notices/reports/b1d8714f7522afaa31c9010aa55fe0a9895b6941ab5ab533a14ffed146237e55.json",
+      "sha256": "b1d8714f7522afaa31c9010aa55fe0a9895b6941ab5ab533a14ffed146237e55",
+      "bytes": 48509
+    },
+    "written-questions": {
+      "key": "weekly/written-questions/reports/59a3cdfd6389e47dee89408f0536a1d56c5b8033d275936dbf63e1980ea87571.json",
+      "sha256": "59a3cdfd6389e47dee89408f0536a1d56c5b8033d275936dbf63e1980ea87571",
+      "bytes": 5670
+    },
+    "institution-coverage": {
+      "key": "weekly/institution-coverage/reports/ead915c5fb0c1c0dc4da98dcd6cbded30a65ff82d0765da5d392c490f1a4191b.json",
+      "sha256": "ead915c5fb0c1c0dc4da98dcd6cbded30a65ff82d0765da5d392c490f1a4191b",
+      "bytes": 2766142
+    }
+  },
+  "transportComparison": {
+    "changedVariable": "User-Agent",
+    "officialControlPages": [
+      "www.canada.ca public service appointment policy",
+      "www.canada.ca CRA virtual assistant consultation"
+    ],
+    "collectorSpecificAgent": "Both original User-Agent values timed out when curl varied that header only.",
+    "unaffectedControls": "HTTP/1.1 and HTTP/2 default, AJAX header only, and HTML Accept header only returned HTTP 200.",
+    "repair": "Both collectors use the same identifying crawler string as the written-question catalogue and committee downloads.",
+    "localResults": {
+      "PAR-08": {
+        "en": 3,
+        "fr": 3
+      },
+      "REG-02": {
+        "en": 31,
+        "fr": 31
+      }
+    },
+    "method": "Exact publisher GET through the repaired collectors with three local workers. No staging rerun.",
+    "checks": [
+      {
+        "family": "PAR-08",
+        "identity": "1091",
+        "language": "en",
+        "url": "https://www.canada.ca/en/public-service-commission/services/appointment-framework/appointment-policy.html#toc5",
+        "status": 200,
+        "bytes": 31264,
+        "sha256": "348e060bd6d8f6e8c2fb4fac71dad3814b796fffe36feec5886e65a448486b1d",
+        "durationSeconds": 1.19
+      },
+      {
+        "family": "PAR-08",
+        "identity": "1205",
+        "language": "en",
+        "url": "https://www.canada.ca/en/public-services-procurement/services/standards-oversight/supplier-integrity-compliance/policy-directives/ineligibility-suspension-policy.html#:~:text=Appendix%202%3A%20Grounds%E2%80%94Ineligibility/Suspension",
+        "status": 200,
+        "bytes": 150044,
+        "sha256": "c7b2071433e73a8920a356402d6618ff13c40a7482e74f4c5d207e98f36502f1",
+        "durationSeconds": 3.2
+      },
+      {
+        "family": "PAR-08",
+        "identity": "457",
+        "language": "en",
+        "url": "https://www.canada.ca/en/treasury-board-secretariat/services/policies-ministers-offices-january-2011.html#tocAppE",
+        "status": 200,
+        "bytes": 240127,
+        "sha256": "11022546a546b5bf76b154f8752245223d845fcc6988763bb494555589c59ff3",
+        "durationSeconds": 3.29
+      },
+      {
+        "family": "PAR-08",
+        "identity": "1091",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/commission-fonction-publique/services/cadre-nomination/lignes-directrices-matiere-nomination.html#toc6",
+        "status": 200,
+        "bytes": 33732,
+        "sha256": "85da9776e30562540f26238ddf86668b23c2bb89ddc7fd254ef6360ea63c6497",
+        "durationSeconds": 1.2
+      },
+      {
+        "family": "PAR-08",
+        "identity": "1205",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/services-publics-approvisionnement/services/normes-surveillance/integrite-conformite-fournisseurs/politique-directives/politique-inadmissibilite-suspension.html#:~:text=Annexe%202%C2%A0%3A%20Motifs%E2%80%94inadmissibilit%C3%A9/suspension",
+        "status": 200,
+        "bytes": 165349,
+        "sha256": "b795d63698f5f856ede5a14d576fb8df74fa35f30fba8e04f21028740961aed5",
+        "durationSeconds": 1.29
+      },
+      {
+        "family": "PAR-08",
+        "identity": "457",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/politiques-cabinets-ministres-janvier-2011.html#Toc283398857",
+        "status": 200,
+        "bytes": 276452,
+        "sha256": "d41fcf7b965efc5fb7a2590fbabb9ef4d5a982b6c706829767d804a76c0cdf4b",
+        "durationSeconds": 3.46
+      },
+      {
+        "family": "REG-02",
+        "identity": "cra-arc_C-100149",
+        "language": "en",
+        "url": "https://www.canada.ca/en/revenue-agency/corporate/about-canada-revenue-agency-cra/transparency-proactive-disclosure-canada-revenue-agency/consultations-engagement-canada-revenue-agency/virtual-assistant-consultation.html",
+        "status": 200,
+        "bytes": 23243,
+        "sha256": "bd9f1d5e07108e5250c90389a2b8c8cb7c40da56f1f6f5a66c83f2fb5eb4ddc5",
+        "durationSeconds": 1.1
+      },
+      {
+        "family": "REG-02",
+        "identity": "ec_C-0033682",
+        "language": "en",
+        "url": "https://www.canada.ca/en/environment-climate-change/corporate/transparency/consultations/environmental-recovery-ship-source-marine-oil-spills.html",
+        "status": 200,
+        "bytes": 23667,
+        "sha256": "6e550ac2ee6c339199681dc4b0d83464a2d86fc11528309c857b9f7152f5fc51",
+        "durationSeconds": 1.25
+      },
+      {
+        "family": "REG-02",
+        "identity": "ec_C-0033873",
+        "language": "en",
+        "url": "https://www.canada.ca/en/environment-climate-change/corporate/transparency/consultations/amendments-metal-diamond-mining-effluent-regulations-crawford-nickel-project.html",
+        "status": 200,
+        "bytes": 26171,
+        "sha256": "668123d52d0d9a22e08269d0bd7a8bd12470507290dbac28863387634c6d1286",
+        "durationSeconds": 1.28
+      },
+      {
+        "family": "REG-02",
+        "identity": "esdc-edsc_C-1235756",
+        "language": "en",
+        "url": "https://www.canada.ca/en/employment-social-development/programs/sustainable-development-goals/2026-vnr-consultation.html",
+        "status": 200,
+        "bytes": 30097,
+        "sha256": "d15aac4f5c509a6e4ff7fa62e43cc2461c95939c959f317f82e3d39c368904ab",
+        "durationSeconds": 2.28
+      },
+      {
+        "family": "REG-02",
+        "identity": "esdc-edsc_C-1235757",
+        "language": "en",
+        "url": "https://www.canada.ca/en/employment-social-development/programs/accessible-canada/consultation-accessibility-regulations-information-communication-technologies-phase-two.html",
+        "status": 200,
+        "bytes": 26160,
+        "sha256": "bb2fe026b509e4d165c94cd50b7b5304ab1347fdfec28f811e3213be0fcc5d26",
+        "durationSeconds": 2.27
+      },
+      {
+        "family": "REG-02",
+        "identity": "esdc-edsc_C-1235759",
+        "language": "en",
+        "url": "https://www.canada.ca/en/employment-social-development/programs/early-learning-child-care/consultation-targetted-2026-canada-wide.html",
+        "status": 200,
+        "bytes": 22564,
+        "sha256": "097e972c48f231eea135f4fca605beb5d123ab77453707c78b9b33c1e37a442d",
+        "durationSeconds": 3.12
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001170",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/services/consumer-product-safety/pesticides-pest-management/public/consultations/regulatory-proposals/2026/pesticide-use-information-framework-towards-strategic-approach.html",
+        "status": 200,
+        "bytes": 24162,
+        "sha256": "911e557daf76f9a9c5fe4e39cf43d2bbd474af20bdb55934f3da1215ae593296",
+        "durationSeconds": 3.21
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001176",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/services/consumer-product-safety/pesticides-pest-management/public/consultations/proposed-re-evaluation-decisions/2026/fenamidone.html",
+        "status": 200,
+        "bytes": 23747,
+        "sha256": "9ac5ede7524e201c950cd261e4b930741e06f483fbb5afe8703cba6380b886ec",
+        "durationSeconds": 3.25
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001177",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/services/consumer-product-safety/pesticides-pest-management/public/consultations/proposed-maximum-residue-limit/2026/cyprodinil-sugar-apples.html",
+        "status": 200,
+        "bytes": 23843,
+        "sha256": "8c3db85d1ee0c0b75daadbded09760def4a34f05f08cac13cd15f298b934adc9",
+        "durationSeconds": 3.3
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001178",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/services/consumer-product-safety/pesticides-pest-management/public/consultations/proposed-re-evaluation-decisions/2026/ozone.html",
+        "status": 200,
+        "bytes": 24233,
+        "sha256": "d2b0195158e03ac2dd555d51d14e288f8a9fb7e912f0f705793b268008bcc0eb",
+        "durationSeconds": 2.31
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001179",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/legislation-guidelines/acts-regulations/notices-proposal-notices-modification/table-chemical-physical-nutritional-characteristics-food-pcpn-2607.html",
+        "status": 200,
+        "bytes": 52864,
+        "sha256": "5890f5af8b1cff4d3bccff5eb5e5b34f90d9de48467c8725f294e795dd4c9dd5",
+        "durationSeconds": 1.29
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001180",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/legislation-guidelines/acts-regulations/notices-proposal-notices-modification/list-permitted-supplemental-ingredients-selenium.html",
+        "status": 200,
+        "bytes": 38936,
+        "sha256": "3951c64c2ec64821d5510fc8a9b757aa5de9d37245d1a70ce34e790bbf93d610",
+        "durationSeconds": 2.27
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001181",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/legislation-guidelines/acts-regulations/notices-proposal-notices-modification/list-permitted-supplemental-ingredients-vitamin-b6.html",
+        "status": 200,
+        "bytes": 40870,
+        "sha256": "78c5d302b2f08d5d44831a3e7592305c195022587f7bab792c1d5d49a2618854",
+        "durationSeconds": 2.27
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001182",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/legislation-guidelines/acts-regulations/notices-proposal-notices-modification/list-permitted-additives-fruit-vegetable-cellulose-isolate.html",
+        "status": 200,
+        "bytes": 34871,
+        "sha256": "8a9fb9b4aaed2adfe447075652c225ca6f86baff5d268f69cac4c175d0f60192",
+        "durationSeconds": 2.14
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001183",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/legislation-guidelines/acts-regulations/notices-proposal-notices-modification/list-permitted-additives-chloropentafluoroethane-octafluorocyclobutane.html",
+        "status": 200,
+        "bytes": 30275,
+        "sha256": "f12bcb0b9707c8ab0495edd91cefe3b1023a8a87dd809694aded99dfe34d0551",
+        "durationSeconds": 1.14
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001184",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/legislation-guidelines/acts-regulations/notices-proposal-notices-modification/list-permitted-enzymes-nuclease-p1.html",
+        "status": 200,
+        "bytes": 29370,
+        "sha256": "08aae480a2fe643aaac1ba69fd2abf3a6a16ff983a18622619c7051cb85fe281",
+        "durationSeconds": 2.28
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001185",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/services/food-nutrition/legislation-guidelines/acts-regulations/notices-proposal-notices-modification/list-permitted-enzymes-3-phytase.html",
+        "status": 200,
+        "bytes": 29233,
+        "sha256": "825b8a7c21d796bfa5bb45bd1a002b93f750c1107d87c3f8788fdf0286560394",
+        "durationSeconds": 3.34
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001186",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/programs/consultation-draft-guidance-determine-acceptability-microbiological-methods.html",
+        "status": 200,
+        "bytes": 26273,
+        "sha256": "073bb33f68c929fb595407fabf51eef5b53d6be456245a7be4915b0e38429a7c",
+        "durationSeconds": 3.63
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001187",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/programs/consultation-proposal-amend-list-maximum-residue-limits-veterinary-drugs-foods-mrl-2026-1.html",
+        "status": 200,
+        "bytes": 22949,
+        "sha256": "2144e3211da82c70a0a8467458a94c8a1136aabdfcb65950ffaf25d86c2d8095",
+        "durationSeconds": 1.66
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001188",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/services/consumer-product-safety/pesticides-pest-management/public/consultations/proposed-maximum-residue-limit/2026/fludioxonil-fruits-nuts.html",
+        "status": 200,
+        "bytes": 23297,
+        "sha256": "b8dad09f12174a12af8b7a280ae771450f376be00aeee4d8d544e0b998e37c02",
+        "durationSeconds": 2.3
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001189",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/programs/consultation-draft-guidance-determine-acceptability-microbiological-methods.html",
+        "status": 200,
+        "bytes": 26273,
+        "sha256": "220fe7d462dde8eaa42f8f3cde6d66fec34daae6e535f548658a8d92be59983b",
+        "durationSeconds": 1.21
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001190",
+        "language": "en",
+        "url": "https://www.canada.ca/en/health-canada/programs/consultation-proposal-amend-list-maximum-residue-limits-veterinary-drugs-foods-mrl-2026-1.html",
+        "status": 200,
+        "bytes": 22949,
+        "sha256": "043c1367a206b36932937ffac92121c34e4f7d8da28aa4be8465359bb376b34f",
+        "durationSeconds": 1.16
+      },
+      {
+        "family": "REG-02",
+        "identity": "lac-bac_C-0000004",
+        "language": "en",
+        "url": "https://www.canada.ca/en/library-archives/corporate/about-us/partners/indigenous-advisory-circle.html",
+        "status": 200,
+        "bytes": 21027,
+        "sha256": "eb9a594af6d2de6ab0435481a1928dcc782ca20a48a7a57ac1f8706849b486e0",
+        "durationSeconds": 1.3
+      },
+      {
+        "family": "REG-02",
+        "identity": "lac-bac_C-0000005",
+        "language": "en",
+        "url": "https://www.canada.ca/en/library-archives/corporate/about-us/partners/stakeholders-forum.html",
+        "status": 200,
+        "bytes": 26784,
+        "sha256": "254ccb3b9ab84b27b23e34e9f640b78afaeec2e2a8522e52291a92c57138aba7",
+        "durationSeconds": 2.25
+      },
+      {
+        "family": "REG-02",
+        "identity": "lac-bac_C-0000006",
+        "language": "en",
+        "url": "https://www.canada.ca/en/library-archives/corporate/about-us/partners/services-consultation-group.html",
+        "status": 200,
+        "bytes": 84076,
+        "sha256": "14051739916a156a9fd181f6ce17d372232f213b9d66c1f8a4164d2acc1bd9b5",
+        "durationSeconds": 3.22
+      },
+      {
+        "family": "REG-02",
+        "identity": "lac-bac_C-0000008",
+        "language": "en",
+        "url": "https://www.canada.ca/en/library-archives/corporate/about-us/partners/youth-advisory-council.html",
+        "status": 200,
+        "bytes": 24202,
+        "sha256": "9d52f4178a1a6dc5e85d16a1b86b581ce37555370cfc6d43a90e90a30721598e",
+        "durationSeconds": 2.24
+      },
+      {
+        "family": "REG-02",
+        "identity": "pc_C-0000151",
+        "language": "en",
+        "url": "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/consultation-documents/deepwater-sculpin-waterton-information-sheet-2026.html",
+        "status": 200,
+        "bytes": 28451,
+        "sha256": "acb8a8e684e994cb68b79c59eb1f95ac14e1960dfb30acb7eedd280edbd129f8",
+        "durationSeconds": 1.34
+      },
+      {
+        "family": "REG-02",
+        "identity": "pc_C-0000151",
+        "language": "en",
+        "url": "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/consultation-documents/pygmy-whitefish-waterton-information-sheet-2026.html",
+        "status": 200,
+        "bytes": 28491,
+        "sha256": "f3a114df43d358ab0b4502d059376e31c7b6bd18cdbee873674f6c598e98d2ab",
+        "durationSeconds": 2.33
+      },
+      {
+        "family": "REG-02",
+        "identity": "pch_C-0000064",
+        "language": "en",
+        "url": "https://www.canada.ca/en/canadian-heritage/corporate/public-consultations/official-languages-consultations-2026.html",
+        "status": 200,
+        "bytes": 29663,
+        "sha256": "6ddc2d0900357cc17d8d31cb777c3757f69c4de138123b9028c55e199c37100b",
+        "durationSeconds": 2.29
+      },
+      {
+        "family": "REG-02",
+        "identity": "pch_C-0000091",
+        "language": "en",
+        "url": "https://www.canada.ca/en/canadian-heritage/corporate/public-consultations/creative-credit.html",
+        "status": 200,
+        "bytes": 22396,
+        "sha256": "e55773e27f929e8192e2f328e37709b0f4d76854bb243b2c5b6c4929da0a0d8b",
+        "durationSeconds": 1.1
+      },
+      {
+        "family": "REG-02",
+        "identity": "pwgsc-tpsgc_C--202301",
+        "language": "en",
+        "url": "https://www.canada.ca/en/public-services-procurement/corporate/accessibility.html",
+        "status": 200,
+        "bytes": 21994,
+        "sha256": "b943617237b566c68d4fe997f1fdf784e8086bf8c97685d5ee8c46ccb2512b58",
+        "durationSeconds": 1.23
+      },
+      {
+        "family": "REG-02",
+        "identity": "cra-arc_C-100149",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/agence-revenu/organisation/a-propos-agence-revenu-canada-arc/transparence-divulgation-proactive-a-agence-revenu-canada/consultations-mobilisation-agence-revenu-canada/consultation-assistant-virtuel.html",
+        "status": 200,
+        "bytes": 24578,
+        "sha256": "1cdb809a20f9fcad0037b56216a2bdbd4ea819fae2191b1107e2230a739f79d0",
+        "durationSeconds": 1.15
+      },
+      {
+        "family": "REG-02",
+        "identity": "ec_C-0033682",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/environnement-changement-climatique/organisation/transparence/consultations/retablissement-environnemental-deversement-hydrocarbures-mer-cause-navire.html",
+        "status": 200,
+        "bytes": 24961,
+        "sha256": "c0253c947f8d355f061744a14582aa1f75e6aae0206f3a84ce738c309a6358bb",
+        "durationSeconds": 3.24
+      },
+      {
+        "family": "REG-02",
+        "identity": "ec_C-0033873",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/environnement-changement-climatique/organisation/transparence/consultations/modifications-reglement-effluents-mines-metaux-mines-diamants-projet-nickelifere-crawford.html",
+        "status": 200,
+        "bytes": 27717,
+        "sha256": "f4b81c3458c3f514596dff87081efe3680d490121999d343fac88e0a3b56ad1d",
+        "durationSeconds": 1.26
+      },
+      {
+        "family": "REG-02",
+        "identity": "esdc-edsc_C-1235756",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/emploi-developpement-social/programmes/objectifs-durable/2026-consultation-env.html",
+        "status": 200,
+        "bytes": 31768,
+        "sha256": "c49ec5ff41b9de5aabdf89ba0bdd9644a74b21d725623814fd91b1c41172f5f0",
+        "durationSeconds": 2.23
+      },
+      {
+        "family": "REG-02",
+        "identity": "esdc-edsc_C-1235757",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/emploi-developpement-social/programmes/canada-accessible/consultation-reglements-accessibilite-technologies-information-communications-phase-deux.html",
+        "status": 200,
+        "bytes": 28050,
+        "sha256": "3882ad9aeaabecfafb9938ffd7b33a2cd577803a8d8d76e24bea74f72c615722",
+        "durationSeconds": 1.33
+      },
+      {
+        "family": "REG-02",
+        "identity": "esdc-edsc_C-1235759",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/emploi-developpement-social/programmes/apprentissage-garde-jeunes-enfants/consultation-ciblee-2026-canada.html",
+        "status": 200,
+        "bytes": 23171,
+        "sha256": "31df8053b7cfa7093c103d39761de13970fa54ebad010d9903ee39fdaecf7dd7",
+        "durationSeconds": 1.32
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001170",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/services/securite-produits-consommation/pesticides-lutte-antiparasitaire/public/consultations/projets-directive/2026/cadre-information-utilisation-pesticides-vers-approche-strategique.html",
+        "status": 200,
+        "bytes": 25270,
+        "sha256": "1365eda70f8c8a11725e7e8b609c22d955295dad268361cc8133a1edb6d7bc25",
+        "durationSeconds": 1.28
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001176",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/services/securite-produits-consommation/pesticides-lutte-antiparasitaire/public/consultations/decisions-reevaluation/2026/fenamidone.html",
+        "status": 200,
+        "bytes": 24671,
+        "sha256": "a07ad33ca46ece8a4c3c02830af1a9139bd7a562b6f433fa14256411298f3dde",
+        "durationSeconds": 3.22
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001177",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/services/securite-produits-consommation/pesticides-lutte-antiparasitaire/public/consultations/limites-maximales-residus-proposees/2026/cyprodinil-pommes-cannelles.html",
+        "status": 200,
+        "bytes": 24890,
+        "sha256": "29e8d7f45db6a4b3b7c428ecd99894ee554f41aec3d9bd29b41994aaac8c9ee3",
+        "durationSeconds": 3.3
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001178",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/services/securite-produits-consommation/pesticides-lutte-antiparasitaire/public/consultations/decisions-reevaluation/2026/ozone.html",
+        "status": 200,
+        "bytes": 25252,
+        "sha256": "99086addcf379e831551887a2fd30d69fd64835ab3fbac2fdb599e8c2007f263",
+        "durationSeconds": 1.25
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001179",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/services/aliments-nutrition/legislation-lignes-directrices/lois-reglements/avis-proposition-avis-modification/tableau-caracteristiques-chimiques-physiques-nutritionnelles-aliments-pcpn-2607.html",
+        "status": 200,
+        "bytes": 58365,
+        "sha256": "322cc1871ffc5e3ac22cbb837d03af752a0c9ac5a4bd0b2c31e6de87e20c5975",
+        "durationSeconds": 2.24
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001180",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/services/aliments-nutrition/legislation-lignes-directrices/lois-reglements/avis-proposition-avis-modification/liste-ingredients-supplementaires-autorises-selenium.html",
+        "status": 200,
+        "bytes": 42549,
+        "sha256": "3d953c6cfb1341d06194a226f0f3e1053c3cb0e30a498884b3b258abaf9ff211",
+        "durationSeconds": 1.24
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001181",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/services/aliments-nutrition/legislation-lignes-directrices/lois-reglements/avis-proposition-avis-modification/liste-ingredients-supplementaires-autorises-vitamine-b6.html",
+        "status": 200,
+        "bytes": 44967,
+        "sha256": "51c0181efeee5bb64f09bdb61a280803e049ae0faef26dbf8e1f078cbf7edd46",
+        "durationSeconds": 3.24
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001182",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/services/aliments-nutrition/legislation-lignes-directrices/lois-reglements/avis-proposition-avis-modification/listes-additifs-autorises-isolat-cellulose-fruits-legumes.html",
+        "status": 200,
+        "bytes": 37416,
+        "sha256": "cd1c32da7bf77a70e369e9ab83d1c6453b1601309eba7f3fa91c37af414d5eae",
+        "durationSeconds": 3.22
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001183",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/services/aliments-nutrition/legislation-lignes-directrices/lois-reglements/avis-proposition-avis-modification/liste-additifs-autorises-chloropentafluorethane-octafluorocyclobutane.html",
+        "status": 200,
+        "bytes": 32358,
+        "sha256": "2eddab7853ad420e66d8c6fb1bde792edc9354e93ea87fce521752c61c472a93",
+        "durationSeconds": 3.16
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001184",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/services/aliments-nutrition/legislation-lignes-directrices/lois-reglements/avis-proposition-avis-modification/liste-enzymes-autorisees-nuclease-p1.html",
+        "status": 200,
+        "bytes": 30967,
+        "sha256": "13f87d5fa6c0a92633752af8c6418f9d06688fa12de6113f0c31797f56a2d804",
+        "durationSeconds": 3.21
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001185",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/services/aliments-nutrition/legislation-lignes-directrices/lois-reglements/avis-proposition-avis-modification/liste-enzymes-autorisees-3-phytase.html",
+        "status": 200,
+        "bytes": 31585,
+        "sha256": "f1f005169d9e07224e1092ee2c589df6787cd79845b3d5201d5cb748f75fd0e0",
+        "durationSeconds": 3.16
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001186",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/programmes/consultation-ebauche-document-orientation-determiner-acceptabilite-methodes-microbiologiques.html",
+        "status": 200,
+        "bytes": 28044,
+        "sha256": "b36920b3bc72f9eca9afca4cc1bc0bdabe1dfbbef2668a5626125601248cefbc",
+        "durationSeconds": 1.23
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001187",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/programmes/consultation-proposition-modification-liste-limites-maximales-residus-drogues-usage-veterinaire-aliments-lmr-proposees-2026-1.html",
+        "status": 200,
+        "bytes": 24482,
+        "sha256": "53af9122a94ed7424eadfae55b4a1358bcb3659ea7a20bad54d7fd67ab8e91b7",
+        "durationSeconds": 2.31
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001188",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/services/securite-produits-consommation/pesticides-lutte-antiparasitaire/public/consultations/limites-maximales-residus-proposees/2026/fludioxonil-fruits-noix.html",
+        "status": 200,
+        "bytes": 24221,
+        "sha256": "3ab0f0a0c0ab526b670c6bb2441e2716fdf9a02e864632b54df561ca63d3777a",
+        "durationSeconds": 3.26
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001189",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/programmes/consultation-ebauche-document-orientation-determiner-acceptabilite-methodes-microbiologiques.html",
+        "status": 200,
+        "bytes": 28044,
+        "sha256": "2f407dbe86f8e1d22b07b70bccd0e6f0beac2f1de90a7712780d68c2225d0454",
+        "durationSeconds": 3.27
+      },
+      {
+        "family": "REG-02",
+        "identity": "hc-sc_C-0001190",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/sante-canada/programmes/consultation-proposition-modification-liste-limites-maximales-residus-drogues-usage-veterinaire-aliments-lmr-proposees-2026-1.html",
+        "status": 200,
+        "bytes": 24482,
+        "sha256": "ca45e1aec8286129880f3f8bcc19e6ace1e0b3d2aafefadff3c2806d58b8afec",
+        "durationSeconds": 2.26
+      },
+      {
+        "family": "REG-02",
+        "identity": "lac-bac_C-0000004",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/bibliotheque-archives/organisation/a-notre-sujet/partenaires/cercle-consultatif-autochtone.html",
+        "status": 200,
+        "bytes": 21654,
+        "sha256": "a21f25f9c598ba5371f7df89c2d15eda158701a33aee299aff851cc96720c778",
+        "durationSeconds": 2.15
+      },
+      {
+        "family": "REG-02",
+        "identity": "lac-bac_C-0000005",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/bibliotheque-archives/organisation/a-notre-sujet/partenaires/forum-partenaires.html",
+        "status": 200,
+        "bytes": 28388,
+        "sha256": "4af012cd946eca6cd2c0f355e89ec0588dd73cda54305ee9baa6d0bfe53f789e",
+        "durationSeconds": 1.22
+      },
+      {
+        "family": "REG-02",
+        "identity": "lac-bac_C-0000006",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/bibliotheque-archives/organisation/a-notre-sujet/partenaires/groupe-consultation-services.html",
+        "status": 200,
+        "bytes": 93576,
+        "sha256": "5066b5ee429be0c68756089299ad8ff14b9695937a18cd96911a9a84b48c7078",
+        "durationSeconds": 3.25
+      },
+      {
+        "family": "REG-02",
+        "identity": "lac-bac_C-0000008",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/bibliotheque-archives/organisation/a-notre-sujet/partenaires/conseil-consultatif-jeunesse.html",
+        "status": 200,
+        "bytes": 24863,
+        "sha256": "bc5aa7dbbdfc85e63296db599755fe0cedae2f8e0d2d9eae8b9eaa8ba2536093",
+        "durationSeconds": 1.24
+      },
+      {
+        "family": "REG-02",
+        "identity": "pc_C-0000151",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/environnement-changement-climatique/services/registre-public-especes-peril/documents-consultation/chabot-profondeur-waterton-fiche-information-2026.html",
+        "status": 200,
+        "bytes": 30087,
+        "sha256": "d5f757eeec0d78a619928b3bfb8c4d4cebeb1d54fbd91fa03009bac6b5c4f4c4",
+        "durationSeconds": 2.23
+      },
+      {
+        "family": "REG-02",
+        "identity": "pc_C-0000151",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/environnement-changement-climatique/services/registre-public-especes-peril/documents-consultation/coregone-pygmee-waterton-fiche-information-2026.html",
+        "status": 200,
+        "bytes": 30162,
+        "sha256": "5896d49f330fdbb4c6d81e75fed4896c12260f3fc04342b9c8e04ba320b12bdf",
+        "durationSeconds": 3.34
+      },
+      {
+        "family": "REG-02",
+        "identity": "pch_C-0000064",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/patrimoine-canadien/organisation/consultations-publiques/consultations-langues-officielles-2026.html",
+        "status": 200,
+        "bytes": 31453,
+        "sha256": "7bd0dc0a7ec52f80cf964dfd1fc1bfb9c1f51906c0b65943e48c8fc584fb2798",
+        "durationSeconds": 2.3
+      },
+      {
+        "family": "REG-02",
+        "identity": "pch_C-0000091",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/patrimoine-canadien/organisation/consultations-publiques/credit-creation.html",
+        "status": 200,
+        "bytes": 23519,
+        "sha256": "e923b654b813178c6c84b77ce77897931548d2b4d429d5b882e6bddbc8e9a644",
+        "durationSeconds": 3.12
+      },
+      {
+        "family": "REG-02",
+        "identity": "pwgsc-tpsgc_C--202301",
+        "language": "fr",
+        "url": "https://www.canada.ca/fr/services-publics-approvisionnement/organisation/accessibilite.html",
+        "status": 200,
+        "bytes": 22874,
+        "sha256": "790f9ecb7ec935007411bc75eae3b770be7ac70cd5d675e518aa6a5e8eec1b1d",
+        "durationSeconds": 1.18
+      }
+    ],
+    "writtenQuestionEndToEnd": [
+      {
+        "number": 457,
+        "language": "en",
+        "errors": [],
+        "attachedOriginals": 1
+      },
+      {
+        "number": 1091,
+        "language": "en",
+        "errors": [],
+        "attachedOriginals": 1
+      },
+      {
+        "number": 1205,
+        "language": "en",
+        "errors": [],
+        "attachedOriginals": 1
+      },
+      {
+        "number": 457,
+        "language": "fr",
+        "errors": [],
+        "attachedOriginals": 1
+      },
+      {
+        "number": 1091,
+        "language": "fr",
+        "errors": [],
+        "attachedOriginals": 1
+      },
+      {
+        "number": 1205,
+        "language": "fr",
+        "errors": [],
+        "attachedOriginals": 1
+      }
+    ]
+  },
+  "institutionCoverageOpen": {
+    "inputState": {
+      "key": "weekly/institution-coverage/manifests/3d58f9f7b0076e4ef56e91921c3494606b9331884adf1abc39c49a36f2b48c65.json",
+      "sha256": "3d58f9f7b0076e4ef56e91921c3494606b9331884adf1abc39c49a36f2b48c65",
+      "bytes": 28988
+    },
+    "degradedWorkspace": {
+      "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+      "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+      "bytes": 33047
+    },
+    "sources": [
+      {
+        "source": "federal-procurement",
+        "exitCodes": [
+          1
+        ],
+        "diagnostic": "Registered CanadaBuys guide no longer points to its procurement data index\n"
+      },
+      {
+        "source": "departmental-report-editions",
+        "exitCodes": [
+          2,
+          2
+        ],
+        "diagnostic": "3, \"expectedPages\": 86, \"failedPages\": 43, \"fetchedPages\": 43, \"gaps\": 33, \"indexLinks\": 571, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 594}, \"departmental-results/fr\": {\"directEditionLinks\": 23, \"expectedPages\": 86, \"failedPages\": 43, \"fetchedPages\": 43, \"gaps\": 33, \"indexLinks\": 541, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 564}, \"regulatory-plans/en\": {\"directEditionLinks\": 0, \"expectedPages\": 45, \"failedPages\": 21, \"fetchedPages\": 24, \"gaps\": 2, \"indexLinks\": 0, \"labelledDiscoveryLinks\": 40, \"skippedPages\": 0, \"yearLabelledLinks\": 0}, \"regulatory-plans/fr\": {\"directEditionLinks\": 0, \"expectedPages\": 46, \"failedPages\": 21, \"fetchedPages\": 24, \"gaps\": 6, \"indexLinks\": 0, \"labelledDiscoveryLinks\": 24, \"skippedPages\": 1, \"yearLabelledLinks\": 0}}, \"directEditionLinks\": 64, \"gaps\": 140, \"indexLinks\": 2100, \"issuerLandingPagesExpected\": 435, \"issuerLandingPagesFailed\": 214, \"issuerLandingPagesFetched\": 220, \"issuerLandingPagesPending\": 0, \"issuerLandingPagesSkipped\": 1, \"labelledDiscoveryLinks\": 64, \"yearLabelledLinks\": 2164}}\n{\"report\": \"data/corpus/departmental-report-editions/generations/b00e2c366b28371776aa4cf6bde007b5.json\", \"runId\": \"b00e2c366b28371776aa4cf6bde007b5\", \"sourceInventorySha256\": \"45a23f0eafa0b8b0c4142c726e3f533dfb2a44295e1a02efdb0a7e93853c0efe\", \"status\": \"partial\", \"summary\": {\"acquisitionFailures\": 214, \"byFamilyLanguage\": {\"departmental-plans/en\": {\"directEditionLinks\": 9, \"expectedPages\": 86, \"failedPages\": 43, \"fetchedPages\": 43, \"gaps\": 33, \"indexLinks\": 497, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 506}, \"departmental-plans/fr\": {\"directEditionLinks\": 9, \"expectedPages\": 86, \"failedPages\": 43, \"fetchedPages\": 43, \"gaps\": 33, \"indexLinks\": 491, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 500}, \"departmental-results/en\": {\"directEditionLinks\": 23, \"expectedPages\": 86, \"failedPages\": 43, \"fetchedPages\": 43, \"gaps\": 33, \"indexLinks\": 571, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 594}, \"departmental-results/fr\": {\"directEditionLinks\": 23, \"expectedPages\": 86, \"failedPages\": 43, \"fetchedPages\": 43, \"gaps\": 33, \"indexLinks\": 541, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 564}, \"regulatory-plans/en\": {\"directEditionLinks\": 0, \"expectedPages\": 45, \"failedPages\": 21, \"fetchedPages\": 24, \"gaps\": 2, \"indexLinks\": 0, \"labelledDiscoveryLinks\": 40, \"skippedPages\": 0, \"yearLabelledLinks\": 0}, \"regulatory-plans/fr\": {\"directEditionLinks\": 0, \"expectedPages\": 46, \"failedPages\": 21, \"fetchedPages\": 24, \"gaps\": 6, \"indexLinks\": 0, \"labelledDiscoveryLinks\": 24, \"skippedPages\": 1, \"yearLabelledLinks\": 0}}, \"directEditionLinks\": 64, \"gaps\": 140, \"indexLinks\": 2100, \"issuerLandingPagesExpected\": 435, \"issuerLandingPagesFailed\": 214, \"issuerLandingPagesFetched\": 220, \"issuerLandingPagesPending\": 0, \"issuerLandingPagesSkipped\": 1, \"labelledDiscoveryLinks\": 64, \"yearLabelledLinks\": 2164}}\n"
+      },
+      {
+        "source": "departmental-report-documents",
+        "exitCodes": [
+          2,
+          0
+        ],
+        "diagnostic": "{\"report\": \"data/corpus/departmental-report-documents/generations/4071343a95673b77780c3efd6650b1de.json\", \"runId\": \"4071343a95673b77780c3efd6650b1de\", \"status\": \"partial\", \"summary\": {\"archivedBodyBytes\": 110979972, \"byFamilyLanguage\": {\"departmental-plans/en\": {\"acquisitionFailures\": 1, \"citations\": 26, \"languageMismatches\": 0, \"review\": 0, \"verified\": 25, \"yearMismatches\": 0}, \"departmental-plans/fr\": {\"acquisitionFailures\": 0, \"citations\": 26, \"languageMismatches\": 1, \"review\": 2, \"verified\": 24, \"yearMismatches\": 0}, \"departmental-results/en\": {\"acquisitionFailures\": 0, \"citations\": 36, \"languageMismatches\": 1, \"review\": 7, \"verified\": 29, \"yearMismatches\": 6}, \"departmental-results/fr\": {\"acquisitionFailures\": 0, \"citations\": 29, \"languageMismatches\": 0, \"review\": 3, \"verified\": 26, \"yearMismatches\": 3}}, \"directLinkCitations\": 117, \"failedTargets\": 1, \"fetchedTargets\": 115, \"readableTargets\": 115, \"reviewCitations\": 13, \"uniquePdfTargets\": 116, \"verifiedCitations\": 104}}\n{\"runId\": \"4071343a95673b77780c3efd6650b1de\", \"status\": \"partial\", \"summary\": {\"archivedBodyBytes\": 110979972, \"byFamilyLanguage\": {\"departmental-plans/en\": {\"acquisitionFailures\": 1, \"citations\": 26, \"languageMismatches\": 0, \"review\": 0, \"verified\": 25, \"yearMismatches\": 0}, \"departmental-plans/fr\": {\"acquisitionFailures\": 0, \"citations\": 26, \"languageMismatches\": 1, \"review\": 2, \"verified\": 24, \"yearMismatches\": 0}, \"departmental-results/en\": {\"acquisitionFailures\": 0, \"citations\": 36, \"languageMismatches\": 1, \"review\": 7, \"verified\": 29, \"yearMismatches\": 6}, \"departmental-results/fr\": {\"acquisitionFailures\": 0, \"citations\": 29, \"languageMismatches\": 0, \"review\": 3, \"verified\": 26, \"yearMismatches\": 3}}, \"directLinkCitations\": 117, \"failedTargets\": 1, \"fetchedTargets\": 115, \"readableTargets\": 115, \"reviewCitations\": 13, \"uniquePdfTargets\": 116, \"verifiedCitations\": 104}}\n"
+      },
+      {
+        "source": "departmental-report-html",
+        "exitCodes": [
+          2
+        ],
+        "diagnostic": "{\"freeBytes\": 4827934720, \"processedTargets\": 1, \"remainingPending\": 0, \"runId\": \"42972b3a15549c45bef0a4c62403dbdc\", \"statusCounts\": {\"fetch-failed\": 2, \"fetched\": 1677, \"not-found\": 4, \"out-of-policy\": 12, \"unreadable\": 1}}\n{\"candidateCitations\": 1708, \"candidateTargets\": 1696, \"processedTargets\": 1, \"remainingPending\": 0, \"report\": \"data/corpus/departmental-report-documents/html-generations/42972b3a15549c45bef0a4c62403dbdc.json\", \"runId\": \"42972b3a15549c45bef0a4c62403dbdc\", \"status\": \"partial\", \"targetStatusCounts\": {\"fetch-failed\": 2, \"fetched\": 1677, \"not-found\": 4, \"out-of-policy\": 12, \"unreadable\": 1}}\n"
+      },
+      {
+        "source": "federal-regulatory-plans",
+        "exitCodes": [
+          2,
+          0
+        ],
+        "diagnostic": "{\"receipt\": \"/app/data/corpus/federal-regulatory-plans/dist/receipt.json\", \"report\": \"/app/data/corpus/federal-regulatory-plans/dist/generations/20261128T170956470556Z-d693420ee070.json\", \"runId\": \"20261128T170956470556Z-d693420ee070\", \"status\": \"partial\", \"summary\": {\"archiveBytes\": 1496727, \"discoveryLinks\": 117, \"failedTargets\": 33, \"forwardPlanCandidates\": 70, \"namedInitiatives\": 79, \"relatedOrUnattributedTargets\": 0, \"verifiedPlanEditions\": 37}}\n{\"attempts\": 70, \"complete\": true, \"planEditions\": 37, \"relatedInitiatives\": 79, \"runId\": \"20261128T170956470556Z-d693420ee070\", \"sourceSha256\": \"9546e21b1bda0da8b3dfa376fb600bf43f12e90eeb19428a1b771cc474eee2dc\", \"verifiedArchives\": 37}\n"
+      },
+      {
+        "source": "federal-guidance",
+        "exitCodes": [
+          0,
+          124
+        ],
+        "diagnostic": "Official URLs 4, cached 0, fetching 4\nFetch result [('stored', 4)]\nOfficial URLs 4, cached 0, fetching 4\nFetch result [('stored', 4)]\n{\n  \"receipt\": \"/app/data/corpus/federal-guidance/dist/receipt.json\",\n  \"inventory\": {\n    \"path\": \"/app/data/corpus/federal-guidance/inventories/090443ac06305dedc92a105b3ee2695b969fac1e222ac4dbe11c6869bb2f3000.json\",\n    \"sha256\": \"090443ac06305dedc92a105b3ee2695b969fac1e222ac4dbe11c6869bb2f3000\",\n    \"bytes\": 10947722\n  },\n  \"tbs\": {\n    \"current\": {\n      \"en_unique_policy_ids\": 201,\n      \"fr_unique_policy_ids\": 201,\n      \"en_index_entries\": 203,\n      \"fr_index_entries\": 203,\n      \"shared_policy_ids\": 201,\n      \"english_only_ids\": [],\n      \"french_only_ids\": [],\n      \"duplicate_policy_id_entries\": {\n        \"en\": {\n          \"32594\": 3\n        },\n        \"fr\": {\n          \"32594\": 3\n        }\n      }\n    },\n    \"inactive\": {\n      \"en_unique_policy_ids\": 488,\n      \"fr_unique_policy_ids\": 488,\n      \"en_index_entries\": 488,\n      \"fr_index_entries\": 488,\n      \"shared_policy_ids\": 488,\n      \"english_only_ids\": [],\n      \"french_only_ids\": [],\n      \"duplicate_policy_id_entries\": {\n        \"en\": {},\n        \"fr\": {}\n      }\n    }\n  },\n  \"ircc\": {\n    \"en\": {\n      \"linked_table_rows\": 390,\n      \"by_kind\": {\n        \"manual-or-guidance-pdf\": 35,\n        \"operational-bulletin\": 347,\n        \"program-guidance-or-other-index-entry\": 9\n      },\n      \"structured_data_records\": 2599,\n      \"structured_data_by_kind\": {\n        \"program-delivery-instruction\": 1210,\n        \"program-delivery-update\": 1389\n      }\n    },\n    \"fr\": {\n      \"linked_table_rows\": 390,\n      \"by_kind\": {\n        \"manual-or-guidance-pdf\": 35,\n        \"operational-bulletin\": 348,\n        \"program-guidance-or-other-index-entry\": 8\n      },\n      \"structured_data_records\": 2601,\n      \"structured_data_by_kind\": {\n        \"program-delivery-instruction\": 1212,\n        \"program-delivery-update\": 1389\n      }\n    }\n  }\n}\n"
+      },
+      {
+        "source": "federal-policy-editions",
+        "exitCodes": [
+          2,
+          0
+        ],
+        "diagnostic": "{\"reportSha256\": \"25a873630ed7b543550ec204b9df516ad4d4c6aab465de3a328fd175cf7eaf8a\", \"summary\": {\"registeredLanguageIds\": 1378, \"linkedPolicyLanguageIds\": 444, \"catalogueIds\": 534, \"uniquePdfTargets\": 537, \"latestFetch\": {\"retrieved\": 532, \"failed\": 5}, \"catalogueEditionLinks\": 537, \"titleChecks\": {\"review\": 10, \"matched\": 527}, \"editionIdentityChecks\": {\"printed-catalogue-title\": 2, \"catalogue-title-first-three-pages\": 527, \"printed-catalogue-heading\": 1, \"printed-register-title\": 6, \"review\": 1}}}\n{\"replayedTargets\": 537, \"summary\": {\"catalogueEditionLinks\": 537, \"catalogueIds\": 534, \"editionIdentityChecks\": {\"catalogue-title-first-three-pages\": 527, \"printed-catalogue-heading\": 1, \"printed-catalogue-title\": 2, \"printed-register-title\": 6, \"review\": 1}, \"latestFetch\": {\"failed\": 5, \"retrieved\": 532}, \"linkedPolicyLanguageIds\": 444, \"registeredLanguageIds\": 1378, \"titleChecks\": {\"matched\": 527, \"review\": 10}, \"uniquePdfTargets\": 537}}\n"
+      }
+    ],
+    "earlierReplay": "docs/evidence/2026-11-28/pipeline-qualification-followup.json"
+  },
+  "federalTaxExpenditures": {
+    "family": "FIN-17",
+    "environment": "local only",
+    "officialPublisher": "Department of Finance Canada",
+    "observedAt": "2026-11-29T00:14:07.271802+00:00",
+    "manifestSha256": "d22fc2b2a4ae1cbfcf2f48aa03bc4a8a4fecd3d8914d828ae8baacd77a7c0cc1",
+    "coverage": {
+      "complete": true,
+      "reportYear": 2026,
+      "matchedTranslationRecords": null,
+      "rowsByLanguage": {
+        "en": 373,
+        "fr": 367
+      }
+    },
+    "years": [
+      "2020",
+      "2021",
+      "2022",
+      "2023",
+      "2024",
+      "2025",
+      "2026",
+      "2027"
+    ],
+    "sources": [
+      {
+        "url": "https://open.canada.ca/data/api/3/action/package_show?id=0849a2c8-e65f-4874-a978-952029f39c11",
+        "sha256": "1ccb5f33771e7d480d618434870b32bf152517c8e2dd3d735f1aaef764e3167b",
+        "bytes": 14243
+      },
+      {
+        "url": "https://open.canada.ca/data/dataset/0849a2c8-e65f-4874-a978-952029f39c11/resource/6b509278-b0aa-4e41-8faf-44bf6565e4f1/download/data-tables-e.xlsx",
+        "sha256": "faa8b42316ede0b3d5062bdea4631411c5480261532ee5961841f02996bb49c9",
+        "bytes": 59912
+      },
+      {
+        "url": "https://open.canada.ca/data/dataset/0849a2c8-e65f-4874-a978-952029f39c11/resource/5683a598-ce89-42fb-ae04-994227e474c8/download/data-tables-metadata-e.xlsx",
+        "sha256": "9c241de5e050dd9149079affc7b2893a57da1877c05dbe516b6e53a1daabd5a6",
+        "bytes": 24468
+      },
+      {
+        "url": "https://open.canada.ca/data/dataset/0849a2c8-e65f-4874-a978-952029f39c11/resource/c2cfb9a6-5d73-471b-bcbc-aab14c7d28a4/download/donnees-tableaux-f.xlsx",
+        "sha256": "c688011f2480351d0cd9f1a0481fd61260c00816e75c5435f4421b8a72f4ce16",
+        "bytes": 59198
+      },
+      {
+        "url": "https://open.canada.ca/data/dataset/0849a2c8-e65f-4874-a978-952029f39c11/resource/6a13457e-8333-4ca7-8926-b81d6fba9403/download/donnees-tableaux-metadonnees-f.xlsx",
+        "sha256": "6cf6d3df6c41289c8b298d1871bc2f6795a6ee88e3533689eeb029a1db142d01",
+        "bytes": 24973
+      }
+    ],
+    "classificationCounts": {
+      "en": {
+        "refundable-credit-transfer-payment": 31,
+        "tax-expenditure": 268,
+        "other-tax-measure": 74
+      },
+      "fr": {
+        "other-tax-measure": 74,
+        "refundable-credit-transfer-payment": 30,
+        "tax-expenditure": 263
+      }
+    },
+    "replay": "python3 -B services/publications/run.py --collection federal-tax-expenditures --verify-archive data/corpus/federal-tax-expenditures/archive/latest.json",
+    "open": [
+      "Historical and next annual releases",
+      "Source-supported matching of translated measures",
+      "Private hosted qualification",
+      "D-08 and typed serving"
+    ]
+  },
+  "cihrIndependentManualReplay": {
+    "instanceId": "publication-cihr-funding-opportunities-1795902363311",
+    "trigger": "api",
+    "status": "complete",
+    "workflowVersion": "fcfc12a7-8c80-4e0d-a386-f0d3413159e4",
+    "state": {
+      "key": "weekly/publication-cihr-funding-opportunities/manifests/0afc3c9bc66c656fcfe5b5447a71e49392d3dc9d34da80e8f3290a8aa251a4f2.json",
+      "sha256": "0afc3c9bc66c656fcfe5b5447a71e49392d3dc9d34da80e8f3290a8aa251a4f2",
+      "bytes": 370
+    },
+    "chunksVerified": 1,
+    "replay": {
+      "observedAt": "2026-11-28T21:46:10.540176+00:00",
+      "manifestSha256": "010e5aea010547d62f519d0ebfa143219784f84a5533bdcd78edb57821347bae",
+      "records": 32,
+      "sources": 28,
+      "verification": {
+        "collection": "cihr-funding-opportunities",
+        "manifestSha256": "010e5aea010547d62f519d0ebfa143219784f84a5533bdcd78edb57821347bae",
+        "coverage": {
+          "previewNotices": 3,
+          "pairedNotices": 3,
+          "currentOpportunities": 18,
+          "sampledNoticeDetails": 24,
+          "complete": true
+        },
+        "sourcesVerified": 28
+      }
+    }
+  },
+  "localVerification": {
+    "pythonUnitTestsPassed": 618,
+    "typecheckProjects": 4,
+    "dryRunWorkers": [
+      "publications",
+      "consultation-notices",
+      "written-questions",
+      "institution-coverage"
+    ],
+    "authenticatedLocalWorkerChecks": [
+      "consultations bilingual participation and citations",
+      "House 45-1 written-question coverage and lookup"
+    ]
+  },
+  "consultationOutcomeRecovery": {
+    "family": "REG-05",
+    "scope": "one selected Treasury Board consultation",
+    "consultationId": "tbs-sct_C-011124",
+    "catalogueObservedAt": "2026-11-25T11:15:04.749Z",
+    "catalogueRevision": "f2ce0ab9cb278e6f284866fcd82b54d0be85df773683396697242a28ec25b182",
+    "freshRequests": 2,
+    "replayRequests": 0,
+    "verifiedOriginals": [
+      {
+        "bytes": 43328,
+        "sha256": "5b862887b53e5c3dd5c14a954c81ecf83c474deb3c10da1cfab085ab1e970184"
+      },
+      {
+        "bytes": 49754,
+        "sha256": "b4c9371c46ddb07ed72cbe9d862844e6e7491d881443eeac1dcafa5f4911f4d1"
+      }
+    ],
+    "coverageByLanguage": {
+      "en": 1,
+      "fr": 1
+    },
+    "hostedQualification": "open"
+  },
+  "proactiveContracts": {
+    "family": "FIN-16",
+    "environment": "local only",
+    "observedAt": "2026-11-29T00:25:59.525131+00:00",
+    "catalogueModifiedAt": "2026-11-28T09:05:49.755682",
+    "sourcesVerified": 6,
+    "sources": [
+      {
+        "id": "fac950c0-00d5-4ec1-a4d3-9cbebf98a305",
+        "url": "https://open.canada.ca/data/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b/resource/fac950c0-00d5-4ec1-a4d3-9cbebf98a305/download/contracts.csv",
+        "validationSeries": "contract-awards",
+        "scope": "current",
+        "languages": [
+          "en",
+          "fr"
+        ],
+        "catalogue": {
+          "url": "https://open.canada.ca/data/api/3/action/package_show?id=d8f85d91-7dec-4fd1-8055-483b77225d8b",
+          "bytes": 16677,
+          "sha256": "ce541b465817d53a91d046771e075026cfaa80c31e71d089df07350b70eab26d"
+        },
+        "schema": {
+          "url": "https://open.canada.ca/data/recombinant-published-schema/contracts.json",
+          "bytes": 188118,
+          "sha256": "2027589acb559fe0a6c432ae5e590e46cfe0e2a8b4f0a68208633c3acf6c49ae"
+        },
+        "fields": [
+          "reference_number",
+          "procurement_id",
+          "vendor_name",
+          "vendor_postal_code",
+          "buyer_name",
+          "contract_date",
+          "economic_object_code",
+          "description_en",
+          "description_fr",
+          "contract_period_start",
+          "delivery_date",
+          "contract_value",
+          "original_value",
+          "amendment_value",
+          "comments_en",
+          "comments_fr",
+          "additional_comments_en",
+          "additional_comments_fr",
+          "agreement_type_code",
+          "trade_agreement",
+          "land_claims",
+          "commodity_type",
+          "commodity_code",
+          "country_of_vendor",
+          "solicitation_procedure",
+          "limited_tendering_reason",
+          "trade_agreement_exceptions",
+          "indigenous_business",
+          "indigenous_business_excluding_psib",
+          "intellectual_property",
+          "potential_commercial_exploitation",
+          "former_public_servant",
+          "contracting_entity",
+          "standing_offer_number",
+          "instrument_type",
+          "ministers_office",
+          "number_of_bids",
+          "article_6_exceptions",
+          "award_criteria",
+          "socioeconomic_indicator",
+          "reporting_period",
+          "owner_org",
+          "owner_org_title"
+        ],
+        "rows": 1336147,
+        "bytes": 654913949,
+        "sha256": "09e6e578e9af862782ffdc5116d6fb18a043f7b92eee2aa4f1531514e17bde25",
+        "finalUrl": "https://opencanada.blob.core.windows.net/opengovprod/resources/fac950c0-00d5-4ec1-a4d3-9cbebf98a305/contracts.csv",
+        "lastModified": "Sat, 28 Nov 2026 06:57:06 GMT"
+      },
+      {
+        "id": "7f9b18ca-f627-4852-93d5-69adeb9437d6",
+        "url": "https://open.canada.ca/data/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b/resource/7f9b18ca-f627-4852-93d5-69adeb9437d6/download/load-contracts-2020-10-01.csv",
+        "validationSeries": "contract-awards",
+        "scope": "legacy",
+        "languages": [
+          "en",
+          "fr"
+        ],
+        "catalogue": {
+          "url": "https://open.canada.ca/data/api/3/action/package_show?id=d8f85d91-7dec-4fd1-8055-483b77225d8b",
+          "bytes": 16677,
+          "sha256": "ce541b465817d53a91d046771e075026cfaa80c31e71d089df07350b70eab26d"
+        },
+        "schema": {
+          "url": "https://open.canada.ca/data/recombinant-published-schema/contracts.json",
+          "bytes": 188118,
+          "sha256": "2027589acb559fe0a6c432ae5e590e46cfe0e2a8b4f0a68208633c3acf6c49ae"
+        },
+        "fields": [
+          "reference_number",
+          "procurement_id",
+          "vendor_name",
+          "vendor_postal_code",
+          "buyer_name",
+          "contract_date",
+          "economic_object_code",
+          "description_en",
+          "description_fr",
+          "contract_period_start",
+          "delivery_date",
+          "contract_value",
+          "original_value",
+          "amendment_value",
+          "comments_en",
+          "comments_fr",
+          "additional_comments_en",
+          "additional_comments_fr",
+          "agreement_type_code",
+          "trade_agreement",
+          "land_claims",
+          "commodity_type",
+          "commodity_code",
+          "country_of_vendor",
+          "solicitation_procedure",
+          "limited_tendering_reason",
+          "trade_agreement_exceptions",
+          "aboriginal_business",
+          "aboriginal_business_incidental",
+          "intellectual_property",
+          "potential_commercial_exploitation",
+          "former_public_servant",
+          "contracting_entity",
+          "standing_offer_number",
+          "instrument_type",
+          "ministers_office",
+          "number_of_bids",
+          "article_6_exceptions",
+          "award_criteria",
+          "socioeconomic_indicator",
+          "reporting_period",
+          "record_created",
+          "record_modified",
+          "user_modified",
+          "owner_org",
+          "owner_org_title"
+        ],
+        "rows": 2470,
+        "bytes": 957109,
+        "sha256": "cb92f5ff27a56fe85752cccf649f909de82938877f6d127cf004f1f176f86adb",
+        "finalUrl": "https://opencanada.blob.core.windows.net/opengovprod/resources/7f9b18ca-f627-4852-93d5-69adeb9437d6/load-contracts-2020-10-01.csv",
+        "lastModified": "Mon, 21 Aug 2023 21:32:07 GMT"
+      },
+      {
+        "id": "fa4ff6c4-e9af-4491-9d4e-2b468e415a68",
+        "url": "https://open.canada.ca/data/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b/resource/fa4ff6c4-e9af-4491-9d4e-2b468e415a68/download/contracts-nil.csv",
+        "validationSeries": "contract-nil",
+        "scope": "nil-return",
+        "languages": [
+          "en",
+          "fr"
+        ],
+        "catalogue": {
+          "url": "https://open.canada.ca/data/api/3/action/package_show?id=d8f85d91-7dec-4fd1-8055-483b77225d8b",
+          "bytes": 16677,
+          "sha256": "ce541b465817d53a91d046771e075026cfaa80c31e71d089df07350b70eab26d"
+        },
+        "schema": {
+          "url": "https://open.canada.ca/data/recombinant-published-schema/contracts.json",
+          "bytes": 188118,
+          "sha256": "2027589acb559fe0a6c432ae5e590e46cfe0e2a8b4f0a68208633c3acf6c49ae"
+        },
+        "fields": [
+          "reporting_period",
+          "owner_org",
+          "owner_org_title"
+        ],
+        "rows": 82,
+        "bytes": 8339,
+        "sha256": "3f8ee6916264e8c888a533b8b4310838c9e4b6f3c17b6105aa4be1451b7b08da",
+        "finalUrl": "https://opencanada.blob.core.windows.net/opengovprod/resources/fa4ff6c4-e9af-4491-9d4e-2b468e415a68/contracts-nil.csv",
+        "lastModified": "Sat, 28 Nov 2026 06:57:19 GMT"
+      },
+      {
+        "id": "2e9a82e2-bb18-4bff-a61e-59af3b429672",
+        "url": "https://open.canada.ca/data/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b/resource/2e9a82e2-bb18-4bff-a61e-59af3b429672/download/contractsa.csv",
+        "validationSeries": "contract-aggregates",
+        "scope": "small-contract-aggregates",
+        "languages": [
+          "en",
+          "fr"
+        ],
+        "catalogue": {
+          "url": "https://open.canada.ca/data/api/3/action/package_show?id=d8f85d91-7dec-4fd1-8055-483b77225d8b",
+          "bytes": 16677,
+          "sha256": "ce541b465817d53a91d046771e075026cfaa80c31e71d089df07350b70eab26d"
+        },
+        "schema": {
+          "url": "https://open.canada.ca/data/recombinant-published-schema/contracts.json",
+          "bytes": 188118,
+          "sha256": "2027589acb559fe0a6c432ae5e590e46cfe0e2a8b4f0a68208633c3acf6c49ae"
+        },
+        "fields": [
+          "year",
+          "contract_goods_number_of",
+          "contracts_goods_original_value",
+          "contracts_goods_amendment_value",
+          "contract_service_number_of",
+          "contracts_service_original_value",
+          "contracts_service_amendment_value",
+          "contract_construction_number_of",
+          "contracts_construction_original_value",
+          "contracts_construction_amendment_value",
+          "acquisition_card_transactions_number_of",
+          "acquisition_card_transactions_total_value",
+          "owner_org",
+          "owner_org_title"
+        ],
+        "rows": 646,
+        "bytes": 106872,
+        "sha256": "b61675c37b4f7d9ba1ed8b3c7729725a4872819ea96740cc7b7809cc594c5271",
+        "finalUrl": "https://opencanada.blob.core.windows.net/opengovprod/resources/2e9a82e2-bb18-4bff-a61e-59af3b429672/contractsa.csv",
+        "lastModified": "Sat, 28 Nov 2026 06:57:30 GMT"
+      }
+    ],
+    "coverageByScope": {
+      "current": {
+        "publishers": 99,
+        "distinctNonemptyPeriodLabels": 145,
+        "rows": 1336147,
+        "description_en": 1335116,
+        "description_fr": 1334699,
+        "noPeriodLabel": 275026,
+        "otherPeriodLabels": 2630
+      },
+      "legacy": {
+        "publishers": 37,
+        "distinctNonemptyPeriodLabels": 28,
+        "rows": 2470,
+        "otherPeriodLabels": 685,
+        "description_en": 2114,
+        "description_fr": 2112,
+        "noPeriodLabel": 375
+      },
+      "nil-return": {
+        "publishers": 18,
+        "distinctNonemptyPeriodLabels": 36,
+        "rows": 82
+      },
+      "small-contract-aggregates": {
+        "publishers": 87,
+        "distinctNonemptyPeriodLabels": 12,
+        "rows": 646,
+        "otherPeriodLabels": 1
+      }
+    },
+    "replay": "python3 -B scripts/federal-bulk.py verify proactive-contracts --root data/corpus/federal-proactive-contracts",
+    "open": [
+      "Private hosted qualification and standing cadence",
+      "Stable identity and published amendment reconciliation",
+      "D-08 and typed citation serving"
+    ]
+  },
+  "inventoryAfterOpeningBatch": {
+    "observedAt": "2026-11-29T00:28:23.671807+00:00",
+    "byStatus": {
+      "Scheduled pending": 40,
+      "Scheduled": 26,
+      "Derived": 7,
+      "Local": 5,
+      "Blocked": 3,
+      "Missing": 26,
+      "Discovery": 6
+    },
+    "stateChanges": {
+      "PAR-05": "Scheduled pending",
+      "PAR-06": "Local",
+      "FIN-09": "Scheduled pending",
+      "FIN-11": "Scheduled pending",
+      "FIN-16": "Local",
+      "FIN-17": "Local"
+    }
+  }
+}

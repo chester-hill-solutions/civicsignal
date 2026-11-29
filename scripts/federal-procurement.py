@@ -25,6 +25,7 @@ from lib.committee_files import official
 REGISTER = Path(__file__).resolve().parents[1] / "docs/evidence/2026-11-23/federal-public-service-sources.csv"
 DEFAULT_ROOT = Path("data/corpus/federal-procurement")
 SUPPORT = "https://canadabuys.canada.ca/en/support/searching-award-notices-and-contract-history"
+DATA_INDEX = "https://canadabuys.canada.ca/en/procurement-and-contracting-data"
 DISCLOSURE = "https://open.canada.ca/en/proactive-disclosure"
 API = "https://open.canada.ca/data/api/action/package_show?id="
 RESERVE = 180 * 1024 * 1024
@@ -144,14 +145,7 @@ def registered_urls(register=REGISTER):
 
 def find_dataset_links(reader, register=REGISTER):
     registered = registered_urls(register)
-    support_html, support_meta = reader.read(registered["entry_url"])
-    support_links = Links(support_meta["url"])
-    support_links.feed(support_html.decode("utf-8-sig", errors="replace"))
-    index_url = next((url for label, url in support_links.items
-                      if "procurement-and-contracting-data" in urlsplit(url).path), None)
-    if not index_url:
-        raise ValueError("Registered CanadaBuys guide no longer points to its procurement data index")
-    index_html, index_meta = reader.read(index_url)
+    index_html, index_meta = reader.read(DATA_INDEX)
     index = Links(index_meta["url"])
     index.feed(index_html.decode("utf-8-sig", errors="replace"))
     found = {}
@@ -165,7 +159,7 @@ def find_dataset_links(reader, register=REGISTER):
             found["contract-history"] = url
     if not all(kind in found for kind in KINDS) or "tender-notices" not in found:
         raise ValueError("CanadaBuys data index is missing a tender, award, or contract-history dataset link")
-    return {"registeredSupport": support_meta["url"], "dataIndex": index_meta["url"],
+    return {"registeredSupport": registered["entry_url"], "dataIndex": index_meta["url"],
             "disclosureIndex": registered["companion_url"], "datasets": found}
 
 
@@ -364,7 +358,12 @@ def verify(root):
         raise ValueError("Stored generation does not contain both procurement datasets")
     checks = []
     for item in resources:
-        path = Path(item["objectPath"])
+        checksum = item["sha256"]
+        if not re.fullmatch(r"[0-9a-f]{64}", checksum):
+            raise ValueError(f"Stored {item['kind']} object has an invalid checksum")
+        path = root / "objects" / (checksum + ".csv.gz")
+        if path.is_symlink():
+            raise ValueError(f"Stored {item['kind']} object is a symlink")
         digest = hashlib.sha256()
         count = 0
         with gzip.open(path, "rb") as source:
@@ -373,7 +372,7 @@ def verify(root):
                 count += len(block)
         with gzip.open(path, "rt", encoding="utf-8-sig", newline="") as source:
             schema = scan(source, item["kind"], fiscal_year)
-        if digest.hexdigest() != item["sha256"] or count != item["bytes"]:
+        if digest.hexdigest() != checksum or count != item["bytes"]:
             raise ValueError(f"Stored {item['kind']} object failed checksum/length verification")
         checks.append({"kind": item["kind"], "sha256": digest.hexdigest(), "bytes": count, "rows": schema["rows"]})
     return {"generation": generation, "fiscalYear": fiscal_year, "verified": checks}

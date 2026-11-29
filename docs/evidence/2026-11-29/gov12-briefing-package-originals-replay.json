@@ -1,0 +1,800 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "GOV-12",
+  "recordedAt": "2026-11-29T10:45:32.424790+00:00",
+  "scope": "Detached private local evidence for four portal catalogues, ESDC and CRA publisher and portal originals, and eight bilingual relative PDF portal packages.",
+  "coverage": {
+    "portalPackageDeclarations": 1298,
+    "portalResourceDeclarations": 5257,
+    "scopedPortalPackages": 131,
+    "scopedPortalResources": 260,
+    "portalResourcesVerifiedByDeclaredLanguage": {
+      "en": 129,
+      "fr": 129
+    },
+    "remainingScopedResourceFailures": 2,
+    "portalPackagesOutsideOriginalsScope": 1167,
+    "portalResourcesOutsideOriginalsScope": 4997,
+    "issuerIndexListingsVerifiedByLanguage": {
+      "en": 123,
+      "fr": 122
+    },
+    "distinctVerifiedResourceBodyHashes": 318,
+    "htmlBodiesWithExplicitRedactionMarkers": 40,
+    "knownRelativePortalResourceDeclarations": 406,
+    "noPublishedLocatorDeclarations": 12
+  },
+  "portalMetadata": {
+    "root": "data/corpus/federal-disclosures/20261129-gov12",
+    "replay": {
+      "metadata": {
+        "receiptSha256": "a97835978db38daae14724ad93f100cab1907b18af82521f68706963df953324",
+        "observedAt": "2026-11-29T10:24:43.418037+00:00",
+        "collections": {
+          "transition": {
+            "records": 143,
+            "sourcePages": 3,
+            "resourceDeclarations": 390
+          },
+          "transition_deputy": {
+            "records": 84,
+            "sourcePages": 2,
+            "resourceDeclarations": 205
+          },
+          "parliament_committee": {
+            "records": 522,
+            "sourcePages": 11,
+            "resourceDeclarations": 1321
+          },
+          "parliament_committee_deputy": {
+            "records": 549,
+            "sourcePages": 11,
+            "resourceDeclarations": 3341
+          }
+        }
+      },
+      "byCollection": {
+        "transition": {
+          "records": 143,
+          "sourcePages": 3,
+          "resourceDeclarations": 390,
+          "distinctResourceIdsWithinCollection": 390,
+          "issuerCounts": {
+            "tbs-sct": 5,
+            "tsb-bst": 3,
+            "pwgsc-tpsgc": 7,
+            "esdc-edsc": 19,
+            "cer-rec": 2,
+            "hc-sc": 7,
+            "polar-polaire": 2,
+            "pch": 5,
+            "ec": 1,
+            "infc": 6,
+            "jus": 7,
+            "dnd-mdn": 6,
+            "ssc-spc": 8,
+            "psc-cfp": 2,
+            "ced-dec": 5,
+            "aafc-aac": 3,
+            "feddevontario": 6,
+            "cra-arc": 5,
+            "prairiescan": 2,
+            "pacifican": 1,
+            "aandc-aadnc": 5,
+            "nrcan-rncan": 3,
+            "dfo-mpo": 6,
+            "acoa-apeca": 1,
+            "pbc-clcc": 2,
+            "pc": 1,
+            "wd-deo": 1,
+            "fin": 2,
+            "dfatd-maecd": 3,
+            "iaac-aeic": 4,
+            "atssc-scdata": 2,
+            "vrab-tacra": 1,
+            "wage": 2,
+            "cnsc-ccsn": 1,
+            "csc-scc": 2,
+            "ppsc-sppc": 1,
+            "tc": 1,
+            "cwa-aec": 2,
+            "fednor": 1
+          },
+          "resourceLanguageDeclarations": {
+            "en": 212,
+            "fr": 209
+          },
+          "resourceFormats": {
+            "HTML": 284,
+            "PDF": 70,
+            "DOCX": 22,
+            "(blank)": 12,
+            "other": 2
+          },
+          "resourceRouteClasses": {
+            "recognized-official-https-route": 358,
+            "relative-or-no-absolute-host": 31,
+            "external-or-unsupported-route": 1
+          }
+        },
+        "transition_deputy": {
+          "records": 84,
+          "sourcePages": 2,
+          "resourceDeclarations": 205,
+          "distinctResourceIdsWithinCollection": 205,
+          "issuerCounts": {
+            "fcac-acfc": 1,
+            "nrc-cnrc": 3,
+            "dnd-mdn": 3,
+            "pch": 4,
+            "esdc-edsc": 11,
+            "dfo-mpo": 2,
+            "cpc-cpp": 1,
+            "nserc-crsng": 1,
+            "tbs-sct": 8,
+            "tsb-bst": 1,
+            "aafc-aac": 1,
+            "fintrac-canafe": 1,
+            "iaac-aeic": 1,
+            "jus": 1,
+            "ic": 1,
+            "cwa-aec": 1,
+            "opc-cpvp": 1,
+            "dfatd-maecd": 4,
+            "mgerc-ceegm": 1,
+            "feddevontario": 1,
+            "acoa-apeca": 3,
+            "hc-sc": 3,
+            "phac-aspc": 2,
+            "cer-rec": 2,
+            "casdo-ocena": 1,
+            "csc-scc": 3,
+            "nrcan-rncan": 5,
+            "cnsc-ccsn": 2,
+            "polar-polaire": 1,
+            "csa-asc": 1,
+            "fednor": 1,
+            "pmprb-cepmb": 1,
+            "pwgsc-tpsgc": 1,
+            "occe-bcef": 1,
+            "osfi-bsif": 1,
+            "lac-bac": 1,
+            "cta-otc": 1,
+            "wage": 1,
+            "ocsec-bccst": 1,
+            "infc": 1,
+            "ced-dec": 1,
+            "oag-bvg": 1,
+            "ppsc-sppc": 1
+          },
+          "resourceLanguageDeclarations": {
+            "en": 108,
+            "fr": 108
+          },
+          "resourceFormats": {
+            "HTML": 154,
+            "PDF": 49,
+            "EPUB3": 2
+          },
+          "resourceRouteClasses": {
+            "recognized-official-https-route": 181,
+            "relative-or-no-absolute-host": 17,
+            "external-or-unsupported-route": 7
+          }
+        },
+        "parliament_committee": {
+          "records": 522,
+          "sourcePages": 11,
+          "resourceDeclarations": 1321,
+          "distinctResourceIdsWithinCollection": 1321,
+          "issuerCounts": {
+            "dfatd-maecd": 47,
+            "aandc-aadnc": 9,
+            "esdc-edsc": 71,
+            "cihr-irsc": 32,
+            "pwgsc-tpsgc": 10,
+            "pch": 41,
+            "jus": 67,
+            "ssc-spc": 2,
+            "tbs-sct": 46,
+            "nrcan-rncan": 22,
+            "hc-sc": 61,
+            "pbc-clcc": 1,
+            "pc": 2,
+            "iaac-aeic": 8,
+            "dnd-mdn": 26,
+            "ocol-clo": 14,
+            "isc-sac": 6,
+            "wage": 9,
+            "dfo-mpo": 26,
+            "ec": 6,
+            "infc": 3,
+            "phac-aspc": 6,
+            "elections": 5,
+            "csc-scc": 1,
+            "cer-rec": 1
+          },
+          "resourceLanguageDeclarations": {
+            "en": 684,
+            "fr": 678
+          },
+          "resourceFormats": {
+            "HTML": 881,
+            "PDF/A-1": 59,
+            "PDF": 380,
+            "CSV": 1
+          },
+          "resourceRouteClasses": {
+            "recognized-official-https-route": 1202,
+            "parliament-linked-resource": 6,
+            "relative-or-no-absolute-host": 97,
+            "external-or-unsupported-route": 16
+          }
+        },
+        "parliament_committee_deputy": {
+          "records": 549,
+          "sourcePages": 11,
+          "resourceDeclarations": 3341,
+          "distinctResourceIdsWithinCollection": 3341,
+          "issuerCounts": {
+            "rcmp-grc": 26,
+            "pwgsc-tpsgc": 2,
+            "dnd-mdn": 3,
+            "iaac-aeic": 11,
+            "esdc-edsc": 17,
+            "crtc": 20,
+            "oag-bvg": 160,
+            "cfia-acia": 25,
+            "phac-aspc": 18,
+            "cta-otc": 6,
+            "opc-cpvp": 41,
+            "chrc-ccdp": 3,
+            "pacifican": 3,
+            "ocl-cal": 13,
+            "hc-sc": 17,
+            "fcac-acfc": 8,
+            "tbs-sct": 17,
+            "csc-scc": 18,
+            "pch": 4,
+            "elections": 11,
+            "statcan": 1,
+            "wage": 5,
+            "cer-rec": 4,
+            "ocsec-bccst": 6,
+            "ssc-spc": 9,
+            "osfi-bsif": 12,
+            "fednor": 2,
+            "pc": 8,
+            "jus": 4,
+            "ced-dec": 4,
+            "pbc-clcc": 2,
+            "dfatd-maecd": 8,
+            "occe-bcef": 4,
+            "acoa-apeca": 13,
+            "prairiescan": 5,
+            "dfo-mpo": 10,
+            "cpc-cpp": 2,
+            "csa-asc": 2,
+            "cihr-irsc": 1,
+            "ocol-clo": 4,
+            "psc-cfp": 2,
+            "tsb-bst": 5,
+            "nrc-cnrc": 2,
+            "feddevontario": 1,
+            "nrcan-rncan": 3,
+            "sshrc-crsh": 1,
+            "lac-bac": 2,
+            "fintrac-canafe": 2,
+            "mgerc-ceegm": 1,
+            "cnsc-ccsn": 1
+          },
+          "resourceLanguageDeclarations": {
+            "en": 1682,
+            "fr": 1689
+          },
+          "resourceFormats": {
+            "PDF": 514,
+            "HTML": 2760,
+            "PDF/UA": 17,
+            "DOCX": 38,
+            "CSV": 1,
+            "PDF/A-1": 4,
+            "PPT": 2,
+            "XLSX": 5
+          },
+          "resourceRouteClasses": {
+            "relative-or-no-absolute-host": 273,
+            "recognized-official-https-route": 1887,
+            "parliament-linked-resource": 1139,
+            "external-or-unsupported-route": 42
+          }
+        }
+      },
+      "sourcePageReplayNetworkRequests": 0,
+      "selectedPublisherPackages": {
+        "esdc-edsc": 118,
+        "cra-arc": 5
+      }
+    },
+    "lookupSample": {
+      "packageId": "05e0c9e7-9b07-4588-8e01-102950ff7282",
+      "issuer": "esdc-edsc",
+      "resourceIds": [
+        "16484c6d-445e-42cd-a2d4-c6a35d7d4ac4",
+        "40580c24-0d07-4950-a9c9-a211292b479a"
+      ]
+    }
+  },
+  "issuerPackages": {
+    "manifestPath": "data/corpus/federal-briefing-packages/20261129-recovered/latest.json",
+    "previousManifestPath": "data/corpus/federal-briefing-packages/20261129/latest.json",
+    "previousManifestSha256": "130f9a7613f9d90f3022936d424986071ac6a03b43a55db8bb53671d33c10e94",
+    "replay": {
+      "collection": "federal-briefing-packages",
+      "manifestSha256": "d4a9f20fd38b2cacb2ee3758dacebeec0f3efaf88e6eb3f5b101eb5d9683f34f",
+      "coverage": {
+        "complete": false,
+        "portalPackages": 123,
+        "portalResources": {
+          "verified": 242,
+          "publisher-access-failure": 2
+        },
+        "issuerListings": {
+          "verified": 245
+        },
+        "verifiedUniqueResourceBodies": 302
+      },
+      "sourcesVerified": 306
+    },
+    "issuerListingsByLanguage": {
+      "en": {
+        "esdc-edsc": 97,
+        "alsoInPortal": 92,
+        "publisherOnlyListings": 31,
+        "cra-arc": 26
+      },
+      "fr": {
+        "esdc-edsc": 96,
+        "alsoInPortal": 91,
+        "publisherOnlyListings": 31,
+        "cra-arc": 26
+      }
+    },
+    "newlyRecoveredPortalResources": [
+      {
+        "packageId": "0f21ea07-2af1-41e0-a449-9884aad91d41",
+        "resourceId": "29868ef0-c8d7-4fad-9da1-78bf9ee32079",
+        "previousStatus": "published-format-or-language-differs",
+        "publishedUrl": "https://www.canada.ca/fr/emploi-developpement-social/ministere/rapports/comite-plenier/huma-qualtrough-flack-15avril.html",
+        "verifiedCitation": "https://www.canada.ca/en/employment-social-development/corporate/reports/committe-binders/huma-qualtrough-flack-april15.html",
+        "pairedOriginalCitation": "https://www.canada.ca/fr/emploi-developpement-social/ministere/rapports/comite-plenier/huma-qualtrough-flack-15avril.html"
+      },
+      {
+        "packageId": "787512a8-9023-4b79-a1d6-7f913016cec2",
+        "resourceId": "94a9b086-eba3-4e99-9fa4-d1350eb644dc",
+        "previousStatus": "no-verified-official-route",
+        "publishedUrl": "http://www.canada.ca/en/employment-social-development/corporate/reports/esdc-transition-binders/dm-esdc-groen-2024.html",
+        "verifiedCitation": "https://www.canada.ca/en/employment-social-development/corporate/reports/esdc-transition-binders/dm-esdc-groen-2024.html"
+      },
+      {
+        "packageId": "49bb8436-c56c-473b-a997-5e1a7776a9ca",
+        "resourceId": "8121df19-7450-4248-95d1-0b99bd1b0445",
+        "previousStatus": "no-verified-official-route",
+        "publishedUrl": "http://www.canada.ca/en/employment-social-development/corporate/reports/committe-binders/2023-dec-11-huma-khera.html",
+        "verifiedCitation": "https://www.canada.ca/en/employment-social-development/corporate/reports/committe-binders/2023-dec-11-huma-khera.html"
+      }
+    ],
+    "recoveredFrenchIndexListing": {
+      "issuer": "cra-arc",
+      "language": "fr",
+      "title": "Comité permanent des comptes publics (PACP) - 11 mai 2023",
+      "citationUrl": "https://www.canada.ca/fr/agence-revenu/organisation/a-propos-agence-revenu-canada-arc/transparence-divulgation-proactive-a-agence-revenu-canada/divulgation-cahiers-information-pour-comparutions-parlementaires/comite-permanent-comptes-publics-2023-05-11.html",
+      "issuerIndex": "https://www.canada.ca/fr/agence-revenu/organisation/a-propos-agence-revenu-canada-arc/transparence-divulgation-proactive-a-agence-revenu-canada/divulgation-cahiers-information-pour-comparutions-parlementaires.html",
+      "portalResourceMatch": false,
+      "status": "verified",
+      "publishedIndexUrl": "https://www.canada.ca/fr/agence-revenu/organisation/a-propos-agence-revenu-canada-arc/transparence-divulgation-proactive-a-agence-revenu-canada/divulgation-cahiers-information-pour-comparutions-parlementaires/comite-permanent-finances-2023-05-11.html"
+    },
+    "omittedFrenchIndexListing": {
+      "publishedEnglishEntry": {
+        "issuer": "esdc-edsc",
+        "language": "en",
+        "title": "Appearance of the Deputy Minister – Standing Committee on Public Accounts (PACP) – December 1, 2020",
+        "citationUrl": "https://www.canada.ca/en/employment-social-development/corporate/reports/committe-binders/dec-1-pacp-flack.html",
+        "issuerIndex": "https://www.canada.ca/en/employment-social-development/corporate/reports/committe-binders.html",
+        "portalResourceMatch": true,
+        "status": "verified"
+      },
+      "verifiedFrenchBody": "https://www.canada.ca/fr/emploi-developpement-social/ministere/rapports/comite-plenier/1-dec-pacp-flack.html",
+      "reason": "The portal and both reciprocal language switches identify the French edition. The live French issuer index omits the link."
+    },
+    "failedRefresh": {
+      "control": "HTTP 503 at a verified appearance original",
+      "url": "https://www.canada.ca/en/employment-social-development/corporate/reports/committe-binders/2023-dec-11-huma-khera.html",
+      "lastGoodUnchanged": true,
+      "replaySha256": "d4a9f20fd38b2cacb2ee3758dacebeec0f3efaf88e6eb3f5b101eb5d9683f34f"
+    }
+  },
+  "relativePdfPackages": {
+    "manifestPath": "data/corpus/federal-briefing-packages/20261129-relative-pdf/latest.json",
+    "replay": {
+      "collection": "federal-briefing-packages",
+      "manifestSha256": "0caa0cfb61163a50e8736fbdb3ef58334e1fa3622cff8b12bdbdbdd082f4841a",
+      "coverage": {
+        "complete": true,
+        "portalPackages": 8,
+        "portalResources": {
+          "verified": 16
+        },
+        "issuerListings": {},
+        "verifiedUniqueResourceBodies": 16
+      },
+      "sourcesVerified": 16
+    },
+    "coverChecks": [
+      {
+        "packageId": "020c83ab-be25-4ca1-b6db-89cf6296caa6",
+        "issuer": "tsb-bst",
+        "resourceId": "21c9f860-54df-4f21-9a82-a64e018fe1df",
+        "language": "en",
+        "publishedUrl": "/data/dataset/020c83ab-be25-4ca1-b6db-89cf6296caa6/resource/21c9f860-54df-4f21-9a82-a64e018fe1df/download/2025-presentation-new-minister-eng-.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/020c83ab-be25-4ca1-b6db-89cf6296caa6/resource/21c9f860-54df-4f21-9a82-a64e018fe1df/download/2025-presentation-new-minister-eng-.pdf",
+        "bodySha256": "b90a8313297aa2da4e1d913950bfb993535969d9e13144b9ed3f172009607b91",
+        "pages": 23,
+        "coverHeading": [
+          "The Transportation Safety Board of Canada (TSB) - Overview",
+          "Presentation to the Minister of Internal Trade",
+          "President of the King’s Privy Council for Canada"
+        ],
+        "publishedRedactionFilename": false
+      },
+      {
+        "packageId": "020c83ab-be25-4ca1-b6db-89cf6296caa6",
+        "issuer": "tsb-bst",
+        "resourceId": "b0585c72-c6a8-4214-9023-644ededa0ba0",
+        "language": "fr",
+        "publishedUrl": "/data/dataset/020c83ab-be25-4ca1-b6db-89cf6296caa6/resource/b0585c72-c6a8-4214-9023-644ededa0ba0/download/2025-presentation-to-new-minister-fr-.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/020c83ab-be25-4ca1-b6db-89cf6296caa6/resource/b0585c72-c6a8-4214-9023-644ededa0ba0/download/2025-presentation-to-new-minister-fr-.pdf",
+        "bodySha256": "b2e4aa653091812ec9e0b122fab1908de38eea2bdcdf4fe6ee390bf4f8e0e157",
+        "pages": 23,
+        "coverHeading": [
+          "Bureau de la sécurité des transports du Canada – Survol",
+          "Présentation au Ministre du Commerce intérieur",
+          "Président du Conseil privé du Roi pour le Canada"
+        ],
+        "publishedRedactionFilename": false
+      },
+      {
+        "packageId": "25ae7396-9734-41a3-820c-3210b9946b9c",
+        "issuer": "tsb-bst",
+        "resourceId": "06434446-6019-4a9c-9747-87f9a47bf43d",
+        "language": "en",
+        "publishedUrl": "/data/dataset/25ae7396-9734-41a3-820c-3210b9946b9c/resource/06434446-6019-4a9c-9747-87f9a47bf43d/download/briefing-minister-tc-may2024-eng.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/25ae7396-9734-41a3-820c-3210b9946b9c/resource/06434446-6019-4a9c-9747-87f9a47bf43d/download/briefing-minister-tc-may2024-eng.pdf",
+        "bodySha256": "c433d6c39dac639d725e46ffedfa8a1c2324a48d23bd82ba16348500127f0993",
+        "pages": 16,
+        "coverHeading": [
+          "Presentation to the Minister of Transport",
+          "The Honourable Pablo Rodriguez , P.C., M.P.",
+          "June 2024"
+        ],
+        "publishedRedactionFilename": false
+      },
+      {
+        "packageId": "25ae7396-9734-41a3-820c-3210b9946b9c",
+        "issuer": "tsb-bst",
+        "resourceId": "7b10fbc3-5159-4ab5-9336-dff8f37f1673",
+        "language": "fr",
+        "publishedUrl": "/data/dataset/25ae7396-9734-41a3-820c-3210b9946b9c/resource/7b10fbc3-5159-4ab5-9336-dff8f37f1673/download/briefing-minister-tc-mai2024-fr.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/25ae7396-9734-41a3-820c-3210b9946b9c/resource/7b10fbc3-5159-4ab5-9336-dff8f37f1673/download/briefing-minister-tc-mai2024-fr.pdf",
+        "bodySha256": "4c83aaacf70ba9c4e48b3519ab693cf9b0551b23b5c021d80cbfbbf64d4ad14d",
+        "pages": 16,
+        "coverHeading": [
+          "Présentation au ministre des Transports",
+          "L’honorable Pablo Rodriguez, C.P., député",
+          "Juin 2024"
+        ],
+        "publishedRedactionFilename": false
+      },
+      {
+        "packageId": "4d7f5e32-fa0b-452a-9baa-cbe85c235e34",
+        "issuer": "aandc-aadnc",
+        "resourceId": "aa14d8ca-d66f-4849-876e-0d87ade290d5",
+        "language": "en",
+        "publishedUrl": "/data/dataset/4d7f5e32-fa0b-452a-9baa-cbe85c235e34/resource/aa14d8ca-d66f-4849-876e-0d87ade290d5/download/01.-full-transition-book-1-for-cirnac-2025-en-2025-03-06.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/4d7f5e32-fa0b-452a-9baa-cbe85c235e34/resource/aa14d8ca-d66f-4849-876e-0d87ade290d5/download/01.-full-transition-book-1-for-cirnac-2025-en-2025-03-06.pdf",
+        "bodySha256": "a85b4b3c9683283b54c6ac9458b801cece59e42d109ac258479873649b79b5c1",
+        "pages": 113,
+        "coverHeading": [
+          "Crown–Indigenous Relations and",
+          "Northern Affairs Canada",
+          "Ministerial Handout for Incoming Minister (Book 1)"
+        ],
+        "publishedRedactionFilename": false
+      },
+      {
+        "packageId": "4d7f5e32-fa0b-452a-9baa-cbe85c235e34",
+        "issuer": "aandc-aadnc",
+        "resourceId": "3a96a3b0-0942-4c61-a0b2-eab151ce97ff",
+        "language": "fr",
+        "publishedUrl": "/data/dataset/4d7f5e32-fa0b-452a-9baa-cbe85c235e34/resource/3a96a3b0-0942-4c61-a0b2-eab151ce97ff/download/01.-full-transition-book-1-for-cirnac-2025-fr-2025-03-06.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/4d7f5e32-fa0b-452a-9baa-cbe85c235e34/resource/3a96a3b0-0942-4c61-a0b2-eab151ce97ff/download/01.-full-transition-book-1-for-cirnac-2025-fr-2025-03-06.pdf",
+        "bodySha256": "15bdb9f7a3b11f356ecccba4290d3804e5a263cea19b45d7254e954672b4b74e",
+        "pages": 117,
+        "coverHeading": [
+          "Relations Couronne–Autochtones",
+          "et Affaires du Nord Canada",
+          "Cahier ministériel pour un nouveau/une nouvelle"
+        ],
+        "publishedRedactionFilename": false
+      },
+      {
+        "packageId": "524ae323-8c93-4a26-9cc1-f8ec6eb5358e",
+        "issuer": "aandc-aadnc",
+        "resourceId": "3a1b2c71-2ebe-410d-9d53-705f9ad84ff6",
+        "language": "en",
+        "publishedUrl": "/data/dataset/524ae323-8c93-4a26-9cc1-f8ec6eb5358e/resource/3a1b2c71-2ebe-410d-9d53-705f9ad84ff6/download/transition-book-1-for-cirnac-2025-overview-en.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/524ae323-8c93-4a26-9cc1-f8ec6eb5358e/resource/3a1b2c71-2ebe-410d-9d53-705f9ad84ff6/download/transition-book-1-for-cirnac-2025-overview-en.pdf",
+        "bodySha256": "a036ce39b7c1850f16ba0128e04164666e2ddfe28950db95f094627248e45590",
+        "pages": 47,
+        "coverHeading": [
+          "Crown-Indigenous Relations and",
+          "Northern Affairs Canada",
+          "Ministerial Handout for Incoming Minister (Book 1)"
+        ],
+        "publishedRedactionFilename": false
+      },
+      {
+        "packageId": "524ae323-8c93-4a26-9cc1-f8ec6eb5358e",
+        "issuer": "aandc-aadnc",
+        "resourceId": "8882a1ca-2a85-47ee-ad64-dedae14bc392",
+        "language": "fr",
+        "publishedUrl": "/data/dataset/524ae323-8c93-4a26-9cc1-f8ec6eb5358e/resource/8882a1ca-2a85-47ee-ad64-dedae14bc392/download/transition-book-1-for-cirnac-2025-overview-fr.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/524ae323-8c93-4a26-9cc1-f8ec6eb5358e/resource/8882a1ca-2a85-47ee-ad64-dedae14bc392/download/transition-book-1-for-cirnac-2025-overview-fr.pdf",
+        "bodySha256": "973a52b6f35301ec8ba3a88fa3ce4887c0dc98ac7c437fff262e0b7593b7dc29",
+        "pages": 50,
+        "coverHeading": [
+          "Relations Couronne-Autochtones",
+          "et Affaires du Nord Canada",
+          "Document ministériel pour le/la nouveau/nouvelle ministre"
+        ],
+        "publishedRedactionFilename": false
+      },
+      {
+        "packageId": "5817df67-76e8-4f3d-800e-d490d38d0f88",
+        "issuer": "aandc-aadnc",
+        "resourceId": "3d410beb-4baa-4b00-90a8-c5218e60b77e",
+        "language": "en",
+        "publishedUrl": "/data/dataset/5817df67-76e8-4f3d-800e-d490d38d0f88/resource/3d410beb-4baa-4b00-90a8-c5218e60b77e/download/01.1-transition-book-1-for-cirnac-2025-overview-for-the-northern-affairs-minister-en.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/5817df67-76e8-4f3d-800e-d490d38d0f88/resource/3d410beb-4baa-4b00-90a8-c5218e60b77e/download/01.1-transition-book-1-for-cirnac-2025-overview-for-the-northern-affairs-minister-en.pdf",
+        "bodySha256": "8fe75cf5f5a8c99f015e182f9bc6e87b002e5c4783800668938e9ffc7680f630",
+        "pages": 43,
+        "coverHeading": [
+          "Northern Affairs Portfolio",
+          "Ministerial Handout for Incoming Minister (Book 1)",
+          "Departmental Overview"
+        ],
+        "publishedRedactionFilename": false
+      },
+      {
+        "packageId": "5817df67-76e8-4f3d-800e-d490d38d0f88",
+        "issuer": "aandc-aadnc",
+        "resourceId": "54c2f3e7-0536-47a5-b4bf-25bb6b1fed17",
+        "language": "fr",
+        "publishedUrl": "/data/dataset/5817df67-76e8-4f3d-800e-d490d38d0f88/resource/54c2f3e7-0536-47a5-b4bf-25bb6b1fed17/download/01.1-transition-book-1-for-cirnac-2025-overview-for-the-northern-affairs-minister-fr.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/5817df67-76e8-4f3d-800e-d490d38d0f88/resource/54c2f3e7-0536-47a5-b4bf-25bb6b1fed17/download/01.1-transition-book-1-for-cirnac-2025-overview-for-the-northern-affairs-minister-fr.pdf",
+        "bodySha256": "10e44aa6372242a0360a7325c3dbe4870105e620f4f50f75923ccd7b212b7772",
+        "pages": 46,
+        "coverHeading": [
+          "Portefeuille des Affaires du Nord",
+          "Document ministériel pour le/la nouveau/nouvelle ministre",
+          "(Livre 1)"
+        ],
+        "publishedRedactionFilename": false
+      },
+      {
+        "packageId": "62501008-d56b-46fb-a2da-5acda555a905",
+        "issuer": "jus",
+        "resourceId": "a607c02a-7bc2-4fee-b1eb-3cf6aaf1c1c6",
+        "language": "en",
+        "publishedUrl": "/data/dataset/62501008-d56b-46fb-a2da-5acda555a905/resource/a607c02a-7bc2-4fee-b1eb-3cf6aaf1c1c6/download/transition-binder-2025-for-pdf-with-redactions-en-v3.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/62501008-d56b-46fb-a2da-5acda555a905/resource/a607c02a-7bc2-4fee-b1eb-3cf6aaf1c1c6/download/transition-binder-2025-for-pdf-with-redactions-en-v3.pdf",
+        "bodySha256": "8beb06a57e29ba577945754cf862714f12f475c2d0bd6e716d185bf36b047736",
+        "pages": 110,
+        "coverHeading": [
+          "Welcome Minister",
+          "Transition March 2025"
+        ],
+        "publishedRedactionFilename": true
+      },
+      {
+        "packageId": "62501008-d56b-46fb-a2da-5acda555a905",
+        "issuer": "jus",
+        "resourceId": "21bf9ba8-71f0-4366-a585-e6206990007e",
+        "language": "fr",
+        "publishedUrl": "/data/dataset/62501008-d56b-46fb-a2da-5acda555a905/resource/21bf9ba8-71f0-4366-a585-e6206990007e/download/transition-binder-2025-for-pdf-with-redactions-fr-v3.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/62501008-d56b-46fb-a2da-5acda555a905/resource/21bf9ba8-71f0-4366-a585-e6206990007e/download/transition-binder-2025-for-pdf-with-redactions-fr-v3.pdf",
+        "bodySha256": "0119b18d4b24a6f72d9d2f32631c97032a3804a5d6a85dcbb1d15de478977267",
+        "pages": 112,
+        "coverHeading": [
+          "Bienvenue ministre de la Justice",
+          "Transition mars 2025"
+        ],
+        "publishedRedactionFilename": true
+      },
+      {
+        "packageId": "bdf7933a-ce8a-4dd5-acf2-1de2dd69604c",
+        "issuer": "jus",
+        "resourceId": "c6f509b3-560b-4eee-89a1-57264c42ec63",
+        "language": "en",
+        "publishedUrl": "/data/dataset/bdf7933a-ce8a-4dd5-acf2-1de2dd69604c/resource/c6f509b3-560b-4eee-89a1-57264c42ec63/download/e-binder-pocket-book-ministerial-transition-binder-march-2025.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/bdf7933a-ce8a-4dd5-acf2-1de2dd69604c/resource/c6f509b3-560b-4eee-89a1-57264c42ec63/download/e-binder-pocket-book-ministerial-transition-binder-march-2025.pdf",
+        "bodySha256": "874f4210365c4d91f30782821df6fa9e902d3f0c3290c54d7588332e71719d50",
+        "pages": 45,
+        "coverHeading": [
+          "Minister of Justice and",
+          "Attorney General of Canada"
+        ],
+        "publishedRedactionFilename": false
+      },
+      {
+        "packageId": "bdf7933a-ce8a-4dd5-acf2-1de2dd69604c",
+        "issuer": "jus",
+        "resourceId": "cf0266c2-6daf-4b56-8775-a5ddbf8191d9",
+        "language": "fr",
+        "publishedUrl": "/data/dataset/bdf7933a-ce8a-4dd5-acf2-1de2dd69604c/resource/cf0266c2-6daf-4b56-8775-a5ddbf8191d9/download/cs-25-030-e-binder-pocket-book-2025-for-pdf-with-redactions-fr-v2.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/bdf7933a-ce8a-4dd5-acf2-1de2dd69604c/resource/cf0266c2-6daf-4b56-8775-a5ddbf8191d9/download/cs-25-030-e-binder-pocket-book-2025-for-pdf-with-redactions-fr-v2.pdf",
+        "bodySha256": "4c089efa2928332a1e3bdb424493df366857207284e3ad04acc335b520380add",
+        "pages": 47,
+        "coverHeading": [
+          "Ministre de la Justice",
+          "et procureur général du Canada"
+        ],
+        "publishedRedactionFilename": true
+      },
+      {
+        "packageId": "eea43de5-123f-4477-8412-552b3791bd0d",
+        "issuer": "polar-polaire",
+        "resourceId": "7f37c4ac-7909-4a9a-a0ba-d7495db13ed5",
+        "language": "en",
+        "publishedUrl": "/data/dataset/eea43de5-123f-4477-8412-552b3791bd0d/resource/7f37c4ac-7909-4a9a-a0ba-d7495db13ed5/download/polar-transition-minister-northern-and-arctic-affairs_may-13-2025.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/eea43de5-123f-4477-8412-552b3791bd0d/resource/7f37c4ac-7909-4a9a-a0ba-d7495db13ed5/download/polar-transition-minister-northern-and-arctic-affairs_may-13-2025.pdf",
+        "bodySha256": "3eecac66b480d2ac82fb077fecc4d8a499593196ac5481dea74b48ab30117915",
+        "pages": 11,
+        "coverHeading": [
+          "13 May 2025",
+          "The Honourable Rebecca Chartrand",
+          "Minister of Northern and Arctic Affairs and Minister responsible for the Canadian Northern"
+        ],
+        "publishedRedactionFilename": false
+      },
+      {
+        "packageId": "eea43de5-123f-4477-8412-552b3791bd0d",
+        "issuer": "polar-polaire",
+        "resourceId": "cfc8fa07-13d1-4b6a-8df2-3929280d7f4c",
+        "language": "fr",
+        "publishedUrl": "/data/dataset/eea43de5-123f-4477-8412-552b3791bd0d/resource/cfc8fa07-13d1-4b6a-8df2-3929280d7f4c/download/polar-transition-minister-northern-and-arctic-affairs_may-13-2025_fr.pdf",
+        "citationUrl": "https://open.canada.ca/data/dataset/eea43de5-123f-4477-8412-552b3791bd0d/resource/cfc8fa07-13d1-4b6a-8df2-3929280d7f4c/download/polar-transition-minister-northern-and-arctic-affairs_may-13-2025_fr.pdf",
+        "bodySha256": "5f1cf713643a3002d601ac7a67cdc6fba8d23a53c0e76d92e60bb519b7d6a342",
+        "pages": 12,
+        "coverHeading": [
+          "13 mai 2025",
+          "L’honorable Rebecca Chartrand",
+          "Ministre des Affaires du Nord et de l’Arctique et ministre responsable de l’Agence"
+        ],
+        "publishedRedactionFilename": false
+      }
+    ],
+    "pdfExtractionWarnings": [
+      {
+        "id": "21c9f860-54df-4f21-9a82-a64e018fe1df",
+        "language": "en",
+        "issuer": "tsb-bst",
+        "warning": "Syntax Error: Expected the optional content group list, but wasn't able to find it, or it isn't an Array"
+      },
+      {
+        "id": "b0585c72-c6a8-4214-9023-644ededa0ba0",
+        "language": "fr",
+        "issuer": "tsb-bst",
+        "warning": "Syntax Error: Expected the optional content group list, but wasn't able to find it, or it isn't an Array"
+      },
+      {
+        "id": "06434446-6019-4a9c-9747-87f9a47bf43d",
+        "language": "en",
+        "issuer": "tsb-bst",
+        "warning": "Syntax Error: Expected the optional content group list, but wasn't able to find it, or it isn't an Array"
+      },
+      {
+        "id": "7b10fbc3-5159-4ab5-9336-dff8f37f1673",
+        "language": "fr",
+        "issuer": "tsb-bst",
+        "warning": "Syntax Error: Expected the optional content group list, but wasn't able to find it, or it isn't an Array"
+      }
+    ],
+    "repeatReplayIdentical": true,
+    "packageIds": [
+      "020c83ab-be25-4ca1-b6db-89cf6296caa6",
+      "25ae7396-9734-41a3-820c-3210b9946b9c",
+      "4d7f5e32-fa0b-452a-9baa-cbe85c235e34",
+      "524ae323-8c93-4a26-9cc1-f8ec6eb5358e",
+      "5817df67-76e8-4f3d-800e-d490d38d0f88",
+      "62501008-d56b-46fb-a2da-5acda555a905",
+      "bdf7933a-ce8a-4dd5-acf2-1de2dd69604c",
+      "eea43de5-123f-4477-8412-552b3791bd0d"
+    ]
+  },
+  "unverifiedScopedResources": [
+    {
+      "id": "GOV-12-RESOURCE-f676544c-c95f-4ff4-81e2-8e578af20473",
+      "pipelineId": "GOV-12",
+      "packageId": "3f2016d2-db91-430b-8244-667afacf8d11",
+      "resourceId": "f676544c-c95f-4ff4-81e2-8e578af20473",
+      "language": "en",
+      "publishedUrl": "https://www.canada.ca/en/revenue-agency/corporate/about-canada-revenue-agency-cra/ministerial-transition-2024.html",
+      "latestReceipt": "gov12-briefing-package-originals-replay.json",
+      "lastGoodPublication": "data/corpus/federal-briefing-packages/20261129-recovered/latest.json",
+      "condition": "HTTP 404",
+      "feedImpact": "The resource has a stable portal declaration. Current publisher body is unavailable.",
+      "reproducibleCheck": "Recheck the exact listed URL and linked chapter controls in both languages.",
+      "nextAction": "Locate an official publisher republication or a federal web archive capture of the exact 2024 transition edition."
+    },
+    {
+      "id": "GOV-12-RESOURCE-02f1c23b-cc63-45cc-9ef5-1ed0e138411a",
+      "pipelineId": "GOV-12",
+      "packageId": "3f2016d2-db91-430b-8244-667afacf8d11",
+      "resourceId": "02f1c23b-cc63-45cc-9ef5-1ed0e138411a",
+      "language": "fr",
+      "publishedUrl": "https://www.canada.ca/fr/agence-revenu/organisation/a-propos-agence-revenu-canada-arc/transition-ministerielle-2024.html",
+      "latestReceipt": "gov12-briefing-package-originals-replay.json",
+      "lastGoodPublication": "data/corpus/federal-briefing-packages/20261129-recovered/latest.json",
+      "condition": "HTTP 404",
+      "feedImpact": "The resource has a stable portal declaration. Current publisher body is unavailable.",
+      "reproducibleCheck": "Recheck the exact listed URL and linked chapter controls in both languages.",
+      "nextAction": "Locate an official publisher republication or a federal web archive capture of the exact 2024 transition edition."
+    }
+  ],
+  "cra2024IndependentRouteChecks": [
+    {
+      "url": "https://www.canada.ca/en/revenue-agency/corporate/about-canada-revenue-agency-cra/ministerial-transition-2024.html",
+      "language": "en",
+      "status": "failed",
+      "reason": "HTTP 404"
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-revenu/organisation/a-propos-agence-revenu-canada-arc/transition-ministerielle-2024.html",
+      "language": "fr",
+      "status": "failed",
+      "reason": "HTTP 404"
+    },
+    {
+      "url": "https://www.canada.ca/en/revenue-agency/corporate/about-canada-revenue-agency-cra/ministerial-transition-2024/first-60-days.html",
+      "language": "en",
+      "status": "failed",
+      "reason": "HTTP 404"
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-revenu/organisation/a-propos-agence-revenu-canada-arc/transition-ministerielle-2024/60-premiers-jours.html",
+      "language": "fr",
+      "status": "failed",
+      "reason": "HTTP 404"
+    },
+    {
+      "url": "https://www.canada.ca/en/revenue-agency/corporate/about-canada-revenue-agency-cra/ministerial-transition-2024/important-issues.html",
+      "language": "en",
+      "status": "failed",
+      "reason": "HTTP 404"
+    },
+    {
+      "url": "https://www.canada.ca/fr/agence-revenu/organisation/a-propos-agence-revenu-canada-arc/transition-ministerielle-2024/enjeux-importants.html",
+      "language": "fr",
+      "status": "failed",
+      "reason": "HTTP 404"
+    }
+  ],
+  "historicalCraSectionInventoryEvidence": {
+    "issuerIndex": "https://www.canada.ca/en/revenue-agency/corporate/about-canada-revenue-agency-cra/transparency-proactive-disclosure-canada-revenue-agency/disclosure-transition-material.html",
+    "scope": "The older publisher snapshot displays seven section links in both editions. The current control returned HTTP 404 on both landing routes and two section pairs."
+  },
+  "restoreNetworkRequests": 0,
+  "issuerRepeatReplayIdentical": true,
+  "lastVerifiedHostedMetadataReceipt": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json"
+}

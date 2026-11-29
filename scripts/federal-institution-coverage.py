@@ -618,6 +618,7 @@ def count_ircc_guidance(corpus, count, provenance, portable=False):
         official_indexes[official_url] = source["sha256"]
     deduped = set()
     editions_by_language = Counter()
+    historical_by_language = Counter()
     failed = 0
     for row in report["editions"]:
         if row.get("scope") != "ircc-document":
@@ -639,12 +640,16 @@ def count_ircc_guidance(corpus, count, provenance, portable=False):
         deduped.add(key)
         count("ircc-guidance", ["Immigration, Refugees and Citizenship Canada"])
         editions_by_language[row["language"]] += 1
+        if row.get("recovery", {}).get("method") == module.PDU_ARCHIVE_METHOD:
+            historical_by_language[row["language"]] += 1
     provenance["ircc-guidance"] = {"series": "ircc-guidance", "recordType": "verified official IRCC manual or guidance page edition",
         "publisherLabel": "Immigration, Refugees and Citizenship Canada", "reportPath": str(root / "reports" / (identity + ".json")),
         "reportSha256": identity, "sourceInventoryPath": str(inventory_path), "sourceInventorySha256": inventory_ref["sha256"],
         "listedEditions": sum(row.get("scope") == "ircc-document" for row in report["editions"]),
         "verifiedDistinctEditions": len(deduped), "verifiedDistinctEditionsByLanguage": dict(editions_by_language),
         "failedOrUnverifiedEditions": failed}
+    if historical_by_language:
+        provenance["ircc-guidance"]["verifiedHistoricalArchiveEditionsByLanguage"] = dict(historical_by_language)
 
 
 def count_policy_suite(corpus, count, provenance, portable=False):

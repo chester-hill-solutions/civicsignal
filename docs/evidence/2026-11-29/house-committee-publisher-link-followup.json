@@ -1,0 +1,119 @@
+{
+  "pipelineIds": [
+    "PAR-12",
+    "PAR-14"
+  ],
+  "verifiedAt": "2026-11-29T06:37:57.062056+00:00",
+  "archive": "data/corpus/house-committee-controls/2026-11-29/publisher-link-followup",
+  "sources": {
+    "house-min-en": {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/SECU/meeting-12/minutes",
+      "status": 200,
+      "bytes": 492746,
+      "sha256": "6eee310b9782aa7377bf7af2daa117b249b84dffbc5b0d2c20a9dc11e3441015",
+      "file": "objects/6eee310b9782aa7377bf7af2daa117b249b84dffbc5b0d2c20a9dc11e3441015"
+    },
+    "house-min-fr": {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/SECU/reunion-12/proces-verbal",
+      "status": 404,
+      "bytes": 6685,
+      "sha256": "d5714cf6d7a6c751a7bc981a8b16a64907725a82eb26b54460879ecea859419e",
+      "file": "objects/d5714cf6d7a6c751a7bc981a8b16a64907725a82eb26b54460879ecea859419e"
+    },
+    "house-min-fr-canonical": {
+      "url": "https://www.noscommunes.ca/documentviewer/fr/45-1/SECU/reunion-12/proces-verbal",
+      "status": 404,
+      "bytes": 6685,
+      "sha256": "d5714cf6d7a6c751a7bc981a8b16a64907725a82eb26b54460879ecea859419e",
+      "file": "objects/d5714cf6d7a6c751a7bc981a8b16a64907725a82eb26b54460879ecea859419e"
+    },
+    "proc-en": {
+      "url": "https://www.ourcommons.ca/committees/en/PROC/StudyActivity?studyActivityId=13086260",
+      "status": 404,
+      "bytes": 6685,
+      "sha256": "d5714cf6d7a6c751a7bc981a8b16a64907725a82eb26b54460879ecea859419e",
+      "file": "objects/d5714cf6d7a6c751a7bc981a8b16a64907725a82eb26b54460879ecea859419e"
+    },
+    "proc-fr": {
+      "url": "https://www.ourcommons.ca/committees/fr/PROC/StudyActivity?studyActivityId=13086260",
+      "status": 404,
+      "bytes": 6685,
+      "sha256": "d5714cf6d7a6c751a7bc981a8b16a64907725a82eb26b54460879ecea859419e",
+      "file": "objects/d5714cf6d7a6c751a7bc981a8b16a64907725a82eb26b54460879ecea859419e"
+    }
+  },
+  "objectsIndependentlyChecked": 5,
+  "replayNetworkRequests": 0,
+  "scope": "Exact open PROC study and SECU minutes links",
+  "procStudy": {
+    "id": "13086260",
+    "catalogue": "data/corpus/house-committee-controls/2026-11-29/fresh-catalogue.json",
+    "catalogueSha256": "89983843ce03c62857342fd47b4829c9f1c9ea773a64d8a69b87cf0c5cbb9f1e",
+    "linkedMeetingsByLanguage": {
+      "en": {
+        "officialIndex": "https://www.ourcommons.ca/Committees/en/PROC/Meetings?parl=45&session=1",
+        "publicationLinks": 55,
+        "meetingNumbers": [
+          1,
+          2,
+          3,
+          4,
+          8,
+          10,
+          17,
+          19,
+          22,
+          23,
+          24,
+          25,
+          26,
+          32,
+          33,
+          37,
+          38,
+          39,
+          42,
+          48
+        ]
+      },
+      "fr": {
+        "officialIndex": "https://www.ourcommons.ca/Committees/fr/PROC/Meetings?parl=45&session=1",
+        "publicationLinks": 55,
+        "meetingNumbers": [
+          1,
+          2,
+          3,
+          4,
+          8,
+          10,
+          17,
+          19,
+          22,
+          23,
+          24,
+          25,
+          26,
+          32,
+          33,
+          37,
+          38,
+          39,
+          42,
+          48
+        ]
+      }
+    },
+    "bothStudyLinks404": true
+  },
+  "secuMinutes": {
+    "meetingNumber": 12,
+    "date": "2025-11-06",
+    "englishPublisherDocumentId": "13740446",
+    "freshEnglishPassages": 46,
+    "priorEnglishOriginalSha256": "5e46a38e1a95718f19ede35e06475e0dddcaac4bc9d82cd98e6509f1092337ba",
+    "sameExtractedPassages": true,
+    "frenchPublishedLanguageSwitchReturns404": true
+  },
+  "previousReceipt": "house-committee-source-controls.json",
+  "remaining": "Resolve the publisher’s study link and French minutes edition. Broader fresh originals, original-study replay, custody and serving remain open."
+}

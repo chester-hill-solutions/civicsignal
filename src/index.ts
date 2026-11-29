@@ -7,6 +7,7 @@ import { statutesCorpus } from './corpora/adapters';
 import { emitCorpusItem, parseCitation } from '@chester-hill-solutions/corpus';
 import { policyFor } from './corpora/policies';
 import { capabilitiesResponse, deploymentCapabilities, llmsTxt } from './routes/capabilities';
+import { pipelineInventoryResponse } from './routes/pipeline-inventory';
 import { agentLandingResponse } from './routes/agent-landing';
 import { AGENT_GUIDE, AUTH_GUIDE, agentGuide } from './routes/agent-guides';
 import { createCivicSignalMcpHandler } from './mcp/server';
@@ -27,6 +28,7 @@ import { hansardDatabase, matchHansardRoute, parseHansardRequest, runHansardRequ
 import { HANSARD_OPENAPI_PATH } from './routes/hansard-contract';
 import { hansardOpenApi } from './routes/hansard-openapi';
 import { gazetteDatabase, matchGazetteRoute, parseGazetteRequest, runGazetteRequest } from './routes/gazette';
+import { prepareGazetteCorrections } from './routes/gazette-corrections';
 import { GAZETTE_OPENAPI_PATH } from './routes/gazette-contract';
 import { prepareGazettePartThree } from './routes/gazette-part-three';
 import { BILL_OPENAPI_PATH, prepareBillBrief } from './routes/bill-trace';
@@ -57,6 +59,8 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const correlationId = newCorrelationId();
     const url = new URL(request.url);
+    const inventory = pipelineInventoryResponse(url.pathname, request.method);
+    if (inventory) return inventory;
     const origin = request.headers.get('Origin');
     const retrieval: RetrievalObservation[] = [];
     const observe = (observation: RetrievalObservation) => { retrieval.push(observation); };
@@ -172,8 +176,8 @@ function matchPreview(url: URL): ((env: Env) => () => Promise<unknown>) | undefi
     const request = parseHansardRequest(hansard, url);
     return () => runHansardRequest(db, request);
   };
-  const gazettePartThree = prepareGazettePartThree(url);
-  if (gazettePartThree) return gazettePartThree;
+  const gazetteSpecial = prepareGazettePartThree(url) ?? prepareGazetteCorrections(url);
+  if (gazetteSpecial) return gazetteSpecial;
   const gazette = matchGazetteRoute(url.pathname);
   if (gazette) return (env) => {
     const db = gazetteDatabase(env);

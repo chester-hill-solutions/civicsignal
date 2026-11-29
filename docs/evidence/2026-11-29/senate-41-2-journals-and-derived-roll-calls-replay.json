@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "pipelineIds": [
+    "PAR-02"
+  ],
+  "session": "41-2",
+  "recordedAt": "2026-11-29T12:34:21.593168+00:00",
+  "journalRestore": {
+    "manifest": {
+      "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/latest.json",
+      "sha256": "4d665fb216c8e98d0bb10d79379e374ded6d9c58c8c046d0263c40774d673b15"
+    },
+    "detachedPath": "/private/tmp/civicsignal-parliament-41-2-text-restore.rnm0ed/latest.json",
+    "replay": {
+      "collection": "senate-journals",
+      "manifestSha256": "4d665fb216c8e98d0bb10d79379e374ded6d9c58c8c046d0263c40774d673b15",
+      "coverage": {
+        "issuesByLanguage": {
+          "en": 162,
+          "fr": 162
+        }
+      },
+      "sourcesVerified": 326
+    },
+    "titleMetadataCorrectionControls": [
+      {
+        "language": "en",
+        "issue": "1",
+        "publisherUrl": "https://sencanada.ca/en/content/sen/chamber/412/journals/001jr_2013-10-16-e",
+        "type": "html",
+        "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/source-controls/en-1.html",
+        "sha256": "46090ff0e02205862c0164246bc6be392736140ae1536e742d8423ad47216b32"
+      },
+      {
+        "language": "en",
+        "issue": "1",
+        "publisherUrl": "https://sencanada.ca/content/sen/chamber/412/journals/pdf/001jr_2013-10-16.pdf",
+        "type": "pdf",
+        "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/source-controls/en-1.pdf",
+        "sha256": "70acf14d58652a1fecd50082720795f8b516198ec6d354b494114b4c35be627a"
+      },
+      {
+        "language": "en",
+        "issue": "2",
+        "publisherUrl": "https://sencanada.ca/en/content/sen/chamber/412/journals/002jr_2013-10-17-e",
+        "type": "html",
+        "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/source-controls/en-2.html",
+        "sha256": "9492123fd03fac4a92fe5804f830310c2a4e9bebf2fd691e9c43ec92a293e688"
+      },
+      {
+        "language": "en",
+        "issue": "2",
+        "publisherUrl": "https://sencanada.ca/content/sen/chamber/412/journals/pdf/002jr_2013-10-17.pdf",
+        "type": "pdf",
+        "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/source-controls/en-2.pdf",
+        "sha256": "79f740725f2ebbad323e3526f09155485e4721d4dacd37418612026ab2819384"
+      },
+      {
+        "language": "fr",
+        "issue": "113",
+        "publisherUrl": "https://sencanada.ca/fr/content/sen/chamber/412/journals/113jr_2015-01-29-f",
+        "type": "html",
+        "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/source-controls/fr-113.html",
+        "sha256": "f9f46420bce624c4a1990ca705fdfcb0a1365d0cad37380a575931b960a68c86"
+      },
+      {
+        "language": "fr",
+        "issue": "113",
+        "publisherUrl": "https://sencanada.ca/content/sen/chamber/412/journals/pdf/113jr_2015-01-29.pdf",
+        "type": "pdf",
+        "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/source-controls/fr-113.pdf",
+        "sha256": "3427995ed5ccffb6363bd723e5a54c3da6b641a446672c8bd3233f0a7dbafef5"
+      },
+      {
+        "language": "fr",
+        "issue": "131",
+        "publisherUrl": "https://sencanada.ca/fr/content/sen/chamber/412/journals/131jr_2015-04-01-f",
+        "type": "html",
+        "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/source-controls/fr-131.html",
+        "sha256": "568c3d67fd9b9a906f39ac109e325f4277a3f5697272158dddc6d3632b00e406"
+      },
+      {
+        "language": "fr",
+        "issue": "131",
+        "publisherUrl": "https://sencanada.ca/content/sen/chamber/412/journals/pdf/131jr_2015-04-01.pdf",
+        "type": "pdf",
+        "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/source-controls/fr-131.pdf",
+        "sha256": "b072a94b5769d24cbbce552156dbcc789e332a44329a8fe879f702884ba25fdf"
+      },
+      {
+        "language": "fr",
+        "issue": "18",
+        "publisherUrl": "https://sencanada.ca/fr/content/sen/chamber/412/journals/018jr_2013-11-26-f",
+        "type": "html",
+        "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/source-controls/fr-18.html",
+        "sha256": "ae691a8c7a110f4bb84ea15f984be36d7ce880c42a23cb367a61a9896f21cd69"
+      },
+      {
+        "language": "fr",
+        "issue": "18",
+        "publisherUrl": "https://sencanada.ca/content/sen/chamber/412/journals/pdf/018jr_2013-11-26.pdf",
+        "type": "pdf",
+        "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/source-controls/fr-18.pdf",
+        "sha256": "1ba014b440c1620d8b8a66d25f39c05254cb467e2222d452e891ea67c9f00cdf"
+      },
+      {
+        "language": "fr",
+        "issue": "20",
+        "publisherUrl": "https://sencanada.ca/fr/content/sen/chamber/412/journals/020jr_2013-11-28-f",
+        "type": "html",
+        "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/source-controls/fr-20.html",
+        "sha256": "736d171678549b1182b1971bc544f37d515b6ef17cc936187253aa1717688640"
+      },
+      {
+        "language": "fr",
+        "issue": "20",
+        "publisherUrl": "https://sencanada.ca/content/sen/chamber/412/journals/pdf/020jr_2013-11-28.pdf",
+        "type": "pdf",
+        "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/source-controls/fr-20.pdf",
+        "sha256": "d362a71e3d0e7796c445860ccb32b895f1341bb7eee55fe6c4415f09ab1129b8"
+      },
+      {
+        "language": "fr",
+        "issue": "97",
+        "publisherUrl": "https://sencanada.ca/fr/content/sen/chamber/412/journals/097jr_2014-11-20-f",
+        "type": "html",
+        "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/source-controls/fr-97.html",
+        "sha256": "ef55957a166a48c456f9d2167c581949611b914680f248ce4490fee1eebe131e"
+      },
+      {
+        "language": "fr",
+        "issue": "97",
+        "publisherUrl": "https://sencanada.ca/content/sen/chamber/412/journals/pdf/097jr_2014-11-20.pdf",
+        "type": "pdf",
+        "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/source-controls/fr-97.pdf",
+        "sha256": "02efe9684d4d083d1fffa6a476e52eb263482923fe006418733e362586b9bf1c"
+      }
+    ]
+  },
+  "senateRollCalls": {
+    "archive": {
+      "path": "data/corpus/parliament-intake/20261129-41-2/senate-roll-calls/latest.json",
+      "sha256": "d5efd6ee4bd6a4f3543bddde13b9807ca17847796226a0d8e2d653db2f554626"
+    },
+    "independentReplay": {
+      "path": "/private/tmp/civicsignal-parliament-41-2-text-restore.rnm0ed/derived-replay.json",
+      "sha256": "b0f3df8c2aecc75a0d4c3d3b67d66b8b7d7435506c8b6d97eb71f97c36865edb"
+    },
+    "operator": {
+      "path": "data/corpus/parliament-intake/20261129-41-2/senate-roll-calls/verify-derived.py",
+      "sha256": "446928e1157055327c395f1dc8e149aae5c6869d81d15cf02476001603f12f11"
+    },
+    "publisherPdfSources": {
+      "148": {
+        "url": "https://sencanada.ca/content/sen/chamber/412/journals/pdf/148jr_2015-06-04.pdf",
+        "sha256": "30bbe9b3716a39260278b01d84bd7d46b6bce84d012cf8dc3244840bf2e059a0",
+        "bytes": 784866,
+        "detachedSource": "/private/tmp/civicsignal-parliament-41-2-text-restore.rnm0ed/source-controls/vote-148.pdf",
+        "page": 6
+      },
+      "153": {
+        "url": "https://sencanada.ca/content/sen/chamber/412/journals/pdf/153jr_2015-06-16.pdf",
+        "sha256": "1bd0926e6b01cef2fe6070aa098077eaed8a218f8e4a5f570e6f6e27d4212069",
+        "bytes": 596667,
+        "detachedSource": "/private/tmp/civicsignal-parliament-41-2-text-restore.rnm0ed/source-controls/vote-153.pdf",
+        "page": 4
+      }
+    },
+    "independentNetworkRequests": 0,
+    "coveragePerLanguage": {
+      "en": 87,
+      "fr": 87
+    },
+    "namedPositionsPerLanguage": {
+      "en": 6065,
+      "fr": 6065
+    },
+    "nativeVoteIndex": "Both languages report no votes in the current modern catalogue for this historical session.",
+    "bilingualHtmlVoteBlocks": {
+      "en": 87,
+      "fr": 85
+    },
+    "bilingualPdfRecoveredFrenchRecords": [
+      "j148-1",
+      "j153-1"
+    ],
+    "profileIdAvailability": "The original Journal lists verify names and positions. Stable member IDs are absent."
+  },
+  "localServing": {
+    "database": {
+      "path": "data/corpus/parliament-intake/20261129-41-2/catalogues.sqlite",
+      "sha256": "39d44b1614ce936b047676baf19bdce5c58188ebea38fa52d9c399d5d65607b0"
+    },
+    "test": "test/endpoints.test.ts, serves the restored 41-2 Senate Journals and roll calls",
+    "workerRunsPassed": 5,
+    "workerRunsFailed": 0,
+    "unchangedMaterialization": true,
+    "checkedCoverage": {
+      "bills": 575,
+      "house-votes": 467,
+      "senate-journals": 162,
+      "senate-roll-calls": 87
+    },
+    "authenticatedChecks": [
+      "Journal coverage",
+      "corrected edition lookup",
+      "cited passages",
+      "Journal roll-call coverage",
+      "French PDF-linked division lookup"
+    ]
+  },
+  "open": [
+    "House Journals and named roll calls for 41-2",
+    "Earlier Senate sessions outside 41-2",
+    "Reviewed historical native acquisition and hosted serving"
+  ]
+}

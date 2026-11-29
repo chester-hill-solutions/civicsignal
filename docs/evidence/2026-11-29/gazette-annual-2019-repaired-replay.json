@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "LAW-05",
+  "recordedAt": "2026-11-29T13:28:10.398541+00:00",
+  "year": 2019,
+  "scope": "Canada Gazette Parts I and II regular and numbered extra editions listed by the publisher through December 31, 2019.",
+  "officialAnnualIndexes": {
+    "I": {
+      "en": "https://gazette.gc.ca/rp-pr/p1/2019/index-eng.html",
+      "fr": "https://gazette.gc.ca/rp-pr/p1/2019/index-fra.html"
+    },
+    "II": {
+      "en": "https://gazette.gc.ca/rp-pr/p2/2019/index-eng.html",
+      "fr": "https://gazette.gc.ca/rp-pr/p2/2019/index-fra.html"
+    }
+  },
+  "initialAcquisition": {
+    "receipt": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gazette-part-two-history/20261129/annual-operator-2019/originals/receipts/2019-through-2019-12-31/2019-through-2019-12-31-2026-11-29T13-20-41-661Z-2e4d3d5f-e15b-4a21-b6c3-26e13bf6a538.json",
+    "counts": {
+      "discoveredIssues": 78,
+      "verifiedIssues": 73,
+      "unavailableIssues": 5,
+      "discoveredExtras": 19,
+      "verifiedExtras": 19,
+      "unavailableExtras": 0,
+      "unsupportedRegularRows": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 4373502
+    }
+  },
+  "repairedAcquisition": {
+    "receipt": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gazette-part-two-history/20261129/annual-operator-2019/operated/receipts/2019-through-2019-12-31/2019-through-2019-12-31-2026-11-29T13-23-43-379Z-f90b7378-efa4-40f0-ac69-16f4d5fe4c9a.json",
+    "counts": {
+      "discoveredIssues": 78,
+      "verifiedIssues": 78,
+      "unavailableIssues": 0,
+      "discoveredExtras": 19,
+      "verifiedExtras": 19,
+      "unavailableExtras": 0,
+      "unsupportedRegularRows": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 4505678
+    },
+    "publisherRequests": [
+      "https://gazette.gc.ca/rp-pr/p1/2019/2019-01-05/html/index-eng.html",
+      "https://gazette.gc.ca/rp-pr/p1/2019/2019-01-05/html/index-fra.html",
+      "https://gazette.gc.ca/rp-pr/p1/2019/2019-03-16/html/notice-avis-eng.html"
+    ]
+  },
+  "repairs": [
+    {
+      "issue": "Part I 2019-01-05 fr",
+      "cause": "No date sort key",
+      "verification": "The printed date and official French index path match the English edition identity."
+    },
+    {
+      "issue": "Part I 2019-02-09 fr and 2019-02-23 en",
+      "cause": "The first paragraph after the heading is the previously published notice legend",
+      "verification": "The following publisher date matches each listed issue."
+    },
+    {
+      "issue": "Part I 2019-03-16 en",
+      "cause": "The index writes #na1#na1",
+      "verification": "The exact official English article identifies notice 19788 at #na1. The official French index and article corroborate the anchor and identifier."
+    },
+    {
+      "issue": "Part II 2019-10-16 en",
+      "cause": "The visible heading adds a space before the comma and the HTML title uses the numeric part",
+      "verification": "Volume, issue number, locale and visible date match."
+    }
+  ],
+  "metadataRecordsByLanguage": {
+    "en": 1500,
+    "fr": 1502
+  },
+  "independentReplay": {
+    "archive": "/private/tmp/civicsignal-gazette-2019-restore.9KxorL/publisher",
+    "database": "/private/tmp/civicsignal-gazette-2019-restore.9KxorL/restored.sqlite",
+    "acquisitionRun": "2019-through-2019-12-31-2026-11-29T13-23-43-379Z-f90b7378-efa4-40f0-ac69-16f4d5fe4c9a",
+    "restoredReceipt": "/private/tmp/civicsignal-gazette-2019-restore.9KxorL/replayed/receipts/2019-through-2019-12-31/2019-through-2019-12-31-2026-11-29T13-25-09-042Z-74f0864e-2df4-4141-961a-fdbecc315b09.json",
+    "catchupReceipt": "/private/tmp/civicsignal-gazette-2019-restore.9KxorL/replayed/catchups/2019-through-2019-12-31/catchup-2019-through-2019-12-31-2026-11-29T13-25-09-403Z-1bf83e21-d664-41c1-8b3d-77f93d83b68c.json",
+    "outageReceipt": "/private/tmp/civicsignal-gazette-2019-restore.9KxorL/outage/receipts/2019-through-2019-12-31/2019-through-2019-12-31-2026-11-29T13-25-09-610Z-9228ae58-1422-439f-b5ea-814ad003efc9.json",
+    "archiveSourceReferences": 204,
+    "publisherRequestsDuringReplay": 0,
+    "restore": {
+      "discoveredIssues": 78,
+      "verifiedIssues": 78,
+      "unavailableIssues": 0,
+      "discoveredExtras": 19,
+      "verifiedExtras": 19,
+      "unavailableExtras": 0,
+      "unsupportedRegularRows": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 4505678
+    },
+    "catchup": {
+      "discoveredIssues": 78,
+      "newlyVerifiedIssues": 0,
+      "archiveVerifiedPairs": 78,
+      "unavailableIssues": 0,
+      "corruptArchivePairs": 0,
+      "unsupportedRegularRows": 0,
+      "discoveredExtras": 19,
+      "newlyVerifiedExtras": 0,
+      "archiveVerifiedExtras": 19,
+      "unavailableExtras": 0,
+      "corruptArchiveExtras": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 168562
+    },
+    "outage": {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2019/2019-03-16/html/notice-avis-eng.html",
+      "status": 503,
+      "counts": {
+        "discoveredIssues": 78,
+        "verifiedIssues": 77,
+        "unavailableIssues": 1,
+        "discoveredExtras": 19,
+        "verifiedExtras": 19,
+        "unavailableExtras": 0,
+        "unsupportedRegularRows": 0,
+        "unsupportedExtraRows": 0,
+        "archivedSourceBytes": 4408107
+      }
+    },
+    "unchangedFeedHead": 3002,
+    "corrected": [
+      {
+        "language": "en",
+        "title": "Significant New Activity Notice No. 19788",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p1/2019/2019-03-16/html/notice-avis-eng.html#na1"
+      },
+      {
+        "language": "fr",
+        "title": "Avis de nouvelle activité no 19788",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p1/2019/2019-03-16/html/notice-avis-fra.html#na1"
+      }
+    ],
+    "recordsByScope": {
+      "gazette_records": [
+        {
+          "part": "I",
+          "language": "en",
+          "records": 1004
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "records": 1005
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "records": 475
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "records": 476
+        }
+      ],
+      "gazette_extra_records": [
+        {
+          "part": "I",
+          "language": "en",
+          "records": 17
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "records": 17
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "records": 4
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "records": 4
+        }
+      ]
+    }
+  },
+  "authenticatedLocalServing": {
+    "test": "test/endpoints.test.ts",
+    "passed": 2,
+    "regularRecordLookups": 156,
+    "extraRecordsVerifiedBySearchAndExactLookup": 42
+  },
+  "reproducibleReplay": "bun data/corpus/gazette-part-two-history/20261129/annual-operator-2019/restore.ts",
+  "scopeBoundary": "Local historical preview. Separate supplements, exempt instruments, earlier volumes and historical hosting remain open."
+}

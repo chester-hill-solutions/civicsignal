@@ -7,17 +7,25 @@ page. Record URLs point back to each language's official bill detail page.
 """
 import argparse
 from datetime import datetime, timezone
+import gzip
+from html.parser import HTMLParser
+import io
 import json
+from pathlib import Path
 import re
 import time
 from urllib.error import URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 
-from lib.parliament_intake import archive_inventory, save_atomic
+from lib.parliament_intake import archive_inventory, replay_inventory, save_atomic
 
 
 BASE = "https://www.parl.ca/legisinfo"
+SESSION = re.compile(r"[1-9][0-9]*-[1-9][0-9]*")
+BILL_NUMBER = re.compile(r"([cs])-([1-9][0-9]*)([a-z]?)", re.I)
+MAX_SOURCE_BYTES = 16 * 1024 * 1024
 LANGUAGES = {
     "en": {"path": "en/bills", "detail": "en/bill"},
     "fr": {"path": "fr/projets-de-loi", "detail": "fr/projet-de-loi"},
@@ -42,7 +50,12 @@ def fetch(url):
             with urlopen(request, timeout=45) as response:
                 if response.status != 200:
                     raise RuntimeError(f"HTTP {response.status} from {url}")
-                return response.read()
+                if urlsplit(response.geturl()) != urlsplit(url):
+                    raise ValueError(f"LEGISinfo redirected away from the requested session: {url}")
+                data = response.read(MAX_SOURCE_BYTES + 1)
+                if not 0 < len(data) <= MAX_SOURCE_BYTES:
+                    raise ValueError(f"Invalid LEGISinfo response size: {url}")
+                return data
         except (OSError, URLError, RuntimeError) as exc:
             last_error = exc
             if attempt < 3:
@@ -54,15 +67,48 @@ def _count(value):
     return int(value.replace(",", ""))
 
 
+class SessionSelector(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.selected = []
+        self.sessions = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "input" and attributes.get("name") == "parlsession":
+            self.selected.append(attributes.get("value"))
+        if tag == "a" and attributes.get("data-input") == "parlsession":
+            option = attributes.get("data-value", "")
+            if SESSION.fullmatch(option):
+                self.sessions.append(option)
+
+
+def session_selector(html):
+    parser = SessionSelector()
+    parser.feed(html)
+    parser.close()
+    return parser.selected, parser.sessions
+
+
+def session_url(session, language, *, export=False):
+    if not SESSION.fullmatch(session):
+        raise ValueError(f"Invalid session identifier: {session!r}")
+    path = LANGUAGES[language]["path"] + ("/json" if export else "")
+    return f"{BASE}/{path}?parlsession={session}"
+
+
 def page_total(session, language, fetcher=None):
-    page_url = f"{BASE}/{LANGUAGES[language]['path']}"
+    page_url = session_url(session, language)
     html = (fetcher or fetch)(page_url).decode("utf-8-sig", errors="replace")
-    match = RESULTS.search(html)
-    if not match:
+    selected, sessions = session_selector(html)
+    if selected != [session] or session not in sessions:
+        raise ValueError(f"Official catalogue page has a different selected session: {page_url}")
+    ranges = {tuple(map(_count, values)) for values in RESULTS.findall(html)}
+    if len(ranges) != 1:
         raise ValueError(f"Could not read the official result total from {page_url}")
-    first, last, total = map(_count, match.groups())
+    (first, last, total), = ranges
     if first != 1 or last < first or total < last:
-        raise ValueError(f"Invalid or incomplete official result range in {page_url}: {match.group(0)}")
+        raise ValueError(f"Invalid or incomplete official result range in {page_url}: {first}-{last} of {total}")
     return total
 
 
@@ -81,7 +127,7 @@ def validate_inventory_rows(session, language, data, source_url="official export
         if type(item.get("Id")) is not int or item["Id"] <= 0:
             raise ValueError(f"Invalid official bill ID in {source_url}")
         number = item.get("NumberCode")
-        if not isinstance(number, str) or not re.fullmatch(r"[CS]-\d+", number, re.IGNORECASE):
+        if not isinstance(number, str) or not BILL_NUMBER.fullmatch(number):
             raise ValueError(f"Invalid bill number in official export {source_url}: {number!r}")
         key = number.lower()
         if key in seen:
@@ -97,7 +143,7 @@ def validate_inventory_rows(session, language, data, source_url="official export
 
 
 def source_inventory(session, language, fetcher=None):
-    export_url = f"{BASE}/{LANGUAGES[language]['path']}/json"
+    export_url = session_url(session, language, export=True)
     try:
         data = json.loads((fetcher or fetch)(export_url).decode("utf-8-sig"))
     except (UnicodeError, json.JSONDecodeError) as exc:
@@ -118,6 +164,11 @@ def first_reading_date(item):
     return min(values) if values else None
 
 
+def bill_order(value):
+    chamber, number, suffix = BILL_NUMBER.fullmatch(value).groups()
+    return chamber, int(number), suffix
+
+
 def build_records(session, inventories):
     by_language = {}
     for language, inventory in inventories.items():
@@ -128,7 +179,7 @@ def build_records(session, inventories):
     records = []
     for language in ("en", "fr"):
         detail_path = LANGUAGES[language]["detail"]
-        for key in sorted(by_language[language], key=lambda value: (value[0], int(value[2:]))):
+        for key in sorted(by_language[language], key=bill_order):
             item = by_language[language][key]
             title = item[f"LongTitle{FIELD_SUFFIX[language]}"].strip()
             summary = item[f"StatusName{FIELD_SUFFIX[language]}"].strip() or title
@@ -151,7 +202,7 @@ def build_records(session, inventories):
 
 
 def acquire(session, fetcher=None):
-    if not re.fullmatch(r"\d+-\d+", session):
+    if not SESSION.fullmatch(session):
         raise ValueError(f"Invalid session identifier: {session!r}")
     inventories = {language: source_inventory(session, language, fetcher) for language in LANGUAGES}
     totals = {language: page_total(session, language, fetcher) for language in LANGUAGES}
@@ -169,12 +220,46 @@ def acquire(session, fetcher=None):
     }
 
 
+def acquire_compressed(session, read):
+    def unpack(url):
+        with gzip.GzipFile(fileobj=io.BytesIO(read(url))) as stream:
+            content = stream.read(MAX_SOURCE_BYTES + 1)
+        if not 0 < len(content) <= MAX_SOURCE_BYTES:
+            raise ValueError(f"Invalid archived LEGISinfo response size: {url}")
+        return content
+
+    packet = acquire(session, unpack)
+    packet["sourceCompression"] = "gzip"
+    packet["coverage"] = {"billsByLanguage": {
+        language: sum(row["language"] == language for row in packet["records"]) for language in LANGUAGES}}
+    return packet
+
+
+def verify_archive(output):
+    manifest = json.loads(output.read_bytes())
+    if manifest.get("sourceCompression") != "gzip":
+        raise ValueError("Select a compressed LEGISinfo catalogue archive")
+    return replay_inventory(output, "bills", lambda _, read: acquire_compressed(manifest["session"], read),
+                            lambda _: MAX_SOURCE_BYTES + 128 * 1024)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--session", required=True, help="Parliament session identifier, for example 45-1")
-    parser.add_argument("--output", required=True, help="Output JSON path")
+    parser.add_argument("--session", help="Parliament session identifier, for example 45-1")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output", type=Path, help="Output JSON path")
+    mode.add_argument("--verify-archive", type=Path, help="Replay a compressed catalogue archive without network access")
+    parser.add_argument("--gzip-sources", action="store_true", help="Compress the retained publisher sources")
     args = parser.parse_args()
-    payload = archive_inventory(args.output, args.session, acquire, fetch)
+    if args.verify_archive:
+        print(json.dumps(verify_archive(args.verify_archive)))
+        return
+    if not args.session:
+        parser.error("--session is required with --output")
+    if args.gzip_sources:
+        payload = archive_inventory(args.output, args.session, acquire_compressed, lambda url: gzip.compress(fetch(url), mtime=0))
+    else:
+        payload = archive_inventory(args.output, args.session, acquire, fetch)
     counts = {language: sum(row["language"] == language for row in payload["records"]) for language in LANGUAGES}
     print(f"Wrote {len(payload['records'])} records for {args.session} to {args.output} ({counts})")
 

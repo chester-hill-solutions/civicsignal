@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "environment": "private Cloudflare staging",
+  "worker": "civicsignal-stage-publications",
+  "workerVersion": "e0a5e685-3e45-4eeb-9b38-83b6501c4500",
+  "workflowVersion": "21022956-a8f4-428e-9c3e-8723e3b946ca",
+  "containerImage": "sha256:2e2ca149b79d3b7c75b26621bab4031f403d93c9fc45344a2dbc65c46b86ca67",
+  "standingUtcCrons": [
+    "0 17 * * SUN",
+    "45 17 * * MON-FRI"
+  ],
+  "collections": {
+    "parliament-business-status": {
+      "initialAttempt": {
+        "instanceId": "publication-parliament-business-status-1795889990522",
+        "status": "errored",
+        "phase": "request-validation",
+        "paramsType": "string"
+      },
+      "hostedOccurrence": {
+        "trigger": "manual-api",
+        "start": "2026-11-28T18:21:35.933Z",
+        "end": "2026-11-28T18:22:01.307Z",
+        "status": "complete",
+        "instanceId": "publication-parliament-business-status-1795890094823",
+        "receiptKey": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1795890094823.json",
+        "reportRef": {
+          "key": "weekly/publication-parliament-business-status/reports/b086cbd778515611c9ab33bdc2bbe213fb179ab3d7695507738c8517535b8043.json",
+          "sha256": "b086cbd778515611c9ab33bdc2bbe213fb179ab3d7695507738c8517535b8043",
+          "bytes": 1185
+        },
+        "state": {
+          "key": "weekly/publication-parliament-business-status/manifests/d6cd56e959a6aff3e09b1d63a70a72387d9b3241b4e5ffb44ed249e52770480c.json",
+          "sha256": "d6cd56e959a6aff3e09b1d63a70a72387d9b3241b4e5ffb44ed249e52770480c",
+          "bytes": 368
+        },
+        "replay": {
+          "observedAt": "2026-11-28T18:21:38.801079Z",
+          "manifestSha256": "a827733293ba2836b8bf66eb1a847e6e1251b91f2ba55c3b5e04d53a81f83ac8",
+          "records": 2,
+          "sources": 2,
+          "verification": {
+            "collection": "parliament-business-status",
+            "scope": "current-45-1-bilingual-senate-progress-of-legislation",
+            "chamber": "senate",
+            "coverage": {
+              "chamber": "senate",
+              "requiredEditions": 2,
+              "archivedEditions": 2,
+              "complete": true,
+              "editionKeys": [
+                "senate.en",
+                "senate.fr"
+              ]
+            },
+            "editions": {
+              "senate.en": {
+                "pages": 1,
+                "bills": 102
+              },
+              "senate.fr": {
+                "pages": 1,
+                "bills": 102
+              }
+            },
+            "manifestSha256": "a827733293ba2836b8bf66eb1a847e6e1251b91f2ba55c3b5e04d53a81f83ac8",
+            "sources": 2
+          }
+        }
+      }
+    },
+    "nserc-review-committees": {
+      "initialAttempt": {
+        "instanceId": "publication-nserc-review-committees-1795889990522",
+        "status": "errored",
+        "phase": "request-validation",
+        "paramsType": "string"
+      },
+      "hostedOccurrence": {
+        "trigger": "manual-api",
+        "start": "2026-11-28T18:21:36.931Z",
+        "end": "2026-11-28T18:22:00.255Z",
+        "status": "complete",
+        "instanceId": "publication-nserc-review-committees-1795890094823",
+        "receiptKey": "weekly/publication-nserc-review-committees/runs/publication-nserc-review-committees-1795890094823.json",
+        "reportRef": {
+          "key": "weekly/publication-nserc-review-committees/reports/aca42de020a97775fd81479c1466e9773374c1446ff03d74ce755db8b91bdd3b.json",
+          "sha256": "aca42de020a97775fd81479c1466e9773374c1446ff03d74ce755db8b91bdd3b",
+          "bytes": 1193
+        },
+        "state": {
+          "key": "weekly/publication-nserc-review-committees/manifests/a31af7c7eb6d57c5e79eb10eecc67cb254c475346c590b81ccc27659dc58e719.json",
+          "sha256": "a31af7c7eb6d57c5e79eb10eecc67cb254c475346c590b81ccc27659dc58e719",
+          "bytes": 365
+        },
+        "replay": {
+          "observedAt": "2026-11-28T18:21:39.809974Z",
+          "manifestSha256": "a780488e349ad1dba52c36f254a1f393611ab83f29177c222f26249746255a92",
+          "records": 61,
+          "sources": 6,
+          "verification": {
+            "collection": "nserc-review-committees",
+            "scope": "arti-2024-roster-current-program-authority",
+            "observedAt": "2026-11-28T18:21:39.809974Z",
+            "coverage": {
+              "complete": true,
+              "declaredCompetitionYear": 2024,
+              "rosterLanguages": [
+                "en",
+                "fr"
+              ],
+              "programGuideLanguages": [
+                "en",
+                "fr"
+              ],
+              "reviewerOverviewLanguages": [
+                "en",
+                "fr"
+              ],
+              "bilingualRosterPaired": true,
+              "records": 61
+            },
+            "records": 61,
+            "sources": 6,
+            "manifestSha256": "a780488e349ad1dba52c36f254a1f393611ab83f29177c222f26249746255a92"
+          }
+        }
+      }
+    },
+    "nserc-arti-award-trace": {
+      "initialAttempt": {
+        "instanceId": "publication-nserc-arti-award-trace-1795889990522",
+        "status": "errored",
+        "phase": "request-validation",
+        "paramsType": "string"
+      },
+      "hostedOccurrence": {
+        "trigger": "manual-api",
+        "start": "2026-11-28T18:21:37.647Z",
+        "end": "2026-11-28T18:22:02.308Z",
+        "status": "complete",
+        "instanceId": "publication-nserc-arti-award-trace-1795890094823",
+        "receiptKey": "weekly/publication-nserc-arti-award-trace/runs/publication-nserc-arti-award-trace-1795890094823.json",
+        "reportRef": {
+          "key": "weekly/publication-nserc-arti-award-trace/reports/c65c5c1f82d25f563855bb43f085f879c63fdd4e644350c1703c6be092c69a13.json",
+          "sha256": "c65c5c1f82d25f563855bb43f085f879c63fdd4e644350c1703c6be092c69a13",
+          "bytes": 1224
+        },
+        "state": {
+          "key": "weekly/publication-nserc-arti-award-trace/manifests/6edadedef6966803d919ea78f0fe553e2eadd33b16fbdb6433a28b3f86a7f6af.json",
+          "sha256": "6edadedef6966803d919ea78f0fe553e2eadd33b16fbdb6433a28b3f86a7f6af",
+          "bytes": 366
+        },
+        "replay": {
+          "observedAt": "2026-11-28T18:21:48.244005Z",
+          "manifestSha256": "737329ff51e94db127873ec1338a4132ac35f0689d93e5b492a56265d099b584",
+          "records": 57,
+          "sources": 11,
+          "verification": {
+            "collection": "nserc-arti-award-trace",
+            "manifestSha256": "737329ff51e94db127873ec1338a4132ac35f0689d93e5b492a56265d099b584",
+            "observedAt": "2026-11-28T18:21:48.244005Z",
+            "coverage": {
+              "budgetVersionsObserved": 2,
+              "competitionAnnouncementsObserved": 2,
+              "explicitBudgetToCompetitionLink": true,
+              "currentAwardsDatabaseIndexVerified": true,
+              "recipientAwardCount": 54,
+              "recipientAmountTotal": "9391591",
+              "individualRecipientRecords": "qualified-54-public-ids; competition-year-2023"
+            },
+            "records": 57,
+            "sources": 11
+          }
+        }
+      }
+    }
+  },
+  "consultationOutcomeLocal": {
+    "consultationId": "tbs-sct_C-011124",
+    "catalogueRevision": "f2ce0ab9cb278e6f284866fcd82b54d0be85df773683396697242a28ec25b182",
+    "catalogueObservedAt": "2026-11-25T11:15:04.749Z",
+    "replayVerifiedOriginals": 2,
+    "replayPublisherRequests": 0,
+    "identifiedOrganizationsByLanguage": {
+      "en": 29,
+      "fr": 29
+    },
+    "freshAcquisition": "degraded",
+    "freshGaps": [
+      {
+        "language": "en",
+        "status": "fetch-error",
+        "reason": "The read operation timed out"
+      },
+      {
+        "language": "fr",
+        "status": "fetch-error",
+        "reason": "The read operation timed out"
+      }
+    ],
+    "publishedSubmissionDataset": "unresolved"
+  }
+}

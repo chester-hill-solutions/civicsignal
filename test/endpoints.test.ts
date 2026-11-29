@@ -31,10 +31,13 @@ import { hansardSpeechId, hansardPolicy, type HansardChamber, type HansardLangua
 import { HANSARD_OPENAPI_PATH, HANSARD_PATHS, HansardErrorSchema, HansardLookupResponseSchema, HansardSearchResponseSchema } from '../src/routes/hansard-contract';
 import { hansardOpenApi } from '../src/routes/hansard-openapi';
 import { GAZETTE_OPENAPI_PATH, GazetteExtraLookupResponseSchema, GazetteExtraSearchResponseSchema,
-  GazetteLookupResponseSchema, GazetteSearchResponseSchema } from '../src/routes/gazette-contract';
+  GazetteLookupResponseSchema, GazetteSearchResponseSchema, GazetteSupplementLookupResponseSchema,
+  GazetteSupplementSearchResponseSchema, GazetteCorrectionResponseSchema } from '../src/routes/gazette-contract';
 import { WrittenQuestionLookupResponseSchema, WrittenQuestionSearchResponseSchema,
   WrittenQuestionCoverageResponseSchema, WrittenQuestionChunksResponseSchema } from '../src/routes/written-questions-contract';
 import { gazetteOpenApi } from '../src/routes/gazette-openapi';
+import { publicationPipelineOutput } from '../src/mcp/publication-pipelines';
+import pipelineInventory from '../src/routes/pipeline-inventory.json';
 import { BillBriefSchema } from '../src/corpora/bill-trace';
 import { replayBillTrace } from '../scripts/lib/bill-trace-store';
 import { BILL_BRIEF_PATH, BILL_OPENAPI_PATH } from '../src/routes/bill-trace';
@@ -846,13 +849,128 @@ describe('Gazette preview through the Worker', () => {
   });
 
   const currentDatabasePath = process.env.CIVICSIGNAL_GAZETTE_SQLITE;
+  const correctionDatabasePath = process.env.CIVICSIGNAL_GAZETTE_CORRECTION_SQLITE;
+  it.skipIf(!correctionDatabasePath)('serves a French-only Gazette correction and English availability notice', async () => {
+    if (!correctionDatabasePath) throw new Error('Supply the verified Gazette correction database.');
+    const fixture = await setup(6);
+    const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
+    const db = new DatabaseSync(correctionDatabasePath, { readOnly: true });
+    closed.push(() => db.close());
+    fixture.env.GAZETTE_PREVIEW = 'on';
+    fixture.env.GAZETTE_DB = localD1(db);
+    const path = '/api/gazette/corrections';
+    const english = path + '?registrationNumber=SOR%2F2023-240';
+    const french = path + '?registrationNumber=DORS%2F2023-240';
+    expect((await fixture.send(english, {}, false)).status).toBe(401);
+    expect((await fixture.send(english + '&registrationNumber=SOR%2F2023-240')).status).toBe(400);
+    expect((await fixture.send(path + '?registrationNumber=SOR%2F2023-241')).status).toBe(404);
+    const result = GazetteCorrectionResponseSchema.parse(await (await fixture.send(english)).json());
+    expect(GazetteCorrectionResponseSchema.parse(await (await fixture.send(french)).json())).toEqual(result);
+    expect(result.items).toHaveLength(1);
+    const item = result.items[0];
+    if (!item) throw new Error('The verified Gazette correction is missing.');
+    expect(item.original).toMatchObject({ issueDate: '2023-11-22', volume: 157, issueNumber: 24 });
+    expect(item.correction).toMatchObject({ issueDate: '2024-01-03', volume: 158, issueNumber: 1, editions: {
+      en: { status: 'publisher-declared-french-only', citationUrl: 'https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/erratum-errata-eng.html' },
+      fr: { status: 'published', citationUrl: 'https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/erratum-errata-fra.html' },
+    } });
+    for (const record of [item.original.editions.fr, item.correction.editions.fr]) {
+      const reply = await fixture.send('/api/gazette/' + encodeURIComponent(record.recordId));
+      expect(reply.status).toBe(200);
+      expect(GazetteLookupResponseSchema.parse(await reply.json()).item.citationUrl).toBe(record.citationUrl);
+    }
+    const changes = new URLSearchParams({ language: 'fr', part: 'II', topic: item.correction.editions.fr.title, limit: '1' });
+    const first = SourceFeedResponseSchema.parse(await (await fixture.send('/api/gazette/changes?' + changes)).json());
+    expect(first.events).toMatchObject([{ kind: 'corrected', publicationDate: '2024-01-03',
+      recordId: item.original.editions.fr.recordId, citationUrl: item.correction.editions.fr.citationUrl,
+      matches: { before: false, after: true } }]);
+    changes.set('cursor', first.nextCursor);
+    expect(SourceFeedResponseSchema.parse(await (await fixture.send('/api/gazette/changes?' + changes)).json()).events).toEqual([]);
+    expect(await fixture.count()).toBe(6);
+  });
+  const supplementDatabasePath = process.env.CIVICSIGNAL_GAZETTE_SUPPLEMENT_SQLITE;
+  it.skipIf(!supplementDatabasePath)('serves bilingual supplements with original and republication citations', async () => {
+    if (!supplementDatabasePath) throw new Error('Supply a verified Gazette supplement database.');
+    const fixture = await setup(8);
+    const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
+    const db = new DatabaseSync(supplementDatabasePath, { readOnly: true });
+    closed.push(() => db.close());
+    fixture.env.GAZETTE_PREVIEW = 'on';
+    fixture.env.GAZETTE_DB = localD1(db);
+    for (const [language, code, prefix] of [['en', 'eng', 'SOR'], ['fr', 'fra', 'DORS']] as const) {
+      const query = new URLSearchParams({ language, part: 'II', editionType: 'supplement', topic: prefix + '/2025-248',
+        since: '2025-12-17', until: '2025-12-17' });
+      const response = await fixture.send('/api/gazette?' + query);
+      expect(response.status).toBe(200);
+      const page = GazetteSupplementSearchResponseSchema.parse(await response.json());
+      expect(page.coverage[0].issues).toEqual([{ issueDate: '2025-12-17', volume: 159, supplementNumber: 1, recordCount: 1 }]);
+      expect(page.items).toHaveLength(1);
+      const item = page.items[0];
+      if (!item) throw new Error('Published Gazette supplement is missing.');
+      expect(item).toMatchObject({ language, editionType: 'supplement', parentIssueNumber: 26,
+        registrationNumber: prefix + '/2025-248', registrationDate: '2025-12-09',
+        citationUrl: 'https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors248-' + code + '.html',
+        pdfUrl: 'https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/pdf/g2-15926sup.pdf',
+        regularIssueReferences: [{ issueDate: '2025-12-31', issueNumber: 27,
+          citationUrl: 'https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors248-' + code + '.html' }],
+        redistribution: 'metadata-only' });
+      const lookup = await fixture.send('/api/gazette/' + encodeURIComponent(item.id));
+      expect(lookup.status).toBe(200);
+      expect(GazetteSupplementLookupResponseSchema.parse(await lookup.json()).item).toEqual(item);
+      const changes = new URLSearchParams({ language, part: 'II', topic: item.title, limit: '1' });
+      const first = SourceFeedResponseSchema.parse(await (await fixture.send('/api/gazette/changes?' + changes)).json());
+      expect(first.events).toMatchObject([{ kind: 'added', recordId: item.id, citationUrl: item.citationUrl }]);
+      changes.set('cursor', first.nextCursor);
+      const next = SourceFeedResponseSchema.parse(await (await fixture.send('/api/gazette/changes?' + changes)).json());
+      expect(next.events).toEqual([]);
+    }
+    expect(await fixture.count()).toBe(8);
+  });
   const currentReceiptPath = process.env.CIVICSIGNAL_GAZETTE_RECEIPT;
   const catchupReceipt = process.env.CIVICSIGNAL_GAZETTE_CATCHUP_RECEIPT;
+  const repairYear = process.env.CIVICSIGNAL_GAZETTE_REPAIR_YEAR;
+  it.skipIf(!repairYear)('serves the repaired Gazette records with exact original citations', async () => {
+    if (!currentDatabasePath || !repairYear) throw new Error('Supply the repaired annual Gazette database and year.');
+    const fixture = await setup(10);
+    const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
+    const sqlite = new DatabaseSync(currentDatabasePath, { readOnly: true });
+    closed.push(() => sqlite.close());
+    fixture.env.AUTH_DB = fixture.db;
+    fixture.env.GAZETTE_DB = localD1(sqlite);
+    fixture.env.GAZETTE_PREVIEW = 'on';
+    const examples = repairYear === '2022' ? [
+      { id: 'gazette:pi:en:2022-03-05:v156:n10:parliament-parlement', title: 'Filing applications for private bills (First Session, 44th Parliament)',
+        citationUrl: 'https://gazette.gc.ca/rp-pr/p1/2022/2022-03-05/html/parliament-parlement-eng.html' },
+      { id: 'gazette:pi:fr:2022-03-26:v156:n13:gh-rg-he1',
+        citationUrl: 'https://gazette.gc.ca/rp-pr/p1/2022/2022-03-26/html/gh-rg-fra.html#he1' },
+      { id: 'gazette:pi:en:2022-05-14:v156:n20:order-decret-dt1',
+        citationUrl: 'https://gazette.gc.ca/rp-pr/p1/2022/2022-05-14/html/order-decret-eng.html#dt1' },
+      { id: 'gazette:pi:en:2022-10-29:v156:n44:commis-cs10',
+        citationUrl: 'https://gazette.gc.ca/rp-pr/p1/2022/2022-10-29/html/commis-eng.html#cs10' },
+    ] : repairYear === '2023' ? [
+      { id: 'gazette:pi:en:2023-07-22:v157:n29:notice-avis-ne6', title: 'Directive',
+        citationUrl: 'https://gazette.gc.ca/rp-pr/p1/2023/2023-07-22/html/notice-avis-eng.html#ne6' },
+      { id: 'gazette:pii:en:2023-12-06:v157:n25:si-tr76', registrationNumber: 'SI/2023-76', registrationDate: '2023-12-06',
+        citationUrl: 'https://gazette.gc.ca/rp-pr/p2/2023/2023-12-06/html/si-tr76-eng.html' },
+    ] : [
+      { id: 'gazette:pi:en:2024-04-06:v158:n14:commis-cs3', title: 'Notice to interested parties',
+        citationUrl: 'https://gazette.gc.ca/rp-pr/p1/2024/2024-04-06/html/commis-eng.html#cs3' },
+      { id: 'gazette:pii:fr:2024-01-03:v158:n1:erratum-errata', registrationNumber: 'DORS/2023-240',
+        citationUrl: 'https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/erratum-errata-fra.html' },
+    ];
+    for (const example of examples) {
+      const response = await fixture.send('/api/gazette/' + encodeURIComponent(example.id));
+      expect(response.status).toBe(200);
+      expect(GazetteLookupResponseSchema.parse(await response.json()).item).toMatchObject(example);
+    }
+  });
   it.skipIf(!catchupReceipt)('serves a cited record from each verified annual Gazette edition', async () => {
     if (!currentDatabasePath || !catchupReceipt) throw new Error('Supply the annual Gazette receipt and database.');
     const receipt = JSON.parse(readFileSync(catchupReceipt, 'utf8')) as {
       databasePath: string; counts: { archiveVerifiedPairs: number; newlyVerifiedIssues: number };
-      issues: { part: string; issueDate: string; volume: number; issueNumber: number; status: string }[];
+      issues: { part: string; issueDate: string; volume: number; issueNumber: number; status: string;
+        sources?: { recordCount?: number; publisherDeclaredEmpty?: boolean }[];
+        languages?: { recordCount?: number; publisherDeclaredEmpty?: boolean }[] }[];
     };
     expect(resolve(receipt.databasePath)).toBe(resolve(currentDatabasePath));
     const issues = receipt.issues.filter(issue => ['verified-new', 'archive-verified'].includes(issue.status));
@@ -868,18 +986,30 @@ describe('Gazette preview through the Worker', () => {
     fixture.env.GAZETTE_PREVIEW = 'on';
     const sample = sqlite.prepare(`SELECT id, title, citation_url FROM gazette_records
       WHERE part=? AND language=? AND issue_date=? AND volume=? AND issue_number=? ORDER BY id LIMIT 1`);
+    const storedEdition = sqlite.prepare(`SELECT record_count FROM gazette_editions
+      WHERE part=? AND language=? AND issue_date=? AND volume=? AND issue_number=?`);
+    let served = 0;
     for (const issue of issues) {
+      const evidence = issue.sources ?? issue.languages;
+      const empty = evidence?.length === 2 && evidence.every((source) => source.recordCount === 0 && source.publisherDeclaredEmpty);
       for (const language of ['en', 'fr']) {
         const row = sample.get(issue.part, language, issue.issueDate, issue.volume, issue.issueNumber);
+        if (empty) {
+          expect(storedEdition.get(issue.part, language, issue.issueDate, issue.volume, issue.issueNumber)).toMatchObject({ record_count: 0 });
+          expect(row).toBeUndefined();
+          continue;
+        }
         if (!row) throw new Error(`Missing Gazette Part ${issue.part} ${issue.issueDate} ${language} records.`);
         const reply = await fixture.send('/api/gazette/' + encodeURIComponent(String(row.id)));
         expect(reply.status, String(row.id)).toBe(200);
+        served += 1;
         expect(GazetteLookupResponseSchema.parse(await reply.json()).item).toMatchObject({
           id: row.id, language, part: issue.part, issueDate: issue.issueDate, title: row.title,
           citationUrl: row.citation_url, redistribution: 'metadata-only' });
       }
     }
-    expect(await fixture.count()).toBe(issues.length * 2);
+    expect(served).toBeGreaterThan(0);
+    expect(await fixture.count()).toBe(served);
   }, 30_000);
   it.skipIf(!catchupReceipt)('serves separately numbered bilingual extras through search and exact lookup', async () => {
     if (!currentDatabasePath || !catchupReceipt) throw new Error('Supply the annual Gazette receipt and database.');
@@ -889,28 +1019,32 @@ describe('Gazette preview through the Worker', () => {
     expect(resolve(receipt.databasePath)).toBe(resolve(currentDatabasePath));
     const extras = receipt.extras.filter(extra => ['verified-new', 'archive-verified'].includes(extra.status));
     expect(extras.length).toBeGreaterThan(0);
-    const fixture = await setup(extras.length * 4);
     const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
     const sqlite = new DatabaseSync(currentDatabasePath, { readOnly: true });
     closed.push(() => sqlite.close());
     sqlite.exec('BEGIN');
+    const records = sqlite.prepare(`SELECT id,title,citation_url FROM gazette_extra_records
+      WHERE part=? AND language=? AND issue_date=? AND volume=? AND extra_number=? ORDER BY id`);
+    const editions = extras.flatMap((extra) => (['en', 'fr'] as const).map((language) => {
+      const rows = records.all(extra.part, language, extra.issueDate, extra.volume, extra.extraNumber) as
+        { id: string; title: string; citation_url: string }[];
+      if (!rows.length) throw new Error(`Missing Gazette Part ${extra.part} ${extra.issueDate} ${language} extra ${extra.extraNumber}.`);
+      return { extra, language, rows };
+    }));
+    const units = editions.reduce((total, edition) => total + edition.rows.length * 2, 0);
+    const fixture = await setup(units);
     fixture.env.AUTH_DB = fixture.db;
     fixture.env.GAZETTE_DB = localD1(sqlite, { existingReadTransaction: true });
     fixture.env.GAZETTE_PREVIEW = 'on';
-    const sample = sqlite.prepare(`SELECT id,title,citation_url FROM gazette_extra_records
-      WHERE part=? AND language=? AND issue_date=? AND volume=? AND extra_number=? ORDER BY id LIMIT 1`);
-    for (const extra of extras) {
-      for (const language of ['en', 'fr'] as const) {
-        const row = sample.get(extra.part, language, extra.issueDate, extra.volume, extra.extraNumber) as
-          { id: string; title: string; citation_url: string } | undefined;
-        if (!row) throw new Error(`Missing Gazette Part ${extra.part} ${extra.issueDate} ${language} extra ${extra.extraNumber}.`);
+    for (const { extra, language, rows } of editions) {
+      for (const row of rows) {
         const query = new URLSearchParams({ part: extra.part, language, editionType: 'extra', topic: row.title,
           since: extra.issueDate, until: extra.issueDate });
         const search = await fixture.send('/api/gazette?' + query);
         expect(search.status).toBe(200);
         const result = GazetteExtraSearchResponseSchema.parse(await search.json());
         expect(result.coverage[0]?.issues).toContainEqual({ issueDate: extra.issueDate, volume: extra.volume,
-          extraNumber: extra.extraNumber, recordCount: expect.any(Number) });
+          extraNumber: extra.extraNumber, recordCount: rows.length });
         expect(result.items).toContainEqual(expect.objectContaining({ id: row.id, editionType: 'extra',
           extraNumber: extra.extraNumber, citationUrl: row.citation_url }));
         const lookup = await fixture.send('/api/gazette/' + encodeURIComponent(row.id));
@@ -921,7 +1055,7 @@ describe('Gazette preview through the Worker', () => {
         });
       }
     }
-    expect(await fixture.count()).toBe(extras.length * 4);
+    expect(await fixture.count()).toBe(units);
   }, 30_000);
   it.skipIf(!currentDatabasePath)('reads the current bilingual records through the acquired Gazette database', async () => {
     if (!currentDatabasePath) throw new Error('Set CIVICSIGNAL_GAZETTE_SQLITE to the current local Gazette database.');
@@ -1305,7 +1439,7 @@ describe('HTTP and MCP access and metering', () => {
     });
     expect(match.status).toBe(503);
     const capabilities = await fixture.send('/.well-known/civicsignal.json', {}, false);
-    expect(await capabilities.json()).toMatchObject({ endpoints: [], mcp: { tools: [] } });
+    expect(await capabilities.json()).toMatchObject({ endpoints: [], mcp: { tools: [{ name: 'list_publication_pipelines' }] } });
     expect(await (await fixture.rpc('tools/list')).text()).not.toContain('cite_provision');
     expect(vector).not.toHaveBeenCalled();
     expect(await fixture.count()).toBe(0);
@@ -1630,6 +1764,49 @@ describe('HTTP and MCP access and metering', () => {
     expect(await invalid.text()).toMatch(/error|isError/);
     expect(await fixture.count()).toBe(0);
   });
+  it('lists and filters the public pipeline inventory over MCP without consuming a workspace unit', async () => {
+    const fixture = await setup(1);
+    const readRpc = async (response: Response) => {
+      expect(response.status).toBe(200);
+      const body = await response.text();
+      const data = response.headers.get('content-type')?.includes('text/event-stream')
+        ? body.split('\n').find(line => line.startsWith('data: '))?.slice(6) : body;
+      return JSON.parse(data ?? '') as { result?: { structuredContent?: unknown; tools?: unknown[]; content?: { text: string }[] } };
+    };
+    const paid = await fixture.rpc('tools/call', { name: 'cite_provision', arguments: { act: 'Test Act', section: '1' } });
+    expect((await readRpc(paid)).result?.content?.[0]?.text).toContain('A verified test provision.');
+    fixture.env.AUTH_DB = fixture.db;
+    delete fixture.env.CIVIC_DB;
+
+    const listed = await readRpc(await fixture.rpc('tools/list'));
+    expect(listed.result?.tools).toEqual([expect.objectContaining({
+      name: 'list_publication_pipelines', title: 'Find federal publication pipelines',
+      annotations: { readOnlyHint: true, idempotentHint: true, destructiveHint: false, openWorldHint: false },
+      inputSchema: expect.objectContaining({ type: 'object', properties: expect.objectContaining({
+        limit: expect.objectContaining({ minimum: 0, maximum: 50, default: 20 }),
+        status: expect.objectContaining({ enum: Object.keys(pipelineInventory.byStatus) }),
+      }) }), outputSchema: expect.objectContaining({ type: 'object' }),
+    })]);
+    const list = async (args: object) => {
+      const reply = await readRpc(await fixture.rpc('tools/call', { name: 'list_publication_pipelines', arguments: args }));
+      const result = publicationPipelineOutput.parse(reply.result?.structuredContent);
+      expect(JSON.parse(reply.result?.content?.[0]?.text ?? '')).toEqual(result);
+      return result.result;
+    };
+    const totals = await list({ limit: 0 });
+    expect(totals).toMatchObject({ asOf: pipelineInventory.asOf, totalMatches: pipelineInventory.total,
+      byStatus: pipelineInventory.byStatus, byPriority: pipelineInventory.byPriority, pipelines: [], nextOffset: null });
+    expect((await list({ id: 'law-05' })).pipelines).toEqual([pipelineInventory.pipelines.find(row => row.id === 'LAW-05')]);
+    const first = await list({ status: 'blocked', limit: 2 });
+    expect(first.nextOffset).toBe(2);
+    const second = await list({ status: 'blocked', limit: 2, offset: first.nextOffset });
+    expect([...first.pipelines, ...second.pipelines]).toEqual(pipelineInventory.pipelines.filter(row => row.status === 'blocked'));
+    expect((await list({ query: 'gázette canada', priority: 'P1' })).pipelines.map(row => row.id)).toEqual(['LAW-05', 'LAW-06']);
+    expect(await list({ id: 'LAW-9999' })).toMatchObject({ totalMatches: 0, pipelines: [], nextOffset: null });
+    const invalid = await fixture.rpc('tools/call', { name: 'list_publication_pipelines', arguments: { limit: 51 } });
+    expect(await invalid.text()).toMatch(/error|isError/);
+    expect(await fixture.count()).toBe(1);
+  });
   it('bills one successful MCP retrieval exactly once and preserves counter names', async () => {
     const fixture = await setup(1);
     const first = await fixture.rpc('tools/call', { name: 'cite_provision', arguments: { act: 'Test Act', section: '1' } });
@@ -1731,7 +1908,7 @@ describe('HTTP and MCP access and metering', () => {
   it.each([
     { language: 'en', act: 'Test Act', id: 'acts-en-one', topic: (section: string) => `What does section ${section} of the Test Act say?` },
     { language: 'fr', act: "Loi d'essai", id: 'acts-fr-one', topic: (section: string) => `Que dit la section ${section} de la Loi d'essai?` },
-  ])('resolves the same $language citation through HTTP and MCP topic tools', async ({ language, act, id, topic }) => {
+  ])('keeps exact and semantic citation paths distinct in $language', async ({ language, act, id, topic }) => {
     const fixture = await setup(10);
     fixture.sqlite.prepare(`INSERT INTO statute_sections(id,corpus_id,act,citation,section,status,text,source_url,jurisdiction,in_force,language)
       VALUES('acts-fr-one','statutes-canada',?,'T-1','1','in-force','Une disposition vérifiée.','https://example.test/fr/loi/1','CA',1,'fr')`)
@@ -1767,6 +1944,27 @@ describe('HTTP and MCP access and metering', () => {
       }
     }
     expect(embed).not.toHaveBeenCalled();
+    expect(vectorQuery).not.toHaveBeenCalled();
+
+    delete fixture.env.ENCODER_TOKEN;
+    delete fixture.env.ENCODER_SERVICE;
+    const citationUrl = language === 'en' ? 'https://example.test/act/1' : 'https://example.test/fr/loi/1';
+
+    const present = await fixture.send('/api/statutes?' + new URLSearchParams({ act, section: '1', language }));
+    expect(present.status).toBe(200);
+    expect(await present.json()).toMatchObject({
+      items: [expect.objectContaining({ id, language, citationUrl })],
+    });
+
+    const missing = await fixture.send('/api/statutes?' + new URLSearchParams({ act, section: '99', language }));
+    expect(missing.status).toBe(200);
+    expect(await missing.json()).toMatchObject({ items: [] });
+    expect(await fixture.count()).toBe(units + 2);
+
+    const unavailable = await fixture.send('/api/statutes?' + new URLSearchParams({ topic: topic('1'), language }));
+    expect(unavailable.status).toBe(503);
+    expect(await unavailable.json()).toMatchObject({ code: 'RETRIEVAL_UNAVAILABLE' });
+    expect(await fixture.count()).toBe(units + 2);
     expect(vectorQuery).not.toHaveBeenCalled();
   });
   it.each((['http', 'mcp'] as const).flatMap(transport =>
@@ -1942,6 +2140,200 @@ describe('current parliamentary catalogues through the Worker', () => {
         expect(await (await fixture.send(scoped + '&position=nay')).json()).toMatchObject({ items: [] });
         expect(await (await fixture.send(base + '/1?language=fr')).json()).toMatchObject({ item: { details: { memberCount: 1 } } });
       }
+    }
+  });
+
+  const houseHistoryPath = process.env.CIVICSIGNAL_HOUSE_HISTORY_SQLITE;
+  it.skipIf(!houseHistoryPath)('serves the archived 44-1 House divisions and Journal citations in both languages', async () => {
+    if (!houseHistoryPath) throw new Error('Missing historical House database.');
+    const fixture = await setup(20);
+    const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
+    const sqlite = new DatabaseSync(houseHistoryPath, { readOnly: true });
+    closed.push(() => sqlite.close());
+    fixture.env.AUTH_DB = fixture.db;
+    fixture.env.CIVIC_DB = localD1(sqlite);
+    fixture.env.PARLIAMENT_CATALOGUE_PREVIEW = 'on';
+    const votes = '/api/parliament/house-votes';
+    const journals = '/api/parliament/house-journals';
+    expect((await fixture.send(votes + '/coverage?session=44-1', {}, false)).status).toBe(401);
+    expect(await (await fixture.send(votes + '/coverage?session=44-1')).json())
+      .toMatchObject({ recordsPerLanguage: 928, latestRecordDate: '2024-12-17' });
+    expect(await (await fixture.send(journals + '/coverage?session=44-1')).json())
+      .toMatchObject({ recordsPerLanguage: 408, unavailableEditions: { en: 0, fr: 0 } });
+    for (const language of ['en', 'fr']) {
+      const query = '?session=44-1&language=' + language;
+      const voteUrl = `https://www.ourcommons.ca/${language === 'en' ? 'Members/en' : 'deputes/fr'}/votes/44/1/407`;
+      expect(await (await fixture.send(votes + '/407' + query)).json())
+        .toMatchObject({ item: { key: '407', language, url: voteUrl, date: '2023-06-22', details: { yeas: 321, nays: 0 } } });
+      expect(await (await fixture.send(journals + '/218/passages' + query + '&query=407')).json())
+        .toMatchObject({ items: expect.arrayContaining([{ edition: expect.objectContaining({ date: '2023-06-21', language }),
+          passage: expect.objectContaining({ links: [{ label: 'Recorded vote 407', url: voteUrl }] }), ordinal: expect.any(Number) }]) });
+      const page = await (await fixture.send(journals + '/passages' + query + '&query=motion&limit=1')).json() as
+        { nextOffset: number; coverage: { revision: string }; items: unknown[] };
+      expect(page.nextOffset).toBe(1);
+      const next = await (await fixture.send(journals + '/passages' + query + '&query=motion&limit=1&offset=1&revision=' + page.coverage.revision)).json() as
+        { items: unknown[] };
+      expect(next.items).toHaveLength(1);
+      expect(next.items[0]).not.toEqual(page.items[0]);
+    }
+  });
+
+  const historicalParliament = [
+    { session: '44-1', database: process.env.CIVICSIGNAL_PARLIAMENT_44_1_SQLITE, houseVotes: 928, houseLastDate: '2024-12-17',
+      counts: { bills: 412, 'house-journals': 408, 'house-votes': 928, 'senate-journals': 250, 'senate-votes': 130, 'senate-roll-calls': 131 },
+      senateKey: 'j236-1', senateMembers: 63, houseKey: '149', housePosition: 'yea' },
+    { session: '43-2', database: process.env.CIVICSIGNAL_PARLIAMENT_43_2_SQLITE, houseVotes: 185, houseLastDate: '2021-06-23',
+      counts: { bills: 201, 'house-journals': 131, 'house-votes': 185, 'senate-journals': 56, 'senate-votes': 36, 'senate-roll-calls': 36 },
+      senateKey: '547311', senateMembers: 50, houseKey: '1', housePosition: 'nay' },
+    { session: '43-1', database: process.env.CIVICSIGNAL_PARLIAMENT_43_1_SQLITE, houseVotes: 26, houseLastDate: '2020-05-26',
+      counts: { bills: 86, 'house-journals': 60, 'house-votes': 26, 'senate-journals': 29, 'senate-votes': 5, 'senate-roll-calls': 5 },
+      senateKey: '536888', senateMembers: 80, houseKey: '1', housePosition: 'yea' },
+    { session: '42-1', database: process.env.CIVICSIGNAL_PARLIAMENT_42_1_SQLITE, houseVotes: 1379, houseLastDate: '2019-06-19',
+      counts: { bills: 441, 'house-journals': 460, 'house-votes': 1379, 'senate-journals': 308, 'senate-votes': 197, 'senate-roll-calls': 197 },
+      senateKey: '416549', senateMembers: 53, houseKey: '1', housePosition: 'nay' },
+  ];
+  for (const scope of historicalParliament) {
+    const { database, session } = scope;
+    it.skipIf(!database)('serves all seven archived parliamentary collections for session ' + session, async () => {
+      if (!database) throw new Error('Missing historical parliamentary database.');
+      const fixture = await setup(24);
+      const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
+      const sqlite = new DatabaseSync(database, { readOnly: true });
+      closed.push(() => sqlite.close());
+      fixture.env.AUTH_DB = fixture.db;
+      fixture.env.CIVIC_DB = localD1(sqlite);
+      fixture.env.PARLIAMENT_CATALOGUE_PREVIEW = 'on';
+      const endpoint = '/api/parliament/house-roll-calls';
+      const sessionQuery = '?session=' + session;
+      expect((await fixture.send(endpoint + '/coverage' + sessionQuery, {}, false)).status).toBe(401);
+      expect(await (await fixture.send(endpoint + '/coverage' + sessionQuery)).json())
+        .toMatchObject({ session, recordsPerLanguage: scope.houseVotes, latestRecordDate: scope.houseLastDate });
+      for (const [collection, recordsPerLanguage] of Object.entries(scope.counts)) {
+        expect(await (await fixture.send('/api/parliament/' + collection + '/coverage' + sessionQuery)).json())
+          .toMatchObject({ session, recordsPerLanguage });
+      }
+      for (const language of ['en', 'fr']) {
+        const query = sessionQuery + '&language=' + language;
+        expect(await (await fixture.send('/api/parliament/senate-roll-calls/' + scope.senateKey + query)).json())
+          .toMatchObject({ item: { key: scope.senateKey, language, details: { memberCount: scope.senateMembers } } });
+        for (const key of ['1', String(scope.houseVotes)]) {
+          expect(await (await fixture.send(endpoint + '/' + key + query)).json())
+            .toMatchObject({ item: { key, language, details: { memberCount: expect.any(Number) } } });
+        }
+        if (session === '42-1') {
+          expect(await (await fixture.send(endpoint + '/871' + query)).json())
+            .toMatchObject({ item: { key: '871', language, url: expect.stringMatching(/#DOC--9996615$/),
+              details: { memberCount: 306 } } });
+          expect(await (await fixture.send(endpoint + '/871/members' + query + '&position=yea&limit=1')).json())
+            .toMatchObject({ items: [{ member: { memberId: null, position: 'yea' } }], nextOffset: 1 });
+        }
+        const memberPath = endpoint + '/' + scope.houseKey + '/members' + query + '&memberId=89156&position=' + scope.housePosition;
+        expect(await (await fixture.send(memberPath)).json())
+          .toMatchObject({ items: [{ member: { memberId: '89156', name: 'Ziad Aboultaif', position: scope.housePosition } }] });
+        const path = endpoint + '/1/members' + query + '&position=yea&limit=1';
+        const page = await (await fixture.send(path)).json() as { nextOffset: number; coverage: { revision: string }; items: unknown[] };
+        expect(page.nextOffset).toBe(1);
+        const next = await (await fixture.send(path + '&offset=1&revision=' + page.coverage.revision)).json() as { items: unknown[] };
+        expect(next.items).toHaveLength(1);
+        expect(next.items[0]).not.toEqual(page.items[0]);
+      }
+    });
+  }
+
+  const senate41JournalPath = process.env.CIVICSIGNAL_SENATE_41_2_SQLITE;
+  it.skipIf(!senate41JournalPath)('serves the restored 41-2 House and Senate collections', async () => {
+    if (!senate41JournalPath) throw new Error('Missing 41-2 Senate Journal database.');
+    const fixture = await setup(24);
+    const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
+    const sqlite = new DatabaseSync(senate41JournalPath, { readOnly: true });
+    closed.push(() => sqlite.close());
+    fixture.env.AUTH_DB = fixture.db;
+    fixture.env.CIVIC_DB = localD1(sqlite);
+    fixture.env.PARLIAMENT_CATALOGUE_PREVIEW = 'on';
+    const journals = '/api/parliament/senate-journals';
+    const rollCalls = '/api/parliament/senate-roll-calls';
+    const session = '?session=41-2';
+    expect((await fixture.send(journals + '/coverage' + session, {}, false)).status).toBe(401);
+    expect(await (await fixture.send(journals + '/coverage' + session)).json())
+      .toMatchObject({ session: '41-2', recordsPerLanguage: 162 });
+    expect(await (await fixture.send(rollCalls + '/coverage' + session)).json())
+      .toMatchObject({ session: '41-2', recordsPerLanguage: 87, journalOnlyRecordsPerLanguage: 87 });
+    for (const [collection, recordsPerLanguage] of [['house-journals', 240], ['house-votes', 467], ['house-roll-calls', 467]]) {
+      expect(await (await fixture.send('/api/parliament/' + collection + '/coverage' + session)).json())
+        .toMatchObject({ session: '41-2', recordsPerLanguage });
+    }
+    for (const [language, correctedIssue, date] of [['en', '1', '2013-10-16'], ['fr', '131', '2015-04-01']]) {
+      const query = session + '&language=' + language;
+      expect(await (await fixture.send(journals + '/' + correctedIssue + query)).json())
+        .toMatchObject({ item: { key: correctedIssue, language, date } });
+      expect(await (await fixture.send(journals + '/149/passages' + query + '&query=C-51')).json())
+        .toMatchObject({ items: expect.arrayContaining([
+          expect.objectContaining({ edition: expect.objectContaining({ key: '149', language, date: '2015-06-09' }) }),
+        ]) });
+      const houseRoll = '/api/parliament/house-roll-calls/1';
+      expect(await (await fixture.send(houseRoll + query)).json())
+        .toMatchObject({ item: { key: '1', language, details: { memberCount: 263 } } });
+      expect(await (await fixture.send(houseRoll + '/members' + query + '&position=yea&limit=1')).json())
+        .toMatchObject({ nextOffset: 1, items: [{ member: { position: 'yea' } }] });
+    }
+    expect(await (await fixture.send(rollCalls + '/j148-1' + session + '&language=fr')).json())
+      .toMatchObject({ item: { key: 'j148-1', language: 'fr', url: expect.stringMatching(/148jr_2015-06-04\.pdf#page=6$/),
+        details: { memberCount: 59, tally: { yeas: 42, nays: 17, abstentions: 0 } } } });
+  });
+
+  const proceduralRollCallsPath = process.env.CIVICSIGNAL_PROCEDURAL_ROLL_CALLS_SQLITE;
+  it.skipIf(!proceduralRollCallsPath)('serves the scoped bilingual 44-1 procedural roll calls', async () => {
+    if (!proceduralRollCallsPath) throw new Error('Missing scoped procedural roll-call database.');
+    const fixture = await setup(10);
+    const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
+    const sqlite = new DatabaseSync(proceduralRollCallsPath, { readOnly: true });
+    closed.push(() => sqlite.close());
+    fixture.env.AUTH_DB = fixture.db;
+    fixture.env.CIVIC_DB = localD1(sqlite);
+    fixture.env.PARLIAMENT_CATALOGUE_PREVIEW = 'on';
+    const endpoint = '/api/parliament/house-roll-calls';
+    expect((await fixture.send(endpoint + '/coverage?session=44-1', {}, false)).status).toBe(401);
+    expect(await (await fixture.send(endpoint + '/coverage?session=44-1')).json())
+      .toMatchObject({ session: '44-1', recordsPerLanguage: 22 });
+    for (const language of ['en', 'fr']) {
+      const query = '?session=44-1&language=' + language;
+      expect(await (await fixture.send(endpoint + '/149' + query)).json())
+        .toMatchObject({ item: { key: '149', language, date: '2022-06-13' } });
+      expect(await (await fixture.send(endpoint + '/149/members' + query + '&memberId=89156&position=yea')).json())
+        .toMatchObject({ items: [{ member: { memberId: '89156', name: 'Ziad Aboultaif', position: 'yea' } }] });
+    }
+  });
+
+  const billHistoryPath = process.env.CIVICSIGNAL_BILL_HISTORY_SQLITE;
+  it.skipIf(!billHistoryPath)('serves the bilingual LEGISinfo catalogue across the 20 archived sessions', async () => {
+    if (!billHistoryPath) throw new Error('Missing historical bill database.');
+    const fixture = await setup(50);
+    const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
+    const sqlite = new DatabaseSync(billHistoryPath, { readOnly: true });
+    closed.push(() => sqlite.close());
+    fixture.env.AUTH_DB = fixture.db;
+    fixture.env.CIVIC_DB = localD1(sqlite);
+    fixture.env.PARLIAMENT_CATALOGUE_PREVIEW = 'on';
+    const base = '/api/parliament/bills';
+    const sessions = { '45-1': 204, '44-1': 412, '43-2': 201, '43-1': 86, '42-1': 441, '41-2': 575, '41-1': 447,
+      '40-3': 538, '40-2': 412, '40-1': 77, '39-2': 466, '39-1': 361, '38-1': 395, '37-3': 319, '37-2': 354,
+      '37-1': 387, '36-2': 390, '36-1': 438, '35-2': 358, '35-1': 300 };
+    expect((await fixture.send(base + '/coverage?session=44-1', {}, false)).status).toBe(401);
+    for (const [session, recordsPerLanguage] of Object.entries(sessions)) {
+      expect(await (await fixture.send(base + '/coverage?session=' + session)).json())
+        .toMatchObject({ session, recordsPerLanguage });
+    }
+    for (const language of ['en', 'fr']) {
+      for (const [bill, legisInfoId] of [['c-10a', 884116], ['c-10b', 940851]]) {
+        expect(await (await fixture.send(base + '/' + bill + '?session=37-2&language=' + language)).json())
+          .toMatchObject({ item: { key: bill, language, details: { legisInfoId } } });
+      }
+      const path = base + '?session=44-1&language=' + language + '&query=c-1&limit=1';
+      const page = await (await fixture.send(path)).json() as { nextOffset: number; coverage: { revision: string }; items: unknown[] };
+      expect(page.nextOffset).toBe(1);
+      const next = await (await fixture.send(path + '&offset=1&revision=' + page.coverage.revision)).json() as { items: unknown[] };
+      expect(next.items).toHaveLength(1);
+      expect(next.items[0]).not.toEqual(page.items[0]);
     }
   });
 
@@ -2428,7 +2820,7 @@ describe('consultations through the Worker against the acquired catalogue', () =
       expect(coverage.status).toBe(200);
       expect(ConsultationCoverageSchema.parse(await coverage.json()).counts.byState.open).toBe(open.length);
       for (const { id } of open) {
-        const archived = archivedNoticeEditions(noticesDb, observation.revision, id);
+        const archived = archivedNoticeEditions(noticesDb, observation.revision, id, process.env.CIVICSIGNAL_CONSULTATION_NOTICE_ARCHIVE_ROOT);
         expect(archived.map(row => row.language), id).toEqual(['en', 'fr']);
         const response = await fixture.send(`/api/consultations/${encodeURIComponent(id)}`);
         expect(response.status, id).toBe(200);

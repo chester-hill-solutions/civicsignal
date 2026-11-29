@@ -13,6 +13,27 @@ manuals = import_module("ircc-guidance-documents")
 
 
 class IrccManualTests(unittest.TestCase):
+    def test_federal_archive_proof_requires_the_exact_timestamp_title_and_date(self):
+        indexed, original, archive = manuals._historical_pdu_target("en")
+        title = "Example program delivery update"
+        stamp = manuals.PDU_ARCHIVE_TARGETS["en"][1]
+        body = f"""<html lang="en"><head><title>{title}</title>
+        <meta name="dcterms.issued" content="2025-04-11"></head>
+        <script>wbinfo.url = "{original}"; wbinfo.timestamp = "{stamp}";</script>
+        <main><h1>{title}</h1><p>This is the published guidance edition with readable text
+        from the official archived page.</p></main></html>""".encode()
+        row = {"language": "en", "url": indexed, "error": "HTTP 404"}
+        source = {"source_data_url": "https://www.canada.ca/content/dam/ircc/documents/json/pdi/pdu-en.json"}
+        record = {"title": title, "dataOrder": "2025-04-11"}
+        with patch.object(manuals, "_pdu_data_record", return_value=record):
+            proof = manuals._historical_pdu_proof(body, row, source)
+            self.assertEqual(proof["archiveUrl"], archive)
+            self.assertEqual(proof["publicationDate"], "2025-04-11")
+            with self.assertRaisesRegex(ValueError, "timestamp"):
+                manuals._historical_pdu_proof(body.replace(stamp.encode(), b"20250422000000"), row, source)
+            with self.assertRaisesRegex(ValueError, "issue date"):
+                manuals._historical_pdu_proof(body.replace(b"2025-04-11", b"2025-04-12"), row, source)
+
     def test_failed_repeat_preserves_page_citations_and_old_receipt(self):
         url = "https://www.canada.ca/manual.pdf"
         entries = {("en", url): {"language": "en", "url": url, "scope": "ircc-document", "listings": [{"cells": ["OP 8"]}]}}
@@ -39,6 +60,60 @@ class IrccManualTests(unittest.TestCase):
             manuals.object_path(root, identity, ".pdf").write_bytes(b"different")
             with self.assertRaisesRegex(ValueError, "hash mismatch"):
                 manuals.check_edition(root, latest["document"])
+
+    def test_retry_failed_uses_only_failed_editions_from_the_pinned_inventory(self):
+        en = "https://www.canada.ca/example-en.pdf"
+        fr = "https://www.canada.ca/example-fr.pdf"
+        source = {"sha256": "a" * 64}
+        entries = {(lang, url): {"language": lang, "url": url, "scope": "ircc-document", "listings": []}
+                   for lang, url in (("en", en), ("fr", fr))}
+        calls = []
+
+        def first_fetch(url, _limit):
+            if url == fr:
+                raise manuals.report_editions.FetchError("HTTP 503", 503)
+            return b"%PDF-fixture", "application/pdf", url, 12
+
+        def retry_fetch(url, _limit):
+            calls.append(url)
+            return b"%PDF-fixture", "application/pdf", url, 12
+
+        extracted = [{"page": 1, "citation_url": en + "#page=1", "text": "manual"}]
+        with TemporaryDirectory() as workspace, patch.object(manuals, "inventory", return_value=(source, entries)), \
+                patch.object(manuals, "pdf_passages", return_value=extracted), \
+                patch.object(manuals, "recover_pdu_fallbacks", side_effect=lambda _root, report, _fetch: report):
+            root = Path(workspace)
+            prior = manuals.refresh(root, root, 1, first_fetch)
+            result = manuals.refresh(root, root, 1, retry_fetch, retry_failed=True)
+            self.assertEqual(calls, [fr])
+            self.assertEqual(result["summary"]["availableEditions"], 2)
+            report = manuals.load_report(root)
+            self.assertEqual(report["retryScope"], {"previousReportSha256": prior["reportSha256"], "attemptedEditions": 1,
+                                                    "reusedPriorOutcomeEditions": 1, "newlyVerifiedEditions": 1})
+            original = manuals.load_report(root, prior["reportSha256"])
+            self.assertEqual(report["editions"][0], original["editions"][0])
+
+    def test_failed_refresh_retains_the_original_archival_proof_and_records_the_new_error(self):
+        url = "https://www.canada.ca/archived-guide.html"
+        key = ("fr", url)
+        source = {"sha256": "a" * 64}
+        entry = {"language": "fr", "url": url, "scope": "ircc-document", "listings": []}
+        proof = {"method": manuals.PDU_ARCHIVE_METHOD, "originalIndexUrl": url, "originalError": "HTTP 404"}
+        original = {**entry, "status": "verified", "error": "HTTP 404", "recovery": proof, "document": {"format": "html"}}
+        with TemporaryDirectory() as workspace, patch.object(manuals, "inventory", return_value=(source, {key: entry})), \
+                patch.object(manuals, "check_edition"), patch.object(manuals, "get_document", side_effect=OSError("local write failed")), \
+                patch.object(manuals, "recover_pdu_fallbacks", side_effect=lambda _root, report, _fetch: report):
+            root = Path(workspace)
+            packet = manuals.encoded({"sourceInventory": source, "editions": [original]})
+            identifier = sha256(packet).hexdigest()
+            manuals.atomic_write(root / "reports" / (identifier + ".json"), packet)
+            manuals.atomic_write(root / "latest.json", manuals.encoded({"reportSha256": identifier}))
+            result = manuals.refresh(root, root, 1)
+            retained = manuals.load_report(root)["editions"][0]
+            self.assertEqual(retained["recovery"], proof)
+            self.assertEqual(retained["error"], "HTTP 404")
+            self.assertEqual(retained["attemptError"], "local write failed")
+            self.assertEqual(result["summary"]["verifiedHistoricalArchiveEditions"], 1)
 
     def test_official_feed_paths_are_departmental_documents(self):
         page = "/fr/immigration-refugies-citoyennete/bulletin.html"
@@ -110,7 +185,7 @@ class IrccManualTests(unittest.TestCase):
                 return french_html, "text/html", french_url, len(french_html)
 
             with patch.object(manuals, "_read_verified_inventory", return_value=inventory), \
-                    patch.object(manuals, "_verified_pdu_rows", side_effect=lambda _inv, lang: [en_row if lang == "en" else fr_row]):
+                    patch.object(manuals, "_verified_pdu_rows", side_effect=lambda _inv, lang, _root: [en_row if lang == "en" else fr_row]):
                 result = manuals.recover_pdu_fallbacks(root, report, fetch, "a" * 64)
 
             self.assertEqual(result["summary"], {"listedEditions": 2, "verifiedThisRun": 2,
@@ -144,6 +219,41 @@ class IrccManualTests(unittest.TestCase):
             oath, "Le serment de citoyenneté a été mis à jourl", "2021-07-08", "fr")[0])
         with self.assertRaisesRegex(ValueError, "one unambiguous"):
             manuals._alternate_french_url(body, "https://www.canada.ca/en/immigration-refugees-citizenship/updates/example.html")
+
+    def test_exact_pdu_slug_recovery_retains_a_transport_failure_and_replays(self):
+        indexed = manuals.PDU_EN_BAD_SLUG
+        corrected = manuals.PDU_EN_CORRECT_SLUG
+        french = manuals.IRCC_LANDING["fr"].rsplit("/", 1)[0] + "/mises-a-jour/mesures.html"
+        data_url = "https://www.canada.ca/content/dam/ircc/documents/json/pdi/pdu-en.json"
+        title, issued = "Special measures for wildfires", "2025-10-27"
+        source = {"language": "en", "kind": "program-delivery-update", "source_data_url": data_url,
+                  "source_index": manuals.IRCC_LANDING["en"], "citations": [{"url": indexed}],
+                  "source_data_record": {"category": "temporary-residence", "link": indexed,
+                                         "title": title, "dataOrder": issued, "date": "October 27, 2025"}}
+        body = (f'<html lang="en"><head><meta name="dcterms.issued" content="{issued}">'
+                f'<link rel="alternate" hreflang="fr" href="{french}"></head><main>'
+                f'<h1>{title}</h1><p>Official guidance for this issue of the public program notice.</p>'
+                f'</main></html>').encode()
+        row = {"language": "en", "url": indexed, "status": "failed", "error": "Transport timed out",
+               "listings": [{"dataUrl": data_url}]}
+        report = {"schemaVersion": 3, "sourceInventory": {"path": "unused"},
+                  "editions": [row], "summary": {"listedEditions": 1}}
+
+        def fetch(url, _maximum):
+            self.assertEqual(url, corrected)
+            return body, "text/html", corrected, len(body)
+
+        with TemporaryDirectory() as tmp, patch.object(manuals, "_read_verified_inventory", return_value={}), \
+                patch.object(manuals, "_verified_pdu_rows", side_effect=lambda _inv, lang, _root: [source] if lang == "en" else []):
+            root = Path(tmp)
+            manuals.recover_pdu_fallbacks(root, report, fetch)
+            self.assertEqual(row["status"], "verified")
+            self.assertEqual(row["recovery"]["originalError"], "Transport timed out")
+            manuals._verify_recovery_evidence(root, report, {}, row, [source], [])
+
+            row.pop("recovery")
+            with patch.object(manuals, "_archive_verified_html", side_effect=AssertionError("already acquired")):
+                manuals.recover_pdu_fallbacks(root, report, fetch)
 
     def test_existing_report_recovery_uses_refresh_lock_and_does_not_move_a_newer_head(self):
         with TemporaryDirectory() as tmp:

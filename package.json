@@ -38,7 +38,7 @@
     "build:written-questions": "wrangler deploy --config services/written-questions/wrangler.jsonc --dry-run --containers-rollout=none --outdir dist/build/written-questions",
     "build:gazette": "wrangler deploy --config services/gazette/wrangler.jsonc --dry-run --containers-rollout=none --outdir dist/build/gazette",
     "build:hansard": "wrangler deploy --config services/hansard/wrangler.jsonc --dry-run --containers-rollout=none --outdir dist/build/hansard",
-    "build:api-guides": "wrangler deploy --config services/api-guides/wrangler.jsonc --dry-run --outdir dist/build/api-guides",
+    "build:api-guides": "bun scripts/build-pipeline-inventory.ts --check && wrangler deploy --config services/api-guides/wrangler.jsonc --dry-run --outdir dist/build/api-guides",
     "build:institution-coverage": "wrangler deploy --config services/institution-coverage/wrangler.jsonc --dry-run --containers-rollout=none --outdir dist/build/institution-coverage",
     "build:federal-register": "wrangler deploy --config services/federal-register/wrangler.jsonc --dry-run --outdir dist/build/federal-register && wrangler deploy --config services/federal-register/collector/wrangler.jsonc --dry-run --outdir dist/build/federal-register-collector",
     "build:daily": "wrangler deploy --config services/daily/wrangler.jsonc --dry-run --outdir dist/build/daily",

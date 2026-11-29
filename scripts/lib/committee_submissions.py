@@ -219,7 +219,7 @@ def _xlsx_text(value: str | None) -> str:
     return _clean_text(value or "")
 
 
-def _excel_document(archive: zipfile.ZipFile) -> list[dict[str, Any]]:
+def _excel_rows(archive: zipfile.ZipFile):
     workbook = _xml_member(archive, "xl/workbook.xml")
     relationships = _xml_member(archive, "xl/_rels/workbook.xml.rels")
     targets = {}
@@ -235,7 +235,6 @@ def _excel_document(archive: zipfile.ZipFile) -> list[dict[str, Any]]:
         strings = [_xlsx_text("".join(t.text or "" for t in item.iter(_X + "t")))
                    for item in shared.findall(_X + "si")]
 
-    passages: list[dict[str, Any]] = []
     sheets = workbook.find(_X + "sheets")
     if sheets is None:
         raise ValueError("OOXML Excel workbook has no worksheets")
@@ -268,24 +267,32 @@ def _excel_document(archive: zipfile.ZipFile) -> list[dict[str, Any]]:
                         value = "TRUE" if value == "1" else "FALSE"
                 text = _xlsx_text(value)
                 if text:
-                    cells.append(f"{ref}: {text}")
+                    cells.append((ref, text))
             if cells:
-                passages.append({"text": " | ".join(cells), "location": f"sheet:{title},row:{row_number}",
-                                 "speaker": None, "affiliation": None})
-    return passages
+                yield title, row_number, cells
+
+
+def read_xlsx_rows(body: bytes):
+    """Yield worksheet names, row numbers and nonempty cells with source coordinates."""
+    with _open_ooxml(body) as archive:
+        names = set(archive.namelist())
+        if not {"xl/workbook.xml", "xl/_rels/workbook.xml.rels"} <= names:
+            raise ValueError("OOXML Excel package is missing its workbook or relationships")
+        yield from _excel_rows(archive)
 
 
 def _ooxml_document(body: bytes, kind: str) -> list[dict[str, Any]]:
+    if kind == "excel":
+        return [
+            {"text": " | ".join(f"{ref}: {text}" for ref, text in cells),
+             "location": f"sheet:{title},row:{number}", "speaker": None, "affiliation": None}
+            for title, number, cells in read_xlsx_rows(body)
+        ]
     archive = _open_ooxml(body)
     try:
-        names = set(archive.namelist())
-        if kind == "word":
-            if "word/document.xml" not in names:
-                raise ValueError("OOXML Word package is missing word/document.xml")
-            return _word_document(archive)
-        if "xl/workbook.xml" not in names or "xl/_rels/workbook.xml.rels" not in names:
-            raise ValueError("OOXML Excel package is missing its workbook or relationships")
-        return _excel_document(archive)
+        if "word/document.xml" not in archive.namelist():
+            raise ValueError("OOXML Word package is missing word/document.xml")
+        return _word_document(archive)
     finally:
         archive.close()
 

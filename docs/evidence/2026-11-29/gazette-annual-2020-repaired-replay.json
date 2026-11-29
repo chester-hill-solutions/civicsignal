@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "LAW-05",
+  "recordedAt": "2026-11-29T13:16:53.893522+00:00",
+  "year": 2020,
+  "scope": "Canada Gazette Parts I and II regular and numbered extra editions listed by the publisher through December 31, 2020.",
+  "officialAnnualIndexes": {
+    "I": {
+      "en": "https://gazette.gc.ca/rp-pr/p1/2020/index-eng.html",
+      "fr": "https://gazette.gc.ca/rp-pr/p1/2020/index-fra.html"
+    },
+    "II": {
+      "en": "https://gazette.gc.ca/rp-pr/p2/2020/index-eng.html",
+      "fr": "https://gazette.gc.ca/rp-pr/p2/2020/index-fra.html"
+    }
+  },
+  "initialAcquisition": {
+    "receipt": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gazette-part-two-history/20261129/annual-operator-2020/originals/receipts/2020-through-2020-12-31/2020-through-2020-12-31-2026-11-29T13-12-07-068Z-a8405781-0ef3-4aa5-b740-cea74f79b4fc.json",
+    "counts": {
+      "discoveredIssues": 78,
+      "verifiedIssues": 77,
+      "unavailableIssues": 1,
+      "discoveredExtras": 10,
+      "verifiedExtras": 6,
+      "unavailableExtras": 4,
+      "unsupportedRegularRows": 0,
+      "unsupportedExtraRows": 3,
+      "archivedSourceBytes": 3316952
+    }
+  },
+  "followupAcquisitions": [
+    {
+      "receipt": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gazette-part-two-history/20261129/annual-operator-2020/operated/receipts/2020-through-2020-12-31/2020-through-2020-12-31-2026-11-29T13-13-43-967Z-fa8e5fc1-d7b8-451d-b427-2fdacd0f8913.json",
+      "counts": {
+        "discoveredIssues": 78,
+        "verifiedIssues": 78,
+        "unavailableIssues": 0,
+        "discoveredExtras": 10,
+        "verifiedExtras": 9,
+        "unavailableExtras": 1,
+        "unsupportedRegularRows": 0,
+        "unsupportedExtraRows": 0,
+        "archivedSourceBytes": 5337858
+      },
+      "publisherRequests": 12
+    },
+    {
+      "receipt": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gazette-part-two-history/20261129/annual-operator-2020/repaired/receipts/2020-through-2020-12-31/2020-through-2020-12-31-2026-11-29T13-14-54-412Z-5c406385-28f4-4fef-ab27-35f6ab935144.json",
+      "counts": {
+        "discoveredIssues": 78,
+        "verifiedIssues": 78,
+        "unavailableIssues": 0,
+        "discoveredExtras": 10,
+        "verifiedExtras": 10,
+        "unavailableExtras": 0,
+        "unsupportedRegularRows": 0,
+        "unsupportedExtraRows": 0,
+        "archivedSourceBytes": 5695953
+      },
+      "publisherRequests": 4
+    }
+  ],
+  "repairs": [
+    "The English Part II March 4 and English Part I September 24 extra sort keys were malformed. Each repair requires the exact original attribute and matching official edition link.",
+    "Three French Part II extra labels used the HTML entity for É.",
+    "The May 1 bilingual extra PDF prints the French day as 1er. The PDF and four original English and French article pages matched both instruments.",
+    "The archive records the exact September 24 and March 4 edition paths and the divergent original annual-index attributes."
+  ],
+  "metadataRecordsByLanguage": {
+    "en": 1372,
+    "fr": 1374
+  },
+  "independentReplay": {
+    "archive": "/private/tmp/civicsignal-gazette-2020-restore.wzGn7P/publisher",
+    "database": "/private/tmp/civicsignal-gazette-2020-restore.wzGn7P/restored.sqlite",
+    "acquisitionRun": "2020-through-2020-12-31-2026-11-29T13-14-54-412Z-5c406385-28f4-4fef-ab27-35f6ab935144",
+    "restoredReceipt": "/private/tmp/civicsignal-gazette-2020-restore.wzGn7P/replayed/receipts/2020-through-2020-12-31/2020-through-2020-12-31-2026-11-29T13-15-55-384Z-d278e8cd-6e8e-4896-83f2-bc071a1e8fe7.json",
+    "catchupReceipt": "/private/tmp/civicsignal-gazette-2020-restore.wzGn7P/replayed/catchups/2020-through-2020-12-31/catchup-2020-through-2020-12-31-2026-11-29T13-15-55-877Z-2d27d221-eefb-49cd-9d2f-bf3c6d2e7fc7.json",
+    "outageReceipt": "/private/tmp/civicsignal-gazette-2020-restore.wzGn7P/outage/receipts/2020-through-2020-12-31/2020-through-2020-12-31-2026-11-29T13-15-56-455Z-59e62be5-e32e-4521-95de-f95cfdab9317.json",
+    "archiveSourceReferences": 186,
+    "publisherRequestsDuringReplay": 0,
+    "restore": {
+      "discoveredIssues": 78,
+      "verifiedIssues": 78,
+      "unavailableIssues": 0,
+      "discoveredExtras": 10,
+      "verifiedExtras": 10,
+      "unavailableExtras": 0,
+      "unsupportedRegularRows": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 5695953
+    },
+    "catchup": {
+      "discoveredIssues": 78,
+      "newlyVerifiedIssues": 0,
+      "archiveVerifiedPairs": 78,
+      "unavailableIssues": 0,
+      "corruptArchivePairs": 0,
+      "unsupportedRegularRows": 0,
+      "discoveredExtras": 10,
+      "newlyVerifiedExtras": 0,
+      "archiveVerifiedExtras": 10,
+      "unavailableExtras": 0,
+      "corruptArchiveExtras": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 160796
+    },
+    "outage": {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2020/2020-05-01-x3/html/sor-dors97-fra.html",
+      "status": 503,
+      "counts": {
+        "discoveredIssues": 78,
+        "verifiedIssues": 78,
+        "unavailableIssues": 0,
+        "discoveredExtras": 10,
+        "verifiedExtras": 9,
+        "unavailableExtras": 1,
+        "unsupportedRegularRows": 0,
+        "unsupportedExtraRows": 0,
+        "archivedSourceBytes": 5670583
+      }
+    },
+    "unchangedFeedHead": 2746,
+    "extra": [
+      {
+        "language": "en",
+        "registration_number": "SOR/2020-96",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p2/2020/2020-05-01-x3/html/sor-dors96-eng.html"
+      },
+      {
+        "language": "en",
+        "registration_number": "SOR/2020-97",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p2/2020/2020-05-01-x3/html/sor-dors97-eng.html"
+      },
+      {
+        "language": "fr",
+        "registration_number": "DORS/2020-96",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p2/2020/2020-05-01-x3/html/sor-dors96-fra.html"
+      },
+      {
+        "language": "fr",
+        "registration_number": "DORS/2020-97",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p2/2020/2020-05-01-x3/html/sor-dors97-fra.html"
+      }
+    ],
+    "recordsByScope": {
+      "gazette_records": [
+        {
+          "part": "I",
+          "language": "en",
+          "records": 1011
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "records": 1013
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "records": 349
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "records": 349
+        }
+      ],
+      "gazette_extra_records": [
+        {
+          "part": "I",
+          "language": "en",
+          "records": 7
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "records": 7
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "records": 5
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "records": 5
+        }
+      ]
+    }
+  },
+  "authenticatedLocalServing": {
+    "test": "test/endpoints.test.ts",
+    "passed": 2,
+    "sampledRegularRecordLookups": 156,
+    "publisherDeclaredEmptyEditionsVerified": 0,
+    "extraRecordsVerifiedBySearchAndExactLookup": 24
+  },
+  "reproducibleReplay": "bun data/corpus/gazette-part-two-history/20261129/annual-operator-2020/restore.ts",
+  "scopeBoundary": "Private local historical preview. The existing native publication gazette-1795881004125 remains the current hosted anchor. Separate supplement and exempt series and historical hosting remain open.",
+  "privateStagingReadback": {
+    "observedAt": "2026-11-29T13:19:43.314986+00:00",
+    "status": "complete",
+    "instanceId": "gazette-1795881004125",
+    "pointerKey": "weekly/gazette/latest-complete.json",
+    "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json"
+  }
+}

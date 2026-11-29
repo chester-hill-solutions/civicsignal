@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "LAW-05",
+  "recordedAt": "2026-11-29T13:16:53.893522+00:00",
+  "year": 2021,
+  "scope": "Canada Gazette Parts I and II regular and numbered extra editions listed by the publisher through December 31, 2021.",
+  "officialAnnualIndexes": {
+    "I": {
+      "en": "https://gazette.gc.ca/rp-pr/p1/2021/index-eng.html",
+      "fr": "https://gazette.gc.ca/rp-pr/p1/2021/index-fra.html"
+    },
+    "II": {
+      "en": "https://gazette.gc.ca/rp-pr/p2/2021/index-eng.html",
+      "fr": "https://gazette.gc.ca/rp-pr/p2/2021/index-fra.html"
+    }
+  },
+  "initialAcquisition": {
+    "receipt": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gazette-part-two-history/20261129/annual-operator-2021/originals/receipts/2021-through-2021-12-31/2021-through-2021-12-31-2026-11-29T12-58-30-000Z-9e211599-1109-42a7-bb7c-0b008eac442a.json",
+    "counts": {
+      "discoveredIssues": 78,
+      "verifiedIssues": 25,
+      "unavailableIssues": 53,
+      "discoveredExtras": 15,
+      "verifiedExtras": 4,
+      "unavailableExtras": 11,
+      "unsupportedRegularRows": 0,
+      "unsupportedExtraRows": 1,
+      "archivedSourceBytes": 2060973
+    }
+  },
+  "followupAcquisitions": [
+    {
+      "receipt": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gazette-part-two-history/20261129/annual-operator-2021/operated/receipts/2021-through-2021-12-31/2021-through-2021-12-31-2026-11-29T13-07-14-468Z-631abd64-f7d5-4796-bd5c-d14bf9932c8e.json",
+      "counts": {
+        "discoveredIssues": 78,
+        "verifiedIssues": 78,
+        "unavailableIssues": 0,
+        "discoveredExtras": 15,
+        "verifiedExtras": 14,
+        "unavailableExtras": 1,
+        "unsupportedRegularRows": 0,
+        "unsupportedExtraRows": 0,
+        "archivedSourceBytes": 5043577
+      },
+      "publisherRequests": 129
+    }
+  ],
+  "repairs": [
+    "The French Part I annual index used number in 52 regular and nine extra labels.",
+    "The French August 16 Part II extra registration cell omitted its explicit closing tag. Both listings, the bilingual PDF and six HTML originals matched.",
+    "Part II extra 1 was published January 5, 2021 with a 2020 registration.",
+    "Both official Part II September 15 indexes explicitly declared no registered publications. Both language editions retain zero metadata records.",
+    "The July 26 Part I extra used the short official masthead. The source proclamation heading supplies the indexed title."
+  ],
+  "metadataRecordsByLanguage": {
+    "en": 1506,
+    "fr": 1507
+  },
+  "independentReplay": {
+    "archive": "/private/tmp/civicsignal-gazette-2021-restore.rnXCqX/publisher",
+    "database": "/private/tmp/civicsignal-gazette-2021-restore.rnXCqX/restored.sqlite",
+    "acquisitionRun": "2021-through-2021-12-31-2026-11-29T13-07-14-468Z-631abd64-f7d5-4796-bd5c-d14bf9932c8e",
+    "restoredReceipt": "/private/tmp/civicsignal-gazette-2021-restore.rnXCqX/replayed/receipts/2021-through-2021-12-31/2021-through-2021-12-31-2026-11-29T13-10-50-157Z-7bb9ae52-505c-4a2e-9b53-53c0528cbe92.json",
+    "catchupReceipt": "/private/tmp/civicsignal-gazette-2021-restore.rnXCqX/replayed/catchups/2021-through-2021-12-31/catchup-2021-through-2021-12-31-2026-11-29T13-10-50-572Z-79630918-34cb-4312-a258-2882ad223ff2.json",
+    "outageReceipt": "/private/tmp/civicsignal-gazette-2021-restore.rnXCqX/outage/receipts/2021-through-2021-12-31/2021-through-2021-12-31-2026-11-29T13-10-50-887Z-0a4f6aee-0acb-460e-8beb-a04c707058c8.json",
+    "archiveSourceReferences": 198,
+    "publisherRequestsDuringReplay": 0,
+    "restore": {
+      "discoveredIssues": 78,
+      "verifiedIssues": 78,
+      "unavailableIssues": 0,
+      "discoveredExtras": 15,
+      "verifiedExtras": 15,
+      "unavailableExtras": 0,
+      "unsupportedRegularRows": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 5043577
+    },
+    "catchup": {
+      "discoveredIssues": 78,
+      "newlyVerifiedIssues": 0,
+      "archiveVerifiedPairs": 78,
+      "unavailableIssues": 0,
+      "corruptArchivePairs": 0,
+      "unsupportedRegularRows": 0,
+      "discoveredExtras": 15,
+      "newlyVerifiedExtras": 0,
+      "archiveVerifiedExtras": 15,
+      "unavailableExtras": 0,
+      "corruptArchiveExtras": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 164674
+    },
+    "outage": {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2021/2021-07-26-x2/html/extra2-fra.html",
+      "status": 503,
+      "counts": {
+        "discoveredIssues": 78,
+        "verifiedIssues": 78,
+        "unavailableIssues": 0,
+        "discoveredExtras": 15,
+        "verifiedExtras": 14,
+        "unavailableExtras": 1,
+        "unsupportedRegularRows": 0,
+        "unsupportedExtraRows": 0,
+        "archivedSourceBytes": 5024471
+      }
+    },
+    "unchangedFeedHead": 3013,
+    "empty": [
+      {
+        "part": "II",
+        "language": "en",
+        "issue_date": "2021-09-15",
+        "volume": 155,
+        "issue_number": 19,
+        "record_count": 0
+      },
+      {
+        "part": "II",
+        "language": "fr",
+        "issue_date": "2021-09-15",
+        "volume": 155,
+        "issue_number": 19,
+        "record_count": 0
+      }
+    ],
+    "rollover": [
+      {
+        "language": "en",
+        "issue_date": "2021-01-05",
+        "registration_number": "SOR/2020-285",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p2/2021/2021-01-05-x1/html/sor-dors285-eng.html"
+      },
+      {
+        "language": "fr",
+        "issue_date": "2021-01-05",
+        "registration_number": "DORS/2020-285",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p2/2021/2021-01-05-x1/html/sor-dors285-fra.html"
+      }
+    ],
+    "recordsByScope": {
+      "gazette_records": [
+        {
+          "part": "I",
+          "language": "en",
+          "records": 1125
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "records": 1126
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "records": 363
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "records": 363
+        }
+      ],
+      "gazette_extra_records": [
+        {
+          "part": "I",
+          "language": "en",
+          "records": 9
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "records": 9
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "records": 9
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "records": 9
+        }
+      ]
+    }
+  },
+  "authenticatedLocalServing": {
+    "test": "test/endpoints.test.ts",
+    "passed": 2,
+    "sampledRegularRecordLookups": 154,
+    "publisherDeclaredEmptyEditionsVerified": 2,
+    "extraRecordsVerifiedBySearchAndExactLookup": 36
+  },
+  "reproducibleReplay": "bun data/corpus/gazette-part-two-history/20261129/annual-operator-2021/restore.ts",
+  "scopeBoundary": "Private local historical preview. The existing native publication gazette-1795881004125 remains the current hosted anchor. Separate supplement and exempt series and historical hosting remain open.",
+  "privateStagingReadback": {
+    "observedAt": "2026-11-29T13:19:43.314986+00:00",
+    "status": "complete",
+    "instanceId": "gazette-1795881004125",
+    "pointerKey": "weekly/gazette/latest-complete.json",
+    "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json"
+  }
+}

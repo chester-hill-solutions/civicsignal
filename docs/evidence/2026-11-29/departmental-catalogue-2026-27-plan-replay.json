@@ -1,0 +1,386 @@
+{
+  "archiveRoot": "data/corpus/departmental-report-transport/2026-11-29/catalogue-plans",
+  "editions": [
+    {
+      "candidate": {
+        "family": "departmental-plans",
+        "issueYear": "2026-2027",
+        "issuerLabel": "Canadian Transportation Agency",
+        "language": "en",
+        "url": "https://publications.gc.ca/collections/collection_2026/otc-cta/TT2-8-2026-eng.pdf"
+      },
+      "catalogue": "https://publications.gc.ca/site/eng/9.829547/publication.html",
+      "catalogueArchive": {
+        "archivePath": "sources/objects/a8/a89c3cc222dd1e8bb3b5234dfa8205c2a1639d5d5d69027c42f65d49dbbd24fb.source.gz",
+        "bytes": 96295,
+        "sha256": "a89c3cc222dd1e8bb3b5234dfa8205c2a1639d5d5d69027c42f65d49dbbd24fb"
+      },
+      "catalogueFinalUrl": "https://publications.gc.ca/site/eng/9.829547/publication.html",
+      "editionArchive": {
+        "archivePath": "sources/objects/8e/8ee4106903fe6b0d58e8497ab4281374c7903007c3a11adad7043faa38c6b02c.source.gz",
+        "bytes": 633760,
+        "sha256": "8ee4106903fe6b0d58e8497ab4281374c7903007c3a11adad7043faa38c6b02c"
+      },
+      "editionFinalUrl": "https://publications.gc.ca/collections/collection_2026/otc-cta/TT2-8-2026-eng.pdf",
+      "fiscalYear": "2026-2027",
+      "issuer": "CTA",
+      "language": "en",
+      "publisherLinkLabel": "TT2-8-2026-eng.pdf (PDF, 618 KB).",
+      "publisherNotice": {
+        "continueHref": "https://publications.gc.ca/collections/collection_2026/otc-cta/TT2-8-2026-eng.pdf",
+        "noticeArchive": {
+          "archivePath": "sources/objects/ed/ede1fa1614766e5f0cd94645986dcb8ec219e75a503ccc26625bbf67fb7febde.source.gz",
+          "bytes": 18515,
+          "sha256": "ede1fa1614766e5f0cd94645986dcb8ec219e75a503ccc26625bbf67fb7febde"
+        },
+        "noticeBytes": 18515,
+        "noticeSha256": "ede1fa1614766e5f0cd94645986dcb8ec219e75a503ccc26625bbf67fb7febde",
+        "noticeUrl": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2026%2Fotc-cta%2FTT2-8-2026-eng.pdf",
+        "targetUrl": "https://publications.gc.ca/collections/collection_2026/otc-cta/TT2-8-2026-eng.pdf"
+      },
+      "status": "verified",
+      "verification": {
+        "assessment": {
+          "disposition": "verified",
+          "familyDisposition": "match",
+          "issuerDisposition": "named-in-text",
+          "languageDisposition": "multilingual",
+          "yearDisposition": "match"
+        },
+        "coverFiscalYear": true,
+        "coverSha256": "a843e843a8b4928c09ce8fd3f08b5f1fde3bfc3ff6b5554cbe5b2a8eb70ce543",
+        "pagesExtracted": 10,
+        "coverLanguage": "match"
+      }
+    },
+    {
+      "candidate": {
+        "family": "departmental-plans",
+        "issueYear": "2026-2027",
+        "issuerLabel": "Office des transports du Canada",
+        "language": "fr",
+        "url": "https://publications.gc.ca/collections/collection_2026/otc-cta/TT2-8-2026-fra.pdf"
+      },
+      "catalogue": "https://publications.gc.ca/site/fra/9.829548/publication.html",
+      "catalogueArchive": {
+        "archivePath": "sources/objects/69/69b08b756b064397d8e0fb27ed49bbb2d662e3a18e007ae75daf1b684def0729.source.gz",
+        "bytes": 98899,
+        "sha256": "69b08b756b064397d8e0fb27ed49bbb2d662e3a18e007ae75daf1b684def0729"
+      },
+      "catalogueFinalUrl": "https://publications.gc.ca/site/fra/9.829548/publication.html",
+      "editionArchive": {
+        "archivePath": "sources/objects/5a/5ab5b97aeb6f149263267a3bfb82e6adefa0b36a83b4da79b2c7ec570441b0e5.source.gz",
+        "bytes": 699434,
+        "sha256": "5ab5b97aeb6f149263267a3bfb82e6adefa0b36a83b4da79b2c7ec570441b0e5"
+      },
+      "editionFinalUrl": "https://publications.gc.ca/collections/collection_2026/otc-cta/TT2-8-2026-fra.pdf",
+      "fiscalYear": "2026-2027",
+      "issuer": "CTA",
+      "language": "fr",
+      "publisherLinkLabel": "TT2-8-2026-fra.pdf (PDF, 683 Ko).",
+      "publisherNotice": {
+        "continueHref": "https://publications.gc.ca/collections/collection_2026/otc-cta/TT2-8-2026-fra.pdf",
+        "noticeArchive": {
+          "archivePath": "sources/objects/a1/a18ba473bfaaba2dd30671b771a4edc226043df66e1fed2c52470f3f8d933f6f.source.gz",
+          "bytes": 18515,
+          "sha256": "a18ba473bfaaba2dd30671b771a4edc226043df66e1fed2c52470f3f8d933f6f"
+        },
+        "noticeBytes": 18515,
+        "noticeSha256": "a18ba473bfaaba2dd30671b771a4edc226043df66e1fed2c52470f3f8d933f6f",
+        "noticeUrl": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2026%2Fotc-cta%2FTT2-8-2026-fra.pdf",
+        "targetUrl": "https://publications.gc.ca/collections/collection_2026/otc-cta/TT2-8-2026-fra.pdf"
+      },
+      "status": "verified",
+      "verification": {
+        "assessment": {
+          "disposition": "verified",
+          "familyDisposition": "match",
+          "issuerDisposition": "named-in-text",
+          "languageDisposition": "multilingual",
+          "yearDisposition": "match"
+        },
+        "coverFiscalYear": true,
+        "coverSha256": "0323e8596b40503e541e307a3688dcb6f5a5b573e0ec61645eed5380ce073823",
+        "pagesExtracted": 10,
+        "coverLanguage": "match"
+      }
+    },
+    {
+      "catalogue": "https://publications.gc.ca/site/eng/9.830663/publication.html",
+      "catalogueArchive": {
+        "archivePath": "sources/objects/ca/ca6cb42b61bd82430ab5188f87fc4b39e87dd756781022f2752573abca231e30.source.gz",
+        "bytes": 97089,
+        "sha256": "ca6cb42b61bd82430ab5188f87fc4b39e87dd756781022f2752573abca231e30"
+      },
+      "catalogueFinalUrl": "https://publications.gc.ca/site/eng/9.830663/publication.html",
+      "fiscalYear": "2026-2027",
+      "issuer": "TSB",
+      "language": "en",
+      "matchingPdfLinks": {},
+      "status": "catalogue-link-gap"
+    },
+    {
+      "catalogue": "https://publications.gc.ca/site/fra/9.830668/publication.html",
+      "catalogueArchive": {
+        "archivePath": "sources/objects/71/713941fc60148a4540f38d4037dc0a2938f4739d534443b7ea38f1841f23b891.source.gz",
+        "bytes": 99904,
+        "sha256": "713941fc60148a4540f38d4037dc0a2938f4739d534443b7ea38f1841f23b891"
+      },
+      "catalogueFinalUrl": "https://publications.gc.ca/site/fra/9.830668/publication.html",
+      "fiscalYear": "2026-2027",
+      "issuer": "TSB",
+      "language": "fr",
+      "matchingPdfLinks": {},
+      "status": "catalogue-link-gap"
+    },
+    {
+      "candidate": {
+        "family": "departmental-plans",
+        "issueYear": "2026-2027",
+        "issuerLabel": "Canadian Radio-television and Telecommunications Commission",
+        "language": "en",
+        "url": "https://publications.gc.ca/collections/collection_2026/crtc/BC9-26-2026-eng.pdf"
+      },
+      "catalogue": "https://publications.gc.ca/site/eng/9.831621/publication.html",
+      "catalogueArchive": {
+        "archivePath": "sources/objects/15/15ab004dc7b74bb6d587bde37a3ddb36893b7a63352560514692e73eb78efb41.source.gz",
+        "bytes": 98496,
+        "sha256": "15ab004dc7b74bb6d587bde37a3ddb36893b7a63352560514692e73eb78efb41"
+      },
+      "catalogueFinalUrl": "https://publications.gc.ca/site/eng/9.831621/publication.html",
+      "editionArchive": {
+        "archivePath": "sources/objects/67/675d438b0f56e02cb733587216fa90302f1fe7ef8ac1f177b7a982a8b793f210.source.gz",
+        "bytes": 611688,
+        "sha256": "675d438b0f56e02cb733587216fa90302f1fe7ef8ac1f177b7a982a8b793f210"
+      },
+      "editionFinalUrl": "https://publications.gc.ca/collections/collection_2026/crtc/BC9-26-2026-eng.pdf",
+      "fiscalYear": "2026-2027",
+      "issuer": "CRTC",
+      "language": "en",
+      "publisherLinkLabel": "BC9-26-2026-eng.pdf (PDF, 597 KB).",
+      "publisherNotice": {
+        "continueHref": "https://publications.gc.ca/collections/collection_2026/crtc/BC9-26-2026-eng.pdf",
+        "noticeArchive": {
+          "archivePath": "sources/objects/ff/ff8726d5f70200f45f8bfa187583dd844ffaf3fca2c1851a99c4d08947f9f38f.source.gz",
+          "bytes": 18503,
+          "sha256": "ff8726d5f70200f45f8bfa187583dd844ffaf3fca2c1851a99c4d08947f9f38f"
+        },
+        "noticeBytes": 18503,
+        "noticeSha256": "ff8726d5f70200f45f8bfa187583dd844ffaf3fca2c1851a99c4d08947f9f38f",
+        "noticeUrl": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2026%2Fcrtc%2FBC9-26-2026-eng.pdf",
+        "targetUrl": "https://publications.gc.ca/collections/collection_2026/crtc/BC9-26-2026-eng.pdf"
+      },
+      "status": "verified",
+      "verification": {
+        "assessment": {
+          "disposition": "verified",
+          "familyDisposition": "match",
+          "issuerDisposition": "named-in-text",
+          "languageDisposition": "multilingual",
+          "yearDisposition": "match"
+        },
+        "coverFiscalYear": true,
+        "coverSha256": "43a1d72d0608a24846bdbc78caa9a1c08706e9e849f0b92924688c7a9c81800a",
+        "pagesExtracted": 10,
+        "coverLanguage": "match"
+      }
+    },
+    {
+      "candidate": {
+        "family": "departmental-plans",
+        "issueYear": "2026-2027",
+        "issuerLabel": "Conseil de la radiodiffusion et des télécommunications canadiennes",
+        "language": "fr",
+        "url": "https://publications.gc.ca/collections/collection_2026/crtc/BC9-26-2026-fra.pdf"
+      },
+      "catalogue": "https://publications.gc.ca/site/fra/9.831624/publication.html",
+      "catalogueArchive": {
+        "archivePath": "sources/objects/77/77d95e5a4b23d3f0e2d140d86d7563e84706fd0cf276efa5ae649ecf37024f7a.source.gz",
+        "bytes": 101255,
+        "sha256": "77d95e5a4b23d3f0e2d140d86d7563e84706fd0cf276efa5ae649ecf37024f7a"
+      },
+      "catalogueFinalUrl": "https://publications.gc.ca/site/fra/9.831624/publication.html",
+      "editionArchive": {
+        "archivePath": "sources/objects/35/3568635e5013a8be7c57499fa67b643f1b6a70b49c4a8fecfc63d956adc428d6.source.gz",
+        "bytes": 681697,
+        "sha256": "3568635e5013a8be7c57499fa67b643f1b6a70b49c4a8fecfc63d956adc428d6"
+      },
+      "editionFinalUrl": "https://publications.gc.ca/collections/collection_2026/crtc/BC9-26-2026-fra.pdf",
+      "fiscalYear": "2026-2027",
+      "issuer": "CRTC",
+      "language": "fr",
+      "publisherLinkLabel": "BC9-26-2026-fra.pdf (PDF, 665 Ko).",
+      "publisherNotice": {
+        "continueHref": "https://publications.gc.ca/collections/collection_2026/crtc/BC9-26-2026-fra.pdf",
+        "noticeArchive": {
+          "archivePath": "sources/objects/94/94d87065068785f1763f379c132676aa1faf996df04866316a397efec39e118a.source.gz",
+          "bytes": 18503,
+          "sha256": "94d87065068785f1763f379c132676aa1faf996df04866316a397efec39e118a"
+        },
+        "noticeBytes": 18503,
+        "noticeSha256": "94d87065068785f1763f379c132676aa1faf996df04866316a397efec39e118a",
+        "noticeUrl": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2026%2Fcrtc%2FBC9-26-2026-fra.pdf",
+        "targetUrl": "https://publications.gc.ca/collections/collection_2026/crtc/BC9-26-2026-fra.pdf"
+      },
+      "status": "verified",
+      "verification": {
+        "assessment": {
+          "disposition": "verified",
+          "familyDisposition": "match",
+          "issuerDisposition": "named-in-text",
+          "languageDisposition": "multilingual",
+          "yearDisposition": "match"
+        },
+        "coverFiscalYear": true,
+        "coverSha256": "aeaa4052d148f0341102c9d82b94f793a752fe81f96a2e14cea4756a2cea0ecb",
+        "pagesExtracted": 10,
+        "coverLanguage": "match"
+      }
+    },
+    {
+      "candidate": {
+        "family": "departmental-plans",
+        "issueYear": "2026-2027",
+        "issuerLabel": "National Research Council Canada",
+        "language": "en",
+        "url": "https://publications.gc.ca/collections/collection_2026/cnrc-nrc/NR1-9-2026-eng.pdf"
+      },
+      "catalogue": "https://publications.gc.ca/site/eng/9.830816/publication.html",
+      "catalogueArchive": {
+        "archivePath": "sources/objects/78/78fda8053b1d317066f926caedfe57a1ac3148ee42ccc2394feb3dad0aff8869.source.gz",
+        "bytes": 104509,
+        "sha256": "78fda8053b1d317066f926caedfe57a1ac3148ee42ccc2394feb3dad0aff8869"
+      },
+      "catalogueFinalUrl": "https://publications.gc.ca/site/eng/9.830816/publication.html",
+      "editionArchive": {
+        "archivePath": "sources/objects/f6/f672a8071c9ab73d1eb6d97b6ff1b28f505ae434dd3237033f7e9194b3130065.source.gz",
+        "bytes": 716278,
+        "sha256": "f672a8071c9ab73d1eb6d97b6ff1b28f505ae434dd3237033f7e9194b3130065"
+      },
+      "editionFinalUrl": "https://publications.gc.ca/collections/collection_2026/cnrc-nrc/NR1-9-2026-eng.pdf",
+      "fiscalYear": "2026-2027",
+      "issuer": "NRC",
+      "language": "en",
+      "publisherLinkLabel": "NR1-9-2026-eng.pdf (PDF, 699 KB).",
+      "publisherNotice": {
+        "continueHref": "https://publications.gc.ca/collections/collection_2026/cnrc-nrc/NR1-9-2026-eng.pdf",
+        "noticeArchive": {
+          "archivePath": "sources/objects/ce/ce69daf6df277e36d22a2b10364ae210862f36ef7b64f7f14bdc2c4249923cba.source.gz",
+          "bytes": 18521,
+          "sha256": "ce69daf6df277e36d22a2b10364ae210862f36ef7b64f7f14bdc2c4249923cba"
+        },
+        "noticeBytes": 18521,
+        "noticeSha256": "ce69daf6df277e36d22a2b10364ae210862f36ef7b64f7f14bdc2c4249923cba",
+        "noticeUrl": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2026%2Fcnrc-nrc%2FNR1-9-2026-eng.pdf",
+        "targetUrl": "https://publications.gc.ca/collections/collection_2026/cnrc-nrc/NR1-9-2026-eng.pdf"
+      },
+      "status": "verified",
+      "verification": {
+        "assessment": {
+          "disposition": "verified",
+          "familyDisposition": "match",
+          "issuerDisposition": "named-in-text",
+          "languageDisposition": "multilingual",
+          "yearDisposition": "match"
+        },
+        "coverFiscalYear": true,
+        "coverSha256": "943c781819f1f767e9ed474618b5c92bd52201e3136f3b802cf8325e5d5f0529",
+        "pagesExtracted": 10,
+        "coverLanguage": "match"
+      }
+    },
+    {
+      "candidate": {
+        "family": "departmental-plans",
+        "issueYear": "2026-2027",
+        "issuerLabel": "Conseil national de recherches Canada",
+        "language": "fr",
+        "url": "https://publications.gc.ca/collections/collection_2026/cnrc-nrc/NR1-9-2026-fra.pdf"
+      },
+      "catalogue": "https://publications.gc.ca/site/fra/9.830818/publication.html",
+      "catalogueArchive": {
+        "archivePath": "sources/objects/51/51a09b863f8c19e4236d142ff0730c6fb6b72621267effa294074b938dc5a8ed.source.gz",
+        "bytes": 108527,
+        "sha256": "51a09b863f8c19e4236d142ff0730c6fb6b72621267effa294074b938dc5a8ed"
+      },
+      "catalogueFinalUrl": "https://publications.gc.ca/site/fra/9.830818/publication.html",
+      "editionArchive": {
+        "archivePath": "sources/objects/b2/b2906a1266e442d8a0887f31af651e7faaf4816b0ffb0b3146921ffeeb55a42b.source.gz",
+        "bytes": 796070,
+        "sha256": "b2906a1266e442d8a0887f31af651e7faaf4816b0ffb0b3146921ffeeb55a42b"
+      },
+      "editionFinalUrl": "https://publications.gc.ca/collections/collection_2026/cnrc-nrc/NR1-9-2026-fra.pdf",
+      "fiscalYear": "2026-2027",
+      "issuer": "NRC",
+      "language": "fr",
+      "publisherLinkLabel": "NR1-9-2026-fra.pdf (PDF, 777 Ko).",
+      "publisherNotice": {
+        "continueHref": "https://publications.gc.ca/collections/collection_2026/cnrc-nrc/NR1-9-2026-fra.pdf",
+        "noticeArchive": {
+          "archivePath": "sources/objects/7d/7d5d38074c745d2a4a84ad4b7bf11ffac38ffba0087ec41e2ae244f2bb3360a9.source.gz",
+          "bytes": 18521,
+          "sha256": "7d5d38074c745d2a4a84ad4b7bf11ffac38ffba0087ec41e2ae244f2bb3360a9"
+        },
+        "noticeBytes": 18521,
+        "noticeSha256": "7d5d38074c745d2a4a84ad4b7bf11ffac38ffba0087ec41e2ae244f2bb3360a9",
+        "noticeUrl": "https://publications.gc.ca/site/archivee-archived.html?url=https%3A%2F%2Fpublications.gc.ca%2Fcollections%2Fcollection_2026%2Fcnrc-nrc%2FNR1-9-2026-fra.pdf",
+        "targetUrl": "https://publications.gc.ca/collections/collection_2026/cnrc-nrc/NR1-9-2026-fra.pdf"
+      },
+      "status": "verified",
+      "verification": {
+        "assessment": {
+          "disposition": "verified",
+          "familyDisposition": "match",
+          "issuerDisposition": "source-page-attribution-only",
+          "languageDisposition": "multilingual",
+          "yearDisposition": "match"
+        },
+        "coverFiscalYear": true,
+        "coverSha256": "e5c9d5618b499bcf007c3a0d4fafe0f192e796ab83522118043f90c520164fdb",
+        "pagesExtracted": 10,
+        "coverLanguage": "match"
+      }
+    },
+    {
+      "catalogue": "https://publications.gc.ca/site/eng/9.832499/publication.html",
+      "catalogueArchive": {
+        "archivePath": "sources/objects/78/78d17acd80dce451f49fbc61c0fe9e89a43ec1083c643aeb94c92757f8eb743c.source.gz",
+        "bytes": 95872,
+        "sha256": "78d17acd80dce451f49fbc61c0fe9e89a43ec1083c643aeb94c92757f8eb743c"
+      },
+      "catalogueFinalUrl": "https://publications.gc.ca/site/eng/9.832499/publication.html",
+      "fiscalYear": "2026-2027",
+      "issuer": "NRCan",
+      "language": "en",
+      "matchingPdfLinks": {},
+      "status": "catalogue-link-gap"
+    },
+    {
+      "catalogue": "https://publications.gc.ca/site/fra/9.832502/publication.html",
+      "catalogueArchive": {
+        "archivePath": "sources/objects/95/9508fc9a34ce81174425bb8b3e02cbabde2a0e3a3ec228a4170b1280ca23897e.source.gz",
+        "bytes": 98523,
+        "sha256": "9508fc9a34ce81174425bb8b3e02cbabde2a0e3a3ec228a4170b1280ca23897e"
+      },
+      "catalogueFinalUrl": "https://publications.gc.ca/site/fra/9.832502/publication.html",
+      "fiscalYear": "2026-2027",
+      "issuer": "NRCan",
+      "language": "fr",
+      "matchingPdfLinks": {},
+      "status": "catalogue-link-gap"
+    }
+  ],
+  "independentReplayNetworkRequests": 0,
+  "observedAt": "2026-11-29T07:10:10+00:00",
+  "pipelineId": "GOV-09",
+  "scope": "Official Publications Canada alternative catalogue editions for the 2026–27 plan, bounded to five issuers in each language.",
+  "verifiedByLanguage": {
+    "en": 3,
+    "fr": 3
+  },
+  "localReceipt": {
+    "path": "data/corpus/departmental-report-transport/2026-11-29/catalogue-plans/receipt.json",
+    "sha256": "5be29d062a9a6c2d090f20b5e8741bb0eb7f03ea001d80128692402612a8e3ac"
+  },
+  "remaining": "Retain missing 2026–27 catalogue targets for TSB and Natural Resources Canada. Reconcile the full plan, results, and supplementary publisher inventories separately."
+}

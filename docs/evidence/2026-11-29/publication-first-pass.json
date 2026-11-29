@@ -1,0 +1,3495 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29T00:17:11.523556+00:00",
+  "environment": "private Cloudflare staging or isolated local replay, as stated",
+  "sharedDispatcher": {
+    "deployment": {
+      "id": "f1f2e0fd-89b8-4b67-afc9-d2cd5ddf6588",
+      "created_on": "2026-11-29T00:05:47.865959Z",
+      "versions": [
+        {
+          "version_id": "b2198c41-063c-49e3-b504-efcde4750a99",
+          "percentage": 100
+        }
+      ]
+    },
+    "container": {
+      "name": "civicsignal-stage-publications",
+      "version": 19,
+      "configuration": {
+        "image": "registry.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/civicsignal-stage-publications@sha256:d5c80ee5ee04a9a572d2c6bdcea80677a9268c46f6a6dbf8421583c4d5202cd0"
+      },
+      "max_instances": 11
+    },
+    "jobsPerExistingCronUtc": {
+      "0 17 * * SUN": 11,
+      "45 17 * * MON-FRI": 1,
+      "30 14 * * *": 5,
+      "0 18 * * SUN": 11,
+      "0 19 * * SUN": 11
+    },
+    "uniqueScheduledCollections": 38,
+    "scheduledScopeExtensions": {
+      "PAR-05": {
+        "collection": "parliament-business-status",
+        "expectedAtUtc": "2026-11-29T14:30:00+00:00",
+        "expectedInstance": "publication-parliament-business-status-1795962600000",
+        "standingReceipt": "awaiting scheduled time",
+        "manualIndependentReplay": {
+          "instanceId": "publication-parliament-business-status-1795890094823",
+          "receiptKey": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1795890094823.json",
+          "collection": "parliament-business-status",
+          "scheduledTime": 1795890094823,
+          "trigger": "api",
+          "workflowVersion": "21022956-a8f4-428e-9c3e-8723e3b946ca",
+          "workflowCompletedAt": "2026-11-28T18:22:01.307Z",
+          "status": "complete",
+          "latestAttempt": "publication-parliament-business-status-1795890094823",
+          "lastGood": {
+            "collection": "parliament-business-status",
+            "scheduledTime": 1795890094823,
+            "instanceId": "publication-parliament-business-status-1795890094823",
+            "receiptKey": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1795890094823.json",
+            "status": "complete",
+            "state": {
+              "key": "weekly/publication-parliament-business-status/manifests/d6cd56e959a6aff3e09b1d63a70a72387d9b3241b4e5ffb44ed249e52770480c.json",
+              "sha256": "d6cd56e959a6aff3e09b1d63a70a72387d9b3241b4e5ffb44ed249e52770480c",
+              "bytes": 368
+            }
+          },
+          "report": {
+            "key": "weekly/publication-parliament-business-status/reports/b086cbd778515611c9ab33bdc2bbe213fb179ab3d7695507738c8517535b8043.json",
+            "sha256": "b086cbd778515611c9ab33bdc2bbe213fb179ab3d7695507738c8517535b8043",
+            "bytes": 1185
+          },
+          "inputState": {
+            "key": "weekly/publication-parliament-business-status/manifests/22731c6c63e1354392219088fe5f8d573ad773be8ba90be0b4126f03ca33f750.json",
+            "sha256": "22731c6c63e1354392219088fe5f8d573ad773be8ba90be0b4126f03ca33f750",
+            "bytes": 364
+          },
+          "state": {
+            "key": "weekly/publication-parliament-business-status/manifests/d6cd56e959a6aff3e09b1d63a70a72387d9b3241b4e5ffb44ed249e52770480c.json",
+            "sha256": "d6cd56e959a6aff3e09b1d63a70a72387d9b3241b4e5ffb44ed249e52770480c",
+            "bytes": 368
+          },
+          "chunksVerified": 1,
+          "replay": {
+            "observedAt": "2026-11-28T18:21:38.801079Z",
+            "manifestSha256": "a827733293ba2836b8bf66eb1a847e6e1251b91f2ba55c3b5e04d53a81f83ac8",
+            "records": 2,
+            "sources": 2,
+            "verification": {
+              "collection": "parliament-business-status",
+              "scope": "current-45-1-bilingual-senate-progress-of-legislation",
+              "chamber": "senate",
+              "coverage": {
+                "chamber": "senate",
+                "requiredEditions": 2,
+                "archivedEditions": 2,
+                "complete": true,
+                "editionKeys": [
+                  "senate.en",
+                  "senate.fr"
+                ]
+              },
+              "editions": {
+                "senate.en": {
+                  "pages": 1,
+                  "bills": 102
+                },
+                "senate.fr": {
+                  "pages": 1,
+                  "bills": 102
+                }
+              },
+              "manifestSha256": "a827733293ba2836b8bf66eb1a847e6e1251b91f2ba55c3b5e04d53a81f83ac8",
+              "sources": 2
+            }
+          }
+        }
+      },
+      "FIN-09": {
+        "collection": "nserc-review-committees",
+        "expectedAtUtc": "2026-11-29T18:00:00+00:00",
+        "expectedInstance": "publication-nserc-review-committees-1795975200000",
+        "standingReceipt": "awaiting scheduled time",
+        "manualIndependentReplay": {
+          "instanceId": "publication-nserc-review-committees-1795890094823",
+          "receiptKey": "weekly/publication-nserc-review-committees/runs/publication-nserc-review-committees-1795890094823.json",
+          "collection": "nserc-review-committees",
+          "scheduledTime": 1795890094823,
+          "trigger": "api",
+          "workflowVersion": "21022956-a8f4-428e-9c3e-8723e3b946ca",
+          "workflowCompletedAt": "2026-11-28T18:22:00.255Z",
+          "status": "complete",
+          "latestAttempt": "publication-nserc-review-committees-1795890094823",
+          "lastGood": {
+            "collection": "nserc-review-committees",
+            "scheduledTime": 1795890094823,
+            "instanceId": "publication-nserc-review-committees-1795890094823",
+            "receiptKey": "weekly/publication-nserc-review-committees/runs/publication-nserc-review-committees-1795890094823.json",
+            "status": "complete",
+            "state": {
+              "key": "weekly/publication-nserc-review-committees/manifests/a31af7c7eb6d57c5e79eb10eecc67cb254c475346c590b81ccc27659dc58e719.json",
+              "sha256": "a31af7c7eb6d57c5e79eb10eecc67cb254c475346c590b81ccc27659dc58e719",
+              "bytes": 365
+            }
+          },
+          "report": {
+            "key": "weekly/publication-nserc-review-committees/reports/aca42de020a97775fd81479c1466e9773374c1446ff03d74ce755db8b91bdd3b.json",
+            "sha256": "aca42de020a97775fd81479c1466e9773374c1446ff03d74ce755db8b91bdd3b",
+            "bytes": 1193
+          },
+          "inputState": {
+            "key": "weekly/publication-nserc-review-committees/manifests/ffb19d437ea039651c87f063bd1747eccfd63df003b6b7478b695b758e72afab.json",
+            "sha256": "ffb19d437ea039651c87f063bd1747eccfd63df003b6b7478b695b758e72afab",
+            "bytes": 361
+          },
+          "state": {
+            "key": "weekly/publication-nserc-review-committees/manifests/a31af7c7eb6d57c5e79eb10eecc67cb254c475346c590b81ccc27659dc58e719.json",
+            "sha256": "a31af7c7eb6d57c5e79eb10eecc67cb254c475346c590b81ccc27659dc58e719",
+            "bytes": 365
+          },
+          "chunksVerified": 1,
+          "replay": {
+            "observedAt": "2026-11-28T18:21:39.809974Z",
+            "manifestSha256": "a780488e349ad1dba52c36f254a1f393611ab83f29177c222f26249746255a92",
+            "records": 61,
+            "sources": 6,
+            "verification": {
+              "collection": "nserc-review-committees",
+              "scope": "arti-2024-roster-current-program-authority",
+              "observedAt": "2026-11-28T18:21:39.809974Z",
+              "coverage": {
+                "complete": true,
+                "declaredCompetitionYear": 2024,
+                "rosterLanguages": [
+                  "en",
+                  "fr"
+                ],
+                "programGuideLanguages": [
+                  "en",
+                  "fr"
+                ],
+                "reviewerOverviewLanguages": [
+                  "en",
+                  "fr"
+                ],
+                "bilingualRosterPaired": true,
+                "records": 61
+              },
+              "records": 61,
+              "sources": 6,
+              "manifestSha256": "a780488e349ad1dba52c36f254a1f393611ab83f29177c222f26249746255a92"
+            }
+          }
+        }
+      },
+      "FIN-11": {
+        "collection": "nserc-arti-award-trace",
+        "expectedAtUtc": "2026-11-29T19:00:00+00:00",
+        "expectedInstance": "publication-nserc-arti-award-trace-1795978800000",
+        "standingReceipt": "awaiting scheduled time",
+        "manualIndependentReplay": {
+          "instanceId": "publication-nserc-arti-award-trace-1795890094823",
+          "receiptKey": "weekly/publication-nserc-arti-award-trace/runs/publication-nserc-arti-award-trace-1795890094823.json",
+          "collection": "nserc-arti-award-trace",
+          "scheduledTime": 1795890094823,
+          "trigger": "api",
+          "workflowVersion": "21022956-a8f4-428e-9c3e-8723e3b946ca",
+          "workflowCompletedAt": "2026-11-28T18:22:02.308Z",
+          "status": "complete",
+          "latestAttempt": "publication-nserc-arti-award-trace-1795890094823",
+          "lastGood": {
+            "collection": "nserc-arti-award-trace",
+            "scheduledTime": 1795890094823,
+            "instanceId": "publication-nserc-arti-award-trace-1795890094823",
+            "receiptKey": "weekly/publication-nserc-arti-award-trace/runs/publication-nserc-arti-award-trace-1795890094823.json",
+            "status": "complete",
+            "state": {
+              "key": "weekly/publication-nserc-arti-award-trace/manifests/6edadedef6966803d919ea78f0fe553e2eadd33b16fbdb6433a28b3f86a7f6af.json",
+              "sha256": "6edadedef6966803d919ea78f0fe553e2eadd33b16fbdb6433a28b3f86a7f6af",
+              "bytes": 366
+            }
+          },
+          "report": {
+            "key": "weekly/publication-nserc-arti-award-trace/reports/c65c5c1f82d25f563855bb43f085f879c63fdd4e644350c1703c6be092c69a13.json",
+            "sha256": "c65c5c1f82d25f563855bb43f085f879c63fdd4e644350c1703c6be092c69a13",
+            "bytes": 1224
+          },
+          "inputState": {
+            "key": "weekly/publication-nserc-arti-award-trace/manifests/55efde96128d09007eddd80883968c225b67884570906f7566898f021503df94.json",
+            "sha256": "55efde96128d09007eddd80883968c225b67884570906f7566898f021503df94",
+            "bytes": 360
+          },
+          "state": {
+            "key": "weekly/publication-nserc-arti-award-trace/manifests/6edadedef6966803d919ea78f0fe553e2eadd33b16fbdb6433a28b3f86a7f6af.json",
+            "sha256": "6edadedef6966803d919ea78f0fe553e2eadd33b16fbdb6433a28b3f86a7f6af",
+            "bytes": 366
+          },
+          "chunksVerified": 1,
+          "replay": {
+            "observedAt": "2026-11-28T18:21:48.244005Z",
+            "manifestSha256": "737329ff51e94db127873ec1338a4132ac35f0689d93e5b492a56265d099b584",
+            "records": 57,
+            "sources": 11,
+            "verification": {
+              "collection": "nserc-arti-award-trace",
+              "manifestSha256": "737329ff51e94db127873ec1338a4132ac35f0689d93e5b492a56265d099b584",
+              "observedAt": "2026-11-28T18:21:48.244005Z",
+              "coverage": {
+                "budgetVersionsObserved": 2,
+                "competitionAnnouncementsObserved": 2,
+                "explicitBudgetToCompetitionLink": true,
+                "currentAwardsDatabaseIndexVerified": true,
+                "recipientAwardCount": 54,
+                "recipientAmountTotal": "9391591",
+                "individualRecipientRecords": "qualified-54-public-ids; competition-year-2023"
+              },
+              "records": 57,
+              "sources": 11
+            }
+          }
+        }
+      }
+    },
+    "laterDeployment": {
+      "deployment": {
+        "id": "f490792b-deac-4f6c-b71a-be146425a08b",
+        "created_on": "2026-11-29T00:38:45.889728Z",
+        "versions": [
+          {
+            "version_id": "d2e50e98-bd27-40f7-aef5-fd6e91585866",
+            "percentage": 100
+          }
+        ]
+      },
+      "container": {
+        "name": "civicsignal-stage-publications",
+        "version": 21,
+        "image": "registry.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/civicsignal-stage-publications@sha256:4052518e2f342c617abb01e53cffe1198d2448ce4193492f9899ef1d3bb7ed20",
+        "max_instances": 11
+      },
+      "jobsPerCronUtc": {
+        "0 17 * * SUN": 11,
+        "45 17 * * MON-FRI": 1,
+        "30 14 * * *": 6,
+        "0 18 * * SUN": 11,
+        "0 19 * * SUN": 11,
+        "0 20 * * SUN": 1
+      },
+      "uniqueScheduledCollections": 40
+    }
+  },
+  "degradedStandingReadback": {
+    "REG-02": {
+      "instanceId": "consultation-notices-1795885200000",
+      "status": "degraded",
+      "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795885200000.json",
+      "report": {
+        "key": "weekly/consultation-notices/reports/b1d8714f7522afaa31c9010aa55fe0a9895b6941ab5ab533a14ffed146237e55.json",
+        "sha256": "b1d8714f7522afaa31c9010aa55fe0a9895b6941ab5ab533a14ffed146237e55",
+        "bytes": 48509
+      },
+      "inputState": {
+        "key": "weekly/consultation-notices/manifests/864be627b265f57f6ec4a1523ccdc589da3c2fabc047da4650b0612dceb19ad2.json",
+        "sha256": "864be627b265f57f6ec4a1523ccdc589da3c2fabc047da4650b0612dceb19ad2",
+        "bytes": 356
+      },
+      "candidateCatalogue": "2026-11-28T15:15:26.000Z",
+      "candidateObservations": 144,
+      "candidateArchivedEditions": 38,
+      "novelFailures": 62,
+      "regressedByLanguage": {
+        "en": 29,
+        "fr": 29
+      },
+      "lastGood": {
+        "instanceId": "consultation-notices-1795746480000",
+        "report": {
+          "key": "weekly/consultation-notices/reports/2c923cb47e9f54f5d658bc58c4261ffc98d2b31ce591019625a6f311c5bf0a66.json",
+          "sha256": "2c923cb47e9f54f5d658bc58c4261ffc98d2b31ce591019625a6f311c5bf0a66",
+          "bytes": 6446
+        },
+        "coverage": {
+          "attemptedFetches": 105,
+          "catalogueObservedAt": "2026-11-26T15:15:26.953Z",
+          "catalogueRevision": "ae1756cf1d5ec0b4bfc78f94791facb3055a1b74fb9a6f239631ec003d2695ea",
+          "counts": {
+            "fetch-error": 2,
+            "fetched": 96,
+            "fetched-reused-url": 4,
+            "http-error": 7,
+            "missing-link": 28,
+            "published-editions": 98,
+            "unrecognized-url": 9
+          },
+          "diskFreeBytesAtStart": 10926977024,
+          "editions": 144,
+          "openConsultations": 72,
+          "publishedArchivedSources": 100,
+          "publishedFetchedEditions": 98,
+          "rawBytesArchived": 7732336,
+          "scope": "all-open",
+          "selectedConsultationIds": null
+        }
+      },
+      "followupUsingEarlierImage": {
+        "instanceId": "consultation-notices-1795910679895",
+        "status": "degraded",
+        "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795910679895.json",
+        "report": {
+          "key": "weekly/consultation-notices/reports/ec30b72c296b84694ac2043bebff68c97bd9f9fbb3deefeb2f009e55c35fb603.json",
+          "sha256": "ec30b72c296b84694ac2043bebff68c97bd9f9fbb3deefeb2f009e55c35fb603",
+          "bytes": 48509
+        },
+        "inputState": {
+          "key": "weekly/consultation-notices/manifests/864be627b265f57f6ec4a1523ccdc589da3c2fabc047da4650b0612dceb19ad2.json",
+          "sha256": "864be627b265f57f6ec4a1523ccdc589da3c2fabc047da4650b0612dceb19ad2",
+          "bytes": 356
+        },
+        "reason": "New consultation notice gaps or lost verified editions. The verified head was preserved.",
+        "candidateCatalogueObservedAt": "2026-11-28T15:15:26.000Z",
+        "newAcquisitionFailures": 62,
+        "regressedEditions": 58,
+        "candidateServingChecksPassed": 1
+      },
+      "sharedIdentifierAttempt": {
+        "instanceId": "consultation-notices-1795913200079",
+        "status": "degraded",
+        "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795913200079.json",
+        "report": {
+          "key": "weekly/consultation-notices/reports/5466a267a344f184bd79fc699c9c1ef6c7cf2678704ac46c1534fa298bc96fe6.json",
+          "sha256": "5466a267a344f184bd79fc699c9c1ef6c7cf2678704ac46c1534fa298bc96fe6",
+          "bytes": 7215
+        },
+        "reason": "New consultation notice gaps or lost verified editions. The verified head was preserved.",
+        "inputState": {
+          "key": "weekly/consultation-notices/manifests/864be627b265f57f6ec4a1523ccdc589da3c2fabc047da4650b0612dceb19ad2.json",
+          "sha256": "864be627b265f57f6ec4a1523ccdc589da3c2fabc047da4650b0612dceb19ad2",
+          "bytes": 356
+        },
+        "completePointerRetained": "consultation-notices-1795746480000",
+        "novelFailures": [
+          {
+            "consultationId": "cbsa-asfc_CT-2021-0004",
+            "detail": "<urlopen error [Errno 104] Connection reset by peer>",
+            "httpStatus": null,
+            "language": "fr",
+            "outcome": "fetch-error",
+            "sourceUrl": "https://www.rcaanc-cirnac.gc.ca/fra/1511969222951/1529103469169"
+          }
+        ],
+        "regressedEditions": [
+          {
+            "consultationId": "cbsa-asfc_CT-2021-0004",
+            "language": "fr"
+          }
+        ],
+        "archivedCandidateEditions": 97,
+        "verifiedCandidateOriginals": 230,
+        "authenticatedCandidateChecksPassed": 1,
+        "lastCompleteIndependentRestore": {
+          "instanceId": "consultation-notices-1795746480000",
+          "chunksVerified": 1,
+          "sourceObjectsVerified": 164,
+          "byLanguage": {
+            "en": {
+              "slots": 72,
+              "archived": 49
+            },
+            "fr": {
+              "slots": 72,
+              "archived": 49
+            }
+          }
+        }
+      },
+      "repairedHostedAttempt": {
+        "instanceId": "consultation-notices-1795914258198",
+        "trigger": "api",
+        "scheduledTime": 1795914258198,
+        "workflowId": "f4d1a7ee-ce7f-4dfd-9b28-5c57b31ca785",
+        "workflowVersionId": "02da6f81-aa4c-4e59-91d7-d12c1fcc4790",
+        "launchStatus": "queued",
+        "expectedReceiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914258198.json",
+        "workerVersion": "18585a75-96e8-4b87-a72a-0020da59e097",
+        "containerDigest": "sha256:14d7cf590f5b210474fb566a9b7cb6939087be9afe47220e9d799b3c206e08b6",
+        "concurrentResult": {
+          "workflowStatusAtObservation": "running",
+          "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914258198.json",
+          "receiptSha256": "4736a0b7e4c9549d7d97c271f16742e3759d7f4cb58c48ccb68d8b078398b32d",
+          "report": {
+            "key": "weekly/consultation-notices/reports/edb2af81359db9f372c59a8ed75cdc8345f9524a06803c5454822025adf86e23.json",
+            "sha256": "edb2af81359db9f372c59a8ed75cdc8345f9524a06803c5454822025adf86e23",
+            "bytes": 6522
+          },
+          "candidateState": {
+            "key": "weekly/consultation-notices/manifests/c2e7b5a8bce9813f292323755a038d15bbb908d3b7a0fda94581dd184b87612a.json",
+            "sha256": "c2e7b5a8bce9813f292323755a038d15bbb908d3b7a0fda94581dd184b87612a",
+            "bytes": 558
+          },
+          "independentRestore": {
+            "chunksVerified": 2,
+            "originalsReverified": 232,
+            "byLanguage": {
+              "en": {
+                "listed": 72,
+                "archived": 49
+              },
+              "fr": {
+                "listed": 72,
+                "archived": 49
+              }
+            },
+            "editionStatus": [
+              [
+                "en",
+                "fetch-error",
+                1
+              ],
+              [
+                "en",
+                "fetched",
+                49
+              ],
+              [
+                "en",
+                "http-error",
+                4
+              ],
+              [
+                "en",
+                "missing-link",
+                17
+              ],
+              [
+                "en",
+                "unrecognized-url",
+                1
+              ],
+              [
+                "fr",
+                "fetch-error",
+                1
+              ],
+              [
+                "fr",
+                "fetched",
+                49
+              ],
+              [
+                "fr",
+                "http-error",
+                3
+              ],
+              [
+                "fr",
+                "missing-link",
+                11
+              ],
+              [
+                "fr",
+                "unrecognized-url",
+                8
+              ]
+            ]
+          },
+          "lastStep": {
+            "name": "verify the consultation notices result and retain the occurrence receipt-1",
+            "observedErrors": [
+              "The verified publication changed during refresh."
+            ]
+          },
+          "lastCompleteRemains": "consultation-notices-1795914249896",
+          "terminalStatus": "errored",
+          "workflowEnd": "2026-11-29T01:12:33.954Z"
+        }
+      },
+      "malformedOperatorRequest": {
+        "instanceId": "consultation-notices-1795914119831",
+        "status": "errored",
+        "error": "ZodError",
+        "cause": "CLI --params sent a JSON string. The Worker requires object-shaped params. No acquisition step ran."
+      },
+      "verifiedRecovery": {
+        "receiptEvidence": "consultation-notices-corrected-retry.json",
+        "instanceId": "consultation-notices-1795914249896",
+        "status": "complete",
+        "trigger": "api",
+        "workflowEnd": "2026-11-29T01:07:16.933Z",
+        "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914249896.json",
+        "receiptSha256": "88f34a35e68cc88938da670c2a9aa7edb4f4593eb6516c2e042b1c70b22178db",
+        "report": {
+          "key": "weekly/consultation-notices/reports/d4fa693408093dce0f691fcf574db77e750754b31c2de3e241ed8aba12b8532f.json",
+          "sha256": "d4fa693408093dce0f691fcf574db77e750754b31c2de3e241ed8aba12b8532f",
+          "bytes": 6522
+        },
+        "state": {
+          "key": "weekly/consultation-notices/manifests/5f5f08634371102c5335cd13f2a2ffe3378902eb56b2d2e12bc382070a8c152d.json",
+          "sha256": "5f5f08634371102c5335cd13f2a2ffe3378902eb56b2d2e12bc382070a8c152d",
+          "bytes": 558
+        },
+        "catalogueObservedAt": "2026-11-28T15:15:26.000Z",
+        "novelFailures": [],
+        "regressedEditions": [],
+        "authenticatedChecksPassed": 1,
+        "publisherCoverage": "degraded",
+        "independentRestore": {
+          "chunksVerified": 2,
+          "originalsReverified": 230,
+          "byLanguage": {
+            "en": {
+              "listed": 72,
+              "archived": 49
+            },
+            "fr": {
+              "listed": 72,
+              "archived": 49
+            }
+          },
+          "editionStatus": [
+            [
+              "en",
+              "fetch-error",
+              1
+            ],
+            [
+              "en",
+              "fetched",
+              49
+            ],
+            [
+              "en",
+              "http-error",
+              4
+            ],
+            [
+              "en",
+              "missing-link",
+              17
+            ],
+            [
+              "en",
+              "unrecognized-url",
+              1
+            ],
+            [
+              "fr",
+              "fetch-error",
+              1
+            ],
+            [
+              "fr",
+              "fetched",
+              49
+            ],
+            [
+              "fr",
+              "http-error",
+              3
+            ],
+            [
+              "fr",
+              "missing-link",
+              11
+            ],
+            [
+              "fr",
+              "unrecognized-url",
+              8
+            ]
+          ]
+        }
+      }
+    },
+    "PAR-08": {
+      "instanceId": "written-questions-1795885200000",
+      "status": "degraded",
+      "receiptKey": "weekly/written-questions/runs/written-questions-1795885200000.json",
+      "report": {
+        "key": "weekly/written-questions/reports/59a3cdfd6389e47dee89408f0536a1d56c5b8033d275936dbf63e1980ea87571.json",
+        "sha256": "59a3cdfd6389e47dee89408f0536a1d56c5b8033d275936dbf63e1980ea87571",
+        "bytes": 5670
+      },
+      "inputState": {
+        "key": "weekly/written-questions/manifests/3cd20d230959ee000c2e0d159fb8f404bb82cbe4f1e3c76749d1714f33afdd18.json",
+        "sha256": "3cd20d230959ee000c2e0d159fb8f404bb82cbe4f1e3c76749d1714f33afdd18",
+        "bytes": 27755
+      },
+      "candidateCutoff": "2026-11-28T17:07:41.203732+00:00",
+      "publisherQuestionCounts": {
+        "en": 1750,
+        "fr": 1750
+      },
+      "newGaps": [
+        {
+          "error": "[\"wq:45-1:q457:r13800828:section:ised:attachment:0: TimeoutError\"]",
+          "language": "en",
+          "number": 457,
+          "url": "https://www.ourcommons.ca/written-questions/45-1/q-457"
+        },
+        {
+          "error": "[\"wq:45-1:q457:r13800828:section:ised:attachment:0: TimeoutError\"]",
+          "language": "fr",
+          "number": 457,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-457"
+        },
+        {
+          "error": "[\"wq:45-1:q1091:r14160333:section:pco:attachment:0: TimeoutError\"]",
+          "language": "en",
+          "number": 1091,
+          "url": "https://www.ourcommons.ca/written-questions/45-1/q-1091"
+        },
+        {
+          "error": "[\"wq:45-1:q1091:r14160333:section:pco:attachment:0: TimeoutError\"]",
+          "language": "fr",
+          "number": 1091,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-1091"
+        },
+        {
+          "error": "[\"wq:45-1:q1205:r14223497:section:pspc:attachment:0: TimeoutError\"]",
+          "language": "en",
+          "number": 1205,
+          "url": "https://www.ourcommons.ca/written-questions/45-1/q-1205"
+        },
+        {
+          "error": "[\"wq:45-1:q1205:r14223497:section:pspc:attachment:0: TimeoutError\"]",
+          "language": "fr",
+          "number": 1205,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-1205"
+        }
+      ],
+      "lastGood": {
+        "instanceId": "written-questions-1795745700000",
+        "report": {
+          "key": "weekly/written-questions/reports/5a0bb5c56980a80900f76aac96199377449f9e785efc8897c8d50fa4f409e0d5.json",
+          "sha256": "5a0bb5c56980a80900f76aac96199377449f9e785efc8897c8d50fa4f409e0d5",
+          "bytes": 4017
+        },
+        "coverage": {
+          "cutoff": "2026-11-27T02:24:56.791020+00:00",
+          "catalogue": {
+            "complete": true,
+            "detailsFetched": 3476,
+            "detailsRefetched": 3476,
+            "detailsReused": 0,
+            "enumeratedEn": 1738,
+            "enumeratedFr": 1738,
+            "officialReported": 1738,
+            "pageSize": 20,
+            "pages": 87
+          },
+          "archivedOriginals": 16109,
+          "documents": 14023,
+          "indexedPassages": 59975,
+          "openGaps": 4
+        }
+      },
+      "followupUsingEarlierImage": {
+        "instanceId": "written-questions-1795910681177",
+        "status": "degraded",
+        "receiptKey": "weekly/written-questions/runs/written-questions-1795910681177.json",
+        "reason": "acquisition: The official sources introduced 7 new written-question acquisition gaps.",
+        "report": {
+          "key": "weekly/written-questions/reports/8bbd5a339896330e50891768599f3a114f6b7ce3f7eb3ecff8dbcab851c59774.json",
+          "sha256": "8bbd5a339896330e50891768599f3a114f6b7ce3f7eb3ecff8dbcab851c59774",
+          "bytes": 6058
+        },
+        "inputState": {
+          "key": "weekly/written-questions/manifests/3cd20d230959ee000c2e0d159fb8f404bb82cbe4f1e3c76749d1714f33afdd18.json",
+          "sha256": "3cd20d230959ee000c2e0d159fb8f404bb82cbe4f1e3c76749d1714f33afdd18",
+          "bytes": 27755
+        },
+        "catalogue": {
+          "complete": true,
+          "detailsFetched": 3500,
+          "detailsRefetched": 3500,
+          "detailsReused": 0,
+          "enumeratedEn": 1750,
+          "enumeratedFr": 1750,
+          "officialReported": 1750,
+          "pageSize": 20,
+          "pages": 88
+        },
+        "newGaps": [
+          {
+            "error": "[\"response_13117312_debates_fetch_TimeoutError\",\"response_13117312_missing_material\"]",
+            "language": "en",
+            "number": 275,
+            "url": "https://www.ourcommons.ca/written-questions/45-1/q-275"
+          },
+          {
+            "error": "[\"wq:45-1:q457:r13800828:section:ised:attachment:0: TimeoutError\"]",
+            "language": "en",
+            "number": 457,
+            "url": "https://www.ourcommons.ca/written-questions/45-1/q-457"
+          },
+          {
+            "error": "[\"wq:45-1:q457:r13800828:section:ised:attachment:0: TimeoutError\"]",
+            "language": "fr",
+            "number": 457,
+            "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-457"
+          },
+          {
+            "error": "[\"wq:45-1:q1091:r14160333:section:pco:attachment:0: TimeoutError\"]",
+            "language": "en",
+            "number": 1091,
+            "url": "https://www.ourcommons.ca/written-questions/45-1/q-1091"
+          },
+          {
+            "error": "[\"wq:45-1:q1091:r14160333:section:pco:attachment:0: TimeoutError\"]",
+            "language": "fr",
+            "number": 1091,
+            "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-1091"
+          },
+          {
+            "error": "[\"wq:45-1:q1205:r14223497:section:pspc:attachment:0: TimeoutError\"]",
+            "language": "en",
+            "number": 1205,
+            "url": "https://www.ourcommons.ca/written-questions/45-1/q-1205"
+          },
+          {
+            "error": "[\"wq:45-1:q1205:r14223497:section:pspc:attachment:0: TimeoutError\"]",
+            "language": "fr",
+            "number": 1205,
+            "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-1205"
+          }
+        ]
+      },
+      "sharedIdentifierAttempt": {
+        "instanceId": "written-questions-1795912412111",
+        "status": "degraded",
+        "receiptKey": "weekly/written-questions/runs/written-questions-1795912412111.json",
+        "report": {
+          "key": "weekly/written-questions/reports/ac7f995c63a8b028958bb10bb41fd0a8693cc6634639c39d15b92ba26e7a854b.json",
+          "sha256": "ac7f995c63a8b028958bb10bb41fd0a8693cc6634639c39d15b92ba26e7a854b",
+          "bytes": 142120
+        },
+        "reason": "acquisition: The official sources introduced 388 new written-question acquisition gaps.",
+        "inputState": {
+          "key": "weekly/written-questions/manifests/3cd20d230959ee000c2e0d159fb8f404bb82cbe4f1e3c76749d1714f33afdd18.json",
+          "sha256": "3cd20d230959ee000c2e0d159fb8f404bb82cbe4f1e3c76749d1714f33afdd18",
+          "bytes": 27755
+        },
+        "completePointerRetained": "written-questions-1795745700000",
+        "byLanguage": {
+          "en": 194,
+          "fr": 194
+        },
+        "sessional403": 388,
+        "stockHouseControlsRecovered": true,
+        "splitTransportLiveControls": [
+          {
+            "number": 1205,
+            "language": "en",
+            "documents": 3,
+            "errors": []
+          },
+          {
+            "number": 1091,
+            "language": "en",
+            "documents": 35,
+            "errors": []
+          },
+          {
+            "number": 457,
+            "language": "en",
+            "documents": 3,
+            "errors": []
+          },
+          {
+            "number": 275,
+            "language": "en",
+            "documents": 1,
+            "errors": []
+          },
+          {
+            "number": 1,
+            "language": "en",
+            "documents": 1,
+            "errors": []
+          },
+          {
+            "number": 1205,
+            "language": "fr",
+            "documents": 3,
+            "errors": []
+          },
+          {
+            "number": 1091,
+            "language": "fr",
+            "documents": 35,
+            "errors": []
+          },
+          {
+            "number": 457,
+            "language": "fr",
+            "documents": 3,
+            "errors": []
+          },
+          {
+            "number": 275,
+            "language": "fr",
+            "documents": 1,
+            "errors": []
+          },
+          {
+            "number": 1,
+            "language": "fr",
+            "documents": 1,
+            "errors": []
+          }
+        ]
+      },
+      "repairedHostedAttempt": {
+        "instanceId": "written-questions-1795913859629",
+        "trigger": "api",
+        "scheduledTime": 1795913859629,
+        "workflowId": "802d115c-8a5c-4c82-b667-fbc8e1bc28e6",
+        "workflowVersionId": "bb8a13fb-5ca7-4603-9ade-d95128996386",
+        "workerVersion": "c584d108-a845-4c50-be5f-e440a4884339",
+        "launchStatus": "queued",
+        "expectedReceiptKey": "weekly/written-questions/runs/written-questions-1795913859629.json",
+        "status": "degraded",
+        "workflowEnd": "2026-11-29T01:22:35.812Z",
+        "reportSha256": "8e3aa5ad21e15ef56b31a9151132b5733f1dd16a97cc353cf4c184d0dc5c5752",
+        "detailedReceipt": "written-questions-split-transport-retry.json",
+        "directControl": "written-questions-debates-timeout-control.json",
+        "confirmedNative": false,
+        "newGapsByLanguage": {
+          "en": 0,
+          "fr": 16
+        },
+        "institutionalLibrary403s": 0,
+        "publisherQuestionCounts": {
+          "en": 1750,
+          "fr": 1750
+        }
+      },
+      "sharedSittingDeployment": {
+        "workerVersion": "b29b63a5-7889-45d6-9ab1-99cfc6bca001",
+        "containerDigest": "sha256:523834df1bf3c54d1410bc13d2d3fd1d4a80bc09d239552ea814f07cd1336a81",
+        "rolloutReadback": {
+          "name": "civicsignal-stage-written-questions",
+          "version": 6,
+          "image": "registry.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/civicsignal-stage-written-questions@sha256:523834df1bf3c54d1410bc13d2d3fd1d4a80bc09d239552ea814f07cd1336a81",
+          "updated_at": "2026-11-29T01:31:54.411000064Z"
+        },
+        "schedule": "0 17 * * SAT",
+        "localRegressionTests": "test/test_wq_replies.py",
+        "manualQualification": {
+          "instanceId": "written-questions-1795915953713",
+          "observedStatus": "complete",
+          "workflowVersion": "80e40289-3da2-44c1-83cf-918027e7cca5",
+          "trigger": "api",
+          "expectedReceiptKey": "weekly/written-questions/runs/written-questions-1795915953713.json",
+          "end": "2026-11-29T01:51:49.068Z",
+          "evidence": "written-questions-shared-sitting-restore.json",
+          "report": {
+            "key": "weekly/written-questions/reports/013a2ae569575181c360e5bf100aaf521ad2392453ff37437ba3bc3168c5f3a3.json",
+            "sha256": "013a2ae569575181c360e5bf100aaf521ad2392453ff37437ba3bc3168c5f3a3",
+            "bytes": 4016
+          },
+          "state": {
+            "key": "weekly/written-questions/manifests/988d3f3fa648fb36a20887386c6f9bcdae896c05ae03ba27dd0c686b0e19ecf7.json",
+            "sha256": "988d3f3fa648fb36a20887386c6f9bcdae896c05ae03ba27dd0c686b0e19ecf7",
+            "bytes": 28555
+          },
+          "independentRestore": 142
+        }
+      },
+      "verifiedRecovery": {
+        "publication": {
+          "scheduledTime": 1795915953713,
+          "instanceId": "written-questions-1795915953713",
+          "receiptKey": "weekly/written-questions/runs/written-questions-1795915953713.json",
+          "status": "complete",
+          "state": {
+            "key": "weekly/written-questions/manifests/988d3f3fa648fb36a20887386c6f9bcdae896c05ae03ba27dd0c686b0e19ecf7.json",
+            "sha256": "988d3f3fa648fb36a20887386c6f9bcdae896c05ae03ba27dd0c686b0e19ecf7",
+            "bytes": 28555
+          }
+        },
+        "report": {
+          "key": "weekly/written-questions/reports/013a2ae569575181c360e5bf100aaf521ad2392453ff37437ba3bc3168c5f3a3.json",
+          "sha256": "013a2ae569575181c360e5bf100aaf521ad2392453ff37437ba3bc3168c5f3a3",
+          "bytes": 4016
+        },
+        "qIdsByLanguage": {
+          "en": 1750,
+          "fr": 1750
+        },
+        "documentRecords": 14023,
+        "indexedPassages": 59999,
+        "archivedOriginals": 16109,
+        "knownGapIdsByLanguage": {
+          "en": [
+            105,
+            338
+          ],
+          "fr": [
+            105,
+            338
+          ]
+        },
+        "authenticatedChecksPassed": 1,
+        "independentRestore": 142,
+        "evidence": "written-questions-shared-sitting-restore.json"
+      }
+    },
+    "institutionCoverage": {
+      "instanceId": "institution-coverage-1795881638000",
+      "status": "degraded",
+      "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+      "report": {
+        "key": "weekly/institution-coverage/reports/ead915c5fb0c1c0dc4da98dcd6cbded30a65ff82d0765da5d392c490f1a4191b.json",
+        "sha256": "ead915c5fb0c1c0dc4da98dcd6cbded30a65ff82d0765da5d392c490f1a4191b",
+        "bytes": 2766142
+      },
+      "inputState": {
+        "key": "weekly/institution-coverage/manifests/3d58f9f7b0076e4ef56e91921c3494606b9331884adf1abc39c49a36f2b48c65.json",
+        "sha256": "3d58f9f7b0076e4ef56e91921c3494606b9331884adf1abc39c49a36f2b48c65",
+        "bytes": 28988
+      },
+      "lastGood": null,
+      "workspace": {
+        "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+        "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+        "bytes": 33047
+      },
+      "previousWorkspaceReplayReceipt": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+      "freshInputs": {
+        "weekly": true,
+        "consultations": true
+      },
+      "latestAttemptSourceCounts": {
+        "canadabuys-award-notices": {
+          "matched": 5208,
+          "unresolved": 166
+        },
+        "canadabuys-contract-history": {
+          "matched": 2466,
+          "unresolved": 0
+        },
+        "departmental-plans": {
+          "matched": 50,
+          "unresolved": 0
+        },
+        "departmental-results": {
+          "matched": 55,
+          "unresolved": 0
+        },
+        "departmental-report-html-plans": {
+          "matched": 508,
+          "unresolved": 0
+        },
+        "departmental-report-html-results": {
+          "matched": 524,
+          "unresolved": 0
+        },
+        "regulatory-plans": {
+          "matched": 31,
+          "unresolved": 6
+        },
+        "ircc-guidance": {
+          "matched": 5972,
+          "unresolved": 0
+        },
+        "policy-suite": {
+          "matched": 0,
+          "unresolved": 536
+        }
+      },
+      "degradedProducers": [
+        {
+          "source": "federal-procurement",
+          "exitCodes": [
+            1
+          ]
+        },
+        {
+          "source": "departmental-report-editions",
+          "exitCodes": [
+            2,
+            2
+          ]
+        },
+        {
+          "source": "departmental-report-documents",
+          "exitCodes": [
+            2,
+            0
+          ]
+        },
+        {
+          "source": "departmental-report-html",
+          "exitCodes": [
+            2
+          ]
+        },
+        {
+          "source": "federal-regulatory-plans",
+          "exitCodes": [
+            2,
+            0
+          ]
+        },
+        {
+          "source": "federal-guidance",
+          "exitCodes": [
+            0,
+            124
+          ]
+        },
+        {
+          "source": "federal-policy-editions",
+          "exitCodes": [
+            2,
+            0
+          ]
+        }
+      ],
+      "initialStagingStart": {
+        "instanceId": "institution-coverage-1795911545147",
+        "endedAt": "2026-11-29T00:24:22.016Z",
+        "workflowVersion": "1947fcd3-48d4-4dd3-b8c4-e490d9affb40",
+        "status": "errored",
+        "lastStep": "start the private Linux coverage container-1",
+        "error": "Coverage container start returned HTTP 400: {\"status\":\"invalid-request\"}"
+      },
+      "targetedProcurementReplay": {
+        "schemaVersion": 1,
+        "instanceId": "institution-coverage-1795911948817",
+        "scheduledTime": 1795911948817,
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795911948817.json",
+        "status": "replay",
+        "mode": "replay",
+        "report": {
+          "key": "weekly/institution-coverage/reports/715976ffa68a34207859153a19be1eb175ce3d5f3ac4e8472d3901416a017d1f.json",
+          "sha256": "715976ffa68a34207859153a19be1eb175ce3d5f3ac4e8472d3901416a017d1f",
+          "bytes": 2766142
+        },
+        "state": {
+          "key": "weekly/institution-coverage/manifests/90b04a4046d253595b06986109a2b46971d2657b3f711ac5fae4d3a9a43571dc.json",
+          "sha256": "90b04a4046d253595b06986109a2b46971d2657b3f711ac5fae4d3a9a43571dc",
+          "bytes": 33048
+        },
+        "attempts": [
+          {
+            "source": "federal-procurement",
+            "exitCodes": [
+              0,
+              0
+            ],
+            "ok": true,
+            "elapsedSeconds": 4.549
+          }
+        ],
+        "sources": 33,
+        "registeredSeries": 18,
+        "namesWithRecords": 99,
+        "provisionalNames": 109,
+        "inputState": {
+          "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+          "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+          "bytes": 33047
+        },
+        "inputs": {
+          "official-titles": {
+            "instanceId": "federal-discovery-1795874411000",
+            "scheduledTime": 1795874411000,
+            "receiptKey": "weekly/official-titles/runs/federal-discovery-1795874411000.json",
+            "status": "complete"
+          },
+          "service-inventory": {
+            "instanceId": "federal-discovery-1795874411000",
+            "scheduledTime": 1795874411000,
+            "receiptKey": "weekly/service-inventory/runs/federal-discovery-1795874411000.json",
+            "status": "complete"
+          }
+        },
+        "discovery": {
+          "key": "weekly/federal-discovery/runs/federal-discovery-1795874411000.json",
+          "sha256": "0b3907ee380f7c9dc5142210aa9307cd7edae6303df54cbe149d9018f67a0343",
+          "bytes": 790
+        },
+        "inputFreshness": {
+          "weekly": false,
+          "consultations": false
+        },
+        "consultations": {
+          "observedAt": "2026-11-28T15:15:26.000Z",
+          "csvSha256": "c2c7be31fd32d35b33f516ea3c4698d3715a83e680fec7c1ff1e5d30e69b1788",
+          "projection": {
+            "key": "weekly/institution-coverage/consultations/6b0f7de7a3724ba90606bc35698ad835a0b595b03f0fcb992ac36c73d99592e7.json",
+            "sha256": "6b0f7de7a3724ba90606bc35698ad835a0b595b03f0fcb992ac36c73d99592e7",
+            "bytes": 6253
+          }
+        }
+      },
+      "independentProcurementRestore": {
+        "instanceId": "institution-coverage-1795911948817",
+        "state": {
+          "key": "weekly/institution-coverage/manifests/90b04a4046d253595b06986109a2b46971d2657b3f711ac5fae4d3a9a43571dc.json",
+          "sha256": "90b04a4046d253595b06986109a2b46971d2657b3f711ac5fae4d3a9a43571dc",
+          "bytes": 33048
+        },
+        "archiveSha256": "d6f990e66ef1381906ce1decd5c28057fb32747c07df310a12e830b88ce10917",
+        "verifiedSnapshotChunks": 159,
+        "restoredSubtree": "data/corpus/federal-procurement",
+        "restoredEntries": 19,
+        "verification": {
+          "generation": "2026-11-29T00:27:27.725473+00:00",
+          "fiscalYear": "2026-2027",
+          "verified": [
+            {
+              "kind": "award-notices",
+              "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+              "bytes": 19023166,
+              "rows": 5106
+            },
+            {
+              "kind": "contract-history",
+              "sha256": "510cfc57016dea71bce89a14a58080b0ae78a270b6e96f4b266befd55b0dd0be",
+              "bytes": 7893362,
+              "rows": 2905
+            }
+          ]
+        }
+      },
+      "targetedRegulatoryReplay": {
+        "instanceId": "institution-coverage-1795914228692",
+        "trigger": "api",
+        "scheduledTime": 1795914228692,
+        "workflowId": "191ceedd-4fe2-4ed2-9e6a-14fabea37b21",
+        "workflowVersionId": "1947fcd3-48d4-4dd3-b8c4-e490d9affb40",
+        "launchStatus": "queued",
+        "expectedReceiptKey": "weekly/institution-coverage/runs/institution-coverage-1795914228692.json",
+        "inputState": {
+          "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+          "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+          "bytes": 33047
+        },
+        "retrySource": "federal-regulatory-plans",
+        "status": "replay",
+        "acquisitionStatus": "partial",
+        "workflowEnd": "2026-11-29T01:20:30.104Z",
+        "independentRestore": {
+          "chunksVerified": 159,
+          "archiveSha256": "9b1d5c11566663387ad5dbc545186df75b75bf7c60ba55b3740002fbdd6a6d6c",
+          "replay": {
+            "attempts": 70,
+            "complete": true,
+            "planEditions": 37,
+            "relatedInitiatives": 79,
+            "runId": "20261129T010524353336Z-9d454db908b8",
+            "sourceSha256": "9546e21b1bda0da8b3dfa376fb600bf43f12e90eeb19428a1b771cc474eee2dc",
+            "verifiedArchives": 37
+          }
+        },
+        "byLanguage": {
+          "en": {
+            "targets": 36,
+            "verified": 20,
+            "failed": 16
+          },
+          "fr": {
+            "targets": 34,
+            "verified": 17,
+            "failed": 17
+          }
+        },
+        "detailedReceipt": "institution-coverage-replay-gaps.json",
+        "report": {
+          "key": "weekly/institution-coverage/reports/acae194ea286d8d1ac8538932bff28d34a0bdf1ccac576b2b6532bb8111faa6a.json",
+          "sha256": "acae194ea286d8d1ac8538932bff28d34a0bdf1ccac576b2b6532bb8111faa6a",
+          "bytes": 2766142
+        },
+        "state": {
+          "key": "weekly/institution-coverage/manifests/3f72b0b4a1471a010e0d4f8c7f39b8112ca63503e88d4f802667ea60f275e614.json",
+          "sha256": "3f72b0b4a1471a010e0d4f8c7f39b8112ca63503e88d4f802667ea60f275e614",
+          "bytes": 33047
+        }
+      }
+    }
+  },
+  "localAcquisition": {
+    "PAR-06": {
+      "publisherHtmlRetry": "Parliamentary business-status source failed: https://www.ourcommons.ca/documentviewer/en/45-1/house/status-business/page-1: The read operation timed out",
+      "pdfEditionDate": "2026-11-27",
+      "replayVerified": true,
+      "scope": {
+        "complete": true,
+        "scope": "current bilingual session 45-1 Status of House Business PDF",
+        "sourcePages": 312,
+        "en": {
+          "contentsEntries": 18,
+          "billHeadings": 171,
+          "partStartPages": {
+            "I": 5,
+            "II": 45,
+            "III": 87,
+            "IV": 301,
+            "V": 307
+          },
+          "pagesWithText": 309
+        },
+        "fr": {
+          "contentsEntries": 18,
+          "billHeadings": 171,
+          "partStartPages": {
+            "I": 5,
+            "II": 45,
+            "III": 87,
+            "IV": 301,
+            "V": 307
+          },
+          "pagesWithText": 309
+        }
+      },
+      "records": 378,
+      "sources": [
+        {
+          "url": "https://www.ourcommons.ca/Content/House/451/status/statuspaper.PDF",
+          "sha256": "16b2fcef64daf445d963572fc6d85287d5db7a61f6c23c6b88028e5293a8e74a",
+          "bytes": 2424586
+        }
+      ],
+      "manifestSha256": "b7ba0ff882d6cacb4a7a9e5f8582d282a0d3b6191331ec268f91256446dad0b7",
+      "c5ControlPages": {
+        "en": 6,
+        "fr": 6
+      },
+      "initialStagingStart": {
+        "instanceId": "publication-house-business-status-1795911460375",
+        "endedAt": "2026-11-29T00:22:55.274Z",
+        "workflowVersion": "6690797f-dccf-4b24-9ac4-575c9fc46496",
+        "status": "errored",
+        "lastStep": "start the house-business-status acquisition container-1",
+        "error": "house-business-status container returned HTTP 400: {\"reason\":\"Unknown publication collection\",\"status\":\"invalid-request\"}"
+      }
+    },
+    "LAW-02": {
+      "year": 2025,
+      "replayVerified": true,
+      "scope": {
+        "listedChapters": 6,
+        "selectedChapters": 6,
+        "verifiedBilingualActs": 6,
+        "unselectedChapters": [],
+        "numberingGaps": [],
+        "documentGaps": [],
+        "complete": true
+      },
+      "records": 6,
+      "sourceObjects": 28,
+      "indexUrls": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2025.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2025.html"
+      },
+      "manifestSha256": "374ed6b72935d44baaf3d636dfc174aacd65e58c16fc93b71e3d2c72181bdc1e",
+      "alsoVerified2024": {
+        "year": 2024,
+        "observedAt": "2026-11-29T00:23:36.084271Z",
+        "scope": {
+          "listedChapters": 34,
+          "selectedChapters": 34,
+          "verifiedBilingualActs": 34,
+          "unselectedChapters": [],
+          "numberingGaps": [],
+          "documentGaps": [],
+          "complete": true
+        },
+        "sourceObjects": 140,
+        "indexUrls": {
+          "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2024.html",
+          "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2024.html"
+        },
+        "manifestSha256": "868498ce448c563c50feb84082eb50d65023f356c1fafea2fc4d7888adabfdb8",
+        "recoveredInitialGap": {
+          "chapter": 1,
+          "language": "en",
+          "status": "unavailable",
+          "url": "https://laws-lois.justice.gc.ca/eng/annualstatutes/2024_1/",
+          "reason": "[Errno 54] Connection reset by peer"
+        }
+      },
+      "nativeLatestYearControl": {
+        "instanceId": "publication-justice-annual-statutes-1795884360000",
+        "receiptKey": "weekly/publication-justice-annual-statutes/runs/publication-justice-annual-statutes-1795884360000.json",
+        "collection": "justice-annual-statutes",
+        "scheduledTime": 1795884360000,
+        "trigger": "binding",
+        "workflowVersion": "26b8bf8c-bf9c-4903-bf26-accd1a87edda",
+        "workflowCompletedAt": "2026-11-28T16:47:09.092Z",
+        "status": "complete",
+        "latestAttempt": "publication-justice-annual-statutes-1795886520000",
+        "lastGood": {
+          "collection": "justice-annual-statutes",
+          "scheduledTime": 1795886520000,
+          "instanceId": "publication-justice-annual-statutes-1795886520000",
+          "receiptKey": "weekly/publication-justice-annual-statutes/runs/publication-justice-annual-statutes-1795886520000.json",
+          "status": "complete",
+          "state": {
+            "key": "weekly/publication-justice-annual-statutes/manifests/b4a1484599401009fc6a63881c8ff1eb23df157873cc066982254b01f6ccf207.json",
+            "sha256": "b4a1484599401009fc6a63881c8ff1eb23df157873cc066982254b01f6ccf207",
+            "bytes": 369
+          }
+        },
+        "report": {
+          "key": "weekly/publication-justice-annual-statutes/reports/62feefc914f02abbda3744792c65cfaca30c7f80adaa6b55590f8fa0228da044.json",
+          "sha256": "62feefc914f02abbda3744792c65cfaca30c7f80adaa6b55590f8fa0228da044",
+          "bytes": 1102
+        },
+        "inputState": {
+          "key": "weekly/publication-justice-annual-statutes/manifests/2b4911d5b2f3d8a034c1e56bcf23e8380ba633fc6728e88563fbd50ee7d6d1f3.json",
+          "sha256": "2b4911d5b2f3d8a034c1e56bcf23e8380ba633fc6728e88563fbd50ee7d6d1f3",
+          "bytes": 369
+        },
+        "state": {
+          "key": "weekly/publication-justice-annual-statutes/manifests/ae52b026394365100ef427c5ae56049e598caee892a9c82dfbb783977431eedd.json",
+          "sha256": "ae52b026394365100ef427c5ae56049e598caee892a9c82dfbb783977431eedd",
+          "bytes": 369
+        },
+        "chunksVerified": 1,
+        "replay": {
+          "observedAt": "2026-11-28T16:46:56.147072Z",
+          "manifestSha256": "c39eb1e6813021bae8fdd004008696f8732c4bade7bc414c41ff88da4d9ad58d",
+          "records": 25,
+          "sources": 104,
+          "verification": {
+            "collection": "justice-annual-statutes",
+            "manifestSha256": "c39eb1e6813021bae8fdd004008696f8732c4bade7bc414c41ff88da4d9ad58d",
+            "observedAt": "2026-11-28T16:46:56.147072Z",
+            "year": 2026,
+            "coverage": {
+              "listedChapters": 25,
+              "selectedChapters": 25,
+              "verifiedBilingualActs": 25,
+              "unselectedChapters": [],
+              "numberingGaps": [],
+              "documentGaps": [],
+              "complete": true
+            },
+            "sourcesVerified": 104
+          }
+        }
+      },
+      "alsoVerified2022And2023": {
+        "receipt": "annual-statutes-2022-2023-replay.json",
+        "years": {
+          "2023": {
+            "replay": {
+              "observedAt": "2026-11-29T01:10:54.756145Z",
+              "manifestSha256": "abc660905d3fc58ae1d983bd91cdd748aa3041920e36313630b0cf54b94c56f0",
+              "records": 33,
+              "sources": 136,
+              "verification": {
+                "collection": "justice-annual-statutes",
+                "manifestSha256": "abc660905d3fc58ae1d983bd91cdd748aa3041920e36313630b0cf54b94c56f0",
+                "observedAt": "2026-11-29T01:10:54.756145Z",
+                "year": 2023,
+                "coverage": {
+                  "listedChapters": 33,
+                  "selectedChapters": 33,
+                  "verifiedBilingualActs": 33,
+                  "unselectedChapters": [],
+                  "numberingGaps": [],
+                  "documentGaps": [],
+                  "complete": true
+                },
+                "sourcesVerified": 136
+              }
+            },
+            "chunksVerified": 1,
+            "workspaceSha256": "2a0c044f5de6b2de41a5ab3cd23bbd443dd1870aeb9d214215ab11d125b89253"
+          },
+          "2022": {
+            "replay": {
+              "observedAt": "2026-11-29T01:13:32.433580Z",
+              "manifestSha256": "8574d48d9673af288601d182064b15356bc083f94333c40b976a315b64bbe6d1",
+              "records": 21,
+              "sources": 88,
+              "verification": {
+                "collection": "justice-annual-statutes",
+                "manifestSha256": "8574d48d9673af288601d182064b15356bc083f94333c40b976a315b64bbe6d1",
+                "observedAt": "2026-11-29T01:13:32.433580Z",
+                "year": 2022,
+                "coverage": {
+                  "listedChapters": 21,
+                  "selectedChapters": 21,
+                  "verifiedBilingualActs": 21,
+                  "unselectedChapters": [],
+                  "numberingGaps": [],
+                  "documentGaps": [],
+                  "complete": true
+                },
+                "sourcesVerified": 88
+              }
+            },
+            "chunksVerified": 1,
+            "workspaceSha256": "caac9f00dab7a59e13b45544165f7c89b801c8547cef7169367a552331a2e122"
+          }
+        },
+        "retained2022FirstAttempt": {
+          "manifestSha256": "b3a4338b6b14ea9c89e09acb951bf13fa103d590ec9238e279969b18fda18e91",
+          "coverage": {
+            "listedChapters": 21,
+            "selectedChapters": 21,
+            "verifiedBilingualActs": 19,
+            "unselectedChapters": [],
+            "numberingGaps": [],
+            "documentGaps": [
+              {
+                "chapter": 12,
+                "language": "fr",
+                "status": "invalid",
+                "url": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/2022_12/TexteComplet.html",
+                "reason": "Justice Laws full text lacks the indexed chapter identity or legislative content"
+              },
+              {
+                "chapter": 16,
+                "language": "en",
+                "status": "invalid",
+                "url": "https://laws-lois.justice.gc.ca/eng/annualstatutes/2022_16/FullText.html",
+                "reason": "Justice Laws full text lacks the indexed chapter identity or legislative content"
+              }
+            ],
+            "complete": false
+          },
+          "disposition": "The cited originals for French chapter 12 and English chapter 16 lack the inner chapter tag. Publisher heading, title, assent and provision evidence verified both from the retained originals.",
+          "newPublisherRequests": 0
+        }
+      },
+      "historicalSummary": {
+        "manifestRoot": "data/corpus/justice-annual-statutes/backfill/20261129",
+        "historicalYears": {
+          "first": 2001,
+          "last": 2025
+        },
+        "justiceIndexChaptersPerLanguage": 683,
+        "parliamentSupplementalChapters": 4,
+        "unresolvedUnlistedChapterNumbers": 59,
+        "receipt": "annual-statutes-2001-2021-replay.json",
+        "supplementReceipt": "annual-statutes-2015-supply-act-replay.json"
+      }
+    },
+    "REG-05": {
+      "stockCollectorAttempt": [
+        {
+          "consultationId": "tbs-sct_C-011124",
+          "language": "en",
+          "sourceUrl": "https://www.canada.ca/en/government/system/laws/developing-improving-federal-regulations/regulatory-evaluation-results/what-we-heard-report-consultation-on-the-annual-regulatory-modernization-bill.html",
+          "status": "fetch-error",
+          "detail": "The read operation timed out"
+        },
+        {
+          "consultationId": "tbs-sct_C-011124",
+          "language": "fr",
+          "sourceUrl": "https://www.canada.ca/fr/gouvernement/systeme/lois/developpement-amelioration-reglementation-federale/evaluation-reglementation-resultats/ce-que-nous-avons-entendu-consultation-sur-le-projet-de-loi-annuel-sur-la-modernisation-de-la-reglementation.html",
+          "status": "fetch-error",
+          "detail": "The read operation timed out"
+        }
+      ],
+      "consultationId": "tbs-sct_C-011124",
+      "catalogueObservedAt": "2026-11-25T11:15:04.749Z",
+      "catalogueRevision": "f2ce0ab9cb278e6f284866fcd82b54d0be85df773683396697242a28ec25b182",
+      "replayVerified": true,
+      "replayRequests": 0,
+      "accessControl": "Standard curl HTTPS requests acquired both reciprocal publisher HTML editions. Requests carrying the current named collector User-Agent failed with HTTP/1.1 timeouts or HTTP/2 stream errors.",
+      "sourceOriginals": {
+        "en": {
+          "url": "https://www.canada.ca/en/government/system/laws/developing-improving-federal-regulations/regulatory-evaluation-results/what-we-heard-report-consultation-on-the-annual-regulatory-modernization-bill.html",
+          "bytes": 43319,
+          "sha256": "50a979142cc09afff46ded3c08e05ad885988b9e4370ed460c2ce6e04625e0da"
+        },
+        "fr": {
+          "url": "https://www.canada.ca/fr/gouvernement/systeme/lois/developpement-amelioration-reglementation-federale/evaluation-reglementation-resultats/ce-que-nous-avons-entendu-consultation-sur-le-projet-de-loi-annuel-sur-la-modernisation-de-la-reglementation.html",
+          "bytes": 49745,
+          "sha256": "38c88d7829556c6d1404ffbfc0af54a55f95927c5ebf4dcc6013338ae8cc718e"
+        }
+      },
+      "repaired": {
+        "requests": 2,
+        "counts": {
+          "verified": 2
+        },
+        "verifiedOriginals": 2,
+        "acquisitionCoverage": "complete",
+        "gaps": []
+      },
+      "repaired-replay": {
+        "requests": 0,
+        "counts": {
+          "verified-reused": 2
+        },
+        "verifiedOriginals": 2,
+        "acquisitionCoverage": "complete",
+        "gaps": []
+      }
+    },
+    "FIN-14": {
+      "lastGoodUpstreamReceipt": "weekly/publication-canadabuys-tender-notices/runs/publication-canadabuys-tender-notices-1795893638263.json",
+      "typedAcquisitionAndReplay": {
+        "observedAt": "2026-11-29T00:26:37.404663Z",
+        "manifestSha256": "7ed60bd0fbc4be592d264e762e64e5a029a2f623ac9a3638c425be5207de5ba9",
+        "records": 926,
+        "sources": 3,
+        "verification": {
+          "collection": "canadabuys-tender-notices",
+          "manifestSha256": "7ed60bd0fbc4be592d264e762e64e5a029a2f623ac9a3638c425be5207de5ba9",
+          "observedAt": "2026-11-29T00:26:37.404663Z",
+          "coverage": {
+            "complete": true,
+            "scope": "current publisher new and open tender notice CSV snapshots",
+            "newNoticeRows": 1,
+            "openNoticeRows": 925,
+            "totalRows": 926,
+            "sourceBytes": 6186783,
+            "uniqueReferenceAmendmentIdentities": {
+              "new": 1,
+              "open": 925
+            },
+            "noticeUrlsPresent": 430,
+            "timestampPolicy": "publisher date strings preserved; dates may omit timezone",
+            "excluded": "No award, contract, or supplier outcome is inferred from tender notices.",
+            "publisherNoticeTypes": {
+              "new": {
+                "requestForInformation": 0,
+                "advanceContractAwardNotice": 0,
+                "untyped": {
+                  "en": 1,
+                  "fr": 1
+                }
+              },
+              "open": {
+                "requestForInformation": 75,
+                "advanceContractAwardNotice": 17,
+                "untyped": {
+                  "en": 116,
+                  "fr": 116
+                }
+              }
+            }
+          },
+          "sourcesVerified": 3
+        }
+      },
+      "previousSchemaReplayVerified": true
+    },
+    "FIN-03": {
+      "collection": "special-warrants",
+      "officialAcquisitionAt": "2026-11-29T00:43:37.870452+00:00",
+      "replay": {
+        "collection": "special-warrants",
+        "manifestSha256": "1afd7b68f6f1590a16b6b0020fdcc025d62a173089797a21eb63abde03975fda",
+        "coverage": {
+          "complete": true,
+          "warrants": 2,
+          "languages": [
+            "en",
+            "fr"
+          ],
+          "authorityAmount": 73445886149
+        },
+        "sourcesVerified": 6
+      },
+      "records": [
+        {
+          "id": "pc:2025-462",
+          "dateIssued": "2025-04-01",
+          "effectiveFrom": "2025-04-01",
+          "authorityTo": "2025-05-15",
+          "gazettePublishedOn": "2025-04-12",
+          "gazetteVolume": 159,
+          "gazetteIssue": 15,
+          "currency": "CAD",
+          "budgetary": 40261971775,
+          "nonBudgetary": 81237875,
+          "authorityAmount": 40343209650,
+          "notices": {
+            "en": {
+              "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-04-12/html/gh-rg-eng.html#he1",
+              "scheduleRows": 129
+            },
+            "fr": {
+              "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-04-12/html/gh-rg-fra.html#he1",
+              "scheduleRows": 129
+            }
+          },
+          "statementSources": {
+            "en": "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/governor-general-special-warrants/statement-governor-general-special-warrants-2025-26.html",
+            "fr": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/depenses-prevues/mandats-speciaux-gouverneur-general/rapport-mandats-speciaux-gouverneur-general-2025-2026.html"
+          }
+        },
+        {
+          "id": "pc:2025-467",
+          "dateIssued": "2025-05-02",
+          "effectiveFrom": "2025-05-16",
+          "authorityTo": "2025-06-29",
+          "gazettePublishedOn": "2025-05-31",
+          "gazetteVolume": 159,
+          "gazetteIssue": 22,
+          "currency": "CAD",
+          "budgetary": 33099438624,
+          "nonBudgetary": 3237875,
+          "authorityAmount": 33102676499,
+          "notices": {
+            "en": {
+              "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-05-31/html/gh-rg-eng.html#he1",
+              "scheduleRows": 129
+            },
+            "fr": {
+              "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-05-31/html/gh-rg-fra.html#he1",
+              "scheduleRows": 129
+            }
+          },
+          "statementSources": {
+            "en": "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/governor-general-special-warrants/statement-governor-general-special-warrants-2025-26.html",
+            "fr": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/depenses-prevues/mandats-speciaux-gouverneur-general/rapport-mandats-speciaux-gouverneur-general-2025-2026.html"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/governor-general-special-warrants/statement-governor-general-special-warrants-2025-26.html",
+          "sha256": "989fbd4aedfb45f15eda41de5fe0b531c2ad6df380d0d3dd1c356a03ed4b40c2",
+          "bytes": 916804
+        },
+        {
+          "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/depenses-prevues/mandats-speciaux-gouverneur-general/rapport-mandats-speciaux-gouverneur-general-2025-2026.html",
+          "sha256": "e60322722352db458e8cd8e902dc6aedf43538cb4e68a32c7e3f0827f81b80d7",
+          "bytes": 977192
+        },
+        {
+          "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-04-12/html/gh-rg-eng.html",
+          "sha256": "af4591905babcc2864be23e1e4df673838aff4dc406aa45366c136d642ab871a",
+          "bytes": 41794
+        },
+        {
+          "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-04-12/html/gh-rg-fra.html",
+          "sha256": "a7c883b1c135bc97dd0c3563c2eed1efee9b8e990e212d02f9787bd1bcc3d52c",
+          "bytes": 49223
+        },
+        {
+          "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-05-31/html/gh-rg-eng.html",
+          "sha256": "ed3b8f13a0d01e1c6f2c7fc4dac4512efdcd389dc75954ae74d2629ff57d90cf",
+          "bytes": 41806
+        },
+        {
+          "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-05-31/html/gh-rg-fra.html",
+          "sha256": "a43f99cb9b5dc4781990b6670a5a262cef4c861c3e44dbc8882668aaa3a58527",
+          "bytes": 49209
+        }
+      ],
+      "relatedAnnualActCoverage": [
+        {
+          "chapterKey": "2025:3",
+          "billNumber": "C-6",
+          "officialText": {
+            "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/2025_3/FullText.html",
+            "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/2025_3/TexteComplet.html"
+          }
+        },
+        {
+          "chapterKey": "2025:4",
+          "billNumber": "C-7",
+          "officialText": {
+            "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/2025_4/FullText.html",
+            "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/2025_4/TexteComplet.html"
+          }
+        },
+        {
+          "chapterKey": "2025:6",
+          "billNumber": "C-17",
+          "officialText": {
+            "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/2025_6/FullText.html",
+            "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/2025_6/TexteComplet.html"
+          }
+        }
+      ],
+      "historyReceipt": "annual-statutes-2015-supply-act-replay.json",
+      "appropriationRegistryAndVotes": {
+        "receipt": "fin03-appropriation-and-estimates-replay.json",
+        "bilingualActOriginals": 127,
+        "verifiedAssentDates": 127,
+        "voteRelationshipsPerLanguage": 374,
+        "proposedVotesPerLanguage": 108,
+        "registryManifestSha256": "de6b2e2a2601c20b71c5b78c6a38c23b2ae622c3fbb7f5c20d334355816444e8",
+        "voteManifestSha256": "6df648973dfa8eb2ed9f6a8233327fcf6c4f5955e6a484f615057f0da21bbf6d"
+      },
+      "historicalWarrants": {
+        "receipt": "fin03-historical-warrants-replay.json",
+        "manifestSha256": "f2b977fc3692932d9a4125dc587f8f634b21413e812d9a0c3288957216fcc1e1",
+        "sourceCount": 20,
+        "statementPairs": 3,
+        "reconciledFiscalYear": "2011-12",
+        "reconciledWarrants": 2,
+        "reconciledAuthorityCad": 24535522230,
+        "earlierBilingualGazetteAuthorizations": 7,
+        "earlierStatutoryConfirmations": 3
+      }
+    },
+    "DAT-02": {
+      "observedAt": "2026-11-29T00:55:56.196651+00:00",
+      "publisherReleaseDay": "2026-11-27",
+      "sources": [
+        {
+          "url": "https://www150.statcan.gc.ca/t1/wds/rest/getAllCubesListLite",
+          "sha256": "e6c57d680c11e9e47fd7fed36f90f20e6059993644f4dd56354ddb5102f59d9d",
+          "bytes": 5049084
+        },
+        {
+          "url": "https://www150.statcan.gc.ca/t1/wds/rest/getChangedCubeList/2026-11-27",
+          "sha256": "ceb927d86904851be430dd3d82927e5201f23725d54d50056fe5eb1fe6536e55",
+          "bytes": 3191
+        }
+      ],
+      "verifiedReplay": {
+        "collection": "statcan-wds-catalogue",
+        "manifestSha256": "9290f40cfc0844645179306175323a6715328fc29b5ccc3793b347063e37438f",
+        "coverage": {
+          "complete": true,
+          "scope": "WDS table metadata catalogue and one dated change inventory",
+          "catalogueProducts": 8262,
+          "titlesByLanguage": {
+            "en": 8262,
+            "fr": 8262
+          },
+          "archiveCodeCounts": {
+            "1": 3192,
+            "2": 5070
+          },
+          "productsWithCorrections": 747,
+          "changedProducts": 40,
+          "changedProductsAbsentFromCurrentCatalogue": []
+        },
+        "sourcesVerified": 2
+      },
+      "unavailableDay": {
+        "date": "2026-11-28",
+        "httpStatus": 409,
+        "publisherMessage": "The product is not released yet",
+        "verifiedManifestUnchanged": true
+      },
+      "localArchiveFiles": {
+        "StatisticsCanada": "data/corpus/statcan-wds-catalogue/20261129/latest.json"
+      }
+    },
+    "GOV-14": {
+      "receipt": "proactive-expense-replay.json",
+      "scopes": [
+        {
+          "series": "proactive-travel",
+          "expenses": 158013,
+          "nilReturns": 2729
+        },
+        {
+          "series": "proactive-hospitality",
+          "expenses": 68768,
+          "nilReturns": 5199
+        }
+      ],
+      "localArchiveFiles": {
+        "Travel": "data/corpus/proactive-expense-disclosures/20261129/travel/publications.sqlite",
+        "Hospitality": "data/corpus/proactive-expense-disclosures/20261129/hospitality/publications.sqlite"
+      }
+    },
+    "DAT-07": {
+      "receipt": "geospatial-metadata-replay.json",
+      "collections": {
+        "fgp": {
+          "counts": {
+            "packages": 2280,
+            "resources": 16627
+          },
+          "titleLanguage": {
+            "en": 2280,
+            "fr": 2280,
+            "paired": 2280
+          },
+          "resourceLanguage": {
+            "en": 10439,
+            "fr": 9432,
+            "noEnglishOrFrenchDeclared": 864,
+            "paired": 4108
+          }
+        },
+        "geogratis": {
+          "counts": {
+            "packages": 9799,
+            "resources": 27210
+          },
+          "titleLanguage": {
+            "en": 9799,
+            "fr": 9799,
+            "paired": 9799
+          },
+          "resourceLanguage": {
+            "en": 26531,
+            "fr": 26511,
+            "paired": 25832
+          }
+        }
+      },
+      "localArchiveFiles": {
+        "Geospatial": "data/corpus/federal-geospatial-catalogue/20261129/od-do-canada.jsonl.gz"
+      }
+    },
+    "REG-23": {
+      "receipt": "lmia-employer-publications-replay.json",
+      "quarter": "2026Q2",
+      "positiveRowsByLanguage": {
+        "en": 7344,
+        "fr": 7344
+      },
+      "negativeRowsByLanguage": {
+        "en": 2242,
+        "fr": 2242
+      },
+      "employerCompliance": {
+        "receipt": "temporary-worker-employer-compliance-replay.json",
+        "sourceRows": 1564,
+        "latestIsoDecisionDate": "2026-11-20",
+        "dateExceptions": 1
+      },
+      "localArchiveFiles": {
+        "LMIA": "data/corpus/tfwp-lmia-publications/2026Q2/20261129/latest.json"
+      }
+    },
+    "REG-20": {
+      "receipt": "cbsa-d-memoranda-replay.json",
+      "scope": {
+        "complete": true,
+        "byLanguage": {
+          "en": {
+            "active": 360,
+            "cancelled": 38
+          },
+          "fr": {
+            "active": 360,
+            "cancelled": 38
+          }
+        },
+        "pairedIds": 398,
+        "englishOnly": [],
+        "frenchOnly": [],
+        "metadataDifferences": {
+          "status": [],
+          "published": [
+            "D23-1-1"
+          ],
+          "updated": [
+            "D2-6-1",
+            "D23-1-1"
+          ],
+          "cancelledAt": [
+            "D20-1-5"
+          ]
+        }
+      },
+      "localArchiveFiles": {
+        "CBSA": "data/corpus/cbsa-d-memoranda/20261129/latest.json"
+      }
+    },
+    "REG-18": {
+      "receipt": "species-at-risk-listings-replay.json",
+      "scope": {
+        "complete": true,
+        "scope": "All three legislative schedules and the selected bilingual registry decision",
+        "scheduleEntriesPerLanguage": {
+          "1": 670,
+          "2": 13,
+          "3": 55
+        },
+        "scheduleOneClassificationsPerLanguage": {
+          "extirpated": 23,
+          "endangered": 295,
+          "threatened": 143,
+          "special concern": 209
+        },
+        "selectedRegistryDecisionEditions": 2
+      },
+      "localArchiveFiles": {
+        "species-at-risk-listings": "data/corpus/species-at-risk-listings/2026-11-29/latest.json"
+      }
+    },
+    "DAT-05": {
+      "receipt": "federal-hydrometric-data-replay.json",
+      "scope": {
+        "complete": true,
+        "scope": "National bilingual monitoring station inventory and official HYDAT SQLite release",
+        "apiStationsPerLanguage": 8057,
+        "hydatStations": 8057,
+        "sharedStationIds": 8057,
+        "apiStationStatus": {
+          "Discontinued": 5152,
+          "Active": 2896,
+          "Unspecified": 9
+        },
+        "apiUnspecifiedStatusIds": [
+          "05JF901",
+          "05JG901",
+          "05TG004",
+          "07BF901",
+          "07BF910",
+          "08NK023",
+          "10GC004",
+          "10KB901",
+          "10KC901"
+        ],
+        "apiRealTimeStations": 2627,
+        "sharedStationsWithFieldDifferences": 15,
+        "hydatDate": "2026-10-19"
+      },
+      "localArchiveFiles": {
+        "federal-hydrometric-data": "data/corpus/federal-hydrometric-data/2026-11-29/latest.json"
+      }
+    },
+    "GOV-21": {
+      "receipt": "open-government-action-plan-replay.json",
+      "scope": {
+        "complete": true,
+        "scope": "Sixth Open Government Action Plan reporting CSV and both tracker indexes",
+        "commitments": 4,
+        "milestones": 19,
+        "indicatorsPerLanguage": 65,
+        "reportedUpdatesByPeriod": {
+          "2025-12": 65,
+          "2026-06": 48
+        },
+        "latestIndicatorPeriods": {
+          "2025-12": 17,
+          "2026-06": 48
+        },
+        "latestStatuses": {
+          "C": 13,
+          "LP": 13,
+          "NS": 20,
+          "SP": 19
+        },
+        "latestUpdatePeriod": "2026-06"
+      },
+      "localArchiveFiles": {
+        "open-government-action-plan": "data/corpus/open-government-action-plan/2026-11-29/latest.json"
+      }
+    },
+    "DAT-03": {
+      "receipt": "nrc-publication-2026-backfill-replay.json",
+      "scope": "NRC repository metadata dated January 1 through November 28, 2026.",
+      "counts": {
+        "archivedRecords": 9467,
+        "reportedRecords": 9467,
+        "deletionMarkers": 0,
+        "sourceObjectsVerified": 112
+      },
+      "coverageByPublicationLanguage": {
+        "deu": 7,
+        "eng": 8408,
+        "fas": 4,
+        "fra": 594,
+        "ita": 1,
+        "por": 2,
+        "unspecified": 450,
+        "zho": 1
+      }
+    },
+    "DAT-06": {
+      "receipt": "field-crop-outlook-replay.json",
+      "scope": "Bilingual AAFC field crop outlooks listed by the two AAFC and two Government Publications indexes for 2025 and 2026",
+      "pdfDistinctIssueDatesPerLanguage": 18,
+      "htmlTablesPerLanguage": 69
+    },
+    "LAW-08": {
+      "receipt": "canada-treaty-register-replay.json",
+      "scope": {
+        "complete": true,
+        "scope": "Bilingual treaty-register first-page details and two historical index catalogue packages",
+        "registerReportedTreaties": 4438,
+        "registerDetailRecordsPerLanguage": 50,
+        "fullRegisterVerified": false,
+        "historicalIndexYearsListed": 20,
+        "historicalIndexPdfsVerified": 20
+      },
+      "localArchiveFiles": {
+        "canada-treaty-register": "data/corpus/canada-treaty-register/2026-11-29/latest.json"
+      }
+    },
+    "GOV-22": {
+      "receipt": "federal-workforce-statistics-replay.json",
+      "scope": {
+        "complete": true,
+        "scope": "Treasury Board workforce statistics package and legacy population controls",
+        "seriesPerLanguage": 15,
+        "recordsByLanguage": {
+          "en": 56944,
+          "fr": 56944
+        },
+        "latestYear": "2026",
+        "seriesWithDifferentValueMultisets": 3
+      },
+      "localArchiveFiles": {
+        "federal-workforce-statistics": "data/corpus/federal-workforce-statistics/2026-11-29/latest.json"
+      }
+    },
+    "PAR-19": {
+      "receipt": "house-board-publications-replay.json",
+      "scope": {
+        "complete": true,
+        "scope": "Board meeting indexes and linked policy PDFs",
+        "indexedMeetingsPerLanguage": 173,
+        "meetingCountsByParliament": {
+          "41": 73,
+          "42": 31,
+          "43": 21,
+          "44": 36,
+          "45": 12
+        },
+        "indexedMeetingDocumentLinksByLanguage": {
+          "en": {
+            "agenda": 86,
+            "transcript": 81,
+            "minutes": 172
+          },
+          "fr": {
+            "agenda": 86,
+            "transcript": 81,
+            "minutes": 172
+          }
+        },
+        "policyPdfsPerLanguage": 4,
+        "meetingOriginalsByLanguage": {
+          "en": 7,
+          "fr": 0
+        },
+        "latestIndexedMeetingDate": "2026-11-19"
+      },
+      "localArchiveFiles": {
+        "house-board-publications": "data/corpus/house-board-publications/2026-11-29/latest.json"
+      }
+    },
+    "GOV-24": {
+      "receipt": "federal-web-archive-replay.json",
+      "scope": {
+        "complete": true,
+        "scope": "Pinned federal web captures and exact-URL archive lookup controls",
+        "exactUrlLookups": 4,
+        "capturePagesVerified": 6,
+        "originalPdfsRecovered": 1
+      },
+      "localArchiveFiles": {
+        "federal-web-archive": "data/corpus/federal-web-archive/2026-11-29/latest.json"
+      }
+    },
+    "DAT-04": {
+      "receipt": "health-surveillance-exports-replay.json",
+      "scope": {
+        "complete": true,
+        "scope": "Bilingual PHAC weekly national exports and one detailed chronic surveillance series",
+        "weeklyReleaseDate": "2026-11-27",
+        "weeklyLaboratoryRowsPerLanguage": 120,
+        "weeklyClinicalRowsPerLanguage": 72,
+        "weeklyThrough": "2026-11-21",
+        "chronicRecordsPerLanguage": 1008
+      },
+      "localArchiveFiles": {
+        "health-surveillance-exports": "data/corpus/health-surveillance-exports/2026-11-29/latest.json"
+      }
+    },
+    "FIN-19": {
+      "receipt": "cib-investment-disclosures-replay.json",
+      "archive": "data/corpus/cib-investment-disclosures/2026-11-29/latest.json",
+      "scope": {
+        "complete": true,
+        "scope": "CIB 2025–26 annual closes, Q2 2026–27 summary and public project map",
+        "financialClosesByLanguage": {
+          "en": 17,
+          "fr": 17
+        },
+        "pairedFinancialCloses": 17,
+        "projectProfilesByLanguage": {
+          "en": 120,
+          "fr": 120
+        },
+        "pairedProjectProfiles": 120
+      },
+      "replayVerified": true,
+      "manifestSha256": "e0883fda25bf31c63867b3204d938471026a14ab1e86e9181eb15be1d89566e8",
+      "sourceCount": 11,
+      "lastGoodControl": {
+        "changedSource": "https://cib-bic.ca/admin/actions/graphql/api#siteId=2",
+        "observedError": "The official bilingual project directories disagree on project IDs",
+        "priorManifestSha256": "e0883fda25bf31c63867b3204d938471026a14ab1e86e9181eb15be1d89566e8",
+        "preservedAndReplayed": true
+      }
+    },
+    "GOV-25": {
+      "receipt": "federal-public-inquiries-replay.json",
+      "archive": "data/corpus/federal-public-inquiries/2026-11-29/latest.json",
+      "scope": {
+        "complete": true,
+        "scope": "The PCO register and two named inquiry publication indexes",
+        "languages": {
+          "en": {
+            "registerRows": 372,
+            "linkedRegisterRows": 370,
+            "registerLinkOccurrences": 378,
+            "distinctRegisterLinks": 378,
+            "emergencyReportVolumes": 5,
+            "hogueFinalReportVolumes": 7,
+            "hogueProcedureDocuments": 55,
+            "hogueHearingDays": 39,
+            "hogueHearingDetailControls": 1,
+            "hogueHearingSlugDayDisagreements": []
+          },
+          "fr": {
+            "registerRows": 372,
+            "linkedRegisterRows": 370,
+            "registerLinkOccurrences": 378,
+            "distinctRegisterLinks": 378,
+            "emergencyReportVolumes": 5,
+            "hogueFinalReportVolumes": 7,
+            "hogueProcedureDocuments": 55,
+            "hogueHearingDays": 39,
+            "hogueHearingDetailControls": 3,
+            "hogueHearingSlugDayDisagreements": [
+              7,
+              9
+            ]
+          }
+        },
+        "registerSourceReportPairs": 359
+      },
+      "replayVerified": true,
+      "manifestSha256": "62d41f394f6f60e188ef9ab195340dde5f42a5f23fccdd291fdfb1c2f639c68b",
+      "sourceCount": 20,
+      "lastGoodControl": {
+        "changedSource": "https://commissionsurletatdurgence.ca/rapport-final/",
+        "observedError": "Inquiry final report volume links are incomplete: https://commissionsurletatdurgence.ca/rapport-final/",
+        "priorManifestSha256": "62d41f394f6f60e188ef9ab195340dde5f42a5f23fccdd291fdfb1c2f639c68b",
+        "preservedAndReplayed": true
+      }
+    },
+    "FIN-20": {
+      "receipt": "federal-allotments-replay.json",
+      "archive": "data/corpus/federal-allotments/2026-11-29/latest.json",
+      "scope": {
+        "complete": true,
+        "scope": "2025–26 frozen allotments, 2026–27 central allocations and 2026 Treasury Board portfolio",
+        "languages": {
+          "en": {
+            "frozenVoteRows": 76,
+            "centralVoteRows": 125,
+            "yearEndPortfolioAmountRows": 39
+          },
+          "fr": {
+            "frozenVoteRows": 76,
+            "centralVoteRows": 125,
+            "yearEndPortfolioAmountRows": 39
+          }
+        }
+      },
+      "replayVerified": true,
+      "manifestSha256": "429a2b8755648c0781bd972dd75c83cb0e73e4738d422bf87ab82231d7a0f11a",
+      "sourceCount": 10,
+      "lastGoodControl": {
+        "changedSource": "https://www.canada.ca/content/dam/tbs-sct/documents/planned-government-spending/supplementary-estimates/affectations-bloques-budget-supplementaire-depenses-c-2025-2026.csv",
+        "observedError": "Frozen allotment HTML and CSV amounts differ: fr",
+        "preservedAndReplayed": true,
+        "priorManifestSha256": "429a2b8755648c0781bd972dd75c83cb0e73e4738d422bf87ab82231d7a0f11a"
+      }
+    },
+    "GOV-23": {
+      "receipt": "federal-corporations-replay.json",
+      "archive": "data/corpus/federal-corporations/2026-11-29/latest.json",
+      "scope": {
+        "complete": true,
+        "scope": "Four bilingual bulk subsets and three September 2026 corporate transaction categories",
+        "pairedCorporations": 1582665,
+        "bulkScopes": {
+          "activeCbca": {
+            "pairedRows": 646205,
+            "statuses": {
+              "en": {
+                "Active": 646205
+              },
+              "fr": {
+                "Actif": 646205
+              }
+            },
+            "publisherFieldGaps": []
+          },
+          "activeOther": {
+            "pairedRows": 51449,
+            "statuses": {
+              "en": {
+                "Active": 51449
+              },
+              "fr": {
+                "Actif": 51449
+              }
+            },
+            "publisherFieldGaps": []
+          },
+          "inactiveCbca": {
+            "pairedRows": 841941,
+            "statuses": {
+              "en": {
+                "Inactive": 97294,
+                "Dissolved": 744646,
+                "": 1
+              },
+              "fr": {
+                "Inactif": 97294,
+                "Dissoute": 744646,
+                "": 1
+              }
+            },
+            "publisherFieldGaps": [
+              {
+                "corporationNumber": "15083222",
+                "field": "status",
+                "languages": [
+                  "en",
+                  "fr"
+                ]
+              }
+            ]
+          },
+          "inactiveOther": {
+            "pairedRows": 43070,
+            "statuses": {
+              "en": {
+                "Dissolved": 41923,
+                "Inactive": 1147
+              },
+              "fr": {
+                "Dissoute": 41923,
+                "Inactif": 1147
+              }
+            },
+            "publisherFieldGaps": []
+          }
+        },
+        "eventsPerLanguage": {
+          "dissolution": 4353,
+          "nameChange": 345,
+          "certificateNotice": 10
+        }
+      },
+      "replayVerified": true,
+      "manifestSha256": "29cdb35f74d6a90dfb862d827d9e6a767f3448bd0e4a3fdf5b52329d1f406435",
+      "sourceCount": 19,
+      "lastGoodControl": {
+        "changedSource": "https://ised-isde.canada.ca/site/corporations-canada/fr/services-donnees/transactions-mensuelles/certificats-modification-lcsa-changements-nom",
+        "observedError": "Published bilingual corporation event identities differ: nameChange",
+        "preservedAndReplayed": true,
+        "priorManifestSha256": "29cdb35f74d6a90dfb862d827d9e6a767f3448bd0e4a3fdf5b52329d1f406435"
+      }
+    },
+    "REG-22": {
+      "receipt": "insolvency-decisions-replay.json",
+      "archive": "data/corpus/insolvency-decisions/2026-11-29/latest.json",
+      "scope": {
+        "complete": true,
+        "scope": "OSB public decisions index and two file-number verified controls",
+        "languages": {
+          "en": {
+            "decisionIndexRows": 282,
+            "categories": {
+              "professional-conduct": 125,
+              "licence-cancellation-or-suspension": 8,
+              "conservatory-measures": 149
+            },
+            "unparsedPrintedDateRows": [
+              71
+            ],
+            "sortDateDisagreementRows": [
+              1
+            ]
+          },
+          "fr": {
+            "decisionIndexRows": 282,
+            "categories": {
+              "professional-conduct": 124,
+              "licence-cancellation-or-suspension": 8,
+              "conservatory-measures": 150
+            },
+            "unparsedPrintedDateRows": [],
+            "sortDateDisagreementRows": [
+              1
+            ]
+          }
+        },
+        "pairedDecisionOriginals": 2
+      },
+      "replayVerified": true,
+      "manifestSha256": "6261a3ce7f78e619c15a0b1d7a701d5a6b6e3364a394d28c472f7fd0c3ec4010",
+      "sourceCount": 6,
+      "lastGoodControl": {
+        "changedSource": "https://ised-isde.canada.ca/site/bureau-surintendant-faillites/fr/decisions-conduite-professionnelle/jean-lelievre-jean-lelievre-syndic-23-septembre-2026",
+        "observedError": "OSB decision original has a different file identity or date: https://ised-isde.canada.ca/site/bureau-surintendant-faillites/fr/decisions-conduite-professionnelle/jean-lelievre-jean-lelievre-syndic-23-septembre-2026",
+        "preservedAndReplayed": true,
+        "priorManifestSha256": "6261a3ce7f78e619c15a0b1d7a701d5a6b6e3364a394d28c472f7fd0c3ec4010"
+      }
+    },
+    "REG-19": {
+      "receipt": "pmprb-proceedings-replay.json",
+      "archive": "data/corpus/pmprb-proceedings/2026-11-29/latest.json",
+      "scope": {
+        "complete": true,
+        "scope": "PMPRB published indexes and Procysbi notice, merits and order",
+        "languages": {
+          "en": {
+            "decisionIndexHeadings": 32,
+            "ongoingStatusRows": 0,
+            "annual2025ProceedingRows": 0
+          },
+          "fr": {
+            "decisionIndexHeadings": 32,
+            "ongoingStatusRows": 0,
+            "annual2025ProceedingRows": 0
+          }
+        }
+      },
+      "replayVerified": true,
+      "manifestSha256": "86149114c217734afcbb6c5517b9abb5a08aa31b73a1e70738fbf662c7e40af1",
+      "sourceCount": 13,
+      "lastGoodControl": {
+        "changedSource": "https://www.canada.ca/fr/examen-prix-medicaments-brevetes/services/audiences/decisions-et-ordonnances.html",
+        "observedError": "Procysbi case is missing official decision, order or hearing links: fr",
+        "preservedAndReplayed": true,
+        "priorManifestSha256": "86149114c217734afcbb6c5517b9abb5a08aa31b73a1e70738fbf662c7e40af1"
+      }
+    },
+    "DAT-08": {
+      "receipt": "federal-open-data-catalogue-replay.json",
+      "archive": "data/corpus/federal-open-data-catalogue/2026-11-29/latest.json",
+      "scope": {
+        "complete": true,
+        "scope": "Open Data public catalogue identities and all federal package and resource metadata",
+        "livePublicPackageIdentitiesMatched": 48364,
+        "federalPackages": 36316,
+        "federalPublishers": 121,
+        "federalResourceRows": 167207,
+        "recurringFederalPackages": 6989,
+        "federalTitlesByLanguage": {
+          "en": 36316,
+          "fr": 36316
+        },
+        "payloadsVerified": 0
+      },
+      "replayVerified": true,
+      "manifestSha256": "8812eda44882c127a805fb0bee84e6daede721a829c1099654a15354eddcacfb",
+      "sourceCount": 5,
+      "lastGoodControl": {
+        "changedSource": "https://open.canada.ca/data/en/api/3/action/package_list",
+        "observedError": "Daily Open Data snapshot and live CKAN package identities or counts differ",
+        "preservedAndReplayed": true,
+        "priorManifestSha256": "8812eda44882c127a805fb0bee84e6daede721a829c1099654a15354eddcacfb"
+      }
+    },
+    "PAR-10": {
+      "receipt": "sessional-paper-originals-replay.json",
+      "archive": "data/corpus/sessional-paper-originals/2026-11-29/latest.json",
+      "scope": {
+        "complete": true,
+        "scope": "House Journal 172 recovery and selected House and Senate paper originals",
+        "houseCommitteePaperPairs": 9,
+        "senateFiscalPaperPairs": 3,
+        "recoveredHouseJournal172PaperPairs": 3,
+        "historicalWithdrawalOrderPairs": 1
+      },
+      "replayVerified": true,
+      "manifestSha256": "5c5773fe6f8b9a7ba81e106546379f13665dd66a2fc6cd4e2f58366215f8b199",
+      "sourceCount": 64,
+      "lastGoodControl": {
+        "changedSource": "https://budget.canada.ca/2026/report-rapport/pdf/budget-de-2026.pdf",
+        "observedError": "Publisher did not supply a complete PDF: https://budget.canada.ca/2026/report-rapport/pdf/budget-de-2026.pdf",
+        "preservedAndReplayed": true,
+        "priorManifestSha256": "5c5773fe6f8b9a7ba81e106546379f13665dd66a2fc6cd4e2f58366215f8b199"
+      },
+      "libraryOriginals": {
+        "receipt": "ircc-sessional-paper-library-replay.json",
+        "archive": "data/corpus/library-sessional-papers/2026-11-29/latest.json",
+        "scope": {
+          "complete": true,
+          "scope": "Four identified 45-1 IRCC House sessional papers and related Senate citations",
+          "publicOriginals": 4,
+          "originalsByDocumentLanguage": {
+            "en": 4,
+            "fr": 4
+          },
+          "houseTablingsByLanguage": {
+            "en": 4,
+            "fr": 4
+          },
+          "senateTablingsByLanguage": {
+            "en": 4,
+            "fr": 4
+          },
+          "senateOriginalIdentityVerified": false
+        },
+        "sourceCount": 28,
+        "manifestSha256": "44144cbd653c325d498f25601c66a4005167e89123c9be215a830a008d38515b",
+        "replayVerified": true,
+        "lastGoodControl": {
+          "changedInput": "French Library file manifest omitted 8560-451-1411-04",
+          "observedError": "The Library of Parliament representation omits a known sessional paper",
+          "preservedAndReplayed": true,
+          "priorManifestSha256": "44144cbd653c325d498f25601c66a4005167e89123c9be215a830a008d38515b"
+        }
+      }
+    },
+    "FIN-12": {
+      "receipt": "transfer-payment-program-terms-replay.json",
+      "archive": "data/corpus/transfer-payment-program-terms/2026-11-29/latest.json",
+      "scope": {
+        "complete": true,
+        "scope": "NRCan Green Jobs funding and service evidence from the named publisher editions",
+        "planEditionsByLanguage": {
+          "en": 1,
+          "fr": 1
+        },
+        "termsEditionsByLanguage": {
+          "en": 1,
+          "fr": 1
+        },
+        "estimatesEditionsByLanguage": {
+          "en": 1,
+          "fr": 1
+        },
+        "departmentalReportYearsByLanguage": {
+          "en": [
+            "2016-2017",
+            "2017-2018",
+            "2018-2019",
+            "2019-2020",
+            "2020-2021",
+            "2021-2022",
+            "2022-2023",
+            "2023-2024",
+            "2024-2025",
+            "2025-2026"
+          ],
+          "fr": [
+            "2016-2017",
+            "2017-2018",
+            "2018-2019",
+            "2019-2020",
+            "2020-2021",
+            "2021-2022",
+            "2022-2023",
+            "2023-2024",
+            "2024-2025",
+            "2025-2026"
+          ]
+        },
+        "registeredServiceYears": [
+          "2021-2022",
+          "2022-2023",
+          "2023-2024",
+          "2024-2025",
+          "2025-2026"
+        ],
+        "registeredStandardRowsByYear": {
+          "2021-2022": 3,
+          "2022-2023": 3,
+          "2023-2024": 3,
+          "2024-2025": 3,
+          "2025-2026": 1
+        },
+        "missingRegisteredStandardRowsByYear": {
+          "2025-2026": [
+            "STAN00005393",
+            "STAN00005394"
+          ]
+        },
+        "decisionDateApplicabilityVerified": false,
+        "currentCentralPolicyEditionsVerified": false
+      },
+      "replayVerified": true,
+      "manifestSha256": "9dd74896ddc25987e54b534630af580b173e6be149abab22d979a112dcb6d309",
+      "sourceCount": 13,
+      "lastGoodControl": {
+        "substitution": "English report replaced the French source",
+        "observedError": "Missing fr publisher edition for nrcan-std-fr",
+        "preservedAndReplayed": true,
+        "priorManifestSha256": "9dd74896ddc25987e54b534630af580b173e6be149abab22d979a112dcb6d309",
+        "corruptedOriginalRejected": true,
+        "bilingualPerformanceValueMismatchRejected": true
+      }
+    },
+    "LAW-05": {
+      "receipt": "gazette-annual-2023-2025-replay.json",
+      "archive": "data/corpus/gazette-part-two-history/20261129",
+      "regularIssuePairs": 235,
+      "extraIssuePairs": 36,
+      "indexedMetadataRecords": {
+        "en": 3963,
+        "fr": 3967
+      },
+      "verifiedSourceReferences": 571,
+      "replayVerified": true,
+      "validationEvidence": "gazette-annual-2023-2025-replay.json",
+      "annualLinkRepairs": {
+        "receipt": "gazette-annual-link-repairs-2023-2024-replay.json",
+        "restoredAnnualYears": [
+          2023,
+          2024
+        ],
+        "englishRecordsAdded": 3,
+        "englishRecordsCorrected": 1,
+        "metadataRecordsPerLanguageThrough2025": {
+          "en": 3966,
+          "fr": 3967
+        },
+        "workerTestsPassed": 6
+      },
+      "annual2022": {
+        "receipt": "gazette-annual-2022-repaired-replay.json",
+        "regularIssuePairs": 79,
+        "extraPairs": 7,
+        "verifiedSourceReferences": 185,
+        "recordsPerLanguage": {
+          "en": 1425,
+          "fr": 1425
+        },
+        "recoveredRecordsByLanguage": {
+          "en": 3,
+          "fr": 1
+        },
+        "localAuthenticatedServing": true
+      },
+      "annual2020": {
+        "receipt": "gazette-annual-2020-repaired-replay.json",
+        "regularIssuePairs": 78,
+        "extraPairs": 10,
+        "recordsPerLanguage": {
+          "en": 1372,
+          "fr": 1374
+        },
+        "verifiedSourceReferences": 186,
+        "localAuthenticatedServing": true
+      },
+      "annual2021": {
+        "receipt": "gazette-annual-2021-repaired-replay.json",
+        "regularIssuePairs": 78,
+        "extraPairs": 15,
+        "recordsPerLanguage": {
+          "en": 1506,
+          "fr": 1507
+        },
+        "verifiedSourceReferences": 198,
+        "localAuthenticatedServing": true
+      },
+      "annual2019": {
+        "receipt": "gazette-annual-2019-repaired-replay.json",
+        "regularIssuePairs": 78,
+        "extraPairs": 19,
+        "recordsPerLanguage": {
+          "en": 1500,
+          "fr": 1502
+        },
+        "publisherSourceReferences": 204,
+        "localAuthenticatedServing": true
+      },
+      "annual2018": {
+        "receipt": "gazette-annual-2018-repaired-replay.json",
+        "regularIssuePairs": 78,
+        "extraPairs": 7,
+        "recordsPerLanguage": {
+          "en": 1547,
+          "fr": 1548
+        },
+        "publisherSourceReferences": 175,
+        "localAuthenticatedServing": true
+      },
+      "supplements2018Through2025": {
+        "receipt": "gazette-supplement-2025-independent-replay.json",
+        "regularIndexesChecked": 16,
+        "supplementEditionsByLanguage": {
+          "en": 1,
+          "fr": 1
+        },
+        "independentSources": 85,
+        "authenticatedLocalServing": true
+      },
+      "annual2017": {
+        "receipt": "gazette-annual-2017-repaired-replay.json",
+        "regularIssuePairs": 78,
+        "extraPairs": 14,
+        "recordsPerLanguage": {
+          "en": 1630,
+          "fr": 1632
+        },
+        "publisherSourceReferences": 232,
+        "supplementsByLanguage": {
+          "en": 0,
+          "fr": 0
+        },
+        "localAuthenticatedServing": true
+      },
+      "january2024Erratum": {
+        "receipt": "gazette-erratum-2024-01-03-independent-replay.json",
+        "registrationNumber": "SOR/2023-240",
+        "correctionEventsByLanguage": {
+          "en": 0,
+          "fr": 1
+        },
+        "englishPublisherNotice": true,
+        "localAuthenticatedServing": true,
+        "archivedSourceReferences": 82
+      },
+      "annual2016": {
+        "receipt": "gazette-annual-2016-repaired-replay.json",
+        "regularIssuePairs": 79,
+        "extraPairs": 4,
+        "recordsPerLanguage": {
+          "en": 1525,
+          "fr": 1530
+        },
+        "publisherSourceReferences": 170,
+        "localAuthenticatedServing": true,
+        "issueLevelPartISupplementPairsToVerify": 10
+      },
+      "annual2015": {
+        "receipt": "gazette-annual-2015-repaired-replay.json",
+        "regularIssuePairs": 78,
+        "extraPairs": 19,
+        "recordsPerLanguage": {
+          "en": 1408,
+          "fr": 1406
+        },
+        "publisherSourceReferences": 207,
+        "localAuthenticatedServing": true,
+        "issueLevelPartISupplementPairsToVerify": 8
+      }
+    },
+    "REG-06": {
+      "receipt": "data/corpus/federal-regulatory-plans-transport/2026-11-29/dist/receipt.json",
+      "status": "complete",
+      "runId": "20261129T062802387613Z-36f4cfefc4da",
+      "lastComplete": "data/corpus/federal-regulatory-plans-transport/2026-11-29/dist/latest-complete.json",
+      "generation": "data/corpus/federal-regulatory-plans-transport/2026-11-29/dist/generations/20261129T062802387613Z-36f4cfefc4da.json",
+      "generationSha256": "9025c1437deb409d13a579a62c05db15be32de30405fcb49010a60cc587b7818",
+      "archive": "data/corpus/federal-regulatory-plans-transport/2026-11-29",
+      "summary": {
+        "archiveBytes": 2311207,
+        "discoveryLinks": 117,
+        "failedTargets": 0,
+        "forwardPlanCandidates": 70,
+        "namedInitiatives": 95,
+        "relatedOrUnattributedTargets": 0,
+        "verifiedPlanEditions": 70
+      },
+      "planEditionsByLanguage": {
+        "fr": 34,
+        "en": 36
+      },
+      "namedInitiativesByLanguage": {
+        "fr": 50,
+        "en": 45
+      },
+      "exactEarlierFailedTargetsRecovered": {
+        "en": 16,
+        "fr": 17
+      },
+      "replayVerified": true,
+      "publishedCandidate": {
+        "applicationVersion": 21,
+        "containerImage": "registry.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/civicsignal-stage-institution-coverage@sha256:42d63f6e86d675edf327806ca4ceefe6b7718687416496b1fd764f787e471482",
+        "previousImageSha256": "6e01991d0d201c7faf4c1165ec0871746f3af6dcb62fc904cc22d127308f6eda",
+        "workerVersionId": "3a69f669-bfed-44c1-8124-484e97ea7ccb",
+        "calendar": "0 16 * * SAT",
+        "workflowInstance": "institution-coverage-1795934230300",
+        "workflowVersionId": "48c6ac13-3e8e-4316-a0c3-57fc7caf1336",
+        "inputWorkspace": {
+          "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+          "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+          "bytes": 33047
+        },
+        "workflowTrigger": "api",
+        "result": "verified scoped producer acquisition and independent R2 restore",
+        "workflow": {
+          "status": "complete",
+          "start": "2026-11-29T06:37:15.133Z",
+          "end": "2026-11-29T06:44:05.830Z",
+          "trigger": {
+            "source": "api"
+          },
+          "versionId": "48c6ac13-3e8e-4316-a0c3-57fc7caf1336"
+        },
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795934230300.json",
+        "receiptSha256": "4464da1d6928405aba4b30156e1c5aef10e947ee58d6480ba08538724630c6df",
+        "report": {
+          "key": "weekly/institution-coverage/reports/f774c9f36b274a4fefd67bdcbe5728c1bde03eb0da2f9b01f22b66503f5dff15.json",
+          "sha256": "f774c9f36b274a4fefd67bdcbe5728c1bde03eb0da2f9b01f22b66503f5dff15",
+          "bytes": 2766821
+        },
+        "state": {
+          "key": "weekly/institution-coverage/manifests/80dbf97455b22cb4198988412ac1032c4459694054fbc4eac39b1ad61869712c.json",
+          "sha256": "80dbf97455b22cb4198988412ac1032c4459694054fbc4eac39b1ad61869712c",
+          "bytes": 33047
+        },
+        "producerAttempts": [
+          {
+            "source": "federal-regulatory-plans",
+            "exitCodes": [
+              0,
+              0
+            ],
+            "ok": true,
+            "elapsedSeconds": 25.419
+          }
+        ],
+        "chunks": {
+          "verified": 159,
+          "compressedBytes": 2660676235,
+          "aggregateSha256": "86df275b2547ab0679860ef5714b130ecdf23bc0cc536be6c6433b29ddd1f7fb"
+        },
+        "verification": "data/corpus/federal-regulatory-plans-transport/2026-11-29/hosted/verification.json",
+        "restoredRoot": "data/corpus/federal-regulatory-plans-transport/2026-11-29/hosted/restored-plans",
+        "independentReplay": {
+          "attempts": 70,
+          "complete": true,
+          "planEditions": 70,
+          "relatedInitiatives": 95,
+          "runId": "20261129T063830274351Z-e61de7a42777",
+          "sourceSha256": "9546e21b1bda0da8b3dfa376fb600bf43f12e90eeb19428a1b771cc474eee2dc",
+          "verifiedArchives": 70
+        },
+        "planEditionsByLanguage": {
+          "fr": 34,
+          "en": 36
+        },
+        "initiativesByLanguage": {
+          "fr": 50,
+          "en": 45
+        },
+        "exactEarlierFailuresRecovered": 33
+      },
+      "stockReviewLocalReplay": {
+        "evidence": "regulatory-stock-review-source-replay.json",
+        "counts": {
+          "additionalLanguageSwitchUrls": 4,
+          "archivesIndependentlyVerified": 64,
+          "attempts": 64,
+          "byResult": {
+            "other-landing-page": 1,
+            "related-section": 2,
+            "stock-review-page": 61
+          },
+          "distinctStockReviewPagesByLanguage": {
+            "en": 32,
+            "fr": 26
+          },
+          "distinctStockReviewPagesWithSupportedCycleByLanguage": {
+            "en": 24,
+            "fr": 20
+          },
+          "distinctStockReviewUrlsByLanguage": {
+            "en": 33,
+            "fr": 27
+          },
+          "initialDistinctTargetUrls": 60,
+          "issuerLandingLinkRows": 21,
+          "uniqueArchiveObjects": 61,
+          "verifiedForwardPlansRead": 70
+        },
+        "restoreNetworkRequests": 0
+      }
+    },
+    "GOV-09": {
+      "evidence": "departmental-issuer-transport-recovery.json",
+      "runId": "2f63b5b5fb2bc49cfe113ff8f81ab912",
+      "issuerLandingPagesFetched": 396,
+      "issuerLandingPagesFailed": 38,
+      "recoveredIssuerTimeouts": 176,
+      "yearLabelledLinks": 3250,
+      "courtResultsEditions": {
+        "en": 2,
+        "fr": 2
+      },
+      "historicalCraPdfReplayed": true,
+      "fiscalHeadingEvidence": "departmental-fiscal-heading-replay.json",
+      "fiscalHeadingDocumentReplay": {
+        "departmental-plans/en": 12,
+        "departmental-plans/fr": 12,
+        "departmental-results/en": 12,
+        "departmental-results/fr": 12
+      },
+      "catalogueAlternativeReplay": {
+        "evidence": "departmental-catalogue-2026-27-plan-replay.json",
+        "verifiedByLanguage": {
+          "en": 3,
+          "fr": 3
+        },
+        "issuers": [
+          "CTA",
+          "CRTC",
+          "NRC"
+        ],
+        "catalogueLinkGaps": [
+          "TSB",
+          "NRCan"
+        ]
+      },
+      "scopedReplay": {
+        "instanceId": "institution-coverage-1795936643545",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795936643545.json",
+        "archiveChunks": 159,
+        "scope": "issuer coverage and candidate report citations",
+        "issuerRowsFetched": 396,
+        "newCandidateCitations": 48,
+        "evidence": "departmental-issuer-transport-recovery.json"
+      }
+    },
+    "GOV-10": {
+      "evidence": "gov10-guidance-and-policy-recovery.json",
+      "irccReplayed": 5972,
+      "irccByLanguage": {
+        "en": 2986,
+        "fr": 2986
+      },
+      "policyReplayed": 537,
+      "policyByLanguage": {
+        "fr": 268,
+        "en": 269
+      },
+      "policyRetained": 1,
+      "historicalIrccCopies": 2,
+      "latestDirectIrccRetry": {
+        "reportSha256": "164a6f537c51f4b6d3222b44e481c7e319c32fec2aaa86c5843731e361d557d6",
+        "byLanguage": {
+          "en": {
+            "verified": 2986
+          },
+          "fr": {
+            "verified": 2986
+          }
+        },
+        "availableEditions": 5972,
+        "verifiedHistoricalArchiveEditions": 2,
+        "parentDegradedReportSha256": "48347b4eb4348c3d058471b4258fd8bd3f25d1e0337b8843bf9cdfb1f9800f2a",
+        "failedOnlyRetry": "complete and independently replayed",
+        "targetedFrenchEditionsRecovered": 1491
+      }
+    },
+    "PAR-05": {
+      "collector": "scripts/senate-progress-history.py",
+      "hasIndependentRestore": true,
+      "sourcesVerified": 60,
+      "sessionsListed": 20,
+      "eachLanguage": {
+        "editionsArchived": 19,
+        "billRows": 1756
+      },
+      "evidence": "senate-progress-history-replay.json",
+      "currentCollectorRepair": "103 bill IDs per language and prior schema replay verified locally",
+      "followUp": "First standing receipt, historical stage reconciliation and reviewed serving remain open."
+    },
+    "FIN-15": {
+      "collector": "scripts/canadabuys-procurement-links.py",
+      "independentSourceRestores": 16,
+      "tenderNoticeAndAmendmentIdentities": 33801,
+      "bilingualAwardRows": 5106,
+      "bilingualHistoryRows": 2905,
+      "latestEvidence": "canadabuys-procurement-links-replay.json",
+      "consolidatedArchive": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "consolidatedHistoryRows": 24632
+    },
+    "FIN-09": {
+      "evidence": "nserc-cci-competition-coverage-replay.json",
+      "bilingualRosterPairs": 6,
+      "entriesPerLanguage": 108,
+      "currentGuidePairs": 5,
+      "currentPolicyPairs": 3,
+      "sourcesVerified": 30
+    },
+    "FIN-11": {
+      "evidence": "nserc-cci-competition-coverage-replay.json",
+      "publicAwardIdsPerLanguage": 410,
+      "awardAmountCad": "54637304",
+      "awardFiscalYears": 11,
+      "sourcesVerified": 94,
+      "agencyAwardEvidence": "agency-award-source-replay.json",
+      "cihr": {
+        "complete": true,
+        "scope": "current-format CIHR fiscal investment workbooks",
+        "fiscalWorkbooks": 27,
+        "fullFiscalYears": 26,
+        "latestFiscalYear": "202627",
+        "latestQuarterThrough": 2,
+        "investmentRows": 231816,
+        "distinctFundingReferences": 88716,
+        "languages": [
+          "en",
+          "fr"
+        ],
+        "descriptionLanguage": "as submitted by researcher",
+        "sourcesVerified": 29,
+        "manifestSha256": "ddb1346ca20d8599c174f7e9d0d52cb4e6aa2472e6ecd8dd54ac73b8505fe4db"
+      },
+      "sshrc": {
+        "complete": true,
+        "scope": "regular Connection Grants editions linked in the publisher indexes",
+        "editionsByLanguage": {
+          "en": 34,
+          "fr": 34
+        },
+        "recipientRowsByLanguage": {
+          "en": 3117,
+          "fr": 3117
+        },
+        "sourcesVerified": 59,
+        "manifestSha256": "73fd17d1ed2705ea1945a9d63b827946ea0331c4ed487140cef387df4836f275"
+      }
+    },
+    "REG-08": {
+      "evidence": "gazette-regulatory-lifecycle-2023-2025-replay.json",
+      "editionYears": [
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "regularIssuePairs": 79,
+      "separatelyNumberedExtraPairs": 9,
+      "separateSupplements": 1,
+      "uniqueSORRegistrationsPerLanguage": 886,
+      "uniqueSIRegistrationsPerLanguage": 252,
+      "proposalStatuses": {
+        "no-supported-prepublication-reference": 759,
+        "unresolved-part-one-reference": 63,
+        "verified-bilingual-proposal": 60,
+        "exemption-discussed": 4
+      },
+      "correctionEditionsByLanguage": {
+        "en": 13,
+        "fr": 14
+      },
+      "uniqueOriginalSourceObjects": 2744,
+      "sourceBytesVerified": 212786100,
+      "volume156AndProposalFollowup": {
+        "receipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+        "regularIssuePairs": 105,
+        "separatelyNumberedExtraPairs": 14,
+        "supplements": 1,
+        "SORRegistrationsPerLanguage": 1186,
+        "SIRegistrationsPerLanguage": 297,
+        "verifiedProposalLinks": 123,
+        "explicitUnresolvedProposalLinks": 43,
+        "currentYearSeparateEvidence": "gazette-regulatory-lifecycle-2026-part-two-replay.json",
+        "proposalLinkGains": 43,
+        "firstVerifiedVolume": 156
+      }
+    },
+    "PAR-02": {
+      "receipt": "senate-44-1-journals-and-roll-calls-replay.json",
+      "scope": "Senate 44-1",
+      "journalIssuesPerLanguage": 250,
+      "indexedVotesPerLanguage": 130,
+      "namedRollCallsPerLanguage": 131,
+      "journalOnlyId": "j236-1",
+      "house44-1": {
+        "receipt": "house-44-1-journals-and-divisions-replay.json",
+        "editionsPerLanguage": 408,
+        "divisionsPerLanguage": 928,
+        "houseJournalSourceCount": 817,
+        "divisionSourceCount": 4,
+        "localAuthenticatedServing": true,
+        "materializedJournalPassagesByLanguage": {
+          "en": 22586,
+          "fr": 22602
+        }
+      },
+      "billDecisionLinks44-1": {
+        "receipt": "parliament-44-1-bill-decision-links-replay.json",
+        "houseDivisionsPerLanguage": 461,
+        "senateVotesPerLanguage": 111,
+        "billsWithDecisionsInBothChambers": 46
+      },
+      "proceduralVotes44-1": {
+        "receipt": "parliament-44-1-procedural-votes-replay.json",
+        "houseMotionsPerLanguage": 22,
+        "senateMotionsPerLanguage": 1,
+        "houseNamedPositionsPerLanguage": 7088,
+        "remainingHouseRosterPairs": 906
+      },
+      "houseNamedRollCalls44-1": {
+        "receipt": "house-44-1-full-roll-calls-replay.json",
+        "editionsPerLanguage": 928,
+        "memberPositionsPerLanguage": 296291,
+        "sourceObjects": 1856,
+        "localServingCollections": 7
+      },
+      "parliament43-2": {
+        "receipt": "parliament-43-2-journals-and-roll-calls-replay.json",
+        "houseJournalsPerLanguage": 131,
+        "senateJournalsPerLanguage": 56,
+        "houseRollCallsPerLanguage": 185,
+        "senateRollCallsPerLanguage": 36,
+        "sessionsInLocalAcceptance": [
+          "43-2",
+          "44-1"
+        ],
+        "distinctCrossChamberBills": 8
+      },
+      "parliament43-1": {
+        "receipt": "parliament-43-1-journals-and-roll-calls-replay.json",
+        "houseJournalsPerLanguage": 60,
+        "houseDivisionsPerLanguage": 26,
+        "housePositionsPerLanguage": 6252,
+        "senateJournalsPerLanguage": 29,
+        "senateVotesPerLanguage": 5,
+        "senatePositionsPerLanguage": 297,
+        "billCataloguePerLanguage": 86,
+        "houseStructuralBillDivisionsPerLanguage": 4,
+        "senateStructuralBillDivisionsPerLanguage": 0,
+        "localAuthenticatedServing": true,
+        "unchangedReplay": true,
+        "failedRefreshPreservedLastGood": true
+      },
+      "earlierSessionInventories": {
+        "receipt": "parliament-earlier-publication-inventories.json",
+        "sessions": 16,
+        "exactHTTP200": 130,
+        "houseHTML404": 14,
+        "bilingualHouseVoteCatalogues": 9,
+        "bilingualSenateJournalIndexes": 15,
+        "bilingualSenateVoteCatalogues": 1,
+        "independentlyReplayedVoteArchives": 10
+      },
+      "parliament42-1": {
+        "receipt": "parliament-42-1-journals-and-roll-calls-replay.json",
+        "houseJournalsPerLanguage": 460,
+        "houseRollCallsPerLanguage": 1379,
+        "senateJournalsPerLanguage": 308,
+        "senateRollCallsPerLanguage": 197,
+        "billCataloguePerLanguage": 441,
+        "localAuthenticatedServing": true,
+        "houseJournalRestoredRollCalls": 8,
+        "houseTallyConflicts": [
+          509,
+          824,
+          871,
+          983,
+          1007
+        ]
+      },
+      "senate41-2": {
+        "receipt": "senate-41-2-journals-and-derived-roll-calls-replay.json",
+        "journalsPerLanguage": 162,
+        "journalDerivedRollCallsPerLanguage": 87,
+        "namedPositionsPerLanguage": 6065,
+        "bilingualPdfRecoveries": 2,
+        "authenticatedLocalServing": true
+      },
+      "house41-2": {
+        "receipt": "house-41-2-journals-and-roll-calls-replay.json",
+        "journalsPerLanguage": 240,
+        "namedRollCallsPerLanguage": 467,
+        "positionsPerLanguage": 123356,
+        "tallyConflicts": [
+          2,
+          325
+        ],
+        "localAuthenticatedServing": true
+      }
+    },
+    "GOV-12": {
+      "receipt": "gov12-briefing-package-originals-replay.json",
+      "portalPackageDeclarations": 1298,
+      "portalResourceDeclarations": 5257,
+      "scopedPortalPackages": 131,
+      "scopedPortalResources": 260,
+      "portalResourcesVerifiedByDeclaredLanguage": {
+        "en": 129,
+        "fr": 129
+      },
+      "remainingScopedResourceFailures": 2,
+      "portalPackagesOutsideOriginalsScope": 1167,
+      "portalResourcesOutsideOriginalsScope": 4997,
+      "issuerIndexListingsVerifiedByLanguage": {
+        "en": 123,
+        "fr": 122
+      },
+      "distinctVerifiedResourceBodyHashes": 318,
+      "htmlBodiesWithExplicitRedactionMarkers": 40,
+      "knownRelativePortalResourceDeclarations": 406,
+      "noPublishedLocatorDeclarations": 12,
+      "issuerManifestSha256": "d4a9f20fd38b2cacb2ee3758dacebeec0f3efaf88e6eb3f5b101eb5d9683f34f",
+      "relativePdfManifestSha256": "0caa0cfb61163a50e8736fbdb3ef58334e1fa3622cff8b12bdbdbdd082f4841a"
+    },
+    "PAR-03": {
+      "receipt": "legisinfo-20-session-catalogue-replay.json",
+      "verifiedPublisherSessions": 20,
+      "billsByLanguage": {
+        "en": 7161,
+        "fr": 7161
+      },
+      "sourceObjects": 80,
+      "localAuthenticatedServing": true,
+      "historicalBills44-1": {
+        "receipt": "legisinfo-44-1-51-bill-details-replay.json",
+        "selectedBills": 51,
+        "versionsPerLanguage": 161,
+        "stageEvents": 554,
+        "messagesReconciled": 11,
+        "sourceObjects": 526,
+        "remainingSessionBillDetails": 361
+      },
+      "historicalBills43-2": {
+        "receipt": "parliament-43-2-journals-and-roll-calls-replay.json",
+        "selectedBills": 8,
+        "versionsPerLanguage": 29,
+        "stageEvents": 89,
+        "messagesReconciled": 3,
+        "remainingSessionBillDetails": 193
+      },
+      "selectedOriginals42-1And43-1": {
+        "receipt": "legisinfo-42-1-and-43-1-selected-originals-replay.json",
+        "originalBills42-1": 41,
+        "originalBills43-1": 2,
+        "versionPairs": 147,
+        "stageEvents": 484
+      }
+    },
+    "REG-02": {
+      "receipt": "consultation-notices-cfia-profile-repair.json",
+      "catalogueRevision": "44871d76c71dd78e5b2a7a9d2134f1656d54f2aa865e0a41075f4866b137422f",
+      "verifiedNoticeOriginalsByLanguage": {
+        "en": 50,
+        "fr": 50
+      },
+      "localAuthenticatedServing": true,
+      "pendingNativeOccurrence": {
+        "instanceId": "consultation-notices-1796490000000",
+        "expectedAtUtc": "2026-12-05T17:00:00Z"
+      }
+    },
+    "REG-10": {
+      "receipt": "crtc-publication-access-and-docket-control.json",
+      "pairedPublications": 4,
+      "originalsByLanguage": {
+        "en": 0,
+        "fr": 0
+      },
+      "replayVerified": true,
+      "nativeOccurrence": {
+        "instanceId": "publication-crtc-proceedings-1795962600000",
+        "expectedAtUtc": "2026-11-29T14:30:00Z",
+        "reproducibleCheck": "python3 -B scripts/verify-publication-occurrence.py crtc-proceedings 1795962600000"
+      }
+    },
+    "FIN-07": {
+      "receipt": "cihr-researchnet-historical-archive-replay.json",
+      "pairedCatalogueIds": 1836,
+      "archiveBadgesByLanguage": {
+        "en": 1828,
+        "fr": 1828
+      },
+      "alsoCurrent": [
+        "4076",
+        "4393",
+        "4412",
+        "4436",
+        "4438",
+        "4475",
+        "4515",
+        "4530"
+      ],
+      "deadlineKnownByLanguage": {
+        "en": 4,
+        "fr": 4
+      },
+      "independentlyRestoredSources": 16,
+      "lastGoodLocalArchive": "data/corpus/cihr-funding-history/20261129/verified/latest.json",
+      "hostedCurrentManualReceipt": "publication-cihr-funding-opportunities-1795902363311"
+    }
+  },
+  "updatedAt": "2026-11-29T14:50:43.884874+00:00",
+  "cloudflareAcquisitionAndIndependentRestore": {
+    "PAR-06": {
+      "instanceId": "publication-house-business-status-1795912411040",
+      "receiptKey": "weekly/publication-house-business-status/runs/publication-house-business-status-1795912411040.json",
+      "collection": "house-business-status",
+      "scheduledTime": 1795912411040,
+      "trigger": "api",
+      "workflowVersion": "3bdb4471-7457-4d06-aa6e-7e2336f3222b",
+      "workflowCompletedAt": "2026-11-29T00:33:58.308Z",
+      "status": "complete",
+      "latestAttempt": "publication-house-business-status-1795912411040",
+      "lastGood": {
+        "collection": "house-business-status",
+        "scheduledTime": 1795912411040,
+        "instanceId": "publication-house-business-status-1795912411040",
+        "receiptKey": "weekly/publication-house-business-status/runs/publication-house-business-status-1795912411040.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-house-business-status/manifests/649647ef9085570caa797eb1e51ba86fe817857f64519dcf131cf1522a55c990.json",
+          "sha256": "649647ef9085570caa797eb1e51ba86fe817857f64519dcf131cf1522a55c990",
+          "bytes": 367
+        }
+      },
+      "report": {
+        "key": "weekly/publication-house-business-status/reports/c102541bb251b95851dfdb0a1d1fa98e9e142c5f7de27b504a98e7fd3aaee14b.json",
+        "sha256": "c102541bb251b95851dfdb0a1d1fa98e9e142c5f7de27b504a98e7fd3aaee14b",
+        "bytes": 1251
+      },
+      "inputState": {
+        "key": "weekly/publication-house-business-status/manifests/431f0241290d31b7104effcf82915d8a72c2fb589fbb574a35562f4ad790d270.json",
+        "sha256": "431f0241290d31b7104effcf82915d8a72c2fb589fbb574a35562f4ad790d270",
+        "bytes": 359
+      },
+      "state": {
+        "key": "weekly/publication-house-business-status/manifests/649647ef9085570caa797eb1e51ba86fe817857f64519dcf131cf1522a55c990.json",
+        "sha256": "649647ef9085570caa797eb1e51ba86fe817857f64519dcf131cf1522a55c990",
+        "bytes": 367
+      },
+      "chunksVerified": 1,
+      "replay": {
+        "observedAt": "2026-11-29T00:33:39.139906+00:00",
+        "manifestSha256": "46448718fa5b8c0004ec1e4dd7f3886c51e681f662f65a37444bfee79a20f9b8",
+        "records": 378,
+        "sources": 1,
+        "verification": {
+          "collection": "house-business-status",
+          "manifestSha256": "46448718fa5b8c0004ec1e4dd7f3886c51e681f662f65a37444bfee79a20f9b8",
+          "coverage": {
+            "complete": true,
+            "scope": "current bilingual session 45-1 Status of House Business PDF",
+            "sourcePages": 312,
+            "en": {
+              "contentsEntries": 18,
+              "billHeadings": 171,
+              "partStartPages": {
+                "I": 5,
+                "II": 45,
+                "III": 87,
+                "IV": 301,
+                "V": 307
+              },
+              "pagesWithText": 309
+            },
+            "fr": {
+              "contentsEntries": 18,
+              "billHeadings": 171,
+              "partStartPages": {
+                "I": 5,
+                "II": 45,
+                "III": 87,
+                "IV": 301,
+                "V": 307
+              },
+              "pagesWithText": 309
+            }
+          },
+          "sourcesVerified": 1
+        }
+      }
+    },
+    "FIN-14": {
+      "instanceId": "publication-canadabuys-tender-notices-1795912551440",
+      "receiptKey": "weekly/publication-canadabuys-tender-notices/runs/publication-canadabuys-tender-notices-1795912551440.json",
+      "collection": "canadabuys-tender-notices",
+      "scheduledTime": 1795912551440,
+      "trigger": "api",
+      "workflowVersion": "3bdb4471-7457-4d06-aa6e-7e2336f3222b",
+      "workflowCompletedAt": "2026-11-29T00:36:15.760Z",
+      "status": "complete",
+      "latestAttempt": "publication-canadabuys-tender-notices-1795912551440",
+      "lastGood": {
+        "collection": "canadabuys-tender-notices",
+        "scheduledTime": 1795912551440,
+        "instanceId": "publication-canadabuys-tender-notices-1795912551440",
+        "receiptKey": "weekly/publication-canadabuys-tender-notices/runs/publication-canadabuys-tender-notices-1795912551440.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-canadabuys-tender-notices/manifests/704609f0d847379d7e14f5828fd826d22aae23255805beef8f98129a15bfb5cd.json",
+          "sha256": "704609f0d847379d7e14f5828fd826d22aae23255805beef8f98129a15bfb5cd",
+          "bytes": 371
+        }
+      },
+      "report": {
+        "key": "weekly/publication-canadabuys-tender-notices/reports/2cb52f9fd71bb8a5e29782607339b071eb0639aff53189307fc77e42b905b10c.json",
+        "sha256": "2cb52f9fd71bb8a5e29782607339b071eb0639aff53189307fc77e42b905b10c",
+        "bytes": 1571
+      },
+      "inputState": {
+        "key": "weekly/publication-canadabuys-tender-notices/manifests/205a6f4a3d670aba4dee2fae7fe71846529e97f4ce085bdbe9b13b9d83f0b74b.json",
+        "sha256": "205a6f4a3d670aba4dee2fae7fe71846529e97f4ce085bdbe9b13b9d83f0b74b",
+        "bytes": 371
+      },
+      "state": {
+        "key": "weekly/publication-canadabuys-tender-notices/manifests/704609f0d847379d7e14f5828fd826d22aae23255805beef8f98129a15bfb5cd.json",
+        "sha256": "704609f0d847379d7e14f5828fd826d22aae23255805beef8f98129a15bfb5cd",
+        "bytes": 371
+      },
+      "chunksVerified": 1,
+      "replay": {
+        "observedAt": "2026-11-29T00:35:56.791331Z",
+        "manifestSha256": "66292401ac87dee4d708072bc29c5ad0c9dcb8b0fbc6aefb04bab5244db35fe0",
+        "records": 926,
+        "sources": 3,
+        "verification": {
+          "collection": "canadabuys-tender-notices",
+          "manifestSha256": "66292401ac87dee4d708072bc29c5ad0c9dcb8b0fbc6aefb04bab5244db35fe0",
+          "observedAt": "2026-11-29T00:35:56.791331Z",
+          "coverage": {
+            "complete": true,
+            "scope": "current publisher new and open tender notice CSV snapshots",
+            "newNoticeRows": 1,
+            "openNoticeRows": 925,
+            "totalRows": 926,
+            "sourceBytes": 6186783,
+            "uniqueReferenceAmendmentIdentities": {
+              "new": 1,
+              "open": 925
+            },
+            "noticeUrlsPresent": 430,
+            "timestampPolicy": "publisher date strings preserved; dates may omit timezone",
+            "excluded": "No award, contract, or supplier outcome is inferred from tender notices.",
+            "publisherNoticeTypes": {
+              "new": {
+                "requestForInformation": 0,
+                "advanceContractAwardNotice": 0,
+                "untyped": {
+                  "en": 1,
+                  "fr": 1
+                }
+              },
+              "open": {
+                "requestForInformation": 75,
+                "advanceContractAwardNotice": 17,
+                "untyped": {
+                  "en": 116,
+                  "fr": 116
+                }
+              }
+            }
+          },
+          "sourcesVerified": 3
+        }
+      }
+    },
+    "FIN-17": {
+      "instanceId": "publication-federal-tax-expenditures-1795912550138",
+      "receiptKey": "weekly/publication-federal-tax-expenditures/runs/publication-federal-tax-expenditures-1795912550138.json",
+      "collection": "federal-tax-expenditures",
+      "scheduledTime": 1795912550138,
+      "trigger": "api",
+      "workflowVersion": "3bdb4471-7457-4d06-aa6e-7e2336f3222b",
+      "workflowCompletedAt": "2026-11-29T00:36:16.097Z",
+      "status": "complete",
+      "latestAttempt": "publication-federal-tax-expenditures-1795912550138",
+      "lastGood": {
+        "collection": "federal-tax-expenditures",
+        "scheduledTime": 1795912550138,
+        "instanceId": "publication-federal-tax-expenditures-1795912550138",
+        "receiptKey": "weekly/publication-federal-tax-expenditures/runs/publication-federal-tax-expenditures-1795912550138.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-federal-tax-expenditures/manifests/0884c20cadfa642ce4d19a7cfaf77e336567d2a170586df1bc85d77c76f66da7.json",
+          "sha256": "0884c20cadfa642ce4d19a7cfaf77e336567d2a170586df1bc85d77c76f66da7",
+          "bytes": 368
+        }
+      },
+      "report": {
+        "key": "weekly/publication-federal-tax-expenditures/reports/537b33ceb66ca91c2b436d5eacf5316eab2fad8a04841bdf99a13f2f03914d89.json",
+        "sha256": "537b33ceb66ca91c2b436d5eacf5316eab2fad8a04841bdf99a13f2f03914d89",
+        "bytes": 1011
+      },
+      "inputState": {
+        "key": "weekly/publication-federal-tax-expenditures/manifests/aa73d539af3c6ea3e5d1f763f4c9c62f0a2e76d4dd0de69ce7f771d675aba507.json",
+        "sha256": "aa73d539af3c6ea3e5d1f763f4c9c62f0a2e76d4dd0de69ce7f771d675aba507",
+        "bytes": 362
+      },
+      "state": {
+        "key": "weekly/publication-federal-tax-expenditures/manifests/0884c20cadfa642ce4d19a7cfaf77e336567d2a170586df1bc85d77c76f66da7.json",
+        "sha256": "0884c20cadfa642ce4d19a7cfaf77e336567d2a170586df1bc85d77c76f66da7",
+        "bytes": 368
+      },
+      "chunksVerified": 1,
+      "replay": {
+        "observedAt": "2026-11-29T00:35:56.751702+00:00",
+        "manifestSha256": "ae18aba758379b71edcce9bccaaf58a3a4c31b29bfd67cb48146598f985b8f86",
+        "records": 740,
+        "sources": 5,
+        "verification": {
+          "collection": "federal-tax-expenditures",
+          "manifestSha256": "ae18aba758379b71edcce9bccaaf58a3a4c31b29bfd67cb48146598f985b8f86",
+          "coverage": {
+            "complete": true,
+            "reportYear": 2026,
+            "matchedTranslationRecords": null,
+            "rowsByLanguage": {
+              "en": 373,
+              "fr": 367
+            }
+          },
+          "sourcesVerified": 5
+        }
+      }
+    },
+    "PAR-05": {
+      "instanceId": "publication-parliament-business-status-1795939420971",
+      "receiptKey": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1795939420971.json",
+      "status": "complete",
+      "trigger": "api",
+      "restoredChunkCount": 1,
+      "billIdsPerLanguage": 103,
+      "verifiedBillNumber": "S-1001",
+      "evidence": "senate-progress-history-replay.json"
+    }
+  },
+  "localChecks": {
+    "workerdTestsPassed": 8,
+    "suites": [
+      "source-feed-api",
+      "source-feed-workerd",
+      "weekly-archive-refresh"
+    ],
+    "scope": "Existing local change feed and archive publication tests, including additions, corrections, tombstones, paging, unchanged cursor and retained state.",
+    "python": {
+      "passed": 650,
+      "scope": "full Python unittest discovery"
+    },
+    "workerAndApiTests": {
+      "passed": 2574,
+      "failed": 1,
+      "skipped": 223,
+      "failedTest": "test/protected-state-d1-fixture.test.ts > feeds the unchanged fixed builder a prepared-unapproved one-window template",
+      "reason": "protected_owned_preparation_refused",
+      "isolatedRerunFailed": true
+    },
+    "institutionTransport": {
+      "directControls": "institution-coverage-replay-gaps.json",
+      "result": "All four default HTTPS controls returned HTTP 200",
+      "rejectedVariant": "Automatic approval review declined the separate User-Agent comparison because it would send a contact email address without approval."
+    },
+    "corpusInvariants": "passed",
+    "typescript": {
+      "passed": [
+        "worker",
+        "bun",
+        "tooling",
+        "snapshot"
+      ]
+    },
+    "gitDiffCheck": "passed"
+  },
+  "inventoryReconciliation": {
+    "stableFamilies": 113,
+    "states": {
+      "Scheduled pending": 43,
+      "Scheduled": 26,
+      "Local": 40,
+      "Blocked": 4
+    },
+    "standingQueueFamilies": 43,
+    "operatingGapQueueFamilies": 70,
+    "sourcePreflightApplicableFamilies": 0
+  }
+}

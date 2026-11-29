@@ -93,6 +93,14 @@ def _house_section(source, section_id, stop_id):
     return source[start:stop if stop >= 0 else len(source)]
 
 
+class HouseRosterUnavailable(ValueError):
+    """The identified House detail edition has a roster table with no members."""
+
+
+class RosterTallyMismatch(ValueError):
+    """The members shown on both detail pages disagree with the catalogue tally."""
+
+
 def _house_roster(source, language):
     text = source.decode("utf-8-sig", "strict") if isinstance(source, bytes) else source
     if "mip-vote-votedetails-section" not in text:
@@ -136,7 +144,7 @@ def _house_roster(source, language):
             "province": None, "url": urljoin(HOUSE, link["href"]), "paired": is_paired,
         }
     if not roster:
-        raise ValueError("House detail page has no member rows in the MP view")
+        raise HouseRosterUnavailable("House detail page has no member rows in the MP view")
 
     # The publisher repeats the same roster under its province view, which is
     # the official per-vote source for province attribution.
@@ -310,5 +318,5 @@ def reconcile(english, french, expected, kind, number):
                 raise ValueError(f"{kind} {number} member {member_id} has irreconcilable EN/FR province: {a!r} / {b!r}")
     for key, position in zip(tally_fields, ("yea", "nay", "paired" if kind == "house" else "abstention")):
         if expected.get(key) is not None and expected[key] != counts[position]:
-            raise ValueError(f"{kind} {number} {key} tally is {expected[key]} but roster contains {counts[position]}")
+            raise RosterTallyMismatch(f"{kind} {number} {key} tally is {expected[key]} but roster contains {counts[position]}")
     return counts

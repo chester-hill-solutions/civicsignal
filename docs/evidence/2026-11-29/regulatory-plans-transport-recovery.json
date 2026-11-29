@@ -1,0 +1,238 @@
+{
+  "pipelineId": "REG-06",
+  "verifiedAt": "2026-11-29T06:48:35.659892+00:00",
+  "scope": "Forward-plan pages explicitly identified in the current departmental report edition snapshot",
+  "latestLocal": {
+    "status": "complete",
+    "runId": "20261129T062802387613Z-36f4cfefc4da",
+    "receipt": "data/corpus/federal-regulatory-plans-transport/2026-11-29/dist/receipt.json",
+    "lastComplete": "data/corpus/federal-regulatory-plans-transport/2026-11-29/dist/latest-complete.json",
+    "generation": "data/corpus/federal-regulatory-plans-transport/2026-11-29/dist/generations/20261129T062802387613Z-36f4cfefc4da.json",
+    "generationSha256": "9025c1437deb409d13a579a62c05db15be32de30405fcb49010a60cc587b7818",
+    "archive": "data/corpus/federal-regulatory-plans-transport/2026-11-29",
+    "summary": {
+      "archiveBytes": 2311207,
+      "discoveryLinks": 117,
+      "failedTargets": 0,
+      "forwardPlanCandidates": 70,
+      "namedInitiatives": 95,
+      "relatedOrUnattributedTargets": 0,
+      "verifiedPlanEditions": 70
+    },
+    "planEditionsByLanguage": {
+      "fr": 34,
+      "en": 36
+    },
+    "namedInitiativesByLanguage": {
+      "fr": 50,
+      "en": 45
+    },
+    "exactEarlierFailedTargetsRecovered": {
+      "en": 16,
+      "fr": 17
+    }
+  },
+  "transportControls": {
+    "fourPublisherTargets": [
+      "Canada Revenue Agency English",
+      "Canadian Heritage English and French",
+      "Finance Canada English"
+    ],
+    "comparison": "The same exact URLs returned HTTP 200 over HTTP/2 and HTTP/1.1 when curl used its default User-Agent. The collector User-Agent produced HTTP/2 stream errors and HTTP/1.1 timeouts. The existing Accept header alone returned HTTP 200.",
+    "verifiedLocalLinuxContainer": {
+      "page": "https://www.canada.ca/en/canadian-heritage/corporate/transparency/laws-regulations/forward-regulatory-plan.html",
+      "bytes": 21966,
+      "confirmedPlan": true
+    }
+  },
+  "independentLocalReplay": {
+    "independentReplay": {
+      "runId": "20261129T062802387613Z-36f4cfefc4da",
+      "sourceSha256": "b4ee3cddb0d3f84619686721ab435900139529ef42f41293a098c5924af89cc5",
+      "attempts": 70,
+      "verifiedArchives": 70,
+      "planEditions": 70,
+      "relatedInitiatives": 95,
+      "complete": true
+    },
+    "sameInputVersionsStable": true,
+    "lastCompletePreservedThroughRepeatedPartial": true,
+    "lastCompleteSha256": "ccc5b6520564e780572f6e8add3efc7320a265a70eba3ab44c9e2fc704d945c4",
+    "failedUrl": "https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/acts-regulations/forward-regulatory-plan.html",
+    "attempts": [
+      {
+        "status": "partial",
+        "httpStatus": 503,
+        "priorVersions": 5
+      },
+      {
+        "status": "partial",
+        "httpStatus": 503,
+        "priorVersions": 5
+      }
+    ],
+    "restoreNetworkRequests": 0
+  },
+  "freshness": {
+    "editionPlansWithOnlyPastSupportedCycles": [
+      {
+        "issuerLabel": "Comité externe d’examen de la GRC",
+        "language": "fr",
+        "sourceUrl": "https://www.canada.ca/fr/comite-externe-examen-grc/organisation/transparence/plan-prospectif-reglementation.html",
+        "planCycles": [
+          {
+            "cycle": "2014-2016",
+            "evidenceOrigin": "heading",
+            "evidenceText": "Plan prospectif de la réglementation : 2014-2016"
+          }
+        ]
+      }
+    ],
+    "editionsWithoutDatedCycleByLanguage": {
+      "fr": 14,
+      "en": 12
+    },
+    "cutoff": "2026-11-29",
+    "interpretation": "A live page without a supported cycle remains unqualified for plan currency."
+  },
+  "discoveryByType": {
+    "forward-plan-candidate": 72,
+    "related-stock-review": 21,
+    "related-government-wide-directory": 7,
+    "other-regulatory-discovery": 17
+  },
+  "privateStaging": {
+    "applicationVersion": 21,
+    "containerImage": "registry.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/civicsignal-stage-institution-coverage@sha256:42d63f6e86d675edf327806ca4ceefe6b7718687416496b1fd764f787e471482",
+    "previousImageSha256": "6e01991d0d201c7faf4c1165ec0871746f3af6dcb62fc904cc22d127308f6eda",
+    "workerVersionId": "3a69f669-bfed-44c1-8124-484e97ea7ccb",
+    "calendar": "0 16 * * SAT",
+    "workflowInstance": "institution-coverage-1795934230300",
+    "workflowVersionId": "48c6ac13-3e8e-4316-a0c3-57fc7caf1336",
+    "inputWorkspace": {
+      "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+      "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+      "bytes": 33047
+    },
+    "workflowTrigger": "api",
+    "result": "verified scoped producer acquisition and independent R2 restore",
+    "workflow": {
+      "status": "complete",
+      "start": "2026-11-29T06:37:15.133Z",
+      "end": "2026-11-29T06:44:05.830Z",
+      "trigger": {
+        "source": "api"
+      },
+      "versionId": "48c6ac13-3e8e-4316-a0c3-57fc7caf1336"
+    },
+    "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795934230300.json",
+    "receiptSha256": "4464da1d6928405aba4b30156e1c5aef10e947ee58d6480ba08538724630c6df",
+    "report": {
+      "key": "weekly/institution-coverage/reports/f774c9f36b274a4fefd67bdcbe5728c1bde03eb0da2f9b01f22b66503f5dff15.json",
+      "sha256": "f774c9f36b274a4fefd67bdcbe5728c1bde03eb0da2f9b01f22b66503f5dff15",
+      "bytes": 2766821
+    },
+    "state": {
+      "key": "weekly/institution-coverage/manifests/80dbf97455b22cb4198988412ac1032c4459694054fbc4eac39b1ad61869712c.json",
+      "sha256": "80dbf97455b22cb4198988412ac1032c4459694054fbc4eac39b1ad61869712c",
+      "bytes": 33047
+    },
+    "producerAttempts": [
+      {
+        "source": "federal-regulatory-plans",
+        "exitCodes": [
+          0,
+          0
+        ],
+        "ok": true,
+        "elapsedSeconds": 25.419
+      }
+    ],
+    "chunks": {
+      "verified": 159,
+      "compressedBytes": 2660676235,
+      "aggregateSha256": "86df275b2547ab0679860ef5714b130ecdf23bc0cc536be6c6433b29ddd1f7fb"
+    },
+    "verification": "data/corpus/federal-regulatory-plans-transport/2026-11-29/hosted/verification.json",
+    "restoredRoot": "data/corpus/federal-regulatory-plans-transport/2026-11-29/hosted/restored-plans",
+    "independentReplay": {
+      "attempts": 70,
+      "complete": true,
+      "planEditions": 70,
+      "relatedInitiatives": 95,
+      "runId": "20261129T063830274351Z-e61de7a42777",
+      "sourceSha256": "9546e21b1bda0da8b3dfa376fb600bf43f12e90eeb19428a1b771cc474eee2dc",
+      "verifiedArchives": 70
+    },
+    "planEditionsByLanguage": {
+      "fr": 34,
+      "en": 36
+    },
+    "initiativesByLanguage": {
+      "fr": 50,
+      "en": 45
+    },
+    "exactEarlierFailuresRecovered": 33
+  },
+  "standing": {
+    "lastAttempt": {
+      "instanceId": "institution-coverage-1795881638000",
+      "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+      "status": "degraded"
+    },
+    "latestCompleteAtPriorReadback": {
+      "status": 404,
+      "key": "weekly/institution-coverage/latest-complete.json"
+    },
+    "nextNativeOccurrence": {
+      "expectedAtUtc": "2026-12-05T16:00:00Z",
+      "instanceId": "institution-coverage-1796486400000"
+    },
+    "pointersAfterTargetedReplay": {
+      "latest-attempt.json": {
+        "instanceId": "institution-coverage-1795881638000",
+        "status": "degraded"
+      },
+      "state-latest.json": {
+        "instanceId": "institution-coverage-1795881638000",
+        "status": "state"
+      },
+      "latest-complete.json": null
+    }
+  },
+  "validation": {
+    "pythonTestsPassed": 651
+  },
+  "reproduce": "python3 -B scripts/federal-regulatory-plans.py replay 20261129T062802387613Z-36f4cfefc4da --root data/corpus/federal-regulatory-plans-transport/2026-11-29",
+  "remaining": "Verify the December 5 native occurrence, establish the forward plan currency and stock review denominators, and qualify consultation windows and final-instrument links under D-08.",
+  "stockReviewLocalReplay": {
+    "evidence": "regulatory-stock-review-source-replay.json",
+    "counts": {
+      "additionalLanguageSwitchUrls": 4,
+      "archivesIndependentlyVerified": 64,
+      "attempts": 64,
+      "byResult": {
+        "other-landing-page": 1,
+        "related-section": 2,
+        "stock-review-page": 61
+      },
+      "distinctStockReviewPagesByLanguage": {
+        "en": 32,
+        "fr": 26
+      },
+      "distinctStockReviewPagesWithSupportedCycleByLanguage": {
+        "en": 24,
+        "fr": 20
+      },
+      "distinctStockReviewUrlsByLanguage": {
+        "en": 33,
+        "fr": 27
+      },
+      "initialDistinctTargetUrls": 60,
+      "issuerLandingLinkRows": 21,
+      "uniqueArchiveObjects": 61,
+      "verifiedForwardPlansRead": 70
+    },
+    "restoreNetworkRequests": 0
+  }
+}

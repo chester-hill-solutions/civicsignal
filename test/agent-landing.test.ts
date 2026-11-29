@@ -31,7 +31,7 @@ describe('public agent landing page', () => {
     { path: '/auth.md', expected: ['Authorization: Bearer', 'Every MCP request also requires the key',
       'initialization and `tools/list`', 'civicsignal.retrieve', 'unknown, expired, or revoked keys'] },
     { path: '/docs/agents.md', expected: ['Streamable HTTP', 'status `available`', 'Private staging archives',
-      '`cite_provision`', '`statute_changes`', '`statute_lookup`', '`brief_topic`'] },
+      '`cite_provision`', '`statute_changes`', '`statute_lookup`', '`brief_topic`', '/api/pipelines', '/docs/pipelines.md'] },
   ])('serves the advertised guide $path anonymously on both deployments', async ({ path, expected }) => {
     const url = new URL(path, 'https://civicsignal.test');
     for (const response of [await request(path), await apiGuides.fetch(new Request(url))]) {
@@ -129,6 +129,43 @@ describe('public documentation Worker', () => {
   const origin = 'https://civicsignal.test';
   const manifestPath = '/.well-known/civicsignal.json';
 
+  it('publishes the same dated pipeline snapshot in the public API and developer docs', async () => {
+    const api = '/api/pipelines';
+    const docs = '/docs/pipelines.md';
+    const viaGuides = (path: string, method = 'GET') => apiGuides.fetch(new Request(origin + path, { method }));
+    const response = await viaGuides(api);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('application/json');
+    expect(response.headers.get('access-control-allow-origin')).toBe('*');
+    expect(response.headers.get('link')).toContain(`<${docs}>`);
+    const snapshot = await response.json<{
+      total: number; byPriority: Record<string, number>; byStatus: Record<string, number>;
+      pipelines: { id: string; status: string; priority: string }[];
+    }>();
+    expect(snapshot.pipelines.length).toBeGreaterThanOrEqual(113);
+    expect(snapshot.pipelines).toHaveLength(snapshot.total);
+    expect(new Set(snapshot.pipelines.map(({ id }) => id)).size).toBe(snapshot.total);
+    expect(snapshot.pipelines.find(({ id }) => id === 'LAW-05')).toMatchObject({ priority: 'P1' });
+    for (const [status, count] of Object.entries(snapshot.byStatus)) {
+      expect(snapshot.pipelines.filter(row => row.status === status)).toHaveLength(count);
+    }
+    for (const [priority, count] of Object.entries(snapshot.byPriority)) {
+      expect(snapshot.pipelines.filter(row => row.priority === priority)).toHaveLength(count);
+    }
+    expect(await (await request(api)).json()).toEqual(snapshot);
+
+    const guide = await viaGuides(docs);
+    expect(guide.headers.get('content-type')).toContain('text/markdown');
+    const markdown = await guide.text();
+    expect(markdown).toContain(manifestPath);
+    for (const { id } of snapshot.pipelines) expect(markdown).toContain(`| \`${id}\` |`);
+    expect(await (await request(docs)).text()).toBe(markdown);
+    expect(await (await viaGuides(api, 'HEAD')).text()).toBe('');
+    expect((await viaGuides(api, 'OPTIONS')).status).toBe(204);
+    expect((await viaGuides(api, 'POST')).status).toBe(405);
+    expect((await viaGuides(`${api}/other`)).status).toBe(404);
+  });
+
   it.each([manifestPath, '/llms.txt'])('forwards only the canonical public request for %s', async (path) => {
     const fetch = vi.fn(async (_request: Request) => new Response('Test response', {
       status: 429, headers: { ETag: '"test"', 'Retry-After': '60' },
@@ -161,6 +198,7 @@ describe('public documentation Worker', () => {
       const direct = await request(path);
       const routed = await apiGuides.fetch(new Request(origin + path), env);
       expect(await routed.text()).toBe(await direct.text());
+      expect(routed.headers.get('link')).toContain('</api/pipelines>');
       const head = await apiGuides.fetch(new Request(origin + path, { method: 'HEAD' }), env);
       expect(head.status).toBe(200);
       expect(await head.text()).toBe('');

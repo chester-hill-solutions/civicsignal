@@ -59,6 +59,19 @@ def senate_fixture():
 
 
 class SessionalPapersTest(unittest.TestCase):
+    def test_written_question_responses_keep_separate_papers_and_skip_oral_replies(self):
+        en = [(f"Response to Question No. 10.—Sessional Paper No. 1/45-{number}S.", None, []) for number in (235, 236)]
+        fr = [(f"Réponse à la question no 10.—Document parlementaire no 1/45-{number}S.", None, []) for number in (235, 236)]
+        en.append(("Response to the oral question in the Senate.—Sessional Paper No. 1/45-237S.", None, []))
+        rows = [journal("senate", "en", "17", "2025-09-23", en), journal("senate", "fr", "17", "2025-09-23", fr)]
+        with TemporaryDirectory() as directory:
+            source = inventory(Path(directory), "senate", rows)
+            packet = papers.senate_written_question_responses(source, "45-1")
+            self.assertEqual(packet, papers.senate_written_question_responses(source, "45-1"))
+        self.assertEqual([record["sessionalPaperNumber"] for record in packet["records"]], ["1/45-235S", "1/45-236S"])
+        self.assertEqual(packet["coverage"]["responseEditions"], {"en": 2, "fr": 2})
+        self.assertEqual(packet["coverage"]["verifiedJournalSources"], 2)
+
     def test_derives_paper_number_and_bilingual_source_provenance(self):
         house = []
         for language in papers.LANGUAGES:

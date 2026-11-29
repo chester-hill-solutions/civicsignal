@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-28T18:35:25.759137+00:00",
+  "consultation": {
+    "civicSignalCatalogueId": "tbs-sct_C-011124",
+    "association": "matched publisher, title, dates and scope to the official What We Heard report",
+    "beganAt": "2023-03-27",
+    "closedAt": "2023-06-19",
+    "reportUrl": "https://www.canada.ca/en/government/system/laws/developing-improving-federal-regulations/regulatory-evaluation-results/what-we-heard-report-consultation-on-the-annual-regulatory-modernization-bill.html",
+    "reportCounts": {
+      "communications": 94,
+      "substantiveSubmissions": 78,
+      "individualSubmissions": 45,
+      "individualParticipants": 39,
+      "organizationSubmissions": 33,
+      "organizationParticipants": 30
+    }
+  },
+  "publicCatalogue": {
+    "datasetId": "d2adf91c-0a6c-45dc-8129-89260f735dad",
+    "title": "Consultation on the Fourth Annual Regulatory Modernization Bill: Keeping Pace with Change",
+    "publisher": "Treasury Board of Canada Secretariat",
+    "metadataUrl": "https://open.canada.ca/data/api/action/package_show?id=d2adf91c-0a6c-45dc-8129-89260f735dad",
+    "metadataHttpStatus": 200,
+    "metadataBytes": 83897,
+    "metadataSha256": "2d0877e74faf04de4ca16313f12963d65473f17b012ba22584b4566ae8257c1f",
+    "publishedMetadataModified": "2024-11-21T03:39:14.468337",
+    "resourceCount": 68,
+    "formats": {
+      "PDF": 24,
+      "RTF": 44
+    },
+    "declaredLanguages": {
+      "en": 67,
+      "fr": 1
+    },
+    "labelledChannels": {
+      "email": 34,
+      "platform": 34
+    },
+    "numberedIndividualResourceLabels": 39,
+    "namedOrganizationResourceLabels": 29
+  },
+  "sampleDownloads": [
+    {
+      "resourceId": "58d185c6-b5d6-472f-bc2e-15a29bf5ce63",
+      "publisherUrl": "https://open.canada.ca/data/dataset/d2adf91c-0a6c-45dc-8129-89260f735dad/resource/58d185c6-b5d6-472f-bc2e-15a29bf5ce63/download/association-of-equipment-manufacturers-email-submission.pdf",
+      "publishedFormat": "PDF",
+      "publishedLanguages": [
+        "en"
+      ],
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "bytes": 159862,
+      "sha256": "10529bf848791bcaa2d4fcfb5c5affcb64211c121c2e9fed8f2cef815dd6d4c3"
+    },
+    {
+      "resourceId": "32a8bf46-283d-438b-b23b-32a485fbd251",
+      "publisherUrl": "https://open.canada.ca/data/dataset/d2adf91c-0a6c-45dc-8129-89260f735dad/resource/32a8bf46-283d-438b-b23b-32a485fbd251/download/canadian-apparel-federation-email-submission.rtf",
+      "publishedFormat": "RTF",
+      "publishedLanguages": [
+        "en"
+      ],
+      "httpStatus": 200,
+      "contentType": "application/rtf",
+      "bytes": 93362,
+      "sha256": "ea99e9baeb3f026fa1143d40987ffa831598bfb658534de5bb885d93850e8222"
+    },
+    {
+      "resourceId": "38518420-5f62-423e-ab27-ff97e0e87fad",
+      "publisherUrl": "https://open.canada.ca/data/dataset/d2adf91c-0a6c-45dc-8129-89260f735dad/resource/38518420-5f62-423e-ab27-ff97e0e87fad/download/conseil-patronal-de-lenvironnement-du-quebec-cpeq-email-submission.pdf",
+      "publishedFormat": "PDF",
+      "publishedLanguages": [
+        "fr"
+      ],
+      "httpStatus": 200,
+      "contentType": "application/pdf",
+      "bytes": 275268,
+      "sha256": "e0ba07559d098e238e545acdf6bf8b38a35e9310597bdf3e4c97c53e098e963d"
+    }
+  ],
+  "observedTransport": "Public catalogue download URLs redirected to the publisher file host and returned the expected bytes without a publisher account.",
+  "unresolved": [
+    "The relationship between 68 catalogued files and 78 substantive submissions is unexplained.",
+    "The remaining 65 resource contents and unattended Cloudflare fetch remain unverified."
+  ]
+}

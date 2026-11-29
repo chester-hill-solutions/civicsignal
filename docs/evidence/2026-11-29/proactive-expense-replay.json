@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "GOV-14",
+  "collections": {
+    "proactive-travel": {
+      "observedAt": "2026-11-29T01:06:07.010277+00:00",
+      "catalogueModified": "2026-11-29T01:00:55.806120",
+      "sourceCount": 4,
+      "rowsByScope": {
+        "expenses": 158013,
+        "nil-return": 2729
+      },
+      "snapshotSha256": "c5e5b9746677275a9bef4393ed30218024f218827f8e00d99819bb1cbbba1952",
+      "chunkCount": 1,
+      "catalogue": {
+        "url": "https://open.canada.ca/data/api/3/action/package_show?id=009f9a49-c2d9-4d29-a6d4-1a228da335ce",
+        "bytes": 13361,
+        "sha256": "f4518c8b4fab780e463f2b8589b107c4b404d65816bb3201125e4538951a5743"
+      },
+      "schema": {
+        "url": "https://open.canada.ca/data/recombinant-published-schema/travelq.json",
+        "bytes": 22319,
+        "sha256": "0bbc4a2b92b12cb62a1d8b83130141c69504167cc520399e9941aedd34124b3b"
+      },
+      "resources": [
+        {
+          "id": "8282db2a-878f-475c-af10-ad56aa8fa72c",
+          "scope": "expenses",
+          "url": "https://open.canada.ca/data/dataset/009f9a49-c2d9-4d29-a6d4-1a228da335ce/resource/8282db2a-878f-475c-af10-ad56aa8fa72c/download/travelq.csv",
+          "sha256": "aa9ae11ad4fd1ae1946d367a5b64efc11285cf4611106ed17d2d2c45b54c80de",
+          "bytes": 74463968,
+          "rows": 158013,
+          "languages": [
+            "en",
+            "fr"
+          ],
+          "lastModified": "Sat, 28 Nov 2026 07:00:38 GMT",
+          "publisherOrganizations": 141,
+          "distinctReferenceKeys": 158013,
+          "repeatedReferenceRows": 0,
+          "missingReferenceRows": 0,
+          "earliestReportedPeriod": "0206-09-02",
+          "latestReportedPeriod": "2026-10-31",
+          "unparsedPeriodRows": 0,
+          "nonemptyBilingualDescriptionFields": {
+            "purpose_en": 158005,
+            "purpose_fr": 157932
+          }
+        },
+        {
+          "id": "d3f883ce-4133-48da-bc76-c6b063d257a2",
+          "scope": "nil-return",
+          "url": "https://open.canada.ca/data/dataset/009f9a49-c2d9-4d29-a6d4-1a228da335ce/resource/d3f883ce-4133-48da-bc76-c6b063d257a2/download/travelq-nil.csv",
+          "sha256": "7691824197c9370ef1e0f06a05dbf39042dab4eb51aceb0c4a006affc4265478",
+          "bytes": 316563,
+          "rows": 2729,
+          "languages": [
+            "en",
+            "fr"
+          ],
+          "lastModified": "Sat, 28 Nov 2026 07:00:50 GMT",
+          "publisherOrganizations": 115,
+          "distinctReferenceKeys": 2729,
+          "repeatedReferenceRows": 0,
+          "missingReferenceRows": 0,
+          "earliestReportedPeriod": "2014-06",
+          "latestReportedPeriod": "2026-10",
+          "unparsedPeriodRows": 0
+        }
+      ],
+      "failureControl": {
+        "archiveVerificationRejectedCorruptSource": true,
+        "acquiredWorkspaceReverifiedAfterFailure": true
+      }
+    },
+    "proactive-hospitality": {
+      "observedAt": "2026-11-29T01:06:04.109875+00:00",
+      "catalogueModified": "2026-11-28T09:43:18.519747",
+      "sourceCount": 4,
+      "rowsByScope": {
+        "expenses": 68768,
+        "nil-return": 5199
+      },
+      "snapshotSha256": "151b1d2bd691832b1245c07e90cb2ebfd93de5172214978e4a3490ab666ff7eb",
+      "chunkCount": 1,
+      "catalogue": {
+        "url": "https://open.canada.ca/data/api/3/action/package_show?id=b9f51ef4-4605-4ef2-8231-62a2edda1b54",
+        "bytes": 12188,
+        "sha256": "835163682efcf905a09fefd23d10201726588c69f0911b4fb3eceb548c20baf6"
+      },
+      "schema": {
+        "url": "https://open.canada.ca/data/recombinant-published-schema/hospitalityq.json",
+        "bytes": 24387,
+        "sha256": "a409dc71da0111ca20fb973bd4c8c29aeb235e121c4e59b6e141dde8face82a0"
+      },
+      "resources": [
+        {
+          "id": "7b301f1a-2a7a-48bd-9ea9-e0ac4a5313ed",
+          "scope": "expenses",
+          "url": "https://open.canada.ca/data/dataset/b9f51ef4-4605-4ef2-8231-62a2edda1b54/resource/7b301f1a-2a7a-48bd-9ea9-e0ac4a5313ed/download/hospitalityq.csv",
+          "sha256": "b9f718a030d1a6905f6b6a6117cba3b253a884497e78107e9fa55a405769b5a3",
+          "bytes": 28301847,
+          "rows": 68768,
+          "languages": [
+            "en",
+            "fr"
+          ],
+          "lastModified": "Sat, 28 Nov 2026 06:59:00 GMT",
+          "publisherOrganizations": 136,
+          "distinctReferenceKeys": 68768,
+          "repeatedReferenceRows": 0,
+          "missingReferenceRows": 0,
+          "earliestReportedPeriod": "2003-04-01",
+          "latestReportedPeriod": "2026-11-26",
+          "unparsedPeriodRows": 0,
+          "nonemptyBilingualDescriptionFields": {
+            "description_en": 68746,
+            "description_fr": 68723
+          }
+        },
+        {
+          "id": "36a3b6cc-4f45-4081-8dbd-2340ca487041",
+          "scope": "nil-return",
+          "url": "https://open.canada.ca/data/dataset/b9f51ef4-4605-4ef2-8231-62a2edda1b54/resource/36a3b6cc-4f45-4081-8dbd-2340ca487041/download/hospitalityq-nil.csv",
+          "sha256": "9d7a3d74b4249172b44f6fa5040254bc836964fb8a0e7a2c26a1bad800aeb3d4",
+          "bytes": 577014,
+          "rows": 5199,
+          "languages": [
+            "en",
+            "fr"
+          ],
+          "lastModified": "Sat, 28 Nov 2026 06:59:10 GMT",
+          "publisherOrganizations": 123,
+          "distinctReferenceKeys": 5199,
+          "repeatedReferenceRows": 0,
+          "missingReferenceRows": 0,
+          "earliestReportedPeriod": "2003-03",
+          "latestReportedPeriod": "2026-12",
+          "unparsedPeriodRows": 0
+        }
+      ],
+      "failureControl": {
+        "archiveVerificationRejectedCorruptSource": true,
+        "acquiredWorkspaceReverifiedAfterFailure": true
+      }
+    }
+  },
+  "remaining": [
+    "Recurring Cloudflare acquisition and independent R2 restore",
+    "Correction and withdrawal feeds",
+    "Historical publisher editions and other personnel and expense disclosures",
+    "D-08 and authenticated serving"
+  ],
+  "observedAt": "2026-11-29T01:07:03.984279+00:00",
+  "nativeStandingReceipt": null,
+  "authenticatedServingReceipt": null
+}

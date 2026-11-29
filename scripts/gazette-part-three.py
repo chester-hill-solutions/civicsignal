@@ -165,6 +165,14 @@ def extract_cover(pdf):
     return result.stdout.decode("utf-8")
 
 
+def cover_chapters(match, range_word):
+    first = int(match[1])
+    last = int(match[3] or match[1])
+    if not 0 <= last - first < MAX_CHAPTERS or (match[2] and last == first):
+        raise ValueError("The Part III PDF cover has an invalid chapter listing")
+    return set(range(first, last + 1)) if match[2] == range_word else {first, last}
+
+
 def verify_cover(pdf, issue, chapters, *, extract=extract_cover):
     if not 0 < len(pdf) <= MAX_PDF_BYTES or not pdf.startswith(b"%PDF-") or not pdf.rstrip().endswith(b"%%EOF"):
         raise ValueError("The official Part III PDF is empty, truncated, or exceeds its size bound")
@@ -178,15 +186,14 @@ def verify_cover(pdf, issue, chapters, *, extract=extract_cover):
         raise ValueError("The bilingual Part III PDF cover disagrees about the volume or publication date")
     en_year = re.search(r"\bstatutes of canada,\s+(\d{4})\b", text)
     fr_year = re.search(r"\blois du canada\s*\((\d{4})\)", text)
-    en_range = re.search(r"\bchapters?\s+([1-9]\d*)(?:\s+to\s+([1-9]\d*))?\b", text)
-    fr_range = re.search(r"\bchapitres?\s+([1-9]\d*)(?:\s+à\s+([1-9]\d*))?\b", text)
+    en_range = re.search(r"\bchapters?\s+([1-9]\d*)(?:\s+(to|and)\s+([1-9]\d*))?\b", text)
+    fr_range = re.search(r"\bchapitres?\s+([1-9]\d*)(?:\s+(à|et)\s+([1-9]\d*))?\b", text)
     if not (en_year and fr_year and en_range and fr_range):
         raise ValueError("The bilingual Part III PDF cover omits the statute year or chapter range")
-    starts = {int(en_range[1]), int(fr_range[1])}
-    stops = {int(en_range[2] or en_range[1]), int(fr_range[2] or fr_range[1])}
-    first, last = min(starts), max(stops)
-    if (en_year[1] != fr_year[1] or len(starts) != 1 or len(stops) != 1 or not 0 <= last - first < MAX_CHAPTERS
-            or chapters != {(int(en_year[1]), chapter) for chapter in range(first, last + 1)}):
+    en_chapters = cover_chapters(en_range, "to")
+    fr_chapters = cover_chapters(fr_range, "à")
+    if (en_year[1] != fr_year[1] or en_chapters != fr_chapters
+            or chapters != {(int(en_year[1]), chapter) for chapter in en_chapters}):
         raise ValueError("The Part III PDF cover and Justice Laws chapter citations disagree")
 
 

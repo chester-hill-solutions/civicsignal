@@ -19,6 +19,7 @@ from lib.federal_guidance import (DEFAULT_ROOT as GUIDANCE, IRCC_LANDING, _read_
 
 report_editions = import_module("departmental-report-editions")
 text_source = import_module("eccc-passages")
+federal_web_archive = import_module("federal-web-archive")
 pdf_passages = text_source.pdf_passages
 ROOT = Path("data/corpus/ircc-guidance-documents")
 PDU_RECOVERY_DATES = {"2021-07-08", "2021-11-26", "2021-11-10", "2025-10-27"}
@@ -27,6 +28,12 @@ PDU_EN_CORRECT_SLUG = PDU_EN_BAD_SLUG.replace("special-meaures", "special-measur
 PDU_FR_TITLE_CORRECTIONS = {
     ("2021-07-08", "Le serment de citoyenneté a été mis à jourl"):
         "Le serment de citoyenneté a été mis à jour",
+}
+PDU_ARCHIVE_METHOD = "government-web-archive"
+PDU_ARCHIVE_DATE = "2025-04-11"
+PDU_ARCHIVE_TARGETS = {
+    "en": ("updates/application-authorization-permanent-resident-a25-r307-r66.html", "20250422033605"),
+    "fr": ("mises-a-jour/demande-autorisation-resident-permanent-l25-r307-r66.html", "20250422033604"),
 }
 
 
@@ -294,19 +301,32 @@ def _read_verified_inventory(report: dict) -> dict:
     return inventory
 
 
-def _verified_pdu_rows(inventory: dict, language: str) -> list[dict]:
+def _guidance_archive_root(report: dict) -> Path:
+    inventory_dir = Path(report["sourceInventory"]["path"]).resolve().parent
+    return inventory_dir.parent if inventory_dir.name == "inventories" else GUIDANCE
+
+
+def _verified_pdu_rows(inventory: dict, language: str, guidance_root: Path, *, original_root: Path | None = None) -> list[dict]:
     landing_key = f"ircc-{language}"
     source_key = f"ircc-json-pdu-{language}"
     landing = inventory.get("sources", {}).get(landing_key)
     source = inventory.get("sources", {}).get(source_key)
     if not landing or not source:
         raise ValueError(f"PDU recovery requires archived {language} landing and JSON sources")
-    landing_body = _read_source_archive(landing, GUIDANCE)
+    if original_root is not None:
+        original = original_root.absolute()
+        def restored(entry):
+            path = Path(entry["archive"])
+            if not path.is_relative_to(original):
+                raise ValueError("IRCC guidance source is outside the original pinned archive")
+            return {**entry, "archive": str(guidance_root / path.relative_to(original))}
+        landing, source = restored(landing), restored(source)
+    landing_body = _read_source_archive(landing, guidance_root)
     index_url = landing.get("final_url") or landing["url"]
     spec = parse_ircc_json_sources(landing_body, index_url, language)["pdu-table"]
     if source.get("url") != spec["url"]:
         raise ValueError(f"Archived {language} PDU feed is not the one linked by its landing page")
-    data = _read_source_archive(source, GUIDANCE)
+    data = _read_source_archive(source, guidance_root)
     rows, _ = parse_ircc_json(data, source["url"], source["sha256"], index_url,
                               landing["sha256"], language, "pdu", "pdu")
     archived_rows = [row for row in inventory.get("records", [])
@@ -375,12 +395,35 @@ def _check_english_pdu(root: Path, english_row: dict, english_edition: dict) -> 
     return body, title, date
 
 
+def _historical_pdu_target(language: str) -> tuple[str, str, str]:
+    suffix, timestamp = PDU_ARCHIVE_TARGETS[language]
+    original = IRCC_LANDING[language].removesuffix(".html") + "/" + suffix
+    indexed = original.replace("https://www.canada.ca/", "https://www.canada.ca/content/canadasite/", 1)
+    return indexed, original, federal_web_archive.capture_url(timestamp, original)
+
+
+def _historical_pdu_proof(body: bytes, row: dict, source: dict) -> dict:
+    language = row["language"]
+    indexed, original, archive_url = _historical_pdu_target(language)
+    record = _pdu_data_record(source, language)
+    if row["url"] != indexed or row.get("error") != "HTTP 404" or record["dataOrder"] != PDU_ARCHIVE_DATE:
+        raise ValueError("Historical PDU recovery does not match its exact publisher listing and issue date")
+    timestamp = PDU_ARCHIVE_TARGETS[language][1]
+    federal_web_archive.checked_capture(body, timestamp, original, language, record["title"])
+    title, issued = _published_evidence(body, record["title"], record["dataOrder"], language)
+    return {"method": PDU_ARCHIVE_METHOD, "originalIndexUrl": indexed, "originalError": row["error"],
+            "originalUrl": original, "archiveUrl": archive_url, "archiveTimestamp": timestamp,
+            "captureSha256": digest(body), "sourceDataUrl": source["source_data_url"],
+            "publicationDate": issued, "publisherTitle": title}
+
+
 def recover_pdu_fallbacks(root: Path, report: dict, fetch=report_editions.fetch_page,
                           parent_report_sha256: str | None = None) -> dict:
-    """Resolve only four dated publisher-linked French PDU pages and one exact English slug typo."""
+    """Resolve dated publisher-linked PDU pages and exact federal archive captures."""
     inventory = _read_verified_inventory(report)
-    en_rows = _verified_pdu_rows(inventory, "en")
-    fr_rows = _verified_pdu_rows(inventory, "fr")
+    guidance_root = _guidance_archive_root(report)
+    en_rows = _verified_pdu_rows(inventory, "en", guidance_root)
+    fr_rows = _verified_pdu_rows(inventory, "fr", guidance_root)
     by_language = {"en": en_rows, "fr": fr_rows}
     rows = {(row["language"], row["url"]): row for row in report["editions"]}
     changed = False
@@ -392,17 +435,13 @@ def recover_pdu_fallbacks(root: Path, report: dict, fetch=report_editions.fetch_
                 not en_row["source_data_url"].endswith("/pdu-en.json")):
             continue
         edition = _report_source_row(report, en_row)
-        if edition.get("recovery"):
+        if edition.get("recovery") or edition["status"] != "failed" or not edition.get("error"):
             continue
-        if edition["status"] != "failed" or edition.get("error") != "HTTP 404":
-            raise ValueError("The known 2025 English PDU typo is not preserved as the expected 404")
         try:
             body, media, final_url, count = fetch(PDU_EN_CORRECT_SLUG, 32 * 1024**2)
             if count != len(body):
                 raise ValueError("Corrected English PDU length metadata disagrees")
             doc = _archive_verified_html(root, body, media, final_url, record["title"], record["dataOrder"], "en")
-            metadata = PublisherMetadata()
-            metadata.feed(body.decode("utf-8", errors="replace"))
             french_url = _alternate_french_url(body, doc["finalUrl"])
             edition["recovery"] = {"method": "publisher-corrected-slug", "originalIndexUrl": edition["url"],
                                    "originalError": edition["error"], "correctedUrl": PDU_EN_CORRECT_SLUG,
@@ -429,10 +468,9 @@ def recover_pdu_fallbacks(root: Path, report: dict, fetch=report_editions.fetch_
         en_record = _pdu_data_record(en_row, "en")
         en_edition = _report_source_row(report, en_row)
         en_url = en_row["citations"][0]["url"]
-        if en_url == PDU_EN_BAD_SLUG:
-            corrected = en_edition.get("recovery", {})
-            if (corrected.get("method") != "publisher-corrected-slug" or
-                    corrected.get("publicationDate") != fr_record["dataOrder"] or
+        corrected = en_edition.get("recovery", {})
+        if en_url == PDU_EN_BAD_SLUG and corrected.get("method") == "publisher-corrected-slug":
+            if (corrected.get("publicationDate") != fr_record["dataOrder"] or
                     corrected.get("category") is None or
                     _category_key(corrected["category"]) != _category_key(fr_record["category"])):
                 continue
@@ -479,6 +517,26 @@ def recover_pdu_fallbacks(root: Path, report: dict, fetch=report_editions.fetch_
                                               "error": str(error)[:1000]}
             changed = True
 
+    for language, sources in by_language.items():
+        indexed, original, archive_url = _historical_pdu_target(language)
+        edition = rows.get((language, indexed))
+        if not edition or edition.get("recovery") or edition["status"] != "failed" or edition.get("error") != "HTTP 404":
+            continue
+        source = _source_row_for_report_url(sources, indexed, language)
+        try:
+            body, media, final, _ = fetch(archive_url, 2_000_000)
+            if final != archive_url:
+                raise ValueError("Exact federal archive capture redirected")
+            proof = _historical_pdu_proof(body, edition, source)
+            doc = _archive_verified_html(root, body, media, original, proof["publisherTitle"],
+                                         proof["publicationDate"], language)
+            edition.update(status="verified", document={**doc, "archiveUrl": archive_url}, recovery=proof)
+            changed = True
+        except (OSError, ValueError, RuntimeError, report_editions.FetchError) as error:
+            edition["recoveryAttempt"] = {"method": PDU_ARCHIVE_METHOD, "archiveUrl": archive_url,
+                                          "error": str(error)[:1000]}
+            changed = True
+
     report["schemaVersion"] = max(3, int(report.get("schemaVersion", 1)))
     if changed:
         if parent_report_sha256:
@@ -489,6 +547,10 @@ def recover_pdu_fallbacks(root: Path, report: dict, fetch=report_editions.fetch_
         summary["failedEditions"] = sum(row["status"] == "failed" for row in report["editions"])
         summary["availableEditions"] = sum(bool(row.get("document")) for row in report["editions"])
         summary["linkedReferences"] = sum(row["status"] == "linked-reference" for row in report["editions"])
+        archived = sum(row.get("recovery", {}).get("method") == PDU_ARCHIVE_METHOD for row in report["editions"])
+        if archived:
+            report["schemaVersion"] = max(4, report["schemaVersion"])
+            summary["verifiedHistoricalArchiveEditions"] = archived
     return report
 
 
@@ -530,14 +592,19 @@ def load_report(root, reference=None):
     return json.loads(verified_file(root / "reports" / (reference + ".json"), reference))
 
 
-def refresh(root, guidance, workers, fetch=report_editions.fetch_page):
+def refresh(root, guidance, workers, fetch=report_editions.fetch_page, *, retry_failed=False):
     root.mkdir(parents=True, exist_ok=True)
     with (root / "refresh.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         source, candidate = inventory(guidance)
-        previous = {}
-        if (root / "latest.json").exists():
-            previous = {(row["language"], row["url"]): row["document"] for row in load_report(root)["editions"] if row.get("document")}
+        latest = root / "latest.json"
+        parent_sha = json.loads(latest.read_bytes())["reportSha256"] if latest.is_file() else None
+        parent = load_report(root, parent_sha) if parent_sha else None
+        previous = {(row["language"], row["url"]): row for row in parent["editions"]} if parent else {}
+        if retry_failed and (parent is None or source["sha256"] != parent["sourceInventory"]["sha256"]
+                             or candidate.keys() != previous.keys()):
+            raise ValueError("Failed-only retry requires the unchanged pinned guidance inventory and a prior report")
+
         def retrieve(key):
             language, url = key
             if candidate[key]["scope"] == "linked-reference":
@@ -546,20 +613,41 @@ def refresh(root, guidance, workers, fetch=report_editions.fetch_page):
                 return {"status": "verified", "document": get_document(root, url, fetch, language)}
             except (OSError, ValueError, RuntimeError, report_editions.FetchError) as error:
                 result = {"status": "failed", "error": str(error)}
-                if key in previous:
-                    check_edition(root, previous[key])
-                    result["document"] = previous[key]
+                old = previous.get(key, {})
+                if old.get("document"):
+                    check_edition(root, old["document"])
+                    result["document"] = old["document"]
+                    if old.get("recovery"):
+                        result["recovery"] = old["recovery"]
+                        result["attemptError"] = result["error"]
+                        result["error"] = old["error"]
                 return result
         keys = sorted(candidate)
+        attempted = [key for key in keys if not retry_failed or previous[key]["status"] == "failed"]
+        if retry_failed and not attempted:
+            return {"reportSha256": parent_sha, "summary": parent["summary"]}
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            editions = [{**candidate[key], **result} for key, result in zip(keys, pool.map(retrieve, keys), strict=True)]
+            fetched = {key: {**candidate[key], **result} for key, result in zip(attempted, pool.map(retrieve, attempted), strict=True)}
+        editions = [fetched[key] if key in fetched else previous[key] for key in keys]
         failures = sum(row["status"] == "failed" for row in editions)
         summary = {"listedEditions": len(editions), "linkedReferences": sum(row["status"] == "linked-reference" for row in editions),
                    "failedEditions": failures, "verifiedThisRun": sum(row["status"] == "verified" for row in editions),
                    "availableEditions": sum(bool(row.get("document")) for row in editions)}
         report = {"schemaVersion": 2, "completedAt": datetime.now(timezone.utc).isoformat(), "sourceInventory": source,
                   "summary": summary, "editions": editions}
+        historical = sum(row.get("recovery", {}).get("method") == PDU_ARCHIVE_METHOD for row in editions)
+        if historical:
+            report["schemaVersion"] = 4
+            summary["verifiedHistoricalArchiveEditions"] = historical
         report = recover_pdu_fallbacks(root, report, fetch)
+        if retry_failed:
+            attempts = set(attempted)
+            report["retryScope"] = {
+                "previousReportSha256": parent_sha, "attemptedEditions": len(attempts),
+                "reusedPriorOutcomeEditions": len(keys) - len(attempts),
+                "newlyVerifiedEditions": sum(row["status"] == "verified" for row in report["editions"]
+                                             if (row["language"], row["url"]) in attempts),
+            }
         raw = encoded(report)
         identity = digest(raw)
         atomic_write(root / "reports" / (identity + ".json"), raw)
@@ -575,9 +663,20 @@ def _verify_recovery_evidence(root: Path, report: dict, inventory: dict, row: di
         raise ValueError("PDU recovery does not preserve the original failed index URL and error")
     if not row.get("document") or row["document"].get("format") != "html":
         raise ValueError("PDU recovery has no verified HTML original")
+    if proof.get("method") == PDU_ARCHIVE_METHOD:
+        sources = en_rows if row["language"] == "en" else fr_rows
+        source = _source_row_for_report_url(sources, row["url"], row["language"])
+        document = row["document"]
+        body = verified_file(object_path(root, document["sha256"], ".html"), document["sha256"])
+        expected = _historical_pdu_proof(body, row, source)
+        if (proof != expected or document.get("archiveUrl") != expected["archiveUrl"]
+                or document["finalUrl"] != expected["originalUrl"]
+                or document.get("publishedDate") != expected["publicationDate"]):
+            raise ValueError("Historical PDU recovery differs from its archived publisher evidence")
+        return
     if proof.get("method") == "publisher-corrected-slug":
         if (row["language"] != "en" or row["url"] != PDU_EN_BAD_SLUG or
-                proof.get("correctedUrl") != PDU_EN_CORRECT_SLUG or proof.get("originalError") != "HTTP 404"):
+                proof.get("correctedUrl") != PDU_EN_CORRECT_SLUG or not proof.get("originalError")):
             raise ValueError("PDU corrected-slug recovery is outside its exact approved source URL")
         source = _source_row_for_report_url(en_rows, row["url"], "en")
         record = _pdu_data_record(source, "en")
@@ -634,14 +733,21 @@ def _source_row_for_report_url(rows: list[dict], url: str, language: str) -> dic
     return matches[0]
 
 
-def replay(root, report):
+def replay(root, report, *, guidance=None):
     inventory_ref = report["sourceInventory"]
-    source_inventory = json.loads(verified_file(Path(inventory_ref["path"]), inventory_ref["sha256"]))
+    if not re.fullmatch(r"[0-9a-f]{64}", inventory_ref["sha256"]):
+        raise ValueError("Invalid pinned guidance inventory hash")
+    inventory_path = (Path(inventory_ref["path"]) if guidance is None else
+                      guidance / "inventories" / (inventory_ref["sha256"] + ".json"))
+    source_inventory = json.loads(verified_file(inventory_path, inventory_ref["sha256"]))
     listed = listed_editions(source_inventory, current_paths=report.get("schemaVersion", 1) >= 2)
     recovered_rows = [row for row in report["editions"] if row.get("recovery")]
     if recovered_rows:
-        en_rows = _verified_pdu_rows(source_inventory, "en")
-        fr_rows = _verified_pdu_rows(source_inventory, "fr")
+        original_root = _guidance_archive_root(report)
+        guidance_root = guidance or original_root
+        original = original_root if guidance is not None else None
+        en_rows = _verified_pdu_rows(source_inventory, "en", guidance_root, original_root=original)
+        fr_rows = _verified_pdu_rows(source_inventory, "fr", guidance_root, original_root=original)
         parent_sha = report.get("recoveredFromReportSha256")
         parent = load_report(root, parent_sha) if parent_sha else None
         if parent:
@@ -649,6 +755,8 @@ def replay(root, report):
             for row in recovered_rows:
                 previous = parent_editions.get((row["language"], row["url"]))
                 proof = row["recovery"]
+                if previous and previous.get("recovery") == proof and previous.get("document") == row.get("document"):
+                    continue
                 if (not previous or previous.get("status") != "failed" or
                         previous.get("url") != proof.get("originalIndexUrl") or
                         previous.get("error") != proof.get("originalError")):
@@ -668,7 +776,21 @@ def replay(root, report):
             raise ValueError("Verified guidance edition is missing its original")
     if keys != listed.keys():
         raise ValueError("IRCC archive omits listed editions")
+    if scope := report.get("retryScope"):
+        prior = load_report(root, scope["previousReportSha256"])
+        previous = {(row["language"], row["url"]): row for row in prior["editions"]}
+        attempted = {key for key, row in previous.items() if row["status"] == "failed"}
+        if (prior["sourceInventory"]["sha256"] != inventory_ref["sha256"] or previous.keys() != keys
+                or scope["attemptedEditions"] != len(attempted) or scope["reusedPriorOutcomeEditions"] != len(keys - attempted)
+                or scope["newlyVerifiedEditions"] != sum(row["status"] == "verified" for row in report["editions"]
+                    if (row["language"], row["url"]) in attempted)
+                or any(row != previous[row["language"], row["url"]] for row in report["editions"]
+                       if (row["language"], row["url"]) not in attempted)):
+            raise ValueError("IRCC retry scope does not match its retained prior outcomes")
     summary = report["summary"]
+    archived = sum(r.get("recovery", {}).get("method") == PDU_ARCHIVE_METHOD for r in recovered_rows)
+    if summary.get("verifiedHistoricalArchiveEditions", 0) != archived:
+        raise ValueError("IRCC archive count differs for verifiedHistoricalArchiveEditions")
     for key, actual in (("listedEditions", len(keys)), ("verifiedThisRun", sum(r["status"] == "verified" for r in report["editions"])),
                         ("availableEditions", sum(bool(r.get("document")) for r in report["editions"])),
                         ("failedEditions", sum(r["status"] == "failed" for r in report["editions"])),
@@ -685,9 +807,12 @@ def main():
     acquire = sub.add_parser("refresh")
     acquire.add_argument("--guidance", type=Path, default=GUIDANCE)
     acquire.add_argument("--workers", type=int, choices=range(1, 5), default=3)
+    acquire.add_argument("--retry-failed", action="store_true", help="Retry failed editions in the unchanged pinned inventory")
     check = sub.add_parser("replay")
     check.add_argument("--report", help="SHA-256 of the dated report; defaults to latest")
-    recover = sub.add_parser("recover-pdu-french", help="repair only the dated French PDU links with publisher-linked English originals")
+    check.add_argument("--guidance", type=Path, help="Restored guidance archive containing the pinned inventory and originals")
+    recover = sub.add_parser("recover-pdu", aliases=["recover-pdu-french"],
+                             help="repair the dated PDU links in an existing immutable report")
     recover.add_argument("--report", help="SHA-256 of an existing immutable report; defaults to latest")
     lookup = sub.add_parser("lookup")
     lookup.add_argument("--code", required=True, help="Exact manual code, title or other value printed in the source index, e.g. OP 8")
@@ -696,22 +821,26 @@ def main():
     lookup.add_argument("--limit", type=int, choices=range(1, 101), default=5)
     args = parser.parse_args()
     if args.command == "refresh":
-        result = refresh(args.root, args.guidance, args.workers)
+        result = refresh(args.root, args.guidance, args.workers, retry_failed=args.retry_failed)
         print(json.dumps(result))
         return 2 if result["summary"]["failedEditions"] else 0
-    if args.command == "recover-pdu-french":
+    if args.command in {"recover-pdu", "recover-pdu-french"}:
         result = recover_existing_report(args.root, args.report)
         print(json.dumps(result))
         return 0
     report = load_report(args.root, getattr(args, "report", None))
     if args.command == "replay":
-        print(json.dumps(replay(args.root, report)))
+        print(json.dumps(replay(args.root, report, guidance=args.guidance)))
         return 0
     matches = []
     for row in report["editions"]:
         listings = [s for s in row["listings"] if args.code.casefold() in [cell.casefold() for cell in s["cells"]]]
         if row["language"] == args.language and listings:
             passages = check_edition(args.root, row["document"]) if row.get("document") and args.query else []
+            archival_url = (row.get("document") or {}).get("archiveUrl")
+            if archival_url:
+                original_url = row["document"]["finalUrl"]
+                passages = [{**p, "citation_url": archival_url + p["citation_url"][len(original_url):]} for p in passages]
             matches.append({**row, "listings": listings, "matchingPassages":
                             [p for p in passages if args.query.casefold() in p["text"].casefold()][:args.limit]})
     print(json.dumps(matches, ensure_ascii=False))

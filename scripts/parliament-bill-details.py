@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Archive explicit session 45-1 LEGISinfo bills, versions and cited activity."""
+"""Archive explicit LEGISinfo bills, versions and cited activity for a session."""
 
 import argparse
 from datetime import datetime, timezone
 from functools import partial
+import gzip
+import io
 import json
 from pathlib import Path
 import re
@@ -11,14 +13,15 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from lib.html_tree import cls, tree
-from lib.parliament_intake import archive_inventory
+from lib.parliament_intake import archive_inventory, replay_inventory
 
 
 ORIGIN = "https://www.parl.ca"
 SESSION = "45-1"
 LANGUAGES = {"en": ("bill", "bill", "www.ourcommons.ca", "report"),
              "fr": ("projet-de-loi", "projet-loi", "www.noscommunes.ca", "rapport")}
-BILL = re.compile(r"[CS]-[1-9]\d*")
+BILL = re.compile(r"[CS]-[1-9]\d*[A-Z]?")
+SESSION_ID = re.compile(r"[1-9][0-9]*-[1-9][0-9]*")
 MAX_METADATA_BYTES = 4 * 1024**2
 MAX_VERSION_HTML_BYTES = 16 * 1024**2
 MAX_BILLS = 8
@@ -40,7 +43,7 @@ def detail_url(session, bill, language):
 def viewer_identity(path):
     for language, (_, route, _, _) in LANGUAGES.items():
         match = re.fullmatch(rf"/documentviewer/{language}/([1-9][0-9]*-[1-9][0-9]*)/{route}/"
-                             r"([cs]-[1-9][0-9]*)/[a-z][a-z0-9-]+", path, re.I)
+                             r"([cs]-[1-9][0-9]*[a-z]?)/[a-z][a-z0-9-]+", path, re.I)
         if match:
             return language, match[1], match[2].upper()
     return None
@@ -55,21 +58,23 @@ def version_url(url, session, bill, language):
     return ORIGIN + re.sub(r"^/documentviewer/", "/documentviewer/", part.path, flags=re.I)
 
 
-def source_policy(url):
+def source_policy(url, session=SESSION):
+    if not SESSION_ID.fullmatch(session):
+        raise ValueError(f"Invalid parliamentary session: {session}")
     part = urlsplit(url)
     if part.scheme == "https" and part.netloc == "www.parl.ca" and not part.query and not part.fragment:
         viewer = viewer_identity(part.path)
-        if viewer and viewer[1] == SESSION:
+        if viewer and viewer[1] == session:
             return ("text/html",), MAX_VERSION_HTML_BYTES
         for language, (route, _, _, _) in LANGUAGES.items():
-            match = re.fullmatch(rf"/legisinfo/{language}/{route}/{SESSION}/[cs]-[1-9][0-9]*(/json)?", part.path)
+            match = re.fullmatch(rf"/legisinfo/{language}/{route}/{session}/[cs]-[1-9][0-9]*[a-z]?(/json)?", part.path)
             if match:
                 return (("application/json", "text/json") if match[1] else ("text/html",)), MAX_METADATA_BYTES
     raise ValueError(f"Invalid LEGISinfo acquisition URL: {url}")
 
 
-def fetch_url(url):
-    media, limit = source_policy(url)
+def fetch_url(url, *, session=SESSION):
+    media, limit = source_policy(url, session)
     req = Request(url, headers={"Accept": ", ".join(media), "User-Agent": "CivicSignal LEGISinfo bill detail intake/1.0"})
     with build_opener(NoRedirect()).open(req, timeout=30) as response:
         if response.status != 200 or response.headers.get_content_type() not in media:
@@ -288,8 +293,8 @@ def collect_bill(session, bill, fetch):
 
 
 def collect(session, fetch, *, bills):
-    if session != SESSION or not 0 < len(bills) <= MAX_BILLS or any(not BILL.fullmatch(bill) for bill in bills):
-        raise ValueError("Provide one to eight explicit 45-1 House or Senate bill numbers")
+    if not SESSION_ID.fullmatch(session) or not 0 < len(bills) <= MAX_BILLS or any(not BILL.fullmatch(bill) for bill in bills):
+        raise ValueError("Provide a session and one to eight explicit House or Senate bill numbers")
     if len(set(bills)) != len(bills):
         raise ValueError("Duplicate LEGISinfo bill requested")
     return {"schemaVersion": 1, "session": session, "collection": "bill-details",
@@ -297,14 +302,49 @@ def collect(session, fetch, *, bills):
             "records": [collect_bill(session, bill, fetch) for bill in bills]}
 
 
+def collect_compressed(session, read, *, bills):
+    def unpack(url):
+        bound = source_policy(url, session)[1]
+        with gzip.GzipFile(fileobj=io.BytesIO(read(url))) as stream:
+            body = stream.read(bound + 1)
+        if not 0 < len(body) <= bound:
+            raise ValueError(f"Invalid archived LEGISinfo detail response size: {url}")
+        return body
+
+    packet = collect(session, unpack, bills=bills)
+    packet["sourceCompression"] = "gzip"
+    return packet
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session", default=SESSION)
-    parser.add_argument("--bill", required=True, action="append", type=str.upper)
-    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--bill", action="append", type=str.upper)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output", type=Path)
+    mode.add_argument("--verify-archive", type=Path)
+    parser.add_argument("--gzip-sources", action="store_true")
     args = parser.parse_args()
     try:
-        packet = archive_inventory(args.output, args.session, partial(collect, bills=args.bill), fetch_url)
+        if args.verify_archive:
+            manifest = json.loads(args.verify_archive.read_bytes())
+            session = manifest["session"]
+            bills = [row["billNumber"] for row in manifest["records"]]
+            compressed = manifest.get("sourceCompression") == "gzip"
+            collector = collect_compressed if compressed else collect
+            allowance = 64 * 1024 if compressed else 0
+            replay = replay_inventory(args.verify_archive, "bill-details", lambda _, read: collector(session, read, bills=bills),
+                                      lambda url: source_policy(url, session)[1] + allowance)
+            print(json.dumps(replay))
+            return
+        if not args.bill:
+            parser.error("--bill is required with --output")
+        if args.gzip_sources:
+            packet = archive_inventory(args.output, args.session, partial(collect_compressed, bills=args.bill),
+                                       lambda url: gzip.compress(fetch_url(url, session=args.session), compresslevel=5, mtime=0))
+        else:
+            packet = archive_inventory(args.output, args.session, partial(collect, bills=args.bill),
+                                       partial(fetch_url, session=args.session))
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.error(str(error))
     print(f"Wrote {len(packet['records'])} bilingual bill details to {args.output}")

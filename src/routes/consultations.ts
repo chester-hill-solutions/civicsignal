@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { AccessError } from '../access';
 import noticeReplacements from '../corpora/consultation-notice-urls.json';
+import noticeProfileRepairs from '../corpora/consultation-notice-profile-repairs.json';
 import {
   CONSULTATION_SOURCE, ConsultationCoverageSchema, ConsultationFactsSchema, ConsultationLanguageSchema,
   ConsultationLookupResponseSchema, ConsultationRecordSchema, ConsultationRevisionSchema,
@@ -233,6 +234,12 @@ function assertNoticeHash(hash: string | null): void {
 
 function expectedProfileUrls(facts: z.infer<typeof ConsultationFactsSchema>, language: Language): string[] {
   const profile = facts.editions[language].profile;
+  const repairs: Record<string, { start: string; end: string } & Record<Language, { published: string; url: string }>> = noticeProfileRepairs;
+  const repair = repairs[facts.id];
+  if (repair && profile.kind === 'unparsable' && !profile.url && !profile.unwrapped &&
+      profile.published === repair[language].published && facts.dates.start === repair.start && facts.dates.end === repair.end) {
+    return [repair[language].url];
+  }
   const candidates = [profile.url, profile.unwrapped, profile.published].filter((value): value is string => Boolean(value)).flatMap((value) => {
     const decoded = decodeUrl(value);
     return [value, decoded].flatMap((entry) => entry.split(/\s+;\s+/u));

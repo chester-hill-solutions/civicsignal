@@ -1,0 +1,936 @@
+{
+  "pipelineId": "LAW-05",
+  "verifiedAt": "2026-11-29T06:22:58.124769+00:00",
+  "scope": "Canada Gazette Parts I and II listed regular and extra editions for 2023–2025",
+  "verifiedAnnualArchiveYears": {
+    "2023": {
+      "initial": {
+        "receipt": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2023/capture/receipts/2023-through-2023-12-31/2023-through-2023-12-31-2026-11-29T06-14-00-644Z-524330ec-49d4-4fe7-b28d-8fee8c0f91e6.json",
+        "counts": {
+          "discoveredIssues": 78,
+          "verifiedIssues": 78,
+          "unavailableIssues": 0,
+          "discoveredExtras": 4,
+          "verifiedExtras": 4,
+          "unavailableExtras": 0,
+          "unsupportedRegularRows": 0,
+          "unsupportedExtraRows": 0,
+          "archivedSourceBytes": 5137254
+        },
+        "sourceObjects": 170,
+        "historicalPublisherRequests": [],
+        "receiptSha256": "82eb9eb36edc58baca062a92bda6fb2fdc6c8f2d4c8a10704a04e19f7bd29982"
+      },
+      "restore": {
+        "receipt": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2023/restored/receipts/2023-through-2023-12-31/2023-through-2023-12-31-2026-11-29T06-14-01-319Z-7bae6e0c-a797-4657-a866-351293670d0e.json",
+        "counts": {
+          "discoveredIssues": 78,
+          "verifiedIssues": 78,
+          "unavailableIssues": 0,
+          "discoveredExtras": 4,
+          "verifiedExtras": 4,
+          "unavailableExtras": 0,
+          "unsupportedRegularRows": 0,
+          "unsupportedExtraRows": 0,
+          "archivedSourceBytes": 5137254
+        },
+        "sourceObjects": 170,
+        "requests": 171,
+        "publisherRequests": 0,
+        "database": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2023/restore.sqlite",
+        "receiptSha256": "bd611704bdf54737cfe1a01ce09b1a9a48b761ee39aee37e021b933e80fb80f9"
+      },
+      "catchup": {
+        "receipt": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2023/restored/catchups/2023-through-2023-12-31/catchup-2023-through-2023-12-31-2026-11-29T06-14-01-974Z-53a23871-88c4-4cda-b44a-cb8775a66667.json",
+        "counts": {
+          "discoveredIssues": 78,
+          "newlyVerifiedIssues": 0,
+          "archiveVerifiedPairs": 78,
+          "unavailableIssues": 0,
+          "corruptArchivePairs": 0,
+          "unsupportedRegularRows": 0,
+          "discoveredExtras": 4,
+          "newlyVerifiedExtras": 0,
+          "archiveVerifiedExtras": 4,
+          "unavailableExtras": 0,
+          "corruptArchiveExtras": 0,
+          "unsupportedExtraRows": 0,
+          "archivedSourceBytes": 148032
+        },
+        "sourceObjects": 4,
+        "requests": 4,
+        "publisherRequests": 0,
+        "receiptSha256": "b09054d740e754c3120b62cc64e9e78dfa881035b3a74b175c2e4cff73447be7"
+      },
+      "controls": {},
+      "queryTotals": {
+        "regular": [
+          {
+            "part": "I",
+            "language": "en",
+            "editions": 52,
+            "records": 873
+          },
+          {
+            "part": "I",
+            "language": "fr",
+            "editions": 52,
+            "records": 874
+          },
+          {
+            "part": "II",
+            "language": "en",
+            "editions": 26,
+            "records": 367
+          },
+          {
+            "part": "II",
+            "language": "fr",
+            "editions": 26,
+            "records": 368
+          }
+        ],
+        "extras": [
+          {
+            "part": "I",
+            "language": "en",
+            "editions": 2,
+            "records": 2
+          },
+          {
+            "part": "I",
+            "language": "fr",
+            "editions": 2,
+            "records": 2
+          },
+          {
+            "part": "II",
+            "language": "en",
+            "editions": 2,
+            "records": 2
+          },
+          {
+            "part": "II",
+            "language": "fr",
+            "editions": 2,
+            "records": 2
+          }
+        ],
+        "grouped": [],
+        "datedRecord": [
+          {
+            "language": "en",
+            "registration_number": "SOR/2023-275",
+            "registration_date": "2023-12-15"
+          },
+          {
+            "language": "fr",
+            "registration_number": "DORS/2023-275",
+            "registration_date": "2023-12-15"
+          }
+        ],
+        "events": [
+          {
+            "language": "en",
+            "kind": "added",
+            "events": 1244,
+            "highWater": 2489
+          },
+          {
+            "language": "fr",
+            "kind": "added",
+            "events": 1246,
+            "highWater": 2490
+          }
+        ]
+      },
+      "officialAnnualIndexes": [
+        {
+          "part": "I",
+          "language": "en",
+          "url": "https://gazette.gc.ca/rp-pr/p1/2023/index-eng.html",
+          "bytes": 41211,
+          "sha256": "c3ca63e9ebed3c5be3067eb80b13253ead6a0da0547f6e652bd226dc1598f835",
+          "regularRows": 52,
+          "extraRows": 2
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "url": "https://gazette.gc.ca/rp-pr/p1/2023/index-fra.html",
+          "bytes": 38550,
+          "sha256": "feed68ec94a76b7669d446a970c33bb7e46100032008ad012be050a22d51f98a",
+          "regularRows": 52,
+          "extraRows": 2
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "url": "https://gazette.gc.ca/rp-pr/p2/2023/index-eng.html",
+          "bytes": 33178,
+          "sha256": "330ef613705c675634f3d20b64dcbbaddb2d127c3c98a10cefa938c47af30fdf",
+          "regularRows": 26,
+          "extraRows": 2
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "url": "https://gazette.gc.ca/rp-pr/p2/2023/index-fra.html",
+          "bytes": 35093,
+          "sha256": "803b13934fcefb515c59a1ecbe403d56cfdc05ffdfbfee27b1976bcc4bd42c7f",
+          "regularRows": 26,
+          "extraRows": 2
+        }
+      ],
+      "authenticatedLocalServing": {
+        "regularEditionsSampledPerLanguage": 78,
+        "allExtraRecordsCheckedPerLanguage": 4,
+        "passedEndpointTests": 2,
+        "surface": "regular exact lookup plus extra search and exact lookup via authenticated Worker handlers"
+      }
+    },
+    "2024": {
+      "initial": {
+        "receipt": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2024/capture/receipts/2024-through-2024-12-31/2024-through-2024-12-31-2026-11-29T06-09-15-419Z-ad6bd1bb-0f16-4b85-a7bb-08971f82e06c.json",
+        "counts": {
+          "discoveredIssues": 78,
+          "verifiedIssues": 78,
+          "unavailableIssues": 0,
+          "discoveredExtras": 13,
+          "verifiedExtras": 13,
+          "unavailableExtras": 0,
+          "unsupportedRegularRows": 0,
+          "unsupportedExtraRows": 0,
+          "archivedSourceBytes": 4616879
+        },
+        "sourceObjects": 189,
+        "historicalPublisherRequests": [
+          "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-17-x6/html/extra6-eng.html",
+          "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-17-x6/html/extra6-fra.html",
+          "https://gazette.gc.ca/rp-pr/p1/2024/2024-08-16-x7/html/extra7-eng.html",
+          "https://gazette.gc.ca/rp-pr/p1/2024/2024-08-16-x7/html/extra7-fra.html",
+          "https://gazette.gc.ca/rp-pr/p1/2024/2024-09-09-x8/html/extra8-eng.html",
+          "https://gazette.gc.ca/rp-pr/p1/2024/2024-09-09-x8/html/extra8-fra.html",
+          "https://gazette.gc.ca/rp-pr/p1/2024/2024-11-15-x9/html/extra9-eng.html",
+          "https://gazette.gc.ca/rp-pr/p1/2024/2024-11-15-x9/html/extra9-fra.html",
+          "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-06-x3/html/sor-dors249-eng.html",
+          "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-06-x3/html/sor-dors249-fra.html",
+          "https://gazette.gc.ca/rp-pr/p1/2024/2024-12-09-x10/html/extra10-eng.html",
+          "https://gazette.gc.ca/rp-pr/p1/2024/2024-12-09-x10/html/extra10-fra.html"
+        ],
+        "receiptSha256": "44fefc4524254abbe0716e16d68ad02e7aca8a62551ac7b6b5ceadde453e5fbb"
+      },
+      "restore": {
+        "receipt": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2024/restored/receipts/2024-through-2024-12-31/2024-through-2024-12-31-2026-11-29T06-09-17-358Z-3db62cce-b061-4f3e-aa5e-230bcde97d6a.json",
+        "counts": {
+          "discoveredIssues": 78,
+          "verifiedIssues": 78,
+          "unavailableIssues": 0,
+          "discoveredExtras": 13,
+          "verifiedExtras": 13,
+          "unavailableExtras": 0,
+          "unsupportedRegularRows": 0,
+          "unsupportedExtraRows": 0,
+          "archivedSourceBytes": 4616879
+        },
+        "sourceObjects": 189,
+        "requests": 189,
+        "publisherRequests": 0,
+        "database": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2024/restore.sqlite",
+        "receiptSha256": "adb7a73265080fb4161f7647cd236151c7802457dd015b3d585186a779ff2041"
+      },
+      "catchup": {
+        "receipt": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2024/restored/catchups/2024-through-2024-12-31/catchup-2024-through-2024-12-31-2026-11-29T06-09-17-754Z-94af50a4-55f1-4ed0-b401-2b6944fa0fba.json",
+        "counts": {
+          "discoveredIssues": 78,
+          "newlyVerifiedIssues": 0,
+          "archiveVerifiedPairs": 78,
+          "unavailableIssues": 0,
+          "corruptArchivePairs": 0,
+          "unsupportedRegularRows": 0,
+          "discoveredExtras": 13,
+          "newlyVerifiedExtras": 0,
+          "archiveVerifiedExtras": 13,
+          "unavailableExtras": 0,
+          "corruptArchiveExtras": 0,
+          "unsupportedExtraRows": 0,
+          "archivedSourceBytes": 159328
+        },
+        "sourceObjects": 4,
+        "requests": 4,
+        "publisherRequests": 0,
+        "receiptSha256": "442321cec7eda99b216db70dc8572da388999ab3c3d502d5567c9d02f2ebca0d"
+      },
+      "controls": {},
+      "queryTotals": {
+        "regular": [
+          {
+            "part": "I",
+            "language": "en",
+            "editions": 52,
+            "records": 912
+          },
+          {
+            "part": "I",
+            "language": "fr",
+            "editions": 52,
+            "records": 913
+          },
+          {
+            "part": "II",
+            "language": "en",
+            "editions": 26,
+            "records": 333
+          },
+          {
+            "part": "II",
+            "language": "fr",
+            "editions": 26,
+            "records": 334
+          }
+        ],
+        "extras": [
+          {
+            "part": "I",
+            "language": "en",
+            "editions": 10,
+            "records": 10
+          },
+          {
+            "part": "I",
+            "language": "fr",
+            "editions": 10,
+            "records": 10
+          },
+          {
+            "part": "II",
+            "language": "en",
+            "editions": 3,
+            "records": 4
+          },
+          {
+            "part": "II",
+            "language": "fr",
+            "editions": 3,
+            "records": 4
+          }
+        ],
+        "grouped": [
+          {
+            "id": "gazette:extra:pii:en:2024-12-06:v158:x3:sor-248",
+            "language": "en",
+            "registration_number": "SOR/2024-248",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-06-x3/html/sor-dors248-eng.html"
+          },
+          {
+            "id": "gazette:extra:pii:en:2024-12-06:v158:x3:sor-249",
+            "language": "en",
+            "registration_number": "SOR/2024-249",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-06-x3/html/sor-dors249-eng.html"
+          },
+          {
+            "id": "gazette:extra:pii:fr:2024-12-06:v158:x3:sor-248",
+            "language": "fr",
+            "registration_number": "DORS/2024-248",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-06-x3/html/sor-dors248-fra.html"
+          },
+          {
+            "id": "gazette:extra:pii:fr:2024-12-06:v158:x3:sor-249",
+            "language": "fr",
+            "registration_number": "DORS/2024-249",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-06-x3/html/sor-dors249-fra.html"
+          }
+        ],
+        "events": [
+          {
+            "language": "en",
+            "kind": "added",
+            "events": 1259,
+            "highWater": 2519
+          },
+          {
+            "language": "fr",
+            "kind": "added",
+            "events": 1261,
+            "highWater": 2520
+          }
+        ]
+      },
+      "officialAnnualIndexes": [
+        {
+          "part": "I",
+          "language": "en",
+          "url": "https://gazette.gc.ca/rp-pr/p1/2024/index-eng.html",
+          "bytes": 45240,
+          "sha256": "bd77e5a42622a442af3c56dd25662c5edcc27d28a5287c47b0e0bc2e610ca0dd",
+          "regularRows": 52,
+          "extraRows": 10
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "url": "https://gazette.gc.ca/rp-pr/p1/2024/index-fra.html",
+          "bytes": 42353,
+          "sha256": "3fefc8ba0d1ab8708c6cbc59ac71cb261710a46c279326d8f1c197535e561fcf",
+          "regularRows": 52,
+          "extraRows": 10
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "url": "https://gazette.gc.ca/rp-pr/p2/2024/index-eng.html",
+          "bytes": 34778,
+          "sha256": "4ea2bb700323fbed7e842cb61b80ced0bc19f285a6fad843f3dc8622a6f43656",
+          "regularRows": 26,
+          "extraRows": 3
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "url": "https://gazette.gc.ca/rp-pr/p2/2024/index-fra.html",
+          "bytes": 36957,
+          "sha256": "ab41c2b8573fd012a0929141f9bc6ab5fc55c29da2610043ce2cf69970973596",
+          "regularRows": 26,
+          "extraRows": 3
+        }
+      ],
+      "authenticatedLocalServing": {
+        "regularEditionsSampledPerLanguage": 78,
+        "allExtraRecordsCheckedPerLanguage": 14,
+        "passedEndpointTests": 2,
+        "surface": "regular exact lookup plus extra search and exact lookup via authenticated Worker handlers"
+      }
+    },
+    "2025": {
+      "initial": {
+        "receipt": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2025/capture/receipts/2025-through-2025-12-31/2025-through-2025-12-31-2026-11-29T06-09-12-811Z-2727860c-088d-451a-b1ca-5f52aaef4b08.json",
+        "counts": {
+          "discoveredIssues": 79,
+          "verifiedIssues": 79,
+          "unavailableIssues": 0,
+          "discoveredExtras": 19,
+          "verifiedExtras": 19,
+          "unavailableExtras": 0,
+          "unsupportedRegularRows": 0,
+          "unsupportedExtraRows": 0,
+          "archivedSourceBytes": 6141697
+        },
+        "sourceObjects": 212,
+        "historicalPublisherRequests": [],
+        "receiptSha256": "9fd0efed2f99b4dd774b6f2883b1a0452241dcda75bb714dca01f108655c7f95"
+      },
+      "restore": {
+        "receipt": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2025/restored/receipts/2025-through-2025-12-31/2025-through-2025-12-31-2026-11-29T06-09-13-577Z-c7073ef2-ff4d-4902-9dc3-13fa1d945746.json",
+        "counts": {
+          "discoveredIssues": 79,
+          "verifiedIssues": 79,
+          "unavailableIssues": 0,
+          "discoveredExtras": 19,
+          "verifiedExtras": 19,
+          "unavailableExtras": 0,
+          "unsupportedRegularRows": 0,
+          "unsupportedExtraRows": 0,
+          "archivedSourceBytes": 6141697
+        },
+        "sourceObjects": 212,
+        "requests": 213,
+        "publisherRequests": 0,
+        "database": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2025/restore.sqlite",
+        "receiptSha256": "c53f012bd768d0930754a0f1ea660a47f482e6888d29b02293b1636a7f42d2c6"
+      },
+      "catchup": {
+        "receipt": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2025/restored/catchups/2025-through-2025-12-31/catchup-2025-through-2025-12-31-2026-11-29T06-09-14-146Z-147e565c-af6e-4dda-ba65-f3da67c96e02.json",
+        "counts": {
+          "discoveredIssues": 79,
+          "newlyVerifiedIssues": 0,
+          "archiveVerifiedPairs": 79,
+          "unavailableIssues": 0,
+          "corruptArchivePairs": 0,
+          "unsupportedRegularRows": 0,
+          "discoveredExtras": 19,
+          "newlyVerifiedExtras": 0,
+          "archiveVerifiedExtras": 19,
+          "unavailableExtras": 0,
+          "corruptArchiveExtras": 0,
+          "unsupportedExtraRows": 0,
+          "archivedSourceBytes": 174375
+        },
+        "sourceObjects": 4,
+        "requests": 4,
+        "publisherRequests": 0,
+        "receiptSha256": "9f14168e3e58c41e469ca1c05f35e9486ee4e9ead23e68e0a49ed4cdab619f97"
+      },
+      "controls": {
+        "missingFrenchArticle": {
+          "receipt": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2025/missingFrenchArticle/receipts/2025-through-2025-12-31/2025-through-2025-12-31-2026-11-29T06-09-14-650Z-b12debfd-74b6-4e99-b947-dabeb68d11ca.json",
+          "verifiedDataAndFeedPreserved": true,
+          "errors": [
+            "Unexpected Gazette extra response (HTTP 404, text/html)."
+          ]
+        },
+        "indexAndPdfDisagree": {
+          "receipt": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2025/indexAndPdfDisagree/receipts/2025-through-2025-12-31/2025-through-2025-12-31-2026-11-29T06-09-15-106Z-d452bcf7-ee99-4b9f-a7ee-41d84ffed3b3.json",
+          "verifiedDataAndFeedPreserved": true,
+          "errors": [
+            "Gazette extra PDF and en annual listing disagree on the instrument registrations.",
+            "Gazette extra PDF and fr annual listing disagree on the instrument registrations."
+          ]
+        }
+      },
+      "queryTotals": {
+        "regular": [
+          {
+            "part": "I",
+            "language": "en",
+            "editions": 52,
+            "records": 986
+          },
+          {
+            "part": "I",
+            "language": "fr",
+            "editions": 52,
+            "records": 986
+          },
+          {
+            "part": "II",
+            "language": "en",
+            "editions": 27,
+            "records": 451
+          },
+          {
+            "part": "II",
+            "language": "fr",
+            "editions": 27,
+            "records": 451
+          }
+        ],
+        "extras": [
+          {
+            "part": "I",
+            "language": "en",
+            "editions": 15,
+            "records": 15
+          },
+          {
+            "part": "I",
+            "language": "fr",
+            "editions": 15,
+            "records": 15
+          },
+          {
+            "part": "II",
+            "language": "en",
+            "editions": 4,
+            "records": 8
+          },
+          {
+            "part": "II",
+            "language": "fr",
+            "editions": 4,
+            "records": 8
+          }
+        ],
+        "grouped": [
+          {
+            "id": "gazette:extra:pii:en:2025-01-06:v159:x1:si-10",
+            "language": "en",
+            "registration_number": "SI/2025-10",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-06-x1/html/si-tr10-eng.html"
+          },
+          {
+            "id": "gazette:extra:pii:en:2025-01-06:v159:x1:si-9",
+            "language": "en",
+            "registration_number": "SI/2025-9",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-06-x1/html/si-tr9-eng.html"
+          },
+          {
+            "id": "gazette:extra:pii:en:2025-03-15:v159:x2:sor-107",
+            "language": "en",
+            "registration_number": "SOR/2025-107",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors107-eng.html"
+          },
+          {
+            "id": "gazette:extra:pii:en:2025-03-15:v159:x2:sor-108",
+            "language": "en",
+            "registration_number": "SOR/2025-108",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors108-eng.html"
+          },
+          {
+            "id": "gazette:extra:pii:en:2025-03-24:v159:x3:si-57",
+            "language": "en",
+            "registration_number": "SI/2025-57",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr57-eng.html"
+          },
+          {
+            "id": "gazette:extra:pii:en:2025-03-24:v159:x3:si-58",
+            "language": "en",
+            "registration_number": "SI/2025-58",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr58-eng.html"
+          },
+          {
+            "id": "gazette:extra:pii:en:2025-03-24:v159:x3:si-59",
+            "language": "en",
+            "registration_number": "SI/2025-59",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr59-eng.html"
+          },
+          {
+            "id": "gazette:extra:pii:fr:2025-01-06:v159:x1:si-10",
+            "language": "fr",
+            "registration_number": "TR/2025-10",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-06-x1/html/si-tr10-fra.html"
+          },
+          {
+            "id": "gazette:extra:pii:fr:2025-01-06:v159:x1:si-9",
+            "language": "fr",
+            "registration_number": "TR/2025-9",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-06-x1/html/si-tr9-fra.html"
+          },
+          {
+            "id": "gazette:extra:pii:fr:2025-03-15:v159:x2:sor-107",
+            "language": "fr",
+            "registration_number": "DORS/2025-107",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors107-fra.html"
+          },
+          {
+            "id": "gazette:extra:pii:fr:2025-03-15:v159:x2:sor-108",
+            "language": "fr",
+            "registration_number": "DORS/2025-108",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors108-fra.html"
+          },
+          {
+            "id": "gazette:extra:pii:fr:2025-03-24:v159:x3:si-57",
+            "language": "fr",
+            "registration_number": "TR/2025-57",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr57-fra.html"
+          },
+          {
+            "id": "gazette:extra:pii:fr:2025-03-24:v159:x3:si-58",
+            "language": "fr",
+            "registration_number": "TR/2025-58",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr58-fra.html"
+          },
+          {
+            "id": "gazette:extra:pii:fr:2025-03-24:v159:x3:si-59",
+            "language": "fr",
+            "registration_number": "TR/2025-59",
+            "citation_url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-24-x3/html/si-tr59-fra.html"
+          }
+        ],
+        "events": [
+          {
+            "language": "en",
+            "kind": "added",
+            "events": 1460,
+            "highWater": 2919
+          },
+          {
+            "language": "fr",
+            "kind": "added",
+            "events": 1460,
+            "highWater": 2920
+          }
+        ]
+      },
+      "officialAnnualIndexes": [
+        {
+          "part": "I",
+          "language": "en",
+          "url": "https://gazette.gc.ca/rp-pr/p1/2025/index-eng.html",
+          "bytes": 47548,
+          "sha256": "046fe0e0ca3632dc62dc22c1587770bc038044024455c3bf16107383993e466d",
+          "regularRows": 52,
+          "extraRows": 15
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "url": "https://gazette.gc.ca/rp-pr/p1/2025/index-fra.html",
+          "bytes": 49632,
+          "sha256": "2edfca36d25c8f30859a6460d0da86a52672cf10d0d396196b3c3e2666d5c684",
+          "regularRows": 52,
+          "extraRows": 15
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "url": "https://gazette.gc.ca/rp-pr/p2/2025/index-eng.html",
+          "bytes": 37473,
+          "sha256": "c31001a47154ffee56720ead016894db2c5c45325c3ec9a87f359f87951b982b",
+          "regularRows": 27,
+          "extraRows": 4
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "url": "https://gazette.gc.ca/rp-pr/p2/2025/index-fra.html",
+          "bytes": 39722,
+          "sha256": "7d7d816bcd38b732a12b6c72db5ab0ddc6ce3bcc288181883e4c4fa18a9c5849",
+          "regularRows": 27,
+          "extraRows": 4
+        }
+      ],
+      "authenticatedLocalServing": {
+        "regularEditionsSampledPerLanguage": 79,
+        "allExtraRecordsCheckedPerLanguage": 23,
+        "passedEndpointTests": 2,
+        "surface": "regular exact lookup plus extra search and exact lookup via authenticated Worker handlers"
+      }
+    }
+  },
+  "regularIssuePairs": 235,
+  "extraIssuePairs": 36,
+  "indexedMetadataRecords": {
+    "en": 3963,
+    "fr": 3967
+  },
+  "sourceReferencesChecked": 571,
+  "2023RegistrationDateRepair": {
+    "observedEnglishIndex": "15/20/23",
+    "registrationNumber": "SOR/2023-275",
+    "confirmedByEnglishArticleAndFrenchIndex": "2023-12-15",
+    "verifiedDuringIndependentRestore": true
+  },
+  "correctionAndWithdrawalControls": {
+    "syntheticInputs": true,
+    "corrected": [
+      {
+        "seq": 2921,
+        "language": "en",
+        "record_id": "gazette:extra:pii:en:2025-01-06:v159:x1:si-9",
+        "kind": "corrected"
+      }
+    ],
+    "removed": [
+      {
+        "seq": 2922,
+        "language": "en",
+        "record_id": "gazette:extra:pii:en:2025-01-06:v159:x1:si-10",
+        "kind": "removed"
+      },
+      {
+        "seq": 2923,
+        "language": "fr",
+        "record_id": "gazette:extra:pii:fr:2025-01-06:v159:x1:si-10",
+        "kind": "removed"
+      }
+    ],
+    "unchangedReplayEvents": 0
+  },
+  "remainingSourceChecks": {
+    "archive": "data/corpus/gazette-part-two-history/20261129/annual-followup",
+    "sources": {
+      "si76-en": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2023/2023-12-06/html/si-tr76-eng.html",
+        "sha256": "fef8637cd10e87c006acefc60fc9b8246d202aa7f942a040295dcf5767cb3748",
+        "bytes": 16061,
+        "file": "objects/fef8637cd10e87c006acefc60fc9b8246d202aa7f942a040295dcf5767cb3748",
+        "type": "text/html"
+      },
+      "si76-fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2023/2023-12-06/html/si-tr76-fra.html",
+        "sha256": "dc98c86f0b624d56f99977080cb1bf4b08dfb32df8da9753aaf63a7ae742f282",
+        "bytes": 17330,
+        "file": "objects/dc98c86f0b624d56f99977080cb1bf4b08dfb32df8da9753aaf63a7ae742f282",
+        "type": "text/html"
+      },
+      "erratum-en": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/erratum-errata-eng.html",
+        "sha256": "012ae3aa15cdbef426cda673b18877c00cbfdd74e23c2294ef42456e7c65a721",
+        "bytes": 13610,
+        "file": "objects/012ae3aa15cdbef426cda673b18877c00cbfdd74e23c2294ef42456e7c65a721",
+        "type": "text/html"
+      },
+      "erratum-fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/erratum-errata-fra.html",
+        "sha256": "ccb12e88afb73e6c53dc72b803a8a7cc98aea8bdb8d477dc01ad1b2ee1d11f6b",
+        "bytes": 18078,
+        "file": "objects/ccb12e88afb73e6c53dc72b803a8a7cc98aea8bdb8d477dc01ad1b2ee1d11f6b",
+        "type": "text/html"
+      },
+      "directive-en": {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2023/2023-07-22/html/notice-avis-eng.html",
+        "sha256": "bc259a09a3fbe21cac4e2bc87934b63572eb8dbfa20710644d4acebb7da16262",
+        "bytes": 69598,
+        "file": "objects/bc259a09a3fbe21cac4e2bc87934b63572eb8dbfa20710644d4acebb7da16262",
+        "type": "text/html"
+      },
+      "directive-fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2023/2023-07-22/html/notice-avis-fra.html",
+        "sha256": "c95afecb437a90e51c13dac1c498db1465ebab2217070e07ec333a41c4523704",
+        "bytes": 76902,
+        "file": "objects/c95afecb437a90e51c13dac1c498db1465ebab2217070e07ec333a41c4523704",
+        "type": "text/html"
+      },
+      "commission-en": {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2024/2024-04-06/html/commis-eng.html",
+        "sha256": "31989e4b1d8c83865b59ea82d00da1946f0b0323b675840bb25cc30b2cdb8ae3",
+        "bytes": 22177,
+        "file": "objects/31989e4b1d8c83865b59ea82d00da1946f0b0323b675840bb25cc30b2cdb8ae3",
+        "type": "text/html"
+      },
+      "commission-fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2024/2024-04-06/html/commis-fra.html",
+        "sha256": "8a9830c610bb8a01b7ca90474195cdada058a41c4b451c594f959281f2c2475a",
+        "bytes": 23759,
+        "file": "objects/8a9830c610bb8a01b7ca90474195cdada058a41c4b451c594f959281f2c2475a",
+        "type": "text/html"
+      },
+      "sor248-en": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors248-eng.html",
+        "sha256": "ff099feb376afbbfddd455bc1e5279f63c74d79cae8bea31cb81f756ba76641e",
+        "bytes": 125741,
+        "file": "objects/ff099feb376afbbfddd455bc1e5279f63c74d79cae8bea31cb81f756ba76641e",
+        "type": "text/html"
+      },
+      "sor248-fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors248-fra.html",
+        "sha256": "0085975191b430ca1d45831e9b36ae75533f1eeddc397d293a4b7f688bdb5c9b",
+        "bytes": 146779,
+        "file": "objects/0085975191b430ca1d45831e9b36ae75533f1eeddc397d293a4b7f688bdb5c9b",
+        "type": "text/html"
+      },
+      "supplement": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/pdf/g2-15926sup.pdf",
+        "sha256": "bf521647b3f4b0abae4467864948e67c8035638255727b81c37598a49872f546",
+        "bytes": 624863,
+        "file": "objects/bf521647b3f4b0abae4467864948e67c8035638255727b81c37598a49872f546",
+        "type": "application/pdf"
+      },
+      "sor248-1231-en": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors248-eng.html",
+        "sha256": "cfc2cc0704dacf99cc25ef58105f67ce4d05a43bf31a9e29267bf040cec19b98",
+        "bytes": 14108,
+        "file": "objects/cfc2cc0704dacf99cc25ef58105f67ce4d05a43bf31a9e29267bf040cec19b98",
+        "type": "text/html"
+      },
+      "sor248-1231-fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors248-fra.html",
+        "sha256": "d2f2e776652bcedba440b45f8327733691ec983c6456c1062e8a3426a9125fa5",
+        "bytes": 14936,
+        "file": "objects/d2f2e776652bcedba440b45f8327733691ec983c6456c1062e8a3426a9125fa5",
+        "type": "text/html"
+      }
+    },
+    "sourceObjectsIndependentlyReplayed": 13,
+    "supplementPhysicalPages": 42,
+    "registrationNumber": "SOR/2025-248",
+    "findings": [
+      {
+        "classification": "implementation and publisher link error",
+        "year": 2023,
+        "part": "I",
+        "issueDate": "2023-07-22",
+        "exactGap": "The English index points its Directive record at #ne5, which is a telecommunications notice already listed in the same issue. Both language originals place the Directive at #ne6.",
+        "officialSources": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2023/2023-07-22/html/notice-avis-eng.html#ne6",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2023/2023-07-22/html/notice-avis-fra.html#ne6"
+        },
+        "feedImpact": "The English Directive record is suppressed by the duplicate index anchor. Its French counterpart is indexed.",
+        "nextAction": "Validate both original anchors and retain the bad English index URL in a scoped repair before replaying the issue."
+      },
+      {
+        "classification": "implementation and publisher link error",
+        "year": 2023,
+        "part": "II",
+        "issueDate": "2023-12-06",
+        "exactGap": "The English index points SI/2023-76 to the French path. The direct English article confirms the issue, language and registration.",
+        "officialSources": {
+          "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-12-06/html/si-tr76-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-12-06/html/si-tr76-fra.html"
+        },
+        "feedImpact": "The French TR/2023-76 is indexed. The English SI/2023-76 does not enter the regular feed.",
+        "nextAction": "Use the original index and both acquired articles in a selective link repair scoped to SI/2023-76."
+      },
+      {
+        "classification": "publisher index omission and citation alignment",
+        "year": 2024,
+        "part": "I",
+        "issueDate": "2024-04-06",
+        "exactGap": "Both articles expose the CRTC notice-to-interested-parties section at #cs3. Only the French index lists it. Consultation tables live at English #cst3 and French #cst1.",
+        "officialSources": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2024/2024-04-06/html/commis-eng.html#cst3",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2024/2024-04-06/html/commis-fra.html#cst1",
+          "unlistedEnglishNotice": "https://gazette.gc.ca/rp-pr/p1/2024/2024-04-06/html/commis-eng.html#cs3"
+        },
+        "feedImpact": "The English CRTC section is absent from the searchable index. Equivalent consultation tables carry different publisher anchors.",
+        "nextAction": "Match consultation rows by CRTC notice number. Qualify the English section as a separate source-backed record before expanding coverage."
+      },
+      {
+        "classification": "publisher-declared French-only erratum and English availability notice",
+        "year": 2024,
+        "part": "II",
+        "issueDate": "2024-01-03",
+        "exactGap": "The French issue lists and publishes the DORS/2023-240 erratum. The English article explicitly states that the erratum is published in French only.",
+        "officialSources": {
+          "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/erratum-errata-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/erratum-errata-fra.html"
+        },
+        "feedImpact": "The local lifecycle archive verifies the French correction and records the English notice as availability evidence.",
+        "nextAction": "Expose the publisher’s language disposition alongside the French correction when qualifying lifecycle serving.",
+        "followUpReceipt": "gazette-regulatory-lifecycle-2023-2025-replay.json"
+      },
+      {
+        "classification": "supplement ingestion and publication relationships",
+        "year": 2025,
+        "part": "II",
+        "issueDate": "2025-12-17",
+        "exactGap": "The annual indexes list a distinct supplement for SOR/2025-248 on December 17. The December 31 issue has a bilingual reference that explicitly links to the original supplement.",
+        "officialSources": {
+          "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors248-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors248-fra.html",
+          "pdf": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/pdf/g2-15926sup.pdf"
+        },
+        "feedImpact": "The supplement and both later references are archived locally. The feed currently labels the supplement item as regular and lists the December 31 references without a relationship.",
+        "nextAction": "Represent the supplement as its own edition and expose December 31 as a publisher reference to the December 17 original.",
+        "supplementReferences": {
+          "en": {
+            "referenceUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors248-eng.html",
+            "supplementOriginal": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors248-eng.html",
+            "explicitPublisherLink": true
+          },
+          "fr": {
+            "referenceUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors248-fra.html",
+            "supplementOriginal": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors248-fra.html",
+            "explicitPublisherLink": true
+          }
+        }
+      }
+    ]
+  },
+  "lastVerifiedHostedPublication": {
+    "instanceId": "gazette-1795881004125",
+    "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json",
+    "status": "complete",
+    "scheduledTime": 1795881004125
+  },
+  "reproducibleAcquisition": "bun scripts/gazette-local.ts sync-year <new-sqlite> <year> <year>-12-31",
+  "remaining": "Resolve the named record differences and supplement identity, extend earlier years, and qualify standalone corrections and exempt instrument sources. Approval for wider historical serving remains under D-08.",
+  "validation": {
+    "node": "24.22.3",
+    "bun": "1.3.5",
+    "vitest": {
+      "workerdEnabled": true,
+      "passed": 2777,
+      "skipped": 23,
+      "filesPassed": 175,
+      "filesSkipped": 2
+    },
+    "python": {
+      "passed": 650,
+      "scope": "full Python unittest discovery"
+    },
+    "authenticatedAnnualChecks": {
+      "years": [
+        2023,
+        2024,
+        2025
+      ],
+      "regularExactLookupSamples": 470,
+      "extraRecordSearchAndExactLookups": 82
+    },
+    "typecheckProjectsPassed": 4,
+    "lintRatchetRulesPassed": 13,
+    "workerdRuntimeChecksPassed": 2,
+    "gitDiffCheckPassed": true
+  }
+}

@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "REG-23",
+  "scope": "2026 Q2 national positive and negative employer workbooks",
+  "observedAt": "2026-11-29T01:38:37.985857+00:00",
+  "current": {
+    "quarter": "2026Q2",
+    "catalogues": {
+      "positive": {
+        "packageId": "90fed587-1364-4f33-a9ee-208181dc0b97",
+        "metadataModified": "2026-10-30T18:32:34.606191",
+        "resourcesByLanguageAndFormat": [
+          {
+            "language": "en",
+            "format": "CSV",
+            "count": 17
+          },
+          {
+            "language": "en",
+            "format": "XLS",
+            "count": 3
+          },
+          {
+            "language": "en",
+            "format": "XLSX",
+            "count": 20
+          },
+          {
+            "language": "fr",
+            "format": "CSV",
+            "count": 17
+          },
+          {
+            "language": "fr",
+            "format": "XLS",
+            "count": 3
+          },
+          {
+            "language": "fr",
+            "format": "XLSX",
+            "count": 20
+          }
+        ]
+      },
+      "negative": {
+        "packageId": "f82f66f2-a22b-4511-bccf-e1d74db39ae5",
+        "metadataModified": "2026-10-30T18:32:36.984174",
+        "resourcesByLanguageAndFormat": [
+          {
+            "language": "en",
+            "format": "CSV",
+            "count": 17
+          },
+          {
+            "language": "en",
+            "format": "XLS",
+            "count": 3
+          },
+          {
+            "language": "en",
+            "format": "XLSX",
+            "count": 20
+          },
+          {
+            "language": "fr",
+            "format": "CSV",
+            "count": 17
+          },
+          {
+            "language": "fr",
+            "format": "XLS",
+            "count": 3
+          },
+          {
+            "language": "fr",
+            "format": "XLSX",
+            "count": 20
+          }
+        ]
+      }
+    },
+    "workbooks": [
+      {
+        "result": "positive",
+        "language": "en",
+        "resourceId": "2b94f80d-fa27-4d2e-9b90-6f67fe69bf50",
+        "url": "https://open.canada.ca/data/dataset/90fed587-1364-4f33-a9ee-208181dc0b97/resource/2b94f80d-fa27-4d2e-9b90-6f67fe69bf50/download/tfwp_2026q2_pos_en.xlsx",
+        "publisherTitle": "2026Q2-Employers Who Were Issued a Positive Labour Market Impact Assessment (LMIA) by Program Stream, National Occupational Classification (NOC) 2021 and Business Location, April to June 2026",
+        "publishedAt": "2026-10-30",
+        "modifiedAt": "2026-10-30T14:09:46.933913",
+        "worksheet": "positive",
+        "title": "Employers Who Were Issued a Positive Labour Market Impact Assessment (LMIA) by Program Stream, National Occupational Classification (NOC) 2021 and Business Location, April to June 2026",
+        "headers": [
+          "Province/Territory",
+          "Program Stream",
+          "Employer",
+          "Address",
+          "Occupation",
+          "Incorporate Status",
+          "Approved LMIAs",
+          "Approved Positions"
+        ],
+        "employerRows": 7344,
+        "assessments": 9066,
+        "positions": 21515,
+        "publisherNotesStartRow": 7347,
+        "publisherNotes": 6
+      },
+      {
+        "result": "positive",
+        "language": "fr",
+        "resourceId": "31a8090a-05ab-496e-bea8-f68d0a0042c6",
+        "url": "https://open.canada.ca/data/dataset/90fed587-1364-4f33-a9ee-208181dc0b97/resource/31a8090a-05ab-496e-bea8-f68d0a0042c6/download/tfwp_2026q2_pos_fr.xlsx",
+        "publisherTitle": "2026Q2-Employers Who Were Issued a Positive Labour Market Impact Assessment (LMIA) by Program Stream, National Occupational Classification (NOC) 2021 and Business Location, April to June 2026",
+        "publishedAt": "2026-10-30",
+        "modifiedAt": "2026-10-30T14:14:14.012313",
+        "worksheet": "positive",
+        "title": "Employeurs ayant obtenu une étude d’impact sur le marché du travail (EIMT) positive, par volet du programme, classification nationale des professions (CNP) 2021 et lieu de affaires, avril a juin 2026",
+        "headers": [
+          "Province/Territoire",
+          "Volet du programme",
+          "Employeur",
+          "Adresse",
+          "Profession",
+          "Incorporer le statut",
+          "EIMT Approuvés",
+          "Postes Approuvés"
+        ],
+        "employerRows": 7344,
+        "assessments": 9066,
+        "positions": 21515,
+        "publisherNotesStartRow": 7347,
+        "publisherNotes": 6
+      },
+      {
+        "result": "negative",
+        "language": "en",
+        "resourceId": "bee098ff-7ff1-4e70-a84f-ad86ada2ca0c",
+        "url": "https://open.canada.ca/data/dataset/f82f66f2-a22b-4511-bccf-e1d74db39ae5/resource/bee098ff-7ff1-4e70-a84f-ad86ada2ca0c/download/tfwp_2026q2_neg_en.xlsx",
+        "publisherTitle": "2026Q2-Employers Who Were Issued a Negative Labour Market Impact Assessment (LMIA) by Program Stream, National Occupational Classification (NOC) 2021 and Business Location, April to June 2026",
+        "publishedAt": "2026-10-30",
+        "modifiedAt": "2026-10-30T14:24:06.081834",
+        "worksheet": "negative",
+        "title": "Employers Who Were Issued a Negative Labour Market Impact Assessment (LMIA) by Program Stream, National Occupational Classification (NOC) 2021 and Business Location, April to June 2026",
+        "headers": [
+          "Province/Territory",
+          "Program Stream",
+          "Employer",
+          "Address",
+          "Occupation",
+          "Incorporate Status",
+          "Requested LMIAs",
+          "Requested Positions"
+        ],
+        "employerRows": 2242,
+        "assessments": 2343,
+        "positions": 3626,
+        "publisherNotesStartRow": 2245,
+        "publisherNotes": 6
+      },
+      {
+        "result": "negative",
+        "language": "fr",
+        "resourceId": "737c448b-f20f-4fc6-9abf-9541abcefa3f",
+        "url": "https://open.canada.ca/data/dataset/f82f66f2-a22b-4511-bccf-e1d74db39ae5/resource/737c448b-f20f-4fc6-9abf-9541abcefa3f/download/tfwp_2026q2_neg_fr.xlsx",
+        "publisherTitle": "2026Q2-Employers Who Were Issued a Negative Labour Market Impact Assessment (LMIA) by Program Stream, National Occupational Classification (NOC) 2021 and Business Location, April to June 2026",
+        "publishedAt": "2026-10-30",
+        "modifiedAt": "2026-10-30T14:26:25.677525",
+        "worksheet": "negative",
+        "title": "Employeurs ayant obtenu une étude d’impact sur le marché du travail (EIMT) negative, par volet du programme, classification nationale des professions (CNP) 2021 et lieu de affaires, avril à juin 2026",
+        "headers": [
+          "Province/Territoire",
+          "Volet du programme",
+          "Employeur",
+          "Adresse",
+          "Profession",
+          "Incorporer le statut",
+          "EIMT demandes",
+          "Postes demandes"
+        ],
+        "employerRows": 2242,
+        "assessments": 2343,
+        "positions": 3626,
+        "publisherNotesStartRow": 2245,
+        "publisherNotes": 6
+      }
+    ],
+    "originals": [
+      {
+        "url": "https://open.canada.ca/data/api/3/action/package_show?id=90fed587-1364-4f33-a9ee-208181dc0b97",
+        "sha256": "f71d7afba25e174d087cadcddc14530a1d0b125e18e3d725fc3ee113ae68161f",
+        "bytes": 132397
+      },
+      {
+        "url": "https://open.canada.ca/data/dataset/90fed587-1364-4f33-a9ee-208181dc0b97/resource/2b94f80d-fa27-4d2e-9b90-6f67fe69bf50/download/tfwp_2026q2_pos_en.xlsx",
+        "sha256": "ff7b92db567270a17cd7e00b277cbc8396c5c7cbb8a6dc0e5e905e9291acba37",
+        "bytes": 449792
+      },
+      {
+        "url": "https://open.canada.ca/data/dataset/90fed587-1364-4f33-a9ee-208181dc0b97/resource/31a8090a-05ab-496e-bea8-f68d0a0042c6/download/tfwp_2026q2_pos_fr.xlsx",
+        "sha256": "0b2c7056828827a2881388c9ccb53ac333afe049fd50039bc9ab174f01785828",
+        "bytes": 453183
+      },
+      {
+        "url": "https://open.canada.ca/data/api/3/action/package_show?id=f82f66f2-a22b-4511-bccf-e1d74db39ae5",
+        "sha256": "e16cff826b1eccc1cd385799977253297a540ef3ac3dfca89b9b8f50315524d0",
+        "bytes": 134323
+      },
+      {
+        "url": "https://open.canada.ca/data/dataset/f82f66f2-a22b-4511-bccf-e1d74db39ae5/resource/bee098ff-7ff1-4e70-a84f-ad86ada2ca0c/download/tfwp_2026q2_neg_en.xlsx",
+        "sha256": "597aebd5a44250829f6d7d058bcdf1aef9fb5a4c274743dc767e6b0bb9a59327",
+        "bytes": 162691
+      },
+      {
+        "url": "https://open.canada.ca/data/dataset/f82f66f2-a22b-4511-bccf-e1d74db39ae5/resource/737c448b-f20f-4fc6-9abf-9541abcefa3f/download/tfwp_2026q2_neg_fr.xlsx",
+        "sha256": "853c40ed17249789f54fc08b59ecb9c4338f026433933b7a22a52a05a6cfc8a8",
+        "bytes": 165611
+      }
+    ],
+    "verify": {
+      "collection": "tfwp-lmia-publications",
+      "manifestSha256": "b90ef0fb6f24fb743191b3b29609832575c86843bbca8bcf0a935b8a6f071f7f",
+      "coverage": {
+        "complete": true,
+        "workbooks": 4
+      },
+      "sourcesVerified": 6
+    },
+    "restore": {
+      "archiveSha256": "1013340ae199957668cbd6a425a3fd206e8b57a20f9a314e8272083e97c64422",
+      "chunksVerified": 1,
+      "publisherRequestsDuringReplay": 0
+    }
+  },
+  "positiveFrenchQ1": {
+    "catalogueTitle": "2026Q1-Employers Who Were Issued a Positive Labour Market Impact Assessment (LMIA) by Program Stream, National Occupational Classification (NOC) 2021 and Business Location, January to March 2026",
+    "resourceId": "8c205edb-9a82-468e-9aa4-b82266cbaad6",
+    "url": "https://open.canada.ca/data/dataset/90fed587-1364-4f33-a9ee-208181dc0b97/resource/8c205edb-9a82-468e-9aa4-b82266cbaad6/download/tfwp_2026q1_pos_fr.xlsx",
+    "sha256": "30f6ac81a19567e5da6057060a58c0e97b5ed34960a88251152d4d2dfad8e53d",
+    "worksheetTitle": "Employeurs ayant obtenu une étude d’impact sur le marché du travail (EIMT) positive, par volet du programme, classification nationale des professions (CNP) 2021 et lieu de affaires, janvier a mars 2025",
+    "finding": "The 2026 Q1 publisher metadata and French workbook header disagree by one year."
+  },
+  "nextQuarter": {
+    "latestListedPeriodByResult": {
+      "positive": "2026Q2",
+      "negative": "2026Q2"
+    },
+    "checked": "2026Q3",
+    "lastGoodManifestUnchanged": true
+  },
+  "remaining": [
+    "Resolve the publisher's conflicting 2026 Q1 French positive workbook label",
+    "Earlier assessment reporting windows and compliance history and decision identity",
+    "Private native and authenticated serving qualification under D-08"
+  ],
+  "employerCompliance": {
+    "retrievedAt": "2026-11-29T01:43:38.412956+00:00",
+    "editions": {
+      "en": {
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/work-canada/employers-non-compliant.html",
+        "dataUrl": "https://www.canada.ca/content/dam/ircc/documents/json/non_compliant.json#/list",
+        "publishedFields": [
+          "bn_address_en",
+          "bn_legal",
+          "bn_operating",
+          "date",
+          "penalty_en",
+          "reason",
+          "status_en"
+        ]
+      },
+      "fr": {
+        "url": "https://www.canada.ca/fr/immigration-refugies-citoyennete/services/travailler-canada/employeurs-non-conformes.html",
+        "dataUrl": "https://www.canada.ca/content/dam/ircc/documents/json/non_compliant.json#/list",
+        "publishedFields": [
+          "bn_address_fr",
+          "bn_legal",
+          "bn_operating",
+          "date",
+          "penalty_fr",
+          "reason",
+          "status_fr"
+        ]
+      }
+    },
+    "originals": [
+      {
+        "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/work-canada/employers-non-compliant.html",
+        "sha256": "03aa330a7af50a5dabce7fac7cf8b53db669e410a3b20e3233a8dce4edd1ee20",
+        "bytes": 36810
+      },
+      {
+        "url": "https://www.canada.ca/fr/immigration-refugies-citoyennete/services/travailler-canada/employeurs-non-conformes.html",
+        "sha256": "367a4dfc0367d01d2d6903d2b1fdf2ebeae7b370e63cb2663cc5cd0f59f7c5e6",
+        "bytes": 38541
+      },
+      {
+        "url": "https://www.canada.ca/content/dam/ircc/documents/json/non_compliant.json",
+        "sha256": "933296900a3ca79730d38df3587626ccb052ddd9996da8656120500db1aa484b",
+        "bytes": 701835
+      }
+    ],
+    "replay": {
+      "collection": "tfwp-employer-compliance",
+      "manifestSha256": "7fd17b650a7e4509cb49ca961782949f50d1fe30e562e7c7ea58038bbd186731",
+      "coverage": {
+        "sourceRows": 1564,
+        "distinctSourceRowFingerprints": 1564,
+        "fieldCountsByLanguage": {
+          "en": {
+            "bn_address": 1564,
+            "penalty": 1564,
+            "status": 1564
+          },
+          "fr": {
+            "bn_address": 1564,
+            "penalty": 1564,
+            "status": 1564
+          }
+        },
+        "earliestIsoDecisionDate": "2016-06-30",
+        "latestIsoDecisionDate": "2026-11-20",
+        "nonIsoOrInvalidPublisherDates": {
+          "2/29/2019": 1
+        },
+        "publisherSuppliesDecisionId": false
+      },
+      "sourcesVerified": 3
+    },
+    "restore": {
+      "chunksVerified": 1,
+      "archiveSha256": "33508bf1e1d0029c7ea9f27341b76775a4705fcf1d9161311e3be76641778722",
+      "publisherRequestsDuringReplay": 0
+    },
+    "gaps": [
+      "The publisher's date value 2/29/2019 is invalid and retained exactly.",
+      "The shared bilingual edition list has no publisher decision identifier. Date corrections and row withdrawals need separate qualification."
+    ]
+  },
+  "updatedAt": "2026-11-29T01:44:17.414426+00:00"
+}

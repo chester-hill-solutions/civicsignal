@@ -1,0 +1,155 @@
+{
+  "collection": "species-at-risk-listings",
+  "manifestSha256": "bd8b69ae66f8102cc3fdfdbf116980b51e5b888ec6850c2fd2c5d13e663d364d",
+  "coverage": {
+    "complete": true,
+    "scope": "All three legislative schedules and the selected bilingual registry decision",
+    "scheduleEntriesPerLanguage": {
+      "1": 670,
+      "2": 13,
+      "3": 55
+    },
+    "scheduleOneClassificationsPerLanguage": {
+      "extirpated": 23,
+      "endangered": 295,
+      "threatened": 143,
+      "special concern": 209
+    },
+    "selectedRegistryDecisionEditions": 2
+  },
+  "sourcesVerified": 8,
+  "pipelineId": "REG-18",
+  "observedAt": "2026-11-29T03:41:56.343985+00:00",
+  "verifiedAt": "2026-11-29T03:44:25.242438+00:00",
+  "environment": "official local acquisition and independent archive restore",
+  "archive": "data/corpus/species-at-risk-listings/2026-11-29/latest.json",
+  "repeatReplayIdentical": true,
+  "lastGoodControl": "Truncating the French statutory XML caused a parser failure and preserved the latest manifest byte-for-byte.",
+  "lastVerifiedHostedPublication": null,
+  "originals": [
+    {
+      "url": "https://laws-lois.justice.gc.ca/eng/XML/S-15.3.xml",
+      "sha256": "f5d6e66f944532b63c7b049b8ebc5e1079e51f175e257aca3691e587dec42b76",
+      "bytes": 473964
+    },
+    {
+      "url": "https://laws-lois.justice.gc.ca/fra/XML/S-15.3.xml",
+      "sha256": "374d0138963b01c3ffb0724763c77115de138d9f25d946d4a6b7b0860d364853",
+      "bytes": 481579
+    },
+    {
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/S-15.3/",
+      "sha256": "33b489f26874f7bd82c1b632b0303309c39a7920ce852922de2f179da4161668",
+      "bytes": 56685
+    },
+    {
+      "url": "https://laws-lois.justice.gc.ca/fra/lois/S-15.3/",
+      "sha256": "5a40b4b3e46fb932fc0814a9cf228a97bb3469567decb61a34eb2c63ac7fed37",
+      "bytes": 59508
+    },
+    {
+      "url": "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry.html",
+      "sha256": "fee2770429f9605ab7a958a5c108f48c589178f47af9f58b06eb7ba0af863f42",
+      "bytes": 54784
+    },
+    {
+      "url": "https://www.canada.ca/fr/environnement-changement-climatique/services/registre-public-especes-peril.html",
+      "sha256": "e25c827613b62920eff80d7dc71cc209e338641235a158a9d0128c0c11827030",
+      "bytes": 59442
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-11-04/html/si-tr61-eng.html",
+      "sha256": "a1b485a514a3ac8450d9d1b58769bf4454ce1ed99b323821c4a08d398b39a501",
+      "bytes": 29588
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-11-04/html/si-tr61-fra.html",
+      "sha256": "cc2d88945cc54e5fc7a5082ee4fe7bc2300a613763bf79f093e5e66cc06e1b00",
+      "bytes": 32947
+    }
+  ],
+  "openScope": "The statute page and XML show different consolidation horizons and agree on the last amendment. The registry evidence covers a selected decision. Full profiles, recovery instruments, protections, assessments and permits, CEPA and fisheries instruments, protected areas, enforcement, cadence, and approved serving remain open.",
+  "xmlEditions": {
+    "en": {
+      "sourceUrl": "https://laws-lois.justice.gc.ca/eng/XML/S-15.3.xml",
+      "lastAmended": "2026-09-25",
+      "xmlCurrentDate": "2026-09-30",
+      "editionId": "434467",
+      "schedules": {
+        "1": {
+          "printedHeading": "SCHEDULE 1",
+          "sourceId": "435646"
+        },
+        "2": {
+          "printedHeading": "SCHEDULE 2",
+          "sourceId": "436317"
+        },
+        "3": {
+          "printedHeading": "SCHEDULE 3",
+          "sourceId": "436357"
+        }
+      }
+    },
+    "fr": {
+      "sourceUrl": "https://laws-lois.justice.gc.ca/fra/XML/S-15.3.xml",
+      "lastAmended": "2026-09-25",
+      "xmlCurrentDate": "2026-09-30",
+      "editionId": "424246",
+      "schedules": {
+        "1": {
+          "printedHeading": "ANNEXE 1",
+          "sourceId": "425426"
+        },
+        "2": {
+          "printedHeading": "ANNEXE 2",
+          "sourceId": "426097"
+        },
+        "3": {
+          "printedHeading": "ANNEXE 3",
+          "sourceId": "426137"
+        }
+      }
+    }
+  },
+  "actIndexes": {
+    "en": {
+      "url": "https://laws-lois.justice.gc.ca/eng/acts/S-15.3/",
+      "printedEditionDate": "Act current to 2026-11-12 and last amended on 2026-09-25. Previous Versions"
+    },
+    "fr": {
+      "url": "https://laws-lois.justice.gc.ca/fra/lois/S-15.3/",
+      "printedEditionDate": "Loi à jour 2026-11-12; dernière modification 2026-09-25 Versions antérieures"
+    }
+  },
+  "selectedRegistryDecision": {
+    "registration": "SI/2026-61",
+    "decision": "Do not add to Schedule 1",
+    "orderInCouncil": "2026-1017",
+    "decisionDate": "2026-10-23",
+    "publicationDate": "2026-11-04",
+    "registryEditions": {
+      "en": {
+        "url": "https://species-registry.canada.ca/index-en.html#/documents/rbI0BOPHGnUFouKPThatS",
+        "registryId": "rbI0BOPHGnUFouKPThatS",
+        "indexTitle": "List of Wildlife Species at Risk (Decision Not to Add the Striped Bass) Order: SI/2026-61"
+      },
+      "fr": {
+        "url": "https://registre-especes.canada.ca/index-fr.html#/documents/rbI0BOPHGnUFouKPThatS",
+        "registryId": "rbI0BOPHGnUFouKPThatS",
+        "indexTitle": "Décret concernant la liste des espèces en péril (décision de ne pas inscrire le bar rayé) : TR/2026-61"
+      }
+    },
+    "gazetteEditions": {
+      "en": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-11-04/html/si-tr61-eng.html",
+        "title": "List of Wildlife Species at Risk (Decision Not to Add the Striped Bass) Order: SI/2026-61",
+        "printedRegistration": "SI/2026-61"
+      },
+      "fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-11-04/html/si-tr61-fra.html",
+        "title": "Décret concernant la liste des espèces en péril (décision de ne pas inscrire le bar rayé) : TR/2026-61",
+        "printedRegistration": "TR/2026-61"
+      }
+    }
+  }
+}

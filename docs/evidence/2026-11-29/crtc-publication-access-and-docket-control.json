@@ -1,0 +1,373 @@
+{
+  "schemaVersion": 1,
+  "pipelineIds": [
+    "REG-10",
+    "REG-02"
+  ],
+  "recordedAt": "2026-11-29T13:28:10.398541+00:00",
+  "scope": "Current CRTC Atom metadata and the selected bilingual Indigenous broadband docket.",
+  "currentLocalAcquisition": {
+    "manifest": "data/corpus/crtc-proceedings/20261129-docket/archive/latest.json",
+    "manifestSha256": "400511b38414031a6a03b1199dee8ac836b559aec4fd57f013153bd472ec74b3",
+    "sources": [
+      {
+        "url": "https://crtc.gc.ca/eng/rss/daily.xml",
+        "sha256": "c2be3e3111d069a8740486fe28717cdc8664340493b0fae79b723a7b613c51a4",
+        "bytes": 6967
+      },
+      {
+        "url": "https://crtc.gc.ca/fra/rss/daily.xml",
+        "sha256": "12bef379eb22b632f08659e741ccaa8e19c291813790dabe4dd3deda8b4bd393",
+        "bytes": 7423
+      }
+    ],
+    "feedUpdatedAt": {
+      "en": "2026-11-27T20:00:00-05:00",
+      "fr": "2026-11-27T20:00:00-05:00"
+    },
+    "independentReplayMatched": true,
+    "publishedPairs": [
+      "2026-306",
+      "2026-307",
+      "2026-308",
+      "2026-309"
+    ],
+    "anticipatedReleases": 1,
+    "originalsByLanguage": {
+      "en": 0,
+      "fr": 0
+    },
+    "openOriginalSlots": [
+      {
+        "key": "publication-2026-309",
+        "language": "en",
+        "url": "https://www.crtc.gc.ca/eng/archive/2026/2026-309.htm",
+        "reason": "original-unavailable",
+        "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/eng/archive/2026/2026-309.htm (HTTP 403)"
+      },
+      {
+        "key": "publication-2026-308",
+        "language": "en",
+        "url": "https://www.crtc.gc.ca/eng/archive/2026/2026-308.htm",
+        "reason": "original-unavailable",
+        "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/eng/archive/2026/2026-308.htm (HTTP 403)"
+      },
+      {
+        "key": "publication-2026-307",
+        "language": "en",
+        "url": "https://www.crtc.gc.ca/eng/archive/2026/2026-307.htm",
+        "reason": "original-unavailable",
+        "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/eng/archive/2026/2026-307.htm (HTTP 403)"
+      },
+      {
+        "key": "publication-2026-306",
+        "language": "en",
+        "url": "https://www.crtc.gc.ca/eng/archive/2026/2026-306.htm",
+        "reason": "original-unavailable",
+        "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/eng/archive/2026/2026-306.htm (HTTP 403)"
+      },
+      {
+        "key": "publication-2026-309",
+        "language": "fr",
+        "url": "https://www.crtc.gc.ca/fra/archive/2026/2026-309.htm",
+        "reason": "original-unavailable",
+        "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/fra/archive/2026/2026-309.htm (HTTP 403)"
+      },
+      {
+        "key": "publication-2026-308",
+        "language": "fr",
+        "url": "https://www.crtc.gc.ca/fra/archive/2026/2026-308.htm",
+        "reason": "original-unavailable",
+        "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/fra/archive/2026/2026-308.htm (HTTP 403)"
+      },
+      {
+        "key": "publication-2026-307",
+        "language": "fr",
+        "url": "https://www.crtc.gc.ca/fra/archive/2026/2026-307.htm",
+        "reason": "original-unavailable",
+        "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/fra/archive/2026/2026-307.htm (HTTP 403)"
+      },
+      {
+        "key": "publication-2026-306",
+        "language": "fr",
+        "url": "https://www.crtc.gc.ca/fra/archive/2026/2026-306.htm",
+        "reason": "original-unavailable",
+        "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/fra/archive/2026/2026-306.htm (HTTP 403)"
+      }
+    ]
+  },
+  "docketControl": {
+    "consultationId": "crtc_C-000072",
+    "catalogueRevision": 1,
+    "catalogueDates": {
+      "end": "2026-12-01",
+      "start": "2026-03-18"
+    },
+    "publisherNotice": "2026-47",
+    "amendment": "2026-47-1",
+    "docket": "1011-NOC2026-0047",
+    "correctionDiscovery": "The publisher's indexed amendment and annual notice index identify the docket and its revised December 1 deadline. Direct archive reads are refused. The hash-verified pinned federal catalogue independently gives December 1 as its close date.",
+    "sourceChecks": [
+      {
+        "language": "en",
+        "url": "https://crtc.gc.ca/eng/consultation/indg-atch.htm",
+        "httpStatus": 403,
+        "acceptedOriginal": false
+      },
+      {
+        "language": "en",
+        "url": "https://crtc.gc.ca/eng/8045/n2026.htm",
+        "httpStatus": 403,
+        "acceptedOriginal": false
+      },
+      {
+        "language": "en",
+        "url": "https://crtc.gc.ca/eng/whatsnew/releases2026.htm",
+        "httpStatus": 403,
+        "acceptedOriginal": false
+      },
+      {
+        "language": "en",
+        "url": "https://crtc.gc.ca/eng/archive/2026/2026-47.htm",
+        "httpStatus": 403,
+        "acceptedOriginal": false
+      },
+      {
+        "language": "en",
+        "url": "https://crtc.gc.ca/eng/archive/2026/2026-47.pdf",
+        "httpStatus": 403,
+        "acceptedOriginal": false
+      },
+      {
+        "language": "en",
+        "url": "https://crtc.gc.ca/eng/archive/2026/2026-47-1.htm",
+        "httpStatus": 403,
+        "acceptedOriginal": false
+      },
+      {
+        "language": "en",
+        "url": "https://crtc.gc.ca/eng/archive/2026/2026-47-1.pdf",
+        "httpStatus": 403,
+        "acceptedOriginal": false
+      },
+      {
+        "language": "fr",
+        "url": "https://crtc.gc.ca/fra/consultation/atch-indg.htm",
+        "httpStatus": 403,
+        "acceptedOriginal": false
+      },
+      {
+        "language": "fr",
+        "url": "https://crtc.gc.ca/fra/8045/n2026.htm",
+        "httpStatus": 403,
+        "acceptedOriginal": false
+      },
+      {
+        "language": "fr",
+        "url": "https://crtc.gc.ca/fra/whatsnew/releases2026.htm",
+        "httpStatus": 403,
+        "acceptedOriginal": false
+      },
+      {
+        "language": "fr",
+        "url": "https://crtc.gc.ca/fra/archive/2026/2026-47.htm",
+        "httpStatus": 403,
+        "acceptedOriginal": false
+      },
+      {
+        "language": "fr",
+        "url": "https://crtc.gc.ca/fra/archive/2026/2026-47.pdf",
+        "httpStatus": 403,
+        "acceptedOriginal": false
+      },
+      {
+        "language": "fr",
+        "url": "https://crtc.gc.ca/fra/archive/2026/2026-47-1.htm",
+        "httpStatus": 403,
+        "acceptedOriginal": false
+      },
+      {
+        "language": "fr",
+        "url": "https://crtc.gc.ca/fra/archive/2026/2026-47-1.pdf",
+        "httpStatus": 403,
+        "acceptedOriginal": false
+      }
+    ],
+    "gazetteCrosscheck": [
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-03-21/html/commis-eng.html",
+        "bytes": 60922,
+        "sha256": "0e0bc836a464139f38f574d31415620a583f0f00030b5405e92174a7f1eb45ee",
+        "foundExactDocket": false
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-03-21/html/commis-fra.html",
+        "bytes": 66663,
+        "sha256": "1d4ca637bb5747b384489918dcaf53bfb187f26159a0df5e57363424a5fefe52",
+        "foundExactDocket": false
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-03-28/html/commis-eng.html",
+        "bytes": 62177,
+        "sha256": "92a1391d460038ae69fc31d214a346f00dbbcf240925eff2750b2898bafab8f7",
+        "foundExactDocket": false
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-03-28/html/commis-fra.html",
+        "bytes": 64975,
+        "sha256": "2354894fc654bc13d52397451136efc4e7e9d7c19f1ca5aed5d5892a781b0533",
+        "foundExactDocket": false
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-04-04/html/commis-eng.html",
+        "bytes": 16777,
+        "sha256": "d36fc0647e43a541df871c3bcfdda3a3c4d323c4ae5eb4401fc529a7b68f1d3b",
+        "foundExactDocket": false
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-04-04/html/commis-fra.html",
+        "bytes": 17930,
+        "sha256": "c15cff9f330d10d132c4ca53d762dac1e528520a7b9f052a8b0b1d8101cb6f7e",
+        "foundExactDocket": false
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-09-19/html/commis-eng.html",
+        "bytes": 29000,
+        "sha256": "2243ef099240d258bbfb578d6c7e2b292e813256f6ac7a4961d7ba3b0a0a36a6",
+        "foundExactDocket": false
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-09-19/html/commis-fra.html",
+        "bytes": 31826,
+        "sha256": "f83c75dbd5ca3deda36b839d620bc607da51f82d0803cb7e1599590f8dc016a5",
+        "foundExactDocket": false
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-09-26/html/commis-eng.html",
+        "bytes": 26701,
+        "sha256": "11dc8a41e4f628568b477981fde9564bc7636b27f153430321a97a2985d6b106",
+        "foundExactDocket": false
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-09-26/html/commis-fra.html",
+        "bytes": 28702,
+        "sha256": "408e58c6da9cd703466d1909d3a10e2c21d8a230d3d9f24007e59c6239cc2b1a",
+        "foundExactDocket": false
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-10-03/html/commis-eng.html",
+        "bytes": 54379,
+        "sha256": "43acfe66558f2c86a5e6f6b6a4f45ecf75fcff43752f6aa975c468de51a122bc",
+        "foundExactDocket": false
+      },
+      {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-10-03/html/commis-fra.html",
+        "bytes": 54202,
+        "sha256": "7794157657ddc5a1c06d9f5ce44d835bbe0dc7792f68fdd6b5faba115b2b0ebf",
+        "foundExactDocket": false
+      }
+    ]
+  },
+  "lastGoodPublication": {
+    "instanceId": "publication-crtc-proceedings-1795893682532",
+    "receiptKey": "weekly/publication-crtc-proceedings/runs/publication-crtc-proceedings-1795893682532.json",
+    "status": "complete",
+    "independentR2RestoreChunks": 1,
+    "replay": {
+      "observedAt": "2026-11-28T19:21:29.062932Z",
+      "manifestSha256": "b931a53d283c9159303e96e718bb3b5af5e9c082c2b02d583a0239fc5bbda956",
+      "records": 5,
+      "sources": 2,
+      "verification": {
+        "collection": "crtc-proceedings",
+        "coverage": {
+          "feedEntries": {
+            "en": 6,
+            "fr": 6
+          },
+          "recentPublications": 4,
+          "anticipatedNotices": 1,
+          "bilingualPublications": 4,
+          "archivedPublicationEditions": 0,
+          "gaps": [
+            {
+              "key": "publication-2026-309",
+              "language": "en",
+              "url": "https://www.crtc.gc.ca/eng/archive/2026/2026-309.htm",
+              "reason": "original-unavailable",
+              "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/eng/archive/2026/2026-309.htm (HTTP 403)"
+            },
+            {
+              "key": "publication-2026-308",
+              "language": "en",
+              "url": "https://www.crtc.gc.ca/eng/archive/2026/2026-308.htm",
+              "reason": "original-unavailable",
+              "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/eng/archive/2026/2026-308.htm (HTTP 403)"
+            },
+            {
+              "key": "publication-2026-307",
+              "language": "en",
+              "url": "https://www.crtc.gc.ca/eng/archive/2026/2026-307.htm",
+              "reason": "original-unavailable",
+              "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/eng/archive/2026/2026-307.htm (HTTP 403)"
+            },
+            {
+              "key": "publication-2026-306",
+              "language": "en",
+              "url": "https://www.crtc.gc.ca/eng/archive/2026/2026-306.htm",
+              "reason": "original-unavailable",
+              "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/eng/archive/2026/2026-306.htm (HTTP 403)"
+            },
+            {
+              "key": "publication-2026-309",
+              "language": "fr",
+              "url": "https://www.crtc.gc.ca/fra/archive/2026/2026-309.htm",
+              "reason": "original-unavailable",
+              "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/fra/archive/2026/2026-309.htm (HTTP 403)"
+            },
+            {
+              "key": "publication-2026-308",
+              "language": "fr",
+              "url": "https://www.crtc.gc.ca/fra/archive/2026/2026-308.htm",
+              "reason": "original-unavailable",
+              "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/fra/archive/2026/2026-308.htm (HTTP 403)"
+            },
+            {
+              "key": "publication-2026-307",
+              "language": "fr",
+              "url": "https://www.crtc.gc.ca/fra/archive/2026/2026-307.htm",
+              "reason": "original-unavailable",
+              "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/fra/archive/2026/2026-307.htm (HTTP 403)"
+            },
+            {
+              "key": "publication-2026-306",
+              "language": "fr",
+              "url": "https://www.crtc.gc.ca/fra/archive/2026/2026-306.htm",
+              "reason": "original-unavailable",
+              "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/fra/archive/2026/2026-306.htm (HTTP 403)"
+            }
+          ],
+          "originalsComplete": false,
+          "complete": true
+        },
+        "manifestSha256": "b931a53d283c9159303e96e718bb3b5af5e9c082c2b02d583a0239fc5bbda956",
+        "sources": 2
+      }
+    },
+    "verificationMode": "manual API occurrence"
+  },
+  "regressionControl": {
+    "source": "services/publications/run.py",
+    "test": "test/test_publication_refresh.py",
+    "local": true,
+    "olderInstantRejected": true,
+    "verifiedOriginalLossRejected": true,
+    "normalRollingWindowAccepted": true
+  },
+  "nextOccurrence": {
+    "instanceId": "publication-crtc-proceedings-1795962600000",
+    "expectedAtUtc": "2026-11-29T14:30:00Z",
+    "reproducibleCheck": "python3 -B scripts/verify-publication-occurrence.py crtc-proceedings 1795962600000"
+  },
+  "remaining": "Original edition access for both feeds and the selected docket. The first scheduled receipt, case-by-case coverage and approved serving remain open."
+}

@@ -1,0 +1,2424 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-29T00:48:01.940175+00:00",
+  "remotePointerObservation": "2026-11-29T00:45:02.471078+00:00",
+  "scope": "Families with standing, local or blocked status in the inventory at this cutoff. The standing receipt queue covers future scheduled families. The publisher preflight covers missing, discovery and derived work.",
+  "families": {
+    "DAT-02": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "gap": "An independently replayed 8,262-product bilingual metadata archive exists. Full tables and historical changes remain open.",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "publication-first-pass.json#localAcquisition",
+      "feedImpact": "The latest local metadata reconciles 40 November 27 products. Historical values and searchable citations remain unqualified.",
+      "reproducibleNextCheck": "Replay statcan-wds-catalogue.py for November 27. Qualify official dated metadata and change inventory in staging and compare corrections, paired table editions and methodologies.",
+      "localArchiveFiles": {
+        "StatisticsCanada": "data/corpus/statcan-wds-catalogue/20261129/latest.json"
+      }
+    },
+    "DAT-07": {
+      "priority": "P3",
+      "scopeState": "Local",
+      "gap": "The Open Maps information page returned HTTP 403. The official CKAN snapshot and count endpoints succeeded and their metadata scopes match. Resource bodies and edition histories need qualification.",
+      "latestLocalReceipt": "geospatial-metadata-replay.json",
+      "lastVerifiedHostedPublication": null,
+      "feedImpact": "Local metadata includes 2,280 Federal Geospatial Platform and 9,799 GeoGratis package IDs, all with paired titles. Their resource declarations list 10,439 en and 9,432 fr for the platform, plus 26,531 en and 26,511 fr for GeoGratis. Access to map file and service originals and serving remain unqualified.",
+      "reproducibleNextCheck": "Re-run geospatial-open-data-metadata.py on the archived snapshot and reconcile both live package_search counts. Separate service and download formats, verify candidate edition metadata and rights, then select bounded original acquisition and standing frequency.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/static/od-do-canada.jsonl.gz",
+        "https://open.canada.ca/data/api/3/action/package_search",
+        "https://maps.canada.ca/en/index.html"
+      ],
+      "localArchiveFiles": {
+        "Geospatial": "data/corpus/federal-geospatial-catalogue/20261129/od-do-canada.jsonl.gz"
+      }
+    },
+    "FIN-03": {
+      "priority": "P1",
+      "scopeState": "Local",
+      "gap": "The 1998–2026 bilingual Act registry, recent vote crosswalk and scoped warrant authorizations verify locally. Earlier Acts and departmental warrant schedules, historical vote scope and bill sessions, standing archival and serving remain open.",
+      "feedImpact": "127 locally verified Acts with dates and 374 enacted Estimates rows per language. 108 current supplementary rows per language at the Justice cutoff have proposed authority. Authenticated serving remains unqualified.",
+      "latestLocalReceipt": "fin03-appropriation-and-estimates-replay.json",
+      "lastVerifiedHostedPublication": null,
+      "reproducibleNextCheck": "Use the appropriation runbook recipes to restore the pinned source objects and replay the registry and vote crosswalk. Run the individual checks below for the remaining scopes.",
+      "historicalSupplyActReceipt": "annual-statutes-2015-supply-act-replay.json",
+      "subgaps": [
+        {
+          "id": "FIN-03-PRE1998",
+          "class": "historical-inventory",
+          "latestReceipt": "fin03-appropriation-and-estimates-replay.json",
+          "lastGoodPublication": "data/corpus/federal-appropriation-acts/20261129/latest.json",
+          "feedImpact": "The verified calendar scope starts in 1998.",
+          "reproducibleCheck": "Compare the earlier Justice reference-table rows with the older issues of Gazette Part III and the official annual-statutes catalogues.",
+          "nextAction": "Archive eligible publisher originals and establish the earliest complete bilingual range."
+        },
+        {
+          "id": "FIN-03-HISTORICAL-WARRANTS",
+          "class": "historical-inventory",
+          "latestReceipt": "fin03-historical-warrants-replay.json",
+          "lastGoodPublication": "data/corpus/special-warrants/20261129-historical/latest.json",
+          "feedImpact": "Historical reports cover four fiscal years. Two 2011–12 schedules and seven older amounts replay in both languages. The Acts confirm all nine historical warrant references. The separate 2025–26 schedule proof remains verified.",
+          "reproducibleCheck": "Replay the 20-source historical archive. Use the seven exact Gazette PDF pages and order IDs to compare departmental schedules and separate PCO originals. Verify records outside the published catalogue separately.",
+          "nextAction": "Reconcile the earlier departmental schedules and match the separate order files. Establish any scope outside the published catalogue before standing qualification."
+        },
+        {
+          "id": "FIN-03-VOTES-AND-BILLS",
+          "class": "historical-relationships",
+          "latestReceipt": "fin03-appropriation-and-estimates-replay.json",
+          "lastGoodPublication": "data/corpus/federal-appropriation-acts/20261129-votes/latest.json",
+          "feedImpact": "Earlier structured votes remain outside the verified scope and 56 registry Acts lack a verified Parliament and session link.",
+          "reproducibleCheck": "Replay the archived 2025–26 Main and (A)/(B) schedules. Compare official annual-statute chapter schedules and bill identities against Treasury Board and Parliament links.",
+          "nextAction": "Extend the vote join to the next historical fiscal scope and verify older Parliament and session links from official sources."
+        },
+        {
+          "id": "FIN-03-SUPPLY-B-2026-27",
+          "class": "publisher-cutoff",
+          "latestReceipt": "fin03-appropriation-and-estimates-replay.json",
+          "lastGoodPublication": "data/corpus/federal-appropriation-acts/20261129-votes/latest.json",
+          "feedImpact": "108 rows per language have proposal citations and no enacted chapter in the captured 2026 Justice index.",
+          "reproducibleCheck": "Check both 2026 Justice annual indexes and the Parliament bill history for the supply bill covering 2026–27 Supplementary Estimates (B).",
+          "nextAction": "Refresh the chapter selection and qualify section 2 and the enacted rows once an original is published."
+        },
+        {
+          "id": "FIN-03-STANDING-SERVING",
+          "class": "qualification-and-source-use",
+          "latestReceipt": "fin03-appropriation-and-estimates-replay.json",
+          "lastGoodPublication": "data/corpus/federal-appropriation-acts/20261129/latest.json",
+          "feedImpact": "The restored local archive has no qualified FIN-03 standing or authenticated serving receipt.",
+          "reproducibleCheck": "Read the FIN-02 and LAW-02 native receipts and replay the approved source windows. Compare proposed FIN-03 scope with the D-08 corpus dispositions.",
+          "nextAction": "Qualify native archival operation and authenticated search, lookup and changes for the reviewed FIN-03 scope."
+        }
+      ]
+    },
+    "FIN-05": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "gap": "Fiscal Monitor includes eight HTML reports per language and seven listed bilingual data bundles. September’s data bundle had yet to appear.",
+      "feedImpact": "Fiscal Monitor includes eight HTML reports per language and seven listed bilingual data bundles. September’s data bundle had yet to appear.",
+      "latestLocalReceipt": "health-and-fiscal-local-replay.json",
+      "lastVerifiedHostedPublication": null,
+      "reproducibleNextCheck": "Compare the official live report and data indexes, then qualify the first standing fiscal archive and a distinct departmental quarterly report series."
+    },
+    "FIN-06": {
+      "priority": "P1",
+      "scopeState": "Scheduled",
+      "gap": "The current CCI and ESDC scopes qualify. Other programmes, archived guidance and authoritative changes remain incomplete.",
+      "latestCoordinatorReceipt": "daily/runs/daily-refresh-1795878926000.json",
+      "lastVerifiedSources": [
+        {
+          "source": "nserc",
+          "instanceId": "nserc-1795878926000",
+          "receiptKey": "funding/nserc/runs/nserc-1795878926000.json"
+        },
+        {
+          "source": "esdc",
+          "instanceId": "esdc-1795878926000",
+          "receiptKey": "funding/esdc/runs/esdc-1795878926000.json"
+        }
+      ],
+      "reproducibleNextCheck": "Verify the two source receipts in the daily coordinator and independently replay bilingual programme terms and applicability dates. Use the source change feed against its declared programme scope.",
+      "feedImpact": "The current CCI and ESDC scopes qualify. Other programmes, archived guidance and authoritative changes remain incomplete.",
+      "officialSourceUrls": [
+        "https://www.canada.ca/en/employment-social-development/services/funding.html"
+      ]
+    },
+    "FIN-10": {
+      "priority": "P1",
+      "scopeState": "Scheduled",
+      "producer": "grant-awards",
+      "gap": "The published CSV supplies award disclosures. Nil records, historical terms and programme-level joins remain incomplete.",
+      "latestAttempt": {
+        "instanceId": "institution-coverage-1795881638000",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+        "status": "degraded",
+        "scheduledTime": 1795881638000
+      },
+      "lastCompleteCoveragePublication": null,
+      "verifiedWorkspaceReceipt": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+      "producerExitCodes": [
+        0
+      ],
+      "reproducibleNextCheck": "Replay the grant-awards producer against the pinned register and reconcile reporting periods and official identifiers. Test coverage of nil and updated disclosure rows separately.",
+      "feedImpact": "The published CSV supplies award disclosures. Nil records, historical terms and programme-level joins remain incomplete.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/en/dataset/432527ab-7aac-45b5-81d6-7597107a7013"
+      ]
+    },
+    "FIN-15": {
+      "priority": "P1",
+      "scopeState": "Scheduled",
+      "producer": "federal-procurement",
+      "gap": "The current-year producer and exact linked records independently replay. The next full standing occurrence, unmatched solicitation and history records, wider fiscal depth and D-08 serving remain open.",
+      "latestAttempt": {
+        "instanceId": "institution-coverage-1795881638000",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+        "status": "degraded",
+        "scheduledTime": 1795881638000
+      },
+      "lastCompleteCoveragePublication": null,
+      "verifiedWorkspaceReceipt": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+      "producerExitCodes": [
+        1
+      ],
+      "reproducibleNextCheck": "python3 -B scripts/canadabuys-procurement-links.py --verify-archive <restored-archive>/latest.json and check the December 5 native institution coverage receipt separately.",
+      "targetedVerifiedReplay": "weekly/institution-coverage/runs/institution-coverage-1795911948817.json",
+      "feedImpact": "The current fiscal exports have 5,106 award rows and 2,905 history rows with bilingual titles. Exact tender relationships verify for 3,609 awards and 1,967 fiscal history rows. The consolidated history adds 891 award-to-history matches for 2,943 total and makes 24,632 history rows available in the local archive.",
+      "officialSourceUrls": [
+        "https://canadabuys.canada.ca/en/procurement-and-contracting-data"
+      ],
+      "nextNativeOccurrence": {
+        "expectedAtUtc": "2026-12-05T16:00:00Z",
+        "expectedInstance": "institution-coverage-1796486400000",
+        "workflow": "civicsignal-stage-institution-coverage"
+      },
+      "latestRelationshipReplay": "canadabuys-procurement-links-replay.json",
+      "openCollections": {
+        "FIN-15-NATIVE": {
+          "priority": "P1",
+          "condition": "The last full institution coverage occurrence is degraded. The repaired scoped staging run replayed both current exports.",
+          "class": "pending standing verification",
+          "latestReceipt": "canadabuys-procurement-links-replay.json",
+          "lastGoodPublication": {
+            "instanceId": "institution-coverage-1795911948817",
+            "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795911948817.json",
+            "scope": "targeted CanadaBuys staging replay"
+          },
+          "reproducibleCheck": "Check institution-coverage-1796486400000 after 2026-12-05T16:00:00Z, then restore the pinned procurement subtree and run python3 -B scripts/federal-procurement.py verify --root <restored-procurement>.",
+          "feedImpact": "Current private staged acquisition is verified through the targeted receipt. Standing qualification is pending.",
+          "nextAction": "Confirm both producers and compare dates, checksums and row counts against the current-year export."
+        },
+        "FIN-15-SOLICITATION": {
+          "priority": "P1",
+          "condition": "The current award snapshot has 1,476 rows outside the archived tender groups, 19 issuer conflicts and two unusable identifiers. Another 938 history rows have no matching tender group.",
+          "class": "publisher identity and tender coverage",
+          "latestReceipt": "canadabuys-procurement-links-replay.json",
+          "lastGoodPublication": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/latest.json",
+          "reproducibleCheck": "python3 -B scripts/canadabuys-procurement-links.py --verify-archive <restored-archive>/latest.json",
+          "feedImpact": "3,609 awards and 1,967 history rows have verified exact tender relationships. Other links are unresolved.",
+          "nextAction": "Check the publisher Related notices view for the 19 issuer pairs and qualify the exact 2009–2022 legacy tender resource and old solicitation identities. Preserve issuer differences unless primary evidence resolves them."
+        },
+        "FIN-15-CONTRACT-HISTORY": {
+          "priority": "P1",
+          "condition": "The consolidated export resolved 33 of 121 current fiscal count differences. One group gained a version and still differs. The other 87 groups reproduce the same set of versions. Of the awards, 2,070 are outside the consolidated history identity scope and 93 have unusable join keys.",
+          "class": "publisher coverage and historical record counts",
+          "latestReceipt": "canadabuys-procurement-links-replay.json",
+          "lastGoodPublication": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+          "reproducibleCheck": "python3 -B scripts/canadabuys-procurement-links.py --verify-archive <restored-archive>/latest.json",
+          "feedImpact": "2,943 current award rows have an exact consolidated-history match. The archived source has 24,632 rows with bilingual titles. Of these, 1,761 lack an eligible solicitation and issuer key.",
+          "nextAction": "Check exact contract details and publisher date or status differences for the 88 unresolved groups. Verify archived pre-2023 records and earlier award exports separately."
+        },
+        "FIN-15-SERVING": {
+          "priority": "P1",
+          "condition": "The relationship dataset has only local evidence.",
+          "class": "source-use approval and hosted acceptance",
+          "latestReceipt": "canadabuys-procurement-links-replay.json",
+          "lastGoodPublication": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+          "reproducibleCheck": "python3 -B scripts/canadabuys-procurement-links.py --verify-archive <restored-archive>/latest.json",
+          "feedImpact": "Hosted linked search, exact lookup and change feeds are unqualified.",
+          "nextAction": "Review D-08, then qualify permissions, authenticated exact lookup, corrections, cancellations and idempotent paging for the approved scope."
+        }
+      }
+    },
+    "FIN-16": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "gap": "The four official contracts resource tables replay locally. Source reporting periods and procurement identity relationships remain open.",
+      "feedImpact": "The four official contracts resource tables replay locally. Source reporting periods and procurement identity relationships remain open.",
+      "latestLocalReceipt": "pipeline-first-pass-opening.json",
+      "lastVerifiedHostedPublication": null,
+      "reproducibleNextCheck": "Replay federal-proactive-contracts.py against the official CKAN package, then reconcile normalized contract keys with the CanadaBuys sources without inferring missing joins."
+    },
+    "FIN-18": {
+      "scopeState": "Local",
+      "priority": "P2",
+      "latestLocalReceipt": "crown-corporation-financial-replay.json",
+      "lastVerifiedHostedPublication": null,
+      "gap": "Treasury Board’s consolidated financial index ends at 2024–25 Q3. FIN-18 has issuer originals for VIA Rail only. The other issuer series, budget summaries, official tablings and approved standing and serving coverage remain open.",
+      "feedImpact": "Locally verified 44 named roster entries and all 43 listed Treasury Board financial report editions per language. VIA Rail separately verifies its 2025 annual report, 2026 Q2 and Q3 reports and 2026–2030 corporate plan in both languages.",
+      "reproducibleNextCheck": "python3 -B scripts/crown-corporation-reports.py --verify-archive data/corpus/crown-corporation-reports/2026-11-29/latest.json. Reconcile each corporate roster publisher’s latest filings and tabled plan and budget summaries with the publisher’s index and preserve the central cutoff.",
+      "officialSourceUrls": [
+        "https://www.canada.ca/en/treasury-board-secretariat/services/reporting-government-spending/inventory-government-organizations/crown-corporations-financial-data.html",
+        "https://corpo.viarail.ca/en/annual-and-quarterly-reports",
+        "https://corpo.viarail.ca/en/corporate-plans"
+      ]
+    },
+    "GOV-01": {
+      "priority": "P2",
+      "scopeState": "Scheduled",
+      "gap": "The named 18-series register runs. The broad federal Open Data metadata census has no matching standing full-catalogue reconciliation.",
+      "latestAttempt": {
+        "instanceId": "federal-discovery-1795874411000",
+        "receiptKey": "weekly/federal-discovery/runs/federal-discovery-1795874411000.json",
+        "status": "complete",
+        "scheduledTime": 1795874411000
+      },
+      "lastVerifiedPublication": {
+        "instanceId": "federal-discovery-1795874411000",
+        "receiptKey": "weekly/federal-discovery/runs/federal-discovery-1795874411000.json",
+        "status": "complete",
+        "scheduledTime": 1795874411000
+      },
+      "reproducibleNextCheck": "Run verify-federal-register-staging.py for the pinned receipt. Compare the full publisher metadata denominator, per-source counts, deletions and correction events separately.",
+      "feedImpact": "The named 18-series register runs. The broad federal Open Data metadata census has no matching standing full-catalogue reconciliation.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/en/dataset/c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7"
+      ]
+    },
+    "GOV-02": {
+      "priority": "P2",
+      "scopeState": "Scheduled",
+      "producer": "federal-publication-checklists",
+      "gap": "Weekly MARC and checklist metadata covers declared bibliographic routes. Archive and searchable text coverage for individual originals remain open.",
+      "latestAttempt": {
+        "instanceId": "institution-coverage-1795881638000",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+        "status": "degraded",
+        "scheduledTime": 1795881638000
+      },
+      "lastCompleteCoveragePublication": null,
+      "verifiedWorkspaceReceipt": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+      "producerExitCodes": [
+        0,
+        0
+      ],
+      "reproducibleNextCheck": "Replay the bibliography and checklist producers. Check citations by official catalogue ID, publisher, issue week, language and independently acquired edition.",
+      "feedImpact": "Weekly MARC and checklist metadata covers declared bibliographic routes. Archive and searchable text coverage for individual originals remain open.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/en/dataset/30f7114d-4b3f-4201-8dc7-0d71eb769617",
+        "https://publications.gc.ca/site/eng/weeklyAcquisitionList/lists.html"
+      ]
+    },
+    "GOV-03": {
+      "priority": "P2",
+      "scopeState": "Scheduled",
+      "gap": "The bilingual official titles source has a standing import. Independent and historical institutions remain incomplete.",
+      "latestAttempt": {
+        "instanceId": "federal-discovery-1795874411000",
+        "receiptKey": "weekly/official-titles/runs/federal-discovery-1795874411000.json",
+        "status": "complete",
+        "scheduledTime": 1795874411000
+      },
+      "lastVerifiedPublication": {
+        "instanceId": "federal-discovery-1795874411000",
+        "receiptKey": "weekly/official-titles/runs/federal-discovery-1795874411000.json",
+        "status": "complete",
+        "scheduledTime": 1795874411000
+      },
+      "reproducibleNextCheck": "Run verify-official-titles-staging.py and reconcile the dated 109-label roster and organization changes against official records and the portal crosswalk.",
+      "feedImpact": "The bilingual official titles source has a standing import. Independent and historical institutions remain incomplete.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/en/dataset/83320390-7715-43bc-a281-2049bf5d4232",
+        "https://www.canada.ca/en/treasury-board-secretariat/services/reporting-government-spending/inventory-government-organizations.html"
+      ]
+    },
+    "GOV-07": {
+      "priority": "P2",
+      "scopeState": "Scheduled",
+      "producer": "geds",
+      "gap": "The bilingual hosted bulk source and ECCC/GEDS replay qualify. Organization participation coverage and role changes remain open.",
+      "latestAttempt": {
+        "instanceId": "institution-coverage-1795881638000",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+        "status": "degraded",
+        "scheduledTime": 1795881638000
+      },
+      "lastCompleteCoveragePublication": null,
+      "verifiedWorkspaceReceipt": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+      "producerExitCodes": [
+        0
+      ],
+      "reproducibleNextCheck": "Replay the latest coverage workspace with checkServing true. Compare employer and role IDs and catalogue participation without inferring equivalent offices from names.",
+      "feedImpact": "The bilingual hosted bulk source and ECCC/GEDS replay qualify. Organization participation coverage and role changes remain open.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/en/dataset/8ec4a9df-b76b-4a67-8f93-cdbc2e040098"
+      ]
+    },
+    "GOV-08": {
+      "priority": "P2",
+      "scopeState": "Scheduled",
+      "gap": "The weekly full Service Inventory archives the registered downloads. Policy, departmental program and outcome link coverage remains partial.",
+      "latestAttempt": {
+        "instanceId": "federal-discovery-1795874411000",
+        "receiptKey": "weekly/service-inventory/runs/federal-discovery-1795874411000.json",
+        "status": "complete",
+        "scheduledTime": 1795874411000
+      },
+      "lastVerifiedPublication": {
+        "instanceId": "federal-discovery-1795874411000",
+        "receiptKey": "weekly/service-inventory/runs/federal-discovery-1795874411000.json",
+        "status": "complete",
+        "scheduledTime": 1795874411000
+      },
+      "reproducibleNextCheck": "Run verify-service-inventory-staging.py and check all official resource IDs and periods. Add outcome and program relationships only when source keys line up.",
+      "feedImpact": "The weekly full Service Inventory archives the registered downloads. Policy, departmental program and outcome link coverage remains partial.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/en/dataset/3ac0d080-6149-499a-8b06-7ce5f00ec56c",
+        "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/8d3cd22d-15b0-468a-bb75-c1e736107c45"
+      ]
+    },
+    "GOV-09": {
+      "priority": "P2",
+      "scopeState": "Scheduled",
+      "producer": "departmental-report-editions",
+      "gap": "The local repair recovered all 176 Canada.ca timeouts. Thirty-eight issuer rows still failed and one was skipped. The 48 newly found HTML report editions verified locally. Publisher access, older reports, PDF and HTML rechecks, typed supplements and native evidence remain open.",
+      "latestAttempt": {
+        "instanceId": "institution-coverage-1795881638000",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+        "status": "degraded",
+        "scheduledTime": 1795881638000
+      },
+      "lastCompleteCoveragePublication": null,
+      "verifiedWorkspaceReceipt": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+      "producerExitCodes": [
+        2,
+        2
+      ],
+      "reproducibleNextCheck": "Verify December 5 native occurrence institution-coverage-1796486400000 and its independent archive. The scoped runner placeholder correction is active in private staging. Qualify downstream report intake and cross-runtime replay.",
+      "feedImpact": "Plans and results each verified 78 of 86 issuer pages per language. The new extraction finds 3,250 report links. Forty-eight additional HTML editions, four bilingual court results editions and the English 2004–05 CRA plan PDF independently replay locally.",
+      "officialSourceUrls": [
+        "https://www.canada.ca/en/treasury-board-secretariat/services/departmental-performance-reports.html"
+      ],
+      "nextNativeOccurrence": {
+        "expectedAtUtc": "2026-12-05T16:00:00Z",
+        "expectedInstance": "institution-coverage-1796486400000",
+        "workflow": "civicsignal-stage-institution-coverage"
+      },
+      "latestScopedDiagnostics": "institution-coverage-replay-gaps.json",
+      "latestLocalReceipt": "departmental-issuer-transport-recovery.json",
+      "openCollections": {
+        "GOV-09-ISSUER": {
+          "class": "publisher access and pending native receipt",
+          "latestReceipt": "departmental-issuer-transport-recovery.json",
+          "lastGoodSource": "data/corpus/departmental-report-transport/2026-11-29/issuer-editions/generations/2f63b5b5fb2bc49cfe113ff8f81ab912.json",
+          "check": "Verify December 5 native occurrence institution-coverage-1796486400000 and its independent archive. The scoped runner placeholder correction is active in private staging. Qualify downstream report intake and cross-runtime replay.",
+          "feedImpact": "78 of 86 plan and results issuer rows verified for each language. Thirty-eight issuer rows remain failed across all families."
+        },
+        "GOV-09-CITATIONS": {
+          "class": "pending private and native qualification",
+          "latestReceipt": "departmental-fiscal-heading-replay.json",
+          "lastGoodSource": "data/corpus/departmental-report-transport/2026-11-29/final-fiscal-documents.json",
+          "check": "The scoped staging restore reproduced all 3,250 issuer citations. Verify regular native receipt and document bodies in the next grounded HTML run.",
+          "feedImpact": "Twelve plans and twelve results originals per language passed the local replay. Scheduled and hosted serving remain unqualified."
+        },
+        "GOV-09-REPORTS": {
+          "class": "historical and document coverage",
+          "latestReceipt": "departmental-issuer-transport-recovery.json",
+          "lastGoodSource": "data/corpus/departmental-report-transport/2026-11-29/document-controls/receipt.json",
+          "check": "Preserve the original mismatches and compare publisher-listed report and supplementary originals. Re-run remaining PDF and HTML acquisitions from the repaired issuer inventory.",
+          "feedImpact": "Four bilingual court results originals, one historical CRA plan PDF, and six current alternate catalogue plans independently replay locally. Full report and searchable coverage remain open.",
+          "catalogueEvidence": "departmental-catalogue-2026-27-plan-replay.json"
+        },
+        "GOV-09-REPLAY-RUNTIME": {
+          "class": "verification runtime and staged runner correction",
+          "latestReceipt": "departmental-issuer-transport-recovery.json",
+          "lastGoodSource": "weekly/institution-coverage/runs/institution-coverage-1795936643545.json",
+          "check": "Restore exact generation 58c46382045e98690fe5a588a47028b1. The deployed Linux image verifies the full replay. Mac Python 3.14 reports a changed extraction for the French Parole Board issuer page. Verify the scoped command preserves its runId placeholder in the next receipt.",
+          "feedImpact": "The complete independently restored issuer candidate is reproducible in the deployed Linux runtime. Local cross-runtime equivalence and the built-in replay step need verification."
+        }
+      },
+      "latestVerifiedScopedReplay": {
+        "instanceId": "institution-coverage-1795936643545",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795936643545.json",
+        "archiveChunks": 159,
+        "scope": "issuer coverage and candidate report citations",
+        "issuerRowsFetched": 396,
+        "newCandidateCitations": 48,
+        "evidence": "departmental-issuer-transport-recovery.json"
+      }
+    },
+    "GOV-10": {
+      "priority": "P2",
+      "scopeState": "Scheduled",
+      "producer": "federal-guidance",
+      "gap": "All 5,972 listed IRCC editions and 537 policy editions replay locally. The completed retry recovered all 1,491 French rows that hit local storage exhaustion. Two exact April 2025 IRCC live routes returned HTTP 404. One French policy PDF uses a retained verified copy. Native confirmation and approved serving remain pending.",
+      "latestAttempt": {
+        "instanceId": "institution-coverage-1795881638000",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+        "status": "degraded",
+        "scheduledTime": 1795881638000
+      },
+      "lastCompleteCoveragePublication": null,
+      "verifiedWorkspaceReceipt": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+      "producerExitCodes": [
+        0,
+        124
+      ],
+      "reproducibleNextCheck": "Replay the completed IRCC retry and check the two exact April 2025 live routes separately. Verify the December 5 native receipt and reviewed D-08 scope.",
+      "feedImpact": "IRCC 2,986 editions per language. Treasury Board 269 English and 268 French editions in the registered PDF scope. Completeness covers these exact listed scopes.",
+      "officialSourceUrls": [
+        "https://www.tbs-sct.canada.ca/pol/index-eng.aspx",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals.html"
+      ],
+      "nextNativeOccurrence": {
+        "expectedAtUtc": "2026-12-05T16:00:00Z",
+        "expectedInstance": "institution-coverage-1796486400000",
+        "workflow": "civicsignal-stage-institution-coverage"
+      },
+      "latestScopedDiagnostics": "institution-coverage-replay-gaps.json",
+      "latestLocalReceipt": "gov10-guidance-and-policy-recovery.json",
+      "openCollections": {
+        "GOV-10-IRCC-LIVE": {
+          "class": "publisher access for two historical live routes",
+          "latestReceipt": "gov10-guidance-and-policy-recovery.json",
+          "lastGoodSource": "data/corpus/gov10-recovery/2026-11-29/ircc-full-retry/reports/164a6f537c51f4b6d3222b44e481c7e319c32fec2aaa86c5843731e361d557d6.json",
+          "check": "python3 -B scripts/ircc-guidance-documents.py --root <restored-ircc> replay --guidance <restored-guidance> --report 164a6f537c51f4b6d3222b44e481c7e319c32fec2aaa86c5843731e361d557d6",
+          "feedImpact": "All 2,986 editions per language replay. The two April 2025 source originals use official federal web archive captures.",
+          "condition": "The targeted retry independently verified every previously failed French row. Both exact live April 2025 URLs returned HTTP 404 in the publisher controls.",
+          "nextAction": "Recheck those exact publisher routes and retain the verified archive copies. Verify the December 5 native generation separately.",
+          "latestDirectReportSha256": "164a6f537c51f4b6d3222b44e481c7e319c32fec2aaa86c5843731e361d557d6"
+        },
+        "GOV-10-POLICY-LIVE": {
+          "class": "publisher access",
+          "latestReceipt": "gov10-guidance-and-policy-recovery.json",
+          "lastGoodSource": "data/corpus/gov10-recovery/2026-11-29/policy-final/reports/4148b9a0aed760709843f44f9f49ab95a16572661a4099d6d00c771aac37b775.json",
+          "check": "Retry the official archive continuation for BT22-148-2009-fra.pdf. Compare the resulting PDF to the retained checksum and printed identity.",
+          "feedImpact": "536 fresh PDFs plus the verified retained French PDF. The scope has no remaining unverified edition identities.",
+          "catalogueId": "9.843094",
+          "policyId": "17067",
+          "targetUrl": "https://publications.gc.ca/collections/collection_2018/sct-tbs/BT22-148-2009-fra.pdf"
+        },
+        "GOV-10-NATIVE": {
+          "class": "pending native receipt and approved serving",
+          "latestReceipt": "gov10-guidance-and-policy-recovery.json",
+          "check": "Verify instance institution-coverage-1796486400000 and its independent state archive after December 5 at 16:00 UTC. Confirm the D-08 dispositions before serving.",
+          "feedImpact": "Archive coverage is verified locally. Current native operation and serving remain open."
+        }
+      },
+      "privateStagingDeployment": {
+        "applicationVersion": 24,
+        "workerVersionId": "22d846e9-649d-4b6f-8835-285ce2fdfd79",
+        "imageSha256": "d54586b74f5e4914a6357b2edf0106fe79fa986af8b4edec69c30f77b2d2807c",
+        "applicationReadbackAt": "2026-11-29T07:41:57.396Z",
+        "calendar": "0 16 * * SAT",
+        "nativeReceipt": "pending"
+      }
+    },
+    "GOV-11": {
+      "priority": "P2",
+      "scopeState": "Scheduled",
+      "producer": "briefing-notes",
+      "gap": "The title and nil dataset replays. Publication originals and some disclosure coverage remain open.",
+      "latestAttempt": {
+        "instanceId": "institution-coverage-1795881638000",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+        "status": "degraded",
+        "scheduledTime": 1795881638000
+      },
+      "lastCompleteCoveragePublication": null,
+      "verifiedWorkspaceReceipt": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+      "producerExitCodes": [
+        0
+      ],
+      "reproducibleNextCheck": "Compare the bulk title and nil period manifests with authorized official briefing and access-release sources. Record publisher period and disclosure status explicitly.",
+      "feedImpact": "The title and nil dataset replays. Publication originals and some disclosure coverage remain open.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/en/dataset/ee9bd7e8-90a5-45db-9287-85c8cf3589b6"
+      ]
+    },
+    "GOV-12": {
+      "priority": "P1",
+      "scopeState": "Scheduled",
+      "producer": "federal-disclosures",
+      "gap": "All four portal metadata catalogues replay. Most ESDC and CRA original resource declarations and all 245 captured issuer listings verify. The two CRA 2024 landing URLs return 404. Other issuers, nested attachments, standalone Question Period packages, standing originals and approved serving remain open.",
+      "latestAttempt": {
+        "instanceId": "institution-coverage-1795881638000",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+        "status": "degraded",
+        "scheduledTime": 1795881638000
+      },
+      "lastCompleteCoveragePublication": null,
+      "verifiedWorkspaceReceipt": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+      "producerExitCodes": [
+        0
+      ],
+      "reproducibleNextCheck": "Replay the pinned portal and original archives. Check the exact remaining CRA routes and compare new versions, attachments and explicit redaction markers.",
+      "feedImpact": "Private local evidence covers 129 verified portal resources per declared language and 245 issuer listings. The portal census covers 1,298 packages and 5,257 resource declarations.",
+      "officialSourceUrls": [
+        "https://search.open.canada.ca/opendata/?collection=parliament_committee_deputy",
+        "https://open.canada.ca/en/proactive-disclosure"
+      ],
+      "latestLocalReceipt": "gov12-briefing-package-originals-replay.json",
+      "lastGoodPublication": {
+        "issuerOriginals": "data/corpus/federal-briefing-packages/20261129-recovered/latest.json",
+        "relativePdfPackages": "data/corpus/federal-briefing-packages/20261129-relative-pdf/latest.json"
+      },
+      "openCollections": {
+        "GOV-12-CRA-2024": {
+          "priority": "P1",
+          "class": "publisher access",
+          "latestReceipt": "gov12-briefing-package-originals-replay.json",
+          "lastGoodPublication": "data/corpus/federal-briefing-packages/20261129-recovered/latest.json",
+          "condition": "Both CRA ministerial transition landing pages and the two checked pairs of linked chapters returned HTTP 404. See the exact resource IDs and checks in the receipt.",
+          "feedImpact": "The 2024 package remains discoverable through metadata and has two current unresolved resource slots.",
+          "reproducibleCheck": "Use the six exact Canada.ca URLs in the dated control. Compare prior publisher or official web archive editions and both language switches.",
+          "nextAction": "Acquire the exact edition from an official publisher republication or archive."
+        },
+        "GOV-12-OTHER-PORTAL-ORIGINALS": {
+          "priority": "P1",
+          "class": "remaining source coverage",
+          "latestReceipt": "gov12-briefing-package-originals-replay.json",
+          "lastGoodPublication": "data/corpus/federal-briefing-packages/20261129-relative-pdf/latest.json",
+          "condition": "The scoped original restores leave 4,997 portal resource declarations outside acquisition. The archived metadata includes issuer, language and exact resource IDs.",
+          "reproducibleCheck": "Rebuild the portal resource census and qualify additional government HTTPS and exact relative-resource pairs by issuer.",
+          "feedImpact": "Additional packages remain available as metadata. Parliamentary links, issuer originals, unsupported locators and no-locator records need separate controls.",
+          "nextAction": "Expand by issuer and document kind, preserving the original reference and checked acquisition status."
+        },
+        "GOV-12-ISSUER-ATTACHMENTS-QP": {
+          "priority": "P1",
+          "class": "remaining publisher disclosure series",
+          "latestReceipt": "gov12-briefing-package-originals-replay.json",
+          "lastGoodPublication": "data/corpus/federal-briefing-packages/20261129-recovered/latest.json",
+          "condition": "Verify issuer transition annexes, separately published question-period materials and briefing counterparts missing from indexes.",
+          "reproducibleCheck": "Compare exact URLs and reciprocal language switches from the restored pages against the issuer’s public disclosure catalogues.",
+          "feedImpact": "Archived publisher originals retain observed redaction markers and attachment links. Coverage of linked content remains unresolved.",
+          "nextAction": "Check material by publisher release period and retain published redaction and language metadata."
+        },
+        "GOV-12-NATIVE-SERVING": {
+          "priority": "P1",
+          "class": "standing and D-08 scope",
+          "latestReceipt": "gov12-briefing-package-originals-replay.json",
+          "lastGoodPublication": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+          "reproducibleCheck": "Verify the December 5 native institution-coverage generation and independently restore the metadata producer.",
+          "feedImpact": "The published staging producer covers metadata. New original coverage is local.",
+          "nextAction": "Qualify native archival operation and authenticated search and lookup within the reviewed source-use scope."
+        }
+      }
+    },
+    "GOV-13": {
+      "priority": "P2",
+      "scopeState": "Scheduled",
+      "producer": "ati-summaries",
+      "gap": "Access request summaries qualify. Annual institution reports, Info Source and release package originals remain beyond this archive.",
+      "latestAttempt": {
+        "instanceId": "institution-coverage-1795881638000",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+        "status": "degraded",
+        "scheduledTime": 1795881638000
+      },
+      "lastCompleteCoveragePublication": null,
+      "verifiedWorkspaceReceipt": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+      "producerExitCodes": [
+        0
+      ],
+      "reproducibleNextCheck": "Verify the source CSV and scope from the pinned institution workspace and sample official release identifiers plus annual report coverage by institution.",
+      "feedImpact": "Access request summaries qualify. Annual institution reports, Info Source and release package originals remain beyond this archive.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/en/dataset/0797e893-751e-4695-8229-a5066e4fe43c",
+        "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/treasury-board-secretariat-sources-federal-government-employee-information-source.html"
+      ]
+    },
+    "GOV-14": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "gap": "Central travel and hospitality CSVs replayed. Position reclassifications, recurring personnel disclosures, historical versions and hosted qualification remain open. The source carries 0206-09-02 in travel expenses and 2026-12 in hospitality nil returns.",
+      "feedImpact": "A local archive verifies 158,013 travel expense rows and 2,729 travel nil returns, plus 68,768 hospitality expense rows and 5,199 hospitality nil returns. Each expense CSV carries English and French fields, with language-specific missing descriptions recorded. No authenticated disclosure publication exists.",
+      "latestLocalReceipt": "proactive-expense-replay.json",
+      "lastVerifiedHostedPublication": null,
+      "reproducibleNextCheck": "Run federal-bulk.py verify for proactive-travel and proactive-hospitality against a restored archive. Reconcile the publisher date exceptions, scope of other disclosures and rights, then test native hosted timing, per-series corrections and source citations before serving.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/en/dataset/009f9a49-c2d9-4d29-a6d4-1a228da335ce",
+        "https://open.canada.ca/data/en/dataset/b9f51ef4-4605-4ef2-8231-62a2edda1b54"
+      ],
+      "localArchiveFiles": {
+        "Travel": "data/corpus/proactive-expense-disclosures/20261129/travel/publications.sqlite",
+        "Hospitality": "data/corpus/proactive-expense-disclosures/20261129/hospitality/publications.sqlite"
+      }
+    },
+    "GOV-15": {
+      "priority": "P2",
+      "scopeState": "Scheduled",
+      "producer": "federal-disclosures",
+      "gap": "Published algorithmic impact assessments have portal metadata. Individual questionnaire editions and deployed system versions require qualification.",
+      "latestAttempt": {
+        "instanceId": "institution-coverage-1795881638000",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+        "status": "degraded",
+        "scheduledTime": 1795881638000
+      },
+      "lastCompleteCoveragePublication": null,
+      "verifiedWorkspaceReceipt": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+      "producerExitCodes": [
+        0
+      ],
+      "reproducibleNextCheck": "Compare the published resource IDs and date fields to archived questionnaire originals and official correction records. Treat deployment and assessment inventory separately.",
+      "feedImpact": "Published algorithmic impact assessments have portal metadata. Individual questionnaire editions and deployed system versions require qualification.",
+      "officialSourceUrls": [
+        "https://search.open.canada.ca/opendata/?collection=aia",
+        "https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/responsible-use-ai/automated-decision-making/algorithmic-impact-assessment.html"
+      ]
+    },
+    "GOV-17": {
+      "priority": "P2",
+      "scopeState": "Scheduled",
+      "producer": "eccc",
+      "gap": "ECCC has verified evaluation and audit serving. Findings, management follow-up and other issuer coverage remain open.",
+      "latestAttempt": {
+        "instanceId": "institution-coverage-1795881638000",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+        "status": "degraded",
+        "scheduledTime": 1795881638000
+      },
+      "lastCompleteCoveragePublication": null,
+      "verifiedWorkspaceReceipt": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+      "producerExitCodes": [
+        0,
+        0
+      ],
+      "reproducibleNextCheck": "Replay the bounded ECCC archive and authenticated checks. Reconcile one additional department’s official report and action-plan index by edition and cutoff.",
+      "feedImpact": "ECCC has verified evaluation and audit serving. Findings, management follow-up and other issuer coverage remain open.",
+      "officialSourceUrls": [
+        "https://www.canada.ca/en/environment-climate-change/corporate/transparency/priorities-management/evaluations.html",
+        "https://www.canada.ca/en/environment-climate-change/corporate/transparency/priorities-management/internal-audits.html"
+      ]
+    },
+    "LAW-01": {
+      "priority": "P1",
+      "scopeState": "Scheduled",
+      "gap": "The regular Justice export refresh is established. The separate MP-02 first-publication gate and current effective-date reconciliation remain open.",
+      "latestAttempt": {
+        "instanceId": "statutes-export-1795867200000",
+        "receiptKey": "weekly/statutes-export/runs/statutes-export-1795867200000.json",
+        "status": "complete",
+        "scheduledTime": 1795867200000
+      },
+      "lastVerifiedPublication": {
+        "instanceId": "statutes-export-1795867200000",
+        "receiptKey": "weekly/statutes-export/runs/statutes-export-1795867200000.json",
+        "status": "complete",
+        "scheduledTime": 1795867200000
+      },
+      "reproducibleNextCheck": "Verify the latest Justice publication manifest and both language checksums. Compare the revision and cutoff against the official source and follow separately scheduled MP-02 acceptance.",
+      "feedImpact": "The regular Justice export refresh is established. The separate MP-02 first-publication gate and current effective-date reconciliation remain open.",
+      "officialSourceUrls": [
+        "https://laws-lois.justice.gc.ca/eng/"
+      ]
+    },
+    "LAW-05": {
+      "priority": "P1",
+      "scopeState": "Scheduled",
+      "gap": "Audited local annual coverage spans 2015–25 regular issues and numbered extras. Detached replay and typed serving for eighteen 2015–16 Part I supplement pairs, pre-2015 volumes, exempt sources and historical serving under D-08 remain open.",
+      "latestAttempt": {
+        "instanceId": "gazette-1795881004125",
+        "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json",
+        "status": "complete",
+        "scheduledTime": 1795881004125
+      },
+      "lastVerifiedPublication": {
+        "instanceId": "gazette-1795881004125",
+        "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json",
+        "status": "complete",
+        "scheduledTime": 1795881004125
+      },
+      "reproducibleNextCheck": "Run bun scripts/gazette-local.ts sync-year <new-sqlite> 2014 2014-12-31 and independently replay the exact bilingual scope. Restore the 36 captured Part I supplement originals against their verified parent indexes.",
+      "feedImpact": "Eleven verified annual local archives cover 861 regular issue pairs and 131 numbered extra pairs with 15,879 English and 15,891 French metadata records. The distinct Part II supplement and French-only erratum retain separate entries.",
+      "officialSourceUrls": [
+        "https://gazette.gc.ca/rp-pr/publications-eng.html"
+      ],
+      "latestLocalReceipt": "gazette-annual-2015-repaired-replay.json",
+      "gapTypes": [
+        "implementation defect",
+        "coverage expansion",
+        "outstanding approval"
+      ],
+      "lastGoodLocalArchive": "data/corpus/gazette-part-two-history/20261129/annual-operator-verified-2025/restore.sqlite",
+      "residualScopes": [],
+      "lastGoodPublication": {
+        "existingNative": {
+          "instanceId": "gazette-1795881004125",
+          "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json",
+          "status": "complete",
+          "scheduledTime": 1795881004125
+        },
+        "localAnnual2023": "/private/tmp/civicsignal-gazette-link-repair-2023.WwmNNj/catalogues.sqlite",
+        "localAnnual2024": "/private/tmp/civicsignal-gazette-link-repair-2024.KO5Eyy/catalogues.sqlite",
+        "localAnnual2022": "/private/tmp/civicsignal-gazette-2022-repaired.vIeyTt/catalogues.sqlite",
+        "localAnnual2016": "/private/tmp/civicsignal-gazette-2016-restore.E9fKS6/restored.sqlite",
+        "localAnnual2015": "/private/tmp/civicsignal-gazette-2015-restore.0Q4ypF/restored.sqlite"
+      },
+      "verifiedScopes": {
+        "repaired English annual records": {
+          "receipt": "gazette-annual-link-repairs-2023-2024-replay.json",
+          "added": 3,
+          "corrected": 1,
+          "authenticatedWorkerTestsPassed": 6,
+          "localReplay": true
+        },
+        "2022 Gazette Parts I and II annual metadata and extras": {
+          "receipt": "gazette-annual-2022-repaired-replay.json",
+          "regularIssuePairs": 79,
+          "extraPairs": 7,
+          "recordsPerLanguage": {
+            "en": 1425,
+            "fr": 1425
+          },
+          "localAuthenticatedServing": true
+        },
+        "2020 Gazette Parts I and II annual metadata and extras": {
+          "receipt": "gazette-annual-2020-repaired-replay.json",
+          "regularIssuePairs": 78,
+          "extraPairs": 10,
+          "recordsPerLanguage": {
+            "en": 1372,
+            "fr": 1374
+          },
+          "publisherSourceReferences": 186,
+          "localAuthenticatedServing": true
+        },
+        "2021 Gazette Parts I and II annual metadata and extras": {
+          "receipt": "gazette-annual-2021-repaired-replay.json",
+          "regularIssuePairs": 78,
+          "extraPairs": 15,
+          "recordsPerLanguage": {
+            "en": 1506,
+            "fr": 1507
+          },
+          "publisherSourceReferences": 198,
+          "localAuthenticatedServing": true
+        },
+        "2019 Gazette Parts I and II annual metadata and extras": {
+          "receipt": "gazette-annual-2019-repaired-replay.json",
+          "regularIssuePairs": 78,
+          "extraPairs": 19,
+          "recordsPerLanguage": {
+            "en": 1500,
+            "fr": 1502
+          },
+          "publisherSourceReferences": 204,
+          "localAuthenticatedServing": true
+        },
+        "2018 Gazette Parts I and II annual metadata and extras": {
+          "receipt": "gazette-annual-2018-repaired-replay.json",
+          "regularIssuePairs": 78,
+          "extraPairs": 7,
+          "recordsPerLanguage": {
+            "en": 1547,
+            "fr": 1548
+          },
+          "publisherSourceReferences": 175,
+          "localAuthenticatedServing": true
+        },
+        "2018–25 listed Part II supplements": {
+          "receipt": "gazette-supplement-2025-independent-replay.json",
+          "regularIndexesChecked": 16,
+          "supplementEditionsByLanguage": {
+            "en": 1,
+            "fr": 1
+          },
+          "independentSources": 85,
+          "authenticatedLocalServing": true
+        },
+        "2017 Gazette Parts I and II annual metadata and extras": {
+          "receipt": "gazette-annual-2017-repaired-replay.json",
+          "regularIssuePairs": 78,
+          "extraPairs": 14,
+          "recordsPerLanguage": {
+            "en": 1630,
+            "fr": 1632
+          },
+          "publisherSourceReferences": 232,
+          "supplementsByLanguage": {
+            "en": 0,
+            "fr": 0
+          },
+          "localAuthenticatedServing": true
+        },
+        "SOR/2023-240 erratum and published language disposition": {
+          "receipt": "gazette-erratum-2024-01-03-independent-replay.json",
+          "registrationNumber": "SOR/2023-240",
+          "correctionEventsByLanguage": {
+            "en": 0,
+            "fr": 1
+          },
+          "englishPublisherNotice": true,
+          "localAuthenticatedServing": true,
+          "archivedSourceReferences": 82
+        },
+        "2016 Gazette Parts I and II annual metadata and extras": {
+          "receipt": "gazette-annual-2016-repaired-replay.json",
+          "regularIssuePairs": 79,
+          "extraPairs": 4,
+          "recordsPerLanguage": {
+            "en": 1525,
+            "fr": 1530
+          },
+          "publisherSourceReferences": 170,
+          "localAuthenticatedServing": true,
+          "issueLevelPartISupplementPairsToVerify": 10
+        },
+        "2015 Gazette Parts I and II annual metadata and extras": {
+          "receipt": "gazette-annual-2015-repaired-replay.json",
+          "regularIssuePairs": 78,
+          "extraPairs": 19,
+          "recordsPerLanguage": {
+            "en": 1408,
+            "fr": 1406
+          },
+          "publisherSourceReferences": 207,
+          "localAuthenticatedServing": true,
+          "issueLevelPartISupplementPairsToVerify": 8
+        }
+      },
+      "openCollections": {
+        "LAW-05-FR-ERRATUM": {
+          "priority": "P1",
+          "class": "D-08 historical hosting and native qualification",
+          "latestReceipt": "gazette-erratum-2024-01-03-independent-replay.json",
+          "lastGoodPublication": {
+            "privateStaging": {
+              "instanceId": "gazette-1795881004125",
+              "status": "complete",
+              "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json"
+            },
+            "localDatabase": "/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/civicsignal-gazette-correction.ii5iohz4/candidate.sqlite"
+          },
+          "condition": "The detached local archive verified the French text, English publisher notice and original publication references.",
+          "reproducibleCheck": "Reproduce the verified French correction lookup and cursor event from the dated receipt, then match its exact source and deployment candidates under D-08.",
+          "feedImpact": "The local source feed carries one verified French change. English lookup reports the publisher’s original notice. Hosted coverage awaits review.",
+          "nextAction": "Qualify reviewed hosted corrections and the associated native archive."
+        },
+        "LAW-05-P2-SUPPLEMENT": {
+          "priority": "P1",
+          "class": "D-08 historical hosting and native qualification",
+          "latestReceipt": "gazette-supplement-2025-independent-replay.json",
+          "lastGoodPublication": {
+            "privateStaging": {
+              "instanceId": "gazette-1795881004125",
+              "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json",
+              "status": "complete"
+            },
+            "localDatabase": "/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/civicsignal-gazette-supplement.l8oadz_n/gazette.sqlite"
+          },
+          "condition": "All 2018–25 listed supplements pass local serving and replay. The current private staging scope serves its previous regular publication.",
+          "reproducibleCheck": "Replay the independent supplement archive and review exact sources, target coverage and cadence under D-08.",
+          "feedImpact": "Supplement 1 is available in the local metadata and change feeds in both languages. Expanded hosted supplement search and history are pending review.",
+          "nextAction": "Bind the approved historical serving candidate and obtain a native archive occurrence for the reviewed supplement scope."
+        },
+        "LAW-05-HISTORICAL-COVERAGE": {
+          "priority": "P1",
+          "class": "historical acquisition and D-08 review",
+          "latestReceipt": "gazette-annual-2015-repaired-replay.json",
+          "lastGoodPublication": {
+            "existingNative": {
+              "instanceId": "gazette-1795881004125",
+              "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json",
+              "status": "complete",
+              "scheduledTime": 1795881004125
+            },
+            "localAnnual2023": "/private/tmp/civicsignal-gazette-link-repair-2023.WwmNNj/catalogues.sqlite",
+            "localAnnual2024": "/private/tmp/civicsignal-gazette-link-repair-2024.KO5Eyy/catalogues.sqlite",
+            "localAnnual2022": "/private/tmp/civicsignal-gazette-2022-repaired.vIeyTt/catalogues.sqlite",
+            "localAnnual2020": "/private/tmp/civicsignal-gazette-2020-restore.wzGn7P/restored.sqlite",
+            "localAnnual2021": "/private/tmp/civicsignal-gazette-2021-restore.rnXCqX/restored.sqlite",
+            "localAnnual2019": "/private/tmp/civicsignal-gazette-2019-restore.9KxorL/restored.sqlite",
+            "localAnnual2018": "/private/tmp/civicsignal-gazette-2018-restore.QyDdk0/restored.sqlite",
+            "localAnnual2017": "/private/tmp/civicsignal-gazette-2017-restore.E8b7W7/restored.sqlite",
+            "localAnnual2016": "/private/tmp/civicsignal-gazette-2016-restore.E9fKS6/restored.sqlite",
+            "localAnnual2015": "/private/tmp/civicsignal-gazette-2015-restore.0Q4ypF/restored.sqlite"
+          },
+          "condition": "Audited local annual coverage spans 2015–25 across 861 regular issue pairs and 131 numbered extra pairs.",
+          "reproducibleCheck": "Run bun scripts/gazette-local.ts sync-year <new-sqlite> 2014 2014-12-31 and reconcile both parts and languages before detached replay.",
+          "feedImpact": "Volumes before 2015, exempt instruments and reviewed hosted history remain outside verified coverage.",
+          "nextAction": "Acquire 2014 and earlier and apply D-08 to scope-specific hosting."
+        },
+        "LAW-05-P1-2016-SUPPLEMENTS": {
+          "priority": "P1",
+          "class": "additional original collection and historical serving",
+          "latestReceipt": "gazette-annual-2016-repaired-replay.json",
+          "lastGoodPublication": {
+            "localRegularIssueArchive": "/private/tmp/civicsignal-gazette-2016-restore.E9fKS6/restored.sqlite",
+            "existingNative": {
+              "instanceId": "gazette-1795881004125",
+              "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json",
+              "status": "complete",
+              "scheduledTime": 1795881004125
+            },
+            "localAnnual2015": "/private/tmp/civicsignal-gazette-2015-restore.0Q4ypF/restored.sqlite"
+          },
+          "condition": "The 2016 regular Part I indexes directly link 20 supplement originals across 9 issues. All 20 were acquired.",
+          "reproducibleCheck": "Read additionalIssueLevelSupplementReferences in the dated 2016 receipt and match the URLs to data/corpus/gazette-part-two-history/20261129/part-one-supplements-2015-2016/acquisitions.json. Verify each hash, parent edition identity and language.",
+          "feedImpact": "10 bilingual supplement pairs have archived originals and require detached replay and typed serving.",
+          "nextAction": "Restore and replay the acquired originals, define the typed metadata contract for their parent issues, and qualify approved serving under D-08."
+        },
+        "LAW-05-P1-2015-SUPPLEMENTS": {
+          "priority": "P1",
+          "class": "additional original collection and historical serving",
+          "latestReceipt": "gazette-annual-2015-repaired-replay.json",
+          "lastGoodPublication": {
+            "localRegularIssueArchive": "/private/tmp/civicsignal-gazette-2016-restore.E9fKS6/restored.sqlite",
+            "existingNative": {
+              "instanceId": "gazette-1795881004125",
+              "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json",
+              "status": "complete",
+              "scheduledTime": 1795881004125
+            },
+            "localAnnual2015": "/private/tmp/civicsignal-gazette-2015-restore.0Q4ypF/restored.sqlite"
+          },
+          "condition": "The 2015 regular Part I indexes directly link 16 supplement originals across 7 issues. All 16 were acquired.",
+          "reproducibleCheck": "Read additionalIssueLevelSupplementReferences in the dated 2015 receipt and match the URLs to data/corpus/gazette-part-two-history/20261129/part-one-supplements-2015-2016/acquisitions.json. Verify each hash, parent edition identity and language.",
+          "feedImpact": "8 bilingual supplement pairs have archived originals and require detached replay and typed serving.",
+          "nextAction": "Restore and replay the acquired originals, define the typed metadata contract for their parent issues, and qualify approved serving under D-08."
+        }
+      }
+    },
+    "LAW-06": {
+      "priority": "P1",
+      "scopeState": "Scheduled",
+      "gap": "Both nominal 2026 volume indexes returned HTTP 404. Use the verified 1998–2025 scope while auditing the separate 1974–1997 federal collection and qualifying historical serving. The 2021 canonical PDF still times out and all four coordinates verify through the official mirror.",
+      "latestAttempt": {
+        "instanceId": "gazette-1795881004125",
+        "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json",
+        "status": "complete",
+        "scheduledTime": 1795881004125
+      },
+      "lastVerifiedPublication": {
+        "instanceId": "gazette-1795881004125",
+        "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json",
+        "status": "complete",
+        "scheduledTime": 1795881004125
+      },
+      "reproducibleNextCheck": "Replay 2021/latest.json with scripts/gazette-part-three-history.py and compare the alternate publisher catalogue, archive notice and four exact physical pages. Check the two official volume catalogues and qualify pre-1998 scope and approved serving.",
+      "feedImpact": "The 28 nominal volumes verify all 78 indexed PDF issues and 861 chapter pages per language locally. All 22 registrations from the current commencement checkpoint link to exact 2025 Part II articles in both languages.",
+      "officialSourceUrls": [
+        "https://gazette.gc.ca/rp-pr/p3/index-eng.html",
+        "https://gazette.gc.ca/rp-pr/p3/2021/g3-04402.pdf",
+        "https://publications.gc.ca/site/eng/9.508740/publication.html"
+      ],
+      "latestLocalReceipt": "gazette-part-three-historical-replay.json",
+      "commencementLocalReceipt": "gazette-part-two-2025-commencement-replay.json",
+      "gapTypes": [
+        "confirmed publication gap",
+        "coverage expansion",
+        "outstanding approval"
+      ]
+    },
+    "PAR-02": {
+      "priority": "P1",
+      "scopeState": "Scheduled",
+      "gap": "The 42-1, 43-1, 43-2 and 44-1 chambers have authenticated local coverage and archived roll calls. Five 42-1 House tally conflicts, earlier originals, native historical acquisition and reviewed hosted serving remain open.",
+      "latestAttempt": {
+        "instanceId": "parliament-1795881020966",
+        "receiptKey": "weekly/parliament/runs/parliament-1795881020966.json",
+        "status": "complete",
+        "scheduledTime": 1795881020966
+      },
+      "lastVerifiedPublication": {
+        "instanceId": "parliament-1795881020966",
+        "receiptKey": "weekly/parliament/runs/parliament-1795881020966.json",
+        "status": "complete",
+        "scheduledTime": 1795881020966
+      },
+      "reproducibleNextCheck": "Check the five 42-1 aggregate conflicts and eight Journal-derived roster IDs against official sources. Continue earlier original archives and Journal-derived vote reconciliation.",
+      "feedImpact": "The authenticated local preview covers all seven 42-1, 43-1, 43-2 and 44-1 collections. Existing hosted evidence covers 45-1.",
+      "officialSourceUrls": [
+        "https://www.ourcommons.ca/documentviewer/en/SessionPublicationCalendarsWidget?organization=HOC&publicationTypeId=37&parliament=44&session=1",
+        "https://www.ourcommons.ca/Members/en/votes/xml?s=44-1",
+        "https://www.ourcommons.ca/deputes/fr/votes/xml?s=44-1",
+        "https://www.ourcommons.ca/Members/en/votes?s=44-1",
+        "https://www.ourcommons.ca/deputes/fr/votes?s=44-1",
+        "https://sencanada.ca/en/in-the-chamber/journals/44-1"
+      ],
+      "latestLocalReceipt": "house-41-2-journals-and-roll-calls-replay.json",
+      "openCollections": {
+        "PAR-02-EARLIER-SENATE": {
+          "priority": "P1",
+          "class": "historical Senate coverage",
+          "latestReceipt": "senate-41-2-journals-and-derived-roll-calls-replay.json",
+          "lastGoodPublication": "data/corpus/parliament-intake/20261129-41-2/catalogues.sqlite",
+          "reproducibleCheck": "Run the 41-2 Journal archive replay and derived-roll-call verifier from the receipt with both official PDF controls. Check the earlier session indices against the retained reports.",
+          "feedImpact": "Authenticated local coverage includes 41-2 Senate Journals and all 87 named ballots per language with publisher citations. Member profile IDs are absent.",
+          "nextAction": "Apply the recovered roster formats to 41-1 and earlier sessions, acquire the two 35-1 volumes, and qualify reviewed historical serving.",
+          "condition": "41-2 now has 162 verified Journals and 87 Journal-derived roll calls per language. Modern vote indexes before 42-1 supply no vote rows. Other sessions, including the 35-1 volumes, need the original and roster replays."
+        },
+        "PAR-02-HISTORICAL-SERVING": {
+          "priority": "P1",
+          "class": "standing and D-08 scope",
+          "latestReceipt": "parliament-42-1-journals-and-roll-calls-replay.json",
+          "lastVerifiedHostedReceipt": "weekly/parliament/runs/parliament-1795881020966.json",
+          "reproducibleCheck": "Compare reviewed parliamentary corpus limits under D-08 with the 44-1 dates. Check native cadence and authenticated journal search, division lookup and changes for the reviewed scope.",
+          "feedImpact": "The histories are available through authenticated local previews. The existing hosted receipt remains 45-1.",
+          "nextAction": "Qualify the approved historical scope separately from the existing 45-1 service.",
+          "lastGoodPublication": "data/corpus/parliament-intake/20261129-42-1/catalogues.sqlite",
+          "condition": "42-1, 43-1, 43-2 and 44-1 have authenticated local evidence for all seven collections. Native historical Cloudflare acquisition and reviewed historical serving remain open."
+        },
+        "PAR-02-EARLIER-HOUSE": {
+          "priority": "P1",
+          "class": "historical House coverage",
+          "latestReceipt": "house-41-2-journals-and-roll-calls-replay.json",
+          "lastGoodPublication": "data/corpus/parliament-intake/20261129-41-2/catalogues-with-house.sqlite",
+          "condition": "41-2 House Journals, named roll calls and vote catalogue replay bilingually. Two 41-2 aggregate tally disagreements remain. Original coverage before 41-2 and legacy House Journals still require verification.",
+          "reproducibleCheck": "Replay the earlier route census and the exact English and French 35-1 sitting 69 originals in the legacy receipt. Check named votes against House sitting 128 as a positive control for 1994.",
+          "feedImpact": "The authenticated 41-2 preview contains 240 House Journals, 467 roll calls and 467 vote catalogue entries per language.",
+          "nextAction": "Compare original published corrections for 41-2 votes 2 and 325. Acquire 41-1 and earlier House Journals and verify coverage before 41-2."
+        },
+        "PAR-02-CROSS-CHAMBER-DECISIONS": {
+          "priority": "P1",
+          "class": "source-backed relationship coverage",
+          "latestReceipt": "parliament-42-1-journals-and-roll-calls-replay.json",
+          "lastGoodPublication": "data/corpus/parliament-intake/20261129-42-1/bill-decision-links.json",
+          "condition": "The 42-1 replay verified structural links for 559 House and 171 Senate divisions per language, with 41 bills matched across chambers.",
+          "reproducibleCheck": "Replay the dated 42-1 structural evidence from the publisher XML, votes and Journal citations, then continue with earlier Journal-derived vote inventories.",
+          "feedImpact": "42-1 has 41 verified cross-chamber structural bill matches. Original bill detail and procedural relation coverage require separate checks.",
+          "nextAction": "The original packets for all 41 selected 42-1 bills now replay. Continue stage-message concordance for the remaining published transmissions and earlier structural matches."
+        },
+        "PAR-02-42-1-HOUSE-TALLIES": {
+          "priority": "P1",
+          "class": "publisher-source-disagreement",
+          "latestReceipt": "parliament-42-1-journals-and-roll-calls-replay.json",
+          "lastGoodPublication": "data/corpus/parliament-intake/20261129-42-1/catalogues.sqlite",
+          "condition": "The House catalogue and Journals disagree on aggregate tallies for divisions 509, 824, 871, 983 and 1007 in both languages. The authenticated roll-call record for 871 cites the Journal and contains 306 named members per language. Modern detail for 871 reports a tie with no member rows.",
+          "reproducibleCheck": "Use the ten exact catalogue and Journal citations in the dated 42-1 receipt and independently replay the six chamber archives. Reconcile count differences against printed, amended or corrected official editions.",
+          "feedImpact": "All 1,379 House roll calls are locally searchable in each language. The five disputed aggregate tallies require source-specific interpretation and the eight Journal-recovered rosters lack publisher profile IDs.",
+          "nextAction": "Check official revisions for each tally and corroborate missing member IDs from official records. Keep the catalogue and Journal values separately sourced."
+        },
+        "PAR-02-41-2-HOUSE-TALLIES": {
+          "priority": "P1",
+          "class": "publisher-source-disagreement",
+          "latestReceipt": "house-41-2-journals-and-roll-calls-replay.json",
+          "lastGoodPublication": "data/corpus/parliament-intake/20261129-41-2/catalogues-with-house.sqlite",
+          "condition": "Votes 2 and 325 have exact bilingual Journal links, but their published aggregate yea counts differ from the catalogue and named-roster counts.",
+          "reproducibleCheck": "Run the report-tally-differences operator from the dated 41-2 receipt. Compare both independent publisher tallies and the names in the linked sources.",
+          "feedImpact": "Both source versions remain cited. All 467 verified named roll calls are locally available per language.",
+          "nextAction": "Look for official corrections or revisions accounting for the two aggregate differences."
+        }
+      },
+      "lastGoodPublication": {
+        "localHouse": "data/corpus/parliament-intake/house-roll-calls/20261129-44-1/catalogues.sqlite",
+        "localSenate": "data/corpus/senate-roll-calls/20261129-44-1/supplemented.json",
+        "hosted45-1": "weekly/parliament/runs/parliament-1795881020966.json",
+        "local43-2": "data/corpus/parliament-intake/20261129-43-2/catalogues.sqlite",
+        "local43-1": "data/corpus/parliament-intake/20261129-43-1/catalogues.sqlite",
+        "local42-1": "data/corpus/parliament-intake/20261129-42-1/catalogues.sqlite",
+        "localSenate41-2": "data/corpus/parliament-intake/20261129-41-2/catalogues.sqlite",
+        "local41-2": "data/corpus/parliament-intake/20261129-41-2/catalogues-with-house.sqlite"
+      },
+      "verifiedScopes": {
+        "44-1 House Journals and recorded divisions": {
+          "receipt": "house-44-1-journals-and-divisions-replay.json",
+          "languageEditions": {
+            "en": 408,
+            "fr": 408
+          },
+          "recordedDivisions": {
+            "en": 928,
+            "fr": 928
+          },
+          "localAuthenticatedServing": true
+        },
+        "44-1 Senate Journals and named roll calls": {
+          "receipt": "senate-44-1-journals-and-roll-calls-replay.json",
+          "languageEditions": {
+            "en": 250,
+            "fr": 250
+          },
+          "namedRollCalls": {
+            "en": 131,
+            "fr": 131
+          }
+        },
+        "44-1 procedural bill motions": {
+          "receipt": "parliament-44-1-procedural-votes-replay.json",
+          "houseVotesPerLanguage": 22,
+          "senateVotesPerLanguage": 1,
+          "housePositionsPerLanguage": 7088
+        },
+        "44-1 House named roll calls": {
+          "receipt": "house-44-1-full-roll-calls-replay.json",
+          "rostersByLanguage": {
+            "en": 928,
+            "fr": 928
+          },
+          "positionsByLanguage": {
+            "en": 296291,
+            "fr": 296291
+          },
+          "localAuthenticatedServing": true
+        },
+        "43-2 parliamentary collections": {
+          "receipt": "parliament-43-2-journals-and-roll-calls-replay.json",
+          "localAuthenticatedServing": true,
+          "houseJournalsPerLanguage": 131,
+          "houseRollCallsPerLanguage": 185,
+          "senateJournalsPerLanguage": 56,
+          "senateRollCallsPerLanguage": 36,
+          "billCataloguePerLanguage": 201
+        },
+        "43-1 parliamentary collections": {
+          "receipt": "parliament-43-1-journals-and-roll-calls-replay.json",
+          "localAuthenticatedServing": true,
+          "houseJournalsPerLanguage": 60,
+          "houseRollCallsPerLanguage": 26,
+          "senateJournalsPerLanguage": 29,
+          "senateRollCallsPerLanguage": 5,
+          "billCataloguePerLanguage": 86
+        },
+        "42-1 through 35-1 publisher indexes": {
+          "receipt": "parliament-earlier-publication-inventories.json",
+          "sessions": 16,
+          "houseCalendarEntries": 2978,
+          "houseDivisionsPerLanguage": 3539,
+          "senateJournalIndexEntriesPerLanguage": 1728,
+          "senateVoteRowsPerLanguage": 197,
+          "independentlyReplayedVoteArchives": 10
+        },
+        "42-1 parliamentary collections": {
+          "receipt": "parliament-42-1-journals-and-roll-calls-replay.json",
+          "localAuthenticatedServing": true,
+          "houseJournalsPerLanguage": 460,
+          "houseRollCallsPerLanguage": 1379,
+          "senateJournalsPerLanguage": 308,
+          "senateRollCallsPerLanguage": 197,
+          "billCataloguePerLanguage": 441,
+          "houseJournalDerivedRosters": 8
+        },
+        "41-2 Senate Journals and Journal-derived roll calls": {
+          "receipt": "senate-41-2-journals-and-derived-roll-calls-replay.json",
+          "journalsPerLanguage": 162,
+          "journalDerivedRollCallsPerLanguage": 87,
+          "bilingualPdfRecoveries": 2,
+          "namedPositionsPerLanguage": 6065,
+          "localAuthenticatedServing": true
+        },
+        "41-2 House and joint parliamentary preview": {
+          "receipt": "house-41-2-journals-and-roll-calls-replay.json",
+          "houseJournalsPerLanguage": 240,
+          "houseVotesPerLanguage": 467,
+          "houseRollCallsPerLanguage": 467,
+          "namedHousePositionsPerLanguage": 123356,
+          "localAuthenticatedServing": true
+        }
+      },
+      "latestCrossChamberReceipt": "parliament-44-1-bill-decision-links-replay.json",
+      "latestProceduralReceipt": "parliament-44-1-procedural-votes-replay.json",
+      "latestHouseRollCallReceipt": "house-44-1-full-roll-calls-replay.json"
+    },
+    "PAR-03": {
+      "priority": "P1",
+      "scopeState": "Scheduled",
+      "gap": "All 20 LEGISinfo catalogues replay locally. Original detail replay covers 51 bills in 44-1, eight in 43-2, two in 43-1 and 41 in 42-1. Remaining details, stage provenance and reviewed historical acquisition and serving remain open.",
+      "latestAttempt": {
+        "instanceId": "parliament-1795881020966",
+        "receiptKey": "weekly/parliament/runs/parliament-1795881020966.json",
+        "status": "complete",
+        "scheduledTime": 1795881020966
+      },
+      "lastVerifiedPublication": {
+        "instanceId": "parliament-1795881020966",
+        "receiptKey": "weekly/parliament/runs/parliament-1795881020966.json",
+        "status": "complete",
+        "scheduledTime": 1795881020966
+      },
+      "reproducibleNextCheck": "Verify the exact session archives with parliament-bills.py --verify-archive, then compare each per-bill detail export and version list with both chambers.",
+      "feedImpact": "Local catalogue preview covers 7,161 bills per language across 20 sessions. The new 43-2 original detail archive supplies 29 version pairs and 89 stage events.",
+      "officialSourceUrls": [
+        "https://www.parl.ca/legisinfo/en/bills?parlsession=44-1",
+        "https://www.parl.ca/legisinfo/fr/projets-de-loi?parlsession=44-1"
+      ],
+      "latestLocalReceipt": "legisinfo-20-session-catalogue-replay.json",
+      "latestCrossChamberReceipt": "parliament-44-1-bill-decision-links-replay.json",
+      "lastGoodPublication": "data/corpus/parliament-intake/legisinfo/20261129/catalogues.sqlite",
+      "openCollections": {
+        "PAR-03-HISTORICAL-DETAILS": {
+          "priority": "P1",
+          "class": "historical publication detail coverage",
+          "latestReceipt": "legisinfo-42-1-and-43-1-selected-originals-replay.json",
+          "lastGoodPublication": "data/corpus/parliament-intake/legisinfo/20261129/details/cross-chamber-progress.json",
+          "condition": "All 41 selected 42-1 bills and two selected 43-1 bills have archived and independently restorable original detail, version and stage packets. The remaining catalogue bill identities need coverage.",
+          "reproducibleCheck": "Restore the exact archived bill IDs from the dated 42-1 and 43-1 replay and verify against the detached catalogue IDs. Use the publications and messages as controls.",
+          "feedImpact": "Original detail coverage expands by 43 bilingual bills. Typed materialization of these detail packets and broader publisher coverage remain open.",
+          "nextAction": "Verify the remaining bill details using the existing per-bill archive operators. Continue original Journal provenance for the message events.",
+          "earlierScopeEvidence": {
+            "session": "43-1",
+            "indexedBillsPerLanguage": 86,
+            "receipt": "parliament-43-1-journals-and-roll-calls-replay.json"
+          }
+        },
+        "PAR-03-HISTORICAL-NATIVE-SERVING": {
+          "priority": "P1",
+          "class": "standing and D-08 scope",
+          "latestReceipt": "legisinfo-20-session-catalogue-replay.json",
+          "lastGoodPublication": "weekly/parliament/runs/parliament-1795881020966.json",
+          "condition": "The native publication has a current-session scope. The historical catalogue passed authenticated local checks across 20 sessions.",
+          "reproducibleCheck": "Apply D-08 and compare the archived historical coverage and pagination against the reviewed deployment scope.",
+          "feedImpact": "The expanded historical catalogue is available in the authenticated local preview.",
+          "nextAction": "Qualify historical native acquisition and serving within the reviewed scope."
+        }
+      },
+      "latestDetailReceipt": "parliament-43-2-journals-and-roll-calls-replay.json",
+      "latestDecisionLinkReceipt": "parliament-42-1-journals-and-roll-calls-replay.json"
+    },
+    "PAR-04": {
+      "priority": "P1",
+      "scopeState": "Local",
+      "gap": "The current replay verifies C-5 only. Fresh French House Journal acquisition redirected to the publisher error page and other recent House requests timed out.",
+      "feedImpact": "C-5 carries 53 bilingual stage-specific records. Other bills, recurring archive and authenticated amendment serving remain open.",
+      "latestLocalReceipt": "c5-amendment-archive-replay.json",
+      "lastVerifiedHostedPublication": null,
+      "reproducibleNextCheck": "Replay scripts/c5-amendments.py --verify-archive against the recorded manifest. Recheck both live House journals, then establish the official next bill and stage inventories."
+    },
+    "PAR-08": {
+      "priority": "P2",
+      "scopeState": "Scheduled",
+      "gap": "The shared-sitting private recovery resolved the 16 French timeouts and restored independently. Q-105 has no Library digital file manifest and Q-338 has a published attachment URL returning 404 in both languages. The next native repaired run and older sessions remain open.",
+      "lastVerifiedPublication": {
+        "instanceId": "written-questions-1795915953713",
+        "receiptKey": "weekly/written-questions/runs/written-questions-1795915953713.json",
+        "status": "complete",
+        "scheduledTime": 1795915953713
+      },
+      "reproducibleNextCheck": "Read written-questions-1796490000000 after December 5 at 17:00 UTC, then run python3 -B services/written-questions/run.py --verify-archive <restored-root>/archive against the pinned R2 restore. Recheck the official Q-105 and Q-338 publisher assets.",
+      "feedImpact": "Private staging now covers all 1,750 current 45-1 questions per language. In each language 1,541 of 1,542 answered questions have searchable replies. The retained archive has 14,023 documents and 59,999 indexed passages.",
+      "officialSourceUrls": [
+        "https://www.ourcommons.ca/written-questions/about",
+        "https://www.noscommunes.ca/DocumentViewer/fr/45-1/chambre/seance-21/debats"
+      ],
+      "nextNativeOccurrence": {
+        "instanceId": "written-questions-1796490000000",
+        "expectedAtUtc": "2026-12-05T17:00:00Z",
+        "workflow": "civicsignal-stage-written-questions"
+      },
+      "previousDegradedAttempt": {
+        "instanceId": "written-questions-1795912412111",
+        "status": "degraded",
+        "receiptKey": "weekly/written-questions/runs/written-questions-1795912412111.json"
+      },
+      "latestLocalReceipt": "written-questions-debates-timeout-control.json",
+      "previousFailedQualification": {
+        "instanceId": "written-questions-1795913859629",
+        "status": "degraded",
+        "receiptKey": "weekly/written-questions/runs/written-questions-1795913859629.json",
+        "evidence": "written-questions-split-transport-retry.json"
+      },
+      "latestAttempt": {
+        "instanceId": "written-questions-1795915953713",
+        "receiptKey": "weekly/written-questions/runs/written-questions-1795915953713.json",
+        "status": "complete",
+        "evidence": "written-questions-shared-sitting-restore.json"
+      }
+    },
+    "PAR-09": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "gap": "The archived Senate Journals cover 45-1 response tablings through November 24. Original notices, replies and supporting attachments require a supplemental source.",
+      "feedImpact": "63 bilingual tabling records for 53 numbered questions are verified locally. Qualified reply full-text search is open.",
+      "latestLocalReceipt": "senate-written-question-tablings.json",
+      "lastVerifiedHostedPublication": null,
+      "reproducibleNextCheck": "Run the Senate response derivation in docs/REFRESH.md, then trace Q-42 and all Q-10 papers to their official reply editions."
+    },
+    "PAR-11": {
+      "priority": "P2",
+      "scopeState": "Blocked",
+      "gap": "The advertised House petition XML route presented the interactive publisher response.",
+      "feedImpact": "The advertised House petition XML route presented the interactive publisher response.",
+      "latestAvailableEvidence": "evidence/2026-11-29/pipeline-first-pass-opening.json",
+      "lastVerifiedPublication": null,
+      "reproducibleNextCheck": "Verify the XML advertised by the House Open Data page with the configured public client. If the interactive response persists, request a supported export and reconcile petition and response ID coverage."
+    },
+    "PAR-12": {
+      "priority": "P1",
+      "scopeState": "Blocked",
+      "gap": "PROC study 13086260 returns HTTP 404 in both languages. Both Meetings indexes still link the study from 20 meetings and 55 publication rows per language. Historical memberships, expanded originals and native House coverage remain open.",
+      "latestAttempt": {
+        "instanceId": "committee-senate-1795887000000",
+        "receiptKey": "weekly/committee-senate/runs/committee-senate-1795887000000.json",
+        "status": "complete",
+        "scheduledTime": 1795887000000
+      },
+      "lastVerifiedPublication": {
+        "instanceId": "committee-senate-1795887000000",
+        "receiptKey": "weekly/committee-senate/runs/committee-senate-1795887000000.json",
+        "status": "complete",
+        "scheduledTime": 1795887000000
+      },
+      "reproducibleNextCheck": "Repeat the five exact URLs in house-committee-publisher-link-followup.json. Verify whether official PROC Work or Meetings source editions identify a replacement study page. Retain the existing meeting links and verify broader study originals.",
+      "feedImpact": "Fresh House directory, Work and Meetings originals replayed for 61 entries per language. 1,344 of 1,346 current study editions parsed. The two missing study originals have no new feed claim.",
+      "officialSourceUrls": [
+        "https://sencanada.ca/en/committees/",
+        "https://www.ourcommons.ca/Committees/en/List?parl=45&session=1",
+        "https://www.ourcommons.ca/Committees/fr/List?parl=45&session=1",
+        "https://www.ourcommons.ca/committees/en/PROC/StudyActivity?studyActivityId=13086260",
+        "https://www.ourcommons.ca/committees/fr/PROC/StudyActivity?studyActivityId=13086260"
+      ],
+      "latestLocalReceipt": "house-committee-publisher-link-followup.json",
+      "latestLocalAttempt": {
+        "observedAt": "2026-11-29T02:32:34+00:00",
+        "candidateArchive": "data/corpus/house-committee-controls/2026-11-29/fresh-catalogue.json",
+        "sha256": "89983843ce03c62857342fd47b4829c9f1c9ea773a64d8a69b87cf0c5cbb9f1e",
+        "status": "work and meeting index originals verified; two publisher 404s"
+      },
+      "lastGoodLocalCatalogue": {
+        "path": "data/corpus/committees/catalogue.json",
+        "observedAt": "2026-11-28T14:26:39+00:00",
+        "sha256": "4b9e1b5464010e85feaa037e2b5bbcbf493b71c446f210543fe6d3eb73a05f71"
+      }
+    },
+    "PAR-13": {
+      "priority": "P1",
+      "scopeState": "Scheduled",
+      "gap": "Daily House calls qualify on the retained committee base. Comprehensive Senate and joint calls, plus independent full House discovery, remain open.",
+      "latestCoordinatorReceipt": "daily/runs/daily-refresh-1795878926000.json",
+      "lastVerifiedSources": [
+        {
+          "source": "house",
+          "instanceId": "house-calls-1795878926000",
+          "receiptKey": "committee/house-calls/runs/house-calls-1795878926000.json"
+        }
+      ],
+      "reproducibleNextCheck": "Re-run the coordinator’s authenticated current House cases and compare both editions’ deadline and instruction facts with a fresh official study inventory. Report publisher listings and closed calls separately.",
+      "feedImpact": "Daily House calls qualify on the retained committee base. Comprehensive Senate and joint calls, plus independent full House discovery, remain open.",
+      "officialSourceUrls": [
+        "https://www.ourcommons.ca/Committees/en/Home"
+      ]
+    },
+    "PAR-14": {
+      "priority": "P1",
+      "scopeState": "Local",
+      "gap": "English SECU meeting 12 minutes acquired and replayed 46 passages matching the previous original. The publisher’s French language-switch route returns HTTP 404. Fresh study, brief-list and other linked originals, cadence and authenticated serving remain open.",
+      "latestAttempt": {
+        "instanceId": "committee-replay-1795745980260",
+        "receiptKey": "weekly/committee-replay/runs/committee-replay-1795745980260.json",
+        "status": "complete",
+        "scheduledTime": 1795745980260
+      },
+      "lastVerifiedPublication": {
+        "instanceId": "committee-replay-1795745980260",
+        "receiptKey": "weekly/committee-replay/runs/committee-replay-1795745980260.json",
+        "status": "complete",
+        "scheduledTime": 1795745980260
+      },
+      "reproducibleNextCheck": "Verify the exact English minutes and official French counterpart in house-committee-publisher-link-followup.json. Reconcile the French body from a publisher-issued alternate and run the recorded committee-expand.py and committee-corpus.py checks on an isolated candidate.",
+      "feedImpact": "The local House and joint candidate has 1,483 paired notices and 9,375 searchable English and 9,417 searchable French records. Replaying the identical candidate produced zero new events. The retained hosted corpus supplies the current verified cutoff.",
+      "officialSourceUrls": [
+        "https://www.ourcommons.ca/Committees/en/Home",
+        "https://www.ourcommons.ca/Committees/en/List?parl=45&session=1",
+        "https://www.ourcommons.ca/Committees/fr/List?parl=45&session=1",
+        "https://www.ourcommons.ca/DocumentViewer/en/45-1/SECU/meeting-12/minutes",
+        "https://www.ourcommons.ca/DocumentViewer/fr/45-1/SECU/reunion-12/proces-verbal"
+      ],
+      "latestLocalReceipt": "house-committee-publisher-link-followup.json",
+      "latestLocalAttempt": {
+        "observedAt": "2026-11-29T02:32:34+00:00",
+        "candidateArchive": "data/corpus/house-committee-controls/2026-11-29/fresh-catalogue.json",
+        "sha256": "89983843ce03c62857342fd47b4829c9f1c9ea773a64d8a69b87cf0c5cbb9f1e",
+        "status": "fresh directory and committee index originals verified; corpus rebuilt twice against retained linked originals"
+      },
+      "lastGoodLocalCatalogue": {
+        "path": "data/corpus/committees/catalogue.json",
+        "observedAt": "2026-11-28T14:26:39+00:00",
+        "sha256": "4b9e1b5464010e85feaa037e2b5bbcbf493b71c446f210543fe6d3eb73a05f71"
+      },
+      "candidateCoverageReceipt": {
+        "coverage": "data/corpus/house-committee-controls/2026-11-29/candidate-coverage.json",
+        "sha256": "9cacfadb0fea0e1876d4815031555249b4285fd353eddede32461729f78cd6b2"
+      }
+    },
+    "PAR-16": {
+      "priority": "P2",
+      "scopeState": "Scheduled",
+      "gap": "Current bilingual 45-1 catalogue and PDF originals qualify. Historical editions and authenticated passage lookup remain open.",
+      "latestAttempt": {
+        "instanceId": "library-summaries-1795872600000",
+        "receiptKey": "weekly/library-summaries/runs/library-summaries-1795872600000.json",
+        "status": "complete",
+        "scheduledTime": 1795872600000
+      },
+      "lastVerifiedPublication": {
+        "instanceId": "library-summaries-1795872600000",
+        "receiptKey": "weekly/library-summaries/runs/library-summaries-1795872600000.json",
+        "status": "complete",
+        "scheduledTime": 1795872600000
+      },
+      "reproducibleNextCheck": "Compare both Library catalogue identities and the PDF cover checks. Select one older Parliament by scope and qualify exact chapter/page retrieval under D-08.",
+      "feedImpact": "Current bilingual 45-1 catalogue and PDF originals qualify. Historical editions and authenticated passage lookup remain open.",
+      "officialSourceUrls": [
+        "https://lop.parl.ca/en/researchpublications/allpublications"
+      ]
+    },
+    "PAR-18": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "gap": "The House 45-1 catalogue and all 62 cited language editions replayed. Procedural authority and precedent links, Senate current decisions and historical compilation originals, and standing and D-08 serving remain open.",
+      "feedImpact": "The local catalogue verifies 31 ruling intervention IDs per language through November 17, 2026. Separate replay verified all 62 citations against 54 originals from 27 sittings. The Senate index lists six historical compilations per language.",
+      "latestLocalReceipt": "house-speaker-rulings-replay.json",
+      "lastVerifiedHostedPublication": null,
+      "officialSourceUrls": [
+        "https://www.ourcommons.ca/speaker/en/rulings",
+        "https://www.noscommunes.ca/speaker/fr/decisions",
+        "https://sencanada.ca/en/speakers/rulings/",
+        "https://sencanada.ca/fr/presidents/decisions/"
+      ],
+      "reproducibleNextCheck": "python3 -B scripts/house-speaker-rulings.py --verify-archive data/corpus/house-speaker-rulings/archive/latest.json --citation-control data/corpus/house-speaker-rulings/citation-controls/full-citation-coverage.json. Verify authority citations, House reference editions, and official Senate compilations and Journals. Qualify approved cadence and serving."
+    },
+    "REG-01": {
+      "priority": "P1",
+      "scopeState": "Scheduled",
+      "gap": "The central daily bulk catalogue qualifies. Other publisher notice feeds and historical duplicates remain open.",
+      "latestCoordinatorReceipt": "daily/runs/daily-refresh-1795878926000.json",
+      "lastVerifiedSources": [
+        {
+          "source": "consultations",
+          "instanceId": "consultations-1795878926000",
+          "receiptKey": "consultations/runs/consultations-1795878926000.json"
+        }
+      ],
+      "reproducibleNextCheck": "Compare the current immutable CSV/dictionary and bilingual D1 counts with their official catalogue. Resolve cross-publisher overlap and confirmed removals by published identifiers.",
+      "feedImpact": "The central daily bulk catalogue qualifies. Other publisher notice feeds and historical duplicates remain open.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/en/dataset/7c03f039-3753-4093-af60-74b0f7b2385d"
+      ]
+    },
+    "REG-02": {
+      "priority": "P1",
+      "scopeState": "Scheduled",
+      "gap": "The last private staging head retains 23 unarchived slots per language. The detached local CFIA profile repair reduces the local gaps to 22 per language.",
+      "lastVerifiedPublication": {
+        "instanceId": "consultation-notices-1795914249896",
+        "status": "complete",
+        "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914249896.json",
+        "evidence": "consultation-notices-corrected-retry.json"
+      },
+      "reproducibleNextCheck": "Verify the dated native consultation-notices Workflow and compare both authenticated language checks to consultation-notices-corrected-retry.json. Confirm the remaining citation and source outcomes by catalogue ID and add Gazette and department channels as separately scoped sources.",
+      "feedImpact": "Private staging has 49 of 72 original notices per language. Local authenticated preview has 50 per language. Seventeen English and 18 French local slots lack usable catalogue links. Five English and four French local slots retain publisher access failures.",
+      "officialSourceUrls": [
+        "https://www.canada.ca/en/government/system/consultations/consultingcanadians.html",
+        "https://gazette.gc.ca/consult/consult-eng.html"
+      ],
+      "previousDegradedAttempt": {
+        "instanceId": "consultation-notices-1795913200079",
+        "status": "degraded",
+        "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795913200079.json"
+      },
+      "latestAttempt": {
+        "instanceId": "consultation-notices-1795914249896",
+        "status": "complete",
+        "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914249896.json",
+        "evidence": "consultation-notices-corrected-retry.json"
+      },
+      "concurrentNonpublishingCandidate": {
+        "instanceId": "consultation-notices-1795914258198",
+        "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914258198.json",
+        "error": "The verified publication changed during refresh.",
+        "status": "errored",
+        "endedAt": "2026-11-29T01:12:33.954Z"
+      },
+      "nextNativeOccurrence": {
+        "expectedAtUtc": "2026-12-05T17:00:00Z",
+        "expectedInstance": "consultation-notices-1796490000000",
+        "workflow": "civicsignal-stage-consultation-notices"
+      },
+      "latestExactSlotEvidence": "consultation-notices-slot-gaps.json",
+      "openCollections": {
+        "REG-02-NATIVE": {
+          "class": "pending native verification",
+          "latestReceipt": "consultation-notices-corrected-retry.json",
+          "lastGoodPublication": {
+            "instanceId": "consultation-notices-1795914249896",
+            "status": "complete",
+            "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914249896.json",
+            "evidence": "consultation-notices-corrected-retry.json"
+          },
+          "reproducibleCheck": "Read the exact Workflow occurrence consultation-notices-1796490000000 and its pinned report, independently restore the archive, and repeat the authenticated serving checks.",
+          "feedImpact": "The December 5 refresh has yet to qualify. Earlier staging covers 49 original notices per language.",
+          "nextAction": "Verify the December 5 17:00 UTC native receipt, including edition declines and approved citation lookup."
+        },
+        "REG-02-CATALOGUE-LINKS": {
+          "class": "missing data and placeholders in the pinned official catalogue",
+          "latestReceipt": "consultation-notices-cfia-profile-repair.json",
+          "lastGoodPublication": {
+            "instanceId": "consultation-notices-1795914249896",
+            "status": "complete",
+            "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914249896.json",
+            "evidence": "consultation-notices-corrected-retry.json"
+          },
+          "reproducibleCheck": "Restore weekly/consultation-notices/manifests/5f5f08634371102c5335cd13f2a2ffe3378902eb56b2d2e12bc382070a8c152d.json to a separate workspace with snapshot.restore. Verify consultation-notices/run.py verified_archive, then select the exact consultation_id and language in archive/data/corpus/consultations/notice-index.sqlite at catalogue revision 44871d76c71dd78e5b2a7a9d2134f1656d54f2aa865e0a41075f4866b137422f. Apply the two CFIA dispositions from the later repair receipt to compute local remaining slots.",
+          "feedImpact": "Seventeen English and 18 French local slots lack usable publisher URLs. Private staging retains the original 18 English and 19 French gaps.",
+          "nextAction": "Check the original slot ledger after excluding the two locally recovered CFIA editions. Qualify each alternate issuer identity and retain its raw catalogue field."
+        },
+        "REG-02-PUBLISHER-NOTICES": {
+          "class": "publisher access or transport failures",
+          "latestReceipt": "consultation-notices-slot-gaps.json",
+          "lastGoodPublication": {
+            "instanceId": "consultation-notices-1795914249896",
+            "status": "complete",
+            "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914249896.json",
+            "evidence": "consultation-notices-corrected-retry.json"
+          },
+          "reproducibleCheck": "Recheck the nine exact URLs and status codes in the gap receipt with the normal consultation notice collector and certificate verification. The CRTC follow-up checked both exact profiles, the annual notice and releases indexes, and the base and amended HTML and PDF routes.",
+          "feedImpact": "Five English slots and four French slots have official URLs with no verified original.",
+          "nextAction": "Qualify supported publisher originals for CRTC, verified TLS for CTA and complete notice bodies for NRCan, then rerun independent replay and citation checks.",
+          "additionalReceipt": "crtc-publication-access-and-docket-control.json"
+        },
+        "REG-02-ALTERNATE-SOURCES": {
+          "class": "separate discovery and serving scope remains open",
+          "latestReceipt": "consultation-notices-slot-gaps.json",
+          "lastGoodPublication": {
+            "instanceId": "consultation-notices-1795914249896",
+            "status": "complete",
+            "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914249896.json",
+            "evidence": "consultation-notices-corrected-retry.json"
+          },
+          "reproducibleCheck": "Compare the exact consultation IDs and proceedings dates to the official Gazette consultation index and issuer consultation registers.",
+          "feedImpact": "Additional notices and periods outside the pinned central catalogue are still outside its denominator.",
+          "nextAction": "Qualify issuer and Gazette collectors separately and apply D-08 before advertising expanded coverage."
+        }
+      },
+      "latestLocalReceipt": "consultation-notices-cfia-profile-repair.json",
+      "verifiedLocalScope": {
+        "receipt": "consultation-notices-cfia-profile-repair.json",
+        "consultationId": "cfia-acia_C-000249",
+        "archivedOriginalNoticesByLanguage": {
+          "en": 50,
+          "fr": 50
+        },
+        "priorStagingOriginalNoticesByLanguage": {
+          "en": 49,
+          "fr": 49
+        }
+      }
+    },
+    "REG-05": {
+      "priority": "P1",
+      "scopeState": "Local",
+      "gap": "A title validator rejected 20 of 24 retrieved editions. With the supported title variants, all 24 verified and replayed. Reports with other titles, PDFs, earlier catalogue rows and standing and citation serving remain open.",
+      "feedImpact": "The November 25 catalogue yielded 12 verified 2025–2026 report editions per language in the selected cohort, in addition to the earlier bilingual Treasury Board control. Hosted outcomes have no publication receipt.",
+      "latestLocalReceipt": "consultation-outcomes-recent-replay.json",
+      "lastVerifiedHostedPublication": null,
+      "reproducibleNextCheck": "Run consultation-outcomes.py against data/corpus/consultations/outcomes-2025-2026/catalogue.sqlite for the 12 IDs in the pinned receipt. Compare checksums, classify other publisher report titles and PDFs, and qualify approved serving under D-08."
+    },
+    "REG-06": {
+      "priority": "P1",
+      "scopeState": "Scheduled",
+      "producer": "federal-regulatory-plans",
+      "gap": "All 70 linked plan editions passed private producer acquisition and independent restore. Local stock-review replay verified 32 English and 26 French page bodies including historical editions. The December 5 native run, plan currency, stock-review completeness and typed serving, and plan links to consultations and instruments remain open.",
+      "latestAttempt": {
+        "instanceId": "institution-coverage-1795881638000",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795881638000.json",
+        "status": "degraded",
+        "scheduledTime": 1795881638000
+      },
+      "lastCompleteCoveragePublication": null,
+      "verifiedWorkspaceReceipt": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+      "producerExitCodes": [
+        2,
+        0
+      ],
+      "reproducibleNextCheck": "Read the December 5 Workflow instance institution-coverage-1796486400000 and its dated R2 receipt. Independently restore the exact state reference and replay the recorded producer generation. The private restore of the targeted campaign is documented in regulatory-plans-transport-recovery.json.",
+      "feedImpact": "The private 159-chunk restore verifies 36 English and 34 French forward plans and 95 named initiatives, including all 33 former transport failures. A separate local replay adds evidence for 58 stock-review page bodies. Standing pointers remain on the degraded November 28 occurrence and hosted retrieval remains outside this evidence.",
+      "officialSourceUrls": [
+        "https://www.canada.ca/en/government/system/laws/developing-improving-federal-regulations/forward-regulatory-plan.html"
+      ],
+      "latestTargetedReplay": {
+        "instanceId": "institution-coverage-1795934230300",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795934230300.json",
+        "status": "replay",
+        "mode": "replay",
+        "inputState": {
+          "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+          "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+          "bytes": 33047
+        },
+        "state": {
+          "key": "weekly/institution-coverage/manifests/80dbf97455b22cb4198988412ac1032c4459694054fbc4eac39b1ad61869712c.json",
+          "sha256": "80dbf97455b22cb4198988412ac1032c4459694054fbc4eac39b1ad61869712c",
+          "bytes": 33047
+        },
+        "report": {
+          "key": "weekly/institution-coverage/reports/f774c9f36b274a4fefd67bdcbe5728c1bde03eb0da2f9b01f22b66503f5dff15.json",
+          "sha256": "f774c9f36b274a4fefd67bdcbe5728c1bde03eb0da2f9b01f22b66503f5dff15",
+          "bytes": 2766821
+        },
+        "producerStatus": "complete",
+        "producerExitCodes": [
+          0,
+          0
+        ],
+        "verifiedTargets": 70,
+        "reportedTargets": 70,
+        "archiveChunksVerified": 159,
+        "evidence": "regulatory-plans-transport-recovery.json"
+      },
+      "nextNativeOccurrence": {
+        "expectedAtUtc": "2026-12-05T16:00:00Z",
+        "expectedInstance": "institution-coverage-1796486400000",
+        "workflow": "civicsignal-stage-institution-coverage"
+      },
+      "previousTargetedReplay": {
+        "instanceId": "institution-coverage-1795917955017",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795917955017.json",
+        "status": "replay",
+        "mode": "replay",
+        "inputState": {
+          "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+          "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+          "bytes": 33047
+        },
+        "state": {
+          "key": "weekly/institution-coverage/manifests/e8b6af752f594ecfbd4558e0cda6c3b33ff0dbf1eac80866387fcbbc996c1d84.json",
+          "sha256": "e8b6af752f594ecfbd4558e0cda6c3b33ff0dbf1eac80866387fcbbc996c1d84",
+          "bytes": 33047
+        },
+        "report": {
+          "key": "weekly/institution-coverage/reports/0278c56381d54de644d81c16ac096d223a5d67fc483205c08bb6f24956ddca3f.json",
+          "sha256": "0278c56381d54de644d81c16ac096d223a5d67fc483205c08bb6f24956ddca3f",
+          "bytes": 2766142
+        },
+        "producerStatus": "partial",
+        "verifiedTargets": 37,
+        "reportedTargets": 70,
+        "evidence": "regulatory-plans-hosted-timeout-replay.json"
+      },
+      "lastVerifiedFullyAcquiredSource": {
+        "instanceId": "institution-coverage-1795755810228",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795755810228.json",
+        "report": {
+          "key": "weekly/institution-coverage/reports/55d255509a28c713bd7f4f15ff75810dfaccad8bb33397e18ac4c9fd6527d8cb.json",
+          "sha256": "55d255509a28c713bd7f4f15ff75810dfaccad8bb33397e18ac4c9fd6527d8cb",
+          "bytes": 2764161
+        },
+        "state": {
+          "key": "weekly/institution-coverage/manifests/f7989f9e0a190cf29c810616b795278cd6577c4d3c718f1ad491df3ce48c7e7f.json",
+          "sha256": "f7989f9e0a190cf29c810616b795278cd6577c4d3c718f1ad491df3ce48c7e7f",
+          "bytes": 28988
+        },
+        "archiveChunksVerified": 139,
+        "verifiedTargets": 70,
+        "namedInitiatives": 95,
+        "evidence": "../2026-11-26/departmental-publisher-tls.json"
+      },
+      "gapTypes": [
+        "pending native occurrence",
+        "source currency",
+        "coverage extension"
+      ],
+      "latestLocalReceipt": "regulatory-plans-transport-recovery.json",
+      "lastGoodLocalArchive": "data/corpus/federal-regulatory-plans-transport/2026-11-29",
+      "currentVerifiedProducerReplay": {
+        "instanceId": "institution-coverage-1795934230300",
+        "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795934230300.json",
+        "status": "replay",
+        "mode": "replay",
+        "inputState": {
+          "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+          "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+          "bytes": 33047
+        },
+        "state": {
+          "key": "weekly/institution-coverage/manifests/80dbf97455b22cb4198988412ac1032c4459694054fbc4eac39b1ad61869712c.json",
+          "sha256": "80dbf97455b22cb4198988412ac1032c4459694054fbc4eac39b1ad61869712c",
+          "bytes": 33047
+        },
+        "report": {
+          "key": "weekly/institution-coverage/reports/f774c9f36b274a4fefd67bdcbe5728c1bde03eb0da2f9b01f22b66503f5dff15.json",
+          "sha256": "f774c9f36b274a4fefd67bdcbe5728c1bde03eb0da2f9b01f22b66503f5dff15",
+          "bytes": 2766821
+        },
+        "producerStatus": "complete",
+        "producerExitCodes": [
+          0,
+          0
+        ],
+        "verifiedTargets": 70,
+        "reportedTargets": 70,
+        "archiveChunksVerified": 159,
+        "evidence": "regulatory-plans-transport-recovery.json"
+      },
+      "openCollections": {
+        "REG-06-NATIVE": {
+          "class": "pending native receipt",
+          "latestReceipt": "weekly/institution-coverage/runs/institution-coverage-1795934230300.json",
+          "lastGoodSource": "weekly/institution-coverage/runs/institution-coverage-1795755810228.json",
+          "check": "Read Workflow institution-coverage-1796486400000 and its dated R2 receipt. Verify the native trigger and restore its exact workspace.",
+          "expectedAtUtc": "2026-12-05T16:00:00Z",
+          "feedImpact": "Keeps the last complete full-service publication pointer unqualified until a complete standing cycle."
+        },
+        "REG-06-CURRENCY": {
+          "class": "edition currency",
+          "latestReceipt": "regulatory-plans-transport-recovery.json",
+          "check": "Inspect the stored title, headings, publisher links and dated archive for the French RCMP review committee 2014–2016 plan and the 12 English and 14 French editions without a supported cycle.",
+          "feedImpact": "Published plan text is available in the private archive. Currency claims require edition evidence."
+        },
+        "REG-06-STOCK": {
+          "class": "coverage extension and source-use decision",
+          "latestReceipt": "regulatory-stock-review-source-replay.json",
+          "lastGoodSource": "data/corpus/federal-regulatory-plans-transport/2026-11-29/stock-reviews/receipt.json",
+          "check": "Reconcile the receipt URL ledger by issuer, language and edition cycle. Resolve Justice French and confirm CIRNAC statement scope. Extract the official review schedules before serving under D-08.",
+          "feedImpact": "32 English and 26 French independently restored page bodies. Complete publisher denominator and hosted search remain open."
+        },
+        "REG-06-LINKS": {
+          "class": "coverage extension",
+          "latestReceipt": "regulatory-plans-transport-recovery.json",
+          "check": "Start with the exact 95 initiative IDs in the restored generation and follow publisher-labelled links to dated consultations and implemented instruments. Compare official IDs before adding a relationship.",
+          "feedImpact": "95 named initiatives with source coordinates. The consultation and implementation relationships remain unqualified."
+        }
+      }
+    },
+    "REG-08": {
+      "priority": "P1",
+      "scopeState": "Local",
+      "gap": "The restored 2022–2025 scope verifies 105 regular issue pairs, 14 separately numbered extras and one supplement. Forty-three explicit Part I links remain unresolved in those volumes. Earlier volumes, standing lifecycle operation and D-08 serving remain open.",
+      "feedImpact": "Locally verified 1,186 SOR and 297 SI registrations per language and 123 proposal links across Volumes 156–159. Separate Volume 160 coverage through November 18 has 234 SOR, 61 SI and 27 links.",
+      "latestLocalReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "lastVerifiedHostedPublication": null,
+      "reproducibleNextCheck": "python3 -B scripts/gazette-regulatory-lifecycle.py --verify-year <restored-year-root> --catalogue-issue <restored-year-root>/<verified-issue-date>/latest.json and python3 -B scripts/gazette-regulatory-lifecycle.py --verify-archive <restored-statutory-year>/latest.json",
+      "lastGoodPublication": {
+        "regular2022": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/regular-with-proposals",
+        "statutory2022": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/statutory/latest.json",
+        "regular2023to2025": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025",
+        "statutory2023to2025": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-statutory"
+      },
+      "openCollections": {
+        "REG-08-PROPOSALS": {
+          "priority": "P1",
+          "class": "publisher citation and source coverage",
+          "condition": "Ten Volume 156 and 33 Volumes 157–159 records have unresolved explicit proposal citations. Earlier reviews also found final texts with no supported positive Part I reference.",
+          "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+          "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-verified-proposals-through-2025",
+          "reproducibleCheck": "python3 -B scripts/gazette-regulatory-lifecycle.py --verify-year <restored-year-root> --catalogue-issue <restored-year-root>/<verified-issue-date>/latest.json",
+          "feedImpact": "123 bilingual links across 2022–2025 replay. The per-registration ledger records both final editions, checked index status, last good archive and a next verification action.",
+          "nextAction": "Use the exact per-registration citation ledger to check publisher dates, title variants and the original draft articles. Expand true prepublication relations separately from references to other measures."
+        },
+        "REG-08-OLDER-VOLUMES": {
+          "priority": "P1",
+          "class": "unqualified historical collection",
+          "condition": "Scoped lifecycle archives cover Volumes 156–160. Part II Volume 155 and earlier editions need independent verification.",
+          "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+          "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-volume156/regular-with-proposals",
+          "reproducibleCheck": "python3 -B scripts/gazette-regulatory-lifecycle.py --verify-year <restored-year-root> --catalogue-issue <restored-year-root>/<verified-issue-date>/latest.json",
+          "feedImpact": "Typed older regulation, proposal, impact and implementation records remain outside the verified lifecycle scope.",
+          "nextAction": "Enumerate the Volume 155 English and French annual indexes and verify regular and special issues with the shared collector."
+        },
+        "REG-08-STANDING-SERVING": {
+          "priority": "P1",
+          "class": "standing schedule and source-use approval",
+          "condition": "Historical and current lifecycle archives verify privately. D-08 scope, native scheduled lifecycle acquisition and authenticated search, citation and change behavior remain open.",
+          "latestReceipt": "gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+          "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-regulations",
+          "reproducibleCheck": "python3 -B scripts/gazette-regulatory-lifecycle.py --verify-year <restored-year-root> --catalogue-issue <restored-year-root>/<verified-issue-date>/latest.json",
+          "feedImpact": "Local citation and erratum evidence is available. No derived hosted lifecycle publication is qualified.",
+          "nextAction": "Qualify the approved hosted scope and verify a native instance and independent restore. Verify corrections, withdrawals, paging, and unchanged feed replay."
+        }
+      }
+    },
+    "REG-09": {
+      "priority": "P1",
+      "scopeState": "Blocked",
+      "gap": "The Commissioner returned HTTP 403 for both bulk ZIPs, both dictionaries and both language views of the October reporting-period register in local publisher checks. Cloudflare previously returned 403 for the registration ZIP. The two official CKAN package records replayed by stable resource ID. The exact default English reporting-period view also returned HTTP 403 in the follow-up.",
+      "feedImpact": "Verified bilingual dataset catalogue metadata is available. No registration archive, communication archive, dictionary contents or monthly listing has been verified for use in the feed.",
+      "latestAvailableEvidence": "lobbying-registry-followup.json",
+      "lastVerifiedPublication": null,
+      "reproducibleNextCheck": "Run python3 -B scripts/lobbying-disclosures.py --output <archive>/latest.json from an authorized host. Obtain a supported machine-readable publisher route if the exact CKAN resources remain inaccessible. Independently replay both bundles and dictionaries before claiming coverage.",
+      "officialSourceUrls": [
+        "https://lobbycanada.gc.ca/en/open-data/",
+        "https://open.canada.ca/data/en/dataset/70ef2117-1095-4d77-80eb-b87f2bada2a4",
+        "https://open.canada.ca/data/en/dataset/a34eb330-7136-4f5e-9f5f-3ba41df58b06",
+        "https://lobbycanada.gc.ca/app/secure/ocl/lrs/do/cmmnctnsByRprtngPrd?lang=eng"
+      ],
+      "priorSourceEvidence": "lobbying-publisher-access-control.json"
+    },
+    "REG-17": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "gap": "Health Canada recalls replay locally with 34,446 English and 34,438 French exported rows. Eight published IDs have English metadata only in this snapshot.",
+      "feedImpact": "Health Canada recalls replay locally with 34,446 English and 34,438 French exported rows. Eight published IDs have English metadata only in this snapshot.",
+      "latestLocalReceipt": "health-and-fiscal-local-replay.json",
+      "lastVerifiedHostedPublication": null,
+      "reproducibleNextCheck": "Reconcile the two official bulk exports and a sample of linked detail originals. Confirm those eight IDs separately before classifying publisher language gaps, and qualify CFIA and enforcement scopes independently."
+    },
+    "REG-20": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "latestLocalReceipt": "cbsa-d-memoranda-replay.json",
+      "lastVerifiedHostedPublication": null,
+      "gap": "The consolidated CBSA metadata has three cross-language date disagreements and 17 undated cancellations per language. Full document and version acquisition, separate tariff, trade control and sanctions registries, and approved standing operation remain open.",
+      "feedImpact": "All 398 current index identities exist in both languages, with 360 active and 38 cancelled per language. Only one linked memorandum original is verified in each language. No authenticated CBSA memorandum feed is qualified.",
+      "reproducibleNextCheck": "Verify and compare dated CBSA archives with cbsa-d-memoranda.py. Confirm the D2-6-1, D20-1-5 and D23-1-1 date differences against linked source originals and notices, then qualify full bodies and related official instruments separately.",
+      "officialSourceUrls": [
+        "https://www.cbsa-asfc.gc.ca/publications/dm-md/d1-d23-eng.html",
+        "https://www.cbsa-asfc.gc.ca/publications/dm-md/d1-d23-fra.html"
+      ],
+      "localArchiveFiles": {
+        "CBSA": "data/corpus/cbsa-d-memoranda/20261129/latest.json"
+      }
+    },
+    "REG-23": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "latestLocalReceipt": "temporary-worker-employer-compliance-replay.json",
+      "lastVerifiedHostedPublication": null,
+      "gap": "The French positive Q1 resource 8c205edb-9a82-468e-9aa4-b82266cbaad6 prints 2025 in its heading. No Q3 2026 editions were listed. The IRCC compliance source has no stable finding ID and contains an invalid published date. Earlier editions, revision histories, standing and hosted serving remain open.",
+      "feedImpact": "Four 2026 Q2 originals verify 7,344 positive and 2,242 negative employer rows per language. Both IRCC language views use one 1,564-finding register, with latest valid date November 20. Recurring changes and hosted citations remain unqualified.",
+      "reproducibleNextCheck": "Replay the Q2 workbooks with tfwp-lmia-publications.py and run python3 -B scripts/tfwp-employer-compliance.py --verify-archive data/corpus/tfwp-employer-compliance/verify-20261129/latest.json. Verify the French Q1 edition with the publisher. Compare successive official compliance snapshots and qualify approved standing acquisition and citation access.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/en/dataset/90fed587-1364-4f33-a9ee-208181dc0b97",
+        "https://open.canada.ca/data/en/dataset/f82f66f2-a22b-4511-bccf-e1d74db39ae5",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/work-canada/employers-non-compliant.html"
+      ],
+      "assessmentReceipt": "lmia-employer-publications-replay.json",
+      "localArchiveFiles": {
+        "LMIA": "data/corpus/tfwp-lmia-publications/2026Q2/20261129/latest.json"
+      }
+    },
+    "REG-24": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "gap": "Historical M4 and 61 other bilingual CSV resources remain open. The institution register supplies no published stable ID, and one pension registration number spans 16 rows in each language. Standing refresh and D-08 serving are pending.",
+      "latestLocalReceipt": "osfi-financial-publications-replay.json",
+      "lastVerifiedHostedPublication": null,
+      "feedImpact": "Both November 2 directories replayed with 345 institution and 1,012 pension rows per language. Five class-specific M4 periods contain 2,045 rows, and four LR resources contain 9,884 rows. Retail-association series last reported in 2016. Hosted coverage is absent.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/en/organization/osfi-bsif",
+        "https://open.canada.ca/data/en/dataset/b27ec3ef-7338-4e76-a6fd-128339a92df5"
+      ],
+      "reproducibleNextCheck": "Run python3 -B scripts/osfi-financial-publications.py --verify-archive data/corpus/osfi-financial-publications/archive/latest.json on the restored pack. Compare the remaining class and period inventory, confirm an official institution crosswalk, then qualify a standing occurrence and authenticated lookup under the reviewed scope."
+    },
+    "GOV-19": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "latestLocalReceipt": "elections-canada-byelections-replay.json",
+      "lastGoodLocalPublication": {
+        "archive": "data/corpus/elections-canada-results/2026-11-29/latest.json",
+        "sha256": "f66c9c8964c0f91f84fc415fc2c66c1001956ae665ce078b161f098dcccf3239",
+        "scope": "45th general election official summary and nationwide poll datasets"
+      },
+      "lastVerifiedHostedPublication": null,
+      "gap": "August 2026 by-election poll and registration files, earlier general and by-election history, calendars, nominations, campaign finance and amendments, recurring acquisition and D-08 serving remain open. Three August 2026 anchors and the April 2026 French raw-data index heading disagree with the corresponding official district or election identities.",
+      "feedImpact": "The local archive verifies 343 general election districts and seven later by-election district results per language. The August 2025 and April 2026 detail releases include all 22 official CSVs for four districts. August 2026 has validated results. Earlier history, calendars, nominations, campaign finance and hosted serving remain unverified.",
+      "reproducibleNextCheck": "Run the detailed archive verifier in the refresh runbook. Check the August 31, 2026 event page and the legislated reports indexes for the first raw-data release. Inventory candidate and party returns and amendments by election and reporting period.",
+      "officialSourceUrls": [
+        "https://www.elections.ca/content.aspx?dir=rep/off&document=index&lang=e&section=res#45GE",
+        "https://www.elections.ca/content.aspx?dir=rep/off&document=index&lang=f&section=res#45GE",
+        "https://search.open.canada.ca/opendata/?owner_org=elections",
+        "https://www.elections.ca/WPAPPS/WPF/EN/CC/Index?act=C2&returnStatus=1&returntype=1",
+        "https://www.elections.ca/res/rep/off/ovr_2026/csv_e.html",
+        "https://www.elections.ca/res/rep/off/ovr_2025/csv_e.html",
+        "https://www.elections.ca/content.aspx?dir=pas/2025/48002/enr&document=index&lang=e&section=ele",
+        "https://www.elections.ca/content.aspx?dir=pas/2026/apr13/enr&document=index&lang=e&section=ele",
+        "https://www.elections.ca/content.aspx?dir=pas/2026/aug31/enr&document=index&lang=e&section=ele",
+        "https://www.elections.ca/content.aspx?dir=pas/2026/aug31&document=index&lang=e&section=ele",
+        "https://www.elections.ca/content.aspx?dir=pas/2026/aug31&document=index&lang=f&section=ele"
+      ],
+      "verifiedLocalReceipts": [
+        "elections-canada-results-replay.json",
+        "elections-canada-byelections-replay.json"
+      ],
+      "lastGoodLocalByElectionPublication": {
+        "archive": "data/corpus/elections-canada-byelections/2026-11-29-detailed/latest.json",
+        "sha256": "5ec4055a4a89c221f2c864bbb7a611ed20db382b4b53dcf577a7b3a13cc01d9a",
+        "scope": "Validated releases for three by-election dates through 2026-08-31, with detailed releases for August 2025 and April 2026"
+      }
+    },
+    "REG-16": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "health-canada-notices-of-compliance-replay.json",
+      "lastGoodLocalPublication": {
+        "archive": "data/corpus/health-canada-notices-of-compliance/2026-11-29/latest.json",
+        "sha256": "806b12159bc25ba1059cf159617ae74585b32821f711282579890245897b78b3",
+        "scope": "Health Canada weekly extract and nightly public notice and drug-product API inventories"
+      },
+      "gap": "The nightly API returns placeholder update dates (1111-11-11). Its DIN for notice 38440 and product 79082 is corroborated by exact bilingual Drug Product Database results, while the weekly extract prints a different value. Earlier notices, veterinary backfill, linked PDFs, draft guidance, PMRA decisions, native cadence, and hosted serving remain open.",
+      "feedImpact": "The local weekly archive reconciles 38,390 notice and 78,710 product IDs. The nightly API verifies 38,429 notices and 78,794 product IDs in each language, with authorization dates through November 26. Hosted serving is unverified.",
+      "reproducibleNextCheck": "Run python3 -B scripts/health-canada-notices-of-compliance.py --verify-archive data/corpus/health-canada-notices-of-compliance/2026-11-29/latest.json. Compare a later bilingual snapshot after restore. Inventory linked PDFs, early listings, the documented veterinary backfill, draft guidance and PMRA decision registers separately.",
+      "officialSourceUrls": [
+        "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/notice-compliance/database/data-extract.html",
+        "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/medicaments/avis-conformite/base-donnees/extrait-donnees.html",
+        "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json&din=02752591",
+        "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json&din=02572591",
+        "https://health-products.canada.ca/api/drug/drugproduct/?lang=fr&type=json&din=02752591",
+        "https://health-products.canada.ca/api/drug/drugproduct/?lang=fr&type=json&din=02572591",
+        "https://health-products.canada.ca/api/notice-of-compliance/drugproduct/?lang=en&type=json&id=38440",
+        "https://health-products.canada.ca/api/notice-of-compliance/drugproduct/?lang=fr&type=json&id=38440"
+      ],
+      "openIssueType": "publisher data correction and historical coverage, other collection implementation, standing evidence and D-08"
+    },
+    "REG-21": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "transportation-safety-sources-replay.json",
+      "lastGoodLocalPublication": {
+        "archive": "data/corpus/transportation-safety-sources/2026-11-29/latest.json",
+        "sha256": "3195ba1f1f9b5f57b01ad63046301dc786ee037053cb73aaf6945f32446e6bb3",
+        "scope": "Publisher aviation metadata and one rail investigation-to-regulation chain"
+      },
+      "gap": "Both 2026 September aviation originals and both Board R22-05 assessment routes responded HTTP 403 from the acquisition host. Occurrence, investigation, assessment and departmental response inventory coverage across all modes remains open, together with cadence and serving.",
+      "feedImpact": "The local archive verifies nine aviation catalogue entries per language and two original editions of R19W0002 and SOR/2026-141. The Gazette explicitly cites R22-05. Current assessment text and monthly aviation report originals remain unverified.",
+      "reproducibleNextCheck": "Run python3 -B scripts/transportation-safety-sources.py --verify-archive data/corpus/transportation-safety-sources/2026-11-29/latest.json. Recheck the four failed primary URLs and inventory published Government Publications series for full report and recommendation originals, then reconcile Transport Canada responses and TSB assessments by code.",
+      "officialSourceUrls": [
+        "https://www.tsb.gc.ca/eng/stats/aviation/2026/09/index.html",
+        "https://www.tsb.gc.ca/fra/stats/aviation/2026/09/index.html",
+        "https://www.tsb.gc.ca/eng/recommandations-recommendations/rail/2022/rec-r2205.html",
+        "https://www.tsb.gc.ca/fra/recommandations-recommendations/rail/2022/rec-r2205.html",
+        "https://open.canada.ca/data/api/action/package_show?id=08132980-c6b8-45e5-a9e0-9a88f9808c8a",
+        "https://publications.gc.ca/collections/collection_2022/bst-tsb/TU3-11-19-0002-2-eng.pdf",
+        "https://publications.gc.ca/collections/collection_2022/bst-tsb/TU3-11-19-0002-2-fra.pdf",
+        "https://gazette.gc.ca/rp-pr/p2/2026/2026-07-01/html/sor-dors141-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2026/2026-07-01/html/sor-dors141-fra.html"
+      ],
+      "openIssueType": "publisher access and unqualified series, standing evidence and D-08"
+    },
+    "REG-19": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "gap": "FCAC has printed date differences for decision 124 and proceeding summary 3, and four cited court originals returned HTTP 403. PMPRB declares the Procysbi merits decision English-only. Other regulator original bodies and cadence remain open.",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "pmprb-proceedings-replay.json",
+      "lastGoodLocalArchive": "data/corpus/pmprb-proceedings/2026-11-29/latest.json",
+      "feedImpact": "The PMPRB collector adds 32 headings per language and verifies the Procysbi notices, merits and orders. The FCAC archive retains 146 editions per language. OSFI order and FINTRAC enforcement records remain unqualified.",
+      "reproducibleNextCheck": "python3 -B scripts/pmprb-proceedings.py --verify-archive data/corpus/pmprb-proceedings/2026-11-29/latest.json. Replay the PMPRB and FCAC scopes separately. Test the cited appeal originals through supported court routes and qualify remaining PMPRB decision bodies, OSFI orders, FINTRAC notices, native cadence and approved serving.",
+      "independentEarlierScopes": {
+        "FCAC": {
+          "receipt": "fcac-commissioner-decisions-replay.json",
+          "archive": {
+            "archive": "data/corpus/fcac-commissioner-decisions/2026-11-29/latest.json",
+            "sha256": "dd6f8d1a510ee53349af0dd9fb116a64436037f0b96d7ee8192f453fde9fd16b",
+            "scope": "Published FCAC current and historical decision and proceeding-summary originals plus court-index metadata"
+          }
+        }
+      },
+      "relatedReproducibleCheck": "Run python3 -B scripts/fcac-commissioner-decisions.py --verify-archive data/corpus/fcac-commissioner-decisions/2026-11-29/latest.json. Check exact embedded court URLs in the receipt and qualify other official court routes. Inventory OSFI public orders, FINTRAC notices and PMPRB proceedings and undertakings by source and period.",
+      "officialSourceUrls": [
+        "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions.html",
+        "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire.html",
+        "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/archived-decisions.html",
+        "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decisions-archivees.html",
+        "https://www.canada.ca/en/financial-consumer-agency/services/industry/commissioner-decisions/court-decisions.html",
+        "https://www.canada.ca/fr/agence-consommation-matiere-financiere/services/industrie/decisions-commissaire/decisions-judiciaires.html",
+        "https://decisions.fct-cf.gc.ca/fc-cf/decisions/en/item/60877/index.do?iframe=true",
+        "https://reports.fja.gc.ca/fja-cmf/d/fr/item/338926/index.do?iframe=true",
+        "https://decisions.fct-cf.gc.ca/fc-cf/decisions/fr/item/60877/index.do?iframe=true",
+        "https://reports.fja.gc.ca/fja-cmf/d/en/item/338926/index.do?alternatelocale=en&iframe=true",
+        "https://www.canada.ca/en/patented-medicine-prices-review/services/hearings/decisions-and-orders.html"
+      ]
+    },
+    "GOV-18": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "procurement-ombud-reports-replay.json",
+      "lastGoodLocalPublication": {
+        "archive": "data/corpus/procurement-ombud-reports/2026-11-29/latest.json",
+        "sha256": "05e0c80952bea3385ec211ab1d4a31e7b6a1c42d2873fafee0236aa508ded751",
+        "scope": "Procurement Ombud annual, complaint, practice and follow-up report originals from both indexes"
+      },
+      "gap": "One French Ombud follow-up has an English HTML language tag. An English Health Canada follow-up links to a different department’s report. Both titles corroborate the correct original. Other Ombud publications, additional independent oversight authorities, cadence and serving remain open.",
+      "feedImpact": "The local Ombud archive verifies 18 annual reports and PDFs, 44 practice reviews, 28 complaint reports and 20 follow-ups per language. The latest fiscal period is 2025–26. Ten follow-up records have a linked or title-confirmed practice-review reference in each language.",
+      "reproducibleNextCheck": "Run python3 -B scripts/procurement-ombud-reports.py --verify-archive data/corpus/procurement-ombud-reports/2026-11-29/latest.json. Check the exact publisher discrepancies from the dated receipt. Enumerate the other Ombud categories and the independent officer annual, findings and compliance indexes separately.",
+      "officialSourceUrls": [
+        "https://opo-boa.gc.ca/repann-annrep-eng.html",
+        "https://opo-boa.gc.ca/repann-annrep-fra.html",
+        "https://opo-boa.gc.ca/edpa-pprr-eng.html",
+        "https://opo-boa.gc.ca/edpa-pprr-fra.html",
+        "https://opo-boa.gc.ca/sommaireenq-investsum-eng.html",
+        "https://opo-boa.gc.ca/sommaireenq-investsum-fra.html",
+        "https://opo-boa.gc.ca/rapprogress-progressrep-eng.html",
+        "https://opo-boa.gc.ca/rapprogress-progressrep-fra.html"
+      ],
+      "openIssueType": "publisher metadata and hyperlink defects, unqualified additional series, standing evidence and D-08"
+    },
+    "REG-18": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "species-at-risk-listings-replay.json",
+      "lastGoodLocalPublication": {
+        "archive": "data/corpus/species-at-risk-listings/2026-11-29/latest.json",
+        "sha256": "bd8b69ae66f8102cc3fdfdbf116980b51e5b888ec6850c2fd2c5d13e663d364d",
+        "scope": "All three legislative schedules and the selected bilingual registry decision"
+      },
+      "gap": "The statute page and XML show different consolidation horizons and agree on the last amendment. The registry evidence covers a selected decision. Full profiles, recovery instruments, protections, assessments and permits, CEPA and fisheries instruments, protected areas, enforcement, cadence, and approved serving remain open.",
+      "feedImpact": "The local archive verifies all 670 Schedule 1 listings, 13 Schedule 2 and 55 Schedule 3 legacy entries per language. Both editions of SI/2026-61 establish the decision against listing the selected population. The broader registry and regulatory collections have no qualified coverage here.",
+      "reproducibleNextCheck": "Run python3 -B scripts/species-at-risk-listings.py --verify-archive data/corpus/species-at-risk-listings/2026-11-29/latest.json. Reconcile both Justice consolidation horizons independently. Enumerate both editions of registry profiles and linked recovery instruments by public registry ID. Inventory CEPA notices, fisheries orders, protected areas, and enforcement sources by publisher and cutoff, then qualify cadence and serving under D-08.",
+      "officialSourceUrls": [
+        "https://laws-lois.justice.gc.ca/eng/XML/S-15.3.xml",
+        "https://laws-lois.justice.gc.ca/fra/XML/S-15.3.xml",
+        "https://laws-lois.justice.gc.ca/eng/acts/S-15.3/",
+        "https://laws-lois.justice.gc.ca/fra/lois/S-15.3/",
+        "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry.html",
+        "https://www.canada.ca/fr/environnement-changement-climatique/services/registre-public-especes-peril.html",
+        "https://gazette.gc.ca/rp-pr/p2/2026/2026-11-04/html/si-tr61-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2026/2026-11-04/html/si-tr61-fra.html"
+      ],
+      "openIssueType": "publisher consolidation date discrepancy, incomplete publisher and collection scope, standing evidence and D-08"
+    },
+    "DAT-05": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "federal-hydrometric-data-replay.json",
+      "lastGoodLocalPublication": {
+        "archive": "data/corpus/federal-hydrometric-data/2026-11-29/latest.json",
+        "sha256": "02b901cd72261b7e0b3c2388419f5d30b50d107955d99de12111e4436e4c1b07",
+        "scope": "National bilingual monitoring station inventory and official HYDAT SQLite release"
+      },
+      "gap": "The live API and October HYDAT archive have different name values for two linked IDs and different statuses for 13. The live API supplies station metadata. Live flow and level observations, the other environment and energy collections, cadence, and approved serving remain open.",
+      "feedImpact": "The local archive verifies 8,057 live station metadata records in each language and the same station identities in the October 19 historical release, including original data tables. Provisional observations and the other environmental and energy series lack verified intake here.",
+      "reproducibleNextCheck": "Run python3 -B scripts/federal-hydrometric-data.py --verify-archive data/corpus/federal-hydrometric-data/2026-11-29/latest.json. Retain station-level differences by edition. Inventory the publisher’s near-real-time level and flow collections. Verify timestamp, provisional flags, corrections, and coverage against the station register. Then qualify emissions, pollutants, climate, and energy series, native cadence, and serving under D-08.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/api/action/package_show?id=46763060-e859-4812-8da5-2361d99b4c34",
+        "https://api.weather.gc.ca/collections/hydrometric-stations?f=json",
+        "https://api.meteo.gc.ca/collections/hydrometric-stations?f=json&lang=fr",
+        "https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/",
+        "https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/Hydat_sqlite3_20261019.zip"
+      ],
+      "openIssueType": "publisher value differences across dates, incomplete series scope, standing evidence and D-08"
+    },
+    "GOV-21": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "open-government-action-plan-replay.json",
+      "lastGoodLocalPublication": {
+        "archive": "data/corpus/open-government-action-plan/2026-11-29/latest.json",
+        "sha256": "1a4b7437dab0da2b21e1cbb93cfea0436b31f5061c794141e34cc05b73502dbb",
+        "scope": "Sixth Open Government Action Plan reporting CSV and both tracker indexes"
+      },
+      "gap": "Seventeen indicators show December 2025 as their latest update. The June 2026 report has 48 updates. The November CKAN resource timestamp is separate. Both tested period-specific URLs display the indicator’s full reporting history. Other plans, future updates and corrections, cadence, and approved serving remain open.",
+      "feedImpact": "The local archive qualifies all 65 indicator identities per language under 19 milestones and four commitments, with 113 updates across the December 2025 and June 2026 reporting periods. The CSV retains bilingual labels, leads, deadlines and status codes.",
+      "reproducibleNextCheck": "Run python3 -B scripts/open-government-action-plan.py --verify-archive data/corpus/open-government-action-plan/2026-11-29/latest.json. Read the next CSV and both tracker indexes and compare by the composite period and indicator ID. Inventory the horizontal initiatives, sustainability, accessibility and reconciliation plans by accountable office and period. Qualify cadence and serving under D-08.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/api/action/package_show?id=059f7416-cfb3-44e9-a6f8-4c5f74bd5b4f",
+        "https://open.canada.ca/data/recombinant-published-schema/nap6.json",
+        "https://open.canada.ca/data/dataset/059f7416-cfb3-44e9-a6f8-4c5f74bd5b4f/resource/c515847c-9209-4841-8207-1afc412b5791/download/nap6.csv",
+        "https://search.open.canada.ca/nap6/",
+        "https://rechercher.ouvert.canada.ca/pan6/"
+      ],
+      "openIssueType": "reporting-period coverage, unqualified additional publication series, standing evidence and D-08"
+    },
+    "DAT-03": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "nrc-publication-2026-backfill-replay.json",
+      "lastGoodLocalPublication": {
+        "scope": "NRC repository metadata dated January 1 through November 28, 2026.",
+        "archiveManifestInventory": "nrc-publication-2026-backfill-replay.json",
+        "archives": [
+          "data/corpus/nrc-publication-metadata/20261129-backfill/2026-01/latest.json",
+          "data/corpus/nrc-publication-metadata/20261129-backfill/2026-02/latest.json",
+          "data/corpus/nrc-publication-metadata/20261129-backfill/2026-03/latest.json",
+          "data/corpus/nrc-publication-metadata/20261129-backfill/2026-04/latest.json",
+          "data/corpus/nrc-publication-metadata/20261129-backfill/2026-05/latest.json",
+          "data/corpus/nrc-publication-metadata/20261129-backfill/2026-06/latest.json",
+          "data/corpus/nrc-publication-metadata/20261129-backfill/2026-07/latest.json",
+          "data/corpus/nrc-publication-metadata/20261129-backfill/2026-08/latest.json",
+          "data/corpus/nrc-publication-metadata/20261129-backfill/2026-09/latest.json",
+          "data/corpus/nrc-publication-metadata/20261129-backfill/2026-10/latest.json",
+          "data/corpus/nrc-publication-metadata/20261129/latest.json"
+        ]
+      },
+      "gap": "NRC metadata dated earlier than 2026; newer updates, withdrawals, linked originals and research data; NRCan, ECCC, DFO, Agriculture and other repositories; D-08 and scheduled serving.",
+      "feedImpact": "All 9,467 NRC metadata records reported for January 1 to November 28 replayed. The archives include 8,408 English and 594 French publication-language tags and both citation interfaces for every ID.",
+      "reproducibleNextCheck": "Run python3 -B scripts/nrc-publication-metadata.py --verify-archive on each immutable manifest in the year receipt. Harvest earlier monthly windows using the same OAI endpoint. Reconcile withdrawal evidence against an authoritative publisher inventory, then qualify linked originals, research data, other science repositories and approved cadence and serving.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/en/dataset/21e9e429-951e-47c8-a0f3-49ba2b2ef66b",
+        "https://oai-pmh.nrc-cnrc.gc.ca/ctrl"
+      ],
+      "openIssueType": "bounded metadata history, no publisher deletion feed, additional publishers, standing evidence and D-08"
+    },
+    "DAT-06": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "field-crop-outlook-replay.json",
+      "lastGoodLocalPublication": {
+        "scope": "Bilingual AAFC field crop outlooks listed by the two AAFC and two Government Publications indexes for 2025 and 2026",
+        "archiveManifestInventory": "field-crop-outlook-replay.json",
+        "archives": [
+          {
+            "path": "data/corpus/field-crop-outlook/20261129/2025/latest.json",
+            "sha256": "bf06498c8182de46ab97cb9c7a7f3aac0cf54ac74132b35efae03945659113f6"
+          },
+          {
+            "path": "data/corpus/field-crop-outlook/20261129/2026/latest.json",
+            "sha256": "0607bec52cbedb4c755acd5d8e459c8f203c5b3e8d68ab0e53eadbf3b74836ac"
+          }
+        ]
+      },
+      "gap": "The earlier two annual archives left April through August 2026 open. GOV-24 subsequently recovered the August French HTML and live PDF. The checked English capture is unavailable. April through July in both languages, August in English, other series, cadence and serving remain open.",
+      "feedImpact": "Eighteen verified issue PDFs per language across 2025 and 2026, including all three listed current HTML editions through November 19. The current issues have 69 tables per language and 2,304 corresponding cells. The separate LAC archive verifies the August 20 French issue and original PDF.",
+      "reproducibleNextCheck": "Run python3 -B scripts/field-crop-outlook.py --verify-archive against each dated manifest in the receipt. Use the ten exact 404 routes and the publisher’s supported historical copy service to check the April to August editions, then compare Statistics Canada area, yield, production, supply and disposition editions from the source links and qualify other sector series. Run the federal web archive replay from its receipt for the August French edition. Check remaining monthly exact URLs and the publisher’s original series.",
+      "officialSourceUrls": [
+        "https://agriculture.canada.ca/en/agriculture-and-agri-food-canada/canadas-agriculture-sectors/crops/reports-and-statistics-data-canadian-principal-field-crops",
+        "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques",
+        "https://publications.gc.ca/site/eng/9.507468/publication.html",
+        "https://publications.gc.ca/site/fra/9.503860/publication.html"
+      ],
+      "openIssueType": "historical publication coverage and publisher 404s, additional collections, standing evidence and D-08",
+      "additionalLocalReceipt": "federal-web-archive-replay.json"
+    },
+    "LAW-10": {
+      "priority": "P2",
+      "scopeState": "Blocked",
+      "lastVerifiedHostedPublication": null,
+      "lastVerifiedPublication": null,
+      "latestAvailableEvidence": "administrative-tribunal-access-controls.json",
+      "gap": "Both language decision-inventory frames, both CIRB RSS frames and both SST recent-additions URLs present interactive validation. Government Publications records a privacy-related withdrawal of individual CIRB decisions. Other tribunal inventories remain open.",
+      "feedImpact": "Publisher search instructions, wrappers, and historical-series metadata are verified. No tribunal decision archive or feed can be verified from these routes.",
+      "reproducibleNextCheck": "Use curl -sS --max-time 25 -o <response.html> -w '%{http_code}' '<requestedUrl>' for each public route. Verify the outer-shell title and the nested frame response separately. Use publisher-supported routes for the actual decisions. Apply the documented privacy disposition to Government Publications copies and inventory immigration and human-rights sources separately.",
+      "officialSourceUrls": [
+        "https://cirb-ccri.gc.ca/en/decisions/decisions",
+        "https://cirb-ccri.gc.ca/fr/decisions/decisions",
+        "https://www.cirb-ccri.gc.ca/en/about-us/policy-openness-privacy",
+        "https://decisia.lexum.com/cirb-ccri/en/nav.do",
+        "https://decisia.lexum.com/cirb-ccri/fr/nav.do",
+        "https://decisia.lexum.com/cirb-ccri/en/nav.do?iframe=true",
+        "https://decisia.lexum.com/cirb-ccri/fr/nav.do?iframe=true",
+        "https://decisia.lexum.com/cirb-ccri/en/rss/index.do?iframe=true",
+        "https://decisia.lexum.com/cirb-ccri/fr/rss/index.do?iframe=true",
+        "https://publications.gc.ca/site/eng/361581/publication.html",
+        "https://publications.gc.ca/site/fra/361583/publication.html",
+        "https://decisions.sst-tss.gc.ca/sst-tss/en/nav.do",
+        "https://decisions.sst-tss.gc.ca/sst-tss/fr/nav.do",
+        "https://decisions.sst-tss.gc.ca/sst-tss/en/nav.do?iframe=true",
+        "https://decisions.sst-tss.gc.ca/sst-tss/fr/nav.do?iframe=true",
+        "https://decisions.sst-tss.gc.ca/sst-tss/en/ann.do",
+        "https://decisions.sst-tss.gc.ca/sst-tss/fr/ann.do"
+      ],
+      "openIssueType": "publisher access validation, publisher privacy removal, unqualified additional collections and D-08"
+    },
+    "LAW-08": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "canada-treaty-register-replay.json",
+      "lastGoodLocalPublication": {
+        "archive": "data/corpus/canada-treaty-register/2026-11-29/latest.json",
+        "sha256": "18c3ce0c2563b8dfe78f891f1bfc093889a8aff5b227f5bc821ad4ee07772f44",
+        "scope": "Bilingual treaty-register first-page details and two historical index catalogue packages"
+      },
+      "gap": "Both fresh public result forms return HTTP 500 after a first page of 50 titles. The earlier French form reached 100 only once. The publisher reports 4,438 treaties. Other detail records, treaty texts and reservations, native cadence and approved serving remain open.",
+      "feedImpact": "All 50 first-page details per language, 21 printed entry-into-force fields and 18 matching Treaty Series identifiers per language. All 20 index PDFs in the two historical packages replay, including the recovered 1991 original. The full register denominator is not archived.",
+      "reproducibleNextCheck": "Run python3 -B scripts/canada-treaty-register.py --verify-archive data/corpus/canada-treaty-register/2026-11-29/latest.json. Repeat the published Show More action separately by language. Qualify a supported full inventory or published listing partitions. Verify treaty texts, reservations and relevant historical index years outside these packages before standing and D-08.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/api/action/package_show?id=d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+        "https://open.canada.ca/data/api/action/package_show?id=03cce5d9-27aa-488e-97a7-956ddc62be7a",
+        "https://www.treaty-accord.gc.ca/result-resultat.aspx?lang=eng",
+        "https://www.treaty-accord.gc.ca/result-resultat.aspx?lang=fra",
+        "https://publications.gc.ca/site/eng/9.812687/publication.html"
+      ],
+      "openIssueType": "publisher pagination failure, bounded current and historical coverage, standing evidence and D-08"
+    },
+    "GOV-22": {
+      "priority": "P3",
+      "scopeState": "Local",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "federal-workforce-statistics-replay.json",
+      "lastGoodLocalPublication": {
+        "archive": "data/corpus/federal-workforce-statistics/2026-11-29/latest.json",
+        "sha256": "9e533ee9384751b4f014ccf7cb0991f4620da1cd9dac7ed24974002b5842f7a9",
+        "scope": "Treasury Board workforce statistics package and legacy population controls"
+      },
+      "gap": "The department age band, first official language and sex series show differing year-level value distributions. The current 2019 core public administration count revises legacy counts by five. Exact organization joins, staffing, employment equity, cadence and serving remain open.",
+      "feedImpact": "The local archive verifies all 15 Treasury Board CSV series and 56,944 records per language. Both official headline tables verify 345,282 federal public servants for March 2026. Preserve suppression and revision scope by original file.",
+      "reproducibleNextCheck": "Run python3 -B scripts/federal-workforce-statistics.py --verify-archive data/corpus/federal-workforce-statistics/2026-11-29/latest.json. Use the dated per-year distributions to verify agency labels and numeric revisions independently. Inventory Public Service Commission staffing and employment-equity series separately. Qualify native cadence and serving under D-08.",
+      "officialSourceUrls": [
+        "https://open.canada.ca/data/api/action/package_show?id=f0d12b41-54dc-4784-ad2b-83dffed2ab84",
+        "https://open.canada.ca/data/api/action/package_show?id=367006f5-4df7-4e1b-97b3-587659877f7d",
+        "https://www.canada.ca/en/treasury-board-secretariat/services/innovation/human-resources-statistics/population-federal-public-service.html",
+        "https://www.canada.ca/fr/secretariat-conseil-tresor/services/innovation/statistiques-ressources-humaines/effectif-fonction-publique-federale.html"
+      ],
+      "openIssueType": "publisher data differences and revisions, unqualified additional publications, standing evidence and D-08"
+    },
+    "PAR-19": {
+      "priority": "P3",
+      "scopeState": "Local",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "house-board-publications-replay.json",
+      "lastGoodLocalPublication": {
+        "archive": "data/corpus/house-board-publications/2026-11-29/latest.json",
+        "sha256": "aec616ee6bfc13af3572da573ecb3aacd00e22cd00a201bd475fe4f6f978db70",
+        "scope": "Board meeting indexes and linked policy PDFs"
+      },
+      "gap": "Twenty-seven of 34 linked English meeting document checks timed out. Eleven French requests timed out before ending the 34-link batch. Both languages list an agenda only for meeting 12. Other by-law, financial and delegation publications remain open.",
+      "feedImpact": "The index tiers cover 173 meetings and 339 document links per language. Four official policy PDFs per language and seven English meeting originals replay. No French meeting original replayed.",
+      "reproducibleNextCheck": "Run python3 -B scripts/house-board-publications.py --verify-archive data/corpus/house-board-publications/2026-11-29/latest.json. Test the exact meeting 11 agenda paths in the receipt, then qualify additional originals, the published by-laws and the chamber, association and delegation disclosures. Qualify cadence and D-08 separately.",
+      "officialSourceUrls": [
+        "https://www.ourcommons.ca/boie/en/meetings",
+        "https://www.noscommunes.ca/boie/fr/reunions",
+        "https://www.ourcommons.ca/boie/en/by-laws-and-policies",
+        "https://www.noscommunes.ca/boie/fr/reglements-et-politiques",
+        "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-11/agenda",
+        "https://www.ourcommons.ca/DocumentViewer/fr/45/bri/reunion-11/ordre-du-jour",
+        "https://www.noscommunes.ca/DocumentViewer/fr/45/bri/reunion-11/ordre-du-jour"
+      ],
+      "openIssueType": "publisher transport timeouts, unverified meeting documents and disclosures, standing cadence and D-08"
+    },
+    "GOV-24": {
+      "priority": "P3",
+      "scopeState": "Local",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "federal-web-archive-replay.json",
+      "lastGoodLocalPublication": {
+        "archive": "data/corpus/federal-web-archive/2026-11-29/latest.json",
+        "sha256": "35e28bd30f8818ac68bc480a460f70f004740d8d5dce6afd6bba0cba248f0a9b",
+        "scope": "Pinned federal web captures and exact-URL archive lookup controls"
+      },
+      "gap": "The later CISTI calendar request returned an HTTP 200 rate-limit notice. The exact English August crop archive calendar confirmed no capture. The potential source inventory and dependencies for other historical originals remain open.",
+      "feedImpact": "Four exact URL lookups and six dated captures replayed. The August 20 French crop capture led to a verified original PDF. Budget and NRC library entries retain the true original and capture dates.",
+      "reproducibleNextCheck": "Run python3 -B scripts/federal-web-archive.py --verify-archive data/corpus/federal-web-archive/2026-11-29/latest.json. Use the documented exact URL search and public capture indexes. Compare additional pinned federal recovery targets and verify the actual origin and capture date. Measure publisher limits before enabling cadence or hosting.",
+      "officialSourceUrls": [
+        "https://webarchiveweb.bac-lac.canada.ca/",
+        "https://webarchiveweb.bac-lac.canada.ca/fr/",
+        "https://www.canada.ca/en/library-archives/services/government/web-social-media-preservation-program/search-web-archive.html",
+        "https://webarchiveweb.wayback.bac-lac.canada.ca/*/http://cisti-icist.nrc-cnrc.gc.ca/",
+        "https://webarchiveweb.wayback.bac-lac.canada.ca/web/timemap/cdx?url=http://cisti-icist.nrc-cnrc.gc.ca/",
+        "https://webarchiveweb.wayback.bac-lac.canada.ca/*/https://budget.canada.ca/home-accueil-en.html",
+        "https://webarchiveweb.wayback.bac-lac.canada.ca/web/timemap/cdx?url=https://budget.canada.ca/home-accueil-en.html"
+      ],
+      "openIssueType": "publisher rate limit, exact URL no-capture result, additional recovery targets, cadence and D-08"
+    },
+    "DAT-04": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "health-surveillance-exports-replay.json",
+      "lastGoodLocalPublication": {
+        "archive": "data/corpus/health-surveillance-exports/2026-11-29/latest.json",
+        "sha256": "f90c769e6a65eb62654bf63ac02d15bd6e5b95b8826b05e00b617d3205ffbf31",
+        "scope": "Bilingual PHAC weekly national exports and one detailed chronic surveillance series"
+      },
+      "gap": "Both selected chronic summary buttons failed to emit a download. Detailed tables resolved and reconcile. Historical weekly editions, other chronic conditions and measures, other regulated product references, native cadence and approved serving remain open.",
+      "feedImpact": "120 national weekly laboratory and 72 national weekly clinical records per language through November 21, plus 1,008 detailed rows per language in the selected 2025 diabetes prevalence dataset. Published labels and blank cells are retained.",
+      "reproducibleNextCheck": "Run python3 -B scripts/health-surveillance-exports.py --verify-archive data/corpus/health-surveillance-exports/2026-11-29/latest.json. Repeat the exact bilingual source controls in the receipt, qualify archived weekly releases, and reconcile further chronic conditions and product reference inputs separately.",
+      "openIssueType": "publisher summary control, additional publication coverage, standing cadence and D-08",
+      "officialSourceUrls": [
+        "https://health-infobase.canada.ca/respiratory-virus-surveillance/explore.html",
+        "https://sante-infobase.canada.ca/surveillance-virus-respiratoires/explorer.html",
+        "https://health-infobase.canada.ca/ccdss/Download.aspx?i=1&s=5&b=t&l=eng",
+        "https://sante-infobase.canada.ca/scsmc/Download.aspx?i=1&s=5&b=t&l=fra"
+      ]
+    },
+    "FIN-19": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "gap": "Older financial reports, instrument and issuer coverage, prior-year revisions, report-to-project links, native cadence and D-08 are open.",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "cib-investment-disclosures-replay.json",
+      "lastGoodLocalArchive": "data/corpus/cib-investment-disclosures/2026-11-29/latest.json",
+      "feedImpact": "The local archive reproduces every annual row in scope and both map profile sets. Other issuers, commitment cash flows and repayments remain unqualified.",
+      "reproducibleNextCheck": "python3 -B scripts/cib-investment-disclosures.py --verify-archive data/corpus/cib-investment-disclosures/2026-11-29/latest.json. Verify the pinned bilingual annual and map editions. Use official project notices to substantiate annual report row links. Extend to other CIB periods, issuers and instruments. Qualify standing cadence and source use."
+    },
+    "GOV-25": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "gap": "Thirteen PCO rows per language have no verified counterpart and two have no source link. Other commissions, report originals and recurring intake remain open.",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "federal-public-inquiries-replay.json",
+      "lastGoodLocalArchive": "data/corpus/federal-public-inquiries/2026-11-29/latest.json",
+      "feedImpact": "The archive gives published links for 370 register rows per language and records selected report, mandate, procedure and hearing indexes. It does not give archive originals for linked reports or complete recommendation coverage.",
+      "reproducibleNextCheck": "python3 -B scripts/federal-public-inquiries.py --verify-archive data/corpus/federal-public-inquiries/2026-11-29/latest.json. Recheck the native publisher archives and PCO rows lacking source links in the federal bibliography. Verify additional inquiry originals and their authority, response, recommendations and source-use decisions."
+    },
+    "FIN-20": {
+      "priority": "P3",
+      "scopeState": "Local",
+      "gap": "Other annual portfolios and editions, links to statutory authorities, a public cash-release inventory, cadence and D-08 are open.",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "federal-allotments-replay.json",
+      "lastGoodLocalArchive": "data/corpus/federal-allotments/2026-11-29/latest.json",
+      "feedImpact": "Both languages have 76 frozen votes, 125 central allocations and 39 Treasury Board year-end amount rows in the named periods. Separate cash releases, other portfolios and earlier records remain unqualified.",
+      "reproducibleNextCheck": "python3 -B scripts/federal-allotments.py --verify-archive data/corpus/federal-allotments/2026-11-29/latest.json. Reconcile other annual portfolios and Estimates editions and seek separately published cash releases before extending the feed. Qualify cadence and D-08."
+    },
+    "GOV-23": {
+      "priority": "P3",
+      "scopeState": "Local",
+      "gap": "One inactive-file corporation has blank status. The September transaction edition and later snapshot disagree for 85 dissolutions and 16 name changes. Other transaction categories, archived months, approved API, ISC access and serving remain open.",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "federal-corporations-replay.json",
+      "lastGoodLocalArchive": "data/corpus/federal-corporations/2026-11-29/latest.json",
+      "feedImpact": "All eight files supply identity and status observations for 1,582,665 corporation numbers per language. The archive adds three monthly transaction categories while withholding unproven status and ownership relationships.",
+      "reproducibleNextCheck": "python3 -B scripts/federal-corporations.py --verify-archive data/corpus/federal-corporations/2026-11-29/latest.json. Verify subsequent revivals and other amendments before interpreting status changes. Obtain authorized API scope, corp ID lookup and D-08 source-use decisions before qualifying cadence and serving."
+    },
+    "REG-22": {
+      "priority": "P3",
+      "scopeState": "Local",
+      "gap": "The OSB index has a conflicting newest sort date in both languages, different types for row 200 and one truncated English printed year. Other originals, independently verified court disposition and additional agencies remain open.",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "insolvency-decisions-replay.json",
+      "lastGoodLocalArchive": "data/corpus/insolvency-decisions/2026-11-29/latest.json",
+      "feedImpact": "282 official index rows per language and original decisions for files 1162867 and 1014326 are available locally. The docket note on T-2987-24 is attributable to the OSB publisher.",
+      "reproducibleNextCheck": "python3 -B scripts/insolvency-decisions.py --verify-archive data/corpus/insolvency-decisions/2026-11-29/latest.json. Check the English row 71 and category conflict at row 200 against both linked originals. Verify the disposition of T-2987-24 through the court. Inventory remaining agencies and qualify cadence and approved serving."
+    },
+    "DAT-08": {
+      "priority": "P3",
+      "scopeState": "Local",
+      "gap": "The publisher metadata identifies recurring packages and declared endpoints. Linked resource contents, endpoint access, source-specific change sets, cadence and D-08 remain open.",
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "federal-open-data-catalogue-replay.json",
+      "lastGoodLocalArchive": "data/corpus/federal-open-data-catalogue/2026-11-29/latest.json",
+      "feedImpact": "The local archive verifies 36,316 exact federal package IDs with bilingual titles and 167,207 resource declarations. It preserves recurring, explicitly unplanned, irregular and unknown frequencies.",
+      "reproducibleNextCheck": "python3 -B scripts/federal-open-data-catalogue.py --verify-archive data/corpus/federal-open-data-catalogue/2026-11-29/latest.json. Sort by source publisher and resource/subject class. Reconcile published freshness and versions, prove original payloads and endpoint semantics, then qualify approved serving."
+    },
+    "PAR-10": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "gap": "Four House IRCC originals are verified locally. Related Senate tablings are verified in both languages and lack an independently matched original. Other issuer collections, session history, disposition coverage, approved recurring acquisition and serving remain open.",
+      "lastVerifiedHostedPublication": {
+        "evidence": "../2026-11-28/parliament-publications-cloudflare.json",
+        "manifest": "sessional-papers/manifests/f17772b1ecd9a3cb7bed0dc6a0a79ed997c9a6e5342aaf7e661f54ed368c1f22.json",
+        "sha256": "f17772b1ecd9a3cb7bed0dc6a0a79ed997c9a6e5342aaf7e661f54ed368c1f22",
+        "records": 4151,
+        "coverage": {
+          "house": {
+            "bilingualObservations": 2465,
+            "citationGaps": 0,
+            "journalDateMismatches": 0,
+            "journalGaps": 0,
+            "latestVerifiedJournalDate": {
+              "en": "2026-11-27",
+              "fr": "2026-11-27"
+            },
+            "papers": 2464,
+            "unpairedObservations": 0,
+            "verifiedJournalEditions": {
+              "en": 184,
+              "fr": 184
+            }
+          },
+          "senate": {
+            "bilingualObservations": 1687,
+            "citationGaps": 0,
+            "journalDateMismatches": 0,
+            "journalGaps": 0,
+            "latestVerifiedJournalDate": {
+              "en": "2026-11-26",
+              "fr": "2026-11-26"
+            },
+            "papers": 1687,
+            "unpairedObservations": 0,
+            "verifiedJournalEditions": {
+              "en": 107,
+              "fr": 107
+            }
+          }
+        }
+      },
+      "latestLocalReceipt": "ircc-sessional-paper-library-replay.json",
+      "lastGoodLocalArchive": "data/corpus/library-sessional-papers/2026-11-29/latest.json",
+      "feedImpact": "The local archive adds four bilingual PDFs by exact paper number, including 8560-451-1411-04. The 4,151-paper hosted publication remains the metadata baseline.",
+      "reproducibleNextCheck": "python3 -B scripts/library-sessional-papers.py --verify-archive data/corpus/library-sessional-papers/2026-11-29/latest.json. Reconcile the four related Senate tablings with the Senate document register, and extend Library exact-number discovery to additional House series. Validate source-specific approved cadence and serving.",
+      "relatedLocalReceipt": [
+        "sessional-paper-originals-replay.json",
+        "house-journal-172-recovered.json"
+      ]
+    },
+    "FIN-12": {
+      "priority": "P2",
+      "scopeState": "Local",
+      "gap": "Green Jobs approval by decision date and current central Treasury Board policy texts are unverified. The 2025–26 registered source lists the payment standard only. Departmental tables publish zero cases for the two remaining standards. Cadence and D-08 serving remain open.",
+      "gapClass": [
+        "publisher access",
+        "terms version applicability",
+        "coverage gap",
+        "standing qualification",
+        "D-08"
+      ],
+      "lastVerifiedHostedPublication": null,
+      "latestLocalReceipt": "transfer-payment-program-terms-replay.json",
+      "lastGoodLocalArchive": "data/corpus/transfer-payment-program-terms/2026-11-29/latest.json",
+      "feedImpact": "The local archive joins both NRCan departmental plan editions, both Estimates editions, both published terms editions, and 10 departmental results years per language. The Service Inventory retains five registration years and 13 bilingual standard records. The 2022–23 funding decision standard was 37 business days.",
+      "reproducibleNextCheck": "python3 -B scripts/transfer-payment-program-terms.py --verify-archive data/corpus/transfer-payment-program-terms/2026-11-29/latest.json. Recheck current TBS policy, directive and guideline pages in each language and find a publisher-backed applicable terms edition by decision date. Reconcile the two missing 2025–26 Service Inventory rows against the departmental reports. Extend to other programs and qualify the reviewed recurring and serving scope."
+    }
+  },
+  "updatedAt": "2026-11-29T14:50:43.884874+00:00"
+}

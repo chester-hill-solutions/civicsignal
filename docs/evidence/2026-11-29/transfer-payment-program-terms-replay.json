@@ -1,0 +1,255 @@
+{
+  "pipelineId": "FIN-12",
+  "verifiedAt": "2026-11-29T05:51:12.006292+00:00",
+  "environment": "Local official acquisition and independent filesystem archive restore",
+  "archive": "data/corpus/transfer-payment-program-terms/2026-11-29/latest.json",
+  "manifestSha256": "9dd74896ddc25987e54b534630af580b173e6be149abab22d979a112dcb6d309",
+  "sourceCount": 13,
+  "sources": [
+    {
+      "url": "https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/corporate/planning-reporting/departmental-plan/nrcan-2026-27-departmental-plan/details-transfer-payment-programs-under-5-million",
+      "sha256": "20ee67a738a9f045b85a1b1f6599df0ab017fdb0980263d4b5a2a522e290de28",
+      "bytes": 162550
+    },
+    {
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/supplementary-estimates/supplementary-estimates-b-2026-27.html",
+      "sha256": "80db19c409e613e71a3397c48cbcb95a2b7461fadde30ead97712ef20cd22d68",
+      "bytes": 1371282
+    },
+    {
+      "url": "https://prod-ressources-naturelles.azure.cloud.nrcan-rncan.gc.ca/organisation/planification-rapports/plan-ministeriel/rncan-2026-2027-plan-ministeriel/renseignements-programmes-paiements-transferts-dont-total-depenses-prevues-moins-5-millions-dollars",
+      "sha256": "5fdea2572f5a44dbcc88c27dc40c26e5c94a0bbd91885a19a32212bdb1f7019a",
+      "bytes": 180966
+    },
+    {
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/depenses-prevues/budgets-supplementaires/budget-supplementaire-depenses-b-2026-2027.html",
+      "sha256": "1140ab0704e2b3e1b4d929323e2926b5665e90357b61cf92eea777ae7089788b",
+      "bytes": 1510922
+    },
+    {
+      "url": "https://www.canada.ca/en/employment-social-development/programs/summer-work-experience/terms-conditions.html",
+      "sha256": "aea4722cd82b081b826817ef897047145f5139ebae65716c3c99516d6e9edb1a",
+      "bytes": 54128
+    },
+    {
+      "url": "https://www.canada.ca/fr/emploi-developpement-social/programmes/experience-emploi-ete/modalites-application.html",
+      "sha256": "f17230a47286de60d301ddc56e43132ed568d088757cb8aa2d0c8a7201bb63d6",
+      "bytes": 61328
+    },
+    {
+      "url": "https://prod-natural-resources.azure.cloud.nrcan-rncan.gc.ca/corporate/transparency/natural-resources-canada-s-service-standards-transfer-payment-programs",
+      "sha256": "548c8d53e8b1476f5ffd113e1dfc73895e28b779b32ec2559fac79bc75d16532",
+      "bytes": 353935
+    },
+    {
+      "url": "https://prod-ressources-naturelles.azure.cloud.nrcan-rncan.gc.ca/organisation/transparence/normes-service-programmes-paiement-transfert-propre-ministere-ressources-naturelles-canada",
+      "sha256": "c7857fc5e2559f939c8ea5ef2130907e642ec179bd67fc24737faa3c35f77bd3",
+      "bytes": 374160
+    },
+    {
+      "url": "https://open.canada.ca/data/api/action/package_show?id=3ac0d080-6149-499a-8b06-7ce5f00ec56c",
+      "sha256": "c07e8dff09012f85406860f0b53b733a36438b031338ac2ed99a597782a5cae3",
+      "bytes": 11672
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/3ac0d080-6149-499a-8b06-7ce5f00ec56c/resource/c0cf9766-b85b-48c3-b295-34f72305aaf6/download/service.csv",
+      "sha256": "e32ddc810fc44caf1de8fe47f531e7fa3d2bb7416407aad0c2aaa538f4c223e2",
+      "bytes": 8069121
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/3ac0d080-6149-499a-8b06-7ce5f00ec56c/resource/8736cd7e-9bf9-4a45-9eee-a6cb3c43c07e/download/service-std.csv",
+      "sha256": "f58bcfb176c7b7cacf255de964dd63215cf485c892b5b16312932b9892ad507f",
+      "bytes": 5867750
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/3ac0d080-6149-499a-8b06-7ce5f00ec56c/resource/3acf79c0-a5f5-4d9a-a30d-fb5ceba4b60a/download/service_inventory_2018-2023.csv",
+      "sha256": "b1d00a9a16d34b8cb2f4e0bee11bacff4198fe7e84de6ad5c8208fa5a3338095",
+      "bytes": 14004927
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/3ac0d080-6149-499a-8b06-7ce5f00ec56c/resource/272143a7-533e-42a1-b72d-622116474a21/download/service_standards_2018-2023.csv",
+      "sha256": "e52e1563354c477e973f590ba59e08205a6b61e81c0d72416a2d966a70a7a968",
+      "bytes": 8852383
+    }
+  ],
+  "liveAcquisition": {
+    "observedAt": "2026-11-29T05:50:15.629542+00:00",
+    "sourceCount": 13,
+    "extractedEvidenceMatched": true,
+    "matchingOriginalHashes": 9,
+    "changedOriginalsWithSameReplayedEvidence": [
+      {
+        "url": "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/supplementary-estimates/supplementary-estimates-b-2026-27.html",
+        "sha256": "3a19717ca58b117059f61a8b14d41f12591218f2199229beb7e3f27eefb0a250",
+        "bytes": 1371291
+      },
+      {
+        "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/depenses-prevues/budgets-supplementaires/budget-supplementaire-depenses-b-2026-2027.html",
+        "sha256": "e6c1df318146c41f5d494053bc2e7ac46a7c54b448212c559328791c3ea5b745",
+        "bytes": 1510931
+      },
+      {
+        "url": "https://www.canada.ca/en/employment-social-development/programs/summer-work-experience/terms-conditions.html",
+        "sha256": "77a3dc7ed776c7043b4d5b03cd2d7a18315212ca730e6e9307293b1d952379be",
+        "bytes": 54137
+      },
+      {
+        "url": "https://www.canada.ca/fr/emploi-developpement-social/programmes/experience-emploi-ete/modalites-application.html",
+        "sha256": "17c2f77fff231082f6b4bcfaf523293e8b7ca63b7fafe71a532fbca1907aec96",
+        "bytes": 61337
+      }
+    ]
+  },
+  "coverage": {
+    "complete": true,
+    "scope": "NRCan Green Jobs funding and service evidence from the named publisher editions",
+    "planEditionsByLanguage": {
+      "en": 1,
+      "fr": 1
+    },
+    "termsEditionsByLanguage": {
+      "en": 1,
+      "fr": 1
+    },
+    "estimatesEditionsByLanguage": {
+      "en": 1,
+      "fr": 1
+    },
+    "departmentalReportYearsByLanguage": {
+      "en": [
+        "2016-2017",
+        "2017-2018",
+        "2018-2019",
+        "2019-2020",
+        "2020-2021",
+        "2021-2022",
+        "2022-2023",
+        "2023-2024",
+        "2024-2025",
+        "2025-2026"
+      ],
+      "fr": [
+        "2016-2017",
+        "2017-2018",
+        "2018-2019",
+        "2019-2020",
+        "2020-2021",
+        "2021-2022",
+        "2022-2023",
+        "2023-2024",
+        "2024-2025",
+        "2025-2026"
+      ]
+    },
+    "registeredServiceYears": [
+      "2021-2022",
+      "2022-2023",
+      "2023-2024",
+      "2024-2025",
+      "2025-2026"
+    ],
+    "registeredStandardRowsByYear": {
+      "2021-2022": 3,
+      "2022-2023": 3,
+      "2023-2024": 3,
+      "2024-2025": 3,
+      "2025-2026": 1
+    },
+    "missingRegisteredStandardRowsByYear": {
+      "2025-2026": [
+        "STAN00005393",
+        "STAN00005394"
+      ]
+    },
+    "decisionDateApplicabilityVerified": false,
+    "currentCentralPolicyEditionsVerified": false
+  },
+  "authority": {
+    "programId": "BTO08",
+    "serviceId": "SRV02915",
+    "department": "Natural Resources Canada",
+    "programTitles": {
+      "en": "Youth Employment and Skills Strategy – Science and Technology Internship Program - (Green Jobs)",
+      "fr": "Stratégie emploi et compétences jeunesse - Programme de stages en sciences et technologie (Emplois verts)"
+    },
+    "departmentPlanTermsFiscalYear": "2024-2025",
+    "publishedTermsEffectiveMonth": "2026-06",
+    "decisionDateApplicabilityVerified": false,
+    "plannedContributions": {
+      "2026-2027": 14188861,
+      "2027-2028": 14188861,
+      "2028-2029": 558000
+    },
+    "appropriationSource": "Supplementary Estimates (B) 2026–27, Natural Resources portfolio, listed voted contribution",
+    "estimatesToDate": 14188861,
+    "requestedEstimate": 4000000,
+    "revisedEstimate": 18188861
+  },
+  "serviceStandards": {
+    "2022-2023FundingDecisionBusinessDays": 37,
+    "2025-2026RegisteredPaymentVolume": 43,
+    "2025-2026MissingRegisteredProposalAndDecisionRows": true,
+    "2025-2026DepartmentalProposalAndDecisionVolumes": [
+      0,
+      0
+    ],
+    "olderDepartmentalRowsScopeByPublisherLabel": "The 2016–17 tables retain separate generic youth strategy and Green Jobs rows. Other fiscal years retain the publisher labels as printed."
+  },
+  "replayVerified": true,
+  "verifyCommand": "python3 -B scripts/transfer-payment-program-terms.py --verify-archive data/corpus/transfer-payment-program-terms/2026-11-29/latest.json",
+  "lastGoodControl": {
+    "substitution": "English report replaced the French source",
+    "observedError": "Missing fr publisher edition for nrcan-std-fr",
+    "preservedAndReplayed": true,
+    "priorManifestSha256": "9dd74896ddc25987e54b534630af580b173e6be149abab22d979a112dcb6d309",
+    "corruptedOriginalRejected": true,
+    "bilingualPerformanceValueMismatchRejected": true
+  },
+  "centralPolicyAccess": [
+    {
+      "url": "https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=13525&section=html",
+      "httpStatus": 200,
+      "bodyTitle": "Request Rejected",
+      "bytes": 244,
+      "sha256": "b9ca7e59de4eed35eda7fb5849ee2330e0301c2658809630b3ed60dbed919e90"
+    },
+    {
+      "url": "https://www.tbs-sct.canada.ca/pol/doc-fra.aspx?id=13525&section=html",
+      "httpStatus": 200,
+      "bodyTitle": "Request Rejected",
+      "bytes": 244,
+      "sha256": "9e94c890ac40981ed1688e44b70174bcb8a07e40f59813a1a534754cf8df43d4"
+    },
+    {
+      "url": "https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=13526&section=html",
+      "httpStatus": 200,
+      "bodyTitle": "Request Rejected",
+      "bytes": 244,
+      "sha256": "f3c1c9dd88ce735dd8831a27d591038f734305f4a8e9fa34d99d87e7300d505e"
+    },
+    {
+      "url": "https://www.tbs-sct.canada.ca/pol/doc-fra.aspx?id=13526&section=html",
+      "httpStatus": 200,
+      "bodyTitle": "Request Rejected",
+      "bytes": 244,
+      "sha256": "fadb40d4d4251eaf210b5f068619edfa5a5c829b2650ba23a9810b48903d913a"
+    },
+    {
+      "url": "https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=19421&section=html",
+      "httpStatus": 200,
+      "bodyTitle": "Request Rejected",
+      "bytes": 244,
+      "sha256": "bd5012382000963571c132bd6d5c7d05cd21f5dcea9ea00c21eea6b603036ba8"
+    },
+    {
+      "url": "https://www.tbs-sct.canada.ca/pol/doc-fra.aspx?id=19421&section=html",
+      "httpStatus": 200,
+      "bodyTitle": "Request Rejected",
+      "bytes": 244,
+      "sha256": "602ea03daa04f992d6f9bb4eac3f89d2175b4959664cdadc2997abd28bf1dfde"
+    }
+  ],
+  "lastVerifiedHostedPublicationForJoin": null,
+  "remainingGap": "Green Jobs approval by decision date and current central Treasury Board policy texts are unverified. The 2025–26 registered source lists the payment standard only. Departmental tables publish zero cases for the two remaining standards. Cadence and D-08 serving remain open.",
+  "nextAction": "python3 -B scripts/transfer-payment-program-terms.py --verify-archive data/corpus/transfer-payment-program-terms/2026-11-29/latest.json. Recheck current TBS policy, directive and guideline pages in each language and find a publisher-backed applicable terms edition by decision date. Reconcile the two missing 2025–26 Service Inventory rows against the departmental reports. Extend to other programs and qualify the reviewed recurring and serving scope."
+}

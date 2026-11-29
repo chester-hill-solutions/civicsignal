@@ -1,0 +1,234 @@
+{
+  "pipeline": "FIN-18",
+  "observedAt": "2026-11-29T02:23:58.041890+00:00",
+  "localManifest": "data/corpus/crown-corporation-reports/2026-11-29/latest.json",
+  "treasuryBoard": {
+    "collection": "crown-corporation-reports",
+    "manifestSha256": "f61758aa4a5873dbdba6a423c8dd538a75b9a1595a82ba3ebb4b4129b7e3e85d",
+    "coverage": {
+      "complete": true,
+      "scope": "Treasury Board roster and listed consolidated financial report originals",
+      "rosterEntries": {
+        "en": 44,
+        "fr": 44
+      },
+      "reportEditionsPerLanguage": 43,
+      "firstFiscalYear": "2014-2015",
+      "latestPeriod": "2024-2025/Q3"
+    },
+    "sourcesVerified": 90
+  },
+  "treasuryBoardIndexLabelDiscrepancies": [
+    {
+      "period": "2022-2023/Q3",
+      "language": "fr",
+      "indexLabel": "Données financières consolidées – Deuxième trimestre (T3)",
+      "originalTitle": "Données financières consolidées des sociétés d’État (troixième trimestre 2022-2023; en milliers de dollars)",
+      "sourceUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/etablissement-rapports-depenses/inventaire-organisations-gouvernement/donnees-financieres-societes-etat/2022-2023-t3.html"
+    },
+    {
+      "period": "2023-2024/Q3",
+      "language": "fr",
+      "indexLabel": "Données financières consolidées – Deuxième trimestre (T3)",
+      "originalTitle": "Données financières consolidées des sociétés d’État (troisième trimestre 2023-2024; en milliers de dollars)",
+      "sourceUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/etablissement-rapports-depenses/inventaire-organisations-gouvernement/donnees-financieres-societes-etat/2023-2024-t3.html"
+    },
+    {
+      "period": "2024-2025/Q3",
+      "language": "en",
+      "indexLabel": "Consolidated Financial Data – Second Quarter (Q3)",
+      "originalTitle": "Consolidated Financial Information for Crown Corporations (Third Quarter 2024-2025; in thousands of dollars)",
+      "sourceUrl": "https://www.canada.ca/en/treasury-board-secretariat/services/reporting-government-spending/inventory-government-organizations/crown-corporations-financial-data/2024-2025-q3.html"
+    },
+    {
+      "period": "2024-2025/Q3",
+      "language": "fr",
+      "indexLabel": "Données financières consolidées – Deuxième trimestre (T3)",
+      "originalTitle": "Données financières consolidées des sociétés d’État (troisième trimestre 2024-2025; en milliers de dollars)",
+      "sourceUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/etablissement-rapports-depenses/inventaire-organisations-gouvernement/donnees-financieres-societes-etat/2024-2025-t3.html"
+    }
+  ],
+  "treasuryBoardIndexCutoff": "2024-2025/Q3",
+  "issuerControl": {
+    "observedAt": "2026-11-29T02:22:59.910983+00:00",
+    "indexes": [
+      {
+        "language": "en",
+        "sourceUrl": "https://corpo.viarail.ca/en/annual-and-quarterly-reports",
+        "resolvedUrl": "https://corpo.viarail.ca/en/annual-and-quarterly-reports",
+        "sha256": "f54784308c33e4b261171f7778bcc82eb51c0caef751c52cf48e7f78e6e57614",
+        "bytes": 357734,
+        "relativeFile": "annual-quarter-en.html",
+        "localOriginal": "data/corpus/crown-corporation-reports/via-rail-control/annual-quarter-en.html"
+      },
+      {
+        "language": "fr",
+        "sourceUrl": "https://corpo.viarail.ca/fr/rapports-annuels-et-trimestriels",
+        "resolvedUrl": "https://corpo.viarail.ca/fr/rapports-annuels-et-trimestriels",
+        "sha256": "75e13c8ac44678d6ac1e422d83219d92bdb1dbe1b1037cec5ec3081f8ef464f5",
+        "bytes": 359188,
+        "relativeFile": "annual-quarter-fr.html",
+        "localOriginal": "data/corpus/crown-corporation-reports/via-rail-control/annual-quarter-fr.html"
+      },
+      {
+        "language": "en",
+        "sourceUrl": "https://corpo.viarail.ca/en/corporate-plans",
+        "resolvedUrl": "https://corpo.viarail.ca/en/corporate-plans",
+        "sha256": "299ec97a66798546a1dc83e2281f328fb535e1a2fbc70fdb3cdd7234f06541c1",
+        "bytes": 305455,
+        "relativeFile": "plan-en.html",
+        "localOriginal": "data/corpus/crown-corporation-reports/via-rail-control/plan-en.html"
+      },
+      {
+        "language": "fr",
+        "sourceUrl": "https://corpo.viarail.ca/fr/plans-dentreprise",
+        "resolvedUrl": "https://corpo.viarail.ca/fr/plans-dentreprise",
+        "sha256": "bdf7c90b1d383c8930f0322dc2997e61d46a58e0c3e60d58a354af9d4396f99b",
+        "bytes": 305995,
+        "relativeFile": "plan-fr.html",
+        "localOriginal": "data/corpus/crown-corporation-reports/via-rail-control/plan-fr.html"
+      }
+    ],
+    "publications": [
+      {
+        "record": "2025-annual",
+        "language": "en",
+        "indexUrl": "https://corpo.viarail.ca/en/annual-and-quarterly-reports",
+        "sourceUrl": "https://corpo.viarail.ca/sites/default/files/publications/rail-annual-report-2025/VIA%20Rail%27s%202025%20Annual%20Report.pdf",
+        "resolvedUrl": "https://corpo.viarail.ca/sites/default/files/publications/rail-annual-report-2025/VIA%20Rail%27s%202025%20Annual%20Report.pdf",
+        "sha256": "124835d38334e7c64d46a3f2b5e197c70cba6ee8fb22d516907832da7081a9eb",
+        "bytes": 9248931,
+        "relativeFile": "2025-annual-en.pdf",
+        "status": "original verified",
+        "printedScopeTokens": [
+          "annual report",
+          "2025"
+        ],
+        "localOriginal": "data/corpus/crown-corporation-reports/via-rail-control/2025-annual-en.pdf"
+      },
+      {
+        "record": "2026-Q2",
+        "language": "en",
+        "indexUrl": "https://corpo.viarail.ca/en/annual-and-quarterly-reports",
+        "sourceUrl": "https://corpo.viarail.ca/sites/default/files/publications/second-quarter-report-2026/VIA%20Rail_Quarterly%20Report_Q2_2026.pdf",
+        "resolvedUrl": "https://corpo.viarail.ca/sites/default/files/publications/second-quarter-report-2026/VIA%20Rail_Quarterly%20Report_Q2_2026.pdf",
+        "sha256": "835d80b7327eccb0cef74805bbe8248fa6ba51fce9238daee209e3940dbe5687",
+        "bytes": 1395889,
+        "relativeFile": "2026-Q2-en.pdf",
+        "status": "original verified",
+        "printedScopeTokens": [
+          "second quarter",
+          "2026"
+        ],
+        "localOriginal": "data/corpus/crown-corporation-reports/via-rail-control/2026-Q2-en.pdf"
+      },
+      {
+        "record": "2026-Q3",
+        "language": "en",
+        "indexUrl": "https://corpo.viarail.ca/en/annual-and-quarterly-reports",
+        "sourceUrl": "https://corpo.viarail.ca/sites/default/files/publications/third-quarter-report-2026/Quarterly-Report_VIA-Rail_Q3-2026_EN.pdf",
+        "resolvedUrl": "https://corpo.viarail.ca/sites/default/files/publications/third-quarter-report-2026/Quarterly-Report_VIA-Rail_Q3-2026_EN.pdf",
+        "sha256": "700fd6dedb9a2b15c4e03276b24db576c4471191d92c67243ac65b9eb4775391",
+        "bytes": 738921,
+        "relativeFile": "2026-Q3-en.pdf",
+        "status": "original verified",
+        "printedScopeTokens": [
+          "third quarter",
+          "2026"
+        ],
+        "localOriginal": "data/corpus/crown-corporation-reports/via-rail-control/2026-Q3-en.pdf"
+      },
+      {
+        "record": "2025-annual",
+        "language": "fr",
+        "indexUrl": "https://corpo.viarail.ca/fr/rapports-annuels-et-trimestriels",
+        "sourceUrl": "https://corpo.viarail.ca/sites/default/files/publications/rail-annual-report-2025/Rapport%20annuel%202025%20de%20VIA%20Rail.pdf",
+        "resolvedUrl": "https://corpo.viarail.ca/sites/default/files/publications/rail-annual-report-2025/Rapport%20annuel%202025%20de%20VIA%20Rail.pdf",
+        "sha256": "aac4e8f712cf30d2cedbfb8e1016866aae44693accd0a1ae64bfd42385fb46b2",
+        "bytes": 9120529,
+        "relativeFile": "2025-annual-fr.pdf",
+        "status": "original verified",
+        "printedScopeTokens": [
+          "rapport annuel",
+          "2025"
+        ],
+        "localOriginal": "data/corpus/crown-corporation-reports/via-rail-control/2025-annual-fr.pdf"
+      },
+      {
+        "record": "2026-Q2",
+        "language": "fr",
+        "indexUrl": "https://corpo.viarail.ca/fr/rapports-annuels-et-trimestriels",
+        "sourceUrl": "https://corpo.viarail.ca/sites/default/files/publications/second-quarter-report-2026/VIA%20Rail_Rapport%20Trimestriel_T2%202026.pdf",
+        "resolvedUrl": "https://corpo.viarail.ca/sites/default/files/publications/second-quarter-report-2026/VIA%20Rail_Rapport%20Trimestriel_T2%202026.pdf",
+        "sha256": "df1f15e1746b4bb44c013415b840d27da8868876b042d558c9e54a6cb74c0787",
+        "bytes": 1409712,
+        "relativeFile": "2026-Q2-fr.pdf",
+        "status": "original verified",
+        "printedScopeTokens": [
+          "deuxième trimestre",
+          "2026"
+        ],
+        "localOriginal": "data/corpus/crown-corporation-reports/via-rail-control/2026-Q2-fr.pdf"
+      },
+      {
+        "record": "2026-Q3",
+        "language": "fr",
+        "indexUrl": "https://corpo.viarail.ca/fr/rapports-annuels-et-trimestriels",
+        "sourceUrl": "https://corpo.viarail.ca/sites/default/files/publications/third-quarter-report-2026/Rapport-Trimestriel-_VIA-Rail_Q3-2026_FR.pdf",
+        "resolvedUrl": "https://corpo.viarail.ca/sites/default/files/publications/third-quarter-report-2026/Rapport-Trimestriel-_VIA-Rail_Q3-2026_FR.pdf",
+        "sha256": "2f35bffeea9cc905e9583687761a0f161893482fe8d3573d72229b3090b19026",
+        "bytes": 751928,
+        "relativeFile": "2026-Q3-fr.pdf",
+        "status": "original verified",
+        "printedScopeTokens": [
+          "troisième trimestre",
+          "2026"
+        ],
+        "localOriginal": "data/corpus/crown-corporation-reports/via-rail-control/2026-Q3-fr.pdf"
+      },
+      {
+        "record": "2026-2030-plan",
+        "language": "en",
+        "indexUrl": "https://corpo.viarail.ca/en/corporate-plans",
+        "sourceUrl": "https://www.viarail.ca/sites/all/files/media/pdfs/About_VIA/our-company/corporate-plan/Summary_Corporate-Plan_2026-2030_EN.pdf",
+        "resolvedUrl": "https://www.viarail.ca/sites/all/files/media/pdfs/About_VIA/our-company/corporate-plan/Summary_Corporate-Plan_2026-2030_EN.pdf",
+        "sha256": "75ecc28ea8ec8814dfeffa68a9090cc5e0f07fd26ef8a9bbe0c2baa262afbecb",
+        "bytes": 980098,
+        "relativeFile": "2026-2030-plan-en.pdf",
+        "status": "original verified",
+        "printedScopeTokens": [
+          "corporate plan",
+          "2026-2030"
+        ],
+        "localOriginal": "data/corpus/crown-corporation-reports/via-rail-control/2026-2030-plan-en.pdf"
+      },
+      {
+        "record": "2026-2030-plan",
+        "language": "fr",
+        "indexUrl": "https://corpo.viarail.ca/fr/plans-dentreprise",
+        "sourceUrl": "https://www.viarail.ca/sites/all/files/media/pdfs/About_VIA/our-company/corporate-plan/Sommaire_Plan-Corporatif_2026-2030_FR.pdf",
+        "resolvedUrl": "https://www.viarail.ca/sites/all/files/media/pdfs/About_VIA/our-company/corporate-plan/Sommaire_Plan-Corporatif_2026-2030_FR.pdf",
+        "sha256": "0a4fbea076181fa71780f091c5e6c250cee9364eba968efa77bd5c6acd0104d0",
+        "bytes": 1096741,
+        "relativeFile": "2026-2030-plan-fr.pdf",
+        "status": "original verified",
+        "printedScopeTokens": [
+          "plan d’entreprise",
+          "2026-2030"
+        ],
+        "localOriginal": "data/corpus/crown-corporation-reports/via-rail-control/2026-2030-plan-fr.pdf"
+      }
+    ],
+    "independentReplayAt": "2026-11-29T02:23:58.041611+00:00",
+    "replayNetworkRequests": 0
+  },
+  "replayNetworkRequests": 0,
+  "lastVerifiedHostedPublication": null,
+  "reproducibleReplay": "python3 -B scripts/crown-corporation-reports.py --verify-archive data/corpus/crown-corporation-reports/2026-11-29/latest.json",
+  "remaining": [
+    "Verify issuer-level publications for the other 43 named Crown corporations and earlier VIA editions.",
+    "Reconcile corporate plan, annual report and budget tabling identities in Parliament.",
+    "Keep the central consolidated cutoff distinct from each issuer’s latest financial reporting period.",
+    "Qualify standing intake and approved serving scope under D-08."
+  ]
+}

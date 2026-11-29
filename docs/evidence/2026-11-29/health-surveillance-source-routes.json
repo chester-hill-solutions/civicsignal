@@ -1,0 +1,80 @@
+{
+  "pipelineId": "DAT-04",
+  "observedAt": "2026-11-29T04:12:24.497168+00:00",
+  "scope": "Public publisher route qualification from the authorized local host",
+  "observations": [
+    {
+      "url": "https://health-infobase.canada.ca/respiratory-virus-surveillance/explore.html",
+      "status": 200,
+      "bytes": 53229,
+      "sha256": "8320dce3b42dd67cb90487866a7e653de2cc9d077308b734f4b50b3c62097c1a"
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/js/respiratory-virus-surveillance/explore.js",
+      "status": 200,
+      "bytes": 53579,
+      "sha256": "61ff29373f469d6f38a71d76d65152dcf6cae4066595acc9ad9af70169aeae62"
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/js/respiratory-virus-surveillance/sharedFunctions.js",
+      "status": 200,
+      "bytes": 505620,
+      "sha256": "0b0d758dd065645d611870f810656faebf7601ef1e125ae2f32734aa39abd57b"
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/data/respiratory-virus-detections/download/RVD_WeeklyData.csv",
+      "status": 200,
+      "bytes": 59810,
+      "sha256": "5734379c169134ffc72f6a1a4f724456526551324e969a5bae77bde0484dd5e6"
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/data/respiratory-virus-detections/download/RVD_UpdateDate.csv",
+      "status": 200,
+      "bytes": 19,
+      "sha256": "497444bd85baeb18c8d802b43bc7cb73198cba050e03269a7597194e647b6f4b"
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/data/respiratory-virus-detections/download/Data_Dictionary.xlsx",
+      "status": 200,
+      "bytes": 33171,
+      "sha256": "9dd9f09cb4601c7516e890583a2e8d904b7982bc30c6e126eccfa8de0eb983f2"
+    },
+    {
+      "url": "https://health-infobase.canada.ca/ccdss/data-tool/",
+      "status": 200,
+      "bytes": 91360,
+      "sha256": "9061ee9bece6b15c15d335840b6062a17e8fc11e5aa660fad47564b35c93ed21"
+    },
+    {
+      "url": "https://open.canada.ca/data/api/action/package_show?id=9525c8c0-554a-461b-a763-f1657acb9c9d",
+      "status": 200,
+      "bytes": 10111,
+      "sha256": "f65d825d9469b011dea0a0340986ef3bc39ad5ae1ae4d697f4cadac77b8526d1"
+    }
+  ],
+  "rawLaboratoryInput": {
+    "sourceDateMarker": "2026-11-27 11:27:35",
+    "rowsWithDate": 960,
+    "publisherInterface": "raw page input"
+  },
+  "browserExports": "The supported page generates separate laboratory and clinical CSV downloads in the browser. Qualify the derived export and its headers independently of the raw page input.",
+  "chronicCatalogueResources": [
+    {
+      "id": "fb3dd529-7432-4bfb-b41a-2e632b6700db",
+      "format": "XLSX",
+      "url": "https://open.canada.ca/data/dataset/9525c8c0-554a-461b-a763-f1657acb9c9d/resource/fb3dd529-7432-4bfb-b41a-2e632b6700db/download/ccdss_case_definitions_v2024.xlsx"
+    },
+    {
+      "id": "ddebd7ef-b4f6-4767-a929-9ab9198f65ed",
+      "format": "DOC",
+      "url": "https://www.canada.ca/en/public-health/services/publications/canadian-chronic-disease-surveillance-system-factsheet.html"
+    },
+    {
+      "id": "30da9085-fd05-44db-9965-a900d416f0c5",
+      "format": "HTML",
+      "url": "https://health-infobase.canada.ca/ccdss/Methods"
+    }
+  ],
+  "lastVerifiedHostedPublication": null,
+  "remaining": "Capture both language versions of the weekly laboratory and clinical outputs. Reconcile against the dated public report and verify suppression flags. Qualify an authorized public chronic-disease aggregate export and later product reference scope."
+}

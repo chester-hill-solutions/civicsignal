@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "PAR-09",
+  "observedAt": "2026-11-29T01:17:45.484710+00:00",
+  "scope": "45-1 numbered Senate written-question tabling metadata from archived Journals",
+  "inputJournalManifest": "data/corpus/parliament-intake/senate-journals.json",
+  "inputJournalManifestSha256": "4e8b8d5b2941c7b4eee166c7a7e879d5366622692a7aa1d0d4fef561714a5f59",
+  "outputPath": "data/corpus/parliament-intake/senate-written-question-responses.json",
+  "outputSha256": "9d9daf10bfdee31194ecb2304806d3a73b48466a6f2645f978bc68bad3c27582",
+  "independentRestore": {
+    "journalOriginalCommitmentsVerified": 210,
+    "reproducedJsonByteForByte": true
+  },
+  "coverage": {
+    "scope": "response tabling entries in archived Senate Journals",
+    "journalEditions": {
+      "en": 105,
+      "fr": 105
+    },
+    "latestJournalDate": {
+      "en": "2026-11-24",
+      "fr": "2026-11-24"
+    },
+    "responseEditions": {
+      "en": 63,
+      "fr": 63
+    },
+    "pairedTablings": 63,
+    "questionNumbers": 53,
+    "verifiedJournalSources": 16,
+    "journalGaps": []
+  },
+  "answerOriginalLinksInJournal": 0,
+  "examples": [
+    {
+      "id": "senate:45-1:q10:1/45-235S:17",
+      "questionNumber": 10,
+      "sessionalPaperNumber": "1/45-235S",
+      "tabledOn": "2025-09-23",
+      "journalCitations": {
+        "en": "https://sencanada.ca/en/content/sen/chamber/451/journals/017jr_2025-09-23-e",
+        "fr": "https://sencanada.ca/fr/content/sen/chamber/451/journals/017jr_2025-09-23-f"
+      }
+    },
+    {
+      "id": "senate:45-1:q10:1/45-236S:17",
+      "questionNumber": 10,
+      "sessionalPaperNumber": "1/45-236S",
+      "tabledOn": "2025-09-23",
+      "journalCitations": {
+        "en": "https://sencanada.ca/en/content/sen/chamber/451/journals/017jr_2025-09-23-e",
+        "fr": "https://sencanada.ca/fr/content/sen/chamber/451/journals/017jr_2025-09-23-f"
+      }
+    },
+    {
+      "id": "senate:45-1:q10:1/45-237S:17",
+      "questionNumber": 10,
+      "sessionalPaperNumber": "1/45-237S",
+      "tabledOn": "2025-09-23",
+      "journalCitations": {
+        "en": "https://sencanada.ca/en/content/sen/chamber/451/journals/017jr_2025-09-23-e",
+        "fr": "https://sencanada.ca/fr/content/sen/chamber/451/journals/017jr_2025-09-23-f"
+      }
+    },
+    {
+      "id": "senate:45-1:q10:1/45-238S:17",
+      "questionNumber": 10,
+      "sessionalPaperNumber": "1/45-238S",
+      "tabledOn": "2025-09-23",
+      "journalCitations": {
+        "en": "https://sencanada.ca/en/content/sen/chamber/451/journals/017jr_2025-09-23-e",
+        "fr": "https://sencanada.ca/fr/content/sen/chamber/451/journals/017jr_2025-09-23-f"
+      }
+    },
+    {
+      "id": "senate:45-1:q10:1/45-239S:17",
+      "questionNumber": 10,
+      "sessionalPaperNumber": "1/45-239S",
+      "tabledOn": "2025-09-23",
+      "journalCitations": {
+        "en": "https://sencanada.ca/en/content/sen/chamber/451/journals/017jr_2025-09-23-e",
+        "fr": "https://sencanada.ca/fr/content/sen/chamber/451/journals/017jr_2025-09-23-f"
+      }
+    },
+    {
+      "id": "senate:45-1:q10:1/45-240S:17",
+      "questionNumber": 10,
+      "sessionalPaperNumber": "1/45-240S",
+      "tabledOn": "2025-09-23",
+      "journalCitations": {
+        "en": "https://sencanada.ca/en/content/sen/chamber/451/journals/017jr_2025-09-23-e",
+        "fr": "https://sencanada.ca/fr/content/sen/chamber/451/journals/017jr_2025-09-23-f"
+      }
+    },
+    {
+      "id": "senate:45-1:q10:1/45-241S:17",
+      "questionNumber": 10,
+      "sessionalPaperNumber": "1/45-241S",
+      "tabledOn": "2025-09-23",
+      "journalCitations": {
+        "en": "https://sencanada.ca/en/content/sen/chamber/451/journals/017jr_2025-09-23-e",
+        "fr": "https://sencanada.ca/fr/content/sen/chamber/451/journals/017jr_2025-09-23-f"
+      }
+    },
+    {
+      "id": "senate:45-1:q10:1/45-242S:17",
+      "questionNumber": 10,
+      "sessionalPaperNumber": "1/45-242S",
+      "tabledOn": "2025-09-23",
+      "journalCitations": {
+        "en": "https://sencanada.ca/en/content/sen/chamber/451/journals/017jr_2025-09-23-e",
+        "fr": "https://sencanada.ca/fr/content/sen/chamber/451/journals/017jr_2025-09-23-f"
+      }
+    },
+    {
+      "id": "senate:45-1:q10:1/45-243S:17",
+      "questionNumber": 10,
+      "sessionalPaperNumber": "1/45-243S",
+      "tabledOn": "2025-09-23",
+      "journalCitations": {
+        "en": "https://sencanada.ca/en/content/sen/chamber/451/journals/017jr_2025-09-23-e",
+        "fr": "https://sencanada.ca/fr/content/sen/chamber/451/journals/017jr_2025-09-23-f"
+      }
+    },
+    {
+      "id": "senate:45-1:q10:1/45-244S:17",
+      "questionNumber": 10,
+      "sessionalPaperNumber": "1/45-244S",
+      "tabledOn": "2025-09-23",
+      "journalCitations": {
+        "en": "https://sencanada.ca/en/content/sen/chamber/451/journals/017jr_2025-09-23-e",
+        "fr": "https://sencanada.ca/fr/content/sen/chamber/451/journals/017jr_2025-09-23-f"
+      }
+    },
+    {
+      "id": "senate:45-1:q10:1/45-245S:17",
+      "questionNumber": 10,
+      "sessionalPaperNumber": "1/45-245S",
+      "tabledOn": "2025-09-23",
+      "journalCitations": {
+        "en": "https://sencanada.ca/en/content/sen/chamber/451/journals/017jr_2025-09-23-e",
+        "fr": "https://sencanada.ca/fr/content/sen/chamber/451/journals/017jr_2025-09-23-f"
+      }
+    },
+    {
+      "id": "senate:45-1:q42:1/45-1178S:83",
+      "questionNumber": 42,
+      "sessionalPaperNumber": "1/45-1178S",
+      "tabledOn": "2026-06-15",
+      "journalCitations": {
+        "en": "https://sencanada.ca/en/content/sen/chamber/451/journals/083jr_2026-06-15-e",
+        "fr": "https://sencanada.ca/fr/content/sen/chamber/451/journals/083jr_2026-06-15-f"
+      }
+    }
+  ],
+  "command": "python3 -B scripts/parliament-sessional-papers.py --senate-responses --session 45-1 --senate-journals data/corpus/parliament-intake/senate-journals.json --output data/corpus/parliament-intake/senate-written-question-responses.json",
+  "nextAction": "Reconcile the original written-question notices and independently identify the underlying reply and attachment route for the tabling citations.",
+  "originalNoticeControl": {
+    "questionNumber": 42,
+    "tabledPaperNumber": "1/45-1178S",
+    "noticeOriginal": {
+      "url": "https://sencanada.ca/content/sen/chamber/451/orderpaper/pdf/074op_2026-05-26.pdf#page=20",
+      "sha256": "8698b8405d324168d2af348a87043cba418dbcf2d747861b60e50a494667a2cd",
+      "bytes": 511132,
+      "localArchiveObject": "data/corpus/parliament-intake/sources/objects/86/8698b8405d324168d2af348a87043cba418dbcf2d747861b60e50a494667a2cd"
+    },
+    "noticedOn": "2026-04-16",
+    "orderPaperDated": "2026-05-26",
+    "paperPhysicalPage": 20,
+    "verifiedLanguages": [
+      "en",
+      "fr"
+    ],
+    "answerDocumentVerified": false,
+    "observedAt": "2026-11-29T01:20:24.684220+00:00"
+  }
+}

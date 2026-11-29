@@ -61,8 +61,8 @@ describe('MCP v1 discovery and retrieval boundary', () => {
     expect((await rpc('notifications/initialized', undefined, true)).status).toBe(202);
     const tools = await rpc('tools/list');
     expect(tools.status).toBe(200);
-    expect(tools.body?.result?.tools?.map((tool) => tool.name)).toEqual(['cite_provision', 'statute_changes']);
-    const citeInput = tools.body?.result?.tools?.[0]?.inputSchema;
+    expect(tools.body?.result?.tools?.map((tool) => tool.name)).toEqual(['list_publication_pipelines', 'cite_provision', 'statute_changes']);
+    const citeInput = tools.body?.result?.tools?.find(tool => tool.name === 'cite_provision')?.inputSchema;
     expect(citeInput?.required).toEqual(['act', 'section']);
     expect(citeInput?.properties.act).toMatchObject({ description: expect.stringContaining('extra.act') });
     expect(citeInput?.properties.section).toMatchObject({ description: expect.stringContaining('extra.section') });
@@ -89,12 +89,12 @@ describe('MCP v1 discovery and retrieval boundary', () => {
   it('lists semantic tools only when the required backend and populated corpus exist', async () => {
     const ready = fixture(true, true);
     const tools = (await ready.rpc('tools/list')).body?.result?.tools;
-    expect(tools?.map((tool) => tool.name)).toEqual(['brief_topic', 'statute_lookup', 'cite_provision', 'statute_changes']);
+    expect(tools?.map((tool) => tool.name)).toEqual(['list_publication_pipelines', 'brief_topic', 'statute_lookup', 'cite_provision', 'statute_changes']);
     expect(tools?.find((tool) => tool.name === 'brief_topic')?.description).toContain('cite_provision');
     expect(tools?.find((tool) => tool.name === 'statute_lookup')?.description).toContain('current instrument title');
     expect(tools?.find((tool) => tool.name === 'cite_provision')?.description).toContain('full official instrument title');
     const empty = fixture(false, true);
-    expect((await empty.rpc('tools/list')).body?.result?.tools).toEqual([]);
+    expect((await empty.rpc('tools/list')).body?.result?.tools?.map(tool => tool.name)).toEqual(['list_publication_pipelines']);
   });
 
   it('executes the real change-feed read through the required callback exactly once', async () => {

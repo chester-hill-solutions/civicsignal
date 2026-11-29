@@ -1,0 +1,667 @@
+{
+  "collection": "elections-canada-byelections",
+  "manifestSha256": "b77152738e847de0888dda382500a3c998dafda95651a26da011dd40ac89fec2",
+  "coverage": {
+    "complete": true,
+    "scope": "Validated releases for three by-election dates through 2026-08-31",
+    "events": 3,
+    "districtResultsPerLanguage": 7,
+    "candidateResultsPerLanguage": 298,
+    "validVotes": 262704,
+    "headingAnchorDisagreements": {
+      "en": 1,
+      "fr": 2
+    }
+  },
+  "sourcesVerified": 15,
+  "pipelineId": "GOV-19",
+  "observedAt": "2026-11-29T02:40:29.341991+00:00",
+  "verifiedAt": "2026-11-29T02:41:12.882743+00:00",
+  "environment": "isolated local acquisition and independent restore",
+  "repeatReplayIdentical": true,
+  "archive": "data/corpus/elections-canada-byelections/2026-11-29/latest.json",
+  "replayCommand": "python3 -B scripts/elections-canada-byelections.py --verify-archive <restored-archive>/latest.json",
+  "events": [
+    {
+      "pollDate": "2025-08-18",
+      "sources": {
+        "en": {
+          "event": "https://www.elections.ca/content.aspx?dir=pas/2025/48002&document=index&lang=e&section=ele",
+          "results": "https://www.elections.ca/content.aspx?dir=pas/2025/48002/enr&document=index&lang=e&section=ele"
+        },
+        "fr": {
+          "event": "https://www.elections.ca/content.aspx?dir=pas/2025/48002&document=index&lang=f&section=ele",
+          "results": "https://www.elections.ca/content.aspx?dir=pas/2025/48002/enr&document=index&lang=f&section=ele"
+        }
+      },
+      "districts": [
+        {
+          "districtNumber": "48002",
+          "names": {
+            "en": "Battle River–Crowfoot (AB)",
+            "fr": "Battle River–Crowfoot (AB)"
+          },
+          "candidatesPerLanguage": 214,
+          "totals": {
+            "validVotes": 51085,
+            "rejectedBallots": 211,
+            "ballotsCast": 51296
+          }
+        }
+      ]
+    },
+    {
+      "pollDate": "2026-04-13",
+      "sources": {
+        "en": {
+          "event": "https://www.elections.ca/content.aspx?dir=pas/2026/apr13&document=index&lang=e&section=ele",
+          "results": "https://www.elections.ca/content.aspx?dir=pas/2026/apr13/enr&document=index&lang=e&section=ele"
+        },
+        "fr": {
+          "event": "https://www.elections.ca/content.aspx?dir=pas/2026/apr13&document=index&lang=f&section=ele",
+          "results": "https://www.elections.ca/content.aspx?dir=pas/2026/apr13/enr&document=index&lang=f&section=ele"
+        }
+      },
+      "districts": [
+        {
+          "districtNumber": "24073",
+          "names": {
+            "en": "Terrebonne (QC)",
+            "fr": "Terrebonne (QC)"
+          },
+          "candidatesPerLanguage": 48,
+          "totals": {
+            "validVotes": 46443,
+            "rejectedBallots": 371,
+            "ballotsCast": 46814
+          }
+        },
+        {
+          "districtNumber": "35096",
+          "names": {
+            "en": "Scarborough Southwest (ON)",
+            "fr": "Scarborough-Sud-Ouest (ON)"
+          },
+          "candidatesPerLanguage": 8,
+          "totals": {
+            "validVotes": 28909,
+            "rejectedBallots": 89,
+            "ballotsCast": 28998
+          }
+        },
+        {
+          "districtNumber": "35112",
+          "names": {
+            "en": "University–Rosedale (ON)",
+            "fr": "University–Rosedale (ON)"
+          },
+          "candidatesPerLanguage": 10,
+          "totals": {
+            "validVotes": 31028,
+            "rejectedBallots": 87,
+            "ballotsCast": 31115
+          }
+        }
+      ]
+    },
+    {
+      "pollDate": "2026-08-31",
+      "sources": {
+        "en": {
+          "event": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31&document=index&lang=e&section=ele",
+          "results": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31/enr&document=index&lang=e&section=ele"
+        },
+        "fr": {
+          "event": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31&document=index&lang=f&section=ele",
+          "results": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31/enr&document=index&lang=f&section=ele"
+        }
+      },
+      "districts": [
+        {
+          "districtNumber": "24018",
+          "names": {
+            "en": "Chicoutimi–Le Fjord (QC)",
+            "fr": "Chicoutimi–Le Fjord (Québec)"
+          },
+          "candidatesPerLanguage": 6,
+          "totals": {
+            "validVotes": 31681,
+            "rejectedBallots": 363,
+            "ballotsCast": 32044
+          }
+        },
+        {
+          "districtNumber": "35007",
+          "names": {
+            "en": "Beaches–East York (ON)",
+            "fr": "Beaches–East York (Ontario)"
+          },
+          "candidatesPerLanguage": 6,
+          "totals": {
+            "validVotes": 33137,
+            "rejectedBallots": 111,
+            "ballotsCast": 33248
+          }
+        },
+        {
+          "districtNumber": "59022",
+          "names": {
+            "en": "North Vancouver–Capilano (BC)",
+            "fr": "North Vancouver–Capilano (Colombie-Britannique)"
+          },
+          "candidatesPerLanguage": 6,
+          "totals": {
+            "validVotes": 40421,
+            "rejectedBallots": 179,
+            "ballotsCast": 40600
+          }
+        }
+      ]
+    }
+  ],
+  "publisherHeadingAnchorConflicts": [
+    {
+      "pollDate": "2026-08-31",
+      "language": "fr",
+      "publishedDistrictName": "Beaches–East York (Ontario)",
+      "officialDistrictNumber": "35007",
+      "publisherHeadingAnchor": "35096",
+      "resultsPage": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31/enr&document=index&lang=f&section=ele",
+      "districtNumberSource": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau11.csv"
+    },
+    {
+      "pollDate": "2026-08-31",
+      "language": "en",
+      "publishedDistrictName": "North Vancouver–Capilano (BC)",
+      "officialDistrictNumber": "59022",
+      "publisherHeadingAnchor": "35112",
+      "resultsPage": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31/enr&document=index&lang=e&section=ele",
+      "districtNumberSource": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau11.csv"
+    },
+    {
+      "pollDate": "2026-08-31",
+      "language": "fr",
+      "publishedDistrictName": "North Vancouver–Capilano (Colombie-Britannique)",
+      "officialDistrictNumber": "59022",
+      "publisherHeadingAnchor": "35112",
+      "resultsPage": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31/enr&document=index&lang=f&section=ele",
+      "districtNumberSource": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau11.csv"
+    }
+  ],
+  "originals": [
+    {
+      "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau11.csv",
+      "sha256": "7a406ddd90b4ef9dfc96c718c04addfca5628ccbc657539626de54f26505cf82",
+      "bytes": 48201
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=pas&document=byel&lang=e&section=ele",
+      "sha256": "e33bb2ac7b4401d1bb9156df07bf6c5f27554e9753b90c279b44f42db172c623",
+      "bytes": 27786
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=pas&document=byel&lang=f&section=ele",
+      "sha256": "dbe67a1fb142c4e0038f9038500defb0299a60d9ac43c612183d4813f3da3642",
+      "bytes": 28562
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=pas/2025/48002&document=index&lang=e&section=ele",
+      "sha256": "5aa6dfb60b321db741ad0c104fee11696d9fa38beb0bf1dbb05202290337d524",
+      "bytes": 15150
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=pas/2025/48002/enr&document=index&lang=e&section=ele",
+      "sha256": "e7622aead0845b67fe18180c66ff3e36b3bc698987896d05d4a554025c883a6b",
+      "bytes": 35530
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=pas/2025/48002&document=index&lang=f&section=ele",
+      "sha256": "737898077a12d5c587e91f17bb31a13ce1831e8c3e55d3e8cda142fc2eb6ca19",
+      "bytes": 15547
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=pas/2025/48002/enr&document=index&lang=f&section=ele",
+      "sha256": "c63365243412a0d90aad2e101e75fa0d2c7862fe30138bb85360f507f22c2ef1",
+      "bytes": 38132
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=pas/2026/apr13&document=index&lang=e&section=ele",
+      "sha256": "1a92fec2bc2f30b1abaa1bc8de4d880c41c1f24dc0eb45c9606c0bd3c7be175d",
+      "bytes": 14767
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=pas/2026/apr13/enr&document=index&lang=e&section=ele",
+      "sha256": "8baea66721fc55e097ce150820ac5b9c6f6ed4ed6c04fe4acb8994406eda236a",
+      "bytes": 24632
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=pas/2026/apr13&document=index&lang=f&section=ele",
+      "sha256": "e09c9cdb5f9cbf8688302f41d15b56b92c61f0cdb43574c6b024454ac2dd86f5",
+      "bytes": 15505
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=pas/2026/apr13/enr&document=index&lang=f&section=ele",
+      "sha256": "70ddbb665e2bf86f7fcac720f4fcab00b14750b354c9d1098abf6088c94b17fc",
+      "bytes": 26179
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31&document=index&lang=e&section=ele",
+      "sha256": "c6f85f754d13a5210e7c56eb6ef937e84d1dbbd773016f79a1f44796de36f182",
+      "bytes": 14871
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31/enr&document=index&lang=e&section=ele",
+      "sha256": "9dab55d5fafd787a28ab45b7487d3af40238c330e9c87aa8659c748e4698efea",
+      "bytes": 19715
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31&document=index&lang=f&section=ele",
+      "sha256": "6f8e2d6372aed756537859745fb2337106399d969d21499c51b03afeef2ddc6d",
+      "bytes": 15636
+    },
+    {
+      "url": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31/enr&document=index&lang=f&section=ele",
+      "sha256": "d0b3ce11fb91edec214cfcf5a340d07f7f9561b4efc085814b2a01985b58b9a9",
+      "bytes": 20966
+    }
+  ],
+  "openScope": [
+    "Detailed poll and registration files for the August 31, 2026 release. The observed official event pages list validated voting results.",
+    "Earlier results and eligibility, writ and nomination calendars",
+    "Campaign finance and amendments",
+    "Native standing acquisition and D-08 serving"
+  ],
+  "detailedReleases": {
+    "collection": "elections-canada-byelections-detailed",
+    "manifestSha256": "5ec4055a4a89c221f2c864bbb7a611ed20db382b4b53dcf577a7b3a13cc01d9a",
+    "coverage": {
+      "complete": true,
+      "scope": "Validated releases for three by-election dates through 2026-08-31, with detailed releases for August 2025 and April 2026",
+      "events": 3,
+      "districtResultsPerLanguage": 7,
+      "candidateResultsPerLanguage": 298,
+      "validVotes": 262704,
+      "headingAnchorDisagreements": {
+        "en": 1,
+        "fr": 2
+      },
+      "detailedEvents": 2,
+      "detailedDistricts": 4,
+      "detailedCsvFiles": 22
+    },
+    "sourcesVerified": 41,
+    "observedAt": "2026-11-29T02:46:31.724270+00:00",
+    "verifiedAt": "2026-11-29T02:47:05.142711+00:00",
+    "archive": "data/corpus/elections-canada-byelections/2026-11-29-detailed/latest.json",
+    "replayCommand": "python3 -B scripts/elections-canada-byelections.py --detailed --verify-archive <restored-archive>/latest.json",
+    "repeatReplayIdentical": true,
+    "events": [
+      {
+        "pollDate": "2025-08-18",
+        "indexes": {
+          "en": {
+            "url": "https://www.elections.ca/res/rep/off/ovr_2025/csv_e.html",
+            "title": "Raw Data - August 18, 2025, By-election",
+            "heading": "Official Voting Results August 18, 2025, By-election",
+            "headingDisagreesWithDatedTitle": false
+          },
+          "fr": {
+            "url": "https://www.elections.ca/res/rep/off/ovr_2025/csv_f.html",
+            "title": "Données brutes - Élection partielle du 18 août 2025",
+            "heading": "Résultats officiels du scrutin Élection partielle du 18 août 2025",
+            "headingDisagreesWithDatedTitle": false
+          }
+        },
+        "summaryTables": {
+          "1": {
+            "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/table_tableau01.csv",
+            "rows": 1
+          },
+          "3": {
+            "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/table_tableau03.csv",
+            "rows": 1
+          },
+          "5": {
+            "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/table_tableau05.csv",
+            "rows": 1
+          },
+          "12": {
+            "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/table_tableau12.csv",
+            "rows": 214
+          },
+          "13": {
+            "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/table_tableau13.csv",
+            "rows": 1
+          }
+        },
+        "districts": [
+          {
+            "districtNumber": "48002",
+            "validVotes": 51085,
+            "candidateRows": 214,
+            "files": {
+              "wide": {
+                "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/pollbypoll_bureauparbureau48002.csv",
+                "rows": 315
+              },
+              "long": {
+                "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/pollresults_resultatsbureau48002.csv",
+                "rows": 67410
+              },
+              "registrations": {
+                "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/polldayregistrations_enregistjourduscrutin48002.csv",
+                "rows": 288
+              }
+            }
+          }
+        ]
+      },
+      {
+        "pollDate": "2026-04-13",
+        "indexes": {
+          "en": {
+            "url": "https://www.elections.ca/res/rep/off/ovr_2026/csv_e.html",
+            "title": "Raw Data - April 13, 2026, By-election",
+            "heading": "Official Voting Results April 13, 2026, By-elections",
+            "headingDisagreesWithDatedTitle": false
+          },
+          "fr": {
+            "url": "https://www.elections.ca/res/rep/off/ovr_2026/csv_f.html",
+            "title": "Données brutes - Élection partielle du 13 avril 2026",
+            "heading": "Résultats officiels du scrutin Élections partielles du 16 septembre 2024",
+            "headingDisagreesWithDatedTitle": true
+          }
+        },
+        "summaryTables": {
+          "1": {
+            "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/table_tableau01.csv",
+            "rows": 2
+          },
+          "3": {
+            "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/table_tableau03.csv",
+            "rows": 2
+          },
+          "5": {
+            "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/table_tableau05.csv",
+            "rows": 2
+          },
+          "12": {
+            "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/table_tableau12.csv",
+            "rows": 66
+          },
+          "13": {
+            "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/table_tableau13.csv",
+            "rows": 3
+          }
+        },
+        "districts": [
+          {
+            "districtNumber": "24073",
+            "validVotes": 46443,
+            "candidateRows": 48,
+            "files": {
+              "wide": {
+                "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/pollbypoll_bureauparbureau24073.csv",
+                "rows": 219
+              },
+              "long": {
+                "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/pollresults_resultatsbureau24073.csv",
+                "rows": 10512
+              },
+              "registrations": {
+                "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/polldayregistrations_enregistjourduscrutin24073.csv",
+                "rows": 198
+              }
+            }
+          },
+          {
+            "districtNumber": "35096",
+            "validVotes": 28909,
+            "candidateRows": 8,
+            "files": {
+              "wide": {
+                "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/pollbypoll_bureauparbureau35096.csv",
+                "rows": 199
+              },
+              "long": {
+                "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/pollresults_resultatsbureau35096.csv",
+                "rows": 1592
+              },
+              "registrations": {
+                "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/polldayregistrations_enregistjourduscrutin35096.csv",
+                "rows": 184
+              }
+            }
+          },
+          {
+            "districtNumber": "35112",
+            "validVotes": 31028,
+            "candidateRows": 10,
+            "files": {
+              "wide": {
+                "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/pollbypoll_bureauparbureau35112.csv",
+                "rows": 241
+              },
+              "long": {
+                "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/pollresults_resultatsbureau35112.csv",
+                "rows": 2410
+              },
+              "registrations": {
+                "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/polldayregistrations_enregistjourduscrutin35112.csv",
+                "rows": 217
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "originals": [
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovrGE45/62/data_donnees/table_tableau11.csv",
+        "sha256": "7a406ddd90b4ef9dfc96c718c04addfca5628ccbc657539626de54f26505cf82",
+        "bytes": 48201
+      },
+      {
+        "url": "https://www.elections.ca/content.aspx?dir=pas&document=byel&lang=e&section=ele",
+        "sha256": "e33bb2ac7b4401d1bb9156df07bf6c5f27554e9753b90c279b44f42db172c623",
+        "bytes": 27786
+      },
+      {
+        "url": "https://www.elections.ca/content.aspx?dir=pas&document=byel&lang=f&section=ele",
+        "sha256": "dbe67a1fb142c4e0038f9038500defb0299a60d9ac43c612183d4813f3da3642",
+        "bytes": 28562
+      },
+      {
+        "url": "https://www.elections.ca/content.aspx?dir=pas/2025/48002&document=index&lang=e&section=ele",
+        "sha256": "e1e609cb6d3f0dc3e4763f42f3a6057c4ec00a557e92537c9dce6e6f4f572061",
+        "bytes": 15150
+      },
+      {
+        "url": "https://www.elections.ca/content.aspx?dir=pas/2025/48002/enr&document=index&lang=e&section=ele",
+        "sha256": "e7622aead0845b67fe18180c66ff3e36b3bc698987896d05d4a554025c883a6b",
+        "bytes": 35530
+      },
+      {
+        "url": "https://www.elections.ca/content.aspx?dir=pas/2025/48002&document=index&lang=f&section=ele",
+        "sha256": "737898077a12d5c587e91f17bb31a13ce1831e8c3e55d3e8cda142fc2eb6ca19",
+        "bytes": 15547
+      },
+      {
+        "url": "https://www.elections.ca/content.aspx?dir=pas/2025/48002/enr&document=index&lang=f&section=ele",
+        "sha256": "7bdf18caef22e68871c763492821752d0cf2cd1e6ab11a662f17c64a488fb6bd",
+        "bytes": 38132
+      },
+      {
+        "url": "https://www.elections.ca/content.aspx?dir=pas/2026/apr13&document=index&lang=e&section=ele",
+        "sha256": "1a92fec2bc2f30b1abaa1bc8de4d880c41c1f24dc0eb45c9606c0bd3c7be175d",
+        "bytes": 14767
+      },
+      {
+        "url": "https://www.elections.ca/content.aspx?dir=pas/2026/apr13/enr&document=index&lang=e&section=ele",
+        "sha256": "8baea66721fc55e097ce150820ac5b9c6f6ed4ed6c04fe4acb8994406eda236a",
+        "bytes": 24632
+      },
+      {
+        "url": "https://www.elections.ca/content.aspx?dir=pas/2026/apr13&document=index&lang=f&section=ele",
+        "sha256": "e09c9cdb5f9cbf8688302f41d15b56b92c61f0cdb43574c6b024454ac2dd86f5",
+        "bytes": 15505
+      },
+      {
+        "url": "https://www.elections.ca/content.aspx?dir=pas/2026/apr13/enr&document=index&lang=f&section=ele",
+        "sha256": "70ddbb665e2bf86f7fcac720f4fcab00b14750b354c9d1098abf6088c94b17fc",
+        "bytes": 26179
+      },
+      {
+        "url": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31&document=index&lang=e&section=ele",
+        "sha256": "532e2cfeb6bc8de69a240e21ac35c8afb2f00f80e23a145ab966f7ed07dd39db",
+        "bytes": 14870
+      },
+      {
+        "url": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31/enr&document=index&lang=e&section=ele",
+        "sha256": "001e4ce877245f2d7aa097e0098bd054bfdc6d6d3bc171f124a7e36118c56a53",
+        "bytes": 19714
+      },
+      {
+        "url": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31&document=index&lang=f&section=ele",
+        "sha256": "68dec25dc46bcc51e0104ace9480b2786c90355f65d1588d9a7ee8c8f2a8f526",
+        "bytes": 15635
+      },
+      {
+        "url": "https://www.elections.ca/content.aspx?dir=pas/2026/aug31/enr&document=index&lang=f&section=ele",
+        "sha256": "418aaf1dcdfebb173a90f8c04ccbe9b516d0ca2642bc57f0ca4cbc5ffa75c5ec",
+        "bytes": 20965
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2025/csv_e.html",
+        "sha256": "29055f7c19bc6551fb5b3f6bce212a5fa34f7e6cebe901fe2949a9cde69a5af8",
+        "bytes": 4860
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2025/csv_f.html",
+        "sha256": "491a725e78cc971df5621f42384234fb309a92f9912fe5d538f2c405fc1ce4d7",
+        "bytes": 5975
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/table_tableau01.csv",
+        "sha256": "d37e83d59f4921741c7b5e330542b696e896651600b2fe0b29d39127908e8be6",
+        "bytes": 237
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/table_tableau03.csv",
+        "sha256": "4b36e0ed7387374d9ecd33a12e631739e96799102358c7750f0b3f3c32729007",
+        "bytes": 416
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/table_tableau05.csv",
+        "sha256": "1a078ecba3b9a52169d520f0bb4acec6db7191449a49708b36b5e4c5dcf17a22",
+        "bytes": 309
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/table_tableau12.csv",
+        "sha256": "e19fc8445e16026c1bb301aa2f557cd71134a7dbf1d96b2ff102d785b5a27799",
+        "bytes": 33546
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/table_tableau13.csv",
+        "sha256": "8ae40bb4528f5a3e09f9d7989237ed66af2779470bc5ac6eff2eaf86c94f7e66",
+        "bytes": 284
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/pollbypoll_bureauparbureau48002.csv",
+        "sha256": "806ddb247151d21f04dcf3f95aa3638f6f5dbb9f7cd49f3746b0b24418cc6a65",
+        "bytes": 161311
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/pollresults_resultatsbureau48002.csv",
+        "sha256": "6196d025b0ea7a4c259711e64b3a4cd09420defbc244505f0ef616b4af4a718a",
+        "bytes": 10293485
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2025/63/data_donnees/polldayregistrations_enregistjourduscrutin48002.csv",
+        "sha256": "a4beff8c9613d319617d82e5224a4babafb3943f93cc1e2d9feebb1e8d44adfa",
+        "bytes": 26719
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/csv_e.html",
+        "sha256": "b73f4df4a96db9993f05f2661a70418acdf41940da350549902156355917d366",
+        "bytes": 5906
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/csv_f.html",
+        "sha256": "52212141f2d26b027f49bb316150db0ba4db5a04c9cabb73de68f7a8e77aca7a",
+        "bytes": 6739
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/table_tableau01.csv",
+        "sha256": "976b3c1caed80ef2cb19e1caf2423e36094b0a89de6b977aae4591872fa04619",
+        "bytes": 281
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/table_tableau03.csv",
+        "sha256": "b54578ba545cff75949c92cdb6217b36f052038103870c25d4e25be106067ef2",
+        "bytes": 475
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/table_tableau05.csv",
+        "sha256": "71a4fbf8cd127ef56998169eb904f788f6e642fc004164b239d128239314455b",
+        "bytes": 353
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/table_tableau12.csv",
+        "sha256": "a169a00e6112b86ce670e240c49127a6bff532d1030f7e245121d10731b7d981",
+        "bytes": 10757
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/table_tableau13.csv",
+        "sha256": "28bb1eb525567098519909e152ed18c4af63c37dd0b70041460b656bd2bee12c",
+        "bytes": 521
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/pollbypoll_bureauparbureau24073.csv",
+        "sha256": "e889f9d84fce4c733bc7e0500334638e2b8f62ea1f03abb5e044df1caef21783",
+        "bytes": 36080
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/pollresults_resultatsbureau24073.csv",
+        "sha256": "f52b746965e4714d18e56a870325aae1dc8a71aec7878470cf30d074003d848b",
+        "bytes": 1363640
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/polldayregistrations_enregistjourduscrutin24073.csv",
+        "sha256": "986e76f475808f100e92dbc1bd43bde153ce4f5b8b668b0ec0f52eac0379445b",
+        "bytes": 12712
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/pollbypoll_bureauparbureau35096.csv",
+        "sha256": "7612e98cc5e3975903d1ab5e040e0de1d3d58e129fa0cabe29dbeab5f0421f45",
+        "bytes": 20319
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/pollresults_resultatsbureau35096.csv",
+        "sha256": "1bc267e652038752f70a56b7c77328618ce4d57b206f3202aa28ddf2160febe5",
+        "bytes": 240232
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/polldayregistrations_enregistjourduscrutin35096.csv",
+        "sha256": "fd80e672e04b6fe77ccdf8481e7d6f227847722b667a79714f072be30992ac24",
+        "bytes": 15421
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/pollbypoll_bureauparbureau35112.csv",
+        "sha256": "d45fa0eab567a6a74c74fbbd1552da38a7d7130ec301e49546995bc7ec919f84",
+        "bytes": 28730
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/pollresults_resultatsbureau35112.csv",
+        "sha256": "b97fdea917dcef943ed00371e8e13b86a8f4eadb53f263b9ed4112f6c980ce74",
+        "bytes": 356448
+      },
+      {
+        "url": "https://www.elections.ca/res/rep/off/ovr_2026/64/data_donnees/polldayregistrations_enregistjourduscrutin35112.csv",
+        "sha256": "1b0f92962bf96ba9e30460b091190341e4ac432d773aff19499d93bea6365159",
+        "bytes": 21712
+      }
+    ],
+    "availableReleaseRule": "Each detailed event index cites the same CSV set in both languages. The April French HTML title and all three district numbers, candidate names and votes agree with the correct April 13, 2026 event. Its H1 reads September 16, 2024."
+  }
+}

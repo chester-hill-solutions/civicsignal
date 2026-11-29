@@ -1,0 +1,158 @@
+{
+  "pipelineId": "LAW-10",
+  "observedAt": "2026-11-29T03:57:07.577350+00:00",
+  "environment": "local public HTTPS from the authorized acquisition host",
+  "observations": [
+    {
+      "requestedUrl": "https://cirb-ccri.gc.ca/en/decisions/decisions",
+      "httpStatus": 200,
+      "pageTitle": "Decisions - Canada Industrial Relations Board",
+      "receivedBytes": 48044,
+      "sha256": "3b5537019e5465ee1a1582513c7c20bd7102d9106a57d0b2dcd12ecf803f8554",
+      "disposition": "publisher search guide"
+    },
+    {
+      "requestedUrl": "https://cirb-ccri.gc.ca/fr/decisions/decisions",
+      "httpStatus": 200,
+      "pageTitle": "Décisions | Conseil canadien des relations industrielles",
+      "receivedBytes": 49963,
+      "sha256": "2d9780c086ccda3b10330cde7bddc9022fbe483a24863029e93219e6f8fa21a7",
+      "disposition": "publisher search guide"
+    },
+    {
+      "requestedUrl": "https://www.cirb-ccri.gc.ca/en/about-us/policy-openness-privacy",
+      "httpStatus": 200,
+      "pageTitle": "Policy on Openness and Privacy - Canada Industrial Relations Board",
+      "receivedBytes": 49150,
+      "sha256": "c44d8743b9a0e2ac35636dbe617e70f875fa959c62e92b54e45ef129b77626e9",
+      "disposition": "publisher policy"
+    },
+    {
+      "requestedUrl": "https://decisia.lexum.com/cirb-ccri/en/nav.do",
+      "httpStatus": 200,
+      "pageTitle": "Decisions - Canada Industrial Relations Board",
+      "receivedBytes": 36832,
+      "sha256": "949cc4d28ede25fdcb097f454d354755a2078437368a2981d691455c5625a6ef",
+      "disposition": "directory wrapper"
+    },
+    {
+      "requestedUrl": "https://decisia.lexum.com/cirb-ccri/fr/nav.do",
+      "httpStatus": 200,
+      "pageTitle": "Décisions - Conseil canadien des relations industrielles",
+      "receivedBytes": 37397,
+      "sha256": "b3acb11494cf2cc519a7b0ae2212d678e083806655956e8d64b81a8a5734c0b1",
+      "disposition": "directory wrapper"
+    },
+    {
+      "requestedUrl": "https://decisia.lexum.com/cirb-ccri/en/nav.do?iframe=true",
+      "httpStatus": 403,
+      "pageTitle": "Validation",
+      "receivedBytes": 3352,
+      "sha256": "86feaffabdac4f6d47ccad5aa43fc732297d6dbcd06b52b75f4820d91a0f5892",
+      "disposition": "validation challenge on decision inventory"
+    },
+    {
+      "requestedUrl": "https://decisia.lexum.com/cirb-ccri/fr/nav.do?iframe=true",
+      "httpStatus": 403,
+      "pageTitle": "Validation",
+      "receivedBytes": 3516,
+      "sha256": "0c192098c47a171a0869dd5778def71b0279010f493348adbd8f45cbd6872db1",
+      "disposition": "validation challenge on decision inventory"
+    },
+    {
+      "requestedUrl": "https://decisia.lexum.com/cirb-ccri/en/rss/index.do?iframe=true",
+      "httpStatus": 403,
+      "pageTitle": "Validation",
+      "receivedBytes": 3355,
+      "sha256": "56903b261f7a704ba39672dfb8cf53d2e5eac83b57cef7eb7c111987825cbeaa",
+      "disposition": "validation challenge on linked RSS catalogue frame"
+    },
+    {
+      "requestedUrl": "https://decisia.lexum.com/cirb-ccri/fr/rss/index.do?iframe=true",
+      "httpStatus": 403,
+      "pageTitle": "Validation",
+      "receivedBytes": 3524,
+      "sha256": "c610b34ee2993c5c977cc80109fa549998f8064f1f3b5ccd452ea5b7679bf3c1",
+      "disposition": "validation challenge on linked RSS catalogue frame"
+    },
+    {
+      "requestedUrl": "https://publications.gc.ca/site/eng/361581/publication.html",
+      "httpStatus": 200,
+      "pageTitle": "Publication information - Government of Canada Publications - Canada.ca",
+      "receivedBytes": 88436,
+      "sha256": "1266dc5516bc4ecb05c8f34dfd84a6f5fc55a5e1806cae2f2f16411d9f55670e",
+      "disposition": "historical series metadata with explicit removal of individual decision entries"
+    },
+    {
+      "requestedUrl": "https://publications.gc.ca/site/fra/361583/publication.html",
+      "httpStatus": 200,
+      "pageTitle": "Renseignements sur la publication - Publications du gouvernement du Canada - Canada.ca",
+      "receivedBytes": 90466,
+      "sha256": "4add99824457df7e35f57b3ec77076c97eed26096b475f5e6e73aaad51c61538",
+      "disposition": "historical series metadata with explicit removal of individual decision entries"
+    },
+    {
+      "requestedUrl": "https://decisions.sst-tss.gc.ca/sst-tss/en/nav.do",
+      "httpStatus": 200,
+      "pageTitle": "Decisions - Social Security Tribunal of Canada",
+      "receivedBytes": 28417,
+      "sha256": "1b5a7301453908fc059cecb5dd2d3dc5ae2f03c23e7710a8309187d9cf0f2eb8",
+      "disposition": "directory wrapper"
+    },
+    {
+      "requestedUrl": "https://decisions.sst-tss.gc.ca/sst-tss/fr/nav.do",
+      "httpStatus": 200,
+      "pageTitle": "Décisions - Tribunal de la sécurité sociale du Canada",
+      "receivedBytes": 28977,
+      "sha256": "1c3d94ca051b129bc9c946787b1c5325b52eda2420a21619d2dde2c91dcc89db",
+      "disposition": "directory wrapper"
+    },
+    {
+      "requestedUrl": "https://decisions.sst-tss.gc.ca/sst-tss/en/nav.do?iframe=true",
+      "httpStatus": 403,
+      "pageTitle": "Validation",
+      "receivedBytes": 3350,
+      "sha256": "180806e24d6a125b30c3bffef94ccb68ff27841dacb73e92f20bb7f16613cf6a",
+      "disposition": "validation challenge on decision inventory"
+    },
+    {
+      "requestedUrl": "https://decisions.sst-tss.gc.ca/sst-tss/fr/nav.do?iframe=true",
+      "httpStatus": 403,
+      "pageTitle": "Validation",
+      "receivedBytes": 3516,
+      "sha256": "9b8e3065d41dbdc54781ea5449f68a8fcc8469f61e48399784a2fe32f69e98f0",
+      "disposition": "validation challenge on decision inventory"
+    },
+    {
+      "requestedUrl": "https://decisions.sst-tss.gc.ca/sst-tss/en/ann.do",
+      "httpStatus": 403,
+      "pageTitle": "Validation",
+      "receivedBytes": 3343,
+      "sha256": "e149d1d5bb5dcbf65a0a674098e92e11435c2a869fb249bfdb8cbe1127f0c225",
+      "disposition": "validation challenge on recent additions, translations and corrections"
+    },
+    {
+      "requestedUrl": "https://decisions.sst-tss.gc.ca/sst-tss/fr/ann.do",
+      "httpStatus": 403,
+      "pageTitle": "Validation",
+      "receivedBytes": 3509,
+      "sha256": "02c42e9cd9b424470a94bbf58055870aacfd0a85f13eee1501418b394508b0f9",
+      "disposition": "validation challenge on recent additions, translations and corrections"
+    }
+  ],
+  "sourceScope": {
+    "CIRB": [
+      "Canada Labour Code Parts I, II and III",
+      "Status of the Artist Act",
+      "Wage Earner Protection Program Act",
+      "Occupational Health and Safety Tribunal Canada decisions, 1992 to 2022"
+    ],
+    "governmentPublications": "The English and French series records explicitly document removal of individual Reasons for Decision from the catalogue due to privacy impacts. The records explain that some editions after 2008 are English-only.",
+    "cirbPolicy": "Reasons and some orders are published electronically. Letter decisions are available by request. The Board restricts search-engine indexing of decision full text for privacy.",
+    "sst": "Both inventory frames and both recent additions routes presented an interactive validation challenge in the acquisition environment."
+  },
+  "lastVerifiedHostedPublication": null,
+  "lastVerifiedLocalDecisionPublication": null,
+  "reproducibleCheck": "Use curl -sS --max-time 25 -o <response.html> -w '%{http_code}' '<requestedUrl>' for each public route. Verify the outer-shell title and the nested frame response separately.",
+  "remaining": "Obtain publisher-supported inventory and decision access, preserve publication and translation scope, and evaluate separately the immigration and human-rights tribunal sources and D-08 serving decisions."
+}

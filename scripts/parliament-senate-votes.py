@@ -4,13 +4,14 @@
 import argparse
 from datetime import datetime, timezone
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import re
 import sys
 from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib.parliament_intake import archive_inventory, save_atomic
+from lib.parliament_intake import archive_inventory, replay_inventory, save_atomic
 
 BASE = "https://sencanada.ca"
 INDEX_PATH = {
@@ -22,6 +23,7 @@ DETAIL_PATH = {
     "fr": "/fr/dans-la-chambre/votes/details/{id}/{session}",
 }
 LANGUAGES = ("en", "fr")
+MAX_INDEX_BYTES = 4 * 1024**2
 TALLY_LABELS = {
     "en": ("Yeas", "Nays", "Abstentions"),
     "fr": ("Pour", "Contre", "Abstention"),
@@ -48,9 +50,9 @@ def fetch_url(url):
     with urlopen(request, timeout=45) as response:
         if response.status != 200:
             raise ValueError(f"Senate request returned HTTP {response.status}: {url}")
-        data = response.read()
-    if not data.strip():
-        raise ValueError(f"Senate returned an empty HTML document: {url}")
+        data = response.read(MAX_INDEX_BYTES + 1)
+    if not data.strip() or len(data) > MAX_INDEX_BYTES:
+        raise ValueError(f"Senate returned an empty or oversized HTML document: {url}")
     return data
 
 
@@ -229,9 +231,17 @@ def collect(session, fetch=fetch_url):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session", default="45-1", help="parliament-session, for example 45-1")
-    parser.add_argument("--output", required=True, help="output JSON path")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output", type=Path, help="output JSON path")
+    mode.add_argument("--verify-archive", type=Path, help="replay the published indices offline")
     args = parser.parse_args(argv)
     try:
+        if args.verify_archive:
+            session = json.loads(args.verify_archive.read_bytes())["session"]
+            receipt = replay_inventory(args.verify_archive, "senate-votes", lambda _, read: collect(session, read),
+                                       lambda _: MAX_INDEX_BYTES)
+            print(json.dumps(receipt))
+            return
         payload = archive_inventory(args.output, args.session, collect, fetch_url)
     except Exception as exc:
         parser.error(str(exc))

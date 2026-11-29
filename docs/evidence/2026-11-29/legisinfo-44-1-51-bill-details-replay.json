@@ -1,0 +1,1179 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "PAR-03",
+  "recordedAt": "2026-11-29T11:29:49.069715+00:00",
+  "session": "44-1",
+  "selection": "All 46 bills with verified recorded decisions in both chambers and five additional bills identified by the procedural subjects",
+  "sessionCatalogueBillsPerLanguage": 412,
+  "verifiedSelectedBillDetails": 51,
+  "remainingSessionBillDetails": 361,
+  "recordsPerLanguage": {
+    "en": 51,
+    "fr": 51
+  },
+  "sourcesVerified": 526,
+  "coverage": {
+    "publicationVersions": 161,
+    "stageEvents": 554,
+    "interChamberActivity": 47,
+    "messagesSent": 11
+  },
+  "versionEditionsByLanguage": {
+    "en": 161,
+    "fr": 161
+  },
+  "amendmentEvidenceByKind": {
+    "house-committee-report-with-amendments": 26,
+    "house-report-stage-amendment-vote": 102
+  },
+  "detailAcquisitionReport": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/collection-progress.json",
+  "restore": {
+    "detachedRoot": "/private/tmp/civicsignal-bill-details-44-restore.6u3gewcb",
+    "bills": [
+      {
+        "bill": "C-2",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-2/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "ef416d515dbbbf20675ec2a9d366884aa2ed66a476d5ad12d731315ae6c4f8cd",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 9,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-3",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-3/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "f6cfcb94abdef9d61a1c76a7b9184e293503e5af5b391589463023fb88715a04",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 11,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-5",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-5/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "7c7cd707d6c15413f62e3e9c2d435421e19fc5635dd6a2f1a7fa55a6eda5b5e9",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 11,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 1,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-8",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-8/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "05c25443a7bc1b9e3d870f27804ba6a684d89d9117492d72a97ffc9d2a16de98",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 11,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-9",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-9/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "91b0d1b4feba7b8c0c10372de9d177ff4087a8eeb7309be8260023d9bb71925b",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 12,
+        "interChamberActivity": 6,
+        "messagesSent": 2,
+        "amendmentEvidenceByKind": {
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-10",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-10/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "a1dc05b678f9324d2696f7c22a16043a6ea4bbed7e8774f20b0a2c07d6b63b18",
+          "sourcesVerified": 10
+        },
+        "publicationVersions": 3,
+        "stageEvents": 11,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-11",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-11/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "905de3ce46d5df7ce96874281235b6ebdafd1c8c55f04988382bbd6a0bb47dd6",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 14,
+        "interChamberActivity": 12,
+        "messagesSent": 2,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 2,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-12",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-12/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "446c9b4badaf5086160486fb7c27fd05bdb520cd421477fc430aa1e4afeb3f0e",
+          "sourcesVerified": 10
+        },
+        "publicationVersions": 3,
+        "stageEvents": 11,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-13",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-13/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "99dfa4e506dee270058d0851886562a33f7e88ebd443eb9648b30b1e48e6e6f1",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 13,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 3,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-15",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-15/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "1d9ef514e2218c4763228a4fdb5b3eb4ec11f5d2a336af916a3812aa7197fa9d",
+          "sourcesVerified": 8
+        },
+        "publicationVersions": 2,
+        "stageEvents": 9,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-16",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-16/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "ab3e271d282af93c8519bf3136453c0e8516561d36263bd80c06dd25b8b2fe3f",
+          "sourcesVerified": 8
+        },
+        "publicationVersions": 2,
+        "stageEvents": 9,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-18",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-18/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "8d877963be243820252a4633929391eb852e7e2978fa0a68464907deb16c230a",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 12,
+        "interChamberActivity": 8,
+        "messagesSent": 2,
+        "amendmentEvidenceByKind": {
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-19",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-19/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "3f4021c3515b42be01033f8c1082ad039d412977f5593000755d6c5f33dda70c",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 13,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 4,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-21",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-21/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "7753d2897f9ade72128809f5f404b55cb11441af3cacd0f95ac98f6dc39fec5a",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 11,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 3,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-26",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-26/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "915fdfbc9a9b4474c5d679dc86d1b885bcc9f4560d538259de1f380993496ac3",
+          "sourcesVerified": 10
+        },
+        "publicationVersions": 3,
+        "stageEvents": 11,
+        "interChamberActivity": 1,
+        "messagesSent": 1,
+        "amendmentEvidenceByKind": {
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-29",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-29/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "6f93d213bf7920aca5079958a036fb8ae09365fcaa15465df6f6881024a8a389",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 12,
+        "interChamberActivity": 5,
+        "messagesSent": 1,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 3,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-31",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-31/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "1d24a1ef90dbda85c8399f1d7ae8464577ff33dd1c8b03a98d69cd7e806aa49b",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 13,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 2,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-32",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-32/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "4d9f6890b96615b61589fd8c6bf767812ec01f17e3a4801b4a39464a5d3b02b4",
+          "sourcesVerified": 10
+        },
+        "publicationVersions": 3,
+        "stageEvents": 13,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-35",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-35/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "d7fa431ae0e6ef62762e5f34191ec496e782f688c5f17e74832008f1beefd493",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 11,
+        "interChamberActivity": 5,
+        "messagesSent": 1,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 1,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-40",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-40/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "bb437e45544048b0c91f8cb74311acc91eeb14272cd8c83932b2d8820ce7e435",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 11,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 1,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-43",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-43/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "2302d68e820ce2d67c9a71b997afb30b552fd96c717abf6c271c3891fe9afd28",
+          "sourcesVerified": 8
+        },
+        "publicationVersions": 2,
+        "stageEvents": 9,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-44",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-44/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "222338df96b15913fea0e86cbdcbaa0ac19adc1131047092ae5a96c5f22e9db2",
+          "sourcesVerified": 8
+        },
+        "publicationVersions": 2,
+        "stageEvents": 9,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-47",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-47/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "dbd40099dd02bf846e6ba19fcd85748429a12e8126285b9567c79b5c06da3267",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 13,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 9,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-50",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-50/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "16edc61d880f5d2a4cc488999ab17d3e29a8b84b585be0ee5437a42d113fb342",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 11,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 49,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-54",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-54/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "9b69c41462b6f2a528228bb4a02d5a4275460f90d30df100b584e01496213918",
+          "sourcesVerified": 8
+        },
+        "publicationVersions": 2,
+        "stageEvents": 10,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-55",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-55/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "d5938f607c2e69c57cc05dcc312f41af06fefba95b90bdb7ff7aab38cdae97b4",
+          "sourcesVerified": 8
+        },
+        "publicationVersions": 2,
+        "stageEvents": 10,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-56",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-56/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "e0e4c8df57fca4f80ae99541f3cf34bde6f150f3b45be164a5a66dc800f8db38",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 11,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 3,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-57",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-57/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "46563bf49129d48f5157a5ceddb0812ce57e2361cc4e51fe3dcc43b4b0fb7666",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 10,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-59",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-59/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "96df7359de74bb5e994e045e2d158265d9c64c0065f8e74dc0ac453c8f48c9df",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 13,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 1,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-60",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-60/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "39c47746f5f051090f6d68c099a627aeba6400a69dc9c8c1184ebfe22ebade8f",
+          "sourcesVerified": 8
+        },
+        "publicationVersions": 2,
+        "stageEvents": 9,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-62",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-62/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "c62d3f7c16b0777cc4ef4f126ac485fc4641f2450f294c4bf00576af2e854409",
+          "sourcesVerified": 10
+        },
+        "publicationVersions": 3,
+        "stageEvents": 9,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-64",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-64/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "548492643ddb9a7c4a0734f2218b7beacaa3ae1d93d9df7d23cf8ec270befc0b",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 11,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 1,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-67",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-67/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "d8502b8df63baccfa558f37e3e67aaa53ac123c3216bab09604886f271f82ea4",
+          "sourcesVerified": 8
+        },
+        "publicationVersions": 2,
+        "stageEvents": 9,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-68",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-68/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "edf6d9839c73b0d7b8a9965ea5697455d3ec0e3a5ee1b0318f3f17490266376e",
+          "sourcesVerified": 8
+        },
+        "publicationVersions": 2,
+        "stageEvents": 9,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-69",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-69/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "07b5a39f57e584c11cd61b4bb695bcbed8494d308c203d0712e67579892ca9dd",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 14,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 15,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-70",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-70/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "c0042d11035bb5d620d33c5e861f42498971890833f87702ce44d0f2a67c156e",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 13,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-74",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-74/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "1aa784b9ee24dc67e5396414f7f0b18eef6a76060bd83652cab4bdb93bd79993",
+          "sourcesVerified": 8
+        },
+        "publicationVersions": 2,
+        "stageEvents": 9,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-75",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-75/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "1b09b4ad9707946596c7f8d8940d1cce0f7e27e9b4ab63267a619854f8d391ef",
+          "sourcesVerified": 8
+        },
+        "publicationVersions": 2,
+        "stageEvents": 9,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-78",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-78/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "4230f3befe85edfa86d0169fb4a9d936b33a278ae09c06936d3196c24eb7228c",
+          "sourcesVerified": 10
+        },
+        "publicationVersions": 3,
+        "stageEvents": 11,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-79",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-79/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "e65064d77fcffa2e0fbcf3de04ed609ed97814bba82bffeb67c0f7b9ddb41dbd",
+          "sourcesVerified": 8
+        },
+        "publicationVersions": 2,
+        "stageEvents": 9,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-226",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-226/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "20669f1734e373fce70569ee16359fe9e9ddce9f4cfe73e39959590e63f4801b",
+          "sourcesVerified": 10
+        },
+        "publicationVersions": 3,
+        "stageEvents": 12,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-234",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-234/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "31d43f898b98f534c33eb3052a4bd5e8290d1da529c20f2f52bf3c9823cce9c8",
+          "sourcesVerified": 10
+        },
+        "publicationVersions": 3,
+        "stageEvents": 12,
+        "interChamberActivity": 5,
+        "messagesSent": 1,
+        "amendmentEvidenceByKind": {
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-235",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-235/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "1b039cbc25827f4dcf74436359d2a3caf8dd4559f4b00b5d24adb7a33ddf7643",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 12,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-241",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-241/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "ef047ea29790c54b3093646b090668f16d4a6351c366de2f8a4f40e239714190",
+          "sourcesVerified": 8
+        },
+        "publicationVersions": 2,
+        "stageEvents": 10,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-252",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-252/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "8228e38ca85d6cfd1206eb9761cf6a0527c1cf8b9115e76ddacd40e8713fb214",
+          "sourcesVerified": 10
+        },
+        "publicationVersions": 3,
+        "stageEvents": 10,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-275",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-275/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "c165ebe3134d8720a2de30e48a7149c5342d3438bf53d8a2c352206e9099ab08",
+          "sourcesVerified": 10
+        },
+        "publicationVersions": 3,
+        "stageEvents": 11,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-280",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-280/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "f9daccff03fd49ca0ec77ae5ea0002eeff012cb2dd1ae5a254598f73c9eda22a",
+          "sourcesVerified": 10
+        },
+        "publicationVersions": 3,
+        "stageEvents": 13,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-282",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-282/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "78867dbefa35b1e330b18879ccb1e71f9fab4e69c21de1e6536816c54835a0f8",
+          "sourcesVerified": 8
+        },
+        "publicationVersions": 2,
+        "stageEvents": 10,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-294",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-294/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "4df0888638f20afce98db750186755ea3f607f4e7a4a2c93e30272b319377022",
+          "sourcesVerified": 12
+        },
+        "publicationVersions": 4,
+        "stageEvents": 12,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "C-319",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/c-319/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "252535970475f211b71e04cac016b2705421fdc66fdd75ab9fd5f4e50082d902",
+          "sourcesVerified": 6
+        },
+        "publicationVersions": 1,
+        "stageEvents": 5,
+        "interChamberActivity": 0,
+        "messagesSent": 0,
+        "amendmentEvidenceByKind": {},
+        "publicationStatus": "published"
+      },
+      {
+        "bill": "S-5",
+        "archive": "data/corpus/parliament-intake/legisinfo/20261129/details/44-1/s-5/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "9ded52c841fb86bb04517e0c0a58d8af6ead211338cb14310385614ff9057c57",
+          "sourcesVerified": 10
+        },
+        "publicationVersions": 3,
+        "stageEvents": 11,
+        "interChamberActivity": 5,
+        "messagesSent": 1,
+        "amendmentEvidenceByKind": {
+          "house-report-stage-amendment-vote": 2,
+          "house-committee-report-with-amendments": 1
+        },
+        "publicationStatus": "published"
+      }
+    ]
+  },
+  "messageReconciliation": [
+    {
+      "bill": "C-11",
+      "timestamp": "2023-02-02T19:15:00",
+      "labels": {
+        "en": "Message sent to the House of Commons",
+        "fr": "Message envoyé à la Chambre des communes"
+      },
+      "direction": "senate-to-house",
+      "legisInfoId": 11528728,
+      "senateJournalEvidence": {
+        "en": {
+          "journalIssue": "96",
+          "journalDate": "2023-02-02",
+          "url": "https://sencanada.ca/en/content/sen/chamber/441/journals/096jr_2023-02-02-e",
+          "messagePassageNumber": 95,
+          "billPassageNumber": 94
+        },
+        "fr": {
+          "journalIssue": "96",
+          "journalDate": "2023-02-02",
+          "url": "https://sencanada.ca/fr/content/sen/chamber/441/journals/096jr_2023-02-02-f",
+          "messagePassageNumber": 98,
+          "billPassageNumber": 97
+        }
+      }
+    },
+    {
+      "bill": "C-9",
+      "timestamp": "2023-06-01T17:48:00",
+      "labels": {
+        "en": "Message sent to the House of Commons",
+        "fr": "Message envoyé à la Chambre des communes"
+      },
+      "direction": "senate-to-house",
+      "legisInfoId": 11501554,
+      "senateJournalEvidence": {
+        "en": {
+          "journalIssue": "129",
+          "journalDate": "2023-06-01",
+          "url": "https://sencanada.ca/en/content/sen/chamber/441/journals/129jr_2023-06-01-e",
+          "messagePassageNumber": 90,
+          "billPassageNumber": 88
+        },
+        "fr": {
+          "journalIssue": "129",
+          "journalDate": "2023-06-01",
+          "url": "https://sencanada.ca/fr/content/sen/chamber/441/journals/129jr_2023-06-01-f",
+          "messagePassageNumber": 93,
+          "billPassageNumber": 91
+        }
+      }
+    },
+    {
+      "bill": "C-18",
+      "timestamp": "2023-06-15T16:59:00",
+      "labels": {
+        "en": "Message sent to the House of Commons",
+        "fr": "Message envoyé à la Chambre des communes"
+      },
+      "direction": "senate-to-house",
+      "legisInfoId": 11668222,
+      "senateJournalEvidence": {
+        "en": {
+          "journalIssue": "135",
+          "journalDate": "2023-06-15",
+          "url": "https://sencanada.ca/en/content/sen/chamber/441/journals/135jr_2023-06-15-e",
+          "messagePassageNumber": 114,
+          "billPassageNumber": 113
+        },
+        "fr": {
+          "journalIssue": "135",
+          "journalDate": "2023-06-15",
+          "url": "https://sencanada.ca/fr/content/sen/chamber/441/journals/135jr_2023-06-15-f",
+          "messagePassageNumber": 117,
+          "billPassageNumber": 116
+        }
+      }
+    },
+    {
+      "bill": "C-29",
+      "timestamp": "2023-11-30T15:10:00",
+      "labels": {
+        "en": "Message sent to the House of Commons",
+        "fr": "Message envoyé à la Chambre des communes"
+      },
+      "direction": "senate-to-house",
+      "legisInfoId": 11893577,
+      "senateJournalEvidence": {
+        "en": {
+          "journalIssue": "165",
+          "journalDate": "2023-11-30",
+          "url": "https://sencanada.ca/en/content/sen/chamber/441/journals/165jr_2023-11-30-e",
+          "messagePassageNumber": 52,
+          "billPassageNumber": 49
+        },
+        "fr": {
+          "journalIssue": "165",
+          "journalDate": "2023-11-30",
+          "url": "https://sencanada.ca/fr/content/sen/chamber/441/journals/165jr_2023-11-30-f",
+          "messagePassageNumber": 55,
+          "billPassageNumber": 52
+        }
+      }
+    },
+    {
+      "bill": "C-35",
+      "timestamp": "2023-12-07T21:00:00",
+      "labels": {
+        "en": "Message sent to the House of Commons",
+        "fr": "Message envoyé à la Chambre des communes"
+      },
+      "direction": "senate-to-house",
+      "legisInfoId": 12138647,
+      "senateJournalEvidence": {
+        "en": {
+          "journalIssue": "168",
+          "journalDate": "2023-12-07",
+          "url": "https://sencanada.ca/en/content/sen/chamber/441/journals/168jr_2023-12-07-e",
+          "messagePassageNumber": 58,
+          "billPassageNumber": 54
+        },
+        "fr": {
+          "journalIssue": "168",
+          "journalDate": "2023-12-07",
+          "url": "https://sencanada.ca/fr/content/sen/chamber/441/journals/168jr_2023-12-07-f",
+          "messagePassageNumber": 62,
+          "billPassageNumber": 58
+        }
+      }
+    },
+    {
+      "bill": "C-234",
+      "timestamp": "2023-12-12T22:01:00",
+      "labels": {
+        "en": "Message sent to the House of Commons",
+        "fr": "Message envoyé à la Chambre des communes"
+      },
+      "direction": "senate-to-house",
+      "legisInfoId": 11538831,
+      "senateJournalEvidence": {
+        "en": {
+          "journalIssue": "170",
+          "journalDate": "2023-12-12",
+          "url": "https://sencanada.ca/en/content/sen/chamber/441/journals/170jr_2023-12-12-e",
+          "messagePassageNumber": 216,
+          "billPassageNumber": 212
+        },
+        "fr": {
+          "journalIssue": "170",
+          "journalDate": "2023-12-12",
+          "url": "https://sencanada.ca/fr/content/sen/chamber/441/journals/170jr_2023-12-12-f",
+          "messagePassageNumber": 213,
+          "billPassageNumber": 209
+        }
+      }
+    },
+    {
+      "bill": "C-26",
+      "timestamp": "2024-12-05T10:10:00",
+      "labels": {
+        "en": "Message sent to the House of Commons",
+        "fr": "Message envoyé à la Chambre des communes"
+      },
+      "direction": "senate-to-house",
+      "legisInfoId": 11862853,
+      "senateJournalEvidence": {
+        "en": {
+          "journalIssue": "246",
+          "journalDate": "2024-12-05",
+          "url": "https://sencanada.ca/en/content/sen/chamber/441/journals/246jr_2024-12-05-e",
+          "messagePassageNumber": 36,
+          "billPassageNumber": 35
+        },
+        "fr": {
+          "journalIssue": "246",
+          "journalDate": "2024-12-05",
+          "url": "https://sencanada.ca/fr/content/sen/chamber/441/journals/246jr_2024-12-05-f",
+          "messagePassageNumber": 39,
+          "billPassageNumber": 38
+        }
+      }
+    },
+    {
+      "bill": "C-11",
+      "timestamp": "2023-03-30T21:00:00",
+      "labels": {
+        "en": "Message sent to the Senate",
+        "fr": "Message envoyé au Sénat"
+      },
+      "direction": "house-to-senate",
+      "legisInfoId": 11528728,
+      "senateJournalEvidence": {
+        "en": {
+          "journalIssue": "112",
+          "journalDate": "2023-04-18",
+          "url": "https://sencanada.ca/en/content/sen/chamber/441/journals/112jr_2023-04-18-e",
+          "messagePassageNumber": 22,
+          "billPassageNumber": 25
+        },
+        "fr": {
+          "journalIssue": "112",
+          "journalDate": "2023-04-18",
+          "url": "https://sencanada.ca/fr/content/sen/chamber/441/journals/112jr_2023-04-18-f",
+          "messagePassageNumber": 25,
+          "billPassageNumber": 28
+        }
+      }
+    },
+    {
+      "bill": "S-5",
+      "timestamp": "2023-05-30T16:30:00",
+      "labels": {
+        "en": "Message sent to the Senate",
+        "fr": "Message envoyé au Sénat"
+      },
+      "direction": "house-to-senate",
+      "legisInfoId": 11558854,
+      "senateJournalEvidence": {
+        "en": {
+          "journalIssue": "127",
+          "journalDate": "2023-05-30",
+          "url": "https://sencanada.ca/en/content/sen/chamber/441/journals/127jr_2023-05-30-e",
+          "messagePassageNumber": 40,
+          "billPassageNumber": 40
+        },
+        "fr": {
+          "journalIssue": "127",
+          "journalDate": "2023-05-30",
+          "url": "https://sencanada.ca/fr/content/sen/chamber/441/journals/127jr_2023-05-30-f",
+          "messagePassageNumber": 43,
+          "billPassageNumber": 43
+        }
+      }
+    },
+    {
+      "bill": "C-9",
+      "timestamp": "2023-06-21T14:20:00",
+      "labels": {
+        "en": "Message sent to the Senate",
+        "fr": "Message envoyé au Sénat"
+      },
+      "direction": "house-to-senate",
+      "legisInfoId": 11501554,
+      "senateJournalEvidence": {
+        "en": {
+          "journalIssue": "137",
+          "journalDate": "2023-06-21",
+          "url": "https://sencanada.ca/en/content/sen/chamber/441/journals/137jr_2023-06-21-e",
+          "messagePassageNumber": 90,
+          "billPassageNumber": 93
+        },
+        "fr": {
+          "journalIssue": "137",
+          "journalDate": "2023-06-21",
+          "url": "https://sencanada.ca/fr/content/sen/chamber/441/journals/137jr_2023-06-21-f",
+          "messagePassageNumber": 94,
+          "billPassageNumber": 97
+        }
+      }
+    },
+    {
+      "bill": "C-18",
+      "timestamp": "2023-06-21T23:57:00",
+      "labels": {
+        "en": "Message sent to the Senate",
+        "fr": "Message envoyé au Sénat"
+      },
+      "direction": "house-to-senate",
+      "legisInfoId": 11668222,
+      "senateJournalEvidence": {
+        "en": {
+          "journalIssue": "138",
+          "journalDate": "2023-06-22",
+          "url": "https://sencanada.ca/en/content/sen/chamber/441/journals/138jr_2023-06-22-e",
+          "messagePassageNumber": 52,
+          "billPassageNumber": 55
+        },
+        "fr": {
+          "journalIssue": "138",
+          "journalDate": "2023-06-22",
+          "url": "https://sencanada.ca/fr/content/sen/chamber/441/journals/138jr_2023-06-22-f",
+          "messagePassageNumber": 55,
+          "billPassageNumber": 58
+        }
+      }
+    }
+  ],
+  "senateJournalManifestSha256": "e3f5f872796da949caea3a755ad828630b4e768a8885a18a89d50bb658d63dfb",
+  "c-11": {
+    "legisInfoId": 11528728,
+    "versionIds": [
+      11537078,
+      11880983,
+      11898887,
+      12381790
+    ],
+    "stageEvents": 14,
+    "interChamberActivity": 12
+  },
+  "lastVerifiedHostedReceipt": "weekly/parliament/runs/parliament-1795881020966.json",
+  "openScope": [
+    "other 361 bills in 44-1",
+    "earlier session original detail",
+    "stage-to-Journal verification beyond the cited messages",
+    "historical native and reviewed serving"
+  ]
+}

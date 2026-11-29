@@ -1,0 +1,1461 @@
+{
+  "collection": "procurement-ombud-reports",
+  "manifestSha256": "05e0c80952bea3385ec211ab1d4a31e7b6a1c42d2873fafee0236aa508ded751",
+  "coverage": {
+    "complete": true,
+    "scope": "Procurement Ombud annual, complaint, practice and follow-up report originals from both indexes",
+    "publicationsPerLanguage": {
+      "annual": 18,
+      "practice-review": 44,
+      "complaint-review": 28,
+      "follow-up": 20
+    },
+    "annualPdfPerLanguage": 18,
+    "annualPeriods": [
+      "2008-2009",
+      "2009-2010",
+      "2010-2011",
+      "2011-2012",
+      "2012-2013",
+      "2013-2014",
+      "2014-2015",
+      "2015-2016",
+      "2016-2017",
+      "2017-2018",
+      "2018-2019",
+      "2019-2020",
+      "2020-2021",
+      "2021-2022",
+      "2022-2023",
+      "2023-2024",
+      "2024-2025",
+      "2025-2026"
+    ],
+    "followUpsWithExplicitLinkedReview": {
+      "en": 9,
+      "fr": 9
+    },
+    "followUpsWithConfirmedReviewReference": {
+      "en": 10,
+      "fr": 10
+    },
+    "publisherLanguageTagDisagreements": 1
+  },
+  "sourcesVerified": 264,
+  "pipelineId": "GOV-18",
+  "observedAt": "2026-11-29T03:20:09.827548+00:00",
+  "verifiedAt": "2026-11-29T03:24:42.481157+00:00",
+  "environment": "official local acquisition and independent archive restore",
+  "archive": "data/corpus/procurement-ombud-reports/2026-11-29/latest.json",
+  "repeatReplayIdentical": true,
+  "annualPdfCoverWithoutFullPrintedYears": [],
+  "latestAnnualReport": {
+    "id": "2025-2026",
+    "kind": "annual",
+    "editions": {
+      "en": {
+        "url": "https://opo-boa.gc.ca/rapports-reports/2025-2026/index-eng.html",
+        "indexLabel": "2025 to 2026 annual report",
+        "title": "The Procurement Ombud’s 2025-2026 Annual Report",
+        "publishedHtmlLanguage": "en",
+        "fiscalPeriod": "2025-2026",
+        "pdf": {
+          "url": "https://opo-boa.gc.ca/rapports-reports/2025-2026/documents/2025-2026-eng.pdf",
+          "coverContainsFiscalPeriod": true
+        },
+        "printedPublicationDates": [
+          "Tabled in Parliament September 22, 2026",
+          "Published online October 7, 2026"
+        ]
+      },
+      "fr": {
+        "url": "https://opo-boa.gc.ca/rapports-reports/2025-2026/index-fra.html",
+        "indexLabel": "Rapport annuel 2025 à 2026",
+        "title": "Le rapport annuel 2025-2026 de l’ombud de l’approvisionnement",
+        "publishedHtmlLanguage": "fr",
+        "fiscalPeriod": "2025-2026",
+        "pdf": {
+          "url": "https://opo-boa.gc.ca/rapports-reports/2025-2026/documents/2025-2026-fra.pdf",
+          "coverContainsFiscalPeriod": true
+        },
+        "printedPublicationDates": [
+          "Déposé au Parlement le 22 septembre 2026",
+          "Publié en ligne le 7 octobre 2026"
+        ]
+      }
+    }
+  },
+  "publishedLanguageTagDisagreements": [
+    {
+      "id": "/praapp-prorev/2020-2021/follow-up-report-2021",
+      "indexedLanguage": "fr",
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020-2021/follow-up-report-2021-fra.html",
+      "indexLabel": "Rapport de suivi concernant l'examen des pratiques d'approvisionnement relatif aux contrats non concurrentiels conclus avec l'organisme UNIS de 2020-2021",
+      "title": "Rapport de suivi concernant l’examen des pratiques d’approvisionnement relatif aux contrats non concurrentiels conclus avec l’organisme UNIS de 2020-2021",
+      "publishedHtmlLanguage": "en",
+      "linkedPracticeReviewIds": []
+    }
+  ],
+  "crossLanguageFollowUpLinkDisagreements": [
+    {
+      "id": "/praapp-prorev/2026/suivi-followup-sc-hc",
+      "kind": "follow-up",
+      "editions": {
+        "en": {
+          "url": "https://opo-boa.gc.ca/praapp-prorev/2026/suivi-followup-sc-hc-eng.html",
+          "indexLabel": "Follow-up report to the 2022-2023 Procurement Practice Review of Health Canada and the Public Health Agency of Canada",
+          "title": "Follow-up report to the 2022-2023 Procurement Practice Review of Health Canada and the Public Health Agency of Canada",
+          "publishedHtmlLanguage": "en",
+          "practiceReviewConfirmedByTitle": {
+            "id": "/praapp-prorev/2023/epa-ppr-06-2023",
+            "url": "https://opo-boa.gc.ca/praapp-prorev/2023/epa-ppr-06-2023-eng.html",
+            "publisherTitle": "Procurement practice review of Health Canada and the Public Health Agency of Canada"
+          },
+          "conflictingPublishedPracticeReviewUrl": "https://opo-boa.gc.ca/praapp-prorev/2020/epaeccc-ppreccc-eng.html",
+          "linkedPracticeReviewIds": []
+        },
+        "fr": {
+          "url": "https://opo-boa.gc.ca/praapp-prorev/2026/suivi-followup-sc-hc-fra.html",
+          "indexLabel": "Rapport de suivi concernant l’examen des pratiques d’approvisionnement de Santé Canada et de l’Agence de la santé publique du Canada de 2022-2023",
+          "title": "Rapport de suivi concernant l’examen des pratiques d’approvisionnement de Santé Canada et de l’Agence de la santé publique du Canada de 2022-2023",
+          "publishedHtmlLanguage": "fr",
+          "practiceReviewConfirmedByTitle": {
+            "id": "/praapp-prorev/2023/epa-ppr-06-2023",
+            "url": "https://opo-boa.gc.ca/praapp-prorev/2023/epa-ppr-06-2023-fra.html",
+            "publisherTitle": "Examen des pratiques d’approvisionnement de Santé Canada et de l’Agence de la santé publique du Canada"
+          },
+          "linkedPracticeReviewIds": []
+        }
+      }
+    }
+  ],
+  "originals": [
+    {
+      "url": "https://opo-boa.gc.ca/repann-annrep-eng.html",
+      "sha256": "0e2869ef273e227cfffc6b2e3a1dc3b9662adb9e653185f3583af017aa4e7eb4",
+      "bytes": 14360
+    },
+    {
+      "url": "https://opo-boa.gc.ca/repann-annrep-fra.html",
+      "sha256": "37050085f78b97865ea4803168cb7ad62d2ae119bf7450a9ebf37c305f06028a",
+      "bytes": 14713
+    },
+    {
+      "url": "https://opo-boa.gc.ca/edpa-pprr-eng.html",
+      "sha256": "4e4d36a86060b6b3a7fab3fd5ac6a6f71465915322c8a44c2b27739f08815262",
+      "bytes": 18700
+    },
+    {
+      "url": "https://opo-boa.gc.ca/edpa-pprr-fra.html",
+      "sha256": "b949663f653037e1c3decea993ad4028a64e9990b95b1662ded968d3d29bbf48",
+      "bytes": 20123
+    },
+    {
+      "url": "https://opo-boa.gc.ca/sommaireenq-investsum-eng.html",
+      "sha256": "365d775067935dd0f47479720255419db9e6bc02c52701ac65cce12a9d586c3a",
+      "bytes": 225524
+    },
+    {
+      "url": "https://opo-boa.gc.ca/sommaireenq-investsum-fra.html",
+      "sha256": "9cef8db1a549c1aa6dc7be50d97138ae7c326a177d1a1006d86b249b9dd1ec66",
+      "bytes": 262536
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapprogress-progressrep-eng.html",
+      "sha256": "fe7817a1a234631d2ec239d088837c631dc2b06da3e43a1159c71c0d8507f429",
+      "bytes": 16359
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapprogress-progressrep-fra.html",
+      "sha256": "0edb4e8f2a46bab51a522f4ba1ffef46e76c760e22911f8ba9da7b9595cbc140",
+      "bytes": 17135
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2008-2009/tdm-toc-eng.html",
+      "sha256": "558545830beecb2b062ed3c34a3a2b1eff57114afd5ae96f9dddc2657a7021d3",
+      "bytes": 21430
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2008-2009/rapport-report-2008-2009-eng.pdf",
+      "sha256": "060bff9ba0b6277aaa1d247583dc6942d59c558a2e616dbd8646fa437b1c1db8",
+      "bytes": 1458891
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2008-2009/tdm-toc-fra.html",
+      "sha256": "28f060f1f3955fe84dc5303de668e1c2e579896853a4de284dddac374d955705",
+      "bytes": 22543
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2008-2009/rapport-report-2008-2009-fra.pdf",
+      "sha256": "18954049cc01906dc2c03bdb192c08d9fba0df9b65e03b353257ecb8ec3a9d88",
+      "bytes": 1504026
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2009-2010/tdm-toc-eng.html",
+      "sha256": "79fba4df3acf7c083957c727e275bc72fdb677060e891f46b47a8c1f0b5a9fcb",
+      "bytes": 19166
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2009-2010/rapport-report-2009-2010-eng.pdf",
+      "sha256": "05930df7f1860393af38e0bd5b124b98d979ba04fbbb1fd9381b8544c8c83130",
+      "bytes": 1119679
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2009-2010/tdm-toc-fra.html",
+      "sha256": "4885b3e96721911b25a1f99138d767645c0abc73241db98970bf21c1ad123af6",
+      "bytes": 20326
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2009-2010/rapport-report-2009-2010-fra.pdf",
+      "sha256": "1b151b41246bd679a1a6a29a713f872885e3e6aa501e7c079620377afcc29ad2",
+      "bytes": 1236716
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2010-2011/tdm-toc-eng.html",
+      "sha256": "220f87df43d317cd00d56e3be90440d94b03c482cc6098a25d08fd1a7aba9cf3",
+      "bytes": 17705
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2010-2011/annuel-annual-2010-2011-eng.pdf",
+      "sha256": "42d1ee540fbf3da2e49092bac0460c3d8a21768b96ba43f77406f2b1e2fb6b6f",
+      "bytes": 2412266
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2010-2011/tdm-toc-fra.html",
+      "sha256": "44cd574378f28aff918a96e19f9a3d735f7770957dab3ac165e43d9f592d52d3",
+      "bytes": 18433
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2010-2011/annuel-annual-2010-2011-fra.pdf",
+      "sha256": "a5d0ec54b679dcbd6e8b1ba8a67f2fe6528d6433c564c8122fbfafce151d47a4",
+      "bytes": 2387686
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2011-2012/tdm-toc-eng.html",
+      "sha256": "514959d970980c8317461ce6b695e959d02104cddcb0c784653a99dbfab4fc10",
+      "bytes": 19039
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2011-2012/annuel-annual-2011-2012-eng.pdf",
+      "sha256": "b7f485d52aa260f655e8a1fa95fbd853127f7dc7c5d1d7bac59397ccde3cd596",
+      "bytes": 2614068
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2011-2012/tdm-toc-fra.html",
+      "sha256": "b0cc28524a297edc31021f704176f67604f03742de02c80e7a7bc5a6ba07e7e5",
+      "bytes": 19998
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2011-2012/annuel-annual-2011-2012-fra.pdf",
+      "sha256": "9fe3d70e35be5fe0112fb5ae7c22f23fa8e4605569c16c689eb7de763f1d7040",
+      "bytes": 2603381
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2012-2013/tdm-toc-eng.html",
+      "sha256": "6a01b1bc50b30a783d36b769b48667e5b15611700fc9b95ed3850726a7b69cc6",
+      "bytes": 19298
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2012-2013/annuel-annual-2012-2013-eng.pdf",
+      "sha256": "2839d771c3165007366445062cce609a804b8a957f6a98af91353e13a5c801ad",
+      "bytes": 819137
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2012-2013/tdm-toc-fra.html",
+      "sha256": "92f02a522c3c8e7077d783af2a58e2a944218d9be9e40556972b4895dc60726b",
+      "bytes": 20446
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2012-2013/annuel-annual-2012-2013-fra.pdf",
+      "sha256": "07b81daf7245f2e02e6cbe9d356623c11a49c6d0b7a14455670483e2c1336f1a",
+      "bytes": 801130
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2013-2014/tdm-toc-eng.html",
+      "sha256": "982f6cd94b73a6126757ec50c291b86bfcd6618a725955efc1ea3d067680e67c",
+      "bytes": 20216
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2013-2014/annuel-annual-2013-2014-eng.pdf",
+      "sha256": "5a3472f957a02a7fecbf253b41adb8632d2209dfcce51df6ffb1a170bbeb316d",
+      "bytes": 1331513
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2013-2014/tdm-toc-fra.html",
+      "sha256": "f8b28958347ac7a0b7f2816efa7f7d5c2cb2d3986ddc94695e8b64e6124bd3c3",
+      "bytes": 21333
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2013-2014/annuel-annual-2013-2014-fra.pdf",
+      "sha256": "9322e8947718b01ca3c00db9f107f5a6eb3dd25f734d5655931ffa6aca3616ff",
+      "bytes": 1301854
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2014-2015/tdm-toc-eng.html",
+      "sha256": "671849b00069931c5283350c0b4f3a42645ddb86b0405028114abd24df9b98bb",
+      "bytes": 19235
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2014-2015/annuel-annual-2014-2015-eng.pdf",
+      "sha256": "eacfddb9ce30e2ce956b709e798c7786c9f772f47b5d1473c0565ad64b4f919c",
+      "bytes": 794094
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2014-2015/tdm-toc-fra.html",
+      "sha256": "8491a8693bc7d8b605a332414fc736d2f22056d622f46b37d24f3265b222056b",
+      "bytes": 21148
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2014-2015/annuel-annual-2014-2015-fra.pdf",
+      "sha256": "2adc9bab15fee221cdceaaf5ee0be824276575dd72e4c599e559f55a7813de17",
+      "bytes": 750924
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2015-2016/tdm-toc-eng.html",
+      "sha256": "515f2b3373d8ea8cffb8ea7901cfcc8476fe588c7ad5fa7a3a0a2f04733cf29f",
+      "bytes": 18121
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2015-2016/annuel-annual-2015-2016-eng.pdf",
+      "sha256": "3ba0d111250ae635c688586bbb850975e0fee3762ba59db03a631ea2899ed0bc",
+      "bytes": 4601255
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2015-2016/tdm-toc-fra.html",
+      "sha256": "ed28efcf3cc395a68b773fb0974d0f25fa7cb03daef778fc78b30fd8247d50bc",
+      "bytes": 19144
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2015-2016/annuel-annual-2015-2016-fra.pdf",
+      "sha256": "67234913937e86e0e19f44994495011b6a1f4578d53bf39eeb7c6b4220571ee4",
+      "bytes": 4580785
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2016-2017/tdm-toc-eng.html",
+      "sha256": "c68013d9ccb39ea46ef3664540525720f0c4da9d8dabf7dea8a34b1fd1dfa54f",
+      "bytes": 19264
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2016-2017/annuel-annual-2016-2017-eng.pdf",
+      "sha256": "33ce1807eec96e1125c7850580dcbe6ac8f1fa0303203b5ddb2240f1a4d1f415",
+      "bytes": 2930929
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2016-2017/tdm-toc-fra.html",
+      "sha256": "9230032ec97a653a3869958357ec203db8eaf53e8a74296cb2bfbd7248756361",
+      "bytes": 23191
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2016-2017/annuel-annual-2016-2017-fra.pdf",
+      "sha256": "6f9ca661b235e203f7cdfed8fc580d93de5ee87b808161cef397cb9765e02ba4",
+      "bytes": 2973665
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2017-2018/index-eng.html",
+      "sha256": "fca9028b01c2b9877e9d31980406aafedbba7c22e518cc400ad6d0260d31350c",
+      "bytes": 107674
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2017-2018/annuel-annual-2017-2018-eng.pdf",
+      "sha256": "515210d671cf41df3a90bf2526e72ca93e0439e8de01429b1f62ba6e1f443d64",
+      "bytes": 3392686
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2017-2018/index-fra.html",
+      "sha256": "c9701bc46b345ca7dde46ddeaa3d67dbdd73eb3affe964632935889f250213b0",
+      "bytes": 125054
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2017-2018/annuel-annual-2017-2018-fra.pdf",
+      "sha256": "d60c2fd864e081a864b7507b4a59af6a09a1d5e6dd202110b38a1188cde951fe",
+      "bytes": 3400899
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2018-2019/index-eng.html",
+      "sha256": "82968fced71058aac182ca03fd19374eea27a1fdf539ff926839469b56a82a08",
+      "bytes": 119000
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2018-2019/annuel-annual-2018-2019-eng.pdf",
+      "sha256": "73969c789dbd280da52eb8bd842b2df666cafa3cfb84f50cf9bc8ecb1f0eb292",
+      "bytes": 4752398
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2018-2019/index-fra.html",
+      "sha256": "97b0b9fcf0689bfe2083ea186395f9125e1f27f3e297ae1a424cfc325e1a1806",
+      "bytes": 139629
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2018-2019/annuel-annual-2018-2019-fra.pdf",
+      "sha256": "23b701087954b014050fd1f6bfdc4c2fec1b517549e6981ed99c43f7b5de5412",
+      "bytes": 4790574
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2019-2020/index-eng.html",
+      "sha256": "a36165cf98023b2206c8131aaa6f37e3c746ebd0123bb1ce8c9fda0ad86879a4",
+      "bytes": 87354
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2019-2020/annuel-annual-2019-2020-eng.pdf",
+      "sha256": "87106e321dd41505e0453a6215a1b9f42e5d50d7ed416b19c6ab228bdd4c6ea5",
+      "bytes": 5584548
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2019-2020/index-fra.html",
+      "sha256": "a2038603f9a9916c03133d73e7b0fe6158d074c1ad7a0d871871f58c348c585f",
+      "bytes": 103797
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2019-2020/annuel-annual-2019-2020-fra.pdf",
+      "sha256": "81e8e3f9b41deaaf700ac759de1824c8c04a451115dd81847fc7e230c410f690",
+      "bytes": 5280794
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2020-2021/index-eng.html",
+      "sha256": "bb754970fa45825af5e055a46edfef8fa2c10d91a56a04c6f20585d0b911e71b",
+      "bytes": 108485
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2020-2021/annuel-annual-2020-2021-eng.pdf",
+      "sha256": "f819ae938fa9c7092a11c5a2fe9ba69936b9e1fb9ff9336c9f007c7fe7e4db93",
+      "bytes": 577019
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2020-2021/index-fra.html",
+      "sha256": "6f54869fe4e9f3a3881afbc866cd4a6b54b978fc82f04d9b122c720edad7b970",
+      "bytes": 129572
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2020-2021/annuel-annual-2020-2021-fra.pdf",
+      "sha256": "d6293c94b7d4efe148073e91087e728bd25aeb323426203a7c1c9d445cf443ff",
+      "bytes": 592035
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2021-2022/index-eng.html",
+      "sha256": "a6f2e561acf58e4b9e42a0553628b9e8d0fd66eb5a6b3df95154de6ebe0b3be1",
+      "bytes": 129769
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2021-2022/annuel-annual-2021-2022-eng.pdf",
+      "sha256": "0ad63d3bb99a68e154cd16c4121b38f3e400c2509cda0d7363eda9e73dbe439a",
+      "bytes": 2567332
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2021-2022/index-fra.html",
+      "sha256": "9b03898f5340a5b52b1e0ad4e55edf26aaf9dfbc64050fb7f480aee6b892e1d0",
+      "bytes": 153463
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2021-2022/annuel-annual-2021-2022-fra.pdf",
+      "sha256": "ad696f5f9661d23e9102f962e3d2652968041fb75938d4a0fecf1c9ca2b6ccfa",
+      "bytes": 2714138
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2022-2023/index-eng.html",
+      "sha256": "34fae21fdf0e14189d92744d3c3b498efe24c104a1e3e45bf04879c3ba20292d",
+      "bytes": 121157
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2022-2023/annuel-annual-2022-2023-eng.pdf",
+      "sha256": "9d4cf265809c5977dbc45663fcd971d67ec603e6130a240cf64c0a3fba752bb2",
+      "bytes": 5164602
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2022-2023/index-fra.html",
+      "sha256": "0f8dfc90972c255824d3065282602f687d3d17b458dca1c06a9b5beae2ec0a15",
+      "bytes": 141987
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/rapports-reports/2022-2023/annuel-annual-2022-2023-fra.pdf",
+      "sha256": "f642326566beedaf4280adeb8b3b78b5f8bb68edda908cd54823b0a1f07dd02e",
+      "bytes": 4440665
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2023-2024/index-eng.html",
+      "sha256": "4cdc79b8808fed637888289c9c3fbfc98ea09e1b056791e127021b28103ec2bb",
+      "bytes": 108293
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2023-2024/pdf/annuel-annual-2023-2024-eng.pdf",
+      "sha256": "448f86b7e37ee7073533c0c31bd6bd68a09eed3f4c6aa20e6f9fb08dff96cbf1",
+      "bytes": 2426145
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2023-2024/index-fra.html",
+      "sha256": "f3861209605110b9a9bc6fb35c43297e6d2d69c751dec1ae7758e6c33999145c",
+      "bytes": 124025
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2023-2024/pdf/annuel-annual-2023-2024-fra.pdf",
+      "sha256": "07613c809280397d7b93b2b72c18342555cc3d2a0e10c6940ec4c3d9e875405e",
+      "bytes": 2430779
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2024-2025/index-eng.html",
+      "sha256": "5fa481179d857d9a037f2006373c59ab31079408dce366b5e63d83f225b8a003",
+      "bytes": 106906
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/2024-2025-ar-ra-eng.pdf",
+      "sha256": "7b814f0b6ba798071bacd3ef4d78d274ae696b26bcb9c38eebc20c19e49c2719",
+      "bytes": 7880098
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2024-2025/index-fra.html",
+      "sha256": "e4431d7f5c57eb0bfc0137cb903c31b540ca33d2e163abe80ee92301cc16572e",
+      "bytes": 126383
+    },
+    {
+      "url": "https://opo-boa.gc.ca/documents/2024-2025-ar-ra-fra.pdf",
+      "sha256": "43492e64d43d4b56e55009057e73c45a02e79dd122b5b82fad059b90e5e269eb",
+      "bytes": 7515120
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2025-2026/index-eng.html",
+      "sha256": "e47b8478738218a0b844adb89bd6d541c0025d48247937c7627faf917db419d2",
+      "bytes": 99428
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2025-2026/documents/2025-2026-eng.pdf",
+      "sha256": "afc187cdf3881e7fbf9a7b799fb4e0ddffe801beebb8d95232332aff4fae0b29",
+      "bytes": 10867835
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2025-2026/index-fra.html",
+      "sha256": "d58b265de74a5e6cd5f85f2a37a26f0f11ca49680279cc835a1d3d7d5d996ccd",
+      "bytes": 117506
+    },
+    {
+      "url": "https://opo-boa.gc.ca/rapports-reports/2025-2026/documents/2025-2026-fra.pdf",
+      "sha256": "876c2e52a6e8448fda785146f4474d497ef6912b26c0bc24d6c362fbab0c97fa",
+      "bytes": 10595327
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2008-2009/chptr-1-eng.html",
+      "sha256": "bc1e55e4b254f92bb0ae9b58aa8954f25b533b09541668f21e42f8d9aeea4e11",
+      "bytes": 132654
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2008-2009/chptr-1-fra.html",
+      "sha256": "3b570779f0e4957b18388be6dea642c9269472a0500930043223c341336f0521",
+      "bytes": 159686
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2008-2009/chptr-2-eng.html",
+      "sha256": "1a391aad1526382ddfc217d6239a17b37bc268bb1c31c7052fae164413ff3da0",
+      "bytes": 95996
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2008-2009/chptr-2-fra.html",
+      "sha256": "3d490817ae7f4f5551c094b9f52a685fa7470951315c77275e1aabe53de19fee",
+      "bytes": 117848
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2008-2009/chptr-3-eng.html",
+      "sha256": "74d57e1056965b3d0d7454debde230be2563c94db90416b0689a18d497cc1c5f",
+      "bytes": 124422
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2008-2009/chptr-3-fra.html",
+      "sha256": "0e947c3a12375e4df17c8e5974bc6aa9f9e236d47575c0cf57ec75935d192cca",
+      "bytes": 153586
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2008-2009/chptr-4-eng.html",
+      "sha256": "c097502771ce3062ea1a9f61b2265fac7a5b25d536ee7e2933723044af8097ef",
+      "bytes": 95152
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2008-2009/chptr-4-fra.html",
+      "sha256": "3119a423e324b77de5e491b3dbb71025df8714e95167d1b256fe9a6f663f2cef",
+      "bytes": 125045
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2008-2009/chptr-5-eng.html",
+      "sha256": "183b88f4566cab635e5beffe2bfa823c4643967ec3334eab6da108bf415cc030",
+      "bytes": 50636
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2008-2009/chptr-5-fra.html",
+      "sha256": "0aa44002d5ded636cba81ceabd70f718224d5a8da1e12358b1eac2df5d5f27cd",
+      "bytes": 60111
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2009-2010/chptr-1-eng.html",
+      "sha256": "e761941ead772228f742b1a15585e0de90e178f4717eadb143958bcb07b6ad66",
+      "bytes": 76284
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2009-2010/chptr-1-fra.html",
+      "sha256": "f27343ad4d6f3b1f333b80b02fc01a2c79aeb36f39cf4676fb7da547152765cd",
+      "bytes": 99034
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2009-2010/chptr-2-eng.html",
+      "sha256": "22549b2d74a5782d55fdb18d8a092b1ba9ec12eefdeacbd8b7fdec35d056e352",
+      "bytes": 107721
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2009-2010/chptr-2-fra.html",
+      "sha256": "7c52334cbd6d08aa8fa790ebc2aa4846292140ee29b3f62c0e1c2ec8074217a5",
+      "bytes": 143775
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2009-2010/chptr-3-eng.html",
+      "sha256": "5102efc8a9d73fbe5aed43d1f12495ae871dd22f93cbd9a9d7dcfcda1ac692c8",
+      "bytes": 76862
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2009-2010/chptr-3-fra.html",
+      "sha256": "fa63fbe89b39da8d9058eaf315d57cf1650d566b1287c9c67d304d365aec2436",
+      "bytes": 103207
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2009-2010/chptr-4-eng.html",
+      "sha256": "0d03d04f922ad629cccec190bce6df8ef374b10ea26fa69b98578815d95bf4ae",
+      "bytes": 55681
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2009-2010/chptr-4-fra.html",
+      "sha256": "b64cc524a168f99b32917015ea2c14c6b4c4fe95588c9d1c29e22d301a35f1ac",
+      "bytes": 71205
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2011-2012/rapport-report-2011-2012-eng.html",
+      "sha256": "918234faaaac8683eb4161c41e66056a8cb4f5e52715a58536529c0e1d4ef066",
+      "bytes": 53543
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2011-2012/rapport-report-2011-2012-fra.html",
+      "sha256": "6fc87c8bc4940661f0784a0787a045209340bc81641674e936eee22c66c3d1b6",
+      "bytes": 65391
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2011-2012/spe-pso-eng.html",
+      "sha256": "79c77e0cb17afabc58782ff8824ee03513701cbcd115fb3548036d49153aa289",
+      "bytes": 70779
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2011-2012/spe-pso-fra.html",
+      "sha256": "18f1d3e3ea162d97ba12ec6e9049b8d2ef4f39d99d80a2392c3a19ef1a2f5b23",
+      "bytes": 90034
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2012-2013/rapport-report-2012-2013-eng.html",
+      "sha256": "429e728747a72ade739a2355b1bb6a26e4b2c64de9a0ebc1fd47b798888a6a57",
+      "bytes": 139369
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2012-2013/rapport-report-2012-2013-fra.html",
+      "sha256": "363fef70d909cd369bd3f2c4dc78f6ff6a0defb7983f762a9ac483a24ff3c8db",
+      "bytes": 171306
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2012-2013/sommaire-summary-eng.html",
+      "sha256": "8f9bbf0f0e062020cefe02a7dfa1473010c3360509c0efcdd21f8a4b8662b650",
+      "bytes": 20974
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2012-2013/sommaire-summary-fra.html",
+      "sha256": "4ab013dded9a55417e2a242efec46753fb870f1fdf561d6d1be1404d169d3528",
+      "bytes": 23148
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2012-2013/spe-pso-eng.html",
+      "sha256": "32d4ad377231cc6c08ffcbc8d08a469dcdc57190668d70f49f35b8af6d6bc9e8",
+      "bytes": 95757
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2012-2013/spe-pso-fra.html",
+      "sha256": "6b770d3f968330aa525d8a931c740b991023f0576ba65f05d08446a592711522",
+      "bytes": 119796
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2014-2015/dentaires-dental-eng.html",
+      "sha256": "31773943faa3b196b2354364717d4ad7d585647a7698fe85ff0601ad37d0d918",
+      "bytes": 91527
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2014-2015/dentaires-dental-fra.html",
+      "sha256": "7f80127d4c176d63cfdddba888d1d6eb78f9f932f4284ba197213877fdc69123",
+      "bytes": 123847
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2014-2015/edsc-esdc-eng.html",
+      "sha256": "c48078aebd0da0ea6d2230a276f83b1cc047a2e2c356497c85a0a133e8783b4e",
+      "bytes": 77864
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2014-2015/edsc-esdc-fra.html",
+      "sha256": "e075b4e2a057df4e9043c6cc3592819328210835e866bb99ec68b6d5a6525d4f",
+      "bytes": 89243
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2014-2015/ocama-sosa-eng.html",
+      "sha256": "88394c671d57603565312c90d6d1b63a4f995dd820c1efe596b458944d40bb7f",
+      "bytes": 99973
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2014-2015/ocama-sosa-fra.html",
+      "sha256": "1e9106f1173b2428ea08d0477644baee4b348640919cf7542d88b7e800d96d23",
+      "bytes": 127473
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2014-2015/rncan-nrcan-eng.html",
+      "sha256": "4e49fc9130ea54963f1e7e0b32060c0ed5b387f293d407a407ea35615708b698",
+      "bytes": 53567
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2014-2015/rncan-nrcan-fra.html",
+      "sha256": "c2b275fb02277bc1fae47ac88c7f78c33e57596bf125297203db45b44efab565",
+      "bytes": 71770
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2016-2017/ecnc-rncc-eng.html",
+      "sha256": "296c2b90c2ca4ae6021c9eca5e2f3562a2de613a8d8781cabe0d77c34b196fa0",
+      "bytes": 78225
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2016-2017/ecnc-rncc-fra.html",
+      "sha256": "e45dab4844b0d44401d3044fc5eea923df786fbdac9f8df90d9ca66876828013",
+      "bytes": 103231
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2016-2017/pes-bep-eng.html",
+      "sha256": "efe795d117a0494588ab291f1edc46335e482fb421f59c0eede995573a7734c9",
+      "bytes": 65367
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2016-2017/pes-bep-fra.html",
+      "sha256": "183dc4964d23fc9e7560f849153809ca015deb15fcfe731477b9824540ff8a43",
+      "bytes": 85239
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2017-2018/epa-ppr-eng.html",
+      "sha256": "a06c0d7aa01e5de3aa481ce4d8301e2d606600b5f97e744932a2a5a38a615019",
+      "bytes": 58155
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2017-2018/epa-ppr-fra.html",
+      "sha256": "af2d68128cbe79dcc1dc32da22c920d0c147df57a206e1c4d7a97339393cb96c",
+      "bytes": 71562
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2017-2018/epa-ppr-09-2018-eng.html",
+      "sha256": "3a3f89f55909b9f7c2cbae07ea0df9c3a894021ba030e7d2af8e38fe9bb19887",
+      "bytes": 82947
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2017-2018/epa-ppr-09-2018-fra.html",
+      "sha256": "d62be97ffdff07e0663cb2fa5aafc720de741a83ad2ba31a80ca85b7f827f4c7",
+      "bytes": 99684
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020/epaacia-pprcfia-eng.html",
+      "sha256": "1367099ce12274b7d0a4e556a230ccc3d6f894c3b94f21907d6e97699ba20e70",
+      "bytes": 107747
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020/epaacia-pprcfia-fra.html",
+      "sha256": "4d941f8abc92c54972d07d341888877b8805de1f4194c84114175e99b14ab513",
+      "bytes": 126779
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020/epaeccc-ppreccc-eng.html",
+      "sha256": "86ed13ffe09c59634c80e5658d3085f950d87e6c2d43bb92b00387cca472a255",
+      "bytes": 77980
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020/epaeccc-ppreccc-fra.html",
+      "sha256": "ab33755d22019933a17af7b5a014ce8249e2054f1929fafc29113cb830aad63f",
+      "bytes": 93552
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020/epaedsc-ppresdc-eng.html",
+      "sha256": "8e5e7bc5194eed70b46e074af53955b1cd960cbd68538a3a801b19783306216c",
+      "bytes": 56337
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020/epaedsc-ppresdc-fra.html",
+      "sha256": "19ac61988698b26b5c8f4f9d09b841b55eb4ee05165fe89a938a5b36b1220e93",
+      "bytes": 66710
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020/epampo-pprdfo-eng.html",
+      "sha256": "c4f17204834ce4ca52a9c0e2d60d3d713aba0956917e4313faec2c96bdde8ed3",
+      "bytes": 106383
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020/epampo-pprdfo-fra.html",
+      "sha256": "e48654b414c14d79fcaa58e7b90c5e70ba5248921a0d341ca5ce420a039209a6",
+      "bytes": 125450
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/epa-ppr-07-2021-eng.html",
+      "sha256": "98ebec462a6ab5917590080fb82da76e549daff24ab6b030a3de3704e74917d0",
+      "bytes": 73121
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/epa-ppr-07-2021-fra.html",
+      "sha256": "2d4f915d6bb932caa6a680ca430836c0f4bbc1e8cdd3d2a1073cfefdd71fc4c1",
+      "bytes": 87431
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/epa-ppr-09-2021-eng.html",
+      "sha256": "167f72838673b8a0c1009a89f9128060bd91496ea0d78f2aba8dee7aee620a30",
+      "bytes": 77618
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/epa-ppr-09-2021-fra.html",
+      "sha256": "a8944008f54cb170506c2b84ba9c3885be24cb369505d99ea9ce4f751dc93b16",
+      "bytes": 91167
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/epa-ppr-11-2021-eng.html",
+      "sha256": "00042ed05b995b48f7933fc3b72fef02343c81dd1270841064fe5a29e4d2585e",
+      "bytes": 88268
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/epa-ppr-11-2021-fra.html",
+      "sha256": "c8edaab5419e4ec1c6cba36872a2ec5dffe00ab94cbfe94220e2c5e57f04232f",
+      "bytes": 107260
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/epa-ppr-12-2021-eng.html",
+      "sha256": "245113ac43c16d5e1b587171cfba7eb31249edd99f455fc15c80f4eddd11f8f6",
+      "bytes": 101309
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/epa-ppr-12-2021-fra.html",
+      "sha256": "9efb67c472f8e5fbf119a6be8731162de4e14a62e3a3e0f4060711511cad1694",
+      "bytes": 123248
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/epa-pprn-11-2021-eng.html",
+      "sha256": "133ee73467c73f23dba727b78d967f8e3605869bbe525dccd362619dc99b60ed",
+      "bytes": 109712
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/epa-pprn-11-2021-fra.html",
+      "sha256": "f64a4cc69bd190d091acfd544d85cb7f7568ad31ceb66d96c5f12f27211faf2b",
+      "bytes": 131651
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/epa-pprp-07-2021-eng.html",
+      "sha256": "a4a9decf12885194285fa69f47d3ae29701ece811dc9402bd4e7f01e1f1e2bc8",
+      "bytes": 67835
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/epa-pprp-07-2021-fra.html",
+      "sha256": "3aec8315ed7abf603b9f219a740c2951d706f2c20ac29d018bd06a4018c10ec5",
+      "bytes": 83603
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/epa-pprt-07-2021-eng.html",
+      "sha256": "5a176aed4d912a02545d2ad7b561c76f9b7c2cab328e021d91f4a571dccf4963",
+      "bytes": 72812
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/epa-pprt-07-2021-fra.html",
+      "sha256": "3ae825d8424651c088762afcb79db6257e524b78a4cc43b9fc84e05d2ad97eb4",
+      "bytes": 87660
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/epa-ppr-05-2022-eng.html",
+      "sha256": "0e72cb7bbdbc5018e17d91c553e0bd0259afbcdd84483d3e333aabff536a01eb",
+      "bytes": 117422
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/epa-ppr-05-2022-fra.html",
+      "sha256": "6d8aad4f720cfcddb496e7562190261f160066ae3ea8429f0a6e36d02c7e764f",
+      "bytes": 138713
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/epa-ppr-09-2022-eng.html",
+      "sha256": "304261cf733fcede8b15c426d3abac50e7c12c17ade2e7d23252401d7b1d75c7",
+      "bytes": 104246
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/epa-ppr-09-2022-fra.html",
+      "sha256": "7e1e3a589bba73782edef12662ba99d6b928e35515a1f85c7ea51581aac370ac",
+      "bytes": 128145
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/epa-ppr-10-2022-eng.html",
+      "sha256": "a16545d4520f1bbb1ba32b45f1e8a26d5262ad1f8ad3fb6e83fc944b9d169d35",
+      "bytes": 87862
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/epa-ppr-10-2022-fra.html",
+      "sha256": "4b764f356d38444f688d9e34aa1e74c1cf529240e481353d36bb4a09624049b9",
+      "bytes": 103073
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/epa-ppr-10-2022-1-eng.html",
+      "sha256": "6f091358f9289697ba141ff7b82edcbcbca9776b7a8eee3e9213750ee2aa3e28",
+      "bytes": 104781
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/epa-ppr-10-2022-1-fra.html",
+      "sha256": "f0e18a03e0d4413095cf65e8e1793d3cb6a4de8d27e183e676a8bdc6caaa333f",
+      "bytes": 126688
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/epa-ppr-05-2023-eng.html",
+      "sha256": "d1e6777a25a2dc29238f422b0bb549f2f6466ec2fe971f96dff6d34c2539ef9d",
+      "bytes": 116042
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/epa-ppr-05-2023-fra.html",
+      "sha256": "fdf81c91021f7b916ba48dfe70962552a766b9c8d3eb5b789db5c27dfd9f7fc7",
+      "bytes": 135406
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/epa-ppr-06-2023-eng.html",
+      "sha256": "b4d17aa2eefee1c6fa4645216f0dd5fe1417d8f56886c93ea7b0a6d7cf4642be",
+      "bytes": 123918
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/epa-ppr-06-2023-fra.html",
+      "sha256": "8f8dce17fd71ddae3af635b68cbf982e0bb6232a908df8df1fc586ecea706bcd",
+      "bytes": 149877
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/epa-ppr-08-2023-eng.html",
+      "sha256": "8c131825eea7e1e206cc79683dfa82d1c59bd03bfe7c2478a7530f2add12199a",
+      "bytes": 156313
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/epa-ppr-08-2023-fra.html",
+      "sha256": "0117ba2e9fa490598724ef00cf7ac6171b55fdd37f41c15b21b25b79d649abdf",
+      "bytes": 191493
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/epa-ppr-01-2024-eng.html",
+      "sha256": "72b02b12681fd4bb790a1dddfed2f9fafa273c5f766568977ba479c11ad0bffd",
+      "bytes": 186823
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/epa-ppr-01-2024-fra.html",
+      "sha256": "595a56c9ff7e32b7cab6208e72b8883e1a31cb468a128a61c5f1b0c02cd2618b",
+      "bytes": 224259
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/epa-ppr-03-2024-01-eng.html",
+      "sha256": "6dd7bb08c78417f614ee7f1bb90e7efc4d7cf64c545d3c8767f50110bec1b2fb",
+      "bytes": 190441
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/epa-ppr-03-2024-01-fra.html",
+      "sha256": "760439883aea53f426b4229e562bcf082d33769f518e70469e8da041ac84b414",
+      "bytes": 226025
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/ep-rc-10-2025-eng.html",
+      "sha256": "9b5440203465cc201a48f2f3710627f6e1f5820dd72464cc56fe75c632da553f",
+      "bytes": 192611
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/ep-rc-10-2025-fra.html",
+      "sha256": "6c146c6a5c7928c9bc8e9d7d8ea176d0423a604f71dc4cb77c3b54b880f12a7b",
+      "bytes": 229719
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/epa-ppr-03-2026-eng.html",
+      "sha256": "63cb32e4efdbb81b01d223023ad17d7ca8621a39f11eef121364b6342cbf933a",
+      "bytes": 158139
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/epa-ppr-03-2026-fra.html",
+      "sha256": "fbd6dbc36bbd5de130a042b74a4ce1fa72d06ec3d777d1078be0c6b3a452f05a",
+      "bytes": 195428
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2018-2019/ep-rc-04-2019-eng.html",
+      "sha256": "47044421e146d843604d560194ce6d0620a08555ea0556d475a66f8e083781f8",
+      "bytes": 78047
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2018-2019/ep-rc-04-2019-fra.html",
+      "sha256": "09ba001d5ee91cf0507567ccb827724c92919c7495b4efe2590ff887f86e4f85",
+      "bytes": 89111
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020/ep-rc-03-2020-eng.html",
+      "sha256": "3b72044504875c2b7497979db564668f9790f8908052cfcf31d1a9744ec5527e",
+      "bytes": 49730
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020/ep-rc-03-2020-fra.html",
+      "sha256": "0450bf719df8285b80aea6a1ef0cb22f54243a96dbaf018f54d463d01228e1d9",
+      "bytes": 55860
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020/ep-rc-04-2020-eng.html",
+      "sha256": "472a2d310e284841a116d45ca277197543f8d030659f0699b6a1aa30cb1a58ac",
+      "bytes": 39532
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020/ep-rc-04-2020-fra.html",
+      "sha256": "15a092f3d31918f6b48af7a9fd5edc4690f883a99b4d7abf600f538a8f4db833",
+      "bytes": 44505
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020/ep-rc-08-2020-eng.html",
+      "sha256": "50e8670d194988b47225b0f41963ab2ce1c62e984c2ef5f7bb62068d3d2691f4",
+      "bytes": 49284
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020/ep-rc-08-2020-fra.html",
+      "sha256": "686601da340e5ee0cbd9432aa8beafc1bd4b7c50428dbfb8f1fffb4120bdcc95",
+      "bytes": 56319
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/ep-rc-03-2021-eng.html",
+      "sha256": "24289011adf4ba8c5474155154fa81629dd1710f6ebf60b2b6fd7848155a13cc",
+      "bytes": 59781
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/ep-rc-03-2021-fra.html",
+      "sha256": "0fdf4f36d00101dd3e1c6ccf11be149de9cc5e702b1bd06c8fe8f7c4307838dd",
+      "bytes": 69043
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/ep-rc-01-2022-eng.html",
+      "sha256": "41bb7ee9fc21d0395fa096db1d1da828917b171e32ffb2909eb98e145266eac0",
+      "bytes": 109052
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/ep-rc-01-2022-fra.html",
+      "sha256": "4530e8a1c8c4c73ea8ecec48403865b66d0f4ccb33497070501d997583441eb1",
+      "bytes": 130556
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/ep-rc-07-2022-eng.html",
+      "sha256": "e19e6ba14835db985418e57f3585202529dd0e71e729ef80891e9110afff7815",
+      "bytes": 63191
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/ep-rc-07-2022-fra.html",
+      "sha256": "2bd3f7f8817033267037a120e5fd19654a44b4084607d84f9c30c96ea0a782e2",
+      "bytes": 72435
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/ep-rc-08-2022-eng.html",
+      "sha256": "4cd34de4dcb52433ad4d8f62b661bdcddf9fea7a7c0e3da9d92143f5a0f095ff",
+      "bytes": 37742
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/ep-rc-08-2022-fra.html",
+      "sha256": "25e27b84d30ec26ca51948eaa981e490c93c21daf6a1f2383c59b6a45b195d36",
+      "bytes": 42097
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/ep-rc-02-2023-eng.html",
+      "sha256": "01864a1d4e35240042260772a2e1004cb952aee91284272a7e9f05f964626046",
+      "bytes": 61043
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/ep-rc-02-2023-fra.html",
+      "sha256": "791daa8ed730d04c033a4382709b4bb1b5dccabd801d4cc977fe19485c9f75ea",
+      "bytes": 69668
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/ep-rc-03-2023-eng.html",
+      "sha256": "53f6f00f54aaf3d1394dab1d2ff8c590e2fd525999ac31c34c939569178988d4",
+      "bytes": 73239
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/ep-rc-03-2023-fra.html",
+      "sha256": "d26834e2d377a4271f4ccd0124297091725e20acf69ace9945a67a7a1b217b6b",
+      "bytes": 85244
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/ep-rc-03-2023-01-eng.html",
+      "sha256": "422304a844f7ae607568d9b7e8ba58fa205ce7a03197d1c47170c984e2df2393",
+      "bytes": 53812
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/ep-rc-03-2023-01-fra.html",
+      "sha256": "5ae72a45adf6ae00c256f2969daac3a7876a4fbbde5a8de6ceb89a5db38e8435",
+      "bytes": 62181
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/ep-rc-12-2023-eng.html",
+      "sha256": "fe9057d8cec74ba5b2b0f8775c4a2042c47d935cfee823d43c238de21618f9f6",
+      "bytes": 40478
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/ep-rc-12-2023-fra.html",
+      "sha256": "9e18329d27a5d678f102102ffdaec6e5ee2b2763f4aa475f513535954f54b8d0",
+      "bytes": 45626
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/ep-rc-03-2024-eng.html",
+      "sha256": "aa6f17d35c0bc47a5f72c6bfbb3439305c6cf825659cff0625b0c7d0d0283170",
+      "bytes": 68551
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/ep-rc-03-2024-fra.html",
+      "sha256": "6572ec9a92625eebbb0f0a14f6faf2be5e15ed85862385189e375e6fa259c143",
+      "bytes": 77556
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/ep-rc-04-2024-eng.html",
+      "sha256": "c8bac15c788c91ccc0f7b33a5255cd95f9875cecb2d2d45c7bc9cc683e809623",
+      "bytes": 44811
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/ep-rc-04-2024-fra.html",
+      "sha256": "52cd6b85f5793516bf83d2d71964d8ef3b346b2dc9231c1951dcb2af7f429df1",
+      "bytes": 50791
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/ep-rc-07-2024-eng.html",
+      "sha256": "bce8f9c34b7483d18cf1fec6f56da93463e004b9edd8cefec356397c26aab0a8",
+      "bytes": 71970
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/ep-rc-07-2024-fra.html",
+      "sha256": "fc6deb6359321bef743c6194b93961f9acbfbf54379cdbce203163e2ae04ad1f",
+      "bytes": 83132
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/ep-rc-08-2024-eng.html",
+      "sha256": "59406ba595a646e8e5e70d5b04617277175ad278522eb279f5eb58a05732c6a9",
+      "bytes": 89174
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/ep-rc-08-2024-fra.html",
+      "sha256": "87b0ca1ac8c48959d59e028f1006d742a2b77c79afc7845786db9be4479b412f",
+      "bytes": 107010
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/ep-rc-12-2024-eng.html",
+      "sha256": "39c4f435363eaecd0f9828cd7e2ef729f5cc3e39c3bf3b0e37d4c52067ae951b",
+      "bytes": 85359
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/ep-rc-12-2024-fra.html",
+      "sha256": "c506ffe1421e8841376477c6d74e583e463116f2219f743c1587c6d845a243bc",
+      "bytes": 98113
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/acsi-acis-12-2025-eng.html",
+      "sha256": "17af84bdf18d2510eff9e6e8e2c0e835a76c5c2bb4c18929ed888aad3281c4c9",
+      "bytes": 47086
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/acsi-acis-12-2025-fra.html",
+      "sha256": "1df665792b1a69f8d2eb166a047062c2ada75bac683d922f6dbfc86ab190d0dd",
+      "bytes": 52890
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/ep-cr-08-2025-eng.html",
+      "sha256": "4ebacf462cacfbb93e5c74aff3f694e4bfd3c1c9ddcbbc8da20ddce10049c3bf",
+      "bytes": 71028
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/ep-cr-08-2025-fra.html",
+      "sha256": "7bcfd97738a59c873d442b466814ad9c4d3089d7c53c42b2739aca5d5bd39414",
+      "bytes": 82099
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/ep-rc-07-2025-eng.html",
+      "sha256": "070d41fd3aefae7cc878bd502b71d74ea428e08e36dc8b59aab9715e9842c35a",
+      "bytes": 48424
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/ep-rc-07-2025-fra.html",
+      "sha256": "302f5c713c832531a3306d511616ecdb01179d414c94e4e3e2aeee6d9bfdd6ec",
+      "bytes": 53336
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/ep-rc-08-2025-eng.html",
+      "sha256": "1f8760d2c18d19685bff2af6dc97e3c801d5a2f8524df08c39e6ac07d36f11b7",
+      "bytes": 46936
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/ep-rc-08-2025-fra.html",
+      "sha256": "7f79cf7c234707d81be99dd2c8beaa6cb224ad4352f5ef07f35d6aba4561dbd8",
+      "bytes": 55192
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/acqtibsgg-acqitosgg-eng.html",
+      "sha256": "8aa97fa23e63fea0dbd71e35f8571a4c58889e490d2e09e4251ec3e9a01468d8",
+      "bytes": 52829
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/acqtibsgg-acqitosgg-fra.html",
+      "sha256": "e073b4c28681639b62979d6481b5fd5c0a3439cecda5fd6012c29fce2a74c16a",
+      "bytes": 60589
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/acsi-acis-01-2026-eng.html",
+      "sha256": "946cbb367d446a8826747edb34a3a28b9ccda8e17a60dfe51ed7bed39b844479",
+      "bytes": 49464
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/acsi-acis-01-2026-fra.html",
+      "sha256": "b78494068c29cc7d87301148d67f2a787c918e9c39484c60e0229f2e683db36d",
+      "bytes": 55784
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/acsi-acis-01-2026-3-eng.html",
+      "sha256": "36498e455e5c2f0b2b526f537ae10a2c13a920150d73bac269595fc69096d906",
+      "bytes": 53679
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/acsi-acis-01-2026-3-fra.html",
+      "sha256": "fe0a1f1a7db754d2d5b95968d66da801bc60b35bcc2d83c80f3db5c06d308cbe",
+      "bytes": 61157
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/acsi-acis-02-2026-eng.html",
+      "sha256": "396deaf74c8bfe02b754d0c0b76049d9e6a84af7f99a892002684e8972766d57",
+      "bytes": 40788
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/acsi-acis-02-2026-fra.html",
+      "sha256": "3d65ff3c8de487b94669344cd6afcc67f6fe19fd495bd904b5cf3f26ccb8eba8",
+      "bytes": 46923
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/asr-acr-03-2026-eng.html",
+      "sha256": "c75078c4c4cb3dec17d092bb1dbeee1f69571d1fb5bf95ab16e70c0093e9549d",
+      "bytes": 69836
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/asr-acr-03-2026-fra.html",
+      "sha256": "119b92d3b41a91fd5a169bb939077152be2d18390cc2b16352bfe064517b9cc7",
+      "bytes": 83772
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/rncan-nrcan-04-2026-eng.html",
+      "sha256": "9e8c7a92c38bbc1ec64aa2822336009a5f3406f7e9ca3bf977642fd51ef0285d",
+      "bytes": 45671
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/rncan-nrcan-04-2026-fra.html",
+      "sha256": "06b5a3037352db8db29be3e300a814e2947178b8696014da219988ab651628bc",
+      "bytes": 53218
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/satp-rpas-eng.html",
+      "sha256": "98775c4ac1aca9eba12ae7c3c4b022f69872958e1bfce0ec2742d4473b630506",
+      "bytes": 62636
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/satp-rpas-fra.html",
+      "sha256": "856e60f1c1121f271a86961e72b6198c65b4b8d21196d191210e94d8276c1cec",
+      "bytes": 72409
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020-2021/follow-up-report-2021-eng.html",
+      "sha256": "7a8862fa9853967bdb2b6c186c69653ded4e78efdf4bce613feb617a713c09fa",
+      "bytes": 78311
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2020-2021/follow-up-report-2021-fra.html",
+      "sha256": "7fb44cf778b2bddf3834a40a24763ab9384b7f140c7f7d3dd62fd2427f8223ea",
+      "bytes": 86754
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/ep-rc-04-2021-eng.html",
+      "sha256": "885abd56949b1a572022496face26febb2093477a80acf2e26617af8058baf0c",
+      "bytes": 38972
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/ep-rc-04-2021-fra.html",
+      "sha256": "b4233fde8adece67d8bd349895d74c2ef2bde1e09071c8f608422b39467ecea1",
+      "bytes": 47352
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/review-03-2021-eng.html",
+      "sha256": "0fb46319253ce53096a5c2f35ba9796468e3da1a1289525a14c51383b3c93285",
+      "bytes": 48280
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2021/review-03-2021-fra.html",
+      "sha256": "303aff996bc4c7af103db1c54750d48ce0773239ccf9b8ea102172730b3609ce",
+      "bytes": 55665
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/review-12-2022-eng.html",
+      "sha256": "a82a51b6d439e2b7354ce12dcff1fdea291844a64c94bdeabac63b464de9f361",
+      "bytes": 44189
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2022/review-12-2022-fra.html",
+      "sha256": "04dffaa327267b98d9eb5a96315d4e02a2a7b173e52190a2e63bf0dfe6b5c4ac",
+      "bytes": 49214
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/epa-ppr-06-2023-01-eng.html",
+      "sha256": "781f6c72ec5e9aa5598c62cc771af2352f4c237aba0a8ff5fd96d8f899e7299a",
+      "bytes": 52278
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/epa-ppr-06-2023-01-fra.html",
+      "sha256": "709a0926ff2253e62f56281738b555dc8e256349d75431a09318a45adcd244ce",
+      "bytes": 60416
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/review-08-2023-eng.html",
+      "sha256": "56b0588550b3b299364617eaa53f6b956d9463f6934ad8b205151b20d103764a",
+      "bytes": 48641
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2023/review-08-2023-fra.html",
+      "sha256": "99e12992b99123071977955786887ca0b79651e57429125646be00a3f0f2780a",
+      "bytes": 57254
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/suivi-followup-01-2024-eng.html",
+      "sha256": "23ccda3528f22517940e800d4b00710aa383b6d5498ecd7e4b36379710cdcfdc",
+      "bytes": 47678
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/suivi-followup-01-2024-fra.html",
+      "sha256": "46df6962987adde4bbefd530ba6d6fe99ddd0131978c1e0be58e092dedef6fc5",
+      "bytes": 54364
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/suivi-followup-12-2024-eng.html",
+      "sha256": "c2f4bb95a1f9dd52c20880cd6b1bd35906ed47aa03e26ef0e3b478af378473d7",
+      "bytes": 63332
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2024/suivi-followup-12-2024-fra.html",
+      "sha256": "efb2ca1a9a4fe98159171a82d5b679223e895940b892ebff3025a189e1fee724",
+      "bytes": 73387
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/suivi-followup-2020-2021-eng.html",
+      "sha256": "7039139acde7acf18130d09f14a30c11c9ec6d189a9160e506b02815da8651ce",
+      "bytes": 61218
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/suivi-followup-2020-2021-fra.html",
+      "sha256": "a473fa8fdd36b88ec9cabac9b37ada3357d6693418afb7c92b8ccd44b945c5c3",
+      "bytes": 70347
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/suivi-followup-asfc-cbsa-eng.html",
+      "sha256": "978752f215488d270bf984b122fdfe66c9347896ae8b7a1685e7945f37397e41",
+      "bytes": 66314
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/suivi-followup-asfc-cbsa-fra.html",
+      "sha256": "7fd62307142061d280619d6875040cd69fd05c3f521089c7ce9d7c288d7d3a3b",
+      "bytes": 79512
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/suivi-followup-cnrc-nrc-eng.html",
+      "sha256": "ff59fb72f87b0ce73640299437743dde0b7937f6c76f3ef5d396c4820d232115",
+      "bytes": 67715
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/suivi-followup-cnrc-nrc-fra.html",
+      "sha256": "69825b1c7f79efd9c7c79d644febf0cbc315860f7f3399158bd1316acd1ec4a2",
+      "bytes": 77575
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/suivi-followup-grc-rcmp-eng.html",
+      "sha256": "3c2a8dbfe39b35f43d55e8dbe8acbde58cf055aea8be1bbb62464bda422e887f",
+      "bytes": 47526
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/suivi-followup-grc-rcmp-fra.html",
+      "sha256": "3ee398ef90b119083b93055ee3dff75cd80b24589dfb518ff3dc0c881ecac9d4",
+      "bytes": 53588
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/suivi-followup-ircc-eng.html",
+      "sha256": "511d87a736b2f71b08d6c6d855b8a7fcfeee0729b1bacf08f8883e2ee7c91996",
+      "bytes": 54032
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/suivi-followup-ircc-fra.html",
+      "sha256": "aae208e8e4671d909df2a2d94281070c70571a2d302a9cace6239bce5c6d1300",
+      "bytes": 58451
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/suivi-followup-parcscanada-parkscanada-eng.html",
+      "sha256": "d6ad5c2cb3adcd02ae394b1b81337a791754ed7e1c1f583b696f1e46773d4f70",
+      "bytes": 57998
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/suivi-followup-parcscanada-parkscanada-fra.html",
+      "sha256": "4d81c0998bf04d632f7f85380b12d33ed1713443198a6539c2e41842370ddf72",
+      "bytes": 66720
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/suivi-followup-scc-csc-eng.html",
+      "sha256": "d59ae1d790916ab6bbf851a2adf94164ab03421628a122131c68539ae6135414",
+      "bytes": 72678
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2025/suivi-followup-scc-csc-fra.html",
+      "sha256": "956df061be1aa36bdf72b26fc185ef50affae17620d810b247412137d69e575a",
+      "bytes": 84488
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/suivi-followup-mdn-dnd-eng.html",
+      "sha256": "854dd28519d6201af88ef4d6a18bb3dbc85ca7456a1b99d8c5848215636bcefc",
+      "bytes": 60378
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/suivi-followup-mdn-dnd-fra.html",
+      "sha256": "d4ea0a3e17713ecc9292d666b616ec51c8ecfebcc25b9c900b2d2276f21a88de",
+      "bytes": 74046
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/suivi-followup-sc-hc-eng.html",
+      "sha256": "35fee97666f975a16a2c81914c7847ce6513553e31d32580b94312a02615edf3",
+      "bytes": 58184
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/suivi-followup-sc-hc-fra.html",
+      "sha256": "7b62161746b7053db439177277525831efbc6ae16e4e0aaf001e89a9f7b92525",
+      "bytes": 66462
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/suivi-followup-sdec-sedc-eng.html",
+      "sha256": "4d4c722ee79bb0f0032399ba053c66326d9120f79223efe31efd6a164f3f4733",
+      "bytes": 73355
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/suivi-followup-sdec-sedc-fra.html",
+      "sha256": "058c23cdf2121ec1bc23c5e1897e263e9ef3bb2d2fb40cbbb872e133c28bffce",
+      "bytes": 85710
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/suivi-followup-spac-pspc-eng.html",
+      "sha256": "705b1bfd28ada99d82ce2c6c03bf326d24ce5ee82eb0fa1f69eff6460bc8ee0b",
+      "bytes": 63085
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/suivi-followup-spac-pspc-fra.html",
+      "sha256": "ad6ea161ee6d1df6070db7cfc21a5e35a4dcee2831811a294879611f65e04f6f",
+      "bytes": 71558
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/suivi-followup-spc-ssc-eng.html",
+      "sha256": "eb9c646f8c941e14e40c6261531c36b97e252389f4ee73b0ad6024251d0dc458",
+      "bytes": 68910
+    },
+    {
+      "url": "https://opo-boa.gc.ca/praapp-prorev/2026/suivi-followup-spc-ssc-fra.html",
+      "sha256": "d4f7ee60d6feb70d66ab3e32d68a3bcbe4e769f19c5e18c72197391f31cece4d",
+      "bytes": 80084
+    }
+  ],
+  "openScope": [
+    "Other independent officers and oversight sources",
+    "Other Ombud publication categories and unlinked follow-up relationships",
+    "Native acquisition and D-08 serving"
+  ],
+  "lastVerifiedHostedPublication": null,
+  "lastGoodControl": "A simulated incomplete French annual PDF failed verification and preserved the last verified archive."
+}

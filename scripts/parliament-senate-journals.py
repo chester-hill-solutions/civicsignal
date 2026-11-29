@@ -4,7 +4,10 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+import gzip
 from html.parser import HTMLParser
+import io
+import json
 from pathlib import Path
 import re
 import sys
@@ -14,7 +17,7 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib.parliament_intake import archive_inventory
+from lib.parliament_intake import archive_inventory, replay_inventory
 
 BASE = "https://sencanada.ca"
 INDEX_PATH = {
@@ -23,6 +26,8 @@ INDEX_PATH = {
 }
 LANGUAGES = ("en", "fr")
 MAX_WORKERS = 4
+MAX_SOURCE_BYTES = 5 * 1024**2
+ISSUE_PATH_SUFFIX = re.compile(r"/(\d{3})jr_((?:19|20)\d{2}-\d{2}-\d{2})-([ef])$", re.I)
 FR_MONTHS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet",
              "août", "septembre", "octobre", "novembre", "décembre")
 
@@ -37,7 +42,7 @@ def index_url(language, session):
     return BASE + INDEX_PATH[language].format(session=session)
 
 
-def fetch_url(url):
+def fetch_url(url, max_bytes=None):
     request = Request(url, headers={"Accept": "text/html", "User-Agent": "CivicSignal parliamentary catalogue/1.0"})
     last_error = None
     for attempt in range(3):
@@ -45,9 +50,9 @@ def fetch_url(url):
             with urlopen(request, timeout=60) as response:
                 if response.status != 200:
                     raise ValueError(f"Senate request returned HTTP {response.status}: {url}")
-                data = response.read()
-            if not data.strip():
-                raise ValueError(f"Senate returned an empty HTML document: {url}")
+                data = response.read(max_bytes + 1) if max_bytes is not None else response.read()
+            if (max_bytes is not None and len(data) > max_bytes) or not data.strip():
+                raise ValueError(f"Senate returned an oversized or empty HTML document: {url}")
             return data
         except (HTTPError, URLError, TimeoutError, OSError) as exc:
             last_error = exc
@@ -64,10 +69,16 @@ class IndexParser(HTMLParser):
         self.session = session
         self.rows = {}
         self.anchor = None
+        self.latest_navigation_depth = 0
 
     def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "div" and (self.latest_navigation_depth
+                             or "sc-in-the-chamber-nav-typed-page-latest-url" in attrs.get("class", "").split()):
+            self.latest_navigation_depth += 1
+        if self.latest_navigation_depth:
+            return
         if tag == "a":
-            attrs = dict(attrs)
             self.anchor = {"href": attrs.get("href", ""), "text": []}
 
     def handle_data(self, data):
@@ -75,13 +86,17 @@ class IndexParser(HTMLParser):
             self.anchor["text"].append(data)
 
     def handle_endtag(self, tag):
+        if self.latest_navigation_depth:
+            if tag == "div":
+                self.latest_navigation_depth -= 1
+            return
         if tag != "a" or self.anchor is None:
             return
         href = self.anchor["href"].replace("\\", "/")
         text = clean("".join(self.anchor["text"]))
         self.anchor = None
         path = urlsplit(urljoin(BASE, href)).path
-        match = re.search(r"/(\d{3})jr_(20\d{2}-\d{2}-\d{2})-([ef])$", path, re.I)
+        match = ISSUE_PATH_SUFFIX.search(path)
         if not match:
             return
         issue, date, suffix = match.groups()
@@ -98,6 +113,10 @@ class IndexParser(HTMLParser):
             raise ValueError(f"{self.language} Senate Journals index links to non-official host or scheme: {parsed_url.geturl()}")
         if not expected_path.fullmatch(parsed_url.path):
             raise ValueError(f"{self.language} Senate Journals index has a wrong-session or malformed issue URL: {parsed_url.geturl()}")
+        # Both English 38-1 routes serve the October 7 issue. The French index
+        # and original also identify October 7 as the date of issue 4.
+        if parsed_url.path == "/en/content/sen/chamber/381/journals/004jr_2004-10-08-e":
+            return
         issue_number = int(issue)
         url = parsed_url.geturl()
         key = str(issue_number)
@@ -202,11 +221,33 @@ class JournalParser(HTMLParser):
 
 def is_boilerplate(text):
     value = text.casefold()
+    if re.fullmatch(r"(?:the honourable senators|les honorables sénateurs),\s*.+[—–−]\s*\d+", value):
+        return False
     return value.startswith((
         "the members convened were", "the honourable senators", "the first list records",
         "an asterisk in the second list", "members present", "les membres présents étaient",
         "les honorables sénateurs", "la première liste indique", "un astérisque dans la deuxième liste",
     ))
+
+
+def _title_from_body(blocks, path, row, expected_date):
+    match = re.match(r"/(en|fr)/content/sen/chamber/([1-9][0-9])([1-9][0-9]*)/journals/", path, re.I)
+    if not match or match[1].lower() != row["language"] or len(blocks) < 3 or not all(b["heading"] for b in blocks[:3]):
+        return None
+    language, parliament, session = match.groups()
+    banner, issue, date = (b["text"] for b in blocks[:3])
+    if language.lower() == "en":
+        banner_pattern = rf"{session}(?:st|nd|rd|th) Session, {parliament}(?:st|nd|rd|th) Parliament"
+        issue_pattern = rf"Issue\s+0*{row['key']}"
+        title = "Journals"
+    else:
+        banner_pattern = rf"{session}(?:re|ère|e) Session, {parliament}(?:e|ère) Législature"
+        issue_pattern = rf"(?:Numéro|No\.?|N°)\s+0*{row['key']}"
+        title = "Journaux"
+    if (re.fullmatch(banner_pattern, banner, re.I) and re.fullmatch(issue_pattern, issue, re.I)
+            and expected_date.casefold() in date.casefold()):
+        return f"{title}, {issue} ({expected_date})"
+    return None
 
 
 def parse_issue(data, row):
@@ -233,15 +274,23 @@ def parse_issue(data, row):
         language_marker = "journaux"
     if language_marker not in title.casefold():
         raise ValueError(f"Senate Journal issue {row['key']} title does not match {row['language']} edition: {title!r}")
-    if not issue_match or str(int(issue_match.group(1))) != row["key"]:
-        raise ValueError(f"Senate Journal document title does not identify issue {row['key']}: {title!r}")
-    if expected_date.casefold() not in title.casefold():
-        raise ValueError(f"Senate Journal issue {row['key']} title date does not match index date {date}: {title!r}")
-    path_match = re.search(r"/(\d{3})jr_(20\d{2}-\d{2}-\d{2})-([ef])$", urlsplit(row["url"]).path, re.I)
+    title_issue_matches = issue_match is not None and str(int(issue_match.group(1))) == row["key"]
+    title_date_matches = expected_date.casefold() in title.casefold()
+    path = urlsplit(row["url"]).path
+    path_match = ISSUE_PATH_SUFFIX.search(path)
     expected_suffix = "e" if row["language"] == "en" else "f"
     if (not path_match or int(path_match.group(1)) != int(row["key"])
             or path_match.group(2) != date or path_match.group(3).lower() != expected_suffix):
         raise ValueError(f"Senate Journal issue URL does not match index identity/date/language: {row['url']}")
+    if not (title_issue_matches and title_date_matches):
+        # Some older pages retain an earlier issue's HTML title. Require the
+        # first three proceedings headings to identify session, issue and date.
+        if body_title := _title_from_body(parser.blocks, path, row, expected_date):
+            title = body_title
+        elif not title_issue_matches:
+            raise ValueError(f"Senate Journal document title does not identify issue {row['key']}: {title!r}")
+        else:
+            raise ValueError(f"Senate Journal issue {row['key']} title date does not match index date {date}: {title!r}")
     passages = []
     for block in parser.blocks:
         text = block["text"]
@@ -333,13 +382,56 @@ def collect(session, fetch=fetch_url):
             "observedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"), "records": records}
 
 
+def compressed_collection(session, read):
+    def unpack(url):
+        with gzip.GzipFile(fileobj=io.BytesIO(read(url))) as stream:
+            data = stream.read(MAX_SOURCE_BYTES + 1)
+        if not 0 < len(data) <= MAX_SOURCE_BYTES:
+            raise ValueError(f"Invalid archived Senate Journal source length: {url}")
+        return data
+
+    packet = collect(session, unpack)
+    packet["sourceCompression"] = "gzip"
+    packet["coverage"] = {"issuesByLanguage": {lang: sum(record["language"] == lang and
+        record["details"]["status"] == "published" for record in packet["records"]) for lang in LANGUAGES}}
+    return packet
+
+
+def verify_compressed_archive(output):
+    manifest = json.loads(output.read_bytes())
+    if manifest.get("sourceCompression") != "gzip":
+        raise ValueError("Select a compressed Senate Journals archive")
+    routes = [source["url"] for source in manifest["sources"]]
+    if len(routes) != len(set(routes)):
+        raise ValueError("Repeated Senate Journal source route")
+
+    def restore(_, read):
+        sources = {url: read(url) for url in routes}
+        packet = compressed_collection(manifest["session"], sources.pop)
+        if sources:
+            raise ValueError("Unreferenced Senate Journal source objects")
+        return packet
+
+    return replay_inventory(output, "senate-journals", restore, lambda _: MAX_SOURCE_BYTES + 64 * 1024)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session", default="45-1", help="parliament-session, for example 45-1")
-    parser.add_argument("--output", required=True, help="output JSON path")
+    args_mode = parser.add_mutually_exclusive_group(required=True)
+    args_mode.add_argument("--output", type=Path, help="output JSON path")
+    args_mode.add_argument("--verify-archive", type=Path, help="replay a compressed archive without publisher requests")
+    parser.add_argument("--gzip-sources", action="store_true", help="compress the publisher bodies with their archive")
     args = parser.parse_args(argv)
     try:
-        payload = archive_inventory(args.output, args.session, collect, fetch_url)
+        if args.verify_archive:
+            print(json.dumps(verify_compressed_archive(args.verify_archive)))
+            return
+        if args.gzip_sources:
+            payload = archive_inventory(args.output, args.session, compressed_collection,
+                                        lambda url: gzip.compress(fetch_url(url, MAX_SOURCE_BYTES), mtime=0))
+        else:
+            payload = archive_inventory(args.output, args.session, collect, fetch_url)
     except Exception as exc:
         parser.error(str(exc))
     counts = {language: sum(row["language"] == language for row in payload["records"]) for language in LANGUAGES}

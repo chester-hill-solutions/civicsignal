@@ -1,0 +1,842 @@
+{
+  "pipelineId": "GOV-10",
+  "recordedAt": "2026-11-29T07:42:35.809831+00:00",
+  "scope": "Private local verification of current IRCC catalogue coverage, two exact federal web archive recoveries and the existing dated Treasury Board PDF scope.",
+  "previousStandingEvidence": "institution-coverage-replay-gaps.json",
+  "ircc": {
+    "freshSourceInventory": {
+      "observedAt": "2026-11-29T07:24:21.891977+00:00",
+      "path": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gov10-recovery/2026-11-29/guidance/inventories/ad54e69ce81287635847abed7b4e8d4825722fcfc65442cd9b71c85a9523ca14.json",
+      "sha256": "ad54e69ce81287635847abed7b4e8d4825722fcfc65442cd9b71c85a9523ca14"
+    },
+    "archive": "data/corpus/gov10-recovery/2026-11-29/ircc-reconciled",
+    "pointer": {
+      "reportSha256": "28d00de8d1bb1e35b981789f4212323b0f1cebafc21778f4590331bca72853d7",
+      "summary": {
+        "availableEditions": 5972,
+        "failedEditions": 0,
+        "linkedReferences": 0,
+        "listedEditions": 5972,
+        "verifiedHistoricalArchiveEditions": 2,
+        "verifiedThisRun": 5972
+      }
+    },
+    "reconciliation": {
+      "fullDirectRefreshPending": true,
+      "newLiveDocumentEditions": 6,
+      "priorArchivedEditionsKept": 5964,
+      "priorDocumentReportSha256": "cdc0aa8b8abc5e2d4191db5578846934576ad95d23b71e9159fb61b98a550741",
+      "publisherInventoryObservedAt": "2026-11-29T07:24:21.891977+00:00"
+    },
+    "verifiedByLanguage": {
+      "en": 2986,
+      "fr": 2986
+    },
+    "replayedEditions": 5972,
+    "newLiveEditions": [
+      {
+        "document": {
+          "bytes": 23932,
+          "finalUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/2026-public-policy-expiry-undeclared-family-members.html",
+          "format": "html",
+          "language": "en",
+          "mediaType": "text/html",
+          "pagesWithText": null,
+          "passages": 12,
+          "passagesSha256": "f94c3795e2a2b98c503ea10b4b1c0dc61df0bec2440f9adbbab35a00b26195c7",
+          "sha256": "e6583afa12e11c988f47cba0f692b04b4e2ba0ff471ea3bc719cc326fe9966d2",
+          "title": "Program delivery update: Expiry of the public policy on paragraph R117(9)(d) or R125(1)(d) exclusion and processing exclusion cases with previously undeclared family members",
+          "verifiedAt": "2026-11-29T07:25:06.571256+00:00"
+        },
+        "language": "en",
+        "listings": [
+          {
+            "cells": [
+              "permanent-residence",
+              "/content/canadasite/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/2026-public-policy-expiry-undeclared-family-members.html",
+              "Expiry of the public policy on paragraph R117(9)(d) or R125(1)(d) exclusion and processing exclusion cases with previously undeclared family members",
+              "2026-11-26",
+              "November 26, 2026"
+            ],
+            "dataSha256": "84a31a88e99d766e7114dc009f8de4bbd724555277eb6ea6ff5725d67ffa10a4",
+            "dataUrl": "https://www.canada.ca/content/dam/ircc/documents/json/pdi/pdu-en.json",
+            "indexLanguage": "en",
+            "indexSha256": "a545d99567c5179644ad75b1b06faf34b85ec12fd8c24e5d0bd1148c64d3a14a",
+            "indexUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals.html",
+            "kinds": [
+              "program-delivery-update"
+            ],
+            "label": "Expiry of the public policy on paragraph R117(9)(d) or R125(1)(d) exclusion and processing exclusion cases with previously undeclared family members"
+          }
+        ],
+        "scope": "ircc-document",
+        "status": "verified",
+        "url": "https://www.canada.ca/content/canadasite/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/2026-public-policy-expiry-undeclared-family-members.html"
+      },
+      {
+        "document": {
+          "bytes": 22422,
+          "finalUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/2026-sudan-haiti-temporary-public-policy.html",
+          "format": "html",
+          "language": "en",
+          "mediaType": "text/html",
+          "pagesWithText": null,
+          "passages": 9,
+          "passagesSha256": "c08d090d8c0c5de3f8d197f5dc0604d429f9688251683bd9177b384b25712579",
+          "sha256": "87ffa6d22cb0709126d51c87683988173dff98b1c86cbe10d0ae8d61be9c21f2",
+          "title": "Program delivery update: Open work permit renewals for foreign nationals facilitated under previous public policies related to the crises in Sudan and Haiti",
+          "verifiedAt": "2026-11-29T07:25:07.640330+00:00"
+        },
+        "language": "en",
+        "listings": [
+          {
+            "cells": [
+              "service-delivery",
+              "/content/canadasite/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/2026-sudan-haiti-temporary-public-policy.html",
+              "Open work permit renewals for foreign nationals facilitated under previous public policies related to the crises in Sudan and Haiti",
+              "2026-11-26",
+              "November 26, 2026"
+            ],
+            "dataSha256": "84a31a88e99d766e7114dc009f8de4bbd724555277eb6ea6ff5725d67ffa10a4",
+            "dataUrl": "https://www.canada.ca/content/dam/ircc/documents/json/pdi/pdu-en.json",
+            "indexLanguage": "en",
+            "indexSha256": "a545d99567c5179644ad75b1b06faf34b85ec12fd8c24e5d0bd1148c64d3a14a",
+            "indexUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals.html",
+            "kinds": [
+              "program-delivery-update"
+            ],
+            "label": "Open work permit renewals for foreign nationals facilitated under previous public policies related to the crises in Sudan and Haiti"
+          }
+        ],
+        "scope": "ircc-document",
+        "status": "verified",
+        "url": "https://www.canada.ca/content/canadasite/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/2026-sudan-haiti-temporary-public-policy.html"
+      },
+      {
+        "document": {
+          "bytes": 25391,
+          "finalUrl": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/2026-expiration-politique-interet-public-membres-famille-non-declares.html",
+          "format": "html",
+          "language": "fr",
+          "mediaType": "text/html",
+          "pagesWithText": null,
+          "passages": 12,
+          "passagesSha256": "bf9474168d4de18dcccc5da7fd6f8c530cbdce095f3c7b94620b18e8ea9d1f98",
+          "sha256": "6c97dadcd6fdddeb19a17969b0a119f476fa2c7f2547ecc9bbfaa975ea085a70",
+          "title": "Mise à jour concernant l’exécution des programmes : Expiration de la politique d’intérêt public sur l’exclusion en vertu de l'alinéa R117(9)d) ou R125(1)d) et le traitement des cas d’exclusion impliquant des membres de la famille non déclarés auparavant",
+          "verifiedAt": "2026-11-29T07:25:05.652563+00:00"
+        },
+        "language": "fr",
+        "listings": [
+          {
+            "cells": [
+              "permanent-residence",
+              "/content/canadasite/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/2026-expiration-politique-interet-public-membres-famille-non-declares.html",
+              "Expiration de la politique d’intérêt public sur l’exclusion en vertu de l'alinéa R117(9)d) ou R125(1)d) et le traitement des cas d’exclusion impliquant des membres de la famille non déclarés auparavant",
+              "2026-11-26",
+              "26 novembre 2026"
+            ],
+            "dataSha256": "212703fba768a092ecd1609307cc427bdf6ba1156f26f07a2e61ab3cacdd3bd5",
+            "dataUrl": "https://www.canada.ca/content/dam/ircc/documents/json/pdi/pdu-fr.json",
+            "indexLanguage": "fr",
+            "indexSha256": "2e47e7776116c9339adbc424976acd8966d1d8c2b94c0d15abebb1d9337473db",
+            "indexUrl": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels.html",
+            "kinds": [
+              "program-delivery-update"
+            ],
+            "label": "Expiration de la politique d’intérêt public sur l’exclusion en vertu de l'alinéa R117(9)d) ou R125(1)d) et le traitement des cas d’exclusion impliquant des membres de la famille non déclarés auparavant"
+          }
+        ],
+        "scope": "ircc-document",
+        "status": "verified",
+        "url": "https://www.canada.ca/content/canadasite/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/2026-expiration-politique-interet-public-membres-famille-non-declares.html"
+      },
+      {
+        "document": {
+          "bytes": 23585,
+          "finalUrl": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/2026-politique-interet-public-temporaire-soudan-haiti.html",
+          "format": "html",
+          "language": "fr",
+          "mediaType": "text/html",
+          "pagesWithText": null,
+          "passages": 9,
+          "passagesSha256": "8380ea80fc07935ff33ca629031cd5e1e577b4a0df6074cf905831be6fe0a789",
+          "sha256": "d6624dbafa401f6fa48aeebf56b4a9fb91680ee8157c93a41caad9414d512065",
+          "title": "Mise à jour concernant l’exécution des programmes : Renouvellement de permis de travail ouverts pour les étrangers qui ont bénéficié d’une aide en vertu de politiques d’intérêt public antérieures à l’égard des crises au Soudan et en Haïti",
+          "verifiedAt": "2026-11-29T07:25:09.980965+00:00"
+        },
+        "language": "fr",
+        "listings": [
+          {
+            "cells": [
+              "service-delivery",
+              "/content/canadasite/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/2026-politique-interet-public-temporaire-soudan-haiti.html",
+              "Renouvellement de permis de travail ouverts pour les étrangers qui ont bénéficié d’une aide en vertu de politiques d’intérêt public antérieures à l’égard des crises au Soudan et en Haïti",
+              "2026-11-26",
+              "26 novembre 2026"
+            ],
+            "dataSha256": "212703fba768a092ecd1609307cc427bdf6ba1156f26f07a2e61ab3cacdd3bd5",
+            "dataUrl": "https://www.canada.ca/content/dam/ircc/documents/json/pdi/pdu-fr.json",
+            "indexLanguage": "fr",
+            "indexSha256": "2e47e7776116c9339adbc424976acd8966d1d8c2b94c0d15abebb1d9337473db",
+            "indexUrl": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels.html",
+            "kinds": [
+              "program-delivery-update"
+            ],
+            "label": "Renouvellement de permis de travail ouverts pour les étrangers qui ont bénéficié d’une aide en vertu de politiques d’intérêt public antérieures à l’égard des crises au Soudan et en Haïti"
+          }
+        ],
+        "scope": "ircc-document",
+        "status": "verified",
+        "url": "https://www.canada.ca/content/canadasite/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/2026-politique-interet-public-temporaire-soudan-haiti.html"
+      },
+      {
+        "document": {
+          "bytes": 44773,
+          "finalUrl": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/prestation-services/2026-mesures-speciales-au-canada-haiti.html",
+          "format": "html",
+          "language": "fr",
+          "mediaType": "text/html",
+          "pagesWithText": null,
+          "passages": 95,
+          "passagesSha256": "d607afed38284235c870861afca43dc9357891b560da9aa1e24548d7c6e95c38",
+          "sha256": "f865369f732135a4ab338404e7b8e87f69a61f63f29b78db3969e02c3667dcc5",
+          "title": "Renouvellement de permis de travail ouverts pour les ressortissants étrangers ayant bénéficié de mesures de facilitation en vertu de politiques d'intérêt publiques antérieures liées à la crise en Haïti",
+          "verifiedAt": "2026-11-29T07:25:10.924901+00:00"
+        },
+        "language": "fr",
+        "listings": [
+          {
+            "cells": [
+              "Renouvellement de permis de travail ouverts pour les ressortissants étrangers ayant bénéficié de mesures de facilitation en vertu de politiques d'intérêt publiques antérieures liées à la crise en Haïti",
+              "/content/canadasite/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/prestation-services/2026-mesures-speciales-au-canada-haiti.html",
+              "Prestation de services",
+              "prestation-services",
+              "2026-11-26"
+            ],
+            "dataSha256": "b95694671eb4a2181e49572f7009b809734bb0bb242753e27a715ad7dfa6fb57",
+            "dataUrl": "https://www.canada.ca/content/dam/ircc/documents/json/pdi/pdi-fr.json",
+            "indexLanguage": "fr",
+            "indexSha256": "2e47e7776116c9339adbc424976acd8966d1d8c2b94c0d15abebb1d9337473db",
+            "indexUrl": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels.html",
+            "kinds": [
+              "program-delivery-instruction"
+            ],
+            "label": "Renouvellement de permis de travail ouverts pour les ressortissants étrangers ayant bénéficié de mesures de facilitation en vertu de politiques d'intérêt publiques antérieures liées à la crise en Haïti"
+          }
+        ],
+        "scope": "ircc-document",
+        "status": "verified",
+        "url": "https://www.canada.ca/content/canadasite/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/prestation-services/2026-mesures-speciales-au-canada-haiti.html"
+      },
+      {
+        "document": {
+          "bytes": 45696,
+          "finalUrl": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/prestation-services/2026-mesures-speciales-au-canada-soudan.html",
+          "format": "html",
+          "language": "fr",
+          "mediaType": "text/html",
+          "pagesWithText": null,
+          "passages": 95,
+          "passagesSha256": "ad4c175da61da9fb02a3e6f5bd84826af8804162938181b2ba950f3a5295187b",
+          "sha256": "5f15a9b0dea8bfec1f323678cf8190fab816f11e0d66b97fd6c5affcd087f66c",
+          "title": "Renouvellement de permis de travail ouverts pour les ressortissants étrangers ayant bénéficié de mesures de facilitation en vertu de politiques d'intérêt publiques antérieures liées à la crise au Soudan",
+          "verifiedAt": "2026-11-29T07:25:11.089353+00:00"
+        },
+        "language": "fr",
+        "listings": [
+          {
+            "cells": [
+              "Renouvellement de permis de travail ouverts pour les ressortissants étrangers ayant bénéficié de mesures de facilitation en vertu de politiques d'intérêt publiques antérieures liées à la crise au Soudan",
+              "/content/canadasite/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/prestation-services/2026-mesures-speciales-au-canada-soudan.html",
+              "Prestation de services",
+              "prestation-services",
+              "2026-11-26"
+            ],
+            "dataSha256": "b95694671eb4a2181e49572f7009b809734bb0bb242753e27a715ad7dfa6fb57",
+            "dataUrl": "https://www.canada.ca/content/dam/ircc/documents/json/pdi/pdi-fr.json",
+            "indexLanguage": "fr",
+            "indexSha256": "2e47e7776116c9339adbc424976acd8966d1d8c2b94c0d15abebb1d9337473db",
+            "indexUrl": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels.html",
+            "kinds": [
+              "program-delivery-instruction"
+            ],
+            "label": "Renouvellement de permis de travail ouverts pour les ressortissants étrangers ayant bénéficié de mesures de facilitation en vertu de politiques d'intérêt publiques antérieures liées à la crise au Soudan"
+          }
+        ],
+        "scope": "ircc-document",
+        "status": "verified",
+        "url": "https://www.canada.ca/content/canadasite/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/prestation-services/2026-mesures-speciales-au-canada-soudan.html"
+      }
+    ],
+    "historicalCapturesTested": {
+      "en/verified": 3,
+      "fr/verified": 2
+    },
+    "verifiedHistoricalEditions": [
+      {
+        "language": "en",
+        "liveError": "HTTP 404",
+        "recovery": {
+          "archiveTimestamp": "20250422033605",
+          "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20250422033605/https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/application-authorization-permanent-resident-a25-r307-r66.html",
+          "captureSha256": "f4565cb378eba3c94462fa9ad184aacd9576db180b08fb7cc821ebc383fd0257",
+          "method": "government-web-archive",
+          "originalError": "HTTP 404",
+          "originalIndexUrl": "https://www.canada.ca/content/canadasite/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/application-authorization-permanent-resident-a25-r307-r66.html",
+          "originalUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/application-authorization-permanent-resident-a25-r307-r66.html",
+          "publicationDate": "2025-04-11",
+          "publisherTitle": "Program delivery update: Application for authorization to become a permanent resident under sections A25, R307 and R66",
+          "sourceDataUrl": "https://www.canada.ca/content/dam/ircc/documents/json/pdi/pdu-en.json"
+        },
+        "document": {
+          "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20250422033605/https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/application-authorization-permanent-resident-a25-r307-r66.html",
+          "bytes": 46014,
+          "finalUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/application-authorization-permanent-resident-a25-r307-r66.html",
+          "format": "html",
+          "language": "en",
+          "mediaType": "text/html",
+          "pagesWithText": null,
+          "passages": 7,
+          "passagesSha256": "d7c2b811625adcb7f71c6c5719ca3a6031bf94fc7547912f554f36dfbf7863f1",
+          "publishedDate": "2025-04-11",
+          "sha256": "f4565cb378eba3c94462fa9ad184aacd9576db180b08fb7cc821ebc383fd0257",
+          "title": "Program delivery update: Application for authorization to become a permanent resident under sections A25, R307 and R66",
+          "verifiedAt": "2026-11-29T07:32:39.783563+00:00"
+        }
+      },
+      {
+        "language": "fr",
+        "liveError": "HTTP 404",
+        "recovery": {
+          "archiveTimestamp": "20250422033604",
+          "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20250422033604/https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/demande-autorisation-resident-permanent-l25-r307-r66.html",
+          "captureSha256": "f7c24fff06098649ef5d773b27814b00e68881fe94b05084a2b41f31ba797f9c",
+          "method": "government-web-archive",
+          "originalError": "HTTP 404",
+          "originalIndexUrl": "https://www.canada.ca/content/canadasite/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/demande-autorisation-resident-permanent-l25-r307-r66.html",
+          "originalUrl": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/demande-autorisation-resident-permanent-l25-r307-r66.html",
+          "publicationDate": "2025-04-11",
+          "publisherTitle": "Mise à jour concernant l’exécution des programmes : Demande d’autorisation de devenir résident permanent en vertu des articles L25, R307 et R66",
+          "sourceDataUrl": "https://www.canada.ca/content/dam/ircc/documents/json/pdi/pdu-fr.json"
+        },
+        "document": {
+          "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20250422033604/https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/demande-autorisation-resident-permanent-l25-r307-r66.html",
+          "bytes": 46650,
+          "finalUrl": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/demande-autorisation-resident-permanent-l25-r307-r66.html",
+          "format": "html",
+          "language": "fr",
+          "mediaType": "text/html",
+          "pagesWithText": null,
+          "passages": 7,
+          "passagesSha256": "f9afed7097780598f94465f906ad51893b7ffbb83c2f7635466ba583865f2edb",
+          "publishedDate": "2025-04-11",
+          "sha256": "f7c24fff06098649ef5d773b27814b00e68881fe94b05084a2b41f31ba797f9c",
+          "title": "Mise à jour concernant l’exécution des programmes : Demande d’autorisation de devenir résident permanent en vertu des articles L25, R307 et R66",
+          "verifiedAt": "2026-11-29T07:32:39.796222+00:00"
+        }
+      }
+    ],
+    "historicalCitationCheck": "Exact IRCC indexed title lookup in both languages returned the official archival URL with the original section anchor.",
+    "directFullRefresh": {
+      "state": "running corrected local refresh",
+      "root": "data/corpus/gov10-recovery/2026-11-29/ircc-full",
+      "resultPath": "/private/tmp/civicsignal-gov10-ircc-full.json",
+      "processIdAtReadback": 80388
+    },
+    "sourceControlsReceipt": "data/corpus/gov10-recovery/2026-11-29/ircc-controls/receipt.json",
+    "archiveCalendarReceipt": "data/corpus/gov10-recovery/2026-11-29/ircc-archive-controls/receipt.json",
+    "fullDirectRefresh": {
+      "recordedAt": "2026-11-29T08:11:37.139409+00:00",
+      "firstAttempt": {
+        "status": "failed",
+        "exitCode": 1,
+        "terminalError": "IRCC manuals: The known 2025 English PDU typo is not preserved as the expected 404",
+        "workspace": "data/corpus/gov10-recovery/2026-11-29/ircc-full",
+        "publishedCandidate": false,
+        "actualPriorIndexResponse": "The terminal diagnostic did not retain it.",
+        "retainedGoodReportSha256": "28d00de8d1bb1e35b981789f4212323b0f1cebafc21778f4590331bca72853d7"
+      },
+      "targetedPublisherControl": {
+        "observedAt": "2026-11-29T08:08:52.114197+00:00",
+        "checks": {
+          "wildfire-index": {
+            "url": "https://www.canada.ca/content/canadasite/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/2025-special-meaures-wildfires.html",
+            "fetchStatus": "failed",
+            "error": "HTTP 404"
+          },
+          "wildfire-corrected": {
+            "url": "https://www.canada.ca/content/canadasite/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/2025-special-measures-wildfires.html",
+            "fetchStatus": "response",
+            "media": "text/html",
+            "finalUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/2025-special-measures-wildfires.html",
+            "bytes": 21813,
+            "sha256": "a2ebd606051dc52d7d47e07b548f0b12db7b4cceeaeae81b03551697c7971405"
+          },
+          "april-original-en": {
+            "url": "https://www.canada.ca/content/canadasite/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/updates/application-authorization-permanent-resident-a25-r307-r66.html",
+            "fetchStatus": "failed",
+            "error": "HTTP 404"
+          },
+          "april-original-fr": {
+            "url": "https://www.canada.ca/content/canadasite/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/demande-autorisation-resident-permanent-l25-r307-r66.html",
+            "fetchStatus": "failed",
+            "error": "HTTP 404"
+          }
+        }
+      },
+      "collectorFix": "Resolve the exact known correction after a recorded failed index request, preserve its actual error, and verify the corrected publisher language, title, date and French alternate. Accept a directly verified index edition.",
+      "retry": {
+        "statusAtReadback": "terminal degraded and independently replayed",
+        "sessionId": 73117,
+        "processId": 91049,
+        "archive": "data/corpus/gov10-recovery/2026-11-29/ircc-full-retry",
+        "initialReportSha256": "28d00de8d1bb1e35b981789f4212323b0f1cebafc21778f4590331bca72853d7",
+        "stdout": "/private/tmp/civicsignal-gov10-ircc-full-retry.json",
+        "stderr": "/private/tmp/civicsignal-gov10-ircc-full-retry.error",
+        "acquireCommand": "python3 -B scripts/ircc-guidance-documents.py --root data/corpus/gov10-recovery/2026-11-29/ircc-full-retry refresh --guidance data/corpus/gov10-recovery/2026-11-29/guidance --workers 4",
+        "replayCommand": "python3 -B scripts/ircc-guidance-documents.py --root <restored-ircc> replay --guidance <restored-guidance> --report 48347b4eb4348c3d058471b4258fd8bd3f25d1e0337b8843bf9cdfb1f9800f2a",
+        "terminalExitCode": 2,
+        "completedAt": "2026-11-29T09:29:54.126613+00:00",
+        "completedReportSha256": "48347b4eb4348c3d058471b4258fd8bd3f25d1e0337b8843bf9cdfb1f9800f2a",
+        "verifiedInventorySha256": "ad54e69ce81287635847abed7b4e8d4825722fcfc65442cd9b71c85a9523ca14",
+        "byLanguage": {
+          "en": {
+            "verified": 2986
+          },
+          "fr": {
+            "verified": 1495,
+            "failed": 1491
+          }
+        },
+        "allFailedRowsRetainedExactPriorDocument": true,
+        "hostFailureCounts": {
+          "curl output write failure": 2,
+          "host storage exhausted": 1489
+        },
+        "verifiedHistoricalArchiveEditionsThisReport": 1,
+        "priorHistoricalProofRetainedSeparatelyFor": "https://www.canada.ca/content/canadasite/fr/immigration-refugies-citoyennete/organisation/publications-guides/bulletins-guides-operationnels/mises-a-jour/demande-autorisation-resident-permanent-l25-r307-r66.html",
+        "independentRestore": {
+          "candidateSummary": {
+            "availableEditions": 5972,
+            "failedEditions": 1491,
+            "linkedReferences": 0,
+            "listedEditions": 5972,
+            "verifiedHistoricalArchiveEditions": 1,
+            "verifiedThisRun": 4481
+          },
+          "retainedCompleteReportSha256": "28d00de8d1bb1e35b981789f4212323b0f1cebafc21778f4590331bca72853d7",
+          "retainedCompleteSummary": {
+            "availableEditions": 5972,
+            "failedEditions": 0,
+            "linkedReferences": 0,
+            "listedEditions": 5972,
+            "verifiedHistoricalArchiveEditions": 2,
+            "verifiedThisRun": 5972
+          },
+          "networkRequests": 0,
+          "copiedGuidanceInventoryAndSources": true
+        }
+      },
+      "failedOnlyRetry": {
+        "statusAtReadback": "terminal complete and independently replayed",
+        "observedAt": "2026-11-29T10:01:35.329394+00:00",
+        "sessionId": 80560,
+        "processId": 14527,
+        "parentReportSha256": "48347b4eb4348c3d058471b4258fd8bd3f25d1e0337b8843bf9cdfb1f9800f2a",
+        "targetedFrenchEditions": 1491,
+        "reusedPriorOutcomeEditions": 4481,
+        "archive": "data/corpus/gov10-recovery/2026-11-29/ircc-full-retry",
+        "stdout": "/private/tmp/civicsignal-gov10-ircc-failed-only.json",
+        "stderr": "/private/tmp/civicsignal-gov10-ircc-failed-only.error",
+        "command": "python3 -B scripts/ircc-guidance-documents.py --root data/corpus/gov10-recovery/2026-11-29/ircc-full-retry refresh --guidance data/corpus/gov10-recovery/2026-11-29/guidance --workers 4 --retry-failed",
+        "terminalExitCode": 0,
+        "completedAt": "2026-11-29T09:57:56.347669+00:00",
+        "reportSha256": "164a6f537c51f4b6d3222b44e481c7e319c32fec2aaa86c5843731e361d557d6",
+        "retryScope": {
+          "attemptedEditions": 1491,
+          "newlyVerifiedEditions": 1491,
+          "previousReportSha256": "48347b4eb4348c3d058471b4258fd8bd3f25d1e0337b8843bf9cdfb1f9800f2a",
+          "reusedPriorOutcomeEditions": 4481
+        },
+        "byLanguage": {
+          "en": {
+            "verified": 2986
+          },
+          "fr": {
+            "verified": 2986
+          }
+        },
+        "pinnedInventorySha256": "ad54e69ce81287635847abed7b4e8d4825722fcfc65442cd9b71c85a9523ca14",
+        "priorVerifiedRowsByteEquivalent": true,
+        "independentRestore": {
+          "summary": {
+            "availableEditions": 5972,
+            "failedEditions": 0,
+            "linkedReferences": 0,
+            "listedEditions": 5972,
+            "verifiedHistoricalArchiveEditions": 2,
+            "verifiedThisRun": 5972
+          },
+          "networkRequests": 0,
+          "replayCommand": "python3 -B scripts/ircc-guidance-documents.py --root <restored-ircc> replay --guidance <restored-guidance> --report 164a6f537c51f4b6d3222b44e481c7e319c32fec2aaa86c5843731e361d557d6"
+        }
+      }
+    }
+  },
+  "policies": {
+    "archive": "data/corpus/gov10-recovery/2026-11-29/policy-final",
+    "pointer": {
+      "reportSha256": "4148b9a0aed760709843f44f9f49ab95a16572661a4099d6d00c771aac37b775",
+      "summary": {
+        "catalogueEditionLinks": 537,
+        "catalogueIds": 534,
+        "editionIdentityChecks": {
+          "catalogue-title-first-three-pages": 527,
+          "printed-catalogue-heading": 1,
+          "printed-catalogue-title": 2,
+          "printed-former-catalogue-title": 1,
+          "printed-register-title": 6
+        },
+        "latestFetch": {
+          "failed": 1,
+          "retrieved": 536
+        },
+        "linkedPolicyLanguageIds": 444,
+        "registeredLanguageIds": 1378,
+        "titleChecks": {
+          "matched": 527,
+          "review": 10
+        },
+        "uniquePdfTargets": 537
+      }
+    },
+    "verifiedByLanguage": {
+      "fr": 268,
+      "en": 269
+    },
+    "replayedTargets": 537,
+    "freshTargets": 536,
+    "retainedTargets": 1,
+    "retryOutcomes": {
+      "https://publications.gc.ca/collections/collection_2018/sct-tbs/BT22-146-2014-eng.pdf": {
+        "newFailure": null,
+        "originalFailure": {
+          "error": "Publisher returned a non-PDF response",
+          "finalUrl": "https://publications.gc.ca/collections/collection_2018/sct-tbs/BT22-146-2014-eng.pdf",
+          "httpStatus": 200,
+          "mediaType": "text/html",
+          "publicationNotice": false,
+          "responseBytes": 2743,
+          "responseSha256": "58daa74cd2231d599b8d6d492d9577eba85279c9c2bcc6f64826166775475ef8",
+          "status": "failed"
+        },
+        "retained": false,
+        "status": "retrieved"
+      },
+      "https://publications.gc.ca/collections/collection_2018/sct-tbs/BT22-148-2009-fra.pdf": {
+        "newFailure": "Publisher returned a non-PDF response",
+        "originalFailure": {
+          "error": "Publisher returned a non-PDF response",
+          "finalUrl": "https://publications.gc.ca/collections/collection_2018/sct-tbs/BT22-148-2009-fra.pdf",
+          "httpStatus": 200,
+          "mediaType": "text/html",
+          "publicationNotice": false,
+          "responseBytes": 2772,
+          "responseSha256": "59a7914146ad0e11801819a80c3022569c85145a5b1a9f4ae4ae6ce3a2ff2e2e",
+          "status": "failed"
+        },
+        "retained": true,
+        "status": "failed"
+      }
+    },
+    "catalogueBuild": {
+      "identity": "955bdca1f447c49ea4af7098e800b671b396abdb05379acb15b8221fe1866d0c",
+      "reused": false,
+      "rows": 330084,
+      "sources": {
+        "monographs": 133228,
+        "periodicals": 22803,
+        "series": 165438,
+        "weekly-checklists": 8615
+      }
+    },
+    "formerTitleIdentity": {
+      "catalogueLabel": "Antérieurement publié sous le titre:",
+      "method": "printed-former-catalogue-title",
+      "page": 1,
+      "printedTitle": "Directive sur la formation indispensable",
+      "sourceTitle": "Directive sur la formation indispensable",
+      "verified": true
+    },
+    "formerlyBlockedControls": {
+      "archive": "data/corpus/gov10-recovery/2026-11-29/policy",
+      "catalogueEvidence": {
+        "archive": "catalogue/35/35388ee2092edbf3badced78874e892d37a527b64f301fa5b0b4569d30447d2a.gz",
+        "bytes": 91359,
+        "finalUrl": "https://publications.gc.ca/site/fra/9.885947/publication.html",
+        "sha256": "35388ee2092edbf3badced78874e892d37a527b64f301fa5b0b4569d30447d2a",
+        "url": "https://publications.gc.ca/site/fra/9.885947/publication.html"
+      },
+      "counts": {
+        "retrieved": 7
+      },
+      "independentReplayNetworkRequests": 0,
+      "observedAt": "2026-11-29T07:21:18.042564+00:00",
+      "pipelineId": "GOV-10",
+      "source": "seven exact Publications Canada PDF targets",
+      "targets": [
+        {
+          "bodyMatchesPrevious": true,
+          "current": {
+            "document": {
+              "bodyBytes": 131517,
+              "bodySha256": "044a2ead692532aaa5555861a9066b5ba440e94f6f4486187a3f592eb6864a6d",
+              "finalUrl": "https://publications.gc.ca/collections/collection_2017/sct-tbs/BT22-172-2016-fra.pdf",
+              "object": "objects/04/044a2ead692532aaa5555861a9066b5ba440e94f6f4486187a3f592eb6864a6d.gz",
+              "observedAt": "2026-11-29T07:21:16.473219+00:00",
+              "pagesWithText": 9,
+              "passageBytes": 37873,
+              "passages": "passages/08/0863171b66006a48a9f608443cce440427233f8ad273b64d2b6b72712426d724.gz",
+              "passagesSha256": "0863171b66006a48a9f608443cce440427233f8ad273b64d2b6b72712426d724",
+              "sourceUrl": "https://publications.gc.ca/collections/collection_2017/sct-tbs/BT22-172-2016-fra.pdf"
+            },
+            "status": "retrieved"
+          },
+          "identityByCatalogue": [
+            {
+              "catalogueId": "9.844373",
+              "editionIdentity": {
+                "method": "catalogue-title-first-three-pages",
+                "verified": true
+              },
+              "language": "fr"
+            }
+          ],
+          "openingPassagesCount": 12,
+          "previousBodySha256": "044a2ead692532aaa5555861a9066b5ba440e94f6f4486187a3f592eb6864a6d",
+          "url": "https://publications.gc.ca/collections/collection_2017/sct-tbs/BT22-172-2016-fra.pdf"
+        },
+        {
+          "bodyMatchesPrevious": true,
+          "current": {
+            "document": {
+              "bodyBytes": 149209,
+              "bodySha256": "bc60ba4a0807043de191e1e00f77ea568f97c777b49bf72c79a137e9da6e3df7",
+              "finalUrl": "https://publications.gc.ca/collections/collection_2017/sct-tbs/BT66-33-2017-eng.pdf",
+              "object": "objects/bc/bc60ba4a0807043de191e1e00f77ea568f97c777b49bf72c79a137e9da6e3df7.gz",
+              "observedAt": "2026-11-29T07:21:16.469333+00:00",
+              "pagesWithText": 8,
+              "passageBytes": 29741,
+              "passages": "passages/17/1701c7d91eacccfe994efeec86ab5d0c6477ed55716b3430007b07e34cd70ef7.gz",
+              "passagesSha256": "1701c7d91eacccfe994efeec86ab5d0c6477ed55716b3430007b07e34cd70ef7",
+              "sourceUrl": "https://publications.gc.ca/collections/collection_2017/sct-tbs/BT66-33-2017-eng.pdf"
+            },
+            "status": "retrieved"
+          },
+          "identityByCatalogue": [
+            {
+              "catalogueId": "9.843642",
+              "editionIdentity": {
+                "method": "catalogue-title-first-three-pages",
+                "verified": true
+              },
+              "language": "en"
+            }
+          ],
+          "openingPassagesCount": 14,
+          "previousBodySha256": "bc60ba4a0807043de191e1e00f77ea568f97c777b49bf72c79a137e9da6e3df7",
+          "url": "https://publications.gc.ca/collections/collection_2017/sct-tbs/BT66-33-2017-eng.pdf"
+        },
+        {
+          "bodyMatchesPrevious": true,
+          "current": {
+            "document": {
+              "bodyBytes": 170431,
+              "bodySha256": "0c074b39b94f333428293ddf7a695e1dd1586b9346dcc64090a163c944350ddd",
+              "finalUrl": "https://publications.gc.ca/collections/collection_2018/sct-tbs/B73-9-2013-eng.pdf",
+              "object": "objects/0c/0c074b39b94f333428293ddf7a695e1dd1586b9346dcc64090a163c944350ddd.gz",
+              "observedAt": "2026-11-29T07:21:16.476119+00:00",
+              "pagesWithText": 9,
+              "passageBytes": 40241,
+              "passages": "passages/9a/9a6d5510802b7e57e95f43e7cdbd656e029c9699378294db57a4dfc788d4c1f8.gz",
+              "passagesSha256": "9a6d5510802b7e57e95f43e7cdbd656e029c9699378294db57a4dfc788d4c1f8",
+              "sourceUrl": "https://publications.gc.ca/collections/collection_2018/sct-tbs/B73-9-2013-eng.pdf"
+            },
+            "status": "retrieved"
+          },
+          "identityByCatalogue": [
+            {
+              "catalogueId": "9.844358",
+              "editionIdentity": {
+                "method": "catalogue-title-first-three-pages",
+                "verified": true
+              },
+              "language": "en"
+            }
+          ],
+          "openingPassagesCount": 15,
+          "previousBodySha256": "0c074b39b94f333428293ddf7a695e1dd1586b9346dcc64090a163c944350ddd",
+          "url": "https://publications.gc.ca/collections/collection_2018/sct-tbs/B73-9-2013-eng.pdf"
+        },
+        {
+          "bodyMatchesPrevious": true,
+          "current": {
+            "document": {
+              "bodyBytes": 157664,
+              "bodySha256": "108387e4f2c6110d216fefbb9f4d54cc42693d81b5c439246a64092ec3eb59c6",
+              "finalUrl": "https://publications.gc.ca/collections/collection_2018/sct-tbs/BT22-153-2015-fra.pdf",
+              "object": "objects/10/108387e4f2c6110d216fefbb9f4d54cc42693d81b5c439246a64092ec3eb59c6.gz",
+              "observedAt": "2026-11-29T07:21:16.969900+00:00",
+              "pagesWithText": 6,
+              "passageBytes": 21828,
+              "passages": "passages/8e/8ed1392d6d12913ccb57543cff954cf9990a949d74a8a2bef13c3c8196da1ecc.gz",
+              "passagesSha256": "8ed1392d6d12913ccb57543cff954cf9990a949d74a8a2bef13c3c8196da1ecc",
+              "sourceUrl": "https://publications.gc.ca/collections/collection_2018/sct-tbs/BT22-153-2015-fra.pdf"
+            },
+            "status": "retrieved"
+          },
+          "identityByCatalogue": [
+            {
+              "catalogueId": "9.843281",
+              "editionIdentity": {
+                "method": "catalogue-title-first-three-pages",
+                "verified": true
+              },
+              "language": "fr"
+            }
+          ],
+          "openingPassagesCount": 16,
+          "previousBodySha256": "108387e4f2c6110d216fefbb9f4d54cc42693d81b5c439246a64092ec3eb59c6",
+          "url": "https://publications.gc.ca/collections/collection_2018/sct-tbs/BT22-153-2015-fra.pdf"
+        },
+        {
+          "bodyMatchesPrevious": true,
+          "current": {
+            "document": {
+              "bodyBytes": 158585,
+              "bodySha256": "e5f2f50f004199139e7a2cc59ce7fa001e6d7492264772df20b0bea925205307",
+              "finalUrl": "https://publications.gc.ca/collections/collection_2024/sct-tbs/BT22-281-2024-eng.pdf",
+              "object": "objects/e5/e5f2f50f004199139e7a2cc59ce7fa001e6d7492264772df20b0bea925205307.gz",
+              "observedAt": "2026-11-29T07:21:16.944200+00:00",
+              "pagesWithText": 11,
+              "passageBytes": 36199,
+              "passages": "passages/3a/3a83aefb7b6a004766bb691069a59543785954defd26ecdf58e015cd480d0747.gz",
+              "passagesSha256": "3a83aefb7b6a004766bb691069a59543785954defd26ecdf58e015cd480d0747",
+              "sourceUrl": "https://publications.gc.ca/collections/collection_2024/sct-tbs/BT22-281-2024-eng.pdf"
+            },
+            "status": "retrieved"
+          },
+          "identityByCatalogue": [
+            {
+              "catalogueId": "9.936826",
+              "editionIdentity": {
+                "method": "catalogue-title-first-three-pages",
+                "verified": true
+              },
+              "language": "en"
+            }
+          ],
+          "openingPassagesCount": 19,
+          "previousBodySha256": "e5f2f50f004199139e7a2cc59ce7fa001e6d7492264772df20b0bea925205307",
+          "url": "https://publications.gc.ca/collections/collection_2024/sct-tbs/BT22-281-2024-eng.pdf"
+        },
+        {
+          "bodyMatchesPrevious": true,
+          "current": {
+            "document": {
+              "bodyBytes": 586054,
+              "bodySha256": "48f171dae53267b9368809c9fa5d0eb14b13d47d0b963b81b94bf36e84e2fc13",
+              "finalUrl": "https://publications.gc.ca/collections/collection_2020/sct-tbs/BT22-226-7-2020-fra.pdf",
+              "object": "objects/48/48f171dae53267b9368809c9fa5d0eb14b13d47d0b963b81b94bf36e84e2fc13.gz",
+              "observedAt": "2026-11-29T07:21:16.994885+00:00",
+              "pagesWithText": 6,
+              "passageBytes": 19176,
+              "passages": "passages/65/65dfbedb98bfef5f84d95949abe13b67cf8b952ed955b4910825e5108a02b7a6.gz",
+              "passagesSha256": "65dfbedb98bfef5f84d95949abe13b67cf8b952ed955b4910825e5108a02b7a6",
+              "sourceUrl": "https://publications.gc.ca/collections/collection_2020/sct-tbs/BT22-226-7-2020-fra.pdf"
+            },
+            "status": "retrieved"
+          },
+          "identityByCatalogue": [
+            {
+              "catalogueId": "9.885947",
+              "editionIdentity": {
+                "method": "review",
+                "verified": false
+              },
+              "language": "fr"
+            }
+          ],
+          "openingPassagesCount": 21,
+          "previousBodySha256": "48f171dae53267b9368809c9fa5d0eb14b13d47d0b963b81b94bf36e84e2fc13",
+          "url": "https://publications.gc.ca/collections/collection_2020/sct-tbs/BT22-226-7-2020-fra.pdf"
+        },
+        {
+          "bodyMatchesPrevious": true,
+          "current": {
+            "document": {
+              "bodyBytes": 582818,
+              "bodySha256": "d11afc99ef7581c19a78d97dbcc5dfa8b36c9e900380661a0adc4955d8eb3cca",
+              "finalUrl": "https://publications.gc.ca/collections/collection_2020/sct-tbs/BT22-226-7-2020-1-fra.pdf",
+              "object": "objects/d1/d11afc99ef7581c19a78d97dbcc5dfa8b36c9e900380661a0adc4955d8eb3cca.gz",
+              "observedAt": "2026-11-29T07:21:17.479807+00:00",
+              "pagesWithText": 6,
+              "passageBytes": 19286,
+              "passages": "passages/50/50c7a86dfc725be2a63f9bddd9b8993178d567dd629d16c43cc218cdc25a8b60.gz",
+              "passagesSha256": "50c7a86dfc725be2a63f9bddd9b8993178d567dd629d16c43cc218cdc25a8b60",
+              "sourceUrl": "https://publications.gc.ca/collections/collection_2020/sct-tbs/BT22-226-7-2020-1-fra.pdf"
+            },
+            "status": "retrieved"
+          },
+          "identityByCatalogue": [
+            {
+              "catalogueId": "9.885947",
+              "editionIdentity": {
+                "method": "catalogue-title-first-three-pages",
+                "verified": true
+              },
+              "language": "fr"
+            }
+          ],
+          "openingPassagesCount": 21,
+          "previousBodySha256": "d11afc99ef7581c19a78d97dbcc5dfa8b36c9e900380661a0adc4955d8eb3cca",
+          "url": "https://publications.gc.ca/collections/collection_2020/sct-tbs/BT22-226-7-2020-1-fra.pdf"
+        }
+      ]
+    },
+    "separateScope": "The publication identified by BT22-148-2009-fra.pdf is verified from its retained archive. The current response is HTML and live acquisition remains open."
+  },
+  "nextNativeOccurrence": {
+    "workflow": "civicsignal-stage-institution-coverage",
+    "expectedAtUtc": "2026-12-05T16:00:00Z",
+    "instanceId": "institution-coverage-1796486400000"
+  },
+  "verification": {
+    "independentRestoreNetworkRequests": 0,
+    "pythonTestsPassed": 658,
+    "coverageReducer": {
+      "irccGuidance": 5972,
+      "policySuite": 537,
+      "historicalIrccByLanguage": {
+        "en": 1,
+        "fr": 1
+      }
+    },
+    "latestPythonTestsPassed": 676
+  },
+  "privateStagingCandidate": {
+    "imageSha256": "d54586b74f5e4914a6357b2edf0106fe79fa986af8b4edec69c30f77b2d2807c",
+    "offlineLinuxCaptureReplay": {
+      "en": 1,
+      "fr": 1
+    },
+    "nativeReceipt": "pending",
+    "applicationVersion": 24,
+    "workerVersionId": "22d846e9-649d-4b6f-8835-285ce2fdfd79",
+    "applicationReadbackAt": "2026-11-29T07:41:57.396Z",
+    "calendar": "0 16 * * SAT",
+    "status": "active private staging image"
+  },
+  "updatedAt": "2026-11-29T10:01:35.329394+00:00"
+}

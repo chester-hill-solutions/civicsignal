@@ -1,6 +1,9 @@
+import gzip
 import importlib.util
 from pathlib import Path
+import re
 import sys
+import tempfile
 import unittest
 
 
@@ -100,6 +103,66 @@ class ParliamentRollCallsTest(unittest.TestCase):
         wrong = house_page().replace(b"Vote No. 198", b"Vote No. 197")
         with self.assertRaisesRegex(ValueError, "heading does not identify division 198"):
             parse_roll(wrong, "en", "45-1", "https://www.ourcommons.ca/Members/en/votes/45/1/198", "house")
+
+    def test_archived_roll_calls_replay_and_keep_last_good_when_an_edition_is_wrong(self):
+        routes = {"en": "/Members/en", "fr": "/deputes/fr"}
+        base = "https://www.ourcommons.ca"
+        records = [{"key": "1", "language": lang, "title": "Vote", "summary": "Vote", "date": "2022-01-01",
+                    "url": f"{base}{route}/votes/44/1/1",
+                    "details": {"kind": "house-vote", "yeas": 1, "nays": 0, "paired": 2}}
+                   for lang, route in routes.items()]
+        payload = {"collection": "house-votes", "session": "44-1", "observedAt": "2022-01-01T00:00:00Z", "records": records}
+        sources = {row["url"]: gzip.compress(house_page(row["language"]).replace(b"198", b"1")) for row in records}
+
+        def collect(session, read):
+            return roll_calls._collect_captures(session, read, payload=payload, parent_digest="a" * 64)
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "latest.json"
+            roll_calls.archive_inventory(output, "44-1", collect, sources.__getitem__)
+            replay = roll_calls.replay_inventory(output, "house-roll-calls", collect, lambda _: 100_000)
+            self.assertEqual(replay["coverage"]["positionRowsByLanguage"], {"en": 2, "fr": 2})
+            self.assertEqual(replay["sourcesVerified"], 2)
+            previous = output.read_bytes()
+            sources[records[1]["url"]] = sources[records[0]["url"]]
+            with self.assertRaisesRegex(ValueError, "expected fr"):
+                roll_calls.archive_inventory(output, "44-1", collect, sources.__getitem__)
+            self.assertEqual(output.read_bytes(), previous)
+
+    def test_bilingual_empty_house_tables_are_retained_as_a_gap_without_replacing_complete(self):
+        routes = {"en": "/Members/en", "fr": "/deputes/fr"}
+        records = [{"key": key, "language": lang, "title": "Vote", "summary": "Vote", "date": "2018-06-19",
+                    "url": f"https://www.ourcommons.ca{route}/votes/42/1/{key}",
+                    "details": {"kind": "house-vote", "yeas": 1, "nays": 0, "paired": 2}}
+                   for key in ("1", "2") for lang, route in routes.items()]
+        payload = {"collection": "house-votes", "session": "42-1", "observedAt": "2018-06-19T00:00:00Z", "records": records}
+        sources = {row["url"]: gzip.compress(house_page(row["language"]).replace(b"198", row["key"].encode()))
+                   for row in records}
+
+        def collect(session, read):
+            return roll_calls._collect_captures(session, read, payload=payload, parent_digest="a" * 64)
+
+        with tempfile.TemporaryDirectory() as directory:
+            complete = Path(directory) / "complete.json"
+            roll_calls.archive_inventory(complete, "42-1", collect, sources.__getitem__, retain_complete=True)
+            previous = complete.read_bytes()
+            for row in records[2:]:
+                data = gzip.decompress(sources[row["url"]])
+                sources[row["url"]] = gzip.compress(re.sub(rb"<tr><td>.*?</tr>", b"", data))
+            with self.assertRaisesRegex(ValueError, "no member rows"):
+                collect("42-1", sources.__getitem__)
+            for row in records[2:]:
+                row["details"].update(yeas=None, nays=None, paired=None)
+            with self.assertRaisesRegex(ValueError, "Incomplete inventory retained"):
+                roll_calls.archive_inventory(complete, "42-1", collect, sources.__getitem__, retain_complete=True)
+            self.assertEqual(complete.read_bytes(), previous)
+            partial = Path(directory) / "partial.json"
+            roll_calls.archive_inventory(partial, "42-1", collect, sources.__getitem__, retain_complete=True)
+            replay = roll_calls.replay_inventory(partial, "house-roll-calls", collect, lambda _: 100_000)
+            self.assertEqual(replay["sourcesVerified"], 4)
+            self.assertEqual(replay["coverage"], {"complete": False, "unavailableDivisions": ["2"],
+                                                  "divisionsByLanguage": {"en": 1, "fr": 1},
+                                                  "positionRowsByLanguage": {"en": 2, "fr": 2}})
 
 
 if __name__ == "__main__":

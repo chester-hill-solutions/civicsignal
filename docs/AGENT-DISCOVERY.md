@@ -12,6 +12,8 @@ The public documentation Worker serves the Markdown guides and forwards the serv
 
 The `1.0.0-rc` Worker checks its configuration and serving data and reports each discoverable source in `sources[]`. Read `/.well-known/civicsignal.json` for the machine-readable contract or `/llms.txt` for the same sources and research questions in plain text. Use the `request` from an available edition on the same API origin. OpenAPI documents are anonymous and describe the collection contract, including operations that depend on preview configuration or serving data.
 
+Use the public `GET /api/pipelines` for the dated federal publication inventory. Its `pipelines` entries contain each family’s stable ID, name, priority, and acquisition status. The response includes the snapshot date and counts by priority and status. Inventory discovery requires no credentials and consumes zero workspace units. Use the live manifest’s `sources[]` to check which records you can query on this deployment. [Inventory API](https://api.civicsignal.chesterhillsolutions.ca/api/pipelines) · [Pipeline developer docs](https://api.civicsignal.chesterhillsolutions.ca/docs/pipelines.md)
+
 | Source | What the authenticated preview can retrieve | Reference |
 | --- | --- | --- |
 | Federal statutes and regulations | Exact provisions, observed corpus changes, topic search and statute briefs. Semantic search and BYOK chat depend on the configured backends. | [API routes](../README.md#api-contract) |
@@ -57,16 +59,21 @@ curl -fsS "$CIVICSIGNAL_URL/.well-known/civicsignal.json" |
 
 ## MCP
 
-Use Streamable HTTP at `/mcp`. Configure the workspace key on the client, initialize the connection, then use `tools/list` for the callable names and input schemas. Initialization, listing and notifications require authentication and consume zero units. A successful retrieval tool call consumes one unit.
+Use Streamable HTTP at `/mcp`. Configure the workspace key on the client, initialize the connection, then use `tools/list` for the callable names and input schemas. Initialization, listing, notifications, and pipeline inventory calls require authentication and consume zero units. A successful statute retrieval tool call consumes one unit.
 
-MCP tools cover federal statutes and regulations. Parliamentary, Gazette and departmental preview retrieval uses HTTP.
+MCP content retrieval covers federal statutes and regulations. Parliamentary, Gazette and departmental preview retrieval uses HTTP.
+
+MCP clients can fetch the public HTTP pipeline catalogue to look up stable IDs and acquisition status. Use `tools/list` to determine which retrieval tools are callable on the connected deployment. [Pipeline API](https://api.civicsignal.chesterhillsolutions.ca/api/pipelines) · [Pipeline developer docs](https://api.civicsignal.chesterhillsolutions.ca/docs/pipelines.md)
 
 | Tool | Returns |
 | --- | --- |
+| `list_publication_pipelines` | A page of pipeline IDs, names, priorities and acquisition statuses from the dated CivicSignal inventory. The result includes matching and overall counts, the next offset, and the live capabilities URL. |
 | `cite_provision` | Exact section by Act or regulation title and provision label, with its official citation and recorded status. |
 | `statute_changes` | Paginated metadata for observed additions, changes and removals, with official citations. |
 | `statute_lookup` | Current federal corpus search with source citations. Requires semantic retrieval. |
 | `brief_topic` | Cited federal statute brief with explicit coverage. Requires semantic retrieval. |
+
+Call `list_publication_pipelines` with `{"id":"LAW-05"}` for one pipeline, or use `{"priority":"P1","status":"blocked","limit":0}` to count matching pipelines. The result’s `byPriority` and `byStatus` describe the full snapshot. Use `totalMatches` for the count after filters. For another page, keep the same filters and pass `nextOffset` as `offset`. Restart at zero if `asOf` changes.
 
 ## Private scheduled archives
 

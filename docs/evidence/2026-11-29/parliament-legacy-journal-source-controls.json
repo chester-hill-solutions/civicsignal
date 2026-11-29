@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "pipelineIds": [
+    "PAR-02"
+  ],
+  "recordedAt": "2026-11-29T12:22:21.065370+00:00",
+  "detachedControls": {
+    "workspace": "/private/tmp/civicsignal-legacy-journal-controls-restore.ch1mr4vu",
+    "networkRequests": 0,
+    "observations": [
+      {
+        "name": "canadiana-index",
+        "url": "https://parl.canadiana.ca/browse/eng/s/journals/35-1",
+        "status": 200,
+        "path": "data/corpus/parliament-intake/20261129-earlier-inventories/historical-source-controls/canadiana-index.html.gz",
+        "sha256": "96dba15fb860f3c03eb2ffb83667f58f5e0bb2c87d1510400cc70de4df76b058"
+      },
+      {
+        "name": "canadiana-volume-1",
+        "url": "https://parl.canadiana.ca/view/oop.SOC_3501_132_01",
+        "status": 200,
+        "path": "data/corpus/parliament-intake/20261129-earlier-inventories/historical-source-controls/canadiana-volume-1.html.gz",
+        "sha256": "cad84f6abba2b489da6f980e8d98649ed36825bd62150a35e4ae9dd6ca22a87b",
+        "bilingualCopies": true,
+        "scanPages": 871
+      },
+      {
+        "name": "canadiana-volume-2",
+        "url": "https://parl.canadiana.ca/view/oop.SOC_3501_132_02",
+        "status": 200,
+        "path": "data/corpus/parliament-intake/20261129-earlier-inventories/historical-source-controls/canadiana-volume-2.html.gz",
+        "sha256": "e813ecf51e1016a0adbdcd3c433287aed3bc5489039d8313908390f3622d93fc",
+        "bilingualCopies": true,
+        "scanPages": 729
+      },
+      {
+        "name": "senate-149-en",
+        "url": "https://sencanada.ca/en/content/sen/chamber/412/journals/149jr_2015-06-09-e",
+        "status": 200,
+        "path": "data/corpus/parliament-intake/20261129-earlier-inventories/historical-source-controls/senate-149-en.html.gz",
+        "sha256": "ca478b096763483be9f4cc82e968fc4c0cc700b1f79aa75840841fd82fdd4a33",
+        "language": "en",
+        "issue": "149",
+        "tally": {
+          "yeas": 44,
+          "nays": 28,
+          "abstentions": 0
+        },
+        "namedPositions": 72,
+        "date": "2015-06-09"
+      },
+      {
+        "name": "senate-149-fr",
+        "url": "https://sencanada.ca/fr/content/sen/chamber/412/journals/149jr_2015-06-09-f",
+        "status": 200,
+        "path": "data/corpus/parliament-intake/20261129-earlier-inventories/historical-source-controls/senate-149-fr.html.gz",
+        "sha256": "476bab06af892ac57fa0d695cdcce7f28c0ca9352d4838697ee32af8a83c0935",
+        "language": "fr",
+        "issue": "149",
+        "tally": {
+          "yeas": 44,
+          "nays": 28,
+          "abstentions": 0
+        },
+        "namedPositions": 72,
+        "date": "2015-06-09"
+      },
+      {
+        "name": "house-69-en",
+        "url": "https://www.ourcommons.ca/documentviewer/en/35-1/house/sitting-69/journals",
+        "status": 200,
+        "path": "data/corpus/parliament-intake/20261129-earlier-inventories/historical-source-controls/house-69-en.html.gz",
+        "sha256": "209d1230f2feb4d86b3f746509827158381f3334685276d70679c326e0073433",
+        "language": "en",
+        "sitting": "69",
+        "observedFailure": "en sitting 69 Journal contains no proceedings paragraphs",
+        "legacyPublicationContent": true
+      },
+      {
+        "name": "house-69-fr",
+        "url": "https://www.ourcommons.ca/documentviewer/fr/35-1/chambre/seance-69/journaux",
+        "status": 200,
+        "path": "data/corpus/parliament-intake/20261129-earlier-inventories/historical-source-controls/house-69-fr.html.gz",
+        "sha256": "ef8182442b222625c44976c8cc60d73fc709feb38408e788819408c794333d16",
+        "language": "fr",
+        "sitting": "69",
+        "observedFailure": "fr sitting 69 Journal contains no proceedings paragraphs",
+        "legacyPublicationContent": true
+      }
+    ],
+    "images": [
+      {
+        "name": "volume-1-page-1",
+        "url": "https://image-tor.canadiana.ca/iiif/2/69429%2Fc05q4rm6bd47/full/1000,/0/default.jpg",
+        "status": 200,
+        "mediaType": "image/jpeg",
+        "path": "data/corpus/parliament-intake/20261129-earlier-inventories/historical-source-controls/volume-1-page-1.jpg",
+        "sha256": "ec32020d3bc70c6602e9b8194903ee2e7a6d9051123ae80b47953205eb6e4ae5"
+      },
+      {
+        "name": "volume-1-page-20",
+        "url": "https://image-tor.canadiana.ca/iiif/2/69429%2Fc0qf8jg6rj1b/full/1000,/0/default.jpg",
+        "status": 200,
+        "mediaType": "image/jpeg",
+        "path": "data/corpus/parliament-intake/20261129-earlier-inventories/historical-source-controls/volume-1-page-20.jpg",
+        "sha256": "48a363f0c738d8584ff4bab67291972aa1d0d8a17843d4f5a72d8668ce53af18"
+      },
+      {
+        "name": "volume-2-page-1",
+        "url": "https://image-tor.canadiana.ca/iiif/2/69429%2Fc0dn3zv4n358/full/1000,/0/default.jpg",
+        "status": 200,
+        "mediaType": "image/jpeg",
+        "path": "data/corpus/parliament-intake/20261129-earlier-inventories/historical-source-controls/volume-2-page-1.jpg",
+        "sha256": "bddf1270dec10411d7dcd0b19898cd7a2d13d0c7cd6d7a67dd1107b2605c041e"
+      },
+      {
+        "name": "volume-2-page-20",
+        "url": "https://image-tor.canadiana.ca/iiif/2/69429%2Fc0zg6g37wc62/full/1000,/0/default.jpg",
+        "status": 200,
+        "mediaType": "image/jpeg",
+        "path": "data/corpus/parliament-intake/20261129-earlier-inventories/historical-source-controls/volume-2-page-20.jpg",
+        "sha256": "aeb35ec007a5acf1c46fb86d65b33eba97f4b6433ef014430c5d59578b4157c8"
+      }
+    ]
+  },
+  "senate41-2": {
+    "issue149VerifiedPerLanguage": {
+      "yeas": 44,
+      "nays": 28,
+      "abstentions": 0,
+      "namedPositions": 72
+    },
+    "failedFullCollector": {
+      "path": "data/corpus/parliament-intake/20261129-41-2/senate-journals/acquire.log",
+      "sha256": "3824a3def741a1d2e2230d6fddc491af6a1321e2ea4f4d157195c1722ae0a33f"
+    },
+    "editionTitleFailures": [
+      "en issue 1 https://sencanada.ca/en/content/sen/chamber/412/journals/001jr_2013-10-16-e: Senate Journal document title does not identify issue 1: 'Journals, 140 (February 27, 2013)'",
+      "en issue 2 https://sencanada.ca/en/content/sen/chamber/412/journals/002jr_2013-10-17-e: Senate Journal document title does not identify issue 2: 'Journals, 2 (October 17, 2013)'",
+      "fr issue 113 https://sencanada.ca/fr/content/sen/chamber/412/journals/113jr_2015-01-29-f: Senate Journal document title does not identify issue 113: 'Journaux No. 111 (le 27 janvier 2015)'",
+      "fr issue 131 https://sencanada.ca/fr/content/sen/chamber/412/journals/131jr_2015-04-01-f: Senate Journal document title does not identify issue 131: 'Journaux No. 111 (le 27 janvier 2015)'",
+      "fr issue 18 https://sencanada.ca/fr/content/sen/chamber/412/journals/018jr_2013-11-26-f: Senate Journal document title does not identify issue 18: 'Journaux No. 1 (le 16 octobre 2013)'",
+      "fr issue 20 https://sencanada.ca/fr/content/sen/chamber/412/journals/020jr_2013-11-28-f: Senate Journal document title does not identify issue 20: 'Journaux No. 1 (le 16 octobre 2013)'",
+      "fr issue 97 https://sencanada.ca/fr/content/sen/chamber/412/journals/097jr_2014-11-20-f: Senate Journal document title does not identify issue 97: 'Journaux No. 1 (le 16 octobre 2014)'"
+    ],
+    "nextAction": "Check body headings and alternate official edition/PDF routes for each of the seven exact titles, then reconcile the full bilingual archive."
+  },
+  "senate35-1": {
+    "officialVolumes": [
+      "oop.SOC_3501_132_01",
+      "oop.SOC_3501_132_02"
+    ],
+    "listedScanPages": 1600,
+    "samplesVerified": 4,
+    "nextAction": "Acquire both volume scan sequences, identify printed sitting boundaries and language pages, and verify OCR and Journal roll-call totals. Apply D-08 before hosting."
+  },
+  "house35-1": {
+    "verifiedLegacyPublications": 2,
+    "sitting69Date": "1994-05-12",
+    "positiveRecordedDivisionSource": "https://www.ourcommons.ca/documentviewer/en/35-1/house/sitting-128/journals",
+    "nextAction": "Parse the 1994 publication-container proceedings and then reconstruct bilingual named vote blocks without modern division IDs."
+  }
+}

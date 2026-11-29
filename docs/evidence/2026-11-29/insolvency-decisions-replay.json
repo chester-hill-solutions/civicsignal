@@ -1,0 +1,173 @@
+{
+  "collection": "insolvency-decisions",
+  "manifestSha256": "6261a3ce7f78e619c15a0b1d7a701d5a6b6e3364a394d28c472f7fd0c3ec4010",
+  "coverage": {
+    "complete": true,
+    "scope": "OSB public decisions index and two file-number verified controls",
+    "languages": {
+      "en": {
+        "decisionIndexRows": 282,
+        "categories": {
+          "professional-conduct": 125,
+          "licence-cancellation-or-suspension": 8,
+          "conservatory-measures": 149
+        },
+        "unparsedPrintedDateRows": [
+          71
+        ],
+        "sortDateDisagreementRows": [
+          1
+        ]
+      },
+      "fr": {
+        "decisionIndexRows": 282,
+        "categories": {
+          "professional-conduct": 124,
+          "licence-cancellation-or-suspension": 8,
+          "conservatory-measures": 150
+        },
+        "unparsedPrintedDateRows": [],
+        "sortDateDisagreementRows": [
+          1
+        ]
+      }
+    },
+    "pairedDecisionOriginals": 2
+  },
+  "sourcesVerified": 6,
+  "pipelineId": "REG-22",
+  "observedAt": "2026-11-29T05:20:17.651455+00:00",
+  "verifiedAt": "2026-11-29T05:21:23.348505+00:00",
+  "environment": "live official regulator index and case acquisition and independent local archive restore",
+  "archive": "data/corpus/insolvency-decisions/2026-11-29/latest.json",
+  "normalOperatorVerified": true,
+  "repeatReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "originals": [
+    {
+      "url": "https://ised-isde.canada.ca/site/office-superintendent-bankruptcy/en/protecting-public/conservatory-measures-professional-conduct-and-licensing-decisions",
+      "sha256": "8f4a7a5a27ec6c2aa7b9daa6f4ac3d81bd16aa13e14e73016be26c575b032105",
+      "bytes": 220597
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/office-superintendent-bankruptcy/en/professional-conduct-decisions/jean-lelievre-and-jean-lelievre-syndic-september-23-2026",
+      "sha256": "ccbb59efc1e7376b3a6a654827c15417ffdc78b25e38217c5458af5f581ae2f6",
+      "bytes": 83869
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/office-superintendent-bankruptcy/en/professional-conduct-decisions/professional-conduct-decision-jean-lelievre-october-9-2024",
+      "sha256": "cf8a64d56a5160e4d7a3d2c1e585908575b341156e824817d0377ee701ed10ae",
+      "bytes": 79704
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/bureau-surintendant-faillites/fr/protection-public/mesures-conservatoires-conduite-professionnelle-decisions-matiere-licences",
+      "sha256": "e2d99c5bff3a5a89603b959fc8d131532976fb37895620dc7d7b5662e9018aa6",
+      "bytes": 224531
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/bureau-surintendant-faillites/fr/decisions-conduite-professionnelle/jean-lelievre-jean-lelievre-syndic-23-septembre-2026",
+      "sha256": "24b27b62219545822ab6a30f8c174c88bfb02b45a30fe9fe553b6f7a8487fc0b",
+      "bytes": 90982
+    },
+    {
+      "url": "https://ised-isde.canada.ca/site/bureau-surintendant-faillites/fr/decisions-conduite-professionnelle/decision-sur-la-conduite-professionnelle-jean-lelievre-9-octobre-2024",
+      "sha256": "883d74604101b63b969e67ecc4704b6e793ec7f61cfdd24bfe8e4630db262a85",
+      "bytes": 85861
+    }
+  ],
+  "verifiedFileIds": {
+    "1162867": {
+      "en": {
+        "url": "https://ised-isde.canada.ca/site/office-superintendent-bankruptcy/en/professional-conduct-decisions/jean-lelievre-and-jean-lelievre-syndic-september-23-2026",
+        "title": "Jean Lelièvre and Jean Lelièvre syndic—September 23, 2026",
+        "indexRow": 1,
+        "printedDate": "2026-09-23",
+        "publisherSortDate": "2026-10-23"
+      },
+      "fr": {
+        "url": "https://ised-isde.canada.ca/site/bureau-surintendant-faillites/fr/decisions-conduite-professionnelle/jean-lelievre-jean-lelievre-syndic-23-septembre-2026",
+        "title": "Jean Lelièvre et Jean Lelièvre syndic — 23 septembre 2026",
+        "indexRow": 1,
+        "printedDate": "2026-09-23",
+        "publisherSortDate": "2026-08-27"
+      }
+    },
+    "1014326": {
+      "en": {
+        "url": "https://ised-isde.canada.ca/site/office-superintendent-bankruptcy/en/professional-conduct-decisions/professional-conduct-decision-jean-lelievre-october-9-2024",
+        "title": "Professional Conduct Decision: Jean Lelièvre—October 9, 2024",
+        "indexRow": 18,
+        "printedDate": "2024-10-09",
+        "publisherSortDate": "2024-10-09",
+        "reviewFile": "T-2987-24",
+        "publisherReviewNote": "Note: The decisions are no longer subject to judicial review before the Federal Court of Canada (Court number T-2987-24)."
+      },
+      "fr": {
+        "url": "https://ised-isde.canada.ca/site/bureau-surintendant-faillites/fr/decisions-conduite-professionnelle/decision-sur-la-conduite-professionnelle-jean-lelievre-9-octobre-2024",
+        "title": "Décision sur la conduite professionnelle: Jean Lelièvre — le 9 octobre 2024",
+        "indexRow": 18,
+        "printedDate": "2024-10-09",
+        "publisherSortDate": "2024-10-09",
+        "reviewFile": "T-2987-24",
+        "publisherReviewNote": "Note: Les décisions ne font plus l'objet d’un contrôle judiciaire devant la Cour fédérale du Canada (numéro de dossier : T-2987-24)."
+      }
+    }
+  },
+  "publisherDateAndClassificationGaps": {
+    "newestDecision": {
+      "fileId": "1162867",
+      "printedDate": "2026-09-23",
+      "enSortDate": "2026-10-23",
+      "frSortDate": "2026-08-27"
+    },
+    "invalidPrintedDateRows": {
+      "en": [
+        {
+          "indexRow": 71,
+          "printedDate": "March 8, 201",
+          "publisherSortDate": "2012-03-08"
+        }
+      ],
+      "fr": []
+    },
+    "categoryCountsDiffer": true,
+    "normalizedMixedLanguageDate": {
+      "indexRow": 248,
+      "printedDate": "9 november 2001",
+      "canonicalDate": "2001-11-09"
+    },
+    "categoryConflict": {
+      "en": {
+        "indexRow": 200,
+        "category": "professional-conduct",
+        "printedDate": "June 29, 2004",
+        "links": [
+          {
+            "label": "Ernest Leyshon-Hughes",
+            "url": "https://ised-isde.canada.ca/site/office-superintendent-bankruptcy/en/protecting-public/professional-conduct-decisions/leyshon-hughes-ontario-june-24-2004"
+          }
+        ]
+      },
+      "fr": {
+        "indexRow": 200,
+        "category": "conservatory-measures",
+        "printedDate": "29 juin 2004",
+        "links": [
+          {
+            "label": "Ernest Leyshon-Hughes",
+            "url": "https://ised-isde.canada.ca/site/bureau-surintendant-faillites/fr/protection-public/decisions-conduite-professionnelle/leyshon-hughes-ontario-24-juin-2004"
+          }
+        ]
+      }
+    }
+  },
+  "lastGoodControl": {
+    "changedSource": "https://ised-isde.canada.ca/site/bureau-surintendant-faillites/fr/decisions-conduite-professionnelle/jean-lelievre-jean-lelievre-syndic-23-septembre-2026",
+    "observedError": "OSB decision original has a different file identity or date: https://ised-isde.canada.ca/site/bureau-surintendant-faillites/fr/decisions-conduite-professionnelle/jean-lelievre-jean-lelievre-syndic-23-septembre-2026",
+    "preservedAndReplayed": true,
+    "priorManifestSha256": "6261a3ce7f78e619c15a0b1d7a701d5a6b6e3364a394d28c472f7fd0c3ec4010"
+  },
+  "lastVerifiedHostedPublication": null,
+  "remaining": "Verify remaining OSB decision originals and category/date mismatches, confirm the official court disposition of T-2987-24, scope additional regulators and qualify standing cadence and D-08 serving.",
+  "previousManifestSha256": "8ff2fd8600f8ef33c0d89a37bf8d23aad0f258ac6a42449d30c75ae17e8522ab"
+}

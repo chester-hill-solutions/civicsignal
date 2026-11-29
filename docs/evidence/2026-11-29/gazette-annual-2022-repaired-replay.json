@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "LAW-05",
+  "year": 2022,
+  "recordedAt": "2026-11-29T12:56:32.991273+00:00",
+  "officialRegularIssuePairs": 79,
+  "officialExtraPairs": 7,
+  "verifiedSourceReferences": 185,
+  "metadataRecordsPerLanguage": {
+    "en": 1425,
+    "fr": 1425
+  },
+  "byEditionTypeAndPart": {
+    "gazette_records": [
+      {
+        "part": "I",
+        "language": "en",
+        "records": 1069
+      },
+      {
+        "part": "I",
+        "language": "fr",
+        "records": 1069
+      },
+      {
+        "part": "II",
+        "language": "en",
+        "records": 347
+      },
+      {
+        "part": "II",
+        "language": "fr",
+        "records": 347
+      }
+    ],
+    "gazette_extra_records": [
+      {
+        "part": "I",
+        "language": "en",
+        "records": 2
+      },
+      {
+        "part": "I",
+        "language": "fr",
+        "records": 2
+      },
+      {
+        "part": "II",
+        "language": "en",
+        "records": 7
+      },
+      {
+        "part": "II",
+        "language": "fr",
+        "records": 7
+      }
+    ]
+  },
+  "acquisitionAndDetachedReceipts": {
+    "officialAcquisition": {
+      "path": "data/corpus/gazette-part-two-history/20261129/annual-operator-2022/originals/receipts/2022-through-2022-12-31/2022-through-2022-12-31-2026-11-29T12-47-46-027Z-b3bca4cc-be1f-45f0-b83c-b5f4f82b7a0d.json",
+      "sha256": "b2a1e74b36e61da6ce17665a90c9afe07c9da813d878bdcc8f0e4e9f68a24695"
+    },
+    "independentBaselineReplay": {
+      "path": "/private/tmp/civicsignal-gazette-2022-independent.ieuk8V/replayed/receipts/2022-through-2022-12-31/2022-through-2022-12-31-2026-11-29T12-50-33-781Z-10de350c-5614-4df5-b0b5-4ea190c2f9d5.json",
+      "sha256": "4eb42743bee641c43d634b32e8d7f8059f7fc273512fae41005d21ed3e11f84a"
+    },
+    "repairedAnnualReplay": {
+      "path": "data/corpus/gazette-part-two-history/20261129/annual-operator-2022/repaired/capture/receipts/2022-through-2022-12-31/2022-through-2022-12-31-2026-11-29T12-55-36-084Z-4eff2697-0867-40d5-a5d8-79a185b5feba.json",
+      "sha256": "60f787359c3c8a89648ee3c2d72afd22b9c7841661b28c8e71d0020ce69349b4"
+    },
+    "detachedRepairedCatchup": {
+      "path": "/private/tmp/civicsignal-gazette-2022-repaired.vIeyTt/capture/catchups/2022-through-2022-12-31/catchup-2022-through-2022-12-31-2026-11-29T12-55-36-631Z-d80b5de0-fa28-4f08-9029-e1ceebbc1673.json",
+      "sha256": "1721a1f953dad29338fdd763279f51e1e6701c37365c4a11e2d5052d20209a5d"
+    },
+    "missingWitnessControl": {
+      "path": "data/corpus/gazette-part-two-history/20261129/annual-operator-2022/repaired/missing-witness/capture/receipts/2022-through-2022-12-31/2022-through-2022-12-31-2026-11-29T12-55-37-241Z-8d8d0831-1bf5-4393-97dc-445aff6c656c.json",
+      "sha256": "16f3e943c1300014fee440048c82bb273287cff387390b78c381cabd3e6f8ea1"
+    }
+  },
+  "languageSpecificPublisherObservations": {
+    "2022-03-05": "The two language indexes use different anchors for association deregistrations. The original English private-bill notice has a document citation and no section anchor.",
+    "2022-03-26": "The French index links the exact notice without its published #he1 fragment.",
+    "2022-05-14": "The English index omits the Cabinet order fragment. Civil aviation and chemical screening use different language anchors, while matching the same order number and chemical registry number.",
+    "2022-10-29": "The English Part 1 applications citation omits the fragment delimiter before cs10."
+  },
+  "localDatabase": {
+    "path": "/private/tmp/civicsignal-gazette-2022-repaired.vIeyTt/catalogues.sqlite",
+    "sha256": "f34f119309e3d02e51a5700e75f8a7cdc01e4fa733b6fd3b47a2ed4daa4c2406"
+  },
+  "offlineReplay": {
+    "publisherRequests": 0,
+    "articleWitnesses": 4,
+    "changeEvents": [
+      {
+        "language": "en",
+        "kind": "added",
+        "record_id": "gazette:pi:en:2022-03-05:v156:n10:parliament-parlement",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p1/2022/2022-03-05/html/parliament-parlement-eng.html"
+      },
+      {
+        "language": "fr",
+        "kind": "added",
+        "record_id": "gazette:pi:fr:2022-03-26:v156:n13:gh-rg-he1",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p1/2022/2022-03-26/html/gh-rg-fra.html#he1"
+      },
+      {
+        "language": "en",
+        "kind": "added",
+        "record_id": "gazette:pi:en:2022-05-14:v156:n20:order-decret-dt1",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p1/2022/2022-05-14/html/order-decret-eng.html#dt1"
+      },
+      {
+        "language": "en",
+        "kind": "added",
+        "record_id": "gazette:pi:en:2022-10-29:v156:n44:commis-cs10",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p1/2022/2022-10-29/html/commis-eng.html#cs10"
+      }
+    ],
+    "unchangedEvents": 0,
+    "feedHeadPreservedOnMissingWitness": 2850,
+    "reproduce": {
+      "path": "data/corpus/gazette-part-two-history/20261129/annual-operator-2022/verify-repaired.ts",
+      "sha256": "53e884061ba40a5b9ab1426f944d2171c15642645ebfdb70527d322aa246945c"
+    }
+  },
+  "open": [
+    "Gazette annual volumes before 2022 and separate exempt instruments",
+    "Separate supplement records and reviewed historical serving"
+  ],
+  "sourceLinkRepairs": [
+    {
+      "issueDate": "2022-03-05",
+      "language": "en",
+      "volume": 156,
+      "issueNumber": 10,
+      "observedIndex": {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2022/2022-03-05/html/index-eng.html",
+        "status": 200,
+        "contentType": "text/html",
+        "bytes": 19215,
+        "sha256": "17e24ebf45c11cb19239f0533e4754e09d1ab2a7916dbe538b3a225229b31d21",
+        "file": "objects/17e24ebf45c11cb19239f0533e4754e09d1ab2a7916dbe538b3a225229b31d21.html"
+      },
+      "articleWitness": {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2022/2022-03-05/html/parliament-parlement-eng.html",
+        "status": 200,
+        "contentType": "text/html",
+        "bytes": 15290,
+        "sha256": "c690cca9d41ffb84dea3fbd02a7d34582ed58755d9ecbc0e5b100ac1826a00b3",
+        "file": "objects/c690cca9d41ffb84dea3fbd02a7d34582ed58755d9ecbc0e5b100ac1826a00b3.html"
+      }
+    },
+    {
+      "issueDate": "2022-03-26",
+      "language": "fr",
+      "volume": 156,
+      "issueNumber": 13,
+      "observedIndex": {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2022/2022-03-26/html/index-fra.html",
+        "status": 200,
+        "contentType": "text/html",
+        "bytes": 21069,
+        "sha256": "5c59aefbff0a31e7a84955b03909ce50d5bca1ce3aced34741d366b7cd19e2f8",
+        "file": "objects/5c59aefbff0a31e7a84955b03909ce50d5bca1ce3aced34741d366b7cd19e2f8.html"
+      },
+      "articleWitness": {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2022/2022-03-26/html/gh-rg-fra.html",
+        "status": 200,
+        "contentType": "text/html",
+        "bytes": 14891,
+        "sha256": "fc2ec9c88d3987085f4e8facb5e120ae106cc2e0dd16d9a9653e6e556c4622a4",
+        "file": "objects/fc2ec9c88d3987085f4e8facb5e120ae106cc2e0dd16d9a9653e6e556c4622a4.html"
+      }
+    },
+    {
+      "issueDate": "2022-05-14",
+      "language": "en",
+      "volume": 156,
+      "issueNumber": 20,
+      "observedIndex": {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2022/2022-05-14/html/index-eng.html",
+        "status": 200,
+        "contentType": "text/html",
+        "bytes": 19172,
+        "sha256": "cba964c03297f9e15588150719f102d408ddbbfbf51a1291e2cfc184e37e95a3",
+        "file": "objects/cba964c03297f9e15588150719f102d408ddbbfbf51a1291e2cfc184e37e95a3.html"
+      },
+      "articleWitness": {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2022/2022-05-14/html/order-decret-eng.html",
+        "status": 200,
+        "contentType": "text/html",
+        "bytes": 29126,
+        "sha256": "9d61c0a3f5d3185d42aa76e17802302b3e2898fbf127e92d98e933bd82e56c12",
+        "file": "objects/9d61c0a3f5d3185d42aa76e17802302b3e2898fbf127e92d98e933bd82e56c12.html"
+      }
+    },
+    {
+      "issueDate": "2022-10-29",
+      "language": "en",
+      "volume": 156,
+      "issueNumber": 44,
+      "observedIndex": {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2022/2022-10-29/html/index-eng.html",
+        "status": 200,
+        "contentType": "text/html",
+        "bytes": 20315,
+        "sha256": "9343702cb9798eecbc03de29c4d4859aaf2860b23aa66b47f96f7a492916620d",
+        "file": "objects/9343702cb9798eecbc03de29c4d4859aaf2860b23aa66b47f96f7a492916620d.html"
+      },
+      "articleWitness": {
+        "url": "https://gazette.gc.ca/rp-pr/p1/2022/2022-10-29/html/commis-eng.html",
+        "status": 200,
+        "contentType": "text/html",
+        "bytes": 49702,
+        "sha256": "d5d641e77bd6deff98c984bcd4376104368da5c55385bc4062e78d38a84a3a05",
+        "file": "objects/d5d641e77bd6deff98c984bcd4376104368da5c55385bc4062e78d38a84a3a05.html"
+      }
+    }
+  ],
+  "authenticatedWorkerTestsPassed": 3
+}

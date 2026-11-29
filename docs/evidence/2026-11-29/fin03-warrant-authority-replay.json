@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "FIN-03",
+  "observedAt": "2026-11-29T00:48:37.429083+00:00",
+  "collection": "special-warrants",
+  "acquiredAt": "2026-11-29T00:48:18.417180+00:00",
+  "manifestPath": "data/corpus/special-warrants/archive/latest.json",
+  "manifestSha256": "6441a760298b456e0df6e6cbfd914bc274ebe86531953d7706a590aafd8d8651",
+  "localRestore": {
+    "collection": "special-warrants",
+    "manifestSha256": "6441a760298b456e0df6e6cbfd914bc274ebe86531953d7706a590aafd8d8651",
+    "coverage": {
+      "complete": true,
+      "warrantCount": 2,
+      "combinedAuthorizationCad": 73445886149,
+      "departmentRows": {
+        "en": [
+          129,
+          129
+        ],
+        "fr": [
+          129,
+          129
+        ]
+      }
+    },
+    "sourcesVerified": 10
+  },
+  "priorArchiveReplay": {
+    "collection": "special-warrants",
+    "manifestSha256": "1afd7b68f6f1590a16b6b0020fdcc025d62a173089797a21eb63abde03975fda",
+    "coverage": {
+      "complete": true,
+      "warrants": 2,
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "authorityAmount": 73445886149
+    },
+    "sourcesVerified": 6
+  },
+  "scope": "2025–26 Treasury Board special warrants and Appropriation Act No. 1, section 2(a)",
+  "relationships": {
+    "id": "SC-2025-c3",
+    "section": "2(a)",
+    "citationUrls": {
+      "en": "https://laws-lois.justice.gc.ca/eng/AnnualStatutes/2025_3/FullText.html",
+      "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/2025_3/TexteComplet.html"
+    },
+    "excludesWarrants": [
+      "pc:2025-462",
+      "pc:2025-467"
+    ]
+  },
+  "officialSources": [
+    {
+      "url": "https://orders-in-council.canada.ca/attachment.php?attach=47207&lang=en",
+      "sha256": "e528e6daef9f071117387401fd27eb26cd95a6ca9b2c7a1106c4869da6c0e00c",
+      "bytes": 420198
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-04-12/html/gh-rg-eng.html",
+      "sha256": "af4591905babcc2864be23e1e4df673838aff4dc406aa45366c136d642ab871a",
+      "bytes": 41794
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-04-12/html/gh-rg-fra.html",
+      "sha256": "a7c883b1c135bc97dd0c3563c2eed1efee9b8e990e212d02f9787bd1bcc3d52c",
+      "bytes": 49223
+    },
+    {
+      "url": "https://orders-in-council.canada.ca/attachment.php?attach=47218&lang=en",
+      "sha256": "a14d9f7c81528485106eee3bd2583760af854cda1ea62f8271a81fbe36b646a6",
+      "bytes": 424161
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-05-31/html/gh-rg-eng.html",
+      "sha256": "ed3b8f13a0d01e1c6f2c7fc4dac4512efdcd389dc75954ae74d2629ff57d90cf",
+      "bytes": 41806
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-05-31/html/gh-rg-fra.html",
+      "sha256": "a43f99cb9b5dc4781990b6670a5a262cef4c861c3e44dbc8882668aaa3a58527",
+      "bytes": 49209
+    },
+    {
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/governor-general-special-warrants/statement-governor-general-special-warrants-2025-26.html",
+      "sha256": "9cba775da3fbcc35a82fe5401c3e6bda25cdf3e68bcc336ea6c04e34001439c3",
+      "bytes": 916804
+    },
+    {
+      "url": "https://laws-lois.justice.gc.ca/eng/AnnualStatutes/2025_3/FullText.html",
+      "sha256": "016ce422f203fcd3950408d0390794a941fb040424bdfa3509e6795967d5fb30",
+      "bytes": 295352
+    },
+    {
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/depenses-prevues/mandats-speciaux-gouverneur-general/rapport-mandats-speciaux-gouverneur-general-2025-2026.html",
+      "sha256": "2532afe3cd7d4be1049ab53460e1a7e7273f4dba0dd75458462b2dc57ff26524",
+      "bytes": 977192
+    },
+    {
+      "url": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/2025_3/TexteComplet.html",
+      "sha256": "e182e7adf7beb51699b845d7ce1a9606da00894deee2639657966fd58167c371",
+      "bytes": 308788
+    }
+  ],
+  "records": [
+    {
+      "id": "pc:2025-462",
+      "orderNumber": "2025-0462",
+      "orderCitationUrl": "https://orders-in-council.canada.ca/attachment.php?attach=47207&lang=en",
+      "orderMadeAt": "2025-04-01",
+      "gazettePublishedAt": "2025-04-12",
+      "effectiveFrom": "2025-04-01",
+      "requirementsThrough": "2025-05-15",
+      "amountsCad": [
+        40261971775,
+        81237875,
+        40343209650
+      ],
+      "editions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2025/2025-04-12/html/gh-rg-eng.html#he1",
+          "departmentRows": 129,
+          "orderDepartmentAliases": {
+            "The Jacques-Cartier and Champlain Bridges Inc.": "The Jacques Cartier and Champlain Bridges Incorporated"
+          }
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2025/2025-04-12/html/gh-rg-fra.html#he1",
+          "departmentRows": 129,
+          "orderDepartmentAliases": {
+            "Les Ponts Jacques-Cartier et Champlain Inc.": "Les Ponts Jacques Cartier et Champlain Incorporée"
+          }
+        }
+      }
+    },
+    {
+      "id": "pc:2025-467",
+      "orderNumber": "2025-0467",
+      "orderCitationUrl": "https://orders-in-council.canada.ca/attachment.php?attach=47218&lang=en",
+      "orderMadeAt": "2025-05-02",
+      "gazettePublishedAt": "2025-05-31",
+      "effectiveFrom": "2025-05-16",
+      "requirementsThrough": "2025-06-29",
+      "amountsCad": [
+        33099438624,
+        3237875,
+        33102676499
+      ],
+      "editions": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2025/2025-05-31/html/gh-rg-eng.html#he1",
+          "departmentRows": 129,
+          "orderDepartmentAliases": {}
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2025/2025-05-31/html/gh-rg-fra.html#he1",
+          "departmentRows": 129,
+          "orderDepartmentAliases": {
+            "Agence canadienne de l'eau": "Agence canadienne de l’eau",
+            "Bureau de l'enquêteur correctionnel": "Bureau de l’enquêteur correctionnel",
+            "Comité externe d'examen des griefs militaires": "Comité externe d’examen des griefs militaires",
+            "Commissariat à la protection de la vie privée du Canada/Commissariat à l'information au Canada": "Commissariat à la protection de la vie privée du Canada/Commissariat à l’information au Canada",
+            "Commissariat aux conflits d'intérêts et à l'éthique": "Commissariat aux conflits d’intérêts et à l’éthique"
+          }
+        }
+      }
+    }
+  ],
+  "nativeStandingReceipt": null,
+  "authenticatedServingReceipt": null,
+  "remaining": [
+    "Other fiscal years",
+    "Estimate vote and statutory crosswalk",
+    "Private hosted qualification",
+    "D-08 serving"
+  ],
+  "verifyCommand": "python3 -B scripts/special-warrants.py --verify-archive data/corpus/special-warrants/archive/latest.json"
+}

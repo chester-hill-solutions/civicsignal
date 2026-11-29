@@ -1,0 +1,465 @@
+{
+  "pipelineId": "PAR-10",
+  "verifiedAt": "2026-11-29T05:59:48.428970+00:00",
+  "environment": "Local official acquisition and independent archive restore",
+  "archive": "data/corpus/library-sessional-papers/2026-11-29/latest.json",
+  "manifestSha256": "44144cbd653c325d498f25601c66a4005167e89123c9be215a830a008d38515b",
+  "coverage": {
+    "complete": true,
+    "scope": "Four identified 45-1 IRCC House sessional papers and related Senate citations",
+    "publicOriginals": 4,
+    "originalsByDocumentLanguage": {
+      "en": 4,
+      "fr": 4
+    },
+    "houseTablingsByLanguage": {
+      "en": 4,
+      "fr": 4
+    },
+    "senateTablingsByLanguage": {
+      "en": 4,
+      "fr": 4
+    },
+    "senateOriginalIdentityVerified": false
+  },
+  "sourceCount": 28,
+  "uniqueSourceObjects": 24,
+  "sources": [
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-123/journals",
+      "sha256": "376464b43d548dcc40f5076c555acbda08f6a10ef81346bb44ff3bb7fb965790",
+      "bytes": 228916
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-140/journals",
+      "sha256": "da520fffb95f5ea73d2af5c0c2c04723387f2f0c835860277d03db7cb758019b",
+      "bytes": 378647
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-145/journals",
+      "sha256": "df4f1887e4757399cdbc09aff55e369b93fbd39cd53593ac10e663383a508029",
+      "bytes": 189632
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-172/journals",
+      "sha256": "735b29769ebac6650ac91fbfce98491807af22f92745f682147148d76abd570a",
+      "bytes": 241321
+    },
+    {
+      "url": "https://sencanada.ca/en/content/sen/chamber/451/journals/076jr_2026-05-28-e",
+      "sha256": "82af7b38ddfa6b69b3f164c495854afd33a11336bc2c0d7d860c7adb707fb55b",
+      "bytes": 77396
+    },
+    {
+      "url": "https://sencanada.ca/en/content/sen/chamber/451/journals/087jr_2026-09-28-e",
+      "sha256": "f931a9afcebe6f7b301db13da89c80980599e82973510a05066821d0f460e2b0",
+      "bytes": 123182
+    },
+    {
+      "url": "https://sencanada.ca/en/content/sen/chamber/451/journals/090jr_2026-10-06-e",
+      "sha256": "76709bb3bd5cc380dc1cf243bb4a8a260253f1deed560d3fa0c5e4c7ab02e657",
+      "bytes": 99183
+    },
+    {
+      "url": "https://sencanada.ca/en/content/sen/chamber/451/journals/107jr_2026-11-26-e",
+      "sha256": "75b60791fa87570410bd3ef8a3935a49bcdd83ad614a8362c4b76627b91c6b5c",
+      "bytes": 109468
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/chambre/seance-123/journaux",
+      "sha256": "686f01a252ba82d239495109f39a451bed482d383cdb4c571fd52eb66454b49d",
+      "bytes": 263847
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/chambre/seance-140/journaux",
+      "sha256": "c6eac91b518b89e008ccb981d75b45d3663e90558100d406377acba0353bd82e",
+      "bytes": 422131
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/chambre/seance-145/journaux",
+      "sha256": "20192cb5f0dadb3447ebabc3b7ad8596f12b91e491b0a86a736d4c5fe4120873",
+      "bytes": 224682
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/chambre/seance-172/journaux",
+      "sha256": "ef3a7671ac09ba59d0bccdc0fbafc213bcbad5b159fe7ff57be251b64e7a48b8",
+      "bytes": 275065
+    },
+    {
+      "url": "https://sencanada.ca/fr/content/sen/chamber/451/journals/076jr_2026-05-28-f",
+      "sha256": "19abb9be5db1ffdd370409f7e49d6d8a4dd0678b7dee849cf26e9c6bb2e7f3ae",
+      "bytes": 80146
+    },
+    {
+      "url": "https://sencanada.ca/fr/content/sen/chamber/451/journals/087jr_2026-09-28-f",
+      "sha256": "31c9ea61b5c8b8f63a64e864e83341e7173e3910d2299a33eb8db371456335bf",
+      "bytes": 131017
+    },
+    {
+      "url": "https://sencanada.ca/fr/content/sen/chamber/451/journals/090jr_2026-10-06-f",
+      "sha256": "9a1a2de28c4b80394fb9302b378c48b1a9f10e5a29a477bcadc686f593e9792a",
+      "bytes": 103655
+    },
+    {
+      "url": "https://sencanada.ca/fr/content/sen/chamber/451/journals/107jr_2026-11-26-f",
+      "sha256": "807101afcf1cf250ddd471977b53df114a929798340d7c064e584c13de0d9684",
+      "bytes": 114726
+    },
+    {
+      "url": "https://parl-gc.primo.exlibrisgroup.com/primaws/rest/pub/pnxs?vid=01CALP_INST%3A01CALP&inst=01CALP_INST&scope=SESSIONPAP&tab=SESSIONAL&q=any%2Cexact%2C8560-451-1411-04&lang=en&offset=0&limit=25",
+      "sha256": "a144ce9aaf4086d02f6f4d022a85179bde8a3c0c4cd185e94e25bd2bcba077dd",
+      "bytes": 14417
+    },
+    {
+      "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/99685337802616.json",
+      "sha256": "0be347334ee257be5c9514a00fd5be0da319c50e38e012c65df15fac4a13bbe5",
+      "bytes": 907
+    },
+    {
+      "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127460002616/13188127450002616",
+      "sha256": "d296c4b8513f8baf4e2f505a5385459ed960362e331dca3ad1cbda7bd13dcf17",
+      "bytes": 676335
+    },
+    {
+      "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127460002616/13189885430002616",
+      "sha256": "30b7d1db8cb2facc3e73da7e964ba2631947ca166f58fc60a06bcd3260601dc0",
+      "bytes": 358010
+    },
+    {
+      "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127460002616/13189885420002616",
+      "sha256": "5ec8c787879c352280910b1c7e9dd92ddc58a54f3aeb3f5db822a60fa2485f83",
+      "bytes": 1847250
+    },
+    {
+      "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127460002616/13191268100002616",
+      "sha256": "90006c27945a3e934befb941032808b81cc3941b365a9bad15f716fa4904c6e8",
+      "bytes": 377279
+    },
+    {
+      "url": "https://parl-gc.primo.exlibrisgroup.com/primaws/rest/pub/pnxs?vid=01CALP_INST%3A01CALP&inst=01CALP_INST&scope=SESSIONPAP&tab=SESSIONAL&q=any%2Cexact%2C8560-451-1411-04&lang=fr&offset=0&limit=25",
+      "sha256": "e532a4e091d480edb55798e0fdc6df254069e878bc5c8df2a1d422b5b2408bab",
+      "bytes": 12799
+    },
+    {
+      "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/99685337602616.json",
+      "sha256": "3f2f59d1b277ef56f4dbe8c9714d87185289b8286ce3a6a8a671927a28dd428f",
+      "bytes": 961
+    },
+    {
+      "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127430002616/13188127420002616",
+      "sha256": "d296c4b8513f8baf4e2f505a5385459ed960362e331dca3ad1cbda7bd13dcf17",
+      "bytes": 676335
+    },
+    {
+      "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127430002616/13189885410002616",
+      "sha256": "30b7d1db8cb2facc3e73da7e964ba2631947ca166f58fc60a06bcd3260601dc0",
+      "bytes": 358010
+    },
+    {
+      "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127430002616/13189885400002616",
+      "sha256": "5ec8c787879c352280910b1c7e9dd92ddc58a54f3aeb3f5db822a60fa2485f83",
+      "bytes": 1847250
+    },
+    {
+      "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127430002616/13191268090002616",
+      "sha256": "90006c27945a3e934befb941032808b81cc3941b365a9bad15f716fa4904c6e8",
+      "bytes": 377279
+    }
+  ],
+  "papers": {
+    "8560-451-1411-01": {
+      "houseTablings": {
+        "en": {
+          "sitting": "123",
+          "date": "2026-05-27",
+          "journalUrl": "https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-123/journals#DOC--14124617",
+          "citationScope": "passage",
+          "journalSourceSha256": "376464b43d548dcc40f5076c555acbda08f6a10ef81346bb44ff3bb7fb965790",
+          "description": "by the Honourable Lena Metlege Diab (Minister of Immigration, Refugees and Citizenship) — Report concerning orders made in the public interest under subsection 87.301(1), 87.302(1) or 87.303(1) or (2) of the Act, pursuant to the Immigration and Refugee Protection Act, S.C. 2001, c. 27, sbs. 87.3031(1).",
+          "documentLinkStatus": "citation-only",
+          "documentLinks": []
+        },
+        "fr": {
+          "sitting": "123",
+          "date": "2026-05-27",
+          "journalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/chambre/seance-123/journaux#DOC--14124617",
+          "citationScope": "passage",
+          "journalSourceSha256": "686f01a252ba82d239495109f39a451bed482d383cdb4c571fd52eb66454b49d",
+          "description": "par l’honorable Lena Metlege Diab (ministre de l’Immigration, des Réfugiés et de la Citoyenneté) — Rapport concernant des décrets pris dans l’intérêt public en vertu des paragraphes 87.301(1), 87.302(1) ou 87.303(1) ou (2) de la loi, conformément à la Loi sur l'immigration et la protection des réfugiés, L.C. 2001, ch. 27, par. 87.3031(1).",
+          "documentLinkStatus": "citation-only",
+          "documentLinks": []
+        }
+      },
+      "originalByCatalogueLanguage": {
+        "en": {
+          "fileId": "13188127450002616",
+          "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127460002616/13188127450002616",
+          "sha256": "d296c4b8513f8baf4e2f505a5385459ed960362e331dca3ad1cbda7bd13dcf17",
+          "bytes": 676335,
+          "pages": 14
+        },
+        "fr": {
+          "fileId": "13188127420002616",
+          "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127430002616/13188127420002616",
+          "sha256": "d296c4b8513f8baf4e2f505a5385459ed960362e331dca3ad1cbda7bd13dcf17",
+          "bytes": 676335
+        }
+      },
+      "documentLanguages": [
+        "en",
+        "fr"
+      ]
+    },
+    "8560-451-1411-02": {
+      "houseTablings": {
+        "en": {
+          "sitting": "140",
+          "date": "2026-09-21",
+          "journalUrl": "https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-140/journals#DOC--14223431",
+          "citationScope": "passage",
+          "journalSourceSha256": "da520fffb95f5ea73d2af5c0c2c04723387f2f0c835860277d03db7cb758019b",
+          "description": "by the Honourable Lena Metlege Diab (Minister of Immigration, Refugees and Citizenship) — Report concerning orders made in the public interest under subsection 87.301(1), 87.302(1) or 87.303(1) or (2) of the Act, pursuant to the Immigration and Refugee Protection Act, S.C. 2001, c. 27, sbs. 87.3031(1).",
+          "documentLinkStatus": "citation-only",
+          "documentLinks": []
+        },
+        "fr": {
+          "sitting": "140",
+          "date": "2026-09-21",
+          "journalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/chambre/seance-140/journaux#DOC--14223431",
+          "citationScope": "passage",
+          "journalSourceSha256": "c6eac91b518b89e008ccb981d75b45d3663e90558100d406377acba0353bd82e",
+          "description": "par l’honorable Lena Metlege Diab (ministre de l’Immigration, des Réfugiés et de la Citoyenneté) — Rapport concernant des décrets pris dans l’intérêt public en vertu des paragraphes 87.301(1), 87.302(1) ou 87.303(1) ou (2) de la loi, conformément à la Loi sur l'immigration et la protection des réfugiés, L.C. 2001, ch. 27, par. 87.3031(1).",
+          "documentLinkStatus": "citation-only",
+          "documentLinks": []
+        }
+      },
+      "originalByCatalogueLanguage": {
+        "en": {
+          "fileId": "13189885430002616",
+          "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127460002616/13189885430002616",
+          "sha256": "30b7d1db8cb2facc3e73da7e964ba2631947ca166f58fc60a06bcd3260601dc0",
+          "bytes": 358010,
+          "pages": 14
+        },
+        "fr": {
+          "fileId": "13189885410002616",
+          "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127430002616/13189885410002616",
+          "sha256": "30b7d1db8cb2facc3e73da7e964ba2631947ca166f58fc60a06bcd3260601dc0",
+          "bytes": 358010
+        }
+      },
+      "documentLanguages": [
+        "en",
+        "fr"
+      ]
+    },
+    "8560-451-1411-03": {
+      "houseTablings": {
+        "en": {
+          "sitting": "145",
+          "date": "2026-10-05",
+          "journalUrl": "https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-145/journals#DOC--14240699",
+          "citationScope": "passage",
+          "journalSourceSha256": "df4f1887e4757399cdbc09aff55e369b93fbd39cd53593ac10e663383a508029",
+          "description": "by the Honourable Lena Metlege Diab (Minister of Immigration, Refugees and Citizenship) — Report concerning orders made in the public interest under subsection 87.301(1), 87.302(1) or 87.303(1) or (2) of the Act, pursuant to the Immigration and Refugee Protection Act, S.C. 2001, c. 27, sbs. 87.3031(1).",
+          "documentLinkStatus": "citation-only",
+          "documentLinks": []
+        },
+        "fr": {
+          "sitting": "145",
+          "date": "2026-10-05",
+          "journalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/chambre/seance-145/journaux#DOC--14240699",
+          "citationScope": "passage",
+          "journalSourceSha256": "20192cb5f0dadb3447ebabc3b7ad8596f12b91e491b0a86a736d4c5fe4120873",
+          "description": "par l’honorable Lena Metlege Diab (ministre de l’Immigration, des Réfugiés et de la Citoyenneté) — Rapport concernant des décrets pris dans l’intérêt public en vertu des paragraphes 87.301(1), 87.302(1) ou 87.303(1) ou (2) de la loi, conformément à la Loi sur l'immigration et la protection des réfugiés, L.C. 2001, ch. 27, par. 87.3031(1).",
+          "documentLinkStatus": "citation-only",
+          "documentLinks": []
+        }
+      },
+      "originalByCatalogueLanguage": {
+        "en": {
+          "fileId": "13189885420002616",
+          "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127460002616/13189885420002616",
+          "sha256": "5ec8c787879c352280910b1c7e9dd92ddc58a54f3aeb3f5db822a60fa2485f83",
+          "bytes": 1847250,
+          "pages": 16
+        },
+        "fr": {
+          "fileId": "13189885400002616",
+          "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127430002616/13189885400002616",
+          "sha256": "5ec8c787879c352280910b1c7e9dd92ddc58a54f3aeb3f5db822a60fa2485f83",
+          "bytes": 1847250
+        }
+      },
+      "documentLanguages": [
+        "en",
+        "fr"
+      ]
+    },
+    "8560-451-1411-04": {
+      "houseTablings": {
+        "en": {
+          "sitting": "172",
+          "date": "2026-11-25",
+          "journalUrl": "https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-172/journals#DOC--14373456",
+          "citationScope": "passage",
+          "journalSourceSha256": "735b29769ebac6650ac91fbfce98491807af22f92745f682147148d76abd570a",
+          "description": "by the Honourable Lena Metlege Diab (Minister of Immigration, Refugees and Citizenship) — Report concerning orders made in the public interest under subsection 87.301(1), 87.302(1) or 87.303(1) or (2) of the Act, pursuant to the Immigration and Refugee Protection Act, S.C. 2001, c. 27, sbs. 87.3031(1).",
+          "documentLinkStatus": "citation-only",
+          "documentLinks": []
+        },
+        "fr": {
+          "sitting": "172",
+          "date": "2026-11-25",
+          "journalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/chambre/seance-172/journaux#DOC--14373456",
+          "citationScope": "passage",
+          "journalSourceSha256": "ef3a7671ac09ba59d0bccdc0fbafc213bcbad5b159fe7ff57be251b64e7a48b8",
+          "description": "par l’honorable Lena Metlege Diab (ministre de l’Immigration, des Réfugiés et de la Citoyenneté) — Rapport concernant des décrets pris dans l’intérêt public en vertu des paragraphes 87.301(1), 87.302(1) ou 87.303(1) ou (2) de la loi, conformément à la Loi sur l'immigration et la protection des réfugiés, L.C. 2001, ch. 27, par. 87.3031(1).",
+          "documentLinkStatus": "citation-only",
+          "documentLinks": []
+        }
+      },
+      "originalByCatalogueLanguage": {
+        "en": {
+          "fileId": "13191268100002616",
+          "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127460002616/13191268100002616",
+          "sha256": "90006c27945a3e934befb941032808b81cc3941b365a9bad15f716fa4904c6e8",
+          "bytes": 377279,
+          "pages": 16
+        },
+        "fr": {
+          "fileId": "13191268090002616",
+          "url": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/12188127430002616/13191268090002616",
+          "sha256": "90006c27945a3e934befb941032808b81cc3941b365a9bad15f716fa4904c6e8",
+          "bytes": 377279
+        }
+      },
+      "documentLanguages": [
+        "en",
+        "fr"
+      ]
+    }
+  },
+  "libraryRecords": {
+    "en": {
+      "recordId": "99685337802616",
+      "title": "Report to Parliament under section 87.3031 of the Immigration and Refugee Protection Act for Minimizing the Risk of Exposure to Ebola Disease in Canada Order (Immigration Applications and Documents).",
+      "catalogueUrl": "https://parl-gc.primo.exlibrisgroup.com/primaws/rest/pub/pnxs?vid=01CALP_INST%3A01CALP&inst=01CALP_INST&scope=SESSIONPAP&tab=SESSIONAL&q=any%2Cexact%2C8560-451-1411-04&lang=en&offset=0&limit=25",
+      "manifestUrl": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/99685337802616.json",
+      "representationId": "12188127460002616"
+    },
+    "fr": {
+      "recordId": "99685337602616",
+      "title": "Rapport au Parlement en vertu de l'article 87.3031 de la Loi sur l'immigration et la protection des réfugiés concernant le Décret visant à réduire au minimum le risque d'exposition à la maladie Ebola au Canada (demandes et documents d'immigration)",
+      "catalogueUrl": "https://parl-gc.primo.exlibrisgroup.com/primaws/rest/pub/pnxs?vid=01CALP_INST%3A01CALP&inst=01CALP_INST&scope=SESSIONPAP&tab=SESSIONAL&q=any%2Cexact%2C8560-451-1411-04&lang=fr&offset=0&limit=25",
+      "manifestUrl": "https://na01.alma.exlibrisgroup.com/view/delivery/01CALP_INST/99685337602616.json",
+      "representationId": "12188127430002616"
+    }
+  },
+  "relatedSenateTablings": {
+    "en": {
+      "1/45-1092": {
+        "sitting": "76",
+        "date": "2026-05-28",
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/451/journals/076jr_2026-05-28-e",
+        "citationScope": "edition",
+        "journalSourceSha256": "82af7b38ddfa6b69b3f164c495854afd33a11336bc2c0d7d860c7adb707fb55b",
+        "description": "Report to Parliament pursuant to section 87.3031 of the Immigration and Refugee Protection Act, pursuant to the Act, S.C. 2001, c. 27, sbs. 87.3031(1).",
+        "documentLinkStatus": "citation-only",
+        "documentLinks": []
+      },
+      "1/45-1272": {
+        "sitting": "87",
+        "date": "2026-09-28",
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/451/journals/087jr_2026-09-28-e",
+        "citationScope": "edition",
+        "journalSourceSha256": "f931a9afcebe6f7b301db13da89c80980599e82973510a05066821d0f460e2b0",
+        "description": "Report concerning orders made in the public interest under subsection 87.301(1), 87.302(1) or 87.303(1) or (2) of the Immigration and Refugee Protection Act, pursuant to the Act, S.C. 2001, c. 27, sbs. 87.3031(1).",
+        "documentLinkStatus": "citation-only",
+        "documentLinks": []
+      },
+      "1/45-1303": {
+        "sitting": "90",
+        "date": "2026-10-06",
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/451/journals/090jr_2026-10-06-e",
+        "citationScope": "edition",
+        "journalSourceSha256": "76709bb3bd5cc380dc1cf243bb4a8a260253f1deed560d3fa0c5e4c7ab02e657",
+        "description": "Report concerning orders made in the public interest under subsection 87.301(1), 87.302(1) or 87.303(1) or (2) of the Immigration and Refugee Protection Act, pursuant to the Act, S.C. 2001, c. 27, sbs. 87.3031(1).",
+        "documentLinkStatus": "citation-only",
+        "documentLinks": []
+      },
+      "1/45-1685": {
+        "sitting": "107",
+        "date": "2026-11-26",
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/451/journals/107jr_2026-11-26-e",
+        "citationScope": "edition",
+        "journalSourceSha256": "75b60791fa87570410bd3ef8a3935a49bcdd83ad614a8362c4b76627b91c6b5c",
+        "description": "Report concerning orders made in the public interest under subsections 87.301(1), 87.302(1) or 87.303(1) or (2) of the Immigration and Refugee Protection Act, pursuant to the Act, S.C. 2001, c. 27, sbs. 87.3031(1).",
+        "documentLinkStatus": "citation-only",
+        "documentLinks": []
+      }
+    },
+    "fr": {
+      "1/45-1092": {
+        "sitting": "76",
+        "date": "2026-05-28",
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/451/journals/076jr_2026-05-28-f",
+        "citationScope": "edition",
+        "journalSourceSha256": "19abb9be5db1ffdd370409f7e49d6d8a4dd0678b7dee849cf26e9c6bb2e7f3ae",
+        "description": "Rapport au Parlement en vertu de l’article 87.3031 de la Loi sur l’immigration et la protection des réfugiés, conformément à la Loi, L.C. 2001, ch. 27, par. 87.3031(1).",
+        "documentLinkStatus": "citation-only",
+        "documentLinks": []
+      },
+      "1/45-1272": {
+        "sitting": "87",
+        "date": "2026-09-28",
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/451/journals/087jr_2026-09-28-f",
+        "citationScope": "edition",
+        "journalSourceSha256": "31c9ea61b5c8b8f63a64e864e83341e7173e3910d2299a33eb8db371456335bf",
+        "description": "Rapport concernant des décrets pris dans l’intérêt public en vertu des paragraphes 87.301(1), 87.302(1) ou 87.303(1) ou (2) de la Loi sur l’immigration et la protection des réfugiés, conformément à la Loi, L.C. 2001, ch. 27, par. 87.3031(1).",
+        "documentLinkStatus": "citation-only",
+        "documentLinks": []
+      },
+      "1/45-1303": {
+        "sitting": "90",
+        "date": "2026-10-06",
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/451/journals/090jr_2026-10-06-f",
+        "citationScope": "edition",
+        "journalSourceSha256": "9a1a2de28c4b80394fb9302b378c48b1a9f10e5a29a477bcadc686f593e9792a",
+        "description": "Rapport concernant des décrets pris dans l’intérêt public en vertu des paragraphes 87.301(1), 87.302(1) ou 87.303(1) ou (2) de la Loi sur l’immigration et la protection des réfugiés, conformément à la Loi, L.C. 2001, ch. 27, par. 87.3031(1).",
+        "documentLinkStatus": "citation-only",
+        "documentLinks": []
+      },
+      "1/45-1685": {
+        "sitting": "107",
+        "date": "2026-11-26",
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/451/journals/107jr_2026-11-26-f",
+        "citationScope": "edition",
+        "journalSourceSha256": "807101afcf1cf250ddd471977b53df114a929798340d7c064e584c13de0d9684",
+        "description": "Rapport concernant des décrets pris dans l’intérêt public en vertu des paragraphes 87.301(1), 87.302(1) ou 87.303(1) ou (2) de la Loi sur l’immigration et la protection des réfugiés, conformément à la Loi, L.C. 2001, ch. 27, par. 87.3031(1).",
+        "documentLinkStatus": "citation-only",
+        "documentLinks": []
+      }
+    }
+  },
+  "libraryManifestArchiveFields": "MMS ID, representation ID, title and published file references with access status",
+  "liveAcquisition": {
+    "archive": "data/corpus/library-sessional-papers/2026-11-29/live/latest.json",
+    "observedAt": "2026-11-29T05:58:45.253379+00:00",
+    "manifestSha256": "e343e78427adb7d25444dd5239a91f9b3184407f7985715bb681d97fbde755db",
+    "sourceCount": 28,
+    "changedSourceHashes": 16,
+    "pdfIdentitiesAndTablingsMatched": true
+  },
+  "replayVerified": true,
+  "verifyCommand": "python3 -B scripts/library-sessional-papers.py --verify-archive data/corpus/library-sessional-papers/2026-11-29/latest.json",
+  "lastGoodControl": {
+    "changedInput": "French Library file manifest omitted 8560-451-1411-04",
+    "observedError": "The Library of Parliament representation omits a known sessional paper",
+    "preservedAndReplayed": true,
+    "priorManifestSha256": "44144cbd653c325d498f25601c66a4005167e89123c9be215a830a008d38515b"
+  },
+  "priorLocalOriginalsReceipt": "sessional-paper-originals-replay.json",
+  "remainingGap": "Four House IRCC originals are verified locally. Related Senate tablings are verified in both languages and lack an independently matched original. Other issuer collections, session history, disposition coverage, approved recurring acquisition and serving remain open.",
+  "nextAction": "python3 -B scripts/library-sessional-papers.py --verify-archive data/corpus/library-sessional-papers/2026-11-29/latest.json. Reconcile the four related Senate tablings with the Senate document register, and extend Library exact-number discovery to additional House series. Validate source-specific approved cadence and serving."
+}

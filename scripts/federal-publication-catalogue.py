@@ -16,7 +16,7 @@ base_intake = import_module("federal-publications")
 BASE = base_intake.DEFAULT_ROOT
 CHECKLISTS = Path("data/corpus/federal-publication-checklists")
 DATABASE = Path("data/corpus/federal-publication-catalogue/catalogue.sqlite")
-SCHEMA = 2
+SCHEMA = 3
 NS = {"m": "http://www.loc.gov/mods/v3"}
 
 
@@ -74,6 +74,10 @@ def base_rows(category, source):
                                     "languages": [text_of(n) for n in record.findall("m:language/m:languageTerm", NS)],
                                     "links": [{"url": text_of(n), "label": n.get("displayLabel")}
                                               for n in record.findall("m:location/m:url", NS)]}
+                        variants = [{"title": text_of(node), "label": node.get("displayLabel")}
+                                    for node in record.findall("m:titleInfo[@type='alternative']", NS)]
+                        if variants:
+                            metadata["titleVariants"] = variants
                         yield category, identifier, title, json_text(metadata)
                 elif filename.endswith((".mrc", ".marc")):
                     for identifier, title, encoding in base_intake.iter_records(stream):

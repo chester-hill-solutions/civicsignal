@@ -19,6 +19,8 @@ from lib.wq_store import now
 HOUSE = 'https://www.ourcommons.ca'
 SENATE = 'https://sencanada.ca'
 SENATE_AJAX = SENATE + '/umbraco/surface/CommitteesAjax/'
+HOUSE_MEETING_ROUTE = re.compile(r'/((?:meeting|reunion)-(\d+))(?=/|[?#]|$)', re.I)
+HOUSE_NOTICE_ROUTE = re.compile(r'/(?:meeting-\d+/notice|reunion-\d+/avis-convocation)(?=/|[?#]|$)', re.I)
 
 
 def get(url):
@@ -125,8 +127,8 @@ def pub(link, base, kind):
         category = 'study'; ident = None
     elif '/content/sen/committee/' in path:
         category = 'report'; ident = None
-    elif '/noticeofmeeting/' in path or '/avisdeconvocation/' in path or re.search(r'/meeting-\d+/notice(?:/|$)',path):
-        category = 'notice'; ident = re.search(r'(?:noticeofmeeting/|avisdeconvocation/|meeting-)(\d+)',url,re.I)
+    elif '/noticeofmeeting/' in path or '/avisdeconvocation/' in path or HOUSE_NOTICE_ROUTE.search(path):
+        category = 'notice'; ident = re.search(r'(?:noticeofmeeting/|avisdeconvocation/)(\d+)',url,re.I)
     elif re.search(r'/meeting-\d+/minutes',path) or 'minutes' in title.lower() or 'procès-verbal' in title.lower():
         category = 'minutes'; ident = re.search(r'/meeting-(\d+)',url,re.I)
     elif re.search(r'/meeting-\d+/evidence',path) or 'evidence' in title.lower() or 'témoignages' in title.lower():
@@ -145,10 +147,10 @@ def pub(link, base, kind):
     if ident:
         key = 'studyId' if category == 'study' else ('meetingId' if category in ('meeting','notice','minutes','evidence') else 'reportId')
         result[key] = ident.group(1)
-    meeting = re.search(r'/meeting-(\d+)',url,re.I)
+    meeting = HOUSE_MEETING_ROUTE.search(url)
     if meeting:
-        result['meetingId'] = meeting.group(1)
-        result['meetingUrl'] = urljoin(url, f'../meeting-{meeting.group(1)}/')
+        result['meetingId'] = meeting.group(2)
+        result['meetingUrl'] = urljoin(url, f'../{meeting.group(1)}/')
     report = re.search(r'(/report-\d+)',url,re.I)
     if report:
         result['reportUrl'] = url[:url.lower().find(report.group(1).lower())] + report.group(1) + '/'
@@ -219,9 +221,9 @@ def house_index(c, lang, section):
                     watch = next((x for x in card_links if x.attrs.get('data-meeting-id')),None)
                     if watch:
                         item['meetingId'] = watch.attrs['data-meeting-id']
-                    number = re.search(r'/meeting-(\d+)',item['url'],re.I)
-                    if number: item['meetingNumber'] = number.group(1)
-                    notice = next((x for x in card_links if re.search(r'/notice(?:/|$)',x.attrs.get('href',''),re.I)),None)
+                    number = HOUSE_MEETING_ROUTE.search(item['url'])
+                    if number: item['meetingNumber'] = number.group(2)
+                    notice = next((x for x in card_links if HOUSE_NOTICE_ROUTE.search(x.attrs['href'])),None)
                     if notice: item['meetingUrl'] = urljoin(page_url,notice.attrs['href'])
             records.append(item)
     for item in records:

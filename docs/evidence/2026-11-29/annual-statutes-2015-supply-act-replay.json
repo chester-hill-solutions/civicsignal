@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "pipelines": [
+    "LAW-02",
+    "FIN-03"
+  ],
+  "observedAt": "2026-11-29T01:56:51.435278+00:00",
+  "sourceCatalogue": "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/appropriation-acts.html",
+  "justiceAnnualIndexes": {
+    "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2015.html",
+    "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2015.html"
+  },
+  "justiceAnnualManifestSha256": "2f2cf822869bbdac0950ee07c113ea3d429fb127fed5f1455b06004a37784649",
+  "justiceIndexedAndVerifiedEachLanguage": 37,
+  "justiceOmissions": [
+    7,
+    8,
+    25,
+    26
+  ],
+  "supplementaryOriginals": {
+    "C-54": {
+      "bill": "C-54",
+      "session": "41-2",
+      "statuteYear": 2015,
+      "chapter": 7,
+      "assentDate": "2015-03-31",
+      "fiscalYear": "2014–15",
+      "appropriationNumber": 5,
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "url": "https://www.parl.ca/Content/Bills/412/Government/C-54/C-54_4/C-54_4.PDF",
+      "localArchivePath": "data/corpus/justice-annual-statutes/backfill/20261129/2015-supply-acts/C-54.pdf",
+      "bytes": 317680,
+      "sha256": "1c241ad8e2d5e2bac3fa4b1a3648048a706dd93b37a4fdc92382e8e7f1945296"
+    },
+    "C-55": {
+      "bill": "C-55",
+      "session": "41-2",
+      "statuteYear": 2015,
+      "chapter": 8,
+      "assentDate": "2015-03-31",
+      "fiscalYear": "2015–16",
+      "appropriationNumber": 1,
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "url": "https://www.parl.ca/Content/Bills/412/Government/C-55/C-55_4/C-55_4.PDF",
+      "localArchivePath": "data/corpus/justice-annual-statutes/backfill/20261129/2015-supply-acts/C-55.pdf",
+      "bytes": 321846,
+      "sha256": "eb04500ceb92a0662ca70030db215a5c35aa1f0c61c6fc2c50fc1a88ac9f5ea2"
+    },
+    "C-66": {
+      "bill": "C-66",
+      "session": "41-2",
+      "statuteYear": 2015,
+      "chapter": 25,
+      "assentDate": "2015-06-18",
+      "fiscalYear": "2015–16",
+      "appropriationNumber": 2,
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "url": "https://www.parl.ca/Content/Bills/412/Government/C-66/C-66_4/C-66_4.PDF",
+      "localArchivePath": "data/corpus/justice-annual-statutes/backfill/20261129/2015-supply-acts/C-66.pdf",
+      "bytes": 507712,
+      "sha256": "c2e9e96662c0f657330b1ee1286c331b3829d7efc4beaa8742dc97d6013d9bbf"
+    },
+    "C-67": {
+      "bill": "C-67",
+      "session": "41-2",
+      "statuteYear": 2015,
+      "chapter": 26,
+      "assentDate": "2015-06-18",
+      "fiscalYear": "2015–16",
+      "appropriationNumber": 3,
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "url": "https://www.parl.ca/Content/Bills/412/Government/C-67/C-67_4/C-67_4.PDF",
+      "localArchivePath": "data/corpus/justice-annual-statutes/backfill/20261129/2015-supply-acts/C-67.pdf",
+      "bytes": 360229,
+      "sha256": "c78c5249d75e58574a9cc0aef167de3817a3ca6dede5201a083caba4c45dc843"
+    }
+  },
+  "combinedVerifiedChaptersEachLanguage": 41,
+  "independentRestore": {
+    "workspaceSha256": "85cf831cbd4b70795578b2a53c1ca5155ce150a7c195f268179c157b8064fb08",
+    "chunksVerified": 1
+  },
+  "remaining": [
+    "Other older Justice index omissions",
+    "Native archive coverage and authenticated serving for supplemental editions"
+  ]
+}

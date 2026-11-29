@@ -4,9 +4,11 @@
 import argparse
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+import gzip
 from hashlib import sha256
 from html.parser import HTMLParser
 import importlib.util
+import io
 import json
 from pathlib import Path
 import re
@@ -36,6 +38,11 @@ POSITION_BY_LABEL = {
     "en": {"YEAS": "yea", "NAYS": "nay", "ABSTENTIONS": "abstention", "ABSTENTION": "abstention"},
     "fr": {"POUR": "yea", "CONTRE": "nay", "ABSTENTIONS": "abstention", "ABSTENTION": "abstention"},
 }
+LEGACY_MEMBER_HEADINGS = {
+    "en": re.compile(r"THE HONOURABLE SENATORS(?:\s*[—–−]\s*LES HONORABLES SÉNATEURS)?"),
+    "fr": re.compile(r"(?:T?HE HONOURABLE SENATORS\s*[—–−]\s*)?LES HONORABLES SÉNATEURS"),
+}
+LEGACY_TALLY = re.compile(r"(.+?)\s*[—–−]\s*(\d+)$")
 
 
 def _load_reconciler():
@@ -58,6 +65,7 @@ class JournalBallotParser(HTMLParser):
         self.in_paragraph = False
         self.paragraph_text = []
         self.paragraph_has_members = False
+        self.legacy_list_pending = False
         self.current_block = None
         self.current_position = None
         self.member = None
@@ -104,7 +112,10 @@ class JournalBallotParser(HTMLParser):
         if tag == "p" and self.in_paragraph:
             text = clean("".join(self.paragraph_text))
             self.in_paragraph = False
-            label = text.upper().strip(" .:;()")
+            label = text.upper().strip(" .:;(),")
+            legacy_list = self.legacy_list_pending
+            self.legacy_list_pending = False
+            legacy_heading, _, inline_roster = label.partition(",")
             if label == LABELS[self.language]["start"]:
                 self.current_block = {"ordinal": len(self.blocks) + 1, "members": [], "positions": {"yea"}}
                 self.blocks.append(self.current_block)
@@ -117,11 +128,29 @@ class JournalBallotParser(HTMLParser):
                 # accepting names after that list so attendance rosters cannot
                 # leak into the ballot.
                 self.current_position = None
+            elif self.current_position is not None and LEGACY_MEMBER_HEADINGS[self.language].fullmatch(legacy_heading):
+                if inline_roster:
+                    self._retain_legacy_members(text.split(",", 1)[1].strip())
+                    self.current_position = None
+                else:
+                    self.legacy_list_pending = True
+            elif self.current_position is not None and legacy_list:
+                self._retain_legacy_members(text)
+                self.current_position = None
         if tag == "div" and self.in_document:
             self.document_depth -= 1
             if self.document_depth <= 0:
                 self.in_document = False
                 self.current_position = None
+
+    def _retain_legacy_members(self, text):
+        tally = LEGACY_TALLY.fullmatch(text)
+        if not tally:
+            return
+        names = [clean(name) for name in re.split(r",(?![^()]*\))", tally[1])]
+        if len(names) != int(tally[2]) or not all(names):
+            raise ValueError(f"{self.language} Senate Journal names do not account for the published tally {tally[2]}")
+        self.current_block["members"].extend({"name": name, "position": self.current_position} for name in names)
 
 
 def clean(value):
@@ -192,6 +221,12 @@ def _source_data(journal_path, journal_packet, citation):
     data = object_path.read_bytes()
     if sha256(data).hexdigest() != digest:
         raise ValueError(f"Archived Senate Journal source hash mismatch: {citation}")
+    if journal_packet.get("sourceCompression") == "gzip":
+        limit = 5 * 1024**2
+        with gzip.GzipFile(fileobj=io.BytesIO(data)) as stream:
+            data = stream.read(limit + 1)
+        if not 0 < len(data) <= limit:
+            raise ValueError(f"Invalid compressed Senate Journal source length: {citation}")
     return data
 
 
@@ -260,7 +295,7 @@ def validate_indexed_rollcalls(vote_packet, rollcall_packet):
     return votes, rollcalls
 
 
-def supplement(journal_path, journal_packet, vote_packet, base_rollcalls, reconcile_module=None):
+def supplement(journal_path, journal_packet, vote_packet, base_rollcalls, reconcile_module=None, *, control_date=None):
     if journal_packet.get("collection") != "senate-journals" or vote_packet.get("collection") != "senate-votes" or base_rollcalls.get("collection") != "senate-roll-calls":
         raise ValueError("Expected Senate Journals, Senate votes, and indexed Senate roll-call packets")
     session = journal_packet.get("session")
@@ -271,7 +306,10 @@ def supplement(journal_path, journal_packet, vote_packet, base_rollcalls, reconc
     base_ids = set(rollcall_map)
 
     reconcile_module = reconcile_module or _load_reconciler()
-    reconciliation = reconcile_module.reconcile(journal_packet, vote_packet)
+    if control_date:
+        reconciliation = reconcile_module.reconcile(journal_packet, vote_packet, control_date, control_date)
+    else:
+        reconciliation = reconcile_module.reconcile(journal_packet, vote_packet)
     journal_events, _ = reconcile_module.journal_rollcalls(journal_packet)
     vote_events = reconcile_module.vote_index_events(vote_packet)
     unmatched = {}
@@ -413,13 +451,14 @@ def main(argv=None):
     parser.add_argument("--journals", required=True, help="archived senate-journals.json")
     parser.add_argument("--votes", required=True, help="senate-votes.json tally index")
     parser.add_argument("--roll-calls", required=True, help="senate-roll-calls.json indexed member records")
+    parser.add_argument("--control-date", help="session-specific dated tally comparison")
     parser.add_argument("--output", required=True, help="combined output JSON path")
     args = parser.parse_args(argv)
     try:
         journals = json.loads(Path(args.journals).read_text())
         votes = json.loads(Path(args.votes).read_text())
         roll_calls = json.loads(Path(args.roll_calls).read_text())
-        result = supplement(args.journals, journals, votes, roll_calls)
+        result = supplement(args.journals, journals, votes, roll_calls, control_date=args.control_date)
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         save_atomic(output, result)

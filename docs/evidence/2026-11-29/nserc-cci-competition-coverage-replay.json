@@ -1,0 +1,671 @@
+{
+  "schemaVersion": 1,
+  "pipelineIds": [
+    "FIN-09",
+    "FIN-11"
+  ],
+  "verifiedAt": "2026-11-29T08:45:40.726798+00:00",
+  "environment": "official live publisher acquisition and independent local restore",
+  "archives": {
+    "rosters": {
+      "archive": "data/corpus/nserc-competition-coverage/2026-11-29/cci-rosters/latest.json",
+      "acquisitionCommand": "python3 -B scripts/nserc-cci-review-rosters.py --output <archive>/latest.json",
+      "replayCommand": "python3 -B scripts/nserc-cci-review-rosters.py --verify-archive <restored-archive>/latest.json",
+      "independentReplay": {
+        "collection": "nserc-cci-review-rosters",
+        "manifestSha256": "d7ad47754d3913d625138b550e6222c1599496d0bad7838a85e07840edb22dba",
+        "coverage": {
+          "complete": true,
+          "bilingualRosterPairs": 6,
+          "competitionYears": [
+            2024,
+            2025,
+            2026
+          ],
+          "rolesByLanguage": {
+            "en": {
+              "member": 88,
+              "staff": 11,
+              "co-chair": 2,
+              "chair": 5,
+              "program-officer": 2
+            },
+            "fr": {
+              "chair": 5,
+              "member": 88,
+              "staff": 11,
+              "co-chair": 2,
+              "program-officer": 2
+            }
+          },
+          "missingAffiliationsByLanguage": {
+            "en": 1,
+            "fr": 1
+          },
+          "bilingualPolicyPairs": 3,
+          "programGuideEditions": 10
+        },
+        "sourcesVerified": 30
+      },
+      "repeatReplayIdentical": true,
+      "partialRefresh": {
+        "url": "https://nserc-crsng.canada.ca/fr/financement/comite-evaluation/2026-programme-dinnovation-dans-les-colleges-et-la-communaute",
+        "error": "NSERC committee page has wrong language or no main content: https://nserc-crsng.canada.ca/fr/financement/comite-evaluation/2026-programme-dinnovation-dans-les-colleges-et-la-communaute",
+        "retainedSha256": "d7ad47754d3913d625138b550e6222c1599496d0bad7838a85e07840edb22dba"
+      }
+    },
+    "awards": {
+      "archive": "data/corpus/nserc-competition-coverage/2026-11-29/arti-awards/latest.json",
+      "acquisitionCommand": "python3 -B scripts/nserc-arti-awards-inventory.py --output <archive>/latest.json",
+      "replayCommand": "python3 -B scripts/nserc-arti-awards-inventory.py --verify-archive <restored-archive>/latest.json",
+      "independentReplay": {
+        "collection": "nserc-arti-awards-inventory",
+        "manifestSha256": "eaecd3560b73147df9e0d4a87843ab8ad1ab9667acb485b513410a3b0a5d0bde",
+        "coverage": {
+          "complete": true,
+          "programFilter": "CARTI ",
+          "publishedAwardsPerLanguage": 410,
+          "publishedAmountCad": "54637304",
+          "countsByFiscalYear": {
+            "2010-2011": 78,
+            "2011-2012": 11,
+            "2013-2014": 85,
+            "2014-2015": 8,
+            "2016-2017": 15,
+            "2017-2018": 12,
+            "2018-2019": 48,
+            "2019-2020": 67,
+            "2023-2024": 54,
+            "2024-2025": 25,
+            "2025-2026": 7
+          },
+          "countsByCompetitionFilter": {
+            "1991-2013": 174,
+            "2014-2016": 26,
+            "2017-2022": 124,
+            "2023": 54,
+            "2024": 31,
+            "2025": 0,
+            "2026": 0
+          },
+          "awardsOutsideCompetitionFilters": [
+            "821172"
+          ],
+          "outsideFilterAwardsWithPublisherDetails": 1
+        },
+        "sourcesVerified": 94
+      },
+      "repeatReplayIdentical": true,
+      "partialRefresh": {
+        "url": "https://nserc-crsng.canada.ca/fr/base-donnees-subventions-bourses/csv?program_2%5BCARTI%20%5D=CARTI%20",
+        "error": "NSERC ARTI CSV headers differ in fr",
+        "retainedSha256": "eaecd3560b73147df9e0d4a87843ab8ad1ab9667acb485b513410a3b0a5d0bde"
+      }
+    }
+  },
+  "rosterCountsByProgramStage": [
+    {
+      "competitionYear": 2024,
+      "languages": {
+        "en": {
+          "url": "https://nserc-crsng.canada.ca/en/funding/review-committee/2024-college-and-community-innovation-applied-research-tools-and",
+          "labelInIndex": "Applied Research Tools and Instruments grants",
+          "publisherCommitteeId": "0",
+          "modifiedDate": "2026-03-12",
+          "programGuideLinks": {
+            "https://nserc-crsng.canada.ca/en/funding-opportunity/applied-research-tools-and-instruments-grants": [
+              "Applied Research Tools and Instruments grants"
+            ]
+          },
+          "roles": {
+            "member": 26,
+            "staff": 3
+          },
+          "missingAffiliations": 0
+        },
+        "fr": {
+          "url": "https://nserc-crsng.canada.ca/fr/financement/comite-evaluation/2023-programme-dinnovation-dans-les-colleges-et-la-communaute",
+          "labelInIndex": "Subventions d’outils et d’instruments de recherche appliquée",
+          "publisherCommitteeId": "0",
+          "modifiedDate": "2026-03-12",
+          "programGuideLinks": {
+            "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-doutils-et-dinstruments-de-recherche-appliquee": [
+              "Subventions d’outils et d’instruments de recherche appliquée"
+            ]
+          },
+          "roles": {
+            "member": 26,
+            "staff": 3
+          },
+          "missingAffiliations": 0
+        }
+      }
+    },
+    {
+      "competitionYear": 2026,
+      "languages": {
+        "en": {
+          "url": "https://nserc-crsng.canada.ca/en/funding/review-committee/2026-college-and-community-innovation-college-and-community-social",
+          "labelInIndex": "College and Community Social Innovation Fund",
+          "publisherCommitteeId": "0",
+          "modifiedDate": "2026-06-18",
+          "programGuideLinks": {},
+          "roles": {
+            "co-chair": 2,
+            "member": 26,
+            "staff": 2
+          },
+          "missingAffiliations": 1
+        },
+        "fr": {
+          "url": "https://nserc-crsng.canada.ca/fr/financement/comite-evaluation/2026-programme-dinnovation-dans-les-colleges-et-la-communaute-fonds",
+          "labelInIndex": "Subventions du Fonds d’innovation sociale destiné aux collèges et aux communautés",
+          "publisherCommitteeId": "0",
+          "modifiedDate": "2026-06-18",
+          "programGuideLinks": {},
+          "roles": {
+            "co-chair": 2,
+            "member": 26,
+            "staff": 2
+          },
+          "missingAffiliations": 1
+        }
+      }
+    },
+    {
+      "competitionYear": 2026,
+      "languages": {
+        "en": {
+          "url": "https://nserc-crsng.canada.ca/en/funding/review-committee/2026-college-and-community-innovation-applied-research-and-development",
+          "labelInIndex": "Applied Research and Development grants (pilot)",
+          "publisherCommitteeId": "0",
+          "modifiedDate": "2026-07-27",
+          "programGuideLinks": {
+            "https://nserc-crsng.canada.ca/en/funding-opportunity/applied-research-and-development-grants": [
+              "Applied Research and Development grants"
+            ]
+          },
+          "roles": {
+            "chair": 1,
+            "member": 6,
+            "staff": 1
+          },
+          "missingAffiliations": 0
+        },
+        "fr": {
+          "url": "https://nserc-crsng.canada.ca/fr/financement/comite-evaluation/2026-programme-dinnovation-dans-les-colleges-et-la-communaute",
+          "labelInIndex": "Subventions de recherche et développement appliquée (projet pilote)",
+          "publisherCommitteeId": "0",
+          "modifiedDate": "2026-07-27",
+          "programGuideLinks": {
+            "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-de-recherche-et-developpement-appliquee": [
+              "Subventions de recherche et développement appliquée"
+            ]
+          },
+          "roles": {
+            "chair": 1,
+            "member": 6,
+            "staff": 1
+          },
+          "missingAffiliations": 0
+        }
+      }
+    },
+    {
+      "competitionYear": 2024,
+      "languages": {
+        "en": {
+          "url": "https://nserc-crsng.canada.ca/en/funding/review-committee/2024-college-and-community-innovation-mobilize-grants",
+          "labelInIndex": "Mobilize grants",
+          "publisherCommitteeId": "0",
+          "modifiedDate": "2024-08-28",
+          "programGuideLinks": {},
+          "roles": {
+            "chair": 1,
+            "member": 5,
+            "program-officer": 2
+          },
+          "missingAffiliations": 0
+        },
+        "fr": {
+          "url": "https://nserc-crsng.canada.ca/fr/financement/comite-evaluation/2024-programme-dinnovation-dans-les-colleges-et-la-communaute",
+          "labelInIndex": "Subventions de mobilisation",
+          "publisherCommitteeId": "0",
+          "modifiedDate": "2024-08-28",
+          "programGuideLinks": {},
+          "roles": {
+            "chair": 1,
+            "member": 5,
+            "program-officer": 2
+          },
+          "missingAffiliations": 0
+        }
+      }
+    },
+    {
+      "competitionYear": 2025,
+      "languages": {
+        "en": {
+          "url": "https://nserc-crsng.canada.ca/en/funding/review-committee/2025-college-and-community-innovation-technology-access-centres-grants",
+          "labelInIndex": "Technology Access Centres grants: Full application",
+          "publisherCommitteeId": "0",
+          "modifiedDate": "2025-06-04",
+          "programGuideLinks": {
+            "https://nserc-crsng.canada.ca/en/funding-opportunity/technology-access-centre-grants": [
+              "Technology Access Centre grants"
+            ]
+          },
+          "roles": {
+            "chair": 1,
+            "member": 11,
+            "staff": 2
+          },
+          "missingAffiliations": 0
+        },
+        "fr": {
+          "url": "https://nserc-crsng.canada.ca/fr/financement/comite-evaluation/2025-programme-dinnovation-dans-les-colleges-et-la-communaute",
+          "labelInIndex": "Subventions d’établissement de centres d’accès à la technologie : demande de subvention",
+          "publisherCommitteeId": "0",
+          "modifiedDate": "2025-06-04",
+          "programGuideLinks": {
+            "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-detablissement-de-centres-dacces-la-technologie": [
+              "Subventions d’établissement de centres d’accès à la technologie"
+            ]
+          },
+          "roles": {
+            "chair": 1,
+            "member": 11,
+            "staff": 2
+          },
+          "missingAffiliations": 0
+        }
+      }
+    },
+    {
+      "competitionYear": 2025,
+      "languages": {
+        "en": {
+          "url": "https://nserc-crsng.canada.ca/en/funding/review-committee/2025-college-and-community-innovation-technology-access-centres-grants-0",
+          "labelInIndex": "Technology Access Centres grants: Letter of intent stage",
+          "publisherCommitteeId": "0",
+          "modifiedDate": "2025-06-04",
+          "programGuideLinks": {},
+          "roles": {
+            "chair": 2,
+            "member": 14,
+            "staff": 3
+          },
+          "missingAffiliations": 0
+        },
+        "fr": {
+          "url": "https://nserc-crsng.canada.ca/fr/financement/comite-evaluation/2025-programme-dinnovation-dans-les-colleges-et-la-communaute-0",
+          "labelInIndex": "Subventions d’établissement de centres d’accès à la technologie : étape de lettre d’intention",
+          "publisherCommitteeId": "0",
+          "modifiedDate": "2025-06-04",
+          "programGuideLinks": {},
+          "roles": {
+            "chair": 2,
+            "member": 14,
+            "staff": 3
+          },
+          "missingAffiliations": 0
+        }
+      }
+    }
+  ],
+  "publisherCurrentPolicyMetadata": {
+    "membership": {
+      "en": {
+        "url": "https://nserc-crsng.canada.ca/en/guidelines-governing-membership-nsercs-peer-review-committees",
+        "title": "Guidelines Governing Membership of NSERC’s Peer Review Committees | Natural Sciences and Engineering Research Council of Canada",
+        "modifiedDate": "2024-12-16",
+        "alternates": {
+          "en": "https://nserc-crsng.canada.ca/en/guidelines-governing-membership-nsercs-peer-review-committees",
+          "fr": "https://nserc-crsng.canada.ca/fr/lignes-directrices-sur-la-composition-des-comites-devaluation-par-les-pairs-du-crsng"
+        }
+      },
+      "fr": {
+        "url": "https://nserc-crsng.canada.ca/fr/lignes-directrices-sur-la-composition-des-comites-devaluation-par-les-pairs-du-crsng",
+        "title": "Lignes directrices sur la composition des comités d’évaluation par les pairs du CRSNG | Conseil de recherches en sciences naturelles et en génie du Canada",
+        "modifiedDate": "2024-12-16",
+        "alternates": {
+          "en": "https://nserc-crsng.canada.ca/en/guidelines-governing-membership-nsercs-peer-review-committees",
+          "fr": "https://nserc-crsng.canada.ca/fr/lignes-directrices-sur-la-composition-des-comites-devaluation-par-les-pairs-du-crsng"
+        }
+      }
+    },
+    "conflict-of-interest": {
+      "en": {
+        "url": "https://nserc-crsng.canada.ca/en/conflict-interest-and-confidentiality-agreement-review-committee-members-external-reviewers-and",
+        "title": "Conflict of Interest and Confidentiality Agreement for Review Committee Members, External Reviewers, and Observers | Natural Sciences and Engineering Research Council of Canada",
+        "modifiedDate": "2024-03-26",
+        "alternates": {
+          "en": "https://nserc-crsng.canada.ca/en/conflict-interest-and-confidentiality-agreement-review-committee-members-external-reviewers-and",
+          "fr": "https://nserc-crsng.canada.ca/fr/accord-sur-les-conflits-dinterets-et-la-confidentialite-pour-les-membres-des-comites-devaluation"
+        }
+      },
+      "fr": {
+        "url": "https://nserc-crsng.canada.ca/fr/accord-sur-les-conflits-dinterets-et-la-confidentialite-pour-les-membres-des-comites-devaluation",
+        "title": "Accord sur les conflits d’intérêts et la confidentialité pour les membres des comités d’évaluation, les évaluateurs externes et les observateurs | Conseil de recherches en sciences naturelles et en génie du Canada",
+        "modifiedDate": "2024-03-26",
+        "alternates": {
+          "en": "https://nserc-crsng.canada.ca/en/conflict-interest-and-confidentiality-agreement-review-committee-members-external-reviewers-and",
+          "fr": "https://nserc-crsng.canada.ca/fr/accord-sur-les-conflits-dinterets-et-la-confidentialite-pour-les-membres-des-comites-devaluation"
+        }
+      }
+    },
+    "appeals": {
+      "en": {
+        "url": "https://nserc-crsng.canada.ca/en/appeals-nserc-funding-decisions",
+        "title": "Appeals of NSERC funding decisions | Natural Sciences and Engineering Research Council of Canada",
+        "modifiedDate": "2026-02-24",
+        "alternates": {
+          "en": "https://nserc-crsng.canada.ca/en/appeals-nserc-funding-decisions",
+          "fr": "https://nserc-crsng.canada.ca/fr/appel-dune-decision-relative-une-demande-de-financement-du-crsng"
+        }
+      },
+      "fr": {
+        "url": "https://nserc-crsng.canada.ca/fr/appel-dune-decision-relative-une-demande-de-financement-du-crsng",
+        "title": "Appel d’une décision relative à une demande de financement du CRSNG | Conseil de recherches en sciences naturelles et en génie du Canada",
+        "modifiedDate": "2026-02-24",
+        "alternates": {
+          "en": "https://nserc-crsng.canada.ca/en/appeals-nserc-funding-decisions",
+          "fr": "https://nserc-crsng.canada.ca/fr/appel-dune-decision-relative-une-demande-de-financement-du-crsng"
+        }
+      }
+    }
+  },
+  "publisherCurrentGuideMetadata": {
+    "https://nserc-crsng.canada.ca/en/funding-opportunity/applied-research-tools-and-instruments-grants": {
+      "url": "https://nserc-crsng.canada.ca/en/funding-opportunity/applied-research-tools-and-instruments-grants",
+      "title": "Applied Research Tools and Instruments grants | Natural Sciences and Engineering Research Council of Canada",
+      "modifiedDate": "2026-05-19",
+      "alternates": {
+        "en": "https://nserc-crsng.canada.ca/en/funding-opportunity/applied-research-tools-and-instruments-grants",
+        "fr": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-doutils-et-dinstruments-de-recherche-appliquee"
+      },
+      "rosterLinks": {
+        "https://nserc-crsng.canada.ca/en/funding/review-committee/2024-college-and-community-innovation-applied-research-tools-and": [
+          "College and Community Innovation – Applied Research Tools and Instruments grants"
+        ]
+      }
+    },
+    "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-doutils-et-dinstruments-de-recherche-appliquee": {
+      "url": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-doutils-et-dinstruments-de-recherche-appliquee",
+      "title": "Subventions d’outils et d’instruments de recherche appliquée | Conseil de recherches en sciences naturelles et en génie du Canada",
+      "modifiedDate": "2026-05-19",
+      "alternates": {
+        "en": "https://nserc-crsng.canada.ca/en/funding-opportunity/applied-research-tools-and-instruments-grants",
+        "fr": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-doutils-et-dinstruments-de-recherche-appliquee"
+      },
+      "rosterLinks": {
+        "https://nserc-crsng.canada.ca/fr/financement/comite-evaluation/2023-programme-dinnovation-dans-les-colleges-et-la-communaute": [
+          "Programme d’innovation dans les collèges et la communauté – Subventions d’outils et d’instruments de recherche appliquée"
+        ]
+      }
+    },
+    "https://nserc-crsng.canada.ca/en/funding-opportunity/applied-research-and-development-grants": {
+      "url": "https://nserc-crsng.canada.ca/en/funding-opportunity/applied-research-and-development-grants",
+      "title": "Applied Research and Development grants | Natural Sciences and Engineering Research Council of Canada",
+      "modifiedDate": "2026-03-03",
+      "alternates": {
+        "en": "https://nserc-crsng.canada.ca/en/funding-opportunity/applied-research-and-development-grants",
+        "fr": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-de-recherche-et-developpement-appliquee"
+      },
+      "rosterLinks": {
+        "https://nserc-crsng.canada.ca/en/funding/review-committee/2026-college-and-community-innovation-applied-research-and-development": [
+          "College and Community Innovation – Applied Research and Development grants"
+        ]
+      }
+    },
+    "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-de-recherche-et-developpement-appliquee": {
+      "url": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-de-recherche-et-developpement-appliquee",
+      "title": "Subventions de recherche et développement appliquée | Conseil de recherches en sciences naturelles et en génie du Canada",
+      "modifiedDate": "2026-03-03",
+      "alternates": {
+        "en": "https://nserc-crsng.canada.ca/en/funding-opportunity/applied-research-and-development-grants",
+        "fr": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-de-recherche-et-developpement-appliquee"
+      },
+      "rosterLinks": {
+        "https://nserc-crsng.canada.ca/fr/financement/comite-evaluation/2026-programme-dinnovation-dans-les-colleges-et-la-communaute": [
+          "Programme d’innovation dans les collèges et la communauté – Subventions de recherche et développement appliquée"
+        ]
+      }
+    },
+    "https://nserc-crsng.canada.ca/en/funding-opportunity/technology-access-centre-grants": {
+      "url": "https://nserc-crsng.canada.ca/en/funding-opportunity/technology-access-centre-grants",
+      "title": "Technology Access Centre grants | Natural Sciences and Engineering Research Council of Canada",
+      "modifiedDate": "2025-10-29",
+      "alternates": {
+        "en": "https://nserc-crsng.canada.ca/en/funding-opportunity/technology-access-centre-grants",
+        "fr": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-detablissement-de-centres-dacces-la-technologie"
+      },
+      "rosterLinks": {
+        "https://nserc-crsng.canada.ca/en/funding/review-committee/2025-college-and-community-innovation-technology-access-centres-grants": [
+          "TAC Peer Review Committee (full application)",
+          "College and Community Innovation – Technology Access Centres grants: Full application"
+        ],
+        "https://nserc-crsng.canada.ca/en/funding/review-committee/2025-college-and-community-innovation-technology-access-centres-grants-0": [
+          "TAC Peer Review Committee (letter of intent stage)"
+        ]
+      }
+    },
+    "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-detablissement-de-centres-dacces-la-technologie": {
+      "url": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-detablissement-de-centres-dacces-la-technologie",
+      "title": "Subventions d’établissement de centres d’accès à la technologie | Conseil de recherches en sciences naturelles et en génie du Canada",
+      "modifiedDate": "2025-10-29",
+      "alternates": {
+        "en": "https://nserc-crsng.canada.ca/en/funding-opportunity/technology-access-centre-grants",
+        "fr": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-detablissement-de-centres-dacces-la-technologie"
+      },
+      "rosterLinks": {
+        "https://nserc-crsng.canada.ca/fr/financement/comite-evaluation/2025-programme-dinnovation-dans-les-colleges-et-la-communaute": [
+          "Comités d’évaluation par les pairs d’ECAT (demande de subvention)",
+          "Programme d’innovation dans les collèges et la communauté – Subventions d’établissement de centres d’accès à la technologie : demande de subvention"
+        ],
+        "https://nserc-crsng.canada.ca/fr/financement/comite-evaluation/2025-programme-dinnovation-dans-les-colleges-et-la-communaute-0": [
+          "Comités d’évaluation par les pairs d’ECAT (étape de lettre d’intention)"
+        ]
+      }
+    },
+    "https://nserc-crsng.canada.ca/en/funding-opportunity/college-and-community-social-innovation-fund-grants": {
+      "url": "https://nserc-crsng.canada.ca/en/funding-opportunity/college-and-community-social-innovation-fund-grants",
+      "title": "College and Community Social Innovation Fund grants | Natural Sciences and Engineering Research Council of Canada",
+      "modifiedDate": "2026-11-18",
+      "alternates": {
+        "en": "https://nserc-crsng.canada.ca/en/funding-opportunity/college-and-community-social-innovation-fund-grants",
+        "fr": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-du-fonds-dinnovation-sociale-destine-aux-colleges-et-aux"
+      },
+      "rosterLinks": {
+        "https://nserc-crsng.canada.ca/en/funding/review-committee/2025-college-and-community-innovation-college-and-community-social": [
+          "Review: CCSIF peer review committee"
+        ]
+      }
+    },
+    "https://nserc-crsng.canada.ca/en/funding-opportunity/mobilize-grants": {
+      "url": "https://nserc-crsng.canada.ca/en/funding-opportunity/mobilize-grants",
+      "title": "Mobilize grants | Natural Sciences and Engineering Research Council of Canada",
+      "modifiedDate": "2025-10-29",
+      "alternates": {
+        "en": "https://nserc-crsng.canada.ca/en/funding-opportunity/mobilize-grants",
+        "fr": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-de-mobilisation"
+      },
+      "rosterLinks": {}
+    },
+    "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-du-fonds-dinnovation-sociale-destine-aux-colleges-et-aux": {
+      "url": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-du-fonds-dinnovation-sociale-destine-aux-colleges-et-aux",
+      "title": "Subventions du Fonds d’innovation sociale destiné aux collèges et aux communautés | Conseil de recherches en sciences naturelles et en génie du Canada",
+      "modifiedDate": "2026-11-18",
+      "alternates": {
+        "en": "https://nserc-crsng.canada.ca/en/funding-opportunity/college-and-community-social-innovation-fund-grants",
+        "fr": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-du-fonds-dinnovation-sociale-destine-aux-colleges-et-aux"
+      },
+      "rosterLinks": {
+        "https://nserc-crsng.canada.ca/fr/financement/comite-evaluation/2026-programme-dinnovation-dans-les-colleges-et-la-communaute-fonds": [
+          "Évaluation : Comité d’évaluation par les pairs du FISCC"
+        ]
+      }
+    },
+    "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-de-mobilisation": {
+      "url": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-de-mobilisation",
+      "title": "Subventions de mobilisation | Conseil de recherches en sciences naturelles et en génie du Canada",
+      "modifiedDate": "2025-10-29",
+      "alternates": {
+        "en": "https://nserc-crsng.canada.ca/en/funding-opportunity/mobilize-grants",
+        "fr": "https://nserc-crsng.canada.ca/fr/possibilite-de-financement/subventions-de-mobilisation"
+      },
+      "rosterLinks": {}
+    }
+  },
+  "crossLanguageRosterLinkControl": {
+    "observedDateUtc": "2026-11-29",
+    "httpStatus": 301,
+    "sourceUrl": "https://nserc-crsng.canada.ca/en/funding/review-committee/2025-college-and-community-innovation-college-and-community-social",
+    "publishedTarget": "https://nserc-crsng.canada.ca/en/funding/review-committee/2026-college-and-community-innovation-college-and-community-social"
+  },
+  "awardCompetitionFilterDiscrepancy": {
+    "published2024FilterCount": 31,
+    "detailVerified2024Awards": 32,
+    "outsideFilterAwardId": "821172",
+    "bilingualDetail": {
+      "en": {
+        "url": "https://nserc-crsng.canada.ca/en/awards-database/821172",
+        "applicationId": "CARTI-2024-00090",
+        "competitionYear": 2024,
+        "fiscalYear": "2025-2026",
+        "amount": "88267",
+        "selectionCommittee": "ARTI Review Committee"
+      },
+      "fr": {
+        "url": "https://nserc-crsng.canada.ca/fr/base-donnees-subventions-bourses/821172",
+        "applicationId": "CARTI-2024-00090",
+        "competitionYear": 2024,
+        "fiscalYear": "2025-2026",
+        "amount": "88267",
+        "selectionCommittee": "Comité d’évaluation OIRA"
+      }
+    },
+    "competition2023Count": 54,
+    "competition2023AmountCad": "9391591"
+  },
+  "publisherEmptyQueriesAndPages": {
+    "en": {
+      "2024-2025": [
+        "https://nserc-crsng.canada.ca/en/awards-database?fiscal_year_from=2024&fiscal_year_to=2024&program_2%5BCARTI%20%5D=CARTI%20&op=Search&page=2"
+      ],
+      "zeroCompetitionYears": [
+        {
+          "year": "2025",
+          "url": "https://nserc-crsng.canada.ca/en/awards-database?competition_year_from=2025&competition_year_to=2025&program_2%5BCARTI%20%5D=CARTI%20&op=Search"
+        },
+        {
+          "year": "2026",
+          "url": "https://nserc-crsng.canada.ca/en/awards-database?competition_year_from=2026&competition_year_to=2026&program_2%5BCARTI%20%5D=CARTI%20&op=Search"
+        }
+      ]
+    },
+    "fr": {
+      "2024-2025": [
+        "https://nserc-crsng.canada.ca/fr/base-donnees-subventions-bourses?fiscal_year_from=2024&fiscal_year_to=2024&program_2%5BCARTI%20%5D=CARTI%20&op=Rechercher&page=2"
+      ],
+      "zeroCompetitionYears": [
+        {
+          "year": "2025",
+          "url": "https://nserc-crsng.canada.ca/fr/base-donnees-subventions-bourses?competition_year_from=2025&competition_year_to=2025&program_2%5BCARTI%20%5D=CARTI%20&op=Rechercher"
+        },
+        {
+          "year": "2026",
+          "url": "https://nserc-crsng.canada.ca/fr/base-donnees-subventions-bourses?competition_year_from=2026&competition_year_to=2026&program_2%5BCARTI%20%5D=CARTI%20&op=Rechercher"
+        }
+      ]
+    }
+  },
+  "nativeOccurrences": {
+    "FIN-09": {
+      "expectedInstance": "publication-nserc-review-committees-1795975200000",
+      "expectedAtUtc": "2026-11-29T18:00:00Z",
+      "workflow": "civicsignal-stage-publications",
+      "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py nserc-review-committees 1795975200000"
+    },
+    "FIN-11": {
+      "expectedInstance": "publication-nserc-arti-award-trace-1795978800000",
+      "expectedAtUtc": "2026-11-29T19:00:00Z",
+      "workflow": "civicsignal-stage-publications",
+      "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py nserc-arti-award-trace 1795978800000"
+    }
+  },
+  "openCollections": {
+    "FIN-09": {
+      "FIN-09-NATIVE": {
+        "priority": "P1",
+        "class": "pending first standing receipt",
+        "condition": "The privately staged 2024 ARTI roster is scheduled for the first standing check.",
+        "latestReceipt": "nserc-cci-competition-coverage-replay.json",
+        "lastGoodPublication": {
+          "instanceId": "publication-nserc-review-committees-1795890094823",
+          "receiptKey": "weekly/publication-nserc-review-committees/runs/publication-nserc-review-committees-1795890094823.json",
+          "status": "complete"
+        },
+        "reproducibleCheck": "python3 -B scripts/verify-publication-occurrence.py nserc-review-committees 1795975200000",
+        "feedImpact": "The narrow staging head supplies three published originals per language. The six-roster expansion is verified locally.",
+        "nextAction": "Verify and independently restore the November 29 native receipt at 18:00 UTC."
+      },
+      "FIN-09-ROSTER-LIMITS": {
+        "priority": "P1",
+        "class": "publisher affiliation and historical coverage",
+        "condition": "Both editions omit one affiliation from the 2026 Social Innovation Fund roster. The main index links six current rosters. The English program guide links through a redirect to the current 2026 roster.",
+        "latestReceipt": "nserc-cci-competition-coverage-replay.json",
+        "lastGoodPublication": "data/corpus/nserc-competition-coverage/2026-11-29/cci-rosters/latest.json",
+        "reproducibleCheck": "python3 -B scripts/nserc-cci-review-rosters.py --verify-archive <restored-archive>/latest.json",
+        "feedImpact": "All 108 person-role records per language are verified. The blank affiliation remains unknown and historic rosters are outside this inventory.",
+        "nextAction": "Check previous rosters and date-specific decisions through official programme records. Preserve the two Technology Access Centres stages separately."
+      },
+      "FIN-09-REVIEW-RULES": {
+        "priority": "P1",
+        "class": "historical policy, other competitions and source-use approval",
+        "condition": "The three general policies and five program guide pairs are observed current editions.",
+        "latestReceipt": "nserc-cci-competition-coverage-replay.json",
+        "lastGoodPublication": "data/corpus/nserc-competition-coverage/2026-11-29/cci-rosters/latest.json",
+        "reproducibleCheck": "python3 -B scripts/nserc-cci-review-rosters.py --verify-archive <restored-archive>/latest.json",
+        "feedImpact": "Released membership, conflict and appeal sources can support current policy citations. Historical applicability and broader hosted roster serving remain unqualified.",
+        "nextAction": "Verify dated policy texts for older competitions and apply D-08 before qualifying authenticated roster retrieval and change serving."
+      }
+    },
+    "FIN-11": {
+      "FIN-11-NATIVE": {
+        "priority": "P1",
+        "class": "pending first standing receipt",
+        "condition": "The private staged Budget 2023 and ARTI award trace is awaiting its first standing occurrence.",
+        "latestReceipt": "nserc-cci-competition-coverage-replay.json",
+        "lastGoodPublication": {
+          "instanceId": "publication-nserc-arti-award-trace-1795890094823",
+          "receiptKey": "weekly/publication-nserc-arti-award-trace/runs/publication-nserc-arti-award-trace-1795890094823.json",
+          "status": "complete"
+        },
+        "reproducibleCheck": "python3 -B scripts/verify-publication-occurrence.py nserc-arti-award-trace 1795978800000",
+        "feedImpact": "The staged head verifies the 54 public 2023 awards. The larger fiscal inventory is verified locally.",
+        "nextAction": "Verify the exact November 29 native receipt at 19:00 UTC and independently replay its pinned originals."
+      },
+      "FIN-11-ARTI-YEAR-FILTER": {
+        "priority": "P1",
+        "class": "publisher search discrepancy and recent results",
+        "condition": "Both 2024 competition searches return 31 ARTI awards. Both detail pages place an additional published award, 821172, in the 2024 competition and 2025–26 fiscal year.",
+        "latestReceipt": "nserc-cci-competition-coverage-replay.json",
+        "lastGoodPublication": "data/corpus/nserc-competition-coverage/2026-11-29/arti-awards/latest.json",
+        "reproducibleCheck": "python3 -B scripts/nserc-arti-awards-inventory.py --verify-archive <restored-archive>/latest.json",
+        "feedImpact": "All 410 fiscal award IDs replay. The detail-verified 2024 cohort has 32 awards. The 2025 and 2026 competition searches reported no results at the cutoff.",
+        "nextAction": "Recheck the exact yearly searches and award detail. Keep competition year separate from fiscal year and check for newly published cohorts."
+      },
+      "FIN-11-OTHER-PROGRAMS": {
+        "priority": "P1",
+        "class": "scope and source-use approval",
+        "condition": "The verified program filter is NSERC CARTI. Wider programme and other-agency recipient data require separate publisher-scoped IDs and D-08 review.",
+        "latestReceipt": "nserc-cci-competition-coverage-replay.json",
+        "lastGoodPublication": "data/corpus/nserc-competition-coverage/2026-11-29/arti-awards/latest.json",
+        "reproducibleCheck": "python3 -B scripts/nserc-arti-awards-inventory.py --verify-archive <restored-archive>/latest.json",
+        "feedImpact": "The 410-record local archive supports the reconciled ARTI scope. Hosted broader award and recipient lookup and change serving remain unqualified.",
+        "nextAction": "Qualify the official NSERC, CIHR and SSHRC exports by programme and language, and verify approved authenticated lookup and change behavior."
+      }
+    }
+  }
+}

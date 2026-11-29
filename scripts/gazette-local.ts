@@ -6,11 +6,14 @@ import type { DatabaseSync } from 'node:sqlite';
 import { z } from 'zod';
 import { GAZETTE_PREVIEW_ISSUES, GazetteIssueSchema, gazetteIssueId, isGazetteIssueSupported, type GazetteEdition, type GazetteIssueKey } from '../src/corpora/gazette';
 import { recallGazette } from './lib/gazette-recall';
-import { fetchGazetteIssue, gazetteIssueUrl, parseGazetteIssue } from './lib/gazette-source';
-import { discoverCurrentGazetteIssues, discoverGazetteYearThrough } from './lib/gazette-current';
+import { fetchGazetteIssue, gazetteIssueLinkWitness, gazetteIssueUrl, gazetteRegistrationDateWitness, parseGazetteIssue } from './lib/gazette-source';
+import { discoverCurrentGazetteIssues, discoverGazetteYearThrough, type GazetteExtraListing } from './lib/gazette-current';
 import { gazetteEditionDigest, importGazetteEdition, importGazetteEditionBatch, importGazetteEditions, storedGazetteEditionDigest, validateGazetteEdition } from './lib/gazette-store';
-import { fetchGazetteExtraEdition, inspectGazetteExtraPdf, parseGazetteExtraEdition, type GazetteExtraPdfEvidence } from './lib/gazette-extra-source';
+import { fetchGazetteExtraArticles, fetchGazetteExtraEdition, fetchGazetteExtraPdf, inspectGazetteExtraPdf,
+  parseGazetteExtraArticle, parseGazetteExtraEdition, verifyGazetteExtraArticleSet, type GazetteExtraPdfEvidence } from './lib/gazette-extra-source';
 import { gazetteExtraEditionDigest, importGazetteExtraEditionBatch, storedGazetteExtraEditionDigest, type GazetteExtraEdition, type GazetteExtraIssueKey } from './lib/gazette-extra-store';
+import { importVerifiedGazetteSupplements, validatedGazetteSupplements } from './lib/gazette-supplement-store';
+import { importVerifiedGazetteCorrections, validatedGazetteCorrections } from './lib/gazette-correction-store';
 
 const USAGE = `Usage:
   bun scripts/gazette-local.ts replay <sqlite-file> <week.json>
@@ -19,7 +22,9 @@ const USAGE = `Usage:
   bun scripts/gazette-local.ts sync-current <sqlite-file> [YYYY-MM-DD]
   bun scripts/gazette-local.ts sync-year <sqlite-file> <YYYY> <YYYY-MM-DD>
   bun scripts/gazette-local.ts sync-year-catchup <sqlite-file> <YYYY> <YYYY-MM-DD>
-  bun scripts/gazette-local.ts search <sqlite-file> <en|fr> <I|II> "<topic>"
+  bun scripts/gazette-local.ts sync-supplements <sqlite-file> <lifecycle-manifest>
+  bun scripts/gazette-local.ts sync-corrections <sqlite-file> <correction-manifest> <original-manifest>
+  bun scripts/gazette-local.ts search <sqlite-file> <en|fr> <I|II> "<topic>" [editionType]
   bun scripts/gazette-local.ts show <sqlite-file> <record-id>
   bun scripts/gazette-local.ts verify-live`;
 
@@ -271,6 +276,10 @@ async function fetchHistoricalIssuePair(issue: Awaited<ReturnType<typeof discove
   const languages: Array<Record<string, unknown>> = [];
   for (const key of [en, fr]) languages.push(await fetchHistoricalLanguage(key, send, sources, parsed, archiveRoot));
   if (!parsed.en || !parsed.fr) return { editions: [], result: { ...base, status: 'unavailable', languages } };
+  if ((parsed.en.records.length === 0) !== (parsed.fr.records.length === 0)) {
+    return { editions: [], result: { ...base, status: 'unavailable', languages,
+      causes: ['Only one language edition declares an empty issue.'] } };
+  }
   return { editions: [parsed.en, parsed.fr], result: { ...base, status: 'verified', languages } };
 }
 
@@ -281,28 +290,64 @@ async function fetchHistoricalExtraPair(extra: Awaited<ReturnType<typeof discove
   if (!en || !fr || extra.identityMismatch) return { editions: [], result: { ...base, status: 'unavailable',
     causes: [!en ? 'English annual listing has no matching extra.' : '', !fr ? 'French annual listing has no matching extra.' : '',
       extra.identityMismatch ? 'English and French annual listings disagree on volume.' : ''].filter(Boolean) } };
+  if (!pairedExtraListings(en, fr)) return { editions: [], result: { ...base, status: 'unavailable',
+    causes: ['The English and French annual listings disagree on the extra PDF or instrument registrations.'] } };
   const parsed: Partial<Record<'en' | 'fr', GazetteExtraEdition>> = {};
   const languages: Array<Record<string, unknown>> = [];
+  let sharedPdf: GazetteExtraPdfEvidence | undefined;
+  if ('articles' in en) {
+    try {
+      sharedPdf = await fetchGazetteExtraPdf({ ...base, language: 'en' }, en.pdfUrl, send, true);
+    } catch (error) {
+      return { editions: [], result: { ...base, status: 'unavailable',
+        causes: [`${en.pdfUrl}: ${error instanceof Error ? error.message : String(error)}`] } };
+    }
+  }
   for (const [language, link] of [['en', en], ['fr', fr]] as const) {
     const key: GazetteExtraIssueKey = { part: extra.part, issueDate: extra.issueDate, volume: extra.volume,
       extraNumber: extra.extraNumber, language };
     try {
-      const fetched = await fetchGazetteExtraEdition(key, link.htmlUrl, send, link.pdfUrl);
-      const edition = fetched.edition;
-      const source = sources.get(link.htmlUrl);
-      if (!source) throw new Error('Extra page parsed without retained source hash and original bytes.');
-      parsed[language] = edition;
-      const pdfSource = fetched.pdfEvidence ? sources.get(fetched.pdfEvidence.url) : undefined;
-      if (fetched.pdfEvidence && !pdfSource) throw new Error('Extra page date was reconciled without retaining its official PDF bytes and hash.');
-      languages.push({ language, url: link.htmlUrl, source, htmlIssuedAt: fetched.htmlIssuedAt,
-        ...(fetched.pdfEvidence ? { pdfEvidence: fetched.pdfEvidence, pdfSource } : {}), recordCount: edition.records.length });
+      const fetched = await fetchHistoricalExtraLanguage(key, link, send, sources, sharedPdf);
+      parsed[language] = fetched.edition;
+      languages.push({ language, ...fetched.evidence });
     } catch (error) {
-      languages.push({ language, url: link.htmlUrl, source: sources.get(link.htmlUrl) ?? null,
+      const url = 'articles' in link ? link.pdfUrl : link.htmlUrl;
+      languages.push({ language, url, source: sources.get(url) ?? null,
         error: error instanceof Error ? error.message : String(error) });
     }
   }
   if (!parsed.en || !parsed.fr) return { editions: [], result: { ...base, status: 'unavailable', languages } };
   return { editions: [parsed.en, parsed.fr], result: { ...base, status: 'verified', languages } };
+}
+
+async function fetchHistoricalExtraLanguage(key: GazetteExtraIssueKey, link: GazetteExtraListing, send: typeof fetch,
+  sources: Map<string, Record<string, unknown>>, sharedPdf?: GazetteExtraPdfEvidence) {
+  if ('articles' in link) {
+    const pdfSource = sources.get(link.pdfUrl);
+    if (!sharedPdf || !pdfSource) throw new Error('Grouped extra PDF bytes were not archived.');
+    const fetched = await fetchGazetteExtraArticles(key, link.articles, sharedPdf, send);
+    const articles = fetched.articles.map((article) => {
+      const source = sources.get(article.url);
+      if (!source) throw new Error(`Grouped extra article bytes were not archived: ${article.url}`);
+      return { ...article, source };
+    });
+    return { edition: fetched.edition, evidence: { articles, pdfEvidence: sharedPdf, pdfSource, recordCount: articles.length } };
+  }
+  const { edition, htmlIssuedAt, pdfEvidence } = await fetchGazetteExtraEdition(key, link.htmlUrl, send, link.pdfUrl);
+  const source = sources.get(link.htmlUrl);
+  if (!source) throw new Error('Extra page parsed without retained source hash and original bytes.');
+  const pdfSource = pdfEvidence ? sources.get(pdfEvidence.url) : undefined;
+  if (pdfEvidence && !pdfSource) throw new Error('Extra page date was reconciled without retaining its official PDF bytes and hash.');
+  return { edition, evidence: { url: link.htmlUrl, source, htmlIssuedAt,
+    ...(pdfEvidence ? { pdfEvidence, pdfSource } : {}), recordCount: edition.records.length } };
+}
+
+function pairedExtraListings(en: GazetteExtraListing, fr: GazetteExtraListing): boolean {
+  if (!('articles' in en) && !('articles' in fr)) return true;
+  if (!('articles' in en) || !('articles' in fr) || en.pdfUrl !== fr.pdfUrl) return false;
+  const english = en.articles.map(({ registrationNumber }) => registrationNumber).sort();
+  const french = fr.articles.map(({ registrationNumber }) => registrationNumber.replace(/^DORS\//u, 'SOR/').replace(/^TR\//u, 'SI/')).sort();
+  return english.length === french.length && english.every((registration, index) => registration === french[index]);
 }
 
 async function fetchHistoricalLanguage(key: GazetteIssueKey, send: typeof fetch, sources: Map<string, Record<string, unknown>>,
@@ -312,7 +357,10 @@ async function fetchHistoricalLanguage(key: GazetteIssueKey, send: typeof fetch,
     const edition = validateGazetteEdition(await fetchGazetteIssue(key, send, true));
     const source = sources.get(url);
     if (!source) throw new Error('Issue parsed without a retained source hash and original bytes.');
-    parsed[key.language] = edition;
+    const witnessUrl = gazetteRegistrationDateWitness(key);
+    const registrationDateSource = witnessUrl ? sources.get(witnessUrl) : undefined;
+    const linkWitnessUrl = gazetteIssueLinkWitness(key);
+    const linkRepairSource = linkWitnessUrl ? sources.get(linkWitnessUrl) : undefined;
     const recoveredArticles = key.part === 'II' && key.language === 'en' && key.issueDate === '2026-06-03'
       ? edition.records.map((record) => {
         const articleSource = sources.get(record.citationUrl);
@@ -330,7 +378,10 @@ async function fetchHistoricalLanguage(key: GazetteIssueKey, send: typeof fetch,
             frenchPartnerRecordId: record.id.replace(':en:', ':fr:'),
             evidence: 'direct official English article response plus the parsed French issue index' } };
       }) : undefined;
+    parsed[key.language] = edition;
     return { language: key.language, source, recordCount: edition.records.length,
+      ...(!edition.records.length ? { publisherDeclaredEmpty: true } : {}),
+      ...(registrationDateSource ? { registrationDateSource } : {}), ...(linkRepairSource ? { linkRepairSource } : {}),
       ...(recoveredArticles ? { recoveredArticles } : {}) };
   } catch (error) {
     return { language: key.language, url, source: sources.get(url) ?? null,
@@ -458,6 +509,8 @@ async function processCatchupExtra(extra: Awaited<ReturnType<typeof discoverGaze
   const base = { part: extra.part, issueDate: extra.issueDate, volume: extra.volume, extraNumber: extra.extraNumber };
   const { en, fr } = extra.languages;
   if (!en || !fr || extra.identityMismatch) return { editions: [], result: { ...base, status: 'unavailable', reason: 'annual-listing-language-gap-or-identity-mismatch' } };
+  if (!pairedExtraListings(en, fr)) return { editions: [], result: { ...base, status: 'unavailable',
+    reason: 'annual-listing-bilingual-instrument-or-pdf-mismatch' } };
   const keys: [GazetteExtraIssueKey, GazetteExtraIssueKey] = [
     { part: extra.part, issueDate: extra.issueDate, volume: extra.volume, extraNumber: extra.extraNumber, language: 'en' },
     { part: extra.part, issueDate: extra.issueDate, volume: extra.volume, extraNumber: extra.extraNumber, language: 'fr' },
@@ -465,10 +518,10 @@ async function processCatchupExtra(extra: Awaited<ReturnType<typeof discoverGaze
   const stored = keys.map((key) => storedGazetteExtraEditionDigest(context.sqlite, key));
   const archiveKey = `${extra.part}:${extra.issueDate}:v${extra.volume}:x${extra.extraNumber}`;
   const archived = context.archiveExtraIndex.get(archiveKey);
-  if (archived && stored.every(Boolean)) {
-    const expectedUrls = { en: en.htmlUrl, fr: fr.htmlUrl };
+  const listings = { en, fr };
+  if (archived && stored.every(Boolean) && keys.every((key) => archiveMatchesExtraListing(archived.sources[key.language], listings[key.language]))) {
     const results = await Promise.all(keys.map((key, index) => verifyArchivedGazetteExtra(context.root, key,
-      archived.sources[key.language], stored[index], expectedUrls[key.language])));
+      archived.sources[key.language], stored[index], listings[key.language])));
     if (results.every((result) => result.valid)) return { editions: [], result: { ...base, status: 'archive-verified', sources: results.map((result) => result.source) } };
     const failures = results.filter((result) => !result.valid).map((result) => result.error);
     return { editions: [], result: { ...base, status: 'corrupt-archive', failures }, corrupt: { ...base, failures } };
@@ -479,32 +532,62 @@ async function processCatchupExtra(extra: Awaited<ReturnType<typeof discoverGaze
       languages: fetched.result.languages ?? [], causes: fetched.result.causes } };
 }
 
+type ArchivedExtraArticle = { url: string; registrationNumber: string; source: Record<string, unknown> };
+
+function archiveMatchesExtraListing(archived: Record<string, unknown> | undefined, listing: GazetteExtraListing): boolean {
+  if (!archived) return false;
+  if ('articles' in listing) {
+    const articles = archived.articles as ArchivedExtraArticle[] | undefined;
+    const pdf = archived.pdfSource as { url?: string } | undefined;
+    return Array.isArray(articles) && articles.length === listing.articles.length && pdf?.url === listing.pdfUrl &&
+      listing.articles.every((expected) => articles.some((article) => article?.url === expected.url &&
+        article.registrationNumber === expected.registrationNumber));
+  }
+  const source = archived.source as { url?: string } | undefined;
+  return source?.url === listing.htmlUrl;
+}
+
 async function verifyArchivedGazetteExtra(root: string, key: GazetteExtraIssueKey,
   archivedLanguage: Record<string, unknown> | undefined, storedDigest: string | undefined,
-  expectedUrl: string): Promise<{ valid: boolean; source?: unknown; error?: string }> {
-  const source = archivedLanguage?.source as Record<string, unknown> | undefined;
-  if (!source || typeof source.url !== 'string' || typeof source.sha256 !== 'string' || typeof source.file !== 'string') {
-    return { valid: false, error: `${key.language}: verified extra receipt lacks source identity or hash.` };
-  }
-  const bytes = readVerifiedGazetteSource(root, source, expectedUrl);
-  if (!bytes || !storedDigest) return { valid: false, error: `${key.language}: archived extra original is missing or fails SHA-256 verification.` };
+  listing: GazetteExtraListing): Promise<{ valid: boolean; source?: unknown; error?: string }> {
   try {
     let pdfEvidence: GazetteExtraPdfEvidence | undefined;
-    const priorEvidence = archivedLanguage?.['pdfEvidence'] as GazetteExtraPdfEvidence | undefined;
-    const pdfSource = archivedLanguage?.['pdfSource'] as Record<string, unknown> | undefined;
+    const priorEvidence = archivedLanguage?.pdfEvidence as GazetteExtraPdfEvidence | undefined;
+    const pdfSource = archivedLanguage?.pdfSource as Record<string, unknown> | undefined;
     if (priorEvidence) {
       if (!pdfSource || typeof priorEvidence.url !== 'string') throw new Error('Receipt lacks the archived official PDF source for its date reconciliation.');
       const pdfBytes = readVerifiedGazetteSource(root, pdfSource, priorEvidence.url);
       if (!pdfBytes) throw new Error('Official extra PDF is missing or fails SHA-256 verification.');
-      pdfEvidence = inspectGazetteExtraPdf(pdfBytes, key, priorEvidence.url);
+      const grouped = 'articles' in listing;
+      pdfEvidence = inspectGazetteExtraPdf(pdfBytes, grouped ? { ...key, language: 'en' } : key, priorEvidence.url, grouped);
       if (JSON.stringify(pdfEvidence) !== JSON.stringify(priorEvidence)) throw new Error('Official extra PDF evidence differs from its successful receipt.');
     }
-    const edition = parseGazetteExtraEdition(new TextDecoder('utf-8').decode(bytes), key, source.url, pdfEvidence);
+    const { edition, source } = replayArchivedExtra(root, key, archivedLanguage, listing, pdfEvidence);
     if (gazetteExtraEditionDigest(edition) !== storedDigest) return { valid: false, error: `${key.language}: archived extra parse differs from local materialization.` };
     return { valid: true, source };
   } catch (error) {
     return { valid: false, error: `${key.language}: archived extra no longer parses: ${error instanceof Error ? error.message : String(error)}` };
   }
+}
+
+function replayArchivedExtra(root: string, key: GazetteExtraIssueKey, archived: Record<string, unknown> | undefined,
+  listing: GazetteExtraListing, pdfEvidence?: GazetteExtraPdfEvidence) {
+  if ('articles' in listing) {
+    if (!pdfEvidence || pdfEvidence.url !== listing.pdfUrl) throw new Error('Grouped extra receipt lacks its verified shared PDF.');
+    verifyGazetteExtraArticleSet(key, listing.articles, pdfEvidence);
+    const articles = archived?.articles as ArchivedExtraArticle[];
+    const records = listing.articles.map((expected) => {
+      const source = articles.find((article) => article.url === expected.url)?.source;
+      const bytes = source && readVerifiedGazetteSource(root, source, expected.url);
+      if (!bytes) throw new Error(`Archived extra article fails SHA-256 verification: ${expected.url}`);
+      return parseGazetteExtraArticle(new TextDecoder('utf-8').decode(bytes), key, expected, pdfEvidence);
+    });
+    return { edition: { ...key, records }, source: { articles, pdfSource: archived?.pdfSource } };
+  }
+  const source = archived?.source as Record<string, unknown> | undefined;
+  const bytes = source && readVerifiedGazetteSource(root, source, listing.htmlUrl);
+  if (!bytes) throw new Error('Archived extra original fails SHA-256 verification.');
+  return { edition: parseGazetteExtraEdition(new TextDecoder('utf-8').decode(bytes), key, listing.htmlUrl, pdfEvidence), source };
 }
 
 async function verifyCatchupArchive(archived: ArchivedPair,
@@ -569,7 +652,8 @@ function extraLanguageSources(languages: Array<Record<string, unknown>> | undefi
   const sources: ArchivedExtraPair['sources'] = {};
   for (const language of languages ?? []) {
     const code = language.language;
-    if ((code === 'en' || code === 'fr') && language.source && typeof language.source === 'object') sources[code] = language;
+    if ((code === 'en' || code === 'fr') &&
+        ((language.source && typeof language.source === 'object') || Array.isArray(language.articles))) sources[code] = language;
   }
   return sources;
 }
@@ -596,17 +680,43 @@ async function verifyArchivedGazetteLanguage(context: ArchivedLanguageContext): 
   const bytes = source ? readVerifiedGazetteSource(root, source, gazetteIssueUrl(key, true).href) : undefined;
   if (!source || !bytes) return { valid: false, error: `${key.language}: archived original is missing or fails its receipt identity/hash.` };
   try {
+    const registrationDateSource = archivedLanguage?.registrationDateSource as Record<string, unknown> | undefined;
+    const linkRepairSource = archivedLanguage?.linkRepairSource as Record<string, unknown> | undefined;
     const edition = isRecoveredEnglishIssue(key)
       ? await verifyRecoveredEnglishArchive(context, bytes)
-      : validateGazetteEdition(await parseGazetteIssue(new TextDecoder('utf-8').decode(bytes), key, true));
+      : await replayGazetteWithWitnesses(context, bytes, [
+        [gazetteRegistrationDateWitness(key), registrationDateSource], [gazetteIssueLinkWitness(key), linkRepairSource],
+      ]);
     if (!storedDigest || gazetteEditionDigest(edition) !== storedDigest) {
       return { valid: false, error: `${key.language}: archived parse does not match the imported database digest.` };
     }
     const recoveredArticles = archivedLanguage?.['recoveredArticles'];
-    return { valid: true, source: recoveredArticles ? { ...source, recoveredArticles } : source };
+    return { valid: true, source: { ...source, recordCount: edition.records.length,
+      ...(!edition.records.length ? { publisherDeclaredEmpty: true } : {}), ...(registrationDateSource ? { registrationDateSource } : {}),
+      ...(linkRepairSource ? { linkRepairSource } : {}), ...(recoveredArticles ? { recoveredArticles } : {}) } };
   } catch (error) {
     return { valid: false, error: `${key.language}: archived original no longer parses: ${error instanceof Error ? error.message : String(error)}` };
   }
+}
+
+async function replayGazetteWithWitnesses(context: ArchivedLanguageContext, bytes: Uint8Array,
+  references: Array<[string | undefined, Record<string, unknown> | undefined]>): Promise<GazetteEdition> {
+  const { root, key } = context;
+  const indexUrl = gazetteIssueUrl(key, true).href;
+  const originals = new Map([[indexUrl, bytes]]);
+  for (const [url, reference] of references) {
+    if (!reference) continue;
+    const witnessBytes = url && readVerifiedGazetteSource(root, reference, url);
+    if (!url || !witnessBytes) throw new Error('Gazette issue witness is missing or fails its archived source hash.');
+    originals.set(url, witnessBytes);
+  }
+  if (originals.size === 1) return validateGazetteEdition(await parseGazetteIssue(new TextDecoder('utf-8').decode(bytes), key, true));
+  const send: typeof fetch = Object.assign(async (input: Parameters<typeof fetch>[0]) => {
+    const url = input instanceof Request ? input.url : String(input);
+    const body = originals.get(url);
+    return new Response(body, { status: body ? 200 : 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }, { preconnect: () => undefined });
+  return validateGazetteEdition(await fetchGazetteIssue(key, send, true));
 }
 
 function isRecoveredEnglishIssue(key: GazetteIssueKey): boolean {
@@ -715,6 +825,8 @@ function openStore(databaseFile: string) {
   const sqlite = new SQLite(databaseFile, { readonly: false, create: true, strict: true });
   sqlite.exec(readFileSync(new URL('../preview/gazette/migrations/0001_gazette.sql', import.meta.url), 'utf8'));
   sqlite.exec(readFileSync(new URL('../preview/gazette/migrations/0002_gazette_extras.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../preview/gazette/migrations/0003_gazette_supplements.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../preview/gazette/migrations/0004_gazette_corrections.sql', import.meta.url), 'utf8'));
   return sqlite;
 }
 
@@ -726,6 +838,8 @@ const commandHandlers: Record<string, (args: string[]) => Promise<void>> = {
   'sync-current': handleSyncCurrent,
   'sync-year': (args) => handleYear(args, syncGazetteYearThrough),
   'sync-year-catchup': (args) => handleYear(args, syncGazetteYearCatchup),
+  'sync-supplements': handleSupplements,
+  'sync-corrections': handleCorrections,
   replay: (args) => handleImportOrReplay(args, 'replay'),
   import: (args) => handleImportOrReplay(args, 'import'),
 };
@@ -777,6 +891,22 @@ async function handleYear(args: string[], run: typeof syncGazetteYearThrough | t
     latestReceiptPath: result.latestReceiptPath, counts: result.counts,
     import: { imported: imported.imported, unchanged: imported.unchanged, recordCount: imported.recordCount } }, null, 2));
   if (!result.complete) process.exitCode = 1;
+}
+
+async function handleSupplements([, databaseFile, manifest, ...rest]: string[]): Promise<void> {
+  if (!databaseFile || !manifest || rest.length) throw new Error(USAGE);
+  const records = validatedGazetteSupplements(manifest);
+  const sqlite = openStore(databaseFile);
+  try { console.log(JSON.stringify(importVerifiedGazetteSupplements(sqlite, records), null, 2)); }
+  finally { sqlite.close(); }
+}
+
+async function handleCorrections([, databaseFile, correction, original, ...rest]: string[]): Promise<void> {
+  if (!databaseFile || !correction || !original || rest.length) throw new Error(USAGE);
+  const records = validatedGazetteCorrections(correction, original);
+  const sqlite = openStore(databaseFile);
+  try { console.log(JSON.stringify(importVerifiedGazetteCorrections(sqlite, records), null, 2)); }
+  finally { sqlite.close(); }
 }
 
 async function handleImportOrReplay(args: string[], command: 'import' | 'replay'): Promise<void> {

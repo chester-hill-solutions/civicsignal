@@ -1,0 +1,819 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "REG-02",
+  "verifiedAt": "2026-11-29T08:08:03.699459+00:00",
+  "scope": "Pinned November 28 open consultation catalogue. Exact missing original slots from private staging.",
+  "catalogueRevision": "44871d76c71dd78e5b2a7a9d2134f1656d54f2aa865e0a41075f4866b137422f",
+  "lastGoodPublication": {
+    "instanceId": "consultation-notices-1795914249896",
+    "status": "complete",
+    "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914249896.json",
+    "evidence": "consultation-notices-corrected-retry.json"
+  },
+  "archiveRestore": {
+    "state": {
+      "key": "weekly/consultation-notices/manifests/5f5f08634371102c5335cd13f2a2ffe3378902eb56b2d2e12bc382070a8c152d.json",
+      "sha256": "5f5f08634371102c5335cd13f2a2ffe3378902eb56b2d2e12bc382070a8c152d",
+      "bytes": 558
+    },
+    "chunksVerified": 2,
+    "sourcesVerified": 230,
+    "reproducibleCheck": "Restore weekly/consultation-notices/manifests/5f5f08634371102c5335cd13f2a2ffe3378902eb56b2d2e12bc382070a8c152d.json to a separate workspace with snapshot.restore. Verify consultation-notices/run.py verified_archive, then select the exact consultation_id and language in archive/data/corpus/consultations/notice-index.sqlite at catalogue revision 44871d76c71dd78e5b2a7a9d2134f1656d54f2aa865e0a41075f4866b137422f."
+  },
+  "archiveCountsByLanguage": {
+    "en": {
+      "catalogueSlots": 72,
+      "archivedOriginalSlots": 49,
+      "unarchivedOriginalSlots": 23,
+      "failureClasses": {
+        "no URL published in the catalogue": 17,
+        "publisher access HTTP 403": 1,
+        "publisher TLS trust or connection failure": 1,
+        "publisher HTTP 202 without a complete source": 3,
+        "catalogue placeholder": 1
+      }
+    },
+    "fr": {
+      "catalogueSlots": 72,
+      "archivedOriginalSlots": 49,
+      "unarchivedOriginalSlots": 23,
+      "failureClasses": {
+        "no URL published in the catalogue": 11,
+        "catalogue placeholder": 8,
+        "publisher access HTTP 403": 1,
+        "publisher TLS trust or connection failure": 1,
+        "publisher HTTP 202 without a complete source": 2
+      }
+    }
+  },
+  "checks": {
+    "observedAt": "2026-11-29T08:05:42.629637+00:00",
+    "verifiedTlsCurlControls": {
+      "cta-en": {
+        "url": "https://otc-cta.gc.ca/eng/consultation/cpkc-vancouver-logistics-park-consultation",
+        "httpStatus": 0,
+        "curlExit": 28,
+        "detail": "curl: (28) Connection timed out after 12011 milliseconds"
+      },
+      "cta-fr": {
+        "url": "https://otc-cta.gc.ca/fra/consultation/consultation-sur-parc-logistique-vancouver-cpkc",
+        "httpStatus": 0,
+        "curlExit": 28,
+        "detail": "curl: (28) Connection timed out after 12010 milliseconds"
+      },
+      "crtc-archive-en": {
+        "url": "https://crtc.gc.ca/eng/archive/2026/2026-47.htm",
+        "httpStatus": 403,
+        "curlExit": 0,
+        "detail": ""
+      },
+      "crtc-archive-fr": {
+        "url": "https://crtc.gc.ca/fra/archive/2026/2026-47.htm",
+        "httpStatus": 403,
+        "curlExit": 0,
+        "detail": ""
+      },
+      "cta-canonical-en": {
+        "url": "https://otc-cta.gc.ca/eng/cpkc-vancouver-logistics-park-consultation",
+        "httpStatus": 0,
+        "curlExit": 28,
+        "detail": "curl: (28) Connection timed out after 12008 milliseconds"
+      },
+      "cta-canonical-fr": {
+        "url": "https://otc-cta.gc.ca/fra/cpkc-vancouver-logistics-park-consultation",
+        "httpStatus": 0,
+        "curlExit": 28,
+        "detail": "curl: (28) Connection timed out after 12007 milliseconds"
+      }
+    },
+    "verifiedTlsCurlObservedAt": "2026-11-29T08:06:22.651000+00:00",
+    "canonicalTlsCurlObservedAt": "2026-11-29T08:07:02.323470+00:00"
+  },
+  "standing": {
+    "expectedAtUtc": "2026-12-05T17:00:00Z",
+    "expectedInstance": "consultation-notices-1796490000000",
+    "workflow": "civicsignal-stage-consultation-notices"
+  },
+  "gaps": [
+    {
+      "collectionId": "REG-02:aafc-aac_C-0000132:en",
+      "consultationId": "aafc-aac_C-0000132",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:28+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:aafc-aac_C-0000132:fr",
+      "consultationId": "aafc-aac_C-0000132",
+      "language": "fr",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:28+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:cbsa-asfc_C-2026-011:en",
+      "consultationId": "cbsa-asfc_C-2026-011",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:28+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:cbsa-asfc_C-2026-011:fr",
+      "consultationId": "cbsa-asfc_C-2026-011",
+      "language": "fr",
+      "archiveStatus": "unrecognized-url",
+      "catalogueUrl": "S/O",
+      "archivedCheckedAt": "2026-11-29T01:04:28+00:00",
+      "archiveDetail": "catalogue URL contains a placeholder or incomplete host",
+      "failureClass": "catalogue placeholder",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:cfia-acia_C-000249:en",
+      "consultationId": "cfia-acia_C-000249",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "Share your thoughts: Proposed deregulation of chrysanthemum white rust, Puccinia horiana, and revision of import requirements for chrysanthemum plants for planting - inspection.canada.ca",
+      "archivedCheckedAt": "2026-11-29T01:04:33+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:cfia-acia_C-000249:fr",
+      "consultationId": "cfia-acia_C-000249",
+      "language": "fr",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "Faites-nous part de vos commentaires : Proposition de déréglementer la rouille blanche du chrysanthème, Puccinia horiana, et la révision des exigences à l'importation des chrysanthèmes destinés à la plantation - inspection.canada.ca",
+      "archivedCheckedAt": "2026-11-29T01:04:33+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:cic_C0000256:en",
+      "consultationId": "cic_C0000256",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:33+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:cic_C0000256:fr",
+      "consultationId": "cic_C0000256",
+      "language": "fr",
+      "archiveStatus": "unrecognized-url",
+      "catalogueUrl": "S/O",
+      "archivedCheckedAt": "2026-11-29T01:04:33+00:00",
+      "archiveDetail": "catalogue URL contains a placeholder or incomplete host",
+      "failureClass": "catalogue placeholder",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:crtc_C-000072:en",
+      "consultationId": "crtc_C-000072",
+      "language": "en",
+      "archiveStatus": "http-error",
+      "catalogueUrl": "https://crtc.gc.ca/eng/consultation/indg-atch.htm",
+      "archivedCheckedAt": "2026-11-29T01:04:36+00:00",
+      "archiveDetail": "HTTP Error 403: Forbidden",
+      "lastStagingAttempt": {
+        "consultationId": "crtc_C-000072",
+        "detail": "HTTP Error 403: Forbidden",
+        "httpStatus": 403,
+        "language": "en",
+        "outcome": "http-error",
+        "sourceUrl": "https://crtc.gc.ca/eng/consultation/indg-atch.htm"
+      },
+      "latestDirectCheck": {
+        "id": "crtc_C-000072",
+        "language": "en",
+        "url": "https://crtc.gc.ca/eng/consultation/indg-atch.htm",
+        "status": "publisher-or-transport-failure",
+        "httpStatus": 403,
+        "detail": "HTTP Error 403: Forbidden"
+      },
+      "failureClass": "publisher access HTTP 403",
+      "linkedOfficialNoticeCheck": {
+        "url": "https://crtc.gc.ca/eng/archive/2026/2026-47.htm",
+        "httpStatus": 403,
+        "curlExit": 0,
+        "detail": ""
+      },
+      "nextAction": "Check the exact linked CRTC notice and a separately supported official archive or publisher-provided copy.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:crtc_C-000072:fr",
+      "consultationId": "crtc_C-000072",
+      "language": "fr",
+      "archiveStatus": "http-error",
+      "catalogueUrl": "https://crtc.gc.ca/fra/consultation/atch-indg.htm",
+      "archivedCheckedAt": "2026-11-29T01:04:36+00:00",
+      "archiveDetail": "HTTP Error 403: Forbidden",
+      "lastStagingAttempt": {
+        "consultationId": "crtc_C-000072",
+        "detail": "HTTP Error 403: Forbidden",
+        "httpStatus": 403,
+        "language": "fr",
+        "outcome": "http-error",
+        "sourceUrl": "https://crtc.gc.ca/fra/consultation/atch-indg.htm"
+      },
+      "latestDirectCheck": {
+        "id": "crtc_C-000072",
+        "language": "fr",
+        "url": "https://crtc.gc.ca/fra/consultation/atch-indg.htm",
+        "status": "publisher-or-transport-failure",
+        "httpStatus": 403,
+        "detail": "HTTP Error 403: Forbidden"
+      },
+      "failureClass": "publisher access HTTP 403",
+      "linkedOfficialNoticeCheck": {
+        "url": "https://crtc.gc.ca/fra/archive/2026/2026-47.htm",
+        "httpStatus": 403,
+        "curlExit": 0,
+        "detail": ""
+      },
+      "nextAction": "Check the exact linked CRTC notice and a separately supported official archive or publisher-provided copy.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:cta-otc_cta-otc-2026-3:en",
+      "consultationId": "cta-otc_cta-otc-2026-3",
+      "language": "en",
+      "archiveStatus": "fetch-error",
+      "catalogueUrl": "https://otc-cta.gc.ca/eng/consultation/cpkc-vancouver-logistics-park-consultation",
+      "archivedCheckedAt": "2026-11-29T01:04:37+00:00",
+      "archiveDetail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)>",
+      "lastStagingAttempt": {
+        "consultationId": "cta-otc_cta-otc-2026-3",
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)>",
+        "httpStatus": null,
+        "language": "en",
+        "outcome": "fetch-error",
+        "sourceUrl": "https://otc-cta.gc.ca/eng/cpkc-vancouver-logistics-park-consultation"
+      },
+      "latestDirectCheck": {
+        "id": "cta-otc_cta-otc-2026-3",
+        "language": "en",
+        "url": "https://otc-cta.gc.ca/eng/consultation/cpkc-vancouver-logistics-park-consultation",
+        "status": "publisher-or-transport-failure",
+        "httpStatus": null,
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>"
+      },
+      "failureClass": "publisher TLS trust or connection failure",
+      "canonicalCheck": {
+        "url": "https://otc-cta.gc.ca/eng/cpkc-vancouver-logistics-park-consultation",
+        "httpStatus": 0,
+        "curlExit": 28,
+        "detail": "curl: (28) Connection timed out after 12008 milliseconds"
+      },
+      "nextAction": "Retry the recorded canonical notice from private staging with a verified certificate chain and check bilingual publication identity.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:cta-otc_cta-otc-2026-3:fr",
+      "consultationId": "cta-otc_cta-otc-2026-3",
+      "language": "fr",
+      "archiveStatus": "fetch-error",
+      "catalogueUrl": "https://otc-cta.gc.ca/fra/consultation/consultation-sur-parc-logistique-vancouver-cpkc",
+      "archivedCheckedAt": "2026-11-29T01:04:37+00:00",
+      "archiveDetail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)>",
+      "lastStagingAttempt": {
+        "consultationId": "cta-otc_cta-otc-2026-3",
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)>",
+        "httpStatus": null,
+        "language": "fr",
+        "outcome": "fetch-error",
+        "sourceUrl": "https://otc-cta.gc.ca/fra/cpkc-vancouver-logistics-park-consultation"
+      },
+      "latestDirectCheck": {
+        "id": "cta-otc_cta-otc-2026-3",
+        "language": "fr",
+        "url": "https://otc-cta.gc.ca/fra/consultation/consultation-sur-parc-logistique-vancouver-cpkc",
+        "status": "publisher-or-transport-failure",
+        "httpStatus": null,
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1081)>"
+      },
+      "failureClass": "publisher TLS trust or connection failure",
+      "canonicalCheck": {
+        "url": "https://otc-cta.gc.ca/fra/cpkc-vancouver-logistics-park-consultation",
+        "httpStatus": 0,
+        "curlExit": 28,
+        "detail": "curl: (28) Connection timed out after 12007 milliseconds"
+      },
+      "nextAction": "Retry the recorded canonical notice from private staging with a verified certificate chain and check bilingual publication identity.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:dfo-mpo_DFO20251106:en",
+      "consultationId": "dfo-mpo_DFO20251106",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:37+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:dfo-mpo_DFO20251106:fr",
+      "consultationId": "dfo-mpo_DFO20251106",
+      "language": "fr",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:37+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:dfo-mpo_DFO20251106-02:en",
+      "consultationId": "dfo-mpo_DFO20251106-02",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:37+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:dfo-mpo_DFO20251106-02:fr",
+      "consultationId": "dfo-mpo_DFO20251106-02",
+      "language": "fr",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:37+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:dfo-mpo_DFO20260115-07:en",
+      "consultationId": "dfo-mpo_DFO20260115-07",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:37+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:dfo-mpo_DFO20260115-07:fr",
+      "consultationId": "dfo-mpo_DFO20260115-07",
+      "language": "fr",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:37+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:dfo-mpo_DFO20260115-08:en",
+      "consultationId": "dfo-mpo_DFO20260115-08",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:37+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:dfo-mpo_DFO20260115-08:fr",
+      "consultationId": "dfo-mpo_DFO20260115-08",
+      "language": "fr",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:37+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:dfo-mpo_DFO20260119-04:en",
+      "consultationId": "dfo-mpo_DFO20260119-04",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:37+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:dfo-mpo_DFO20260119-04:fr",
+      "consultationId": "dfo-mpo_DFO20260119-04",
+      "language": "fr",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:37+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:dfo-mpo_DFO20261102:en",
+      "consultationId": "dfo-mpo_DFO20261102",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:37+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:dfo-mpo_DFO20261102:fr",
+      "consultationId": "dfo-mpo_DFO20261102",
+      "language": "fr",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:04:37+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:ic_C-0285:en",
+      "consultationId": "ic_C-0285",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:06:08+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:ic_C-0285:fr",
+      "consultationId": "ic_C-0285",
+      "language": "fr",
+      "archiveStatus": "unrecognized-url",
+      "catalogueUrl": "S/O",
+      "archivedCheckedAt": "2026-11-29T01:06:08+00:00",
+      "archiveDetail": "catalogue URL contains a placeholder or incomplete host",
+      "failureClass": "catalogue placeholder",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:ic_C-0292:en",
+      "consultationId": "ic_C-0292",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:06:08+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:ic_C-0292:fr",
+      "consultationId": "ic_C-0292",
+      "language": "fr",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:06:08+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:jus_C-00000117:en",
+      "consultationId": "jus_C-00000117",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:06:13+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:jus_C-00000117:fr",
+      "consultationId": "jus_C-00000117",
+      "language": "fr",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:06:13+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:nrcan-rncan_C-0000173:en",
+      "consultationId": "nrcan-rncan_C-0000173",
+      "language": "en",
+      "archiveStatus": "http-error",
+      "catalogueUrl": "https://natural-resources.canada.ca/climate-change/canada-changing-climate/canada-changing-climate-national-assessment-process",
+      "archivedCheckedAt": "2026-11-29T01:06:36+00:00",
+      "archiveDetail": "HTTP Error 202: publisher did not return a complete notice",
+      "lastStagingAttempt": {
+        "consultationId": "nrcan-rncan_C-0000173",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "en",
+        "outcome": "http-error",
+        "sourceUrl": "https://natural-resources.canada.ca/climate-change/canada-changing-climate/canada-changing-climate-national-assessment-process"
+      },
+      "latestDirectCheck": {
+        "id": "nrcan-rncan_C-0000173",
+        "language": "en",
+        "url": "https://natural-resources.canada.ca/climate-change/canada-changing-climate/canada-changing-climate-national-assessment-process",
+        "status": "publisher-or-transport-failure",
+        "httpStatus": 202,
+        "detail": "HTTP Error 202: publisher did not return a complete notice"
+      },
+      "failureClass": "publisher HTTP 202 without a complete source",
+      "nextAction": "Recheck the exact regional publisher URL and validate a full body. If unavailable, qualify a publisher-linked counterpart for the same notice.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:nrcan-rncan_C-0000173:fr",
+      "consultationId": "nrcan-rncan_C-0000173",
+      "language": "fr",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "Le Canada dans un climat en changement : processus d’évaluation nationale - Ressources naturelles Canada",
+      "archivedCheckedAt": "2026-11-29T01:06:36+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:nrcan-rncan_C-0000209:en",
+      "consultationId": "nrcan-rncan_C-0000209",
+      "language": "en",
+      "archiveStatus": "http-error",
+      "catalogueUrl": "https://natural-resources.canada.ca/energy-sources/renewable-energy/offshore-renewable-energy-regulations-initiative",
+      "archivedCheckedAt": "2026-11-29T01:06:36+00:00",
+      "archiveDetail": "HTTP Error 202: publisher did not return a complete notice",
+      "lastStagingAttempt": {
+        "consultationId": "nrcan-rncan_C-0000209",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "en",
+        "outcome": "http-error",
+        "sourceUrl": "https://natural-resources.canada.ca/energy-sources/renewable-energy/offshore-renewable-energy-regulations-initiative"
+      },
+      "latestDirectCheck": {
+        "id": "nrcan-rncan_C-0000209",
+        "language": "en",
+        "url": "https://natural-resources.canada.ca/energy-sources/renewable-energy/offshore-renewable-energy-regulations-initiative",
+        "status": "publisher-or-transport-failure",
+        "httpStatus": 202,
+        "detail": "HTTP Error 202: publisher did not return a complete notice"
+      },
+      "failureClass": "publisher HTTP 202 without a complete source",
+      "nextAction": "Recheck the exact regional publisher URL and validate a full body. If unavailable, qualify a publisher-linked counterpart for the same notice.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:nrcan-rncan_C-0000209:fr",
+      "consultationId": "nrcan-rncan_C-0000209",
+      "language": "fr",
+      "archiveStatus": "http-error",
+      "catalogueUrl": "https://ressources-naturelles.canada.ca/source-energie/energies-renouvelables/initiative-reglement-energie-renouvelable-extracotiere",
+      "archivedCheckedAt": "2026-11-29T01:06:36+00:00",
+      "archiveDetail": "HTTP Error 202: publisher did not return a complete notice",
+      "lastStagingAttempt": {
+        "consultationId": "nrcan-rncan_C-0000209",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "fr",
+        "outcome": "http-error",
+        "sourceUrl": "https://ressources-naturelles.canada.ca/source-energie/energies-renouvelables/initiative-reglement-energie-renouvelable-extracotiere"
+      },
+      "latestDirectCheck": {
+        "id": "nrcan-rncan_C-0000209",
+        "language": "fr",
+        "url": "https://ressources-naturelles.canada.ca/source-energie/energies-renouvelables/initiative-reglement-energie-renouvelable-extracotiere",
+        "status": "publisher-or-transport-failure",
+        "httpStatus": 202,
+        "detail": "HTTP Error 202: publisher did not return a complete notice"
+      },
+      "failureClass": "publisher HTTP 202 without a complete source",
+      "nextAction": "Recheck the exact regional publisher URL and validate a full body. If unavailable, qualify a publisher-linked counterpart for the same notice.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:nrcan-rncan_C-0000735:en",
+      "consultationId": "nrcan-rncan_C-0000735",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:06:36+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:nrcan-rncan_C-0000735:fr",
+      "consultationId": "nrcan-rncan_C-0000735",
+      "language": "fr",
+      "archiveStatus": "unrecognized-url",
+      "catalogueUrl": "S/O",
+      "archivedCheckedAt": "2026-11-29T01:06:36+00:00",
+      "archiveDetail": "catalogue URL contains a placeholder or incomplete host",
+      "failureClass": "catalogue placeholder",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:nrcan-rncan_C-0000738:en",
+      "consultationId": "nrcan-rncan_C-0000738",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:06:36+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:nrcan-rncan_C-0000738:fr",
+      "consultationId": "nrcan-rncan_C-0000738",
+      "language": "fr",
+      "archiveStatus": "unrecognized-url",
+      "catalogueUrl": "S/O",
+      "archivedCheckedAt": "2026-11-29T01:06:36+00:00",
+      "archiveDetail": "catalogue URL contains a placeholder or incomplete host",
+      "failureClass": "catalogue placeholder",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:nrcan-rncan_C-0000739:en",
+      "consultationId": "nrcan-rncan_C-0000739",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:06:36+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:nrcan-rncan_C-0000739:fr",
+      "consultationId": "nrcan-rncan_C-0000739",
+      "language": "fr",
+      "archiveStatus": "unrecognized-url",
+      "catalogueUrl": "S/O",
+      "archivedCheckedAt": "2026-11-29T01:06:36+00:00",
+      "archiveDetail": "catalogue URL contains a placeholder or incomplete host",
+      "failureClass": "catalogue placeholder",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:nrcan-rncan_C-0000740:en",
+      "consultationId": "nrcan-rncan_C-0000740",
+      "language": "en",
+      "archiveStatus": "missing-link",
+      "catalogueUrl": "N/A",
+      "archivedCheckedAt": "2026-11-29T01:06:36+00:00",
+      "archiveDetail": "catalogue has no resolved profile URL",
+      "failureClass": "no URL published in the catalogue",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:nrcan-rncan_C-0000740:fr",
+      "consultationId": "nrcan-rncan_C-0000740",
+      "language": "fr",
+      "archiveStatus": "unrecognized-url",
+      "catalogueUrl": "S/O",
+      "archivedCheckedAt": "2026-11-29T01:06:36+00:00",
+      "archiveDetail": "catalogue URL contains a placeholder or incomplete host",
+      "failureClass": "catalogue placeholder",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:nrcan-rncan_C-0000743:en",
+      "consultationId": "nrcan-rncan_C-0000743",
+      "language": "en",
+      "archiveStatus": "http-error",
+      "catalogueUrl": "https://natural-resources.canada.ca/corporate/transparency/public-consultations-engagements/strengthening-canada-s-energy-natural-resources",
+      "archivedCheckedAt": "2026-11-29T01:06:37+00:00",
+      "archiveDetail": "HTTP Error 202: publisher did not return a complete notice",
+      "lastStagingAttempt": {
+        "consultationId": "nrcan-rncan_C-0000743",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "en",
+        "outcome": "http-error",
+        "sourceUrl": "https://natural-resources.canada.ca/corporate/transparency/public-consultations-engagements/strengthening-canada-s-energy-natural-resources"
+      },
+      "latestDirectCheck": {
+        "id": "nrcan-rncan_C-0000743",
+        "language": "en",
+        "url": "https://natural-resources.canada.ca/corporate/transparency/public-consultations-engagements/strengthening-canada-s-energy-natural-resources",
+        "status": "publisher-or-transport-failure",
+        "httpStatus": 202,
+        "detail": "HTTP Error 202: publisher did not return a complete notice"
+      },
+      "failureClass": "publisher HTTP 202 without a complete source",
+      "nextAction": "Recheck the exact regional publisher URL and validate a full body. If unavailable, qualify a publisher-linked counterpart for the same notice.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:nrcan-rncan_C-0000743:fr",
+      "consultationId": "nrcan-rncan_C-0000743",
+      "language": "fr",
+      "archiveStatus": "http-error",
+      "catalogueUrl": "https://ressources-naturelles.canada.ca/organisation/transparence/consultations-seances-engagement-publiques/renforcer-energie-ressources-naturelles-canada",
+      "archivedCheckedAt": "2026-11-29T01:06:37+00:00",
+      "archiveDetail": "HTTP Error 202: publisher did not return a complete notice",
+      "lastStagingAttempt": {
+        "consultationId": "nrcan-rncan_C-0000743",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "fr",
+        "outcome": "http-error",
+        "sourceUrl": "https://ressources-naturelles.canada.ca/organisation/transparence/consultations-seances-engagement-publiques/renforcer-energie-ressources-naturelles-canada"
+      },
+      "latestDirectCheck": {
+        "id": "nrcan-rncan_C-0000743",
+        "language": "fr",
+        "url": "https://ressources-naturelles.canada.ca/organisation/transparence/consultations-seances-engagement-publiques/renforcer-energie-ressources-naturelles-canada",
+        "status": "publisher-or-transport-failure",
+        "httpStatus": 202,
+        "detail": "HTTP Error 202: publisher did not return a complete notice"
+      },
+      "failureClass": "publisher HTTP 202 without a complete source",
+      "nextAction": "Recheck the exact regional publisher URL and validate a full body. If unavailable, qualify a publisher-linked counterpart for the same notice.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:tc_687:en",
+      "consultationId": "tc_687",
+      "language": "en",
+      "archiveStatus": "unrecognized-url",
+      "catalogueUrl": "https://N/A",
+      "archivedCheckedAt": "2026-11-29T01:06:56+00:00",
+      "archiveDetail": "catalogue URL contains a placeholder or incomplete host",
+      "failureClass": "catalogue placeholder",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    },
+    {
+      "collectionId": "REG-02:tc_687:fr",
+      "consultationId": "tc_687",
+      "language": "fr",
+      "archiveStatus": "unrecognized-url",
+      "catalogueUrl": "https://S/O",
+      "archivedCheckedAt": "2026-11-29T01:06:56+00:00",
+      "archiveDetail": "catalogue URL contains a placeholder or incomplete host",
+      "failureClass": "catalogue placeholder",
+      "nextAction": "Search official issuer and Gazette indexes using this consultation ID, language and catalogue title. Verify exact programme or consultation identity before archiving a source.",
+      "feedImpact": "The catalogue row remains available. The notice original and its participation citations are missing in this language."
+    }
+  ]
+}

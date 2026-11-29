@@ -1,0 +1,2769 @@
+{
+  "observedAt": "2026-11-29T02:03:36.473442+00:00",
+  "checks": {
+    "directory-en": {
+      "url": "https://www.ourcommons.ca/Committees/en/List?parl=45&session=1",
+      "status": 200,
+      "resolvedUrl": "https://www.ourcommons.ca/Committees/en/List",
+      "bytes": 211676,
+      "sha256": "2641d9f51b1edf65d3264698b1330adea27aebab09533a8a27a30c1325aced37",
+      "curlExit": 0,
+      "parsedCodes": [
+        "ACVA",
+        "AGRI",
+        "AMAD",
+        "BCAN",
+        "BILI",
+        "CC39",
+        "CHPC",
+        "CIIT",
+        "CIMM",
+        "ENVI",
+        "ETHI",
+        "FAAE",
+        "FEWO",
+        "FINA",
+        "FOPO",
+        "HESA",
+        "HUMA",
+        "INAN",
+        "INDU",
+        "JUST",
+        "LANG",
+        "LIAI",
+        "NDDN",
+        "OGGO",
+        "PACP",
+        "PROC",
+        "REGS",
+        "RNNR",
+        "SACV",
+        "SAGR",
+        "SAMA",
+        "SBCA",
+        "SBLI",
+        "SCHP",
+        "SCII",
+        "SCIM",
+        "SDIR",
+        "SECU",
+        "SENV",
+        "SETH",
+        "SFAA",
+        "SFEW",
+        "SFIN",
+        "SFOP",
+        "SHES",
+        "SHUM",
+        "SINA",
+        "SIND",
+        "SJUS",
+        "SLAN",
+        "SMEM",
+        "SNDD",
+        "SOGG",
+        "SPAC",
+        "SPRO",
+        "SRNN",
+        "SRSR",
+        "SSEC",
+        "SSRS",
+        "STRA",
+        "TRAN"
+      ],
+      "parsedRows": 61,
+      "archiveOriginal": "data/corpus/house-committee-controls/2026-11-29/directory-en.html"
+    },
+    "proc-work-en": {
+      "url": "https://www.ourcommons.ca/Committees/en/PROC/Work?parl=45&session=1",
+      "status": 200,
+      "resolvedUrl": "https://www.ourcommons.ca/Committees/en/PROC/Work",
+      "bytes": 185039,
+      "sha256": "9b58b9b1bbfe540465cbe58bb3363e9b72227af48c6c6b4cbaf2e125a6f47868",
+      "curlExit": 0,
+      "archiveOriginal": "data/corpus/house-committee-controls/2026-11-29/proc-work-en.html"
+    },
+    "proc-study-en": {
+      "url": "https://www.ourcommons.ca/committees/en/PROC/StudyActivity?studyActivityId=13086251",
+      "status": 200,
+      "resolvedUrl": "https://www.ourcommons.ca/committees/en/PROC/StudyActivity",
+      "bytes": 108348,
+      "sha256": "455559504d1628bf7c73d1ae87fae0af57a27dd0020340e26acce23b357b98b8",
+      "curlExit": 0,
+      "archiveOriginal": "data/corpus/house-committee-controls/2026-11-29/proc-study-en.html"
+    },
+    "directory-fr": {
+      "url": "https://www.ourcommons.ca/Committees/fr/List?parl=45&session=1",
+      "status": 200,
+      "resolvedUrl": "https://www.ourcommons.ca/Committees/fr/List",
+      "bytes": 251343,
+      "sha256": "aa857f9400b648abafd0454264b0079808e78a0fd89cf87dd0fcfd0297382c4d",
+      "curlExit": 0,
+      "parsedCodes": [
+        "ACVA",
+        "AGRI",
+        "AMAD",
+        "BCAN",
+        "BILI",
+        "CC39",
+        "CHPC",
+        "CIIT",
+        "CIMM",
+        "ENVI",
+        "ETHI",
+        "FAAE",
+        "FEWO",
+        "FINA",
+        "FOPO",
+        "HESA",
+        "HUMA",
+        "INAN",
+        "INDU",
+        "JUST",
+        "LANG",
+        "LIAI",
+        "NDDN",
+        "OGGO",
+        "PACP",
+        "PROC",
+        "REGS",
+        "RNNR",
+        "SACV",
+        "SAGR",
+        "SAMA",
+        "SBCA",
+        "SBLI",
+        "SCHP",
+        "SCII",
+        "SCIM",
+        "SDIR",
+        "SECU",
+        "SENV",
+        "SETH",
+        "SFAA",
+        "SFEW",
+        "SFIN",
+        "SFOP",
+        "SHES",
+        "SHUM",
+        "SINA",
+        "SIND",
+        "SJUS",
+        "SLAN",
+        "SMEM",
+        "SNDD",
+        "SOGG",
+        "SPAC",
+        "SPRO",
+        "SRNN",
+        "SRSR",
+        "SSEC",
+        "SSRS",
+        "STRA",
+        "TRAN"
+      ],
+      "parsedRows": 61,
+      "archiveOriginal": "data/corpus/house-committee-controls/2026-11-29/directory-fr.html"
+    },
+    "proc-work-fr": {
+      "url": "https://www.ourcommons.ca/Committees/fr/PROC/Work?parl=45&session=1",
+      "status": 200,
+      "resolvedUrl": "https://www.ourcommons.ca/Committees/fr/PROC/Work",
+      "bytes": 219005,
+      "sha256": "ccf08b9d6f47dce4b97d6ae4467234ae5ec96fa1775538561831eb2ef20ca3ff",
+      "curlExit": 0,
+      "archiveOriginal": "data/corpus/house-committee-controls/2026-11-29/proc-work-fr.html"
+    },
+    "proc-study-fr": {
+      "url": "https://www.ourcommons.ca/committees/fr/PROC/StudyActivity?studyActivityId=13086251",
+      "status": 200,
+      "resolvedUrl": "https://www.ourcommons.ca/committees/fr/PROC/StudyActivity",
+      "bytes": 140264,
+      "sha256": "9959c03cd6a09f852443f413b940ff174c59e2bc3dd26bf54877074e84553f73",
+      "curlExit": 0,
+      "archiveOriginal": "data/corpus/house-committee-controls/2026-11-29/proc-study-fr.html"
+    }
+  },
+  "pipelineIds": [
+    "PAR-12",
+    "PAR-14"
+  ],
+  "status": "bounded local source controls recovered",
+  "independentReplayAt": "2026-11-29T02:04:29.928257+00:00",
+  "originalsVerified": 6,
+  "replayNetworkRequests": 0,
+  "priorCatalogueObservedAt": "2026-11-28T14:26:39+00:00",
+  "byLanguage": {
+    "en": {
+      "directoryCodes": [
+        "ACVA",
+        "AGRI",
+        "AMAD",
+        "BCAN",
+        "BILI",
+        "CC39",
+        "CHPC",
+        "CIIT",
+        "CIMM",
+        "ENVI",
+        "ETHI",
+        "FAAE",
+        "FEWO",
+        "FINA",
+        "FOPO",
+        "HESA",
+        "HUMA",
+        "INAN",
+        "INDU",
+        "JUST",
+        "LANG",
+        "LIAI",
+        "NDDN",
+        "OGGO",
+        "PACP",
+        "PROC",
+        "REGS",
+        "RNNR",
+        "SACV",
+        "SAGR",
+        "SAMA",
+        "SBCA",
+        "SBLI",
+        "SCHP",
+        "SCII",
+        "SCIM",
+        "SDIR",
+        "SECU",
+        "SENV",
+        "SETH",
+        "SFAA",
+        "SFEW",
+        "SFIN",
+        "SFOP",
+        "SHES",
+        "SHUM",
+        "SINA",
+        "SIND",
+        "SJUS",
+        "SLAN",
+        "SMEM",
+        "SNDD",
+        "SOGG",
+        "SPAC",
+        "SPRO",
+        "SRNN",
+        "SRSR",
+        "SSEC",
+        "SSRS",
+        "STRA",
+        "TRAN"
+      ],
+      "jointDirectoryCodes": [
+        "AMAD",
+        "BCAN",
+        "BILI",
+        "REGS",
+        "SAMA",
+        "SBCA"
+      ],
+      "addedSincePrior": [],
+      "missingSincePrior": [],
+      "procWorkListedStudyIds": [
+        "13086251",
+        "13086253",
+        "13086929",
+        "13100957",
+        "13145039",
+        "13146612",
+        "13147201",
+        "13147205",
+        "13162492",
+        "13178967",
+        "13215317",
+        "13244698",
+        "13244756",
+        "13244790",
+        "13244917",
+        "13358340",
+        "13387542",
+        "13387543",
+        "13475527",
+        "13553034",
+        "13612551"
+      ],
+      "procSampleStudyTitle": "Election of Chair"
+    },
+    "fr": {
+      "directoryCodes": [
+        "ACVA",
+        "AGRI",
+        "AMAD",
+        "BCAN",
+        "BILI",
+        "CC39",
+        "CHPC",
+        "CIIT",
+        "CIMM",
+        "ENVI",
+        "ETHI",
+        "FAAE",
+        "FEWO",
+        "FINA",
+        "FOPO",
+        "HESA",
+        "HUMA",
+        "INAN",
+        "INDU",
+        "JUST",
+        "LANG",
+        "LIAI",
+        "NDDN",
+        "OGGO",
+        "PACP",
+        "PROC",
+        "REGS",
+        "RNNR",
+        "SACV",
+        "SAGR",
+        "SAMA",
+        "SBCA",
+        "SBLI",
+        "SCHP",
+        "SCII",
+        "SCIM",
+        "SDIR",
+        "SECU",
+        "SENV",
+        "SETH",
+        "SFAA",
+        "SFEW",
+        "SFIN",
+        "SFOP",
+        "SHES",
+        "SHUM",
+        "SINA",
+        "SIND",
+        "SJUS",
+        "SLAN",
+        "SMEM",
+        "SNDD",
+        "SOGG",
+        "SPAC",
+        "SPRO",
+        "SRNN",
+        "SRSR",
+        "SSEC",
+        "SSRS",
+        "STRA",
+        "TRAN"
+      ],
+      "jointDirectoryCodes": [
+        "AMAD",
+        "BCAN",
+        "BILI",
+        "REGS",
+        "SAMA",
+        "SBCA"
+      ],
+      "addedSincePrior": [],
+      "missingSincePrior": [],
+      "procWorkListedStudyIds": [
+        "13086251",
+        "13086253",
+        "13086929",
+        "13100957",
+        "13145039",
+        "13146612",
+        "13147201",
+        "13147205",
+        "13162492",
+        "13178967",
+        "13215317",
+        "13244698",
+        "13244756",
+        "13244790",
+        "13244917",
+        "13358340",
+        "13387542",
+        "13387543",
+        "13475527",
+        "13553034",
+        "13612551"
+      ],
+      "procSampleStudyTitle": "Élection à la présidence"
+    }
+  },
+  "scopeLimit": "Independent archive of the study and brief-list originals, linked publication originals, historical memberships, native standing acquisition, and authenticated serving require separate verification.",
+  "reproducibleFullCatalogue": "python3 -B scripts/committee-catalogue.py --chamber house --merge-existing --finalize --workers 4 --output <isolated-copy-of-catalogue.json>",
+  "freshCatalogue": {
+    "observedAt": "2026-11-29T02:32:34+00:00",
+    "sourceCatalogueSha256": "28cb7fb70d14500effca92d3871fedaaf6c4f2a5d7520a634585a55017c59d09",
+    "candidateArchive": "data/corpus/house-committee-controls/2026-11-29/fresh-catalogue.json",
+    "candidateSha256": "89983843ce03c62857342fd47b4829c9f1c9ea773a64d8a69b87cf0c5cbb9f1e",
+    "lastGoodLocalCatalogue": {
+      "path": "data/corpus/committees/catalogue.json",
+      "observedAt": "2026-11-28T14:26:39+00:00",
+      "sha256": "4b9e1b5464010e85feaa037e2b5bbcbf493b71c446f210543fe6d3eb73a05f71"
+    },
+    "scope": "House and joint publisher indexes in parliamentary session 45-1",
+    "workAndMeetingIndexesCompleted": 244,
+    "directoryEditionsPerLanguage": 61,
+    "jointRoutesPerLanguage": 6,
+    "studyEditionsAttempted": 1346,
+    "studyEditionsParsed": 1344,
+    "studyEditions404": [
+      {
+        "language": "en",
+        "listedTitle": "Committee Business",
+        "indexUrl": "https://www.ourcommons.ca/Committees/en/PROC/Meetings?parl=45&session=1",
+        "url": "https://www.ourcommons.ca/committees/en/PROC/StudyActivity?studyActivityId=13086260",
+        "directHttpStatus": 404,
+        "sha256": "d5714cf6d7a6c751a7bc981a8b16a64907725a82eb26b54460879ecea859419e",
+        "responseBody": "data/corpus/house-committee-controls/2026-11-29/proc-13086260-en-404.html"
+      },
+      {
+        "language": "fr",
+        "listedTitle": "Travaux du Comité",
+        "indexUrl": "https://www.ourcommons.ca/Committees/fr/PROC/Meetings?parl=45&session=1",
+        "url": "https://www.ourcommons.ca/committees/fr/PROC/StudyActivity?studyActivityId=13086260",
+        "directHttpStatus": 404,
+        "sha256": "d5714cf6d7a6c751a7bc981a8b16a64907725a82eb26b54460879ecea859419e",
+        "responseBody": "data/corpus/house-committee-controls/2026-11-29/proc-13086260-fr-404.html"
+      }
+    ],
+    "linksAddedOrRemovedFromRetainedCatalogue": {
+      "en": {
+        "added": 0,
+        "removed": 0
+      },
+      "fr": {
+        "added": 0,
+        "removed": 0
+      }
+    },
+    "independentHouseIndexReplay": {
+      "archive": "data/corpus/house-committee-controls/2026-11-29/index-originals",
+      "sourceFileRows": 246,
+      "uniqueSourceObjectsVerified": 246,
+      "distinctPairedNoticeRoutes": 1483,
+      "frenchCatalogueCorrection": "Treat /reunion-N/avis-convocation as notice and use the published notice URL and meeting number for French proceedings.",
+      "sources": [
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/ACVA/Meetings?parl=45&session=1",
+          "digest": "327ea0fbe3c83c31017d7ed8dc7a6feaaf8861de4c2b865e3604fcbb24a66c78",
+          "media": "text/html",
+          "size": 472582,
+          "error": null,
+          "checked": "2026-11-29T02:35:09.685377+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/ACVA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/ACVA/Work?parl=45&session=1",
+          "digest": "02b2188e358e17d88adfdc6975b27329b585265e1c9ab47e757b620779348782",
+          "media": "text/html",
+          "size": 176274,
+          "error": null,
+          "checked": "2026-11-29T02:35:09.685682+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/ACVA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/AGRI/Meetings?parl=45&session=1",
+          "digest": "e9ed7072eb5150b1550b156878a121795e90bfbe5d5f4a7069066b7f36729be8",
+          "media": "text/html",
+          "size": 501267,
+          "error": null,
+          "checked": "2026-11-29T02:35:09.685759+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/AGRI/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/AGRI/Work?parl=45&session=1",
+          "digest": "ec36ab7266224b79c9857bcbee777ccdcac885b9d756a1e0f76ce376d999b185",
+          "media": "text/html",
+          "size": 172398,
+          "error": null,
+          "checked": "2026-11-29T02:35:09.685861+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/AGRI/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/CC39/Meetings?parl=45&session=1",
+          "digest": "61b530bec6fc33812bf771bb0af1425b1d5453c93465a3b8e5cb8b9d95e8efc0",
+          "media": "text/html",
+          "size": 249391,
+          "error": null,
+          "checked": "2026-11-29T02:35:10.178136+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/CC39/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/CC39/Work?parl=45&session=1",
+          "digest": "2b63aabb6476331592e36b0b839aed19156c1018384004469ae67366e2e5c157",
+          "media": "text/html",
+          "size": 160215,
+          "error": null,
+          "checked": "2026-11-29T02:35:10.235987+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/CC39/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/CHPC/Meetings?parl=45&session=1",
+          "digest": "7a20ab74d2480054255d4c645b33d710b411012c00b93e2479e2e44b95154bb6",
+          "media": "text/html",
+          "size": 510572,
+          "error": null,
+          "checked": "2026-11-29T02:35:10.585715+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/CHPC/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/CHPC/Work?parl=45&session=1",
+          "digest": "36d3d749d13ed474a2d71f44f91f6ecac030298d40c4f3b27fafff8cad9ade72",
+          "media": "text/html",
+          "size": 180375,
+          "error": null,
+          "checked": "2026-11-29T02:35:11.026682+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/CHPC/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/CIIT/Meetings?parl=45&session=1",
+          "digest": "867a615eb65eb797355db1a693da96287e40ef207382a3a54a9016edeab33dec",
+          "media": "text/html",
+          "size": 525847,
+          "error": null,
+          "checked": "2026-11-29T02:35:11.165727+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/CIIT/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/CIIT/Work?parl=45&session=1",
+          "digest": "e8ee9fd876e8c0587861ded34588c2bc076a6b3a7571b49cb720feecc5e13ba1",
+          "media": "text/html",
+          "size": 178767,
+          "error": null,
+          "checked": "2026-11-29T02:35:11.784011+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/CIIT/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/CIMM/Meetings?parl=45&session=1",
+          "digest": "6aa1fc11d4081cabf70ff37f36db389d42d911c86fbe73b25aeeda9258a69987",
+          "media": "text/html",
+          "size": 466857,
+          "error": null,
+          "checked": "2026-11-29T02:35:12.059352+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/CIMM/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/CIMM/Work?parl=45&session=1",
+          "digest": "f7df0f0b0858fc7c440fae0e3cc984814790d9c5c4297717389003efbca64beb",
+          "media": "text/html",
+          "size": 169905,
+          "error": null,
+          "checked": "2026-11-29T02:35:13.091277+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/CIMM/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/ENVI/Meetings?parl=45&session=1",
+          "digest": "b7a776373d5f28b47f58a784ba38f86e325745610d944b88c715b149dc30e933",
+          "media": "text/html",
+          "size": 524629,
+          "error": null,
+          "checked": "2026-11-29T02:35:13.129748+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/ENVI/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/ENVI/Work?parl=45&session=1",
+          "digest": "bc23ba9711ef488a152bc601ba3f05b79790ccae663ee57be61c8d44984511bb",
+          "media": "text/html",
+          "size": 181977,
+          "error": null,
+          "checked": "2026-11-29T02:35:14.093049+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/ENVI/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/ETHI/Meetings?parl=45&session=1",
+          "digest": "591f61ab982fd96c6823756b6054b8f64a73802a4739a0ed84b79d4104f2d5a4",
+          "media": "text/html",
+          "size": 537090,
+          "error": null,
+          "checked": "2026-11-29T02:35:14.124163+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/ETHI/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/ETHI/Work?parl=45&session=1",
+          "digest": "e274aaefcd7d8adb9bad60567431b4fc6d698953c0fee47ec5857c94b55cd441",
+          "media": "text/html",
+          "size": 173419,
+          "error": null,
+          "checked": "2026-11-29T02:35:15.432521+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/ETHI/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/FAAE/Meetings?parl=45&session=1",
+          "digest": "21f106161c723761cb7ab4bc751964c842f3fb3956615bece91e9b774789be82",
+          "media": "text/html",
+          "size": 516734,
+          "error": null,
+          "checked": "2026-11-29T02:35:15.664608+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/FAAE/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/FAAE/Work?parl=45&session=1",
+          "digest": "ef2b542a67172a096eac6a23c5474b9d24f0b59b9be2d89c4e5ea4a9fbd3c742",
+          "media": "text/html",
+          "size": 186133,
+          "error": null,
+          "checked": "2026-11-29T02:35:16.838545+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/FAAE/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/FEWO/Meetings?parl=45&session=1",
+          "digest": "90bffd2d50aa6da4bd86409e7e3964a00af9c8521036f0a9760130a0634fb411",
+          "media": "text/html",
+          "size": 522003,
+          "error": null,
+          "checked": "2026-11-29T02:35:16.954104+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/FEWO/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/FEWO/Work?parl=45&session=1",
+          "digest": "3a942fa9915395052dab82eb08bff54fc04ed2706b3203e63d8e8e902be112c4",
+          "media": "text/html",
+          "size": 173037,
+          "error": null,
+          "checked": "2026-11-29T02:35:17.804970+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/FEWO/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/FINA/Meetings?parl=45&session=1",
+          "digest": "fdcc784bcd8f482f86ee62bc79ea2377894c92ca808072beda1a2b305ccea646",
+          "media": "text/html",
+          "size": 541532,
+          "error": null,
+          "checked": "2026-11-29T02:35:18.298160+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/FINA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/FINA/Work?parl=45&session=1",
+          "digest": "70a84762d2728a0c23718817afb48f1e8d90647ef5a95c9a0438c95f90bb4611",
+          "media": "text/html",
+          "size": 171592,
+          "error": null,
+          "checked": "2026-11-29T02:35:18.833178+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/FINA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/FOPO/Meetings?parl=45&session=1",
+          "digest": "b2e21f96cff1ec033de8d409730ce76ae75aa9de491c8801dec5f85efff5bb8d",
+          "media": "text/html",
+          "size": 505072,
+          "error": null,
+          "checked": "2026-11-29T02:35:19.211884+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/FOPO/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/FOPO/Work?parl=45&session=1",
+          "digest": "b565fd18deb807117591ac4d5253c4b2c93c28f7cee94af8f9fe6d6dcbdcbe3e",
+          "media": "text/html",
+          "size": 174295,
+          "error": null,
+          "checked": "2026-11-29T02:35:20.445179+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/FOPO/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/HESA/Meetings?parl=45&session=1",
+          "digest": "173ceaa80aaa77e3fa161c28c8ec0191b1bf830948df210345ff3ab2e6a480d0",
+          "media": "text/html",
+          "size": 457538,
+          "error": null,
+          "checked": "2026-11-29T02:35:20.926940+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/HESA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/HESA/Work?parl=45&session=1",
+          "digest": "ab169856f1790b2fe5989d150e4de2b5e49949e34c8e20509d7000db2784b576",
+          "media": "text/html",
+          "size": 181409,
+          "error": null,
+          "checked": "2026-11-29T02:35:21.083010+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/HESA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/HUMA/Meetings?parl=45&session=1",
+          "digest": "2ad39e1faab78ecf253a3e42bb7e49fb33fea51c5d0aa5ca758ca288d2e7cb7b",
+          "media": "text/html",
+          "size": 540800,
+          "error": null,
+          "checked": "2026-11-29T02:35:21.781043+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/HUMA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/HUMA/Work?parl=45&session=1",
+          "digest": "21f84d7e1013a2410fcdba78cf1ed56ae6810822f7b7a06ab0ad793d7d789402",
+          "media": "text/html",
+          "size": 181032,
+          "error": null,
+          "checked": "2026-11-29T02:35:21.946051+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/HUMA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/INAN/Meetings?parl=45&session=1",
+          "digest": "9ad909831a87e912b4cc75c7668f8b82f9820a5d234d80be3274e138093ab0da",
+          "media": "text/html",
+          "size": 474847,
+          "error": null,
+          "checked": "2026-11-29T02:35:21.976380+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/INAN/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/INAN/Work?parl=45&session=1",
+          "digest": "a82b45d864ffb76e3b9cda4fa0ad310695b50052440c30cccdaac4df1e217fdf",
+          "media": "text/html",
+          "size": 174782,
+          "error": null,
+          "checked": "2026-11-29T02:35:22.988463+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/INAN/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/INDU/Meetings?parl=45&session=1",
+          "digest": "82bddc6cca355777ab3195ba9069fe33edd6194c7ded9f58972e2f405103ba61",
+          "media": "text/html",
+          "size": 529614,
+          "error": null,
+          "checked": "2026-11-29T02:35:23.030892+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/INDU/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/INDU/Work?parl=45&session=1",
+          "digest": "ad12b1cfd85a5768ba41a426df888b8e4f03390a8b3e3a9b6b3d26c49ba20019",
+          "media": "text/html",
+          "size": 176468,
+          "error": null,
+          "checked": "2026-11-29T02:35:23.715390+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/INDU/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/JUST/Meetings?parl=45&session=1",
+          "digest": "e34accb7c1dd3d97f805c2ef209dc6d2c3fe38ff3574b011daca09634c6f0927",
+          "media": "text/html",
+          "size": 476495,
+          "error": null,
+          "checked": "2026-11-29T02:35:24.106032+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/JUST/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/JUST/Work?parl=45&session=1",
+          "digest": "5dad034816a6567c77d38ac9cc338d22b51c1e6052a90d9aa25cc6394f712312",
+          "media": "text/html",
+          "size": 172169,
+          "error": null,
+          "checked": "2026-11-29T02:35:24.155751+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/JUST/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/LANG/Meetings?parl=45&session=1",
+          "digest": "594a4b0695967651ecbc22c9d177fd3ed7b789cb317ae486db2f98c5566493ac",
+          "media": "text/html",
+          "size": 486492,
+          "error": null,
+          "checked": "2026-11-29T02:35:24.445618+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/LANG/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/LANG/Work?parl=45&session=1",
+          "digest": "8f7c54b6c0b3df60d49815838ad25fcfea03bad6c877807ff3f0eab34503ea51",
+          "media": "text/html",
+          "size": 174117,
+          "error": null,
+          "checked": "2026-11-29T02:35:24.923882+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/LANG/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/LIAI/Meetings?parl=45&session=1",
+          "digest": "91a57d709cdd930e5fd6c4ab6a3f97c82e80008072f2c8a21a28d007f32f8ed4",
+          "media": "text/html",
+          "size": 187533,
+          "error": null,
+          "checked": "2026-11-29T02:35:25.664055+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/LIAI/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/LIAI/Work?parl=45&session=1",
+          "digest": "dec1252b3d8da5d043d6fda79b68c3de1e476bc9f8e231972f11c5b112f9b986",
+          "media": "text/html",
+          "size": 163136,
+          "error": null,
+          "checked": "2026-11-29T02:35:25.788614+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/LIAI/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/List?parl=45&session=1",
+          "digest": "2641d9f51b1edf65d3264698b1330adea27aebab09533a8a27a30c1325aced37",
+          "media": "text/html",
+          "size": 211676,
+          "error": null,
+          "checked": "2026-11-29T02:35:25.802333+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/List?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/NDDN/Meetings?parl=45&session=1",
+          "digest": "1101cc44c865fe657b17de23cc00908294014dbd8a8e6a5c62a10470e8c53c08",
+          "media": "text/html",
+          "size": 508854,
+          "error": null,
+          "checked": "2026-11-29T02:35:25.835033+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/NDDN/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/NDDN/Work?parl=45&session=1",
+          "digest": "4d7568fa7dd488f1c7afd22fbc38b645569d026c2bc800ce5ea04231c235f3d8",
+          "media": "text/html",
+          "size": 179169,
+          "error": null,
+          "checked": "2026-11-29T02:35:26.163939+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/NDDN/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/OGGO/Meetings?parl=45&session=1",
+          "digest": "19239add309539bbb78348ca4e167ab1e19776552648f738ddb4cd3b9c950dcf",
+          "media": "text/html",
+          "size": 559382,
+          "error": null,
+          "checked": "2026-11-29T02:35:26.252784+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/OGGO/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/OGGO/Work?parl=45&session=1",
+          "digest": "6e0b2d0fe932cf564df246b81ea29585bf62418ac4020b937f92b2edb6f62483",
+          "media": "text/html",
+          "size": 186131,
+          "error": null,
+          "checked": "2026-11-29T02:35:27.189603+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/OGGO/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/PACP/Meetings?parl=45&session=1",
+          "digest": "379347538b06c48614b5b8cf1f663a6e19cd36b18d623904b6fcf18db80ef38e",
+          "media": "text/html",
+          "size": 527547,
+          "error": null,
+          "checked": "2026-11-29T02:35:27.319671+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/PACP/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/PACP/Work?parl=45&session=1",
+          "digest": "45769df3420844081972b17517499e922c92b88b1857c6afce4b4e83d296646b",
+          "media": "text/html",
+          "size": 197654,
+          "error": null,
+          "checked": "2026-11-29T02:35:27.493174+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/PACP/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/PROC/Meetings?parl=45&session=1",
+          "digest": "36362656c862f3eab9fbb60e515b30aa3bcd05fc091a2b22e79ea4c5c4627f82",
+          "media": "text/html",
+          "size": 483051,
+          "error": null,
+          "checked": "2026-11-29T02:35:28.400103+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/PROC/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/PROC/Work?parl=45&session=1",
+          "digest": "9b58b9b1bbfe540465cbe58bb3363e9b72227af48c6c6b4cbaf2e125a6f47868",
+          "media": "text/html",
+          "size": 185039,
+          "error": null,
+          "checked": "2026-11-29T02:35:28.796354+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/PROC/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/RNNR/Meetings?parl=45&session=1",
+          "digest": "c812a5018732d1858e5fa0742915399599fe35cf6c96db4e587777f5218a67d5",
+          "media": "text/html",
+          "size": 504440,
+          "error": null,
+          "checked": "2026-11-29T02:35:29.335257+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/RNNR/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/RNNR/Work?parl=45&session=1",
+          "digest": "9006a38c7dc6c8d10201b139f297a5f6dd7fc6d5472534d3792eed5ac357539a",
+          "media": "text/html",
+          "size": 169643,
+          "error": null,
+          "checked": "2026-11-29T02:35:29.571227+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/RNNR/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SACV/Meetings?parl=45&session=1",
+          "digest": "518e32c69be6ba9e5c9369029d0759bf52b611a5096a02e2ff47cf8ee1dc8d70",
+          "media": "text/html",
+          "size": 175527,
+          "error": null,
+          "checked": "2026-11-29T02:35:29.875866+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SACV/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SACV/Work?parl=45&session=1",
+          "digest": "f569bbec0bbbb2381921441c72c5f9b8b25991b90e2296f0c48619357a701abd",
+          "media": "text/html",
+          "size": 158273,
+          "error": null,
+          "checked": "2026-11-29T02:35:30.176246+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SACV/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SAGR/Meetings?parl=45&session=1",
+          "digest": "0bce31feda965f3ae77cfdd1581923f7ed0887358aea6c49d403520356fb70fd",
+          "media": "text/html",
+          "size": 180286,
+          "error": null,
+          "checked": "2026-11-29T02:35:30.887155+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SAGR/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SAGR/Work?parl=45&session=1",
+          "digest": "739a9b52fca6734e38439d0ea180255925cad5457a950beb9c2cb6d1ec7f897f",
+          "media": "text/html",
+          "size": 158294,
+          "error": null,
+          "checked": "2026-11-29T02:35:30.912622+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SAGR/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SBLI/Meetings?parl=45&session=1",
+          "digest": "dc7c1d0e7e22975ee8717d5158846178ab92c02133c63cdfd8468258aab3e69d",
+          "media": "text/html",
+          "size": 214075,
+          "error": null,
+          "checked": "2026-11-29T02:35:30.946457+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SBLI/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SBLI/Work?parl=45&session=1",
+          "digest": "2ef22c4010a3aa48c16918007181b61b7a06a9b394d2a531bce6b2e5e4ed1eac",
+          "media": "text/html",
+          "size": 158658,
+          "error": null,
+          "checked": "2026-11-29T02:35:31.488961+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SBLI/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SCHP/Meetings?parl=45&session=1",
+          "digest": "ae3dde48cce8d1c8f7d306e9777652eebce7d5ea166643521175d1497bd8d9fb",
+          "media": "text/html",
+          "size": 175523,
+          "error": null,
+          "checked": "2026-11-29T02:35:31.617310+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SCHP/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SCHP/Work?parl=45&session=1",
+          "digest": "29e6e6af32d3b1cf5b42fa511286f93250451ff62b1339844faf3f1ff87dec92",
+          "media": "text/html",
+          "size": 158271,
+          "error": null,
+          "checked": "2026-11-29T02:35:32.206610+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SCHP/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SCII/Meetings?parl=45&session=1",
+          "digest": "2dc79ee6002ef716579dba180ca82b1794d2b0745604d55e1e58eb651a7ad260",
+          "media": "text/html",
+          "size": 165819,
+          "error": null,
+          "checked": "2026-11-29T02:35:33.334317+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SCII/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SCII/Work?parl=45&session=1",
+          "digest": "084187e4a2f093411b8c1b6c51e6e0a05bbdf714a6e9eda479c0653a4c88755d",
+          "media": "text/html",
+          "size": 157848,
+          "error": null,
+          "checked": "2026-11-29T02:35:33.617863+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SCII/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SCIM/Meetings?parl=45&session=1",
+          "digest": "06e4bfa8fcb644e6b5d9972d2c6639a6cc4a793a62f1b23bdd120348c7e71714",
+          "media": "text/html",
+          "size": 165835,
+          "error": null,
+          "checked": "2026-11-29T02:35:34.017953+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SCIM/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SCIM/Work?parl=45&session=1",
+          "digest": "f3f46cf9f886294a3f53d4ae79cee4e0d5a1e5f90579522f0423f5e6fbb920b9",
+          "media": "text/html",
+          "size": 157864,
+          "error": null,
+          "checked": "2026-11-29T02:35:34.561856+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SCIM/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SDIR/Meetings?parl=45&session=1",
+          "digest": "ba595c7f2d5d46c399792a0cb8891fbb599714681885376f77a9118c96143191",
+          "media": "text/html",
+          "size": 350810,
+          "error": null,
+          "checked": "2026-11-29T02:35:34.594583+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SDIR/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SDIR/Work?parl=45&session=1",
+          "digest": "0908d73b5fdcf6cd3eccacf13e9df765d9b582082b299866f32b22c87a69525d",
+          "media": "text/html",
+          "size": 168347,
+          "error": null,
+          "checked": "2026-11-29T02:35:35.085746+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SDIR/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SECU/Meetings?parl=45&session=1",
+          "digest": "6e818f6020776c999f7c1f44b71ef9de409b20b8305d9960c94752641aac06d0",
+          "media": "text/html",
+          "size": 532415,
+          "error": null,
+          "checked": "2026-11-29T02:35:35.591288+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SECU/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SECU/Work?parl=45&session=1",
+          "digest": "63022838daf479a5da97d846899eb678e26ab4eaef6edd0b4ffd7983a55430f3",
+          "media": "text/html",
+          "size": 177276,
+          "error": null,
+          "checked": "2026-11-29T02:35:36.688430+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SECU/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SENV/Meetings?parl=45&session=1",
+          "digest": "d01e8159f44dea87a77afa1ed0e95a6eaa160c5fd960885a3285917041dd1b42",
+          "media": "text/html",
+          "size": 165859,
+          "error": null,
+          "checked": "2026-11-29T02:35:36.743012+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SENV/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SENV/Work?parl=45&session=1",
+          "digest": "4fd5a4b60394dd7aed978f4920d586e98cb6c80a44f26eabcdb42395b4e02c7b",
+          "media": "text/html",
+          "size": 158235,
+          "error": null,
+          "checked": "2026-11-29T02:35:37.274975+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SENV/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SETH/Meetings?parl=45&session=1",
+          "digest": "e14fc97460280d988a2744108aab2024af64c8b9228e3e89159952c183c48e53",
+          "media": "text/html",
+          "size": 175582,
+          "error": null,
+          "checked": "2026-11-29T02:35:38.266511+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SETH/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SETH/Work?parl=45&session=1",
+          "digest": "4a41dd949454a9c0741dd757333370d3ac7bd1b1e86ffc8cd9de98f1012f1d83",
+          "media": "text/html",
+          "size": 158327,
+          "error": null,
+          "checked": "2026-11-29T02:35:38.751170+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SETH/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SFAA/Meetings?parl=45&session=1",
+          "digest": "b2406bf5ce99bc1cee881632a14a356c3e1f0f88d6ff1efe22df5c92c6b40731",
+          "media": "text/html",
+          "size": 175583,
+          "error": null,
+          "checked": "2026-11-29T02:35:38.837189+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SFAA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SFAA/Work?parl=45&session=1",
+          "digest": "e7e43cc4aba146318c732adaec68c0a72d76b13a894d1082f165a8825f6787d1",
+          "media": "text/html",
+          "size": 158332,
+          "error": null,
+          "checked": "2026-11-29T02:35:39.368411+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SFAA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SFEW/Meetings?parl=45&session=1",
+          "digest": "4e1c0d09a1e544e2f97e2f04129b4d3de6bcf541728c215f72bf59be3ed1869b",
+          "media": "text/html",
+          "size": 171063,
+          "error": null,
+          "checked": "2026-11-29T02:35:39.430288+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SFEW/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SFEW/Work?parl=45&session=1",
+          "digest": "625b2adf16a5183c6c271a479b238bb6430ade6fa8f679d47107a8350ff9448c",
+          "media": "text/html",
+          "size": 158283,
+          "error": null,
+          "checked": "2026-11-29T02:35:39.594240+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SFEW/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SFIN/Meetings?parl=45&session=1",
+          "digest": "08bc9642242c2cfd00b7faeb288dcc2220eb38f7fb18e0aa2b3d7f3a78fff28b",
+          "media": "text/html",
+          "size": 179973,
+          "error": null,
+          "checked": "2026-11-29T02:35:40.339689+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SFIN/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SFIN/Work?parl=45&session=1",
+          "digest": "133a16b130d1d6adc58f4c0db3e28de93e1980d88255ec7546f0cd0684b2608b",
+          "media": "text/html",
+          "size": 158251,
+          "error": null,
+          "checked": "2026-11-29T02:35:40.858164+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SFIN/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SFOP/Meetings?parl=45&session=1",
+          "digest": "21cd30538529e70d6f26faa365e5f41f603c48db594ca705f3fb9e9b1e8300b7",
+          "media": "text/html",
+          "size": 165821,
+          "error": null,
+          "checked": "2026-11-29T02:35:41.601501+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SFOP/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SFOP/Work?parl=45&session=1",
+          "digest": "59a06ddd2b2bcfc5c5154417d9fc8d4f3f2a889b29140a729d96c9b11478358c",
+          "media": "text/html",
+          "size": 157850,
+          "error": null,
+          "checked": "2026-11-29T02:35:41.919424+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SFOP/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SHES/Meetings?parl=45&session=1",
+          "digest": "6abbcc6b5cc0b10cdd11a37d3388e717c77bea9288e143e9ace2dd641a839636",
+          "media": "text/html",
+          "size": 171039,
+          "error": null,
+          "checked": "2026-11-29T02:35:42.152226+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SHES/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SHES/Work?parl=45&session=1",
+          "digest": "0dd674299dfba1c1955f474f7a16674a8c6bc8224f570913c3fd8b695dadf4de",
+          "media": "text/html",
+          "size": 158255,
+          "error": null,
+          "checked": "2026-11-29T02:35:42.912114+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SHES/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SHUM/Meetings?parl=45&session=1",
+          "digest": "9bf58748df1ad3f3992794c7cae971120b81a04eacb548874f4ae0025a8831e3",
+          "media": "text/html",
+          "size": 165961,
+          "error": null,
+          "checked": "2026-11-29T02:35:42.917707+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SHUM/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SHUM/Work?parl=45&session=1",
+          "digest": "bbd0e72055c6dba96af4e69e49fd774440de487cf38758a8979b20cd5b45ba6d",
+          "media": "text/html",
+          "size": 157990,
+          "error": null,
+          "checked": "2026-11-29T02:35:43.467708+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SHUM/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SINA/Meetings?parl=45&session=1",
+          "digest": "65922a5089d8d201b6ff07334250645c30ef02c8c5c46b1392c96c345de73213",
+          "media": "text/html",
+          "size": 165843,
+          "error": null,
+          "checked": "2026-11-29T02:35:43.700889+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SINA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SINA/Work?parl=45&session=1",
+          "digest": "13893e3857f5b1a80ed30a7c3037d3f6442ee08b3c3e36cc722b21c3d35c6c6e",
+          "media": "text/html",
+          "size": 158219,
+          "error": null,
+          "checked": "2026-11-29T02:35:44.514858+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SINA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SIND/Meetings?parl=45&session=1",
+          "digest": "104f624a3e6562afc3d8c938cd22cb4efb80c493d46ffd64591dabc9d150bd41",
+          "media": "text/html",
+          "size": 171071,
+          "error": null,
+          "checked": "2026-11-29T02:35:44.655930+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SIND/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SIND/Work?parl=45&session=1",
+          "digest": "7d155ae68489fdc747b96d13aea673652855ccca7e93d6526e217534aecc8d9c",
+          "media": "text/html",
+          "size": 158288,
+          "error": null,
+          "checked": "2026-11-29T02:35:45.154828+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SIND/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SJUS/Meetings?parl=45&session=1",
+          "digest": "03a9af890f79921ccf1bca120e49921c5b15d76ae1f0871f96f0b95173dea05b",
+          "media": "text/html",
+          "size": 165829,
+          "error": null,
+          "checked": "2026-11-29T02:35:46.926957+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SJUS/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SJUS/Work?parl=45&session=1",
+          "digest": "b9a09179daf0118df9523a038c1746a24fe63f436995ce386c3d069b3cf9e311",
+          "media": "text/html",
+          "size": 157858,
+          "error": null,
+          "checked": "2026-11-29T02:35:46.929494+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SJUS/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SLAN/Meetings?parl=45&session=1",
+          "digest": "2d746490091ac7ddb71af7e6c0df0e3962dda74926fb071be2794069a2b4fb1d",
+          "media": "text/html",
+          "size": 180007,
+          "error": null,
+          "checked": "2026-11-29T02:35:47.143725+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SLAN/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SLAN/Work?parl=45&session=1",
+          "digest": "5ee1f05b800a52f7884c658b406f33e433546d370321ce2c50cd5e6cbc679d9b",
+          "media": "text/html",
+          "size": 158278,
+          "error": null,
+          "checked": "2026-11-29T02:35:47.408207+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SLAN/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SMEM/Meetings?parl=45&session=1",
+          "digest": "ef15e40eb14511d208560c5efeb86697a46c192dac4dc1f956f7f0712c1f266a",
+          "media": "text/html",
+          "size": 207851,
+          "error": null,
+          "checked": "2026-11-29T02:35:48.018371+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SMEM/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SMEM/Work?parl=45&session=1",
+          "digest": "4e2b7dc9a9ed28ca085029a0ad8679d16a89bc6e4d0c6ae9eae451737b6664ab",
+          "media": "text/html",
+          "size": 158369,
+          "error": null,
+          "checked": "2026-11-29T02:35:48.048046+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SMEM/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SNDD/Meetings?parl=45&session=1",
+          "digest": "fe005396a6a0b2d9f1607746dd1a6eb63242883212ca3dab534dc51fd5ff63ab",
+          "media": "text/html",
+          "size": 175530,
+          "error": null,
+          "checked": "2026-11-29T02:35:48.725936+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SNDD/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SNDD/Work?parl=45&session=1",
+          "digest": "2c0b67f09469f59225a53799ec77a55aad44b4a630da7ccf0453b3d4747e5401",
+          "media": "text/html",
+          "size": 158274,
+          "error": null,
+          "checked": "2026-11-29T02:35:49.295913+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SNDD/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SOGG/Meetings?parl=45&session=1",
+          "digest": "d5cc868c4d94856d19fe67257a95c2aa868e378d6a08687f7ef36ac31139199d",
+          "media": "text/html",
+          "size": 171093,
+          "error": null,
+          "checked": "2026-11-29T02:35:49.588930+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SOGG/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SOGG/Work?parl=45&session=1",
+          "digest": "1b797d5440b6cc1fb715c8d475b2c20309e2892e967ea2fcdd36bda30ff9f265",
+          "media": "text/html",
+          "size": 158314,
+          "error": null,
+          "checked": "2026-11-29T02:35:50.109479+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SOGG/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SPAC/Meetings?parl=45&session=1",
+          "digest": "c253cae2b2abfbbef1357117b0f4d0f7020853871ad18bff732adc7db79df75a",
+          "media": "text/html",
+          "size": 175512,
+          "error": null,
+          "checked": "2026-11-29T02:35:50.988584+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SPAC/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SPAC/Work?parl=45&session=1",
+          "digest": "1ad76a1a886feeb8c514e71d4a2a845932fd51da2db0ece5ad6965d32187d0e4",
+          "media": "text/html",
+          "size": 158266,
+          "error": null,
+          "checked": "2026-11-29T02:35:51.860898+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SPAC/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SPRO/Meetings?parl=45&session=1",
+          "digest": "3e83cdf40e2264b34ae3974bf4f7d9d1354072116217762c5d8f18a55f16ad7c",
+          "media": "text/html",
+          "size": 165835,
+          "error": null,
+          "checked": "2026-11-29T02:35:52.049526+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SPRO/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SPRO/Work?parl=45&session=1",
+          "digest": "6b886b7c006cee30adf17da83d9bbbea0575080c14db341c91a1101f9813edcd",
+          "media": "text/html",
+          "size": 157864,
+          "error": null,
+          "checked": "2026-11-29T02:35:53.122571+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SPRO/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SRNN/Meetings?parl=45&session=1",
+          "digest": "b2c642fe3941b947639ea93d0b33e037fa0af38f915d72d47a52c4ec6f2c3d8d",
+          "media": "text/html",
+          "size": 171053,
+          "error": null,
+          "checked": "2026-11-29T02:35:53.511057+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SRNN/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SRNN/Work?parl=45&session=1",
+          "digest": "dec1814fd70363a58516b0880cada46ccf620100332e6a7bf9494f2dd9ae76aa",
+          "media": "text/html",
+          "size": 158276,
+          "error": null,
+          "checked": "2026-11-29T02:35:54.088577+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SRNN/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SRSR/Meetings?parl=45&session=1",
+          "digest": "97cfbba0754416b23b9170ccf1da4322b00e39bdec1924a7722099bd41967573",
+          "media": "text/html",
+          "size": 490522,
+          "error": null,
+          "checked": "2026-11-29T02:35:54.611453+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SRSR/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SRSR/Work?parl=45&session=1",
+          "digest": "2c761e9e3b3cb56dde97bec30912192001a0074c6ccd9ea75de0a9c584e4c4bc",
+          "media": "text/html",
+          "size": 175143,
+          "error": null,
+          "checked": "2026-11-29T02:35:55.500803+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SRSR/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SSEC/Meetings?parl=45&session=1",
+          "digest": "a9ab0611aa8f2b967836c47bd8093fbf9f4bec71848cff35981e8e5f909a7dde",
+          "media": "text/html",
+          "size": 171089,
+          "error": null,
+          "checked": "2026-11-29T02:35:55.517744+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SSEC/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SSEC/Work?parl=45&session=1",
+          "digest": "ae8b8851e122aa17227e229b394078c3893e1bf12347b47799bd597321e35b29",
+          "media": "text/html",
+          "size": 158310,
+          "error": null,
+          "checked": "2026-11-29T02:35:56.261206+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SSEC/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SSRS/Meetings?parl=45&session=1",
+          "digest": "4a21d98e4bec677caffb72694e413d4c9c4e066d34561531dc14723059bf1831",
+          "media": "text/html",
+          "size": 165821,
+          "error": null,
+          "checked": "2026-11-29T02:35:57.103439+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SSRS/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/SSRS/Work?parl=45&session=1",
+          "digest": "84edff59bdc6be124e2a096f389af81994076d64efc7b75bf32febeb949c312e",
+          "media": "text/html",
+          "size": 158197,
+          "error": null,
+          "checked": "2026-11-29T02:35:57.306031+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/SSRS/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/STRA/Meetings?parl=45&session=1",
+          "digest": "aa89eb62202b6596ee1f23020809c24fadee162826faaea87fd2b6a65363ad0f",
+          "media": "text/html",
+          "size": 165865,
+          "error": null,
+          "checked": "2026-11-29T02:35:57.628698+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/STRA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/STRA/Work?parl=45&session=1",
+          "digest": "42eb2e2236a0694a75a4df52d8f31011bea3654258dfaec6a45dfa602829c864",
+          "media": "text/html",
+          "size": 157894,
+          "error": null,
+          "checked": "2026-11-29T02:35:58.132094+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/STRA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/TRAN/Meetings?parl=45&session=1",
+          "digest": "39705343ea1b6da0191c3fb727dbe6e2acc2598306a75c1a1a98233b73c15715",
+          "media": "text/html",
+          "size": 378831,
+          "error": null,
+          "checked": "2026-11-29T02:35:59.713926+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/TRAN/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/en/TRAN/Work?parl=45&session=1",
+          "digest": "805cd1fb14840b186c5b6c9c67ff135ef5423ef07efdd5a55d7f23bbf8dd6ea3",
+          "media": "text/html",
+          "size": 177869,
+          "error": null,
+          "checked": "2026-11-29T02:35:59.951872+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/en/TRAN/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/ACVA/Meetings?parl=45&session=1",
+          "digest": "1ef92096d9fd4c5a359a6c84d1f23ded9e3b83ad432500f65d42824f3c5170de",
+          "media": "text/html",
+          "size": 511044,
+          "error": null,
+          "checked": "2026-11-29T02:36:00.453807+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/ACVA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/ACVA/Work?parl=45&session=1",
+          "digest": "39f544b1a2c65f381911d4a2a51e6eb37091c7f9930eba1b9ecae0a200f8e302",
+          "media": "text/html",
+          "size": 210171,
+          "error": null,
+          "checked": "2026-11-29T02:36:00.859132+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/ACVA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/AGRI/Meetings?parl=45&session=1",
+          "digest": "4ad1e56b566c842b7fe21af467a8fad8df853fa425fe74a527ffe97fbb4c806e",
+          "media": "text/html",
+          "size": 541663,
+          "error": null,
+          "checked": "2026-11-29T02:36:01.319348+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/AGRI/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/AGRI/Work?parl=45&session=1",
+          "digest": "76b44be4c8e75e9c0bd9abc2ea684a936261a6266d70553e7c37c9ddbcffb723",
+          "media": "text/html",
+          "size": 206138,
+          "error": null,
+          "checked": "2026-11-29T02:36:01.341097+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/AGRI/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/CC39/Meetings?parl=45&session=1",
+          "digest": "b7e961effe9b192259346472135f3db62e238252d68898ffdee53d53412f65c7",
+          "media": "text/html",
+          "size": 283639,
+          "error": null,
+          "checked": "2026-11-29T02:36:01.628865+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/CC39/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/CC39/Work?parl=45&session=1",
+          "digest": "f486f1738a2be4e5db6a17c1fd189208f95f518843faead7925f321a229fc0fd",
+          "media": "text/html",
+          "size": 192850,
+          "error": null,
+          "checked": "2026-11-29T02:36:01.937637+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/CC39/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/CHPC/Meetings?parl=45&session=1",
+          "digest": "cc01164c110ef8c80572193ccf6c58c4f37dbb4a5477768ed53d1eb481475426",
+          "media": "text/html",
+          "size": 550703,
+          "error": null,
+          "checked": "2026-11-29T02:36:02.072046+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/CHPC/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/CHPC/Work?parl=45&session=1",
+          "digest": "aa0a4030e87b766e1ab4642fc0d4f2b195add6327151b81b1718bd1070e80cd8",
+          "media": "text/html",
+          "size": 215475,
+          "error": null,
+          "checked": "2026-11-29T02:36:02.324060+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/CHPC/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/CIIT/Meetings?parl=45&session=1",
+          "digest": "79c9d1e48bd5ab0a0e748e1680abdb16ae6ded6208be511f5fa6bdac5886a56d",
+          "media": "text/html",
+          "size": 565828,
+          "error": null,
+          "checked": "2026-11-29T02:36:02.544517+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/CIIT/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/CIIT/Work?parl=45&session=1",
+          "digest": "3434c4a5334ba5371e8fcdee1555497fb36ccb66a756f242a938a17bd041598d",
+          "media": "text/html",
+          "size": 212978,
+          "error": null,
+          "checked": "2026-11-29T02:36:02.652013+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/CIIT/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/CIMM/Meetings?parl=45&session=1",
+          "digest": "545bbf8259c1658d260b716008b59e1cdf93d3ce8e4bc084a264fe57ceb9a1b7",
+          "media": "text/html",
+          "size": 505363,
+          "error": null,
+          "checked": "2026-11-29T02:36:03.439552+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/CIMM/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/CIMM/Work?parl=45&session=1",
+          "digest": "1fab32659e865c8f710d226d3c8454d195718ff74e7f5101a2c139818cedddad",
+          "media": "text/html",
+          "size": 203237,
+          "error": null,
+          "checked": "2026-11-29T02:36:03.777215+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/CIMM/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/ENVI/Meetings?parl=45&session=1",
+          "digest": "94c91fca779ce5ffaa822b22ace0bbb347e4415fa54c26f92abf7c4f6d066db7",
+          "media": "text/html",
+          "size": 565774,
+          "error": null,
+          "checked": "2026-11-29T02:36:04.245779+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/ENVI/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/ENVI/Work?parl=45&session=1",
+          "digest": "684a830d9526212200abc3fc33620db54feeabf5f8af81f1e944a219d8b8a0d4",
+          "media": "text/html",
+          "size": 216934,
+          "error": null,
+          "checked": "2026-11-29T02:36:04.497924+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/ENVI/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/ETHI/Meetings?parl=45&session=1",
+          "digest": "1d84a405b4b950301e034a29a9bda2cd7ece872ed89d41e0a9dd01a22a2272ee",
+          "media": "text/html",
+          "size": 579377,
+          "error": null,
+          "checked": "2026-11-29T02:36:04.977649+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/ETHI/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/ETHI/Work?parl=45&session=1",
+          "digest": "24128b7e302694593c71d6caa60282fbd6b10a09db27b037a2f776d7c1adcfe9",
+          "media": "text/html",
+          "size": 207110,
+          "error": null,
+          "checked": "2026-11-29T02:36:05.268471+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/ETHI/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/FAAE/Meetings?parl=45&session=1",
+          "digest": "e02a6e17370afdae3ecebb81dc772ab7b4cbe888efd3c2f5c420e698bec34ba9",
+          "media": "text/html",
+          "size": 556313,
+          "error": null,
+          "checked": "2026-11-29T02:36:05.527265+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/FAAE/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/FAAE/Work?parl=45&session=1",
+          "digest": "604f8db7c98fd7d4f45413262f48ed1fb5eb701ffaa5c7138df87f53422c28e5",
+          "media": "text/html",
+          "size": 220508,
+          "error": null,
+          "checked": "2026-11-29T02:36:05.700923+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/FAAE/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/FEWO/Meetings?parl=45&session=1",
+          "digest": "5d3ea7dcc5e5eb98ad4887781be053fa45baf1a0d784a87d45a361db6aff906a",
+          "media": "text/html",
+          "size": 561349,
+          "error": null,
+          "checked": "2026-11-29T02:36:06.058766+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/FEWO/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/FEWO/Work?parl=45&session=1",
+          "digest": "845509c8c51f1e406f3d999a7165ad0b6cf64e7734b5ff95259bee6e3e98b48b",
+          "media": "text/html",
+          "size": 206804,
+          "error": null,
+          "checked": "2026-11-29T02:36:06.202729+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/FEWO/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/FINA/Meetings?parl=45&session=1",
+          "digest": "4d4697b239d4148669b19b8662f6271b676440d4ae00f00b759c1ebe803dca13",
+          "media": "text/html",
+          "size": 580920,
+          "error": null,
+          "checked": "2026-11-29T02:36:06.537278+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/FINA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/FINA/Work?parl=45&session=1",
+          "digest": "7237ff26043e7a4940ff950f64adb0b86ef0df1f95a8e99f599042e17ecfbddc",
+          "media": "text/html",
+          "size": 204926,
+          "error": null,
+          "checked": "2026-11-29T02:36:06.653481+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/FINA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/FOPO/Meetings?parl=45&session=1",
+          "digest": "4478e88df78ea4a48f3ce0bbe289235b500b80a2304794e847320bf7681ad45d",
+          "media": "text/html",
+          "size": 544155,
+          "error": null,
+          "checked": "2026-11-29T02:36:07.585731+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/FOPO/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/FOPO/Work?parl=45&session=1",
+          "digest": "840531618065ecef539070589741a8bc7326bf92e2abe656fd91b6a6131311a1",
+          "media": "text/html",
+          "size": 207950,
+          "error": null,
+          "checked": "2026-11-29T02:36:07.760678+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/FOPO/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/HESA/Meetings?parl=45&session=1",
+          "digest": "9ff2bfe705663c95426f70f0ebda0d93b3e348794b73b98a279b8c6e2c5ddd17",
+          "media": "text/html",
+          "size": 496396,
+          "error": null,
+          "checked": "2026-11-29T02:36:07.915568+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/HESA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/HESA/Work?parl=45&session=1",
+          "digest": "9d8af2c92448c7cf2ddb4475b72a23a20559622625f6f3d80a9de967783cd3b1",
+          "media": "text/html",
+          "size": 215793,
+          "error": null,
+          "checked": "2026-11-29T02:36:08.181280+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/HESA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/HUMA/Meetings?parl=45&session=1",
+          "digest": "9e8a204f3be034d4d928ac51d65c32fa2796a894444666a42342bac27ef90cf1",
+          "media": "text/html",
+          "size": 582349,
+          "error": null,
+          "checked": "2026-11-29T02:36:08.609577+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/HUMA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/HUMA/Work?parl=45&session=1",
+          "digest": "af8a2592a7e3b0ecccabd740a660d4e44faa4d83c40a1129b66fdc130d38e038",
+          "media": "text/html",
+          "size": 215463,
+          "error": null,
+          "checked": "2026-11-29T02:36:08.781789+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/HUMA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/INAN/Meetings?parl=45&session=1",
+          "digest": "a5f75ff1b7a64e56213af54f3987207146596b5e257ff1e77ef845af9cc43fb7",
+          "media": "text/html",
+          "size": 514841,
+          "error": null,
+          "checked": "2026-11-29T02:36:08.880510+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/INAN/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/INAN/Work?parl=45&session=1",
+          "digest": "9bdba1caf27ddd8c9e12d13d33ef8f2ee2d9fac243deffa65df96677f70a6f83",
+          "media": "text/html",
+          "size": 208758,
+          "error": null,
+          "checked": "2026-11-29T02:36:09.435059+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/INAN/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/INDU/Meetings?parl=45&session=1",
+          "digest": "4bb21b182555ac648b3739777c2efdf4434f60b4f45a0d723bb12ee4e0541428",
+          "media": "text/html",
+          "size": 569643,
+          "error": null,
+          "checked": "2026-11-29T02:36:09.881622+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/INDU/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/INDU/Work?parl=45&session=1",
+          "digest": "55fdf73fcda72e328b13dfc85dd499e9a14dcc415b1eefe8056e48417d583be0",
+          "media": "text/html",
+          "size": 210845,
+          "error": null,
+          "checked": "2026-11-29T02:36:10.178419+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/INDU/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/JUST/Meetings?parl=45&session=1",
+          "digest": "f6f2a219188e4bae732915a83753d8916ad289aa777a450decf00f6dc6a23cdc",
+          "media": "text/html",
+          "size": 516532,
+          "error": null,
+          "checked": "2026-11-29T02:36:10.986057+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/JUST/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/JUST/Work?parl=45&session=1",
+          "digest": "301a90ea44c21f73a5023683098f155a371cce4152a25118dfa32462bce657ea",
+          "media": "text/html",
+          "size": 205885,
+          "error": null,
+          "checked": "2026-11-29T02:36:11.257374+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/JUST/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/LANG/Meetings?parl=45&session=1",
+          "digest": "21de9dfc09a045472d5c2ae56fffc1cef9d056621479b5c9506717ef74daaeea",
+          "media": "text/html",
+          "size": 527199,
+          "error": null,
+          "checked": "2026-11-29T02:36:11.857922+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/LANG/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/LANG/Work?parl=45&session=1",
+          "digest": "4d46bdc021fcb618046496690b3a4612e82b79c3dfc76e0c1508c8ef0301f1b3",
+          "media": "text/html",
+          "size": 207859,
+          "error": null,
+          "checked": "2026-11-29T02:36:11.973309+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/LANG/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/LIAI/Meetings?parl=45&session=1",
+          "digest": "43b3349e58effd4562dd903dcd946cf174b029f968aa8783d526f5c0aa03abb3",
+          "media": "text/html",
+          "size": 220427,
+          "error": null,
+          "checked": "2026-11-29T02:36:12.299070+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/LIAI/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/LIAI/Work?parl=45&session=1",
+          "digest": "77b549eb73429327f689e9941b1b97741ac2be16bd0794f441091fd2d77b5eb7",
+          "media": "text/html",
+          "size": 195883,
+          "error": null,
+          "checked": "2026-11-29T02:36:12.830376+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/LIAI/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/List?parl=45&session=1",
+          "digest": "aa857f9400b648abafd0454264b0079808e78a0fd89cf87dd0fcfd0297382c4d",
+          "media": "text/html",
+          "size": 251343,
+          "error": null,
+          "checked": "2026-11-29T02:36:13.011233+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/List?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/NDDN/Meetings?parl=45&session=1",
+          "digest": "0c90879f3fd33940149b342cda7370ef6513bc4bcfdedc68871422c60ca4a7cf",
+          "media": "text/html",
+          "size": 548889,
+          "error": null,
+          "checked": "2026-11-29T02:36:13.349963+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/NDDN/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/NDDN/Work?parl=45&session=1",
+          "digest": "584fa5052d36b5bbecca2082990368f0ad200eb1646970e7bc0b3fcd9c658d7d",
+          "media": "text/html",
+          "size": 213395,
+          "error": null,
+          "checked": "2026-11-29T02:36:13.419200+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/NDDN/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/OGGO/Meetings?parl=45&session=1",
+          "digest": "1855235d1b12e4ce30cc54ce54b33c88bb508ec340ad49332150dea2008871df",
+          "media": "text/html",
+          "size": 602125,
+          "error": null,
+          "checked": "2026-11-29T02:36:14.089913+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/OGGO/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/OGGO/Work?parl=45&session=1",
+          "digest": "b3c8146f278922ea94686f1ba8199e2f7387331865a5dfb870e173afe522e13b",
+          "media": "text/html",
+          "size": 221421,
+          "error": null,
+          "checked": "2026-11-29T02:36:14.446750+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/OGGO/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/PACP/Meetings?parl=45&session=1",
+          "digest": "0aa46751ed2f10b654b760085843d8f638ea0c73c5751171d0e47574c1ffc1d5",
+          "media": "text/html",
+          "size": 568093,
+          "error": null,
+          "checked": "2026-11-29T02:36:15.180358+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/PACP/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/PACP/Work?parl=45&session=1",
+          "digest": "503e3bcfe0b5117ea1c5ccb15a19c7c44101a7804d12cfe968beabd8534e1226",
+          "media": "text/html",
+          "size": 233452,
+          "error": null,
+          "checked": "2026-11-29T02:36:15.299062+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/PACP/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/PROC/Meetings?parl=45&session=1",
+          "digest": "4ccdf080b9b0969323626315e85d8b0669c50782604007a86cc04e4e4bd03b33",
+          "media": "text/html",
+          "size": 522354,
+          "error": null,
+          "checked": "2026-11-29T02:36:15.449230+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/PROC/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/PROC/Work?parl=45&session=1",
+          "digest": "ccf08b9d6f47dce4b97d6ae4467234ae5ec96fa1775538561831eb2ef20ca3ff",
+          "media": "text/html",
+          "size": 219005,
+          "error": null,
+          "checked": "2026-11-29T02:36:15.707218+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/PROC/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/RNNR/Meetings?parl=45&session=1",
+          "digest": "d44080b94f9d872d71502596a6e67046cddf973d6d104a46125d8f6b75b92dad",
+          "media": "text/html",
+          "size": 543372,
+          "error": null,
+          "checked": "2026-11-29T02:36:16.099744+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/RNNR/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/RNNR/Work?parl=45&session=1",
+          "digest": "cf77fa4865f7e1a2b9f5b85dd8681fed4dd88b42dd5ac2dbdaf9f8d2e501423b",
+          "media": "text/html",
+          "size": 203001,
+          "error": null,
+          "checked": "2026-11-29T02:36:16.535533+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/RNNR/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SACV/Meetings?parl=45&session=1",
+          "digest": "06545bfda28f11e1ab61ec21500deb78c37d8b85c3a4873d5d187ade822abe3e",
+          "media": "text/html",
+          "size": 208244,
+          "error": null,
+          "checked": "2026-11-29T02:36:17.059448+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SACV/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SACV/Work?parl=45&session=1",
+          "digest": "a22122648177bebaa17419035a25c8f0b5c9aa63950804ecde9c298386b02924",
+          "media": "text/html",
+          "size": 190833,
+          "error": null,
+          "checked": "2026-11-29T02:36:17.544745+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SACV/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SAGR/Meetings?parl=45&session=1",
+          "digest": "46aeccd5e08fbe0c90b12270abbf974c700102ecd8a079b44aa316cf22460bd4",
+          "media": "text/html",
+          "size": 213099,
+          "error": null,
+          "checked": "2026-11-29T02:36:17.685541+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SAGR/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SAGR/Work?parl=45&session=1",
+          "digest": "be1833df2898ca16832639a1ed910bcbd9f0b690b1a5d48bb312a4e04a772672",
+          "media": "text/html",
+          "size": 190872,
+          "error": null,
+          "checked": "2026-11-29T02:36:18.243524+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SAGR/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SBLI/Meetings?parl=45&session=1",
+          "digest": "b93e55a3f5b1453cebe3c650e25949c8e5cd17e880c4b1676f6ffe2de50216c2",
+          "media": "text/html",
+          "size": 247377,
+          "error": null,
+          "checked": "2026-11-29T02:36:19.073827+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SBLI/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SBLI/Work?parl=45&session=1",
+          "digest": "529e45c1d3f13768acaa0b0406920ee58b8391ed780db4c15557f95385ff01a1",
+          "media": "text/html",
+          "size": 191204,
+          "error": null,
+          "checked": "2026-11-29T02:36:19.235152+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SBLI/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SCHP/Meetings?parl=45&session=1",
+          "digest": "926accbaf91e8f9e032921bc0af4105f815f728af8e5224af07f7a9435275937",
+          "media": "text/html",
+          "size": 208226,
+          "error": null,
+          "checked": "2026-11-29T02:36:19.633928+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SCHP/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SCHP/Work?parl=45&session=1",
+          "digest": "b49293c55d38d549241763fabf3b8a54a1f43c2247bf00c08e219bb3e938f985",
+          "media": "text/html",
+          "size": 190821,
+          "error": null,
+          "checked": "2026-11-29T02:36:19.644786+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SCHP/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SCII/Meetings?parl=45&session=1",
+          "digest": "dfbe3ff21baf06c85adf04442329ebe498bd863262ca074c9c3f2e95ccffcea7",
+          "media": "text/html",
+          "size": 198389,
+          "error": null,
+          "checked": "2026-11-29T02:36:20.257637+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SCII/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SCII/Work?parl=45&session=1",
+          "digest": "7e655a47f1773f6a8557cf0156fca530e21661784df3323c4667d1da9af6f371",
+          "media": "text/html",
+          "size": 190396,
+          "error": null,
+          "checked": "2026-11-29T02:36:20.443685+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SCII/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SCIM/Meetings?parl=45&session=1",
+          "digest": "804218c5fff7e81ae9d147f521f98916de6907dc73405ebc161edf4aff087861",
+          "media": "text/html",
+          "size": 198426,
+          "error": null,
+          "checked": "2026-11-29T02:36:20.982026+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SCIM/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SCIM/Work?parl=45&session=1",
+          "digest": "56937cde4399d0990233615ca2f900315797525728387084ddf631645661fcfe",
+          "media": "text/html",
+          "size": 190433,
+          "error": null,
+          "checked": "2026-11-29T02:36:21.580196+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SCIM/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SDIR/Meetings?parl=45&session=1",
+          "digest": "dced5a6089bdc60d85d4e3082361294495a430068f476cedaa32a7409cb56f23",
+          "media": "text/html",
+          "size": 388473,
+          "error": null,
+          "checked": "2026-11-29T02:36:22.791015+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SDIR/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SDIR/Work?parl=45&session=1",
+          "digest": "b8a409f4c77e3fc8065210965741285a44beff54dd0225414342cf131ae959a4",
+          "media": "text/html",
+          "size": 201989,
+          "error": null,
+          "checked": "2026-11-29T02:36:22.961938+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SDIR/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SECU/Meetings?parl=45&session=1",
+          "digest": "b5757a800e7947ba56de81e0b1dcb1bef06b8f71944077aa6d24251464a624f6",
+          "media": "text/html",
+          "size": 572751,
+          "error": null,
+          "checked": "2026-11-29T02:36:23.466881+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SECU/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SECU/Work?parl=45&session=1",
+          "digest": "1de5a03600daee275730a09b1169e4b2fd926f5e348d5f3daac767882a8ec994",
+          "media": "text/html",
+          "size": 211757,
+          "error": null,
+          "checked": "2026-11-29T02:36:23.637092+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SECU/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SENV/Meetings?parl=45&session=1",
+          "digest": "69aa2c8a769dbd6cf309db99f403b96fcafba31be6aca373c576d9575cb1bdf6",
+          "media": "text/html",
+          "size": 198444,
+          "error": null,
+          "checked": "2026-11-29T02:36:23.944552+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SENV/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SENV/Work?parl=45&session=1",
+          "digest": "4d912a90ef4cfd73e8b8aba1b2557224a57ea5f1ceab5e930c2eb8c32ff91878",
+          "media": "text/html",
+          "size": 190789,
+          "error": null,
+          "checked": "2026-11-29T02:36:24.000888+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SENV/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SETH/Meetings?parl=45&session=1",
+          "digest": "96f2f58a6d6ae0048b0c6af2c09a86dcc841745182dab0dfe5e26b7949d8cd3f",
+          "media": "text/html",
+          "size": 208406,
+          "error": null,
+          "checked": "2026-11-29T02:36:24.403794+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SETH/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SETH/Work?parl=45&session=1",
+          "digest": "bbc58e0195b82a262b0965f81cb2131abcfe434789f2af984d3896ddd4fadf4e",
+          "media": "text/html",
+          "size": 190997,
+          "error": null,
+          "checked": "2026-11-29T02:36:24.434008+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SETH/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SFAA/Meetings?parl=45&session=1",
+          "digest": "63927d65e05293ef6845c3ae5593e29f020680bbe0bdae8fbfd76245e10ebdd9",
+          "media": "text/html",
+          "size": 208330,
+          "error": null,
+          "checked": "2026-11-29T02:36:24.622894+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SFAA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SFAA/Work?parl=45&session=1",
+          "digest": "4b460d219c29f8f15e05225bff342c774be6a01c960051cd283b33b02c22695f",
+          "media": "text/html",
+          "size": 190919,
+          "error": null,
+          "checked": "2026-11-29T02:36:24.925756+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SFAA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SFEW/Meetings?parl=45&session=1",
+          "digest": "c6f1d3bb2803f42b244773c1b8656d1b5140829f247a2c235796ce1ab0840a17",
+          "media": "text/html",
+          "size": 203733,
+          "error": null,
+          "checked": "2026-11-29T02:36:25.129196+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SFEW/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SFEW/Work?parl=45&session=1",
+          "digest": "80975f45671315e7eec1253cf45325a87c7f6e81cb705938f05b3d238c89cb9f",
+          "media": "text/html",
+          "size": 190841,
+          "error": null,
+          "checked": "2026-11-29T02:36:25.711554+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SFEW/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SFIN/Meetings?parl=45&session=1",
+          "digest": "68e9bc34b419b1947507587ab2bfc60bec8157e983e1dcc2977cad9f1adcae15",
+          "media": "text/html",
+          "size": 212741,
+          "error": null,
+          "checked": "2026-11-29T02:36:27.144822+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SFIN/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SFIN/Work?parl=45&session=1",
+          "digest": "375c1f35336b03cf959d80a46876302dd8cc061e04dabc5a48faf7e3d1d0bfcb",
+          "media": "text/html",
+          "size": 190802,
+          "error": null,
+          "checked": "2026-11-29T02:36:27.528670+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SFIN/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SFOP/Meetings?parl=45&session=1",
+          "digest": "e4b845d277bddd0a9631c3db949f32517b69fbad65bf0d452ab64873740d0f5f",
+          "media": "text/html",
+          "size": 198402,
+          "error": null,
+          "checked": "2026-11-29T02:36:27.624341+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SFOP/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SFOP/Work?parl=45&session=1",
+          "digest": "074bb5cf397b9cca3d9de32cee1c5d62f2e574929078330a189760d77a3aab6d",
+          "media": "text/html",
+          "size": 190409,
+          "error": null,
+          "checked": "2026-11-29T02:36:28.019719+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SFOP/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SHES/Meetings?parl=45&session=1",
+          "digest": "305505cdbab7f88943d4aaf5feffa7b5b3bbebc7aa2c017a230ff3c8128f1216",
+          "media": "text/html",
+          "size": 203701,
+          "error": null,
+          "checked": "2026-11-29T02:36:28.032715+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SHES/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SHES/Work?parl=45&session=1",
+          "digest": "1c432a4c0f78072db5c4967fa5ae65b9679a911fdd512c2bddd2cf5940cf1e0c",
+          "media": "text/html",
+          "size": 190812,
+          "error": null,
+          "checked": "2026-11-29T02:36:28.199555+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SHES/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SHUM/Meetings?parl=45&session=1",
+          "digest": "0415bc99340d3c831fb2c77b1c48e0820221b6d230ec2564c933a1f655064e7d",
+          "media": "text/html",
+          "size": 198620,
+          "error": null,
+          "checked": "2026-11-29T02:36:28.248891+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SHUM/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SHUM/Work?parl=45&session=1",
+          "digest": "265676215f87f4277870f4cf097fe3aa1f1296c3e4b3c21f0d7c220dcdf5d13e",
+          "media": "text/html",
+          "size": 190627,
+          "error": null,
+          "checked": "2026-11-29T02:36:28.745518+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SHUM/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SINA/Meetings?parl=45&session=1",
+          "digest": "09b267785f69fa4f8caf98cecd9927facc633b5298e61ba6055f36482b24249c",
+          "media": "text/html",
+          "size": 198412,
+          "error": null,
+          "checked": "2026-11-29T02:36:28.776454+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SINA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SINA/Work?parl=45&session=1",
+          "digest": "cb73927254a56a95c2dd25325aee701977a81accf18ebe0badaff0a87e183945",
+          "media": "text/html",
+          "size": 190757,
+          "error": null,
+          "checked": "2026-11-29T02:36:28.834177+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SINA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SIND/Meetings?parl=45&session=1",
+          "digest": "7938e07db626d869834ac6cb91ad8e26e23c64265738ee8b99cd96360086fadd",
+          "media": "text/html",
+          "size": 203738,
+          "error": null,
+          "checked": "2026-11-29T02:36:28.873414+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SIND/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SIND/Work?parl=45&session=1",
+          "digest": "e0b8df9cfbb8fe6402f223d89ee968ed94d50fd2c4ee756396b103a0adc2077b",
+          "media": "text/html",
+          "size": 190858,
+          "error": null,
+          "checked": "2026-11-29T02:36:29.301515+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SIND/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SJUS/Meetings?parl=45&session=1",
+          "digest": "52745f7fe31ff66ee3f1487d221091876d352861746f12cc1185d91b738af644",
+          "media": "text/html",
+          "size": 198426,
+          "error": null,
+          "checked": "2026-11-29T02:36:29.613048+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SJUS/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SJUS/Work?parl=45&session=1",
+          "digest": "f534b9c1c6c033f40a8c8256cad8d6ebc5830f63674ebeda2aeab4f60ccf9cdf",
+          "media": "text/html",
+          "size": 190433,
+          "error": null,
+          "checked": "2026-11-29T02:36:30.463940+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SJUS/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SLAN/Meetings?parl=45&session=1",
+          "digest": "c7a205e33079a7c96b04a19884778d592aaaa590e3c3b2a4e1aa85895256387d",
+          "media": "text/html",
+          "size": 212742,
+          "error": null,
+          "checked": "2026-11-29T02:36:30.635605+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SLAN/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SLAN/Work?parl=45&session=1",
+          "digest": "e2477630dd1629265d4eca6c368e5f03609544f031325d061bb183bb71712993",
+          "media": "text/html",
+          "size": 190830,
+          "error": null,
+          "checked": "2026-11-29T02:36:30.881821+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SLAN/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SMEM/Meetings?parl=45&session=1",
+          "digest": "21193a8b0a692e68cf9d5bcc725276c7b07006651b003d20e9a73f4ffc886994",
+          "media": "text/html",
+          "size": 241108,
+          "error": null,
+          "checked": "2026-11-29T02:36:31.150128+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SMEM/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SMEM/Work?parl=45&session=1",
+          "digest": "c64ea13c584094fbdf0270d8505d982ac3e719cb0f0e334def569a8240f60c86",
+          "media": "text/html",
+          "size": 190973,
+          "error": null,
+          "checked": "2026-11-29T02:36:31.246045+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SMEM/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SNDD/Meetings?parl=45&session=1",
+          "digest": "7b38ea462d68ff2b71d77e22f2231dfc2504308fb8bfa66c4b3190893021b035",
+          "media": "text/html",
+          "size": 208242,
+          "error": null,
+          "checked": "2026-11-29T02:36:32.756254+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SNDD/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SNDD/Work?parl=45&session=1",
+          "digest": "8d416af4e3e96ee4c796afbdadd9df73219b7da130b6a8248ccdb82951f82bd3",
+          "media": "text/html",
+          "size": 190836,
+          "error": null,
+          "checked": "2026-11-29T02:36:32.766350+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SNDD/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SOGG/Meetings?parl=45&session=1",
+          "digest": "0c611a8b5cc0e62bb1bb3660915d39c65dc74fdf5035d550d5efb77ba0203476",
+          "media": "text/html",
+          "size": 203813,
+          "error": null,
+          "checked": "2026-11-29T02:36:33.287204+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SOGG/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SOGG/Work?parl=45&session=1",
+          "digest": "e18fb34859d3aafd57ae690e431a5bd92b7a56eb607edfa99a3ee9b0fa58a638",
+          "media": "text/html",
+          "size": 190924,
+          "error": null,
+          "checked": "2026-11-29T02:36:33.882687+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SOGG/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SPAC/Meetings?parl=45&session=1",
+          "digest": "b0c439fa6400c158be929e25fb8517572f47d2e63531b2c0f8efc542dd9bdde7",
+          "media": "text/html",
+          "size": 208226,
+          "error": null,
+          "checked": "2026-11-29T02:36:34.079043+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SPAC/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SPAC/Work?parl=45&session=1",
+          "digest": "7e310d815b552e257f5afe5a7c160b1152a5caf9ee3451fbb5676bfaa6e8659c",
+          "media": "text/html",
+          "size": 190816,
+          "error": null,
+          "checked": "2026-11-29T02:36:34.637462+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SPAC/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SPRO/Meetings?parl=45&session=1",
+          "digest": "e74c587205c412d5ab9736d5f95690985f72883b36901f11fa0d328d7dbdb76d",
+          "media": "text/html",
+          "size": 198438,
+          "error": null,
+          "checked": "2026-11-29T02:36:34.637571+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SPRO/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SPRO/Work?parl=45&session=1",
+          "digest": "743fe8d2618fccb182ec124c55ca3d21f26bd393e32c99c8a70e33bf8639c6c7",
+          "media": "text/html",
+          "size": 190445,
+          "error": null,
+          "checked": "2026-11-29T02:36:34.858119+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SPRO/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SRNN/Meetings?parl=45&session=1",
+          "digest": "e6c523f16ae7d7eee252aca5cd982a086c3b9ba239e3a16359711add75b78f96",
+          "media": "text/html",
+          "size": 203723,
+          "error": null,
+          "checked": "2026-11-29T02:36:35.380123+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SRNN/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SRNN/Work?parl=45&session=1",
+          "digest": "ca105e6bcec5fde7413209e349992bec715744576e865c774f358ab05f204585",
+          "media": "text/html",
+          "size": 190834,
+          "error": null,
+          "checked": "2026-11-29T02:36:35.902853+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SRNN/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SRSR/Meetings?parl=45&session=1",
+          "digest": "9559ff2bc032dab6209742e8a58b61f92d86b867cb8ded683ff044d336651bc8",
+          "media": "text/html",
+          "size": 530007,
+          "error": null,
+          "checked": "2026-11-29T02:36:36.179269+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SRSR/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SRSR/Work?parl=45&session=1",
+          "digest": "43b775a7b72f39d405e4de3cb59bba4d5684eabd6fc16a8ba1226843332fc1b5",
+          "media": "text/html",
+          "size": 208827,
+          "error": null,
+          "checked": "2026-11-29T02:36:36.698512+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SRSR/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SSEC/Meetings?parl=45&session=1",
+          "digest": "a7a4c096678bbc4b756a18f19ae0f87d20f9fe1147f2b50fbec41f324e85bb96",
+          "media": "text/html",
+          "size": 203751,
+          "error": null,
+          "checked": "2026-11-29T02:36:36.701237+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SSEC/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SSEC/Work?parl=45&session=1",
+          "digest": "37c05497a142dccebec7135e812b40583535c26bfc2333b3d25db91e091b8ce6",
+          "media": "text/html",
+          "size": 190863,
+          "error": null,
+          "checked": "2026-11-29T02:36:37.154913+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SSEC/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SSRS/Meetings?parl=45&session=1",
+          "digest": "4a76e48db3a8478d518995fac2138df48ac8e3fe38045ed26e0143a4b1f048e9",
+          "media": "text/html",
+          "size": 198406,
+          "error": null,
+          "checked": "2026-11-29T02:36:37.183693+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SSRS/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/SSRS/Work?parl=45&session=1",
+          "digest": "026c438935a80c41caa127c8cd510a7fe916595414f44c2344150ab20006f0a3",
+          "media": "text/html",
+          "size": 190751,
+          "error": null,
+          "checked": "2026-11-29T02:36:37.323101+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/SSRS/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/STRA/Meetings?parl=45&session=1",
+          "digest": "83c4efe56424a6a42ffff6ff7a05d327621d30175a2e7da3b06a4d43d8c34e7e",
+          "media": "text/html",
+          "size": 198464,
+          "error": null,
+          "checked": "2026-11-29T02:36:37.947003+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/STRA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/STRA/Work?parl=45&session=1",
+          "digest": "b91b0c1bd0983945f18192c1b723fb184dffcc3dea0e67b82607ecaae2b5c65e",
+          "media": "text/html",
+          "size": 190471,
+          "error": null,
+          "checked": "2026-11-29T02:36:37.962659+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/STRA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/TRAN/Meetings?parl=45&session=1",
+          "digest": "ce7ca149113904ef2a5d0d47922c6dac326cc76e060bb65ed7f3bc66ae44323c",
+          "media": "text/html",
+          "size": 416460,
+          "error": null,
+          "checked": "2026-11-29T02:36:37.995204+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/TRAN/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.ourcommons.ca/Committees/fr/TRAN/Work?parl=45&session=1",
+          "digest": "c5dc07f686573426d2351049dad12b2d0d494c2834cc4d37735804d9149320b3",
+          "media": "text/html",
+          "size": 212000,
+          "error": null,
+          "checked": "2026-11-29T02:36:38.548345+00:00",
+          "final_url": "https://www.ourcommons.ca/Committees/fr/TRAN/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/en/AMAD/Meetings?parl=45&session=1",
+          "digest": "2ea29be47b23620af5202c580ac6ba990d4d8ca9f04bfdd3a42ba0ad92d0f26e",
+          "media": "text/html",
+          "size": 137560,
+          "error": null,
+          "checked": "2026-11-29T02:36:38.866136+00:00",
+          "final_url": "https://www.parl.ca/Committees/en/AMAD/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/en/AMAD/Work?parl=45&session=1",
+          "digest": "e830107ae0baf6eaad534a202cb4a679326d8f270c22c44d94c01799760bd778",
+          "media": "text/html",
+          "size": 82855,
+          "error": null,
+          "checked": "2026-11-29T02:36:39.091703+00:00",
+          "final_url": "https://www.parl.ca/Committees/en/AMAD/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/en/BCAN/Meetings?parl=45&session=1",
+          "digest": "9548edc9de6a31f857a3521d45fea5b78a0a32759a4ea925023412ea5ea26990",
+          "media": "text/html",
+          "size": 138056,
+          "error": null,
+          "checked": "2026-11-29T02:36:39.149546+00:00",
+          "final_url": "https://www.parl.ca/Committees/en/BCAN/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/en/BCAN/Work?parl=45&session=1",
+          "digest": "b46a67b86325e3c39b73f4d4b5561f59ce05d6b9d4b6addfd380e6f3c8aa59eb",
+          "media": "text/html",
+          "size": 83197,
+          "error": null,
+          "checked": "2026-11-29T02:36:39.394945+00:00",
+          "final_url": "https://www.parl.ca/Committees/en/BCAN/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/en/BILI/Meetings?parl=45&session=1",
+          "digest": "1e197e1774be704f9e7c4c6a89bf33497b0f7bc276a2c13ffc4bb9b72f4fd305",
+          "media": "text/html",
+          "size": 105095,
+          "error": null,
+          "checked": "2026-11-29T02:36:39.579289+00:00",
+          "final_url": "https://www.parl.ca/Committees/en/BILI/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/en/BILI/Work?parl=45&session=1",
+          "digest": "46b724819f21e650fe612e365f724b64d0c725b20957ca6460943af15450f2cf",
+          "media": "text/html",
+          "size": 81645,
+          "error": null,
+          "checked": "2026-11-29T02:36:39.872088+00:00",
+          "final_url": "https://www.parl.ca/Committees/en/BILI/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/en/REGS/Meetings?parl=45&session=1",
+          "digest": "98aeae6841a5fbcefc961d531c59c2ec0ab2b2d217dedacf8250e5685a6e1056",
+          "media": "text/html",
+          "size": 122335,
+          "error": null,
+          "checked": "2026-11-29T02:36:40.111197+00:00",
+          "final_url": "https://www.parl.ca/Committees/en/REGS/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/en/REGS/Work?parl=45&session=1",
+          "digest": "a9604b2d4cd1c233f495f0c6098109c557765ae3305b8980c393c7ac463da444",
+          "media": "text/html",
+          "size": 82563,
+          "error": null,
+          "checked": "2026-11-29T02:36:40.702310+00:00",
+          "final_url": "https://www.parl.ca/Committees/en/REGS/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/en/SAMA/Meetings?parl=45&session=1",
+          "digest": "19a033d5216657f60f05dc945f19afe133631d822e64ea3df44b49f4a87b1573",
+          "media": "text/html",
+          "size": 92034,
+          "error": null,
+          "checked": "2026-11-29T02:36:41.647179+00:00",
+          "final_url": "https://www.parl.ca/Committees/en/SAMA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/en/SAMA/Work?parl=45&session=1",
+          "digest": "de5372732392823b2c0e2a945630f69de5791ae690ea2e47452cf093ecd07c56",
+          "media": "text/html",
+          "size": 79268,
+          "error": null,
+          "checked": "2026-11-29T02:36:42.179882+00:00",
+          "final_url": "https://www.parl.ca/Committees/en/SAMA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/en/SBCA/Meetings?parl=45&session=1",
+          "digest": "2615f0137bb09785cdc4debd7520a8f12df8816c94efeb330a720cf61e36b558",
+          "media": "text/html",
+          "size": 86860,
+          "error": null,
+          "checked": "2026-11-29T02:36:42.182349+00:00",
+          "final_url": "https://www.parl.ca/Committees/en/SBCA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/en/SBCA/Work?parl=45&session=1",
+          "digest": "3a7d1aed0a6cbe9d9ff60b5dcde15368d67ee3cceccdc8e2c5387b0e2059cb88",
+          "media": "text/html",
+          "size": 78889,
+          "error": null,
+          "checked": "2026-11-29T02:36:42.705159+00:00",
+          "final_url": "https://www.parl.ca/Committees/en/SBCA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/fr/AMAD/Meetings?parl=45&session=1",
+          "digest": "b48bf4fc5abba8c41ad2b64a8283339a2b67006705de204befceeb7747d3b798",
+          "media": "text/html",
+          "size": 139958,
+          "error": null,
+          "checked": "2026-11-29T02:36:42.722501+00:00",
+          "final_url": "https://www.parl.ca/Committees/fr/AMAD/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/fr/AMAD/Work?parl=45&session=1",
+          "digest": "e1ffc9e2944b320ee1a03e3b03c54e1c2230938787b2a15d7c712b0e4355bd58",
+          "media": "text/html",
+          "size": 84203,
+          "error": null,
+          "checked": "2026-11-29T02:36:42.726134+00:00",
+          "final_url": "https://www.parl.ca/Committees/fr/AMAD/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/fr/BCAN/Meetings?parl=45&session=1",
+          "digest": "fd1b49927d8e3bdeb155c908f9651ee66ff722d5ae44e679d7758ab73cd98160",
+          "media": "text/html",
+          "size": 139979,
+          "error": null,
+          "checked": "2026-11-29T02:36:43.254535+00:00",
+          "final_url": "https://www.parl.ca/Committees/fr/BCAN/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/fr/BCAN/Work?parl=45&session=1",
+          "digest": "a9c3cfe09f77a55d8a8f1473f0167b594365ca761688084f966cc0c7cd9ed7be",
+          "media": "text/html",
+          "size": 84544,
+          "error": null,
+          "checked": "2026-11-29T02:36:43.258979+00:00",
+          "final_url": "https://www.parl.ca/Committees/fr/BCAN/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/fr/BILI/Meetings?parl=45&session=1",
+          "digest": "f23ec5dc8fc858e04fe0004e2d82487972a2586f093558295e7812c7aee413a9",
+          "media": "text/html",
+          "size": 106701,
+          "error": null,
+          "checked": "2026-11-29T02:36:44.101403+00:00",
+          "final_url": "https://www.parl.ca/Committees/fr/BILI/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/fr/BILI/Work?parl=45&session=1",
+          "digest": "764c3f0b80a7658c65f475c5bf3ae32e3205dad35c4fa7475e15e0a6b198eae6",
+          "media": "text/html",
+          "size": 82979,
+          "error": null,
+          "checked": "2026-11-29T02:36:44.310839+00:00",
+          "final_url": "https://www.parl.ca/Committees/fr/BILI/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/fr/REGS/Meetings?parl=45&session=1",
+          "digest": "e03dd37612a6cfb6570f0bab15d9b0f0f807082ad3738dcb52d6f615abab0cce",
+          "media": "text/html",
+          "size": 123985,
+          "error": null,
+          "checked": "2026-11-29T02:36:44.578182+00:00",
+          "final_url": "https://www.parl.ca/Committees/fr/REGS/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/fr/REGS/Work?parl=45&session=1",
+          "digest": "748d3b58fd646802de219a0cc20720dfba4ad4e3044cc6672a3576e51e68023c",
+          "media": "text/html",
+          "size": 83850,
+          "error": null,
+          "checked": "2026-11-29T02:36:44.764146+00:00",
+          "final_url": "https://www.parl.ca/Committees/fr/REGS/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/fr/SAMA/Meetings?parl=45&session=1",
+          "digest": "1d9526d1ad5487add67b4a3c01c3138918ed15917825f488ebda00125a5813bd",
+          "media": "text/html",
+          "size": 93347,
+          "error": null,
+          "checked": "2026-11-29T02:36:45.303923+00:00",
+          "final_url": "https://www.parl.ca/Committees/fr/SAMA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/fr/SAMA/Work?parl=45&session=1",
+          "digest": "5b9be3da42ff55d279ed2c1fbddd5a694defc8dc5db2fd3e02445c22c70df60f",
+          "media": "text/html",
+          "size": 80471,
+          "error": null,
+          "checked": "2026-11-29T02:36:45.332027+00:00",
+          "final_url": "https://www.parl.ca/Committees/fr/SAMA/Work?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/fr/SBCA/Meetings?parl=45&session=1",
+          "digest": "9d30b9ebe92c62916bea6e042a90909874f2079e0f724090ba2ddc8bcf28ac04",
+          "media": "text/html",
+          "size": 88128,
+          "error": null,
+          "checked": "2026-11-29T02:36:45.545323+00:00",
+          "final_url": "https://www.parl.ca/Committees/fr/SBCA/Meetings?parl=45&session=1"
+        },
+        {
+          "url": "https://www.parl.ca/Committees/fr/SBCA/Work?parl=45&session=1",
+          "digest": "b78585367efd736e98244ea4ddb43e7b47b9306716713f128bb0d9f2f5d95446",
+          "media": "text/html",
+          "size": 80135,
+          "error": null,
+          "checked": "2026-11-29T02:36:45.905413+00:00",
+          "final_url": "https://www.parl.ca/Committees/fr/SBCA/Work?parl=45&session=1"
+        }
+      ]
+    },
+    "openScope": "Independent archive of the study and brief-list originals, linked publication originals, historical memberships, native standing acquisition, and authenticated serving require separate verification."
+  },
+  "candidateCorpusReplay": {
+    "verifiedAt": "2026-11-29T02:49:34.255493+00:00",
+    "environment": "isolated local SQLite candidate rebuilt from a fresh House catalogue and cloned verified prior originals",
+    "candidateRoot": "/private/tmp/civicsignal-committee-candidate.mt9QcN",
+    "catalogueSha256": "89983843ce03c62857342fd47b4829c9f1c9ea773a64d8a69b87cf0c5cbb9f1e",
+    "candidateCoveragePath": "data/corpus/house-committee-controls/2026-11-29/candidate-coverage.json",
+    "candidateCoverageSha256": "9cacfadb0fea0e1876d4815031555249b4285fd353eddede32461729f78cd6b2",
+    "houseAndJointCoverageByLanguage": {
+      "en": {
+        "indexed": 2217,
+        "searchable": 9375,
+        "stored": 54,
+        "unavailable": 1
+      },
+      "fr": {
+        "indexed": 2217,
+        "searchable": 9417,
+        "stored": 11,
+        "unavailable": 2
+      }
+    },
+    "currentNoticeEditionsPerLanguage": {
+      "en": 1483,
+      "fr": 1483
+    },
+    "searchableNoticeControl": [
+      {
+        "id": "house-acva-notice-10",
+        "language": "en",
+        "kind": "notice",
+        "status": "searchable",
+        "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-10/notice"
+      },
+      {
+        "id": "house-acva-notice-10",
+        "language": "fr",
+        "kind": "notice",
+        "status": "searchable",
+        "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-10/avis-convocation"
+      }
+    ],
+    "passages": 1789287,
+    "relationships": 94626,
+    "unavailableRecords": [
+      {
+        "language": "en",
+        "id": "house-proc-gap-6d955acb8f34e09ad2b803e4",
+        "kind": "index-gap",
+        "url": "https://www.ourcommons.ca/committees/en/PROC/StudyActivity?studyActivityId=13086260",
+        "reason": "HTTP 404",
+        "retainedLastChecked": "2026-11-28T14:49:44.574622+00:00"
+      },
+      {
+        "language": "fr",
+        "id": "house-proc-gap-87642ec8c90d89611f398563",
+        "kind": "index-gap",
+        "url": "https://www.ourcommons.ca/committees/fr/PROC/StudyActivity?studyActivityId=13086260",
+        "reason": "HTTP 404",
+        "retainedLastChecked": "2026-11-28T14:54:35.491304+00:00"
+      },
+      {
+        "language": "fr",
+        "id": "house-secu-minutes-12",
+        "kind": "minutes",
+        "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/SECU/reunion-12/proces-verbal",
+        "reason": "HTTP 404",
+        "retainedLastChecked": "2026-11-28T14:45:27.669410+00:00"
+      }
+    ],
+    "unchangedRepeat": {
+      "recordChangeEvents": 0,
+      "relationshipChangeEvents": 0,
+      "reextractedPublications": 0
+    },
+    "reproducibleExpansion": "python3 -B scripts/committee-expand.py --root <isolated-copy> --catalogue data/corpus/house-committee-controls/2026-11-29/fresh-catalogue.json --workers 4",
+    "reproducibleBuild": "python3 -B scripts/committee-corpus.py --root <isolated-copy> --catalogue data/corpus/house-committee-controls/2026-11-29/fresh-catalogue.json --workers 4",
+    "verificationScope": "Candidate index originals replayed independently. The local corpus rebuild used retained study and linked publication originals, including older Senate coverage. Fresh linked original acquisition, native cadence and authenticated serving are still open.",
+    "totalRecordsIncludingInactive": 34578,
+    "activeCatalogueEditions": 33655,
+    "secuMeeting12CurrentTransportControls": [
+      {
+        "language": "en",
+        "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/SECU/meeting-12/minutes",
+        "observedAt": "2026-11-29T02:49:14.647522+00:00",
+        "httpStatus": null,
+        "curlExit": 28,
+        "bytes": 0,
+        "result": "No response body within 20 seconds"
+      },
+      {
+        "language": "fr",
+        "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/SECU/reunion-12/proces-verbal",
+        "observedAt": "2026-11-29T02:49:34.671577+00:00",
+        "httpStatus": null,
+        "curlExit": 28,
+        "bytes": 0,
+        "result": "No response body within 20 seconds"
+      }
+    ]
+  }
+}

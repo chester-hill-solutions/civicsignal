@@ -270,7 +270,7 @@ def _response_detail_url(session: str, number: str, language: str) -> str:
 
 
 def acquire_written_question_replies(record: Mapping[str, Any], get: Callable[..., bytes],
-                                     object_dir: str | Path) -> dict[str, Any]:
+                                     object_dir: str | Path, *, get_debates: Callable[..., bytes] | None = None) -> dict[str, Any]:
     """Fetch all published response sections and linked attachments for one record.
 
     ``record`` needs ``number``, ``session`` (for example ``45-1``),
@@ -309,7 +309,7 @@ def acquire_written_question_replies(record: Mapping[str, Any], get: Callable[..
                 continue
             acquisition_url = published_url.split("#", 1)[0]
             try:
-                body, hdrs, status = _call(get, acquisition_url)
+                body, hdrs, status = _call(get_debates or get, acquisition_url)
             except Exception as exc:
                 errors.append(f"response_{identifier}_debates_fetch_{type(exc).__name__}")
                 response_results.append({"id": identifier, "type": "debates", "catalogue_type": response_type, "url": published_url, "availability": "fetch_error"})

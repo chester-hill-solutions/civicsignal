@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "LAW-02",
+  "historicalRestores": {
+    "2023": {
+      "replay": {
+        "observedAt": "2026-11-29T01:10:54.756145Z",
+        "manifestSha256": "abc660905d3fc58ae1d983bd91cdd748aa3041920e36313630b0cf54b94c56f0",
+        "records": 33,
+        "sources": 136,
+        "verification": {
+          "collection": "justice-annual-statutes",
+          "manifestSha256": "abc660905d3fc58ae1d983bd91cdd748aa3041920e36313630b0cf54b94c56f0",
+          "observedAt": "2026-11-29T01:10:54.756145Z",
+          "year": 2023,
+          "coverage": {
+            "listedChapters": 33,
+            "selectedChapters": 33,
+            "verifiedBilingualActs": 33,
+            "unselectedChapters": [],
+            "numberingGaps": [],
+            "documentGaps": [],
+            "complete": true
+          },
+          "sourcesVerified": 136
+        }
+      },
+      "chunksVerified": 1,
+      "workspaceSha256": "2a0c044f5de6b2de41a5ab3cd23bbd443dd1870aeb9d214215ab11d125b89253"
+    },
+    "2022": {
+      "replay": {
+        "observedAt": "2026-11-29T01:13:32.433580Z",
+        "manifestSha256": "8574d48d9673af288601d182064b15356bc083f94333c40b976a315b64bbe6d1",
+        "records": 21,
+        "sources": 88,
+        "verification": {
+          "collection": "justice-annual-statutes",
+          "manifestSha256": "8574d48d9673af288601d182064b15356bc083f94333c40b976a315b64bbe6d1",
+          "observedAt": "2026-11-29T01:13:32.433580Z",
+          "year": 2022,
+          "coverage": {
+            "listedChapters": 21,
+            "selectedChapters": 21,
+            "verifiedBilingualActs": 21,
+            "unselectedChapters": [],
+            "numberingGaps": [],
+            "documentGaps": [],
+            "complete": true
+          },
+          "sourcesVerified": 88
+        }
+      },
+      "chunksVerified": 1,
+      "workspaceSha256": "caac9f00dab7a59e13b45544165f7c89b801c8547cef7169367a552331a2e122"
+    }
+  },
+  "retained2022FirstAttempt": {
+    "manifestSha256": "b3a4338b6b14ea9c89e09acb951bf13fa103d590ec9238e279969b18fda18e91",
+    "coverage": {
+      "listedChapters": 21,
+      "selectedChapters": 21,
+      "verifiedBilingualActs": 19,
+      "unselectedChapters": [],
+      "numberingGaps": [],
+      "documentGaps": [
+        {
+          "chapter": 12,
+          "language": "fr",
+          "status": "invalid",
+          "url": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/2022_12/TexteComplet.html",
+          "reason": "Justice Laws full text lacks the indexed chapter identity or legislative content"
+        },
+        {
+          "chapter": 16,
+          "language": "en",
+          "status": "invalid",
+          "url": "https://laws-lois.justice.gc.ca/eng/annualstatutes/2022_16/FullText.html",
+          "reason": "Justice Laws full text lacks the indexed chapter identity or legislative content"
+        }
+      ],
+      "complete": false
+    },
+    "disposition": "The cited originals for French chapter 12 and English chapter 16 lack the inner chapter tag. Publisher heading, title, assent and provision evidence verified both from the retained originals.",
+    "newPublisherRequests": 0
+  },
+  "remaining": [
+    "2001–2021 advertised editions",
+    "Historical hosted archive and authenticated citation retrieval",
+    "Official Part III, consolidated law and commencement relationships",
+    "First standing latest-year receipt"
+  ],
+  "observedAt": "2026-11-29T01:14:30.061901+00:00"
+}

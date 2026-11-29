@@ -1,0 +1,438 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-28T21:07:41+00:00",
+  "scope": "Existing private staging receipt verification and public source qualification. CanadaBuys operator verification used isolated local state.",
+  "institutionCoverage": {
+    "standing": {
+      "instanceId": "institution-coverage-1795881638000",
+      "status": "degraded",
+      "inputFreshness": {
+        "weekly": true,
+        "consultations": true
+      },
+      "state": {
+        "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+        "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+        "bytes": 33047
+      },
+      "report": {
+        "key": "weekly/institution-coverage/reports/ead915c5fb0c1c0dc4da98dcd6cbded30a65ff82d0765da5d392c490f1a4191b.json",
+        "sha256": "ead915c5fb0c1c0dc4da98dcd6cbded30a65ff82d0765da5d392c490f1a4191b",
+        "bytes": 2766142
+      }
+    },
+    "passingStandingSourceAttempts": 9,
+    "degradedStandingSourceAttempts": [
+      {
+        "source": "federal-procurement",
+        "exitCodes": [
+          1
+        ]
+      },
+      {
+        "source": "departmental-report-editions",
+        "exitCodes": [
+          2,
+          2
+        ]
+      },
+      {
+        "source": "departmental-report-documents",
+        "exitCodes": [
+          2,
+          0
+        ]
+      },
+      {
+        "source": "departmental-report-html",
+        "exitCodes": [
+          2
+        ]
+      },
+      {
+        "source": "federal-regulatory-plans",
+        "exitCodes": [
+          2,
+          0
+        ]
+      },
+      {
+        "source": "federal-guidance",
+        "exitCodes": [
+          0,
+          124
+        ]
+      },
+      {
+        "source": "federal-policy-editions",
+        "exitCodes": [
+          2,
+          0
+        ]
+      }
+    ],
+    "replay": {
+      "instanceId": "institution-coverage-1795899694134",
+      "status": "replay",
+      "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1795899694134.json",
+      "inputState": {
+        "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+        "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+        "bytes": 33047
+      },
+      "report": {
+        "key": "weekly/institution-coverage/reports/ead915c5fb0c1c0dc4da98dcd6cbded30a65ff82d0765da5d392c490f1a4191b.json",
+        "sha256": "ead915c5fb0c1c0dc4da98dcd6cbded30a65ff82d0765da5d392c490f1a4191b",
+        "bytes": 2766142
+      },
+      "sources": 33,
+      "registeredSeries": 18,
+      "servingReplay": {
+        "eccc": 2,
+        "geds": 1
+      }
+    },
+    "readback": {
+      "workspaceMatches": true,
+      "reportBytesVerified": true,
+      "reportMatchesStandingByteForByte": true,
+      "standingPointersUnchanged": true,
+      "latestCompleteStillAbsent": true,
+      "servingReplay": {
+        "eccc": 2,
+        "geds": 1
+      },
+      "libraryReportVerified": true
+    }
+  },
+  "canadaBuys": {
+    "environment": "isolated local verifier",
+    "discoveryIndex": "https://canadabuys.canada.ca/en/procurement-and-contracting-data",
+    "standingFailure": "Registered CanadaBuys guide no longer points to its procurement data index",
+    "freshAcquisition": {
+      "generation": "2026-11-28T21:04:40.017031+00:00",
+      "fiscalYear": "2026-2027",
+      "resources": [
+        {
+          "kind": "award-notices",
+          "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+          "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+          "bytes": 19023166,
+          "rows": 5106
+        },
+        {
+          "kind": "contract-history",
+          "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-contractHistory-contratsOctroyes.csv",
+          "sha256": "510cfc57016dea71bce89a14a58080b0ae78a270b6e96f4b266befd55b0dd0be",
+          "bytes": 7893362,
+          "rows": 2905
+        }
+      ]
+    },
+    "independentVerification": {
+      "generation": "2026-11-28T21:04:40.017031+00:00",
+      "fiscalYear": "2026-2027",
+      "verified": [
+        {
+          "kind": "award-notices",
+          "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+          "bytes": 19023166,
+          "rows": 5106
+        },
+        {
+          "kind": "contract-history",
+          "sha256": "510cfc57016dea71bce89a14a58080b0ae78a270b6e96f4b266befd55b0dd0be",
+          "bytes": 7893362,
+          "rows": 2905
+        }
+      ]
+    },
+    "regressionTests": 8
+  },
+  "publisherPreflight": {
+    "observedAt": "2026-11-28T21:02:44+00:00",
+    "environment": "account-free public HTTP requests from the research host",
+    "FIN-07": {
+      "sources": {
+        "cihr-en": {
+          "url": "https://cihr-irsc.gc.ca/e/51605.html",
+          "http": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "bytes": 17935,
+          "sha256": "4bba9e535af76c6ea8190b36342f121cd8384a2df6d27c925a9354f1ed03a1e5"
+        },
+        "cihr-fr": {
+          "url": "https://cihr-irsc.gc.ca/f/51605.html",
+          "http": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "bytes": 18275,
+          "sha256": "10b6a84b335d3cfe492eb824e14431fcd261e4758a7e2649dd9cb0a997b492ff"
+        },
+        "researchnet-en": {
+          "url": "https://www.researchnet-recherchenet.ca/rnr16/srch.do?all=1&language=E&masterList=true&org=CIHR&search=true&sort=program&view=currentOpps",
+          "http": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "bytes": 22992,
+          "sha256": "2efcb81608ce06d366a705ae106ebf263f83c32129c6b3a106161eb4f043a6db"
+        },
+        "researchnet-fr": {
+          "url": "https://www.researchnet-recherchenet.ca/rnr16/srch.do?all=1&language=F&masterList=true&org=CIHR&search=true&sort=program&view=currentOpps",
+          "http": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "bytes": 24104,
+          "sha256": "11803fd4b2dd709c8ab3295e85f7983e869e66f5a22e4f8f4cb3e06a6e64b739"
+        },
+        "rss-en": {
+          "url": "https://www.researchnet-recherchenet.ca/rnr16/fodRss.do?chanTyp=ALL&lang=E&type=ALL",
+          "http": 200,
+          "contentType": "text/xml; charset=UTF-8",
+          "bytes": 24920,
+          "sha256": "eec24eb107ec23ea38d5750a8beb332c57faecc33803036e07f7684db151aa5c"
+        },
+        "rss-fr": {
+          "url": "https://www.researchnet-recherchenet.ca/rnr16/fodRss.do?chanTyp=ALL&lang=F&type=ALL",
+          "http": 200,
+          "contentType": "text/xml; charset=UTF-8",
+          "bytes": 26731,
+          "sha256": "64f76cd2e2e22d840fb0de304af4d43d05bbe0b65201213817717d2ee91697f9"
+        },
+        "cihr-preview-control": {
+          "url": "https://cihr-irsc.gc.ca/e/54865.html",
+          "http": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "bytes": 21643,
+          "sha256": "629c43016486ae415e8baa69d7c756821f30e1705ac9b9bca30f5267295cf4b0"
+        },
+        "cihr-launched-control": {
+          "url": "https://cihr-irsc.gc.ca/e/54780.html",
+          "http": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "bytes": 22500,
+          "sha256": "ddd2cdfb2b27e649c35c236d79abeb22c4b589097f0cd4f9512b766b60f8e848"
+        }
+      },
+      "pairedUpcomingNoticeIds": [
+        "54865",
+        "54858",
+        "54836"
+      ],
+      "pairedPublishedNoticeIds": [
+        "54780",
+        "53708",
+        "54777",
+        "54768",
+        "54698",
+        "54699",
+        "54701",
+        "54596",
+        "54639",
+        "54654",
+        "54557"
+      ],
+      "researchNet": {
+        "en": {
+          "htmlActiveProgramIds": [
+            "4074",
+            "4076",
+            "4393",
+            "4412",
+            "4436",
+            "4438",
+            "4475",
+            "4515",
+            "4530",
+            "4542",
+            "4546",
+            "4551",
+            "4562",
+            "4563",
+            "4574",
+            "4585",
+            "4586",
+            "4587"
+          ],
+          "rssProgramIds": [
+            "1432",
+            "1746",
+            "1747",
+            "1748",
+            "1749",
+            "2640",
+            "2642",
+            "4074",
+            "4076",
+            "4393",
+            "4412",
+            "4436",
+            "4438",
+            "4475",
+            "4515",
+            "4530",
+            "4542",
+            "4546",
+            "4551",
+            "4562",
+            "4563",
+            "4574",
+            "4585",
+            "4586",
+            "4587"
+          ],
+          "rssAdditionalProgramIds": [
+            "1432",
+            "1746",
+            "1747",
+            "1748",
+            "1749",
+            "2640",
+            "2642"
+          ]
+        },
+        "fr": {
+          "htmlActiveProgramIds": [
+            "4074",
+            "4076",
+            "4393",
+            "4412",
+            "4436",
+            "4438",
+            "4475",
+            "4515",
+            "4530",
+            "4542",
+            "4546",
+            "4551",
+            "4562",
+            "4563",
+            "4574",
+            "4585",
+            "4586",
+            "4587"
+          ],
+          "rssProgramIds": [
+            "1432",
+            "1746",
+            "1747",
+            "1748",
+            "1749",
+            "2640",
+            "2642",
+            "4074",
+            "4076",
+            "4393",
+            "4412",
+            "4436",
+            "4438",
+            "4475",
+            "4515",
+            "4530",
+            "4542",
+            "4546",
+            "4551",
+            "4562",
+            "4563",
+            "4574",
+            "4585",
+            "4586",
+            "4587"
+          ],
+          "rssAdditionalProgramIds": [
+            "1432",
+            "1746",
+            "1747",
+            "1748",
+            "1749",
+            "2640",
+            "2642"
+          ]
+        }
+      },
+      "publishedControl": {
+        "cihrNoticeId": "54780",
+        "researchNetProgramId": "4563",
+        "officialApplicationDeadline": "2027-02-02"
+      }
+    },
+    "REG-26": {
+      "sources": {
+        "copyright-index": {
+          "url": "https://cb-cda.gc.ca/en/cases-tariffs/active-cases",
+          "http": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "bytes": 260770,
+          "sha256": "2cfa9e70363a9f71fd9e9250473020fb82a4ecf1b169d5200124c4d9bef7e104"
+        },
+        "copyright-index-fr": {
+          "url": "https://cb-cda.gc.ca/fr/dossiers-et-tarifs/dossiers-actifs",
+          "http": 200,
+          "sha256": "0ab13718ad62ac9f747075f568a7119b4b41cecd4839ba6dda6d434c57d483fd",
+          "bytes": 263891,
+          "title": "Dossiers actifs | Commission du droit d&#039;auteur du Canada"
+        },
+        "copyright-case": {
+          "url": "https://decisions.cb-cda.gc.ca/cb-cda/case-details/en/item/522231/index.do",
+          "http": 200,
+          "contentType": "text/html;charset=utf-8",
+          "bytes": 23600,
+          "sha256": "89973b86cb1182117c31292e1a2e008a2e0e6ead97c6c52a1cdc22a4b148aa38"
+        },
+        "copyright-case-fr": {
+          "url": "https://decisions.cb-cda.gc.ca/cb-cda/case-details/fr/item/522231/index.do?alternatelocale=fr",
+          "http": 200,
+          "sha256": "51763b5459c93ae227fc99809e570ef22ef2e05fa430b188615f2735fe324796",
+          "bytes": 24012,
+          "title": "PT25-12 – Tarif 22.G de la SOCAN – Internet – Services de jeux (2020-2029) - Commission du droit d&#39;auteur du Canada"
+        }
+      },
+      "matchedCaseIds": [
+        "PT25-05",
+        "PT25-06",
+        "PT25-10",
+        "PT25-11",
+        "PT25-12",
+        "PT25-13",
+        "PT25-14",
+        "PT25-15",
+        "PT25-16",
+        "PT25-17",
+        "PT25-20",
+        "PT26-01",
+        "PT26-02",
+        "PT26-03",
+        "PT26-04"
+      ],
+      "control": {
+        "boardCaseId": "PT25-12",
+        "documentItemId": "522231",
+        "detailTitlePeriod": "2020-2029",
+        "indexTitlePeriod": "2020-2026"
+      }
+    },
+    "REG-25": {
+      "sources": {
+        "standards-en": {
+          "url": "https://accessible.canada.ca/standards-and-technical-guides/standards-under-public-review",
+          "http": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "bytes": 71767,
+          "sha256": "2a79d254da568076434c1006a66f482e39588b2bc60399d4ccd2971114053487"
+        },
+        "standards-fr": {
+          "url": "https://accessibilite.canada.ca/elaboration-normes-accessibilite/normes-en-cours-dexamen-public",
+          "http": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "bytes": 73763,
+          "sha256": "2961fe79e1db00cc1c4289bfca66acec4d27c79c47d8c4789827d60cfe17a73f"
+        },
+        "standards-work-program": {
+          "url": "https://accessible.canada.ca/standards-and-technical-guides/accessibility-standards-canada-standards-work-program",
+          "http": 200,
+          "sha256": "04fecd71ca51e15976289931db4f9e045ca4cc07b1d0313793d397644548c07d",
+          "bytes": 81382,
+          "title": "Accessibility Standards Canada: Standards work program - Accessibility Standards Canada"
+        }
+      },
+      "openReviewState": "Both language indexes expressly reported no draft standards under review."
+    }
+  }
+}

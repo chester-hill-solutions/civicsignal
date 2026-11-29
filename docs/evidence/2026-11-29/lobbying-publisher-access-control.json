@@ -1,0 +1,123 @@
+{
+  "observedAt": "2026-11-29T01:33:36.082637+00:00",
+  "observations": {
+    "registrations-catalogue": {
+      "url": "https://open.canada.ca/data/en/api/3/action/package_show?id=70ef2117-1095-4d77-80eb-b87f2bada2a4",
+      "httpStatus": 200,
+      "mediaType": "application/json;charset=utf-8",
+      "bytes": 7770,
+      "sha256": "e1f19d5a3b6e8d2ae34e35cc2497c66e942e380e6efc29143638d20fcf3769c3",
+      "curlExit": 0
+    },
+    "communications-catalogue": {
+      "url": "https://open.canada.ca/data/en/api/3/action/package_show?id=a34eb330-7136-4f5e-9f5f-3ba41df58b06",
+      "httpStatus": 200,
+      "mediaType": "application/json;charset=utf-8",
+      "bytes": 7625,
+      "sha256": "690c18d55b52650ae6ebd698d2f20d822ca15913c0dbbbbe8f9058b3c8e87274",
+      "curlExit": 0
+    },
+    "registrations-dictionary": {
+      "url": "https://lobbycanada.gc.ca/media/hcvmsu4e/dictionary_registrations_dictionnaire_enregistrements.xlsx",
+      "httpStatus": 403,
+      "mediaType": "text/html; charset=UTF-8",
+      "bytes": 21823,
+      "sha256": "a924c2417716bfeea93b7cecbfc87901cce2da33e8d95ccf1ace47fc7a8ddd47",
+      "curlExit": 0
+    },
+    "communications-dictionary": {
+      "url": "https://lobbycanada.gc.ca/media/ilifarxv/communications_dictionary_dictionnaire_communication.xlsx",
+      "httpStatus": 403,
+      "mediaType": "text/html; charset=UTF-8",
+      "bytes": 21820,
+      "sha256": "7907ba8b29dd93c3f7d1ccded07aff54e786310d29b4da4ca3f0e3107220d877",
+      "curlExit": 0
+    },
+    "communications-bulk": {
+      "url": "https://lobbycanada.gc.ca/media/mqbbmaqk/communications_ocl_cal.zip",
+      "httpStatus": 403,
+      "mediaType": "text/html; charset=UTF-8",
+      "bytes": 21685,
+      "sha256": "0d93b53d97eb08da84f84f398fc8ff6a07f988dbac28d2d64789c49d946a149b",
+      "curlExit": 0
+    },
+    "public-reporting-period-en": {
+      "url": "https://lobbycanada.gc.ca/app/secure/ocl/lrs/do/cmmnctnsByRprtngPrd?lang=eng&month=9&year=2026",
+      "httpStatus": 403,
+      "mediaType": "text/html; charset=UTF-8",
+      "bytes": 21832,
+      "sha256": "3b7b2fdf9dd3931ca44e77835b0541b21b00a226cda3973eac5a5ad9f454f301",
+      "curlExit": 0
+    },
+    "public-reporting-period-fr": {
+      "url": "https://lobbycanada.gc.ca/app/secure/ocl/lrs/do/cmmnctnsByRprtngPrd?lang=fra&month=9&year=2026",
+      "httpStatus": 403,
+      "mediaType": "text/html; charset=UTF-8",
+      "bytes": 21832,
+      "sha256": "ff70c7383cbbf611796d70a37cbf0018f73132f914e7b5cdb63c7f0ed15bba4e",
+      "curlExit": 0
+    }
+  },
+  "pipeline": "REG-09",
+  "status": "publisher access blocked for the data bodies",
+  "cataloguesIndependentlyParsed": [
+    {
+      "dataset": "registrations",
+      "datasetId": "70ef2117-1095-4d77-80eb-b87f2bada2a4",
+      "title": "Lobbying Registrations",
+      "metadataModified": "2026-11-23T11:11:19.797770",
+      "resourceCount": 2,
+      "sha256": "e1f19d5a3b6e8d2ae34e35cc2497c66e942e380e6efc29143638d20fcf3769c3",
+      "bytes": 7770,
+      "localCopy": "data/corpus/lobbying-disclosures/metadata-controls/registrations-catalogue.json",
+      "resources": [
+        {
+          "id": "ab35c449-ef35-40cf-bf96-0b0589c1eba5",
+          "name": "Lobbying Registrations",
+          "format": "CSV",
+          "url": "https://lobbycanada.gc.ca/media/zwcjycef/registrations_enregistrements_ocl_cal.zip"
+        },
+        {
+          "id": "fe95e450-aa7a-4972-87af-af77d8996b94",
+          "name": "Data Dictionary for Lobbying Registrations",
+          "format": "XLS",
+          "url": "https://lobbycanada.gc.ca/media/hcvmsu4e/dictionary_registrations_dictionnaire_enregistrements.xlsx"
+        }
+      ]
+    },
+    {
+      "dataset": "communications",
+      "datasetId": "a34eb330-7136-4f5e-9f5f-3ba41df58b06",
+      "title": "Monthly Communication Reports",
+      "metadataModified": "2026-11-23T11:11:19.130990",
+      "resourceCount": 2,
+      "sha256": "690c18d55b52650ae6ebd698d2f20d822ca15913c0dbbbbe8f9058b3c8e87274",
+      "bytes": 7625,
+      "localCopy": "data/corpus/lobbying-disclosures/metadata-controls/communications-catalogue.json",
+      "resources": [
+        {
+          "id": "fb2843fb-f5a7-4e4c-92ea-004e65313fe9",
+          "name": "Monthly Communication Reports",
+          "format": "CSV",
+          "url": "https://lobbycanada.gc.ca/media/mqbbmaqk/communications_ocl_cal.zip"
+        },
+        {
+          "id": "4c698020-ba76-4609-a020-28d87db5c487",
+          "name": "Data Dictionary for Monthly Communication Reports",
+          "format": "XLS",
+          "url": "https://lobbycanada.gc.ca/media/ilifarxv/communications_dictionary_dictionnaire_communication.xlsx"
+        }
+      ]
+    }
+  ],
+  "registrationZipOperatorCheck": {
+    "url": "https://lobbycanada.gc.ca/media/zwcjycef/registrations_enregistrements_ocl_cal.zip",
+    "httpStatus": 403,
+    "curlExit": 56,
+    "reproducibleCommand": "python3 -B scripts/lobbying-disclosures.py --output <archive>/latest.json"
+  },
+  "previousCloudflareAttempt": "../2026-11-28/policy-file-sources-cloudflare.json",
+  "lastVerifiedPublication": null,
+  "feedImpact": "Both CKAN package descriptions are verified. Registration bodies, communications and monthly listing counts remain unavailable to the feed.",
+  "nextAction": "Obtain a supported publisher export route and independently replay both ZIPs and dictionaries. Use the resource IDs to reconcile the archive with the catalogue and qualify language coverage before serving."
+}

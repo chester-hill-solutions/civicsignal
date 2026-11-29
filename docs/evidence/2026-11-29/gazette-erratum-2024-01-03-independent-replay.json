@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "pipelineIds": [
+    "LAW-05",
+    "REG-08"
+  ],
+  "recordedAt": "2026-11-29T13:55:13.107430+00:00",
+  "scope": "Publisher-declared French-only Part II erratum for SOR/DORS 2023-240 and both November 22, 2023 original editions.",
+  "independentReplay": {
+    "archive": {
+      "correction": "/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/civicsignal-gazette-correction.ii5iohz4/correction/latest.json",
+      "original": "/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/civicsignal-gazette-correction.ii5iohz4/original/latest.json"
+    },
+    "database": "/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/civicsignal-gazette-correction.ii5iohz4/candidate.sqlite",
+    "archiveSourceCounts": {
+      "correction": 34,
+      "original": 48
+    },
+    "publisherRequests": 0,
+    "before": 5014,
+    "after": 5015,
+    "unchangedReplayEvents": 0,
+    "corruptedEnglishAvailabilityRejected": true,
+    "wrongOriginalIssueRejected": true,
+    "lastGoodPreserved": true,
+    "correction": {
+      "registrationNumber": "SOR/2023-240",
+      "original": {
+        "issueDate": "2023-11-22",
+        "volume": 157,
+        "issueNumber": 24,
+        "editions": {
+          "en": {
+            "title": "Regulations Amending the Output-Based Pricing System Regulations and the Environmental Violations Administrative Monetary Penalties Regulations",
+            "recordId": "gazette:pii:en:2023-11-22:v157:n24:sor-240",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/sor-dors240-eng.html"
+          },
+          "fr": {
+            "title": "Règlement modifiant le Règlement sur le système de tarification fondé sur le rendement et le Règlement sur les pénalités administratives en matière d’environnement",
+            "recordId": "gazette:pii:fr:2023-11-22:v157:n24:sor-240",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/sor-dors240-fra.html"
+          }
+        }
+      },
+      "correction": {
+        "issueDate": "2024-01-03",
+        "volume": 158,
+        "issueNumber": 1,
+        "editions": {
+          "en": {
+            "status": "publisher-declared-french-only",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/erratum-errata-eng.html"
+          },
+          "fr": {
+            "title": "Règlement modifiant le Règlement sur le système de tarification fondé sur le rendement et le Règlement sur les pénalités administratives en matière d’environnement : Erratum",
+            "recordId": "gazette:pii:fr:2024-01-03:v158:n1:erratum-errata",
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/erratum-errata-fra.html",
+            "status": "published"
+          }
+        }
+      }
+    },
+    "event": {
+      "language": "fr",
+      "kind": "corrected",
+      "recordId": "gazette:pii:fr:2023-11-22:v157:n24:sor-240",
+      "publishedAt": "2024-01-03",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/erratum-errata-fra.html"
+    }
+  },
+  "authenticatedLocalServing": {
+    "test": "test/endpoints.test.ts",
+    "canonicalAliases": [
+      "SOR/2023-240",
+      "DORS/2023-240"
+    ],
+    "coverage": "verified-corrections",
+    "frenchOriginalAndErratumExactLookups": true,
+    "englishAvailabilityCitation": true,
+    "frenchCorrectionCursorResumption": true,
+    "invalidAndUnknownQueryCases": true
+  },
+  "reproducibleImport": "bun scripts/gazette-local.ts sync-corrections <sqlite-file> <correction-archive>/latest.json <original-archive>/latest.json",
+  "reproducibleReplay": "python3 -B data/corpus/gazette-part-two-history/20261129/correction-lifecycle/verify.py",
+  "lastGoodPrivateStaging": {
+    "instanceId": "gazette-1795881004125",
+    "status": "complete",
+    "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json"
+  },
+  "remaining": "This local serving proof covers the cited registration. Other corrections, history and native hosted coverage require individual evidence and D-08 review."
+}

@@ -16,6 +16,43 @@ SPEC.loader.exec_module(MODULE)
 
 
 class DepartmentalReportEditionsTests(unittest.TestCase):
+    def test_canada_ca_uses_checked_curl_with_its_default_client_identifier(self):
+        url = "https://www.canada.ca/en/administrative-tribunals-support-service/reports.html"
+        body = b"<html><h1>Reports</h1></html>"
+        response = (body, "text/html", url, len(body))
+        with mock.patch.object(MODULE, "_fetch_with_platform_curl", return_value=response) as curl:
+            self.assertEqual(MODULE.fetch_page(url, 50_000), response)
+        curl.assert_called_once_with(url, 50_000, user_agent=None)
+
+    def test_cli_confirms_replay_of_partial_acquisition(self):
+        report = {"runId": "issuer-generation", "status": "partial", "summary": {},
+                  "sourceDirectoryInventory": {"inventorySha256": "test-digest"}}
+        with mock.patch.object(MODULE, "refresh", return_value=report), \
+             mock.patch.object(MODULE, "replay", return_value=report), mock.patch("builtins.print") as output:
+            self.assertEqual(MODULE.main(["refresh", "--root", "data/corpus/test-editions"]), 2)
+            self.assertEqual(MODULE.main(["replay", "issuer-generation"]), 0)
+        self.assertEqual(json.loads(output.call_args_list[0].args[0])["report"],
+                         "data/corpus/test-editions/generations/issuer-generation.json")
+        for call in output.call_args_list:
+            self.assertEqual(json.loads(call.args[0])["status"], "partial")
+
+    def test_bare_report_label_uses_only_an_exact_adjacent_fiscal_heading(self):
+        body = b"""<h2>2025-2026</h2>
+            <a href="/en/results">Departmental Results Report</a>
+            <a href="/en/results-finances">Financial Statements</a>
+            <a href="/en/survey">Complete a survey about this Departmental Results Report</a>
+            <a href="/en/summary">Departmental Results Report at a glance</a>
+            <a href="/en/historical-results">Departmental Results Report 2021-2022</a>
+            <h2>Background 2020-2021</h2><a href="/en/other">Departmental Results Report</a>
+            <h2>2020-2025</h2><a href="/en/long-span">Departmental Results Report</a>"""
+        args = (body, "https://www.canada.ca/en/reports", "departmental-results", "en")
+        legacy = MODULE.extract_report_links(*args, parser_version=1)["reportLinks"]
+        current = MODULE.extract_report_links(*args)["reportLinks"]
+        self.assertEqual([row["yearLabel"] for row in legacy], ["2021-2022"])
+        self.assertEqual([row["yearLabel"] for row in current], ["2021-2022", "2025-2026"])
+        self.assertEqual(current[-1]["evidence"], MODULE.FISCAL_HEADING_LINK_EVIDENCE)
+        self.assertEqual(current[-1]["url"], "https://www.canada.ca/en/results")
+
     def test_publisher_intermediate_helper_keeps_official_redirect_validation(self):
         url = "https://www.clo-ocol.gc.ca/en/transparency/departmental-plans"
         redirect = MODULE.subprocess.CompletedProcess([], 0, "302\ntext/html\nhttps://example.org/report", "")

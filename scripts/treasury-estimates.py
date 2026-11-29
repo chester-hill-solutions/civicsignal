@@ -211,7 +211,7 @@ def acquire_edition(fetch, url, alternate, fiscal_year, family, letter, language
     return edition
 
 
-def collect(_unused, fetch):
+def collect(_unused, fetch, *, selected_year=None):
     remaining = MAX_RUN_BYTES
 
     def bounded(url):
@@ -232,6 +232,10 @@ def collect(_unused, fetch):
     fiscal_year = latest_years["en"]
     if not fiscal_year or latest_years["fr"] != fiscal_year:
         raise ValueError("Treasury Board Main Estimates indexes disagree on the latest fiscal year")
+    if selected_year is not None:
+        if not all((selected_year, "main") in editions for editions in discovered["main"].values()):
+            raise ValueError("Requested fiscal year is missing from a Treasury Board Main Estimates index")
+        fiscal_year = selected_year
     records, gaps = [], []
     for family, indexes in discovered.items():
         selected = sorted({identity for editions in indexes.values() for identity in editions if identity[0] == fiscal_year})
@@ -253,7 +257,9 @@ def collect(_unused, fetch):
     return {"schemaVersion": 1, "collection": COLLECTION,
             "observedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "fiscalYear": fiscal_year, "catalogues": SOURCES,
-            "coverage": {"policy": "current-fiscal-year-published-editions-and-organization-csv", "listedEditions": len(records),
+            **({"selectedFiscalYear": selected_year} if selected_year else {}),
+            "coverage": {"policy": ("selected-fiscal-year-published-editions-and-organization-csv" if selected_year else
+                                    "current-fiscal-year-published-editions-and-organization-csv"), "listedEditions": len(records),
                          "verifiedBilingualEditions": pairs, "verifiedOrganizationCsv": csv_count,
                          "organizationCsvUnlisted": sum(edition["organizationCsv"]["status"] == "unlisted"
                                                         for row in records for edition in row["editions"].values()),
@@ -290,7 +296,7 @@ def verify_archive(output):
             raise ValueError(f"Invalid retained Treasury Board source hash: {url}")
         return body
 
-    expected = collect(None, replay)
+    expected = collect(None, replay, selected_year=packet.get("selectedFiscalYear"))
     expected["observedAt"] = packet["observedAt"]
     if sources or expected != {key: value for key, value in packet.items() if key != "sources"}:
         raise ValueError("Treasury Board manifest differs from a replay of archived publisher evidence")
@@ -303,12 +309,18 @@ def main():
     operation = parser.add_mutually_exclusive_group(required=True)
     operation.add_argument("--output", type=Path)
     operation.add_argument("--verify-archive", type=Path)
+    parser.add_argument("--fiscal-year", help="Archive a fiscal year advertised by both indexes, for example 2025-26")
     args = parser.parse_args()
     try:
+        if args.fiscal_year:
+            match = re.fullmatch(r"(20\d{2})-(\d{2})", args.fiscal_year)
+            if not args.output or match is None or year_key(*match.groups()) != args.fiscal_year:
+                raise ValueError("--fiscal-year requires --output and a fiscal period such as 2025-26")
         if args.verify_archive:
             print(json.dumps(verify_archive(args.verify_archive)))
             return
-        packet = archive_inventory(args.output, None, collect, fetch_url)
+        packet = archive_inventory(args.output, None,
+                                   lambda scope, read: collect(scope, read, selected_year=args.fiscal_year), fetch_url)
         print(f"Archived {packet['coverage']['verifiedBilingualEditions']} bilingual {packet['fiscalYear']} Estimates editions")
     except (OSError, ValueError, KeyError, TypeError, csv.Error) as error:
         parser.error(str(error))

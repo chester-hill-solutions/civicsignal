@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-28T18:41:25.983774+00:00",
+  "environment": "private Cloudflare staging",
+  "institutionCoverage": {
+    "instanceId": "institution-coverage-1795881638000",
+    "workflowStatus": "complete",
+    "workflowCompletedAt": "2026-11-28T18:29:20.404Z",
+    "publicationStatus": "degraded",
+    "freshInputs": {
+      "weekly": true,
+      "consultations": true
+    },
+    "reportsSources": 33,
+    "registeredSeries": 18,
+    "healthySourceAttempts": 9,
+    "degradedSourceAttempts": 7,
+    "degradedSources": [
+      "federal-procurement",
+      "departmental-report-editions",
+      "departmental-report-documents",
+      "departmental-report-html",
+      "federal-regulatory-plans",
+      "federal-guidance",
+      "federal-policy-editions"
+    ],
+    "report": {
+      "key": "weekly/institution-coverage/reports/ead915c5fb0c1c0dc4da98dcd6cbded30a65ff82d0765da5d392c490f1a4191b.json",
+      "sha256": "ead915c5fb0c1c0dc4da98dcd6cbded30a65ff82d0765da5d392c490f1a4191b",
+      "bytes": 2766142
+    },
+    "reportBytesVerified": true,
+    "state": {
+      "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+      "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+      "bytes": 33047
+    },
+    "workspaceManifestBytesVerified": true,
+    "latestStateAndAttemptAdvanced": true,
+    "latestCompletePointerExists": false,
+    "fullWorkspaceRestoreVerified": false
+  },
+  "retainedPriorPublications": {
+    "written-questions": {
+      "instanceId": "written-questions-1795885200000",
+      "publicationStatus": "degraded",
+      "reason": "acquisition: The official sources introduced 6 new written-question acquisition gaps.",
+      "report": {
+        "key": "weekly/written-questions/reports/59a3cdfd6389e47dee89408f0536a1d56c5b8033d275936dbf63e1980ea87571.json",
+        "sha256": "59a3cdfd6389e47dee89408f0536a1d56c5b8033d275936dbf63e1980ea87571",
+        "bytes": 5670
+      },
+      "reportBytesVerified": true,
+      "retainedCompleteInstanceId": "written-questions-1795745700000",
+      "retainedStateMatchesInput": true,
+      "newEditionGaps": 6,
+      "questionNumbers": [
+        457,
+        1091,
+        1205
+      ],
+      "allNewGapsAttachmentTimeouts": true
+    },
+    "consultation-notices": {
+      "instanceId": "consultation-notices-1795885200000",
+      "publicationStatus": "degraded",
+      "reason": "New consultation notice gaps or lost verified editions. The verified head was preserved.",
+      "report": {
+        "key": "weekly/consultation-notices/reports/b1d8714f7522afaa31c9010aa55fe0a9895b6941ab5ab533a14ffed146237e55.json",
+        "sha256": "b1d8714f7522afaa31c9010aa55fe0a9895b6941ab5ab533a14ffed146237e55",
+        "bytes": 48509
+      },
+      "reportBytesVerified": true,
+      "retainedCompleteInstanceId": "consultation-notices-1795746480000",
+      "retainedStateMatchesInput": true,
+      "novelFetchFailures": 62,
+      "regressedCandidateEditions": 58,
+      "candidateServingChecksPassed": 1
+    }
+  },
+  "senateCommitteeDirectory": {
+    "instanceId": "committee-senate-1795887000000",
+    "publicationStatus": "complete",
+    "report": {
+      "key": "weekly/committee-senate/reports/fd8d49b8bc287786b601bc3da3b6c3a08a05ac04f06b6b634c79206fc81fc079.json",
+      "sha256": "fd8d49b8bc287786b601bc3da3b6c3a08a05ac04f06b6b634c79206fc81fc079",
+      "bytes": 807
+    }
+  },
+  "chamberAgenda": {
+    "remoteCronsUtc": [
+      "0 1 * * MON-SAT",
+      "15 12 * * MON-FRI"
+    ],
+    "temporaryCronAbsent": true,
+    "firstStandingOccurrenceExpectedUtc": "2026-11-30T01:00:00Z"
+  },
+  "standingEventsPendingAtReadback": {
+    "publicationsSundayBatchIncludingStatCanDailyAndJusticeLawsTableUtc": "2026-11-29T17:00:00Z",
+    "chamberAgendaWeekdayUtc": "2026-11-30T12:15:00Z",
+    "hansardBothChambersUtc": "2026-11-30T14:00:00Z",
+    "statCanDailyWeekdayUtc": "2026-11-30T17:45:00Z"
+  }
+}

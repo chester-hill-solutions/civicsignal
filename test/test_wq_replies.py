@@ -1,10 +1,23 @@
+import importlib.util
+from concurrent.futures import ThreadPoolExecutor
 import tempfile
+from threading import Event
 import unittest
 from pathlib import Path
 import sys
+from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.lib.wq_replies import acquire_written_question_replies
+
+
+def load_operator():
+    scripts = Path(__file__).resolve().parents[1] / "scripts"
+    with patch.object(sys, "path", [str(scripts), *sys.path]):
+        spec = importlib.util.spec_from_file_location("written_question_operator", scripts / "written-questions.py")
+        operator = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(operator)
+    return operator
 
 
 class ReplyBytes(bytes):
@@ -16,6 +29,50 @@ class ReplyBytes(bytes):
 
 
 class WrittenQuestionRepliesTest(unittest.TestCase):
+    def test_sitting_fetch_is_shared_and_transport_failures_can_be_retried(self):
+        operator = load_operator()
+        start, unblock = Event(), Event()
+        attempts = []
+
+        def fetch(url):
+            attempts.append(url)
+            start.set()
+            if not unblock.wait(5):
+                raise TimeoutError("test did not unblock")
+            return ReplyBytes(b"French sitting")
+
+        url = "https://www.noscommunes.ca/DocumentViewer/fr/45-1/chambre/seance-21/debats"
+        shared = operator.SharedDebates(fetch)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            first = pool.submit(shared, url)
+            self.assertTrue(start.wait(5))
+            followers = [pool.submit(shared, url) for _ in range(7)]
+            unblock.set()
+            self.assertEqual([pending.result(5) for pending in [first, *followers]], [b"French sitting"] * 8)
+        self.assertEqual(attempts, [url])
+        self.assertEqual(shared(url), b"French sitting")
+        self.assertEqual(attempts, [url])
+
+        flaky = MagicMock(side_effect=[TimeoutError("publisher timeout"), ReplyBytes(b"recovered")])
+        retry = operator.SharedDebates(flaky)
+        with self.assertRaises(TimeoutError):
+            retry(url)
+        self.assertEqual(retry(url), b"recovered")
+        self.assertEqual(flaky.call_count, 2)
+
+    def test_operator_keeps_the_house_and_library_publisher_clients_distinct(self):
+        operator = load_operator()
+        opener = MagicMock()
+        response = MagicMock(status=200, headers={"Content-Type": "text/html"})
+        response.read.return_value = b"<html>Reference</html>"
+        opener.open.return_value.__enter__.return_value = response
+        with patch.object(operator, "build_opener", return_value=opener):
+            self.assertEqual(operator.get("https://www.canada.ca/en/reference.html"), b"<html>Reference</html>")
+            self.assertEqual(operator.get_library("https://parl-gc.primo.exlibrisgroup.com/reference"), b"<html>Reference</html>")
+        house, library = [call.args[0] for call in opener.open.call_args_list]
+        self.assertEqual(house.get_header("User-agent"), "civicsignal.ca research crawler (info@civicsignal.ca)")
+        self.assertEqual(library.get_header("User-agent"), "CivicSignal parliamentary corpus/0.1")
+
     def test_recent_response_fragments_and_pdf_attachment(self):
         shell_url = "https://www.ourcommons.ca/written-questions/45-1/q-1010/14112405"
         api_base = "https://www.ourcommons.ca/written-questions/45-1/q-1010"

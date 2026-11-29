@@ -12,6 +12,8 @@
     { "pattern": "https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json*", "zone_name": "chesterhillsolutions.ca" },
     { "pattern": "https://api.civicsignal.chesterhillsolutions.ca/llms.txt*", "zone_name": "chesterhillsolutions.ca" },
     { "pattern": "https://api.civicsignal.chesterhillsolutions.ca/auth.md*", "zone_name": "chesterhillsolutions.ca" },
-    { "pattern": "https://api.civicsignal.chesterhillsolutions.ca/docs/agents.md*", "zone_name": "chesterhillsolutions.ca" }
+    { "pattern": "https://api.civicsignal.chesterhillsolutions.ca/docs/agents.md*", "zone_name": "chesterhillsolutions.ca" },
+    { "pattern": "https://api.civicsignal.chesterhillsolutions.ca/api/pipelines*", "zone_name": "chesterhillsolutions.ca" },
+    { "pattern": "https://api.civicsignal.chesterhillsolutions.ca/docs/pipelines.md*", "zone_name": "chesterhillsolutions.ca" }
   ]
 }

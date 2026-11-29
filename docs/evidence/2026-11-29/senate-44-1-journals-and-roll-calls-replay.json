@@ -1,0 +1,3887 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "PAR-02",
+  "recordedAt": "2026-11-29T10:40:34.938509+00:00",
+  "session": "44-1",
+  "scope": "Private local archival proof for the complete 44-1 Senate Journals and standing-vote indexes plus the Journal-only roll call.",
+  "sourceUrls": {
+    "journals": {
+      "en": "https://sencanada.ca/en/in-the-chamber/journals/44-1",
+      "fr": "https://sencanada.ca/fr/dans-la-chambre/journaux/44-1"
+    },
+    "indexedVotes": {
+      "en": "https://sencanada.ca/en/in-the-chamber/votes/44-1",
+      "fr": "https://sencanada.ca/fr/dans-la-chambre/votes/44-1"
+    }
+  },
+  "journals": {
+    "manifestPath": "data/corpus/senate-journals/20261129-44-1/latest.json",
+    "replay": {
+      "collection": "senate-journals",
+      "manifestSha256": "e3f5f872796da949caea3a755ad828630b4e768a8885a18a89d50bb658d63dfb",
+      "coverage": {
+        "issuesByLanguage": {
+          "en": 250,
+          "fr": 250
+        }
+      },
+      "sourcesVerified": 502
+    },
+    "repeatReplayIdentical": true
+  },
+  "votes": {
+    "manifestPath": "data/corpus/senate-votes/20261129-44-1/latest.json",
+    "replay": {
+      "manifestSha256": "bd715079fc39d64a018833f4006b54e1594761d5ba8a5884593c7ea1caf563dc",
+      "session": "44-1",
+      "sourcesVerified": 2,
+      "languageCounts": {
+        "en": 130,
+        "fr": 130
+      },
+      "dateRange": [
+        "2021-12-14",
+        "2024-12-17"
+      ],
+      "outcomesByLanguage": {
+        "en": {
+          "Adopted": 80,
+          "Defeated": 50
+        },
+        "fr": {
+          "Adopté": 80,
+          "Rejeté": 50
+        }
+      }
+    }
+  },
+  "rollCalls": {
+    "indexedManifestPath": "data/corpus/senate-roll-calls/20261129-44-1/latest.json",
+    "supplementedManifestPath": "data/corpus/senate-roll-calls/20261129-44-1/supplemented.json",
+    "replay": {
+      "indexedManifestSha256": "a08b4e9857c4aaa9774653742ea566ecdf1a6b70939c1c2f4b1fbed05ba01641",
+      "sourceObjectsReplayed": 260,
+      "supplementedManifestSha256": "73d54a323f2901edb66dbb7815651706ef0328cf228b4db9e8ee06cb38b14de5",
+      "recordCountByLanguage": {
+        "en": 131,
+        "fr": 131
+      },
+      "namedPositionsByLanguage": {
+        "en": 8861,
+        "fr": 8861
+      },
+      "journalReconciliation": {
+        "observedAt": "2026-11-29T10:35:51.984021Z",
+        "journalOnlyRecordsPerLanguage": 1,
+        "journalOnlyRecordsByLanguage": {
+          "en": 1,
+          "fr": 1
+        },
+        "verifiedJournalOnlyBlockCount": 1,
+        "reconciliationCutoff": "2024-12-17",
+        "positiveControlDate": "2024-12-17"
+      }
+    }
+  },
+  "tallyConcordance": {
+    "statistics": {
+      "en": {
+        "issues": 250,
+        "proceedingPassages": 39123,
+        "uniqueDateAndTallyMatches": 130,
+        "bilingualUniqueDateAndTallyMatches": 130
+      },
+      "fr": {
+        "issues": 250,
+        "proceedingPassages": 39819,
+        "uniqueDateAndTallyMatches": 130,
+        "bilingualUniqueDateAndTallyMatches": 130
+      }
+    },
+    "uniqueLocalizedMatches": [
+      {
+        "id": "568136",
+        "language": "en",
+        "date": "2021-12-14",
+        "tallies": {
+          "yeas": 44,
+          "nays": 23,
+          "abstentions": 9
+        },
+        "journalIssue": "11",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/011jr_2021-12-14-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/568136/44-1"
+      },
+      {
+        "id": "568609",
+        "language": "en",
+        "date": "2021-12-16",
+        "tallies": {
+          "yeas": 57,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "13",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/013jr_2021-12-16-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/568609/44-1"
+      },
+      {
+        "id": "568710",
+        "language": "en",
+        "date": "2021-12-17",
+        "tallies": {
+          "yeas": 24,
+          "nays": 47,
+          "abstentions": 0
+        },
+        "journalIssue": "14",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/014jr_2021-12-17-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/568710/44-1"
+      },
+      {
+        "id": "571870",
+        "language": "en",
+        "date": "2022-03-01",
+        "tallies": {
+          "yeas": 13,
+          "nays": 62,
+          "abstentions": 0
+        },
+        "journalIssue": "22",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/022jr_2022-03-01-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/571870/44-1"
+      },
+      {
+        "id": "571889",
+        "language": "en",
+        "date": "2022-03-01",
+        "tallies": {
+          "yeas": 50,
+          "nays": 18,
+          "abstentions": 2
+        },
+        "journalIssue": "22",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/022jr_2022-03-01-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/571889/44-1"
+      },
+      {
+        "id": "572409",
+        "language": "en",
+        "date": "2022-03-04",
+        "tallies": {
+          "yeas": 12,
+          "nays": 52,
+          "abstentions": 0
+        },
+        "journalIssue": "25",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/025jr_2022-03-04-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/572409/44-1"
+      },
+      {
+        "id": "574155",
+        "language": "en",
+        "date": "2022-03-31",
+        "tallies": {
+          "yeas": 61,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "31",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/031jr_2022-03-31-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/574155/44-1"
+      },
+      {
+        "id": "574167",
+        "language": "en",
+        "date": "2022-03-31",
+        "tallies": {
+          "yeas": 65,
+          "nays": 14,
+          "abstentions": 0
+        },
+        "journalIssue": "31",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/031jr_2022-03-31-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/574167/44-1"
+      },
+      {
+        "id": "576952",
+        "language": "en",
+        "date": "2022-05-03",
+        "tallies": {
+          "yeas": 14,
+          "nays": 48,
+          "abstentions": 5
+        },
+        "journalIssue": "38",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/038jr_2022-05-03-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/576952/44-1"
+      },
+      {
+        "id": "577160",
+        "language": "en",
+        "date": "2022-05-04",
+        "tallies": {
+          "yeas": 14,
+          "nays": 56,
+          "abstentions": 0
+        },
+        "journalIssue": "39",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/039jr_2022-05-04-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/577160/44-1"
+      },
+      {
+        "id": "579696",
+        "language": "en",
+        "date": "2022-05-31",
+        "tallies": {
+          "yeas": 42,
+          "nays": 26,
+          "abstentions": 2
+        },
+        "journalIssue": "47",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/047jr_2022-05-31-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/579696/44-1"
+      },
+      {
+        "id": "579724",
+        "language": "en",
+        "date": "2022-05-31",
+        "tallies": {
+          "yeas": 36,
+          "nays": 31,
+          "abstentions": 0
+        },
+        "journalIssue": "47",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/047jr_2022-05-31-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/579724/44-1"
+      },
+      {
+        "id": "581237",
+        "language": "en",
+        "date": "2022-06-09",
+        "tallies": {
+          "yeas": 51,
+          "nays": 13,
+          "abstentions": 0
+        },
+        "journalIssue": "52",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/052jr_2022-06-09-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/581237/44-1"
+      },
+      {
+        "id": "582608",
+        "language": "en",
+        "date": "2022-06-21",
+        "tallies": {
+          "yeas": 27,
+          "nays": 43,
+          "abstentions": 2
+        },
+        "journalIssue": "57",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/057jr_2022-06-21-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/582608/44-1"
+      },
+      {
+        "id": "582836",
+        "language": "en",
+        "date": "2022-06-22",
+        "tallies": {
+          "yeas": 19,
+          "nays": 50,
+          "abstentions": 4
+        },
+        "journalIssue": "58",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/058jr_2022-06-22-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/582836/44-1"
+      },
+      {
+        "id": "582852",
+        "language": "en",
+        "date": "2022-06-22",
+        "tallies": {
+          "yeas": 34,
+          "nays": 39,
+          "abstentions": 2
+        },
+        "journalIssue": "58",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/058jr_2022-06-22-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/582852/44-1"
+      },
+      {
+        "id": "583006",
+        "language": "en",
+        "date": "2022-06-23",
+        "tallies": {
+          "yeas": 67,
+          "nays": 8,
+          "abstentions": 0
+        },
+        "journalIssue": "59",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/059jr_2022-06-23-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/583006/44-1"
+      },
+      {
+        "id": "583013",
+        "language": "en",
+        "date": "2022-06-23",
+        "tallies": {
+          "yeas": 56,
+          "nays": 16,
+          "abstentions": 1
+        },
+        "journalIssue": "59",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/059jr_2022-06-23-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/583013/44-1"
+      },
+      {
+        "id": "589266",
+        "language": "en",
+        "date": "2022-10-18",
+        "tallies": {
+          "yeas": 34,
+          "nays": 17,
+          "abstentions": 0
+        },
+        "journalIssue": "70",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/070jr_2022-10-18-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/589266/44-1"
+      },
+      {
+        "id": "590158",
+        "language": "en",
+        "date": "2022-10-25",
+        "tallies": {
+          "yeas": 49,
+          "nays": 19,
+          "abstentions": 0
+        },
+        "journalIssue": "73",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/073jr_2022-10-25-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/590158/44-1"
+      },
+      {
+        "id": "591378",
+        "language": "en",
+        "date": "2022-11-02",
+        "tallies": {
+          "yeas": 14,
+          "nays": 45,
+          "abstentions": 3
+        },
+        "journalIssue": "77",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/077jr_2022-11-02-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/591378/44-1"
+      },
+      {
+        "id": "592937",
+        "language": "en",
+        "date": "2022-11-15",
+        "tallies": {
+          "yeas": 21,
+          "nays": 44,
+          "abstentions": 0
+        },
+        "journalIssue": "79",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/079jr_2022-11-15-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/592937/44-1"
+      },
+      {
+        "id": "593556",
+        "language": "en",
+        "date": "2022-11-17",
+        "tallies": {
+          "yeas": 14,
+          "nays": 41,
+          "abstentions": 0
+        },
+        "journalIssue": "81",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/081jr_2022-11-17-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/593556/44-1"
+      },
+      {
+        "id": "593558",
+        "language": "en",
+        "date": "2022-11-17",
+        "tallies": {
+          "yeas": 46,
+          "nays": 11,
+          "abstentions": 0
+        },
+        "journalIssue": "81",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/081jr_2022-11-17-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/593558/44-1"
+      },
+      {
+        "id": "593579",
+        "language": "en",
+        "date": "2022-11-17",
+        "tallies": {
+          "yeas": 13,
+          "nays": 37,
+          "abstentions": 0
+        },
+        "journalIssue": "81",
+        "rollCallOrdinal": 4,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/081jr_2022-11-17-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/593579/44-1"
+      },
+      {
+        "id": "593588",
+        "language": "en",
+        "date": "2022-11-17",
+        "tallies": {
+          "yeas": 36,
+          "nays": 11,
+          "abstentions": 2
+        },
+        "journalIssue": "81",
+        "rollCallOrdinal": 5,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/081jr_2022-11-17-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/593588/44-1"
+      },
+      {
+        "id": "593605",
+        "language": "en",
+        "date": "2022-11-17",
+        "tallies": {
+          "yeas": 14,
+          "nays": 37,
+          "abstentions": 1
+        },
+        "journalIssue": "81",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/081jr_2022-11-17-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/593605/44-1"
+      },
+      {
+        "id": "596797",
+        "language": "en",
+        "date": "2022-12-13",
+        "tallies": {
+          "yeas": 37,
+          "nays": 13,
+          "abstentions": 1
+        },
+        "journalIssue": "91",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/091jr_2022-12-13-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/596797/44-1"
+      },
+      {
+        "id": "597012",
+        "language": "en",
+        "date": "2022-12-14",
+        "tallies": {
+          "yeas": 51,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "92",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/092jr_2022-12-14-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/597012/44-1"
+      },
+      {
+        "id": "597169",
+        "language": "en",
+        "date": "2022-12-15",
+        "tallies": {
+          "yeas": 47,
+          "nays": 9,
+          "abstentions": 2
+        },
+        "journalIssue": "93",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/093jr_2022-12-15-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/597169/44-1"
+      },
+      {
+        "id": "597204",
+        "language": "en",
+        "date": "2022-12-15",
+        "tallies": {
+          "yeas": 3,
+          "nays": 39,
+          "abstentions": 10
+        },
+        "journalIssue": "93",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/093jr_2022-12-15-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/597204/44-1"
+      },
+      {
+        "id": "597218",
+        "language": "en",
+        "date": "2022-12-15",
+        "tallies": {
+          "yeas": 31,
+          "nays": 12,
+          "abstentions": 9
+        },
+        "journalIssue": "93",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/093jr_2022-12-15-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/597218/44-1"
+      },
+      {
+        "id": "598337",
+        "language": "en",
+        "date": "2023-01-31",
+        "tallies": {
+          "yeas": 16,
+          "nays": 52,
+          "abstentions": 1
+        },
+        "journalIssue": "94",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/094jr_2023-01-31-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/598337/44-1"
+      },
+      {
+        "id": "598556",
+        "language": "en",
+        "date": "2023-02-01",
+        "tallies": {
+          "yeas": 20,
+          "nays": 46,
+          "abstentions": 2
+        },
+        "journalIssue": "95",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/095jr_2023-02-01-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/598556/44-1"
+      },
+      {
+        "id": "598845",
+        "language": "en",
+        "date": "2023-02-02",
+        "tallies": {
+          "yeas": 16,
+          "nays": 44,
+          "abstentions": 1
+        },
+        "journalIssue": "96",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/096jr_2023-02-02-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/598845/44-1"
+      },
+      {
+        "id": "598860",
+        "language": "en",
+        "date": "2023-02-02",
+        "tallies": {
+          "yeas": 13,
+          "nays": 42,
+          "abstentions": 3
+        },
+        "journalIssue": "96",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/096jr_2023-02-02-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/598860/44-1"
+      },
+      {
+        "id": "598861",
+        "language": "en",
+        "date": "2023-02-02",
+        "tallies": {
+          "yeas": 43,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "96",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/096jr_2023-02-02-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/598861/44-1"
+      },
+      {
+        "id": "603139",
+        "language": "en",
+        "date": "2023-03-28",
+        "tallies": {
+          "yeas": 66,
+          "nays": 14,
+          "abstentions": 0
+        },
+        "journalIssue": "109",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/109jr_2023-03-28-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/603139/44-1"
+      },
+      {
+        "id": "603149",
+        "language": "en",
+        "date": "2023-03-28",
+        "tallies": {
+          "yeas": 67,
+          "nays": 14,
+          "abstentions": 0
+        },
+        "journalIssue": "109",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/109jr_2023-03-28-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/603149/44-1"
+      },
+      {
+        "id": "603429",
+        "language": "en",
+        "date": "2023-03-29",
+        "tallies": {
+          "yeas": 62,
+          "nays": 16,
+          "abstentions": 0
+        },
+        "journalIssue": "110",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/110jr_2023-03-29-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/603429/44-1"
+      },
+      {
+        "id": "603445",
+        "language": "en",
+        "date": "2023-03-29",
+        "tallies": {
+          "yeas": 59,
+          "nays": 14,
+          "abstentions": 1
+        },
+        "journalIssue": "110",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/110jr_2023-03-29-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/603445/44-1"
+      },
+      {
+        "id": "604372",
+        "language": "en",
+        "date": "2023-04-18",
+        "tallies": {
+          "yeas": 61,
+          "nays": 14,
+          "abstentions": 1
+        },
+        "journalIssue": "112",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/112jr_2023-04-18-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/604372/44-1"
+      },
+      {
+        "id": "604953",
+        "language": "en",
+        "date": "2023-04-20",
+        "tallies": {
+          "yeas": 16,
+          "nays": 46,
+          "abstentions": 0
+        },
+        "journalIssue": "114",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/114jr_2023-04-20-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/604953/44-1"
+      },
+      {
+        "id": "604976",
+        "language": "en",
+        "date": "2023-04-20",
+        "tallies": {
+          "yeas": 10,
+          "nays": 38,
+          "abstentions": 1
+        },
+        "journalIssue": "114",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/114jr_2023-04-20-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/604976/44-1"
+      },
+      {
+        "id": "605360",
+        "language": "en",
+        "date": "2023-04-25",
+        "tallies": {
+          "yeas": 52,
+          "nays": 12,
+          "abstentions": 4
+        },
+        "journalIssue": "115",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/115jr_2023-04-25-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/605360/44-1"
+      },
+      {
+        "id": "605386",
+        "language": "en",
+        "date": "2023-04-25",
+        "tallies": {
+          "yeas": 52,
+          "nays": 12,
+          "abstentions": 0
+        },
+        "journalIssue": "115",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/115jr_2023-04-25-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/605386/44-1"
+      },
+      {
+        "id": "605567",
+        "language": "en",
+        "date": "2023-04-26",
+        "tallies": {
+          "yeas": 15,
+          "nays": 53,
+          "abstentions": 2
+        },
+        "journalIssue": "116",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/116jr_2023-04-26-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/605567/44-1"
+      },
+      {
+        "id": "605586",
+        "language": "en",
+        "date": "2023-04-26",
+        "tallies": {
+          "yeas": 17,
+          "nays": 47,
+          "abstentions": 0
+        },
+        "journalIssue": "116",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/116jr_2023-04-26-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/605586/44-1"
+      },
+      {
+        "id": "605960",
+        "language": "en",
+        "date": "2023-04-27",
+        "tallies": {
+          "yeas": 52,
+          "nays": 16,
+          "abstentions": 1
+        },
+        "journalIssue": "117",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/117jr_2023-04-27-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/605960/44-1"
+      },
+      {
+        "id": "610837",
+        "language": "en",
+        "date": "2023-06-01",
+        "tallies": {
+          "yeas": 25,
+          "nays": 37,
+          "abstentions": 2
+        },
+        "journalIssue": "129",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/129jr_2023-06-01-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/610837/44-1"
+      },
+      {
+        "id": "612320",
+        "language": "en",
+        "date": "2023-06-13",
+        "tallies": {
+          "yeas": 59,
+          "nays": 19,
+          "abstentions": 0
+        },
+        "journalIssue": "133",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/133jr_2023-06-13-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/612320/44-1"
+      },
+      {
+        "id": "612329",
+        "language": "en",
+        "date": "2023-06-13",
+        "tallies": {
+          "yeas": 59,
+          "nays": 15,
+          "abstentions": 1
+        },
+        "journalIssue": "133",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/133jr_2023-06-13-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/612329/44-1"
+      },
+      {
+        "id": "612906",
+        "language": "en",
+        "date": "2023-06-15",
+        "tallies": {
+          "yeas": 51,
+          "nays": 23,
+          "abstentions": 0
+        },
+        "journalIssue": "135",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/135jr_2023-06-15-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/612906/44-1"
+      },
+      {
+        "id": "612946",
+        "language": "en",
+        "date": "2023-06-15",
+        "tallies": {
+          "yeas": 60,
+          "nays": 5,
+          "abstentions": 5
+        },
+        "journalIssue": "135",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/135jr_2023-06-15-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/612946/44-1"
+      },
+      {
+        "id": "613415",
+        "language": "en",
+        "date": "2023-06-21",
+        "tallies": {
+          "yeas": 23,
+          "nays": 50,
+          "abstentions": 6
+        },
+        "journalIssue": "137",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/137jr_2023-06-21-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/613415/44-1"
+      },
+      {
+        "id": "613464",
+        "language": "en",
+        "date": "2023-06-21",
+        "tallies": {
+          "yeas": 52,
+          "nays": 18,
+          "abstentions": 0
+        },
+        "journalIssue": "137",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/137jr_2023-06-21-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/613464/44-1"
+      },
+      {
+        "id": "613491",
+        "language": "en",
+        "date": "2023-06-21",
+        "tallies": {
+          "yeas": 19,
+          "nays": 45,
+          "abstentions": 3
+        },
+        "journalIssue": "137",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/137jr_2023-06-21-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/613491/44-1"
+      },
+      {
+        "id": "613657",
+        "language": "en",
+        "date": "2023-06-22",
+        "tallies": {
+          "yeas": 56,
+          "nays": 22,
+          "abstentions": 1
+        },
+        "journalIssue": "138",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/138jr_2023-06-22-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/613657/44-1"
+      },
+      {
+        "id": "613699",
+        "language": "en",
+        "date": "2023-06-22",
+        "tallies": {
+          "yeas": 58,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "138",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/138jr_2023-06-22-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/613699/44-1"
+      },
+      {
+        "id": "613711",
+        "language": "en",
+        "date": "2023-06-22",
+        "tallies": {
+          "yeas": 50,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "138",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/138jr_2023-06-22-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/613711/44-1"
+      },
+      {
+        "id": "613734",
+        "language": "en",
+        "date": "2023-06-22",
+        "tallies": {
+          "yeas": 50,
+          "nays": 16,
+          "abstentions": 1
+        },
+        "journalIssue": "138",
+        "rollCallOrdinal": 4,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/138jr_2023-06-22-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/613734/44-1"
+      },
+      {
+        "id": "615881",
+        "language": "en",
+        "date": "2023-09-26",
+        "tallies": {
+          "yeas": 61,
+          "nays": 3,
+          "abstentions": 0
+        },
+        "journalIssue": "142",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/142jr_2023-09-26-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/615881/44-1"
+      },
+      {
+        "id": "617322",
+        "language": "en",
+        "date": "2023-10-05",
+        "tallies": {
+          "yeas": 7,
+          "nays": 45,
+          "abstentions": 0
+        },
+        "journalIssue": "147",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/147jr_2023-10-05-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/617322/44-1"
+      },
+      {
+        "id": "618059",
+        "language": "en",
+        "date": "2023-10-17",
+        "tallies": {
+          "yeas": 58,
+          "nays": 0,
+          "abstentions": 13
+        },
+        "journalIssue": "148",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/148jr_2023-10-17-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/618059/44-1"
+      },
+      {
+        "id": "621484",
+        "language": "en",
+        "date": "2023-11-07",
+        "tallies": {
+          "yeas": 28,
+          "nays": 42,
+          "abstentions": 3
+        },
+        "journalIssue": "157",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/157jr_2023-11-07-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/621484/44-1"
+      },
+      {
+        "id": "621497",
+        "language": "en",
+        "date": "2023-11-07",
+        "tallies": {
+          "yeas": 15,
+          "nays": 52,
+          "abstentions": 1
+        },
+        "journalIssue": "157",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/157jr_2023-11-07-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/621497/44-1"
+      },
+      {
+        "id": "621815",
+        "language": "en",
+        "date": "2023-11-08",
+        "tallies": {
+          "yeas": 54,
+          "nays": 9,
+          "abstentions": 9
+        },
+        "journalIssue": "158",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/158jr_2023-11-08-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/621815/44-1"
+      },
+      {
+        "id": "622336",
+        "language": "en",
+        "date": "2023-11-09",
+        "tallies": {
+          "yeas": 29,
+          "nays": 24,
+          "abstentions": 0
+        },
+        "journalIssue": "159",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/159jr_2023-11-09-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/622336/44-1"
+      },
+      {
+        "id": "622346",
+        "language": "en",
+        "date": "2023-11-09",
+        "tallies": {
+          "yeas": 12,
+          "nays": 30,
+          "abstentions": 9
+        },
+        "journalIssue": "159",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/159jr_2023-11-09-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/622346/44-1"
+      },
+      {
+        "id": "624639",
+        "language": "en",
+        "date": "2023-11-28",
+        "tallies": {
+          "yeas": 22,
+          "nays": 55,
+          "abstentions": 3
+        },
+        "journalIssue": "163",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/163jr_2023-11-28-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/624639/44-1"
+      },
+      {
+        "id": "624642",
+        "language": "en",
+        "date": "2023-11-28",
+        "tallies": {
+          "yeas": 36,
+          "nays": 42,
+          "abstentions": 2
+        },
+        "journalIssue": "163",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/163jr_2023-11-28-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/624642/44-1"
+      },
+      {
+        "id": "624660",
+        "language": "en",
+        "date": "2023-11-28",
+        "tallies": {
+          "yeas": 19,
+          "nays": 54,
+          "abstentions": 1
+        },
+        "journalIssue": "163",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/163jr_2023-11-28-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/624660/44-1"
+      },
+      {
+        "id": "624869",
+        "language": "en",
+        "date": "2023-11-29",
+        "tallies": {
+          "yeas": 36,
+          "nays": 32,
+          "abstentions": 6
+        },
+        "journalIssue": "164",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/164jr_2023-11-29-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/624869/44-1"
+      },
+      {
+        "id": "624872",
+        "language": "en",
+        "date": "2023-11-29",
+        "tallies": {
+          "yeas": 12,
+          "nays": 56,
+          "abstentions": 4
+        },
+        "journalIssue": "164",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/164jr_2023-11-29-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/624872/44-1"
+      },
+      {
+        "id": "625791",
+        "language": "en",
+        "date": "2023-12-05",
+        "tallies": {
+          "yeas": 40,
+          "nays": 39,
+          "abstentions": 0
+        },
+        "journalIssue": "166",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/166jr_2023-12-05-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/625791/44-1"
+      },
+      {
+        "id": "626135",
+        "language": "en",
+        "date": "2023-12-06",
+        "tallies": {
+          "yeas": 58,
+          "nays": 20,
+          "abstentions": 3
+        },
+        "journalIssue": "167",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/167jr_2023-12-06-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/626135/44-1"
+      },
+      {
+        "id": "626509",
+        "language": "en",
+        "date": "2023-12-07",
+        "tallies": {
+          "yeas": 23,
+          "nays": 47,
+          "abstentions": 2
+        },
+        "journalIssue": "168",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/168jr_2023-12-07-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/626509/44-1"
+      },
+      {
+        "id": "626571",
+        "language": "en",
+        "date": "2023-12-07",
+        "tallies": {
+          "yeas": 4,
+          "nays": 35,
+          "abstentions": 17
+        },
+        "journalIssue": "168",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/168jr_2023-12-07-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/626571/44-1"
+      },
+      {
+        "id": "626782",
+        "language": "en",
+        "date": "2023-12-11",
+        "tallies": {
+          "yeas": 44,
+          "nays": 40,
+          "abstentions": 0
+        },
+        "journalIssue": "169",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/169jr_2023-12-11-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/626782/44-1"
+      },
+      {
+        "id": "627103",
+        "language": "en",
+        "date": "2023-12-12",
+        "tallies": {
+          "yeas": 15,
+          "nays": 66,
+          "abstentions": 3
+        },
+        "journalIssue": "170",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/170jr_2023-12-12-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/627103/44-1"
+      },
+      {
+        "id": "627296",
+        "language": "en",
+        "date": "2023-12-13",
+        "tallies": {
+          "yeas": 19,
+          "nays": 66,
+          "abstentions": 1
+        },
+        "journalIssue": "171",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/171jr_2023-12-13-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/627296/44-1"
+      },
+      {
+        "id": "627400",
+        "language": "en",
+        "date": "2023-12-13",
+        "tallies": {
+          "yeas": 60,
+          "nays": 19,
+          "abstentions": 0
+        },
+        "journalIssue": "171",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/171jr_2023-12-13-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/627400/44-1"
+      },
+      {
+        "id": "627679",
+        "language": "en",
+        "date": "2023-12-14",
+        "tallies": {
+          "yeas": 60,
+          "nays": 24,
+          "abstentions": 0
+        },
+        "journalIssue": "172",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/172jr_2023-12-14-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/627679/44-1"
+      },
+      {
+        "id": "627801",
+        "language": "en",
+        "date": "2023-12-15",
+        "tallies": {
+          "yeas": 46,
+          "nays": 11,
+          "abstentions": 0
+        },
+        "journalIssue": "173",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/173jr_2023-12-15-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/627801/44-1"
+      },
+      {
+        "id": "630159",
+        "language": "en",
+        "date": "2024-02-12",
+        "tallies": {
+          "yeas": 33,
+          "nays": 48,
+          "abstentions": 3
+        },
+        "journalIssue": "177",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/177jr_2024-02-12-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/630159/44-1"
+      },
+      {
+        "id": "634036",
+        "language": "en",
+        "date": "2024-03-19",
+        "tallies": {
+          "yeas": 73,
+          "nays": 14,
+          "abstentions": 0
+        },
+        "journalIssue": "185",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/185jr_2024-03-19-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/634036/44-1"
+      },
+      {
+        "id": "635009",
+        "language": "en",
+        "date": "2024-03-22",
+        "tallies": {
+          "yeas": 44,
+          "nays": 10,
+          "abstentions": 0
+        },
+        "journalIssue": "188",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/188jr_2024-03-22-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/635009/44-1"
+      },
+      {
+        "id": "635021",
+        "language": "en",
+        "date": "2024-03-22",
+        "tallies": {
+          "yeas": 42,
+          "nays": 10,
+          "abstentions": 0
+        },
+        "journalIssue": "188",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/188jr_2024-03-22-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/635021/44-1"
+      },
+      {
+        "id": "635026",
+        "language": "en",
+        "date": "2024-03-22",
+        "tallies": {
+          "yeas": 37,
+          "nays": 8,
+          "abstentions": 0
+        },
+        "journalIssue": "188",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/188jr_2024-03-22-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/635026/44-1"
+      },
+      {
+        "id": "635030",
+        "language": "en",
+        "date": "2024-03-22",
+        "tallies": {
+          "yeas": 40,
+          "nays": 9,
+          "abstentions": 0
+        },
+        "journalIssue": "188",
+        "rollCallOrdinal": 4,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/188jr_2024-03-22-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/635030/44-1"
+      },
+      {
+        "id": "636829",
+        "language": "en",
+        "date": "2024-04-16",
+        "tallies": {
+          "yeas": 58,
+          "nays": 12,
+          "abstentions": 2
+        },
+        "journalIssue": "192",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/192jr_2024-04-16-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/636829/44-1"
+      },
+      {
+        "id": "638719",
+        "language": "en",
+        "date": "2024-05-02",
+        "tallies": {
+          "yeas": 13,
+          "nays": 40,
+          "abstentions": 0
+        },
+        "journalIssue": "197",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/197jr_2024-05-02-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/638719/44-1"
+      },
+      {
+        "id": "638731",
+        "language": "en",
+        "date": "2024-05-02",
+        "tallies": {
+          "yeas": 13,
+          "nays": 35,
+          "abstentions": 0
+        },
+        "journalIssue": "197",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/197jr_2024-05-02-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/638731/44-1"
+      },
+      {
+        "id": "638748",
+        "language": "en",
+        "date": "2024-05-02",
+        "tallies": {
+          "yeas": 8,
+          "nays": 26,
+          "abstentions": 1
+        },
+        "journalIssue": "197",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/197jr_2024-05-02-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/638748/44-1"
+      },
+      {
+        "id": "638760",
+        "language": "en",
+        "date": "2024-05-02",
+        "tallies": {
+          "yeas": 27,
+          "nays": 0,
+          "abstentions": 6
+        },
+        "journalIssue": "197",
+        "rollCallOrdinal": 4,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/197jr_2024-05-02-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/638760/44-1"
+      },
+      {
+        "id": "638775",
+        "language": "en",
+        "date": "2024-05-02",
+        "tallies": {
+          "yeas": 6,
+          "nays": 27,
+          "abstentions": 0
+        },
+        "journalIssue": "197",
+        "rollCallOrdinal": 5,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/197jr_2024-05-02-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/638775/44-1"
+      },
+      {
+        "id": "638788",
+        "language": "en",
+        "date": "2024-05-02",
+        "tallies": {
+          "yeas": 5,
+          "nays": 20,
+          "abstentions": 2
+        },
+        "journalIssue": "197",
+        "rollCallOrdinal": 6,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/197jr_2024-05-02-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/638788/44-1"
+      },
+      {
+        "id": "639759",
+        "language": "en",
+        "date": "2024-05-07",
+        "tallies": {
+          "yeas": 58,
+          "nays": 20,
+          "abstentions": 1
+        },
+        "journalIssue": "198",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/198jr_2024-05-07-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/639759/44-1"
+      },
+      {
+        "id": "639782",
+        "language": "en",
+        "date": "2024-05-07",
+        "tallies": {
+          "yeas": 28,
+          "nays": 48,
+          "abstentions": 1
+        },
+        "journalIssue": "198",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/198jr_2024-05-07-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/639782/44-1"
+      },
+      {
+        "id": "640033",
+        "language": "en",
+        "date": "2024-05-08",
+        "tallies": {
+          "yeas": 59,
+          "nays": 14,
+          "abstentions": 9
+        },
+        "journalIssue": "199",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/199jr_2024-05-08-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/640033/44-1"
+      },
+      {
+        "id": "640039",
+        "language": "en",
+        "date": "2024-05-08",
+        "tallies": {
+          "yeas": 67,
+          "nays": 13,
+          "abstentions": 2
+        },
+        "journalIssue": "199",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/199jr_2024-05-08-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/640039/44-1"
+      },
+      {
+        "id": "641595",
+        "language": "en",
+        "date": "2024-05-21",
+        "tallies": {
+          "yeas": 20,
+          "nays": 36,
+          "abstentions": 2
+        },
+        "journalIssue": "201",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/201jr_2024-05-21-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/641595/44-1"
+      },
+      {
+        "id": "641622",
+        "language": "en",
+        "date": "2024-05-21",
+        "tallies": {
+          "yeas": 16,
+          "nays": 38,
+          "abstentions": 4
+        },
+        "journalIssue": "201",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/201jr_2024-05-21-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/641622/44-1"
+      },
+      {
+        "id": "642502",
+        "language": "en",
+        "date": "2024-05-23",
+        "tallies": {
+          "yeas": 46,
+          "nays": 14,
+          "abstentions": 4
+        },
+        "journalIssue": "203",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/203jr_2024-05-23-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/642502/44-1"
+      },
+      {
+        "id": "644301",
+        "language": "en",
+        "date": "2024-06-04",
+        "tallies": {
+          "yeas": 59,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "207",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/207jr_2024-06-04-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/644301/44-1"
+      },
+      {
+        "id": "645494",
+        "language": "en",
+        "date": "2024-06-11",
+        "tallies": {
+          "yeas": 55,
+          "nays": 10,
+          "abstentions": 4
+        },
+        "journalIssue": "210",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/210jr_2024-06-11-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/645494/44-1"
+      },
+      {
+        "id": "646145",
+        "language": "en",
+        "date": "2024-06-13",
+        "tallies": {
+          "yeas": 51,
+          "nays": 11,
+          "abstentions": 4
+        },
+        "journalIssue": "212",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/212jr_2024-06-13-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/646145/44-1"
+      },
+      {
+        "id": "646647",
+        "language": "en",
+        "date": "2024-06-18",
+        "tallies": {
+          "yeas": 56,
+          "nays": 23,
+          "abstentions": 2
+        },
+        "journalIssue": "214",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/214jr_2024-06-18-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/646647/44-1"
+      },
+      {
+        "id": "646889",
+        "language": "en",
+        "date": "2024-06-19",
+        "tallies": {
+          "yeas": 60,
+          "nays": 20,
+          "abstentions": 2
+        },
+        "journalIssue": "215",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/215jr_2024-06-19-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/646889/44-1"
+      },
+      {
+        "id": "646905",
+        "language": "en",
+        "date": "2024-06-19",
+        "tallies": {
+          "yeas": 17,
+          "nays": 54,
+          "abstentions": 4
+        },
+        "journalIssue": "215",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/215jr_2024-06-19-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/646905/44-1"
+      },
+      {
+        "id": "647163",
+        "language": "en",
+        "date": "2024-06-20",
+        "tallies": {
+          "yeas": 60,
+          "nays": 18,
+          "abstentions": 4
+        },
+        "journalIssue": "216",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/216jr_2024-06-20-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/647163/44-1"
+      },
+      {
+        "id": "647164",
+        "language": "en",
+        "date": "2024-06-20",
+        "tallies": {
+          "yeas": 65,
+          "nays": 16,
+          "abstentions": 0
+        },
+        "journalIssue": "216",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/216jr_2024-06-20-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/647164/44-1"
+      },
+      {
+        "id": "647169",
+        "language": "en",
+        "date": "2024-06-20",
+        "tallies": {
+          "yeas": 65,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "216",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/216jr_2024-06-20-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/647169/44-1"
+      },
+      {
+        "id": "651709",
+        "language": "en",
+        "date": "2024-10-02",
+        "tallies": {
+          "yeas": 70,
+          "nays": 11,
+          "abstentions": 0
+        },
+        "journalIssue": "224",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/224jr_2024-10-02-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/651709/44-1"
+      },
+      {
+        "id": "655519",
+        "language": "en",
+        "date": "2024-10-29",
+        "tallies": {
+          "yeas": 41,
+          "nays": 36,
+          "abstentions": 3
+        },
+        "journalIssue": "232",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/232jr_2024-10-29-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/655519/44-1"
+      },
+      {
+        "id": "655541",
+        "language": "en",
+        "date": "2024-10-29",
+        "tallies": {
+          "yeas": 38,
+          "nays": 25,
+          "abstentions": 0
+        },
+        "journalIssue": "232",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/232jr_2024-10-29-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/655541/44-1"
+      },
+      {
+        "id": "656829",
+        "language": "en",
+        "date": "2024-11-05",
+        "tallies": {
+          "yeas": 42,
+          "nays": 25,
+          "abstentions": 0
+        },
+        "journalIssue": "235",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/235jr_2024-11-05-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/656829/44-1"
+      },
+      {
+        "id": "660465",
+        "language": "en",
+        "date": "2024-11-28",
+        "tallies": {
+          "yeas": 34,
+          "nays": 17,
+          "abstentions": 0
+        },
+        "journalIssue": "243",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/243jr_2024-11-28-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/660465/44-1"
+      },
+      {
+        "id": "660866",
+        "language": "en",
+        "date": "2024-12-03",
+        "tallies": {
+          "yeas": 42,
+          "nays": 35,
+          "abstentions": 0
+        },
+        "journalIssue": "244",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/244jr_2024-12-03-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/660866/44-1"
+      },
+      {
+        "id": "660906",
+        "language": "en",
+        "date": "2024-12-03",
+        "tallies": {
+          "yeas": 29,
+          "nays": 45,
+          "abstentions": 2
+        },
+        "journalIssue": "244",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/244jr_2024-12-03-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/660906/44-1"
+      },
+      {
+        "id": "660921",
+        "language": "en",
+        "date": "2024-12-03",
+        "tallies": {
+          "yeas": 16,
+          "nays": 43,
+          "abstentions": 0
+        },
+        "journalIssue": "244",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/244jr_2024-12-03-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/660921/44-1"
+      },
+      {
+        "id": "661437",
+        "language": "en",
+        "date": "2024-12-05",
+        "tallies": {
+          "yeas": 58,
+          "nays": 11,
+          "abstentions": 2
+        },
+        "journalIssue": "246",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/246jr_2024-12-05-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/661437/44-1"
+      },
+      {
+        "id": "661474",
+        "language": "en",
+        "date": "2024-12-05",
+        "tallies": {
+          "yeas": 51,
+          "nays": 10,
+          "abstentions": 1
+        },
+        "journalIssue": "246",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/246jr_2024-12-05-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/661474/44-1"
+      },
+      {
+        "id": "662070",
+        "language": "en",
+        "date": "2024-12-10",
+        "tallies": {
+          "yeas": 58,
+          "nays": 20,
+          "abstentions": 3
+        },
+        "journalIssue": "247",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/247jr_2024-12-10-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/662070/44-1"
+      },
+      {
+        "id": "662117",
+        "language": "en",
+        "date": "2024-12-10",
+        "tallies": {
+          "yeas": 54,
+          "nays": 21,
+          "abstentions": 2
+        },
+        "journalIssue": "247",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/247jr_2024-12-10-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/662117/44-1"
+      },
+      {
+        "id": "662631",
+        "language": "en",
+        "date": "2024-12-12",
+        "tallies": {
+          "yeas": 58,
+          "nays": 22,
+          "abstentions": 3
+        },
+        "journalIssue": "249",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/249jr_2024-12-12-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/662631/44-1"
+      },
+      {
+        "id": "662643",
+        "language": "en",
+        "date": "2024-12-12",
+        "tallies": {
+          "yeas": 64,
+          "nays": 10,
+          "abstentions": 1
+        },
+        "journalIssue": "249",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/249jr_2024-12-12-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/662643/44-1"
+      },
+      {
+        "id": "662680",
+        "language": "en",
+        "date": "2024-12-12",
+        "tallies": {
+          "yeas": 14,
+          "nays": 47,
+          "abstentions": 1
+        },
+        "journalIssue": "249",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/249jr_2024-12-12-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/662680/44-1"
+      },
+      {
+        "id": "662690",
+        "language": "en",
+        "date": "2024-12-12",
+        "tallies": {
+          "yeas": 44,
+          "nays": 11,
+          "abstentions": 0
+        },
+        "journalIssue": "249",
+        "rollCallOrdinal": 4,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/249jr_2024-12-12-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/662690/44-1"
+      },
+      {
+        "id": "662890",
+        "language": "en",
+        "date": "2024-12-17",
+        "tallies": {
+          "yeas": 68,
+          "nays": 12,
+          "abstentions": 3
+        },
+        "journalIssue": "250",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/250jr_2024-12-17-e",
+        "voteUrl": "https://sencanada.ca/en/in-the-chamber/votes/details/662890/44-1"
+      },
+      {
+        "id": "568136",
+        "language": "fr",
+        "date": "2021-12-14",
+        "tallies": {
+          "yeas": 44,
+          "nays": 23,
+          "abstentions": 9
+        },
+        "journalIssue": "11",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/011jr_2021-12-14-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/568136/44-1"
+      },
+      {
+        "id": "568609",
+        "language": "fr",
+        "date": "2021-12-16",
+        "tallies": {
+          "yeas": 57,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "13",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/013jr_2021-12-16-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/568609/44-1"
+      },
+      {
+        "id": "568710",
+        "language": "fr",
+        "date": "2021-12-17",
+        "tallies": {
+          "yeas": 24,
+          "nays": 47,
+          "abstentions": 0
+        },
+        "journalIssue": "14",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/014jr_2021-12-17-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/568710/44-1"
+      },
+      {
+        "id": "571870",
+        "language": "fr",
+        "date": "2022-03-01",
+        "tallies": {
+          "yeas": 13,
+          "nays": 62,
+          "abstentions": 0
+        },
+        "journalIssue": "22",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/022jr_2022-03-01-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/571870/44-1"
+      },
+      {
+        "id": "571889",
+        "language": "fr",
+        "date": "2022-03-01",
+        "tallies": {
+          "yeas": 50,
+          "nays": 18,
+          "abstentions": 2
+        },
+        "journalIssue": "22",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/022jr_2022-03-01-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/571889/44-1"
+      },
+      {
+        "id": "572409",
+        "language": "fr",
+        "date": "2022-03-04",
+        "tallies": {
+          "yeas": 12,
+          "nays": 52,
+          "abstentions": 0
+        },
+        "journalIssue": "25",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/025jr_2022-03-04-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/572409/44-1"
+      },
+      {
+        "id": "574155",
+        "language": "fr",
+        "date": "2022-03-31",
+        "tallies": {
+          "yeas": 61,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "31",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/031jr_2022-03-31-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/574155/44-1"
+      },
+      {
+        "id": "574167",
+        "language": "fr",
+        "date": "2022-03-31",
+        "tallies": {
+          "yeas": 65,
+          "nays": 14,
+          "abstentions": 0
+        },
+        "journalIssue": "31",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/031jr_2022-03-31-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/574167/44-1"
+      },
+      {
+        "id": "576952",
+        "language": "fr",
+        "date": "2022-05-03",
+        "tallies": {
+          "yeas": 14,
+          "nays": 48,
+          "abstentions": 5
+        },
+        "journalIssue": "38",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/038jr_2022-05-03-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/576952/44-1"
+      },
+      {
+        "id": "577160",
+        "language": "fr",
+        "date": "2022-05-04",
+        "tallies": {
+          "yeas": 14,
+          "nays": 56,
+          "abstentions": 0
+        },
+        "journalIssue": "39",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/039jr_2022-05-04-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/577160/44-1"
+      },
+      {
+        "id": "579696",
+        "language": "fr",
+        "date": "2022-05-31",
+        "tallies": {
+          "yeas": 42,
+          "nays": 26,
+          "abstentions": 2
+        },
+        "journalIssue": "47",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/047jr_2022-05-31-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/579696/44-1"
+      },
+      {
+        "id": "579724",
+        "language": "fr",
+        "date": "2022-05-31",
+        "tallies": {
+          "yeas": 36,
+          "nays": 31,
+          "abstentions": 0
+        },
+        "journalIssue": "47",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/047jr_2022-05-31-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/579724/44-1"
+      },
+      {
+        "id": "581237",
+        "language": "fr",
+        "date": "2022-06-09",
+        "tallies": {
+          "yeas": 51,
+          "nays": 13,
+          "abstentions": 0
+        },
+        "journalIssue": "52",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/052jr_2022-06-09-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/581237/44-1"
+      },
+      {
+        "id": "582608",
+        "language": "fr",
+        "date": "2022-06-21",
+        "tallies": {
+          "yeas": 27,
+          "nays": 43,
+          "abstentions": 2
+        },
+        "journalIssue": "57",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/057jr_2022-06-21-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/582608/44-1"
+      },
+      {
+        "id": "582836",
+        "language": "fr",
+        "date": "2022-06-22",
+        "tallies": {
+          "yeas": 19,
+          "nays": 50,
+          "abstentions": 4
+        },
+        "journalIssue": "58",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/058jr_2022-06-22-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/582836/44-1"
+      },
+      {
+        "id": "582852",
+        "language": "fr",
+        "date": "2022-06-22",
+        "tallies": {
+          "yeas": 34,
+          "nays": 39,
+          "abstentions": 2
+        },
+        "journalIssue": "58",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/058jr_2022-06-22-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/582852/44-1"
+      },
+      {
+        "id": "583006",
+        "language": "fr",
+        "date": "2022-06-23",
+        "tallies": {
+          "yeas": 67,
+          "nays": 8,
+          "abstentions": 0
+        },
+        "journalIssue": "59",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/059jr_2022-06-23-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/583006/44-1"
+      },
+      {
+        "id": "583013",
+        "language": "fr",
+        "date": "2022-06-23",
+        "tallies": {
+          "yeas": 56,
+          "nays": 16,
+          "abstentions": 1
+        },
+        "journalIssue": "59",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/059jr_2022-06-23-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/583013/44-1"
+      },
+      {
+        "id": "589266",
+        "language": "fr",
+        "date": "2022-10-18",
+        "tallies": {
+          "yeas": 34,
+          "nays": 17,
+          "abstentions": 0
+        },
+        "journalIssue": "70",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/070jr_2022-10-18-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/589266/44-1"
+      },
+      {
+        "id": "590158",
+        "language": "fr",
+        "date": "2022-10-25",
+        "tallies": {
+          "yeas": 49,
+          "nays": 19,
+          "abstentions": 0
+        },
+        "journalIssue": "73",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/073jr_2022-10-25-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/590158/44-1"
+      },
+      {
+        "id": "591378",
+        "language": "fr",
+        "date": "2022-11-02",
+        "tallies": {
+          "yeas": 14,
+          "nays": 45,
+          "abstentions": 3
+        },
+        "journalIssue": "77",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/077jr_2022-11-02-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/591378/44-1"
+      },
+      {
+        "id": "592937",
+        "language": "fr",
+        "date": "2022-11-15",
+        "tallies": {
+          "yeas": 21,
+          "nays": 44,
+          "abstentions": 0
+        },
+        "journalIssue": "79",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/079jr_2022-11-15-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/592937/44-1"
+      },
+      {
+        "id": "593556",
+        "language": "fr",
+        "date": "2022-11-17",
+        "tallies": {
+          "yeas": 14,
+          "nays": 41,
+          "abstentions": 0
+        },
+        "journalIssue": "81",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/081jr_2022-11-17-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/593556/44-1"
+      },
+      {
+        "id": "593558",
+        "language": "fr",
+        "date": "2022-11-17",
+        "tallies": {
+          "yeas": 46,
+          "nays": 11,
+          "abstentions": 0
+        },
+        "journalIssue": "81",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/081jr_2022-11-17-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/593558/44-1"
+      },
+      {
+        "id": "593579",
+        "language": "fr",
+        "date": "2022-11-17",
+        "tallies": {
+          "yeas": 13,
+          "nays": 37,
+          "abstentions": 0
+        },
+        "journalIssue": "81",
+        "rollCallOrdinal": 4,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/081jr_2022-11-17-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/593579/44-1"
+      },
+      {
+        "id": "593588",
+        "language": "fr",
+        "date": "2022-11-17",
+        "tallies": {
+          "yeas": 36,
+          "nays": 11,
+          "abstentions": 2
+        },
+        "journalIssue": "81",
+        "rollCallOrdinal": 5,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/081jr_2022-11-17-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/593588/44-1"
+      },
+      {
+        "id": "593605",
+        "language": "fr",
+        "date": "2022-11-17",
+        "tallies": {
+          "yeas": 14,
+          "nays": 37,
+          "abstentions": 1
+        },
+        "journalIssue": "81",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/081jr_2022-11-17-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/593605/44-1"
+      },
+      {
+        "id": "596797",
+        "language": "fr",
+        "date": "2022-12-13",
+        "tallies": {
+          "yeas": 37,
+          "nays": 13,
+          "abstentions": 1
+        },
+        "journalIssue": "91",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/091jr_2022-12-13-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/596797/44-1"
+      },
+      {
+        "id": "597012",
+        "language": "fr",
+        "date": "2022-12-14",
+        "tallies": {
+          "yeas": 51,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "92",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/092jr_2022-12-14-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/597012/44-1"
+      },
+      {
+        "id": "597169",
+        "language": "fr",
+        "date": "2022-12-15",
+        "tallies": {
+          "yeas": 47,
+          "nays": 9,
+          "abstentions": 2
+        },
+        "journalIssue": "93",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/093jr_2022-12-15-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/597169/44-1"
+      },
+      {
+        "id": "597204",
+        "language": "fr",
+        "date": "2022-12-15",
+        "tallies": {
+          "yeas": 3,
+          "nays": 39,
+          "abstentions": 10
+        },
+        "journalIssue": "93",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/093jr_2022-12-15-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/597204/44-1"
+      },
+      {
+        "id": "597218",
+        "language": "fr",
+        "date": "2022-12-15",
+        "tallies": {
+          "yeas": 31,
+          "nays": 12,
+          "abstentions": 9
+        },
+        "journalIssue": "93",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/093jr_2022-12-15-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/597218/44-1"
+      },
+      {
+        "id": "598337",
+        "language": "fr",
+        "date": "2023-01-31",
+        "tallies": {
+          "yeas": 16,
+          "nays": 52,
+          "abstentions": 1
+        },
+        "journalIssue": "94",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/094jr_2023-01-31-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/598337/44-1"
+      },
+      {
+        "id": "598556",
+        "language": "fr",
+        "date": "2023-02-01",
+        "tallies": {
+          "yeas": 20,
+          "nays": 46,
+          "abstentions": 2
+        },
+        "journalIssue": "95",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/095jr_2023-02-01-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/598556/44-1"
+      },
+      {
+        "id": "598845",
+        "language": "fr",
+        "date": "2023-02-02",
+        "tallies": {
+          "yeas": 16,
+          "nays": 44,
+          "abstentions": 1
+        },
+        "journalIssue": "96",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/096jr_2023-02-02-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/598845/44-1"
+      },
+      {
+        "id": "598860",
+        "language": "fr",
+        "date": "2023-02-02",
+        "tallies": {
+          "yeas": 13,
+          "nays": 42,
+          "abstentions": 3
+        },
+        "journalIssue": "96",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/096jr_2023-02-02-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/598860/44-1"
+      },
+      {
+        "id": "598861",
+        "language": "fr",
+        "date": "2023-02-02",
+        "tallies": {
+          "yeas": 43,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "96",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/096jr_2023-02-02-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/598861/44-1"
+      },
+      {
+        "id": "603139",
+        "language": "fr",
+        "date": "2023-03-28",
+        "tallies": {
+          "yeas": 66,
+          "nays": 14,
+          "abstentions": 0
+        },
+        "journalIssue": "109",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/109jr_2023-03-28-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/603139/44-1"
+      },
+      {
+        "id": "603149",
+        "language": "fr",
+        "date": "2023-03-28",
+        "tallies": {
+          "yeas": 67,
+          "nays": 14,
+          "abstentions": 0
+        },
+        "journalIssue": "109",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/109jr_2023-03-28-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/603149/44-1"
+      },
+      {
+        "id": "603429",
+        "language": "fr",
+        "date": "2023-03-29",
+        "tallies": {
+          "yeas": 62,
+          "nays": 16,
+          "abstentions": 0
+        },
+        "journalIssue": "110",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/110jr_2023-03-29-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/603429/44-1"
+      },
+      {
+        "id": "603445",
+        "language": "fr",
+        "date": "2023-03-29",
+        "tallies": {
+          "yeas": 59,
+          "nays": 14,
+          "abstentions": 1
+        },
+        "journalIssue": "110",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/110jr_2023-03-29-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/603445/44-1"
+      },
+      {
+        "id": "604372",
+        "language": "fr",
+        "date": "2023-04-18",
+        "tallies": {
+          "yeas": 61,
+          "nays": 14,
+          "abstentions": 1
+        },
+        "journalIssue": "112",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/112jr_2023-04-18-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/604372/44-1"
+      },
+      {
+        "id": "604953",
+        "language": "fr",
+        "date": "2023-04-20",
+        "tallies": {
+          "yeas": 16,
+          "nays": 46,
+          "abstentions": 0
+        },
+        "journalIssue": "114",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/114jr_2023-04-20-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/604953/44-1"
+      },
+      {
+        "id": "604976",
+        "language": "fr",
+        "date": "2023-04-20",
+        "tallies": {
+          "yeas": 10,
+          "nays": 38,
+          "abstentions": 1
+        },
+        "journalIssue": "114",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/114jr_2023-04-20-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/604976/44-1"
+      },
+      {
+        "id": "605360",
+        "language": "fr",
+        "date": "2023-04-25",
+        "tallies": {
+          "yeas": 52,
+          "nays": 12,
+          "abstentions": 4
+        },
+        "journalIssue": "115",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/115jr_2023-04-25-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/605360/44-1"
+      },
+      {
+        "id": "605386",
+        "language": "fr",
+        "date": "2023-04-25",
+        "tallies": {
+          "yeas": 52,
+          "nays": 12,
+          "abstentions": 0
+        },
+        "journalIssue": "115",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/115jr_2023-04-25-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/605386/44-1"
+      },
+      {
+        "id": "605567",
+        "language": "fr",
+        "date": "2023-04-26",
+        "tallies": {
+          "yeas": 15,
+          "nays": 53,
+          "abstentions": 2
+        },
+        "journalIssue": "116",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/116jr_2023-04-26-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/605567/44-1"
+      },
+      {
+        "id": "605586",
+        "language": "fr",
+        "date": "2023-04-26",
+        "tallies": {
+          "yeas": 17,
+          "nays": 47,
+          "abstentions": 0
+        },
+        "journalIssue": "116",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/116jr_2023-04-26-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/605586/44-1"
+      },
+      {
+        "id": "605960",
+        "language": "fr",
+        "date": "2023-04-27",
+        "tallies": {
+          "yeas": 52,
+          "nays": 16,
+          "abstentions": 1
+        },
+        "journalIssue": "117",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/117jr_2023-04-27-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/605960/44-1"
+      },
+      {
+        "id": "610837",
+        "language": "fr",
+        "date": "2023-06-01",
+        "tallies": {
+          "yeas": 25,
+          "nays": 37,
+          "abstentions": 2
+        },
+        "journalIssue": "129",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/129jr_2023-06-01-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/610837/44-1"
+      },
+      {
+        "id": "612320",
+        "language": "fr",
+        "date": "2023-06-13",
+        "tallies": {
+          "yeas": 59,
+          "nays": 19,
+          "abstentions": 0
+        },
+        "journalIssue": "133",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/133jr_2023-06-13-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/612320/44-1"
+      },
+      {
+        "id": "612329",
+        "language": "fr",
+        "date": "2023-06-13",
+        "tallies": {
+          "yeas": 59,
+          "nays": 15,
+          "abstentions": 1
+        },
+        "journalIssue": "133",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/133jr_2023-06-13-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/612329/44-1"
+      },
+      {
+        "id": "612906",
+        "language": "fr",
+        "date": "2023-06-15",
+        "tallies": {
+          "yeas": 51,
+          "nays": 23,
+          "abstentions": 0
+        },
+        "journalIssue": "135",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/135jr_2023-06-15-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/612906/44-1"
+      },
+      {
+        "id": "612946",
+        "language": "fr",
+        "date": "2023-06-15",
+        "tallies": {
+          "yeas": 60,
+          "nays": 5,
+          "abstentions": 5
+        },
+        "journalIssue": "135",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/135jr_2023-06-15-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/612946/44-1"
+      },
+      {
+        "id": "613415",
+        "language": "fr",
+        "date": "2023-06-21",
+        "tallies": {
+          "yeas": 23,
+          "nays": 50,
+          "abstentions": 6
+        },
+        "journalIssue": "137",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/137jr_2023-06-21-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/613415/44-1"
+      },
+      {
+        "id": "613464",
+        "language": "fr",
+        "date": "2023-06-21",
+        "tallies": {
+          "yeas": 52,
+          "nays": 18,
+          "abstentions": 0
+        },
+        "journalIssue": "137",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/137jr_2023-06-21-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/613464/44-1"
+      },
+      {
+        "id": "613491",
+        "language": "fr",
+        "date": "2023-06-21",
+        "tallies": {
+          "yeas": 19,
+          "nays": 45,
+          "abstentions": 3
+        },
+        "journalIssue": "137",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/137jr_2023-06-21-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/613491/44-1"
+      },
+      {
+        "id": "613657",
+        "language": "fr",
+        "date": "2023-06-22",
+        "tallies": {
+          "yeas": 56,
+          "nays": 22,
+          "abstentions": 1
+        },
+        "journalIssue": "138",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/138jr_2023-06-22-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/613657/44-1"
+      },
+      {
+        "id": "613699",
+        "language": "fr",
+        "date": "2023-06-22",
+        "tallies": {
+          "yeas": 58,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "138",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/138jr_2023-06-22-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/613699/44-1"
+      },
+      {
+        "id": "613711",
+        "language": "fr",
+        "date": "2023-06-22",
+        "tallies": {
+          "yeas": 50,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "138",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/138jr_2023-06-22-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/613711/44-1"
+      },
+      {
+        "id": "613734",
+        "language": "fr",
+        "date": "2023-06-22",
+        "tallies": {
+          "yeas": 50,
+          "nays": 16,
+          "abstentions": 1
+        },
+        "journalIssue": "138",
+        "rollCallOrdinal": 4,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/138jr_2023-06-22-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/613734/44-1"
+      },
+      {
+        "id": "615881",
+        "language": "fr",
+        "date": "2023-09-26",
+        "tallies": {
+          "yeas": 61,
+          "nays": 3,
+          "abstentions": 0
+        },
+        "journalIssue": "142",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/142jr_2023-09-26-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/615881/44-1"
+      },
+      {
+        "id": "617322",
+        "language": "fr",
+        "date": "2023-10-05",
+        "tallies": {
+          "yeas": 7,
+          "nays": 45,
+          "abstentions": 0
+        },
+        "journalIssue": "147",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/147jr_2023-10-05-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/617322/44-1"
+      },
+      {
+        "id": "618059",
+        "language": "fr",
+        "date": "2023-10-17",
+        "tallies": {
+          "yeas": 58,
+          "nays": 0,
+          "abstentions": 13
+        },
+        "journalIssue": "148",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/148jr_2023-10-17-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/618059/44-1"
+      },
+      {
+        "id": "621484",
+        "language": "fr",
+        "date": "2023-11-07",
+        "tallies": {
+          "yeas": 28,
+          "nays": 42,
+          "abstentions": 3
+        },
+        "journalIssue": "157",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/157jr_2023-11-07-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/621484/44-1"
+      },
+      {
+        "id": "621497",
+        "language": "fr",
+        "date": "2023-11-07",
+        "tallies": {
+          "yeas": 15,
+          "nays": 52,
+          "abstentions": 1
+        },
+        "journalIssue": "157",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/157jr_2023-11-07-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/621497/44-1"
+      },
+      {
+        "id": "621815",
+        "language": "fr",
+        "date": "2023-11-08",
+        "tallies": {
+          "yeas": 54,
+          "nays": 9,
+          "abstentions": 9
+        },
+        "journalIssue": "158",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/158jr_2023-11-08-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/621815/44-1"
+      },
+      {
+        "id": "622336",
+        "language": "fr",
+        "date": "2023-11-09",
+        "tallies": {
+          "yeas": 29,
+          "nays": 24,
+          "abstentions": 0
+        },
+        "journalIssue": "159",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/159jr_2023-11-09-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/622336/44-1"
+      },
+      {
+        "id": "622346",
+        "language": "fr",
+        "date": "2023-11-09",
+        "tallies": {
+          "yeas": 12,
+          "nays": 30,
+          "abstentions": 9
+        },
+        "journalIssue": "159",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/159jr_2023-11-09-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/622346/44-1"
+      },
+      {
+        "id": "624639",
+        "language": "fr",
+        "date": "2023-11-28",
+        "tallies": {
+          "yeas": 22,
+          "nays": 55,
+          "abstentions": 3
+        },
+        "journalIssue": "163",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/163jr_2023-11-28-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/624639/44-1"
+      },
+      {
+        "id": "624642",
+        "language": "fr",
+        "date": "2023-11-28",
+        "tallies": {
+          "yeas": 36,
+          "nays": 42,
+          "abstentions": 2
+        },
+        "journalIssue": "163",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/163jr_2023-11-28-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/624642/44-1"
+      },
+      {
+        "id": "624660",
+        "language": "fr",
+        "date": "2023-11-28",
+        "tallies": {
+          "yeas": 19,
+          "nays": 54,
+          "abstentions": 1
+        },
+        "journalIssue": "163",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/163jr_2023-11-28-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/624660/44-1"
+      },
+      {
+        "id": "624869",
+        "language": "fr",
+        "date": "2023-11-29",
+        "tallies": {
+          "yeas": 36,
+          "nays": 32,
+          "abstentions": 6
+        },
+        "journalIssue": "164",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/164jr_2023-11-29-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/624869/44-1"
+      },
+      {
+        "id": "624872",
+        "language": "fr",
+        "date": "2023-11-29",
+        "tallies": {
+          "yeas": 12,
+          "nays": 56,
+          "abstentions": 4
+        },
+        "journalIssue": "164",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/164jr_2023-11-29-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/624872/44-1"
+      },
+      {
+        "id": "625791",
+        "language": "fr",
+        "date": "2023-12-05",
+        "tallies": {
+          "yeas": 40,
+          "nays": 39,
+          "abstentions": 0
+        },
+        "journalIssue": "166",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/166jr_2023-12-05-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/625791/44-1"
+      },
+      {
+        "id": "626135",
+        "language": "fr",
+        "date": "2023-12-06",
+        "tallies": {
+          "yeas": 58,
+          "nays": 20,
+          "abstentions": 3
+        },
+        "journalIssue": "167",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/167jr_2023-12-06-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/626135/44-1"
+      },
+      {
+        "id": "626509",
+        "language": "fr",
+        "date": "2023-12-07",
+        "tallies": {
+          "yeas": 23,
+          "nays": 47,
+          "abstentions": 2
+        },
+        "journalIssue": "168",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/168jr_2023-12-07-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/626509/44-1"
+      },
+      {
+        "id": "626571",
+        "language": "fr",
+        "date": "2023-12-07",
+        "tallies": {
+          "yeas": 4,
+          "nays": 35,
+          "abstentions": 17
+        },
+        "journalIssue": "168",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/168jr_2023-12-07-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/626571/44-1"
+      },
+      {
+        "id": "626782",
+        "language": "fr",
+        "date": "2023-12-11",
+        "tallies": {
+          "yeas": 44,
+          "nays": 40,
+          "abstentions": 0
+        },
+        "journalIssue": "169",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/169jr_2023-12-11-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/626782/44-1"
+      },
+      {
+        "id": "627103",
+        "language": "fr",
+        "date": "2023-12-12",
+        "tallies": {
+          "yeas": 15,
+          "nays": 66,
+          "abstentions": 3
+        },
+        "journalIssue": "170",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/170jr_2023-12-12-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/627103/44-1"
+      },
+      {
+        "id": "627296",
+        "language": "fr",
+        "date": "2023-12-13",
+        "tallies": {
+          "yeas": 19,
+          "nays": 66,
+          "abstentions": 1
+        },
+        "journalIssue": "171",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/171jr_2023-12-13-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/627296/44-1"
+      },
+      {
+        "id": "627400",
+        "language": "fr",
+        "date": "2023-12-13",
+        "tallies": {
+          "yeas": 60,
+          "nays": 19,
+          "abstentions": 0
+        },
+        "journalIssue": "171",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/171jr_2023-12-13-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/627400/44-1"
+      },
+      {
+        "id": "627679",
+        "language": "fr",
+        "date": "2023-12-14",
+        "tallies": {
+          "yeas": 60,
+          "nays": 24,
+          "abstentions": 0
+        },
+        "journalIssue": "172",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/172jr_2023-12-14-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/627679/44-1"
+      },
+      {
+        "id": "627801",
+        "language": "fr",
+        "date": "2023-12-15",
+        "tallies": {
+          "yeas": 46,
+          "nays": 11,
+          "abstentions": 0
+        },
+        "journalIssue": "173",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/173jr_2023-12-15-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/627801/44-1"
+      },
+      {
+        "id": "630159",
+        "language": "fr",
+        "date": "2024-02-12",
+        "tallies": {
+          "yeas": 33,
+          "nays": 48,
+          "abstentions": 3
+        },
+        "journalIssue": "177",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/177jr_2024-02-12-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/630159/44-1"
+      },
+      {
+        "id": "634036",
+        "language": "fr",
+        "date": "2024-03-19",
+        "tallies": {
+          "yeas": 73,
+          "nays": 14,
+          "abstentions": 0
+        },
+        "journalIssue": "185",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/185jr_2024-03-19-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/634036/44-1"
+      },
+      {
+        "id": "635009",
+        "language": "fr",
+        "date": "2024-03-22",
+        "tallies": {
+          "yeas": 44,
+          "nays": 10,
+          "abstentions": 0
+        },
+        "journalIssue": "188",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/188jr_2024-03-22-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/635009/44-1"
+      },
+      {
+        "id": "635021",
+        "language": "fr",
+        "date": "2024-03-22",
+        "tallies": {
+          "yeas": 42,
+          "nays": 10,
+          "abstentions": 0
+        },
+        "journalIssue": "188",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/188jr_2024-03-22-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/635021/44-1"
+      },
+      {
+        "id": "635026",
+        "language": "fr",
+        "date": "2024-03-22",
+        "tallies": {
+          "yeas": 37,
+          "nays": 8,
+          "abstentions": 0
+        },
+        "journalIssue": "188",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/188jr_2024-03-22-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/635026/44-1"
+      },
+      {
+        "id": "635030",
+        "language": "fr",
+        "date": "2024-03-22",
+        "tallies": {
+          "yeas": 40,
+          "nays": 9,
+          "abstentions": 0
+        },
+        "journalIssue": "188",
+        "rollCallOrdinal": 4,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/188jr_2024-03-22-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/635030/44-1"
+      },
+      {
+        "id": "636829",
+        "language": "fr",
+        "date": "2024-04-16",
+        "tallies": {
+          "yeas": 58,
+          "nays": 12,
+          "abstentions": 2
+        },
+        "journalIssue": "192",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/192jr_2024-04-16-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/636829/44-1"
+      },
+      {
+        "id": "638719",
+        "language": "fr",
+        "date": "2024-05-02",
+        "tallies": {
+          "yeas": 13,
+          "nays": 40,
+          "abstentions": 0
+        },
+        "journalIssue": "197",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/197jr_2024-05-02-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/638719/44-1"
+      },
+      {
+        "id": "638731",
+        "language": "fr",
+        "date": "2024-05-02",
+        "tallies": {
+          "yeas": 13,
+          "nays": 35,
+          "abstentions": 0
+        },
+        "journalIssue": "197",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/197jr_2024-05-02-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/638731/44-1"
+      },
+      {
+        "id": "638748",
+        "language": "fr",
+        "date": "2024-05-02",
+        "tallies": {
+          "yeas": 8,
+          "nays": 26,
+          "abstentions": 1
+        },
+        "journalIssue": "197",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/197jr_2024-05-02-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/638748/44-1"
+      },
+      {
+        "id": "638760",
+        "language": "fr",
+        "date": "2024-05-02",
+        "tallies": {
+          "yeas": 27,
+          "nays": 0,
+          "abstentions": 6
+        },
+        "journalIssue": "197",
+        "rollCallOrdinal": 4,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/197jr_2024-05-02-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/638760/44-1"
+      },
+      {
+        "id": "638775",
+        "language": "fr",
+        "date": "2024-05-02",
+        "tallies": {
+          "yeas": 6,
+          "nays": 27,
+          "abstentions": 0
+        },
+        "journalIssue": "197",
+        "rollCallOrdinal": 5,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/197jr_2024-05-02-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/638775/44-1"
+      },
+      {
+        "id": "638788",
+        "language": "fr",
+        "date": "2024-05-02",
+        "tallies": {
+          "yeas": 5,
+          "nays": 20,
+          "abstentions": 2
+        },
+        "journalIssue": "197",
+        "rollCallOrdinal": 6,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/197jr_2024-05-02-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/638788/44-1"
+      },
+      {
+        "id": "639759",
+        "language": "fr",
+        "date": "2024-05-07",
+        "tallies": {
+          "yeas": 58,
+          "nays": 20,
+          "abstentions": 1
+        },
+        "journalIssue": "198",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/198jr_2024-05-07-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/639759/44-1"
+      },
+      {
+        "id": "639782",
+        "language": "fr",
+        "date": "2024-05-07",
+        "tallies": {
+          "yeas": 28,
+          "nays": 48,
+          "abstentions": 1
+        },
+        "journalIssue": "198",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/198jr_2024-05-07-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/639782/44-1"
+      },
+      {
+        "id": "640033",
+        "language": "fr",
+        "date": "2024-05-08",
+        "tallies": {
+          "yeas": 59,
+          "nays": 14,
+          "abstentions": 9
+        },
+        "journalIssue": "199",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/199jr_2024-05-08-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/640033/44-1"
+      },
+      {
+        "id": "640039",
+        "language": "fr",
+        "date": "2024-05-08",
+        "tallies": {
+          "yeas": 67,
+          "nays": 13,
+          "abstentions": 2
+        },
+        "journalIssue": "199",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/199jr_2024-05-08-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/640039/44-1"
+      },
+      {
+        "id": "641595",
+        "language": "fr",
+        "date": "2024-05-21",
+        "tallies": {
+          "yeas": 20,
+          "nays": 36,
+          "abstentions": 2
+        },
+        "journalIssue": "201",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/201jr_2024-05-21-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/641595/44-1"
+      },
+      {
+        "id": "641622",
+        "language": "fr",
+        "date": "2024-05-21",
+        "tallies": {
+          "yeas": 16,
+          "nays": 38,
+          "abstentions": 4
+        },
+        "journalIssue": "201",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/201jr_2024-05-21-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/641622/44-1"
+      },
+      {
+        "id": "642502",
+        "language": "fr",
+        "date": "2024-05-23",
+        "tallies": {
+          "yeas": 46,
+          "nays": 14,
+          "abstentions": 4
+        },
+        "journalIssue": "203",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/203jr_2024-05-23-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/642502/44-1"
+      },
+      {
+        "id": "644301",
+        "language": "fr",
+        "date": "2024-06-04",
+        "tallies": {
+          "yeas": 59,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "207",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/207jr_2024-06-04-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/644301/44-1"
+      },
+      {
+        "id": "645494",
+        "language": "fr",
+        "date": "2024-06-11",
+        "tallies": {
+          "yeas": 55,
+          "nays": 10,
+          "abstentions": 4
+        },
+        "journalIssue": "210",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/210jr_2024-06-11-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/645494/44-1"
+      },
+      {
+        "id": "646145",
+        "language": "fr",
+        "date": "2024-06-13",
+        "tallies": {
+          "yeas": 51,
+          "nays": 11,
+          "abstentions": 4
+        },
+        "journalIssue": "212",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/212jr_2024-06-13-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/646145/44-1"
+      },
+      {
+        "id": "646647",
+        "language": "fr",
+        "date": "2024-06-18",
+        "tallies": {
+          "yeas": 56,
+          "nays": 23,
+          "abstentions": 2
+        },
+        "journalIssue": "214",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/214jr_2024-06-18-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/646647/44-1"
+      },
+      {
+        "id": "646889",
+        "language": "fr",
+        "date": "2024-06-19",
+        "tallies": {
+          "yeas": 60,
+          "nays": 20,
+          "abstentions": 2
+        },
+        "journalIssue": "215",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/215jr_2024-06-19-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/646889/44-1"
+      },
+      {
+        "id": "646905",
+        "language": "fr",
+        "date": "2024-06-19",
+        "tallies": {
+          "yeas": 17,
+          "nays": 54,
+          "abstentions": 4
+        },
+        "journalIssue": "215",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/215jr_2024-06-19-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/646905/44-1"
+      },
+      {
+        "id": "647163",
+        "language": "fr",
+        "date": "2024-06-20",
+        "tallies": {
+          "yeas": 60,
+          "nays": 18,
+          "abstentions": 4
+        },
+        "journalIssue": "216",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/216jr_2024-06-20-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/647163/44-1"
+      },
+      {
+        "id": "647164",
+        "language": "fr",
+        "date": "2024-06-20",
+        "tallies": {
+          "yeas": 65,
+          "nays": 16,
+          "abstentions": 0
+        },
+        "journalIssue": "216",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/216jr_2024-06-20-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/647164/44-1"
+      },
+      {
+        "id": "647169",
+        "language": "fr",
+        "date": "2024-06-20",
+        "tallies": {
+          "yeas": 65,
+          "nays": 15,
+          "abstentions": 0
+        },
+        "journalIssue": "216",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/216jr_2024-06-20-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/647169/44-1"
+      },
+      {
+        "id": "651709",
+        "language": "fr",
+        "date": "2024-10-02",
+        "tallies": {
+          "yeas": 70,
+          "nays": 11,
+          "abstentions": 0
+        },
+        "journalIssue": "224",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/224jr_2024-10-02-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/651709/44-1"
+      },
+      {
+        "id": "655519",
+        "language": "fr",
+        "date": "2024-10-29",
+        "tallies": {
+          "yeas": 41,
+          "nays": 36,
+          "abstentions": 3
+        },
+        "journalIssue": "232",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/232jr_2024-10-29-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/655519/44-1"
+      },
+      {
+        "id": "655541",
+        "language": "fr",
+        "date": "2024-10-29",
+        "tallies": {
+          "yeas": 38,
+          "nays": 25,
+          "abstentions": 0
+        },
+        "journalIssue": "232",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/232jr_2024-10-29-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/655541/44-1"
+      },
+      {
+        "id": "656829",
+        "language": "fr",
+        "date": "2024-11-05",
+        "tallies": {
+          "yeas": 42,
+          "nays": 25,
+          "abstentions": 0
+        },
+        "journalIssue": "235",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/235jr_2024-11-05-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/656829/44-1"
+      },
+      {
+        "id": "660465",
+        "language": "fr",
+        "date": "2024-11-28",
+        "tallies": {
+          "yeas": 34,
+          "nays": 17,
+          "abstentions": 0
+        },
+        "journalIssue": "243",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/243jr_2024-11-28-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/660465/44-1"
+      },
+      {
+        "id": "660866",
+        "language": "fr",
+        "date": "2024-12-03",
+        "tallies": {
+          "yeas": 42,
+          "nays": 35,
+          "abstentions": 0
+        },
+        "journalIssue": "244",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/244jr_2024-12-03-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/660866/44-1"
+      },
+      {
+        "id": "660906",
+        "language": "fr",
+        "date": "2024-12-03",
+        "tallies": {
+          "yeas": 29,
+          "nays": 45,
+          "abstentions": 2
+        },
+        "journalIssue": "244",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/244jr_2024-12-03-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/660906/44-1"
+      },
+      {
+        "id": "660921",
+        "language": "fr",
+        "date": "2024-12-03",
+        "tallies": {
+          "yeas": 16,
+          "nays": 43,
+          "abstentions": 0
+        },
+        "journalIssue": "244",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/244jr_2024-12-03-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/660921/44-1"
+      },
+      {
+        "id": "661437",
+        "language": "fr",
+        "date": "2024-12-05",
+        "tallies": {
+          "yeas": 58,
+          "nays": 11,
+          "abstentions": 2
+        },
+        "journalIssue": "246",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/246jr_2024-12-05-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/661437/44-1"
+      },
+      {
+        "id": "661474",
+        "language": "fr",
+        "date": "2024-12-05",
+        "tallies": {
+          "yeas": 51,
+          "nays": 10,
+          "abstentions": 1
+        },
+        "journalIssue": "246",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/246jr_2024-12-05-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/661474/44-1"
+      },
+      {
+        "id": "662070",
+        "language": "fr",
+        "date": "2024-12-10",
+        "tallies": {
+          "yeas": 58,
+          "nays": 20,
+          "abstentions": 3
+        },
+        "journalIssue": "247",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/247jr_2024-12-10-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/662070/44-1"
+      },
+      {
+        "id": "662117",
+        "language": "fr",
+        "date": "2024-12-10",
+        "tallies": {
+          "yeas": 54,
+          "nays": 21,
+          "abstentions": 2
+        },
+        "journalIssue": "247",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/247jr_2024-12-10-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/662117/44-1"
+      },
+      {
+        "id": "662631",
+        "language": "fr",
+        "date": "2024-12-12",
+        "tallies": {
+          "yeas": 58,
+          "nays": 22,
+          "abstentions": 3
+        },
+        "journalIssue": "249",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/249jr_2024-12-12-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/662631/44-1"
+      },
+      {
+        "id": "662643",
+        "language": "fr",
+        "date": "2024-12-12",
+        "tallies": {
+          "yeas": 64,
+          "nays": 10,
+          "abstentions": 1
+        },
+        "journalIssue": "249",
+        "rollCallOrdinal": 2,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/249jr_2024-12-12-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/662643/44-1"
+      },
+      {
+        "id": "662680",
+        "language": "fr",
+        "date": "2024-12-12",
+        "tallies": {
+          "yeas": 14,
+          "nays": 47,
+          "abstentions": 1
+        },
+        "journalIssue": "249",
+        "rollCallOrdinal": 3,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/249jr_2024-12-12-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/662680/44-1"
+      },
+      {
+        "id": "662690",
+        "language": "fr",
+        "date": "2024-12-12",
+        "tallies": {
+          "yeas": 44,
+          "nays": 11,
+          "abstentions": 0
+        },
+        "journalIssue": "249",
+        "rollCallOrdinal": 4,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/249jr_2024-12-12-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/662690/44-1"
+      },
+      {
+        "id": "662890",
+        "language": "fr",
+        "date": "2024-12-17",
+        "tallies": {
+          "yeas": 68,
+          "nays": 12,
+          "abstentions": 3
+        },
+        "journalIssue": "250",
+        "rollCallOrdinal": 1,
+        "journalUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/250jr_2024-12-17-f",
+        "voteUrl": "https://sencanada.ca/fr/dans-la-chambre/votes/details/662890/44-1"
+      }
+    ],
+    "coverage": {
+      "cutoff": "2024-12-17",
+      "positiveControlDate": "2024-12-17",
+      "totals": {
+        "en": {
+          "journalRollcallEvents": 131,
+          "voteIndexRecords": 130,
+          "matchedTallyPairs": 130
+        },
+        "fr": {
+          "journalRollcallEvents": 131,
+          "voteIndexRecords": 130,
+          "matchedTallyPairs": 130
+        }
+      },
+      "matchedTallyPairs": {
+        "en": 130,
+        "fr": 130
+      },
+      "positiveControl": {
+        "en": {
+          "journalRollcallEvents": 1,
+          "voteIndexRecords": 1,
+          "matchedTallyPairs": 1
+        },
+        "fr": {
+          "journalRollcallEvents": 1,
+          "voteIndexRecords": 1,
+          "matchedTallyPairs": 1
+        }
+      },
+      "postCutoff": {
+        "en": {
+          "journalRollcallEvents": 0,
+          "journalDates": [],
+          "voteIndexRecords": 0,
+          "voteIndexDates": []
+        },
+        "fr": {
+          "journalRollcallEvents": 0,
+          "journalDates": [],
+          "voteIndexRecords": 0,
+          "voteIndexDates": []
+        }
+      },
+      "unresolvedDifferences": [
+        {
+          "language": "en",
+          "date": "2024-11-06",
+          "journalRollcalls": 1,
+          "voteIndexRecords": 0,
+          "reason": "unmatched roll-call/index tally blocks",
+          "journalUnmatched": [
+            {
+              "issue": "236",
+              "sourceVoteBlockOrdinal": 1,
+              "citation": "https://sencanada.ca/en/content/sen/chamber/441/journals/236jr_2024-11-06-e",
+              "context": "The Honourable Senator Plett moved, seconded by the Honourable Senator Martin:",
+              "explicitZeroEvidence": {
+                "yeas": null,
+                "nays": null,
+                "abstentions": null
+              },
+              "yeas": 22,
+              "nays": 37,
+              "abstentions": 4
+            }
+          ],
+          "voteIndexUnmatched": []
+        },
+        {
+          "language": "fr",
+          "date": "2024-11-06",
+          "journalRollcalls": 1,
+          "voteIndexRecords": 0,
+          "reason": "unmatched roll-call/index tally blocks",
+          "journalUnmatched": [
+            {
+              "issue": "236",
+              "sourceVoteBlockOrdinal": 1,
+              "citation": "https://sencanada.ca/fr/content/sen/chamber/441/journals/236jr_2024-11-06-f",
+              "context": "L’honorable sénateur Plett propose, appuyé par l’honorable sénatrice Martin,",
+              "explicitZeroEvidence": {
+                "yeas": null,
+                "nays": null,
+                "abstentions": null
+              },
+              "yeas": 22,
+              "nays": 37,
+              "abstentions": 4
+            }
+          ],
+          "voteIndexUnmatched": []
+        }
+      ]
+    }
+  },
+  "journalOnlyRollCall": {
+    "id": "j236-1",
+    "session": "44-1",
+    "date": "2024-11-06",
+    "journalIssue": "236",
+    "rollCallOrdinal": 1,
+    "memberCount": 63,
+    "editions": {
+      "en": {
+        "citationUrl": "https://sencanada.ca/en/content/sen/chamber/441/journals/236jr_2024-11-06-e",
+        "tally": {
+          "yeas": 22,
+          "nays": 37,
+          "abstentions": 4
+        },
+        "motionContext": "The Honourable Senator Plett moved, seconded by the Honourable Senator Martin:",
+        "verifiedMemberPositions": 63
+      },
+      "fr": {
+        "citationUrl": "https://sencanada.ca/fr/content/sen/chamber/441/journals/236jr_2024-11-06-f",
+        "tally": {
+          "yeas": 22,
+          "nays": 37,
+          "abstentions": 4
+        },
+        "motionContext": "L’honorable sénateur Plett propose, appuyé par l’honorable sénatrice Martin,",
+        "verifiedMemberPositions": 63
+      }
+    },
+    "indexedVoteId": null
+  },
+  "collectorRepair": "Ignore the publisher’s Latest Journal navigation region. A wrong-session link in the historical calendar still fails validation.",
+  "verification": {
+    "publisherRequestsDuringRestore": 0,
+    "replayCommands": [
+      "python3 -B scripts/parliament-senate-journals.py --verify-archive <restored-journals>/latest.json",
+      "python3 -B scripts/reconcile-parliament-senate-journals.py --journals <restored-journals>/latest.json --votes <restored-votes>/latest.json --cutoff 2024-12-17 --positive-control 2024-12-17",
+      "python3 -B scripts/parliament-journal-roll-calls.py --journals <restored-journals>/latest.json --votes <restored-votes>/latest.json --roll-calls <restored-indexed-rollcalls>/latest.json --control-date 2024-12-17 --output <restored-supplement>.json"
+    ],
+    "failedRefresh": {
+      "control": "Replace the English index’s issue 250 link with a wrong-session path",
+      "lastVerifiedUnchanged": true,
+      "manifestSha256": "e3f5f872796da949caea3a755ad828630b4e768a8885a18a89d50bb658d63dfb",
+      "retainedIssue": 250
+    }
+  },
+  "lastVerifiedHostedReceipt": "weekly/parliament/runs/parliament-1795881020966.json"
+}

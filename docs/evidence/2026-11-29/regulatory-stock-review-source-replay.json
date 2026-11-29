@@ -1,0 +1,2046 @@
+{
+  "archiveRoot": "data/corpus/federal-regulatory-plans-transport/2026-11-29/stock-reviews",
+  "attempts": [
+    {
+      "archive": {
+        "archivePath": "sources/objects/6b/6bcb0a3d619c78b9636b25ca05ed9c499da7cb884463b7f09e00916a134373d1.source.gz",
+        "bytes": 39191,
+        "sha256": "6bcb0a3d619c78b9636b25ca05ed9c499da7cb884463b7f09e00916a134373d1"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2031"
+      ],
+      "finalUrl": "https://agriculture.canada.ca/en/department/partners-agencies/canadian-pari-mutuel/acts-1",
+      "identity": "Canadian Pari-Mutuel Agency Regulatory Stock Review Plan: 2026 to 2031",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Canadian Pari-Mutuel Agency",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "2d2dc9c0c28b62e9aec241ecb74d422c5557ed43044666bc6ad5b8fedd22c407",
+          "sourceUrl": "https://agriculture.canada.ca/en/department/partners-agencies/canadian-pari-mutuel/acts-regulations/forward-regulatory-plan"
+        }
+      ],
+      "section": "Regulatory Stock Review Plan: 2026 to 2031",
+      "status": "fetched",
+      "title": "Canadian Pari-Mutuel Agency Regulatory Stock Review Plan: 2026 to 2031 - agriculture.canada.ca",
+      "url": "https://agriculture.canada.ca/en/department/partners-agencies/canadian-pari-mutuel/acts-1"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/fb/fb45892d802a520c44b625a9a1a415362dacdee4c7a411ebcbfb1a346123231c.source.gz",
+        "bytes": 51212,
+        "sha256": "fb45892d802a520c44b625a9a1a415362dacdee4c7a411ebcbfb1a346123231c"
+      },
+      "classification": "stock-review-page",
+      "cycles": [],
+      "finalUrl": "https://agriculture.canada.ca/en/department/transparency/acts-regulations/forward-regulatory",
+      "identity": "Regulatory Stock Review Plan for Agriculture And Agri-Food Canada",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Agriculture and Agri-Food Canada",
+          "kind": "issuer-landing-link",
+          "label": "Regulatory stock review plan",
+          "language": "en",
+          "parentSha256": "353766e834374c41b2c9bc8c3cf0c80f6d2212a26e928e87e512bf44e6261d08",
+          "sourceUrl": "https://agriculture.canada.ca/en/department/transparency/acts-regulations"
+        },
+        {
+          "issuer": "Agriculture and Agri-Food Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "8c655418c3234249e9f89832fe42d272d0e4006e0a1ed0b990a8eb711ada2171",
+          "sourceUrl": "https://agriculture.canada.ca/en/department/transparency/acts-regulations/forward-regulatory-plan"
+        }
+      ],
+      "section": "Regulatory Stock Review Plan",
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan for Agriculture And Agri-Food Canada - agriculture.canada.ca",
+      "url": "https://agriculture.canada.ca/en/department/transparency/acts-regulations/forward-regulatory"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/65/65eaea442145b529a96d41cf22d5f72d0aea11461877ba2a39e0265d23115379.source.gz",
+        "bytes": 41856,
+        "sha256": "65eaea442145b529a96d41cf22d5f72d0aea11461877ba2a39e0265d23115379"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2031"
+      ],
+      "finalUrl": "https://agriculture.canada.ca/fr/ministere/partenaires-agences/canadienne-pari-mutuel/lois-reglements/plan-prospectif-reglementation/examen-linventaire-reglements",
+      "identity": "Plan d’examen de l’inventaire des règlements de l’ACPM : 2026 à 2031",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Agence canadienne du pari mutuel",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d'examen de l'inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "eab1a8de9e0c94bc7623133a31e986b964f9ac7dc5a1b6eb969b2f245911ffd9",
+          "sourceUrl": "https://agriculture.canada.ca/fr/ministere/partenaires-agences/canadienne-pari-mutuel/lois-reglements/plan-prospectif-reglementation"
+        }
+      ],
+      "section": "Plan d’examen de l’inventaire des règlements : 2026 à 2031",
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements de l’ACPM : 2026 à 2031 - agriculture.canada.ca",
+      "url": "https://agriculture.canada.ca/fr/ministere/partenaires-agences/canadienne-pari-mutuel/lois-reglements/plan-prospectif-reglementation/examen-linventaire-reglements"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/dc/dcdc4641120226877f3e3c88db6c19d7a4992aab421900ee163fe7dbd40a4719.source.gz",
+        "bytes": 56523,
+        "sha256": "dcdc4641120226877f3e3c88db6c19d7a4992aab421900ee163fe7dbd40a4719"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2031"
+      ],
+      "finalUrl": "https://agriculture.canada.ca/fr/ministere/transparence/lois-reglements/plan-prospectif-reglementation/examen-reglements",
+      "identity": "Plan d’examen des règlements d’Agriculture et Agroalimentaire Canada",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Agriculture et Agroalimentaire Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "plan d'examen de l'inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "ea2b628d7e76bdee9cf07730b53dfca36cd821253e2578e7ceb4a91901ebb8c4",
+          "sourceUrl": "https://agriculture.canada.ca/fr/ministere/transparence/lois-reglements/plan-prospectif-reglementation"
+        }
+      ],
+      "section": "Plan d’examen de l’inventaire des règlements 2026 à 2031",
+      "status": "fetched",
+      "title": "Plan d’examen des règlements d’Agriculture et Agroalimentaire Canada - agriculture.canada.ca",
+      "url": "https://agriculture.canada.ca/fr/ministere/transparence/lois-reglements/plan-prospectif-reglementation/examen-reglements"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/3e/3e0121e7e33039f227c949c9e372d1606f8112022c4fe6976cf899700f80570b.source.gz",
+        "bytes": 47414,
+        "sha256": "3e0121e7e33039f227c949c9e372d1606f8112022c4fe6976cf899700f80570b"
+      },
+      "classification": "stock-review-page",
+      "cycles": [],
+      "finalUrl": "https://cdc-ccl.ca/en/node/705",
+      "identity": "Regulatory Stock Review Plan",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Canadian Dairy Commission",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "1224433562085e27dfcb2817468b578d23f3fd0f467c54f92fb42a8c50f8b7cb",
+          "sourceUrl": "https://cdc-ccl.ca/en/node/701"
+        }
+      ],
+      "section": "Regulatory Stock Review Plan of the Canadian Dairy Commission",
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan | Canadian Dairy Commission",
+      "url": "https://cdc-ccl.ca/en/node/705"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/bf/bfc61d5d4b0c7720ad90ec4517368b0eaf534fa55ac1cb466eb50052433a7684.source.gz",
+        "bytes": 49709,
+        "sha256": "bfc61d5d4b0c7720ad90ec4517368b0eaf534fa55ac1cb466eb50052433a7684"
+      },
+      "classification": "stock-review-page",
+      "cycles": [],
+      "finalUrl": "https://cdc-ccl.ca/fr/node/705",
+      "identity": "Plan d'examen des règlements",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Commission canadienne du lait",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d’examen de l’inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "56e359b14580d8d8d057987818452b2a39597a4e09bb878fe83278d5c48f90e0",
+          "sourceUrl": "https://cdc-ccl.ca/fr/node/701"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d'examen des règlements | Canadian Dairy Commission",
+      "url": "https://cdc-ccl.ca/fr/node/705"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/66/6674fc0df847d94df8fa468bdc73cd7e084eb9f8d1b52d3acf2d5f1b796e6091.source.gz",
+        "bytes": 13098,
+        "sha256": "6674fc0df847d94df8fa468bdc73cd7e084eb9f8d1b52d3acf2d5f1b796e6091"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2031"
+      ],
+      "finalUrl": "https://grainscanada.gc.ca/en/industry/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2026-2031.html",
+      "identity": "2026-2031 Regulatory Stock Review Plan",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Canadian Grain Commission",
+          "kind": "issuer-landing-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "4157ddd771b5575af1b1cdc7654e63cdc25765a8320683d72d3468de60adab36",
+          "sourceUrl": "https://grainscanada.gc.ca/en/industry/acts-regulations/"
+        },
+        {
+          "issuer": "Canadian Grain Commission",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "bd9eb3a2177beef78a0fd78489dbfcc436a548fe9ebca68d24480fbe706fa764",
+          "sourceUrl": "https://grainscanada.gc.ca/en/industry/acts-regulations/forward-regulatory-plan.html"
+        }
+      ],
+      "section": "2026–2031 Stock Review Plan",
+      "status": "fetched",
+      "title": "2026-2031 Regulatory Stock Review Plan",
+      "url": "https://grainscanada.gc.ca/en/industry/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2026-2031.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/6f/6f31e1e6e5e13b5423bc2eab961df8f9cd4148593f2700048829178d4f706322.source.gz",
+        "bytes": 13802,
+        "sha256": "6f31e1e6e5e13b5423bc2eab961df8f9cd4148593f2700048829178d4f706322"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2031"
+      ],
+      "finalUrl": "https://grainscanada.gc.ca/fr/industrie/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2026-2031.html",
+      "identity": "Plan d’examen de l’inventaire des règlements 2026-2031",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Commission canadienne des grains",
+          "kind": "issuer-landing-link",
+          "label": "plan d’examen de l’inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "6717e5c56f900fd3a58f963fbbee6e28502d8f165323827a828cefc671a2dfa3",
+          "sourceUrl": "https://grainscanada.gc.ca/fr/industrie/lois-reglements/"
+        },
+        {
+          "issuer": "Commission canadienne des grains",
+          "kind": "verified-forward-plan-link",
+          "label": "plan d’examen de l’inventaire des règlements.",
+          "language": "fr",
+          "parentSha256": "6c7559b374f0aa4994147ee7d863d37e0c2fd4476d33452c603281995944d219",
+          "sourceUrl": "https://grainscanada.gc.ca/fr/industrie/lois-reglements/plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": "Plan d’examen de l’inventaire des règlements 2026-2031",
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements 2026-2031",
+      "url": "https://grainscanada.gc.ca/fr/industrie/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2026-2031.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/c7/c7581c5ee2de6389fb61ccbc3c2c70bea196e044521ba0e8e91b13f2575e6055.source.gz",
+        "bytes": 72790,
+        "sha256": "c7581c5ee2de6389fb61ccbc3c2c70bea196e044521ba0e8e91b13f2575e6055"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2024-2026"
+      ],
+      "finalUrl": "https://inspection.canada.ca/en/about-cfia/acts-and-regulations/forward-regulatory-plan/regulatory-stock-review-plan",
+      "identity": "Regulatory Stock Review Plan",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Canadian Food Inspection Agency",
+          "kind": "issuer-landing-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "98ef18c463123961ac36a3f39432d0637bc080a00b4255b9bd3da8a9c12abc64",
+          "sourceUrl": "https://inspection.canada.ca/en/about-cfia/acts-and-regulations"
+        },
+        {
+          "issuer": "Canadian Food Inspection Agency",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "57612d7c35f6ed1f13af8ecf7c09c75e7e9e8940ad4356941e3c7d8e2ceeacc6",
+          "sourceUrl": "https://inspection.canada.ca/en/about-cfia/acts-and-regulations/forward-regulatory-plan"
+        }
+      ],
+      "section": "Stock Review Plan (2024 to 2026)",
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan - inspection.canada.ca",
+      "url": "https://inspection.canada.ca/en/about-cfia/acts-and-regulations/forward-regulatory-plan/regulatory-stock-review-plan"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/27/27c2c1584652a68181203a1a6ae650c283e92112b1878d8255c816b778db9097.source.gz",
+        "bytes": 79804,
+        "sha256": "27c2c1584652a68181203a1a6ae650c283e92112b1878d8255c816b778db9097"
+      },
+      "classification": "stock-review-page",
+      "cycles": [],
+      "finalUrl": "https://inspection.canada.ca/fr/propos-lacia/lois-reglements/plan-prospectif-reglementation/plan-dexamen-linventaire-reglements",
+      "identity": "Plan d'examen de l'inventaire des règlements",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Agence canadienne d’inspection des aliments",
+          "kind": "issuer-landing-link",
+          "label": "plan d'examen de l'inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "59fa0a4406e15411bb352fcc1865a656ddce0ec3f7f2b54dd94aba9477c8bfe4",
+          "sourceUrl": "https://inspection.canada.ca/fr/propos-lacia/lois-reglements"
+        },
+        {
+          "issuer": "Agence canadienne d’inspection des aliments",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d'examen de l'inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "0eed4ead68d6f239553c1c7320392adbb8a46e883ff8167800793f6012e556b8",
+          "sourceUrl": "https://inspection.canada.ca/fr/propos-lacia/lois-reglements/plan-prospectif-reglementation"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d'examen de l'inventaire des règlements - inspection.canada.ca",
+      "url": "https://inspection.canada.ca/fr/propos-lacia/lois-reglements/plan-prospectif-reglementation/plan-dexamen-linventaire-reglements"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/ba/ba6a06da3ec633f405a6c05b1f979d8ff1d3b726924432f8e5e037a10a4d547e.source.gz",
+        "bytes": 183129,
+        "sha256": "ba6a06da3ec633f405a6c05b1f979d8ff1d3b726924432f8e5e037a10a4d547e"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2024-2034"
+      ],
+      "finalUrl": "https://international.canada.ca/en/global-affairs/corporate/transparency/acts-regulations/regulatory-reviews",
+      "identity": "Regulatory stock review plan 2024 to 2034 and beyond",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Global Affairs Canada",
+          "kind": "issuer-landing-link",
+          "label": "Regulatory stock review plan 2024 to 2034 and beyond",
+          "language": "en",
+          "parentSha256": "47dec42f5026146ad860c2220da5b87374f09cb147f06b10837dc0770a9408c2",
+          "sourceUrl": "https://international.canada.ca/en/global-affairs/corporate/transparency/acts-regulations"
+        }
+      ],
+      "section": "Regulatory stock review plan from 2024 to 2034",
+      "status": "fetched",
+      "title": "Regulatory stock review plan 2024 to 2034 and beyond",
+      "url": "https://international.canada.ca/en/global-affairs/corporate/transparency/acts-regulations/regulatory-reviews"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/2a/2a767c9ca49fa8ba3c4e38dbe5cba97887b2676296c7b3698598d2a1c14b2f3d.source.gz",
+        "bytes": 80482,
+        "sha256": "2a767c9ca49fa8ba3c4e38dbe5cba97887b2676296c7b3698598d2a1c14b2f3d"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2027-2036"
+      ],
+      "finalUrl": "https://parcs.canada.ca/agence-agency/lr-ar/eir-rsr",
+      "identity": "Plan d’examen de l’inventaire des règlements de Parcs Canada",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Parcs Canada",
+          "kind": "issuer-landing-link",
+          "label": "Plan d’examen de l’inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "520de5fbe9fc2e93e27f9ce15c5d66848fe15eced92fa013b44d18daa1be1f3a",
+          "sourceUrl": "https://parcs.canada.ca/agence-agency/lr-ar"
+        },
+        {
+          "kind": "publisher-language-switch",
+          "label": "Français",
+          "language": "fr",
+          "parentSha256": "5751a243451bf7b961db393f02429a1fae90f441c3e700b4e46f8436896f331d",
+          "sourceUrl": "https://parks.canada.ca/agence-agency/lr-ar/eir-rsr"
+        }
+      ],
+      "section": "Plan d’examen de l’inventaire des règlements de 2027 à 2036",
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements de Parcs Canada",
+      "url": "https://parcs.canada.ca/agence-agency/lr-ar/eir-rsr"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/57/5751a243451bf7b961db393f02429a1fae90f441c3e700b4e46f8436896f331d.source.gz",
+        "bytes": 67637,
+        "sha256": "5751a243451bf7b961db393f02429a1fae90f441c3e700b4e46f8436896f331d"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2027-2036"
+      ],
+      "finalUrl": "https://parks.canada.ca/agence-agency/lr-ar/eir-rsr",
+      "identity": "Regulatory Stock Review Plan: Parks Canada",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Parks Canada Agency",
+          "kind": "issuer-landing-link",
+          "label": "Regulatory stock review plan",
+          "language": "en",
+          "parentSha256": "d85749efc5f3a751c3d76ac7c1a99552948863748ef9f57485eb737887a71006",
+          "sourceUrl": "https://parks.canada.ca/agence-agency/lr-ar"
+        },
+        {
+          "kind": "publisher-language-switch",
+          "label": "English",
+          "language": "en",
+          "parentSha256": "2a767c9ca49fa8ba3c4e38dbe5cba97887b2676296c7b3698598d2a1c14b2f3d",
+          "sourceUrl": "https://parcs.canada.ca/agence-agency/lr-ar/eir-rsr"
+        }
+      ],
+      "section": "Regulatory stock review plan from 2027 to 2036",
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan: Parks Canada",
+      "url": "https://parks.canada.ca/agence-agency/lr-ar/eir-rsr"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/96/966f79983e3a9bb2c8ddea7ba97698a7ac56d43faf33bbb1e534c13ef8a50410.source.gz",
+        "bytes": 124059,
+        "sha256": "966f79983e3a9bb2c8ddea7ba97698a7ac56d43faf33bbb1e534c13ef8a50410"
+      },
+      "classification": "stock-review-page",
+      "cycles": [],
+      "finalUrl": "https://tc.canada.ca/en/corporate-services/acts-regulations/regulatory-stock-review-plan",
+      "identity": "Regulatory Stock Review Plan",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Transport Canada",
+          "kind": "issuer-landing-link",
+          "label": "Stock Review Plan",
+          "language": "en",
+          "parentSha256": "a9ace4827cc4a8da61ad2bce0cb727bd647c222cee36c731b6f61d9b678cb72d",
+          "sourceUrl": "https://tc.canada.ca/en/corporate-services/acts-regulations"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan",
+      "url": "https://tc.canada.ca/en/corporate-services/acts-regulations/regulatory-stock-review-plan"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/60/6038bcfe96c29a7d777fd1a43ca0cbeba3f9b1716c947bb7769644845678a1f7.source.gz",
+        "bytes": 37031,
+        "sha256": "6038bcfe96c29a7d777fd1a43ca0cbeba3f9b1716c947bb7769644845678a1f7"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2036"
+      ],
+      "finalUrl": "https://www.canada.ca/en/canadian-heritage/corporate/transparency/laws-regulations/stock-review-plan-2021-2031.html",
+      "identity": "Stock Review Plan: 2026–2036 — Canadian Heritage",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Canadian Heritage",
+          "kind": "issuer-landing-link",
+          "label": "Stock Review Plan 2026-2036",
+          "language": "en",
+          "parentSha256": "e3bc774b6623edef8cb66853b4be18b9d407ff5e58fe49825038b7818c3bdecb",
+          "sourceUrl": "https://www.canada.ca/en/canadian-heritage/corporate/transparency/laws-regulations.html"
+        }
+      ],
+      "section": "Stock Review Plan 2026-2036",
+      "status": "fetched",
+      "title": "Stock Review Plan: 2026-2036 - Canadian Heritage - Canada.ca",
+      "url": "https://www.canada.ca/en/canadian-heritage/corporate/transparency/laws-regulations/stock-review-plan-2021-2031.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/3c/3c1a19df73c3e75cd99dfb1ff4d7850d346bbf646b00da6b35eec6cb1fa736fc.source.gz",
+        "bytes": 26137,
+        "sha256": "3c1a19df73c3e75cd99dfb1ff4d7850d346bbf646b00da6b35eec6cb1fa736fc"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2024-2025"
+      ],
+      "finalUrl": "https://www.canada.ca/en/employment-social-development/programs/laws-regulations/labour/forward-regulatory-plan/stock-review.html",
+      "identity": "The Labour Program 2024-2025 Regulatory Stock Review Plan",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Labour Program",
+          "kind": "verified-forward-plan-link",
+          "label": "stock review plan",
+          "language": "en",
+          "parentSha256": "9cc265f7f53b29e48d0e8f61f742fa39d4c30e1bfad9e46a72de1d325dc09c0f",
+          "sourceUrl": "https://www.canada.ca/en/employment-social-development/programs/laws-regulations/labour/forward-regulatory.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "The Labour Program 2024-2025 Regulatory Stock Review Plan - Canada.ca",
+      "url": "https://www.canada.ca/en/employment-social-development/programs/laws-regulations/labour/forward-regulatory-plan/stock-review.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/8f/8f77e2769f74775f7c205d4d69a9cbb99cf9295fe3b4b3b59e9ca69b4b0b5fe6.source.gz",
+        "bytes": 22612,
+        "sha256": "8f77e2769f74775f7c205d4d69a9cbb99cf9295fe3b4b3b59e9ca69b4b0b5fe6"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2031"
+      ],
+      "finalUrl": "https://www.canada.ca/en/farm-products-council/services/acts-and-regulations/regulatory-stock-review-plan-2025-2030.html",
+      "identity": "Regulatory Stock Review Plan 2026-2031",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Farm Products Council of Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "cc5e749dbf78e8e665746bd6bf52416f5f8c0e4d98ab9e9213a7f7f91b56106c",
+          "sourceUrl": "https://www.canada.ca/en/farm-products-council/services/acts-and-regulations/forward-regulatory-plan-farm-products-council-of-canada.html"
+        }
+      ],
+      "section": "Stock Review for the Farm Products Council of Canada",
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan 2025-2030 - Canada.ca",
+      "url": "https://www.canada.ca/en/farm-products-council/services/acts-and-regulations/regulatory-stock-review-plan-2025-2030.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/a6/a6e88da533619de597bf71e7a62dc4871f58c03b9b2ccaab2d61fdb7c8947734.source.gz",
+        "bytes": 53771,
+        "sha256": "a6e88da533619de597bf71e7a62dc4871f58c03b9b2ccaab2d61fdb7c8947734"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2025-2028"
+      ],
+      "finalUrl": "https://www.canada.ca/en/health-canada/corporate/about-health-canada/legislation-guidelines/acts-regulations/stock-review-plan.html",
+      "identity": "Health Canada's Regulatory Stock Review Plan, 2025 to 2028",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Health Canada",
+          "kind": "issuer-landing-link",
+          "label": "Stock Review Plan",
+          "language": "en",
+          "parentSha256": "55b8fbe3f1d13d4c1f042755f2c71add9001727475a01b270a850bdbef9d2b1e",
+          "sourceUrl": "https://www.canada.ca/en/health-canada/corporate/about-health-canada/legislation-guidelines/acts-regulations.html"
+        },
+        {
+          "issuer": "Health Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "stock review plan",
+          "language": "en",
+          "parentSha256": "964d9ef0edd7c0d9b034c24a39f99b33b9c2a32e11605575a2c47a989e33cf98",
+          "sourceUrl": "https://www.canada.ca/en/health-canada/corporate/about-health-canada/legislation-guidelines/acts-regulations/forward-regulatory-plan.html"
+        }
+      ],
+      "section": "About the Regulatory Stock Review Plan",
+      "status": "fetched",
+      "title": "Health Canada's Regulatory Stock Review Plan, 2025 to 2028 - Canada.ca",
+      "url": "https://www.canada.ca/en/health-canada/corporate/about-health-canada/legislation-guidelines/acts-regulations/stock-review-plan.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/5e/5e831e65fd3d9903863340f2259f374f483e5706e7bc49ba40570205af5f098e.source.gz",
+        "bytes": 27962,
+        "sha256": "5e831e65fd3d9903863340f2259f374f483e5706e7bc49ba40570205af5f098e"
+      },
+      "classification": "stock-review-page",
+      "cycles": [],
+      "finalUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan.html",
+      "identity": "Regulatory stock review plan",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Immigration, Refugees and Citizenship Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "stock review plan",
+          "language": "en",
+          "parentSha256": "19ca9dd569998ecc0a82a8386b8395cb76ee83e161025b8e7c59861e8e884146",
+          "sourceUrl": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/acts-regulations/forward-regulatory-plan.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Immigration, Refugees and Citizenship Canada’s Regulatory stock review plan - Canada.ca",
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/a2/a2417fb498d8306492bad7bdd132a8572c793797cb6f7c025597d3b6fbd831ec.source.gz",
+        "bytes": 21507,
+        "sha256": "a2417fb498d8306492bad7bdd132a8572c793797cb6f7c025597d3b6fbd831ec"
+      },
+      "classification": "stock-review-page",
+      "cycles": [],
+      "finalUrl": "https://www.canada.ca/en/impact-assessment-agency/corporate/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan.html",
+      "identity": "Regulatory Stock Review Plan: Impact Assessment Agency of Canada",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Impact Assessment Agency of Canada",
+          "kind": "issuer-landing-link",
+          "label": "IAAC’s Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "a9368513d2f431f2acc59d9be2b07114844e16cd0a18b8cef7b954f3fd528a9f",
+          "sourceUrl": "https://www.canada.ca/en/impact-assessment-agency/corporate/acts-regulations.html"
+        },
+        {
+          "issuer": "Impact Assessment Agency of Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "IAAC’s Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "290b287adc08c203e0cc50312ae4908dded15178cb36b12a33ad90ab5499982f",
+          "sourceUrl": "https://www.canada.ca/en/impact-assessment-agency/corporate/acts-regulations.html"
+        },
+        {
+          "issuer": "Impact Assessment Agency of Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "05bf74bbb355d9f0f40f64d53fc8e027780ea9847fece6961dade5463b9bd234",
+          "sourceUrl": "https://www.canada.ca/en/impact-assessment-agency/corporate/acts-regulations/forward-regulatory-plan.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan: Impact Assessment Agency of Canada - Canada.ca",
+      "url": "https://www.canada.ca/en/impact-assessment-agency/corporate/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/16/164bbcc2afbf5f98146e16fb572359ec200c3365d5c25bff1f105348dd8290cb.source.gz",
+        "bytes": 31257,
+        "sha256": "164bbcc2afbf5f98146e16fb572359ec200c3365d5c25bff1f105348dd8290cb"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2029"
+      ],
+      "finalUrl": "https://www.canada.ca/en/public-health/corporate/mandate/about-agency/acts-regulations/forward-regulatory-plan/stock-review.html",
+      "identity": "Public Health Agency of Canada's Regulatory Stock Review Plan: 2026 to 2029",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Public Health Agency of Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "stock review plan",
+          "language": "en",
+          "parentSha256": "f712e0bcbed1f58d2f69bb68eb419f60b15887f2b8f0587e252f2964acee99b3",
+          "sourceUrl": "https://www.canada.ca/en/public-health/corporate/mandate/about-agency/acts-regulations/forward-regulatory-plan.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Public Health Agency of Canada's Regulatory Stock Review Plan: 2026 to 2029 - Canada.ca",
+      "url": "https://www.canada.ca/en/public-health/corporate/mandate/about-agency/acts-regulations/forward-regulatory-plan/stock-review.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/e0/e06e74e61d75a9d72a4c317d1a5724889ab10d67f3bc827e53a8499cd92cdaf8.source.gz",
+        "bytes": 56623,
+        "sha256": "e06e74e61d75a9d72a4c317d1a5724889ab10d67f3bc827e53a8499cd92cdaf8"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2036"
+      ],
+      "finalUrl": "https://www.canada.ca/en/public-service-commission/services/acts-regulations/regulatory-stock-review-plan.html",
+      "identity": "Regulatory Stock Review Plan",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Public Service Commission of Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "stock review plan",
+          "language": "en",
+          "parentSha256": "9d9022a6e367502bedab83f2622f97c932739cddca491e9415d177ebdae438ab",
+          "sourceUrl": "https://www.canada.ca/en/public-service-commission/services/acts-regulations/forward-regulatory-plan.html"
+        }
+      ],
+      "section": "Stock Review Plan: 2026 to 2036",
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan - Canada.ca",
+      "url": "https://www.canada.ca/en/public-service-commission/services/acts-regulations/regulatory-stock-review-plan.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/3a/3abd0fd4a77dc15c4754e23accbdbaa5ee1a39ca0d8fdeffd9654fe9b2ae449e.source.gz",
+        "bytes": 39097,
+        "sha256": "3abd0fd4a77dc15c4754e23accbdbaa5ee1a39ca0d8fdeffd9654fe9b2ae449e"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2028"
+      ],
+      "finalUrl": "https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/acts-regulations/regulatory-stock-review-plan.html",
+      "identity": "Regulatory Stock Review Plan: 2026-2028",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Canada Revenue Agency",
+          "kind": "issuer-landing-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "7562b13f67af74f54a05409198a5914313d866d2f8df1abb846ac277d2f0b9b0",
+          "sourceUrl": "https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/acts-regulations.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan: 2025-2027 - Canada.ca",
+      "url": "https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/acts-regulations/regulatory-stock-review-plan.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/0c/0cb05772babd917a413726d6b0770e3b23626356a577fdd3001ec86123a2df76.source.gz",
+        "bytes": 35643,
+        "sha256": "0cb05772babd917a413726d6b0770e3b23626356a577fdd3001ec86123a2df76"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2019-2029"
+      ],
+      "finalUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2019-2029.html",
+      "identity": "Regulatory Stock Review Plan: 2019 to 2029, Treasury Board of Canada Secretariat",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Treasury Board of Canada Secretariat",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan: 2019 to 2029",
+          "language": "en",
+          "parentSha256": "ff5c99b9c679b9de04c246f1d4d397c07360a93fcef2d7f09c62aef125124d3b",
+          "sourceUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan: 2019 to 2029, Treasury Board of Canada Secretariat - Canada.ca",
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2019-2029.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/85/8526274961ce09d1b8cd9304137bdff78feb4cad6926010bbd529905727859f1.source.gz",
+        "bytes": 36899,
+        "sha256": "8526274961ce09d1b8cd9304137bdff78feb4cad6926010bbd529905727859f1"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2020-2030"
+      ],
+      "finalUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2020-2030.html",
+      "identity": "Regulatory Stock Review Plan: 2020 to 2030, Treasury Board of Canada Secretariat",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Treasury Board of Canada Secretariat",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan: 2020 to 2030",
+          "language": "en",
+          "parentSha256": "ff5c99b9c679b9de04c246f1d4d397c07360a93fcef2d7f09c62aef125124d3b",
+          "sourceUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan: 2020 to 2030, Treasury Board of Canada Secretariat - Canada.ca",
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2020-2030.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/96/96fddaf8c76bd1ac6f720d894350301bf76d936d6f394b2911e099004edafa54.source.gz",
+        "bytes": 37346,
+        "sha256": "96fddaf8c76bd1ac6f720d894350301bf76d936d6f394b2911e099004edafa54"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2021-2031"
+      ],
+      "finalUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2021-2031.html",
+      "identity": "Regulatory Stock Review Plan: 2021 to 2031, Treasury Board of Canada Secretariat",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Treasury Board of Canada Secretariat",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan: 2021 to 2031",
+          "language": "en",
+          "parentSha256": "ff5c99b9c679b9de04c246f1d4d397c07360a93fcef2d7f09c62aef125124d3b",
+          "sourceUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan: 2021 to 2031, Treasury Board of Canada Secretariat - Canada.ca",
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2021-2031.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/9a/9a4ac97135a36df4e2f49b6733ee235295a58f663bd154d4195d0ec99be78b88.source.gz",
+        "bytes": 35689,
+        "sha256": "9a4ac97135a36df4e2f49b6733ee235295a58f663bd154d4195d0ec99be78b88"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2022-2032"
+      ],
+      "finalUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2022-2032.html",
+      "identity": "Regulatory Stock Review Plan: 2022 to 2032, Treasury Board of Canada Secretariat",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Treasury Board of Canada Secretariat",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan: 2022 to 2032",
+          "language": "en",
+          "parentSha256": "ff5c99b9c679b9de04c246f1d4d397c07360a93fcef2d7f09c62aef125124d3b",
+          "sourceUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan: 2022 to 2032, Treasury Board of Canada Secretariat - Canada.ca",
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2022-2032.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/39/39791e7eedc0b9a18fcdd4c8459459fc49977b02810de6860c8b9c302f3161cc.source.gz",
+        "bytes": 154056,
+        "sha256": "39791e7eedc0b9a18fcdd4c8459459fc49977b02810de6860c8b9c302f3161cc"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2023-2033"
+      ],
+      "finalUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2023-2033.html",
+      "identity": "Regulatory Stock Review Plan: 2023 to 2033, Treasury Board of Canada Secretariat",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Treasury Board of Canada Secretariat",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan: 2023 to 2033",
+          "language": "en",
+          "parentSha256": "ff5c99b9c679b9de04c246f1d4d397c07360a93fcef2d7f09c62aef125124d3b",
+          "sourceUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan: 2023 to 2033, Treasury Board of Canada Secretariat - Canada.ca",
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2023-2033.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/8e/8e00bfaa9d7f4fce5ec3e242991b446b71398c05221a23566633670ab9383e0c.source.gz",
+        "bytes": 146900,
+        "sha256": "8e00bfaa9d7f4fce5ec3e242991b446b71398c05221a23566633670ab9383e0c"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2024-2034"
+      ],
+      "finalUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2024-2034.html",
+      "identity": "Treasury Board of Canada Secretariat Regulatory Stock Review Plan 2024 to 2034",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Treasury Board of Canada Secretariat",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan: 2024 to 2034",
+          "language": "en",
+          "parentSha256": "ff5c99b9c679b9de04c246f1d4d397c07360a93fcef2d7f09c62aef125124d3b",
+          "sourceUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Treasury Board of Canada Secretariat Regulatory Stock Review Plan 2024 to 2034 - Canada.ca",
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2024-2034.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/a0/a04305750d7ac9b05bf405c2f193abf849a6063624517f2339e3dafa1f43f11d.source.gz",
+        "bytes": 151597,
+        "sha256": "a04305750d7ac9b05bf405c2f193abf849a6063624517f2339e3dafa1f43f11d"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2025-2035"
+      ],
+      "finalUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2025-2035.html",
+      "identity": "Regulatory Stock Review Plan: 2025 to 2035, Treasury Board of Canada Secretariat",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Treasury Board of Canada Secretariat",
+          "kind": "issuer-landing-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "560cbbd9a9a21298b629346e66c623d722cf8b6fc33a5c6c652e550fec418633",
+          "sourceUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations.html"
+        },
+        {
+          "issuer": "Treasury Board of Canada Secretariat",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan: 2025 to 2035",
+          "language": "en",
+          "parentSha256": "ff5c99b9c679b9de04c246f1d4d397c07360a93fcef2d7f09c62aef125124d3b",
+          "sourceUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan: 2025 to 2035, Treasury Board of Canada Secretariat - Canada.ca",
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2025-2035.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/49/49f47917f9e0c3d96fa3247fb71eb6368784cd558096fb22713c24507aef9025.source.gz",
+        "bytes": 180810,
+        "sha256": "49f47917f9e0c3d96fa3247fb71eb6368784cd558096fb22713c24507aef9025"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2036"
+      ],
+      "finalUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2026-2036.html",
+      "identity": "Regulatory Stock Review Plan: 2026 to 2036, Treasury Board of Canada Secretariat",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Treasury Board of Canada Secretariat",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan, 2026 to 2036",
+          "language": "en",
+          "parentSha256": "ff5c99b9c679b9de04c246f1d4d397c07360a93fcef2d7f09c62aef125124d3b",
+          "sourceUrl": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan: 2026 to 2036, Treasury Board of Canada Secretariat - Canada.ca",
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/corporate/transparency/acts-regulations/forward-regulatory-plan/regulatory-stock-review-plan-2026-2036.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/ec/ec72ca00eebf02f98b51fdcd7828b1cc066ba33b7a4acd63ea7ad2250b2f3f5b.source.gz",
+        "bytes": 22359,
+        "sha256": "ec72ca00eebf02f98b51fdcd7828b1cc066ba33b7a4acd63ea7ad2250b2f3f5b"
+      },
+      "classification": "stock-review-page",
+      "cycles": [],
+      "finalUrl": "https://www.canada.ca/fr/agence-evaluation-impact/organisation/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements.html",
+      "identity": "Plan d’examen de l’inventaire des règlements : Agence d’évaluation d’impact du Canada",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Agence d’évaluation d’impact du Canada",
+          "kind": "issuer-landing-link",
+          "label": "Le plan d'examen de l'inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "c5916dc20132cc7d7417d18a4d5ee0d8e08c8ae179068ca9f7efac128992cf18",
+          "sourceUrl": "https://www.canada.ca/fr/agence-evaluation-impact/organisation/lois-reglements.html"
+        },
+        {
+          "issuer": "Agence d’évaluation d’impact du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Le plan d'examen de l'inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "921bc93356ea634a068579d6a6f6d96b1940f712ef05326390710acc8c78a599",
+          "sourceUrl": "https://www.canada.ca/fr/agence-evaluation-impact/organisation/lois-reglements.html"
+        },
+        {
+          "issuer": "Agence d’évaluation d’impact du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d’examen de l’inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "36903a64b3b164c18173268d748d2ea25b3647c59d5f0ca4b23f21def9eec534",
+          "sourceUrl": "https://www.canada.ca/fr/agence-evaluation-impact/organisation/lois-reglements/plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements : Agence d’évaluation d’impact du Canada - Canada.ca",
+      "url": "https://www.canada.ca/fr/agence-evaluation-impact/organisation/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/36/3688726077be9f19ed735b943c0def5292859222410cdeced13bfb47f570e11a.source.gz",
+        "bytes": 60237,
+        "sha256": "3688726077be9f19ed735b943c0def5292859222410cdeced13bfb47f570e11a"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2036"
+      ],
+      "finalUrl": "https://www.canada.ca/fr/commission-fonction-publique/services/loi-reglements/plan-dexamen-de-linventaire.html",
+      "identity": "Plan d’examen de l’inventaire des règlements",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Commission de la fonction publique du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "plan d’examen de l’inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "e1811151d1a8234aad8583133ce75e26a080050866f076896ac5be252f52491f",
+          "sourceUrl": "https://www.canada.ca/fr/commission-fonction-publique/services/loi-reglements/initiatives-reglementaires-plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": "Plan d’examen de l’inventaire : 2026 à 2036",
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements - Canada.ca",
+      "url": "https://www.canada.ca/fr/commission-fonction-publique/services/loi-reglements/plan-dexamen-de-linventaire.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/ea/eaf413e3fc6730b4043ba585d113f07d79d9b090a4fbd232d1a4300b866def28.source.gz",
+        "bytes": 23786,
+        "sha256": "eaf413e3fc6730b4043ba585d113f07d79d9b090a4fbd232d1a4300b866def28"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2031"
+      ],
+      "finalUrl": "https://www.canada.ca/fr/conseil-produits-agricoles/services/lois-et-reglements/examen-des-reglements-existants-2025-2030.html",
+      "identity": "Examen des règlements existants 2026-2031",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Conseil des produits agricoles du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "plan d’examen de l’inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "c1745e357a58e5a0828d5afe1be4a3ece25b777e5d50c3f2b63009b8565309b1",
+          "sourceUrl": "https://www.canada.ca/fr/conseil-produits-agricoles/services/lois-et-reglements/plan-prospectif-de-la-reglementation-conseil-des-produits-agricoles-du-canada.html"
+        }
+      ],
+      "section": "Plan d’examen de l’inventaire des règlements du Conseil des produits agricoles du Canada",
+      "status": "fetched",
+      "title": "Examen des règlements existants 2025-2030 - Canada.ca",
+      "url": "https://www.canada.ca/fr/conseil-produits-agricoles/services/lois-et-reglements/examen-des-reglements-existants-2025-2030.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/06/060209f124621ca430a8adf5028bd2787be42a6ccac47c0c6deaf795f7b49f60.source.gz",
+        "bytes": 22347,
+        "sha256": "060209f124621ca430a8adf5028bd2787be42a6ccac47c0c6deaf795f7b49f60"
+      },
+      "classification": "stock-review-page",
+      "cycles": [],
+      "finalUrl": "https://www.canada.ca/fr/environnement-changement-climatique/organisation/transparence/lois-reglements/examens-inventaire-reglements.html",
+      "identity": "Plan d’examen de l’inventaire des règlements : Environnement et Changement climatique Canada",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Environnement et Changement climatique Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "plan d’examen de l’inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "7a7e7913bda10a4a066f652e09697ed9ba8528794011b240d913581b722af53b",
+          "sourceUrl": "https://www.canada.ca/fr/environnement-changement-climatique/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements : Environnement et Changement climatique Canada - Canada.ca",
+      "url": "https://www.canada.ca/fr/environnement-changement-climatique/organisation/transparence/lois-reglements/examens-inventaire-reglements.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/fc/fcec05bcc352ea34fa6a506ba9c796e1743ac7ba4d81e383d251379de579eec1.source.gz",
+        "bytes": 30492,
+        "sha256": "fcec05bcc352ea34fa6a506ba9c796e1743ac7ba4d81e383d251379de579eec1"
+      },
+      "classification": "stock-review-page",
+      "cycles": [],
+      "finalUrl": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/mandat/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements.html",
+      "identity": "Plan d’examen de l’inventaire des règlements",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Immigration, Réfugiés et Citoyenneté Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "plan d’examen de l’inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "b57002c10f447fea37b6de582069f0197bdfae3ff54bba52e6b6443da584f6d2",
+          "sourceUrl": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/mandat/lois-reglements/plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements d'Immigration, Réfugiés et Citoyenneté Canada - Canada.ca",
+      "url": "https://www.canada.ca/fr/immigration-refugies-citoyennete/organisation/mandat/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/a7/a7fd235cbb2adbdd05de53b03459420fcce60bf321d81d7ea3eb10e7c39d13fe.source.gz",
+        "bytes": 60696,
+        "sha256": "a7fd235cbb2adbdd05de53b03459420fcce60bf321d81d7ea3eb10e7c39d13fe"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2025-2028"
+      ],
+      "finalUrl": "https://www.canada.ca/fr/sante-canada/organisation/a-propos-sante-canada/legislation-lignes-directrices/lois-reglements/plan-examen-inventaire-reglements.html",
+      "identity": "Plan d'examen de l'inventaire des règlements de Santé Canada : 2025 à 2028",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Santé Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "plan d'examen de l'inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "6496b6f9de7db48dc1fb1d5909ee281947a9913d66339ca1cf4ff3d03f00f3a1",
+          "sourceUrl": "https://www.canada.ca/fr/sante-canada/organisation/a-propos-sante-canada/legislation-lignes-directrices/lois-reglements/plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": "À propos du Plan d'examen de l'inventaire des règlements",
+      "status": "fetched",
+      "title": "Plan d'examen de l'inventaire des règlements de Santé Canada : 2025 à 2028 - Canada.ca",
+      "url": "https://www.canada.ca/fr/sante-canada/organisation/a-propos-sante-canada/legislation-lignes-directrices/lois-reglements/plan-examen-inventaire-reglements.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/f7/f7a773b16395b994f5a07c11f87e487c25b0275df215154f2a756b0bf3b66e9b.source.gz",
+        "bytes": 34341,
+        "sha256": "f7a773b16395b994f5a07c11f87e487c25b0275df215154f2a756b0bf3b66e9b"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2029"
+      ],
+      "finalUrl": "https://www.canada.ca/fr/sante-publique/organisation/mandat/a-propos-agence/lois-reglements/plan-prospectif-reglementation/examen-inventaire.html",
+      "identity": "Plan d'examen de l'inventaire des règlements de l'Agence de la santé publique du Canada : 2026 à 2029",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Agence de la santé publique du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "plan d'examen de l'inventaire",
+          "language": "fr",
+          "parentSha256": "64bbcd4e6e53fb22ee56f4d8d78d56004176704ba52f7acd17140087f2025d9b",
+          "sourceUrl": "https://www.canada.ca/fr/sante-publique/organisation/mandat/a-propos-agence/lois-reglements/plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d'examen de l'inventaire des règlements de l'Agence de la santé publique du Canada : 2026 à 2029 - Canada.ca",
+      "url": "https://www.canada.ca/fr/sante-publique/organisation/mandat/a-propos-agence/lois-reglements/plan-prospectif-reglementation/examen-inventaire.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/17/175420b8541a54ca90ab44dc6643051d8842c12ecf15feaea0635d158ce7fe7d.source.gz",
+        "bytes": 38067,
+        "sha256": "175420b8541a54ca90ab44dc6643051d8842c12ecf15feaea0635d158ce7fe7d"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2019-2029"
+      ],
+      "finalUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2019-2029.html",
+      "identity": "Plan d’examen de l’inventaire des règlements de 2019 à 2029, Secrétariat du Conseil du Trésor",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Secrétariat du Conseil du Trésor du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d’examen de l’inventaire des règlements : 2019 à 2029",
+          "language": "fr",
+          "parentSha256": "0809237f20de7b23424e48971fce9769a90dac44dab391374465ac7f47400f8d",
+          "sourceUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements de 2019 à 2029, Secrétariat du Conseil du Trésor - Canada.ca",
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2019-2029.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/da/dab203ef770c58a608cac4340a05057595590b8c3b1253fd7e5902e963d8f536.source.gz",
+        "bytes": 39683,
+        "sha256": "dab203ef770c58a608cac4340a05057595590b8c3b1253fd7e5902e963d8f536"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2020-2030"
+      ],
+      "finalUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2020-2030.html",
+      "identity": "Plan d’examen de l’inventaire des règlements de 2020 à 2030, Secrétariat du Conseil du Trésor",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Secrétariat du Conseil du Trésor du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d’examen de l’inventaire des règlements : 2020 à 2030",
+          "language": "fr",
+          "parentSha256": "0809237f20de7b23424e48971fce9769a90dac44dab391374465ac7f47400f8d",
+          "sourceUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements de 2020 à 2030, Secrétariat du Conseil du Trésor - Canada.ca",
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2020-2030.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/20/204f5c7711340a194d90ad1f91f84faa976e0c1c75d92a2dd7a598c033a4b334.source.gz",
+        "bytes": 40599,
+        "sha256": "204f5c7711340a194d90ad1f91f84faa976e0c1c75d92a2dd7a598c033a4b334"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2021-2031"
+      ],
+      "finalUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2021-2031.html",
+      "identity": "Plan d’examen de l’inventaire des règlements de 2021 à 2031, Secrétariat du Conseil du Trésor du Canada",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Secrétariat du Conseil du Trésor du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d’examen de l’inventaire des règlements : 2021 à 2031",
+          "language": "fr",
+          "parentSha256": "0809237f20de7b23424e48971fce9769a90dac44dab391374465ac7f47400f8d",
+          "sourceUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements de 2021 à 2031, Secrétariat du Conseil du Trésor du Canada - Canada.ca",
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2021-2031.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/54/548e77d106d8004b35ee39810c6be546793ca6924ff05e304acc4102df814b4a.source.gz",
+        "bytes": 38262,
+        "sha256": "548e77d106d8004b35ee39810c6be546793ca6924ff05e304acc4102df814b4a"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2022-2032"
+      ],
+      "finalUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2022-2032.html",
+      "identity": "Plan d’examen de l’inventaire des règlements de 2022 à 2032, Secrétariat du Conseil du Trésor du Canada",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Secrétariat du Conseil du Trésor du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d’examen de l’inventaire des règlements : 2022 à 2032",
+          "language": "fr",
+          "parentSha256": "0809237f20de7b23424e48971fce9769a90dac44dab391374465ac7f47400f8d",
+          "sourceUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements de 2022 à 2032, Secrétariat du Conseil du Trésor du Canada - Canada.ca",
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2022-2032.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/6e/6e506e6c3564b9975d6c872869f269a0a42fbac87ad9bc3870b88686909f5845.source.gz",
+        "bytes": 164449,
+        "sha256": "6e506e6c3564b9975d6c872869f269a0a42fbac87ad9bc3870b88686909f5845"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2023-2033"
+      ],
+      "finalUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2023-2033.html",
+      "identity": "Plan d’examen de l’inventaire des règlements de 2023 à 2033, Secrétariat du Conseil du Trésor du Canada",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Secrétariat du Conseil du Trésor du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d’examen de l’inventaire des règlements : 2023 à 2033",
+          "language": "fr",
+          "parentSha256": "0809237f20de7b23424e48971fce9769a90dac44dab391374465ac7f47400f8d",
+          "sourceUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements de 2023 à 2033, Secrétariat du Conseil du Trésor du Canada - Canada.ca",
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2023-2033.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/b6/b62edeceda22001e1cb4747b9323ea6407782727b22c1de6591a3ada9aaae0e9.source.gz",
+        "bytes": 175023,
+        "sha256": "b62edeceda22001e1cb4747b9323ea6407782727b22c1de6591a3ada9aaae0e9"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2024-2034"
+      ],
+      "finalUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2024-2034.html",
+      "identity": "Plan d’examen de l’inventaire des règlements de 2024 à 2034",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Secrétariat du Conseil du Trésor du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d’examen de l’inventaire des règlements : 2024 à 2034",
+          "language": "fr",
+          "parentSha256": "0809237f20de7b23424e48971fce9769a90dac44dab391374465ac7f47400f8d",
+          "sourceUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements de 2024 à 2034 - Canada.ca",
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2024-2034.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/bf/bfff679725f5b254ed14fe9032a3ba2faf0fa93912630e6ec4e7d25b8f2ddb77.source.gz",
+        "bytes": 183172,
+        "sha256": "bfff679725f5b254ed14fe9032a3ba2faf0fa93912630e6ec4e7d25b8f2ddb77"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2025-2035"
+      ],
+      "finalUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2025-2035.html",
+      "identity": "Plan d’examen de l’inventaire des règlements de 2025 à 2035, Secrétariat du Conseil du Trésor du Canada",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Secrétariat du Conseil du Trésor du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d’examen de l’inventaire des règlements : 2025 à 2035",
+          "language": "fr",
+          "parentSha256": "0809237f20de7b23424e48971fce9769a90dac44dab391374465ac7f47400f8d",
+          "sourceUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements de 2025 à 2035, Secrétariat du Conseil du Trésor du Canada - Canada.ca",
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2025-2035.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/20/206260ab648c9ef07fffcf960987f1a99521a7bf71966efbf6cfe8b22a34bdf7.source.gz",
+        "bytes": 207452,
+        "sha256": "206260ab648c9ef07fffcf960987f1a99521a7bf71966efbf6cfe8b22a34bdf7"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2036"
+      ],
+      "finalUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2026-2036.html",
+      "identity": "Plan d’examen de l’inventaire des règlements de 2026 à 2036, Secrétariat du Conseil du Trésor du Canada",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Secrétariat du Conseil du Trésor du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d’examen de l’inventaire des règlements de 2026 à 2036",
+          "language": "fr",
+          "parentSha256": "0809237f20de7b23424e48971fce9769a90dac44dab391374465ac7f47400f8d",
+          "sourceUrl": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements de 2026 à 2036, Secrétariat du Conseil du Trésor du Canada - Canada.ca",
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/organisation/transparence/lois-reglements/plan-prospectif-reglementation/plan-examen-inventaire-reglements-2026-2036.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/3c/3c1b91c3313c660469bb462eac340a794d3e4bda0829405c3c60076d080e9e07.source.gz",
+        "bytes": 23207,
+        "sha256": "3c1b91c3313c660469bb462eac340a794d3e4bda0829405c3c60076d080e9e07"
+      },
+      "classification": "stock-review-page",
+      "cycles": [],
+      "finalUrl": "https://www.cbsa-asfc.gc.ca/agency-agence/actreg-loireg/rsrp-peir-eng.html",
+      "identity": "Regulatory Stock Review Plan: Canada Border Services Agency",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Canada Border Services Agency",
+          "kind": "issuer-landing-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "4a5dda849c4aabfd97e340a3c909cfa39b14bba8b50958b95d80dcafafd3718e",
+          "sourceUrl": "https://www.cbsa-asfc.gc.ca/agency-agence/actreg-loireg-eng.html"
+        },
+        {
+          "issuer": "Canada Border Services Agency",
+          "kind": "verified-forward-plan-link",
+          "label": "stock review plan",
+          "language": "en",
+          "parentSha256": "4ed72c281798b2f3757b24bdef4697ad6a6b1425ddad564c4ebd62c19ea7b1d6",
+          "sourceUrl": "https://www.cbsa-asfc.gc.ca/agency-agence/actreg-loireg/frp-ppr-index-eng.html"
+        },
+        {
+          "kind": "publisher-language-switch",
+          "label": "English",
+          "language": "en",
+          "parentSha256": "2d09d2edc7eb963747fab5cd74f63fc2b796a2e16730edc1c1030fab72e6875b",
+          "sourceUrl": "https://www.cbsa-asfc.gc.ca/agency-agence/actreg-loireg/rsrp-peir-fra.html"
+        }
+      ],
+      "section": "Stock review plan",
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan: Canada Border Services Agency",
+      "url": "https://www.cbsa-asfc.gc.ca/agency-agence/actreg-loireg/rsrp-peir-eng.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/2d/2d09d2edc7eb963747fab5cd74f63fc2b796a2e16730edc1c1030fab72e6875b.source.gz",
+        "bytes": 25592,
+        "sha256": "2d09d2edc7eb963747fab5cd74f63fc2b796a2e16730edc1c1030fab72e6875b"
+      },
+      "classification": "stock-review-page",
+      "cycles": [],
+      "finalUrl": "https://www.cbsa-asfc.gc.ca/agency-agence/actreg-loireg/rsrp-peir-fra.html",
+      "identity": "Plan d'examen de l'inventaire des règlements : l’Agence des services frontaliers du Canada",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Agence des services frontaliers du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "plan d’examen de l’inventaire de règlements",
+          "language": "fr",
+          "parentSha256": "34ae671eae2060ac790e75f94308b5c9f99ee29d3b302c7a616dd9b80e40d9e8",
+          "sourceUrl": "https://www.cbsa-asfc.gc.ca/agency-agence/actreg-loireg/frp-ppr-index-fra.html"
+        },
+        {
+          "kind": "publisher-language-switch",
+          "label": "Français",
+          "language": "fr",
+          "parentSha256": "3c1b91c3313c660469bb462eac340a794d3e4bda0829405c3c60076d080e9e07",
+          "sourceUrl": "https://www.cbsa-asfc.gc.ca/agency-agence/actreg-loireg/rsrp-peir-eng.html"
+        }
+      ],
+      "section": "Plan d'examen de l'inventaire",
+      "status": "fetched",
+      "title": "Plan d'examen de l'inventaire des règlements : l’Agence des services frontaliers du Canada",
+      "url": "https://www.cbsa-asfc.gc.ca/agency-agence/actreg-loireg/rsrp-peir-fra.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/c0/c047b5d766a1ba7e27b01586b518e1afa5e659653c34c1f42d6505857cc6f271.source.gz",
+        "bytes": 47872,
+        "sha256": "c047b5d766a1ba7e27b01586b518e1afa5e659653c34c1f42d6505857cc6f271"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2029"
+      ],
+      "finalUrl": "https://www.cer-rec.gc.ca/en/about/acts-regulations/other-acts/regulatory-stock-review-plan/",
+      "identity": "Regulatory Stock Review Plan",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Canada Energy Regulator",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "16150f4f3b29b0cffd9c264b5518a3a42155860302038c28c2b67fb3d050e376",
+          "sourceUrl": "https://www.cer-rec.gc.ca/en/about/acts-regulations/forward-regulatory-plan/index.html"
+        },
+        {
+          "kind": "publisher-language-switch",
+          "label": "English",
+          "language": "en",
+          "parentSha256": "6d9431aff3e5c298e8308a69fa46bdd8a0b6a6bc15b37e08b8a60d6ee84dea22",
+          "sourceUrl": "https://www.cer-rec.gc.ca/fr/regie/lois-reglements/autres-lois/plan-examen-inventaire-reglements/index.html"
+        }
+      ],
+      "section": "Regulatory Stock Review Plan: 2026–2029",
+      "status": "fetched",
+      "title": "CER – Regulatory Stock Review Plan",
+      "url": "https://www.cer-rec.gc.ca/en/about/acts-regulations/other-acts/regulatory-stock-review-plan/"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/c0/c047b5d766a1ba7e27b01586b518e1afa5e659653c34c1f42d6505857cc6f271.source.gz",
+        "bytes": 47872,
+        "sha256": "c047b5d766a1ba7e27b01586b518e1afa5e659653c34c1f42d6505857cc6f271"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2029"
+      ],
+      "finalUrl": "https://www.cer-rec.gc.ca/en/about/acts-regulations/other-acts/regulatory-stock-review-plan/index.html",
+      "identity": "Regulatory Stock Review Plan",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Canada Energy Regulator",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan – Onshore Pipeline Regulations",
+          "language": "en",
+          "parentSha256": "16150f4f3b29b0cffd9c264b5518a3a42155860302038c28c2b67fb3d050e376",
+          "sourceUrl": "https://www.cer-rec.gc.ca/en/about/acts-regulations/forward-regulatory-plan/index.html"
+        },
+        {
+          "issuer": "Canada Energy Regulator",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan – Rules of Practice and Procedure",
+          "language": "en",
+          "parentSha256": "16150f4f3b29b0cffd9c264b5518a3a42155860302038c28c2b67fb3d050e376",
+          "sourceUrl": "https://www.cer-rec.gc.ca/en/about/acts-regulations/forward-regulatory-plan/index.html"
+        }
+      ],
+      "section": "Regulatory Stock Review Plan: 2026–2029",
+      "status": "fetched",
+      "title": "CER – Regulatory Stock Review Plan",
+      "url": "https://www.cer-rec.gc.ca/en/about/acts-regulations/other-acts/regulatory-stock-review-plan/index.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/6d/6d9431aff3e5c298e8308a69fa46bdd8a0b6a6bc15b37e08b8a60d6ee84dea22.source.gz",
+        "bytes": 52920,
+        "sha256": "6d9431aff3e5c298e8308a69fa46bdd8a0b6a6bc15b37e08b8a60d6ee84dea22"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2029"
+      ],
+      "finalUrl": "https://www.cer-rec.gc.ca/fr/regie/lois-reglements/autres-lois/plan-examen-inventaire-reglements/index.html",
+      "identity": "Plan d’examen de l’inventaire des règlements",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Régie de l’énergie du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "plan d’examen de l’inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "0fdf8c501f49b45b2d1d579d9efafb986f829b6fd029f7759e3296453f0f0550",
+          "sourceUrl": "https://www.cer-rec.gc.ca/fr/regie/lois-reglements/plan-prospectif-reglementation/index.html"
+        },
+        {
+          "issuer": "Régie de l’énergie du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "plan d’examens de l’inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "0fdf8c501f49b45b2d1d579d9efafb986f829b6fd029f7759e3296453f0f0550",
+          "sourceUrl": "https://www.cer-rec.gc.ca/fr/regie/lois-reglements/plan-prospectif-reglementation/index.html"
+        },
+        {
+          "issuer": "Régie de l’énergie du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d’examen de l’inventaire des règlements – Règlement sur les pipelines terrestres",
+          "language": "fr",
+          "parentSha256": "0fdf8c501f49b45b2d1d579d9efafb986f829b6fd029f7759e3296453f0f0550",
+          "sourceUrl": "https://www.cer-rec.gc.ca/fr/regie/lois-reglements/plan-prospectif-reglementation/index.html"
+        },
+        {
+          "issuer": "Régie de l’énergie du Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d’examen de l’inventaire des règlements – Règles de pratique et de procédure",
+          "language": "fr",
+          "parentSha256": "0fdf8c501f49b45b2d1d579d9efafb986f829b6fd029f7759e3296453f0f0550",
+          "sourceUrl": "https://www.cer-rec.gc.ca/fr/regie/lois-reglements/plan-prospectif-reglementation/index.html"
+        }
+      ],
+      "section": "Plan d’examen de l’inventaire des règlements : 2026–2029",
+      "status": "fetched",
+      "title": "REC – Plan d’examen de l’inventaire des règlements",
+      "url": "https://www.cer-rec.gc.ca/fr/regie/lois-reglements/autres-lois/plan-examen-inventaire-reglements/index.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/17/17f7e9ca3e148d870551616c1ceb27c7bf685af8e1496e2daeb493484c263a57.source.gz",
+        "bytes": 26499,
+        "sha256": "17f7e9ca3e148d870551616c1ceb27c7bf685af8e1496e2daeb493484c263a57"
+      },
+      "classification": "stock-review-page",
+      "cycles": [],
+      "finalUrl": "https://www.dfo-mpo.gc.ca/acts-lois/rsrp-peir-eng.html",
+      "identity": "Regulatory Stock Review Plan",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Fisheries and Oceans Canada",
+          "kind": "issuer-landing-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "fc4424795356091a69dedc07bb14504f068357c7ae7b69b93ec24a37b9991ba4",
+          "sourceUrl": "https://www.dfo-mpo.gc.ca/acts-lois/index-eng.htm"
+        }
+      ],
+      "section": "Regulatory Stock Review Plan",
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan",
+      "url": "https://www.dfo-mpo.gc.ca/acts-lois/rsrp-peir-eng.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/26/26e95b00004917080639d025e7f0c74491640e332b46acf08457e6e07733ae83.source.gz",
+        "bytes": 14562,
+        "sha256": "26e95b00004917080639d025e7f0c74491640e332b46acf08457e6e07733ae83"
+      },
+      "classification": "stock-review-page",
+      "cycles": [],
+      "finalUrl": "https://www.justice.gc.ca/eng/trans/ar-lr/rsrp-peir/index.html",
+      "identity": "Regulatory Stock Review Plan",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Justice Canada",
+          "kind": "issuer-landing-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "09cb0dfd413f9540c712a584aa6b786ec2f04ebb3fa894e8145aa9b17e9f3493",
+          "sourceUrl": "https://www.justice.gc.ca/eng/trans/ar-lr/index.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan",
+      "url": "https://www.justice.gc.ca/eng/trans/ar-lr/rsrp-peir/index.html"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/84/84c4d6785e80840e2ec1c615956dbefc36eb18c4fed06c6cee173d57336d13bc.source.gz",
+        "bytes": 25571,
+        "sha256": "84c4d6785e80840e2ec1c615956dbefc36eb18c4fed06c6cee173d57336d13bc"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2025-2030"
+      ],
+      "finalUrl": "https://www.publicsafety.gc.ca/cnt/trnsprnc/cts-rgltns/rgltry-stck-rvw-pln/index-en.aspx",
+      "identity": "Regulatory Stock Review Plan 2025–2030",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Public Safety Canada",
+          "kind": "issuer-landing-link",
+          "label": "Regulatory Stock Review Plan 2025–2030",
+          "language": "en",
+          "parentSha256": "8fa919077afe8eab656a24e68f732a2601d0d63fe39e2363ee2e3b3012224723",
+          "sourceUrl": "https://www.publicsafety.gc.ca/cnt/trnsprnc/cts-rgltns/index-en.aspx"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan 2025-2030",
+      "url": "https://www.publicsafety.gc.ca/cnt/trnsprnc/cts-rgltns/rgltry-stck-rvw-pln/index-en.aspx"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/e3/e36201370227f4523013a6b55447e2681085ec5cc4c86cbc8fa1d421baabd413.source.gz",
+        "bytes": 21563,
+        "sha256": "e36201370227f4523013a6b55447e2681085ec5cc4c86cbc8fa1d421baabd413"
+      },
+      "classification": "related-section",
+      "cycles": [],
+      "finalUrl": "https://www.rcaanc-cirnac.gc.ca/eng/1100100032311/1544636563864",
+      "identity": null,
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Crown-Indigenous Relations and Northern Affairs Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "CIRNAC Regulatory Stock Review Statement",
+          "language": "en",
+          "parentSha256": "edaf944bd9539e552d3681a9087e486a58658267c7c04233dc9363aab082a03f",
+          "sourceUrl": "https://www.rcaanc-cirnac.gc.ca/eng/1361460392397/1544638986773"
+        }
+      ],
+      "section": "CIRNAC Regulatory Stock Review Statement",
+      "status": "fetched",
+      "title": "Acts and regulations",
+      "url": "https://www.rcaanc-cirnac.gc.ca/eng/1100100032311/1544636563864"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/bd/bd4791c70a1d6b1489bb50a6aaed6d584c5f011b8be0308989f0737ef36913b3.source.gz",
+        "bytes": 23494,
+        "sha256": "bd4791c70a1d6b1489bb50a6aaed6d584c5f011b8be0308989f0737ef36913b3"
+      },
+      "classification": "related-section",
+      "cycles": [],
+      "finalUrl": "https://www.rcaanc-cirnac.gc.ca/fra/1100100032311/1544636563864",
+      "identity": null,
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Relations Couronne-Autochtones et Affaires du Nord Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Déclaration d'examen de l'inventaire des règlements",
+          "language": "fr",
+          "parentSha256": "3127e45cfe8b7c52693a9a7c07d64ce50230de1b3d11ad595b42a6dc25108152",
+          "sourceUrl": "https://www.rcaanc-cirnac.gc.ca/fra/1361460392397/1544638986773"
+        }
+      ],
+      "section": "Déclaration d'examen de l'inventaire des règlements de RCAANC",
+      "status": "fetched",
+      "title": "Lois et règlements",
+      "url": "https://www.rcaanc-cirnac.gc.ca/fra/1100100032311/1544636563864"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/95/95e40922d1bee036a70b5827e4f09c004fa48dd54bba2e502359971f651e2149.source.gz",
+        "bytes": 19659,
+        "sha256": "95e40922d1bee036a70b5827e4f09c004fa48dd54bba2e502359971f651e2149"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2031"
+      ],
+      "finalUrl": "https://www.sac-isc.gc.ca/eng/1773925234659/1773925303704",
+      "identity": "Indigenous Services Canada's Regulatory Stock Review Plan, 2026 to 2031",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Indigenous Services Canada",
+          "kind": "issuer-landing-link",
+          "label": "Regulatory Stock Review Plan",
+          "language": "en",
+          "parentSha256": "f2ec1330fc6bd8f850079536ba90541141b942f2b1753baf48b70818bd1f8082",
+          "sourceUrl": "https://www.sac-isc.gc.ca/eng/1594827768706/1594827809481"
+        },
+        {
+          "issuer": "Indigenous Services Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Regulatory Stock Review Plan, 2026 to 2031",
+          "language": "en",
+          "parentSha256": "54cbe616e0c7971a2ea1ad05af09d6b1c0d0952e8620817dd22617a60f2a3ce7",
+          "sourceUrl": "https://www.sac-isc.gc.ca/eng/1585834791485/1594919929269"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Indigenous Services Canada's Regulatory Stock Review Plan, 2026 to 2031",
+      "url": "https://www.sac-isc.gc.ca/eng/1773925234659/1773925303704"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/34/346d4fdff712d8e5b458a4c7148e6e8cb6c2a78b6a7a89f790aa15b01f72f525.source.gz",
+        "bytes": 21556,
+        "sha256": "346d4fdff712d8e5b458a4c7148e6e8cb6c2a78b6a7a89f790aa15b01f72f525"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2031"
+      ],
+      "finalUrl": "https://www.sac-isc.gc.ca/fra/1773925234659/1773925303704",
+      "identity": "Plan d'examen de l'inventaire des règlements de Services aux Autochtones Canada, 2026 à 2031",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Services aux Autochtones Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Plan d’examen de l’inventaire des règlements de 2026 à 2031",
+          "language": "fr",
+          "parentSha256": "e768aa851cb94958ed36b9543d2096eb4aad11e980ff07438d2b9f83dda27733",
+          "sourceUrl": "https://www.sac-isc.gc.ca/fra/1585834791485/1594919929269"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d'examen de l'inventaire des règlements de Services aux Autochtones Canada, 2026 à 2031",
+      "url": "https://www.sac-isc.gc.ca/fra/1773925234659/1773925303704"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/c3/c3e2c77c4066fc4243f4c40dcc7bba6297ca5e83d1311db67c2beee9d66048d9.source.gz",
+        "bytes": 173348,
+        "sha256": "c3e2c77c4066fc4243f4c40dcc7bba6297ca5e83d1311db67c2beee9d66048d9"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2025-2027"
+      ],
+      "finalUrl": "https://www.veterans.gc.ca/en/about-vac/reports-policies-and-legislation/legislation/stock-review-plan",
+      "identity": "Regulatory Stock Review Plan 2025-2027",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Veterans Affairs Canada",
+          "kind": "verified-forward-plan-link",
+          "label": "Stock Review Plan",
+          "language": "en",
+          "parentSha256": "a690023e23ba47c6c9437d87d60446935b27532fd04bb9ec6b2d178763f4b922",
+          "sourceUrl": "https://www.veterans.gc.ca/en/about-vac/reports-policies-and-legislation/legislation/forward-regulatory-plan"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan 2025-2027 | Veterans Affairs Canada",
+      "url": "https://www.veterans.gc.ca/en/about-vac/what-we-do/accessibility-veterans-affairs-canada/legislation/stock-review-plan"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/c3/c3e2c77c4066fc4243f4c40dcc7bba6297ca5e83d1311db67c2beee9d66048d9.source.gz",
+        "bytes": 173348,
+        "sha256": "c3e2c77c4066fc4243f4c40dcc7bba6297ca5e83d1311db67c2beee9d66048d9"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2025-2027"
+      ],
+      "finalUrl": "https://www.veterans.gc.ca/en/about-vac/reports-policies-and-legislation/legislation/stock-review-plan",
+      "identity": "Regulatory Stock Review Plan 2025-2027",
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "issuer": "Veterans Affairs Canada",
+          "kind": "issuer-landing-link",
+          "label": "Stock Review Plan",
+          "language": "en",
+          "parentSha256": "86c4246bcd3e8d3bf5cc76cb312a28faaa22ae8a2072ed11c461451432a06b3d",
+          "sourceUrl": "https://www.veterans.gc.ca/en/about-vac/reports-policies-and-legislation/legislation"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Regulatory Stock Review Plan 2025-2027 | Veterans Affairs Canada",
+      "url": "https://www.veterans.gc.ca/en/about-vac/what-we-do/accessibility-veterans-affairs-canada/stock-review-plan"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/17/17580706c584f5926da40972a59cc0e6206e84d4acffa4643ae3b703f2c2bb10.source.gz",
+        "bytes": 224547,
+        "sha256": "17580706c584f5926da40972a59cc0e6206e84d4acffa4643ae3b703f2c2bb10"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2024-2034"
+      ],
+      "finalUrl": "https://international.canada.ca/fr/affaires-mondiales/organisation/transparence/lois-reglements/examens-reglementaires",
+      "identity": "Plan d’examen des règlements 2024 à 2034 et au-delà",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "kind": "publisher-language-switch",
+          "label": "Français",
+          "language": "fr",
+          "parentSha256": "ba6a06da3ec633f405a6c05b1f979d8ff1d3b726924432f8e5e037a10a4d547e",
+          "sourceUrl": "https://international.canada.ca/en/global-affairs/corporate/transparency/acts-regulations/regulatory-reviews"
+        }
+      ],
+      "section": "Plan d’examen de l’inventaire des règlements de 2024 à 2034",
+      "status": "fetched",
+      "title": "Plan d’examen des règlements 2024 à 2034 et au-delà",
+      "url": "https://international.canada.ca/fr/affaires-mondiales/organisation/transparence/lois-reglements/examens-reglementaires"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/16/166414477e41a2e35572711574cf1f14dac79abcd4415fb9a55f317a78104c77.source.gz",
+        "bytes": 26995,
+        "sha256": "166414477e41a2e35572711574cf1f14dac79abcd4415fb9a55f317a78104c77"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2025-2030"
+      ],
+      "finalUrl": "https://www.securitepublique.gc.ca/cnt/trnsprnc/cts-rgltns/rgltry-stck-rvw-pln/index-fr.aspx",
+      "identity": "Plan d’examen de l’inventaire des règlements 2025–2030",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "kind": "publisher-language-switch",
+          "label": "Français",
+          "language": "fr",
+          "parentSha256": "84c4d6785e80840e2ec1c615956dbefc36eb18c4fed06c6cee173d57336d13bc",
+          "sourceUrl": "https://www.publicsafety.gc.ca/cnt/trnsprnc/cts-rgltns/rgltry-stck-rvw-pln/index-en.aspx"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Plan d’examen de l’inventaire des règlements 2025–2030",
+      "url": "https://securitepublique.gc.ca/cnt/trnsprnc/cts-rgltns/rgltry-stck-rvw-pln/index-fr.aspx"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/6d/6d9431aff3e5c298e8308a69fa46bdd8a0b6a6bc15b37e08b8a60d6ee84dea22.source.gz",
+        "bytes": 52920,
+        "sha256": "6d9431aff3e5c298e8308a69fa46bdd8a0b6a6bc15b37e08b8a60d6ee84dea22"
+      },
+      "classification": "stock-review-page",
+      "cycles": [
+        "2026-2029"
+      ],
+      "finalUrl": "https://www.cer-rec.gc.ca/fr/regie/lois-reglements/autres-lois/plan-examen-inventaire-reglements/",
+      "identity": "Plan d’examen de l’inventaire des règlements",
+      "language": "fr",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "kind": "publisher-language-switch",
+          "label": "Français",
+          "language": "fr",
+          "parentSha256": "c047b5d766a1ba7e27b01586b518e1afa5e659653c34c1f42d6505857cc6f271",
+          "sourceUrl": "https://www.cer-rec.gc.ca/en/about/acts-regulations/other-acts/regulatory-stock-review-plan/"
+        },
+        {
+          "kind": "publisher-language-switch",
+          "label": "Français",
+          "language": "fr",
+          "parentSha256": "c047b5d766a1ba7e27b01586b518e1afa5e659653c34c1f42d6505857cc6f271",
+          "sourceUrl": "https://www.cer-rec.gc.ca/en/about/acts-regulations/other-acts/regulatory-stock-review-plan/index.html"
+        }
+      ],
+      "section": "Plan d’examen de l’inventaire des règlements : 2026–2029",
+      "status": "fetched",
+      "title": "REC – Plan d’examen de l’inventaire des règlements",
+      "url": "https://www.cer-rec.gc.ca/fr/regie/lois-reglements/autres-lois/plan-examen-inventaire-reglements/"
+    },
+    {
+      "archive": {
+        "archivePath": "sources/objects/a5/a51745040461ecee24a382e7169a774b06973593a1ea284bb111bf6b63be5da5.source.gz",
+        "bytes": 4656,
+        "sha256": "a51745040461ecee24a382e7169a774b06973593a1ea284bb111bf6b63be5da5"
+      },
+      "classification": "other-landing-page",
+      "cycles": [],
+      "finalUrl": "https://www.justice.gc.ca/",
+      "identity": null,
+      "language": "en",
+      "mediaType": "text/html",
+      "origins": [
+        {
+          "kind": "publisher-language-switch",
+          "label": "Français",
+          "language": "fr",
+          "parentSha256": "26e95b00004917080639d025e7f0c74491640e332b46acf08457e6e07733ae83",
+          "sourceUrl": "https://www.justice.gc.ca/eng/trans/ar-lr/rsrp-peir/index.html"
+        }
+      ],
+      "section": null,
+      "status": "fetched",
+      "title": "Department of Justice Canada | Ministère de la Justice Canada",
+      "url": "https://www.justice.gc.ca/eng/includes/changelanguage.aspx"
+    }
+  ],
+  "counts": {
+    "additionalLanguageSwitchUrls": 4,
+    "archivesIndependentlyVerified": 64,
+    "attempts": 64,
+    "byResult": {
+      "other-landing-page": 1,
+      "related-section": 2,
+      "stock-review-page": 61
+    },
+    "distinctStockReviewPagesByLanguage": {
+      "en": 32,
+      "fr": 26
+    },
+    "distinctStockReviewPagesWithSupportedCycleByLanguage": {
+      "en": 24,
+      "fr": 20
+    },
+    "distinctStockReviewUrlsByLanguage": {
+      "en": 33,
+      "fr": 27
+    },
+    "initialDistinctTargetUrls": 60,
+    "issuerLandingLinkRows": 21,
+    "uniqueArchiveObjects": 61,
+    "verifiedForwardPlansRead": 70
+  },
+  "observedAt": "2026-11-29T06:47:36+00:00",
+  "parentGeneration": "20261129T062802387613Z-36f4cfefc4da",
+  "parentGenerationSha256": "9025c1437deb409d13a579a62c05db15be32de30405fcb49010a60cc587b7818",
+  "pipelineId": "REG-06",
+  "restoreNetworkRequests": 0,
+  "scope": "Exact stock review links from pinned issuer landings and verified forward plans, followed by one publisher language-switch hop on identified review pages.",
+  "searchQualification": "Local source originals and coverage evidence. Typed review schedule extraction, indexed serving, and wider publisher inventory need separate qualification.",
+  "localArchiveReceipt": {
+    "path": "data/corpus/federal-regulatory-plans-transport/2026-11-29/stock-reviews/receipt.json",
+    "sha256": "0e1120e7a2cde6eafd11c9c8c8711acd9ebdf307c849b048453662dba9177c79",
+    "bytes": 99210
+  },
+  "deduplication": "Count one identified stock-review page body per language and SHA-256. The URL counts retain the identical Canada Energy Regulator directory and index.html aliases in both languages. The page-body counts include distinct historical Treasury Board editions.",
+  "remaining": "Qualify the complete issuer and language denominator, explicit edition dates, typed review schedules, and D-08 serving rights. The two CIRNAC pages expose a statement on broader acts-and-regulations pages. The Justice language switch leads to the federal Justice home page and needs an issuer-supported replacement.",
+  "reproduce": {
+    "discovery": "Read the 21 related-stock-review issuer links and the stock-review links from the 70 verified forward-plan originals. Follow one official language switch from each stock-review page.",
+    "acquisition": "Use the existing federal-regulatory-plans fetch_plan_page operation for each attempts[].url. Compare the observed final URL, HTML language, title and headings to the recorded result.",
+    "restore": "For every archive in attempts[], independently copy archiveRoot/archive.archivePath, decompress the gzip, and compare the original bytes and SHA-256 against archive.bytes and archive.sha256."
+  }
+}

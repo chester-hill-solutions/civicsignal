@@ -71,6 +71,8 @@ Keep API keys in server code. Public `pk_` keys cannot authorize v1 calls.
 | --- | --- |
 | `GET /health` | Process health; no corpus readiness claim |
 | `GET /.well-known/civicsignal.json` | Queryable source editions, freshness, research questions, routes and tools |
+| `GET /api/pipelines` | Dated federal publication pipeline IDs, priorities, and acquisition statuses |
+| `GET /docs/pipelines.md` | Developer reference and the full federal pipeline inventory |
 | `GET /llms.txt` | Agent instructions |
 | `GET /api/statutes?topic=...&language=fr` | Semantic search over the current federal corpus |
 | `GET /api/statutes?act=Canada%20Health%20Act&section=8&language=en` | Exact provision; no encoder required |
@@ -86,7 +88,7 @@ The only supported jurisdiction is `CA`. Use `/api/changes` for dated changes to
 The change feed accepts `after`, `limit` (1–100), `since`, `until`, and `change`.
 Its dates describe source revisions, not legal commencement dates.
 
-The MCP server provides `cite_provision`, `statute_changes`, `statute_lookup`, and `brief_topic` when their corpus and backends are available. Use the workspace key to initialize the session and call `tools/list`. Parliamentary, Gazette, and departmental previews use HTTP. [MCP guide](docs/AGENT-DISCOVERY.md#mcp)
+Use the workspace key to initialize the MCP session and call `tools/list`. `list_publication_pipelines` filters and counts the dated CivicSignal inventory at zero workspace units. `cite_provision`, `statute_changes`, `statute_lookup`, and `brief_topic` are available when their corpus and backends are ready. Parliamentary, Gazette, and departmental previews use HTTP. [MCP guide](docs/AGENT-DISCOVERY.md#mcp)
 
 BYOK chat also requires `X-CivicSignal-BYOK-Provider` and `X-CivicSignal-BYOK-Key`.
 Supported providers are Anthropic, OpenAI, Google, and OpenCode Zen (`opencode-zen`).

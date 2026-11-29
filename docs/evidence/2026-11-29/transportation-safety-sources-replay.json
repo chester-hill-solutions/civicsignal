@@ -1,0 +1,298 @@
+{
+  "collection": "transportation-safety-sources",
+  "manifestSha256": "3195ba1f1f9b5f57b01ad63046301dc786ee037053cb73aaf6945f32446e6bb3",
+  "coverage": {
+    "complete": true,
+    "scope": "Publisher aviation metadata and one rail investigation-to-regulation chain",
+    "aviationMonthlyMetadataPerLanguage": 9,
+    "railReportOriginals": 2,
+    "gazetteRegulationOriginals": 2
+  },
+  "sourcesVerified": 5,
+  "pipelineId": "REG-21",
+  "observedAt": "2026-11-29T02:59:33.702041+00:00",
+  "verifiedAt": "2026-11-29T03:00:23.591983+00:00",
+  "environment": "local official acquisition and independent archive restore",
+  "archive": "data/corpus/transportation-safety-sources/2026-11-29/latest.json",
+  "repeatReplayIdentical": true,
+  "originals": [
+    {
+      "url": "https://open.canada.ca/data/api/action/package_show?id=08132980-c6b8-45e5-a9e0-9a88f9808c8a",
+      "sha256": "8d2cfa0124a5fddccbb90c8d8bc5e672eb10b1b8b0e26e006f8bc5905d845176",
+      "bytes": 23340
+    },
+    {
+      "url": "https://publications.gc.ca/collections/collection_2022/bst-tsb/TU3-11-19-0002-2-eng.pdf",
+      "sha256": "75c2d3dfdec76dc626996eea52ba0a0171ccf03880f73910cfb2c93bba5e0fcb",
+      "bytes": 3355651
+    },
+    {
+      "url": "https://publications.gc.ca/collections/collection_2022/bst-tsb/TU3-11-19-0002-2-fra.pdf",
+      "sha256": "3dc20b56f2ee4f070085ce840403b7a922ee12dfd8d00ad858fe878d9e98d852",
+      "bytes": 4099683
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-07-01/html/sor-dors141-eng.html",
+      "sha256": "33fb2cb4b9d486e437ceaeca3fe8f1f09bd16a9dadb875ed388ca41d12101295",
+      "bytes": 200530
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-07-01/html/sor-dors141-fra.html",
+      "sha256": "2e6e44d6144df1ac850f87d2c05b7270052c849d6fc736be1824ddb59c262537",
+      "bytes": 238565
+    }
+  ],
+  "aviationCatalogue": {
+    "packageId": "08132980-c6b8-45e5-a9e0-9a88f9808c8a",
+    "metadataModified": "2026-11-01T13:20:54.246417",
+    "monthlyResources": {
+      "en": {
+        "2026-01": {
+          "id": "018b8da1-0212-43bd-a32f-a99ef9917b45",
+          "url": "https://www.tsb.gc.ca/eng/stats/aviation/2026/01/index.html",
+          "format": "HTML"
+        },
+        "2026-02": {
+          "id": "c9ee3f11-5471-4c56-a422-dde2a05f7a1c",
+          "url": "https://www.tsb.gc.ca/eng/stats/aviation/2026/02/index.html",
+          "format": "HTML"
+        },
+        "2026-03": {
+          "id": "9e55a393-d116-4d6f-afb5-bde85266de1c",
+          "url": "https://www.tsb.gc.ca/eng/stats/aviation/2026/03/index.html",
+          "format": "HTML"
+        },
+        "2026-04": {
+          "id": "a4ee97ad-c654-4a49-9f89-5ec0a8ccf82a",
+          "url": "https://www.tsb.gc.ca/eng/stats/aviation/2026/04/index.html",
+          "format": "HTML"
+        },
+        "2026-05": {
+          "id": "24d0588e-f68c-4b4f-844a-35ebee7b126b",
+          "url": "https://www.tsb.gc.ca/eng/stats/aviation/2026/05/index.html",
+          "format": "HTML"
+        },
+        "2026-06": {
+          "id": "81db6bca-9998-4138-bd13-aa12c6919e58",
+          "url": "https://www.tsb.gc.ca/eng/stats/aviation/2026/06/index.html",
+          "format": "HTML"
+        },
+        "2026-07": {
+          "id": "f250c5db-46bf-44f2-ad7c-6f914bf2967e",
+          "url": "https://www.tsb.gc.ca/eng/stats/aviation/2026/07/index.html",
+          "format": "HTML"
+        },
+        "2026-08": {
+          "id": "ef7c5c0c-3eba-4318-9918-b8352f2ffd05",
+          "url": "https://www.tsb.gc.ca/eng/stats/aviation/2026/08/index.html",
+          "format": "HTML"
+        },
+        "2026-09": {
+          "id": "5827bf18-e79a-4fa9-a4c5-bc05327491bb",
+          "url": "https://www.tsb.gc.ca/eng/stats/aviation/2026/09/index.html",
+          "format": "HTML"
+        }
+      },
+      "fr": {
+        "2026-01": {
+          "id": "792e4ea6-9a7a-4760-a541-418ff69bb533",
+          "url": "https://www.tsb.gc.ca/fra/stats/aviation/2026/01/index.html",
+          "format": "HTML"
+        },
+        "2026-02": {
+          "id": "9a37e5c0-1682-45bd-b40b-8d0530774174",
+          "url": "https://www.tsb.gc.ca/fra/stats/aviation/2026/02/index.html",
+          "format": "HTML"
+        },
+        "2026-03": {
+          "id": "597961f1-0217-41ee-998f-b656babf36c6",
+          "url": "https://www.tsb.gc.ca/fra/stats/aviation/2026/03/index.html",
+          "format": "HTML"
+        },
+        "2026-04": {
+          "id": "13e29833-fb95-4989-9f72-cb668d149497",
+          "url": "https://www.tsb.gc.ca/fra/stats/aviation/2026/04/index.html",
+          "format": "HTML"
+        },
+        "2026-05": {
+          "id": "6b48b27c-29ad-4403-bf71-d9ce69c429e1",
+          "url": "https://www.tsb.gc.ca/fra/stats/aviation/2026/05/index.html",
+          "format": "HTML"
+        },
+        "2026-06": {
+          "id": "4f23769b-9b08-4eff-9fbc-eb0e90ceb8b5",
+          "url": "https://www.tsb.gc.ca/fra/stats/aviation/2026/06/index.html",
+          "format": "HTML"
+        },
+        "2026-07": {
+          "id": "f8660404-51a3-4a23-9920-523812b3a39d",
+          "url": "https://www.tsb.gc.ca/fra/stats/aviation/2026/07/index.html",
+          "format": "HTML"
+        },
+        "2026-08": {
+          "id": "bd1d8cfd-f0b7-4249-a255-e1a859207f7a",
+          "url": "https://www.tsb.gc.ca/fra/stats/aviation/2026/08/index.html",
+          "format": "HTML"
+        },
+        "2026-09": {
+          "id": "f8e55195-caa0-439f-a56a-8c9f05d57b4d",
+          "url": "https://www.tsb.gc.ca/fra/stats/aviation/2026/09/index.html",
+          "format": "HTML"
+        }
+      }
+    },
+    "otherAdvertisedResources": [
+      {
+        "id": "8bd49f94-923d-4d80-b0c5-157182cc15cd",
+        "url": "https://open.canada.ca/data/en/dataset/5977fef4-ab62-4e22-aee3-0c2949f42318",
+        "format": "HTML"
+      },
+      {
+        "id": "d22c6f05-957f-4aa8-bf16-f2bdf6abc715",
+        "url": "https://ouvert.canada.ca/data/fr/dataset/5977fef4-ab62-4e22-aee3-0c2949f42318",
+        "format": "HTML"
+      }
+    ]
+  },
+  "railInvestigation": {
+    "id": "R19W0002",
+    "released": "2022-08-24",
+    "recommendationIds": [
+      "R22-04",
+      "R22-05"
+    ],
+    "editions": {
+      "en": {
+        "url": "https://publications.gc.ca/collections/collection_2022/bst-tsb/TU3-11-19-0002-2-eng.pdf",
+        "catalogueNumber": "TU3-11/19-0002E-2-PDF",
+        "pages": 121,
+        "recommendationPdfPages": {
+          "R22-04": [
+            10,
+            100
+          ],
+          "R22-05": [
+            12,
+            103
+          ]
+        }
+      },
+      "fr": {
+        "url": "https://publications.gc.ca/collections/collection_2022/bst-tsb/TU3-11-19-0002-2-fra.pdf",
+        "catalogueNumber": "TU3-11/19-0002F-2-PDF",
+        "pages": 138,
+        "recommendationPdfPages": {
+          "R22-04": [
+            12,
+            114
+          ],
+          "R22-05": [
+            14,
+            118
+          ]
+        }
+      }
+    }
+  },
+  "regulatoryFollowUp": {
+    "recommendationId": "R22-05",
+    "gazetteRegistration": "SOR/2026-141",
+    "registered": "2026-06-22",
+    "published": "2026-07-01",
+    "editions": {
+      "en": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-07-01/html/sor-dors141-eng.html",
+        "printedRegistration": "SOR/2026-141",
+        "recommendationCitationUrl": "https://www.tsb.gc.ca/eng/recommandations-recommendations/rail/2022/rec-r2205.html"
+      },
+      "fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-07-01/html/sor-dors141-fra.html",
+        "printedRegistration": "DORS/2026-141",
+        "recommendationCitationUrl": "https://www.tsb.gc.ca/fra/recommandations-recommendations/rail/2022/rec-r2205.html"
+      }
+    }
+  },
+  "publisherAccess": {
+    "observedAt": "2026-11-29T02:56:35.657066+00:00",
+    "controls": [
+      {
+        "url": "https://www.tsb.gc.ca/eng/stats/aviation/2026/09/index.html",
+        "finalUrl": "https://www.tsb.gc.ca/eng/stats/aviation/2026/09/index.html",
+        "status": 403,
+        "bytes": 179,
+        "sha256": "1f2e1251b1d5fab2f47bbfe3e09b149064e61571f98a5e02c6ace5f86bacb1d5",
+        "localOriginal": "data/corpus/transportation-safety-sources/2026-11-29/access-controls/probe-0.html"
+      },
+      {
+        "url": "https://www.tsb.gc.ca/fra/stats/aviation/2026/09/index.html",
+        "finalUrl": "https://www.tsb.gc.ca/fra/stats/aviation/2026/09/index.html",
+        "status": 403,
+        "bytes": 179,
+        "sha256": "1f2e1251b1d5fab2f47bbfe3e09b149064e61571f98a5e02c6ace5f86bacb1d5",
+        "localOriginal": "data/corpus/transportation-safety-sources/2026-11-29/access-controls/probe-1.html"
+      },
+      {
+        "url": "https://www.tsb.gc.ca/eng/search/help",
+        "finalUrl": "https://www.tsb.gc.ca/eng/search/help",
+        "status": 403,
+        "bytes": 179,
+        "sha256": "1f2e1251b1d5fab2f47bbfe3e09b149064e61571f98a5e02c6ace5f86bacb1d5",
+        "localOriginal": "data/corpus/transportation-safety-sources/2026-11-29/access-controls/probe-2.html"
+      },
+      {
+        "url": "https://www.tsb.gc.ca/eng/stats/pipeline/data-2.html",
+        "finalUrl": "https://www.tsb.gc.ca/eng/stats/pipeline/data-2.html",
+        "status": 403,
+        "bytes": 179,
+        "sha256": "1f2e1251b1d5fab2f47bbfe3e09b149064e61571f98a5e02c6ace5f86bacb1d5",
+        "localOriginal": "data/corpus/transportation-safety-sources/2026-11-29/access-controls/probe-3.html"
+      },
+      {
+        "url": "https://tc.canada.ca/en/corporate-services/responses-transportation-safety-board-recommendations",
+        "finalUrl": "https://tc.canada.ca/en/corporate-services/responses-transportation-safety-board-recommendations",
+        "status": 200,
+        "bytes": 38442,
+        "sha256": "0105796102708b73f1352f9918f6225af5036ca37d0781f4c10a99f6fd14456b",
+        "localOriginal": "data/corpus/transportation-safety-sources/2026-11-29/access-controls/probe-4.html"
+      },
+      {
+        "url": "https://tc.canada.ca/fr/services-generaux/reponses-recommandations-bureau-securite-transports",
+        "finalUrl": "https://tc.canada.ca/fr/services-generaux/reponses-recommandations-bureau-securite-transports",
+        "status": 200,
+        "bytes": 39668,
+        "sha256": "a361da13045b4a3056bf8497c3291d126ec64cb2700b054d958a84e7870cda2d",
+        "localOriginal": "data/corpus/transportation-safety-sources/2026-11-29/access-controls/probe-5.html"
+      }
+    ]
+  },
+  "recommendationFollowUpAccess": {
+    "observedAt": "2026-11-29T02:59:58.927147+00:00",
+    "controls": [
+      {
+        "language": "en",
+        "url": "https://www.tsb.gc.ca/eng/recommandations-recommendations/rail/2022/rec-r2205.html",
+        "finalUrl": "https://www.tsb.gc.ca/eng/recommandations-recommendations/rail/2022/rec-r2205.html",
+        "status": 403,
+        "bytes": 179,
+        "sha256": "1f2e1251b1d5fab2f47bbfe3e09b149064e61571f98a5e02c6ace5f86bacb1d5",
+        "localOriginal": "data/corpus/transportation-safety-sources/2026-11-29/access-controls/response-en.html"
+      },
+      {
+        "language": "fr",
+        "url": "https://www.tsb.gc.ca/fra/recommandations-recommendations/rail/2022/rec-r2205.html",
+        "finalUrl": "https://www.tsb.gc.ca/fra/recommandations-recommendations/rail/2022/rec-r2205.html",
+        "status": 403,
+        "bytes": 179,
+        "sha256": "1f2e1251b1d5fab2f47bbfe3e09b149064e61571f98a5e02c6ace5f86bacb1d5",
+        "localOriginal": "data/corpus/transportation-safety-sources/2026-11-29/access-controls/response-fr.html"
+      }
+    ]
+  },
+  "replayCommand": "python3 -B scripts/transportation-safety-sources.py --verify-archive <restored-archive>/latest.json",
+  "openScope": [
+    "Monthly aviation originals and full occurrence data",
+    "The investigation, recommendation, assessment, and departmental response inventories across all four modes",
+    "Recurring and approved serving coverage"
+  ],
+  "lastVerifiedHostedPublication": null
+}

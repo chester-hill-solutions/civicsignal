@@ -192,6 +192,25 @@ class Committees(unittest.TestCase):
         self.assertEqual(response['kind'],'government-response')
         self.assertEqual((notice['kind'],notice['meetingId']),('notice','123'))
 
+    def test_house_notice_routes_preserve_meeting_identity_in_both_languages(self):
+        for lang, prefix, notice_slug, evidence_slug, label in (
+            ('en', 'meeting', 'notice', 'evidence', 'Evidence'),
+            ('fr', 'reunion', 'avis-convocation', 'temoignages', 'Témoignages'),
+        ):
+            directory = f'https://www.ourcommons.ca/Committees/{lang}/ACVA'
+            meeting = f'/DocumentViewer/{lang}/45-1/ACVA/{prefix}-10'
+            body = f'''<html>45<div class="meeting-card-container">
+                <a href="{meeting}/{notice_slug}">Publisher notice</a>
+                <a href="{meeting}/{evidence_slug}">{label}</a>
+                <a href="#watch" data-meeting-id="13175125">Watch</a>
+            </div></html>'''
+            with self.subTest(lang=lang), patch.object(catalogue, 'get', return_value=body):
+                links = catalogue.house_index({'code': 'ACVA', 'url': directory}, lang, 'Meetings')['links']
+                self.assertEqual({row['kind'] for row in links}, {'notice', 'evidence'})
+                self.assertEqual({row['meetingId'] for row in links}, {'13175125'})
+                self.assertEqual({row['meetingNumber'] for row in links}, {'10'})
+                self.assertEqual({row['meetingUrl'] for row in links}, {catalogue.HOUSE + meeting + '/' + notice_slug})
+
     def test_entries_record_terminal_source_totals(self):
         result=catalogue.entries('https://example.test/index',[{'kind':'study','url':'https://example.test/1'}])
         self.assertEqual(result['sourceTotals'],{'rows':1,'uniqueLinks':1})

@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "pipelineIds": [
+    "LAW-05",
+    "REG-08"
+  ],
+  "recordedAt": "2026-11-29T13:42:30.829218+00:00",
+  "scope": "All numbered Part II supplement rows listed in both official annual indexes for 2018–2025. One bilingual supplement was listed.",
+  "annualIndexSourceHashes": {
+    "2018": {
+      "en": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2018/index-eng.html",
+        "sha256": "e267f0ae7c5aa902f04a8d47ddd2c2136532071fdc5f019d5184b9c121213fe8",
+        "rows": []
+      },
+      "fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2018/index-fra.html",
+        "sha256": "742bf5bf98a83f58dcda38664817d23303709d0c791b5ce7d3d1c0ef12c6deb1",
+        "rows": []
+      }
+    },
+    "2019": {
+      "en": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2019/index-eng.html",
+        "sha256": "5ffbfd37751fbf9991347180ba6ab14886e632411019217d53ad4b9cea5e2835",
+        "rows": []
+      },
+      "fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2019/index-fra.html",
+        "sha256": "19938d810b8ae3b2c1257c6b8bf92beddb7aa6a2bf4ff1f68b67fe09321b9cf8",
+        "rows": []
+      }
+    },
+    "2020": {
+      "en": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2020/index-eng.html",
+        "sha256": "be94b1fa1fec5c42e9034b155bda3bc797e285bab3f4d9de27d739b7051c0f8c",
+        "rows": []
+      },
+      "fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2020/index-fra.html",
+        "sha256": "958e796f3145330550d84df4e0c96a501985abe91ba80d3e5b8fa2e0ffd985f1",
+        "rows": []
+      }
+    },
+    "2021": {
+      "en": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2021/index-eng.html",
+        "sha256": "45e4662fab29ca7d1d0cf11eb852a4a960d9e363f3a13f1b3220155adb8d230c",
+        "rows": []
+      },
+      "fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2021/index-fra.html",
+        "sha256": "6e2d12f3e2a7779b50456841483a5e8eab148082e5f4629293719eb4d737dcf6",
+        "rows": []
+      }
+    },
+    "2022": {
+      "en": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2022/index-eng.html",
+        "sha256": "934fcb339a440292f1f4ffa3dcce0cd488c275b68bc367f8d4724adb59e95a1c",
+        "rows": []
+      },
+      "fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2022/index-fra.html",
+        "sha256": "48f4ea8f9c552049b8c57ba2c59b340359ce55817ec3d6bebd4f5832cdf81a4b",
+        "rows": []
+      }
+    },
+    "2023": {
+      "en": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2023/index-eng.html",
+        "sha256": "330ef613705c675634f3d20b64dcbbaddb2d127c3c98a10cefa938c47af30fdf",
+        "rows": []
+      },
+      "fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2023/index-fra.html",
+        "sha256": "803b13934fcefb515c59a1ecbe403d56cfdc05ffdfbfee27b1976bcc4bd42c7f",
+        "rows": []
+      }
+    },
+    "2024": {
+      "en": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2024/index-eng.html",
+        "sha256": "4ea2bb700323fbed7e842cb61b80ced0bc19f285a6fad843f3dc8622a6f43656",
+        "rows": []
+      },
+      "fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2024/index-fra.html",
+        "sha256": "ab41c2b8573fd012a0929141f9bc6ab5fc55c29da2610043ce2cf69970973596",
+        "rows": []
+      }
+    },
+    "2025": {
+      "en": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/index-eng.html",
+        "sha256": "c31001a47154ffee56720ead016894db2c5c45325c3ec9a87f359f87951b982b",
+        "rows": [
+          {
+            "date": "2025-12-17",
+            "identity": "SOR/2025-248",
+            "label": "Part II, volume 159, supplement 1 SOR/2025-248",
+            "pdf": "/rp-pr/p2/2025/2025-12-17/pdf/g2-15926sup.pdf"
+          }
+        ]
+      },
+      "fr": {
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/index-fra.html",
+        "sha256": "7d7d816bcd38b732a12b6c72db5ab0ddc6ce3bcc288181883e4c4fa18a9c5849",
+        "rows": [
+          {
+            "date": "2025-12-17",
+            "identity": "DORS/2025-248",
+            "label": "Partie II, volume 159, supplément 1 DORS/2025-248",
+            "pdf": "/rp-pr/p2/2025/2025-12-17/pdf/g2-15926sup.pdf"
+          }
+        ]
+      }
+    }
+  },
+  "identity": {
+    "part": "II",
+    "languageIndependentRegistration": "SOR/2025-248",
+    "issueDate": "2025-12-17",
+    "volume": 159,
+    "supplementNumber": 1,
+    "parentIssueNumber": 26,
+    "regularReferenceIssueNumber": 27,
+    "regularReferenceDate": "2025-12-31"
+  },
+  "originalPdf": {
+    "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/pdf/g2-15926sup.pdf",
+    "sha256": "bf521647b3f4b0abae4467864948e67c8035638255727b81c37598a49872f546",
+    "bytes": 624863
+  },
+  "independentReplay": {
+    "archive": "/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/civicsignal-gazette-supplement.l8oadz_n/archive/latest.json",
+    "archiveSha256": "651bab3e25f15a0887fec108a2091c6cffa9bdea0d0d685716dec757200bafc7",
+    "sourcesVerified": 85,
+    "publisherRequests": 0,
+    "database": "/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/civicsignal-gazette-supplement.l8oadz_n/gazette.sqlite",
+    "before": {
+      "head": 2920,
+      "regularRecords": 2874,
+      "extraRecords": 46
+    },
+    "after": {
+      "head": 2922,
+      "regularRecords": 2874,
+      "extraRecords": 46
+    },
+    "imported": [
+      {
+        "id": "gazette:supplement:pii:en:2025-12-17:v159:s1:sor-2025-248",
+        "status": "imported"
+      },
+      {
+        "id": "gazette:supplement:pii:fr:2025-12-17:v159:s1:sor-2025-248",
+        "status": "imported"
+      }
+    ],
+    "unchanged": [
+      {
+        "id": "gazette:supplement:pii:en:2025-12-17:v159:s1:sor-2025-248",
+        "status": "unchanged"
+      },
+      {
+        "id": "gazette:supplement:pii:fr:2025-12-17:v159:s1:sor-2025-248",
+        "status": "unchanged"
+      }
+    ],
+    "failureControl": {
+      "type": "same-size corrupt supplement PDF",
+      "rejected": true,
+      "retainedFeedHead": 2922
+    },
+    "records": [
+      {
+        "part": "II",
+        "language": "en",
+        "issueDate": "2025-12-17",
+        "volume": 159,
+        "supplementNumber": 1,
+        "id": "gazette:supplement:pii:en:2025-12-17:v159:s1:sor-2025-248",
+        "editionType": "supplement",
+        "kind": "instrument",
+        "parentIssueNumber": 26,
+        "title": "Exemption Order in Respect of Foods for a Special Dietary Purpose",
+        "registrationNumber": "SOR/2025-248",
+        "registrationDate": "2025-12-09",
+        "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors248-eng.html",
+        "pdfUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/pdf/g2-15926sup.pdf",
+        "regularIssueReferences": [
+          {
+            "issueDate": "2025-12-31",
+            "issueNumber": 27,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors248-eng.html"
+          }
+        ]
+      },
+      {
+        "part": "II",
+        "language": "fr",
+        "issueDate": "2025-12-17",
+        "volume": 159,
+        "supplementNumber": 1,
+        "id": "gazette:supplement:pii:fr:2025-12-17:v159:s1:sor-2025-248",
+        "editionType": "supplement",
+        "kind": "instrument",
+        "parentIssueNumber": 26,
+        "title": "Arrêté d’exemption visant les aliments à des fins diététiques spéciales",
+        "registrationNumber": "DORS/2025-248",
+        "registrationDate": "2025-12-09",
+        "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors248-fra.html",
+        "pdfUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/pdf/g2-15926sup.pdf",
+        "regularIssueReferences": [
+          {
+            "issueDate": "2025-12-31",
+            "issueNumber": 27,
+            "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors248-fra.html"
+          }
+        ]
+      }
+    ],
+    "events": [
+      {
+        "language": "en",
+        "kind": "added",
+        "recordId": "gazette:supplement:pii:en:2025-12-17:v159:s1:sor-2025-248",
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors248-eng.html"
+      },
+      {
+        "language": "fr",
+        "kind": "added",
+        "recordId": "gazette:supplement:pii:fr:2025-12-17:v159:s1:sor-2025-248",
+        "url": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors248-fra.html"
+      }
+    ],
+    "correctionControl": {
+      "input": "synthetic stale English title",
+      "events": [
+        [
+          "en",
+          "corrected",
+          "gazette:supplement:pii:en:2025-12-17:v159:s1:sor-2025-248"
+        ]
+      ],
+      "replayedWithoutDuplicateEvents": true
+    }
+  },
+  "authenticatedLocalServing": {
+    "test": "test/endpoints.test.ts",
+    "passed": 2,
+    "searchBothLanguages": true,
+    "exactLookupBothLanguages": true,
+    "coverageIdentifiesSupplement": true,
+    "changeFeedBothLanguages": true,
+    "cursorResumptionReturnedNoDuplicates": true,
+    "regularCompatibilityReviewed": true
+  },
+  "reproducibleImport": "bun scripts/gazette-local.ts sync-supplements <sqlite-file> <verified-lifecycle-archive>/latest.json",
+  "reproducibleReplay": "python3 -B data/corpus/gazette-part-two-history/20261129/supplement-v6/verify-local.py",
+  "anchorPublisherArchive": "data/corpus/gazette-part-two-history/20261129/supplement-v6/source/latest.json",
+  "lastGoodPrivateStaging": {
+    "instanceId": "gazette-1795881004125",
+    "status": "complete",
+    "receiptKey": "weekly/gazette/runs/gazette-1795881004125.json"
+  },
+  "handoff": "The default regular search continues to expose its archived index listings. The typed supplement search gives the distinct official edition identity and reference. Review D-08 and verify a native archive before expanding hosted history. Earlier years remain open."
+}

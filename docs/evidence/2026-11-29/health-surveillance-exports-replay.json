@@ -1,0 +1,384 @@
+{
+  "collection": "health-surveillance-exports",
+  "manifestSha256": "f90c769e6a65eb62654bf63ac02d15bd6e5b95b8826b05e00b617d3205ffbf31",
+  "coverage": {
+    "complete": true,
+    "scope": "Bilingual PHAC weekly national exports and one detailed chronic surveillance series",
+    "weeklyReleaseDate": "2026-11-27",
+    "weeklyLaboratoryRowsPerLanguage": 120,
+    "weeklyClinicalRowsPerLanguage": 72,
+    "weeklyThrough": "2026-11-21",
+    "chronicRecordsPerLanguage": 1008
+  },
+  "sourcesVerified": 31,
+  "pipelineId": "DAT-04",
+  "observedAt": "2026-11-29T04:37:31.210952+00:00",
+  "verifiedAt": "2026-11-29T04:38:21.109222+00:00",
+  "environment": "official publisher browser downloads and public attachments with independent local archive restore",
+  "archive": "data/corpus/health-surveillance-exports/2026-11-29/latest.json",
+  "repeatReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "lastGoodControl": "A same-length modification to a French clinical count failed the raw aggregate comparison and preserved the last verified manifest.",
+  "lastVerifiedHostedPublication": null,
+  "originals": [
+    {
+      "url": "https://health-infobase.canada.ca/src/data/respiratory-virus-detections/download/RVD_UpdateDate.csv",
+      "sha256": "497444bd85baeb18c8d802b43bc7cb73198cba050e03269a7597194e647b6f4b",
+      "bytes": 19
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/data/respiratory-virus-detections/download/RVD_WeeklyData.csv",
+      "sha256": "5734379c169134ffc72f6a1a4f724456526551324e969a5bae77bde0484dd5e6",
+      "bytes": 59810
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/data/respiratory-virus-surveillance/Outbreaks.csv",
+      "sha256": "0a678b0aa7f603b2bc2eb25db37b89cccac674f6afcd52aec4960c0a2112bb88",
+      "bytes": 6383
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/data/respiratory-virus-surveillance/PTSOS_Weekly_Flu_COVID.csv",
+      "sha256": "61c1d55b1288c2b48c72ac10d962b11b576c85f19febb1ab824dba942fd31dc7",
+      "bytes": 10969
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/data/respiratory-virus-detections/download/Data_Dictionary.xlsx",
+      "sha256": "9dd9f09cb4601c7516e890583a2e8d904b7982bc30c6e126eccfa8de0eb983f2",
+      "bytes": 33171
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/js/respiratory-virus-surveillance/sharedFunctions.js",
+      "sha256": "0b0d758dd065645d611870f810656faebf7601ef1e125ae2f32734aa39abd57b",
+      "bytes": 505620
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/js/respiratory-virus-surveillance/explore.js",
+      "sha256": "61ff29373f469d6f38a71d76d65152dcf6cae4066595acc9ad9af70169aeae62",
+      "bytes": 53579
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/src/data/respiratory-virus-detections/download/RVD_UpdateDate.csv",
+      "sha256": "497444bd85baeb18c8d802b43bc7cb73198cba050e03269a7597194e647b6f4b",
+      "bytes": 19
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/src/data/respiratory-virus-detections/download/RVD_WeeklyData.csv",
+      "sha256": "5734379c169134ffc72f6a1a4f724456526551324e969a5bae77bde0484dd5e6",
+      "bytes": 59810
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/src/data/respiratory-virus-surveillance/Outbreaks.csv",
+      "sha256": "0a678b0aa7f603b2bc2eb25db37b89cccac674f6afcd52aec4960c0a2112bb88",
+      "bytes": 6383
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/src/data/respiratory-virus-surveillance/PTSOS_Weekly_Flu_COVID.csv",
+      "sha256": "61c1d55b1288c2b48c72ac10d962b11b576c85f19febb1ab824dba942fd31dc7",
+      "bytes": 10969
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/src/data/respiratory-virus-detections/download/Data_Dictionary.xlsx",
+      "sha256": "9dd9f09cb4601c7516e890583a2e8d904b7982bc30c6e126eccfa8de0eb983f2",
+      "bytes": 33171
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/src/js/respiratory-virus-surveillance/sharedFunctions.js",
+      "sha256": "0b0d758dd065645d611870f810656faebf7601ef1e125ae2f32734aa39abd57b",
+      "bytes": 505620
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/src/js/respiratory-virus-surveillance/explore.js",
+      "sha256": "61ff29373f469d6f38a71d76d65152dcf6cae4066595acc9ad9af70169aeae62",
+      "bytes": 53579
+    },
+    {
+      "url": "https://health-infobase.canada.ca/respiratory-virus-surveillance/explore.html",
+      "sha256": "8320dce3b42dd67cb90487866a7e653de2cc9d077308b734f4b50b3c62097c1a",
+      "bytes": 53229
+    },
+    {
+      "url": "https://health-infobase.canada.ca/respiratory-virus-surveillance/explore.html#publisher-export-observation",
+      "sha256": "b8850ea4be22cfed93cbc94bff5e7744c5cd51a371879ddf93e8832c69376ceb",
+      "bytes": 358
+    },
+    {
+      "url": "https://health-infobase.canada.ca/respiratory-virus-surveillance/explore.html#labDataDownload",
+      "sha256": "406362a2427ce302aaa158867cda1111dc65ce0befdab3ee8fd20fc8977fcaa8",
+      "bytes": 8030
+    },
+    {
+      "url": "https://health-infobase.canada.ca/respiratory-virus-surveillance/explore.html#clinicalDataDownload",
+      "sha256": "6cd6bbe0abacc4a41d6f9614b278e5408593926b963d03a0d615a64222eee26e",
+      "bytes": 5259
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/surveillance-virus-respiratoires/explorer.html",
+      "sha256": "b5694d82e20bdf266bae26c3e2ba1e0c5e7682bf0807d16a21c96d0e86e995c1",
+      "bytes": 52072
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/surveillance-virus-respiratoires/explorer.html#publisher-export-observation",
+      "sha256": "ecf471467f7d8b75d201120453270751befdad6430909d1d262c989ad38cd575",
+      "bytes": 360
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/surveillance-virus-respiratoires/explorer.html#labDataDownload",
+      "sha256": "0fbf634ed2d75a87de0da2bd216d02c9a09616696afa7a1cf593828dfc06b181",
+      "bytes": 8044
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/surveillance-virus-respiratoires/explorer.html#clinicalDataDownload",
+      "sha256": "56cc4d891db31f8704d94476c985f12721dca62f8d13b03609363f23bac12932",
+      "bytes": 5556
+    },
+    {
+      "url": "https://open.canada.ca/data/api/action/package_show?id=9525c8c0-554a-461b-a763-f1657acb9c9d",
+      "sha256": "f65d825d9469b011dea0a0340986ef3bc39ad5ae1ae4d697f4cadac77b8526d1",
+      "bytes": 10111
+    },
+    {
+      "url": "https://health-infobase.canada.ca/ccdss/data-tool/?G=00&M=5&V=1",
+      "sha256": "3198ceacf4a57c6e3c0ffa1fa6c3bd119d0c35f85876ecc16615f2452aedc360",
+      "bytes": 88594
+    },
+    {
+      "url": "https://health-infobase.canada.ca/ccdss/Methods",
+      "sha256": "72d45ceb259cd54f475c137bb2c4daef4e0550f978a336b45088b7170cbd01ca",
+      "bytes": 97740
+    },
+    {
+      "url": "https://health-infobase.canada.ca/ccdss/data-tool/?G=00&M=5&V=1#publisher-export-observation",
+      "sha256": "80e63953b87f2bfd809fae59c5d552884abf412cf67a6748934a944bb54964c0",
+      "bytes": 660
+    },
+    {
+      "url": "https://health-infobase.canada.ca/ccdss/Download.aspx?i=1&s=5&b=t&l=eng",
+      "sha256": "3c83a7b0ce18e72ea27086af9405ba9e6a1535087083c8103681434a524c0a63",
+      "bytes": 108560
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/scsmc/outil-de-donnees/?G=00&M=5&V=1",
+      "sha256": "d161d64ecb8898150ddbed60c680277d5b5577d7f7456d80799fcbd5a464050e",
+      "bytes": 94869
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/SCSMC/Methods",
+      "sha256": "b04d87b1e1d0da18961a10925e9d1abfa8da96c493c591c7de26e89025f3b7d8",
+      "bytes": 111134
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/scsmc/outil-de-donnees/?G=00&M=5&V=1#publisher-export-observation",
+      "sha256": "9e2587478cba0870c9069db8c2020df9347daec675906e36b5e13f5cc4734478",
+      "bytes": 700
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/scsmc/Download.aspx?i=1&s=5&b=t&l=fra",
+      "sha256": "2415027db9df598d6b6655c634c095ff51b8f305a355c58b3e9ca93050977036",
+      "bytes": 112954
+    }
+  ],
+  "weeklySourceReleaseMarker": "2026-11-27 11:27:35",
+  "weekly": {
+    "en": {
+      "page": "https://health-infobase.canada.ca/respiratory-virus-surveillance/explore.html",
+      "editions": {
+        "lab": {
+          "control": "https://health-infobase.canada.ca/respiratory-virus-surveillance/explore.html#labDataDownload",
+          "publisherFilename": "Laboratory data - 2026-11-27",
+          "records": 120,
+          "printedHeaders": [
+            "Jurisdiction",
+            "Surveillance year",
+            "Surveillance week",
+            "Week ending date",
+            "Year_Week",
+            "Virus",
+            "Tests",
+            "Detections",
+            "Percent of tests positive"
+          ],
+          "firstWeekEnding": "2026-09-05",
+          "lastWeekEnding": "2026-11-21",
+          "blankNumericCells": 0
+        },
+        "clinical": {
+          "control": "https://health-infobase.canada.ca/respiratory-virus-surveillance/explore.html#clinicalDataDownload",
+          "publisherFilename": "Clinical data - 2026-11-27",
+          "records": 72,
+          "printedHeaders": [
+            "Jurisdiction",
+            "Surveillance year",
+            "Surveillance week",
+            "Week ending date",
+            "Year_Week",
+            "Virus",
+            "Measure",
+            "Count"
+          ],
+          "firstWeekEnding": "2026-09-05",
+          "lastWeekEnding": "2026-11-21",
+          "blankNumericCells": 0
+        }
+      }
+    },
+    "fr": {
+      "page": "https://sante-infobase.canada.ca/surveillance-virus-respiratoires/explorer.html",
+      "editions": {
+        "lab": {
+          "control": "https://sante-infobase.canada.ca/surveillance-virus-respiratoires/explorer.html#labDataDownload",
+          "publisherFilename": "Laboratory data - 2026-11-27",
+          "records": 120,
+          "printedHeaders": [
+            "Jurisdiction",
+            "Surveillance an",
+            "Semaine de surveillance",
+            "Week ending date",
+            "Année_Semaine",
+            "Virus",
+            "Tests",
+            "Détections",
+            "Pourcentage de tests positifs"
+          ],
+          "firstWeekEnding": "2026-09-05",
+          "lastWeekEnding": "2026-11-21",
+          "blankNumericCells": 0
+        },
+        "clinical": {
+          "control": "https://sante-infobase.canada.ca/surveillance-virus-respiratoires/explorer.html#clinicalDataDownload",
+          "publisherFilename": "Clinical data - 2026-11-27",
+          "records": 72,
+          "printedHeaders": [
+            "Jurisdiction",
+            "Surveillance an",
+            "Semaine de surveillance",
+            "Week ending date",
+            "Année_Semaine",
+            "Virus",
+            "Mesure",
+            "Compte"
+          ],
+          "firstWeekEnding": "2026-09-05",
+          "lastWeekEnding": "2026-11-21",
+          "blankNumericCells": 0
+        }
+      }
+    }
+  },
+  "chronic": {
+    "catalogue": "https://open.canada.ca/data/api/action/package_show?id=9525c8c0-554a-461b-a763-f1657acb9c9d",
+    "cataloguedReferenceFiles": 3,
+    "editions": {
+      "en": {
+        "page": "https://health-infobase.canada.ca/ccdss/data-tool/?G=00&M=5&V=1",
+        "publishedDownload": "https://health-infobase.canada.ca/ccdss/Download.aspx?i=1&s=5&b=t&l=eng",
+        "methods": "https://health-infobase.canada.ca/ccdss/Methods",
+        "publisherCaption": "Summary Table: Diabetes mellitus (types combined), excluding gestational diabetes, crude prevalence, percent, age 1 year and older, Canada",
+        "observedSummaryDownload": false,
+        "printedHeaders": [
+          "Geography",
+          "Sex",
+          "Age group type",
+          "Age group",
+          "Fiscal year",
+          "Prevalence (%)",
+          "Standard Error",
+          "Lower 95%_CI",
+          "Upper 95%_CI",
+          "Prevalence CV (%)",
+          "Case counts",
+          "Population"
+        ],
+        "geographies": 14,
+        "nationalRows": 72,
+        "records": 1008,
+        "fiscalYears": [
+          "2000–2001",
+          "2001–2002",
+          "2002–2003",
+          "2003–2004",
+          "2004–2005",
+          "2005–2006",
+          "2006–2007",
+          "2007–2008",
+          "2008–2009",
+          "2009–2010",
+          "2010–2011",
+          "2011–2012",
+          "2012–2013",
+          "2013–2014",
+          "2014–2015",
+          "2015–2016",
+          "2016–2017",
+          "2017–2018",
+          "2018–2019",
+          "2019–2020",
+          "2020–2021*",
+          "2021–2022*",
+          "2022–2023*",
+          "2023–2024"
+        ],
+        "blankNumericCells": 987
+      },
+      "fr": {
+        "page": "https://sante-infobase.canada.ca/scsmc/outil-de-donnees/?G=00&M=5&V=1",
+        "publishedDownload": "https://sante-infobase.canada.ca/scsmc/Download.aspx?i=1&s=5&b=t&l=fra",
+        "methods": "https://sante-infobase.canada.ca/SCSMC/Methods",
+        "publisherCaption": "Tableau sommaire : Diabète sucré (types combinés), excluant le diabète gestationnel, prévalence brute, pourcentage, 1 an et plus, Canada",
+        "observedSummaryDownload": false,
+        "printedHeaders": [
+          "Géographie",
+          "Sexe",
+          "Type de groupe d'âge",
+          "Groupe d'âge",
+          "Année financière",
+          "prévalence (%)",
+          "Écart type",
+          "IC 95% inférieur",
+          "IC 95% supérieur",
+          "prévalence CV (%)",
+          "Nombre de cas",
+          "Population"
+        ],
+        "geographies": 14,
+        "nationalRows": 72,
+        "records": 1008,
+        "fiscalYears": [
+          "2000–2001",
+          "2001–2002",
+          "2002–2003",
+          "2003–2004",
+          "2004–2005",
+          "2005–2006",
+          "2006–2007",
+          "2007–2008",
+          "2008–2009",
+          "2009–2010",
+          "2010–2011",
+          "2011–2012",
+          "2012–2013",
+          "2013–2014",
+          "2014–2015",
+          "2015–2016",
+          "2016–2017",
+          "2017–2018",
+          "2018–2019",
+          "2019–2020",
+          "2020–2021*",
+          "2021–2022*",
+          "2022–2023*",
+          "2023–2024"
+        ],
+        "blankNumericCells": 987
+      }
+    },
+    "selectedCondition": "Diabetes, combined types excluding gestational",
+    "selectedMeasure": "Crude prevalence, percent, age one year and older"
+  },
+  "normalOperatorVerified": true,
+  "scopeNotes": {
+    "weekly": "The PHAC laboratory and clinical browser exports reconcile completely with the public national aggregate inputs. The French downloads carry some English headings and filenames, which are preserved as delivered.",
+    "chronic": "The selected tool caption defines crude prevalence for diabetes excluding gestational diabetes, age one year and over. The detailed tables compare across all 14 listed geographies and 24 printed fiscal years, preserving the missing cells and starred years. The 72 national rows in each download agree in count with the browser table.",
+    "summaryDownload": "The chronic summary button generated no CSV in either checked edition. The detailed publisher file completed for both."
+  },
+  "remaining": "Other chronic conditions/measures and reference products, historical weekly editions and corrections, published summary requalification, cadence and D-08 serving."
+}

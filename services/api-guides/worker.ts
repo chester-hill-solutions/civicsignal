@@ -1,4 +1,5 @@
-import { agentGuide } from '../../src/routes/agent-guides';
+import { agentGuide, PIPELINE_INVENTORY_PATH } from '../../src/routes/agent-guides';
+import { pipelineInventoryResponse } from '../../src/routes/pipeline-inventory';
 
 interface Env { API: Fetcher }
 
@@ -14,7 +15,9 @@ async function discovery(request: Request, url: URL, api: Fetcher | undefined) {
     if (!api) throw new Error('Missing API binding');
     // Forward only the canonical public GET and the CORS origin.
     const upstream = await api.fetch(new Request(url.origin + url.pathname, { headers }));
-    return head ? new Response(null, upstream) : upstream;
+    const response = new Response(head ? null : upstream.body, upstream);
+    if (upstream.ok) response.headers.append('Link', `<${PIPELINE_INVENTORY_PATH}>; rel="related"; type="application/json"`);
+    return response;
   } catch {
     return new Response(head ? null : 'API discovery is temporarily unavailable.\n', {
       status: 503, headers: { 'Content-Type': 'text/plain; charset=UTF-8', 'Cache-Control': 'no-store' },
@@ -25,6 +28,8 @@ async function discovery(request: Request, url: URL, api: Fetcher | undefined) {
 export default {
   async fetch(request: Request, env?: Env): Promise<Response> {
     const url = new URL(request.url);
+    const inventory = pipelineInventoryResponse(url.pathname, request.method);
+    if (inventory) return inventory;
     const guide = agentGuide(url.pathname, url.origin);
     const isDiscovery = discoveryPaths.includes(url.pathname);
     if (guide === undefined && !isDiscovery) return new Response(null, { status: 404 });

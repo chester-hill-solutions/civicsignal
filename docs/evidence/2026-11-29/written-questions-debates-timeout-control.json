@@ -1,0 +1,162 @@
+{
+  "observedAt": "2026-11-29T01:24:39.173755+00:00",
+  "pages": [
+    {
+      "sourceUrl": "https://www.noscommunes.ca/DocumentViewer/fr/45-1/chambre/seance-21/debats",
+      "questions": [
+        {
+          "number": 213,
+          "fragment": ":~:text=Question%20No.%20213"
+        },
+        {
+          "number": 215,
+          "fragment": ":~:text=Question%20No.%20215"
+        },
+        {
+          "number": 216,
+          "fragment": ":~:text=Question%20No.%20216"
+        },
+        {
+          "number": 224,
+          "fragment": ":~:text=Question%20No.%20224"
+        },
+        {
+          "number": 225,
+          "fragment": ":~:text=Question%20No.%20225"
+        },
+        {
+          "number": 228,
+          "fragment": ":~:text=Question%20No.%20228"
+        },
+        {
+          "number": 229,
+          "fragment": ":~:text=Question%20No.%20229"
+        },
+        {
+          "number": 234,
+          "fragment": ":~:text=Question%20No.%20234"
+        },
+        {
+          "number": 236,
+          "fragment": ":~:text=Question%20No.%20236"
+        },
+        {
+          "number": 238,
+          "fragment": ":~:text=Question%20No.%20238"
+        },
+        {
+          "number": 240,
+          "fragment": ":~:text=Question%20No.%20240"
+        },
+        {
+          "number": 241,
+          "fragment": ":~:text=Question%20No.%20241"
+        },
+        {
+          "number": 242,
+          "fragment": ":~:text=Question%20No.%20242"
+        },
+        {
+          "number": 243,
+          "fragment": ":~:text=Question%20No.%20243"
+        },
+        {
+          "number": 244,
+          "fragment": ":~:text=Question%20No.%20244"
+        },
+        {
+          "number": 246,
+          "fragment": ":~:text=Question%20No.%20246"
+        }
+      ],
+      "publisherStatus": 200,
+      "sourceBytes": 1954287,
+      "checks": [
+        {
+          "number": 213,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 215,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 216,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 224,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 225,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 228,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 229,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 234,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 236,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 238,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 240,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 241,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 242,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 243,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 244,
+          "replies": 1,
+          "errors": []
+        },
+        {
+          "number": 246,
+          "replies": 1,
+          "errors": []
+        }
+      ]
+    }
+  ],
+  "pipeline": "PAR-08",
+  "workflowInstance": "written-questions-1795913859629",
+  "result": "All 16 new French gaps used one official sitting original. One observation reproduced every cited reply with zero extraction errors.",
+  "collector": "Reuse successful eligible sitting bodies for concurrent question requests in each run. Keep each question's source fragment."
+}

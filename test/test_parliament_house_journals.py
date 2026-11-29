@@ -3,6 +3,7 @@ import importlib.util
 import json
 from datetime import date
 from functools import partial
+import gzip
 from pathlib import Path
 import tempfile
 import unittest
@@ -129,6 +130,32 @@ class HouseJournalsTest(unittest.TestCase):
             second = journals.archive_inventory(output, "45-1", COLLECT_REPLAY, replay_fetch)
             self.assertEqual(first["records"], second["records"])
             self.assertEqual(json.loads(output.read_text())["records"], first["records"])
+
+    def test_compressed_archive_requires_all_editions_and_replays(self):
+        french_122 = f"{FR_JOURNALS}/seance-122/journaux"
+
+        def capture(url):
+            if url == french_122:
+                return gzip.compress(journal("fr", "122", "Journaux No. 122 - 26 mai 2026 (45-1)"))
+            return gzip.compress(REPLAY_PAGES[url])
+
+        collect = partial(journals.compressed_collection, through=date(2026, 11, 23))
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "house-journals.json"
+            journals.archive_inventory(output, "45-1", collect, capture)
+            replay = journals.verify_compressed_archive(output)
+            self.assertEqual(replay["coverage"]["editionsByLanguage"], {"en": 2, "fr": 2})
+            self.assertEqual(replay["sourcesVerified"], 5)
+            previous = output.read_bytes()
+
+            def partial_refresh(url):
+                if url == french_122:
+                    raise journals.PublisherGap("HTTP 404")
+                return capture(url)
+
+            with self.assertRaisesRegex(ValueError, "House Journal editions unavailable"):
+                journals.archive_inventory(output, "45-1", collect, partial_refresh)
+            self.assertEqual(output.read_bytes(), previous)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "PAR-02",
+  "recordedAt": "2026-11-29T11:00:40.359219+00:00",
+  "session": "44-1",
+  "journals": {
+    "officialCalendar": "https://www.ourcommons.ca/documentviewer/en/SessionPublicationCalendarsWidget?organization=HOC&publicationTypeId=37&parliament=44&session=1",
+    "numberedSittings": 391,
+    "letteredSittings": 17,
+    "archive": "data/corpus/house-journals-recovered/20261129-44-1/archive/latest.json",
+    "acquisitionReport": "data/corpus/house-journals-recovered/20261129-44-1/acquisition.json",
+    "detachedArchive": "/private/tmp/civicsignal-house44-journals-restore.8hqgqi2n/journals",
+    "replay": {
+      "collection": "house-journals",
+      "manifestSha256": "2b1596fcd6acf086298e6a4dcde047bb1d952ae224960f4093fc6602480e7fc4",
+      "coverage": {
+        "through": "2026-11-29",
+        "editionsByLanguage": {
+          "en": 408,
+          "fr": 408
+        }
+      },
+      "sourcesVerified": 817
+    },
+    "unchangedReplay": true,
+    "passagesByLanguage": {
+      "en": 22586,
+      "fr": 22602
+    },
+    "editionDateRange": [
+      "2021-11-22",
+      "2024-12-17"
+    ],
+    "failedRefresh": {
+      "simulatedHttpStatus": 404,
+      "edition": "https://www.ourcommons.ca/DocumentViewer/fr/44-1/chambre/seance-391/journaux",
+      "lastVerifiedSha256": "2b1596fcd6acf086298e6a4dcde047bb1d952ae224960f4093fc6602480e7fc4",
+      "priorPointerPreserved": true
+    }
+  },
+  "divisions": {
+    "archive": "data/corpus/house-votes/20261129-44-1/latest.json",
+    "publishedSources": [
+      "https://www.ourcommons.ca/Members/en/votes/xml?s=44-1",
+      "https://www.ourcommons.ca/deputes/fr/votes/xml?s=44-1",
+      "https://www.ourcommons.ca/Members/en/votes?s=44-1",
+      "https://www.ourcommons.ca/deputes/fr/votes?s=44-1"
+    ],
+    "detachedArchive": "/private/tmp/civicsignal-house44-vote-restore.y91n3r4h/votes",
+    "replay": {
+      "collection": "house-votes",
+      "manifestSha256": "79b6e2c77659245a5b9d1a9911a628cbc1521fc10cfd7d391e8c2824a8bfda54",
+      "coverage": {
+        "divisionsByLanguage": {
+          "en": 928,
+          "fr": 928
+        }
+      },
+      "sourcesVerified": 4
+    },
+    "resultCountsByLanguage": {
+      "en": {
+        "Agreed To": 674,
+        "Negatived": 254
+      },
+      "fr": {
+        "Adoptée": 674,
+        "Rejetée": 254
+      }
+    },
+    "verifiedDateRange": [
+      "2021-11-25",
+      "2024-12-17"
+    ],
+    "failedRefresh": {
+      "attempt": "fr official votes listing contains no 44-1 divisions",
+      "priorPointerPreserved": true
+    },
+    "unchangedReplay": true
+  },
+  "journalDivisionLinks": {
+    "verifiedByLanguage": {
+      "en": 928,
+      "fr": 928
+    },
+    "report": "data/corpus/house-journals-recovered/20261129-44-1/journal-vote-joins.json",
+    "reportSha256": "063d79ed6ff86764c39d2e9bd5200f18884fd962cffbf8f929a0eacd8607e76b",
+    "talliesChecked": [
+      "yeas",
+      "nays"
+    ],
+    "missing": 0,
+    "duplicate": 0,
+    "sittingAndDecisionDateDifferences": [
+      {
+        "language": "en",
+        "vote": "407",
+        "sitting": "218",
+        "sittingDate": "2023-06-21",
+        "decisionDate": "2023-06-22",
+        "journalUrl": "https://www.ourcommons.ca/DocumentViewer/en/44-1/house/sitting-218/journals#DOC--12557571",
+        "voteUrl": "https://www.ourcommons.ca/Members/en/votes/44/1/407",
+        "yeas": 321,
+        "nays": 0
+      },
+      {
+        "language": "en",
+        "vote": "408",
+        "sitting": "218",
+        "sittingDate": "2023-06-21",
+        "decisionDate": "2023-06-22",
+        "journalUrl": "https://www.ourcommons.ca/DocumentViewer/en/44-1/house/sitting-218/journals#DOC--12557574",
+        "voteUrl": "https://www.ourcommons.ca/Members/en/votes/44/1/408",
+        "yeas": 208,
+        "nays": 113
+      },
+      {
+        "language": "fr",
+        "vote": "407",
+        "sitting": "218",
+        "sittingDate": "2023-06-21",
+        "decisionDate": "2023-06-22",
+        "journalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/44-1/chambre/seance-218/journaux#DOC--12557571",
+        "voteUrl": "https://www.ourcommons.ca/deputes/fr/votes/44/1/407",
+        "yeas": 321,
+        "nays": 0
+      },
+      {
+        "language": "fr",
+        "vote": "408",
+        "sitting": "218",
+        "sittingDate": "2023-06-21",
+        "decisionDate": "2023-06-22",
+        "journalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/44-1/chambre/seance-218/journaux#DOC--12557574",
+        "voteUrl": "https://www.ourcommons.ca/deputes/fr/votes/44/1/408",
+        "yeas": 208,
+        "nays": 113
+      }
+    ],
+    "officialDecisionTimesByLanguage": {
+      "en": {
+        "408": "2023-06-22T00:10:00",
+        "407": "2023-06-22T00:05:00"
+      },
+      "fr": {
+        "408": "2023-06-22T00:10:00",
+        "407": "2023-06-22T00:05:00"
+      }
+    }
+  },
+  "localServing": {
+    "archive": "data/corpus/parliament-intake/20261129-44-1/catalogues.sqlite",
+    "sha256": "2e79e25d9caffbe7434e1a6bc480d13d5b700b5c46407acd10fd931966de2a54",
+    "sqliteQuickCheck": "ok",
+    "materialized": [
+      {
+        "collection": "house-journals",
+        "session": "44-1",
+        "observedAt": "2026-11-29T10:55:34.063Z",
+        "revision": "818c238fbd3a541b4dada69a07772d269a3f373e19fe83b31f3fcd08ed082e71",
+        "recordsPerLanguage": 408
+      },
+      {
+        "collection": "house-votes",
+        "session": "44-1",
+        "observedAt": "2026-11-29T10:52:08.050Z",
+        "revision": "61cca75037e875870a8320cb59f18c26b9b03d50af20b6a0078637faf2333ef9",
+        "recordsPerLanguage": 928
+      }
+    ],
+    "unchangedBuild": true,
+    "workerAcceptancePassed": 1,
+    "checked": [
+      "missing bearer rejected",
+      "bilingual coverage",
+      "bilingual exact vote lookup",
+      "bilingual Journal passage retrieval",
+      "revision-pinned bilingual pagination"
+    ]
+  },
+  "current45-1RouteControl": {
+    "divisionsByLanguage": {
+      "en": 209,
+      "fr": 209
+    }
+  },
+  "lastVerifiedHostedReceipt": "weekly/parliament/runs/parliament-1795881020966.json",
+  "openScope": [
+    "44-1 House named roll-call details",
+    "earlier House and Senate sessions",
+    "historical native acquisition and D-08 serving"
+  ]
+}

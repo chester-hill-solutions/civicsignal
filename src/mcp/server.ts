@@ -8,6 +8,7 @@ import { BillableDenied } from '../metering';
 import { AccessError } from '../access';
 import { citeProvision } from './cite';
 import { MCP_TOOL_DESCRIPTIONS } from './tool-descriptions';
+import { listPublicationPipelines, publicationPipelineInput, publicationPipelineOutput } from './publication-pipelines';
 import type { CorpusContext } from '../corpora/types';
 import type { Env } from '../types';
 import { observeRetrievalContext, type RetrievalObservation } from '../corpora/retrieval-observation';
@@ -65,15 +66,26 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
       capabilities: { tools: {} },
       maxToolInputElements: 128,
       instructions: 'Cited Canadian federal statute retrieval in English and French. ' +
-        'Use tools/list to confirm available statute and regulation tools. See /.well-known/civicsignal.json for the HTTP source inventory, coverage dates and research questions. ' +
+        'Use tools/list to confirm available tools. Use list_publication_pipelines for CivicSignal pipeline IDs and acquisition status. See /.well-known/civicsignal.json for queryable HTTP sources, coverage dates and research questions. ' +
         'Riding, municipality, region, provincial and historical-version filtering are unsupported. ' +
         'Use statute_lookup or brief_topic to identify relevant instruments and sections. Topic results can rank transitional provisions highly when a question uses a former instrument title. Refine with the current title when needed. ' +
         'Before relying on a provision, use cite_provision with its full official instrument title and section label. Check the returned status and official source URL. Use statute_changes for observed corpus updates. ' +
-        'Tools are listed only when their published corpus and required backends are available. ' +
+        'Statute retrieval tools are listed when their published corpus and required backends are available. ' +
         'Every MCP request requires a workspace API key with civicsignal.retrieve. Each successful retrieval consumes one workspace unit, including an empty result. ' +
-        'Initialization, discovery, notifications and retrieval failures consume no units. ' +
+        'Initialization, discovery, the pipeline inventory, notifications and retrieval failures consume no units. ' +
         'A lost usage acknowledgement can leave a committed unit and an uncertain usage error; retain the operation ID for reconciliation. ' +
         'Results are not an official version of the law; consult their source links.',
+    });
+
+    server.registerTool('list_publication_pipelines', {
+      title: 'Find federal publication pipelines',
+      description: MCP_TOOL_DESCRIPTIONS.list_publication_pipelines,
+      inputSchema: publicationPipelineInput,
+      outputSchema: publicationPipelineOutput,
+      annotations: { ...annotations, destructiveHint: false },
+    }, args => {
+      const payload = listPublicationPipelines(args, options.request.url);
+      return { structuredContent: payload, content: [{ type: 'text' as const, text: JSON.stringify(payload) }] };
     });
 
     if (semantic) {

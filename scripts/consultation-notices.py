@@ -24,6 +24,8 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from lib.committee_files import GOVERNMENT_SUFFIXES, fetchable, official  # noqa: E402
+from lib.html_tree import tree  # noqa: E402
+from lib.wq_catalog import UA as USER_AGENT  # noqa: E402
 
 CATALOGUE = ROOT / "data/corpus/consultations/catalogue.sqlite"
 STORE = ROOT / "data/corpus/consultations/notice-index.sqlite"
@@ -33,7 +35,6 @@ RECEIPTS = ROOT / "data/corpus/consultations/notice-receipts"
 MAX_BODY = 8 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 48 * 1024 * 1024
 MIN_FREE_BYTES = 96 * 1024 * 1024
-USER_AGENT = "CivicSignal local consultation notice archive/1.0"
 
 # These HTTPS engagement hosts are linked as official consultation portals
 # from Canada Energy Regulator and Transport Canada pages. Keep this list
@@ -48,13 +49,14 @@ SAFE_LINKS_HOST = "can01.safelinks.protection.outlook.com"
 # Publisher-confirmed replacements for individual catalogue URLs. A preview
 # hostname never becomes an eligible fetch destination.
 CURRENT_PUBLICATION_URLS = json.loads((ROOT / "src/corpora/consultation-notice-urls.json").read_text(encoding="utf-8"))
+PROFILE_REPAIRS = json.loads((ROOT / "src/corpora/consultation-notice-profile-repairs.json").read_text(encoding="utf-8"))
 
 LABELS = {
     "eligibility": (
         "eligibility", "who can participate", "who can comment", "who may participate",
         "admissibility", "who is eligible", "qui peut participer", "qui peut commenter",
         "admissibilité", "admissibilite", "personnes admissibles",
-        "who is the focus of this consultation", "qui cette consultation vise-t-elle",
+        "who is the focus of this consultation", "qui cette consultation vise-t-elle", "qui est visé par cette consultation",
     ),
     "deadline": (
         "deadline", "closing date", "consultation closes", "submit by", "comments due",
@@ -185,6 +187,16 @@ def current_publication_url(url: str) -> str:
 def fetch(url: str) -> tuple[bytes, str, str]:
     opener = build_opener(SafeRedirect())
     request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml"})
+    try:
+        return read_notice(opener, request)
+    except (ConnectionResetError, URLError) as error:
+        cause = error.reason if isinstance(error, URLError) else error
+        if not isinstance(cause, ConnectionResetError):
+            raise
+    return read_notice(opener, request)
+
+
+def read_notice(opener, request) -> tuple[bytes, str, str]:
     with opener.open(request, timeout=35) as response:
         final_url = response.geturl()
         if not notice_official(final_url):
@@ -330,6 +342,34 @@ def local_link(profile: dict | None) -> tuple[str, str | None, str | None]:
     return "pending", url, None
 
 
+def matching_profile_repair(consultation_id, facts, language, profile):
+    repair = PROFILE_REPAIRS.get(consultation_id)
+    dates = facts.get("dates") or {}
+    if (not repair or not profile or profile.get("kind") != "unparsable" or profile.get("url") or profile.get("unwrapped")
+            or profile.get("published") != repair[language]["published"]
+            or dates.get("start") != repair["start"] or dates.get("end") != repair["end"]):
+        return None
+    return repair
+
+
+def validate_profile_repair(body, final_url, repair, language):
+    edition = repair[language]
+    partner = "fr" if language == "en" else "en"
+    partner_url = urlsplit(repair[partner]["url"])
+    document = tree(body.decode("utf-8"))
+    heading = document.find(lambda node: node.tag == "h1" and node.attrs.get("id") == "wb-cont")
+    html = document.find(lambda node: node.tag == "html")
+    alternate = document.find(lambda node: node.tag == "link" and node.attrs.get("rel") == "alternate"
+                              and node.attrs.get("hreflang") == partner)
+    alternate_url = urlsplit((alternate.attrs.get("href") or "") if alternate else "")
+    window = document.find(lambda node: node.tag == "p" and node.text() == edition["window"])
+    title = edition["published"].removesuffix(" - " + urlsplit(edition["url"]).hostname)
+    if (final_url != edition["url"] or not heading or heading.text() != title or not window or not html
+            or (html.attrs.get("lang") or "").casefold().split("-")[0] != language
+            or alternate_url.hostname != partner_url.hostname or alternate_url.path != partner_url.path):
+        raise ValueError("issuer notice does not confirm the expected language, title, dates and translation")
+
+
 def record_notice(db, revision, observed_at, cid, language, status, url, **kwargs):
     fields = {"final_url": None, "checked_at": utc_now(), "http_status": None, "media_type": None,
               "body_sha256": None, "body_bytes": None, "object_path": None, "sections_json": "[]", "detail": None,
@@ -419,6 +459,9 @@ def refresh(catalogue: Path = CATALOGUE, store: Path = STORE, fetcher=fetch, tot
                 edition = facts.get("editions", {}).get(language) or {}
                 profile = edition.get("profile")
                 state, url, detail = local_link(profile)
+                repair = matching_profile_repair(record["id"], facts, language, profile) if state != "pending" else None
+                if repair:
+                    state, url = "pending", repair[language]["url"]
                 published_url = (profile or {}).get("published") or (profile or {}).get("url")
                 if state != "pending":
                     record_notice(target, revision, observed, record["id"], language, state, url, detail=detail)
@@ -456,6 +499,8 @@ def refresh(catalogue: Path = CATALOGUE, store: Path = STORE, fetcher=fetch, tot
                         network_attempts += 1
                         body, media, final_url = fetcher(source_url)
                         validate_notice_body(body, source_url)
+                        if repair:
+                            validate_profile_repair(body, final_url, repair, language)
                         if bytes_archived + len(body) > total_budget:
                             err = f"response would exceed weekly archive budget of {total_budget} raw bytes"
                             attempted_at = _log_attempt(target, revision, record["id"], language, source_url, "archive-budget", err)

@@ -1,0 +1,1167 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "FIN-11",
+  "verifiedAt": "2026-11-29T09:06:38.407724+00:00",
+  "environment": "private local acquisition and independent archive restore",
+  "cihr": {
+    "collector": "scripts/cihr-investment-workbooks.py",
+    "archive": "data/corpus/cihr-investment-workbooks/20261129/latest.json",
+    "sourceCatalogue": "https://open.canada.ca/data/api/action/package_show?id=49edb1d7-5cb4-4fa7-897c-515d1aad5da3",
+    "catalogueModified": "2026-11-10T14:24:22.901351",
+    "publisherLicenceIdentifier": "ca-ogl-lgo",
+    "dictionary": {
+      "resourceId": "09eeb53b-5455-40af-865c-2f3154f23422",
+      "sourceUrl": "https://open.canada.ca/data/dataset/49edb1d7-5cb4-4fa7-897c-515d1aad5da3/resource/09eeb53b-5455-40af-865c-2f3154f23422/download/metadata-metadonnees.xlsx",
+      "fieldsBySheet": {
+        "EN-Metadata": 75,
+        "FR-Métadonnées": 75
+      }
+    },
+    "verifiedPublisherWorkbookBytes": 266894311,
+    "independentRestore": {
+      "collection": "cihr-investment-workbooks",
+      "manifestSha256": "ddb1346ca20d8599c174f7e9d0d52cb4e6aa2472e6ecd8dd54ac73b8505fe4db",
+      "coverage": {
+        "complete": true,
+        "scope": "current-format CIHR fiscal investment workbooks",
+        "fiscalWorkbooks": 27,
+        "fullFiscalYears": 26,
+        "latestFiscalYear": "202627",
+        "latestQuarterThrough": 2,
+        "investmentRows": 231816,
+        "distinctFundingReferences": 88716,
+        "languages": [
+          "en",
+          "fr"
+        ],
+        "descriptionLanguage": "as submitted by researcher"
+      },
+      "sourcesVerified": 29,
+      "fundingReference": "203680_1",
+      "rowCitationControl": [
+        {
+          "fiscalYear": "202526",
+          "quarterThrough": 4,
+          "resourceId": "c7b21862-428e-4107-aa32-0b4a41d368cf",
+          "sourceUrl": "https://open.canada.ca/data/dataset/49edb1d7-5cb4-4fa7-897c-515d1aad5da3/resource/c7b21862-428e-4107-aa32-0b4a41d368cf/download/cihr_investments_investissements_irsc_202526.xlsx",
+          "worksheet": "G&A_S&B",
+          "row": 6522
+        },
+        {
+          "fiscalYear": "202627",
+          "quarterThrough": 2,
+          "resourceId": "612972dd-478c-4124-94c9-e1cc42354b6e",
+          "sourceUrl": "https://open.canada.ca/data/dataset/49edb1d7-5cb4-4fa7-897c-515d1aad5da3/resource/612972dd-478c-4124-94c9-e1cc42354b6e/download/cihr_investments_investissements_irsc_202627_q2_t2.xlsx",
+          "worksheet": "G&A_S&B",
+          "row": 3987
+        }
+      ],
+      "matchingSourceRows": 14,
+      "competitionCode": "202503PJT"
+    },
+    "restoreCheck": "python3 -B scripts/cihr-investment-workbooks.py --verify-archive <restored-archive>/latest.json --funding-reference 203680_1",
+    "editionsByFiscalPeriod": [
+      {
+        "fiscalYear": "200001",
+        "quarterThrough": 4,
+        "resourceId": "8fea8468-0e10-4ee3-a33a-f49273c85fda",
+        "sheetRows": {
+          "G&A_S&B": 6040,
+          "Research_Team_Equipe_Recherche": 10951,
+          "Research_Categories_Recherche": 17110,
+          "Partners_Partenaires": 343,
+          "Institutions_Etablissements": 520
+        },
+        "distinctFundingReferences": 5992,
+        "programLabelRows": {
+          "en": 6040,
+          "fr": 6040
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 6039,
+          "TotalAmountPaid_MontantTotalPaye": 6039,
+          "TotalAmountAwarded_MontantTotalAccorde": 6039
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "200102",
+        "quarterThrough": 4,
+        "resourceId": "a0fb7d4a-816a-4e68-9f3a-e9378efbcb3f",
+        "sheetRows": {
+          "G&A_S&B": 7337,
+          "Research_Team_Equipe_Recherche": 15497,
+          "Research_Categories_Recherche": 21966,
+          "Partners_Partenaires": 504,
+          "Institutions_Etablissements": 655
+        },
+        "distinctFundingReferences": 7289,
+        "programLabelRows": {
+          "en": 7337,
+          "fr": 7337
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 7336,
+          "TotalAmountPaid_MontantTotalPaye": 7336,
+          "TotalAmountAwarded_MontantTotalAccorde": 7336
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "200203",
+        "quarterThrough": 4,
+        "resourceId": "0b30cd6e-0478-497b-9d4b-5d82ca6033e5",
+        "sheetRows": {
+          "G&A_S&B": 7793,
+          "Research_Team_Equipe_Recherche": 18604,
+          "Research_Categories_Recherche": 24014,
+          "Partners_Partenaires": 525,
+          "Institutions_Etablissements": 744
+        },
+        "distinctFundingReferences": 7730,
+        "programLabelRows": {
+          "en": 7793,
+          "fr": 7793
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 7788,
+          "TotalAmountPaid_MontantTotalPaye": 7788,
+          "TotalAmountAwarded_MontantTotalAccorde": 7788
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "200304",
+        "quarterThrough": 4,
+        "resourceId": "e55dfff9-c483-4bc8-9808-2b9d17e44e3f",
+        "sheetRows": {
+          "G&A_S&B": 8168,
+          "Research_Team_Equipe_Recherche": 20382,
+          "Research_Categories_Recherche": 26182,
+          "Partners_Partenaires": 508,
+          "Institutions_Etablissements": 812
+        },
+        "distinctFundingReferences": 8127,
+        "programLabelRows": {
+          "en": 8168,
+          "fr": 8168
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 8168,
+          "TotalAmountPaid_MontantTotalPaye": 8168,
+          "TotalAmountAwarded_MontantTotalAccorde": 8168
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "200405",
+        "quarterThrough": 4,
+        "resourceId": "a624794e-6f39-443f-a21f-4c59b1b36fba",
+        "sheetRows": {
+          "G&A_S&B": 8314,
+          "Research_Team_Equipe_Recherche": 21205,
+          "Research_Categories_Recherche": 26845,
+          "Partners_Partenaires": 552,
+          "Institutions_Etablissements": 842
+        },
+        "distinctFundingReferences": 8259,
+        "programLabelRows": {
+          "en": 8314,
+          "fr": 8314
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 8314,
+          "TotalAmountPaid_MontantTotalPaye": 8314,
+          "TotalAmountAwarded_MontantTotalAccorde": 8314
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "200506",
+        "quarterThrough": 4,
+        "resourceId": "9a202a37-75d0-4364-a49d-41aa07f33a09",
+        "sheetRows": {
+          "G&A_S&B": 9067,
+          "Research_Team_Equipe_Recherche": 24433,
+          "Research_Categories_Recherche": 28729,
+          "Partners_Partenaires": 649,
+          "Institutions_Etablissements": 949
+        },
+        "distinctFundingReferences": 9009,
+        "programLabelRows": {
+          "en": 9067,
+          "fr": 9067
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 9067,
+          "TotalAmountPaid_MontantTotalPaye": 9067,
+          "TotalAmountAwarded_MontantTotalAccorde": 9067
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "200607",
+        "quarterThrough": 4,
+        "resourceId": "423f08f6-9743-4439-9850-251dc30462fa",
+        "sheetRows": {
+          "G&A_S&B": 9109,
+          "Research_Team_Equipe_Recherche": 24730,
+          "Research_Categories_Recherche": 29335,
+          "Partners_Partenaires": 540,
+          "Institutions_Etablissements": 1010
+        },
+        "distinctFundingReferences": 9068,
+        "programLabelRows": {
+          "en": 9109,
+          "fr": 9109
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 9109,
+          "TotalAmountPaid_MontantTotalPaye": 9109,
+          "TotalAmountAwarded_MontantTotalAccorde": 9109
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "200708",
+        "quarterThrough": 4,
+        "resourceId": "2f43627a-fc9e-4e78-9053-fab0713c796d",
+        "sheetRows": {
+          "G&A_S&B": 9407,
+          "Research_Team_Equipe_Recherche": 26042,
+          "Research_Categories_Recherche": 30322,
+          "Partners_Partenaires": 696,
+          "Institutions_Etablissements": 1118
+        },
+        "distinctFundingReferences": 9366,
+        "programLabelRows": {
+          "en": 9407,
+          "fr": 9407
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 9407,
+          "TotalAmountPaid_MontantTotalPaye": 9407,
+          "TotalAmountAwarded_MontantTotalAccorde": 9407
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "200809",
+        "quarterThrough": 4,
+        "resourceId": "477454f7-4fe8-44f5-9229-b041347cdca8",
+        "sheetRows": {
+          "G&A_S&B": 10221,
+          "Research_Team_Equipe_Recherche": 29469,
+          "Research_Categories_Recherche": 31389,
+          "Partners_Partenaires": 896,
+          "Institutions_Etablissements": 1324
+        },
+        "distinctFundingReferences": 10192,
+        "programLabelRows": {
+          "en": 10221,
+          "fr": 10221
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 10221,
+          "TotalAmountPaid_MontantTotalPaye": 10221,
+          "TotalAmountAwarded_MontantTotalAccorde": 10221
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "200910",
+        "quarterThrough": 4,
+        "resourceId": "63f3a448-c641-4f13-805b-20e9c781febe",
+        "sheetRows": {
+          "G&A_S&B": 10719,
+          "Research_Team_Equipe_Recherche": 30709,
+          "Research_Categories_Recherche": 32595,
+          "Partners_Partenaires": 973,
+          "Institutions_Etablissements": 1310
+        },
+        "distinctFundingReferences": 10693,
+        "programLabelRows": {
+          "en": 10719,
+          "fr": 10719
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 10719,
+          "TotalAmountPaid_MontantTotalPaye": 10719,
+          "TotalAmountAwarded_MontantTotalAccorde": 10719
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "201011",
+        "quarterThrough": 4,
+        "resourceId": "5f0eed06-d8cf-42bb-827e-99accf74eda3",
+        "sheetRows": {
+          "G&A_S&B": 10670,
+          "Research_Team_Equipe_Recherche": 31693,
+          "Research_Categories_Recherche": 32553,
+          "Partners_Partenaires": 1010,
+          "Institutions_Etablissements": 1358
+        },
+        "distinctFundingReferences": 10655,
+        "programLabelRows": {
+          "en": 10670,
+          "fr": 10670
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 10670,
+          "TotalAmountPaid_MontantTotalPaye": 10670,
+          "TotalAmountAwarded_MontantTotalAccorde": 10670
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "201112",
+        "quarterThrough": 4,
+        "resourceId": "874444a0-5e2a-4f55-9281-ddd1f9582eba",
+        "sheetRows": {
+          "G&A_S&B": 9814,
+          "Research_Team_Equipe_Recherche": 30461,
+          "Research_Categories_Recherche": 30234,
+          "Partners_Partenaires": 905,
+          "Institutions_Etablissements": 1358
+        },
+        "distinctFundingReferences": 9774,
+        "programLabelRows": {
+          "en": 9814,
+          "fr": 9814
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 9814,
+          "TotalAmountPaid_MontantTotalPaye": 9814,
+          "TotalAmountAwarded_MontantTotalAccorde": 9814
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "201213",
+        "quarterThrough": 4,
+        "resourceId": "657a3dba-879b-4556-a121-220358e6016b",
+        "sheetRows": {
+          "G&A_S&B": 9374,
+          "Research_Team_Equipe_Recherche": 29767,
+          "Research_Categories_Recherche": 29933,
+          "Partners_Partenaires": 870,
+          "Institutions_Etablissements": 1350
+        },
+        "distinctFundingReferences": 9350,
+        "programLabelRows": {
+          "en": 9374,
+          "fr": 9374
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 9374,
+          "TotalAmountPaid_MontantTotalPaye": 9374,
+          "TotalAmountAwarded_MontantTotalAccorde": 9374
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "201314",
+        "quarterThrough": 4,
+        "resourceId": "4eeada9b-b3f9-4824-b6ea-54d4afd06bce",
+        "sheetRows": {
+          "G&A_S&B": 8949,
+          "Research_Team_Equipe_Recherche": 29439,
+          "Research_Categories_Recherche": 28150,
+          "Partners_Partenaires": 1042,
+          "Institutions_Etablissements": 1386
+        },
+        "distinctFundingReferences": 8898,
+        "programLabelRows": {
+          "en": 8949,
+          "fr": 8949
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 8949,
+          "TotalAmountPaid_MontantTotalPaye": 8949,
+          "TotalAmountAwarded_MontantTotalAccorde": 8949
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "201415",
+        "quarterThrough": 4,
+        "resourceId": "cc76bb70-b7cf-41f1-9721-752cb6a42dd7",
+        "sheetRows": {
+          "G&A_S&B": 8812,
+          "Research_Team_Equipe_Recherche": 29380,
+          "Research_Categories_Recherche": 26381,
+          "Partners_Partenaires": 967,
+          "Institutions_Etablissements": 1386
+        },
+        "distinctFundingReferences": 8777,
+        "programLabelRows": {
+          "en": 8812,
+          "fr": 8812
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 8812,
+          "TotalAmountPaid_MontantTotalPaye": 8812,
+          "TotalAmountAwarded_MontantTotalAccorde": 8812
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "201516",
+        "quarterThrough": 4,
+        "resourceId": "2842059b-4ec4-4fc0-af29-20d9e3a64ce8",
+        "sheetRows": {
+          "G&A_S&B": 8210,
+          "Research_Team_Equipe_Recherche": 28053,
+          "Research_Categories_Recherche": 24896,
+          "Partners_Partenaires": 818,
+          "Institutions_Etablissements": 1314
+        },
+        "distinctFundingReferences": 8185,
+        "programLabelRows": {
+          "en": 8210,
+          "fr": 8210
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 8210,
+          "TotalAmountPaid_MontantTotalPaye": 8210,
+          "TotalAmountAwarded_MontantTotalAccorde": 8210
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "201617",
+        "quarterThrough": 4,
+        "resourceId": "c84aaa9b-046e-4ba3-a79e-7fc97e451d04",
+        "sheetRows": {
+          "G&A_S&B": 7764,
+          "Research_Team_Equipe_Recherche": 28715,
+          "Research_Categories_Recherche": 23035,
+          "Partners_Partenaires": 935,
+          "Institutions_Etablissements": 1312
+        },
+        "distinctFundingReferences": 7742,
+        "programLabelRows": {
+          "en": 7764,
+          "fr": 7764
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 7764,
+          "TotalAmountPaid_MontantTotalPaye": 7764,
+          "TotalAmountAwarded_MontantTotalAccorde": 7764
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "201718",
+        "quarterThrough": 4,
+        "resourceId": "680131d3-9141-4a68-a3c4-990c1fd020b1",
+        "sheetRows": {
+          "G&A_S&B": 7478,
+          "Research_Team_Equipe_Recherche": 28960,
+          "Research_Categories_Recherche": 21044,
+          "Partners_Partenaires": 821,
+          "Institutions_Etablissements": 1257
+        },
+        "distinctFundingReferences": 7457,
+        "programLabelRows": {
+          "en": 7478,
+          "fr": 7478
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 7478,
+          "TotalAmountPaid_MontantTotalPaye": 7478,
+          "TotalAmountAwarded_MontantTotalAccorde": 7478
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "201819",
+        "quarterThrough": 4,
+        "resourceId": "1f858bcc-cfab-4936-8393-39e4f50a3422",
+        "sheetRows": {
+          "G&A_S&B": 7770,
+          "Research_Team_Equipe_Recherche": 31098,
+          "Research_Categories_Recherche": 20758,
+          "Partners_Partenaires": 874,
+          "Institutions_Etablissements": 1313
+        },
+        "distinctFundingReferences": 7749,
+        "programLabelRows": {
+          "en": 7770,
+          "fr": 7770
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 7770,
+          "TotalAmountPaid_MontantTotalPaye": 7770,
+          "TotalAmountAwarded_MontantTotalAccorde": 7770
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "201920",
+        "quarterThrough": 4,
+        "resourceId": "9ee78927-fb7c-4240-86ed-1e1e35c55929",
+        "sheetRows": {
+          "G&A_S&B": 8534,
+          "Research_Team_Equipe_Recherche": 36013,
+          "Research_Categories_Recherche": 21011,
+          "Partners_Partenaires": 844,
+          "Institutions_Etablissements": 1365
+        },
+        "distinctFundingReferences": 8515,
+        "programLabelRows": {
+          "en": 8534,
+          "fr": 8534
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 8534,
+          "TotalAmountPaid_MontantTotalPaye": 8534,
+          "TotalAmountAwarded_MontantTotalAccorde": 8534
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "202021",
+        "quarterThrough": 4,
+        "resourceId": "c0f671dd-f339-42ac-bfd9-0e804bbaf4bc",
+        "sheetRows": {
+          "G&A_S&B": 8634,
+          "Research_Team_Equipe_Recherche": 39247,
+          "Research_Categories_Recherche": 20429,
+          "Partners_Partenaires": 870,
+          "Institutions_Etablissements": 1383
+        },
+        "distinctFundingReferences": 8615,
+        "programLabelRows": {
+          "en": 8634,
+          "fr": 8634
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 8634,
+          "TotalAmountPaid_MontantTotalPaye": 8634,
+          "TotalAmountAwarded_MontantTotalAccorde": 8634
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "202122",
+        "quarterThrough": 4,
+        "resourceId": "5fd71a96-66e0-463a-a45d-ac768f5fa7c5",
+        "sheetRows": {
+          "G&A_S&B": 8127,
+          "Research_Team_Equipe_Recherche": 39777,
+          "Research_Categories_Recherche": 18533,
+          "Partners_Partenaires": 764,
+          "Institutions_Etablissements": 1413
+        },
+        "distinctFundingReferences": 8105,
+        "programLabelRows": {
+          "en": 8127,
+          "fr": 8127
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 8127,
+          "TotalAmountPaid_MontantTotalPaye": 8127,
+          "TotalAmountAwarded_MontantTotalAccorde": 8127
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "202223",
+        "quarterThrough": 4,
+        "resourceId": "66aff71a-a637-4810-ad0d-23b956323bc3",
+        "sheetRows": {
+          "G&A_S&B": 8365,
+          "Research_Team_Equipe_Recherche": 40356,
+          "Research_Categories_Recherche": 17495,
+          "Partners_Partenaires": 560,
+          "Institutions_Etablissements": 1499
+        },
+        "distinctFundingReferences": 8349,
+        "programLabelRows": {
+          "en": 8365,
+          "fr": 8365
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 8365,
+          "TotalAmountPaid_MontantTotalPaye": 8365,
+          "TotalAmountAwarded_MontantTotalAccorde": 8365
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "202324",
+        "quarterThrough": 4,
+        "resourceId": "e712481d-2e86-4c3a-88ef-e047974665f0",
+        "sheetRows": {
+          "G&A_S&B": 8594,
+          "Research_Team_Equipe_Recherche": 40999,
+          "Research_Categories_Recherche": 17763,
+          "Partners_Partenaires": 488,
+          "Institutions_Etablissements": 1563
+        },
+        "distinctFundingReferences": 8574,
+        "programLabelRows": {
+          "en": 8594,
+          "fr": 8594
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 8594,
+          "TotalAmountPaid_MontantTotalPaye": 8594,
+          "TotalAmountAwarded_MontantTotalAccorde": 8594
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "202425",
+        "quarterThrough": 4,
+        "resourceId": "b9d0adcd-a898-4e70-9dca-5b96db76ffe3",
+        "sheetRows": {
+          "G&A_S&B": 8878,
+          "Research_Team_Equipe_Recherche": 44567,
+          "Research_Categories_Recherche": 18309,
+          "Partners_Partenaires": 365,
+          "Institutions_Etablissements": 1606
+        },
+        "distinctFundingReferences": 8862,
+        "programLabelRows": {
+          "en": 8878,
+          "fr": 8878
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 8878,
+          "TotalAmountPaid_MontantTotalPaye": 8878,
+          "TotalAmountAwarded_MontantTotalAccorde": 8878
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "202526",
+        "quarterThrough": 4,
+        "resourceId": "c7b21862-428e-4107-aa32-0b4a41d368cf",
+        "sheetRows": {
+          "G&A_S&B": 8532,
+          "Research_Team_Equipe_Recherche": 41705,
+          "Research_Categories_Recherche": 16819,
+          "Partners_Partenaires": 376,
+          "Institutions_Etablissements": 1590
+        },
+        "distinctFundingReferences": 8510,
+        "programLabelRows": {
+          "en": 8532,
+          "fr": 8532
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 8532,
+          "TotalAmountPaid_MontantTotalPaye": 8532,
+          "TotalAmountAwarded_MontantTotalAccorde": 8532
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      },
+      {
+        "fiscalYear": "202627",
+        "quarterThrough": 2,
+        "resourceId": "612972dd-478c-4124-94c9-e1cc42354b6e",
+        "sheetRows": {
+          "G&A_S&B": 7136,
+          "Research_Team_Equipe_Recherche": 38759,
+          "Research_Categories_Recherche": 15453,
+          "Partners_Partenaires": 338,
+          "Institutions_Etablissements": 1542
+        },
+        "distinctFundingReferences": 7129,
+        "programLabelRows": {
+          "en": 7136,
+          "fr": 7136
+        },
+        "reportedAmountRows": {
+          "AmountPaidFY_MontantPayeAF": 0,
+          "TotalAmountPaid_MontantTotalPaye": 4426,
+          "TotalAmountAwarded_MontantTotalAccorde": 7136
+        },
+        "relatedReferencesWithoutProject": {
+          "Research_Team_Equipe_Recherche": 0,
+          "Research_Categories_Recherche": 0,
+          "Partners_Partenaires": 0
+        }
+      }
+    ],
+    "publisherProgramLabelRows": {
+      "en": 231816,
+      "fr": 231816
+    },
+    "availability": {
+      "fiscalCutoff": "2026-09-30",
+      "allCurrentFormatWorkbooks": true,
+      "legacyOverlap": {
+        "resourceId": "6a7bc53a-a918-4f3e-8313-d117a202f199",
+        "sourceUrl": "https://open.canada.ca/data/dataset/49edb1d7-5cb4-4fa7-897c-515d1aad5da3/resource/6a7bc53a-a918-4f3e-8313-d117a202f199/download/cihr_investments_investissments_irsc_200001-202223_archive.xlsx"
+      },
+      "descriptionLanguage": "as submitted by researchers",
+      "currentFiscalYearPaymentCellCount": 0,
+      "qualifiedUse": "fiscal investments with source-provided award and payment fields"
+    },
+    "competitionControl": {
+      "competitionCode": "202509PJT",
+      "sourceReports": [
+        {
+          "language": "en",
+          "sourceUrl": "https://cihr-irsc.gc.ca/e/54594.html",
+          "bytes": 71501,
+          "sha256": "349b7e9f4eabc3f19305cc2090dcd5fa62b710055a4f984361dee2aa461e0f31",
+          "retainedOriginal": "data/corpus/agency-awards-coverage/2026-11-29/cihr-fall-2025-project-grant-e.html",
+          "recipientListUrl": "https://webapps.cihr-irsc.gc.ca/decisions/p/main.html?lang=en#fq={!tag=competitioncd}competitioncd%3A202509PJT&sort=namesort%20asc&start=0&rows=20",
+          "reportedApprovedResearchGrants": 421
+        },
+        {
+          "language": "fr",
+          "sourceUrl": "https://cihr-irsc.gc.ca/f/54594.html",
+          "bytes": 76506,
+          "sha256": "9659f4459e8c0a98b6c04e667ae7c44264f082e4edba300acf11b277c3ab6932",
+          "retainedOriginal": "data/corpus/agency-awards-coverage/2026-11-29/cihr-fall-2025-project-grant-f.html",
+          "recipientListUrl": "http://webapps.cihr-irsc.gc.ca/decisions/p/main.html?lang=fr#fq={!tag=allText}allText%3A202509PJT&sort=namesort%20asc&start=0&rows=20",
+          "reportedApprovedResearchGrants": 421
+        }
+      ],
+      "distinctFundingReferencesIn2026Q2": 421,
+      "officialPriorityAnnouncementGrantCount": 83,
+      "officialSupplementalPrizeCount": 13,
+      "qualification": "count reconciliation for the core competition; recipient-level adjudication matching remains open"
+    },
+    "failureControl": {
+      "test": "remove current Q2 resource from a cloned catalogue",
+      "outcome": "candidate rejected; verified manifest SHA-256 unchanged"
+    }
+  },
+  "sshrc": {
+    "collector": "scripts/sshrc-connection-awards.py",
+    "archive": "data/corpus/sshrc-connection-awards/20261129/latest.json",
+    "archiveReplay": {
+      "collection": "sshrc-connection-awards",
+      "manifestSha256": "73fd17d1ed2705ea1945a9d63b827946ea0331c4ed487140cef387df4836f275",
+      "coverage": {
+        "complete": true,
+        "scope": "regular Connection Grants editions linked in the publisher indexes",
+        "editionsByLanguage": {
+          "en": 34,
+          "fr": 34
+        },
+        "recipientRowsByLanguage": {
+          "en": 3117,
+          "fr": 3117
+        }
+      },
+      "sourcesVerified": 59
+    },
+    "restoreCheck": "python3 -B scripts/sshrc-connection-awards.py --verify-archive <restored-archive>/latest.json",
+    "indexUrls": {
+      "en": "https://sshrc-crsh.canada.ca/en/competition-results/award-recipients.aspx",
+      "fr": "https://sshrc-crsh.canada.ca/fr/resultats-concours/titulaires-subvention-ou-bourse.aspx"
+    },
+    "dateBasis": "application deadline as stated by the indexes",
+    "latestIndexedDeadline": "2026-08",
+    "editionsByApplicationDeadline": {
+      "2015-2016": {
+        "en": 288,
+        "fr": 288,
+        "equalUniqueApplicantAndAmountCandidates": 284
+      },
+      "2016-2017": {
+        "en": 394,
+        "fr": 394,
+        "equalUniqueApplicantAndAmountCandidates": 394
+      },
+      "2017-05": {
+        "en": 53,
+        "fr": 53,
+        "equalUniqueApplicantAndAmountCandidates": 52
+      },
+      "2017-08": {
+        "en": 46,
+        "fr": 46,
+        "equalUniqueApplicantAndAmountCandidates": 44
+      },
+      "2017-11": {
+        "en": 85,
+        "fr": 84,
+        "equalUniqueApplicantAndAmountCandidates": 84
+      },
+      "2019-05": {
+        "en": 80,
+        "fr": 80,
+        "equalUniqueApplicantAndAmountCandidates": 80
+      },
+      "2019-08": {
+        "en": 79,
+        "fr": 79,
+        "equalUniqueApplicantAndAmountCandidates": 79
+      },
+      "2019-11": {
+        "en": 100,
+        "fr": 100,
+        "equalUniqueApplicantAndAmountCandidates": 100
+      },
+      "2020-02": {
+        "en": 117,
+        "fr": 117,
+        "equalUniqueApplicantAndAmountCandidates": 117
+      },
+      "2020-05": {
+        "en": 59,
+        "fr": 59,
+        "equalUniqueApplicantAndAmountCandidates": 59
+      },
+      "2020-08": {
+        "en": 60,
+        "fr": 60,
+        "equalUniqueApplicantAndAmountCandidates": 57
+      },
+      "2020-11": {
+        "en": 51,
+        "fr": 51,
+        "equalUniqueApplicantAndAmountCandidates": 49
+      },
+      "2021-02": {
+        "en": 50,
+        "fr": 50,
+        "equalUniqueApplicantAndAmountCandidates": 50
+      },
+      "2021-05": {
+        "en": 63,
+        "fr": 63,
+        "equalUniqueApplicantAndAmountCandidates": 63
+      },
+      "2021-08": {
+        "en": 86,
+        "fr": 86,
+        "equalUniqueApplicantAndAmountCandidates": 86
+      },
+      "2021-11": {
+        "en": 88,
+        "fr": 88,
+        "equalUniqueApplicantAndAmountCandidates": 88
+      },
+      "2022-02": {
+        "en": 95,
+        "fr": 95,
+        "equalUniqueApplicantAndAmountCandidates": 94
+      },
+      "2022-05": {
+        "en": 89,
+        "fr": 89,
+        "equalUniqueApplicantAndAmountCandidates": 86
+      },
+      "2022-08": {
+        "en": 75,
+        "fr": 75,
+        "equalUniqueApplicantAndAmountCandidates": 72
+      },
+      "2022-11": {
+        "en": 125,
+        "fr": 125,
+        "equalUniqueApplicantAndAmountCandidates": 124
+      },
+      "2023-05": {
+        "en": 66,
+        "fr": 66,
+        "equalUniqueApplicantAndAmountCandidates": 64
+      },
+      "2023-08": {
+        "en": 64,
+        "fr": 64,
+        "equalUniqueApplicantAndAmountCandidates": 63
+      },
+      "2023-11": {
+        "en": 83,
+        "fr": 84,
+        "equalUniqueApplicantAndAmountCandidates": 83
+      },
+      "2024-02": {
+        "en": 103,
+        "fr": 103,
+        "equalUniqueApplicantAndAmountCandidates": 101
+      },
+      "2024-05": {
+        "en": 54,
+        "fr": 54,
+        "equalUniqueApplicantAndAmountCandidates": 54
+      },
+      "2024-08": {
+        "en": 76,
+        "fr": 76,
+        "equalUniqueApplicantAndAmountCandidates": 76
+      },
+      "2024-11": {
+        "en": 86,
+        "fr": 86,
+        "equalUniqueApplicantAndAmountCandidates": 86
+      },
+      "2025-02": {
+        "en": 85,
+        "fr": 85,
+        "equalUniqueApplicantAndAmountCandidates": 85
+      },
+      "2025-05": {
+        "en": 62,
+        "fr": 62,
+        "equalUniqueApplicantAndAmountCandidates": 62
+      },
+      "2025-08": {
+        "en": 57,
+        "fr": 57,
+        "equalUniqueApplicantAndAmountCandidates": 54
+      },
+      "2025-11": {
+        "en": 92,
+        "fr": 92,
+        "equalUniqueApplicantAndAmountCandidates": 92
+      },
+      "2026-02": {
+        "en": 86,
+        "fr": 86,
+        "equalUniqueApplicantAndAmountCandidates": 82
+      },
+      "2026-05": {
+        "en": 63,
+        "fr": 63,
+        "equalUniqueApplicantAndAmountCandidates": 63
+      },
+      "2026-08": {
+        "en": 57,
+        "fr": 57,
+        "equalUniqueApplicantAndAmountCandidates": 57
+      }
+    },
+    "august2017FrenchRecovery": {
+      "label": "Subventions Connexion – Concours d’août 2017",
+      "listedUrl": "https://sshrc-crsh.canada.ca/fr/resultats-concours/results-resultats/recipients-recipiendaires/2017/connection-connexion-fra.aspx#august_aout",
+      "sourceUrl": "https://sshrc-crsh.canada.ca/results-resultats/recipients-recipiendaires/2017/connection-connexion-fra.aspx#august_aout",
+      "recovery": "publisher-index-link-returned-not-found-page",
+      "rows": 46,
+      "missingCoreFields": 0,
+      "unparsedAmountRows": 0,
+      "sourceLanguage": "fr"
+    },
+    "equalUniqueApplicantOrContactAndAmountCandidates": 3084,
+    "unmatchedRowsInCountDiscrepancies": [
+      {
+        "id": "2017-11/en/1/201",
+        "language": "en",
+        "sourceUrl": "https://sshrc-crsh.canada.ca/results-resultats/recipients-recipiendaires/2017/connection-connexion-eng.aspx#nov",
+        "sourceLocation": {
+          "competitionFragment": "nov",
+          "tableInCompetition": 1,
+          "row": 201
+        },
+        "missingFields": [],
+        "publishedFunding": "$24,805",
+        "amountCad": "24805.00"
+      },
+      {
+        "id": "2023-11/fr/29/1",
+        "language": "fr",
+        "sourceUrl": "https://sshrc-crsh.canada.ca/results-resultats/recipients-recipiendaires/2023/cg-sc-nov2023-fra.aspx",
+        "sourceLocation": {
+          "competitionFragment": null,
+          "tableInCompetition": 29,
+          "row": 1
+        },
+        "missingFields": [],
+        "publishedFunding": "54 351 $",
+        "amountCad": "54351.00"
+      }
+    ],
+    "sourceFieldGaps": [
+      {
+        "id": "2023-05/en/9/1",
+        "language": "en",
+        "sourceUrl": "https://sshrc-crsh.canada.ca/results-resultats/recipients-recipiendaires/2023/cg-sc-may2023-eng.aspx",
+        "sourceLocation": {
+          "competitionFragment": null,
+          "tableInCompetition": 9,
+          "row": 1
+        },
+        "missingFields": [],
+        "publishedFunding": "17,776",
+        "amountCad": null
+      },
+      {
+        "id": "2020-11/fr/9/1",
+        "language": "fr",
+        "sourceUrl": "https://sshrc-crsh.canada.ca/results-resultats/recipients-recipiendaires/2020/cg-sc-nov2020-fra.aspx",
+        "sourceLocation": {
+          "competitionFragment": null,
+          "tableInCompetition": 9,
+          "row": 1
+        },
+        "missingFields": [
+          "title"
+        ],
+        "publishedFunding": "8 935 $",
+        "amountCad": "8935.00"
+      },
+      {
+        "id": "2023-08/fr/39/1",
+        "language": "fr",
+        "sourceUrl": "https://sshrc-crsh.canada.ca/results-resultats/recipients-recipiendaires/2023/cg-sc-aug-2023-fra.aspx",
+        "sourceLocation": {
+          "competitionFragment": null,
+          "tableInCompetition": 39,
+          "row": 1
+        },
+        "missingFields": [],
+        "publishedFunding": "37 805 $S",
+        "amountCad": null
+      },
+      {
+        "id": "2024-02/fr/2/1",
+        "language": "fr",
+        "sourceUrl": "https://sshrc-crsh.canada.ca/results-resultats/recipients-recipiendaires/2024/cg-sc-feb-2024-fra.aspx",
+        "sourceLocation": {
+          "competitionFragment": null,
+          "tableInCompetition": 2,
+          "row": 1
+        },
+        "missingFields": [],
+        "publishedFunding": "24 996 $.00",
+        "amountCad": null
+      },
+      {
+        "id": "2024-02/fr/75/1",
+        "language": "fr",
+        "sourceUrl": "https://sshrc-crsh.canada.ca/results-resultats/recipients-recipiendaires/2024/cg-sc-feb-2024-fra.aspx",
+        "sourceLocation": {
+          "competitionFragment": null,
+          "tableInCompetition": 75,
+          "row": 1
+        },
+        "missingFields": [],
+        "publishedFunding": "25 000 $.00",
+        "amountCad": null
+      }
+    ],
+    "recordIdentity": "publisher language URL with competition fragment and table/row coordinates; the rosters supply no separate award IDs",
+    "sameManifestVerifiedTwice": true,
+    "failureControl": {
+      "test": "inject HTTP 503 at the current French August 2026 URL in a cloned archive",
+      "outcome": "candidate rejected; verified manifest SHA-256 unchanged"
+    }
+  },
+  "verification": {
+    "pythonTestsPassed": 671,
+    "hostedPublicationQualified": false,
+    "nativeScheduleQualified": false
+  },
+  "openCollections": [
+    "FIN-11-CIHR-FISCAL-SERVING",
+    "FIN-11-CIHR-DECISIONS",
+    "FIN-11-SSHRC-BILINGUAL-RECONCILIATION",
+    "FIN-11-SSHRC-SERVING",
+    "FIN-11-OTHER-PROGRAMS"
+  ]
+}

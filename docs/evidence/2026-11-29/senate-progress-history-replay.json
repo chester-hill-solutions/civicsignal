@@ -1,0 +1,1078 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "PAR-05",
+  "collection": "senate-progress-history",
+  "observedAt": "2026-11-29T07:53:26.815823+00:00",
+  "verifiedAt": "2026-11-29T07:57:41.672561+00:00",
+  "environment": "live official acquisition and independent local archive copies",
+  "archive": "data/corpus/senate-progress-history/2026-11-29/live/latest.json",
+  "manifestSha256": "dea7c2bc01680c5a8e7ad32b8a4e432f6f52122bd5eb49c2f4b0f544d74878af",
+  "reproduction": "python3 -B scripts/senate-progress-history.py --verify-archive <restored-archive>/latest.json",
+  "sourcesVerified": 60,
+  "repeatReplayIdentical": true,
+  "partialRefresh": {
+    "injectedSource": "truncated session 36-2 LEGISinfo JSON",
+    "preservedVerifiedManifest": true
+  },
+  "coverage": {
+    "complete": true,
+    "listedSessions": 20,
+    "listedSenateSlots": 40,
+    "archivedSenateEditions": 38,
+    "publisherDeclaredNoEdition": 2
+  },
+  "languageCoverage": {
+    "en": {
+      "listedEditionSlots": 20,
+      "publisherDeclaredNoEdition": 1,
+      "discoveredPublishedEditions": 19,
+      "independentlyRestoredEditions": 19,
+      "independentlyRestoredBillRows": 1756,
+      "matchedLegisInfoBillIds": 1756,
+      "stageDateComparison": {
+        "match": 5171,
+        "different-date": 15,
+        "neither-source-date": 1769,
+        "legisinfo-only-date": 60,
+        "senate-only-date": 9
+      },
+      "hostedSearchableBillRows": null
+    },
+    "fr": {
+      "listedEditionSlots": 20,
+      "publisherDeclaredNoEdition": 1,
+      "discoveredPublishedEditions": 19,
+      "independentlyRestoredEditions": 19,
+      "independentlyRestoredBillRows": 1756,
+      "matchedLegisInfoBillIds": 1756,
+      "stageDateComparison": {
+        "match": 5098,
+        "different-date": 23,
+        "neither-source-date": 1761,
+        "legisinfo-only-date": 125,
+        "senate-only-date": 17
+      },
+      "hostedSearchableBillRows": null
+    }
+  },
+  "scopeNotes": {
+    "inventory": "Every session in both official Senate progress selectors, 35-1 through 45-1.",
+    "legisInfo": "7,161 distinct session-scoped Parliament bill records across 20 LEGISinfo exports. The export is not a claim of 7,161 Senate progress rows.",
+    "stageDates": "The comparison uses UTC calendar dates for LEGISinfo timestamps, whose raw timestamps are retained. It does not assign a stage to a Senate blank or a spanning withdrawal note.",
+    "serving": "No hosted search, exact edition lookup, or change feed was verified for the historical inventory."
+  },
+  "rawDateControl": {
+    "session": "44-1",
+    "billNumber": "S-5",
+    "stage": "firstReading",
+    "legisInfoRaw": "2022-02-08T19:00:00-05:00",
+    "normalizedUtcDate": "2022-02-09",
+    "publisherDate": "2022-02-09",
+    "url": "https://www.parl.ca/legisinfo/en/bill/44-1/s-5"
+  },
+  "sessions": {
+    "35-1": {
+      "legisInfoBills": 300,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=35-1",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "publisher-declared-no-edition",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/35-1"
+        },
+        "fr": {
+          "status": "publisher-declared-no-edition",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/35-1"
+        }
+      }
+    },
+    "35-2": {
+      "legisInfoBills": 358,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=35-2",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/35-2",
+          "publisherEditionDate": "1997-04-25",
+          "archivedBillRows": 86,
+          "matchedLegisInfoBillIds": 86,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 302,
+            "different-date": 5,
+            "neither-source-date": 37
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/35-2",
+          "publisherEditionDate": "1997-04-25",
+          "archivedBillRows": 86,
+          "matchedLegisInfoBillIds": 86,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 302,
+            "different-date": 5,
+            "neither-source-date": 37
+          }
+        }
+      }
+    },
+    "36-1": {
+      "legisInfoBills": 438,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=36-1",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/36-1",
+          "publisherEditionDate": "1999-09-14",
+          "archivedBillRows": 107,
+          "matchedLegisInfoBillIds": 107,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 382,
+            "neither-source-date": 45,
+            "legisinfo-only-date": 1
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/36-1",
+          "publisherEditionDate": "1999-09-14",
+          "archivedBillRows": 107,
+          "matchedLegisInfoBillIds": 107,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 379,
+            "different-date": 2,
+            "neither-source-date": 45,
+            "legisinfo-only-date": 2
+          }
+        }
+      }
+    },
+    "36-2": {
+      "legisInfoBills": 390,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=36-2",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/36-2",
+          "publisherEditionDate": "2000-10-20",
+          "archivedBillRows": 66,
+          "matchedLegisInfoBillIds": 66,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 199,
+            "neither-source-date": 62,
+            "legisinfo-only-date": 3
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/36-2",
+          "publisherEditionDate": "2000-10-20",
+          "archivedBillRows": 66,
+          "matchedLegisInfoBillIds": 66,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 200,
+            "neither-source-date": 62,
+            "legisinfo-only-date": 2
+          }
+        }
+      }
+    },
+    "37-1": {
+      "legisInfoBills": 387,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=37-1",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/37-1",
+          "publisherEditionDate": "2002-06-13",
+          "archivedBillRows": 92,
+          "matchedLegisInfoBillIds": 92,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 306,
+            "neither-source-date": 61,
+            "legisinfo-only-date": 1
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/37-1",
+          "publisherEditionDate": "2002-06-13",
+          "archivedBillRows": 92,
+          "matchedLegisInfoBillIds": 92,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 306,
+            "neither-source-date": 61,
+            "legisinfo-only-date": 1
+          }
+        }
+      }
+    },
+    "37-2": {
+      "legisInfoBills": 354,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=37-2",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/37-2",
+          "publisherEditionDate": "2003-11-07",
+          "archivedBillRows": 73,
+          "matchedLegisInfoBillIds": 73,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 203,
+            "neither-source-date": 84,
+            "legisinfo-only-date": 5
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/37-2",
+          "publisherEditionDate": "2003-11-07",
+          "archivedBillRows": 73,
+          "matchedLegisInfoBillIds": 73,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 200,
+            "neither-source-date": 84,
+            "legisinfo-only-date": 8
+          }
+        }
+      }
+    },
+    "37-3": {
+      "legisInfoBills": 319,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=37-3",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/37-3",
+          "publisherEditionDate": "2004-05-13",
+          "archivedBillRows": 45,
+          "matchedLegisInfoBillIds": 45,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 135,
+            "neither-source-date": 45
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/37-3",
+          "publisherEditionDate": "2004-05-13",
+          "archivedBillRows": 45,
+          "matchedLegisInfoBillIds": 45,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 135,
+            "neither-source-date": 45
+          }
+        }
+      }
+    },
+    "38-1": {
+      "legisInfoBills": 395,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=38-1",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/38-1",
+          "publisherEditionDate": "2005-11-25",
+          "archivedBillRows": 96,
+          "matchedLegisInfoBillIds": 96,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 297,
+            "neither-source-date": 87
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/38-1",
+          "publisherEditionDate": "2005-11-25",
+          "archivedBillRows": 96,
+          "matchedLegisInfoBillIds": 96,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 297,
+            "neither-source-date": 87
+          }
+        }
+      }
+    },
+    "39-1": {
+      "legisInfoBills": 361,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=39-1",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/39-1",
+          "publisherEditionDate": "2007-06-22",
+          "archivedBillRows": 86,
+          "matchedLegisInfoBillIds": 86,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 251,
+            "neither-source-date": 93
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/39-1",
+          "publisherEditionDate": "2007-06-22",
+          "archivedBillRows": 86,
+          "matchedLegisInfoBillIds": 86,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 251,
+            "neither-source-date": 93
+          }
+        }
+      }
+    },
+    "39-2": {
+      "legisInfoBills": 466,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=39-2",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/39-2",
+          "publisherEditionDate": "2008-06-26",
+          "archivedBillRows": 91,
+          "matchedLegisInfoBillIds": 91,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 225,
+            "neither-source-date": 119,
+            "legisinfo-only-date": 20
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/39-2",
+          "publisherEditionDate": "2008-06-26",
+          "archivedBillRows": 91,
+          "matchedLegisInfoBillIds": 91,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 225,
+            "neither-source-date": 119,
+            "legisinfo-only-date": 20
+          }
+        }
+      }
+    },
+    "40-1": {
+      "legisInfoBills": 77,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=40-1",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/40-1",
+          "publisherEditionDate": "2008-12-03",
+          "archivedBillRows": 18,
+          "matchedLegisInfoBillIds": 18,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 18,
+            "neither-source-date": 54
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/40-1",
+          "publisherEditionDate": "2008-12-03",
+          "archivedBillRows": 18,
+          "matchedLegisInfoBillIds": 18,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 18,
+            "neither-source-date": 54
+          }
+        }
+      }
+    },
+    "40-2": {
+      "legisInfoBills": 412,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=40-2",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/40-2",
+          "publisherEditionDate": "2009-12-15",
+          "archivedBillRows": 89,
+          "matchedLegisInfoBillIds": 89,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 222,
+            "neither-source-date": 134
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/40-2",
+          "publisherEditionDate": "2009-12-15",
+          "archivedBillRows": 89,
+          "matchedLegisInfoBillIds": 89,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 222,
+            "neither-source-date": 134
+          }
+        }
+      }
+    },
+    "40-3": {
+      "legisInfoBills": 538,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=40-3",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/40-3",
+          "publisherEditionDate": "2011-03-25",
+          "archivedBillRows": 85,
+          "matchedLegisInfoBillIds": 85,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 220,
+            "neither-source-date": 104,
+            "legisinfo-only-date": 16
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/40-3",
+          "publisherEditionDate": "2011-03-25",
+          "archivedBillRows": 85,
+          "matchedLegisInfoBillIds": 85,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 168,
+            "neither-source-date": 97,
+            "legisinfo-only-date": 65,
+            "senate-only-date": 7,
+            "different-date": 3
+          }
+        }
+      }
+    },
+    "41-1": {
+      "legisInfoBills": 447,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=41-1",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/41-1",
+          "publisherEditionDate": "2013-06-26",
+          "archivedBillRows": 116,
+          "matchedLegisInfoBillIds": 116,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 390,
+            "neither-source-date": 74
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/41-1",
+          "publisherEditionDate": "2013-06-26",
+          "archivedBillRows": 116,
+          "matchedLegisInfoBillIds": 116,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 388,
+            "neither-source-date": 74,
+            "different-date": 2
+          }
+        }
+      }
+    },
+    "41-2": {
+      "legisInfoBills": 575,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=41-2",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/41-2",
+          "publisherEditionDate": "2015-06-30",
+          "archivedBillRows": 124,
+          "matchedLegisInfoBillIds": 124,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 400,
+            "legisinfo-only-date": 1,
+            "neither-source-date": 93,
+            "senate-only-date": 2
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/41-2",
+          "publisherEditionDate": "2015-06-30",
+          "archivedBillRows": 124,
+          "matchedLegisInfoBillIds": 124,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 401,
+            "neither-source-date": 93,
+            "senate-only-date": 2
+          }
+        }
+      }
+    },
+    "42-1": {
+      "legisInfoBills": 441,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=42-1",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/42-1",
+          "publisherEditionDate": "2019-06-21",
+          "archivedBillRows": 178,
+          "matchedLegisInfoBillIds": 178,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 555,
+            "senate-only-date": 3,
+            "legisinfo-only-date": 3,
+            "different-date": 2,
+            "neither-source-date": 149
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/42-1",
+          "publisherEditionDate": "2019-06-21",
+          "archivedBillRows": 178,
+          "matchedLegisInfoBillIds": 178,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 553,
+            "different-date": 2,
+            "senate-only-date": 3,
+            "legisinfo-only-date": 5,
+            "neither-source-date": 149
+          }
+        }
+      }
+    },
+    "43-1": {
+      "legisInfoBills": 86,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=43-1",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/43-1",
+          "publisherEditionDate": "2020-07-27",
+          "archivedBillRows": 32,
+          "matchedLegisInfoBillIds": 32,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 66,
+            "legisinfo-only-date": 2,
+            "neither-source-date": 60
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/43-1",
+          "publisherEditionDate": "2020-07-27",
+          "archivedBillRows": 32,
+          "matchedLegisInfoBillIds": 32,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 67,
+            "legisinfo-only-date": 1,
+            "neither-source-date": 60
+          }
+        }
+      }
+    },
+    "43-2": {
+      "legisInfoBills": 201,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=43-2",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/43-2",
+          "publisherEditionDate": "2021-06-29",
+          "archivedBillRows": 71,
+          "matchedLegisInfoBillIds": 71,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 179,
+            "neither-source-date": 102,
+            "different-date": 1,
+            "senate-only-date": 1,
+            "legisinfo-only-date": 1
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/43-2",
+          "publisherEditionDate": "2021-06-29",
+          "archivedBillRows": 71,
+          "matchedLegisInfoBillIds": 71,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 178,
+            "neither-source-date": 102,
+            "different-date": 1,
+            "legisinfo-only-date": 2,
+            "senate-only-date": 1
+          }
+        }
+      }
+    },
+    "44-1": {
+      "legisInfoBills": 412,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=44-1",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/44-1",
+          "publisherEditionDate": "2024-12-17",
+          "archivedBillRows": 198,
+          "matchedLegisInfoBillIds": 198,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 549,
+            "neither-source-date": 228,
+            "different-date": 5,
+            "senate-only-date": 3,
+            "legisinfo-only-date": 7
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/44-1",
+          "publisherEditionDate": "2024-12-17",
+          "archivedBillRows": 198,
+          "matchedLegisInfoBillIds": 198,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 538,
+            "neither-source-date": 227,
+            "legisinfo-only-date": 17,
+            "different-date": 6,
+            "senate-only-date": 4
+          }
+        }
+      }
+    },
+    "45-1": {
+      "legisInfoBills": 204,
+      "legisInfoSourceUrl": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=45-1",
+      "senateOnlyByLanguage": {
+        "en": [],
+        "fr": []
+      },
+      "editions": {
+        "en": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/45-1",
+          "publisherEditionDate": "2026-11-26",
+          "archivedBillRows": 103,
+          "matchedLegisInfoBillIds": 103,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 272,
+            "neither-source-date": 138,
+            "different-date": 2
+          }
+        },
+        "fr": {
+          "status": "archived",
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/45-1",
+          "publisherEditionDate": "2026-11-26",
+          "archivedBillRows": 103,
+          "matchedLegisInfoBillIds": 103,
+          "unmatchedBillNumbers": [],
+          "stageDateComparison": {
+            "match": 270,
+            "neither-source-date": 138,
+            "legisinfo-only-date": 2,
+            "different-date": 2
+          }
+        }
+      }
+    }
+  },
+  "currentStageControls": {
+    "C-4": {
+      "stage": "secondReading",
+      "verifiedDate": "2026-02-05",
+      "control": "Senate Journals",
+      "sources": {
+        "en": {
+          "url": "https://sencanada.ca/en/content/sen/chamber/451/journals/048jr_2026-02-05-e",
+          "original": "data/corpus/senate-progress-history/2026-11-29/stage-controls/c-4-en.html",
+          "sha256": "3900b7b79b2216cb602b942214e2b59745c4c97d7c75e72af98cd20371c53d93",
+          "bytes": 100492
+        },
+        "fr": {
+          "url": "https://sencanada.ca/fr/content/sen/chamber/451/journals/048jr_2026-02-05-f",
+          "original": "data/corpus/senate-progress-history/2026-11-29/stage-controls/c-4-fr.html",
+          "sha256": "8fc11593a6302658541979a44499a3e59cf201d48e91a4668cc755f4fc500d13",
+          "bytes": 104753
+        }
+      },
+      "senateProgressCells": {
+        "en": {
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/45-1",
+          "printed": "26/02/05",
+          "date": "2026-02-05"
+        },
+        "fr": {
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/45-1",
+          "printed": "",
+          "date": null
+        }
+      },
+      "legisInfoUrl": "https://www.parl.ca/legisinfo/en/bill/45-1/c-4"
+    },
+    "C-20": {
+      "stage": "secondReading",
+      "verifiedDate": "2026-06-16",
+      "control": "Senate Journals",
+      "sources": {
+        "en": {
+          "url": "https://sencanada.ca/en/content/sen/chamber/451/journals/084jr_2026-06-16-e",
+          "original": "data/corpus/senate-progress-history/2026-11-29/stage-controls/c-20-en.html",
+          "sha256": "8ff50163c9d098fa2c230fbada826829a8def4a2f7bc7ebe01a6f272fedd0a3a",
+          "bytes": 86624
+        },
+        "fr": {
+          "url": "https://sencanada.ca/fr/content/sen/chamber/451/journals/084jr_2026-06-16-f",
+          "original": "data/corpus/senate-progress-history/2026-11-29/stage-controls/c-20-fr.html",
+          "sha256": "0670e8953ec82e5d753dbd60b3c0b89c385a85011426e93dda14ecea4d7678f6",
+          "bytes": 89867
+        }
+      },
+      "senateProgressCells": {
+        "en": {
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/45-1",
+          "printed": "26/06/16",
+          "date": "2026-06-16"
+        },
+        "fr": {
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/45-1",
+          "printed": "",
+          "date": null
+        }
+      },
+      "legisInfoUrl": "https://www.parl.ca/legisinfo/en/bill/45-1/c-20"
+    },
+    "C-13": {
+      "stage": "royalAssent",
+      "verifiedDate": "2026-05-06",
+      "control": "Justice Laws annual enactment",
+      "sources": {
+        "en": {
+          "url": "https://laws-lois.justice.gc.ca/eng/annualstatutes/2026_7/page-1.html",
+          "original": "data/corpus/senate-progress-history/2026-11-29/stage-controls/c-13-en.html",
+          "sha256": "030630d405927835e8af4367599b135f3563b1e5abe0bc5d60c3de419b3af4f8",
+          "bytes": 47647
+        },
+        "fr": {
+          "url": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/2026_7/page-1.html",
+          "original": "data/corpus/senate-progress-history/2026-11-29/stage-controls/c-13-fr.html",
+          "sha256": "2fd888dd601c9ef65444383aa9dcaa6a201db925cb8076ab6c2f3a15bd3f3a3a",
+          "bytes": 48594
+        }
+      },
+      "senateProgressCells": {
+        "en": {
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/45-1",
+          "printed": "26/03/26*chap. 7/26",
+          "date": "2026-03-26"
+        },
+        "fr": {
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/45-1",
+          "printed": "26/03/26*chap. 7/26",
+          "date": "2026-03-26"
+        }
+      },
+      "legisInfoUrl": "https://www.parl.ca/legisinfo/en/bill/45-1/c-13"
+    },
+    "C-18": {
+      "stage": "royalAssent",
+      "verifiedDate": "2026-05-06",
+      "control": "Justice Laws annual enactment",
+      "sources": {
+        "en": {
+          "url": "https://laws-lois.justice.gc.ca/eng/annualstatutes/2026_8/page-1.html",
+          "original": "data/corpus/senate-progress-history/2026-11-29/stage-controls/c-18-en.html",
+          "sha256": "ff1bd8ab912d718f7062482d61c5fb4fe806e5388f047ac2d80dfdf4769b7737",
+          "bytes": 49726
+        },
+        "fr": {
+          "url": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/2026_8/page-1.html",
+          "original": "data/corpus/senate-progress-history/2026-11-29/stage-controls/c-18-fr.html",
+          "sha256": "5c61a28a1cdfa9ff9cb53a3f4b3c443df0042b47d8b631cf19429cdb19cb5c01",
+          "bytes": 51647
+        }
+      },
+      "senateProgressCells": {
+        "en": {
+          "sourceUrl": "https://sencanada.ca/en/in-the-chamber/progress/45-1",
+          "printed": "26/03/26*chap. 8/26",
+          "date": "2026-03-26"
+        },
+        "fr": {
+          "sourceUrl": "https://sencanada.ca/fr/dans-la-chambre/progres/45-1",
+          "printed": "26/03/26*chap. 8/26",
+          "date": "2026-03-26"
+        }
+      },
+      "legisInfoUrl": "https://www.parl.ca/legisinfo/en/bill/45-1/c-18"
+    }
+  },
+  "currentCollectorRepair": {
+    "archive": "data/corpus/senate-progress-history/2026-11-29/current/latest.json",
+    "manifestSha256": "ebffd440d79bbed8facde377a6f5fa675e2144dc986c36b2fc3bb6c89ecfa02d",
+    "archiveVersion": 2,
+    "sourcesVerified": 2,
+    "legisInfoId": 13545922,
+    "newBillNumber": "S-1001",
+    "officialBillUrl": "https://www.parl.ca/legisinfo/en/bill/45-1/s-1001",
+    "restoredBillIdsByLanguage": {
+      "en": 103,
+      "fr": 103
+    },
+    "legacyBillIdsPerLanguage": 102,
+    "legacyReplayPassed": true,
+    "legacyArchiveSha256": "4e5be84138fcfb48aa2a04835bdf83b829dd9801c468383195fabc75164fbb90",
+    "reproduction": "python3 -B services/publications/run.py --collection parliament-business-status --verify-archive <restored-archive>/latest.json",
+    "liveCloudflareConfirmation": "manual acquisition and independent restore passed",
+    "privateStagingRollout": {
+      "rolloutId": "34ba0b5b-45c4-4ef9-9f9e-9606a0f35f8d",
+      "startedAt": "2026-11-29T08:02:22.952999936Z",
+      "verifiedAt": "2026-11-29T08:07:23.342168+00:00",
+      "baseImage": "registry.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/civicsignal-stage-publications@sha256:4052518e2f342c617abb01e53cffe1198d2448ce4193492f9899ef1d3bb7ed20",
+      "patchedImage": "registry.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/civicsignal-stage-publications@sha256:b4e1c3aea6877a634edd6d0dc1e5f7bfc7d5b264dce6ca44ac5a4d1802286e82",
+      "priorVersion": 21,
+      "activeVersion": 22,
+      "otherContainerSettingsMatched": true,
+      "patchFile": "scripts/parliament-business-status.py",
+      "backout": "Retain the schema 2 read path when reverting. The schema 1 reader can replay the prior manual archive via its immutable receipt, and cannot verify an active schema 2 archive."
+    },
+    "manualStagingAndIndependentRestore": {
+      "instanceId": "publication-parliament-business-status-1795939420971",
+      "receiptKey": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1795939420971.json",
+      "collection": "parliament-business-status",
+      "scheduledTime": 1795939420971,
+      "trigger": "api",
+      "workflowVersion": "e4316f9b-ea0c-4ce1-87fa-157880591e12",
+      "workflowCompletedAt": "2026-11-29T08:04:07.824Z",
+      "status": "complete",
+      "latestAttempt": "publication-parliament-business-status-1795939420971",
+      "lastGood": {
+        "collection": "parliament-business-status",
+        "scheduledTime": 1795939420971,
+        "instanceId": "publication-parliament-business-status-1795939420971",
+        "receiptKey": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1795939420971.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-parliament-business-status/manifests/aee098aa1cb686f40d0a8fd5ba0d20dbb38f2a59df7d2a48c945ab9ad43add72.json",
+          "sha256": "aee098aa1cb686f40d0a8fd5ba0d20dbb38f2a59df7d2a48c945ab9ad43add72",
+          "bytes": 368
+        }
+      },
+      "report": {
+        "key": "weekly/publication-parliament-business-status/reports/98a50be68c8d8692c4fe90d910773cd0b485b5ad4ecf95d03b202d436b17d954.json",
+        "sha256": "98a50be68c8d8692c4fe90d910773cd0b485b5ad4ecf95d03b202d436b17d954",
+        "bytes": 1185
+      },
+      "inputState": {
+        "key": "weekly/publication-parliament-business-status/manifests/d6cd56e959a6aff3e09b1d63a70a72387d9b3241b4e5ffb44ed249e52770480c.json",
+        "sha256": "d6cd56e959a6aff3e09b1d63a70a72387d9b3241b4e5ffb44ed249e52770480c",
+        "bytes": 368
+      },
+      "state": {
+        "key": "weekly/publication-parliament-business-status/manifests/aee098aa1cb686f40d0a8fd5ba0d20dbb38f2a59df7d2a48c945ab9ad43add72.json",
+        "sha256": "aee098aa1cb686f40d0a8fd5ba0d20dbb38f2a59df7d2a48c945ab9ad43add72",
+        "bytes": 368
+      },
+      "chunksVerified": 1,
+      "replay": {
+        "observedAt": "2026-11-29T08:03:48.063613Z",
+        "manifestSha256": "22a8e491ad94af8a528dcaae6eb95b07bdb9b9e6484212d8d5a6cbaa50dcba41",
+        "records": 2,
+        "sources": 2,
+        "verification": {
+          "collection": "parliament-business-status",
+          "scope": "current-45-1-bilingual-senate-progress-of-legislation",
+          "chamber": "senate",
+          "coverage": {
+            "chamber": "senate",
+            "requiredEditions": 2,
+            "archivedEditions": 2,
+            "complete": true,
+            "editionKeys": [
+              "senate.en",
+              "senate.fr"
+            ]
+          },
+          "editions": {
+            "senate.en": {
+              "pages": 1,
+              "bills": 103
+            },
+            "senate.fr": {
+              "pages": 1,
+              "bills": 103
+            }
+          },
+          "manifestSha256": "22a8e491ad94af8a528dcaae6eb95b07bdb9b9e6484212d8d5a6cbaa50dcba41",
+          "sources": 2
+        }
+      },
+      "verifiedBillIds": {
+        "senate.en": {
+          "count": 103,
+          "hasS1001": true
+        },
+        "senate.fr": {
+          "count": 103,
+          "hasS1001": true
+        }
+      },
+      "archiveSchemaVersion": 2
+    }
+  },
+  "nextNativeOccurrence": {
+    "workflow": "civicsignal-stage-publications",
+    "expectedAtUtc": "2026-11-29T14:30:00Z",
+    "expectedInstance": "publication-parliament-business-status-1795962600000",
+    "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py parliament-business-status 1795962600000"
+  },
+  "openCollections": {
+    "PAR-05-NATIVE": {
+      "priority": "P1",
+      "class": "pending standing receipt",
+      "condition": "The daily 14:30 UTC cadence is configured. Private staging version 22 and the independent manual R2 restore verified 103 IDs per language.",
+      "latestReceipt": "senate-progress-history-replay.json",
+      "lastGoodPublication": {
+        "instanceId": "publication-parliament-business-status-1795939420971",
+        "receiptKey": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1795939420971.json",
+        "status": "complete"
+      },
+      "reproducibleCheck": "python3 -B scripts/verify-publication-occurrence.py parliament-business-status 1795962600000",
+      "feedImpact": "S-1001 is present in both private staging editions. Native refresh of the repaired coverage awaits the dated occurrence.",
+      "nextAction": "Verify the exact native occurrence and independently replay its pinned schema 2 receipt with S-1001 in both editions."
+    },
+    "PAR-05-35-1": {
+      "priority": "P1",
+      "class": "publisher-confirmed edition gap",
+      "condition": "Both Senate 35-1 edition pages explicitly state that no document is available. LEGISinfo lists 300 bills for the session.",
+      "latestReceipt": "senate-progress-history-replay.json",
+      "lastGoodPublication": "data/corpus/senate-progress-history/2026-11-29/live/latest.json",
+      "reproducibleCheck": "python3 -B scripts/senate-progress-history.py --verify-archive <restored-archive>/latest.json",
+      "feedImpact": "LEGISinfo bill IDs and recorded stage timestamps can be cited. The missing bilingual Senate edition cannot be cited as a status source.",
+      "nextAction": "Check for newly published 35-1 editions or an authenticated official catalogue original before widening Senate coverage."
+    },
+    "PAR-05-STAGES": {
+      "priority": "P1",
+      "class": "publisher stage discrepancies and remaining historical reconciliation",
+      "condition": "The bilingual Senate editions and LEGISinfo compare on four date fields. After independent primary-source checks resolved all four current records with differing or absent values, historical comparisons still contain differing dates or fields present in just one source.",
+      "latestReceipt": "senate-progress-history-replay.json",
+      "lastGoodPublication": "data/corpus/senate-progress-history/2026-11-29/live/latest.json",
+      "reproducibleCheck": "python3 -B scripts/senate-progress-history.py --verify-archive <restored-archive>/latest.json",
+      "feedImpact": "Keep raw dates and source-specific values. Current C-13 and C-18 assent and C-4 and C-20 second readings have separate official controls. Unresolved historical dates should retain source-level attribution.",
+      "nextAction": "Check historical mismatches against Senate Journals and enacted statutes. Qualify additional stage types and link them to the existing bill events where the publisher confirms the relationship."
+    },
+    "PAR-05-SERVING": {
+      "priority": "P1",
+      "class": "standing history and source-use approval",
+      "condition": "The verified historical inventory is local. The current dispatcher scope covers the latest Senate editions.",
+      "latestReceipt": "senate-progress-history-replay.json",
+      "lastGoodPublication": "data/corpus/senate-progress-history/2026-11-29/live/latest.json",
+      "reproducibleCheck": "python3 -B scripts/senate-progress-history.py --verify-archive <restored-archive>/latest.json",
+      "feedImpact": "Hosted search, exact citation lookup and change-feed coverage remain unqualified for these historical editions.",
+      "nextAction": "Use D-08 to establish the approved fields and citation scope. Qualify approved historical cadence, search, exact edition lookup and change behavior."
+    }
+  }
+}

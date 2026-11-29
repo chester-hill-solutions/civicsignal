@@ -180,6 +180,26 @@ describe('Canada Gazette rolling current-issue discovery', () => {
     expect(parsed.issues).toEqual([{ part: 'I', language: 'en', issueDate: '2026-11-21', volume: 160, issueNumber: 47 }]);
   });
 
+  it('requires the exact historical issue link to correct a publisher sort key', () => {
+    const html = annual(2020, 'II', 'en', [{ date: '2020-03-04', volume: 154, number: 5 }])
+      .replace('data-order="2020-03-04"', 'data-order="2018-03-04"');
+    const options = { action: 'parse', year: 2020, part: 'II', language: 'en', cutoff: '2020-12-31' };
+    expect(run({ ...options, html }).issues).toEqual([
+      { part: 'II', language: 'en', issueDate: '2020-03-04', volume: 154, issueNumber: 5 },
+    ]);
+    expect(run({ ...options, html: html.replace('/2020-03-04/html/', '/2020-03-05/html/') }).issues).toEqual([]);
+  });
+
+  it('uses a visible date and official link only when the publisher omitted the sort key', () => {
+    const html = annual(2019, 'I', 'fr', [{ date: '2019-01-05', volume: 153, number: 1 }])
+      .replace(' data-order="2019-01-05">2019-01-05', '>5&nbsp;janvier&nbsp;2019');
+    const options = { action: 'parse', year: 2019, part: 'I', language: 'fr', cutoff: '2019-12-31' };
+    expect(run({ ...options, html }).issues).toEqual([
+      { part: 'I', language: 'fr', issueDate: '2019-01-05', volume: 153, issueNumber: 1 },
+    ]);
+    expect(run({ ...options, html: html.replace('5&nbsp;janvier', '12&nbsp;janvier') }).issues).toEqual([]);
+  });
+
   it('leaves an existing local database untouched when the fourth fetched issue fails', () => {
     const directory = mkdtempSync(join(tmpdir(), 'gazette-sync-failure-'));
     const database = join(directory, 'current.sqlite');

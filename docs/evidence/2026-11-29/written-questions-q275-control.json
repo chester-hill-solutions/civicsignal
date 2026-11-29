@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "PAR-08",
+  "observedAt": "2026-11-29T00:48:06.425411+00:00",
+  "scope": "Local reacquisition and independent local restore of Q-275 only",
+  "session": "45-1",
+  "officialQuestionNumber": 275,
+  "houseDebateEventId": "13117312",
+  "initialControlObservedAt": "2026-11-29T00:43:15+00:00",
+  "inputCatalogueSnapshotAt": "2026-11-25T12:06:39.427026+00:00",
+  "originalDegradedOccurrence": "written-questions-1795910681177",
+  "lastGoodHostedAtObservation": "written-questions-1795745700000",
+  "documents": [
+    {
+      "language": "en",
+      "documentKey": "wq:45-1:q275:r13117312:debates",
+      "citationUrl": "https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-21/hansard#:~:text=Question%20No.%20275",
+      "sha256": "c0993096ae0802065566d1cb981821b1e58643cd5fccb94a8bfedbe08ee88603",
+      "indexedCharacters": 3569
+    },
+    {
+      "language": "fr",
+      "documentKey": "wq:45-1:q275:r13117312:debates",
+      "citationUrl": "https://www.noscommunes.ca/DocumentViewer/fr/45-1/chambre/seance-21/debats#:~:text=Question%20No.%20275",
+      "sha256": "f4bf4689fdfad7cc2b6720d9e2d59c6842b80846155b54e2a1bd4d45341bcfd1",
+      "indexedCharacters": 4465
+    }
+  ],
+  "objectVerification": {
+    "referenced": 2,
+    "invalid": []
+  },
+  "coveredEditions": [
+    {
+      "language": "en",
+      "answered": 1,
+      "withStoredReply": 1,
+      "withSearchableReply": 1
+    },
+    {
+      "language": "fr",
+      "answered": 1,
+      "withStoredReply": 1,
+      "withSearchableReply": 1
+    }
+  ],
+  "unchangedRestore": {
+    "newlyAcquiredEditions": 0,
+    "catalogueChanges": 0
+  },
+  "controlCommand": "python3 -B scripts/written-questions.py --partial --number 275 --workers 2 --verify-objects --root <isolated-Q-275-catalogue-root>"
+}

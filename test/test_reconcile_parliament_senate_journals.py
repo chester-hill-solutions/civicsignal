@@ -65,6 +65,17 @@ class SenateJournalVoteReconciliationTest(unittest.TestCase):
         self.assertEqual(events[("en", "2026-06-18")][0]["abstentions"], 0)
         self.assertEqual(unresolved, [])
 
+    def test_exact_citations_require_unique_vote_and_journal_tallies(self):
+        day = "2021-06-29"
+        journal = journal_record("en", day, 56, ["YEAS", "NAYS", "ABSTENTIONS"], [3, 2, 0])
+        first = {**vote_record("en", day, 100, (3, 2, 0)),
+                 "url": "https://sencanada.ca/en/in-the-chamber/votes/details/100/43-2"}
+        second = {**first, "key": "101", "url": first["url"].replace("/100/", "/101/")}
+        match, = reconcile_module.unique_citations({"records": [journal]}, {"records": [first]}, day)
+        self.assertEqual((match["id"], match["journalIssue"], match["rollCallOrdinal"]), ("100", "56", 1))
+        self.assertEqual(reconcile_module.unique_citations({"records": [journal]}, {"records": [first, second]}, day), [])
+        self.assertEqual(reconcile_module.unique_citations({"records": [journal, journal]}, {"records": [first]}, day), [])
+
 
 if __name__ == "__main__":
     unittest.main()

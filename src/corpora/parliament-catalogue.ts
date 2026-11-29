@@ -85,7 +85,7 @@ export type ParliamentLookup = z.infer<typeof ParliamentLookup>;
 export function keyPattern(collection: ParliamentCollection) {
   if (collection === 'senate-roll-calls') return /^(?:[1-9]\d*|j[1-9]\d*-[1-9]\d*)$/;
   if (collection === 'house-journals') return /^[1-9]\d*[A-Z]?$/;
-  return collection === 'bills' ? /^[cs]-[1-9]\d*$/ : /^[1-9]\d*$/;
+  return collection === 'bills' ? /^[cs]-[1-9]\d*[a-z]?$/ : /^[1-9]\d*$/;
 }
 
 const parent = ParliamentEdition.pick({ key: true, language: true, title: true, date: true, url: true });

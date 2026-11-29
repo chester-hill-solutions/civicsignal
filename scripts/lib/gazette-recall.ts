@@ -6,13 +6,13 @@ import { localD1 } from './local-d1';
 
 /** Read the replayed SQLite file with the same query validation and SQL as the Worker. */
 export async function recallGazette(args: string[]) {
-  const [command, file, value, part, topic] = args;
+  const [command, file, value, part, topic, editionType] = args;
   const url = new URL(GAZETTE_PATHS.search, 'https://local.invalid');
   if (!file || !value) throw new Error('Supply a Gazette database file and a search or record ID.');
-  if (command === 'search' && part && topic && args.length === 5) {
-    url.search = new URLSearchParams({ language: value, part, topic }).toString();
+  if (command === 'search' && part && topic && args.length <= 6) {
+    url.search = new URLSearchParams({ language: value, part, topic, ...(editionType ? { editionType } : {}) }).toString();
   } else if (command !== 'show' || args.length !== 3) {
-    throw new Error('Use search <db> <en|fr> <I|II> <topic> or show <db> <id>.');
+    throw new Error('Use search <db> <en|fr> <I|II> <topic> [editionType] or show <db> <id>.');
   }
   const request = parseGazetteRequest(command === 'show' ? { pathId: encodeURIComponent(value) } : {}, url);
   const { Database } = createRequire(import.meta.url)('bun:sqlite') as {

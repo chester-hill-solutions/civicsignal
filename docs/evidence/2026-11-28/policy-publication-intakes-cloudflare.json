@@ -1,0 +1,615 @@
+{
+  "schemaVersion": 1,
+  "environment": "private Cloudflare staging",
+  "worker": "civicsignal-stage-publications",
+  "firstDeploymentVersion": "76602ac7-a411-42a8-b8f1-a08aeb03f912",
+  "transportFixDeploymentVersion": "f1258492-3499-4c9c-988c-9396d697e752",
+  "containerStartFailures": {
+    "lobbying-disclosures": {
+      "instanceId": "publication-lobbying-disclosures-1795893029561",
+      "workflowStatus": "errored",
+      "phase": "container-start",
+      "attempts": 6,
+      "error": "lobbying-disclosures container returned HTTP 400."
+    },
+    "gazette-consultation-comments": {
+      "instanceId": "publication-gazette-consultation-comments-1795893029561",
+      "workflowStatus": "errored",
+      "phase": "container-start",
+      "attempts": 6,
+      "error": "gazette-consultation-comments container returned HTTP 400."
+    },
+    "finance-draft-legislation": {
+      "instanceId": "publication-finance-draft-legislation-1795893029561",
+      "workflowStatus": "errored",
+      "phase": "container-start",
+      "attempts": 6,
+      "error": "finance-draft-legislation container returned HTTP 400."
+    },
+    "canadabuys-tender-notices": {
+      "instanceId": "publication-canadabuys-tender-notices-1795893029561",
+      "workflowStatus": "errored",
+      "phase": "container-start",
+      "attempts": 6,
+      "error": "canadabuys-tender-notices container returned HTTP 400."
+    }
+  },
+  "containerStartFix": "Explicit JSON media type and fixed UTF-8 request bytes. The CanadaBuys retry verified the shared handoff.",
+  "manualAcquisitionAndRestore": {
+    "gazette-consultation-comments": {
+      "status": "complete",
+      "instanceId": "publication-gazette-consultation-comments-1795893682532",
+      "receiptKey": "weekly/publication-gazette-consultation-comments/runs/publication-gazette-consultation-comments-1795893682532.json",
+      "reportRef": {
+        "key": "weekly/publication-gazette-consultation-comments/reports/4573d5a6f0c7d195dae0dda46fab565de8f1469296e6fb512f4997c9342c9f60.json",
+        "sha256": "4573d5a6f0c7d195dae0dda46fab565de8f1469296e6fb512f4997c9342c9f60",
+        "bytes": 1028
+      },
+      "state": {
+        "key": "weekly/publication-gazette-consultation-comments/manifests/7a206664778e1e09bae8087aaea846bfc73c3c1f5509703fdcba7f944a91bdff.json",
+        "sha256": "7a206664778e1e09bae8087aaea846bfc73c3c1f5509703fdcba7f944a91bdff",
+        "bytes": 375
+      },
+      "records": 6,
+      "sources": 188,
+      "manifestSha256": "5f360b963d076d6d1c4edef56acd111f1b30e91c710e1065e440d08a239f8392",
+      "independentRestoreVerified": true,
+      "coverage": {
+        "selectedProposalEditions": 12,
+        "submittedCommentRecords": 435,
+        "attachmentStatusKnown": 0,
+        "gaps": [],
+        "complete": true
+      }
+    },
+    "canadabuys-tender-notices": {
+      "status": "complete",
+      "instanceId": "publication-canadabuys-tender-notices-1795893638263",
+      "receiptKey": "weekly/publication-canadabuys-tender-notices/runs/publication-canadabuys-tender-notices-1795893638263.json",
+      "reportRef": {
+        "key": "weekly/publication-canadabuys-tender-notices/reports/801d425957f7fedb637666d8f0b3582018ea5f83c67e837e4fd1c3e055ec8873.json",
+        "sha256": "801d425957f7fedb637666d8f0b3582018ea5f83c67e837e4fd1c3e055ec8873",
+        "bytes": 1357
+      },
+      "state": {
+        "key": "weekly/publication-canadabuys-tender-notices/manifests/205a6f4a3d670aba4dee2fae7fe71846529e97f4ce085bdbe9b13b9d83f0b74b.json",
+        "sha256": "205a6f4a3d670aba4dee2fae7fe71846529e97f4ce085bdbe9b13b9d83f0b74b",
+        "bytes": 371
+      },
+      "records": 926,
+      "sources": 3,
+      "manifestSha256": "ceb844dba9fd02e5e3c7f2a43b8cb2a4f6fb27bd50f9d240df0b7ea7dabe6aeb",
+      "independentRestoreVerified": true,
+      "coverage": {
+        "complete": true,
+        "scope": "current publisher new and open tender notice CSV snapshots",
+        "newNoticeRows": 1,
+        "openNoticeRows": 925,
+        "totalRows": 926,
+        "sourceBytes": 6186783,
+        "uniqueReferenceAmendmentIdentities": {
+          "new": 1,
+          "open": 925
+        },
+        "noticeUrlsPresent": 430,
+        "timestampPolicy": "publisher date strings preserved; dates may omit timezone",
+        "excluded": "No award, contract, or supplier outcome is inferred from tender notices."
+      }
+    },
+    "crtc-proceedings": {
+      "status": "complete",
+      "instanceId": "publication-crtc-proceedings-1795893682532",
+      "receiptKey": "weekly/publication-crtc-proceedings/runs/publication-crtc-proceedings-1795893682532.json",
+      "reportRef": {
+        "key": "weekly/publication-crtc-proceedings/reports/36cba3f9048154b9fe94d7209ad79822981940f11bd320dd57af8e1eb61861eb.json",
+        "sha256": "36cba3f9048154b9fe94d7209ad79822981940f11bd320dd57af8e1eb61861eb",
+        "bytes": 3061
+      },
+      "state": {
+        "key": "weekly/publication-crtc-proceedings/manifests/13d707d4f20e8a1779ef6a58fe6d0a5691dd3a3b6508f81676dbb0621dddc479.json",
+        "sha256": "13d707d4f20e8a1779ef6a58fe6d0a5691dd3a3b6508f81676dbb0621dddc479",
+        "bytes": 356
+      },
+      "records": 5,
+      "sources": 2,
+      "manifestSha256": "b931a53d283c9159303e96e718bb3b5af5e9c082c2b02d583a0239fc5bbda956",
+      "independentRestoreVerified": true,
+      "coverage": {
+        "feedEntries": {
+          "en": 6,
+          "fr": 6
+        },
+        "recentPublications": 4,
+        "anticipatedNotices": 1,
+        "bilingualPublications": 4,
+        "archivedPublicationEditions": 0,
+        "gaps": [
+          {
+            "key": "publication-2026-309",
+            "language": "en",
+            "url": "https://www.crtc.gc.ca/eng/archive/2026/2026-309.htm",
+            "reason": "original-unavailable",
+            "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/eng/archive/2026/2026-309.htm (HTTP 403)"
+          },
+          {
+            "key": "publication-2026-308",
+            "language": "en",
+            "url": "https://www.crtc.gc.ca/eng/archive/2026/2026-308.htm",
+            "reason": "original-unavailable",
+            "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/eng/archive/2026/2026-308.htm (HTTP 403)"
+          },
+          {
+            "key": "publication-2026-307",
+            "language": "en",
+            "url": "https://www.crtc.gc.ca/eng/archive/2026/2026-307.htm",
+            "reason": "original-unavailable",
+            "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/eng/archive/2026/2026-307.htm (HTTP 403)"
+          },
+          {
+            "key": "publication-2026-306",
+            "language": "en",
+            "url": "https://www.crtc.gc.ca/eng/archive/2026/2026-306.htm",
+            "reason": "original-unavailable",
+            "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/eng/archive/2026/2026-306.htm (HTTP 403)"
+          },
+          {
+            "key": "publication-2026-309",
+            "language": "fr",
+            "url": "https://www.crtc.gc.ca/fra/archive/2026/2026-309.htm",
+            "reason": "original-unavailable",
+            "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/fra/archive/2026/2026-309.htm (HTTP 403)"
+          },
+          {
+            "key": "publication-2026-308",
+            "language": "fr",
+            "url": "https://www.crtc.gc.ca/fra/archive/2026/2026-308.htm",
+            "reason": "original-unavailable",
+            "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/fra/archive/2026/2026-308.htm (HTTP 403)"
+          },
+          {
+            "key": "publication-2026-307",
+            "language": "fr",
+            "url": "https://www.crtc.gc.ca/fra/archive/2026/2026-307.htm",
+            "reason": "original-unavailable",
+            "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/fra/archive/2026/2026-307.htm (HTTP 403)"
+          },
+          {
+            "key": "publication-2026-306",
+            "language": "fr",
+            "url": "https://www.crtc.gc.ca/fra/archive/2026/2026-306.htm",
+            "reason": "original-unavailable",
+            "detail": "CRTC source unavailable anonymously: https://www.crtc.gc.ca/fra/archive/2026/2026-306.htm (HTTP 403)"
+          }
+        ],
+        "originalsComplete": false,
+        "complete": true
+      }
+    },
+    "finance-draft-legislation": {
+      "status": "complete",
+      "instanceId": "publication-finance-draft-legislation-1795894066045",
+      "receiptKey": "weekly/publication-finance-draft-legislation/runs/publication-finance-draft-legislation-1795894066045.json",
+      "reportRef": {
+        "key": "weekly/publication-finance-draft-legislation/reports/d990443de2234aa1e9f1017f33a28667a33dd121d069e0346280484ad19bb122.json",
+        "sha256": "d990443de2234aa1e9f1017f33a28667a33dd121d069e0346280484ad19bb122",
+        "bytes": 2021
+      },
+      "state": {
+        "key": "weekly/publication-finance-draft-legislation/manifests/6257599fdb1cbf0f948129bac7adfb36c88ed709e89dba8d032bdfaeda57d454.json",
+        "sha256": "6257599fdb1cbf0f948129bac7adfb36c88ed709e89dba8d032bdfaeda57d454",
+        "bytes": 373
+      },
+      "records": 819,
+      "sources": 59,
+      "manifestSha256": "45795f07709418f01009b8b57f4fcae5b182e443e1e982e0a711bb854f9d42cf",
+      "independentRestoreVerified": true,
+      "coverage": {
+        "complete": true,
+        "policy": "all-catalogue-rows-plus-retrievable-originals-for-first-12-ordered-rows-per-current-language-index",
+        "indexes": {
+          "en": {
+            "indexUrl": "https://www.canada.ca/en/department-finance/corporate/laws-regulations/draft-legislation.html",
+            "catalogueUrl": "https://www.canada.ca/content/dam/fin/drleg-apl/draft-legislation-en.json",
+            "catalogueRecords": 406,
+            "originalsSelected": 12,
+            "originalsArchived": 12,
+            "selectionOrderCutoff": 395,
+            "latestPublicationLabel": "November 2026",
+            "linkedDocuments": 22
+          },
+          "fr": {
+            "indexUrl": "https://www.canada.ca/fr/ministere-finances/organisation/lois-reglements/avant-projets-loi.html",
+            "catalogueUrl": "https://www.canada.ca/content/dam/fin/drleg-apl/draft-legislation-fr.json",
+            "catalogueRecords": 413,
+            "originalsSelected": 12,
+            "originalsArchived": 12,
+            "selectionOrderCutoff": 402,
+            "latestPublicationLabel": "novembre 2026",
+            "linkedDocuments": 22
+          }
+        },
+        "limitations": [
+          "Linked originals are bounded to the first 12 ordered rows per language; historical and malformed publisher links remain metadata-only.",
+          "English and French rows are retained independently; no cross-language identity is inferred."
+        ]
+      }
+    },
+    "iaac-assessment-registry": {
+      "status": "complete",
+      "instanceId": "publication-iaac-assessment-registry-1795894488379",
+      "receiptKey": "weekly/publication-iaac-assessment-registry/runs/publication-iaac-assessment-registry-1795894488379.json",
+      "reportRef": {
+        "key": "weekly/publication-iaac-assessment-registry/reports/4c5c1065888cf482a53b6e24296a1973c6ff526b811f2874934b92e23405454e.json",
+        "sha256": "4c5c1065888cf482a53b6e24296a1973c6ff526b811f2874934b92e23405454e",
+        "bytes": 4886
+      },
+      "state": {
+        "key": "weekly/publication-iaac-assessment-registry/manifests/38fc5788a094f0e782ef5744b3418fbb97c92f668f16cd36e9e10e32ab1ad665.json",
+        "sha256": "38fc5788a094f0e782ef5744b3418fbb97c92f668f16cd36e9e10e32ab1ad665",
+        "bytes": 368
+      },
+      "records": 8,
+      "sources": 18,
+      "manifestSha256": "7bf17c9130f448b59a5c397daea37fba7ea0ff781a81eaafa30956b64f4db16e",
+      "independentRestoreVerified": true,
+      "coverage": {
+        "complete": true,
+        "declaredScope": "English and French IAAC exploration index page 1 (50 entries per edition), with paired detail verification of the 8 newest English index-modified projects present on both pages",
+        "sourceLanguages": [
+          "en",
+          "fr"
+        ],
+        "indexPage": 1,
+        "indexPageSize": 50,
+        "languagePairingPolicy": "Keep language editions separate; pair by project ID when present in both index pages; do not substitute one language's field values for the other.",
+        "indexEntries": {
+          "en": 50,
+          "fr": 50
+        },
+        "publisherTotalResults": {
+          "en": 130407,
+          "fr": 130413
+        },
+        "detailLimit": 8,
+        "detailPagesVerified": 16,
+        "detailProjectsVerified": 8,
+        "selectedProjectIds": [
+          "90917",
+          "90916",
+          "90914",
+          "90863",
+          "89666",
+          "88474",
+          "90915",
+          "90860"
+        ],
+        "detailPagesVerifiedByLanguage": {
+          "en": 8,
+          "fr": 8
+        },
+        "indexIdsMatched": 50,
+        "indexAlignmentGaps": [],
+        "participationReferences": 16,
+        "decisionReferences": 5,
+        "participantFundingReferences": 0,
+        "evidenceGaps": [
+          {
+            "projectId": "90917",
+            "language": "en",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90917",
+            "language": "fr",
+            "evidenceType": "published-decision",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90917",
+            "language": "fr",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90916",
+            "language": "en",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90916",
+            "language": "fr",
+            "evidenceType": "published-decision",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90916",
+            "language": "fr",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90914",
+            "language": "en",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90914",
+            "language": "fr",
+            "evidenceType": "published-decision",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90914",
+            "language": "fr",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90863",
+            "language": "en",
+            "evidenceType": "published-decision",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90863",
+            "language": "en",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90863",
+            "language": "fr",
+            "evidenceType": "published-decision",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90863",
+            "language": "fr",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "89666",
+            "language": "en",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "89666",
+            "language": "fr",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "88474",
+            "language": "en",
+            "evidenceType": "published-decision",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "88474",
+            "language": "en",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "88474",
+            "language": "fr",
+            "evidenceType": "published-decision",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "88474",
+            "language": "fr",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90915",
+            "language": "en",
+            "evidenceType": "published-decision",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90915",
+            "language": "en",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90915",
+            "language": "fr",
+            "evidenceType": "published-decision",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90915",
+            "language": "fr",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90860",
+            "language": "en",
+            "evidenceType": "published-decision",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90860",
+            "language": "en",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90860",
+            "language": "fr",
+            "evidenceType": "published-decision",
+            "status": "not-listed-on-detail-page"
+          },
+          {
+            "projectId": "90860",
+            "language": "fr",
+            "evidenceType": "participant-funding",
+            "status": "not-listed-on-detail-page"
+          }
+        ],
+        "pendingPublisherGaps": [],
+        "sourceBytes": 3921192
+      }
+    }
+  },
+  "degradedAttempts": {
+    "lobbying-disclosures": {
+      "instanceId": "publication-lobbying-disclosures-1795893682532",
+      "status": "degraded",
+      "receiptKey": "weekly/publication-lobbying-disclosures/runs/publication-lobbying-disclosures-1795893682532.json",
+      "reportRef": {
+        "key": "weekly/publication-lobbying-disclosures/reports/bec26bc932fa528b5704a129803826e3fc0f30e864b665a716b051d9ac0c18cb.json",
+        "sha256": "bec26bc932fa528b5704a129803826e3fc0f30e864b665a716b051d9ac0c18cb",
+        "bytes": 682
+      },
+      "phase": "acquire",
+      "reason": "acquire: -B exited 2: usage: lobbying-disclosures.py [-h]\n                               (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\nlobbying-disclosures.py: error: Could not acquire Lobbying source https://lobbycanada.gc.ca/media/zwcjycef/registrations_enregistrements_ocl_cal.zip: Unexpected response (HTTP 403, curl exit 22)",
+      "latestCompletePointerExists": false
+    },
+    "finance-draft-legislation": {
+      "instanceId": "publication-finance-draft-legislation-1795893682532",
+      "status": "degraded",
+      "receiptKey": "weekly/publication-finance-draft-legislation/runs/publication-finance-draft-legislation-1795893682532.json",
+      "reportRef": {
+        "key": "weekly/publication-finance-draft-legislation/reports/bb41200743c3d2d4d15b531828819f3a939c1014d44d4dcb36b084668258b197.json",
+        "sha256": "bb41200743c3d2d4d15b531828819f3a939c1014d44d4dcb36b084668258b197",
+        "bytes": 909
+      },
+      "phase": "acquire",
+      "reason": "acquire: -B exited 2: usage: finance-draft-legislation.py [-h]\n                                    (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\nfinance-draft-legislation.py: error: Finance Canada source request failed: https://www.canada.ca/en/department-finance/corporate/laws-regulations/draft-legislation.html: HTTP 0; curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)\ncurl: (92) HTTP/2 stream 3 was not closed cleanly: INTERNAL_ERROR (err 2)\ncurl: (92) HTTP/2 stream 5 was not closed cleanly: INTERNAL_ERROR (err 2)"
+    },
+    "iaac-assessment-registry": {
+      "instanceId": "publication-iaac-assessment-registry-1795893682532",
+      "status": "degraded",
+      "receiptKey": "weekly/publication-iaac-assessment-registry/runs/publication-iaac-assessment-registry-1795893682532.json",
+      "reportRef": {
+        "key": "weekly/publication-iaac-assessment-registry/reports/b685080cddaedc01635b6687b58bd97977a0b2dc10c20a26c097e6e49337f8ec.json",
+        "sha256": "b685080cddaedc01635b6687b58bd97977a0b2dc10c20a26c097e6e49337f8ec",
+        "bytes": 754
+      },
+      "phase": "acquire",
+      "reason": "acquire: -B exited 1: Traceback (most recent call last):\n  File \"/app/scripts/iaac-assessment-registry.py\", line 332, in <module>\n    main()\n  File \"/app/scripts/iaac-assessment-registry.py\", line 325, in main\n    packet = archive_inventory(args.output, None, collect, fetch_url)\n                                                           ^^^^^^^^^\nNameError: name 'fetch_url' is not defined"
+    }
+  },
+  "financeCorrectedLocalReplay": {
+    "records": 819,
+    "sources": 59,
+    "manifestSha256": "7ef40525373cd63e6d5c2af4d7982e797095f166bb40fc0399e474bc71467d96",
+    "coverage": {
+      "en": {
+        "indexUrl": "https://www.canada.ca/en/department-finance/corporate/laws-regulations/draft-legislation.html",
+        "catalogueUrl": "https://www.canada.ca/content/dam/fin/drleg-apl/draft-legislation-en.json",
+        "catalogueRecords": 406,
+        "originalsSelected": 12,
+        "originalsArchived": 12,
+        "selectionOrderCutoff": 395,
+        "latestPublicationLabel": "November 2026",
+        "linkedDocuments": 22
+      },
+      "fr": {
+        "indexUrl": "https://www.canada.ca/fr/ministere-finances/organisation/lois-reglements/avant-projets-loi.html",
+        "catalogueUrl": "https://www.canada.ca/content/dam/fin/drleg-apl/draft-legislation-fr.json",
+        "catalogueRecords": 413,
+        "originalsSelected": 12,
+        "originalsArchived": 12,
+        "selectionOrderCutoff": 402,
+        "latestPublicationLabel": "novembre 2026",
+        "linkedDocuments": 22
+      }
+    }
+  },
+  "calendarDeployment": {
+    "workerVersion": "5c224cc2-7bc4-485b-a9f1-568a02dc18d6",
+    "imageDigest": "sha256:c7120f86fc22911f0bf3621ca82469e091e8bddebccfcacb9eadf5f131ee057d",
+    "remoteCronsUtc": [
+      "0 17 * * SUN",
+      "0 18 * * SUN",
+      "30 14 * * *",
+      "45 17 * * MON-FRI"
+    ],
+    "newStandingCollections": {
+      "30 14 * * *": [
+        "canadabuys-tender-notices",
+        "crtc-proceedings"
+      ],
+      "0 18 * * SUN": [
+        "gazette-consultation-comments"
+      ]
+    },
+    "firstNativeReceiptsPending": true
+  },
+  "iaacCorrectedLocalReplay": {
+    "records": 8,
+    "sources": 18,
+    "manifestSha256": "ce8a0b97ce4829a8fd588b05a7431c5695a8475d2db6e05485564bde2d64fe2e",
+    "indexEntries": {
+      "en": 50,
+      "fr": 50
+    },
+    "detailPagesVerified": 16,
+    "participationReferences": 16,
+    "decisionReferences": 5,
+    "participantFundingReferences": 0,
+    "boundedCurlManifestSha256": "5df354ce502a5c46fb037b238814b721d0bed59611036250c9574f33c955d209"
+  },
+  "firstCorrectedDeploymentAttempts": {
+    "finance-draft-legislation": {
+      "instanceId": "publication-finance-draft-legislation-1795893926395",
+      "status": "degraded",
+      "reason": "acquire: -B exited 2: usage: finance-draft-legislation.py [-h]\n                                    (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\nfinance-draft-legislation.py: error: Finance Canada source request failed: https://www.canada.ca/en/department-finance/corporate/laws-regulations/draft-legislation.html: HTTP 0; curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)\ncurl: (92) HTTP/2 stream 3 was not closed cleanly: INTERNAL_ERROR (err 2)\ncurl: (92) HTTP/2 stream 5 was not closed cleanly: INTERNAL_ERROR (err 2)",
+      "localImageSourceSha256": "1bca8edf6bb102f7ea556d13695147edf0b148b0ff7c0218d211818052d90392"
+    },
+    "iaac-assessment-registry": {
+      "instanceId": "publication-iaac-assessment-registry-1795893926395",
+      "status": "degraded",
+      "reason": "acquire: -B exited 1: Traceback (most recent call last):\n  File \"/app/scripts/iaac-assessment-registry.py\", line 332, in <module>\n    main()\n  File \"/app/scripts/iaac-assessment-registry.py\", line 325, in main\n    packet = archive_inventory(args.output, None, collect, fetch_url)\n                                                           ^^^^^^^^^\nNameError: name 'fetch_url' is not defined",
+      "localImageSourceSha256": "f71c27d32210a7962bedafb41b418dd3a5fb124700816fdbbd9177ebecc604cb"
+    }
+  },
+  "secondCorrectedDeploymentAttempts": {
+    "iaac-assessment-registry": {
+      "instanceId": "publication-iaac-assessment-registry-1795894066045",
+      "status": "degraded",
+      "reportRef": {
+        "key": "weekly/publication-iaac-assessment-registry/reports/8066cff0bf95e1e55b301dbad1d7b4432b6ee579550185323e754e15d818b059.json",
+        "sha256": "8066cff0bf95e1e55b301dbad1d7b4432b6ee579550185323e754e15d818b059",
+        "bytes": 592
+      },
+      "reason": "acquire: -B exited 2: usage: iaac-assessment-registry.py [-h]\n                                   (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\niaac-assessment-registry.py: error: <urlopen error [Errno 104] Connection reset by peer>"
+    }
+  },
+  "finalCalendarReadback": {
+    "workerVersion": "49bf4f1c-2166-4e3e-aae5-6a64f382c539",
+    "imageDigest": "sha256:c4524f2e67275418134a8f291a53a7422b07c32869e6823cbb3943519fbad82e",
+    "remoteCronsUtc": [
+      "0 17 * * SUN",
+      "0 18 * * SUN",
+      "30 14 * * *",
+      "45 17 * * MON-FRI"
+    ],
+    "newDispatcherMembership": {
+      "30 14 * * *": [
+        "canadabuys-tender-notices",
+        "crtc-proceedings"
+      ],
+      "0 18 * * SUN": [
+        "gazette-consultation-comments",
+        "finance-draft-legislation",
+        "iaac-assessment-registry"
+      ]
+    },
+    "firstNativeReceiptsPending": {
+      "30 14 * * *": "2026-11-29T14:30:00Z",
+      "0 18 * * SUN": "2026-11-29T18:00:00Z"
+    }
+  }
+}

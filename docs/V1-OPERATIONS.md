@@ -319,6 +319,20 @@ Do not infer production throughput from test timing.
 
 Approve deployment only after every required checklist gate has evidence.
 Retain the previous Worker version, store backup, snapshot, and key backup for rollback.
+Verify public discovery from an external network before announcing the release and after changing its public route. An agent starting with the API URL alone must receive HTTP 200 for the landing page, discovery manifest, and agent instructions without credentials, cookies, or an MCP session. Run this against the public hostname:
+
+```sh
+base=https://api.civicsignal.chesterhillsolutions.ca
+for path in / /.well-known/civicsignal.json /llms.txt; do
+  status=$(curl --disable --silent --show-error --max-time 15 \
+    --output /dev/null --write-out '%{http_code}' "$base$path") || exit 1
+  printf '%s %s\n' "$status" "$path"
+  [ "$status" = 200 ] || exit 1
+done
+```
+
+Check that the landing page links to both discovery documents, the manifest identifies the public origin and MCP endpoint, and the instructions point back to the manifest. In staging, verify that discovery still returns HTTP 200 and marks an unreadable collection `unavailable`. Retain the public check results and timestamp with the release evidence. [Agent discovery contract](AGENT-DISCOVERY.md)
+
 After deployment, repeat key, quota, citation, search, change-feed, chat, and MCP checks.
 If checks fail, use a reviewed rollback build that retains the CHS authorization path.
 The old Worker uses legacy KV authorization.

@@ -24,6 +24,8 @@ DOCUMENT_HOSTS = HOUSE_HOSTS | SENATE_HOSTS | {"parl.ca", "www.parl.ca", "www.ca
 HOUSE_PATHS = {"en": "house/sitting-{sitting}/journals", "fr": "chambre/seance-{sitting}/journaux"}
 SENATE_INLINE = {"en": r"(?:was tabled|tabled the following)", "fr": r"(?:est déposé|a déposé sur le bureau ce qui suit)"}
 SENATE_INLINE_TAIL = {"en": r"(?: and reads as follows)?:", "fr": r"(?: et se lit comme suit)?\s*:"}
+WRITTEN_QUESTION = {"en": re.compile(r"^(?:Response|Reply|Answer) to Question No\.\s*([1-9][0-9]*)\b", re.I),
+                    "fr": re.compile(r"^Réponse à la question n[oº°]\.?\s*([1-9][0-9]*)\b", re.I)}
 
 
 def journals(path, chamber):
@@ -187,19 +189,75 @@ def discover(house, senate, *, expected_session=None):
             "coverageKind": "journal-tabling-metadata", "inputs": inputs, "coverage": coverage, "records": records}
 
 
+def senate_written_question_responses(path, expected_session=None):
+    manifest, originals, digest = journals(path, "senate")
+    session = manifest["session"]
+    if expected_session is not None and session != expected_session:
+        raise ValueError("Unmatched Senate Journals session")
+    papers, journal_coverage = discover_chamber("senate", manifest, originals)
+    seen = set()
+    records = []
+    sources_by_hash = {source["sha256"]: source for source in originals.values()}
+    for paper in papers:
+        for observed in paper["observations"]:
+            responses, numbers = {}, set()
+            for lang, editions in observed["editions"].items():
+                matches = []
+                for edition in editions:
+                    matched = WRITTEN_QUESTION[lang].match(edition["description"])
+                    if not matched:
+                        continue
+                    numbers.add(int(matched[1]))
+                    checksum = edition["journalSourceSha256"]
+                    if checksum not in seen:
+                        reference = sources_by_hash[checksum]
+                        target = path.parent / "sources" / "objects" / checksum[:2] / checksum
+                        if target.is_symlink() or not target.is_file() or target.stat().st_size != reference["bytes"]:
+                            raise ValueError("Missing or incomplete Senate Journal source object")
+                        if sha256(target.read_bytes()).hexdigest() != checksum:
+                            raise ValueError("Invalid Senate Journal source object checksum")
+                        seen.add(checksum)
+                    matches.append(edition)
+                if matches:
+                    responses[lang] = matches
+            if not numbers:
+                continue
+            if len(numbers) != 1:
+                raise ValueError(f"Senate Journals disagree about the question number for paper {paper['paperNumber']}")
+            number = next(iter(numbers))
+            records.append({"id": f"senate:{session}:q{number}:{paper['paperNumber']}:{observed['sitting']}",
+                            "questionNumber": number, "sessionalPaperNumber": paper["paperNumber"],
+                            "tabledOn": observed["date"], "sitting": observed["sitting"], "editions": responses})
+    return {"schemaVersion": 1, "collection": "senate-written-question-responses", "session": session,
+            "source": {"collection": manifest["collection"], "observedAt": manifest["observedAt"], "sha256": digest},
+            "coverage": {"scope": "response tabling entries in archived Senate Journals",
+                         "journalEditions": journal_coverage["verifiedJournalEditions"],
+                         "latestJournalDate": journal_coverage["latestVerifiedJournalDate"],
+                         "responseEditions": {lang: sum(lang in record["editions"] for record in records) for lang in LANGUAGES},
+                         "pairedTablings": sum(len(record["editions"]) == len(LANGUAGES) for record in records),
+                         "questionNumbers": len({record["questionNumber"] for record in records}),
+                         "verifiedJournalSources": len(seen), "journalGaps": journal_coverage["journalGaps"]},
+            "records": sorted(records, key=lambda item: (item["tabledOn"], item["questionNumber"], item["sessionalPaperNumber"]))}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--house-journals", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--house-journals", type=Path)
+    mode.add_argument("--senate-responses", action="store_true")
     parser.add_argument("--senate-journals", type=Path, required=True)
     parser.add_argument("--session", help="require this parliament-session in both Journals inventories")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
-        packet = discover(args.house_journals, args.senate_journals, expected_session=args.session)
+        if args.senate_responses:
+            packet = senate_written_question_responses(args.senate_journals, expected_session=args.session)
+        else:
+            packet = discover(args.house_journals, args.senate_journals, expected_session=args.session)
         save_atomic(args.output, packet)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.error(str(error))
-    print(f"Wrote {len(packet['records'])} sessional-paper metadata records for {packet['session']} to {args.output}")
+    print(f"Wrote {len(packet['records'])} {packet['collection']} metadata records for {packet['session']} to {args.output}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,2533 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "REG-08",
+  "verifiedAt": "2026-11-29T09:28:31.678144+00:00",
+  "environment": "private local archive with independent restores",
+  "coverage": {
+    "editionYears": [
+      "2023",
+      "2024",
+      "2025"
+    ],
+    "regularIssuePairs": 79,
+    "separatelyNumberedExtraPairs": 9,
+    "separateSupplements": 1,
+    "uniqueSORRegistrationsPerLanguage": 886,
+    "uniqueSIRegistrationsPerLanguage": 252,
+    "proposalStatuses": {
+      "no-supported-prepublication-reference": 759,
+      "unresolved-part-one-reference": 63,
+      "verified-bilingual-proposal": 60,
+      "exemption-discussed": 4
+    },
+    "correctionEditionsByLanguage": {
+      "en": 13,
+      "fr": 14
+    },
+    "uniqueOriginalSourceObjects": 2744,
+    "sourceBytesVerified": 212786100
+  },
+  "years": {
+    "2023": {
+      "regularIssues": 26,
+      "extraIssues": 2,
+      "firstRegularIssue": "2023-01-04",
+      "lastRegularIssue": "2023-12-20",
+      "regulationsPerLanguage": 293,
+      "statutoryInstrumentsPerLanguage": 70,
+      "statutoryPublicationEditionsPerLanguage": 72,
+      "proposalStatuses": {
+        "no-supported-prepublication-reference": 254,
+        "unresolved-part-one-reference": 21,
+        "verified-bilingual-proposal": 16,
+        "exemption-discussed": 2
+      },
+      "correctionEditions": {
+        "en": 5,
+        "fr": 5
+      },
+      "distinctVerifiedSourceObjects": 866,
+      "officialAnnualSources": [
+        {
+          "part": "II",
+          "language": "en",
+          "url": "https://gazette.gc.ca/rp-pr/p2/2023/index-eng.html",
+          "bytes": 33178,
+          "sha256": "330ef613705c675634f3d20b64dcbbaddb2d127c3c98a10cefa938c47af30fdf",
+          "regularRows": 26,
+          "extraRows": 2
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "url": "https://gazette.gc.ca/rp-pr/p2/2023/index-fra.html",
+          "bytes": 35093,
+          "sha256": "803b13934fcefb515c59a1ecbe403d56cfdc05ffdfbfee27b1976bcc4bd42c7f",
+          "regularRows": 26,
+          "extraRows": 2
+        }
+      ],
+      "regularManifestSha256ByIssue": {
+        "2023-01-04": "4544c8d96b8eafdf15e3210fcc9a0598d09583de33263152aeffbd542e4f1252",
+        "2023-01-18": "772f9de9743f15c68892a27e8dff6d22710e014edae02d7635fc54d90d7bf48d",
+        "2023-02-01": "7003a4fe297ee3bfc878387c3acc3b9621d7e77dd0a4364449be90229ac6177c",
+        "2023-02-15": "b80cf72b1168cd94f7f34a608de6bc90ebae0b259477bd754d42b3ea71c2a89c",
+        "2023-03-01": "446f5bc1661f8206a23d99e9c746e55aa45151f96f4ca38e536e33365461d77e",
+        "2023-03-15": "0d86f346500dbda8c0a4c05a82e34e672aa9437d94d0ead003eaac21c3024ffa",
+        "2023-03-29": "3c7570476ba0177faab5b0af65db801b6d35f412840250201a202281b38c35f2",
+        "2023-04-12": "047f8b3ae5dc749bedeb9ed56d8b822fe1c0eb15789253acd32c004656a6ede9",
+        "2023-04-26": "a56e4184cb5af2862aea2fc63c5eb222645e5200495f4bc898be89cf1851ce71",
+        "2023-05-10": "c50c7150f505d3fe9585a5377bd13ce86bd113f4b83436840dc6e178c03a86d6",
+        "2023-05-24": "9e1e74447d70d197972d34c504c4e70401d8e265589c14a55d04ad416c08d28e",
+        "2023-06-07": "b3cc79122ba6bbc83ed7cb255903b79546f23755a4afa61021162c95be30bc3d",
+        "2023-06-21": "a3793196d79e1d5b01455487fc9b8fb182fa1ef86d611ecce350a929908c6244",
+        "2023-07-05": "ccfd54a3fd9301e26a4af6492afbd3db423f717198cb7077974f6e5de8d0dfa3",
+        "2023-07-19": "7bd5fc23c2dbec66a1de32415f143749627123a999cc049fb1fd046aad9bfe49",
+        "2023-08-02": "63d1c1adbfb24362e9b51fbd438aa7f1c5378bee5af4eb8a1ed7a9921e0c77b1",
+        "2023-08-16": "74813c17304fd7e8cb31bb85a5d1a86722061f3d3ccc0dbfa62fdf900492ea16",
+        "2023-08-30": "db8accb3ddad12052d6e00cdde0bf77bcd3c9ba9baf049d3b3720ed97ef260e6",
+        "2023-09-13": "975863190a601a8adc94e7895428ee787b51bd6551da4146a22771d74b6726f7",
+        "2023-09-27": "e92e30bda8b7774472ff553bd12abb44766cb552360220bf652ad0cd32571844",
+        "2023-10-11": "2908a7040cbd9fec58a5d4158b943cfb6cacbb74aebf151de9b94fe4c8739b9d",
+        "2023-10-25": "56e7d90b77efa70cd3cbec267c9fce9b8435809dbf406b615dc18e4fd633ee9e",
+        "2023-11-08": "b0a84c30728595a0e8e04665a1f2c5ea7072ccaefc79d3b726ff31a9986e0705",
+        "2023-11-22": "c495bc104c0f47791c92f3fc447182161336f467c0ad8ee5878bb7bdadfa52fc",
+        "2023-12-06": "e33babb453f87daa9960c981db95f0f9ff5d794f7ac0ce4ce867c7c705c8cf62",
+        "2023-12-20": "9abf7379fe81b0439b862ad463ae0f0b261783e80f5962bac486c1e3dcefdee6"
+      },
+      "regularArchive": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-regulations/2023",
+      "statutoryArchive": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-statutory/2023/latest.json",
+      "statutoryRestore": {
+        "collection": "gazette-statutory-instruments",
+        "manifestSha256": "1e279281a3cc4c3e6b778806cf3ab49691825db59c6753987049e0703dae1ec4",
+        "coverage": {
+          "complete": true,
+          "regularIssues": 26,
+          "extraIssues": 2,
+          "distinctInstruments": 70,
+          "publicationsPerLanguage": 72
+        },
+        "sourcesVerified": 200
+      }
+    },
+    "2024": {
+      "regularIssues": 26,
+      "extraIssues": 3,
+      "firstRegularIssue": "2024-01-03",
+      "lastRegularIssue": "2024-12-18",
+      "regulationsPerLanguage": 274,
+      "statutoryInstrumentsPerLanguage": 58,
+      "statutoryPublicationEditionsPerLanguage": 58,
+      "proposalStatuses": {
+        "unresolved-part-one-reference": 25,
+        "exemption-discussed": 2,
+        "no-supported-prepublication-reference": 225,
+        "verified-bilingual-proposal": 22
+      },
+      "correctionEditions": {
+        "fr": 2,
+        "en": 1
+      },
+      "distinctVerifiedSourceObjects": 830,
+      "officialAnnualSources": [
+        {
+          "part": "II",
+          "language": "en",
+          "url": "https://gazette.gc.ca/rp-pr/p2/2024/index-eng.html",
+          "bytes": 34778,
+          "sha256": "4ea2bb700323fbed7e842cb61b80ced0bc19f285a6fad843f3dc8622a6f43656",
+          "regularRows": 26,
+          "extraRows": 3
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "url": "https://gazette.gc.ca/rp-pr/p2/2024/index-fra.html",
+          "bytes": 36957,
+          "sha256": "ab41c2b8573fd012a0929141f9bc6ab5fc55c29da2610043ce2cf69970973596",
+          "regularRows": 26,
+          "extraRows": 3
+        }
+      ],
+      "regularManifestSha256ByIssue": {
+        "2024-01-03": "854ae783d6cfa7004fa6abd6de3027c6f5709b75ae61295cd55228d444e11b61",
+        "2024-01-17": "bd43e1edeb06859822e04cc4d95bebd55dda673c21e0c6252662047e8bd62f5b",
+        "2024-01-31": "5079076e54548a6f690a4223c5dbd59436e97b6887a9ac38a1ebd6a3f16c5c3f",
+        "2024-02-14": "ec94bec5178f7ae72e53ce08204a63c32e90d0344b3c535db1b6f4549f148661",
+        "2024-02-28": "142658963436514d0dcbad17f1ece90460951e48a7852a73301e6a27d3b69b55",
+        "2024-03-13": "fe7c0d8239644651998523e6d9a7c111b223b02781173749df51b183a048ad1f",
+        "2024-03-27": "41fa9fd18b3d53b3c0401c8e5d194b211cc7e03125da1dd143059577ffe04353",
+        "2024-04-10": "2201998cbee1166264afa3e72d9e94527a5517cb2a6f7c5986da1fc8c9f8d959",
+        "2024-04-24": "da7941a5cdc34f7829bf991331f9877f2b5b7f9a407db19e8d98397c32d73cb1",
+        "2024-05-08": "d484ba7b799aefe2020968bd33d8dfc1d7bc9c8e4387122013c069d72f3b0e56",
+        "2024-05-22": "782fa9d4102079eff7a772f810525e403bd69981cb081f82723f98a67aff5831",
+        "2024-06-05": "e2b4967fc77316483001bb17191a265c853aa4f6dab83d3e413c66a3714331e5",
+        "2024-06-19": "6f71345e6216e45a1163388f94a60b08637f3051d69f691219387c973adaaa24",
+        "2024-07-03": "a631d3ea3df59512d2dea12d917590a1145d308685b3f9007fe5aa35559f7318",
+        "2024-07-17": "357a408b9004b670981c5097ccb85c1f33f42f5356e00752e0a1001d247ec372",
+        "2024-07-31": "72eca8744e273aff802f3744c09a59b952100ffe3df0f503b3d6d9e128e64903",
+        "2024-08-14": "8b2ac81f73d01910ca1034ab3f9a52be84f61d6fffab6bd5b48f1ee905d1f023",
+        "2024-08-28": "1b60b85ee6b9418c50d1fa548de0a6020ef4d6fc8d91ed17923b27128e102b18",
+        "2024-09-11": "6b325d78b46640e5a473203f6fbf41cc443f9610a5f64dbaec8d5d384e6f336c",
+        "2024-09-25": "ff497582a7b921751f615c8d60db44522bba90500fe18c6785c4e13a90caf8d2",
+        "2024-10-09": "970032df18abe92a7908bb3c1308443b5a4bf5ec8cd870cbe34489ca1bb799d3",
+        "2024-10-23": "d5f2a3484483df34d3298e9c7387594d2e5db9e16995e0575c387c3d86287d01",
+        "2024-11-06": "0f0dafaf901921b8013d8459bab6855cb4737e4820b6f2d161f85ec1bb061128",
+        "2024-11-20": "66e6ca9185a1e3caa99c297629a6a3a6ef58ea6a15753ebad8ac64c7b5fddbe2",
+        "2024-12-04": "292399dd9475857d0d74a7fcdedc14f8cd087189556201a13f519c72f3427bcf",
+        "2024-12-18": "60e94d35d4318e4a305d4da8098cc32351f15e8d8c98b3c200d826add4b10b11"
+      },
+      "regularArchive": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-regulations/2024",
+      "statutoryArchive": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-statutory/2024/latest.json",
+      "statutoryRestore": {
+        "collection": "gazette-statutory-instruments",
+        "manifestSha256": "09ec814e6132a617cc8ec48a9f3155f095a7bf6b69ece048b57bda4cd0817f58",
+        "coverage": {
+          "complete": true,
+          "regularIssues": 26,
+          "extraIssues": 3,
+          "distinctInstruments": 58,
+          "publicationsPerLanguage": 58
+        },
+        "sourcesVerified": 170
+      }
+    },
+    "2025": {
+      "regularIssues": 27,
+      "extraIssues": 4,
+      "firstRegularIssue": "2025-01-01",
+      "lastRegularIssue": "2025-12-31",
+      "regulationsPerLanguage": 319,
+      "statutoryInstrumentsPerLanguage": 124,
+      "statutoryPublicationEditionsPerLanguage": 130,
+      "proposalStatuses": {
+        "no-supported-prepublication-reference": 280,
+        "verified-bilingual-proposal": 22,
+        "unresolved-part-one-reference": 17
+      },
+      "correctionEditions": {
+        "en": 7,
+        "fr": 7
+      },
+      "distinctVerifiedSourceObjects": 1074,
+      "officialAnnualSources": [
+        {
+          "part": "II",
+          "language": "en",
+          "url": "https://gazette.gc.ca/rp-pr/p2/2025/index-eng.html",
+          "bytes": 37473,
+          "sha256": "c31001a47154ffee56720ead016894db2c5c45325c3ec9a87f359f87951b982b",
+          "regularRows": 27,
+          "extraRows": 4
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "url": "https://gazette.gc.ca/rp-pr/p2/2025/index-fra.html",
+          "bytes": 39722,
+          "sha256": "7d7d816bcd38b732a12b6c72db5ab0ddc6ce3bcc288181883e4c4fa18a9c5849",
+          "regularRows": 27,
+          "extraRows": 4
+        }
+      ],
+      "regularManifestSha256ByIssue": {
+        "2025-01-01": "1f8c2bb8d97eef67262f440c9de0edc65935543752e0dca5db1279f8bf5fe0d2",
+        "2025-01-15": "53489edb64c7e0c35820e224f21f66e88dc4baccba11bcfdee25e9e8b95e2be4",
+        "2025-01-29": "47dc3dc79e0732dcf880523d18e74442a96c89e050012d50818bdc5456d0fd65",
+        "2025-02-12": "93c2f432c1efbb9ec6b172266899842dead4634fd503a6828fd0db7287ad2b0d",
+        "2025-02-26": "f273fd51c1d57b69e9f0488549bc6052a2c10ed3c9aed198fb627ca38bd92eab",
+        "2025-03-12": "5666a113547c56228ce8029edabe7a07da38c2994534074aa33ffb2966adb351",
+        "2025-03-26": "3ffdd229e1eb28819e2eda360141d44e121aac64ac86e3dd2f35c70413bbf18b",
+        "2025-04-09": "61251270840e604d65cd9a442bd948021f0d20ac54d7d6f02ca90b84d173d182",
+        "2025-04-23": "193e2f8fdae8bb265dba2ef2161bf6bea3f7a03e965808d69c947e95fc7a5d4c",
+        "2025-05-07": "942c94644be6459c948a88cb16bc539ec96ce6ac345f4289e400a29a8ee8cb0c",
+        "2025-05-21": "0913273820f5ffc585ae02b8d20ce9a0fde12198288bbec51fde75367e479864",
+        "2025-06-04": "2ecd78e50ba3370f4458d8dd735c1d49015dac9c502837e39ef73329e69e58fd",
+        "2025-06-18": "98eeb49cfcc83d0cf42f3928c5a43886f478b330f1d9389278440d89f4c98ef6",
+        "2025-07-02": "fb8ec7f68a18b4ecf89488b6327f8b3e4aae30ad5542f45894b795fcd9dfbe00",
+        "2025-07-16": "34c7c77759ba1dfe47c3ded1824bcded98adee8d19ed4962b2f48f9bad9f01ac",
+        "2025-07-30": "47b4461feb23b81a70d40f7823bb77149009b11732e5eff537e3dc0ded4961e5",
+        "2025-08-13": "b0e0de6adabbe4a0fc145075205ea3caaf9f5596bb8e69882ba6dc94b7d8a94e",
+        "2025-08-27": "42218e082d0ccd63e79d571a4a143b573acf0f59cac2ada783149d00b612a1d0",
+        "2025-09-10": "fe2c0d7433aa8ef348ea396dfed1e1fbb4a38efca4cbbb7cdb30f3ff0f867339",
+        "2025-09-24": "6f479d0264d9b2984552e065f1b171744c9b32d36566ef803dc83edb9a710833",
+        "2025-10-08": "c13b20686f44afbc0bccb34e4f15ef86da6cf36cc2c308c3464ab4980af20e0b",
+        "2025-10-22": "5293b7bcb3eb27eb84d7ec642fcc02f5917419d49f7c45ef5500a6ae550dfa9d",
+        "2025-11-05": "23fa6ef6fd7676dc4e87ef85e763ab8e0460a99405a34e34e5153e6d57073753",
+        "2025-11-19": "208bc8476a021ce2a15e6fb2c08199e69fff123c6c61aaa95a96c7d91c704a96",
+        "2025-12-03": "c75b80fe585e8bc05c6b2ef436ef11c853ed0808f83a90e72c771a92cd89f0d5",
+        "2025-12-17": "ca5acdb7cd13ca98278c0d85e6b9f188228d93b7521f045565a1852ff073deb6",
+        "2025-12-31": "b87f51cd9692aa94c1124b497c6d1a143633889490d824d491f5836d91358df0"
+      },
+      "regularArchive": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-regulations/2025",
+      "statutoryArchive": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-statutory/2025/latest.json",
+      "statutoryRestore": {
+        "collection": "gazette-statutory-instruments",
+        "manifestSha256": "08582177f3ec06610d1647a1b4e21650f76c86fb0897b25074d3833efcc7b36a",
+        "coverage": {
+          "complete": true,
+          "regularIssues": 27,
+          "extraIssues": 4,
+          "distinctInstruments": 124,
+          "publicationsPerLanguage": 130
+        },
+        "sourcesVerified": 320
+      }
+    }
+  },
+  "printedCalendarReconciliations": [
+    {
+      "publicationType": "SOR",
+      "issue": "2023-01-04",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-regulations/2023/2023-01-04/latest.json",
+      "pdfUrl": "https://gazette.gc.ca/rp-pr/p2/2023/2023-01-04/pdf/g2-15701.pdf",
+      "printedRegistrations": [
+        "SOR/2022-269",
+        "SOR/2022-270",
+        "SOR/2022-271",
+        "SOR/2022-272",
+        "SOR/2022-273",
+        "SOR/2022-274",
+        "SOR/2022-275",
+        "SOR/2022-276",
+        "SOR/2022-277",
+        "SOR/2022-278",
+        "SOR/2022-279",
+        "SOR/2022-280",
+        "SOR/2022-281",
+        "SOR/2022-282",
+        "SOR/2022-283",
+        "SOR/2022-284",
+        "SOR/2022-285",
+        "SOR/2022-286"
+      ],
+      "printedErrata": [],
+      "annualIndexRegistrations": {
+        "en": [
+          "SOR/2022-249",
+          "SOR/2022-250",
+          "SOR/2022-251",
+          "SOR/2022-252",
+          "SOR/2022-253",
+          "SOR/2022-254",
+          "SOR/2022-255",
+          "SOR/2022-256",
+          "SOR/2022-257",
+          "SOR/2022-258",
+          "SOR/2022-259",
+          "SOR/2022-260",
+          "SOR/2022-261",
+          "SOR/2022-262",
+          "SOR/2022-263",
+          "SOR/2022-264",
+          "SOR/2022-265",
+          "SOR/2022-266",
+          "SOR/2022-267",
+          "SOR/2022-268",
+          "SOR/2022-269",
+          "SOR/2022-270",
+          "SOR/2022-271",
+          "SOR/2022-272",
+          "SOR/2022-273",
+          "SOR/2022-274"
+        ],
+        "fr": [
+          "SOR/2022-249",
+          "SOR/2022-250",
+          "SOR/2022-251",
+          "SOR/2022-252",
+          "SOR/2022-253",
+          "SOR/2022-254",
+          "SOR/2022-255",
+          "SOR/2022-256",
+          "SOR/2022-257",
+          "SOR/2022-258",
+          "SOR/2022-259",
+          "SOR/2022-260",
+          "SOR/2022-261",
+          "SOR/2022-262",
+          "SOR/2022-263",
+          "SOR/2022-264",
+          "SOR/2022-265",
+          "SOR/2022-266",
+          "SOR/2022-267",
+          "SOR/2022-268",
+          "SOR/2022-269",
+          "SOR/2022-270",
+          "SOR/2022-271",
+          "SOR/2022-272",
+          "SOR/2022-273",
+          "SOR/2022-274"
+        ]
+      },
+      "issueIndexSupplements": {
+        "en": [],
+        "fr": []
+      }
+    },
+    {
+      "publicationType": "SOR",
+      "issue": "2024-07-03",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-regulations/2024/2024-07-03/latest.json",
+      "pdfUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/pdf/g2-15814.pdf",
+      "printedRegistrations": [
+        "SOR/2024-130",
+        "SOR/2024-131",
+        "SOR/2024-132",
+        "SOR/2024-133",
+        "SOR/2024-134",
+        "SOR/2024-135",
+        "SOR/2024-136",
+        "SOR/2024-137",
+        "SOR/2024-138",
+        "SOR/2024-139",
+        "SOR/2024-140",
+        "SOR/2024-141",
+        "SOR/2024-142",
+        "SOR/2024-143",
+        "SOR/2024-144",
+        "SOR/2024-145",
+        "SOR/2024-146",
+        "SOR/2024-147",
+        "SOR/2024-148",
+        "SOR/2024-149",
+        "SOR/2024-150",
+        "SOR/2024-151",
+        "SOR/2024-152",
+        "SOR/2024-153"
+      ],
+      "printedErrata": [
+        "SOR/2024-112"
+      ],
+      "annualIndexRegistrations": {
+        "en": [
+          "SOR/2024-112",
+          "SOR/2024-130",
+          "SOR/2024-131",
+          "SOR/2024-132",
+          "SOR/2024-133",
+          "SOR/2024-134",
+          "SOR/2024-135",
+          "SOR/2024-136",
+          "SOR/2024-137",
+          "SOR/2024-138",
+          "SOR/2024-139",
+          "SOR/2024-140",
+          "SOR/2024-141",
+          "SOR/2024-142",
+          "SOR/2024-143",
+          "SOR/2024-144",
+          "SOR/2024-145",
+          "SOR/2024-146",
+          "SOR/2024-147",
+          "SOR/2024-148",
+          "SOR/2024-149",
+          "SOR/2024-150",
+          "SOR/2024-151",
+          "SOR/2024-152",
+          "SOR/2024-153"
+        ],
+        "fr": [
+          "SOR/2024-112",
+          "SOR/2024-130",
+          "SOR/2024-131",
+          "SOR/2024-132",
+          "SOR/2024-133",
+          "SOR/2024-134",
+          "SOR/2024-135",
+          "SOR/2024-136",
+          "SOR/2024-137",
+          "SOR/2024-138",
+          "SOR/2024-139",
+          "SOR/2024-140",
+          "SOR/2024-141",
+          "SOR/2024-142",
+          "SOR/2024-143",
+          "SOR/2024-144",
+          "SOR/2024-145",
+          "SOR/2024-146",
+          "SOR/2024-147",
+          "SOR/2024-148",
+          "SOR/2024-149",
+          "SOR/2024-150",
+          "SOR/2024-151",
+          "SOR/2024-152",
+          "SOR/2024-153"
+        ]
+      },
+      "issueIndexSupplements": {
+        "en": [],
+        "fr": []
+      }
+    },
+    {
+      "publicationType": "SOR",
+      "issue": "2025-02-26",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-regulations/2025/2025-02-26/latest.json",
+      "pdfUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-02-26/pdf/g2-15905.pdf",
+      "printedRegistrations": [
+        "SOR/2025-17",
+        "SOR/2025-18",
+        "SOR/2025-19",
+        "SOR/2025-20",
+        "SOR/2025-21",
+        "SOR/2025-22",
+        "SOR/2025-23",
+        "SOR/2025-24",
+        "SOR/2025-25",
+        "SOR/2025-26",
+        "SOR/2025-27",
+        "SOR/2025-28",
+        "SOR/2025-29"
+      ],
+      "printedErrata": [
+        "SOR/2024-262",
+        "SOR/2024-263"
+      ],
+      "annualIndexRegistrations": {
+        "en": [
+          "SOR/2025-21",
+          "SOR/2025-22",
+          "SOR/2025-23",
+          "SOR/2025-24",
+          "SOR/2025-25",
+          "SOR/2025-26",
+          "SOR/2025-27",
+          "SOR/2025-28",
+          "SOR/2025-29",
+          "SOR/2025-262",
+          "SOR/2025-263"
+        ],
+        "fr": [
+          "SOR/2025-17",
+          "SOR/2025-18",
+          "SOR/2025-19",
+          "SOR/2025-20",
+          "SOR/2025-21",
+          "SOR/2025-22",
+          "SOR/2025-23",
+          "SOR/2025-24",
+          "SOR/2025-25",
+          "SOR/2025-26",
+          "SOR/2025-27",
+          "SOR/2025-28",
+          "SOR/2025-29",
+          "SOR/2025-262",
+          "SOR/2025-263"
+        ]
+      },
+      "issueIndexSupplements": {
+        "en": [],
+        "fr": []
+      }
+    },
+    {
+      "publicationType": "SOR",
+      "issue": "2025-04-09",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-regulations/2025/2025-04-09/latest.json",
+      "pdfUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-04-09/pdf/g2-15908.pdf",
+      "printedRegistrations": [
+        "SOR/2025-109",
+        "SOR/2025-110",
+        "SOR/2025-111",
+        "SOR/2025-112",
+        "SOR/2025-113",
+        "SOR/2025-114",
+        "SOR/2025-115",
+        "SOR/2025-116",
+        "SOR/2025-117"
+      ],
+      "printedErrata": [
+        "SOR/2025-51",
+        "SOR/2025-55"
+      ],
+      "annualIndexRegistrations": {
+        "en": [
+          "SOR/2025-51",
+          "SOR/2025-55",
+          "SOR/2025-109",
+          "SOR/2025-110",
+          "SOR/2025-111",
+          "SOR/2025-112",
+          "SOR/2025-113",
+          "SOR/2025-114",
+          "SOR/2025-115",
+          "SOR/2025-116",
+          "SOR/2025-117"
+        ],
+        "fr": [
+          "SOR/2025-51",
+          "SOR/2025-55",
+          "SOR/2025-109",
+          "SOR/2025-110",
+          "SOR/2025-111",
+          "SOR/2025-112",
+          "SOR/2025-113",
+          "SOR/2025-114",
+          "SOR/2025-115",
+          "SOR/2025-116",
+          "SOR/2025-117"
+        ]
+      },
+      "issueIndexSupplements": {
+        "en": [],
+        "fr": []
+      }
+    },
+    {
+      "publicationType": "SI",
+      "issue": "2025-04-23",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-statutory/2025/latest.json",
+      "pdfUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-04-23/pdf/g2-15909.pdf",
+      "annualIndexCells": {
+        "en": "SI/2025-",
+        "fr": "s/o"
+      },
+      "printedRegistrations": []
+    },
+    {
+      "publicationType": "SOR",
+      "issue": "2025-07-02",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-regulations/2025/2025-07-02/latest.json",
+      "pdfUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-07-02/pdf/g2-15914.pdf",
+      "printedRegistrations": [
+        "SOR/2025-137",
+        "SOR/2025-138",
+        "SOR/2025-139",
+        "SOR/2025-140",
+        "SOR/2025-141",
+        "SOR/2025-142",
+        "SOR/2025-143",
+        "SOR/2025-144",
+        "SOR/2025-145",
+        "SOR/2025-146"
+      ],
+      "printedErrata": [],
+      "annualIndexRegistrations": {
+        "en": [
+          "SOR/2025-137",
+          "SOR/2025-138",
+          "SOR/2025-139",
+          "SOR/2025-140",
+          "SOR/2025-141",
+          "SOR/2025-142",
+          "SOR/2025-143",
+          "SOR/2025-144",
+          "SOR/2025-145",
+          "SOR/2025-146"
+        ],
+        "fr": [
+          "SOR/2025-137",
+          "SOR/2025-138",
+          "SOR/2025-139",
+          "SOR/2025-140",
+          "SOR/2025-141",
+          "SOR/2025-142",
+          "SOR/2025-143",
+          "SOR/2025-144",
+          "SOR/2025-145",
+          "SOR/2025-146",
+          "SOR/2025-147",
+          "SOR/2025-148",
+          "SOR/2025-149",
+          "SOR/2025-150",
+          "SOR/2025-151",
+          "SOR/2025-152",
+          "SOR/2025-153",
+          "SOR/2025-154",
+          "SOR/2025-155",
+          "SOR/2025-156"
+        ]
+      },
+      "issueIndexSupplements": {
+        "en": [],
+        "fr": []
+      }
+    },
+    {
+      "publicationType": "SI",
+      "issue": "2025-10-22",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-statutory/2025/latest.json",
+      "pdfUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-10-22/pdf/g2-15922.pdf",
+      "annualIndexCells": {
+        "en": "SI/2025-50 and 103",
+        "fr": "TR/2025-50 et 103"
+      },
+      "printedRegistrations": [
+        "SI/2025-103"
+      ]
+    },
+    {
+      "publicationType": "SOR",
+      "issue": "2025-10-22",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-regulations/2025/2025-10-22/latest.json",
+      "pdfUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-10-22/pdf/g2-15922.pdf",
+      "printedRegistrations": [
+        "SOR/2025-202",
+        "SOR/2025-203",
+        "SOR/2025-204",
+        "SOR/2025-205",
+        "SOR/2025-206",
+        "SOR/2025-207",
+        "SOR/2025-208",
+        "SOR/2025-209"
+      ],
+      "printedErrata": [],
+      "annualIndexRegistrations": {
+        "en": [
+          "SOR/2025-202",
+          "SOR/2025-209"
+        ],
+        "fr": [
+          "SOR/2025-202",
+          "SOR/2025-203",
+          "SOR/2025-204",
+          "SOR/2025-205",
+          "SOR/2025-206",
+          "SOR/2025-207",
+          "SOR/2025-208",
+          "SOR/2025-209"
+        ]
+      },
+      "issueIndexSupplements": {
+        "en": [],
+        "fr": []
+      }
+    },
+    {
+      "publicationType": "SOR",
+      "issue": "2025-11-05",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-regulations/2025/2025-11-05/latest.json",
+      "pdfUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-11-05/pdf/g2-15923.pdf",
+      "printedRegistrations": [
+        "SOR/2025-210",
+        "SOR/2025-211",
+        "SOR/2025-212",
+        "SOR/2025-213",
+        "SOR/2025-214"
+      ],
+      "printedErrata": [
+        "SOR/2025-205"
+      ],
+      "annualIndexRegistrations": {
+        "en": [
+          "SOR/2025-205",
+          "SOR/2025-210",
+          "SOR/2025-211",
+          "SOR/2025-212",
+          "SOR/2025-213",
+          "SOR/2025-214"
+        ],
+        "fr": [
+          "SOR/2025-205",
+          "SOR/2025-210",
+          "SOR/2025-211",
+          "SOR/2025-212",
+          "SOR/2025-213",
+          "SOR/2025-214"
+        ]
+      },
+      "issueIndexSupplements": {
+        "en": [],
+        "fr": []
+      }
+    },
+    {
+      "publicationType": "SOR",
+      "issue": "2025-12-17",
+      "lastGoodPublication": "data/corpus/gazette-regulatory-lifecycle/20261129-historical-regulations/2025/2025-12-17/latest.json",
+      "pdfUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/pdf/g2-15926.pdf",
+      "printedRegistrations": [
+        "SOR/2025-239",
+        "SOR/2025-240",
+        "SOR/2025-241",
+        "SOR/2025-242",
+        "SOR/2025-243",
+        "SOR/2025-244",
+        "SOR/2025-245",
+        "SOR/2025-246",
+        "SOR/2025-247",
+        "SOR/2025-250",
+        "SOR/2025-251",
+        "SOR/2025-255",
+        "SOR/2025-256",
+        "SOR/2025-257",
+        "SOR/2025-258",
+        "SOR/2025-259",
+        "SOR/2025-260",
+        "SOR/2025-261",
+        "SOR/2025-262",
+        "SOR/2025-263",
+        "SOR/2025-264"
+      ],
+      "printedErrata": [
+        "SOR/2025-224"
+      ],
+      "annualIndexRegistrations": {
+        "en": [
+          "SOR/2025-239",
+          "SOR/2025-240",
+          "SOR/2025-241",
+          "SOR/2025-242",
+          "SOR/2025-243",
+          "SOR/2025-244",
+          "SOR/2025-245",
+          "SOR/2025-246",
+          "SOR/2025-247",
+          "SOR/2025-250",
+          "SOR/2025-251",
+          "SOR/2025-255",
+          "SOR/2025-256",
+          "SOR/2025-257",
+          "SOR/2025-258",
+          "SOR/2025-259",
+          "SOR/2025-260",
+          "SOR/2025-261",
+          "SOR/2025-262",
+          "SOR/2025-263",
+          "SOR/2025-264"
+        ],
+        "fr": [
+          "SOR/2025-239",
+          "SOR/2025-240",
+          "SOR/2025-241",
+          "SOR/2025-242",
+          "SOR/2025-243",
+          "SOR/2025-244",
+          "SOR/2025-245",
+          "SOR/2025-246",
+          "SOR/2025-247",
+          "SOR/2025-250",
+          "SOR/2025-251",
+          "SOR/2025-255",
+          "SOR/2025-256",
+          "SOR/2025-257",
+          "SOR/2025-258",
+          "SOR/2025-259",
+          "SOR/2025-260",
+          "SOR/2025-261",
+          "SOR/2025-262",
+          "SOR/2025-263",
+          "SOR/2025-264"
+        ]
+      },
+      "issueIndexSupplements": {
+        "en": [
+          "SOR/2025-248"
+        ],
+        "fr": [
+          "SOR/2025-248"
+        ]
+      }
+    }
+  ],
+  "regulationsOriginallyPublishedAsExtraOrSupplement": [
+    {
+      "id": "SOR/2024-204",
+      "kind": "extra",
+      "originalIssueDate": "2024-10-15",
+      "originals": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-10-15-x1/html/sor-dors204-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-10-15-x1/html/sor-dors204-fra.html"
+      },
+      "regularIssueReferences": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-10-23/html/sor-dors204-eng.html",
+          "issueDate": "2024-10-23",
+          "statement": "(Published as an Extra on October 15, 2024)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-10-23/html/sor-dors204-fra.html",
+          "issueDate": "2024-10-23",
+          "statement": "(Publié en édition spéciale le 15 octobre 2024)"
+        }
+      }
+    },
+    {
+      "id": "SOR/2024-236",
+      "kind": "extra",
+      "originalIssueDate": "2024-12-02",
+      "originals": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-02-x2/html/sor-dors236-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-02-x2/html/sor-dors236-fra.html"
+      },
+      "regularIssueReferences": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors236-eng.html",
+          "issueDate": "2024-12-18",
+          "statement": "(Published as an Extra on December 2, 2024)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors236-fra.html",
+          "issueDate": "2024-12-18",
+          "statement": "(Publié en édition spéciale le 2 décembre 2024)"
+        }
+      }
+    },
+    {
+      "id": "SOR/2024-248",
+      "kind": "extra",
+      "originalIssueDate": "2024-12-06",
+      "originals": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-06-x3/html/sor-dors248-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-06-x3/html/sor-dors248-fra.html"
+      },
+      "regularIssueReferences": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors248-eng.html",
+          "issueDate": "2024-12-18",
+          "statement": "(Published as an Extra on December 6, 2024)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors248-fra.html",
+          "issueDate": "2024-12-18",
+          "statement": "(Publié en édition spéciale le 6 décembre 2024)"
+        }
+      }
+    },
+    {
+      "id": "SOR/2024-249",
+      "kind": "extra",
+      "originalIssueDate": "2024-12-06",
+      "originals": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-06-x3/html/sor-dors249-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-06-x3/html/sor-dors249-fra.html"
+      },
+      "regularIssueReferences": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors249-eng.html",
+          "issueDate": "2024-12-18",
+          "statement": "(Published as an Extra on December 6, 2024)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors249-fra.html",
+          "issueDate": "2024-12-18",
+          "statement": "(Publié en édition spéciale le 6 décembre 2024)",
+          "indexedOriginalUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-06-x3/html/sor-dors249-eng.html"
+        }
+      }
+    },
+    {
+      "id": "SOR/2025-107",
+      "kind": "extra",
+      "originalIssueDate": "2025-03-15",
+      "originals": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors107-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors107-fra.html"
+      },
+      "regularIssueReferences": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors107-eng.html",
+          "issueDate": "2025-03-26",
+          "statement": "(Published as an Extra on March 15, 2025)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors107-fra.html",
+          "issueDate": "2025-03-26",
+          "statement": "(Publié en édition spéciale le 15 mars 2025)"
+        }
+      }
+    },
+    {
+      "id": "SOR/2025-108",
+      "kind": "extra",
+      "originalIssueDate": "2025-03-15",
+      "originals": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors108-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-15-x2/html/sor-dors108-fra.html"
+      },
+      "regularIssueReferences": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors108-eng.html",
+          "issueDate": "2025-03-26",
+          "statement": "(Published as an Extra on March 15, 2025)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors108-fra.html",
+          "issueDate": "2025-03-26",
+          "statement": "(Publié en édition spéciale le 15 mars 2025)"
+        }
+      }
+    },
+    {
+      "id": "SOR/2025-248",
+      "kind": "supplement",
+      "originalIssueDate": "2025-12-17",
+      "originals": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors248-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors248-fra.html"
+      },
+      "regularIssueReferences": {
+        "en": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors248-eng.html",
+          "issueDate": "2025-12-31",
+          "statement": "(Published as a Supplement on December 17, 2025)"
+        },
+        "fr": {
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors248-fra.html",
+          "issueDate": "2025-12-31",
+          "statement": "(Publié en Supplément le 17 décembre 2025)"
+        }
+      }
+    }
+  ],
+  "statutoryRegistrationDateCorrections": [
+    {
+      "id": "SI/2023-15",
+      "registeredAt": "2023-05-12",
+      "registeredAtAsCorrected": "2023-05-17",
+      "registrationDateCorrectionCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-21/html/si-tr15-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-21/html/si-tr15-fra.html"
+      }
+    }
+  ],
+  "correctionLanguageAvailability": [
+    {
+      "id": "SOR/2023-240",
+      "language": "en",
+      "issueDate": "2024-01-03",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/erratum-errata-eng.html",
+      "status": "publisher-declared-french-only",
+      "indexedLanguages": [
+        "fr"
+      ]
+    }
+  ],
+  "correctionCitations": [
+    {
+      "id": "SOR/2022-219",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2023-03-15",
+      "title": "Regulations Amending Certain Regulations Made Under the Firearms Act: SOR/2022-219",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2023/2023-03-15/html/erratum-eng.html",
+      "citedOriginalIssueDate": "2022-11-09",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2022/2022-11-09/html/sor-dors219-eng.html"
+      ]
+    },
+    {
+      "id": "SOR/2022-219",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2023-03-15",
+      "title": "Règlement modifiant certains règlements pris en vertu de la Loi sur les armes à feu : DORS/2022-219",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2023/2023-03-15/html/erratum-fra.html",
+      "citedOriginalIssueDate": "2022-11-09",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2022/2022-11-09/html/sor-dors219-fra.html"
+      ]
+    },
+    {
+      "id": "SOR/2023-70",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2023-05-10",
+      "title": "Regulations Amending Certain Regulations Made Under the United Nations Act (Miscellaneous Program): SOR/2023-70",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2023/2023-05-10/html/erratum-eng.html",
+      "citedOriginalIssueDate": "2023-04-12",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2023/2023-04-12/html/sor-dors70-eng.html"
+      ]
+    },
+    {
+      "id": "SOR/2023-70",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2023-05-10",
+      "title": "Règlement correctif visant certains règlements pris en vertu de la Loi sur les Nations Unies : DORS/2023-70",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2023/2023-05-10/html/erratum-fra.html",
+      "citedOriginalIssueDate": "2023-04-12",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2023/2023-04-12/html/sor-dors70-fra.html"
+      ]
+    },
+    {
+      "id": "SOR/2023-99",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2023-06-21",
+      "title": "Regulations Amending the Canadian Aviation Regulations (Part I — 104, Aeronautical Product Approvals): SOR/2023-99",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-21/html/sor-dors99-eng.html",
+      "citedOriginalIssueDate": "2023-06-07",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-07/html/sor-dors99-eng.html"
+      ]
+    },
+    {
+      "id": "SOR/2023-99",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2023-06-21",
+      "title": "Règlement modifiant le Règlement de l’aviation canadien (partie I — 104, approbation de produits aéronautiques) : DORS/2023-99",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-21/html/sor-dors99-fra.html",
+      "citedOriginalIssueDate": "2023-06-07",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-07/html/sor-dors99-fra.html"
+      ]
+    },
+    {
+      "id": "SOR/2011-86",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2023-08-02",
+      "title": "Fort William First Nation Sawmill Regulations: SOR/2023-86",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2023/2023-08-02/html/erratum-eng.html",
+      "citedOriginalIssueDate": "2011-04-13",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2011/2011-04-13/pdf/g2-14508.pdf#page=101"
+      ],
+      "verifiedPrintedErratumRegistration": "SOR/2011-86"
+    },
+    {
+      "id": "SOR/2011-86",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2023-08-02",
+      "title": "Règlement sur la scierie de la Première Nation de Fort William : DORS/2023-86",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2023/2023-08-02/html/erratum-fra.html",
+      "citedOriginalIssueDate": "2011-04-13",
+      "citedOriginalPublications": [
+        "https://www.gazette<sup>.</sup>gc.ca/rp-pr/p2/2011/2011-04-13/pdf/g2-14508.pdf#page=101"
+      ],
+      "verifiedPrintedErratumRegistration": "DORS/2011-86"
+    },
+    {
+      "id": "SI/2023-15",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2023-06-21",
+      "title": "Proclamation Fixing Victoria Day as the Day for the Celebration in Canada of the Birthday of the Sovereign: SI/2023-15",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-21/html/si-tr15-eng.html",
+      "citedOriginalIssueDate": "2023-05-17",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2023/2023-05-17-x1/html/si-tr15-eng.html"
+      ],
+      "registrationDateCorrection": {
+        "supersededRegisteredAt": "2023-05-12",
+        "correctedRegisteredAt": "2023-05-17"
+      }
+    },
+    {
+      "id": "SI/2023-15",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2023-06-21",
+      "title": "Proclamation fixant le jour de la fête de Victoria comme jour pour la célébration au Canada de l’anniversaire du souverain : TR/2023-15",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-21/html/si-tr15-fra.html",
+      "citedOriginalIssueDate": null,
+      "citedOriginalPublications": [],
+      "registrationDateCorrection": {
+        "supersededRegisteredAt": "2023-05-12",
+        "correctedRegisteredAt": "2023-05-17"
+      }
+    },
+    {
+      "id": "SOR/2023-240",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2024-01-03",
+      "title": "Règlement modifiant le Règlement sur le système de tarification fondé sur le rendement et le Règlement sur les pénalités administratives en matière d’environnement : Erratum",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/erratum-errata-fra.html",
+      "citedOriginalIssueDate": "2023-11-22",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/index-fra.html"
+      ],
+      "verifiedPrintedErratumRegistration": "DORS/2023-240"
+    },
+    {
+      "id": "SOR/2024-112",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2024-07-03",
+      "title": "Order Amending the Export Control List: SOR/2024-112",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors112-eng.html",
+      "citedOriginalIssueDate": "2024-06-19",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors112-eng.html"
+      ]
+    },
+    {
+      "id": "SOR/2024-112",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2024-07-03",
+      "title": "Décret modifiant la Liste des marchandises et technologies d’exportation contrôlée : DORS/2024-112",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors112-fra.html",
+      "citedOriginalIssueDate": "2024-06-19",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors112-fra.html"
+      ]
+    },
+    {
+      "id": "SOR/2024-262",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2025-02-26",
+      "title": "Regulations Amending Certain Regulations Made Under the Canada Post Corporation Act: SOR/2024-262",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-02-26/html/sor-dors262-eng.html",
+      "citedOriginalIssueDate": "2024-12-18",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors262-eng.html"
+      ]
+    },
+    {
+      "id": "SOR/2024-263",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2025-02-26",
+      "title": "Clean Electricity Regulations: SOR/2025-263",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-02-26/html/sor-dors263-eng.html",
+      "citedOriginalIssueDate": "2024-12-18",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors263-eng.html"
+      ],
+      "verifiedPrintedErratumRegistration": "SOR/2024-263"
+    },
+    {
+      "id": "SOR/2024-262",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2025-02-26",
+      "title": "Règlement modifiant certains règlements pris en vertu de la Loi sur la Société canadienne des postes : DORS/2024-262",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-02-26/html/sor-dors262-fra.html",
+      "citedOriginalIssueDate": "2024-12-18",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors262-fra.html"
+      ]
+    },
+    {
+      "id": "SOR/2024-263",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2025-02-26",
+      "title": "Règlement sur l’électricité propre : DORS/2025-263",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-02-26/html/sor-dors263-fra.html",
+      "citedOriginalIssueDate": "2024-12-18",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors263-fra.html"
+      ],
+      "verifiedPrintedErratumRegistration": "DORS/2024-263"
+    },
+    {
+      "id": "SOR/2025-51",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2025-04-09",
+      "title": "Cost Recovery (Online News Act) Regulations: SOR/2025-51",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-04-09/html/sor-dors51-eng.html",
+      "citedOriginalIssueDate": "2025-03-12",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors51-eng.html"
+      ]
+    },
+    {
+      "id": "SOR/2025-55",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2025-04-09",
+      "title": "Regulations Amending the Insurable Housing Loan Regulations and the Eligible Mortgage Loan Regulations: SOR/2025-55",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-04-09/html/sor-dors55-eng.html",
+      "citedOriginalIssueDate": "2025-03-12",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors55-eng.html"
+      ]
+    },
+    {
+      "id": "SOR/2025-51",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2025-04-09",
+      "title": "Règlement sur le recouvrement des coûts (Loi sur les nouvelles en ligne) : DORS/2025-51",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-04-09/html/sor-dors51-fra.html",
+      "citedOriginalIssueDate": "2025-03-12",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors51-fra.html"
+      ]
+    },
+    {
+      "id": "SOR/2025-55",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2025-04-09",
+      "title": "Règlement modifiant le Règlement sur les prêts à l’habitation assurables et le Règlement sur les prêts hypothécaires admissibles : DORS/2025-55",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-04-09/html/sor-dors55-fra.html",
+      "citedOriginalIssueDate": "2025-03-12",
+      "citedOriginalPublications": [
+        "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors55-fra.html"
+      ]
+    },
+    {
+      "id": "SOR/2025-205",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2025-11-05",
+      "title": "Regulations Amending the Employment Insurance Regulations: SOR/2025-205",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-11-05/html/sor-dors205-eng.html",
+      "citedOriginalIssueDate": "2025-10-22",
+      "citedOriginalPublications": []
+    },
+    {
+      "id": "SOR/2025-205",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2025-11-05",
+      "title": "Règlement modifiant le Règlement sur l’assurance-emploi : DORS/2025-205",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-11-05/html/sor-dors205-fra.html",
+      "citedOriginalIssueDate": "2025-10-22",
+      "citedOriginalPublications": []
+    },
+    {
+      "id": "SOR/2025-224",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2025-12-17",
+      "title": "Proclamation Amending the Canadian Industrial Hemp Promotion-Research Agency Proclamation: SOR/2025-224",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors224-eng.html",
+      "citedOriginalIssueDate": "2025-11-19",
+      "citedOriginalPublications": []
+    },
+    {
+      "id": "SOR/2025-224",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2025-12-17",
+      "title": "Proclamation modifiant la Proclamation visant l’Office canadien de promotion et de recherche pour le chanvre industriel : DORS/2025-224",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors224-fra.html",
+      "citedOriginalIssueDate": null,
+      "citedOriginalPublications": []
+    },
+    {
+      "id": "SI/2025-50",
+      "event": "erratum",
+      "language": "en",
+      "publishedAt": "2025-10-22",
+      "title": "Order Designating the Leader of the Government in the House of Commons as the Minister for the Purposes of the Parliamentary Employment and Staff Relations Act: SI/2025-50",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-10-22/html/si-tr50-eng.html",
+      "citedOriginalIssueDate": "2025-03-26",
+      "citedOriginalPublications": []
+    },
+    {
+      "id": "SI/2025-50",
+      "event": "erratum",
+      "language": "fr",
+      "publishedAt": "2025-10-22",
+      "title": "Décret désignant le leader du gouvernement à la Chambre des communes à titre de ministre chargé de l’application de la Loi sur les relations de travail au Parlement : TR/2025-50",
+      "citationUrl": "https://gazette.gc.ca/rp-pr/p2/2025/2025-10-22/html/si-tr50-fra.html",
+      "citedOriginalIssueDate": "2025-03-26",
+      "citedOriginalPublications": []
+    }
+  ],
+  "unresolvedProposalLinks": [
+    {
+      "id": "SOR/2022-272",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2023-01-04",
+      "citedDates": {
+        "en": [
+          "2020-12-19"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-01-04/html/sor-dors272-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-01-04/html/sor-dors272-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2022-278",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2023-01-04",
+      "citedDates": {
+        "en": [
+          "2022-05-07"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-01-04/html/sor-dors278-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-01-04/html/sor-dors278-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-18",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2023-02-15",
+      "citedDates": {
+        "en": [
+          "2019-05-11"
+        ],
+        "fr": [
+          "2019-05-11"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-02-15/html/sor-dors18-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-02-15/html/sor-dors18-fra.html"
+      },
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2019/2019-05-11/html/reg2-eng.html"
+      },
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-24",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2023-03-01",
+      "citedDates": {
+        "en": [],
+        "fr": [
+          "2022-06-18"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-03-01/html/sor-dors24-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-03-01/html/sor-dors24-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-40",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2023-03-29",
+      "citedDates": {
+        "en": [
+          "2022-07-02"
+        ],
+        "fr": [
+          "2022-07-02"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-03-29/html/sor-dors40-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-03-29/html/sor-dors40-fra.html"
+      },
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-02/html/reg1-eng.html"
+      },
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-47",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2023-03-29",
+      "citedDates": {
+        "en": [
+          "2022-02-26"
+        ],
+        "fr": [
+          "2022-02-26"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-03-29/html/sor-dors47-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-03-29/html/sor-dors47-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-79",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2023-05-10",
+      "citedDates": {
+        "en": [
+          "2022-10-01"
+        ],
+        "fr": [
+          "2022-10-01"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-05-10/html/sor-dors79-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-05-10/html/sor-dors79-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-101",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2023-06-07",
+      "citedDates": {
+        "en": [
+          "2022-06-11",
+          "2022-06-22"
+        ],
+        "fr": [
+          "2022-06-11",
+          "2022-06-22"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-07/html/sor-dors101-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-07/html/sor-dors101-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-104",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2023-06-07",
+      "citedDates": {
+        "en": [
+          "2022-06-11"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-07/html/sor-dors104-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-07/html/sor-dors104-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-113",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2023-06-21",
+      "citedDates": {
+        "en": [
+          "2022-12-31"
+        ],
+        "fr": [
+          "2022-12-31"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-21/html/sor-dors113-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-21/html/sor-dors113-fra.html"
+      },
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-12-31/html/reg2-eng.html"
+      },
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-118",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2023-06-21",
+      "citedDates": {
+        "en": [],
+        "fr": [
+          "2022-07-18"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-21/html/sor-dors118-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-06-21/html/sor-dors118-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-138",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2023-07-05",
+      "citedDates": {
+        "en": [
+          "2022-04-20"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-07-05/html/sor-dors138-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-07-05/html/sor-dors138-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-151",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2023-07-05",
+      "citedDates": {
+        "en": [
+          "2023-03-18"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-07-05/html/sor-dors151-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-07-05/html/sor-dors151-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-156",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2023-07-05",
+      "citedDates": {
+        "en": [
+          "2022-12-24"
+        ],
+        "fr": [
+          "2022-12-24"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-07-05/html/sor-dors156-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-07-05/html/sor-dors156-fra.html"
+      },
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-12-24/html/reg2-eng.html"
+      },
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-203",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2023-10-11",
+      "citedDates": {
+        "en": [],
+        "fr": [
+          "2023-05-20"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-10-11/html/sor-dors203-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-10-11/html/sor-dors203-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-206",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2023-10-25",
+      "citedDates": {
+        "en": [
+          "2022-06-25"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-10-25/html/sor-dors206-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-10-25/html/sor-dors206-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-216",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2023-10-25",
+      "citedDates": {
+        "en": [
+          "2023-08-05"
+        ],
+        "fr": [
+          "2023-08-05"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-10-25/html/sor-dors216-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-10-25/html/sor-dors216-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-227",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2023-11-22",
+      "citedDates": {
+        "en": [],
+        "fr": [
+          "2023-06-24"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/sor-dors227-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/sor-dors227-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-240",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2023-11-22",
+      "citedDates": {
+        "en": [
+          "2022-10-29"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/sor-dors240-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/sor-dors240-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-241",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2023-11-22",
+      "citedDates": {
+        "en": [
+          "2023-06-24"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/sor-dors241-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-11-22/html/sor-dors241-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2023-269",
+      "classification": "publisher index unavailable",
+      "publicationDate": "2023-12-20",
+      "citedDates": {
+        "en": [
+          "2023-02-24"
+        ],
+        "fr": [
+          "2023-02-24"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2023/2023-12-20/html/sor-dors269-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2023/2023-12-20/html/sor-dors269-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": [
+        {
+          "language": "en",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-02-24/html/index-eng.html",
+          "reason": "publisher index unavailable"
+        },
+        {
+          "language": "fr",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2023/2023-02-24/html/index-fra.html",
+          "reason": "publisher index unavailable"
+        }
+      ]
+    },
+    {
+      "id": "SOR/2023-276",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2024-01-03",
+      "citedDates": {
+        "en": [
+          "2023-09-02"
+        ],
+        "fr": [
+          "2023-09-02"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/sor-dors276-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-01-03/html/sor-dors276-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-11",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-02-14",
+      "citedDates": {
+        "en": [
+          "2022-04-09"
+        ],
+        "fr": [
+          "2022-04-09",
+          "2024-03-15"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-14/html/sor-dors11-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-14/html/sor-dors11-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-16",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2024-02-14",
+      "citedDates": {
+        "en": [
+          "2023-06-10"
+        ],
+        "fr": [
+          "2023-06-10"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-14/html/sor-dors16-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-14/html/sor-dors16-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-20",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2024-02-28",
+      "citedDates": {
+        "en": [
+          "2020-03-14"
+        ],
+        "fr": [
+          "2020-03-14"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-28/html/sor-dors20-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-28/html/sor-dors20-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-26",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-02-28",
+      "citedDates": {
+        "en": [],
+        "fr": [
+          "2022-06-18"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-28/html/sor-dors26-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-28/html/sor-dors26-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-29",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-02-28",
+      "citedDates": {
+        "en": [
+          "2023-06-07"
+        ],
+        "fr": [
+          "2023-06-07",
+          "2024-04-01"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-28/html/sor-dors29-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-02-28/html/sor-dors29-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-41",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2024-03-13",
+      "citedDates": {
+        "en": [
+          "2022-11-26"
+        ],
+        "fr": [
+          "2022-11-26"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-03-13/html/sor-dors41-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-03-13/html/sor-dors41-fra.html"
+      },
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-11-26/html/reg1-eng.html"
+      },
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-46",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-04-10",
+      "citedDates": {
+        "en": [],
+        "fr": [
+          "2023-09-02"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-04-10/html/sor-dors46-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-04-10/html/sor-dors46-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-49",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-04-10",
+      "citedDates": {
+        "en": [
+          "2023-06-10"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-04-10/html/sor-dors49-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-04-10/html/sor-dors49-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-94",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-06-05",
+      "citedDates": {
+        "en": [
+          "2023-12-30"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-05/html/sor-dors94-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-05/html/sor-dors94-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-95",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-06-05",
+      "citedDates": {
+        "en": [
+          "2023-06-24"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-05/html/sor-dors95-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-05/html/sor-dors95-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-109",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-06-19",
+      "citedDates": {
+        "en": [],
+        "fr": [
+          "2022-12-24"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors109-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors109-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-116",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-06-19",
+      "citedDates": {
+        "en": [
+          "2024-02-10"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors116-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors116-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-121",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-06-19",
+      "citedDates": {
+        "en": [
+          "2022-05-07"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors121-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors121-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-122",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2024-06-19",
+      "citedDates": {
+        "en": [
+          "2023-02-18"
+        ],
+        "fr": [
+          "2023-02-18"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors122-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors122-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-132",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-07-03",
+      "citedDates": {
+        "en": [],
+        "fr": [
+          "2021-10-15"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors132-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors132-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-133",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2024-07-03",
+      "citedDates": {
+        "en": [
+          "2022-06-25"
+        ],
+        "fr": [
+          "2022-06-25"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors133-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors133-fra.html"
+      },
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-25/html/reg1-eng.html"
+      },
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-150",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-07-03",
+      "citedDates": {
+        "en": [],
+        "fr": [
+          "2023-06-05"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors150-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors150-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-152",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2024-07-03",
+      "citedDates": {
+        "en": [
+          "2022-07-02"
+        ],
+        "fr": [
+          "2022-07-02"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors152-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-07-03/html/sor-dors152-fra.html"
+      },
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-02/html/reg3-eng.html"
+      },
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-165",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-08-14",
+      "citedDates": {
+        "en": [
+          "2023-12-23"
+        ],
+        "fr": [
+          "2023-12-23",
+          "2024-03-26"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-08-14/html/sor-dors165-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-08-14/html/sor-dors165-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-181",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-10-09",
+      "citedDates": {
+        "en": [
+          "2023-05-06"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-10-09/html/sor-dors181-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-10-09/html/sor-dors181-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-210",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-11-06",
+      "citedDates": {
+        "en": [
+          "2024-06-29"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-11-06/html/sor-dors210-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-11-06/html/sor-dors210-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-216",
+      "classification": "publisher index unavailable",
+      "publicationDate": "2024-11-20",
+      "citedDates": {
+        "en": [
+          "2024-03-26"
+        ],
+        "fr": [
+          "2024-03-26"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-11-20/html/sor-dors216-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-11-20/html/sor-dors216-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": [
+        {
+          "language": "en",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-03-26/html/index-eng.html",
+          "reason": "publisher index unavailable"
+        },
+        {
+          "language": "fr",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-03-26/html/index-fra.html",
+          "reason": "publisher index unavailable"
+        }
+      ]
+    },
+    {
+      "id": "SOR/2024-239",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2024-12-18",
+      "citedDates": {
+        "en": [
+          "2022-07-02"
+        ],
+        "fr": [
+          "2022-07-02"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors239-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors239-fra.html"
+      },
+      "verifiedProposalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p1/2022/2022-07-02/html/reg2-eng.html"
+      },
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-240",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2024-12-18",
+      "citedDates": {
+        "en": [
+          "2024-03-09"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors240-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2024/2024-12-18/html/sor-dors240-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-266",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2025-01-01",
+      "citedDates": {
+        "en": [],
+        "fr": [
+          "2024-07-06"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/sor-dors266-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/sor-dors266-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2024-270",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2025-01-01",
+      "citedDates": {
+        "en": [
+          "2023-12-16"
+        ],
+        "fr": [
+          "2023-12-16"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/sor-dors270-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-01-01/html/sor-dors270-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2025-35",
+      "classification": "publisher index unavailable",
+      "publicationDate": "2025-03-12",
+      "citedDates": {
+        "en": [
+          "2024-06-28"
+        ],
+        "fr": [
+          "2024-06-28"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors35-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors35-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": [
+        {
+          "language": "en",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-28/html/index-eng.html",
+          "reason": "publisher index unavailable"
+        },
+        {
+          "language": "fr",
+          "citationUrl": "https://gazette.gc.ca/rp-pr/p1/2024/2024-06-28/html/index-fra.html",
+          "reason": "publisher index unavailable"
+        }
+      ]
+    },
+    {
+      "id": "SOR/2025-37",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2025-03-12",
+      "citedDates": {
+        "en": [
+          "2023-12-16"
+        ],
+        "fr": [
+          "2023-12-16"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors37-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors37-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2025-60",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2025-03-12",
+      "citedDates": {
+        "en": [
+          "2024-07-27"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors60-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-12/html/sor-dors60-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2025-67",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2025-03-26",
+      "citedDates": {
+        "en": [
+          "2024-11-30"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors67-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors67-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2025-76",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2025-03-26",
+      "citedDates": {
+        "en": [],
+        "fr": [
+          "2024-12-09"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors76-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors76-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2025-88",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2025-03-26",
+      "citedDates": {
+        "en": [
+          "2024-02-24"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors88-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors88-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2025-100",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2025-03-26",
+      "citedDates": {
+        "en": [
+          "2024-06-01"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors100-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-03-26/html/sor-dors100-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2025-110",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2025-04-09",
+      "citedDates": {
+        "en": [
+          "2024-06-22"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-04-09/html/sor-dors110-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-04-09/html/sor-dors110-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2025-116",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2025-04-09",
+      "citedDates": {
+        "en": [
+          "2022-11-26"
+        ],
+        "fr": [
+          "2022-11-26"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-04-09/html/sor-dors116-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-04-09/html/sor-dors116-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2025-167",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2025-09-10",
+      "citedDates": {
+        "en": [
+          "2024-06-08"
+        ],
+        "fr": [
+          "2024-06-08"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-09-10/html/sor-dors167-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-09-10/html/sor-dors167-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2025-219",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2025-11-19",
+      "citedDates": {
+        "en": [
+          "2022-11-12"
+        ],
+        "fr": [
+          "2022-11-12"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-11-19/html/sor-dors219-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-11-19/html/sor-dors219-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2025-240",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2025-12-17",
+      "citedDates": {
+        "en": [],
+        "fr": [
+          "2025-06-28"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors240-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors240-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2025-255",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2025-12-17",
+      "citedDates": {
+        "en": [
+          "2024-12-21"
+        ],
+        "fr": []
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors255-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-17/html/sor-dors255-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2025-272",
+      "classification": "missing, competing or different language citations",
+      "publicationDate": "2025-12-31",
+      "citedDates": {
+        "en": [
+          "2023-05-13",
+          "2024-12-31"
+        ],
+        "fr": [
+          "2024-12-31"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors272-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors272-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    },
+    {
+      "id": "SOR/2025-279",
+      "classification": "matching cited date without an accepted bilingual proposal",
+      "publicationDate": "2025-12-31",
+      "citedDates": {
+        "en": [
+          "2024-06-29"
+        ],
+        "fr": [
+          "2024-06-29"
+        ]
+      },
+      "finalCitations": {
+        "en": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors279-eng.html",
+        "fr": "https://gazette.gc.ca/rp-pr/p2/2025/2025-12-31/html/sor-dors279-fra.html"
+      },
+      "verifiedProposalCitations": {},
+      "publisherSourceGaps": []
+    }
+  ],
+  "sourceSizeRecovery": {
+    "registrationId": "SOR/2025-166",
+    "issue": "2025-09-10",
+    "previousArticleLimitBytes": 2097152,
+    "partTwoRegulationLimitBytes": 8388608,
+    "publisherArticleBytes": {
+      "en": 4208181,
+      "fr": 4204115
+    }
+  },
+  "verification": {
+    "regularReproduce": "python3 -B scripts/gazette-regulatory-lifecycle.py --verify-year <restored-year-root> --catalogue-issue <restored-year-root>/<verified-issue-date>/latest.json",
+    "statutoryReproduce": "python3 -B scripts/gazette-regulatory-lifecycle.py --verify-archive <restored-statutory-year>/latest.json",
+    "restorePublisherRequests": 0,
+    "pythonTestsPassed": 674,
+    "previous2026ArchivesReplayed": true,
+    "partialRefreshControl": {
+      "issue": "2025-10-22",
+      "input": "non-PDF response at the declared concordance PDF URL in the cloned archive",
+      "result": "candidate rejected; last verified pointer and manifest remained byte-identical",
+      "lastGoodSha256": "5293b7bcb3eb27eb84d7ec642fcc02f5917419d49f7c45ef5500a6ae550dfa9d",
+      "lastGoodSourceObjectsReplayed": 29
+    }
+  },
+  "lastVerifiedHostedLifecyclePublication": null
+}

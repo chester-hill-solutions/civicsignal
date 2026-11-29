@@ -16,6 +16,9 @@ sys.path.insert(0, str(SCRIPT.parent))
 SPEC = importlib.util.spec_from_file_location("gazette_part_three", SCRIPT)
 gazette = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(gazette)
+HISTORY_SPEC = importlib.util.spec_from_file_location("gazette_part_three_history", SCRIPT.with_name("gazette-part-three-history.py"))
+history = importlib.util.module_from_spec(HISTORY_SPEC)
+HISTORY_SPEC.loader.exec_module(history)
 references = importlib.import_module("lib.gazette_part_three_references")
 
 VOLUME = "/rp-pr/p3/2025/"
@@ -131,6 +134,24 @@ class GazettePartThreeTests(unittest.TestCase):
             gazette.collect(None, urls.__getitem__, extract=lambda _: COVER.replace("April 10", "April 11"))
         with self.assertRaisesRegex(ValueError, "chapter citations disagree"):
             gazette.collect(None, urls.__getitem__, extract=lambda _: COVER.replace("à 2", "à 3"))
+
+    def test_distinguishes_a_printed_chapter_pair_from_a_range(self):
+        issue = {"volume": 48, "publicationDate": "2026-04-10"}
+        pair = COVER.replace("to 2", "and 3").replace("à 2", "et 3")
+        gazette.verify_cover(PDF, issue, {(2025, 1), (2025, 3)}, extract=lambda _: pair)
+        with self.assertRaisesRegex(ValueError, "chapter citations disagree"):
+            gazette.verify_cover(PDF, issue, {(2025, 1), (2025, 2), (2025, 3)}, extract=lambda _: pair)
+
+    def test_history_checks_the_official_mirror_and_preserves_the_indexed_url(self):
+        issue = {"volume": 44, "number": 2, "pdfUrl": "https://gazette.gc.ca/rp-pr/p3/2021/g3-04402.pdf"}
+        official_path = "/collections/collection_2022/gazette/SP2-11-44-2.pdf"
+        official_copy = "https://publications.gc.ca" + official_path
+        archive = page("en", f'<a href="{official_path}">Issue 2</a>')
+        mirrored = history.mirror_issue_pdf(archive, issue)
+        self.assertEqual((mirrored["pdfUrl"], mirrored["indexedPdfUrl"]), (official_copy, issue["pdfUrl"]))
+        self.assertEqual(history.source_kind(official_copy)[0], "application/pdf")
+        with self.assertRaisesRegex(ValueError, "exactly one matching"):
+            history.mirror_issue_pdf(page("en", f'<a href="https://example.org{official_path}">Issue 2</a>'), issue)
 
     def test_reconciles_reordered_bilingual_references_and_retains_printed_coordinates(self):
         result = references.parse_references(*commencement_fixture())

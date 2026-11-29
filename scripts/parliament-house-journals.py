@@ -4,7 +4,10 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
+import gzip
 from html.parser import HTMLParser
+import io
+import json
 from pathlib import Path
 import re
 import sys
@@ -14,7 +17,7 @@ from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib.parliament_intake import archive_inventory
+from lib.parliament_intake import archive_inventory, replay_inventory
 
 BASE = "https://www.ourcommons.ca"
 CALENDAR = "/documentviewer/en/SessionPublicationCalendarsWidget"
@@ -33,6 +36,10 @@ FRENCH_MONTHS = {
     "janvier": 1, "février": 2, "fevrier": 2, "mars": 3, "avril": 4,
     "mai": 5, "juin": 6, "juillet": 7, "août": 8, "aout": 8,
     "septembre": 9, "octobre": 10, "novembre": 11, "décembre": 12, "decembre": 12,
+}
+VOTE_TALLIES = {
+    "en": re.compile(r"\bYEAS\s*:\s*([0-9]+),\s*NAYS\s*:\s*([0-9]+)"),
+    "fr": re.compile(r"\bPOUR\s*:\s*([0-9]+),\s*CONTRE\s*:\s*([0-9]+)"),
 }
 
 
@@ -390,13 +397,116 @@ def collect(session, fetch=fetch_url, through=None, workers=4):
         "observedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"), "records": records}
 
 
+def compressed_collection(session, read, through=None):
+    cutoff = through or datetime.now(timezone.utc).date()
+
+    def unpack(url):
+        with gzip.GzipFile(fileobj=io.BytesIO(read(url))) as stream:
+            body = stream.read(MAX_PAGE_BYTES + 1)
+        if not 0 < len(body) <= MAX_PAGE_BYTES:
+            raise ValueError(f"Invalid archived House Journal source length: {url}")
+        return body
+
+    packet = collect(session, unpack, through=cutoff)
+    unavailable = [record["url"] for record in packet["records"] if record["details"]["status"] != "published"]
+    if unavailable:
+        raise ValueError(f"House Journal editions unavailable: {', '.join(unavailable)}")
+    packet["sourceCompression"] = "gzip"
+    packet["coverage"] = {"through": cutoff.isoformat(), "editionsByLanguage": {
+        lang: sum(record["language"] == lang for record in packet["records"]) for lang in LANGUAGES}}
+    return packet
+
+
+def verify_compressed_archive(output):
+    manifest = json.loads(output.read_bytes())
+    if manifest.get("sourceCompression") != "gzip":
+        raise ValueError("Select a compressed House Journals archive")
+    routes = [source["url"] for source in manifest["sources"]]
+    if len(routes) != len(set(routes)):
+        raise ValueError("Repeated House Journal source route")
+
+    def restore(_, read):
+        sources = {url: read(url) for url in routes}
+        packet = compressed_collection(manifest["session"], sources.pop,
+                                       date.fromisoformat(manifest["coverage"]["through"]))
+        if sources:
+            raise ValueError("Unreferenced House Journal source objects")
+        return packet
+
+    return replay_inventory(output, "house-journals", restore, lambda _: MAX_PAGE_BYTES + 64 * 1024)
+
+
+def compare_recorded_votes(journals, votes, *, report_tally_differences=False):
+    if (journals["session"] != votes["session"] or journals["collection"] != "house-journals"
+            or votes["collection"] != "house-votes"):
+        raise ValueError("Select House Journal and voting archives for the same session")
+    expected = {(row["language"], row["key"]): row for row in votes["records"]}
+    matched = {}
+    date_differences = []
+    tally_differences = []
+    for record in journals["records"]:
+        language = record["language"]
+        for passage in record["details"]["passages"]:
+            if len(passage["links"]) != 1:
+                continue
+            link = passage["links"][0]
+            number = re.fullmatch(r"Recorded vote ([1-9][0-9]*)", link["label"])
+            if not number:
+                continue
+            key = language, number[1]
+            vote = expected.get(key)
+            header = VOTE_TALLIES[language].search(passage["text"])
+            if not vote or key in matched or vote["url"] != link["url"] or not header:
+                raise ValueError(f"Missing, duplicate or mismatched House division citation: {key}")
+            tallies = tuple(map(int, header.groups()))
+            match = {"language": language, "vote": number[1], "sitting": record["key"],
+                     "sittingDate": record["date"], "decisionDate": vote["date"], "journalUrl": passage["url"],
+                     "voteUrl": vote["url"], "yeas": tallies[0], "nays": tallies[1]}
+            catalogue_tallies = tuple(vote["details"][position] for position in ("yeas", "nays"))
+            if tallies != catalogue_tallies:
+                if not report_tally_differences:
+                    raise ValueError(f"House Journal and vote catalogue tallies differ: {key}")
+                tally_differences.append({**match, "catalogueYeas": catalogue_tallies[0], "catalogueNays": catalogue_tallies[1]})
+            matched[key] = match
+            if record["date"] != vote["date"]:
+                date_differences.append(match)
+    if missing := expected.keys() - matched.keys():
+        raise ValueError(f"House vote catalogue contains {len(missing)} entries absent from the Journals: {sorted(missing)[:10]}")
+    return {"matchedByLanguage": {language: sum(key[0] == language for key in matched) for language in LANGUAGES},
+            "dateDifferences": date_differences,
+            **({"tallyDifferences": tally_differences} if report_tally_differences else {}),
+            "matches": sorted(matched.values(), key=lambda row: (int(row["vote"]), row["language"]))}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--session", default="45-1", help="parliament-session, for example 45-1")
-    parser.add_argument("--output", required=True, help="output JSON path")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--output", type=Path, help="output JSON path")
+    mode.add_argument("--verify-archive", type=Path, help="replay a compressed archive without publisher requests")
+    parser.add_argument("--gzip-sources", action="store_true", help="compress the publisher bodies and require every edition")
+    parser.add_argument("--compare-votes", type=Path, help="check Journal links and tallies against a replayed House vote archive")
+    parser.add_argument("--report-tally-differences", action="store_true",
+                        help="report differing publisher tallies after verifying every exact division link")
     args = parser.parse_args(argv)
+    if args.compare_votes and not args.verify_archive:
+        parser.error("--compare-votes requires --verify-archive")
+    if args.report_tally_differences and not args.compare_votes:
+        parser.error("--report-tally-differences requires --compare-votes")
     try:
-        payload = archive_inventory(args.output, args.session, collect, fetch_url)
+        if args.verify_archive:
+            replay = verify_compressed_archive(args.verify_archive)
+            if args.compare_votes:
+                replay["recordedVotes"] = compare_recorded_votes(json.loads(args.verify_archive.read_bytes()),
+                                                                 json.loads(args.compare_votes.read_bytes()),
+                                                                 report_tally_differences=args.report_tally_differences)
+            print(json.dumps(replay))
+            return
+        if args.gzip_sources:
+            payload = archive_inventory(args.output, args.session, compressed_collection,
+                                        lambda url: gzip.compress(fetch_url(url), mtime=0))
+        else:
+            payload = archive_inventory(args.output, args.session, collect, fetch_url)
     except Exception as exc:
         parser.error(str(exc))
     counts = {language: {status: sum(row["language"] == language and row["details"]["status"] == status

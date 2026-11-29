@@ -1,0 +1,18 @@
+{
+  "pipelineId": "REG-09",
+  "observedAt": "2026-11-29T03:57:07.577350+00:00",
+  "environment": "local public HTTPS from the authorized acquisition host",
+  "observations": [
+    {
+      "requestedUrl": "https://lobbycanada.gc.ca/app/secure/ocl/lrs/do/cmmnctnsByRprtngPrd?lang=eng",
+      "httpStatus": 403,
+      "pageTitle": "Vérification de sécurité / Security Check",
+      "receivedBytes": 21727,
+      "sha256": "65366710cc26de592040852ddfa9ecf2d7956d91af70939a7520868a2487806e",
+      "disposition": "publisher security check on default monthly reporting-period view"
+    }
+  ],
+  "priorEvidence": "lobbying-publisher-access-control.json",
+  "lastVerifiedHostedPublication": null,
+  "remaining": "The official publisher download and reporting routes in the prior evidence still require a supported machine-readable acquisition path."
+}

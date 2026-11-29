@@ -6,12 +6,40 @@ import { archiveGateway, occurrence, runArchiveRefresh } from '../weekly-archive
 
 export { ContainerProxy } from '@cloudflare/containers';
 
-const collections = [
+const weeklyCollections = [
   'justice-annual-statutes', 'charter-statements', 'pbo-publications', 'oag-reports',
   'finance-fiscal-releases', 'library-hillnotes', 'orders-in-council', 'treasury-estimates', 'public-accounts',
   'statcan-daily', 'justice-public-statutes-table',
 ] as const;
-const dailyReleaseCron = '45 17 * * MON-FRI';
+const collections = [
+  ...weeklyCollections, 'parliament-business-status', 'nserc-review-committees', 'nserc-arti-award-trace',
+  'house-business-status',
+  'lobbying-disclosures', 'gazette-consultation-comments', 'finance-draft-legislation', 'canadabuys-tender-notices',
+  'iaac-assessment-registry', 'crtc-proceedings',
+  'federal-announcements', 'consultation-submissions',
+  'cihr-funding-opportunities', 'copyright-board-cases', 'governor-in-council-appointments', 'gc-infobase-spending',
+  'federal-cabinet', 'accessibility-standards-reviews',
+  'parliamentarian-directories', 'sshrc-funding-opportunities',
+  'public-ethics-declarations', 'intergovernmental-conferences', 'first-ministers-publications',
+  'cra-tax-technical-publications',
+  'cer-project-dockets', 'justice-point-in-time',
+  'cnsc-commission-proceedings',
+  'competition-bureau-proceedings', 'federal-court-judgments',
+  'transport-trade-proceedings', 'federal-tax-expenditures', 'health-canada-recalls', 'fiscal-monitor',
+] as const;
+const scheduledCollections: Readonly<Record<string, readonly (typeof collections)[number][]>> = {
+  '0 17 * * SUN': weeklyCollections,
+  '45 17 * * MON-FRI': ['statcan-daily'],
+  '30 14 * * *': ['canadabuys-tender-notices', 'crtc-proceedings', 'federal-announcements',
+    'cihr-funding-opportunities', 'parliament-business-status', 'house-business-status'],
+  '0 18 * * SUN': ['gazette-consultation-comments', 'finance-draft-legislation', 'iaac-assessment-registry',
+    'consultation-submissions', 'cer-project-dockets', 'cra-tax-technical-publications', 'cnsc-commission-proceedings',
+    'competition-bureau-proceedings', 'transport-trade-proceedings', 'first-ministers-publications', 'nserc-review-committees'],
+  '0 19 * * SUN': ['copyright-board-cases', 'gc-infobase-spending', 'federal-cabinet', 'accessibility-standards-reviews',
+    'parliamentarian-directories', 'sshrc-funding-opportunities', 'public-ethics-declarations', 'justice-point-in-time',
+    'governor-in-council-appointments', 'federal-court-judgments', 'nserc-arti-award-trace'],
+  '0 20 * * SUN': ['federal-tax-expenditures'],
+};
 const schema = z.object({ collection: z.enum(collections), scheduledTime: occurrence });
 type Params = z.infer<typeof schema>;
 
@@ -62,8 +90,8 @@ export class PublicationRefresh extends WorkflowEntrypoint<Env, Params> {
 export default {
   async scheduled(event: ScheduledController, env: Env) {
     const scheduledTime = Math.floor(event.scheduledTime / 60_000) * 60_000;
-    const scheduledCollections = event.cron === dailyReleaseCron ? ['statcan-daily'] as const : collections;
-    const results = await Promise.allSettled(scheduledCollections.map(async collection => {
+    const batch = scheduledCollections[event.cron] ?? weeklyCollections;
+    const results = await Promise.allSettled(batch.map(async collection => {
       const params = { collection, scheduledTime };
       const id = instance(params);
       try {

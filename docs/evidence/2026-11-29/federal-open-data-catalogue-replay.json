@@ -1,0 +1,200 @@
+{
+  "collection": "federal-open-data-catalogue",
+  "manifestSha256": "8812eda44882c127a805fb0bee84e6daede721a829c1099654a15354eddcacfb",
+  "coverage": {
+    "complete": true,
+    "scope": "Open Data public catalogue identities and all federal package and resource metadata",
+    "livePublicPackageIdentitiesMatched": 48364,
+    "federalPackages": 36316,
+    "federalPublishers": 121,
+    "federalResourceRows": 167207,
+    "recurringFederalPackages": 6989,
+    "federalTitlesByLanguage": {
+      "en": 36316,
+      "fr": 36316
+    },
+    "payloadsVerified": 0
+  },
+  "sourcesVerified": 5,
+  "pipelineId": "DAT-08",
+  "observedAt": "2026-11-29T05:27:47.854963+00:00",
+  "verifiedAt": "2026-11-29T05:30:01.086206+00:00",
+  "environment": "live Treasury Board JSONL acquisition, live CKAN reconciliation and copy-based independent local archive restore",
+  "archive": "data/corpus/federal-open-data-catalogue/2026-11-29/latest.json",
+  "normalOperatorVerified": true,
+  "repeatReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "originals": [
+    {
+      "url": "https://open.canada.ca/data/en/api/3/action/package_show?id=c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7",
+      "sha256": "2e71b159b3e78f84f5e18d6d2ec123226728f5ff75c4828253721f11d26f9aa9",
+      "bytes": 27457
+    },
+    {
+      "url": "https://open.canada.ca/static/od-do-canada.jsonl.gz",
+      "sha256": "332e2864e063d4261044ad8d127a478dc31391cafb77108f6fbbee93e312917e",
+      "bytes": 72143202
+    },
+    {
+      "url": "https://open.canada.ca/data/en/api/3/action/package_list",
+      "sha256": "618ae26c31dafff5f767ef22cc3d7cb659544c929ff1b6dde096112b597f6b7f",
+      "bytes": 1934672
+    },
+    {
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=0",
+      "sha256": "5b17b03a3099d2066b24c6253cf80deaa16b8f880004869eb4ad4112052c3ed4",
+      "bytes": 417
+    },
+    {
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=0&fq=jurisdiction%3Afederal&facet.field=%5B%22organization%22%2C%22frequency%22%2C%22type%22%5D&facet.limit=-1",
+      "sha256": "e375bb6fc69fe998590436ac521f1283b8ac88ba15002d324b56a35e7aa5b260",
+      "bytes": 21509
+    }
+  ],
+  "snapshotHttpLastModified": "Sat, 28 Nov 2026 14:57:12 GMT",
+  "cadenceClasses": {
+    "recurring": 6989,
+    "as_needed": 21625,
+    "irregular": 189,
+    "unknown": 1962,
+    "not_planned": 5551
+  },
+  "frequencyDeclarations": {
+    "P1Y": 4548,
+    "as_needed": 21625,
+    "irregular": 189,
+    "unknown": 1962,
+    "P1M": 1127,
+    "not_planned": 5551,
+    "P1D": 128,
+    "continual": 130,
+    "P3M": 769,
+    "P6M": 132,
+    "P5Y": 13,
+    "P1W": 92,
+    "P3Y": 23,
+    "P2W": 11,
+    "P0.5M": 2,
+    "P2Y": 9,
+    "P4M": 2,
+    "P4Y": 1,
+    "P2M": 2
+  },
+  "endpointDeclarations": {
+    "ckanDatastoreActive": 4053,
+    "declaredApi": 417,
+    "declaredWebService": 5514
+  },
+  "publisherCountWithRecurringDeclarations": 98,
+  "declaredResourceLanguages": {
+    "fr": 106560,
+    "en": 108776,
+    "zxx": 911,
+    "iu": 16,
+    "ar": 5,
+    "hy": 4,
+    "zh-cn": 3,
+    "zh-hk": 3,
+    "crp": 2,
+    "hr": 2,
+    "nl": 2,
+    "fa": 4,
+    "fil": 2,
+    "de": 2,
+    "el": 2,
+    "he": 2,
+    "hi": 2,
+    "hu": 2,
+    "it": 2,
+    "ja": 2,
+    "ko": 4,
+    "pl": 2,
+    "pt": 24,
+    "pa": 4,
+    "ro": 2,
+    "ru": 4,
+    "sr": 2,
+    "so": 4,
+    "es": 26,
+    "ta": 4,
+    "uk": 2,
+    "ur": 4,
+    "vi": 2,
+    "inuinnaqtun": 2,
+    "sgn": 2,
+    "alg": 2,
+    "chp": 2,
+    "moe": 2,
+    "cr": 8,
+    "mic": 2,
+    "oj": 2,
+    "tl": 2,
+    "mul": 1,
+    "bat": 1,
+    "be": 1,
+    "sq": 2,
+    "am": 1,
+    "chy": 1
+  },
+  "localExactLookup": [
+    {
+      "id": "c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7",
+      "status": "catalogued",
+      "publisher": "tbs-sct",
+      "resourceIds": [
+        "27f49273-d645-4950-9a58-c3086d833d57",
+        "b8931c16-0710-4c31-bbda-f60841e98cb4",
+        "f13ed9cc-e460-42ca-a526-56e02ecaefaa",
+        "312a65c5-d0bc-4445-8a24-95b2690cc62b",
+        "3c911562-c541-463f-8cd4-490182cd57f9",
+        "a79f7297-9b20-427a-be79-d286daa92412",
+        "3733106d-74f1-428e-beda-cad530b473cf",
+        "09c51a72-e803-4050-8b8f-165809bccf05",
+        "21ad0300-b9f5-444e-b43b-8bd164901b55",
+        "b7f0c11e-e81f-46e7-958d-0bbf878a3df6"
+      ]
+    },
+    {
+      "id": "0032ce54-c5dd-4b66-99a0-320a7b5e99f2",
+      "status": "catalogued",
+      "publisher": "ic",
+      "resourceIds": [
+        "7b6dd154-aa04-46ce-8880-ce4a5fa0a680",
+        "a1cbafa3-df2b-44c9-8488-833b31b76e01",
+        "eb1a8f01-b85b-4190-9aa7-65dde7c623b9",
+        "7801dcbb-c2d1-4928-b78d-fd32c32d90c3",
+        "95b36c01-e21b-4a8a-8bdf-0c128928dc27",
+        "b84ce3e2-8c56-4736-bb4b-06ca5042a598",
+        "e9f89fec-428d-4a30-a9e8-fc8e42d91bf6",
+        "96b12d9e-f562-4fbd-bf42-d200e496e3d7",
+        "e83e9eb0-824b-4153-8dad-4e0d6ef62e28",
+        "582644d6-e3a2-4fc6-a647-a07d81cc8104"
+      ]
+    },
+    {
+      "id": "3ac0d080-6149-499a-8b06-7ce5f00ec56c",
+      "status": "catalogued",
+      "publisher": "tbs-sct",
+      "resourceIds": [
+        "bc11f71d-8615-47e0-bf28-b1f89e8702d5",
+        "21110b7a-1915-4c33-a26b-fbdf6f41208f",
+        "8736cd7e-9bf9-4a45-9eee-a6cb3c43c07e",
+        "c0cf9766-b85b-48c3-b295-34f72305aaf6",
+        "3acf79c0-a5f5-4d9a-a30d-fb5ceba4b60a",
+        "272143a7-533e-42a1-b72d-622116474a21"
+      ]
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000000",
+      "status": "outside-archived-federal-catalogue"
+    }
+  ],
+  "lastGoodControl": {
+    "changedSource": "https://open.canada.ca/data/en/api/3/action/package_list",
+    "observedError": "Daily Open Data snapshot and live CKAN package identities or counts differ",
+    "preservedAndReplayed": true,
+    "priorManifestSha256": "8812eda44882c127a805fb0bee84e6daede721a829c1099654a15354eddcacfb"
+  },
+  "lastVerifiedHostedPublication": null,
+  "remaining": "Endpoint and dataset payload acquisition, publisher-specific change/disappearance semantics, publication and freshness controls, publisher resource language and licence review, cadence and D-08 serving."
+}

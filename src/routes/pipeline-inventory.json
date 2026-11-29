@@ -1,0 +1,699 @@
+{
+  "asOf": "2026-11-29",
+  "total": 113,
+  "byPriority": {
+    "P1": 54,
+    "P2": 51,
+    "P3": 8
+  },
+  "byStatus": {
+    "scheduled": 26,
+    "scheduled_pending": 43,
+    "local": 40,
+    "blocked": 4,
+    "manual": 0,
+    "derived": 0,
+    "missing": 0,
+    "discovery": 0
+  },
+  "pipelines": [
+    {
+      "id": "PAR-01",
+      "name": "House and Senate Debates (Hansard)",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "PAR-02",
+      "name": "House and Senate Journals, divisions and roll calls",
+      "priority": "P1",
+      "status": "scheduled"
+    },
+    {
+      "id": "PAR-03",
+      "name": "LEGISinfo bill catalogue, versions, stage events and chamber messages",
+      "priority": "P1",
+      "status": "scheduled"
+    },
+    {
+      "id": "PAR-04",
+      "name": "Direct amendment notices, report-stage texts, movers and dispositions",
+      "priority": "P1",
+      "status": "local"
+    },
+    {
+      "id": "PAR-05",
+      "name": "Senate Progress of Legislation",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "PAR-06",
+      "name": "House Status of Business",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "PAR-07",
+      "name": "Order Papers, Notice Papers and House projected business",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "PAR-08",
+      "name": "House written questions and government answers",
+      "priority": "P2",
+      "status": "scheduled"
+    },
+    {
+      "id": "PAR-09",
+      "name": "Senate written questions, answers and delayed replies",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "PAR-10",
+      "name": "Sessional papers and other tabled documents",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "PAR-11",
+      "name": "House petitions, signatures metadata and government responses",
+      "priority": "P2",
+      "status": "blocked"
+    },
+    {
+      "id": "PAR-12",
+      "name": "Committee directories, membership, studies and meetings",
+      "priority": "P1",
+      "status": "blocked"
+    },
+    {
+      "id": "PAR-13",
+      "name": "Committee calls for briefs, instructions and deadlines",
+      "priority": "P1",
+      "status": "scheduled"
+    },
+    {
+      "id": "PAR-14",
+      "name": "Committee Evidence, Minutes, submissions, reports, responses, exhibits and releases",
+      "priority": "P1",
+      "status": "local"
+    },
+    {
+      "id": "PAR-15",
+      "name": "Charter Statements",
+      "priority": "P2",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "PAR-16",
+      "name": "Library legislative summaries",
+      "priority": "P2",
+      "status": "scheduled"
+    },
+    {
+      "id": "PAR-17",
+      "name": "HillNotes, HillStudies, trade and investment profiles and Library research series",
+      "priority": "P2",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "PAR-18",
+      "name": "Parliamentary procedure, Speakers' rulings and procedural references",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "PAR-19",
+      "name": "Parliamentary administration, association and delegation reports",
+      "priority": "P3",
+      "status": "local"
+    },
+    {
+      "id": "LAW-01",
+      "name": "Current consolidated federal Acts and regulations",
+      "priority": "P1",
+      "status": "scheduled"
+    },
+    {
+      "id": "LAW-02",
+      "name": "Annual Acts as enacted",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "LAW-03",
+      "name": "Historical point-in-time Acts and regulations",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "LAW-04",
+      "name": "Table of Public Statutes and Responsible Ministers",
+      "priority": "P2",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "LAW-05",
+      "name": "Canada Gazette Part I and II issues, extras, corrections and supplements",
+      "priority": "P1",
+      "status": "scheduled"
+    },
+    {
+      "id": "LAW-06",
+      "name": "Canada Gazette Part III and commencement references",
+      "priority": "P1",
+      "status": "scheduled"
+    },
+    {
+      "id": "LAW-07",
+      "name": "Orders in Council, schedules and attachments",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "LAW-08",
+      "name": "Treaties, status, reservations and entry into force",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "LAW-09",
+      "name": "Supreme Court and federal court judgments and case status",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "LAW-10",
+      "name": "Published administrative tribunal decisions and precedent",
+      "priority": "P2",
+      "status": "blocked"
+    },
+    {
+      "id": "FIN-01",
+      "name": "Federal budgets, economic statements and fiscal updates",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "FIN-02",
+      "name": "Main and Supplementary Estimates and organizational summary tables",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "FIN-03",
+      "name": "Appropriation Acts, votes and Governor General special warrants",
+      "priority": "P1",
+      "status": "local"
+    },
+    {
+      "id": "FIN-04",
+      "name": "Public Accounts, audited statements and supplementary expenditures",
+      "priority": "P2",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "FIN-05",
+      "name": "In-year fiscal results, departmental quarterly financial reports and reference tables",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "FIN-06",
+      "name": "ESDC and NSERC CCI program calls, terms, deadlines and application guides",
+      "priority": "P1",
+      "status": "scheduled"
+    },
+    {
+      "id": "FIN-07",
+      "name": "CIHR advance notices and public ResearchNet calls",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "FIN-08",
+      "name": "Other public grant and transfer-payment calls",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "FIN-09",
+      "name": "Competition review authority, selection criteria and published rosters",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "FIN-10",
+      "name": "Grants and contributions disclosures and nil returns",
+      "priority": "P1",
+      "status": "scheduled"
+    },
+    {
+      "id": "FIN-11",
+      "name": "Agency award results and recipient lists",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "FIN-12",
+      "name": "Transfer-payment program terms, policy requirements and service standards",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "FIN-13",
+      "name": "CanadaBuys tenders, amendments and closing dates",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "FIN-14",
+      "name": "Notices of planned procurement and early industry engagement",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "FIN-15",
+      "name": "CanadaBuys award notices, contracts and contract history",
+      "priority": "P1",
+      "status": "scheduled"
+    },
+    {
+      "id": "FIN-16",
+      "name": "Proactive contract disclosures and amendments",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "FIN-17",
+      "name": "Federal tax expenditures and supporting tables",
+      "priority": "P2",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "FIN-18",
+      "name": "Crown corporation plans, budget summaries, annual and quarterly financial reports",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "FIN-19",
+      "name": "Public loans, guarantees, equity and development finance",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "FIN-20",
+      "name": "Published allotment and cash-release information",
+      "priority": "P3",
+      "status": "local"
+    },
+    {
+      "id": "FIN-21",
+      "name": "Parliamentary Budget Officer reports and proposal costings",
+      "priority": "P2",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "FIN-22",
+      "name": "GC InfoBase spending authorities, forecasts, actuals, lapses and transfer payments",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "REG-01",
+      "name": "Federal consultations master catalogue",
+      "priority": "P1",
+      "status": "scheduled"
+    },
+    {
+      "id": "REG-02",
+      "name": "Consultation notices, deadlines, channels and attachments",
+      "priority": "P1",
+      "status": "scheduled"
+    },
+    {
+      "id": "REG-03",
+      "name": "Gazette consultation comments and attachments",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "REG-04",
+      "name": "Published consultation submissions from departments and agencies",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "REG-05",
+      "name": "Consultation outcomes, what-we-heard reports and participant appendices",
+      "priority": "P1",
+      "status": "local"
+    },
+    {
+      "id": "REG-06",
+      "name": "Forward Regulatory Plans, stock reviews and planned initiatives",
+      "priority": "P1",
+      "status": "scheduled"
+    },
+    {
+      "id": "REG-07",
+      "name": "Finance draft legislation, explanatory notes and Ways and Means motions",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "REG-08",
+      "name": "Regulatory impact statements, proposed-to-final version links and implementation",
+      "priority": "P1",
+      "status": "local"
+    },
+    {
+      "id": "REG-09",
+      "name": "Lobbying registrations and Monthly Communication Reports",
+      "priority": "P1",
+      "status": "blocked"
+    },
+    {
+      "id": "REG-10",
+      "name": "CRTC notices, docket interventions, deadlines, decisions and orders",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "REG-11",
+      "name": "Impact Assessment Registry projects, participation, filings and decisions",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "REG-12",
+      "name": "Canada Energy Regulator project dockets, hearing orders, funding and instruments",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "REG-13",
+      "name": "Canadian Nuclear Safety Commission hearings, intervention funding and licensing decisions",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "REG-14",
+      "name": "Competition Bureau proposed guidelines, consultations, merger reviews and enforcement",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "REG-15",
+      "name": "Transport and trade dockets, participation and decisions",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "REG-16",
+      "name": "Health Canada and PMRA draft guidance, product approvals and pesticide decisions",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "REG-17",
+      "name": "Recalls, inspection outcomes, advisories and enforcement notices",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "REG-18",
+      "name": "Environment, fisheries and protected-species registries and regulatory actions",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "REG-19",
+      "name": "Financial, consumer and patented-medicine regulatory guidance and decisions",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "REG-20",
+      "name": "Trade controls, sanctions, tariff notices and customs guidance",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "REG-21",
+      "name": "Transportation safety investigations, recommendations and assessor responses",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "REG-22",
+      "name": "Additional agency proceedings, administrative decisions and safety directives",
+      "priority": "P3",
+      "status": "local"
+    },
+    {
+      "id": "REG-23",
+      "name": "Temporary Foreign Worker Program labour-market assessments and employer compliance",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "REG-24",
+      "name": "OSFI regulated-institution register and published financial returns",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "REG-25",
+      "name": "Federal standards work programs, draft reviews and published versions",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "REG-26",
+      "name": "Copyright Board proceedings, tariff proposals and decisions",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "GOV-01",
+      "name": "Open Government Portal records and updates",
+      "priority": "P2",
+      "status": "scheduled"
+    },
+    {
+      "id": "GOV-02",
+      "name": "Government publications bibliography and weekly checklists",
+      "priority": "P2",
+      "status": "scheduled"
+    },
+    {
+      "id": "GOV-03",
+      "name": "Federal institutions, official titles and historical organization changes",
+      "priority": "P2",
+      "status": "scheduled"
+    },
+    {
+      "id": "GOV-04",
+      "name": "Ministers, Cabinet committee mandates, membership and mandate letters",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "GOV-05",
+      "name": "Governor in Council offices, incumbents, vacancies and appointment opportunities",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "GOV-06",
+      "name": "MPs, senators, roles, portfolios and published contact directories",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "GOV-07",
+      "name": "Federal public-service roles and contacts (GEDS)",
+      "priority": "P2",
+      "status": "scheduled"
+    },
+    {
+      "id": "GOV-08",
+      "name": "GC Service Inventory, service standards and federal program register",
+      "priority": "P2",
+      "status": "scheduled"
+    },
+    {
+      "id": "GOV-09",
+      "name": "Departmental plans, results, supplementary tables and performance indicators",
+      "priority": "P2",
+      "status": "scheduled"
+    },
+    {
+      "id": "GOV-10",
+      "name": "Treasury Board policy instruments and departmental operating instructions",
+      "priority": "P2",
+      "status": "scheduled"
+    },
+    {
+      "id": "GOV-11",
+      "name": "Briefing note titles, numbers and nil disclosures",
+      "priority": "P2",
+      "status": "scheduled"
+    },
+    {
+      "id": "GOV-12",
+      "name": "Transition binders, committee-appearance packages and published staff briefing originals",
+      "priority": "P1",
+      "status": "scheduled"
+    },
+    {
+      "id": "GOV-13",
+      "name": "Completed access-to-information requests, released records, Info Source and annual ATI reports",
+      "priority": "P2",
+      "status": "scheduled"
+    },
+    {
+      "id": "GOV-14",
+      "name": "Travel, hospitality and other recurring expense or personnel disclosures",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "GOV-15",
+      "name": "Algorithmic impact assessments, automated decisions and responsible AI disclosures",
+      "priority": "P2",
+      "status": "scheduled"
+    },
+    {
+      "id": "GOV-16",
+      "name": "Auditor General and Commissioner of the Environment and Sustainable Development reports",
+      "priority": "P2",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "GOV-17",
+      "name": "Departmental program evaluations, internal audits and action-plan follow-up",
+      "priority": "P2",
+      "status": "scheduled"
+    },
+    {
+      "id": "GOV-18",
+      "name": "Independent officers, commissioners and ombuds annual reports, findings and compliance cases",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "GOV-19",
+      "name": "Election results, election calendars, nominations and political finance returns",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "GOV-20",
+      "name": "Federal announcement feeds, backgrounders, statements and readouts",
+      "priority": "P2",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "GOV-21",
+      "name": "Government-wide action plans, cross-department commitments and implementation reports",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "GOV-22",
+      "name": "Public-service staffing, workforce statistics, official languages and employment equity",
+      "priority": "P3",
+      "status": "local"
+    },
+    {
+      "id": "GOV-23",
+      "name": "Federal corporations and published ownership registers",
+      "priority": "P3",
+      "status": "local"
+    },
+    {
+      "id": "GOV-24",
+      "name": "Historical federal websites, superseded publications and migrated archives",
+      "priority": "P3",
+      "status": "local"
+    },
+    {
+      "id": "GOV-25",
+      "name": "Public inquiries, commissions and task-force evidence, reports and recommendations",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "GOV-26",
+      "name": "Public conflict-of-interest declarations, recusals, screens and investigations",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "GOV-27",
+      "name": "Intergovernmental conference communiqués, decisions and published commitments",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "GOV-28",
+      "name": "CRA tax administration folios, technical bulletins and GST/HST memoranda",
+      "priority": "P1",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "DAT-01",
+      "name": "Statistics Canada’s The Daily and advance release calendar",
+      "priority": "P2",
+      "status": "scheduled_pending"
+    },
+    {
+      "id": "DAT-02",
+      "name": "Statistics Canada tables, census products, surveys and statistical methods",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "DAT-03",
+      "name": "Federal scientific, technical and research publications",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "DAT-04",
+      "name": "Health surveillance and regulated product reference data",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "DAT-05",
+      "name": "Environment, climate, water, resource and energy indicators",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "DAT-06",
+      "name": "Agriculture, trade and sector outlook publications",
+      "priority": "P2",
+      "status": "local"
+    },
+    {
+      "id": "DAT-07",
+      "name": "Federal maps, geospatial products, boundaries and earth observations",
+      "priority": "P3",
+      "status": "local"
+    },
+    {
+      "id": "DAT-08",
+      "name": "Remaining federal recurring open datasets and public APIs",
+      "priority": "P3",
+      "status": "local"
+    }
+  ]
+}

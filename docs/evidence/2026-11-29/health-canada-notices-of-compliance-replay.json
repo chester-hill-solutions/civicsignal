@@ -1,0 +1,640 @@
+{
+  "collection": "health-canada-notices-of-compliance",
+  "manifestSha256": "806b12159bc25ba1059cf159617ae74585b32821f711282579890245897b78b3",
+  "coverage": {
+    "complete": true,
+    "scope": "Health Canada weekly extract and nightly public notice and drug-product API inventories",
+    "weeklyNotices": 38390,
+    "weeklyProducts": 78710,
+    "nightlyNoticesPerLanguage": 38429,
+    "nightlyProductsPerLanguage": 78794,
+    "nightlyNoticeDateRange": [
+      "1994-01-04",
+      "2026-11-26"
+    ],
+    "nightlyNoticesByActiveStatus": {
+      "1": 38417,
+      "0": 12
+    },
+    "nightlyPlaceholderUpdateDates": 38429
+  },
+  "sourcesVerified": 13,
+  "pipelineId": "REG-16",
+  "observedAt": "2026-11-29T02:56:46.880442+00:00",
+  "verifiedAt": "2026-11-29T02:57:53.172008+00:00",
+  "environment": "local production acquisition and independent archive restore",
+  "archive": "data/corpus/health-canada-notices-of-compliance/2026-11-29/latest.json",
+  "repeatReplayIdentical": true,
+  "partialRefreshControl": "Removing one French API notice failed reconciliation and preserved the complete verified pointer in the independent restore.",
+  "weekly": {
+    "edition": "2026-11-20",
+    "noticeDateRange": [
+      "1994-01-04",
+      "2026-11-19"
+    ],
+    "tableRows": {
+      "noc_main.txt": 38390,
+      "noc_brand.txt": 41196,
+      "noc_din_product.txt": 78710,
+      "noc_product_ingredient.txt": 96546,
+      "noc_product_form.txt": 79393,
+      "noc_product_route.txt": 83368,
+      "noc_vet_species.txt": 4458
+    },
+    "identicalSourceRows": {
+      "noc_main.txt": 0,
+      "noc_brand.txt": 0,
+      "noc_din_product.txt": 0,
+      "noc_product_ingredient.txt": 70,
+      "noc_product_form.txt": 6,
+      "noc_product_route.txt": 8,
+      "noc_vet_species.txt": 0
+    },
+    "undocumentedEmptyBrandColumnRows": 41196
+  },
+  "crossEditionDifferences": {
+    "nightlyOnlyNotices": [
+      38714,
+      38715,
+      38716,
+      38717,
+      38718,
+      38719,
+      38720,
+      38721,
+      38722,
+      38723,
+      38724,
+      38725,
+      38726,
+      38727,
+      38728,
+      38729,
+      38730,
+      38731,
+      38732,
+      38733,
+      38734,
+      38735,
+      38736,
+      38737,
+      38738,
+      38739,
+      38740,
+      38741,
+      38742,
+      38743,
+      38744,
+      38745,
+      38746,
+      38747,
+      38748,
+      38749,
+      38750,
+      38751,
+      38752
+    ],
+    "weeklyOnlyNotices": [],
+    "changedNoticeDatesOrFlags": [],
+    "nightlyOnlyProducts": [
+      [
+        38714,
+        79644
+      ],
+      [
+        38715,
+        79645
+      ],
+      [
+        38716,
+        79646
+      ],
+      [
+        38717,
+        79647
+      ],
+      [
+        38718,
+        79648
+      ],
+      [
+        38719,
+        79649
+      ],
+      [
+        38719,
+        79650
+      ],
+      [
+        38719,
+        79651
+      ],
+      [
+        38720,
+        79652
+      ],
+      [
+        38721,
+        79653
+      ],
+      [
+        38722,
+        79654
+      ],
+      [
+        38722,
+        79655
+      ],
+      [
+        38723,
+        79656
+      ],
+      [
+        38723,
+        79657
+      ],
+      [
+        38723,
+        79658
+      ],
+      [
+        38723,
+        79659
+      ],
+      [
+        38724,
+        79660
+      ],
+      [
+        38724,
+        79661
+      ],
+      [
+        38725,
+        79662
+      ],
+      [
+        38725,
+        79663
+      ],
+      [
+        38725,
+        79664
+      ],
+      [
+        38726,
+        79665
+      ],
+      [
+        38726,
+        79666
+      ],
+      [
+        38726,
+        79667
+      ],
+      [
+        38727,
+        79668
+      ],
+      [
+        38728,
+        79669
+      ],
+      [
+        38728,
+        79670
+      ],
+      [
+        38729,
+        79671
+      ],
+      [
+        38730,
+        79672
+      ],
+      [
+        38730,
+        79673
+      ],
+      [
+        38731,
+        79674
+      ],
+      [
+        38731,
+        79675
+      ],
+      [
+        38731,
+        79676
+      ],
+      [
+        38732,
+        79677
+      ],
+      [
+        38732,
+        79678
+      ],
+      [
+        38733,
+        79679
+      ],
+      [
+        38734,
+        79680
+      ],
+      [
+        38734,
+        79681
+      ],
+      [
+        38734,
+        79682
+      ],
+      [
+        38734,
+        79683
+      ],
+      [
+        38735,
+        79684
+      ],
+      [
+        38735,
+        79685
+      ],
+      [
+        38735,
+        79686
+      ],
+      [
+        38735,
+        79687
+      ],
+      [
+        38736,
+        79688
+      ],
+      [
+        38736,
+        79689
+      ],
+      [
+        38736,
+        79690
+      ],
+      [
+        38737,
+        79691
+      ],
+      [
+        38737,
+        79692
+      ],
+      [
+        38738,
+        79693
+      ],
+      [
+        38738,
+        79694
+      ],
+      [
+        38739,
+        79695
+      ],
+      [
+        38740,
+        79696
+      ],
+      [
+        38741,
+        79697
+      ],
+      [
+        38741,
+        79698
+      ],
+      [
+        38741,
+        79699
+      ],
+      [
+        38741,
+        79700
+      ],
+      [
+        38741,
+        79701
+      ],
+      [
+        38742,
+        79702
+      ],
+      [
+        38743,
+        79703
+      ],
+      [
+        38744,
+        79704
+      ],
+      [
+        38744,
+        79705
+      ],
+      [
+        38744,
+        79706
+      ],
+      [
+        38745,
+        79707
+      ],
+      [
+        38746,
+        79708
+      ],
+      [
+        38747,
+        79709
+      ],
+      [
+        38748,
+        79710
+      ],
+      [
+        38748,
+        79711
+      ],
+      [
+        38748,
+        79712
+      ],
+      [
+        38749,
+        79713
+      ],
+      [
+        38749,
+        79714
+      ],
+      [
+        38750,
+        79715
+      ],
+      [
+        38750,
+        79716
+      ],
+      [
+        38750,
+        79717
+      ],
+      [
+        38750,
+        79718
+      ],
+      [
+        38751,
+        79719
+      ],
+      [
+        38751,
+        79720
+      ],
+      [
+        38751,
+        79721
+      ],
+      [
+        38751,
+        79722
+      ],
+      [
+        38751,
+        79723
+      ],
+      [
+        38752,
+        79724
+      ],
+      [
+        38752,
+        79725
+      ],
+      [
+        38752,
+        79726
+      ],
+      [
+        38752,
+        79727
+      ]
+    ],
+    "weeklyOnlyProducts": [],
+    "sharedProductFieldDifferences": [
+      {
+        "noticeNumber": 38440,
+        "productId": 79082,
+        "weeklyBrandId": 41265,
+        "nightlyBrandId": 41265,
+        "weeklyDin": "02752591",
+        "nightlyDin": "02572591"
+      }
+    ]
+  },
+  "exactLookupSources": [
+    "https://health-products.canada.ca/api/notice-of-compliance/noticeofcompliancemain/?lang=en&type=json&id=1",
+    "https://health-products.canada.ca/api/notice-of-compliance/noticeofcompliancemain/?lang=fr&type=json&id=1",
+    "https://health-products.canada.ca/api/notice-of-compliance/noticeofcompliancemain/?lang=en&type=json&id=38752",
+    "https://health-products.canada.ca/api/notice-of-compliance/noticeofcompliancemain/?lang=fr&type=json&id=38752"
+  ],
+  "originals": [
+    {
+      "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/notice-compliance/database/data-extract.html",
+      "sha256": "e30addbb872778f05db8db6417b5113b526286f0e0ecb3b580b39f70cff28306",
+      "bytes": 23431
+    },
+    {
+      "url": "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/medicaments/avis-conformite/base-donnees/extrait-donnees.html",
+      "sha256": "fadafd2a39209fe7eb68ec31069908dc05c8ffb3d8fcc0f4c6fa5850441f01b3",
+      "bytes": 24276
+    },
+    {
+      "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/drug-products/notice-compliance/database/read-file.html",
+      "sha256": "675d905a52aa252ef6cc809a5d3ad6a445b76c934bb6d7008aee6a3b39497993",
+      "bytes": 32737
+    },
+    {
+      "url": "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/medicaments/avis-conformite/base-donnees/fichier-lisez.html",
+      "sha256": "eb9782571dd1ecd1931acb5fb7d5b0094529455bb16ce2e8f946442f778e52fb",
+      "bytes": 34402
+    },
+    {
+      "url": "https://www.canada.ca/content/dam/hc-sc/documents/services/drugs-health-products/drug-products/notice-compliance/database/noc_files.zip",
+      "sha256": "7e49a5040459ab8a1497c1c09b0a08131efe8b3338ba5b85ad19789ef858bedb",
+      "bytes": 4583179
+    },
+    {
+      "url": "https://health-products.canada.ca/api/notice-of-compliance/noticeofcompliancemain/?lang=en&type=json",
+      "sha256": "ee07cc762a5ed57b81f4fb007660d2a0a5160c3f6b4ce8b9a0363688b2e1bc10",
+      "bytes": 22518393
+    },
+    {
+      "url": "https://health-products.canada.ca/api/notice-of-compliance/noticeofcompliancemain/?lang=fr&type=json",
+      "sha256": "e14cf6beabf119d4a031491e19e9cf4f3edbaca32c9940ea6755912ec80bc860",
+      "bytes": 23110506
+    },
+    {
+      "url": "https://health-products.canada.ca/api/notice-of-compliance/drugproduct/?lang=en&type=json",
+      "sha256": "9005f38833f179fa5aea1e9ac73b31fd126369a4b79f69b061c3db292f5d49f9",
+      "bytes": 10102064
+    },
+    {
+      "url": "https://health-products.canada.ca/api/notice-of-compliance/drugproduct/?lang=fr&type=json",
+      "sha256": "9005f38833f179fa5aea1e9ac73b31fd126369a4b79f69b061c3db292f5d49f9",
+      "bytes": 10102064
+    },
+    {
+      "url": "https://health-products.canada.ca/api/notice-of-compliance/noticeofcompliancemain/?lang=en&type=json&id=1",
+      "sha256": "0d38c35c487e3a4be64cb88cc5863ad372fce58ee14048e0c92f24f17928417c",
+      "bytes": 572
+    },
+    {
+      "url": "https://health-products.canada.ca/api/notice-of-compliance/noticeofcompliancemain/?lang=fr&type=json&id=1",
+      "sha256": "e9f8f2e2017adca43c028f717c68930d68ffb51fba304caeac32730360f6e0db",
+      "bytes": 583
+    },
+    {
+      "url": "https://health-products.canada.ca/api/notice-of-compliance/noticeofcompliancemain/?lang=en&type=json&id=38752",
+      "sha256": "51714d5b0592723cc1198fae30594a633a26dab3cefa101e6d8a18f1af0d1e51",
+      "bytes": 544
+    },
+    {
+      "url": "https://health-products.canada.ca/api/notice-of-compliance/noticeofcompliancemain/?lang=fr&type=json&id=38752",
+      "sha256": "fbd265320ca6c569be296c888e59d7fbc258512fa07f5e51942fbd2c01fbe9fe",
+      "bytes": 546
+    }
+  ],
+  "lastVerifiedHostedPublication": null,
+  "openScope": [
+    "Pre-1994 listings and the separately documented veterinary backfill",
+    "Linked notice PDFs and their language coverage",
+    "Health Canada draft guidance and PMRA decisions",
+    "Corrections and source withdrawals over verified dates, native refresh and D-08 serving"
+  ],
+  "exactConflictingDinControl": {
+    "observedAt": "2026-11-29T03:02:05.989793+00:00",
+    "requests": [
+      {
+        "label": "dpd-en-02752591",
+        "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json&din=02752591",
+        "status": 200,
+        "bytes": 2,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "matches": [],
+        "original": "data/corpus/health-canada-notices-of-compliance/2026-11-29/din-controls-38440/dpd-en-02752591.json"
+      },
+      {
+        "label": "dpd-en-02572591",
+        "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=en&type=json&din=02572591",
+        "status": 200,
+        "bytes": 262,
+        "sha256": "3f2d46dfcf2b9f6e6663c6736b461ca660125d551b71d71e94ca5e1383ef08fc",
+        "matches": [
+          {
+            "drug_code": 107454,
+            "drug_identification_number": "02572591",
+            "brand_name": "JAMP ELTROMBOPAG",
+            "last_update_date": "2026-11-05"
+          }
+        ],
+        "original": "data/corpus/health-canada-notices-of-compliance/2026-11-29/din-controls-38440/dpd-en-02572591.json"
+      },
+      {
+        "label": "dpd-fr-02752591",
+        "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=fr&type=json&din=02752591",
+        "status": 200,
+        "bytes": 2,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "matches": [],
+        "original": "data/corpus/health-canada-notices-of-compliance/2026-11-29/din-controls-38440/dpd-fr-02752591.json"
+      },
+      {
+        "label": "dpd-fr-02572591",
+        "url": "https://health-products.canada.ca/api/drug/drugproduct/?lang=fr&type=json&din=02572591",
+        "status": 200,
+        "bytes": 262,
+        "sha256": "1d4f5e915e90614c10d7ae0651d580b82ed48556c420492b2946f635158a3edd",
+        "matches": [
+          {
+            "drug_code": 107454,
+            "drug_identification_number": "02572591",
+            "brand_name": "JAMP ELTROMBOPAG",
+            "last_update_date": "2026-11-05"
+          }
+        ],
+        "original": "data/corpus/health-canada-notices-of-compliance/2026-11-29/din-controls-38440/dpd-fr-02572591.json"
+      },
+      {
+        "label": "noc-en-38440",
+        "url": "https://health-products.canada.ca/api/notice-of-compliance/drugproduct/?lang=en&type=json&id=38440",
+        "status": 200,
+        "bytes": 267,
+        "sha256": "4aa1db071fb9f155c1abd963e6901997e28ccdc8d257aee79e21d65f6433831a",
+        "matches": [
+          {
+            "noc_number": 38440,
+            "noc_br_product_id": 79082,
+            "noc_br_brand_id": 41265,
+            "noc_br_brandname": "JAMP ELTROMBOPAG",
+            "noc_br_din": "02572591"
+          },
+          {
+            "noc_number": 38440,
+            "noc_br_product_id": 79083,
+            "noc_br_brand_id": 41265,
+            "noc_br_brandname": "JAMP ELTROMBOPAG",
+            "noc_br_din": "02572605"
+          }
+        ],
+        "original": "data/corpus/health-canada-notices-of-compliance/2026-11-29/din-controls-38440/noc-en-38440.json"
+      },
+      {
+        "label": "noc-fr-38440",
+        "url": "https://health-products.canada.ca/api/notice-of-compliance/drugproduct/?lang=fr&type=json&id=38440",
+        "status": 200,
+        "bytes": 267,
+        "sha256": "4aa1db071fb9f155c1abd963e6901997e28ccdc8d257aee79e21d65f6433831a",
+        "matches": [
+          {
+            "noc_number": 38440,
+            "noc_br_product_id": 79082,
+            "noc_br_brand_id": 41265,
+            "noc_br_brandname": "JAMP ELTROMBOPAG",
+            "noc_br_din": "02572591"
+          },
+          {
+            "noc_number": 38440,
+            "noc_br_product_id": 79083,
+            "noc_br_brand_id": 41265,
+            "noc_br_brandname": "JAMP ELTROMBOPAG",
+            "noc_br_din": "02572605"
+          }
+        ],
+        "original": "data/corpus/health-canada-notices-of-compliance/2026-11-29/din-controls-38440/noc-fr-38440.json"
+      }
+    ],
+    "conclusion": {
+      "noticeNumber": 38440,
+      "productId": 79082,
+      "confirmedDin": "02572591",
+      "weeklyPrintedDin": "02752591",
+      "drugProductCode": 107454,
+      "scope": "Both exact notice locales and product database locales confirm the nightly DIN. Both exact weekly DIN lookups returned empty sets."
+    }
+  }
+}

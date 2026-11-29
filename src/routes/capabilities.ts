@@ -6,7 +6,7 @@ import { corsHeaders } from '../http';
 import type { Env } from '../types';
 import { discoveryContext, discoverSources, statuteSource, type DiscoverySource } from './discovery-sources';
 import { apprenticeshipQuestions, type ResearchQuestion } from './discovery-questions';
-import { AGENT_GUIDE, AUTH_GUIDE } from './agent-guides';
+import { AGENT_GUIDE, AUTH_GUIDE, PIPELINE_INVENTORY_DOC } from './agent-guides';
 import { MCP_TOOL_DESCRIPTIONS } from '../mcp/tool-descriptions';
 
 export interface Capabilities {
@@ -43,13 +43,14 @@ function policyAvailable(id: string, sources: DiscoverySource[]) {
 }
 
 /** Only verified, populated v1 corpora appear as supported coverage. */
-function buildCapabilities(env: Env, origin: string, availability: CorpusAvailabilityMap, sources: DiscoverySource[]): Capabilities {
+function buildCapabilities(env: Env, origin: string, availability: CorpusAvailabilityMap, sources: DiscoverySource[], authReady: boolean): Capabilities {
   const baseUrl = origin.replace(/\/$/, '');
   const statutes = availability['statutes-canada'];
   const populated = sources.some(source => source.id === 'statutes-canada' && source.status === 'available');
   const semantic = populated && Boolean(env.VECTORIZE && env.ENCODER_TOKEN && (env.ENCODER_SERVICE || env.ENCODER_URL));
   const endpoints: Capabilities['endpoints'] = [];
   const tools: Capabilities['mcp']['tools'] = [];
+  if (authReady) tools.push({ name: 'list_publication_pipelines', description: MCP_TOOL_DESCRIPTIONS.list_publication_pipelines });
   if (populated) {
     endpoints.push({ path: '/api/statutes', description: semantic ? 'Look up a federal provision or search by topic.' : 'Look up an exact federal act and section.' });
     endpoints.push({ path: '/api/brief', description: 'Federal statute brief with explicit unavailable and excluded coverage. Exact citations are resolved structurally.' });
@@ -83,7 +84,7 @@ function buildCapabilities(env: Env, origin: string, availability: CorpusAvailab
     pricing: {
       model: 'metered successful retrievals', freeMonthlyAllowance: Number(env.FREE_MONTHLY_ALLOWANCE ?? 1000),
       unitPriceUsd: null, billing: 'Workspace usage ledger; paid pricing is determined by the configured billing plan.',
-      note: 'One unit per successful HTTP retrieval or MCP retrieval tool call. Validation and retrieval failures, plus MCP initialization, discovery and notifications, consume no units. A lost usage acknowledgement can return USAGE_UNAVAILABLE with uncertain:true and operationId after a unit was committed. Monthly allowance is shared across workspace keys.',
+      note: 'One unit per successful HTTP or MCP retrieval. The pipeline inventory, validation and retrieval failures, plus MCP initialization, discovery and notifications, consume no units. A lost usage acknowledgement can return USAGE_UNAVAILABLE with uncertain:true and operationId after a unit was committed. Monthly allowance is shared across workspace keys.',
     },
     coverage: CORPUS_POLICIES.filter((policy) => policy.id === 'statutes-canada' && populated).map((policy) => ({
       corpusId: policy.id, title: policy.title, publisher: policy.publisher, licence: policy.licence,
@@ -118,7 +119,7 @@ function buildCapabilities(env: Env, origin: string, availability: CorpusAvailab
 export async function deploymentCapabilities(env: Env, origin: string): Promise<Capabilities> {
   const [publication, context] = await Promise.all([loadD1CorpusPublication(env.CIVIC_DB), discoveryContext(env)]);
   const [statutes, previews] = await Promise.all([statuteSource(context, publication.availability['statutes-canada']), discoverSources(context)]);
-  return buildCapabilities(env, origin, publication.availability, [statutes, ...previews]);
+  return buildCapabilities(env, origin, publication.availability, [statutes, ...previews], context.authReady);
 }
 
 export async function capabilitiesResponse(env: Env, origin: string, correlationId: string): Promise<Response> {
@@ -147,7 +148,8 @@ export function llmsTxt(caps: Capabilities): string {
     ...caps.researchQuestions.flatMap(q => [`- ${q.question} (${q.status})`,
       ...q.steps.map(step => `  - ${step.instruction} GET ${step.request}`),
       ...(q.missingSources.length ? ['  - Missing coverage: ' + q.missingSources.join(', ')] : []), '  - ' + q.limits]),
-    '', `Statute MCP tools at ${caps.mcp.url}: ${caps.mcp.tools.map(tool => tool.name).join(', ') || 'none available'}.`,
+    '', `MCP tools at ${caps.mcp.url}: ${caps.mcp.tools.map(tool => tool.name).join(', ') || 'none available'}.`,
+    `[Publication pipeline inventory](${caps.baseUrl}${PIPELINE_INVENTORY_DOC}) lists pipeline IDs, priorities and acquisition status.`,
     ...(caps.endpoints.some(e => e.path === '/api/chat') ? ['Chat also requires X-CivicSignal-BYOK-Provider and X-CivicSignal-BYOK-Key.'] : []),
     'Consult each available source’s OpenAPI document for supported filters, lookup operations, and citation fields.', '',
   ].join('\n');

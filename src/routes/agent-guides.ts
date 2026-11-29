@@ -1,5 +1,7 @@
 export const AUTH_GUIDE = '/auth.md';
 export const AGENT_GUIDE = '/docs/agents.md';
+export const PIPELINE_INVENTORY_PATH = '/api/pipelines';
+export const PIPELINE_INVENTORY_DOC = '/docs/pipelines.md';
 
 export function agentGuide(path: string, origin: string): string | undefined {
   const manifest = `[live capabilities](${origin}/.well-known/civicsignal.json)`;
@@ -30,19 +32,22 @@ export function agentGuide(path: string, origin: string): string | undefined {
       '- Federal statutes and regulations support exact citation, observed changes, and topic search where the encoder is available.',
       '- Check `sources` for HTTP previews of parliamentary catalogues, House written questions and replies, House and Senate Hansard, committees and calls for briefs, Canada Gazette, federal consultations, NSERC and ESDC funding, ECCC audits and evaluations, and the federal directory.',
       '- For a preview, choose an edition from a source with status `available` and send its example request to this API origin with your workspace key. A linked OpenAPI document describes request and response fields. Private staging archives have their own access controls.',
+      `- Read the dated [federal publication pipeline inventory](${origin}${PIPELINE_INVENTORY_DOC}) or fetch \`GET ${PIPELINE_INVENTORY_PATH}\` for stable IDs, priorities, and recorded acquisition statuses. Use the live capabilities manifest for queryable sources.`,
       '',
       '## MCP',
       '',
       `Connect to \`${origin}/mcp\` using Streamable HTTP. Configure the workspace key, initialize, and call \`tools/list\` to confirm current tools.`,
+      `For pipeline IDs and acquisition status, read the [pipeline inventory](${origin}${PIPELINE_INVENTORY_DOC}) or call the public HTTP inventory route. Use \`tools/list\` for the retrieval tools enabled on this deployment.`,
       '',
       '| Tool | What it covers |',
       '| --- | --- |',
+      '| `list_publication_pipelines` | Filter or count the dated publication pipeline inventory. Use `{"id":"LAW-05"}` for one family or `{"status":"blocked","limit":0}` for a count. Uses zero workspace units. |',
       '| `cite_provision` | Resolve a federal instrument and section exactly. |',
       '| `statute_lookup` | Search the current federal corpus by topic where semantic retrieval is available. |',
       '| `brief_topic` | Build a cited brief from federal statutes and regulations where semantic retrieval is available. |',
       '| `statute_changes` | Page through observed statute corpus additions, changes, and removals. |',
       '',
-      'MCP retrieval covers federal statutes and regulations. Use HTTP for other available sources. Follow official source URLs for citations and for changes since the reported coverage date.',
+      'MCP content retrieval covers federal statutes and regulations. Use HTTP for other available sources. Follow official source URLs for citations and for changes since the reported coverage date.',
       '',
       `[Authentication guide](${origin}${AUTH_GUIDE})`,
       '',

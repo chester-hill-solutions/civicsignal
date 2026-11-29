@@ -25,6 +25,7 @@ def load(name):
 sources = load("federal-source-inventory")
 bulk = load("federal-bulk")
 disclosures = load("federal-disclosures")
+briefing_packages = load("federal-briefing-packages")
 
 
 class FederalSources(unittest.TestCase):
@@ -66,6 +67,47 @@ class FederalSources(unittest.TestCase):
                               ("https://example.org", "other-published-link"),
                               ("/relative.pdf", "no-absolute-web-link"), ("", "no-absolute-web-link")]:
             self.assertEqual(disclosures.link_status(url), expected)
+
+    def test_briefing_archive_requires_publisher_listed_preview_recovery(self):
+        index = "https://www.canada.ca/en/binders.html"
+        original = "https://www.canada.ca/en/binders/record.html"
+        preview = "https://canada-preview.adobecqms.net/en/binders/record.html"
+        self.assertIsNone(briefing_packages.resolution(preview, "en", {"en": {}}))
+        self.assertEqual(briefing_packages.resolution(preview, "en", {"en": {original: "Binder"}}), original)
+
+        def document(body):
+            xml = f'<html lang="en"><main><h1>Briefing binder</h1>{body}</main></html>'
+            return gzip.compress(xml.encode(), mtime=0)
+
+        files = {index: document('<a href="binders/record.html">Briefing binder published by ESDC</a>'),
+                 original: document("<p>" + "Official published briefing material. " * 10 + "[redacted]</p>")}
+        portal = ({}, [{"id": "package", "issuer": "esdc-edsc", "resources": [
+            {"id": "file", "url": preview, "languages": ["en"], "format": "HTML"}
+        ]}])
+        with TemporaryDirectory() as tmp, patch.object(briefing_packages, "INDEXES", {"esdc-edsc": {"en": index}}):
+            path = Path(tmp) / "latest.json"
+            archive = briefing_packages.publish(path, portal, files.__getitem__)
+            self.assertEqual(archive["portalPackages"][0]["resources"][0]["status"], "verified")
+            self.assertEqual(archive["outcomes"][original]["explicitRedactionMarkers"], 1)
+            previous = path.read_bytes()
+
+            def failed(url):
+                if url == original:
+                    raise OSError("HTTP 503")
+                return files[url]
+
+            with self.assertRaisesRegex(ValueError, "lost a previously verified resource"):
+                briefing_packages.publish(path, portal, failed)
+            self.assertEqual(path.read_bytes(), previous)
+
+    def test_briefing_portal_resolves_only_its_declared_relative_download(self):
+        package = "020c83ab-be25-4ca1-b6db-89cf6296caa6"
+        resource = "21c9f860-54df-4f21-9a82-a64e018fe1df"
+        path = f"/data/dataset/{package}/resource/{resource}/download/briefing%20package.pdf"
+        resolve = briefing_packages.portal_download_url
+        self.assertEqual(resolve(path, package, resource), "https://open.canada.ca" + path)
+        self.assertEqual(resolve(path, resource, package), path)
+        self.assertEqual(resolve("/unrelated.pdf", package, resource), "/unrelated.pdf")
 
     def test_award_nil_returns_are_quarterly(self):
         fields, total = bulk.scan(io.StringIO("fiscal_year,quarter,owner_org,owner_org_title\n2026-2027,1,a,Org\n"),

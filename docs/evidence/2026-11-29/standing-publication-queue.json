@@ -1,0 +1,1203 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-29T00:27:40.039527+00:00",
+  "environment": "private Cloudflare staging",
+  "expectedAfter": "2026-11-29T00:00:00Z",
+  "familiesAwaitingStandingReceipt": 43,
+  "scopedOccurrences": 45,
+  "standingEvidenceByFamily": {
+    "FIN-07": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "cihr-funding-opportunities",
+        "expectedAtUtc": "2026-11-29T14:30:00Z",
+        "expectedInstance": "publication-cihr-funding-opportunities-1795962600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-cihr-funding-opportunities-1795902363311",
+          "receiptKey": "weekly/publication-cihr-funding-opportunities/runs/publication-cihr-funding-opportunities-1795902363311.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-cihr-funding-opportunities-1795962600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "The local archived ResearchNet collector verified 1,836 bilingual program IDs, including 1,828 with archive badges and eight also listed as current. The private staging acquisition of current and advance notices has an independent manual restore and awaits its native receipt.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py cihr-funding-opportunities 1795962600000",
+        "latestLocalHistoryEvidence": "cihr-researchnet-historical-archive-replay.json",
+        "openCollections": {
+          "FIN-07-NATIVE": {
+            "priority": "P1",
+            "class": "pending standing verification",
+            "latestReceipt": "weekly/publication-cihr-funding-opportunities/runs/publication-cihr-funding-opportunities-1795902363311.json",
+            "lastGoodPublication": {
+              "instanceId": "publication-cihr-funding-opportunities-1795902363311",
+              "receiptKey": "weekly/publication-cihr-funding-opportunities/runs/publication-cihr-funding-opportunities-1795902363311.json",
+              "status": "complete"
+            },
+            "condition": "The current and advance-notice collector awaits its first regular Cloudflare occurrence.",
+            "reproducibleCheck": "python3 -B scripts/verify-publication-occurrence.py cihr-funding-opportunities 1795962600000",
+            "feedImpact": "The verified current and advance notice scope depends on the prior manual publication.",
+            "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2."
+          },
+          "FIN-07-HISTORICAL-DETAILS": {
+            "priority": "P1",
+            "class": "scope expansion and publisher completeness",
+            "latestReceipt": "cihr-researchnet-historical-archive-replay.json",
+            "lastGoodPublication": "data/corpus/cihr-funding-history/20261129/verified/latest.json",
+            "condition": "The bilingual archive catalogue reconciles all 1,836 IDs. It gives unknown deadline text for 1,832 rows per language. Three matched original pairs verify representative launch dates. CIHR describes an older archive cutoff at May 14, 2007.",
+            "reproducibleCheck": "Run python3 -B scripts/cihr-funding-opportunities.py --historical --verify-archive data/corpus/cihr-funding-history/20261129/verified/latest.json. Compare explicit application dates in linked originals and check the older archive scope described at https://cihr-irsc.gc.ca/e/34190.html.",
+            "feedImpact": "The local historic programme index has 1,828 verified archived IDs in both languages. Historical deadline chronology, earlier sources and linked originals are bounded separately.",
+            "nextAction": "Collect linked original deadline fields by program ID in bounded publisher batches. Establish a census of the older ResearchNet or alternate official archive before claiming chronological coverage."
+          },
+          "FIN-07-HISTORICAL-SERVING": {
+            "priority": "P1",
+            "class": "outstanding approval and standing evidence",
+            "latestReceipt": "cihr-researchnet-historical-archive-replay.json",
+            "lastGoodPublication": "data/corpus/cihr-funding-history/20261129/verified/latest.json",
+            "condition": "Bilingual historical acquisition and offline replay qualify locally. A native historical occurrence and source-use decision remain pending.",
+            "reproducibleCheck": "Replay the distinct cihr-archived-opportunities manifest and compare the exact publisher URLs and metadata scope with D-08.",
+            "feedImpact": "Historical records are available in the local archive. Hosted current publication has its own qualification.",
+            "nextAction": "Qualify native cadence for the reviewed historical scope and verify authenticated search, lookup and current-to-archived changes if approved."
+          }
+        }
+      }
+    ],
+    "FIN-13": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "canadabuys-tender-notices",
+        "expectedAtUtc": "2026-11-29T14:30:00Z",
+        "expectedInstance": "publication-canadabuys-tender-notices-1795962600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-canadabuys-tender-notices-1795912551440",
+          "receiptKey": "weekly/publication-canadabuys-tender-notices/runs/publication-canadabuys-tender-notices-1795912551440.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-canadabuys-tender-notices-1795962600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "New and open feeds verified in hosted replay. Check standing receipt and solicitation timelines, and track publisher coverage and thresholds.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py canadabuys-tender-notices 1795962600000",
+        "latestLocalRelationshipEvidence": "canadabuys-procurement-links-replay.json",
+        "openCollections": {
+          "FIN-13-NATIVE": {
+            "priority": "P1",
+            "condition": "The first standing occurrence for the CanadaBuys new and open snapshots is still pending.",
+            "class": "pending standing verification",
+            "latestReceipt": "canadabuys-procurement-links-replay.json",
+            "lastGoodPublication": {
+              "instanceId": "publication-canadabuys-tender-notices-1795912551440",
+              "receiptKey": "weekly/publication-canadabuys-tender-notices/runs/publication-canadabuys-tender-notices-1795912551440.json",
+              "status": "complete"
+            },
+            "reproducibleCheck": "python3 -B scripts/verify-publication-occurrence.py canadabuys-tender-notices 1795962600000",
+            "feedImpact": "Private staging has verified 926 rows from the new and open tender snapshots.",
+            "nextAction": "Restore the exact native occurrence and match its UTC trigger, source counts and both notice-type fields."
+          },
+          "FIN-13-TENDER-HISTORY": {
+            "priority": "P1",
+            "condition": "All five listed 2022–23 through 2026–27 fiscal tender exports and both current snapshots replay locally.",
+            "class": "remaining historical, cadence and serving qualification",
+            "latestReceipt": "canadabuys-procurement-links-replay.json",
+            "lastGoodPublication": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/latest.json",
+            "reproducibleCheck": "python3 -B scripts/canadabuys-procurement-links.py --verify-archive <restored-archive>/latest.json",
+            "feedImpact": "The combined local inventory contains 33,801 distinct notice and amendment identities. The 2009–2022 static series is outside this restore.",
+            "nextAction": "Check the listed legacy CSV and qualify approved chronology, search and change serving through D-08."
+          }
+        }
+      }
+    ],
+    "FIN-14": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "canadabuys-tender-notices",
+        "expectedAtUtc": "2026-11-29T14:30:00Z",
+        "expectedInstance": "publication-canadabuys-tender-notices-1795962600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-canadabuys-tender-notices-1795912551440",
+          "receiptKey": "weekly/publication-canadabuys-tender-notices/runs/publication-canadabuys-tender-notices-1795912551440.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-canadabuys-tender-notices-1795962600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Private staging replay verified both official notice-type fields. The open snapshot listed 75 bilingual requests for information and 17 bilingual advance contract award notices. Another 117 records across both snapshots have blank type fields in each language. Confirm the typed archive on the FIN-13 calendar, and inventory planned purchases, release forecasts and earlier windows separately.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py canadabuys-tender-notices 1795962600000",
+        "latestLocalRelationshipEvidence": "canadabuys-procurement-links-replay.json",
+        "openCollections": {
+          "FIN-14-NATIVE": {
+            "priority": "P1",
+            "condition": "The first standing occurrence for the CanadaBuys new and open snapshots is still pending.",
+            "class": "pending standing verification",
+            "latestReceipt": "canadabuys-procurement-links-replay.json",
+            "lastGoodPublication": {
+              "instanceId": "publication-canadabuys-tender-notices-1795912551440",
+              "receiptKey": "weekly/publication-canadabuys-tender-notices/runs/publication-canadabuys-tender-notices-1795912551440.json",
+              "status": "complete"
+            },
+            "reproducibleCheck": "python3 -B scripts/verify-publication-occurrence.py canadabuys-tender-notices 1795962600000",
+            "feedImpact": "Private staging has verified 926 rows from the new and open tender snapshots.",
+            "nextAction": "Restore the exact native occurrence and match its UTC trigger, source counts and both notice-type fields."
+          },
+          "FIN-14-FORECASTS": {
+            "priority": "P1",
+            "condition": "The current typed archive contains 117 blank notice-type pairs. A comprehensive separate forecast list has yet to qualify.",
+            "class": "publisher fields and scope coverage",
+            "latestReceipt": "canadabuys-procurement-links-replay.json",
+            "lastGoodPublication": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/latest.json",
+            "reproducibleCheck": "python3 -B scripts/canadabuys-procurement-links.py --verify-archive <restored-archive>/latest.json",
+            "feedImpact": "Current open notices have 75 bilingual requests for information and 17 bilingual advance contract award notices.",
+            "nextAction": "Check the forecast publisher index and the exact blank rows before claiming completeness or qualifying review under D-08."
+          }
+        }
+      }
+    ],
+    "GOV-20": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "federal-announcements",
+        "expectedAtUtc": "2026-11-29T14:30:00Z",
+        "expectedInstance": "publication-federal-announcements-1795962600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-federal-announcements-1795895937904",
+          "receiptKey": "weekly/publication-federal-announcements/runs/publication-federal-announcements-1795895937904.json",
+          "status": "complete"
+        },
+        "priority": "P2",
+        "checkWorkflow": "cf workflows instances get publication-federal-announcements-1795962600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Initial acquisition covered three departments with bounded originals. Expand the issuer roster, archive windows and dated announcement-to-authority links.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py federal-announcements 1795962600000"
+      }
+    ],
+    "PAR-05": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "parliament-business-status",
+        "expectedAtUtc": "2026-11-29T14:30:00Z",
+        "expectedInstance": "publication-parliament-business-status-1795962600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-parliament-business-status-1795939420971",
+          "receiptKey": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1795939420971.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-parliament-business-status-1795962600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Private staging container version 22 acquired and independently replayed both 45-1 editions with 103 bill IDs each, including S-1001. Native 14:30 UTC and approved serving remain pending.",
+        "nextAction": "Verify the exact bound occurrence at 14:30 UTC. Confirm the native archive reproduces both full language inventories, including S-1001, and preserves the verified head on a failed refresh.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py parliament-business-status 1795962600000",
+        "latestLocalHistoricalEvidence": "senate-progress-history-replay.json",
+        "openCollections": {
+          "PAR-05-NATIVE": {
+            "priority": "P1",
+            "class": "pending standing receipt",
+            "condition": "The daily 14:30 UTC cadence is configured. Private staging version 22 and the independent manual R2 restore verified 103 IDs per language.",
+            "latestReceipt": "senate-progress-history-replay.json",
+            "lastGoodPublication": {
+              "instanceId": "publication-parliament-business-status-1795939420971",
+              "receiptKey": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1795939420971.json",
+              "status": "complete"
+            },
+            "reproducibleCheck": "python3 -B scripts/verify-publication-occurrence.py parliament-business-status 1795962600000",
+            "feedImpact": "S-1001 is present in both private staging editions. Native refresh of the repaired coverage awaits the dated occurrence.",
+            "nextAction": "Verify the exact native occurrence and independently replay its pinned schema 2 receipt with S-1001 in both editions."
+          },
+          "PAR-05-35-1": {
+            "priority": "P1",
+            "class": "publisher-confirmed edition gap",
+            "condition": "Both Senate 35-1 edition pages explicitly state that no document is available. LEGISinfo lists 300 bills for the session.",
+            "latestReceipt": "senate-progress-history-replay.json",
+            "lastGoodPublication": "data/corpus/senate-progress-history/2026-11-29/live/latest.json",
+            "reproducibleCheck": "python3 -B scripts/senate-progress-history.py --verify-archive <restored-archive>/latest.json",
+            "feedImpact": "LEGISinfo bill IDs and recorded stage timestamps can be cited. The missing bilingual Senate edition cannot be cited as a status source.",
+            "nextAction": "Check for newly published 35-1 editions or an authenticated official catalogue original before widening Senate coverage."
+          },
+          "PAR-05-STAGES": {
+            "priority": "P1",
+            "class": "publisher stage discrepancies and remaining historical reconciliation",
+            "condition": "The bilingual Senate editions and LEGISinfo compare on four date fields. After independent primary-source checks resolved all four current records with differing or absent values, historical comparisons still contain differing dates or fields present in just one source.",
+            "latestReceipt": "senate-progress-history-replay.json",
+            "lastGoodPublication": "data/corpus/senate-progress-history/2026-11-29/live/latest.json",
+            "reproducibleCheck": "python3 -B scripts/senate-progress-history.py --verify-archive <restored-archive>/latest.json",
+            "feedImpact": "Keep raw dates and source-specific values. Current C-13 and C-18 assent and C-4 and C-20 second readings have separate official controls. Unresolved historical dates should retain source-level attribution.",
+            "nextAction": "Check historical mismatches against Senate Journals and enacted statutes. Qualify additional stage types and link them to the existing bill events where the publisher confirms the relationship."
+          },
+          "PAR-05-SERVING": {
+            "priority": "P1",
+            "class": "standing history and source-use approval",
+            "condition": "The verified historical inventory is local. The current dispatcher scope covers the latest Senate editions.",
+            "latestReceipt": "senate-progress-history-replay.json",
+            "lastGoodPublication": "data/corpus/senate-progress-history/2026-11-29/live/latest.json",
+            "reproducibleCheck": "python3 -B scripts/senate-progress-history.py --verify-archive <restored-archive>/latest.json",
+            "feedImpact": "Hosted search, exact citation lookup and change-feed coverage remain unqualified for these historical editions.",
+            "nextAction": "Use D-08 to establish the approved fields and citation scope. Qualify approved historical cadence, search, exact edition lookup and change behavior."
+          }
+        },
+        "previousLastGood": {
+          "instanceId": "publication-parliament-business-status-1795890094823",
+          "receiptKey": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1795890094823.json",
+          "status": "complete"
+        },
+        "latestManualVerification": "senate-progress-history-replay.json"
+      }
+    ],
+    "PAR-06": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "house-business-status",
+        "expectedAtUtc": "2026-11-29T14:30:00Z",
+        "expectedInstance": "publication-house-business-status-1795962600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-house-business-status-1795912411040",
+          "receiptKey": "weekly/publication-house-business-status/runs/publication-house-business-status-1795912411040.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-house-business-status-1795962600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Private staging acquired and independently replayed the November 27 bilingual PDF for 45-1 with 312 physical pages, five parts, 18 contents entries and 171 bill headings per language. The HTML route still timed out. The daily 14:30 UTC PDF receipt, typed status events, historical snapshots and serving remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py house-business-status 1795962600000"
+      }
+    ],
+    "REG-10": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "crtc-proceedings",
+        "expectedAtUtc": "2026-11-29T14:30:00Z",
+        "expectedInstance": "publication-crtc-proceedings-1795962600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-crtc-proceedings-1795893682532",
+          "receiptKey": "weekly/publication-crtc-proceedings/runs/publication-crtc-proceedings-1795893682532.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-crtc-proceedings-1795962600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Verified bilingual publication feeds. All eight linked originals in the first sample returned 403. Qualify case-by-case discovery and originals separately.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py crtc-proceedings 1795962600000",
+        "supplementalEvidence": "crtc-publication-access-and-docket-control.json",
+        "openCollections": {
+          "REG-10-NATIVE": {
+            "priority": "P1",
+            "condition": "The latest verified head has a manual API origin. The first native receipt is due November 29 at 14:30 UTC.",
+            "lastGoodPublication": {
+              "collection": "crtc-proceedings",
+              "scheduledTime": 1795893682532,
+              "instanceId": "publication-crtc-proceedings-1795893682532",
+              "receiptKey": "weekly/publication-crtc-proceedings/runs/publication-crtc-proceedings-1795893682532.json",
+              "status": "complete",
+              "state": {
+                "key": "weekly/publication-crtc-proceedings/manifests/13d707d4f20e8a1779ef6a58fe6d0a5691dd3a3b6508f81676dbb0621dddc479.json",
+                "sha256": "13d707d4f20e8a1779ef6a58fe6d0a5691dd3a3b6508f81676dbb0621dddc479",
+                "bytes": 356
+              }
+            },
+            "latestReceipt": "crtc-publication-access-and-docket-control.json",
+            "reproducibleCheck": "python3 -B scripts/verify-publication-occurrence.py crtc-proceedings 1795962600000",
+            "feedImpact": "The scheduled lease still needs independent restore evidence for both official Atom feeds and the archived metadata.",
+            "nextAction": "Verify the exact native occurrence and independently replay its archive."
+          },
+          "REG-10-ORIGINALS": {
+            "priority": "P1",
+            "condition": "All eight linked current publications return HTTP 403. The alternate routes for selected docket 1011-NOC2026-0047 also return 403.",
+            "lastGoodPublication": {
+              "collection": "crtc-proceedings",
+              "scheduledTime": 1795893682532,
+              "instanceId": "publication-crtc-proceedings-1795893682532",
+              "receiptKey": "weekly/publication-crtc-proceedings/runs/publication-crtc-proceedings-1795893682532.json",
+              "status": "complete",
+              "state": {
+                "key": "weekly/publication-crtc-proceedings/manifests/13d707d4f20e8a1779ef6a58fe6d0a5691dd3a3b6508f81676dbb0621dddc479.json",
+                "sha256": "13d707d4f20e8a1779ef6a58fe6d0a5691dd3a3b6508f81676dbb0621dddc479",
+                "bytes": 356
+              }
+            },
+            "latestReceipt": "crtc-publication-access-and-docket-control.json",
+            "reproducibleCheck": "Run scripts/crtc-proceedings.py against the two official feeds and compare the exact issuer route statuses in the dated receipt.",
+            "feedImpact": "Four recent publication pairs include metadata only. Zero originals per language are archived in the current sample.",
+            "nextAction": "Check with the issuer for a supported original archive. Verify target language, original identity and D-08 serving scope when bytes are available."
+          }
+        }
+      }
+    ],
+    "DAT-01": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "statcan-daily",
+        "expectedAtUtc": "2026-11-29T17:00:00Z",
+        "expectedInstance": "publication-statcan-daily-1795971600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-statcan-daily-1795886798144",
+          "receiptKey": "weekly/publication-statcan-daily/runs/publication-statcan-daily-1795886798144.json",
+          "status": "complete"
+        },
+        "priority": "P2",
+        "checkWorkflow": "cf workflows instances get publication-statcan-daily-1795971600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Verified rolling 100-day bilingual feed metadata and a bounded set of recent articles. Add calendar intake, earlier date archives, catalogue product IDs and link-to-table validation.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py statcan-daily 1795971600000"
+      }
+    ],
+    "FIN-01": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "finance-fiscal-releases",
+        "expectedAtUtc": "2026-11-29T17:00:00Z",
+        "expectedInstance": "publication-finance-fiscal-releases-1795971600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-finance-fiscal-releases-1795886520000",
+          "receiptKey": "weekly/publication-finance-fiscal-releases/runs/publication-finance-fiscal-releases-1795886520000.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-finance-fiscal-releases-1795971600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Finance catalogues and latest bilingual originals have hosted replay. Expand historical originals and preserve explicit measure-to-implementation links.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py finance-fiscal-releases 1795971600000"
+      }
+    ],
+    "FIN-02": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "treasury-estimates",
+        "expectedAtUtc": "2026-11-29T17:00:00Z",
+        "expectedInstance": "publication-treasury-estimates-1795971600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-treasury-estimates-1795886520000",
+          "receiptKey": "weekly/publication-treasury-estimates/runs/publication-treasury-estimates-1795886520000.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-treasury-estimates-1795971600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Latest-year bilingual editions and summary CSVs are archived. Detached local replay also verifies 2025–26 and the FIN-03 vote crosswalk. Historical tables and approved serving remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py treasury-estimates 1795971600000",
+        "latestLocalVoteEvidence": "fin03-appropriation-and-estimates-replay.json"
+      }
+    ],
+    "FIN-04": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "public-accounts",
+        "expectedAtUtc": "2026-11-29T17:00:00Z",
+        "expectedInstance": "publication-public-accounts-1795971600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-public-accounts-1795886520000",
+          "receiptKey": "weekly/publication-public-accounts/runs/publication-public-accounts-1795886520000.json",
+          "status": "complete"
+        },
+        "priority": "P2",
+        "checkWorkflow": "cf workflows instances get publication-public-accounts-1795971600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Latest annual release, volumes, primary PDFs and supplementary indexes are archived. Add older editions and verifiable appropriation and spending links.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py public-accounts 1795971600000"
+      }
+    ],
+    "FIN-21": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "pbo-publications",
+        "expectedAtUtc": "2026-11-29T17:00:00Z",
+        "expectedInstance": "publication-pbo-publications-1795971600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-pbo-publications-1795886520000",
+          "receiptKey": "weekly/publication-pbo-publications/runs/publication-pbo-publications-1795886520000.json",
+          "status": "complete"
+        },
+        "priority": "P2",
+        "checkWorkflow": "cf workflows instances get publication-pbo-publications-1795971600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Current fiscal-year catalogue and bounded main PDFs are archived. Add past fiscal periods, related tables, published costing assumptions and explicit proposal links.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py pbo-publications 1795971600000"
+      }
+    ],
+    "GOV-16": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "oag-reports",
+        "expectedAtUtc": "2026-11-29T17:00:00Z",
+        "expectedInstance": "publication-oag-reports-1795971600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-oag-reports-1795886520000",
+          "receiptKey": "weekly/publication-oag-reports/runs/publication-oag-reports-1795886520000.json",
+          "status": "complete"
+        },
+        "priority": "P2",
+        "checkWorkflow": "cf workflows instances get publication-oag-reports-1795971600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Current report catalogue and bounded latest-year HTML have hosted archive evidence. Expand component PDFs, older reports, findings, recommendations and follow-up links.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py oag-reports 1795971600000"
+      }
+    ],
+    "LAW-02": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "justice-annual-statutes",
+        "expectedAtUtc": "2026-11-29T17:00:00Z",
+        "expectedInstance": "publication-justice-annual-statutes-1795971600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-justice-annual-statutes-1795886520000",
+          "receiptKey": "weekly/publication-justice-annual-statutes/runs/publication-justice-annual-statutes-1795886520000.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-justice-annual-statutes-1795971600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "The 2026 staging control verified 25 chapters per language. Combined local Justice and Gazette originals verify 862 distinct 1998–2025 Acts per language, with 68 additional chapters from Gazette.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py justice-annual-statutes 1795971600000",
+        "historicalScope": {
+          "verifiedJusticeIndexChaptersPerLanguage": 683,
+          "gazetteSupplementalChaptersPerLanguage": 68,
+          "parliamentSupplementalChaptersAlsoVerifiedByGazette": 4,
+          "verifiedPre2001ChaptersPerLanguage": 111,
+          "unresolvedUnlistedChapterNumbers": 0,
+          "receipt": "gazette-part-three-historical-replay.json"
+        }
+      }
+    ],
+    "LAW-04": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "justice-public-statutes-table",
+        "expectedAtUtc": "2026-11-29T17:00:00Z",
+        "expectedInstance": "publication-justice-public-statutes-table-1795971600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-justice-public-statutes-table-1795886931291",
+          "receiptKey": "weekly/publication-justice-public-statutes-table/runs/publication-justice-public-statutes-table-1795886931291.json",
+          "status": "complete"
+        },
+        "priority": "P2",
+        "checkWorkflow": "cf workflows instances get publication-justice-public-statutes-table-1795971600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Current full HTML and PDF editions replayed. Confirm standing receipt, later responsibility changes and citations to source dates.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py justice-public-statutes-table 1795971600000"
+      }
+    ],
+    "LAW-07": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "orders-in-council",
+        "expectedAtUtc": "2026-11-29T17:00:00Z",
+        "expectedInstance": "publication-orders-in-council-1795971600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-orders-in-council-1795886520000",
+          "receiptKey": "weekly/publication-orders-in-council/runs/publication-orders-in-council-1795886520000.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-orders-in-council-1795971600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Rolling official date-made register with bounded attachments. Add historical windows and explicit effective dates, then use supported order identifiers for appointment and instrument joins.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py orders-in-council 1795971600000"
+      }
+    ],
+    "PAR-15": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "charter-statements",
+        "expectedAtUtc": "2026-11-29T17:00:00Z",
+        "expectedInstance": "publication-charter-statements-1795971600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-charter-statements-1795886520000",
+          "receiptKey": "weekly/publication-charter-statements/runs/publication-charter-statements-1795886520000.json",
+          "status": "complete"
+        },
+        "priority": "P2",
+        "checkWorkflow": "cf workflows instances get publication-charter-statements-1795971600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Private verified bilingual 45-1 archive. Add older Parliaments, official tabling links and cited retrieval.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py charter-statements 1795971600000"
+      }
+    ],
+    "PAR-17": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "library-hillnotes",
+        "expectedAtUtc": "2026-11-29T17:00:00Z",
+        "expectedInstance": "publication-library-hillnotes-1795971600000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-library-hillnotes-1795886520000",
+          "receiptKey": "weekly/publication-library-hillnotes/runs/publication-library-hillnotes-1795886520000.json",
+          "status": "complete"
+        },
+        "priority": "P2",
+        "checkWorkflow": "cf workflows instances get publication-library-hillnotes-1795971600000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "HillNotes current originals and older metadata are archived. The broader Library catalogue returned 403 in preflight. Qualify HillStudies and profiles via the publisher's mixed publication feed and reconcile each type.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py library-hillnotes 1795971600000"
+      }
+    ],
+    "FIN-09": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "nserc-review-committees",
+        "expectedAtUtc": "2026-11-29T18:00:00Z",
+        "expectedInstance": "publication-nserc-review-committees-1795975200000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-nserc-review-committees-1795890094823",
+          "receiptKey": "weekly/publication-nserc-review-committees/runs/publication-nserc-review-committees-1795890094823.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-nserc-review-committees-1795975200000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Private hosted replay covered the 2024 ARTI roster, authority and reviewer overview from three publisher pages in each language. The Sunday 18:00 UTC trigger is enabled. Check its receipt, then inventory other years, competitions, authorities and published selection or appeals rules.",
+        "nextAction": "Verify the dated native occurrence in its deployed scope. Use the independently restored local archive for wider coverage and the recorded source gaps.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py nserc-review-committees 1795975200000",
+        "latestLocalCompetitionEvidence": "nserc-cci-competition-coverage-replay.json",
+        "openCollections": {
+          "FIN-09-NATIVE": {
+            "priority": "P1",
+            "class": "pending first standing receipt",
+            "condition": "The privately staged 2024 ARTI roster is scheduled for the first standing check.",
+            "latestReceipt": "nserc-cci-competition-coverage-replay.json",
+            "lastGoodPublication": {
+              "instanceId": "publication-nserc-review-committees-1795890094823",
+              "receiptKey": "weekly/publication-nserc-review-committees/runs/publication-nserc-review-committees-1795890094823.json",
+              "status": "complete"
+            },
+            "reproducibleCheck": "python3 -B scripts/verify-publication-occurrence.py nserc-review-committees 1795975200000",
+            "feedImpact": "The narrow staging head supplies three published originals per language. The six-roster expansion is verified locally.",
+            "nextAction": "Verify and independently restore the November 29 native receipt at 18:00 UTC."
+          },
+          "FIN-09-ROSTER-LIMITS": {
+            "priority": "P1",
+            "class": "publisher affiliation and historical coverage",
+            "condition": "Both editions omit one affiliation from the 2026 Social Innovation Fund roster. The main index links six current rosters. The English program guide links through a redirect to the current 2026 roster.",
+            "latestReceipt": "nserc-cci-competition-coverage-replay.json",
+            "lastGoodPublication": "data/corpus/nserc-competition-coverage/2026-11-29/cci-rosters/latest.json",
+            "reproducibleCheck": "python3 -B scripts/nserc-cci-review-rosters.py --verify-archive <restored-archive>/latest.json",
+            "feedImpact": "All 108 person-role records per language are verified. The blank affiliation remains unknown and historic rosters are outside this inventory.",
+            "nextAction": "Check previous rosters and date-specific decisions through official programme records. Preserve the two Technology Access Centres stages separately."
+          },
+          "FIN-09-REVIEW-RULES": {
+            "priority": "P1",
+            "class": "historical policy, other competitions and source-use approval",
+            "condition": "The three general policies and five program guide pairs are observed current editions.",
+            "latestReceipt": "nserc-cci-competition-coverage-replay.json",
+            "lastGoodPublication": "data/corpus/nserc-competition-coverage/2026-11-29/cci-rosters/latest.json",
+            "reproducibleCheck": "python3 -B scripts/nserc-cci-review-rosters.py --verify-archive <restored-archive>/latest.json",
+            "feedImpact": "Released membership, conflict and appeal sources can support current policy citations. Historical applicability and broader hosted roster serving remain unqualified.",
+            "nextAction": "Verify dated policy texts for older competitions and apply D-08 before qualifying authenticated roster retrieval and change serving."
+          }
+        }
+      }
+    ],
+    "GOV-27": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "first-ministers-publications",
+        "expectedAtUtc": "2026-11-29T18:00:00Z",
+        "expectedInstance": "publication-first-ministers-publications-1795975200000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-first-ministers-publications-1795904635504",
+          "receiptKey": "weekly/publication-first-ministers-publications/runs/publication-first-ministers-publications-1795904635504.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-first-ministers-publications-1795975200000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "The PMO bilingual window awaits its first Sunday receipt. Separate Secretariat acquisition and independent R2 restore verified 12 recent listings, six conference details and one linked original per language using the publisher newsrooms.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py first-ministers-publications 1795975200000",
+        "separateSecretariatScope": {
+          "latestReceipt": "weekly/publication-intergovernmental-conferences/runs/publication-intergovernmental-conferences-1795919480209.json",
+          "lastGood": {
+            "collection": "intergovernmental-conferences",
+            "scheduledTime": 1795919480209,
+            "instanceId": "publication-intergovernmental-conferences-1795919480209",
+            "receiptKey": "weekly/publication-intergovernmental-conferences/runs/publication-intergovernmental-conferences-1795919480209.json",
+            "status": "complete",
+            "state": {
+              "key": "weekly/publication-intergovernmental-conferences/manifests/a5b2798799b64c177f27246a489a86b6ac519aa9bc29ca3c74ee474c359658d7.json",
+              "sha256": "a5b2798799b64c177f27246a489a86b6ac519aa9bc29ca3c74ee474c359658d7",
+              "bytes": 373
+            }
+          },
+          "evidence": "intergovernmental-conferences-local-newsroom-replay.json",
+          "reproducibleNextCheck": "python3 -B scripts/verify-publication-occurrence.py intergovernmental-conferences 1795919480209 --trigger api",
+          "feedImpact": "Verified bounded private archive with six cross-language conference references and 16 source objects. Newest listed meeting November 27. Earlier and future coverage, scheduled evidence and authenticated serving remain open.",
+          "remaining": [
+            "Recurring cadence and first native receipt",
+            "Earlier periods and underlying decision packages",
+            "D-08 for serving and reuse"
+          ]
+        }
+      }
+    ],
+    "GOV-28": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "cra-tax-technical-publications",
+        "expectedAtUtc": "2026-11-29T18:00:00Z",
+        "expectedInstance": "publication-cra-tax-technical-publications-1795975200000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-cra-tax-technical-publications-1795902422623",
+          "receiptKey": "weekly/publication-cra-tax-technical-publications/runs/publication-cra-tax-technical-publications-1795902422623.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-cra-tax-technical-publications-1795975200000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. Both official indexes for income tax folios, GST/HST memoranda and technical information bulletins, with eight bilingual sampled originals. Rulings, historical revisions and remaining originals remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py cra-tax-technical-publications 1795975200000"
+      }
+    ],
+    "REG-03": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "gazette-consultation-comments",
+        "expectedAtUtc": "2026-11-29T18:00:00Z",
+        "expectedInstance": "publication-gazette-consultation-comments-1795975200000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-gazette-consultation-comments-1795893682532",
+          "receiptKey": "weekly/publication-gazette-consultation-comments/runs/publication-gazette-consultation-comments-1795893682532.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-gazette-consultation-comments-1795975200000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Bounded replay verified 435 distinct comments. Expand proposal coverage, attachment inventories, usable submission language evidence and links to final instruments.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py gazette-consultation-comments 1795975200000"
+      }
+    ],
+    "REG-04": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "consultation-submissions",
+        "expectedAtUtc": "2026-11-29T18:00:00Z",
+        "expectedInstance": "publication-consultation-submissions-1795975200000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-consultation-submissions-1795895937904",
+          "receiptKey": "weekly/publication-consultation-submissions/runs/publication-consultation-submissions-1795895937904.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-consultation-submissions-1795975200000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "One Treasury Board Open Government package and all 68 listed originals are verified. Enumerate issuer packages and independent release indexes. The published outcome counted 78 submissions in this case.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py consultation-submissions 1795975200000"
+      }
+    ],
+    "REG-07": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "finance-draft-legislation",
+        "expectedAtUtc": "2026-11-29T18:00:00Z",
+        "expectedInstance": "publication-finance-draft-legislation-1795975200000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-finance-draft-legislation-1795894066045",
+          "receiptKey": "weekly/publication-finance-draft-legislation/runs/publication-finance-draft-legislation-1795894066045.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-finance-draft-legislation-1795975200000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Cloudflare replay verified the bilingual catalogue and bounded originals. Capture proposed text, comment deadlines, explanatory docs and subsequent bill or regulation IDs.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py finance-draft-legislation 1795975200000"
+      }
+    ],
+    "REG-11": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "iaac-assessment-registry",
+        "expectedAtUtc": "2026-11-29T18:00:00Z",
+        "expectedInstance": "publication-iaac-assessment-registry-1795975200000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-iaac-assessment-registry-1795894488379",
+          "receiptKey": "weekly/publication-iaac-assessment-registry/runs/publication-iaac-assessment-registry-1795894488379.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-iaac-assessment-registry-1795975200000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "First 50 entries per language and eight paired project details verified. Extend to all active projects, cited decision originals, comments, funding windows, conditions and translation gaps.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py iaac-assessment-registry 1795975200000"
+      }
+    ],
+    "REG-12": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "cer-project-dockets",
+        "expectedAtUtc": "2026-11-29T18:00:00Z",
+        "expectedInstance": "publication-cer-project-dockets-1795975200000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-cer-project-dockets-1795902208364",
+          "receiptKey": "weekly/publication-cer-project-dockets/runs/publication-cer-project-dockets-1795902208364.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-cer-project-dockets-1795975200000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. Both public project and funding indexes, paired Trans Mountain hearing RH-002-2023 originals and the public REGDOCS recent-decisions index. Other docket detail and REGDOCS filing bodies remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py cer-project-dockets 1795975200000"
+      }
+    ],
+    "REG-13": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "cnsc-commission-proceedings",
+        "expectedAtUtc": "2026-11-29T18:00:00Z",
+        "expectedInstance": "publication-cnsc-commission-proceedings-1795975200000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-cnsc-commission-proceedings-1795902886639",
+          "receiptKey": "weekly/publication-cnsc-commission-proceedings/runs/publication-cnsc-commission-proceedings-1795902886639.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-cnsc-commission-proceedings-1795975200000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. Bilingual current Commission document windows and sampled participant funding notices and decisions. Broader filings, deadlines in PDFs and historical proceedings remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py cnsc-commission-proceedings 1795975200000"
+      }
+    ],
+    "REG-14": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "competition-bureau-proceedings",
+        "expectedAtUtc": "2026-11-29T18:00:00Z",
+        "expectedInstance": "publication-competition-bureau-proceedings-1795975200000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-competition-bureau-proceedings-1795903496023",
+          "receiptKey": "weekly/publication-competition-bureau-proceedings/runs/publication-competition-bureau-proceedings-1795903496023.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-competition-bureau-proceedings-1795975200000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. Bilingual closed consultation details and the weekly commenced and concluded merger tables. Linked drafts and outcomes, historical mergers, enforcement and tribunal links remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py competition-bureau-proceedings 1795975200000"
+      }
+    ],
+    "REG-15": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "transport-trade-proceedings",
+        "expectedAtUtc": "2026-11-29T18:00:00Z",
+        "expectedInstance": "publication-transport-trade-proceedings-1795975200000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-transport-trade-proceedings-1795903513946",
+          "receiptKey": "weekly/publication-transport-trade-proceedings/runs/publication-transport-trade-proceedings-1795903513946.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-transport-trade-proceedings-1795975200000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. Bilingual Canadian International Trade Tribunal active dumping and issued-decision records, plus the Canadian Transportation Agency current adjudication API when reachable. The general CTA decisions catalogue and broader CITT docket and attachment coverage remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py transport-trade-proceedings 1795975200000"
+      }
+    ],
+    "FIN-08": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "sshrc-funding-opportunities",
+        "expectedAtUtc": "2026-11-29T19:00:00Z",
+        "expectedInstance": "publication-sshrc-funding-opportunities-1795978800000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-sshrc-funding-opportunities-1795902402628",
+          "receiptKey": "weekly/publication-sshrc-funding-opportunities/runs/publication-sshrc-funding-opportunities-1795902402628.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-sshrc-funding-opportunities-1795978800000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. Initial issuer and program scope covers SSHRC Connection Grants. Archive the bilingual indexes, first-party competition data and matched publisher deadline pages. Other SSHRC programs and additional issuers remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py sshrc-funding-opportunities 1795978800000"
+      }
+    ],
+    "FIN-11": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "nserc-arti-award-trace",
+        "expectedAtUtc": "2026-11-29T19:00:00Z",
+        "expectedInstance": "publication-nserc-arti-award-trace-1795978800000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-nserc-arti-award-trace-1795890094823",
+          "receiptKey": "weekly/publication-nserc-arti-award-trace/runs/publication-nserc-arti-award-trace-1795890094823.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-nserc-arti-award-trace-1795978800000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "A 54-award NSERC ARTI trace is staged for its first Sunday occurrence. The local archive verifies 410 ARTI IDs, all CIHR current-format fiscal workbooks and both official regular SSHRC Connection Grants indexes.",
+        "nextAction": "Verify the dated native occurrence in its deployed scope. Use the independently restored local archive for wider coverage and the recorded source gaps.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py nserc-arti-award-trace 1795978800000",
+        "latestLocalCompetitionEvidence": "nserc-cci-competition-coverage-replay.json",
+        "openCollections": {
+          "FIN-11-NATIVE": {
+            "priority": "P1",
+            "class": "pending first standing receipt",
+            "condition": "The private staged Budget 2023 and ARTI award trace is awaiting its first standing occurrence.",
+            "latestReceipt": "nserc-cci-competition-coverage-replay.json",
+            "lastGoodPublication": {
+              "instanceId": "publication-nserc-arti-award-trace-1795890094823",
+              "receiptKey": "weekly/publication-nserc-arti-award-trace/runs/publication-nserc-arti-award-trace-1795890094823.json",
+              "status": "complete"
+            },
+            "reproducibleCheck": "python3 -B scripts/verify-publication-occurrence.py nserc-arti-award-trace 1795978800000",
+            "feedImpact": "The staged head verifies the 54 public 2023 awards. The larger fiscal inventory is verified locally.",
+            "nextAction": "Verify the exact November 29 native receipt at 19:00 UTC and independently replay its pinned originals."
+          },
+          "FIN-11-ARTI-YEAR-FILTER": {
+            "priority": "P1",
+            "class": "publisher search discrepancy and recent results",
+            "condition": "Both 2024 competition searches return 31 ARTI awards. Both detail pages place an additional published award, 821172, in the 2024 competition and 2025–26 fiscal year.",
+            "latestReceipt": "nserc-cci-competition-coverage-replay.json",
+            "lastGoodPublication": "data/corpus/nserc-competition-coverage/2026-11-29/arti-awards/latest.json",
+            "reproducibleCheck": "python3 -B scripts/nserc-arti-awards-inventory.py --verify-archive <restored-archive>/latest.json",
+            "feedImpact": "All 410 fiscal award IDs replay. The detail-verified 2024 cohort has 32 awards. The 2025 and 2026 competition searches reported no results at the cutoff.",
+            "nextAction": "Recheck the exact yearly searches and award detail. Keep competition year separate from fiscal year and check for newly published cohorts."
+          },
+          "FIN-11-OTHER-PROGRAMS": {
+            "priority": "P1",
+            "class": "scope and source-use approval",
+            "condition": "NSERC scopes beyond CARTI, SSHRC programs and supplements beyond the regular Connection Grants roster, and additional CIHR decision programs remain open.",
+            "latestReceipt": "agency-award-source-replay.json",
+            "lastGoodPublication": "data/corpus/nserc-competition-coverage/2026-11-29/arti-awards/latest.json",
+            "reproducibleCheck": "python3 -B scripts/nserc-arti-awards-inventory.py --verify-archive <restored-archive>/latest.json",
+            "feedImpact": "Coverage now includes the existing NSERC ARTI archive plus private CIHR fiscal investment and SSHRC regular Connection Grants archives.",
+            "nextAction": "Qualify remaining official agency programs by source-supported program identity and language. Apply D-08 before extending authenticated coverage."
+          },
+          "FIN-11-CIHR-FISCAL-SERVING": {
+            "priority": "P1",
+            "class": "source-use approval, serving and schedule",
+            "condition": "All 27 current-format workbooks verify locally. The 2026–27 Q2 workbook leaves all 7,136 fiscal-year payment cells blank. The fiscal archive has no approved authenticated or native standing serving.",
+            "latestReceipt": "agency-award-source-replay.json",
+            "lastGoodPublication": "data/corpus/cihr-investment-workbooks/20261129/latest.json",
+            "reproducibleCheck": "python3 -B scripts/cihr-investment-workbooks.py --verify-archive <restored-archive>/latest.json --funding-reference 203680_1",
+            "feedImpact": "88,716 distinct funding references and 231,816 investment rows with English and French program labels are available locally through September 30, 2026. Current fiscal-year payment coverage is unavailable in the Q2 workbook.",
+            "nextAction": "Check the next published edition for the blank payment field, then qualify D-08 scope, staging restore and authenticated ingestion and serving."
+          },
+          "FIN-11-CIHR-DECISIONS": {
+            "priority": "P1",
+            "class": "source coverage and recipient-level verification",
+            "condition": "Both Fall 2025 reports declare 421 approved core research grants and link competition 202509PJT. There are 421 fiscal funding references in 2026–27 Q2 under that code. Recipient-level adjudication matching, 83 priority-announcement grants and 13 supplemental prizes remain unqualified.",
+            "latestReceipt": "agency-award-source-replay.json",
+            "lastGoodPublication": "data/corpus/cihr-investment-workbooks/20261129/latest.json",
+            "reproducibleCheck": "Open the bilingual CIHR reports /e/54594.html and /f/54594.html. Compare their published 202509PJT links and recipient lists with distinct FundingReferenceNumber values in the cited Q2 workbook.",
+            "feedImpact": "The local investment archive supports published funding references and program codes. Funding decision dates and individual approvals do not have independent recipient-list coverage.",
+            "nextAction": "Acquire and verify the official decision records, priority-announcement recipient lists and award identifiers. Keep approval and fiscal reporting as separate events."
+          },
+          "FIN-11-SSHRC-BILINGUAL-RECONCILIATION": {
+            "priority": "P1",
+            "class": "publisher language and field discrepancies",
+            "condition": "November 2017 publishes 85 English and 84 French rows. November 2023 publishes 83 English and 84 French rows. The archive records one blank French title and four irregular funding strings with their exact source coordinates.",
+            "latestReceipt": "agency-award-source-replay.json",
+            "lastGoodPublication": "data/corpus/sshrc-connection-awards/20261129/latest.json",
+            "reproducibleCheck": "python3 -B scripts/sshrc-connection-awards.py --verify-archive <restored-archive>/latest.json then inspect unmatched edition rows and the source coordinates in the dated receipt.",
+            "feedImpact": "Both languages have 34 linked editions and 3,117 rows in aggregate. The equal totals conceal two edition-level differences.",
+            "nextAction": "Recheck issuer originals and public award data for the unmatched rows and field values. Check releases for the next competition and avoid treating unlisted issues as empty."
+          },
+          "FIN-11-SSHRC-SERVING": {
+            "priority": "P1",
+            "class": "source-use approval, recurring verification and serving",
+            "condition": "All regular Connection Grants index entries through August 2026 verify locally. The published rosters provide source coordinates and no separate award IDs. Native cadence and authenticated endpoints await qualification.",
+            "latestReceipt": "agency-award-source-replay.json",
+            "lastGoodPublication": "data/corpus/sshrc-connection-awards/20261129/latest.json",
+            "reproducibleCheck": "python3 -B scripts/sshrc-connection-awards.py --verify-archive <restored-archive>/latest.json",
+            "feedImpact": "The local archive can cite 3,117 rows per language. API coverage and correction tracking remain open.",
+            "nextAction": "Reconcile source-use and stable identity under D-08, then verify authenticated coverage, exact citation lookup, corrections and withdrawals and a native standing occurrence."
+          }
+        },
+        "latestLocalAgencyAwardEvidence": "agency-award-source-replay.json"
+      }
+    ],
+    "FIN-22": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "gc-infobase-spending",
+        "expectedAtUtc": "2026-11-29T19:00:00Z",
+        "expectedInstance": "publication-gc-infobase-spending-1795978800000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-gc-infobase-spending-1795901874065",
+          "receiptKey": "weekly/publication-gc-infobase-spending/runs/publication-gc-infobase-spending-1795901874065.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-gc-infobase-spending-1795978800000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. Seven pinned Treasury Board CSVs preserve published authorities, spending, forecasts, lapses and transfers. The archive retains every source row and a per-series year inventory. Citation serving and joins to estimates and Public Accounts remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py gc-infobase-spending 1795978800000"
+      }
+    ],
+    "GOV-04": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "federal-cabinet",
+        "expectedAtUtc": "2026-11-29T19:00:00Z",
+        "expectedInstance": "publication-federal-cabinet-1795978800000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-federal-cabinet-1795901874065",
+          "receiptKey": "weekly/publication-federal-cabinet/runs/publication-federal-cabinet-1795901874065.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-federal-cabinet-1795978800000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. Bilingual Cabinet officeholders and Cabinet committee mandates and membership. Mandate letters and historical reshuffles remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py federal-cabinet 1795978800000"
+      }
+    ],
+    "GOV-05": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "governor-in-council-appointments",
+        "expectedAtUtc": "2026-11-29T19:00:00Z",
+        "expectedInstance": "publication-governor-in-council-appointments-1795978800000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-governor-in-council-appointments-1795902933538",
+          "receiptKey": "weekly/publication-governor-in-council-appointments/runs/publication-governor-in-council-appointments-1795902933538.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-governor-in-council-appointments-1795978800000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. The bilingual organization index and both Canada Energy Regulator profiles retain responsible ministers, legal instruments, appointment terms and vacancy text. Other profiles and recruitment opportunities remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py governor-in-council-appointments 1795978800000"
+      }
+    ],
+    "GOV-06": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "parliamentarian-directories",
+        "expectedAtUtc": "2026-11-29T19:00:00Z",
+        "expectedInstance": "publication-parliamentarian-directories-1795978800000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-parliamentarian-directories-1795902402626",
+          "receiptKey": "weekly/publication-parliamentarian-directories/runs/publication-parliamentarian-directories-1795902402626.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-parliamentarian-directories-1795978800000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. Both current House and Senate roster editions. The House IDs agree. Six Senate slugs differ by language and remain separate. Committee and contact history remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py parliamentarian-directories 1795978800000"
+      }
+    ],
+    "GOV-26": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "public-ethics-declarations",
+        "expectedAtUtc": "2026-11-29T19:00:00Z",
+        "expectedInstance": "publication-public-ethics-declarations-1795978800000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-public-ethics-declarations-1795902402630",
+          "receiptKey": "weekly/publication-public-ethics-declarations/runs/publication-public-ethics-declarations-1795902402630.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-public-ethics-declarations-1795978800000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. Bilingual public registry first-page metadata and the first English investigation report page. Individual declaration pages and remaining pages are outside the pilot.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py public-ethics-declarations 1795978800000"
+      }
+    ],
+    "LAW-03": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "justice-point-in-time",
+        "expectedAtUtc": "2026-11-29T19:00:00Z",
+        "expectedInstance": "publication-justice-point-in-time-1795978800000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-justice-point-in-time-1795902422623",
+          "receiptKey": "weekly/publication-justice-point-in-time/runs/publication-justice-point-in-time-1795902422623.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-justice-point-in-time-1795978800000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. Full bilingual version indexes for the Canadian Environmental Protection Act, 1999 and its designated enforcement regulation, plus the two latest dated originals for each instrument. Other instruments and section-level history remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py justice-point-in-time 1795978800000"
+      }
+    ],
+    "LAW-09": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "federal-court-judgments",
+        "expectedAtUtc": "2026-11-29T19:00:00Z",
+        "expectedInstance": "publication-federal-court-judgments-1795978800000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-federal-court-judgments-1795903513946",
+          "receiptKey": "weekly/publication-federal-court-judgments/runs/publication-federal-court-judgments-1795903513946.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-federal-court-judgments-1795978800000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. Bilingual Supreme Court and Federal Court of Appeal summary indexes and Federal Court bulletins, with one directly linked bilingual Federal Court decision. Full reasons inventories, Tax Court and appeal links remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py federal-court-judgments 1795978800000"
+      }
+    ],
+    "REG-25": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "accessibility-standards-reviews",
+        "expectedAtUtc": "2026-11-29T19:00:00Z",
+        "expectedInstance": "publication-accessibility-standards-reviews-1795978800000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-accessibility-standards-reviews-1795901875451",
+          "receiptKey": "weekly/publication-accessibility-standards-reviews/runs/publication-accessibility-standards-reviews-1795901875451.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-accessibility-standards-reviews-1795978800000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. Accessibility Standards Canada work program and bilingual review indexes. An explicitly empty review window is valid. Standard originals and adoption links remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py accessibility-standards-reviews 1795978800000"
+      }
+    ],
+    "REG-26": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "copyright-board-cases",
+        "expectedAtUtc": "2026-11-29T19:00:00Z",
+        "expectedInstance": "publication-copyright-board-cases-1795978800000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-copyright-board-cases-1795901819035",
+          "receiptKey": "weekly/publication-copyright-board-cases/runs/publication-copyright-board-cases-1795901819035.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get publication-copyright-board-cases-1795978800000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "Manually verified in Cloudflare with independent R2 restore. The standing receipt is pending. Bilingual active proceedings pair by official case ID and archive linked detail pages. Historical decisions and separate participation and reasons originals remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py copyright-board-cases 1795978800000"
+      }
+    ],
+    "FIN-17": [
+      {
+        "workflow": "civicsignal-stage-publications",
+        "collection": "federal-tax-expenditures",
+        "expectedAtUtc": "2026-11-29T20:00:00Z",
+        "expectedInstance": "publication-federal-tax-expenditures-1795982400000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "publication-federal-tax-expenditures-1795912550138",
+          "receiptKey": "weekly/publication-federal-tax-expenditures/runs/publication-federal-tax-expenditures-1795912550138.json",
+          "status": "complete"
+        },
+        "priority": "P2",
+        "checkWorkflow": "cf workflows instances get publication-federal-tax-expenditures-1795982400000 --workflow-name civicsignal-stage-publications",
+        "currentScope": "The 2026 private Cloudflare archive and independent restore verified 373 English rows and 367 French rows for 2020–2027, including published amounts, symbols and worksheet locations. Confirm the Sunday 20:00 UTC occurrence. Historical reports, source-supported language matches, legal links and citation serving remain open.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2.",
+        "checkIndependentRestore": "python3 -B scripts/verify-publication-occurrence.py federal-tax-expenditures 1795982400000"
+      }
+    ],
+    "PAR-07": [
+      {
+        "workflow": "civicsignal-stage-chamber-agenda",
+        "collection": "house",
+        "expectedAtUtc": "2026-11-30T01:00:00Z",
+        "expectedInstance": "chamber-agenda-house-1796000400000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "chamber-agenda-house-1795881060000",
+          "receiptKey": "weekly/chamber-agenda-house/runs/chamber-agenda-house-1795881060000.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get chamber-agenda-house-1796000400000 --workflow-name civicsignal-stage-chamber-agenda",
+        "currentScope": "Both chamber archives passed native qualification and independent restore. Check standing occurrences, historical sitting coverage and authenticated citations.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2."
+      },
+      {
+        "workflow": "civicsignal-stage-chamber-agenda",
+        "collection": "senate",
+        "expectedAtUtc": "2026-11-30T01:00:00Z",
+        "expectedInstance": "chamber-agenda-senate-1796000400000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "chamber-agenda-senate-1795881060000",
+          "receiptKey": "weekly/chamber-agenda-senate/runs/chamber-agenda-senate-1795881060000.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get chamber-agenda-senate-1796000400000 --workflow-name civicsignal-stage-chamber-agenda",
+        "currentScope": "Both chamber archives passed native qualification and independent restore. Check standing occurrences, historical sitting coverage and authenticated citations.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2."
+      }
+    ],
+    "PAR-01": [
+      {
+        "workflow": "civicsignal-stage-hansard",
+        "collection": "house",
+        "expectedAtUtc": "2026-11-30T14:00:00Z",
+        "expectedInstance": "hansard-house-1796047200000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "hansard-house-1795737840000",
+          "receiptKey": "weekly/hansard/house/runs/hansard-house-1795737840000.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get hansard-house-1796047200000 --workflow-name civicsignal-stage-hansard",
+        "currentScope": "Monday Cloudflare refresh was qualified with a native test and independent restore through November 22. Check first standing receipt, then older sessions and missing publisher editions.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2."
+      },
+      {
+        "workflow": "civicsignal-stage-hansard",
+        "collection": "senate",
+        "expectedAtUtc": "2026-11-30T14:00:00Z",
+        "expectedInstance": "hansard-senate-1796047200000",
+        "firstStandingReceipt": "expected after observation cutoff",
+        "lastGood": {
+          "instanceId": "hansard-senate-1795737840000",
+          "receiptKey": "weekly/hansard/senate/runs/hansard-senate-1795737840000.json",
+          "status": "complete"
+        },
+        "priority": "P1",
+        "checkWorkflow": "cf workflows instances get hansard-senate-1796047200000 --workflow-name civicsignal-stage-hansard",
+        "currentScope": "Monday Cloudflare refresh was qualified with a native test and independent restore through November 22. Check first standing receipt, then older sessions and missing publisher editions.",
+        "nextAction": "Verify the dated binding-triggered occurrence after its UTC time. Read the immutable receipt and compare its archive and serving status with the last good scope. Restore and replay any verified candidate from private R2."
+      }
+    ]
+  },
+  "uniqueWorkflowInstances": 44,
+  "currentScheduleDeployment": {
+    "id": "f490792b-deac-4f6c-b71a-be146425a08b",
+    "created_on": "2026-11-29T00:38:45.889728Z",
+    "versions": [
+      {
+        "version_id": "d2e50e98-bd27-40f7-aef5-fd6e91585866",
+        "percentage": 100
+      }
+    ]
+  },
+  "updatedAt": "2026-11-29T14:09:12.819616+00:00"
+}

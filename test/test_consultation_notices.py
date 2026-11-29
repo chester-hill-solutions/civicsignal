@@ -1,11 +1,12 @@
 import importlib.util
 import hashlib
+from email.message import Message
 import json
 from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +16,22 @@ SPEC.loader.exec_module(notices)
 
 
 class NoticeParserTests(unittest.TestCase):
+    def test_fetch_retries_a_connection_reset_with_the_same_publisher_request(self):
+        url = "https://www.canada.ca/en/consultation.html"
+        response = MagicMock(status=200)
+        response.geturl.return_value = url
+        response.headers = Message()
+        response.headers["Content-Type"] = "text/html"
+        response.read.return_value = b"<html>Notice</html>"
+        opener = MagicMock()
+        opener.open.return_value.__enter__.return_value = response
+        opener.open.side_effect = [notices.URLError(ConnectionResetError()), opener.open.return_value]
+        with patch.object(notices, "build_opener", return_value=opener):
+            self.assertEqual(notices.fetch(url), (b"<html>Notice</html>", "text/html", url))
+        first, request = [call.args[0] for call in opener.open.call_args_list]
+        self.assertIs(first, request)
+        self.assertEqual(request.get_header("User-agent"), "civicsignal.ca research crawler (info@civicsignal.ca)")
+
     def test_extracts_only_exact_labeled_english_and_french_sections(self):
         html = b"""<h2 id='eligible'>Who can participate?</h2><p>Canadian residents may respond.</p>
         <h2 id='other'>Background</h2><p>This must not be extracted.</p>
@@ -60,6 +77,23 @@ class NoticeParserTests(unittest.TestCase):
         self.assertIn("official-host", detail)
         self.assertEqual(notices.local_link({"kind": "official", "published": "S/O", "url": "S/O"})[0], "unrecognized-url")
         self.assertEqual(notices.local_link({"kind": "official", "published": "S/O", "url": "https://S/O"})[0], "unrecognized-url")
+
+    def test_profile_repair_requires_exact_id_catalogue_window_and_issuer_edition(self):
+        cid = "cfia-acia_C-000249"
+        repair = notices.PROFILE_REPAIRS[cid]
+        edition = repair["en"]
+        facts = {"dates": {"start": repair["start"], "end": repair["end"]}}
+        profile = {"kind": "unparsable", "published": edition["published"], "url": None, "unwrapped": None}
+        self.assertEqual(notices.matching_profile_repair(cid, facts, "en", profile), repair)
+        self.assertIsNone(notices.matching_profile_repair("other_C-000249", facts, "en", profile))
+        self.assertIsNone(notices.matching_profile_repair(cid, {"dates": {**facts["dates"], "end": "2026-12-20"}}, "en", profile))
+        self.assertIsNone(notices.matching_profile_repair(cid, facts, "en", {**profile, "url": edition["url"]}))
+        title = edition["published"].removesuffix(" - inspection.canada.ca")
+        html = (f'<html lang="en"><link rel="alternate" hreflang="fr" href="{repair["fr"]["url"]}">'
+                f'<h1 id="wb-cont">{title}</h1><p>{edition["window"]}</p></html>')
+        notices.validate_profile_repair(html.encode(), edition["url"], repair, "en")
+        with self.assertRaisesRegex(ValueError, "does not confirm"):
+            notices.validate_profile_repair(html.replace(edition["window"], "Now closed").encode(), edition["url"], repair, "en")
 
     def test_accepts_only_the_exact_agency_linked_engagement_hosts(self):
         for host in ("www.cerdialogue.ca", "dialogueregie.ca", "www.letstalktransportation.ca", "parlonstransport.ca"):

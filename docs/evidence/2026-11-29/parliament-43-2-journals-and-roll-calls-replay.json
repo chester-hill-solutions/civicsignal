@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "pipelineIds": [
+    "PAR-02",
+    "PAR-03"
+  ],
+  "recordedAt": "2026-11-29T11:52:44.251936+00:00",
+  "session": "43-2",
+  "collections": {
+    "house-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-43-2/house-votes/latest.json",
+      "replay": {
+        "collection": "house-votes",
+        "manifestSha256": "9a6d2c55d4dd837b1ac5d296d3eb481feb1fa0f7cd0e1dd2aea4c6bb41f01ce8",
+        "coverage": {
+          "divisionsByLanguage": {
+            "en": 185,
+            "fr": 185
+          }
+        },
+        "sourcesVerified": 4
+      }
+    },
+    "house-journals": {
+      "archive": "data/corpus/parliament-intake/20261129-43-2/house-journals/latest.json",
+      "replay": {
+        "collection": "house-journals",
+        "manifestSha256": "6b103f3fdeaad606102e2059e503a594532733eabc6c1f826958c1bbf2e42ee7",
+        "coverage": {
+          "through": "2026-11-29",
+          "editionsByLanguage": {
+            "en": 131,
+            "fr": 131
+          }
+        },
+        "sourcesVerified": 263
+      }
+    },
+    "house-roll-calls": {
+      "archive": "data/corpus/parliament-intake/20261129-43-2/house-roll-calls/latest.json",
+      "replay": {
+        "collection": "house-roll-calls",
+        "manifestSha256": "9ae8dc9feca4c366376bb79a7f52387adc8d04a90d3b523c52de0233a4adaad8",
+        "coverage": {
+          "complete": true,
+          "divisionsByLanguage": {
+            "en": 185,
+            "fr": 185
+          },
+          "positionRowsByLanguage": {
+            "en": 59813,
+            "fr": 59813
+          }
+        },
+        "sourcesVerified": 370
+      }
+    },
+    "senate-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-43-2/senate-votes/latest.json",
+      "replay": {
+        "collection": "senate-votes",
+        "manifestSha256": "073d33e6a17db6e718233d4c3fdd4acaf3ab3e194b0d071ff39b8b345be2d964",
+        "sourcesVerified": 2
+      }
+    },
+    "senate-journals": {
+      "archive": "data/corpus/parliament-intake/20261129-43-2/senate-journals/latest.json",
+      "replay": {
+        "collection": "senate-journals",
+        "manifestSha256": "4ef88c5ca722828262b2c288ac0869fd6460d20b72c3fff24baf65bdbd2ec043",
+        "coverage": {
+          "issuesByLanguage": {
+            "en": 56,
+            "fr": 56
+          }
+        },
+        "sourcesVerified": 114
+      }
+    },
+    "senate-roll-calls": {
+      "archive": "data/corpus/parliament-intake/20261129-43-2/senate-roll-calls/latest.json",
+      "replay": {
+        "collection": "senate-roll-calls",
+        "manifestSha256": "77542d500ec78ab9dbba332c5f9772a5128282ba4608bb2bdc0823d19a11ce9b",
+        "coverage": {
+          "complete": true,
+          "divisionsByLanguage": {
+            "en": 36,
+            "fr": 36
+          },
+          "positionRowsByLanguage": {
+            "en": 2680,
+            "fr": 2680
+          }
+        },
+        "sourcesVerified": 72
+      }
+    }
+  },
+  "totalChamberSources": 825,
+  "acquisitionReport": {
+    "path": "data/corpus/parliament-intake/20261129-43-2/roll-call-acquisition.json",
+    "sha256": "dc4be33faf09e46296fbb70adfe9f16c576d41f3ba1d47664d28a3d4c78ddb2e"
+  },
+  "houseTallyReconciliation": {
+    "byLanguage": {
+      "en": 185,
+      "fr": 185
+    },
+    "afterMidnightCatalogueTimestamp": "2021-04-29T01:52:00",
+    "sittingDateDifferences": [
+      {
+        "language": "en",
+        "vote": "102",
+        "sitting": "90",
+        "sittingDate": "2021-04-28",
+        "decisionDate": "2021-04-29",
+        "journalUrl": "https://www.ourcommons.ca/DocumentViewer/en/43-2/house/sitting-90/journals#DOC--11285760",
+        "voteUrl": "https://www.ourcommons.ca/Members/en/votes/43/2/102",
+        "yeas": 255,
+        "nays": 61
+      },
+      {
+        "language": "fr",
+        "vote": "102",
+        "sitting": "90",
+        "sittingDate": "2021-04-28",
+        "decisionDate": "2021-04-29",
+        "journalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/43-2/chambre/seance-90/journaux#DOC--11285760",
+        "voteUrl": "https://www.ourcommons.ca/deputes/fr/votes/43/2/102",
+        "yeas": 255,
+        "nays": 61
+      }
+    ]
+  },
+  "senateTallyReconciliation": {
+    "byLanguage": {
+      "en": 36,
+      "fr": 36
+    },
+    "completeBilingualCitations": "data/corpus/parliament-intake/20261129-43-2/senate-journal-citations.json",
+    "unmatchedBlocks": 0
+  },
+  "billDecisionLinks": {
+    "path": "data/corpus/parliament-intake/20261129-43-2/bill-decision-links.json",
+    "sha256": "e456c695a6dcbdd057f4377830084e062aed8601b11e7ba2eff721d09a15bb7c",
+    "replayedIdentically": true,
+    "coverage": {
+      "house": {
+        "divisionsByLanguage": {
+          "en": 108,
+          "fr": 108
+        },
+        "inventoryByLanguage": {
+          "en": 185,
+          "fr": 185
+        },
+        "distinctBills": 53
+      },
+      "senate": {
+        "divisionsByLanguage": {
+          "en": 24,
+          "fr": 24
+        },
+        "inventoryByLanguage": {
+          "en": 36,
+          "fr": 36
+        },
+        "distinctBills": 9
+      }
+    },
+    "crossChamberBills": [
+      "c-12",
+      "c-15",
+      "c-17",
+      "c-208",
+      "c-218",
+      "c-3",
+      "c-30",
+      "c-7"
+    ],
+    "proceduralLinks": [
+      {
+        "division": "177",
+        "language": "en",
+        "bill": "C-12",
+        "legisInfoId": 10959361,
+        "billUrl": "https://www.parl.ca/legisinfo/en/bill/43-2/c-12",
+        "kind": "government-business-order",
+        "governmentOrderNumber": "9",
+        "date": "2021-06-22",
+        "voteUrl": "https://www.ourcommons.ca/Members/en/votes/43/2/177",
+        "journalUrl": "https://www.ourcommons.ca/DocumentViewer/en/43-2/house/sitting-123/journals#DOC--11458144",
+        "sourceDetailSha256": "060a27303bbcf4e00b7bc5c96142537ed076a8df8fb948e02d2c7f9be90e26b6",
+        "publishedJournalUrl": "https://www.ourcommons.ca/DocumentViewer/en/11454472#DOC--11458144",
+        "normalizedMotionTextSha256": "e5486a35defa7dcdafe7fce48a04f901652c6f5cede241df96b5325ff9c1ecbc"
+      },
+      {
+        "division": "177",
+        "language": "fr",
+        "bill": "C-12",
+        "legisInfoId": 10959361,
+        "billUrl": "https://www.parl.ca/legisinfo/fr/projet-de-loi/43-2/c-12",
+        "kind": "government-business-order",
+        "governmentOrderNumber": "9",
+        "date": "2021-06-22",
+        "voteUrl": "https://www.ourcommons.ca/deputes/fr/votes/43/2/177",
+        "journalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/43-2/chambre/seance-123/journaux#DOC--11458144",
+        "sourceDetailSha256": "393a6eaeeabce5947903af1c9673241deae479f35cad84977c29de71a609ce4f",
+        "publishedJournalUrl": "https://www.ourcommons.ca/DocumentViewer/fr/11454472#DOC--11458144",
+        "normalizedMotionTextSha256": "d11349ca881279c11be9dabdb961c3b9640dd1019310c59ea1e62a36708fbf03"
+      }
+    ]
+  },
+  "selectedBillDetails": {
+    "count": 8,
+    "sources": 90,
+    "versionsPerLanguage": 29,
+    "stageEvents": 89,
+    "records": [
+      {
+        "bill": "C-12",
+        "path": "data/corpus/parliament-intake/20261129-43-2/bill-details/c-12/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "8636a5de0ab13fca0ab0f2b0c6f184a63d3275c19062aa8ac857f5429cf967d0",
+          "sourcesVerified": 12
+        },
+        "versions": 4,
+        "stageEvents": 11,
+        "interChamberActivity": 0
+      },
+      {
+        "bill": "C-15",
+        "path": "data/corpus/parliament-intake/20261129-43-2/bill-details/c-15/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "8bfe0aa087fd356a43e4e36a1b314daf6876b064b676cb1c882ee4edfa4a38e9",
+          "sourcesVerified": 12
+        },
+        "versions": 4,
+        "stageEvents": 12,
+        "interChamberActivity": 0
+      },
+      {
+        "bill": "C-17",
+        "path": "data/corpus/parliament-intake/20261129-43-2/bill-details/c-17/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "bd6844ed99b84be88cea20a95f05e20a4c55cf1afce2918f8bc4ba6ff0144ef1",
+          "sourcesVerified": 8
+        },
+        "versions": 2,
+        "stageEvents": 9,
+        "interChamberActivity": 0
+      },
+      {
+        "bill": "C-208",
+        "path": "data/corpus/parliament-intake/20261129-43-2/bill-details/c-208/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "9002ad6d46cb3625cea7ea7787a12fdc5d359c6e535144907b319502fff4628c",
+          "sourcesVerified": 10
+        },
+        "versions": 3,
+        "stageEvents": 11,
+        "interChamberActivity": 0
+      },
+      {
+        "bill": "C-218",
+        "path": "data/corpus/parliament-intake/20261129-43-2/bill-details/c-218/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "115fa0b0b9d2d7323e23821231e878de777240b1a5c42e6512dd77701fe08a3e",
+          "sourcesVerified": 12
+        },
+        "versions": 4,
+        "stageEvents": 11,
+        "interChamberActivity": 0
+      },
+      {
+        "bill": "C-3",
+        "path": "data/corpus/parliament-intake/20261129-43-2/bill-details/c-3/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "97db772d40d6bb2d230578513b18d0691a45b1f591fb3c5417116862d9eef1c9",
+          "sourcesVerified": 12
+        },
+        "versions": 4,
+        "stageEvents": 11,
+        "interChamberActivity": 0
+      },
+      {
+        "bill": "C-30",
+        "path": "data/corpus/parliament-intake/20261129-43-2/bill-details/c-30/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "4ebf2579a2bf3403941cebe1cf1f5dc40e9f38fcb3915026b2b1cb91daffb62e",
+          "sourcesVerified": 12
+        },
+        "versions": 4,
+        "stageEvents": 10,
+        "interChamberActivity": 0
+      },
+      {
+        "bill": "C-7",
+        "path": "data/corpus/parliament-intake/20261129-43-2/bill-details/c-7/latest.json",
+        "replay": {
+          "collection": "bill-details",
+          "manifestSha256": "119915532d68c813ffb39330081c55376441610443a2a63cf80c9b607920218b",
+          "sourcesVerified": 12
+        },
+        "versions": 4,
+        "stageEvents": 14,
+        "interChamberActivity": 10
+      }
+    ],
+    "journalBackedMessageTransmissions": [
+      {
+        "bill": "C-7",
+        "direction": "senate-to-house",
+        "publisherTimestamp": "2021-02-17T15:05:00",
+        "journals": {
+          "en": {
+            "journalIssue": "29",
+            "date": "2021-02-17",
+            "url": "https://sencanada.ca/en/content/sen/chamber/432/journals/029jr_2021-02-17-e",
+            "messagePassage": 84,
+            "billPassage": 83
+          },
+          "fr": {
+            "journalIssue": "29",
+            "date": "2021-02-17",
+            "url": "https://sencanada.ca/fr/content/sen/chamber/432/journals/029jr_2021-02-17-f",
+            "messagePassage": 87,
+            "billPassage": 86
+          }
+        }
+      },
+      {
+        "bill": "C-7",
+        "direction": "house-to-senate",
+        "publisherTimestamp": "2021-03-11T21:14:00",
+        "journals": {
+          "en": {
+            "journalIssue": "30",
+            "date": "2021-03-15",
+            "url": "https://sencanada.ca/en/content/sen/chamber/432/journals/030jr_2021-03-15-e",
+            "messagePassage": 95,
+            "billPassage": 97
+          },
+          "fr": {
+            "journalIssue": "30",
+            "date": "2021-03-15",
+            "url": "https://sencanada.ca/fr/content/sen/chamber/432/journals/030jr_2021-03-15-f",
+            "messagePassage": 98,
+            "billPassage": 100
+          }
+        }
+      },
+      {
+        "bill": "C-7",
+        "direction": "senate-to-house",
+        "publisherTimestamp": "2021-03-17T17:40:00",
+        "journals": {
+          "en": {
+            "journalIssue": "32",
+            "date": "2021-03-17",
+            "url": "https://sencanada.ca/en/content/sen/chamber/432/journals/032jr_2021-03-17-e",
+            "messagePassage": 23,
+            "billPassage": 18,
+            "adoptionPassage": 25
+          },
+          "fr": {
+            "journalIssue": "32",
+            "date": "2021-03-17",
+            "url": "https://sencanada.ca/fr/content/sen/chamber/432/journals/032jr_2021-03-17-f",
+            "messagePassage": 26,
+            "billPassage": 21,
+            "adoptionPassage": 28
+          }
+        },
+        "senateVoteId": "555864"
+      }
+    ]
+  },
+  "localServing": {
+    "path": "data/corpus/parliament-intake/20261129-43-2/catalogues.sqlite",
+    "sha256": "036aecaf2f5336fc62780a92a05f4adb32f9c0bc3743e1e2c30d410ed6466364",
+    "collections": {
+      "bills": {
+        "revision": "d5aa8d428498040a81c3ae30e87fb1ff963c10ad60dca155ca2f2ad24393df39",
+        "recordsPerLanguage": 201
+      },
+      "house-journals": {
+        "revision": "a8288a3509a8793078a6838030e2647f945bfea7458782af9d81da2e63c9a133",
+        "recordsPerLanguage": 131
+      },
+      "house-roll-calls": {
+        "revision": "fe33b868fb0bb58eb4bffee7e0ae49d4aeb50cabc4f4ec14595cb93ac2167bc2",
+        "recordsPerLanguage": 185
+      },
+      "house-votes": {
+        "revision": "fb4944dbe5a76358fe1bc3283d34b971bd5a34b3ed247fa0857745ad140dc3d0",
+        "recordsPerLanguage": 185
+      },
+      "senate-journals": {
+        "revision": "4ffcd1651603312d26dbffbecd20a03ddb862f8ef2c606dbf41eb7bccfb92086",
+        "recordsPerLanguage": 56
+      },
+      "senate-roll-calls": {
+        "revision": "556f8a99e76f2d284f366c85478869458a9d578103085dbddbcd76c700037f07",
+        "recordsPerLanguage": 36
+      },
+      "senate-votes": {
+        "revision": "964cd00df5476111b5860bf74430943469f2c03b7b43a3d048040dcae4b26796",
+        "recordsPerLanguage": 36
+      }
+    },
+    "unchangedBuild": true,
+    "bilingualAuthenticatedWorkerChecksPassed": true,
+    "sqliteQuickCheck": "ok"
+  },
+  "failedRefresh": {
+    "triedWrongLanguageAt": "https://sencanada.ca/fr/dans-la-chambre/votes/details/547311/43-2",
+    "error": "official page language is 'en', expected fr",
+    "manifestSha256": "77542d500ec78ab9dbba332c5f9772a5128282ba4608bb2bdc0823d19a11ce9b",
+    "lastGoodPreserved": true
+  },
+  "lastVerifiedHostedReceipt": "weekly/parliament/runs/parliament-1795881020966.json",
+  "remainingScope": [
+    "earlier House and Senate sessions",
+    "193 other bill details in 43-2",
+    "reviewed historical native operation and hosting"
+  ]
+}

@@ -1,0 +1,866 @@
+{
+  "collection": "canada-treaty-register",
+  "manifestSha256": "18c3ce0c2563b8dfe78f891f1bfc093889a8aff5b227f5bc821ad4ee07772f44",
+  "coverage": {
+    "complete": true,
+    "scope": "Bilingual treaty-register first-page details and two historical index catalogue packages",
+    "registerReportedTreaties": 4438,
+    "registerDetailRecordsPerLanguage": 50,
+    "fullRegisterVerified": false,
+    "historicalIndexYearsListed": 20,
+    "historicalIndexPdfsVerified": 20
+  },
+  "sourcesVerified": 125,
+  "pipelineId": "LAW-08",
+  "observedAt": "2026-11-29T04:14:01.220845+00:00",
+  "verifiedAt": "2026-11-29T04:14:30.385563+00:00",
+  "environment": "official local acquisition and independent archive restore",
+  "archive": "data/corpus/canada-treaty-register/2026-11-29/latest.json",
+  "repeatReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "lastGoodControl": "Removing a treaty from the French first page caused an incomplete-list failure. Replacing the verified 1991 PDF with the observed archive notice also failed refresh. Both controls preserved the last good manifest.",
+  "lastVerifiedHostedPublication": null,
+  "originals": [
+    {
+      "url": "https://www.treaty-accord.gc.ca/result-resultat.aspx?lang=eng",
+      "sha256": "bb814734ea0477a492f318a6feb8013c9ee2d0cb0f60daa6d0dedb2f8e6a8f4b",
+      "bytes": 169373
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/result-resultat.aspx?lang=fra",
+      "sha256": "905bfd1aca62e2f55c364703052d029095cc1af91db677d6489a35e41556e194",
+      "bytes": 173784
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105865",
+      "sha256": "4c97423ca718c605e5739c3e095507dd569a2ed97454095ff26aae2ae533f65a",
+      "bytes": 11101
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105865",
+      "sha256": "4f43682d4de3cff0a561400c40be80697532f45c614b10894f9eaa85598ce38c",
+      "bytes": 11386
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105613",
+      "sha256": "651fb4b088f7cbce5af3bbfeb1ae1ec0279c7f5f26f4a876cac50e2390e13f15",
+      "bytes": 11084
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105613",
+      "sha256": "5b30b7eddb607cefed0c0db2298107e19c5ed9618d5add3471bd0e2f7f97ee34",
+      "bytes": 11340
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105860",
+      "sha256": "07f1dc464b004cf02ba6e1a215cd97b6e2ca1630f76a6d7c35d91952ca1e3872",
+      "bytes": 11061
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105860",
+      "sha256": "6c1a12f407ceff25b883ccb4df1a66264927f0c759e0a3b24eb66813e2eadbc1",
+      "bytes": 11310
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105864",
+      "sha256": "9cceea4d4531ce45bcbec4f625d2025645993314aab32e0f60b906c4f83abc3e",
+      "bytes": 11100
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105864",
+      "sha256": "a413249faa2bb72c3b3fa2ef8634928f8e390bb8fbde36f8531b585e481c6987",
+      "bytes": 11392
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105863",
+      "sha256": "4af5c9802585c224f07331d89bad85d73f0d74dc11b1b68edb597b1c9ce8771e",
+      "bytes": 11250
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105863",
+      "sha256": "07b744ee6f8603888a9869d7eb45f1f29490d4232dec234c1f5bd64a8776c265",
+      "bytes": 11523
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105847",
+      "sha256": "9553f58b71c84407cbde7fcaeec526aee5525a891ccfbe2a17b5ce37a0e2d897",
+      "bytes": 10999
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105847",
+      "sha256": "35bb9be1d1f99b3bcadba431d41f1db3b02c62a2d29b4170d50393d07316889e",
+      "bytes": 11281
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105858",
+      "sha256": "3aefdbb789b47b6ed11b865186c1df074435e142531ab57b3a8622fef0708240",
+      "bytes": 11059
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105858",
+      "sha256": "1863bff462b3991964c83603f51d386d1a8cc3a52a5aa7bed7ec8d35b99cfc48",
+      "bytes": 11322
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105828",
+      "sha256": "5f66929b2f7c55c8661700b29e03b61a0e727bd864d5e229b8e785d0f34790ea",
+      "bytes": 11139
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105828",
+      "sha256": "ea9f7235988bacf7043d6e32b1c919783caab2406db547d14ff4e988a4b3b4eb",
+      "bytes": 11441
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105854",
+      "sha256": "cc91a2e5e51f844daa541d7eeee9faebdc67e3a799048148cefe0c38e2bba72e",
+      "bytes": 11107
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105854",
+      "sha256": "f8cc6fd9d1af447880f1633c59069587ca1a5a04aaba8bef75670e76907fa44f",
+      "bytes": 11389
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105808",
+      "sha256": "c621948e8bd8af161b1b13db0d5dd8985cba9a5be008e65d23f23e0f33905eb2",
+      "bytes": 11182
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105808",
+      "sha256": "f673d5fd2618a3d615126fe2e7c5acfc7b45605f9243dfa7a838ae82955515c3",
+      "bytes": 11455
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105846",
+      "sha256": "7e7034b76c2a3965550312256ddeafe20e0e810a0db9bbc39e27077bade66559",
+      "bytes": 11070
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105846",
+      "sha256": "5be4995e6b03fd2411851c79ed0e81e07e6845dbbc58d66e8e70cefd000cc63b",
+      "bytes": 11343
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105766",
+      "sha256": "731a8ba3b2a3580eda421a436170bdf4baba77417c6920ea35d0216836dca099",
+      "bytes": 11001
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105766",
+      "sha256": "90f22689f7357d7455708fa71ec5d067f05eb31ae1f3fa7a952fea8678824937",
+      "bytes": 11305
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105166",
+      "sha256": "214e40bbc8b37217af6e015152513fffd6004522b221943672d129dbd19bba59",
+      "bytes": 11060
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105166",
+      "sha256": "418e6fbb22ca866321d04d8242040736fae62d17242f5b9ff56c4431d1783be8",
+      "bytes": 11349
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105801",
+      "sha256": "944d0142e0c9ef9f5c4ac23a80ad3b348b6b98d204bae0620e62ed7a61b2469a",
+      "bytes": 11065
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105801",
+      "sha256": "ed2e5c585317f313b261a1bb905be7477e2df7b53f2717503de566289d7bfd78",
+      "bytes": 11355
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105283",
+      "sha256": "7b0b1962eb18c93f626fa53d495bac2f8633ab0f2b90042f5cc01784b9d1afca",
+      "bytes": 10985
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105283",
+      "sha256": "f397ec741bb82818ed1406afdf5731cff648697c68dbb46730a0fe3bccef3d3e",
+      "bytes": 11247
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105840",
+      "sha256": "dc11c3620f2cf5f06f6710aeb1d6d4a3963eac65636a9cd375104f81c09bf798",
+      "bytes": 11088
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105840",
+      "sha256": "576ea3d1d771d53f936fcc36005759ebf8de5b163c902cd497efbd4b13bb2f75",
+      "bytes": 11357
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105790",
+      "sha256": "709933184ab3b7e0ff2e5b38430eba63433b08b4595e26dfecc06fb09874ecb4",
+      "bytes": 11094
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105790",
+      "sha256": "7a15602012c1b5511657450432e2007f726f7e4ee8ee7af688103ba2c1359d1c",
+      "bytes": 11374
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105834",
+      "sha256": "7b913889dd24dc8e235145d6b8cdc574aa32253b4a1bf3b28958d2bb726ffdda",
+      "bytes": 11900
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105834",
+      "sha256": "ca81b20de44c6c90f6f9e8ce9ad7eaa921590aab72a50c3bd7b42e889fdc01f1",
+      "bytes": 12214
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105835",
+      "sha256": "88929c1fb91528ff0cd423647e21342ca0f21441be850cc1db307cc5aa0faee8",
+      "bytes": 11845
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105835",
+      "sha256": "87a7fdb697dc9f5ce63196d7363baf954e8099af8cb0cddc268adbfc07b40e53",
+      "bytes": 12134
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105836",
+      "sha256": "cc7ab7993a4595194bc9cb4eb147ce23358dddffbe7da2f8edbb65b7ea8e2fb1",
+      "bytes": 11848
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105836",
+      "sha256": "415f2b8e4b63ab6bf8a0b12a87915101627b9e32cf215bb2e83b5ebd9191c5df",
+      "bytes": 12137
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105837",
+      "sha256": "bbcbf1c860a9a2907764941e4bc0873aa3a313ecbb3f6a739b57f6cb33a1d186",
+      "bytes": 11848
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105837",
+      "sha256": "3965d588abb7efeb68c6be8d635f4bab34510a99291667f83d91563eb8211ad2",
+      "bytes": 12137
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105833",
+      "sha256": "583658c7c56abc270b9b0414e5aefad1be856b039d8cbde4ef3ca0faebde2ebb",
+      "bytes": 10995
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105833",
+      "sha256": "a8304019949b3bb0070586db58b96509007c3a3377b2100ea76690e85f9b4c07",
+      "bytes": 11253
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105832",
+      "sha256": "92a0e2d6244357893571f5663f9b2b2a2797f65067b7ca41e124d6e02d4731ad",
+      "bytes": 11809
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105832",
+      "sha256": "b87fd3b3b703259d9d0de55c60f216c003418ee97554b8e57401e9b809915f7c",
+      "bytes": 12093
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105826",
+      "sha256": "13a4e23ed5c69eea1906b27fa42f7cc8c075001ea25c213cfb995105e679dda9",
+      "bytes": 11482
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105826",
+      "sha256": "a04bcedd5637ceadecd174cf65ae5f5ff46eb6b24e6ebfa982745f597e9aea51",
+      "bytes": 11753
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105807",
+      "sha256": "a05d9bb2db15481de7d5f38ad8f997dd3dfc97629f0baaf939e6848d9bc4d751",
+      "bytes": 11793
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105807",
+      "sha256": "d657bd5a40c43ca6fdbcbab58cacd4ea10df63e990304c5a181721012f4db95c",
+      "bytes": 12071
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105838",
+      "sha256": "29f07e70d58d4333e831fadab32336eddbd28037b362c7e22a29f670a207aeb0",
+      "bytes": 10074
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105838",
+      "sha256": "0c6ed85dcb12572210516f0d1ff71bc8782e69e7e0a4c6c751a4d0a3d72f37b0",
+      "bytes": 10336
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105803",
+      "sha256": "7e78b0cd52f4da37b788e24bbda00b69fd368900b883d4f8a7e5a2b5ad338a4c",
+      "bytes": 11819
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105803",
+      "sha256": "67de4235f440ea7e9351b119b7dc6c514278e8b91e44ae41b16e46172eb5b132",
+      "bytes": 12085
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105817",
+      "sha256": "264c2281490def7a41bad4ba312043f1bbd0fe2b7fc791e6f798e06699817883",
+      "bytes": 10075
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105817",
+      "sha256": "a9c9b773d674f1a5e1687abf985812f3e77256f8fa61bfe551de1071969667ce",
+      "bytes": 10334
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105574",
+      "sha256": "221df945af05519eb1f0b632444a7725b2e2dd3197d0ed8bfbb4b1b8a7ef22c2",
+      "bytes": 11408
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105574",
+      "sha256": "4edf29dd195130e7b75bb3f5561bcbd16486dcf711d3a58a2814e2db314afccd",
+      "bytes": 11675
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105823",
+      "sha256": "173477f44fc550f76c2faa32f27aeee25a7fdf74dc9c145f0bd19a622e0f400d",
+      "bytes": 11060
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105823",
+      "sha256": "09814b956ea0efb6b018287728d1f65373220bdefb7a93aeb058c11a1e7c0024",
+      "bytes": 11336
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105791",
+      "sha256": "683c259a36ab00599f1636b5af4e578ed4961138eb90a0ef9a52b702df5285e4",
+      "bytes": 11100
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105791",
+      "sha256": "3fe8d5a0a8e62e2bd1085eef9e4f1523a4dea3a7542e7b6a9258f2125ae23aad",
+      "bytes": 11356
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105811",
+      "sha256": "96051b5c75c5f4bb84116095aa6c895e4dbeb863fd636540e57056a123b805cd",
+      "bytes": 10975
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105811",
+      "sha256": "3f90db6c08e7ff3951e10f6d70a93910f46240d4db93cb0c011ce4b7850733ed",
+      "bytes": 11239
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105809",
+      "sha256": "20066472980e8646b24be20805320b45b9d84408a39f950055c25bac448bead5",
+      "bytes": 11847
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105809",
+      "sha256": "c1743f7e5cf31affab9759629f442e0fbce2d19f22dd7785cd295d63e9b17099",
+      "bytes": 12147
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105798",
+      "sha256": "6dab72b25ff7ef0be71c7484767c5d90312128fcdba2f1de29971e848c1dbf16",
+      "bytes": 11852
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105798",
+      "sha256": "5ef32e05c5ccf4ebc0cd7c73aa1daff993e9cd7948be21cf52c1649fadd13287",
+      "bytes": 12120
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105821",
+      "sha256": "c99dbaf279c0b9da6ecc50e40d6a32e2a298891b56868f587f8a8e7686c1737b",
+      "bytes": 11780
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105821",
+      "sha256": "81ae89265fee15ad4b319e0c378920f4da4a697179d5a2f68e5651cf3c2ca384",
+      "bytes": 12069
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105812",
+      "sha256": "0f18dab9391383af2f2ef1b1fa9f1de05c862476147dc5c47225c721c5f0e50b",
+      "bytes": 11743
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105812",
+      "sha256": "512a789506c1e2d04e8936ef1e887ad5cbcb597644a5c20802628ae716761ce7",
+      "bytes": 12020
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105614",
+      "sha256": "e5cdcec9a029f546ca5e76a49e86f79516c61aa846403af2829a22e9c8019bc2",
+      "bytes": 11067
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105614",
+      "sha256": "5c9e426584c090ab9af03abc68927ae36a45d9d858d7e93260079482b159491f",
+      "bytes": 11336
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105797",
+      "sha256": "eae4f481ae56147b3c929f8ededb917d4a88342c199949240a1975f3d7e29f37",
+      "bytes": 10823
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105797",
+      "sha256": "bc6fb7d2c12db62bfc8882f1f234e79932b74d6229e0109d9511e645864ea7a0",
+      "bytes": 11104
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105764",
+      "sha256": "d892cfccf91981b1ccf660674b6e5fee81c8bb416179c1057aba23707d12a92f",
+      "bytes": 11753
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105764",
+      "sha256": "e225c037016d825ad91778c29922d54114b19fa21f141d4671a2439d13f8e41e",
+      "bytes": 12062
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105800",
+      "sha256": "6596791d7b55241a18301fb899287bdc8920d7815699c3a2ae947287a87c64b5",
+      "bytes": 11858
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105800",
+      "sha256": "08124c98226087ce1cce80e20183837be215c942d0f83a4e327933523b2579e4",
+      "bytes": 12162
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105827",
+      "sha256": "69ca5d8ae1087ff027501003886e66783cd46b3f7d244b561aafc3cda885c756",
+      "bytes": 10259
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105827",
+      "sha256": "c8eda8e0353c80b92fe7bd5709ef7a0d35b3fdece3fa4dd71c2364fb7b013ea7",
+      "bytes": 10554
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105799",
+      "sha256": "93075a38ecc405adc16332fbde98862ef778de82b514baee04fd10020271e5de",
+      "bytes": 11744
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105799",
+      "sha256": "eb29dcfbbec9f8e1998af97f12d459ce599a31ee1b84fa6454b6d5182b273426",
+      "bytes": 12024
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105794",
+      "sha256": "aac44e5cc6067e5a17b8c4ddc8a23e0a2f2aa0321b7a092b8896cfcfd21096d5",
+      "bytes": 11934
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105794",
+      "sha256": "58d937c10c7588a3b2f59eb59bbcfaeb42d9c7af3d32d0ad4e704b4c8635814d",
+      "bytes": 12254
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105753",
+      "sha256": "42533c8f5b8a70e361a977e648e8dd0a019d71f26ffe1235f90ce5b3eead174f",
+      "bytes": 11853
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105753",
+      "sha256": "35e0a361c91b543d8307bd7ebced6b44d0e71b57d6c65119d7ab4bf36594b6ab",
+      "bytes": 12122
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105787",
+      "sha256": "cc9941ad7ab90a9b9567403f5b93ce24603cae3c75bd3ba6a7ce3ac926a731ef",
+      "bytes": 11882
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105787",
+      "sha256": "65bd11cc3db9d03d12376d3ce1a5fbc20f687016720f854a360cef23d5683436",
+      "bytes": 12164
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105775",
+      "sha256": "36f64269abbac00cfd3c9f1de28cafa56333a6374b3cdd24c5d50000fac66652",
+      "bytes": 11858
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105775",
+      "sha256": "ab714b511aa3bd8338a0bfa4317a4950826566794b9202f51a743f50783c6a47",
+      "bytes": 12161
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105777",
+      "sha256": "07336e68b179072c2dbf0bcfc48a4d4f077ef8b98bbbad64a6a86190a89ab1a2",
+      "bytes": 11441
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105777",
+      "sha256": "019e940b77a4a1540fb2e077d11f10b77682d0c5ee8c9a57c3004bad5fc0e028",
+      "bytes": 11732
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105778",
+      "sha256": "08a8584c065ca061b534c9c231b16c1bf2cb40b93134e3e1bdc063456489ae26",
+      "bytes": 11429
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105778",
+      "sha256": "1573907963073a7b6547aa276d43995d8d58d2567f79272c91d2dc6f798fa54f",
+      "bytes": 11726
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105776",
+      "sha256": "af5b0c8df02524e99f7d862c54838f8a9012724fff9f2d6cca20c61581b3a0eb",
+      "bytes": 11065
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105776",
+      "sha256": "8e86fb00fbe837035d78975d0ccc036fca3fbf50ad50d6d67177728896e54cdf",
+      "bytes": 11353
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=eng&id=105773",
+      "sha256": "d3a354fabd6e158a197be56e059cc4fc9c45af271aad913071cce9f341054714",
+      "bytes": 11055
+    },
+    {
+      "url": "https://www.treaty-accord.gc.ca/details.aspx?lang=fra&id=105773",
+      "sha256": "53198ace037368dcbeb827a5f71dd0aed889aa75ee4893849d71c914e18661e7",
+      "bytes": 11325
+    },
+    {
+      "url": "https://open.canada.ca/data/api/action/package_show?id=d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "sha256": "94878cabc59b19be5b41dfba25daa1eb872e6c4bfb9d1eec8d2ed8127e3fcb29",
+      "bytes": 22910
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/bd19c009-60fd-4354-8628-01f0e93438e9/download/e3-1979-1.pdf",
+      "sha256": "94089e01d21a6bb79a973c1e9f0d45197b65b3823ff5a6b7029f9acfe8e1a087",
+      "bytes": 682274
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/c14607c4-9fb5-41d3-9935-90729f8878b5/download/e3-1980-1.pdf",
+      "sha256": "c6e6f411be587bb7b188d34c9259c8bba71f775bc301f468aa61a20ecff4d44d",
+      "bytes": 909547
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/c64199be-a750-41e4-b9f2-111f25d4f676/download/e3-1981-1.pdf",
+      "sha256": "7343e05c571ef4e970b179e4859ba7434fe9df97035186843b517935c32db885",
+      "bytes": 873852
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/574e767c-bd1e-405b-af59-b1fb7deca3f2/download/e3-1982-1.pdf",
+      "sha256": "637070ba66519ed72d338515630be040439c1881345622f5a19798d7914f85d4",
+      "bytes": 697653
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/3f2d85b9-37d9-4ebf-91bc-0a2582499d41/download/e3-1983-1.pdf",
+      "sha256": "c5aa062b77a22b9242bdab05eeb95ee8f90f3b22d4246e29a121ac6990f9e6ca",
+      "bytes": 625798
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/77a98a1a-b41b-428a-9672-79201d6d50a1/download/e3-1984-1.pdf",
+      "sha256": "fd1c3ef8cf3bea3f2b1649485fd011879637e7a935f52244b313363ad1ad22d7",
+      "bytes": 936636
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/dfe6f020-55a8-40c8-90ac-8f6a630704a6/download/e3-1985-1.pdf",
+      "sha256": "3dd66f880a34f8c0daea601d71d7e1df6f310e196de3fe4427e159c12f5ba46d",
+      "bytes": 808202
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/64e9dd3e-db22-48eb-8da2-b09bf52e8d21/download/e3-1986-1.pdf",
+      "sha256": "6490edc1869ed9a8889067ea0365a0eb030c3c9eaf6644de6592c6b9d0220b42",
+      "bytes": 899346
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/120c93fb-57ff-4c9f-894b-1ac130b06749/download/e3-1987-1.pdf",
+      "sha256": "2de4b9c7b739b623a64a82834b6440ea7fb712a28483eba13e6c21949a258f97",
+      "bytes": 799950
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/fdc24e88-35b4-48f8-9897-ac2424139f49/download/e3-1988-1.pdf",
+      "sha256": "c1b4e14a760cd0ffeb3eaaa790d32ac17833ce019bb92c08e896212c7f03ba75",
+      "bytes": 1075530
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/79efe047-0408-425e-9b9e-26f13214956b/download/e3-1989-1.pdf",
+      "sha256": "2d723e724e39f20aa13618bb6eed492ddc5252cb5cc214109885f6d467bb7129",
+      "bytes": 1006370
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/be5713a9-9a34-4e8e-bcbb-a7547f1db1f0/download/e3-1990-1.pdf",
+      "sha256": "a6c3074bd153aa3c6f15b822062efb6dde2baac6c025cfa9fe5e0237d247685a",
+      "bytes": 941238
+    },
+    {
+      "url": "https://publications.gc.ca/site/eng/9.812687/publication.html",
+      "sha256": "693b2a3b28b0b8708dea8f4bdf3e8d28fb12837cc4212c6496c4121509be20e8",
+      "bytes": 88810
+    },
+    {
+      "url": "https://publications.gc.ca/collections/collection_2016/amc-gac/E3-1991-1.pdf",
+      "sha256": "99147859464fed0119cee4f2865afe688e7200facb98000fb511c84e622630cd",
+      "bytes": 2142046
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/846a7aa0-0422-4a3a-a3c9-97d1542d0d5c/download/e3-1992-1.pdf",
+      "sha256": "33456a65774f803c2caf2796b435e38582b442cd743158229fddbe41e799642c",
+      "bytes": 1724638
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/879bc6d7-2be2-4667-b7c1-c1db773de340/download/e3-1993-1.pdf",
+      "sha256": "7f4d3881b726f72b4aaa1c28f534474e6f8014983890042f93953ec7c56f4a85",
+      "bytes": 1288140
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/1a38845f-e34d-4f6d-bf38-e97d264febae/download/e3-1994-1.pdf",
+      "sha256": "f31dc1851adb8c2bb3d6e7e1a561ad1944d44080baa0d76d32b01a91a9f65667",
+      "bytes": 1573703
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/4df501d2-be53-4a09-9019-a13cf6c13d48/download/e3-1995-1.pdf",
+      "sha256": "360347d8eeabcd8c1cf1f22c42e789a1adf0c44a765493d38c18d6de4a93e4d1",
+      "bytes": 1941520
+    },
+    {
+      "url": "https://open.canada.ca/data/api/action/package_show?id=03cce5d9-27aa-488e-97a7-956ddc62be7a",
+      "sha256": "a4e9aea30becc818ad4ae19380fe16304a815ff1262a9a90f0dd3a1e344c234e",
+      "bytes": 9254
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/03cce5d9-27aa-488e-97a7-956ddc62be7a/resource/4bcdc8d1-ab8a-46b3-8afc-8ec887c6f074/download/fr4-2014-1.pdf",
+      "sha256": "e97fcd9f740aba96a516400c4508411684c1e56b4be8b7a8045c907bbbe31ee4",
+      "bytes": 797501
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/03cce5d9-27aa-488e-97a7-956ddc62be7a/resource/7df25b1f-e232-4eb4-8602-5591e49f4a55/download/fr4-2015-1.pdf",
+      "sha256": "6b9b5d510e726bab3ab050540fba7737c5bd19d14bfe05ef19574082ca506027",
+      "bytes": 387515
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/03cce5d9-27aa-488e-97a7-956ddc62be7a/resource/74d501c1-677b-40fa-8b4a-a96c86c34af3/download/fr4-2016-1.pdf",
+      "sha256": "88608e2485028712e1b252757b1c7f16a9b6d0dbe364c347f6e43b49dd27dbf4",
+      "bytes": 385135
+    }
+  ],
+  "historicalIndexEditions": {
+    "1979": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "bd19c009-60fd-4354-8628-01f0e93438e9",
+      "title": "Index: Canada treaty series - 1979",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/bd19c009-60fd-4354-8628-01f0e93438e9/download/e3-1979-1.pdf",
+      "pdfPages": 14,
+      "sourceAccess": "PDF"
+    },
+    "1980": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "c14607c4-9fb5-41d3-9935-90729f8878b5",
+      "title": "Index: Canada treaty series - 1980",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/c14607c4-9fb5-41d3-9935-90729f8878b5/download/e3-1980-1.pdf",
+      "pdfPages": 20,
+      "sourceAccess": "PDF"
+    },
+    "1981": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "c64199be-a750-41e4-b9f2-111f25d4f676",
+      "title": "Index: Canada treaty series - 1981",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/c64199be-a750-41e4-b9f2-111f25d4f676/download/e3-1981-1.pdf",
+      "pdfPages": 26,
+      "sourceAccess": "PDF"
+    },
+    "1982": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "574e767c-bd1e-405b-af59-b1fb7deca3f2",
+      "title": "Index: Canada treaty series - 1982",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/574e767c-bd1e-405b-af59-b1fb7deca3f2/download/e3-1982-1.pdf",
+      "pdfPages": 20,
+      "sourceAccess": "PDF"
+    },
+    "1983": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "3f2d85b9-37d9-4ebf-91bc-0a2582499d41",
+      "title": "Index: Canada treaty series - 1983",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/3f2d85b9-37d9-4ebf-91bc-0a2582499d41/download/e3-1983-1.pdf",
+      "pdfPages": 18,
+      "sourceAccess": "PDF"
+    },
+    "1984": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "77a98a1a-b41b-428a-9672-79201d6d50a1",
+      "title": "Index: Canada treaty series - 1984",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/77a98a1a-b41b-428a-9672-79201d6d50a1/download/e3-1984-1.pdf",
+      "pdfPages": 24,
+      "sourceAccess": "PDF"
+    },
+    "1985": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "dfe6f020-55a8-40c8-90ac-8f6a630704a6",
+      "title": "Index: Canada treaty series - 1985",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/dfe6f020-55a8-40c8-90ac-8f6a630704a6/download/e3-1985-1.pdf",
+      "pdfPages": 24,
+      "sourceAccess": "PDF"
+    },
+    "1986": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "64e9dd3e-db22-48eb-8da2-b09bf52e8d21",
+      "title": "Index: Canada treaty series - 1986",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/64e9dd3e-db22-48eb-8da2-b09bf52e8d21/download/e3-1986-1.pdf",
+      "pdfPages": 26,
+      "sourceAccess": "PDF"
+    },
+    "1987": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "120c93fb-57ff-4c9f-894b-1ac130b06749",
+      "title": "Index: Canada treaty series - 1987",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/120c93fb-57ff-4c9f-894b-1ac130b06749/download/e3-1987-1.pdf",
+      "pdfPages": 24,
+      "sourceAccess": "PDF"
+    },
+    "1988": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "fdc24e88-35b4-48f8-9897-ac2424139f49",
+      "title": "Index: Canada treaty series - 1988",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/fdc24e88-35b4-48f8-9897-ac2424139f49/download/e3-1988-1.pdf",
+      "pdfPages": 28,
+      "sourceAccess": "PDF"
+    },
+    "1989": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "79efe047-0408-425e-9b9e-26f13214956b",
+      "title": "Index: Canada treaty series - 1989",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/79efe047-0408-425e-9b9e-26f13214956b/download/e3-1989-1.pdf",
+      "pdfPages": 26,
+      "sourceAccess": "PDF"
+    },
+    "1990": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "be5713a9-9a34-4e8e-bcbb-a7547f1db1f0",
+      "title": "Index: Canada treaty series - 1990",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/be5713a9-9a34-4e8e-bcbb-a7547f1db1f0/download/e3-1990-1.pdf",
+      "pdfPages": 25,
+      "sourceAccess": "PDF"
+    },
+    "1991": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "928a83a8-8571-47e3-b953-7b6de43e145f",
+      "title": "Index: Canada treaty series - 1991",
+      "url": "https://publications.gc.ca/collections/collection_2016/amc-gac/E3-1991-1.pdf",
+      "catalogue": "https://publications.gc.ca/site/eng/9.812687/publication.html",
+      "pdfPages": 50,
+      "sourceAccess": "PDF"
+    },
+    "1992": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "846a7aa0-0422-4a3a-a3c9-97d1542d0d5c",
+      "title": "Index: Canada treaty series - 1992",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/846a7aa0-0422-4a3a-a3c9-97d1542d0d5c/download/e3-1992-1.pdf",
+      "pdfPages": 34,
+      "sourceAccess": "PDF"
+    },
+    "1993": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "879bc6d7-2be2-4667-b7c1-c1db773de340",
+      "title": "Index: Canada treaty series - 1993",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/879bc6d7-2be2-4667-b7c1-c1db773de340/download/e3-1993-1.pdf",
+      "pdfPages": 32,
+      "sourceAccess": "PDF"
+    },
+    "1994": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "1a38845f-e34d-4f6d-bf38-e97d264febae",
+      "title": "Index: Canada treaty series - 1994",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/1a38845f-e34d-4f6d-bf38-e97d264febae/download/e3-1994-1.pdf",
+      "pdfPages": 42,
+      "sourceAccess": "PDF"
+    },
+    "1995": {
+      "packageId": "d65da4e6-f4e7-4bdc-8552-4184f5219a4e",
+      "resourceId": "4df501d2-be53-4a09-9019-a13cf6c13d48",
+      "title": "Index: Canada treaty series - 1995",
+      "url": "https://open.canada.ca/data/dataset/d65da4e6-f4e7-4bdc-8552-4184f5219a4e/resource/4df501d2-be53-4a09-9019-a13cf6c13d48/download/e3-1995-1.pdf",
+      "pdfPages": 48,
+      "sourceAccess": "PDF"
+    },
+    "2014": {
+      "packageId": "03cce5d9-27aa-488e-97a7-956ddc62be7a",
+      "resourceId": "4bcdc8d1-ab8a-46b3-8afc-8ec887c6f074",
+      "title": "Index - Canada treaty series (CTS): bilateral treaties - multilateral treaties - 2014",
+      "url": "https://open.canada.ca/data/dataset/03cce5d9-27aa-488e-97a7-956ddc62be7a/resource/4bcdc8d1-ab8a-46b3-8afc-8ec887c6f074/download/fr4-2014-1.pdf",
+      "pdfPages": 24,
+      "sourceAccess": "PDF"
+    },
+    "2015": {
+      "packageId": "03cce5d9-27aa-488e-97a7-956ddc62be7a",
+      "resourceId": "7df25b1f-e232-4eb4-8602-5591e49f4a55",
+      "title": "Index - Canada treaty series (CTS): bilateral treaties - multilateral treaties - 2015",
+      "url": "https://open.canada.ca/data/dataset/03cce5d9-27aa-488e-97a7-956ddc62be7a/resource/7df25b1f-e232-4eb4-8602-5591e49f4a55/download/fr4-2015-1.pdf",
+      "pdfPages": 16,
+      "sourceAccess": "PDF"
+    },
+    "2016": {
+      "packageId": "03cce5d9-27aa-488e-97a7-956ddc62be7a",
+      "resourceId": "74d501c1-677b-40fa-8b4a-a96c86c34af3",
+      "title": "Index - Canada treaty series (CTS): bilateral treaties - multilateral treaties - 2016",
+      "url": "https://open.canada.ca/data/dataset/03cce5d9-27aa-488e-97a7-956ddc62be7a/resource/74d501c1-677b-40fa-8b4a-a96c86c34af3/download/fr4-2016-1.pdf",
+      "pdfPages": 13,
+      "sourceAccess": "PDF"
+    }
+  },
+  "publishedFieldsByEdition": {
+    "en": {
+      "party": 46,
+      "subject": 46,
+      "signature": 49,
+      "entryIntoForce": 21,
+      "treatySeries": 18,
+      "provisionalApplication": 3,
+      "consentDate": 1
+    },
+    "fr": {
+      "party": 46,
+      "subject": 46,
+      "signature": 49,
+      "entryIntoForce": 21,
+      "treatySeries": 18,
+      "provisionalApplication": 3,
+      "consentDate": 1
+    }
+  },
+  "detailTitlesMatchingListing": {
+    "en": 50,
+    "fr": 50
+  },
+  "currentPagingControl": {
+    "observedAt": "2026-11-29T04:03:17.368209+00:00",
+    "method": "POST the published Show More form with the hidden fields and submit-label value from the preceding GET in the same session",
+    "formControl": "ctl00$MainContent$btnShowMoreTreaties",
+    "editions": {
+      "en": {
+        "url": "https://www.treaty-accord.gc.ca/result-resultat.aspx?lang=eng",
+        "initialIds": 50,
+        "postStatus": 500,
+        "postResponseBytes": 3490
+      },
+      "fr": {
+        "url": "https://www.treaty-accord.gc.ca/result-resultat.aspx?lang=fra",
+        "initialIds": 50,
+        "postStatus": 500,
+        "postResponseBytes": 3490
+      }
+    },
+    "comparison": "The earlier control showed French could reach 100 IDs once. The fresh French and English posts both failed.",
+    "earlierReceipt": "treaty-register-control.json"
+  },
+  "nextScope": "Full register pagination, remaining treaty details and text, historical index years outside the two packages, reservations, cadence and serving.",
+  "historical1991Delivery": {
+    "catalogueUrl": "https://publications.gc.ca/site/eng/9.812687/publication.html",
+    "originalUrl": "https://publications.gc.ca/collections/collection_2016/amc-gac/E3-1991-1.pdf",
+    "verifiedPdfPages": 50,
+    "archiveNoticeSha256": "dba08ceb4ea06e490ae1cf371d54aed91f1924f478d0149a6296d8c92c109a9b",
+    "disposition": "The Open Government resource has no download URL. The matching Government Publications record links the verified PDF. The collector rejects the archive notice as a replacement for the PDF."
+  }
+}

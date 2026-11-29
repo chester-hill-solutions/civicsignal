@@ -1,0 +1,488 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "PAR-03",
+  "recordedAt": "2026-11-29T11:13:22.099586+00:00",
+  "scopes": [
+    {
+      "session": "45-1",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/45-1/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "17977c45c6f51407718644c344e05cba62abfc27bae10bdccef0092d5561be0b",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 204,
+            "fr": 204
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 142,
+        "s": 62
+      }
+    },
+    {
+      "session": "44-1",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/44-1/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "9bd04df2ffce2c2203ced75f32112b355a54c7308185048e180846f9ac4afaaa",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 412,
+            "fr": 412
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 303,
+        "s": 109
+      }
+    },
+    {
+      "session": "43-2",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/43-2/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "0960d2236cbc523223c45bf5f3a56b0df8a3c461c87131b43e7c416840833693",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 201,
+            "fr": 201
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 158,
+        "s": 43
+      }
+    },
+    {
+      "session": "43-1",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/43-1/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "77e3a5a33571e02caf4bcf3b8f8caa182afe67e053fb29af7f91601f9997d3b8",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 86,
+            "fr": 86
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 65,
+        "s": 21
+      }
+    },
+    {
+      "session": "42-1",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/42-1/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "fcdb2bc3cbcba58f4edda1175f824871bcc5742cdff2cbace660f9df90df6937",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 441,
+            "fr": 441
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 371,
+        "s": 70
+      }
+    },
+    {
+      "session": "41-2",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/41-2/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "d5f0916a6e235120594427f5c1c7070216d1cc3f2b82f3adacf6e57141531903",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 575,
+            "fr": 575
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 533,
+        "s": 42
+      }
+    },
+    {
+      "session": "41-1",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/41-1/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "2b5fc0d68441c63397185bfc67b341514e79d84563b21f23961056111ac8102e",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 447,
+            "fr": 447
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 405,
+        "s": 42
+      }
+    },
+    {
+      "session": "40-3",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/40-3/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "473020af1d9ecb67cf11e34dcf41e45fb192313680088e0116afac0db5fccfd4",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 538,
+            "fr": 538
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "suffixedBillKeys": [
+        "c-23a",
+        "c-23b"
+      ]
+    },
+    {
+      "session": "40-2",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/40-2/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "ffbb0d1982f7cd7703bf60cc65dc009542756873ae29c8133eb96ed76b3c86e1",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 412,
+            "fr": 412
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 359,
+        "s": 53
+      }
+    },
+    {
+      "session": "40-1",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/40-1/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "ee8ff710920173dcfafa0b039f64c83b6f0360511ed4d7f741062be4de9a7bc9",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 77,
+            "fr": 77
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 58,
+        "s": 19
+      }
+    },
+    {
+      "session": "39-2",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/39-2/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "1e5e5ca77447a583703e83694e1b9a72535d23257ffbe4001ed5719990bc456c",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 466,
+            "fr": 466
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 419,
+        "s": 47
+      }
+    },
+    {
+      "session": "39-1",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/39-1/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "d789c23e5b9cdb32d465cf803243a67a5f8891b74efd65776b17c69d8c497ec2",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 361,
+            "fr": 361
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 325,
+        "s": 36
+      }
+    },
+    {
+      "session": "38-1",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/38-1/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "c75d42cf34353025a6832054e12e2762e9851f60db5c69dde03eaa5b6848d876",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 395,
+            "fr": 395
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "suffixedBillKeys": [
+        "c-333a"
+      ]
+    },
+    {
+      "session": "37-3",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/37-3/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "01069945860fbd56904406895e099f9f35593e64da233ee4224a82d122435a3c",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 319,
+            "fr": 319
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 301,
+        "s": 18
+      }
+    },
+    {
+      "session": "37-2",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/37-2/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "f62f387e4f6fb94b0727cf65cdbded9d271156874f76d1d058dbce676a446142",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 354,
+            "fr": 354
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "suffixedBillKeys": [
+        "c-10a",
+        "c-10b"
+      ]
+    },
+    {
+      "session": "37-1",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/37-1/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "4bd2790d51811fa292c4998b6bc3e9aa0292ed120bc24c319ec4aa768bc9077b",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 387,
+            "fr": 387
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "suffixedBillKeys": [
+        "c-15a",
+        "c-15b"
+      ]
+    },
+    {
+      "session": "36-2",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/36-2/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "ed31d4cab48cfd6199101898f4daf95cdd8c3b8a96e9af7b0a93fa3497db8ffc",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 390,
+            "fr": 390
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 358,
+        "s": 32
+      }
+    },
+    {
+      "session": "36-1",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/36-1/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "f5efad29aace78a7dba5aed1fc0078227c1972d0cdfe9ef7b9552d1698b918cc",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 438,
+            "fr": 438
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 408,
+        "s": 30
+      }
+    },
+    {
+      "session": "35-2",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/35-2/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "314d351b4ad1cdbb0ce9acd5adc7b088c06e04258857c1f584f561fe26ff15b6",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 358,
+            "fr": 358
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 342,
+        "s": 16
+      }
+    },
+    {
+      "session": "35-1",
+      "archive": "data/corpus/parliament-intake/legisinfo/20261129/sessions/35-1/latest.json",
+      "detachedReplay": {
+        "collection": "bills",
+        "manifestSha256": "e45f4f9180106d1e691ed98c48f50ce06ea3aea5d8fefbd463c922db7bee925a",
+        "coverage": {
+          "billsByLanguage": {
+            "en": 300,
+            "fr": 300
+          }
+        },
+        "sourcesVerified": 4
+      },
+      "unchangedReplay": true,
+      "reportedSelectorMatches": true,
+      "chamberCounts": {
+        "c": 286,
+        "s": 14
+      }
+    }
+  ],
+  "publisherSessionSelectors": {
+    "en": "https://www.parl.ca/legisinfo/en/bills?parlsession=44-1",
+    "fr": "https://www.parl.ca/legisinfo/fr/projets-de-loi?parlsession=44-1"
+  },
+  "publisherAcquisitionReport": "data/corpus/parliament-intake/legisinfo/20261129/acquisition.json",
+  "selectorAgreementAllOutputs": true,
+  "coverage": {
+    "advertisedSessions": [
+      "45-1",
+      "44-1",
+      "43-2",
+      "43-1",
+      "42-1",
+      "41-2",
+      "41-1",
+      "40-3",
+      "40-2",
+      "40-1",
+      "39-2",
+      "39-1",
+      "38-1",
+      "37-3",
+      "37-2",
+      "37-1",
+      "36-2",
+      "36-1",
+      "35-2",
+      "35-1"
+    ],
+    "verifiedSessions": 20,
+    "publisherSourceObjects": 80,
+    "distinctBillEditionsByLanguage": {
+      "en": 7161,
+      "fr": 7161
+    },
+    "suffixedBillsPerLanguage": 7
+  },
+  "independentArchive": "/private/tmp/civicsignal-legisinfo-full-restore.fyilyffw/archives",
+  "failedRefresh": {
+    "source": "https://www.parl.ca/legisinfo/fr/projets-de-loi/json?parlsession=44-1",
+    "error": "Catalogue page totals do not match complete JSON exports: pages={'en': 412, 'fr': 412}, exports={'en': 412, 'fr': 411}",
+    "lastGoodUnchanged": true
+  },
+  "localServing": {
+    "sqlite": "data/corpus/parliament-intake/legisinfo/20261129/catalogues.sqlite",
+    "sha256": "ed44368da131dcaa1c2beaaa064fd422474e357785afde28edb60898324920a4",
+    "sqliteQuickCheck": "ok",
+    "unchangedMaterialization": true,
+    "authenticatedWorkerTestPassed": 1,
+    "checks": [
+      "coverage for every session",
+      "bilingual exact lookup of C-10A and C-10B",
+      "bilingual search and revision-pinned pagination",
+      "missing bearer rejected"
+    ]
+  },
+  "lastVerifiedHostedReceipt": "weekly/parliament/runs/parliament-1795881020966.json",
+  "openScope": [
+    "historical versions and stage event originals",
+    "historical native acquisition",
+    "reviewed D-08 hosted serving"
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "DAT-07",
+  "observedAt": "2026-11-29T01:16:27.640946+00:00",
+  "publisherSnapshot": {
+    "url": "https://open.canada.ca/static/od-do-canada.jsonl.gz",
+    "lastModified": "Sat, 28 Nov 2026 14:57:12 GMT",
+    "eTag": "\"6b0aebc8-44cd162\"",
+    "bytes": 72143202,
+    "sha256": "332e2864e063d4261044ad8d127a478dc31391cafb77108f6fbbee93e312917e"
+  },
+  "officialLiveCkanEndpoint": "https://open.canada.ca/data/api/3/action/package_search",
+  "liveCkan": {
+    "fgp": {
+      "filter": "jurisdiction:federal AND collection:fgp",
+      "rows": 0,
+      "count": 2280,
+      "sha256": "793988906b90f4683f3673460f270dbd7436141e910b08054570a560c02ce6b6"
+    },
+    "geogratis": {
+      "filter": "jurisdiction:federal AND collection:geogratis",
+      "rows": 0,
+      "count": 9799,
+      "sha256": "cba407e74188de8aa26dbfde1a689343cdfc0804737e3abf26e90e9bce841b7a"
+    }
+  },
+  "independentRestore": {
+    "workspaceSha256": "007c5e2126da97cfdeb65344d1e6e32965541e53f4901f31def175be3a37aea8",
+    "chunksVerified": 5,
+    "publisherRequestsDuringReplay": 0,
+    "matchesInitialScan": true
+  },
+  "collections": {
+    "fgp": {
+      "counts": {
+        "packages": 2280,
+        "resources": 16627
+      },
+      "formats": {
+        "ASCII Grid": 8,
+        "AVI": 1,
+        "BAG": 2,
+        "COG": 39,
+        "CSV": 2284,
+        "DOC": 4,
+        "DOCX": 74,
+        "DXF": 16,
+        "E00": 18,
+        "ESRI REST": 2785,
+        "FGDB/GDB": 928,
+        "Flat raster binary": 3,
+        "GDB": 2,
+        "GEOJSON": 237,
+        "GIF": 4,
+        "GML": 42,
+        "GPKG": 186,
+        "GRIB2": 109,
+        "GeoPDF": 1,
+        "GeoTIF": 537,
+        "HTML": 2826,
+        "JAR": 2,
+        "JP2": 2,
+        "JPG": 100,
+        "JSON": 91,
+        "KML": 94,
+        "KMZ": 154,
+        "LAS": 6,
+        "LYR": 4,
+        "MXD": 217,
+        "NetCDF": 200,
+        "PDF": 2569,
+        "PDF/UA": 1,
+        "PNG": 58,
+        "PPT": 5,
+        "RDF": 1,
+        "SHP": 414,
+        "SQL": 8,
+        "TAB": 6,
+        "TIFF": 164,
+        "TXT": 98,
+        "VPF": 1,
+        "WCS": 84,
+        "WFS": 112,
+        "WMS": 1377,
+        "WMTS": 3,
+        "XLS": 69,
+        "XLSM": 1,
+        "XLSX": 155,
+        "XML": 52,
+        "ZIP": 448,
+        "other": 25
+      },
+      "frequencies": {
+        "P1D": 63,
+        "P1M": 19,
+        "P1W": 25,
+        "P1Y": 201,
+        "P3M": 14,
+        "P6M": 9,
+        "as_needed": 1128,
+        "continual": 67,
+        "irregular": 82,
+        "not_planned": 594,
+        "unknown": 78
+      },
+      "licences": {
+        "ca-ogl-lgo": 2280
+      },
+      "publishers": {
+        "aafc-aac": 355,
+        "aandc-aadnc": 12,
+        "atssc-scdata": 1,
+        "cannor": 1,
+        "cer-rec": 1,
+        "cfia-acia": 4,
+        "cnsc-ccsn": 12,
+        "csa-asc": 3,
+        "dfo-mpo": 764,
+        "dnd-mdn": 1,
+        "ec": 377,
+        "elections": 12,
+        "esdc-edsc": 1,
+        "hc-sc": 4,
+        "iaac-aeic": 7,
+        "infc": 1,
+        "isc-sac": 6,
+        "ncc-ccn": 17,
+        "nrc-cnrc": 8,
+        "nrcan-rncan": 513,
+        "pc": 78,
+        "pch": 9,
+        "phac-aspc": 1,
+        "statcan": 85,
+        "tc": 6,
+        "vac-acc": 1
+      },
+      "resourceLanguage": {
+        "en": 10439,
+        "fr": 9432,
+        "noEnglishOrFrenchDeclared": 864,
+        "paired": 4108
+      },
+      "titleLanguage": {
+        "en": 2280,
+        "fr": 2280,
+        "paired": 2280
+      }
+    },
+    "geogratis": {
+      "counts": {
+        "packages": 9799,
+        "resources": 27210
+      },
+      "formats": {
+        "CDR": 405,
+        "CSV": 76,
+        "ECW": 62,
+        "EDI": 1881,
+        "GIF": 183,
+        "GML": 269,
+        "HTML": 1131,
+        "JP2": 1316,
+        "JPG": 1092,
+        "JSON": 2,
+        "KML": 2,
+        "PDF": 2519,
+        "SEGY": 1476,
+        "SHP": 3392,
+        "TIFF": 7,
+        "TXT": 3,
+        "WMS": 2,
+        "XLS": 1,
+        "ZIP": 1970,
+        "other": 11421
+      },
+      "frequencies": {
+        "P1D": 1,
+        "P1M": 11,
+        "P1Y": 7,
+        "as_needed": 9766,
+        "continual": 2,
+        "irregular": 1,
+        "not_planned": 7,
+        "unknown": 4
+      },
+      "licences": {
+        "ca-ogl-lgo": 9799
+      },
+      "publishers": {
+        "csa-asc": 4,
+        "ec": 41,
+        "nrcan-rncan": 9607,
+        "pch": 3,
+        "statcan": 144
+      },
+      "resourceLanguage": {
+        "en": 26531,
+        "fr": 26511,
+        "paired": 25832
+      },
+      "titleLanguage": {
+        "en": 9799,
+        "fr": 9799,
+        "paired": 9799
+      }
+    }
+  },
+  "nativeStandingReceipt": null,
+  "authenticatedServingReceipt": null,
+  "remaining": [
+    "Map file and service originals",
+    "Exact edition scope for imagery and boundaries",
+    "Cadence, licensed serving fields and D-08 disposition",
+    "Hosted citation and changes"
+  ]
+}

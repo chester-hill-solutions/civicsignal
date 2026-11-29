@@ -1,0 +1,246 @@
+{
+  "pipeline": "REG-02",
+  "observedAt": "2026-11-29T01:09:34.250881+00:00",
+  "workflow": {
+    "status": "complete",
+    "trigger": {
+      "source": "api"
+    },
+    "params": {
+      "scheduledTime": 1795914249896
+    },
+    "versionId": "02da6f81-aa4c-4e59-91d7-d12c1fcc4790",
+    "completedAt": "2026-11-29T01:07:16.933Z"
+  },
+  "attempt": {
+    "scheduledTime": 1795914249896,
+    "instanceId": "consultation-notices-1795914249896",
+    "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914249896.json",
+    "status": "complete",
+    "state": {
+      "key": "weekly/consultation-notices/manifests/5f5f08634371102c5335cd13f2a2ffe3378902eb56b2d2e12bc382070a8c152d.json",
+      "sha256": "5f5f08634371102c5335cd13f2a2ffe3378902eb56b2d2e12bc382070a8c152d",
+      "bytes": 558
+    }
+  },
+  "receipt": {
+    "schemaVersion": 1,
+    "scheduledTime": 1795914249896,
+    "instanceId": "consultation-notices-1795914249896",
+    "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914249896.json",
+    "status": "complete",
+    "state": {
+      "key": "weekly/consultation-notices/manifests/5f5f08634371102c5335cd13f2a2ffe3378902eb56b2d2e12bc382070a8c152d.json",
+      "sha256": "5f5f08634371102c5335cd13f2a2ffe3378902eb56b2d2e12bc382070a8c152d",
+      "bytes": 558
+    },
+    "inputState": {
+      "key": "weekly/consultation-notices/manifests/864be627b265f57f6ec4a1523ccdc589da3c2fabc047da4650b0612dceb19ad2.json",
+      "sha256": "864be627b265f57f6ec4a1523ccdc589da3c2fabc047da4650b0612dceb19ad2",
+      "bytes": 356
+    },
+    "report": {
+      "key": "weekly/consultation-notices/reports/d4fa693408093dce0f691fcf574db77e750754b31c2de3e241ed8aba12b8532f.json",
+      "sha256": "d4fa693408093dce0f691fcf574db77e750754b31c2de3e241ed8aba12b8532f",
+      "bytes": 6522
+    }
+  },
+  "lastComplete": {
+    "scheduledTime": 1795914249896,
+    "instanceId": "consultation-notices-1795914249896",
+    "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914249896.json",
+    "status": "complete",
+    "state": {
+      "key": "weekly/consultation-notices/manifests/5f5f08634371102c5335cd13f2a2ffe3378902eb56b2d2e12bc382070a8c152d.json",
+      "sha256": "5f5f08634371102c5335cd13f2a2ffe3378902eb56b2d2e12bc382070a8c152d",
+      "bytes": 558
+    }
+  },
+  "report": {
+    "complete": true,
+    "publisherCoverage": "degraded",
+    "notices": {
+      "attemptedFetches": 105,
+      "catalogueObservedAt": "2026-11-28T15:15:26.000Z",
+      "catalogueRevision": "44871d76c71dd78e5b2a7a9d2134f1656d54f2aa865e0a41075f4866b137422f",
+      "counts": {
+        "fetch-error": 2,
+        "fetched": 96,
+        "fetched-reused-url": 4,
+        "http-error": 7,
+        "missing-link": 28,
+        "published-editions": 98,
+        "unrecognized-url": 9
+      },
+      "diskFreeBytesAtStart": 10920640512,
+      "editions": 144,
+      "openConsultations": 72,
+      "publishedArchivedSources": 100,
+      "publishedFetchedEditions": 98,
+      "rawBytesArchived": 7732913,
+      "scope": "all-open",
+      "selectedConsultationIds": null
+    },
+    "novelFailures": [],
+    "regressedEditions": [],
+    "failures": [
+      {
+        "consultationId": "crtc_C-000072",
+        "detail": "HTTP Error 403: Forbidden",
+        "httpStatus": 403,
+        "language": "en",
+        "outcome": "http-error",
+        "sourceUrl": "https://crtc.gc.ca/eng/consultation/indg-atch.htm"
+      },
+      {
+        "consultationId": "crtc_C-000072",
+        "detail": "HTTP Error 403: Forbidden",
+        "httpStatus": 403,
+        "language": "fr",
+        "outcome": "http-error",
+        "sourceUrl": "https://crtc.gc.ca/fra/consultation/atch-indg.htm"
+      },
+      {
+        "consultationId": "cta-otc_cta-otc-2026-3",
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)>",
+        "httpStatus": null,
+        "language": "en",
+        "outcome": "fetch-error",
+        "sourceUrl": "https://otc-cta.gc.ca/eng/cpkc-vancouver-logistics-park-consultation"
+      },
+      {
+        "consultationId": "cta-otc_cta-otc-2026-3",
+        "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1010)>",
+        "httpStatus": null,
+        "language": "fr",
+        "outcome": "fetch-error",
+        "sourceUrl": "https://otc-cta.gc.ca/fra/cpkc-vancouver-logistics-park-consultation"
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000173",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "en",
+        "outcome": "http-error",
+        "sourceUrl": "https://natural-resources.canada.ca/climate-change/canada-changing-climate/canada-changing-climate-national-assessment-process"
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000209",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "en",
+        "outcome": "http-error",
+        "sourceUrl": "https://natural-resources.canada.ca/energy-sources/renewable-energy/offshore-renewable-energy-regulations-initiative"
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000209",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "fr",
+        "outcome": "http-error",
+        "sourceUrl": "https://ressources-naturelles.canada.ca/source-energie/energies-renouvelables/initiative-reglement-energie-renouvelable-extracotiere"
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000743",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "en",
+        "outcome": "http-error",
+        "sourceUrl": "https://natural-resources.canada.ca/corporate/transparency/public-consultations-engagements/strengthening-canada-s-energy-natural-resources"
+      },
+      {
+        "consultationId": "nrcan-rncan_C-0000743",
+        "detail": "HTTP Error 202: publisher did not return a complete notice",
+        "httpStatus": 202,
+        "language": "fr",
+        "outcome": "http-error",
+        "sourceUrl": "https://ressources-naturelles.canada.ca/organisation/transparence/consultations-seances-engagement-publiques/renforcer-energie-ressources-naturelles-canada"
+      }
+    ],
+    "verifiedOriginals": 230,
+    "servingTestsPassed": 1
+  },
+  "independentRestore": {
+    "chunksVerified": 2,
+    "originalsVerified": 230,
+    "sourceRevision": "44871d76c71dd78e5b2a7a9d2134f1656d54f2aa865e0a41075f4866b137422f",
+    "slotsByLanguage": {
+      "en": 72,
+      "fr": 72
+    },
+    "archivedByLanguage": {
+      "en": 49,
+      "fr": 49
+    },
+    "stateBreakdown": [
+      [
+        "en",
+        "fetch-error",
+        1
+      ],
+      [
+        "en",
+        "fetched",
+        49
+      ],
+      [
+        "en",
+        "http-error",
+        4
+      ],
+      [
+        "en",
+        "missing-link",
+        17
+      ],
+      [
+        "en",
+        "unrecognized-url",
+        1
+      ],
+      [
+        "fr",
+        "fetch-error",
+        1
+      ],
+      [
+        "fr",
+        "fetched",
+        49
+      ],
+      [
+        "fr",
+        "http-error",
+        3
+      ],
+      [
+        "fr",
+        "missing-link",
+        11
+      ],
+      [
+        "fr",
+        "unrecognized-url",
+        8
+      ]
+    ]
+  },
+  "independentAuthenticatedServing": {
+    "observedAt": "2026-11-29T01:12:50.787940+00:00",
+    "checksPassed": 1,
+    "sourceRevision": "44871d76c71dd78e5b2a7a9d2134f1656d54f2aa865e0a41075f4866b137422f",
+    "checkName": "serves archived English and French participation instructions with exact source citations"
+  },
+  "priorInvalidInvocation": {
+    "instanceId": "consultation-notices-1795914119831",
+    "workflowStatus": "errored",
+    "endedAt": "2026-11-29T01:02:01.130Z",
+    "completedSteps": 0,
+    "parametersReceivedAs": "string",
+    "error": {
+      "message": "ZodError",
+      "name": "Error"
+    },
+    "datedArchiveReceiptPresent": false
+  }
+}

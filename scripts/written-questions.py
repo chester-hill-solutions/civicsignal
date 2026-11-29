@@ -1,9 +1,11 @@
 """Acquire the House's published written-question material into a resumable local corpus."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
+from collections import OrderedDict
+from concurrent.futures import Future, ThreadPoolExecutor, wait, FIRST_COMPLETED
+from functools import partial
 import fcntl
 from http.cookiejar import CookieJar
-from threading import local
+from threading import Lock, local
 from hashlib import sha256
 import json
 import os
@@ -13,6 +15,7 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener, HTTPCookieProcessor
 
+from lib.wq_catalog import UA
 from lib.wq_replies import acquire_written_question_replies, MAX_ATTACHMENT_BYTES
 from lib.wq_archive import sessional_documents
 from lib.wq_store import database, now, SESSION, save_material, set_catalogue
@@ -23,12 +26,13 @@ class Body(bytes):
 
 
 _connections = local()
+LIBRARY_USER_AGENT = 'CivicSignal parliamentary corpus/0.1'
 
 
-def get(url, headers=None):
+def get(url, headers=None, *, user_agent=UA):
     if not hasattr(_connections, 'opener'):
         _connections.opener = build_opener(HTTPCookieProcessor(CookieJar()))
-    request = Request(url, headers={'User-Agent': 'CivicSignal parliamentary corpus/0.1',
+    request = Request(url, headers={'User-Agent': user_agent,
                                     'Accept': '*/*', 'X-Requested-With': 'XMLHttpRequest', **(headers or {})})
     for attempt in range(4):
         try:
@@ -53,14 +57,55 @@ def get(url, headers=None):
             time.sleep(2 ** attempt)
 
 
-def acquire(record, objects):
+get_library = partial(get, user_agent=LIBRARY_USER_AGENT)
+
+
+class SharedDebates:
+    """Share each sitting fetch across the questions being acquired in this run."""
+
+    def __init__(self, fetch):
+        self.fetch = fetch
+        self.lock = Lock()
+        self.pending = {}
+        self.recent = OrderedDict()
+
+    def __call__(self, url):
+        with self.lock:
+            if url in self.recent:
+                self.recent.move_to_end(url)
+                return self.recent[url]
+            existing = url in self.pending
+            request = self.pending.setdefault(url, Future())
+        if existing:
+            return request.result()
+
+        try:
+            body = self.fetch(url)
+        except BaseException as exc:
+            request.set_exception(exc)
+            raise
+        else:
+            with self.lock:
+                if body and getattr(body, 'status', 200) == 200 and len(body) <= 4 * 1024**2:
+                    self.recent[url] = body
+                    if len(self.recent) > 4:
+                        self.recent.popitem(last=False)
+            request.set_result(body)
+            return body
+        finally:
+            with self.lock:
+                del self.pending[url]
+
+
+def acquire(record, objects, get_debates=None):
     try:
         archives = [r for r in record['responses'] if r.get('type') == 'sessional_paper']
         other = [r for r in record['responses'] if r not in archives]
-        result = acquire_written_question_replies(dict(record, session=SESSION, responses=other), get, objects)
+        result = acquire_written_question_replies(dict(record, session=SESSION, responses=other), get, objects,
+                                                  get_debates=get_debates)
         for response in archives:
             try:
-                result['documents'].extend(sessional_documents(record, response, get, objects))
+                result['documents'].extend(sessional_documents(record, response, get_library, objects))
             except (ValueError, KeyError, OSError) as error:
                 result['errors'].append(f"{response['sessionalPaperNumber']}: {error}")
         return result
@@ -78,6 +123,7 @@ def run(db, records, args, objects):
     if args.limit is not None:
         selected = selected[:args.limit]
     started, finished = time.monotonic(), 0
+    get_debates = SharedDebates(get)
     items = iter(selected)
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         waiting = {}
@@ -86,7 +132,7 @@ def run(db, records, args, objects):
                 record = next(items, None)
                 if record is None:
                     break
-                waiting[pool.submit(acquire, record, objects)] = record
+                waiting[pool.submit(acquire, record, objects, get_debates)] = record
             if not waiting:
                 break
             done, _ = wait(waiting, return_when=FIRST_COMPLETED)

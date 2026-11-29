@@ -1,0 +1,434 @@
+{
+  "collection": "federal-workforce-statistics",
+  "manifestSha256": "9e533ee9384751b4f014ccf7cb0991f4620da1cd9dac7ed24974002b5842f7a9",
+  "coverage": {
+    "complete": true,
+    "scope": "Treasury Board workforce statistics package and legacy population controls",
+    "seriesPerLanguage": 15,
+    "recordsByLanguage": {
+      "en": 56944,
+      "fr": 56944
+    },
+    "latestYear": "2026",
+    "seriesWithDifferentValueMultisets": 3
+  },
+  "sourcesVerified": 40,
+  "pipelineId": "GOV-22",
+  "observedAt": "2026-11-29T04:07:22.063067+00:00",
+  "verifiedAt": "2026-11-29T04:11:20.594760+00:00",
+  "environment": "official local acquisition and independent archive restore",
+  "archive": "data/corpus/federal-workforce-statistics/2026-11-29/latest.json",
+  "repeatReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "lastGoodControl": "Truncating the national French CSV caused a catalogue size mismatch and preserved the last verified manifest byte-for-byte.",
+  "lastVerifiedHostedPublication": null,
+  "originals": [
+    {
+      "url": "https://open.canada.ca/data/api/action/package_show?id=f0d12b41-54dc-4784-ad2b-83dffed2ab84",
+      "sha256": "7d655aa351f0b21c88c3c86881102f14e72631390fff04ba0ea8e62195dfbeda",
+      "bytes": 61221
+    },
+    {
+      "url": "https://open.canada.ca/data/api/action/package_show?id=367006f5-4df7-4e1b-97b3-587659877f7d",
+      "sha256": "605c830373d15ea8493997930130cf7b018af5d231ca732b2683211b898a8daf",
+      "bytes": 10558
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/f03d7f32-6d7c-467f-8dd7-3c0246808b7a/download/population-of-the-federal-public-service-march-2026.csv",
+      "sha256": "b013b3c9225a5f37c26ce28a16e4def45f27fd26cc96cbae13bb688197f2b441",
+      "bytes": 579
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/d8e4906d-54a5-4d4b-8fca-9a7dd1bfa72e/download/effectif-de-la-fonction-publique-federale-mars-2026.csv",
+      "sha256": "e0b3fe1c54bbaad02d5582b41698dcd55c3c4b44511385a24b40be87daa82b9a",
+      "bytes": 579
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/ea4af82d-0ab5-4811-87b0-f7ae4251ef2a/download/population-of-the-federal-public-service-by-age-band-march-2026.csv",
+      "sha256": "598a34d4582f18fa92b609db3f5864f9fad153bbbb8f43dd494a8bff0d09992f",
+      "bytes": 8116
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/cc4d0a5f-ca94-4c07-8348-51ed6c24ea5a/download/effectif-de-la-fonction-publique-federale-par-categorie-dage-mars-2026.csv",
+      "sha256": "c4dd99103394e44fbe68b1ab1af12f10e43784875d7efa66444a42bb8b868eb6",
+      "bytes": 8270
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/baa05779-9c69-40c9-ba42-875b340b5c47/download/population-of-the-federal-public-service-by-department-and-age-band-march-2026.csv",
+      "sha256": "e6d1ffa4bceb84e3d5be0f11a1abf3bc5afe86ad87f0f98d09f39aace979f518",
+      "bytes": 894435
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/4358cfc1-d407-4289-94e2-23c5337aa0e1/download/effectif-de-la-fonction-publique-federale-par-ministere-et-categorie-de-age-mars-2026.csv",
+      "sha256": "f5919d95bdd4d8607f60997eb81581b5e0bafa3957443c20331fa1954e9a4103",
+      "bytes": 998834
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/cb8b52a3-8a2a-4f2b-ba71-50479a2e6b23/download/population-of-the-federal-public-service-by-department-and-average-age-march-2026.csv",
+      "sha256": "9c713eeaeb3250221fce7140bc1ba6c993b95fb1ad0bab72748aea206bdad2ef",
+      "bytes": 80397
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/68d38a68-060f-4f3e-bb01-f71beb6ae353/download/effectif-de-la-fonction-publique-federale-par-ministere-et-age-moyen-mars-2026.csv",
+      "sha256": "cfc4d5be4fc833b56eefb6fdbd6012f5d878f8bfb5e2e8ecfc33fc19bf9129a5",
+      "bytes": 89508
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/f11fa61f-9a5b-4b8a-b9ab-280ca332443f/download/population-of-the-federal-public-service-by-department-and-executive-level-march-2026.csv",
+      "sha256": "0fa627832828feaf1a6a15c276d6162cf6f9df6d36b913d362f8b1c6ef8ace04",
+      "bytes": 366950
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/bfe2f632-57b4-4bb6-8704-4ddaf258dd62/download/effectif-de-la-fonction-publique-federale-par-ministere-et-niveau-de-cadres-superieurs-mars-2026.csv",
+      "sha256": "91e2a990e670bf6b77a5c99b09cdeb63f86e242719a67f89c7f183830e2538d4",
+      "bytes": 405055
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/1608d1f4-3667-4322-b676-11e2ae292289/download/population-of-the-federal-public-service-by-department-and-first-official-language-march-2026.csv",
+      "sha256": "40aa7f8ea3121e444a35f8ee29a6fa5164c81dd1e32fdf8bcc496acab78c087d",
+      "bytes": 299670
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/0d56ee98-2845-47bc-9316-b0e3fab3a9d8/download/effectif-de-la-fonction-publique-federale-par-ministere-et-premiere-langue-officielle-mars-2026.csv",
+      "sha256": "fcf5ce0490705b81a1baa3e2b4143da6590dacd823a74d382859f4e77c9ccfad",
+      "bytes": 340960
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/33a658fe-3d05-4344-af2b-f462d5c1e6b7/download/pop-of-the-federal-public-service-by-department-and-province-or-territory-of-work-march-2026.csv",
+      "sha256": "49ac4390e08ba7099cf7b100e4c99859732745c45bf7bb07e4f18d419790e4be",
+      "bytes": 652504
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/75a7b02d-7ed5-4dc2-896f-f971a2fcfbcd/download/effectif-de-la-fpf-par-ministere-et-province-ou-territoire-de-travail-mars-2026.csv",
+      "sha256": "ab524459ce6a54c892649c6267641c05b67dfebfa717c60a71c0581dc83a5e04",
+      "bytes": 732034
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/a45bb8c6-8df9-4a02-bb18-730f01e3e8a4/download/population-of-the-federal-public-service-by-department-and-sex-march-2026.csv",
+      "sha256": "6a4a85460789cfad5883481e1bf85dbc102093479b2c1d761f22b26ececed430",
+      "bytes": 267991
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/3912f1dd-746f-42b9-81fc-c461e16d6da0/download/effectif-de-la-fonction-publique-federale-par-ministere-et-sexe-mars-2026.csv",
+      "sha256": "dc0b3cba54897153411e047daafcb973a3f758b0f647a1b284b91d84a5e62506",
+      "bytes": 306436
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/6d238af7-2212-4d36-8ee3-abbfba4392c7/download/population-of-the-federal-public-service-by-department-and-tenure-march-2026.csv",
+      "sha256": "3e8ae08e4819c3f4dcdfcbc5edce4e43344e3ef51c571a51f861936945d38740",
+      "bytes": 303581
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/785ef530-2e43-4975-b9cd-1e8b1b9834ae/download/effectif-de-la-fonction-publique-federale-par-ministere-et-duree-demploi-mars-2026.csv",
+      "sha256": "e20affaec6ab3b99876cfaa23291653d4de1d93d3a255e32b7ffd00244d0c2b5",
+      "bytes": 384758
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/3391238b-f537-4231-8572-493b9392565b/download/population-of-the-federal-public-service-by-department-or-agency-march-2026.csv",
+      "sha256": "b8c69a374789066ad444bdb2dc1031e081ec71a6effcd950d634218e39229284",
+      "bytes": 79388
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/8cf7d2a4-ef28-42cb-81fe-0ba86de0e9d5/download/effectif-de-la-fonction-publique-federale-par-ministere-ou-organisme-mars-2026.csv",
+      "sha256": "65c7c1acdd55e219bfa97ddb80dadfec7bab05d088ea8f54612ba904f207af91",
+      "bytes": 88501
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/46e49e6d-72ee-4dc8-a664-5fcfe32a133b/download/population-of-the-federal-public-service-by-first-official-language-march-2026.csv",
+      "sha256": "5abc317bdd8771667bda513102fb4a5faa12614e7db78d0914a13c82fb122376",
+      "bytes": 2396
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/af4c88a5-76d2-4935-9ef7-ae3d9bef6d4e/download/effectif-de-la-fonction-publique-federale-selon-la-premiere-langue-officielle-mars-2026.csv",
+      "sha256": "4577427fac7b4143b5ad31a0d6c18060508a29d6c6b9171ab279e78b37f5cc79",
+      "bytes": 2705
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/f01491b6-b572-4ed5-a617-c7364743a5ed/download/population-of-the-federal-public-service-by-province-or-territory-march-2026.csv",
+      "sha256": "ab28f992690d937f5541e14cddc768055a634a1585931b44b738cecd7f66516d",
+      "bytes": 16137
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/e415e28b-b692-4b4a-b9e6-4ff53808b303/download/effectif-de-la-fonction-publique-federale-par-province-ou-territoire-de-travail-mars-2026.csv",
+      "sha256": "b81c7460fda03a6e49f940c167c885b070acec0104f56fbdfa3cf9324f4ff169",
+      "bytes": 17153
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/b65fa174-d925-4b20-bf10-0c41e8cbae41/download/pop-of-the-federal-public-service-by-province-or-territory-of-work-and-tenure-march-2026.csv",
+      "sha256": "fc6c332fea305942b759eb894bb995308dedb081d457f21dda199cb7931421f8",
+      "bytes": 38945
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/facdc26a-c78c-418b-8852-39bbd100dab7/download/effectif-de-la-fpf-par-province-ou-territoire-de-travail-et-duree-demploi-mars-2026.csv",
+      "sha256": "2d8cfb3096d9e2f88ebe07ba13a5001b5cb509cb07d8b696b0f2e8f1e42f0c35",
+      "bytes": 49918
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/eae46131-fc5b-4da5-95ca-6276d9a3ab47/download/population-of-the-federal-public-service-by-tenure-march-2026.csv",
+      "sha256": "7a7fdd96ddca651eb70834d51107e5c8472baa00c2660689da4614e42d221e74",
+      "bytes": 3567
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/a47793e8-4748-49e2-87c7-e5d1ac6b574c/download/effectif-de-la-fonction-publique-federale-selon-la-duree-demploi-mars-2026.csv",
+      "sha256": "22979551f706cc7333d8bc0cb751435ff59636ec91e02577bb4c218fd884f45d",
+      "bytes": 4748
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/69e4fc7c-565f-45d8-8074-bbdb5e6915be/download/population-of-the-federal-public-service-by-national-capital-region-march-2026.csv",
+      "sha256": "cb214be36edba8d65d09740968f2ba5886336a6c39be68ad881fab22ee1cf4d9",
+      "bytes": 2343
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/d23cce21-5ef8-405a-8f2d-f204d8f9db06/download/effectif-de-la-fonction-publique-federale-dans-la-region-de-la-capitale-nationale-mars-2026.csv",
+      "sha256": "9890db9453f7ba071700c9137c756394141cbbefc7544f1ead7107b82fca3f00",
+      "bytes": 2345
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/6f972371-8204-4824-a5c5-29b7ee866040/download/federal-public-service-statistics-about-the-data.docx",
+      "sha256": "2a75fc6174e245df14b6c9caa7c775a5e5d44cef9151a6959c382410698349aa",
+      "bytes": 33865
+    },
+    {
+      "url": "https://www.canada.ca/content/dam/tbs-sct/documents/innovation/human-resources-statistics/ssen-ane-eng.csv",
+      "sha256": "f436d86704ed80c7a624319ab1b87012f7e8cec9a9ecfd5ab3e25774643bfff2",
+      "bytes": 338
+    },
+    {
+      "url": "https://www.canada.ca/content/dam/tbs-sct/documents/innovation/human-resources-statistics/ssen-ane-eng.xml",
+      "sha256": "aa7ce4175939653866b471fd9f794feddc7e6fa4e43fe74a996d14dfdc6591f8",
+      "bytes": 17195
+    },
+    {
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/services/innovation/human-resources-statistics/population-federal-public-service.html",
+      "sha256": "f242ca7598b2bd68f434c6bce529fa3f2107a48a75935be89a5185d2a430d79f",
+      "bytes": 29116
+    },
+    {
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/42999b6f-5e37-402e-9e78-6fbeaa5f5b3e/download/statistiques-sur-la-fonction-publique-federale-au-sujet-des-donnees.docx",
+      "sha256": "18cec440f3dfd95162252f071e7bdf9249b9decdcadcbed5c90f6007af23ae85",
+      "bytes": 34019
+    },
+    {
+      "url": "https://www.canada.ca/content/dam/tbs-sct/documents/innovation/human-resources-statistics/ssen-ane-fra.csv",
+      "sha256": "51f6d52b89b96361c9c408bfdb6df3bc392e045faf0d7a7b38843b905c860467",
+      "bytes": 353
+    },
+    {
+      "url": "https://www.canada.ca/content/dam/tbs-sct/documents/innovation/human-resources-statistics/ssen-ane-fra.xml",
+      "sha256": "02c2fabb781ae32afc6d1e9cd54278c6938b0650be971f2293bf39d79a9d774c",
+      "bytes": 17527
+    },
+    {
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/innovation/statistiques-ressources-humaines/effectif-fonction-publique-federale.html",
+      "sha256": "443df987fb65c0a61a6ced8c2f04da9b47732ef7b54ef7505d02d2b1567ea510",
+      "bytes": 31265
+    }
+  ],
+  "catalogues": {
+    "current": {
+      "packageId": "f0d12b41-54dc-4784-ad2b-83dffed2ab84",
+      "declaredFrequency": "P1Y",
+      "licence": "ca-ogl-lgo",
+      "metadataModified": "2026-10-04T06:26:03.338634",
+      "catalogueResourceCount": 32
+    },
+    "legacy": {
+      "packageId": "367006f5-4df7-4e1b-97b3-587659877f7d",
+      "declaredFrequency": "P1Y",
+      "licence": "ca-ogl-lgo",
+      "metadataModified": "2019-08-09T17:44:41.466116",
+      "catalogueResourceCount": 6
+    }
+  },
+  "methodology": {
+    "en": {
+      "resourceId": "6f972371-8204-4824-a5c5-29b7ee866040",
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/6f972371-8204-4824-a5c5-29b7ee866040/download/federal-public-service-statistics-about-the-data.docx"
+    },
+    "fr": {
+      "resourceId": "42999b6f-5e37-402e-9e78-6fbeaa5f5b3e",
+      "url": "https://open.canada.ca/data/dataset/f0d12b41-54dc-4784-ad2b-83dffed2ab84/resource/42999b6f-5e37-402e-9e78-6fbeaa5f5b3e/download/statistiques-sur-la-fonction-publique-federale-au-sujet-des-donnees.docx"
+    }
+  },
+  "currentHtmlControls": {
+    "en": {
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/services/innovation/human-resources-statistics/population-federal-public-service.html",
+      "year": "2026",
+      "core": 270477,
+      "separate": 74805,
+      "total": 345282
+    },
+    "fr": {
+      "url": "https://www.canada.ca/fr/secretariat-conseil-tresor/services/innovation/statistiques-ressources-humaines/effectif-fonction-publique-federale.html",
+      "year": "2026",
+      "core": 270477,
+      "separate": 74805,
+      "total": 345282
+    }
+  },
+  "legacyControls": {
+    "en": {
+      "records": 20,
+      "years": [
+        "2010",
+        "2011",
+        "2012",
+        "2013",
+        "2014",
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019"
+      ],
+      "revisionsAgainstCurrent": {
+        "2019": {
+          "legacy": {
+            "core": 220310,
+            "separate": 67668
+          },
+          "current": {
+            "core": 220315,
+            "separate": 67668
+          }
+        }
+      }
+    },
+    "fr": {
+      "records": 20,
+      "years": [
+        "2010",
+        "2011",
+        "2012",
+        "2013",
+        "2014",
+        "2015",
+        "2016",
+        "2017",
+        "2018",
+        "2019"
+      ],
+      "revisionsAgainstCurrent": {
+        "2019": {
+          "legacy": {
+            "core": 220310,
+            "separate": 67668
+          },
+          "current": {
+            "core": 220315,
+            "separate": 67668
+          }
+        }
+      }
+    }
+  },
+  "publicYears": {
+    "first": "2010",
+    "last": "2026"
+  },
+  "suppressionBySeries": {
+    "Population of the federal public service by department and age band": {
+      "en": 3435,
+      "fr": 3435
+    },
+    "Population of the federal public service by department and first official language": {
+      "en": 224,
+      "fr": 223
+    },
+    "Population of the federal public service by department and sex": {
+      "en": 167,
+      "fr": 169
+    }
+  },
+  "valueMultisetDifferencesBySeries": {
+    "Population of the federal public service by department and age band": {
+      "2011": {
+        "enOnlyValueCounts": {
+          "9": 1
+        },
+        "frOnlyValueCounts": {
+          "8": 1
+        }
+      },
+      "2012": {
+        "enOnlyValueCounts": {
+          "10": 1
+        },
+        "frOnlyValueCounts": {
+          "*": 1
+        }
+      },
+      "2013": {
+        "enOnlyValueCounts": {
+          "*": 1
+        },
+        "frOnlyValueCounts": {
+          "11": 1
+        }
+      },
+      "2016": {
+        "enOnlyValueCounts": {
+          "15": 1
+        },
+        "frOnlyValueCounts": {
+          "13": 1
+        }
+      },
+      "2022": {
+        "enOnlyValueCounts": {
+          "*": 1
+        },
+        "frOnlyValueCounts": {
+          "13": 1
+        }
+      },
+      "2025": {
+        "enOnlyValueCounts": {
+          "14": 1
+        },
+        "frOnlyValueCounts": {
+          "23": 1
+        }
+      },
+      "2026": {
+        "enOnlyValueCounts": {
+          "4": 1
+        },
+        "frOnlyValueCounts": {
+          "*": 1
+        }
+      }
+    },
+    "Population of the federal public service by department and first official language": {
+      "2010": {
+        "enOnlyValueCounts": {
+          "12": 1
+        },
+        "frOnlyValueCounts": {
+          "*": 1
+        }
+      },
+      "2024": {
+        "enOnlyValueCounts": {
+          "*": 2
+        },
+        "frOnlyValueCounts": {
+          "1": 1,
+          "6": 1
+        }
+      }
+    },
+    "Population of the federal public service by department and sex": {
+      "2024": {
+        "enOnlyValueCounts": {
+          "3": 1,
+          "6": 1
+        },
+        "frOnlyValueCounts": {
+          "*": 2
+        }
+      }
+    }
+  },
+  "nextScope": "Resolve exact organization joins and three publisher differences. Inventory Public Service Commission staffing and the distinct employment-equity releases. Qualify cadence and serving under D-08."
+}

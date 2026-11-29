@@ -47,20 +47,27 @@ export function parseGazetteExtraRecordId(id: string): (GazetteExtraIssueKey & {
     ? { ...key, sourceToken: sourceToken.toLowerCase() } : undefined;
 }
 
+export function isAugust2015ElectionExtra(key: GazetteExtraIssueKey): boolean {
+  return key.part === 'I' && key.issueDate === '2015-08-06' && key.volume === 149 && key.extraNumber === 2;
+}
+
 export function isGazetteExtraCitationForIssue(citation: string, key: GazetteExtraIssueKey): boolean {
   try {
     const url = new URL(citation);
     const partNumber = key.part === 'I' ? '1' : '2';
     const languageCode = key.language === 'en' ? 'eng' : 'fra';
+    const citedWithdrawal = isAugust2015ElectionExtra(key) &&
+      url.pathname === `/rp-pr/p1/2015/2015-08-06-x2/html/extra2-${languageCode}.html` && url.hash === '#e22';
     return url.origin === 'https://gazette.gc.ca' && !url.username && !url.password && !url.search &&
       url.pathname.startsWith(`/rp-pr/p${partNumber}/${key.issueDate.slice(0, 4)}/${key.issueDate}-x${key.extraNumber}/html/`) &&
       url.pathname.endsWith(`-${languageCode}.html`) && !!url.pathname.split('/').at(-1) &&
-      !url.pathname.endsWith(`/index-${languageCode}.html`) && !url.hash;
+      !url.pathname.endsWith(`/index-${languageCode}.html`) && (!url.hash || citedWithdrawal);
   } catch { return false; }
 }
 
 export function gazetteExtraRecordBelongsToIssue(record: Pick<GazetteExtraRecord, 'id' | 'citationUrl'>,
   key: GazetteExtraIssueKey): boolean {
   const parsed = parseGazetteExtraRecordId(record.id);
-  return !!parsed && gazetteExtraIssueId(parsed) === gazetteExtraIssueId(key) && isGazetteExtraCitationForIssue(record.citationUrl, key);
+  if (!parsed || gazetteExtraIssueId(parsed) !== gazetteExtraIssueId(key) || !isGazetteExtraCitationForIssue(record.citationUrl, key)) return false;
+  return !isAugust2015ElectionExtra(key) || (parsed.sourceToken === 'e22') === (new URL(record.citationUrl).hash === '#e22');
 }

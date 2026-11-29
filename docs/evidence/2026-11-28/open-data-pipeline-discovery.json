@@ -1,0 +1,882 @@
+{
+  "observedAt": "2026-11-28T20:20:22+00:00",
+  "scope": "Discovery against public Open Government metadata. No dataset resource payloads acquired.",
+  "snapshot": {
+    "url": "https://open.canada.ca/static/od-do-canada.jsonl.gz",
+    "headers": {
+      "Last-Modified": "Sat, 28 Nov 2026 14:57:12 GMT",
+      "Content-Length": "72143202",
+      "ETag": "\"6b0aebc8-44cd162\""
+    },
+    "total": 48364,
+    "jurisdictions": {
+      "federal": 36316,
+      "provincial": 11762,
+      "municipal": 286
+    },
+    "federalPublisherCount": 121,
+    "federalPublishers": {
+      "statcan": 10273,
+      "nrcan-rncan": 10257,
+      "hc-sc": 2987,
+      "dfatd-maecd": 2316,
+      "ec": 1220,
+      "dfo-mpo": 937,
+      "phac-aspc": 761,
+      "pc": 599,
+      "jus": 551,
+      "tsb-bst": 446,
+      "aafc-aac": 401,
+      "oag-bvg": 382,
+      "cra-arc": 349,
+      "csec-cstc": 341,
+      "tbs-sct": 316,
+      "cfia-acia": 292,
+      "csc-scc": 284,
+      "esdc-edsc": 269,
+      "pwgsc-tpsgc": 242,
+      "cnsc-ccsn": 204,
+      "dnd-mdn": 176,
+      "pch": 137,
+      "psc-cfp": 134,
+      "csa-asc": 134,
+      "iaac-aeic": 132,
+      "vac-acc": 126,
+      "ssc-spc": 117,
+      "fin": 109,
+      "rcmp-grc": 104,
+      "ic": 98,
+      "crtc": 97,
+      "cer-rec": 85,
+      "lac-bac": 69,
+      "cic": 63,
+      "atssc-scdata": 58,
+      "elections": 55,
+      "nrc-cnrc": 54,
+      "opc-cpvp": 51,
+      "acoa-apeca": 50,
+      "tc": 49,
+      "aandc-aadnc": 46,
+      "cpc-cpp": 39,
+      "fcac-acfc": 37,
+      "cmhc-schl": 37,
+      "osfi-bsif": 37,
+      "cihr-irsc": 34,
+      "isc-sac": 34,
+      "chrc-ccdp": 32,
+      "fintrac-canafe": 28,
+      "wage": 27,
+      "ocl-cal": 26,
+      "ncc-ccn": 24,
+      "infc": 24,
+      "ced-dec": 24,
+      "vrab-tacra": 23,
+      "ocol-clo": 22,
+      "fednor": 22,
+      "cbsa-asfc": 20,
+      "ccohs-cchst": 20,
+      "cstm-mstc": 19,
+      "csis-scrs": 19,
+      "pbc-clcc": 19,
+      "iic-iac": 18,
+      "wd-deo": 18,
+      "pmprb-cepmb": 17,
+      "fbcl-spfl": 16,
+      "cdic-sadc": 16,
+      "ps-sp": 15,
+      "nfb-onf": 14,
+      "edc": 13,
+      "cgc-ccg": 13,
+      "feddevontario": 13,
+      "prairiescan": 12,
+      "scc-ccn": 12,
+      "apa": 12,
+      "sshrc-crsh": 11,
+      "cmc-mcc": 11,
+      "tf": 10,
+      "sibc-cpivml": 10,
+      "csps-efpc": 10,
+      "cta-otc": 8,
+      "ppsc-sppc": 8,
+      "mint-monnaie": 8,
+      "snsicp-scpssnr": 7,
+      "ocsec-bccst": 7,
+      "fraidg-ciafimd": 6,
+      "cwa-aec": 6,
+      "sopf-cidp": 6,
+      "dcc-cdc": 6,
+      "pacifican": 5,
+      "pco-bcp": 5,
+      "nserc-crsng": 5,
+      "occe-bcef": 5,
+      "cmip-mciq": 5,
+      "catsa-acsta": 4,
+      "oic-ci": 4,
+      "wdba-apwd": 4,
+      "polar-polaire": 3,
+      "dfi-ifd": 2,
+      "erc-cee": 2,
+      "casdo-ocena": 2,
+      "cib-bic": 2,
+      "drdc-rddc": 2,
+      "cca-cac": 2,
+      "mgerc-ceegm": 2,
+      "cas-satj": 2,
+      "irb-cisr": 2,
+      "idrc-crdi": 2,
+      "oci-bec": 2,
+      "ppa-app": 2,
+      "ndcfo-odnfc": 1,
+      "vfpa-apvf": 1,
+      "jccbi-pjcci": 1,
+      "nbc-ccbn": 1,
+      "cics-scic": 1,
+      "nsira-ossnr": 1,
+      "slp-psl": 1,
+      "cannor": 1,
+      "osgg-bsgg": 1,
+      "cb-cda": 1,
+      "lp-bp": 1
+    },
+    "federalCollections": {
+      "primary": 13874,
+      "geogratis": 9799,
+      "publication": 8261,
+      "fgp": 2280,
+      "parliament_report": 690,
+      "parliament_committee_deputy": 549,
+      "parliament_committee": 522,
+      "transition": 143,
+      "transition_deputy": 84,
+      "aia": 41,
+      "code": 35,
+      "accessibiliy_plans": 30,
+      "api": 6,
+      "app": 2
+    },
+    "federalFrequencies": {
+      "as_needed": 21625,
+      "not_planned": 5551,
+      "P1Y": 4548,
+      "unknown": 1962,
+      "P1M": 1127,
+      "P3M": 769,
+      "irregular": 189,
+      "P6M": 132,
+      "continual": 130,
+      "P1D": 128,
+      "P1W": 92,
+      "P3Y": 23,
+      "P5Y": 13,
+      "P2W": 11,
+      "P2Y": 9,
+      "P0.5M": 2,
+      "P4M": 2,
+      "P2M": 2,
+      "P4Y": 1
+    },
+    "federalFormats": {
+      "HTML": 20714,
+      "CSV": 12392,
+      "XML": 10188,
+      "other": 8721,
+      "PDF": 5530,
+      "SHP": 3594,
+      "EDI": 1881,
+      "ZIP": 1452,
+      "ESRI REST": 1324,
+      "JP2": 1228,
+      "FGDB/GDB": 717,
+      "JPG": 706,
+      "WMS": 675,
+      "XLSX": 527,
+      "TXT": 381,
+      "DOCX": 341,
+      "GeoTIF": 331,
+      "SEGY": 253,
+      "XLS": 217,
+      "GEOJSON": 201,
+      "GML": 190,
+      "JSON": 181,
+      "KMZ": 113,
+      "MXD": 110,
+      "TIFF": 110,
+      "GIF": 95,
+      "CDR": 91,
+      "GPKG": 85,
+      "NetCDF": 80,
+      "KML": 62,
+      "ECW": 61,
+      "DOC": 60,
+      "WCS": 51,
+      "PPTX": 44,
+      "PDF/A-1": 43,
+      "PNG": 39,
+      "WFS": 32,
+      "GRIB2": 25,
+      "RTF": 21,
+      "PDF/UA": 17,
+      "E00": 16,
+      "DXF": 15,
+      "COG": 10,
+      "SAS": 9,
+      "LAS": 7,
+      "TAB": 6,
+      "SQL": 6,
+      "PPT": 6,
+      "ASCII Grid": 5,
+      "ODT": 4,
+      "PBIX": 3,
+      "HDF": 3,
+      "EXE": 3,
+      "WMTS": 3,
+      "XLSM": 3,
+      "RDF": 2,
+      "GDB": 2,
+      "unknown": 2,
+      "BAG": 2,
+      "AVI": 2,
+      "LYR": 2,
+      "EPUB3": 2,
+      "PDF/A-2": 2,
+      "IATI": 1,
+      "MD": 1,
+      "VPF": 1,
+      "Flat raster binary": 1,
+      "AAC": 1,
+      "JAR": 1,
+      "JSONL": 1,
+      "SQLITE": 1,
+      "GeoPDF": 1,
+      "DBF": 1,
+      "ODS": 1
+    },
+    "federalRecordsWithoutOrganization": 0,
+    "federalPrivateOrInactiveRecords": 0
+  },
+  "liveSearch": {
+    "url": "https://open.canada.ca/data/en/api/3/action/package_search",
+    "total": 48364,
+    "jurisdictions": {
+      "federal": 36316,
+      "municipal": 286,
+      "provincial": 11762
+    },
+    "federalCount": 36316,
+    "federalPublisherCount": 121,
+    "federalPortalTypes": {
+      "dataset": 25996,
+      "info": 10320
+    },
+    "federalCollections": {
+      "accessibiliy_plans": 30,
+      "aia": 41,
+      "api": 6,
+      "app": 2,
+      "code": 35,
+      "fgp": 2280,
+      "geogratis": 9799,
+      "parliament_committee": 522,
+      "parliament_committee_deputy": 549,
+      "parliament_report": 690,
+      "primary": 13874,
+      "publication": 8261,
+      "transition": 143,
+      "transition_deputy": 84
+    },
+    "federalFrequencies": {
+      "P0.5M": 2,
+      "P1D": 128,
+      "P1M": 1127,
+      "P1W": 92,
+      "P1Y": 4548,
+      "P2M": 2,
+      "P2W": 11,
+      "P2Y": 9,
+      "P3M": 769,
+      "P3Y": 23,
+      "P4M": 2,
+      "P4Y": 1,
+      "P5Y": 13,
+      "P6M": 132,
+      "as_needed": 21625,
+      "continual": 130,
+      "irregular": 189,
+      "not_planned": 5551,
+      "unknown": 1962
+    }
+  },
+  "sampledCandidates": {
+    "cer-dockets": {
+      "matched": 3,
+      "records": [
+        {
+          "id": "54c54a02-7281-40d9-887c-b7a8f518e06e",
+          "title": "Hearing Order Report",
+          "publisher": "cer-rec",
+          "frequency": "P4M",
+          "dateModified": "2025-02-01 00:00:00",
+          "formats": [
+            "CSV"
+          ]
+        },
+        {
+          "id": "5b137b2a-d196-44ca-96fe-e9e33f847594",
+          "title": "Regulatory Instruments Report",
+          "publisher": "cer-rec",
+          "frequency": "P4M",
+          "dateModified": "2025-02-01 00:00:00",
+          "formats": [
+            "CSV"
+          ]
+        }
+      ]
+    },
+    "crtc-proceedings": {
+      "matched": 1,
+      "records": [
+        {
+          "id": "dad149be-5795-4b98-ad85-40e1fdba0e65",
+          "title": "Television viewing and ownership statistics",
+          "publisher": "crtc",
+          "frequency": "P1Y",
+          "dateModified": "2015-03-03 00:00:00",
+          "formats": [
+            "CSV",
+            "TXT",
+            "XLS"
+          ]
+        }
+      ]
+    },
+    "cnsc-licensing": {
+      "matched": 32,
+      "records": [
+        {
+          "id": "6d1e869d-8c98-4c23-a638-f6ad471cb7dc",
+          "title": "Regulatory Oversight Report for Canadian Nuclear Power Generating Sites ",
+          "publisher": "cnsc-ccsn",
+          "frequency": "P1Y",
+          "dateModified": "2025-05-01 00:00:00",
+          "formats": [
+            "PDF"
+          ]
+        },
+        {
+          "id": "5a17e6c8-a0a5-4113-8d55-45f96a124c7d",
+          "title": "Regulatory Oversight Report for Uranium and Nuclear Substance Processing Facilities, Research Reactors, and Class IB Accelerators in Canada: 2023",
+          "publisher": "cnsc-ccsn",
+          "frequency": "P1Y",
+          "dateModified": "2025-04-25 00:00:00",
+          "formats": [
+            "PDF"
+          ]
+        }
+      ]
+    },
+    "competition": {
+      "matched": 1,
+      "records": [
+        {
+          "id": "c85cc13e-c571-4b02-845c-897e8e63db4d",
+          "title": "Monthly report of concluded merger reviews",
+          "publisher": "ic",
+          "frequency": "P3M",
+          "dateModified": null,
+          "formats": [
+            "HTML"
+          ]
+        }
+      ]
+    },
+    "hospital-health": {
+      "matched": 138,
+      "records": [
+        {
+          "id": "9525c8c0-554a-461b-a763-f1657acb9c9d",
+          "title": "Canadian Chronic Disease Surveillance System ",
+          "publisher": "phac-aspc",
+          "frequency": "P1Y",
+          "dateModified": "2024-10-15 00:00:00",
+          "formats": [
+            "DOC",
+            "HTML",
+            "XLSX"
+          ]
+        },
+        {
+          "id": "261c32ab-4cfd-4f81-9dea-7b64065690dc",
+          "title": "Public Health Infobase - Data on COVID-19 in Canada",
+          "publisher": "phac-aspc",
+          "frequency": "P1D",
+          "dateModified": null,
+          "formats": [
+            "CSV"
+          ]
+        }
+      ]
+    },
+    "recalls-food-pesticides": {
+      "matched": 3,
+      "records": [
+        {
+          "id": "e10b0d6e-04ac-4014-a64a-666c3874bbe0",
+          "title": "Pesticide Product Information Database",
+          "publisher": "hc-sc",
+          "frequency": "P1D",
+          "dateModified": null,
+          "formats": [
+            "CSV",
+            "HTML"
+          ]
+        },
+        {
+          "id": "31d5a521-49db-497f-a486-a1d0cb5a8bb0",
+          "title": "Public Registry: Pesticide Product Information Database",
+          "publisher": "hc-sc",
+          "frequency": "as_needed",
+          "dateModified": null,
+          "formats": [
+            "HTML"
+          ]
+        }
+      ]
+    },
+    "environment-science": {
+      "matched": 19,
+      "records": [
+        {
+          "id": "7ba5acf6-ebae-45b6-bb14-84ab56ad2055",
+          "title": "Canada’s Greenhouse Gas Emissions Projections",
+          "publisher": "ec",
+          "frequency": "P1Y",
+          "dateModified": "2019-06-11 00:00:00",
+          "formats": [
+            "HTML"
+          ]
+        },
+        {
+          "id": "0b30719a-f7a6-4f3c-ae37-000acfe9f5a3",
+          "title": "Environment Canada Hydrometric stations and network information, 1850-",
+          "publisher": "ec",
+          "frequency": "as_needed",
+          "dateModified": null,
+          "formats": [
+            "HTML"
+          ]
+        }
+      ]
+    },
+    "transport-safety": {
+      "matched": 10,
+      "records": [
+        {
+          "id": "1991fef6-9dfe-40e2-a0c6-19c60ddf4a02",
+          "title": "Vehicle Recalls- Last 60 Days",
+          "publisher": "tc",
+          "frequency": "P1D",
+          "dateModified": "2024-05-24 00:00:00",
+          "formats": [
+            "CSV",
+            "TXT",
+            "XML"
+          ]
+        },
+        {
+          "id": "1ec92326-47ef-4110-b7ca-959fab03f96d",
+          "title": "Vehicle Recalls Database",
+          "publisher": "tc",
+          "frequency": "P1M",
+          "dateModified": "2014-02-03 00:00:00",
+          "formats": [
+            "CSV",
+            "DOCX",
+            "JSON",
+            "TXT",
+            "XML"
+          ]
+        }
+      ]
+    },
+    "energy-geospatial": {
+      "matched": 5,
+      "records": [
+        {
+          "id": "a0074ff7-7735-42c3-b67c-be7640b62e93",
+          "title": "Marketable Natural Gas Production by Grouping Energy Futures 2017 Supplement",
+          "publisher": "cer-rec",
+          "frequency": "P1Y",
+          "dateModified": null,
+          "formats": [
+            "CSV"
+          ]
+        },
+        {
+          "id": "f4eefa5c-cbea-479a-a3ef-8e7a0431cc4b",
+          "title": "Conventional Oil Production by Grouping Energy Futures 2017 Supplement",
+          "publisher": "cer-rec",
+          "frequency": "P1Y",
+          "dateModified": null,
+          "formats": [
+            "CSV"
+          ]
+        }
+      ]
+    },
+    "wildlife-fisheries-land": {
+      "matched": 9,
+      "records": [
+        {
+          "id": "6c343726-1e92-451a-876a-76e17d398a1c",
+          "title": "Canadian Protected and Conserved Areas Database (CPCAD)",
+          "publisher": "ec",
+          "frequency": "P1Y",
+          "dateModified": "2025-12-31 00:00:00",
+          "formats": [
+            "ESRI REST",
+            "FGDB/GDB",
+            "PDF",
+            "WMS"
+          ]
+        },
+        {
+          "id": "64e75e3f-2a97-4c12-b102-130ea49907b1",
+          "title": "Information received in response to the Notice with respect to certain substances under the Chemicals Management Plan — 2023",
+          "publisher": "ec",
+          "frequency": "as_needed",
+          "dateModified": null,
+          "formats": [
+            "HTML"
+          ]
+        }
+      ]
+    },
+    "electoral-disclosures": {
+      "matched": 12,
+      "records": [
+        {
+          "id": "6495ea57-3824-48f0-a2b2-88477122a286",
+          "title": "Contribution to all political entities, as filed.",
+          "publisher": "elections",
+          "frequency": "not_planned",
+          "dateModified": "2016-11-17 00:00:00",
+          "formats": [
+            "CSV"
+          ]
+        },
+        {
+          "id": "0ed37cd6-d831-4183-bf43-b05e29570298",
+          "title": "Polling Division Boundaries - Canada 2021",
+          "publisher": "elections",
+          "frequency": "as_needed",
+          "dateModified": null,
+          "formats": [
+            "ESRI REST",
+            "FGDB/GDB",
+            "KMZ",
+            "PDF",
+            "SHP",
+            "WMS"
+          ]
+        }
+      ]
+    },
+    "statistics-census": {
+      "matched": 188,
+      "records": [
+        {
+          "id": "002a9ba3-d0bd-46d1-815a-e326371f4de9",
+          "title": "Labour force survey estimates (LFS), employment by census metropolitan area based on 2001 census boundaries and National Occupational Classification for Statistics (NOC-S), 3-month moving average, unadjusted for seasonality",
+          "publisher": "statcan",
+          "frequency": "P1M",
+          "dateModified": null,
+          "formats": [
+            "CSV",
+            "HTML",
+            "XML"
+          ]
+        },
+        {
+          "id": "007de44e-3010-4cce-a03c-92ae9f7011db",
+          "title": "Consumer Price Index (CPI), seasonally adjusted movement, 2001 basket content",
+          "publisher": "statcan",
+          "frequency": "P1M",
+          "dateModified": null,
+          "formats": [
+            "CSV",
+            "HTML",
+            "XML"
+          ]
+        }
+      ]
+    },
+    "customs-trade": {
+      "matched": 116,
+      "records": [
+        {
+          "id": "023c70dc-692d-4e90-93e8-2ac19cf854be",
+          "title": "Evaluation of Global Affairs Canada’s Sanctions Operations",
+          "publisher": "dfatd-maecd",
+          "frequency": "not_planned",
+          "dateModified": null,
+          "formats": [
+            "HTML"
+          ]
+        },
+        {
+          "id": "051bab64-ac72-475b-b72f-c330c0fed0f2",
+          "title": "Notice to Exporters Export Controls Over Chemical and Biological Weapons, Agents, Precursors, Production Equipment and Technology Serial No. 74",
+          "publisher": "dfatd-maecd",
+          "frequency": "unknown",
+          "dateModified": null,
+          "formats": [
+            "HTML"
+          ]
+        }
+      ]
+    },
+    "funding-awards": {
+      "matched": 1,
+      "records": [
+        {
+          "id": "49edb1d7-5cb4-4fa7-897c-515d1aad5da3",
+          "title": "CIHR Grants and Awards",
+          "publisher": "cihr-irsc",
+          "frequency": "P3M",
+          "dateModified": "2026-05-15 00:00:00",
+          "formats": [
+            "XLSX"
+          ]
+        }
+      ]
+    },
+    "crown-finance": {
+      "matched": 75,
+      "records": [
+        {
+          "id": "6fa088ea-7d93-4f70-91c1-f51a59fc6cc7",
+          "title": "Crown Corporations' Consolidated Quarterly Financial Statements ",
+          "publisher": "tbs-sct",
+          "frequency": "P3M",
+          "dateModified": "2013-09-30 00:00:00",
+          "formats": [
+            "CSV",
+            "HTML",
+            "XML"
+          ]
+        },
+        {
+          "id": "5dae5867-83b6-466d-b6a2-b9b2d6dbc7c0",
+          "title": "Fiscal Reference Tables - October 2018",
+          "publisher": "fin",
+          "frequency": "P1Y",
+          "dateModified": null,
+          "formats": [
+            "CSV",
+            "HTML",
+            "PDF"
+          ]
+        }
+      ]
+    },
+    "procurement-plans": {
+      "matched": 4,
+      "records": [
+        {
+          "id": "6abd20d4-7a1c-4b38-baa2-9525d0bb2fd2",
+          "title": "CanadaBuys tender notices",
+          "publisher": "pwgsc-tpsgc",
+          "frequency": "P1D",
+          "dateModified": "2026-11-28 00:00:00",
+          "formats": [
+            "CSV",
+            "HTML",
+            "XML"
+          ]
+        },
+        {
+          "id": "4fe645a1-ffcd-40c1-9385-2c771be956a4",
+          "title": "CanadaBuys contract history ",
+          "publisher": "pwgsc-tpsgc",
+          "frequency": "P1M",
+          "dateModified": "2026-10-28 00:00:00",
+          "formats": [
+            "CSV",
+            "HTML",
+            "XML"
+          ]
+        }
+      ]
+    },
+    "disclosures": {
+      "matched": 8,
+      "records": [
+        {
+          "id": "009f9a49-c2d9-4d29-a6d4-1a228da335ce",
+          "title": "Proactive Disclosure - Travel Expenses",
+          "publisher": "tbs-sct",
+          "frequency": "P1M",
+          "dateModified": null,
+          "formats": [
+            "CSV",
+            "HTML",
+            "JSON",
+            "PBIX",
+            "XLSX"
+          ]
+        },
+        {
+          "id": "b9f51ef4-4605-4ef2-8231-62a2edda1b54",
+          "title": "Proactive Disclosure - Hospitality Expenses",
+          "publisher": "tbs-sct",
+          "frequency": "P1M",
+          "dateModified": null,
+          "formats": [
+            "CSV",
+            "HTML",
+            "JSON",
+            "XLSX"
+          ]
+        }
+      ]
+    },
+    "workforce": {
+      "matched": 48,
+      "records": [
+        {
+          "id": "13c5b5c5-5bbb-48b1-907a-dc7c5975345d",
+          "title": "Population of the Federal Public Service by Department and Tenure",
+          "publisher": "tbs-sct",
+          "frequency": "P1Y",
+          "dateModified": "2019-08-09 00:00:00",
+          "formats": [
+            "CSV",
+            "XML"
+          ]
+        },
+        {
+          "id": "2e4e5626-3185-4c8d-932a-7e161355fb96",
+          "title": "Population of the Federal Public Service by Department and Executive Level",
+          "publisher": "tbs-sct",
+          "frequency": "P1Y",
+          "dateModified": "2019-08-09 00:00:00",
+          "formats": [
+            "CSV",
+            "XML"
+          ]
+        }
+      ]
+    },
+    "financial-supervision": {
+      "matched": 3,
+      "records": [
+        {
+          "id": "2e136860-4963-4dac-8ebe-ea197db5e3e3",
+          "title": "Office of the Superintendent of Financial Institutions - Fees Report 2018 to 2019",
+          "publisher": "osfi-bsif",
+          "frequency": "P1Y",
+          "dateModified": null,
+          "formats": [
+            "HTML",
+            "PDF"
+          ]
+        },
+        {
+          "id": "23828d81-9bf9-4400-8e7c-ca70ba82e4ea",
+          "title": "Briefing package for the Superintendent of Financial Institutions for appearance before the Standing Committee on Finance, 21 May 2020",
+          "publisher": "osfi-bsif",
+          "frequency": "not_planned",
+          "dateModified": null,
+          "formats": [
+            "HTML",
+            "PDF"
+          ]
+        }
+      ]
+    },
+    "evaluation-followup": {
+      "matched": 0,
+      "records": []
+    },
+    "accessible-government": {
+      "matched": 3,
+      "records": [
+        {
+          "id": "2c6067a6-05de-4cb6-85f8-8fe076c0f0c8",
+          "title": "Public Services and Procurement Canada Accessibility plans",
+          "publisher": "pwgsc-tpsgc",
+          "frequency": "P3Y",
+          "dateModified": null,
+          "formats": [
+            "HTML"
+          ]
+        },
+        {
+          "id": "6a9248d9-0e3e-4547-844c-afedd1a8ec8d",
+          "title": "TBS Accessibility Plan 2022–25. Our Future Is Accessible",
+          "publisher": "tbs-sct",
+          "frequency": "P1Y",
+          "dateModified": null,
+          "formats": [
+            "HTML"
+          ]
+        }
+      ]
+    },
+    "public-registers": {
+      "matched": 2,
+      "records": [
+        {
+          "id": "3ac0d080-6149-499a-8b06-7ce5f00ec56c",
+          "title": "GC Service Inventory",
+          "publisher": "tbs-sct",
+          "frequency": "P1Y",
+          "dateModified": "2024-01-31 00:00:00",
+          "formats": [
+            "CSV",
+            "JSON",
+            "XLSX"
+          ]
+        },
+        {
+          "id": "83320390-7715-43bc-a281-2049bf5d4232",
+          "title": "Official titles of Government of Canada departments and agencies",
+          "publisher": "tbs-sct",
+          "frequency": "as_needed",
+          "dateModified": "2025-06-17 00:00:00",
+          "formats": [
+            "CSV",
+            "DOCX",
+            "HTML"
+          ]
+        }
+      ]
+    },
+    "legislative-materials": {
+      "matched": 8,
+      "records": [
+        {
+          "id": "5d68db77-37d8-4193-b4d8-5932f7032da4",
+          "title": "Charter Statements: Bill C-32: An Act related to the repeal of section 159 of the Criminal Code ",
+          "publisher": "jus",
+          "frequency": "as_needed",
+          "dateModified": "2018-06-20 00:00:00",
+          "formats": [
+            "HTML"
+          ]
+        },
+        {
+          "id": "36836af3-8ef6-4c31-b7fd-add8f1e9ab2e",
+          "title": "Charter Statements: Bill C-16: An act to amend the Canadian human rights Act and the Criminal Code",
+          "publisher": "jus",
+          "frequency": "as_needed",
+          "dateModified": "2017-09-18 00:00:00",
+          "formats": [
+            "HTML"
+          ]
+        }
+      ]
+    }
+  },
+  "sampleMethod": "Matched reviewed English title patterns within selected portal publisher identifiers. Counts describe candidate title matches. The retained samples are leads for verification against publisher indexes."
+}

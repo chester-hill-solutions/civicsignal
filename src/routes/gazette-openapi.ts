@@ -2,11 +2,14 @@ import { attributionFor } from '@chester-hill-solutions/corpus';
 import { z } from 'zod';
 import { CANADA_GAZETTE } from '../corpora/policies';
 import { gazetteRecordId } from '../corpora/gazette';
+import { gazetteExtraRecordId } from '../corpora/gazette-extra';
 import { sourceFeedOperation } from './source-feed-openapi';
 import {
   GAZETTE_ERROR_CODES, GAZETTE_PATHS,
   GazetteErrorSchema, GazetteRecordSchema, GazetteSearchSchema,
   GazetteAnyLookupResponseSchema, GazetteAnySearchResponseSchema,
+  GazetteExtraCoverageSchema, GazetteExtraRecordResponseSchema,
+  GazetteCorrectionRequestSchema, GazetteCorrectionResponseSchema,
   GazettePartThreeRequestSchema, GazettePartThreeResponseSchema,
 } from './gazette-contract';
 
@@ -19,14 +22,27 @@ const example = {
   redistribution: 'metadata-only', attribution: attributionFor(CANADA_GAZETTE),
 } satisfies z.input<typeof GazetteRecordSchema>;
 
+const historicalExtraKey = { part: 'I', language: 'en', issueDate: '2015-08-06', volume: 149, extraNumber: 2 } as const;
+const historicalExtra = {
+  ...historicalExtraKey,
+  id: gazetteExtraRecordId(historicalExtraKey, 'e22'), editionType: 'extra', kind: 'notice',
+  title: 'Withdrawal of Three By-election Writs',
+  citationUrl: 'https://gazette.gc.ca/rp-pr/p1/2015/2015-08-06-x2/html/extra2-eng.html#e22',
+  source: CANADA_GAZETTE.publisher, redistribution: 'metadata-only', attribution: attributionFor(CANADA_GAZETTE),
+} satisfies z.input<typeof GazetteExtraRecordResponseSchema>;
+const historicalExtraCoverage = {
+  part: historicalExtraKey.part, language: historicalExtraKey.language, editionType: 'extra', available: true,
+  issues: [{ issueDate: historicalExtraKey.issueDate, volume: historicalExtraKey.volume, extraNumber: historicalExtraKey.extraNumber, recordCount: 2 }],
+} satisfies z.input<typeof GazetteExtraCoverageSchema>;
+
 function jsonSchema(schema: z.ZodType, input = false) {
   const { $schema, ...document } = z.toJSONSchema(schema, { io: input ? 'input' : 'output' });
   return document;
 }
 
-function response(description: string, schema: z.ZodType, exampleValue?: unknown) {
+function response(description: string, schema: z.ZodType, examples?: Record<string, { summary: string; value: unknown }>) {
   return { description, content: { 'application/json': { schema: jsonSchema(schema),
-    ...(exampleValue === undefined ? {} : { example: exampleValue }) } } };
+    ...(examples ? { examples } : {}) } } };
 }
 
 export function gazetteOpenApi() {
@@ -56,6 +72,13 @@ export function gazetteOpenApi() {
       description: 'Workspace API key with the civicsignal.retrieve capability.' } } },
     paths: {
       '/api/gazette/changes': sourceFeedOperation('gazette'),
+      [GAZETTE_PATHS.corrections]: { get: {
+        operationId: 'getGazetteCorrections', summary: 'Look up verified corrections by Gazette registration',
+        description: 'Return original publication citations, correction dates and the publisher’s language disposition. Coverage is limited to verified correction records.',
+        parameters: [{ name: 'registrationNumber', in: 'query', required: true,
+          schema: jsonSchema(GazetteCorrectionRequestSchema.shape.registrationNumber, true), example: 'SOR/2023-240' }],
+        responses: { 200: response('Verified correction history and source citations.', GazetteCorrectionResponseSchema), ...errors },
+      } },
       [GAZETTE_PATHS.partThree]: { get: {
         operationId: 'getGazettePartThreeCitation', summary: 'Look up a statute chapter in the latest verified Gazette Part III issue',
         description: 'This operation requires the Part III preview and archive binding. Supply the statute year, chapter and edition language once each. A match returns the chapter citation, official Justice Laws link, and the Gazette issue index and PDF links. A successful lookup consumes one workspace unit.',
@@ -64,18 +87,20 @@ export function gazetteOpenApi() {
       } },
       [GAZETTE_PATHS.search]: { get: {
         operationId: 'searchCanadaGazette', summary: 'Search Canada Gazette metadata',
-        description: 'Search record titles in a selected language and optional Gazette part and inclusive publication date range. Omit editionType or set it to regular for regular editions; set it to extra to search separately numbered extra editions. Coverage reports persisted issue dates for each requested part. A valid search consumes one workspace unit.',
+        description: 'Search record titles in a selected language and optional Gazette part and inclusive publication date range. Omit editionType for regular issues. Use extra for numbered extras or supplement for separately identified Part II supplements. Coverage lists the persisted editions available on this deployment, including historical editions when loaded. A valid search consumes one workspace unit.',
         parameters,
         responses: { 200: response('Metadata records and per-part coverage.', GazetteAnySearchResponseSchema,
-          { items: [example], count: 1, coverage: [coverageExample] }), ...searchErrors },
+          { regularIssue: { summary: 'Regular issue proposal', value: { items: [example], count: 1, coverage: [coverageExample] } },
+            historicalExtra: { summary: '2015 numbered extra notice', value: { items: [historicalExtra], count: 1, coverage: [historicalExtraCoverage] } } }), ...searchErrors },
       } },
       [`${GAZETTE_PATHS.search}/{id}`]: { get: {
         operationId: 'getCanadaGazetteRecord', summary: 'Look up a Gazette record by ID',
-        description: 'Resolve an ID returned by search and return the current metadata and official source link. The lookup includes coverage for the record’s issue. A successful lookup consumes one workspace unit.',
+        description: 'Resolve an ID returned by search and return its metadata and official source link. The lookup includes coverage for the record’s issue. A link to a specific notice keeps the official HTML fragment. A successful lookup consumes one workspace unit.',
         parameters: [{ name: 'id', in: 'path', required: true,
           schema: jsonSchema(GazetteRecordSchema.shape.id, true), example: example.id }],
         responses: { 200: response('Metadata record and issue coverage.', GazetteAnyLookupResponseSchema,
-          { item: example, coverage: coverageExample }), ...errors },
+          { regularIssue: { summary: 'Regular issue proposal', value: { item: example, coverage: coverageExample } },
+            historicalExtra: { summary: '2015 notice with official section citation', value: { item: historicalExtra, coverage: historicalExtraCoverage } } }), ...errors },
       } },
     },
     'x-source-policy': { redistribution: CANADA_GAZETTE.redistribution,

@@ -1,0 +1,392 @@
+{
+  "observedAt": "2026-11-29T01:57:51.850738+00:00",
+  "pipeline": "PAR-08",
+  "workflow": {
+    "id": "written-questions-1795915953713",
+    "status": "complete",
+    "trigger": {
+      "source": "api"
+    },
+    "completedAt": "2026-11-29T01:51:49.068Z"
+  },
+  "receipt": {
+    "schemaVersion": 1,
+    "scheduledTime": 1795915953713,
+    "instanceId": "written-questions-1795915953713",
+    "receiptKey": "weekly/written-questions/runs/written-questions-1795915953713.json",
+    "status": "complete",
+    "state": {
+      "key": "weekly/written-questions/manifests/988d3f3fa648fb36a20887386c6f9bcdae896c05ae03ba27dd0c686b0e19ecf7.json",
+      "sha256": "988d3f3fa648fb36a20887386c6f9bcdae896c05ae03ba27dd0c686b0e19ecf7",
+      "bytes": 28555
+    },
+    "inputState": {
+      "key": "weekly/written-questions/manifests/3cd20d230959ee000c2e0d159fb8f404bb82cbe4f1e3c76749d1714f33afdd18.json",
+      "sha256": "3cd20d230959ee000c2e0d159fb8f404bb82cbe4f1e3c76749d1714f33afdd18",
+      "bytes": 27755
+    },
+    "report": {
+      "key": "weekly/written-questions/reports/013a2ae569575181c360e5bf100aaf521ad2392453ff37437ba3bc3168c5f3a3.json",
+      "sha256": "013a2ae569575181c360e5bf100aaf521ad2392453ff37437ba3bc3168c5f3a3",
+      "bytes": 4016
+    }
+  },
+  "lastComplete": {
+    "scheduledTime": 1795915953713,
+    "instanceId": "written-questions-1795915953713",
+    "receiptKey": "weekly/written-questions/runs/written-questions-1795915953713.json",
+    "status": "complete",
+    "state": {
+      "key": "weekly/written-questions/manifests/988d3f3fa648fb36a20887386c6f9bcdae896c05ae03ba27dd0c686b0e19ecf7.json",
+      "sha256": "988d3f3fa648fb36a20887386c6f9bcdae896c05ae03ba27dd0c686b0e19ecf7",
+      "bytes": 28555
+    }
+  },
+  "report": {
+    "acquisition": {
+      "catalogue": {
+        "complete": true,
+        "detailsFetched": 3500,
+        "detailsRefetched": 3500,
+        "detailsReused": 0,
+        "enumeratedEn": 1750,
+        "enumeratedFr": 1750,
+        "officialReported": 1750,
+        "pageSize": 20,
+        "pages": 88
+      },
+      "catalogueChanges": 46,
+      "documents": [
+        {
+          "availability": "gap",
+          "count": 1,
+          "kind": "attachment",
+          "language": "en"
+        },
+        {
+          "availability": "searchable",
+          "count": 5,
+          "kind": "attachment",
+          "language": "en"
+        },
+        {
+          "availability": "searchable",
+          "count": 1263,
+          "kind": "cover_page",
+          "language": "en"
+        },
+        {
+          "availability": "searchable",
+          "count": 5740,
+          "kind": "reply",
+          "language": "en"
+        },
+        {
+          "availability": "gap",
+          "count": 1,
+          "kind": "attachment",
+          "language": "fr"
+        },
+        {
+          "availability": "searchable",
+          "count": 10,
+          "kind": "attachment",
+          "language": "fr"
+        },
+        {
+          "availability": "searchable",
+          "count": 1263,
+          "kind": "cover_page",
+          "language": "fr"
+        },
+        {
+          "availability": "searchable",
+          "count": 5740,
+          "kind": "reply",
+          "language": "fr"
+        }
+      ],
+      "editions": [
+        {
+          "acquisition": "complete",
+          "count": 1540,
+          "language": "en",
+          "status": "answered"
+        },
+        {
+          "acquisition": "gap",
+          "count": 2,
+          "language": "en",
+          "status": "answered"
+        },
+        {
+          "acquisition": "complete",
+          "count": 202,
+          "language": "en",
+          "status": "awaiting_response"
+        },
+        {
+          "acquisition": "complete",
+          "count": 6,
+          "language": "en",
+          "status": "withdrawn"
+        },
+        {
+          "acquisition": "complete",
+          "count": 1540,
+          "language": "fr",
+          "status": "answered"
+        },
+        {
+          "acquisition": "gap",
+          "count": 2,
+          "language": "fr",
+          "status": "answered"
+        },
+        {
+          "acquisition": "complete",
+          "count": 202,
+          "language": "fr",
+          "status": "awaiting_response"
+        },
+        {
+          "acquisition": "complete",
+          "count": 6,
+          "language": "fr",
+          "status": "withdrawn"
+        }
+      ],
+      "editionsChecked": 3500,
+      "gaps": [
+        {
+          "error": "[\"8555-451-105: Library record 99665539002616 matches 8555-451-105 but publishes no digital file manifest (HTTP 404)\",\"response_13584248_missing_material\"]",
+          "language": "en",
+          "number": 105,
+          "url": "https://www.ourcommons.ca/written-questions/45-1/q-105"
+        },
+        {
+          "error": "[\"8555-451-105: Library record 99665539002616 matches 8555-451-105 but publishes no digital file manifest (HTTP 404)\",\"response_13584248_missing_material\"]",
+          "language": "fr",
+          "number": 105,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-105"
+        },
+        {
+          "error": "[\"wq:45-1:q338:r13716811:section:prairiescan:attachment:0: http_404\"]",
+          "language": "en",
+          "number": 338,
+          "url": "https://www.ourcommons.ca/written-questions/45-1/q-338"
+        },
+        {
+          "error": "[\"wq:45-1:q338:r13716811:section:prairiescan:attachment:0: http_404\"]",
+          "language": "fr",
+          "number": 338,
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-338"
+        }
+      ],
+      "journalEvents": 28032,
+      "objectVerification": {
+        "invalid": [],
+        "referenced": 16109
+      },
+      "observedAt": "2026-11-29T01:46:41+00:00",
+      "publishedResponses": [
+        {
+          "language": "en",
+          "responses": 1546
+        },
+        {
+          "language": "fr",
+          "responses": 1546
+        }
+      ],
+      "responseCoverage": [
+        {
+          "answered": 1542,
+          "language": "en",
+          "withSearchableReply": 1541,
+          "withStoredReply": 1541
+        },
+        {
+          "answered": 1542,
+          "language": "fr",
+          "withSearchableReply": 1541,
+          "withStoredReply": 1541
+        }
+      ],
+      "session": "45-1",
+      "sessionsInventoried": 16,
+      "sourceCutoff": "2026-11-29T01:39:10.548157+00:00",
+      "sourceOverview": {
+        "counts": {
+          "Questions awaiting a response": 202,
+          "Questions expecting a response by December 2, 2026": 15,
+          "Questions last answered on November 23, 2026": 23,
+          "Questions submitted this session": 1750
+        },
+        "url": "https://www.ourcommons.ca/written-questions/overview"
+      }
+    },
+    "catalogue": {
+      "complete": true,
+      "detailsFetched": 3500,
+      "detailsRefetched": 3500,
+      "detailsReused": 0,
+      "enumeratedEn": 1750,
+      "enumeratedFr": 1750,
+      "observedAt": "2026-11-29T01:39:10.548157+00:00",
+      "officialReported": 1750,
+      "pageSize": 20,
+      "pages": 88
+    },
+    "complete": true,
+    "freeBeforeMaterialization": 6989901824,
+    "freeBeforeRestore": 18632683520,
+    "materialization": {
+      "actualHandlerChecks": {
+        "q1010AnswerState": "available",
+        "q1010Documents": 2,
+        "q1010SearchHits": 2,
+        "q1Documents": 1
+      },
+      "chunks": 56499,
+      "documents": 14023,
+      "ftsStageUpdates": {
+        "inserted": 24,
+        "removed": 0,
+        "replaced": 56499,
+        "retained": 3476
+      },
+      "indexedPassages": 59999,
+      "materialized": true,
+      "objectBytesCopied": 0,
+      "questions": 3500,
+      "retainedFtsIndex": false,
+      "sourceEquivalent": true,
+      "sourceSha256": "72e7a2946327c581337fe0b80bcb6481bb71af39a7122f2b53a898252447c965",
+      "sourceTextCharacters": 378566867,
+      "target": "isolated-local-d1"
+    },
+    "scheduledTime": 1795915953713,
+    "servingTestsPassed": 1
+  },
+  "independentRestore": {
+    "chunksVerified": 142,
+    "snapshotSha256": "133975658b42cbd1ccd63123bad1dcd3c4dd62c6b0411b494dd00ec4a892d058",
+    "replay": {
+      "sourceSha256": "72e7a2946327c581337fe0b80bcb6481bb71af39a7122f2b53a898252447c965",
+      "sourceCutoff": "2026-11-29T01:39:10.548157+00:00",
+      "catalogue": {
+        "officialReported": 1750,
+        "pages": 88,
+        "pageSize": 20,
+        "enumeratedEn": 1750,
+        "enumeratedFr": 1750,
+        "complete": true,
+        "detailsFetched": 3500,
+        "detailsReused": 0,
+        "detailsRefetched": 3500
+      },
+      "objectVerification": {
+        "referenced": 16109,
+        "invalid": []
+      },
+      "responseCoverage": [
+        {
+          "language": "en",
+          "answered": 1542,
+          "withStoredReply": 1541,
+          "withSearchableReply": 1541
+        },
+        {
+          "language": "fr",
+          "answered": 1542,
+          "withStoredReply": 1541,
+          "withSearchableReply": 1541
+        }
+      ],
+      "documents": [
+        {
+          "language": "en",
+          "kind": "attachment",
+          "availability": "gap",
+          "count": 1
+        },
+        {
+          "language": "en",
+          "kind": "attachment",
+          "availability": "searchable",
+          "count": 5
+        },
+        {
+          "language": "en",
+          "kind": "cover_page",
+          "availability": "searchable",
+          "count": 1263
+        },
+        {
+          "language": "en",
+          "kind": "reply",
+          "availability": "searchable",
+          "count": 5740
+        },
+        {
+          "language": "fr",
+          "kind": "attachment",
+          "availability": "gap",
+          "count": 1
+        },
+        {
+          "language": "fr",
+          "kind": "attachment",
+          "availability": "searchable",
+          "count": 10
+        },
+        {
+          "language": "fr",
+          "kind": "cover_page",
+          "availability": "searchable",
+          "count": 1263
+        },
+        {
+          "language": "fr",
+          "kind": "reply",
+          "availability": "searchable",
+          "count": 5740
+        }
+      ],
+      "gaps": [
+        {
+          "number": 105,
+          "language": "en",
+          "url": "https://www.ourcommons.ca/written-questions/45-1/q-105",
+          "error": "[\"8555-451-105: Library record 99665539002616 matches 8555-451-105 but publishes no digital file manifest (HTTP 404)\",\"response_13584248_missing_material\"]"
+        },
+        {
+          "number": 105,
+          "language": "fr",
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-105",
+          "error": "[\"8555-451-105: Library record 99665539002616 matches 8555-451-105 but publishes no digital file manifest (HTTP 404)\",\"response_13584248_missing_material\"]"
+        },
+        {
+          "number": 338,
+          "language": "en",
+          "url": "https://www.ourcommons.ca/written-questions/45-1/q-338",
+          "error": "[\"wq:45-1:q338:r13716811:section:prairiescan:attachment:0: http_404\"]"
+        },
+        {
+          "number": 338,
+          "language": "fr",
+          "url": "https://www.ourcommons.ca/questions-ecrites/45-1/q-338",
+          "error": "[\"wq:45-1:q338:r13716811:section:prairiescan:attachment:0: http_404\"]"
+        }
+      ],
+      "servingTestsPassed": 1
+    }
+  },
+  "independentPointerReadbackAt": "2026-11-29T02:00:42.105483+00:00",
+  "nextNativeOccurrence": {
+    "instanceId": "written-questions-1796490000000",
+    "expectedAtUtc": "2026-12-05T17:00:00Z",
+    "workflow": "civicsignal-stage-written-questions"
+  }
+}

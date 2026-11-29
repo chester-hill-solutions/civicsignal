@@ -1,0 +1,323 @@
+{
+  "collection": "house-board-publications",
+  "manifestSha256": "aec616ee6bfc13af3572da573ecb3aacd00e22cd00a201bd475fe4f6f978db70",
+  "coverage": {
+    "complete": true,
+    "scope": "Board meeting indexes and linked policy PDFs",
+    "indexedMeetingsPerLanguage": 173,
+    "meetingCountsByParliament": {
+      "41": 73,
+      "42": 31,
+      "43": 21,
+      "44": 36,
+      "45": 12
+    },
+    "indexedMeetingDocumentLinksByLanguage": {
+      "en": {
+        "agenda": 86,
+        "transcript": 81,
+        "minutes": 172
+      },
+      "fr": {
+        "agenda": 86,
+        "transcript": 81,
+        "minutes": 172
+      }
+    },
+    "policyPdfsPerLanguage": 4,
+    "meetingOriginalsByLanguage": {
+      "en": 7,
+      "fr": 0
+    },
+    "latestIndexedMeetingDate": "2026-11-19"
+  },
+  "sourcesVerified": 19,
+  "pipelineId": "PAR-19",
+  "observedAt": "2026-11-29T04:26:52.218007+00:00",
+  "verifiedAt": "2026-11-29T04:27:37.750797+00:00",
+  "environment": "public publisher acquisition and independent local archive restore",
+  "archive": "data/corpus/house-board-publications/2026-11-29/latest.json",
+  "repeatReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "lastGoodControl": "Replacing the verified meeting 1 agenda title with a different meeting number caused a validation failure and preserved the previous manifest.",
+  "lastVerifiedHostedPublication": null,
+  "originals": [
+    {
+      "url": "https://www.ourcommons.ca/boie/en/meetings",
+      "sha256": "56efb95e767ec54da1e0d7cf7cd5852433d67c8f8b04267ce9505b1f4412ad18",
+      "bytes": 441750
+    },
+    {
+      "url": "https://www.noscommunes.ca/boie/fr/reunions",
+      "sha256": "22f9c8fe9ce5fbf314ee0db957e8374919bb8c28a948458a481ddfc29291464b",
+      "bytes": 483808
+    },
+    {
+      "url": "https://www.ourcommons.ca/boie/en/by-laws-and-policies",
+      "sha256": "bf60ebb47a7266f080ffb55bf2ed0ad31f27ec896c4c526e7d23635870803f62",
+      "bytes": 95459
+    },
+    {
+      "url": "https://www.ourcommons.ca/Content/MAS/mas-e.pdf",
+      "sha256": "db5592f86d9b8dc1fd03103e64caff0f890aedeb04bcb90942748cfa09f90d69",
+      "bytes": 6133147
+    },
+    {
+      "url": "https://www.ourcommons.ca/Content/Boie/pdf/policy_preventing_harassment-e.pdf",
+      "sha256": "0faaffffacd2da8809a31e5ae24b1a9a43858452554e77ba9e4dfa1500deca58",
+      "bytes": 620778
+    },
+    {
+      "url": "https://www.ourcommons.ca/content/boie/pdf/2023-2024-HarassmentPreventionReport-e.pdf",
+      "sha256": "844355f48408932f0d0ec0f377618a394e897674b9cf08e0db51003bbeba4da5",
+      "bytes": 828050
+    },
+    {
+      "url": "https://www.ourcommons.ca/Content/Boie/pdf/LegalFeesPolicy-e.pdf",
+      "sha256": "93c096143b83fc5546b4c2c0d9b031382dc19fcab04cdc402cac94523d2ba5ac",
+      "bytes": 846731
+    },
+    {
+      "url": "https://www.noscommunes.ca/boie/fr/reglements-et-politiques",
+      "sha256": "cd34b21e86c435c61c8f230df896e85aa866c11687211cf08ddc11406d20e247",
+      "bytes": 128298
+    },
+    {
+      "url": "https://www.noscommunes.ca/Content/MAS/mas-f.pdf",
+      "sha256": "7ffd4cb80adcef06607b9f34f28c453346f159d4bdcf3718e501196154966b13",
+      "bytes": 9531547
+    },
+    {
+      "url": "https://www.noscommunes.ca/Content/Boie/pdf/policy_preventing_harassment-f.pdf",
+      "sha256": "99ef2ac85221a53fde2b98503b9a7fa02ed9a5ff4d728554d5ab818fd182f3cb",
+      "bytes": 644843
+    },
+    {
+      "url": "https://www.noscommunes.ca/content/boie/pdf/2023-2024-HarassmentPreventionReport-f.pdf",
+      "sha256": "8cd8ecbe53b9e6200b21a695ddc86363bb9cc7d55fe5f49075d003ae1ddd8c17",
+      "bytes": 848720
+    },
+    {
+      "url": "https://www.noscommunes.ca/Content/Boie/pdf/LegalFeesPolicy-f.pdf",
+      "sha256": "ef35b033d179204fa904b9504906b5d0ab1c98d7b52d7dbeae2b9a4685faade4",
+      "bytes": 808671
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-1/agenda",
+      "sha256": "95c08442e9515bf1ed2560a9a4a91c01adedcbd3440fa54eda50f368cf672948",
+      "bytes": 3134311
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-1/transcript",
+      "sha256": "854e00073651a40d5f40f346a5d8eddf8264757149e54255c66397ec6a8b15d7",
+      "bytes": 3298072
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-4/minutes",
+      "sha256": "5795219ec980800ae449472b2c71366dae3793dc01c08ffda964db8d9bfb2ae8",
+      "bytes": 3134316
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-5/minutes",
+      "sha256": "7de370f323a6d35b0247ca2d920cd9c5ff5de098e78515e9dab6e6911f39132c",
+      "bytes": 3136886
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-5/transcript",
+      "sha256": "f22ad81d32823efeb71159ae4b42a582572e90d6e4ab1753590536e7fc39362b",
+      "bytes": 3280946
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-6/transcript",
+      "sha256": "8cc3da26b3be82aa321353ff6fe733c905cadb904b715c4347b887b6f1002891",
+      "bytes": 3268026
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-8/minutes",
+      "sha256": "e92a23c2986b5f6d09868f9326a238a1d59f6f019f127db84b3ac6a7c021747f",
+      "bytes": 3136296
+    }
+  ],
+  "publisherIndexes": {
+    "en": "https://www.ourcommons.ca/boie/en/meetings",
+    "fr": "https://www.noscommunes.ca/boie/fr/reunions"
+  },
+  "policyIndexes": {
+    "en": "https://www.ourcommons.ca/boie/en/by-laws-and-policies",
+    "fr": "https://www.noscommunes.ca/boie/fr/reglements-et-politiques"
+  },
+  "policies": {
+    "en": {
+      "byLawLinks": {
+        "10000": {
+          "title": "Members By-Law",
+          "url": "https://www.ourcommons.ca/DocumentViewer/en/boie/by-law/10000"
+        },
+        "20000": {
+          "title": "Committees By-Law",
+          "url": "https://www.ourcommons.ca/DocumentViewer/en/boie/by-law/20000"
+        },
+        "30000": {
+          "title": "Governance and Administration By-Law",
+          "url": "https://www.ourcommons.ca/DocumentViewer/en/boie/by-law/30000"
+        },
+        "40000": {
+          "title": "Rules of Practice and Procedure of the Board of Internal Economy",
+          "url": "https://www.ourcommons.ca/DocumentViewer/en/boie/by-law/40000"
+        }
+      },
+      "policyPdfs": {
+        "allowancesManual": {
+          "title": "Members’ Allowances and Services Manual",
+          "url": "https://www.ourcommons.ca/Content/MAS/mas-e.pdf",
+          "pages": 305
+        },
+        "harassmentPreventionPolicy": {
+          "title": "Members of the House of Commons Workplace Harassment and Violence Prevention Policy",
+          "url": "https://www.ourcommons.ca/Content/Boie/pdf/policy_preventing_harassment-e.pdf",
+          "pages": 37
+        },
+        "harassmentPreventionAnnualReport2023-24": {
+          "title": "Annual report on workplace harassment and violence prevention policy",
+          "url": "https://www.ourcommons.ca/content/boie/pdf/2023-2024-HarassmentPreventionReport-e.pdf",
+          "pages": 7
+        },
+        "legalFeesPolicy": {
+          "title": "Legal Fees Policy",
+          "url": "https://www.ourcommons.ca/Content/Boie/pdf/LegalFeesPolicy-e.pdf",
+          "pages": 11
+        }
+      }
+    },
+    "fr": {
+      "byLawLinks": {
+        "10000": {
+          "title": "Règlement administratif relatif aux députés",
+          "url": "https://www.noscommunes.ca/DocumentViewer/fr/boie/by-law/10000"
+        },
+        "20000": {
+          "title": "Règlement administratif relatif aux comités",
+          "url": "https://www.noscommunes.ca/DocumentViewer/fr/boie/by-law/20000"
+        },
+        "30000": {
+          "title": "Règlement administratif sur la gouvernance et l’administration",
+          "url": "https://www.noscommunes.ca/DocumentViewer/fr/boie/by-law/30000"
+        },
+        "40000": {
+          "title": "Règles de procédure du Bureau de régie interne",
+          "url": "https://www.noscommunes.ca/DocumentViewer/fr/boie/by-law/40000"
+        }
+      },
+      "policyPdfs": {
+        "allowancesManual": {
+          "title": "Manuel des allocations et des services aux députés",
+          "url": "https://www.noscommunes.ca/Content/MAS/mas-f.pdf",
+          "pages": 328
+        },
+        "harassmentPreventionPolicy": {
+          "title": "Politique sur la prévention du harcèlement et de la violence en milieu de travail des députés de la Chambre des Communes",
+          "url": "https://www.noscommunes.ca/Content/Boie/pdf/policy_preventing_harassment-f.pdf",
+          "pages": 38
+        },
+        "harassmentPreventionAnnualReport2023-24": {
+          "title": "Rapport annuel sur la politique sur la prévention du harcèlement et de la violence",
+          "url": "https://www.noscommunes.ca/content/boie/pdf/2023-2024-HarassmentPreventionReport-f.pdf",
+          "pages": 7
+        },
+        "legalFeesPolicy": {
+          "title": "Politique sur le remboursement des frais juridiques",
+          "url": "https://www.noscommunes.ca/Content/Boie/pdf/LegalFeesPolicy-f.pdf",
+          "pages": 11
+        }
+      }
+    }
+  },
+  "latestMeeting": {
+    "en": {
+      "parliament": "45",
+      "meetingNumber": 12,
+      "date": "2026-11-19",
+      "printedHeading": "Thursday, November 19, 2026 Meeting 12 11:05 a.m.",
+      "listedEditions": {
+        "parlVu": "https://parlvu.parl.gc.ca/Harmony/en/PowerBrowser/PowerBrowserV2?fk=13680893",
+        "agenda": "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-12/agenda"
+      }
+    },
+    "fr": {
+      "parliament": "45",
+      "meetingNumber": 12,
+      "date": "2026-11-19",
+      "printedHeading": "Le jeudi 19 novembre 2026 Réunion 12 11 h 05",
+      "listedEditions": {
+        "parlVu": "https://parlvu.parl.gc.ca/Harmony/fr/PowerBrowser/PowerBrowserV2?fk=13680893",
+        "agenda": "https://www.ourcommons.ca/DocumentViewer/fr/45/bri/reunion-12/ordre-du-jour"
+      }
+    }
+  },
+  "verifiedMeetingOriginals": {
+    "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-1/agenda": {
+      "meetingId": "13079166",
+      "language": "en",
+      "kind": "agenda",
+      "title": "Agenda - BOIE (45) - No. 1 - House of Commons of Canada"
+    },
+    "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-1/transcript": {
+      "meetingId": "13079166",
+      "language": "en",
+      "kind": "transcript",
+      "title": "Transcript - BOIE (45) - No. 1 - House of Commons of Canada"
+    },
+    "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-4/minutes": {
+      "meetingId": "13223791",
+      "language": "en",
+      "kind": "minutes",
+      "title": "Minutes - BOIE (45) - No. 4 - House of Commons of Canada"
+    },
+    "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-5/minutes": {
+      "meetingId": "13255123",
+      "language": "en",
+      "kind": "minutes",
+      "title": "Minutes - BOIE (45) - No. 5 - House of Commons of Canada"
+    },
+    "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-5/transcript": {
+      "meetingId": "13255123",
+      "language": "en",
+      "kind": "transcript",
+      "title": "Transcript - BOIE (45) - No. 5 - House of Commons of Canada"
+    },
+    "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-6/transcript": {
+      "meetingId": "13323744",
+      "language": "en",
+      "kind": "transcript",
+      "title": "Transcript - BOIE (45) - No. 6 - House of Commons of Canada"
+    },
+    "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-8/minutes": {
+      "meetingId": "13428587",
+      "language": "en",
+      "kind": "minutes",
+      "title": "Minutes - BOIE (45) - No. 8 - House of Commons of Canada"
+    }
+  },
+  "accessObservations": {
+    "scope": "Linked 45th Parliament meeting documents from the acquisition host.",
+    "completedEnglish": {
+      "publishedLinks": 34,
+      "originalsAcquired": 7,
+      "timeout": 27
+    },
+    "partialFrench": {
+      "publishedLinks": 34,
+      "originalsAcquired": 0,
+      "timeout": 11,
+      "incompleteOrUnattempted": 23
+    },
+    "timeoutSeconds": 28,
+    "confirmation": "Direct HTTP/1.1 retries of the meeting 11 agenda on the two House hosts also timed out.",
+    "exactRetestUrls": [
+      "https://www.ourcommons.ca/DocumentViewer/en/45/boie/meeting-11/agenda",
+      "https://www.ourcommons.ca/DocumentViewer/fr/45/bri/reunion-11/ordre-du-jour",
+      "https://www.noscommunes.ca/DocumentViewer/fr/45/bri/reunion-11/ordre-du-jour"
+    ]
+  },
+  "remaining": "Additional agenda, minutes, transcript and by-law bodies, older proceedings, financial and delegation disclosures, cadence and D-08."
+}

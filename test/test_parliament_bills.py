@@ -1,4 +1,5 @@
 import importlib.util
+import gzip
 import json
 from pathlib import Path
 import tempfile
@@ -29,6 +30,11 @@ def item(number="C-1", en="An Act", fr="Loi", status_en="Introduced", status_fr=
     return record
 
 
+def listing(session, results):
+    return (f'<input name="parlsession" value="{session}">'
+            f'<a data-input="parlsession" data-value="{session}">Session</a><span>{results}</span>').encode()
+
+
 class ParliamentBillsTest(unittest.TestCase):
     def test_builds_bilingual_records_with_lowercase_keys_and_official_urls(self):
         record = item(PassedHouseFirstReadingDateTime="2025-06-02T12:00:00-04:00")
@@ -52,12 +58,34 @@ class ParliamentBillsTest(unittest.TestCase):
         )
 
     def test_reads_french_catalogue_total(self):
-        with patch.object(bills, "fetch", return_value="<span>Résultats 1-60 de 201</span>".encode()):
+        with patch.object(bills, "fetch", return_value=listing("45-1", "Résultats 1-60 de 201")):
             self.assertEqual(bills.page_total("45-1", "fr"), 201)
+
+    def test_historical_session_requests_filtered_edition_and_replays(self):
+        sources = {
+            'https://www.parl.ca/legisinfo/en/bills?parlsession=44-1': listing('44-1', 'Results 1-1 of 1'),
+            'https://www.parl.ca/legisinfo/fr/projets-de-loi?parlsession=44-1': listing('44-1', 'Résultats 1-1 de 1'),
+            'https://www.parl.ca/legisinfo/en/bills/json?parlsession=44-1': json.dumps([item(ParliamentNumber=44)]).encode(),
+            'https://www.parl.ca/legisinfo/fr/projets-de-loi/json?parlsession=44-1': json.dumps([item(ParliamentNumber=44)]).encode(),
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'catalogue.json'
+            bills.archive_inventory(output, '44-1', bills.acquire_compressed, lambda url: gzip.compress(sources[url]))
+            self.assertEqual(bills.verify_archive(output)['coverage']['billsByLanguage'], {'en': 1, 'fr': 1})
+        with self.assertRaisesRegex(ValueError, 'different selected session'):
+            bills.page_total('44-1', 'en', lambda _: listing('45-1', 'Results 1-1 of 1'))
 
     def test_rejects_duplicate_and_wrong_session_rows(self):
         with self.assertRaisesRegex(ValueError, "Duplicate"):
             bills.validate_inventory_rows("45-1", "en", [item(), item()])
+
+    def test_keeps_distinct_suffixed_bill_numbers(self):
+        data = [item(number, Id=identifier, ParliamentNumber=37, SessionNumber=2)
+                for identifier, number in enumerate(('C-10B', 'C-10', 'C-10A'), 1)]
+        inventory = bills.validate_inventory_rows('37-2', 'en', data)
+        records = bills.build_records('37-2', {'en': inventory, 'fr': inventory})
+        self.assertEqual([r['key'] for r in records if r['language'] == 'en'], ['c-10', 'c-10a', 'c-10b'])
+        self.assertEqual(len({r['details']['legisInfoId'] for r in records}), 3)
 
     def test_rejects_mismatched_language_inventories(self):
         with self.assertRaisesRegex(ValueError, "different bill inventories"):

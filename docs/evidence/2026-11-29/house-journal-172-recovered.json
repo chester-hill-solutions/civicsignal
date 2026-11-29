@@ -1,0 +1,132 @@
+{
+  "collection": "house-journals",
+  "manifestSha256": "c49d24cdb0da5951e1e93de45509bcbd1389cce38b12975cecfb1c9ce24da476",
+  "coverage": {
+    "complete": true,
+    "cutoff": "2026-11-25",
+    "publishedJournalEditions": 364
+  },
+  "sourcesVerified": 365,
+  "pipelineId": "PAR-10",
+  "session": "45-1",
+  "verifiedAt": "2026-11-29T05:34:54.784198+00:00",
+  "originalInputs": {
+    "house": {
+      "collection": "house-journals",
+      "observedAt": "2026-11-25T07:55:13.719630Z",
+      "sha256": "724f5ef1966cc0135fe3e70024ae486f076f99552e5de5980fddfb905dbd4844"
+    },
+    "senate": {
+      "collection": "senate-journals",
+      "observedAt": "2026-11-25T07:55:30.118663Z",
+      "sha256": "4e8b8d5b2941c7b4eee166c7a7e879d5366622692a7aa1d0d4fef561714a5f59"
+    }
+  },
+  "rebuiltInputs": {
+    "house": {
+      "collection": "house-journals",
+      "observedAt": "2026-11-29T05:34:43.034993Z",
+      "sha256": "c49d24cdb0da5951e1e93de45509bcbd1389cce38b12975cecfb1c9ce24da476"
+    },
+    "senate": {
+      "collection": "senate-journals",
+      "observedAt": "2026-11-25T07:55:30.118663Z",
+      "sha256": "4e8b8d5b2941c7b4eee166c7a7e879d5366622692a7aa1d0d4fef561714a5f59"
+    }
+  },
+  "oldCoverage": {
+    "house": {
+      "verifiedJournalEditions": {
+        "en": 181,
+        "fr": 181
+      },
+      "latestVerifiedJournalDate": {
+        "en": "2026-11-24",
+        "fr": "2026-11-24"
+      },
+      "journalGaps": [
+        {
+          "sitting": "172",
+          "date": "2026-11-25",
+          "language": "en",
+          "reason": "publisher-edition-unavailable"
+        },
+        {
+          "sitting": "172",
+          "date": "2026-11-25",
+          "language": "fr",
+          "reason": "publisher-edition-unavailable"
+        }
+      ],
+      "citationGaps": [],
+      "journalDateMismatches": [],
+      "papers": 2448,
+      "bilingualObservations": 2449,
+      "unpairedObservations": 0
+    },
+    "senate": {
+      "verifiedJournalEditions": {
+        "en": 105,
+        "fr": 105
+      },
+      "latestVerifiedJournalDate": {
+        "en": "2026-11-24",
+        "fr": "2026-11-24"
+      },
+      "journalGaps": [],
+      "citationGaps": [],
+      "journalDateMismatches": [],
+      "papers": 1680,
+      "bilingualObservations": 1680,
+      "unpairedObservations": 0
+    }
+  },
+  "recoveredCoverage": {
+    "house": {
+      "verifiedJournalEditions": {
+        "en": 182,
+        "fr": 182
+      },
+      "latestVerifiedJournalDate": {
+        "en": "2026-11-25",
+        "fr": "2026-11-25"
+      },
+      "journalGaps": [],
+      "citationGaps": [],
+      "journalDateMismatches": [],
+      "papers": 2451,
+      "bilingualObservations": 2452,
+      "unpairedObservations": 0
+    },
+    "senate": {
+      "verifiedJournalEditions": {
+        "en": 105,
+        "fr": 105
+      },
+      "latestVerifiedJournalDate": {
+        "en": "2026-11-24",
+        "fr": "2026-11-24"
+      },
+      "journalGaps": [],
+      "citationGaps": [],
+      "journalDateMismatches": [],
+      "papers": 1680,
+      "bilingualObservations": 1680,
+      "unpairedObservations": 0
+    }
+  },
+  "restoredHouseArchive": "data/corpus/house-journals-recovered/2026-11-29/house-journals.json",
+  "reconciledMetadata": "data/corpus/house-journals-recovered/2026-11-29/sessional-papers.json",
+  "recoveredPaperKeys": [
+    "house:45-1:8510-451-218",
+    "house:45-1:8510-451-219",
+    "house:45-1:8560-451-1411-04"
+  ],
+  "recoveredSourceUrls": [
+    "https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-172/journals",
+    "https://www.ourcommons.ca/DocumentViewer/fr/45-1/chambre/seance-172/journaux"
+  ],
+  "reusedHouseCalendarAndSourceCount": 363,
+  "repeatReplayIdentical": true,
+  "publisherRequestsDuringReplay": 0
+}

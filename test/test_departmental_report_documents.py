@@ -156,6 +156,24 @@ class DepartmentalReportDocumentsTests(unittest.TestCase):
         self.assertEqual(assessment["yearDisposition"], "mismatch")
         self.assertEqual(assessment["disposition"], "not-report")
 
+    def test_fiscal_heading_candidate_can_verify_the_report_cover_year(self):
+        candidate = {"family": "departmental-results", "language": "fr", "issuerLabel": "Ministère exemple",
+                     "issueYear": "2021-2022", "yearLabel": "2021-2022", "url": "https://www.canada.ca/exemple",
+                     "policyDisposition": "allowed", "evidence": "family-link-label-and-fiscal-year-heading"}
+        markup = """<html lang="fr"><title>Rapport sur les résultats ministériels</title><main>
+        <h1>Rapport sur les résultats ministériels</h1><p>Rapport sur les résultats ministériels 2021—22</p>
+        <p>Ministère exemple publie ses activités et les résultats de ses programmes pour les lecteurs du rapport.</p>
+        </main></html>"""
+        original = MODULE.analyze_html(markup.encode(), [candidate], parser_version=2)["citations"][0]
+        current = MODULE.analyze_html(markup.encode(), [candidate])["citations"][0]
+        self.assertEqual(original["disposition"], "not-report")
+        self.assertEqual(current["disposition"], "accepted")
+        wrong_year = MODULE.analyze_html(markup.replace("2021—22", "2020—21").encode(), [candidate])["citations"][0]
+        self.assertEqual(wrong_year["disposition"], "not-report")
+        conflicting_heading = markup.replace("ministériels</h1>", "ministériels 2020—21</h1>")
+        conflict = MODULE.analyze_html(conflicting_heading.encode(), [candidate])["citations"][0]
+        self.assertEqual(conflict["disposition"], "not-report")
+
     def test_html_parser_recovers_after_unclosed_svg_without_including_hidden_content(self):
         candidate = {"family": "departmental-results", "language": "en", "issuerLabel": "Office of the Information Commissioner of Canada",
                      "issueYear": "2023-2024", "yearLabel": "2023-2024", "url": "https://www.canada.ca/report",

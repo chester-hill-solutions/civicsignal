@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-11-28T21:12:15+00:00",
+  "scope": "Account-free public source reads from the research host",
+  "appointments": {
+    "pipelineId": "GOV-05",
+    "profileOrganizationId": "CER",
+    "sources": {
+      "registry-index-en": {
+        "url": "https://federal-organizations.canada.ca/gindex.php?lang=en",
+        "status": 200,
+        "bytes": 437990,
+        "sha256": "0abc12abc5a3ee89f4d363666b78842b9e19ebed6f656dc3ca5d96c56e2ad117",
+        "pageTitle": "Appointments Index - Canada.ca",
+        "hasCerProfileReference": true
+      },
+      "registry-index-fr": {
+        "url": "https://federal-organizations.canada.ca/gindex.php?lang=fr",
+        "status": 200,
+        "bytes": 455895,
+        "sha256": "a8b25d58ad21d0ef3671e7c4cfe51eaca77c928877d771900a96d4fc2b61587e",
+        "pageTitle": "Répertoire des nominations - Canada.ca",
+        "hasCerProfileReference": true
+      },
+      "cer-profile-en": {
+        "url": "https://federal-organizations.canada.ca/profil.php?OrgID=CER&lang=en&wbdisable=true",
+        "status": 200,
+        "bytes": 32311,
+        "sha256": "dc3587b34d686fe3ba0ebddf0c5ba17c0b08133751e25fc88b79b36bc2adfe78",
+        "pageTitle": "Organization Profile - Canadian Energy Regulator - Canada.ca",
+        "hasCerProfileReference": true,
+        "hasOfficialResponsibilities": true,
+        "hasAppointmentTable": true,
+        "appointmentColumns": [
+          "Name",
+          "Type",
+          "Tenure",
+          "Current appointment date(YYYY-MM-DD)",
+          "Current Expiry date(YYYY-MM-DD)",
+          "Original appointment date(YYYY-MM-DD)",
+          "Future appointment date(YYYY-MM-DD)"
+        ]
+      },
+      "cer-profile-fr": {
+        "url": "https://federal-organizations.canada.ca/profil.php?OrgID=CER&lang=fr&wbdisable=true",
+        "status": 200,
+        "bytes": 33128,
+        "sha256": "366268985fd990c4fe1d0ccd6d2720b8c744951c4af35547b11a83d6ac4047aa",
+        "pageTitle": "Profil d'organisme - Régie canadienne de l'énergie - Canada.ca",
+        "hasCerProfileReference": true,
+        "hasOfficialResponsibilities": true,
+        "hasAppointmentTable": true,
+        "appointmentColumns": [
+          "Nom",
+          "Type",
+          "Condition",
+          "Date de nomination actuelle(AAAA-MM-JJ)",
+          "Date d'expiration actuelle(AAAA-MM-JJ)",
+          "Date de nomination d'origine(AAAA-MM-JJ)",
+          "Date de nomination future(AAAA-MM-JJ)"
+        ]
+      }
+    }
+  },
+  "infoBase": {
+    "pipelineId": "FIN-22",
+    "catalogue": "https://open.canada.ca/data/en/dataset/a35cf382-690c-4221-a971-cf0fd189a46f",
+    "sources": {
+      "authority-by-vote": {
+        "url": "https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/3f7a7a82-86f8-4018-ad4e-33e7d9a2d1f0/download/organizations_voted_authorities.csv",
+        "status": 200,
+        "bytes": 403000,
+        "sha256": "cef4be63ab2ddd99db0711d7c7774f65f6d5bad234513baea2291df20fd6d723",
+        "resourceId": "3f7a7a82-86f8-4018-ad4e-33e7d9a2d1f0",
+        "columns": [
+          "year",
+          "organization_id",
+          "dept_code",
+          "source_fund_id",
+          "vote_number",
+          "vote_type_id",
+          "authority"
+        ],
+        "records": 12855
+      },
+      "voted-spending": {
+        "url": "https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/e62ecde5-36cb-438c-88e2-ce93f97ef302/download/organizations_voted_spending.csv",
+        "status": 200,
+        "bytes": 187935,
+        "sha256": "2516aaa6c1f0ab6ab3816f5928540bf861d77bc3f536b8636c2f811d4165cfd3",
+        "resourceId": "e62ecde5-36cb-438c-88e2-ce93f97ef302",
+        "columns": [
+          "year",
+          "organization_id",
+          "vote_number",
+          "vote_type_id",
+          "dept_code",
+          "expenditure"
+        ],
+        "records": 6635
+      },
+      "statutory-spending": {
+        "url": "https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/5e0af485-927f-4ba1-97ea-ad992b6eb239/download/organizations_statutory_spending.csv",
+        "status": 200,
+        "bytes": 135077,
+        "sha256": "2bb4e9e38a6438599e107f08fbd8b4bf8b72d9ca4498b7bbd576806476fee7a9",
+        "resourceId": "5e0af485-927f-4ba1-97ea-ad992b6eb239",
+        "columns": [
+          "year",
+          "organization_id",
+          "dept_code",
+          "statutory_code_id",
+          "expenditure"
+        ],
+        "records": 4723
+      },
+      "transfer-payments": {
+        "url": "https://open.canada.ca/data/dataset/a35cf382-690c-4221-a971-cf0fd189a46f/resource/b54512ea-1257-4eb6-b968-a5f8e700c53a/download/organizations_transfer_payments.csv",
+        "status": 200,
+        "bytes": 614270,
+        "sha256": "b7abf91461de925d5575674a19f935b6857deaf115623b063022d8724abef2e5",
+        "resourceId": "b54512ea-1257-4eb6-b968-a5f8e700c53a",
+        "columns": [
+          "year",
+          "organization_id",
+          "dept_code",
+          "transfer_payment_type_id",
+          "transfer_payment_code_id",
+          "authority_type_id",
+          "authority",
+          "expenditure"
+        ],
+        "records": 14026
+      }
+    },
+    "voteReconciliation": {
+      "keyFields": [
+        "year",
+        "organization_id",
+        "vote_number",
+        "vote_type_id"
+      ],
+      "authorityGroups": 6788,
+      "spendingGroups": 6631,
+      "matchedGroups": 6503,
+      "authorityGroupsWithMultipleSourceRows": 3635,
+      "spendingGroupsWithMultipleSourceRows": 4,
+      "latestAuthorityYearLabel": "2026",
+      "latestSpendingYearLabel": "2025"
+    }
+  }
+}

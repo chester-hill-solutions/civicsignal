@@ -90,6 +90,32 @@ describe('Canada Gazette HTTP contract', () => {
     expect(exact.item).toMatchObject({ id: extraId, editionType: 'extra', extraNumber: 1, issueDate: date, citationUrl: extraUrl });
   });
 
+  it('serves a historical extra notice at its official section and rejects a mismatched citation', async () => {
+    const id = 'gazette:extra:pi:en:2015-08-06:v149:x2:e22';
+    const date = '2015-08-06';
+    const title = 'Withdrawal of Three By-election Writs';
+    const page = 'https://gazette.gc.ca/rp-pr/p1/2015/2015-08-06-x2/html/extra2-eng.html';
+    store.sqlite.prepare(`INSERT INTO gazette_extra_editions
+      (part,language,issue_date,volume,extra_number,record_count,content_sha256,parser_version)
+      VALUES ('I','en',?,149,2,2,'digest','fixture')`).run(date);
+    store.sqlite.prepare(`INSERT INTO gazette_extra_records
+      (id,edition_type,part,language,issue_date,volume,extra_number,kind,title,citation_url,search_text)
+      VALUES (?,'extra','I','en',?,149,2,'notice',?,?,?)`).run(id, date, title, `${page}#e22`, normalizeForSearch(title));
+
+    const search = GazetteExtraSearchResponseSchema.parse(await runGazetteRequest(store.db, { operation: 'search',
+      query: { topic: 'by-election writs', part: 'I', language: 'en', editionType: 'extra', since: date, until: date, limit: 20 } }));
+    expect(search.items).toMatchObject([{ id, citationUrl: `${page}#e22` }]);
+    const lookup = GazetteExtraLookupResponseSchema.parse(await runGazetteRequest(store.db, { operation: 'lookup', id }));
+    expect(lookup.item).toEqual(search.items[0]);
+    expect(lookup.coverage.issues).toEqual([{ issueDate: date, volume: 149, extraNumber: 2, recordCount: 2 }]);
+
+    const updateCitation = store.sqlite.prepare('UPDATE gazette_extra_records SET citation_url = ? WHERE id = ?');
+    for (const invalid of [page, `${page}#wrong`, `${page.replace('/html/', '/html/other/')}#e22`]) {
+      updateCitation.run(invalid, id);
+      await expect(runGazetteRequest(store.db, { operation: 'lookup', id })).rejects.toMatchObject({ code: 'RETRIEVAL_UNAVAILABLE', status: 503 });
+    }
+  });
+
   it('returns bilingual records, exact lookup, metadata-only policy, and per-edition coverage', async () => {
     edition({ part: 'I', language: 'en', date: '2026-04-25', volume: 160, issue: 17 });
     edition({ part: 'I', language: 'fr', date: '2026-04-25', volume: 160, issue: 17 });
@@ -189,6 +215,13 @@ describe('Canada Gazette HTTP contract', () => {
     expect(api.paths['/api/gazette'].get.parameters.map((item: { name: string }) => item.name))
       .toEqual(['topic', 'part', 'language', 'editionType', 'since', 'until', 'limit']);
     expect(api.paths['/api/gazette/{id}'].get.responses[200]).toBeDefined();
+    const searchMedia = api.paths['/api/gazette'].get.responses[200].content['application/json'];
+    const lookupMedia = api.paths['/api/gazette/{id}'].get.responses[200].content['application/json'];
+    const searchExample = 'examples' in searchMedia ? searchMedia.examples?.['historicalExtra'] : undefined;
+    const lookupExample = 'examples' in lookupMedia ? lookupMedia.examples?.['historicalExtra'] : undefined;
+    const listed = GazetteExtraSearchResponseSchema.parse(searchExample?.value).items[0];
+    expect(GazetteExtraLookupResponseSchema.parse(lookupExample?.value).item).toEqual(listed);
+    expect(listed.citationUrl).toMatch(/extra2-eng\.html#e22$/u);
     const partThree = api.paths['/api/gazette/part-iii'].get;
     expect(partThree.parameters.map(parameter => [parameter.name, parameter.required, parameter.schema.type]))
       .toEqual([['statuteYear', true, 'string'], ['chapter', true, 'string'], ['language', true, 'string']]);

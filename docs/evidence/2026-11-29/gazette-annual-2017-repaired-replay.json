@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "LAW-05",
+  "recordedAt": "2026-11-29T13:55:13.107430+00:00",
+  "year": 2017,
+  "scope": "Both languages of the 2017 Canada Gazette Part I and Part II regular issues and numbered extras through December 31.",
+  "initialAcquisition": {
+    "receipt": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gazette-part-two-history/20261129/annual-operator-2017/originals/receipts/2017-through-2017-12-31/2017-through-2017-12-31-2026-11-29T13-43-47-743Z-b37db025-eb3b-4fc7-b380-40cffb30a49d.json",
+    "counts": {
+      "discoveredIssues": 78,
+      "verifiedIssues": 71,
+      "unavailableIssues": 7,
+      "discoveredExtras": 14,
+      "verifiedExtras": 12,
+      "unavailableExtras": 2,
+      "unsupportedRegularRows": 0,
+      "unsupportedExtraRows": 1,
+      "archivedSourceBytes": 5452057
+    }
+  },
+  "followupAcquisitions": [
+    {
+      "receipt": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gazette-part-two-history/20261129/annual-operator-2017/operated/receipts/2017-through-2017-12-31/2017-through-2017-12-31-2026-11-29T13-50-56-031Z-b342088e-3865-45b1-8fdb-9b266aeaadf2.json",
+      "counts": {
+        "discoveredIssues": 78,
+        "verifiedIssues": 78,
+        "unavailableIssues": 0,
+        "discoveredExtras": 14,
+        "verifiedExtras": 13,
+        "unavailableExtras": 1,
+        "unsupportedRegularRows": 0,
+        "unsupportedExtraRows": 0,
+        "archivedSourceBytes": 7149655
+      },
+      "publisherRequests": [
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-06-14/html/sor-dors109-fra.html",
+        "https://gazette.gc.ca/rp-pr/p1/2017/2017-01-19-x1/html/extra1-eng.html",
+        "https://gazette.gc.ca/rp-pr/p1/2017/2017-01-19-x1/html/extra1-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors166-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors167-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors168-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors169-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors170-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors171-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors172-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors173-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors174-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors175-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors176-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors177-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors178-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors179-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors180-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors181-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors182-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors183-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors166-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors167-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors168-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors169-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors170-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors171-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors172-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors173-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors174-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors175-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors176-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors177-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors178-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors179-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors180-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors181-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors182-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors183-fra.html"
+      ]
+    },
+    {
+      "receipt": "/Users/ladmin/WebProjects/civicsignal/data/corpus/gazette-part-two-history/20261129/annual-operator-2017/repaired/receipts/2017-through-2017-12-31/2017-through-2017-12-31-2026-11-29T13-52-05-470Z-0ddadc56-21c2-46d9-8824-f6502d6ab2a4.json",
+      "counts": {
+        "discoveredIssues": 78,
+        "verifiedIssues": 78,
+        "unavailableIssues": 0,
+        "discoveredExtras": 14,
+        "verifiedExtras": 14,
+        "unavailableExtras": 0,
+        "unsupportedRegularRows": 0,
+        "unsupportedExtraRows": 0,
+        "archivedSourceBytes": 7298002
+      },
+      "publisherRequests": [
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors184-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors185-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/si-tr47-eng.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors184-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/sor-dors185-fra.html",
+        "https://gazette.gc.ca/rp-pr/p2/2017/2017-09-07-x1/html/si-tr47-fra.html"
+      ]
+    }
+  ],
+  "repairs": [
+    "Four English May indexes print Mai. The issued date, English document description, and visible day and year reconcile.",
+    "The July 1 bilingual and December 9 French indexes have a placeholder heading ending in titre. The visible date, issued date and official descriptions verify each issue.",
+    "Both official articles print June 2 for SOR/DORS 2017-109. The June 14 French issue index contains the invalid date 02/16/17.",
+    "The January 19 English annual listing uses Extra No. 1, which agrees with its exact original route.",
+    "The September 7 extra lists 22 registrations. Its bilingual PDF and 44 original article editions verify both printed registration block forms."
+  ],
+  "metadataRecordsByLanguage": {
+    "en": 1630,
+    "fr": 1632
+  },
+  "independentReplay": {
+    "archive": "/private/tmp/civicsignal-gazette-2017-restore.E8b7W7/publisher",
+    "database": "/private/tmp/civicsignal-gazette-2017-restore.E8b7W7/restored.sqlite",
+    "acquisitionRun": "2017-through-2017-12-31-2026-11-29T13-52-05-470Z-0ddadc56-21c2-46d9-8824-f6502d6ab2a4",
+    "restoredReceipt": "/private/tmp/civicsignal-gazette-2017-restore.E8b7W7/replayed/receipts/2017-through-2017-12-31/2017-through-2017-12-31-2026-11-29T13-53-14-549Z-35b7e9f8-bf9a-4afa-9a68-af94ab79b61d.json",
+    "catchupReceipt": "/private/tmp/civicsignal-gazette-2017-restore.E8b7W7/replayed/catchups/2017-through-2017-12-31/catchup-2017-through-2017-12-31-2026-11-29T13-53-15-262Z-b589ed16-74e6-4455-9cc8-53b903eba969.json",
+    "outageReceipt": "/private/tmp/civicsignal-gazette-2017-restore.E8b7W7/outage/receipts/2017-through-2017-12-31/2017-through-2017-12-31-2026-11-29T13-53-16-155Z-157eb5ae-e590-4e77-a1e7-6b31e9321d27.json",
+    "archiveSourceReferences": 232,
+    "publisherRequestsDuringReplay": 0,
+    "restore": {
+      "discoveredIssues": 78,
+      "verifiedIssues": 78,
+      "unavailableIssues": 0,
+      "discoveredExtras": 14,
+      "verifiedExtras": 14,
+      "unavailableExtras": 0,
+      "unsupportedRegularRows": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 7298002
+    },
+    "catchup": {
+      "discoveredIssues": 78,
+      "newlyVerifiedIssues": 0,
+      "archiveVerifiedPairs": 78,
+      "unavailableIssues": 0,
+      "corruptArchivePairs": 0,
+      "unsupportedRegularRows": 0,
+      "discoveredExtras": 14,
+      "newlyVerifiedExtras": 0,
+      "archiveVerifiedExtras": 14,
+      "unavailableExtras": 0,
+      "corruptArchiveExtras": 0,
+      "unsupportedExtraRows": 0,
+      "archivedSourceBytes": 167424
+    },
+    "outage": {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2017/2017-06-14/html/sor-dors109-fra.html",
+      "status": 503,
+      "counts": {
+        "discoveredIssues": 78,
+        "verifiedIssues": 77,
+        "unavailableIssues": 1,
+        "discoveredExtras": 14,
+        "verifiedExtras": 14,
+        "unavailableExtras": 0,
+        "unsupportedRegularRows": 0,
+        "unsupportedExtraRows": 0,
+        "archivedSourceBytes": 7053736
+      }
+    },
+    "unchangedFeedHead": 3262,
+    "corrected": [
+      {
+        "language": "en",
+        "registration_number": "SOR/2017-109",
+        "registration_date": "2017-06-02",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p2/2017/2017-06-14/html/sor-dors109-eng.html"
+      },
+      {
+        "language": "fr",
+        "registration_number": "DORS/2017-109",
+        "registration_date": "2017-06-02",
+        "citation_url": "https://gazette.gc.ca/rp-pr/p2/2017/2017-06-14/html/sor-dors109-fra.html"
+      }
+    ],
+    "extra": [
+      {
+        "language": "en",
+        "records": 22
+      },
+      {
+        "language": "fr",
+        "records": 22
+      }
+    ],
+    "recordsByScope": {
+      "gazette_records": [
+        {
+          "part": "I",
+          "language": "en",
+          "records": 1230
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "records": 1232
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "records": 365
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "records": 365
+        }
+      ],
+      "gazette_extra_records": [
+        {
+          "part": "I",
+          "language": "en",
+          "records": 13
+        },
+        {
+          "part": "I",
+          "language": "fr",
+          "records": 13
+        },
+        {
+          "part": "II",
+          "language": "en",
+          "records": 22
+        },
+        {
+          "part": "II",
+          "language": "fr",
+          "records": 22
+        }
+      ]
+    }
+  },
+  "auditedNumberedSupplements": {
+    "en": {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2017/index-eng.html",
+      "sha256": "dd4dca4c97828447ee8d16ad436322f640ecd30aec67ba036e47230b637b501c",
+      "rows": []
+    },
+    "fr": {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2017/index-fra.html",
+      "sha256": "e321c4a3d8357a49a6d1b90394b832f8f00211d854c4277c5b9fca7f4ad070ba",
+      "rows": []
+    }
+  },
+  "authenticatedLocalServing": {
+    "test": "test/endpoints.test.ts",
+    "passed": 2,
+    "regularRecordLookups": 156,
+    "extraRecordsVerifiedBySearchAndExactLookup": 70
+  },
+  "reproducibleReplay": "bun data/corpus/gazette-part-two-history/20261129/annual-operator-2017/restore.ts",
+  "remaining": "Pre-2017 issues, exempt instruments and D-08 scope for hosted history."
+}

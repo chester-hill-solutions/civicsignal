@@ -37,15 +37,17 @@ MAX_ARCHIVE_BYTES = 192 * 1024 * 1024
 MIN_FREE_BYTES = 512 * 1024 * 1024
 MAX_REDIRECTS = 5
 MAX_WORKERS = 4
+REPORT_LINK_PARSER_VERSION = 2
+FISCAL_HEADING_LINK_EVIDENCE = "family-link-label-and-fiscal-year-heading"
 USER_AGENT = "CivicSignal local departmental report edition index/1.0"
 FAMILIES = ("departmental-plans", "departmental-results")
 REGULATORY_FAMILY = "regulatory-plans"
 
 YEAR_RE = re.compile(r"(?<!\d)(20\d{2})(?:\s*(?:[-–—]|to|à|/|\bde\b)\s*(20\d{2}|\d{2}))?(?!\d)", re.I)
 PLAN_TERMS = {
-    "en": ("departmental plan", "plans and priorities", "report on plans", "reports on plans"),
+    "en": ("departmental plan", "plans and priorities", "report on plans and priorities", "report on plans", "reports on plans"),
     "fr": ("plan ministériel", "plans ministériels", "plan et priorités", "plans et priorités",
-           "rapport sur les plans", "rapports sur les plans"),
+           "rapport sur les plans et les priorités", "rapport sur les plans", "rapports sur les plans"),
 }
 RESULT_TERMS = {
     "en": ("departmental results report", "departmental performance report", "departmental results",
@@ -261,7 +263,17 @@ def document_page_record(parser: ReportPageParser, final_url: str, family: str, 
     return None
 
 
-def extract_report_links(body: bytes, final_url: str, family: str, language: str) -> dict:
+def fiscal_year_heading(heading: str) -> str | None:
+    match = YEAR_RE.fullmatch(heading)
+    if not match or not match[2]:
+        return None
+    year = year_label(heading)
+    first, last = map(int, year.split("-"))
+    return year if last == first + 1 else None
+
+
+def extract_report_links(body: bytes, final_url: str, family: str, language: str,
+                         parser_version: int = REPORT_LINK_PARSER_VERSION, *, issuer_label: str = "") -> dict:
     parser = ReportPageParser(final_url)
     parser.feed(body.decode("utf-8-sig", errors="replace"))
     direct = document_page_record(parser, final_url, family, language)
@@ -272,9 +284,17 @@ def extract_report_links(body: bytes, final_url: str, family: str, language: str
     for item in parser.links:
         label = item["label"] or item["title"]
         year = year_label(label)
+        label_has_family = _has_family(label, family, language)
+        year_from_heading = None
+        if not year and parser_version >= 2:
+            title = normalized(label).strip(" .:")
+            if issuer_label:
+                title = title.removeprefix(normalized(issuer_label) + " ")
+            if title in _family_terms(family, language):
+                year_from_heading = fiscal_year_heading(item["heading"])
+                year = year_from_heading
         if not year:
             continue
-        label_has_family = _has_family(label, family, language)
         heading_has_family = _has_family(item["heading"], family, language)
         family_conflict = _conflicts_family(label, family, language) or _conflicts_family(item["heading"], family, language)
         if family_conflict or not (label_has_family or heading_has_family):
@@ -285,10 +305,11 @@ def extract_report_links(body: bytes, final_url: str, family: str, language: str
             continue
         extension = Path(urlsplit(item["url"]).path).suffix.casefold()
         link_type = "direct-edition" if extension in DIRECT_EXTENSIONS else "index-link"
+        evidence = "family-and-year-in-link-label" if label_has_family else "family-heading-and-year-link-label"
+        if year_from_heading:
+            evidence = FISCAL_HEADING_LINK_EVIDENCE
         report_links.append({"linkType": link_type, "label": label, "heading": item["heading"],
-                             "yearLabel": year, "url": item["url"],
-                             "evidence": "family-and-year-in-link-label" if label_has_family
-                                        else "family-heading-and-year-link-label"})
+                             "yearLabel": year, "url": item["url"], "evidence": evidence})
     unique = {}
     for row in report_links:
         unique[(row["linkType"], row["label"], row["url"])] = row
@@ -320,7 +341,12 @@ def _fetch_page_once(url: str, max_bytes: int = MAX_PAGE_BYTES) -> tuple[bytes, 
 
     if not acquisition_official(url):
         raise FetchError("URL is outside official HTTPS hosts")
-    if urlsplit(url).hostname in PUBLISHER_INTERMEDIATE_HOSTS and os.path.isfile(PUBLISHER_HTTPS):
+    hostname = urlsplit(url).hostname
+    if hostname == "www.canada.ca":
+        # The collector's custom User-Agent reproduced publisher stream errors
+        # and timeouts on public Canada.ca pages served to curl's default client.
+        return _fetch_with_platform_curl(url, max_bytes, user_agent=None)
+    if hostname in PUBLISHER_INTERMEDIATE_HOSTS and os.path.isfile(PUBLISHER_HTTPS):
         return _fetch_with_platform_curl(url, max_bytes)
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT,
         "Accept": "text/html,application/xhtml+xml,application/pdf;q=0.8,*/*;q=0.1"})
@@ -368,7 +394,8 @@ def fetch_page(url: str, max_bytes: int = MAX_PAGE_BYTES) -> tuple[bytes, str, s
     return _fetch_page_once(url, max_bytes)
 
 
-def _fetch_with_platform_curl(url: str, max_bytes: int, original_error: Exception | None = None) -> tuple[bytes, str, str, int]:
+def _fetch_with_platform_curl(url: str, max_bytes: int, original_error: Exception | None = None, *,
+                              user_agent: str | None = USER_AGENT) -> tuple[bytes, str, str, int]:
     """Fetch with curl, checking each redirect and bounding the response body."""
     current = url
     with tempfile.TemporaryDirectory(prefix="departmental-report-curl-") as temp_dir:
@@ -379,11 +406,12 @@ def _fetch_with_platform_curl(url: str, max_bytes: int, original_error: Exceptio
             target = quote(current, safe=":/?#[]@!$&'()*+,;=%")
             accept = "Accept: text/html,application/xhtml+xml,application/pdf;q=0.8,*/*;q=0.1"
             if urlsplit(current).hostname in PUBLISHER_INTERMEDIATE_HOSTS and os.path.isfile(PUBLISHER_HTTPS):
-                command = [PUBLISHER_HTTPS, target, str(body_path), str(max_bytes), USER_AGENT, accept]
+                command = [PUBLISHER_HTTPS, target, str(body_path), str(max_bytes), user_agent or USER_AGENT, accept]
             else:
+                identity = ["--user-agent", user_agent] if user_agent else []
                 command = ["curl", "--disable", "--silent", "--show-error", "--globoff", "--proto", "=https",
                            "--max-redirs", "0", "--max-time", "30", "--connect-timeout", "10",
-                           "--max-filesize", str(max_bytes), "--user-agent", USER_AGENT, "--header", accept,
+                           "--max-filesize", str(max_bytes), *identity, "--header", accept,
                            "--output", str(body_path), "--write-out", "%{http_code}\n%{content_type}\n%{redirect_url}", target]
             result = subprocess.run(command, capture_output=True, text=True)
             if result.returncode and result.returncode != 22:
@@ -473,7 +501,7 @@ def db_open(root: Path = DEFAULT_ROOT, read_only: bool = False) -> sqlite3.Conne
         fetched_pages INTEGER NOT NULL DEFAULT 0, failed_pages INTEGER NOT NULL DEFAULT 0,
         direct_editions INTEGER NOT NULL DEFAULT 0, index_links INTEGER NOT NULL DEFAULT 0,
         gap_count INTEGER NOT NULL DEFAULT 0, archive_bytes INTEGER NOT NULL DEFAULT 0,
-        report_path TEXT, report_sha256 TEXT, detail TEXT);
+        report_path TEXT, report_sha256 TEXT, detail TEXT, parser_version INTEGER NOT NULL DEFAULT 1);
       CREATE TABLE IF NOT EXISTS issuer_pages(
         run_id TEXT NOT NULL, family TEXT NOT NULL, issuer_key TEXT, issuer_label TEXT NOT NULL,
         issuer_attribution TEXT, language TEXT NOT NULL, published_url TEXT NOT NULL,
@@ -514,6 +542,10 @@ def db_open(root: Path = DEFAULT_ROOT, read_only: bool = False) -> sqlite3.Conne
         last_attempt_http_status INTEGER, last_attempt_detail TEXT,
         PRIMARY KEY(family,language,published_url));
     """)
+    db.execute("BEGIN IMMEDIATE")
+    generation_columns = {row[1] for row in db.execute("PRAGMA table_info(generations)")}
+    if "parser_version" not in generation_columns:
+        db.execute("ALTER TABLE generations ADD COLUMN parser_version INTEGER NOT NULL DEFAULT 1")
     issuer_columns = {row[1] for row in db.execute("PRAGMA table_info(issuer_pages)")}
     if "fetch_url" not in issuer_columns:
         db.execute("ALTER TABLE issuer_pages ADD COLUMN fetch_url TEXT")
@@ -552,6 +584,11 @@ def _safe_repo_file(value: str) -> Path:
     if candidate != ROOT and ROOT not in candidate.parents:
         raise ValueError("Inventory references a path outside the repository")
     return candidate
+
+
+def report_path_for_output(path: Path) -> str:
+    absolute = path.resolve()
+    return str(absolute.relative_to(ROOT) if absolute.is_relative_to(ROOT) else absolute)
 
 
 def load_verified_inventory(receipt_path: Path = DIRECTORIES_RECEIPT) -> tuple[dict, dict]:
@@ -676,11 +713,12 @@ def _family_file_record(url: str, media_type: str, family: str, language: str) -
     return None
 
 
-def _parse_page(body: bytes, final_url: str, media: str, family: str, language: str) -> dict:
+def _parse_page(body: bytes, final_url: str, media: str, family: str, language: str,
+                parser_version: int = REPORT_LINK_PARSER_VERSION, *, issuer_label: str = "") -> dict:
     if family == REGULATORY_FAMILY and media in HTML_TYPES:
         return extract_regulatory_links(body, final_url, language)
     if media in HTML_TYPES:
-        return extract_report_links(body, final_url, family, language)
+        return extract_report_links(body, final_url, family, language, parser_version, issuer_label=issuer_label)
     direct = _family_file_record(final_url, media, family, language)
     return {"pageTitle": Path(urlsplit(final_url).path).name, "headings": [],
             "reportLinks": [direct] if direct else [], "ambiguousYearLinks": []}
@@ -688,9 +726,9 @@ def _parse_page(body: bytes, final_url: str, media: str, family: str, language: 
 
 def _start_generation(db, run_id: str, receipt_path: Path, source_receipt: dict, inventory: dict, pages: list[dict]):
     with db:
-        db.execute("INSERT INTO generations(run_id,started_at,status,source_receipt_path,source_inventory_path,source_inventory_sha256,expected_pages) VALUES(?,?,?,?,?,?,?)",
+        db.execute("INSERT INTO generations(run_id,started_at,status,source_receipt_path,source_inventory_path,source_inventory_sha256,expected_pages,parser_version) VALUES(?,?,?,?,?,?,?,?)",
                    (run_id, dt.datetime.now(dt.timezone.utc).isoformat(timespec="microseconds"), "running", str(receipt_path.relative_to(ROOT)), source_receipt["inventoryPath"],
-                    source_receipt["inventorySha256"], len(pages)))
+                    source_receipt["inventorySha256"], len(pages), REPORT_LINK_PARSER_VERSION))
         for page in pages:
             recovery = page.get("publisherRecovery")
             db.execute("INSERT INTO issuer_pages(run_id,family,issuer_key,issuer_label,issuer_attribution,language,published_url,source_index_url,source_index_sha256,status,recovery_json) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
@@ -716,7 +754,8 @@ def _record_result(db, root: Path, run_id: str, page: dict, fetched: dict, extra
     if fetched["status"] == "fetched":
         digest, object_path = archive_body(root, fetched["body"])
         if extraction is None:
-            extraction = _parse_page(fetched["body"], fetched["final_url"], fetched["media_type"], family, language)
+            extraction = _parse_page(fetched["body"], fetched["final_url"], fetched["media_type"], family, language,
+                                     issuer_label=page["issuerLabel"])
         report_links = extraction["reportLinks"]
         gaps = []
         if not report_links and family != REGULATORY_FAMILY:
@@ -786,7 +825,9 @@ def _snapshot(db, root: Path, run_id: str, receipt_path: Path, source_receipt: d
     skipped = sum(page["status"] == "skipped" for page in pages)
     if status is None:
         status = "partial" if failed or pending else ("complete-with-gaps" if gaps or skipped else "complete-index-only")
+    parser_version = run["parser_version"] if "parser_version" in run.keys() else 1
     report = {"collection": "departmental-report-editions", "runId": run_id, "status": status,
+              "reportLinkParserVersion": parser_version,
               "observedAt": utc_now(), "sourceDirectoryInventory": {
                   "receiptPath": str(receipt_path.relative_to(ROOT)),
                   "inventoryPath": source_receipt["inventoryPath"],
@@ -801,7 +842,7 @@ def _snapshot(db, root: Path, run_id: str, receipt_path: Path, source_receipt: d
                           "labelledDiscoveryLinks": len(discovery_links),
                           "gaps": len(gaps), "acquisitionFailures": len(acquisition_failures),
                           "byFamilyLanguage": {}},
-              "scope": "Issuer landing pages are fetched and checksum-archived. Departmental plans/results include only explicit year-labelled links with matching family context. Regulatory-plan discoveries preserve publisher labels without inferring a cycle. Linked report documents are not fetched, parsed, or represented as full-document coverage.",
+              "scope": "Issuer landing pages are fetched and checksum-archived. Departmental plan and results links require publisher evidence for the family and fiscal year. Regulatory-plan discoveries preserve publisher labels. Report targets require separate acquisition and verification.",
               "issuerPages": pages, "reportLinks": links, "discoveryLinks": discovery_links,
               "gaps": gaps,
               "acquisitionFailures": acquisition_failures}
@@ -951,7 +992,8 @@ def refresh(root: Path = DEFAULT_ROOT, receipt_path: Path = DIRECTORIES_RECEIPT,
                 extraction = None
                 if fetched["status"] == "fetched":
                     try:
-                        extraction = _parse_page(fetched["body"], fetched["final_url"], fetched["media_type"], page["family"], page["language"])
+                        extraction = _parse_page(fetched["body"], fetched["final_url"], fetched["media_type"],
+                                                 page["family"], page["language"], issuer_label=page["issuerLabel"])
                     except Exception as error:
                         fetched = {"status": "failed", "detail": f"internal extraction error: {str(error) or type(error).__name__}"[:1000], "http_status": None}
                 _record_result(db, root, run_id, page, fetched, extraction, utc_now())
@@ -1017,6 +1059,9 @@ def replay(run_id: str, root: Path = DEFAULT_ROOT, receipt_path: Path = DIRECTOR
         run = db.execute("SELECT * FROM generations WHERE run_id=?", (run_id,)).fetchone()
         if not run:
             raise KeyError(f"unknown report edition generation: {run_id}")
+        parser_version = run["parser_version"] if "parser_version" in run.keys() else 1
+        if parser_version not in (1, REPORT_LINK_PARSER_VERSION):
+            raise ValueError(f"Unsupported report link parser version {parser_version}")
         source_receipt, _ = _load_generation_inventory(run)
         page_rows = db.execute("SELECT * FROM issuer_pages WHERE run_id=? AND status='fetched' ORDER BY family,language,published_url", (run_id,)).fetchall()
         for row in page_rows:
@@ -1024,7 +1069,8 @@ def replay(run_id: str, root: Path = DEFAULT_ROOT, receipt_path: Path = DIRECTOR
             if root.resolve() not in object_path.parents:
                 raise ValueError("Generation object path escapes corpus root")
             body = read_archive(object_path, row["body_sha256"], row["body_bytes"])
-            extraction = _parse_page(body, row["final_url"], row["media_type"], row["family"], row["language"])
+            extraction = _parse_page(body, row["final_url"], row["media_type"], row["family"], row["language"],
+                                     parser_version, issuer_label=row["issuer_label"])
             recorded = [dict(link) for link in db.execute("SELECT * FROM report_links WHERE run_id=? AND family=? AND language=? AND landing_url=? ORDER BY ordinal", (run_id, row["family"], row["language"], row["published_url"]))]
             expected = [(link["linkType"], link["label"], link.get("heading"), link["yearLabel"], link["url"], link["evidence"]) for link in extraction["reportLinks"]]
             actual = [(link["link_type"], link["label"], link["heading"], link["year_label"], link["url"], link["evidence"]) for link in recorded]
@@ -1126,20 +1172,20 @@ def main(argv=None) -> int:
             result = finalize_interrupted(args.run_id, args.reason, args.root)
         elif args.command == "rebuild-current":
             result = rebuild_current_report(args.root)
-            print(json.dumps({"summary": result["summary"], "currentReport": str((args.root / "current.json").relative_to(ROOT))}, sort_keys=True))
+            print(json.dumps({"summary": result["summary"], "currentReport": report_path_for_output(args.root / "current.json")}, sort_keys=True))
             return 0
         else:
             evidence_path = args.root / "current.json"
             evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
-            print(json.dumps({"currentReport": str(evidence_path.relative_to(ROOT)),
-                              "latestAttempt": str((args.root / "latest-attempt.json").relative_to(ROOT)),
+            print(json.dumps({"currentReport": report_path_for_output(evidence_path),
+                              "latestAttempt": report_path_for_output(args.root / "latest-attempt.json"),
                               "summary": evidence["summary"]}, ensure_ascii=False, sort_keys=True))
             return 0
         print(json.dumps({"runId": result["runId"], "status": result["status"],
                           "summary": result["summary"], "sourceInventorySha256": result["sourceDirectoryInventory"]["inventorySha256"],
-                          "report": str((args.root / "generations" / f"{result['runId']}.json").relative_to(ROOT))},
+                          "report": report_path_for_output(args.root / "generations" / f"{result['runId']}.json")},
                          ensure_ascii=False, sort_keys=True))
-        return 0 if result["status"] != "partial" else 2
+        return 2 if result["status"] == "partial" and args.command != "replay" else 0
     except (OSError, RuntimeError, ValueError, KeyError) as error:
         print(f"departmental-report-editions: {error}", file=sys.stderr)
         return 1

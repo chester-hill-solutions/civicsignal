@@ -1,0 +1,731 @@
+{
+  "observedAt": "2026-11-29T01:55:38.297782+00:00",
+  "scope": "Both Justice Laws annual indexes, 2001–2021, and all listed chapters",
+  "pipeline": "LAW-02",
+  "archives": {
+    "2001": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "1c8870b327ccbc21fc523fc7313834e1d052b2cc6e2accfd0aa0c625bc4b7e42",
+        "observedAt": "2026-11-29T01:51:23.691124Z",
+        "year": 2001,
+        "coverage": {
+          "listedChapters": 37,
+          "selectedChapters": 37,
+          "verifiedBilingualActs": 37,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            1,
+            2,
+            24,
+            39
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 152
+      },
+      "verifiedByLanguage": {
+        "en": 37,
+        "fr": 37
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2001.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2001.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "c795156a8a59e61957e125d2be4c66947b93bb79759fef58325d72aab434415b",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2001/latest.json"
+    },
+    "2002": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "e2188a94f8214337abe62694de41f81a520b25898b056fe49272985926142b16",
+        "observedAt": "2026-11-29T01:50:25.962268Z",
+        "year": 2002,
+        "coverage": {
+          "listedChapters": 25,
+          "selectedChapters": 25,
+          "verifiedBilingualActs": 25,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            5,
+            6,
+            21,
+            27
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 104
+      },
+      "verifiedByLanguage": {
+        "en": 25,
+        "fr": 25
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2002.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2002.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "c21d25d71455d50a830ed176f750c5c97b0a67c54f1b78b0737dbb622b961fba",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2002/latest.json"
+    },
+    "2003": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "6287a714b62d9e3a8c17d7a30b3da9476685fac10dc8e0f0d5c9daa1d0116690",
+        "observedAt": "2026-11-29T01:52:39.168153Z",
+        "year": 2003,
+        "coverage": {
+          "listedChapters": 24,
+          "selectedChapters": 24,
+          "verifiedBilingualActs": 24,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            3,
+            4,
+            13,
+            25,
+            28
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 100
+      },
+      "verifiedByLanguage": {
+        "en": 24,
+        "fr": 24
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2003.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2003.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "8253e1a4c82fcd163d3ee4a5bb00826d5d5ac14ae285ac6e669a994e2d3ae492",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2003/latest.json"
+    },
+    "2004": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "be2f53202e6787b5ef2ec0a6b5ba4f1d698f939fde34b2816f7b4415a05cf2da",
+        "observedAt": "2026-11-29T01:52:08.094580Z",
+        "year": 2004,
+        "coverage": {
+          "listedChapters": 24,
+          "selectedChapters": 24,
+          "verifiedBilingualActs": 24,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            5,
+            8
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 100
+      },
+      "verifiedByLanguage": {
+        "en": 24,
+        "fr": 24
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2004.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2004.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "4019af55c94bfb310f1dd9f265631252b9c19e055ad95f237519579b561b3811",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2004/latest.json"
+    },
+    "2005": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "ab845cf393361c9fb8ab7bfc1701e6805b3ff16976f95a4f934e9dd50954e4e3",
+        "observedAt": "2026-11-29T01:49:47.380841Z",
+        "year": 2005,
+        "coverage": {
+          "listedChapters": 50,
+          "selectedChapters": 50,
+          "verifiedBilingualActs": 50,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            4,
+            5,
+            12,
+            13,
+            28
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 204
+      },
+      "verifiedByLanguage": {
+        "en": 50,
+        "fr": 50
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2005.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2005.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "60d9370652d189d8800e16bb3772d10fc3527e6431df30e4f3a8f46af48a8712",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2005/latest.json"
+    },
+    "2006": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "1c8b1be5db834cf415660d97af29bf7e58308cf27b5fd6f42e0bf75e2ce701b5",
+        "observedAt": "2026-11-29T01:48:46.126647Z",
+        "year": 2006,
+        "coverage": {
+          "listedChapters": 11,
+          "selectedChapters": 11,
+          "verifiedBilingualActs": 11,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            2,
+            6,
+            7
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 48
+      },
+      "verifiedByLanguage": {
+        "en": 11,
+        "fr": 11
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2006.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2006.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "5c2d848a288d612a843d2b0d9dbd7403394d37f81e2edfbccda4d993e9a2fcec",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2006/latest.json"
+    },
+    "2007": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "56c0cb54115a02ba398b1e7a4a9b1c4151610f32fefd10ff3e071c19a6050697",
+        "observedAt": "2026-11-29T01:48:27.803306Z",
+        "year": 2007,
+        "coverage": {
+          "listedChapters": 33,
+          "selectedChapters": 33,
+          "verifiedBilingualActs": 33,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            3,
+            4,
+            23,
+            34
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 136
+      },
+      "verifiedByLanguage": {
+        "en": 33,
+        "fr": 33
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2007.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2007.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "b2c3067fd2f5ddf807d5b396aefba1099da432548dca5333b0739616ea72ae10",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2007/latest.json"
+    },
+    "2008": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "38f853191e601ed818e5e80c4d4c460c53a9e8ce2f89426452f7ceb3aba059d6",
+        "observedAt": "2026-11-29T01:47:43.648727Z",
+        "year": 2008,
+        "coverage": {
+          "listedChapters": 29,
+          "selectedChapters": 29,
+          "verifiedBilingualActs": 29,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            10,
+            11,
+            24,
+            25
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 120
+      },
+      "verifiedByLanguage": {
+        "en": 29,
+        "fr": 29
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2008.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2008.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "c4638bcd6bc15880c486bd5b34659455ad6c2b0dda678a7d8c2dacd63ce5a13c",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2008/latest.json"
+    },
+    "2009": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "ed1a317b7aaeec01168bbd1d998691a5ebc2f1e3b7be758c494298d1997888bf",
+        "observedAt": "2026-11-29T01:47:11.418825Z",
+        "year": 2009,
+        "coverage": {
+          "listedChapters": 28,
+          "selectedChapters": 28,
+          "verifiedBilingualActs": 28,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            1,
+            3,
+            4,
+            25,
+            26
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 116
+      },
+      "verifiedByLanguage": {
+        "en": 28,
+        "fr": 28
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2009.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2009.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "62de2406d7d282b7fa4b2b8e23c8e4458152844b4f2f7b48649d908cdc1a7f02",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2009/latest.json"
+    },
+    "2010": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "7c8d2b19cc4b0bff668be186870b7fee5ef0c9774c954cd314a76dbac9b1b490",
+        "observedAt": "2026-11-29T01:49:28.363842Z",
+        "year": 2010,
+        "coverage": {
+          "listedChapters": 20,
+          "selectedChapters": 20,
+          "verifiedBilingualActs": 20,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            1,
+            2,
+            10,
+            11,
+            24
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 84
+      },
+      "verifiedByLanguage": {
+        "en": 20,
+        "fr": 20
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2010.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2010.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "b3c65fb0c23eff3334f3eec3f1bada9f90667a3a5c15444991e75b1836527d9c",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2010/latest.json"
+    },
+    "2011": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "317f16dfdcaaf7f27a2794fe5c7b99d289378edefea30aa3e267a1162c30d99f",
+        "observedAt": "2026-11-29T01:46:29.896245Z",
+        "year": 2011,
+        "coverage": {
+          "listedChapters": 23,
+          "selectedChapters": 23,
+          "verifiedBilingualActs": 23,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            18,
+            19,
+            23
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 96
+      },
+      "verifiedByLanguage": {
+        "en": 23,
+        "fr": 23
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2011.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2011.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "9188b4564e3e4ab0d6a7195cd66fa9f1a7b0f50e9e7f6634c56bf94e3fe6b37d",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2011/latest.json"
+    },
+    "2012": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "9a734ab81bb15c8bd6e1afba9e53f1f8e55266f827a0b1353cebda412933a4cd",
+        "observedAt": "2026-11-29T01:45:41.409620Z",
+        "year": 2012,
+        "coverage": {
+          "listedChapters": 26,
+          "selectedChapters": 26,
+          "verifiedBilingualActs": 26,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            3,
+            4,
+            10,
+            11,
+            28
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 108
+      },
+      "verifiedByLanguage": {
+        "en": 26,
+        "fr": 26
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2012.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2012.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "676a05402f62a318790edcdb36e6222dc480ed52fd067fb6995295fa58c22b91",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2012/latest.json"
+    },
+    "2013": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "d8e52afd177f2c0f61e1112cf5e334a6857541ebc824ba2c43a6a59dcb209a8c",
+        "observedAt": "2026-11-29T01:44:41.518152Z",
+        "year": 2013,
+        "coverage": {
+          "listedChapters": 35,
+          "selectedChapters": 35,
+          "verifiedBilingualActs": 35,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            4,
+            5,
+            22,
+            23,
+            39
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 144
+      },
+      "verifiedByLanguage": {
+        "en": 35,
+        "fr": 35
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2013.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2013.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "c4fd343616854e403bf5deb24269c6b0ecb185a26fca53b74cc43be337c706c5",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2013/latest.json"
+    },
+    "2014": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "0d7601b3f2f63673dceb59754ad2cc74069cdc35602f5b29a3ce04bef83def20",
+        "observedAt": "2026-11-29T01:43:36.123641Z",
+        "year": 2014,
+        "coverage": {
+          "listedChapters": 36,
+          "selectedChapters": 36,
+          "verifiedBilingualActs": 36,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            3,
+            4,
+            15,
+            16,
+            33
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 148
+      },
+      "verifiedByLanguage": {
+        "en": 36,
+        "fr": 36
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2014.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2014.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "5290d7da0bc5ac3bbb50ea0b6fc0d6788792bbcbef27cfd30553e3bff807a204",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2014/latest.json"
+    },
+    "2015": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "2f2cf822869bbdac0950ee07c113ea3d429fb127fed5f1455b06004a37784649",
+        "observedAt": "2026-11-29T01:42:39.517126Z",
+        "year": 2015,
+        "coverage": {
+          "listedChapters": 37,
+          "selectedChapters": 37,
+          "verifiedBilingualActs": 37,
+          "unselectedChapters": [],
+          "numberingGaps": [
+            7,
+            8,
+            25,
+            26
+          ],
+          "documentGaps": [],
+          "complete": false
+        },
+        "sourcesVerified": 152
+      },
+      "verifiedByLanguage": {
+        "en": 37,
+        "fr": 37
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2015.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2015.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "ab35464ad04a51e27fb7c5eabd17bf9d80950773d6d2fa1c5616aca134604663",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2015/latest.json"
+    },
+    "2016": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "88ed1ce22251205596d64f4a9f505f70429ce28c10290a38685edd5e286e9dff",
+        "observedAt": "2026-11-29T01:41:56.825717Z",
+        "year": 2016,
+        "coverage": {
+          "listedChapters": 14,
+          "selectedChapters": 14,
+          "verifiedBilingualActs": 14,
+          "unselectedChapters": [],
+          "numberingGaps": [],
+          "documentGaps": [],
+          "complete": true
+        },
+        "sourcesVerified": 60
+      },
+      "verifiedByLanguage": {
+        "en": 14,
+        "fr": 14
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2016.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2016.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "5e253363e0fac3481da1eb4be0819a8a19c2331b829ae95effe423cdd358da89",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2016/latest.json"
+    },
+    "2017": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "486530072adcbdb26e8280ba2a6b0ea0c43bf12629256eb2fef483ae25efde35",
+        "observedAt": "2026-11-29T01:43:32.388055Z",
+        "year": 2017,
+        "coverage": {
+          "listedChapters": 34,
+          "selectedChapters": 34,
+          "verifiedBilingualActs": 34,
+          "unselectedChapters": [],
+          "numberingGaps": [],
+          "documentGaps": [],
+          "complete": true
+        },
+        "sourcesVerified": 140
+      },
+      "verifiedByLanguage": {
+        "en": 34,
+        "fr": 34
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2017.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2017.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "cf7ee5a0145f722ad0996b90a1c8edf8ae7c614daa93191d06fb1380004c8d14",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2017/latest.json"
+    },
+    "2018": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "6651bd879eb38b84c7c45ef1b19a981ffc2eb0054cf6d64cdcaac64da52e0cb7",
+        "observedAt": "2026-11-29T01:40:49.851114Z",
+        "year": 2018,
+        "coverage": {
+          "listedChapters": 31,
+          "selectedChapters": 31,
+          "verifiedBilingualActs": 31,
+          "unselectedChapters": [],
+          "numberingGaps": [],
+          "documentGaps": [],
+          "complete": true
+        },
+        "sourcesVerified": 128
+      },
+      "verifiedByLanguage": {
+        "en": 31,
+        "fr": 31
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2018.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2018.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "4a0953da4dcfe71aae9d5f5eb60d6631daa29bbe14086f26c4a222e6a02e1af6",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2018/latest.json"
+    },
+    "2019": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "80f653fc6241b6c2ef54265fd67a0c0e99b99b7ada01c43a8631eec895beb4b6",
+        "observedAt": "2026-11-29T01:39:56.862424Z",
+        "year": 2019,
+        "coverage": {
+          "listedChapters": 30,
+          "selectedChapters": 30,
+          "verifiedBilingualActs": 30,
+          "unselectedChapters": [],
+          "numberingGaps": [],
+          "documentGaps": [],
+          "complete": true
+        },
+        "sourcesVerified": 124
+      },
+      "verifiedByLanguage": {
+        "en": 30,
+        "fr": 30
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2019.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2019.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "ceaf9834c2eb8445f715354885a429ba96b9eea1943bae6466de9626b9cd6373",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2019/latest.json"
+    },
+    "2020": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "bc07dbbb17f8e31d1db9377887fe3e077139bcfbaf15783c45a609b17363f292",
+        "observedAt": "2026-11-29T01:39:08.496469Z",
+        "year": 2020,
+        "coverage": {
+          "listedChapters": 15,
+          "selectedChapters": 15,
+          "verifiedBilingualActs": 15,
+          "unselectedChapters": [],
+          "numberingGaps": [],
+          "documentGaps": [],
+          "complete": true
+        },
+        "sourcesVerified": 64
+      },
+      "verifiedByLanguage": {
+        "en": 15,
+        "fr": 15
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2020.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2020.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "69e5655ddf58443fe1d67f39676aaeb632a48ffa7222c4d51bfe01cab88e211e",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2020/latest.json"
+    },
+    "2021": {
+      "replay": {
+        "collection": "justice-annual-statutes",
+        "manifestSha256": "ca74c3613de2761534a69d770a3030b90ae497bd0c4533d7988cae71f5928b8d",
+        "observedAt": "2026-11-29T01:38:42.929272Z",
+        "year": 2021,
+        "coverage": {
+          "listedChapters": 27,
+          "selectedChapters": 27,
+          "verifiedBilingualActs": 27,
+          "unselectedChapters": [],
+          "numberingGaps": [],
+          "documentGaps": [],
+          "complete": true
+        },
+        "sourcesVerified": 112
+      },
+      "verifiedByLanguage": {
+        "en": 27,
+        "fr": 27
+      },
+      "officialIndexes": {
+        "en": "https://laws-lois.justice.gc.ca/eng/annualstatutes/index2021.html",
+        "fr": "https://laws-lois.justice.gc.ca/fra/LoisAnnuelles/index2021.html"
+      },
+      "restoredChunks": 1,
+      "workspaceSha256": "8b4edfaa2ca6326b0307e873e8447b8df08f9513da4e162f813d2d488bbd2bf4",
+      "localManifest": "data/corpus/justice-annual-statutes/backfill/20261129/2021/latest.json"
+    }
+  },
+  "listedAndVerifiedPerLanguage": 589,
+  "unlistedChapterNumbers": 63,
+  "yearsWithConsecutiveChapterNumbers": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021
+  ],
+  "parserRecoveries": {
+    "2017": {
+      "chapter": 11,
+      "language": "fr",
+      "resolution": "The official index and full text agree on title, link and assent date. Both printed headings omit the chapter citation."
+    },
+    "2010": "Retained split bill C-23A.",
+    "2004": "Normalized the publisher's en dash.",
+    "2003": "Accepted the publisher's trailing bill label space."
+  },
+  "remaining": [
+    "Reconcile chapter numbers absent from the official indexes with the Gazette and the appropriation catalogues.",
+    "Verify Gazette public law editions before 2001.",
+    "Qualify standing latest-year archive and approved citation serving."
+  ],
+  "indexOmissionsConfirmedBySupplement": {
+    "year": 2015,
+    "chapters": [
+      7,
+      8,
+      25,
+      26
+    ],
+    "receipt": "annual-statutes-2015-supply-act-replay.json"
+  },
+  "unresolvedChapterNumbers": 59,
+  "updatedAt": "2026-11-29T01:59:41Z"
+}

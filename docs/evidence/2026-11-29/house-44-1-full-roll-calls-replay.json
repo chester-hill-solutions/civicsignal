@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "PAR-02",
+  "recordedAt": "2026-11-29T11:41:00.582231+00:00",
+  "session": "44-1",
+  "archive": "data/corpus/parliament-intake/house-roll-calls/20261129-44-1/archive/latest.json",
+  "detachedArchive": "/private/tmp/civicsignal-house44-all-roll-calls-restore.iKGSoP/archive/latest.json",
+  "replay": {
+    "collection": "house-roll-calls",
+    "manifestSha256": "f985240c53e48a48b4ffeeeb6fc24b09d21f1655f595d7ad28475eaf4e15626b",
+    "coverage": {
+      "complete": true,
+      "divisionsByLanguage": {
+        "en": 928,
+        "fr": 928
+      },
+      "positionRowsByLanguage": {
+        "en": 296291,
+        "fr": 296291
+      }
+    },
+    "sourcesVerified": 1856
+  },
+  "parentVoteCatalogue": {
+    "path": "data/corpus/house-votes/20261129-44-1/latest.json",
+    "sha256": "79b6e2c77659245a5b9d1a9911a628cbc1521fc10cfd7d391e8c2824a8bfda54",
+    "publishedDivisionsPerLanguage": 928
+  },
+  "acquisition": {
+    "report": "data/corpus/parliament-intake/house-roll-calls/20261129-44-1/acquisition.json",
+    "sha256": "4f80e0fef9c0022429c61305e2c1545d9233d55480f518f312b3bd9ff88b2b54",
+    "detailEditions": 1856,
+    "newlyCaptured": 1812,
+    "reusedProceduralDetailEditions": 44
+  },
+  "positionRowsAddedPerLanguageSinceProceduralArchive": 289203,
+  "proceduralControl": {
+    "verifiedRosterPairsUnchanged": 22,
+    "positionsPerLanguage": 7088
+  },
+  "preservedLastGoodOnFailedRefresh": {
+    "control": "Replaced French division 1 with the English edition",
+    "publicationPreserved": true,
+    "rejectedSource": "https://www.ourcommons.ca/deputes/fr/votes/44/1/1",
+    "error": "official page language is 'en', expected fr",
+    "retainedManifestSha256": "f985240c53e48a48b4ffeeeb6fc24b09d21f1655f595d7ad28475eaf4e15626b"
+  },
+  "localServing": {
+    "sqlite": "data/corpus/parliament-intake/house-roll-calls/20261129-44-1/catalogues.sqlite",
+    "sha256": "b689696228fb1ae1562fc3a77041c1cc61f120c862cb3ccb81f6b2ffb7692e5b",
+    "sqliteQuickCheck": "ok",
+    "collections": {
+      "bills": {
+        "revision": "c54dea1e791667d3d0b70f99a6fd2c0fe627198c389a9888e41b12188f97d199",
+        "recordsPerLanguage": 412
+      },
+      "house-journals": {
+        "revision": "818c238fbd3a541b4dada69a07772d269a3f373e19fe83b31f3fcd08ed082e71",
+        "recordsPerLanguage": 408
+      },
+      "house-roll-calls": {
+        "revision": "8687a8062a182d434c7e1f4cbc666d7ef173154387d25b6457d1f7841bc71ee9",
+        "recordsPerLanguage": 928
+      },
+      "house-votes": {
+        "revision": "61cca75037e875870a8320cb59f18c26b9b03d50af20b6a0078637faf2333ef9",
+        "recordsPerLanguage": 928
+      },
+      "senate-journals": {
+        "revision": "930031128f461b699a53a9a7c5399c88b181ac051966e2e57757e029f9e73773",
+        "recordsPerLanguage": 250
+      },
+      "senate-roll-calls": {
+        "revision": "7125dfba77b6ef973ba52430c0056f4cce6da9eb67fa12bcf2471bab942cf196",
+        "recordsPerLanguage": 131
+      },
+      "senate-votes": {
+        "revision": "868876a78e1efbce8fbd36826b95fb6df79f5246e3a2d8957072e3cf489f89c8",
+        "recordsPerLanguage": 130
+      }
+    },
+    "distinctHouseMembersByLanguage": {
+      "en": 348,
+      "fr": 348
+    },
+    "unchangedHouseRollCallBuild": true,
+    "authenticatedWorkerTestsPassed": 2
+  },
+  "lastVerifiedHostedReceipt": "weekly/parliament/runs/parliament-1795881020966.json",
+  "openScope": [
+    "pre-44-1 House and Senate sessions",
+    "native historical acquisition and reviewed historical serving"
+  ]
+}

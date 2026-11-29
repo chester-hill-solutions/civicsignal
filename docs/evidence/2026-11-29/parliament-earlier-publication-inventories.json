@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "pipelineIds": [
+    "PAR-02"
+  ],
+  "recordedAt": "2026-11-29T12:08:41.343552+00:00",
+  "sessionRange": "42-1 through 35-1",
+  "scope": "Official publication indexes and vote catalogues. Calendar rows declare directories for original and serving checks.",
+  "acquisition": {
+    "path": "data/corpus/parliament-intake/20261129-earlier-inventories/acquisition.json",
+    "sha256": "5a1f4e7de2260d1432df74a47926299afcf96739ec4ef7d63b8c63b01899042b"
+  },
+  "reconciledRoutes": {
+    "path": "data/corpus/parliament-intake/20261129-earlier-inventories/census.json",
+    "sha256": "5cc632926eee1704cd407ae53d693b8ed62d897ba5dc8bc268e0456d221cbce2"
+  },
+  "replay": {
+    "workspace": "/private/tmp/civicsignal-earlier-inventories-restore.MY8vRp",
+    "networkRequests": 0,
+    "resultMatchedByteForByte": true,
+    "routeStatuses": {
+      "200": 130,
+      "404": 14
+    }
+  },
+  "coverageBySession": {
+    "42-1": {
+      "houseCalendar": 460,
+      "houseDivisionCataloguePerLanguage": 1379,
+      "senateDivisionCataloguePerLanguage": 197,
+      "senateJournalIndexPerLanguage": 308
+    },
+    "41-2": {
+      "houseCalendar": 240,
+      "houseDivisionCataloguePerLanguage": 467,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": 162
+    },
+    "41-1": {
+      "houseCalendar": 280,
+      "houseDivisionCataloguePerLanguage": 760,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": 181
+    },
+    "40-3": {
+      "houseCalendar": 151,
+      "houseDivisionCataloguePerLanguage": 204,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": 99
+    },
+    "40-2": {
+      "houseCalendar": 131,
+      "houseDivisionCataloguePerLanguage": 158,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": 83
+    },
+    "40-1": {
+      "houseCalendar": 13,
+      "houseDivisionCataloguePerLanguage": 1,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": 8
+    },
+    "39-2": {
+      "houseCalendar": 120,
+      "houseDivisionCataloguePerLanguage": 161,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": 73
+    },
+    "39-1": {
+      "houseCalendar": 178,
+      "houseDivisionCataloguePerLanguage": 219,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": 113
+    },
+    "38-1": {
+      "houseCalendar": 161,
+      "houseDivisionCataloguePerLanguage": 190,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": 100
+    },
+    "37-3": {
+      "houseCalendar": 56,
+      "houseDivisionCataloguePerLanguage": null,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": 42
+    },
+    "37-2": {
+      "houseCalendar": 154,
+      "houseDivisionCataloguePerLanguage": null,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": 97
+    },
+    "37-1": {
+      "houseCalendar": 212,
+      "houseDivisionCataloguePerLanguage": null,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": 124
+    },
+    "36-2": {
+      "houseCalendar": 133,
+      "houseDivisionCataloguePerLanguage": null,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": 84
+    },
+    "36-1": {
+      "houseCalendar": 246,
+      "houseDivisionCataloguePerLanguage": null,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": 158
+    },
+    "35-2": {
+      "houseCalendar": 164,
+      "houseDivisionCataloguePerLanguage": null,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": 96
+    },
+    "35-1": {
+      "houseCalendar": 279,
+      "houseDivisionCataloguePerLanguage": null,
+      "senateDivisionCataloguePerLanguage": null,
+      "senateJournalIndexPerLanguage": null
+    }
+  },
+  "verifiedVoteArchives": {
+    "38-1-house-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-38-1/house-votes/latest.json",
+      "replay": {
+        "collection": "house-votes",
+        "manifestSha256": "6c6ba7efe781bef40be981c907a386dc3d036b07e6ecc618506d81d36ee4fbc2",
+        "coverage": {
+          "divisionsByLanguage": {
+            "en": 190,
+            "fr": 190
+          }
+        },
+        "sourcesVerified": 4
+      }
+    },
+    "39-1-house-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-39-1/house-votes/latest.json",
+      "replay": {
+        "collection": "house-votes",
+        "manifestSha256": "471b2b5ac0e091ee2ae97ab520c7c862788e4188566f7c98e70c182f9e200c12",
+        "coverage": {
+          "divisionsByLanguage": {
+            "en": 219,
+            "fr": 219
+          }
+        },
+        "sourcesVerified": 4
+      }
+    },
+    "39-2-house-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-39-2/house-votes/latest.json",
+      "replay": {
+        "collection": "house-votes",
+        "manifestSha256": "25fe924f8d67b98d8b55c71e132efce8a7c80014bd53792eb9bb7a03f85abe97",
+        "coverage": {
+          "divisionsByLanguage": {
+            "en": 161,
+            "fr": 161
+          }
+        },
+        "sourcesVerified": 4
+      }
+    },
+    "40-1-house-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-40-1/house-votes/latest.json",
+      "replay": {
+        "collection": "house-votes",
+        "manifestSha256": "0b63d90a480293f6cb57ee744c3e988b16c3d73b4ac6bbc5f8d7605dd8cf710a",
+        "coverage": {
+          "divisionsByLanguage": {
+            "en": 1,
+            "fr": 1
+          }
+        },
+        "sourcesVerified": 4
+      }
+    },
+    "40-2-house-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-40-2/house-votes/latest.json",
+      "replay": {
+        "collection": "house-votes",
+        "manifestSha256": "40610a775053ae358b110992fe4b0db34f9be58178f5e29d7f641b8b275edd5b",
+        "coverage": {
+          "divisionsByLanguage": {
+            "en": 158,
+            "fr": 158
+          }
+        },
+        "sourcesVerified": 4
+      }
+    },
+    "40-3-house-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-40-3/house-votes/latest.json",
+      "replay": {
+        "collection": "house-votes",
+        "manifestSha256": "fba4828dd5a1ae6945646979f1aaf5176e30bf05dbdc6228c4196a67067fc68c",
+        "coverage": {
+          "divisionsByLanguage": {
+            "en": 204,
+            "fr": 204
+          }
+        },
+        "sourcesVerified": 4
+      }
+    },
+    "41-1-house-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-41-1/house-votes/latest.json",
+      "replay": {
+        "collection": "house-votes",
+        "manifestSha256": "791ddf56cb9c87718a7f395a0776d5fbd3c0a61c5a72408bef7635fec6bec63a",
+        "coverage": {
+          "divisionsByLanguage": {
+            "en": 760,
+            "fr": 760
+          }
+        },
+        "sourcesVerified": 4
+      }
+    },
+    "41-2-house-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-41-2/house-votes/latest.json",
+      "replay": {
+        "collection": "house-votes",
+        "manifestSha256": "2cffcb0dfbfec7e3b59e2ef6bf1499cf27ebceed2b20e935749a71bb22c0b955",
+        "coverage": {
+          "divisionsByLanguage": {
+            "en": 467,
+            "fr": 467
+          }
+        },
+        "sourcesVerified": 4
+      }
+    },
+    "42-1-house-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-42-1/house-votes/latest.json",
+      "replay": {
+        "collection": "house-votes",
+        "manifestSha256": "a05c5f2ab9af18c9b338468ea371c9250b781851ae266b8f6177ac3c1dd53d54",
+        "coverage": {
+          "divisionsByLanguage": {
+            "en": 1379,
+            "fr": 1379
+          }
+        },
+        "sourcesVerified": 4
+      }
+    },
+    "42-1-senate-votes": {
+      "archive": "data/corpus/parliament-intake/20261129-42-1/senate-votes/latest.json",
+      "replay": {
+        "collection": "senate-votes",
+        "manifestSha256": "10bfe35ea4edb13927077e0026395cc61f7852a0b2f9a71ea31ec83af9090b59",
+        "sourcesVerified": 2
+      }
+    }
+  },
+  "senateJournalControls": [
+    {
+      "path": "data/corpus/parliament-intake/20261129-earlier-inventories/journal-controls/004jr_2004-10-07-e.html.gz",
+      "sha256": "6511ebb204c0ef6028af873e4fd7686041e7d4110a90878d6de985453661115a",
+      "route": "https://sencanada.ca/en/content/sen/chamber/381/journals/004jr_2004-10-07-e",
+      "status": 200,
+      "expectedEdition": {
+        "key": "4",
+        "date": "2004-10-07",
+        "language": "en",
+        "url": "https://sencanada.ca/en/content/sen/chamber/381/journals/004jr_2004-10-07-e"
+      },
+      "verified": true,
+      "passages": 179
+    },
+    {
+      "path": "data/corpus/parliament-intake/20261129-earlier-inventories/journal-controls/004jr_2004-10-08-e.html.gz",
+      "sha256": "d4056d4db4f9fc2ec5b06ee599a398eec5863e9fb053abcc0dcacaf19dd9fc8e",
+      "route": "https://sencanada.ca/en/content/sen/chamber/381/journals/004jr_2004-10-08-e",
+      "status": 200,
+      "expectedEdition": {
+        "key": "4",
+        "date": "2004-10-08",
+        "language": "en",
+        "url": "https://sencanada.ca/en/content/sen/chamber/381/journals/004jr_2004-10-08-e"
+      },
+      "verified": false,
+      "observedFailure": "Senate Journal issue 4 title date does not match index date 2004-10-08: 'Journals, Issue 4 (October 7, 2004)'"
+    },
+    {
+      "path": "data/corpus/parliament-intake/20261129-earlier-inventories/journal-controls/004jr_2004-10-07-f.html.gz",
+      "sha256": "fcaf6f3134201b295cc8ebdac54320e87b2d410ebdb8d5fb03c649cdc03e4b99",
+      "route": "https://sencanada.ca/fr/content/sen/chamber/381/journals/004jr_2004-10-07-f",
+      "status": 200,
+      "expectedEdition": {
+        "key": "4",
+        "date": "2004-10-07",
+        "language": "fr",
+        "url": "https://sencanada.ca/fr/content/sen/chamber/381/journals/004jr_2004-10-07-f"
+      },
+      "verified": true,
+      "passages": 179
+    },
+    {
+      "path": "data/corpus/parliament-intake/20261129-earlier-inventories/journal-controls/004jr_2004-10-08-f.html.gz",
+      "sha256": "39bad870bd8d4ffdb92db7cd4b98816580d5af76bd008b05cd1bdebb7246e07e",
+      "route": "https://sencanada.ca/fr/content/sen/chamber/381/journals/004jr_2004-10-08-f",
+      "status": 200,
+      "expectedEdition": {
+        "key": "4",
+        "date": "2004-10-08",
+        "language": "fr",
+        "url": "https://sencanada.ca/fr/content/sen/chamber/381/journals/004jr_2004-10-08-f"
+      },
+      "verified": false,
+      "observedFailure": "Senate Journal issue 4 (fr) has no document title"
+    },
+    {
+      "path": "data/corpus/parliament-intake/20261129-earlier-inventories/journal-controls/004jr_1997-10-01-e.html.gz",
+      "sha256": "cb77a776c0acc86c09e3e88fd3486ede77ad1a329318f7abc63790017e408779",
+      "route": "https://sencanada.ca/en/content/sen/chamber/361/journals/004jr_1997-10-01-e",
+      "status": 200,
+      "expectedEdition": {
+        "key": "4",
+        "date": "1997-10-01",
+        "language": "en",
+        "url": "https://sencanada.ca/en/content/sen/chamber/361/journals/004jr_1997-10-01-e"
+      },
+      "verified": true,
+      "passages": 56
+    },
+    {
+      "path": "data/corpus/parliament-intake/20261129-earlier-inventories/journal-controls/004jr_1997-10-01-f.html.gz",
+      "sha256": "879a0f519072f86ba47ccd2b4a2cb61563c16a02801bbd29ec3bdafa4b4b1de0",
+      "route": "https://sencanada.ca/fr/content/sen/chamber/361/journals/004jr_1997-10-01-f",
+      "status": 200,
+      "expectedEdition": {
+        "key": "4",
+        "date": "1997-10-01",
+        "language": "fr",
+        "url": "https://sencanada.ca/fr/content/sen/chamber/361/journals/004jr_1997-10-01-f"
+      },
+      "verified": true,
+      "passages": 56
+    },
+    {
+      "path": "data/corpus/parliament-intake/20261129-earlier-inventories/journal-controls/004jr_1996-03-20-e.html.gz",
+      "sha256": "a71c3d1f2314024c705955da5eeb147bec1bac854fe182a99e9c2f5254f88f71",
+      "route": "https://sencanada.ca/en/content/sen/chamber/352/journals/004jr_1996-03-20-e",
+      "status": 200,
+      "expectedEdition": {
+        "key": "4",
+        "date": "1996-03-20",
+        "language": "en",
+        "url": "https://sencanada.ca/en/content/sen/chamber/352/journals/004jr_1996-03-20-e"
+      },
+      "verified": true,
+      "passages": 55
+    },
+    {
+      "path": "data/corpus/parliament-intake/20261129-earlier-inventories/journal-controls/004jr_1996-03-20-f.html.gz",
+      "sha256": "f410c87d9c36ea25219ddb95e92d6462ee51d455eff6f9cbfced34472be87668",
+      "route": "https://sencanada.ca/fr/content/sen/chamber/352/journals/004jr_1996-03-20-f",
+      "status": 200,
+      "expectedEdition": {
+        "key": "4",
+        "date": "1996-03-20",
+        "language": "fr",
+        "url": "https://sencanada.ca/fr/content/sen/chamber/352/journals/004jr_1996-03-20-f"
+      },
+      "verified": true,
+      "passages": 55
+    }
+  ],
+  "gaps": [
+    {
+      "scope": "House recorded divisions for the seven sessions 37-3 through 35-1",
+      "classification": "publisher-coverage-gap",
+      "observation": "Both modern HTML listings returned HTTP 404. Both official XML responses were empty ArrayOfVote documents.",
+      "impact": "The modern catalogue cannot establish a division denominator for these sessions.",
+      "nextAction": "Reconstruct the division inventories from original House Journals or an older official catalogue."
+    },
+    {
+      "scope": "Senate recorded votes for 41-2 through 35-1",
+      "classification": "publisher-coverage-gap",
+      "observation": "Both modern vote indexes report no votes at this time for each of these 15 sessions.",
+      "impact": "The modern catalogue cannot establish historical vote totals for these sessions.",
+      "nextAction": "Reconcile named Journal roll calls or another official historical vote source."
+    },
+    {
+      "scope": "Senate 35-1 Journals",
+      "classification": "publisher-index-gap",
+      "observation": "Both official calendars explicitly report that documents are unavailable.",
+      "impact": "Neither language has a Journal denominator through the modern index.",
+      "nextAction": "Look for a separate official archival holding, preserving its edition and source limits."
+    },
+    {
+      "scope": "Earlier House and Senate originals, authenticated coverage and reviewed hosting",
+      "classification": "remaining-implementation-and-reviewed-scope",
+      "observation": "The publisher inventory census verifies routes and identities. Named positions and original citations still need their own proof.",
+      "impact": "Inventory range is broader than authenticated searchable coverage.",
+      "nextAction": "Verify the full 42-1 restores and then earlier original editions. Apply existing D-08 limits before hosted serving."
+    }
+  ]
+}

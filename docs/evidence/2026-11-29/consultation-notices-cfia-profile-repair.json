@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "REG-02",
+  "recordedAt": "2026-11-29T13:16:53.893522+00:00",
+  "consultationId": "cfia-acia_C-000249",
+  "catalogueRevision": "44871d76c71dd78e5b2a7a9d2134f1656d54f2aa865e0a41075f4866b137422f",
+  "catalogueObservedAt": "2026-11-28T15:15:26.000Z",
+  "publisherCatalogueRows": 5212,
+  "openEditionsByLanguage": {
+    "en": 72,
+    "fr": 72
+  },
+  "catalogueReceiptKey": "consultations/runs/consultations-1795878926000.json",
+  "profileDisposition": "Both pinned profile values are issuer page titles. Each language repair requires the exact ID, the matching language-specific raw value and the November 18 to December 18, 2026 window.",
+  "issuerValidation": [
+    "Official HTTPS 200 in each language",
+    "Exact issuer heading and window matched",
+    "Reciprocal translation links matched the alternate paths",
+    "Eligibility and participation instructions cite their own edition hashes"
+  ],
+  "localVerifiedEditionsBefore": {
+    "en": 49,
+    "fr": 49
+  },
+  "localVerifiedEditionsAfter": {
+    "en": 50,
+    "fr": 50
+  },
+  "remainingLocalSlotsByLanguage": {
+    "en": 22,
+    "fr": 22
+  },
+  "remainingLocalSlotsWithoutUsableCatalogueLink": {
+    "en": 17,
+    "fr": 18
+  },
+  "remainingLocalPublisherAccessOrTransportFailures": {
+    "en": 5,
+    "fr": 4
+  },
+  "originals": {
+    "en": {
+      "sourceUrl": "https://inspection.canada.ca/en/about-cfia/transparency/consultations-and-engagement/chrysanthemum-white-rust",
+      "bodySha256": "d2c8683a258f291d31ec71d2a0c1bdec2c92049306704d7c70ef070e1bd5a808",
+      "bodyBytes": 24917,
+      "objectPath": "data/corpus/consultations/notice-objects/d2/d2c8683a258f291d31ec71d2a0c1bdec2c92049306704d7c70ef070e1bd5a808.html.gz"
+    },
+    "fr": {
+      "sourceUrl": "https://inspection.canada.ca/fr/propos-lacia/transparence/consultations-participation/rouille-blanche-du-chrysantheme",
+      "bodySha256": "d6965245320bcc90e508194695b58f55b6045f15a605ad6aba7bfbc68127c1ad",
+      "bodyBytes": 26410,
+      "objectPath": "data/corpus/consultations/notice-objects/d6/d6965245320bcc90e508194695b58f55b6045f15a605ad6aba7bfbc68127c1ad.html.gz"
+    }
+  },
+  "archiveControls": {
+    "archiveCopies": 2,
+    "livePublisherFetches": 2,
+    "offlinePublisherFetches": 0,
+    "allSourceHashesMatched": true,
+    "unchangedReplayPreservedSources": true,
+    "simulatedHttp503PreservedBothEditions": true
+  },
+  "authenticatedLocalServing": {
+    "test": "test/endpoints.test.ts",
+    "passed": 1,
+    "checkedOpenConsultationLookups": 72,
+    "checkedCoverageResponse": true
+  },
+  "originalGapLedger": "consultation-notices-slot-gaps.json",
+  "recoveredOriginalSlotIds": [
+    {
+      "consultationId": "cfia-acia_C-000249",
+      "language": "en"
+    },
+    {
+      "consultationId": "cfia-acia_C-000249",
+      "language": "fr"
+    }
+  ],
+  "independentVerifier": "data/corpus/consultations/official-recovery-20261129/verify-repair.py",
+  "verifiedCatalogueMaterializer": "data/corpus/consultations/official-recovery-20261129/pinned-catalogue-materializer.json",
+  "lastGoodPublication": {
+    "environment": "private staging",
+    "instanceId": "consultation-notices-1795914249896",
+    "verifiedOriginalsByLanguage": {
+      "en": 49,
+      "fr": 49
+    },
+    "evidence": "consultation-notices-corrected-retry.json"
+  },
+  "nextNativeOccurrence": {
+    "instanceId": "consultation-notices-1796490000000",
+    "expectedAtUtc": "2026-12-05T17:00:00Z"
+  },
+  "privateStagingReadback": {
+    "observedAt": "2026-11-29T13:19:43.314986+00:00",
+    "status": "complete",
+    "instanceId": "consultation-notices-1795914249896",
+    "pointerKey": "weekly/consultation-notices/latest-complete.json",
+    "receiptKey": "weekly/consultation-notices/runs/consultation-notices-1795914249896.json"
+  }
+}

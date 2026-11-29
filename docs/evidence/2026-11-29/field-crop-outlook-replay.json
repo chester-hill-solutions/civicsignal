@@ -1,0 +1,454 @@
+{
+  "pipelineId": "DAT-06",
+  "collection": "field-crop-outlook",
+  "verifiedAt": "2026-11-29T03:59:59.375695+00:00",
+  "environment": "official local acquisition and independent archive restore",
+  "scope": "Bilingual AAFC field crop outlooks listed by the two AAFC and two Government Publications indexes for 2025 and 2026",
+  "independentRestoreYears": [
+    {
+      "year": 2025,
+      "archive": "data/corpus/field-crop-outlook/20261129/2025/latest.json",
+      "observedAt": "2026-11-29T03:59:15.065083+00:00",
+      "replay": {
+        "collection": "field-crop-outlook",
+        "manifestSha256": "bf06498c8182de46ab97cb9c7a7f3aac0cf54ac74132b35efae03945659113f6",
+        "coverage": {
+          "complete": true,
+          "scope": "Bilingual editions listed in the AAFC and Government Publications indexes for the selected year",
+          "listedDates": [
+            "2025-01-20",
+            "2025-02-19",
+            "2025-03-21",
+            "2025-04-17",
+            "2025-05-21",
+            "2025-06-20",
+            "2025-07-21",
+            "2025-08-20",
+            "2025-09-26",
+            "2025-10-17",
+            "2025-11-24",
+            "2025-12-17"
+          ],
+          "currentHtmlDates": [],
+          "cataloguedPdfDates": [
+            "2025-01-20",
+            "2025-02-19",
+            "2025-03-21",
+            "2025-04-17",
+            "2025-05-21",
+            "2025-06-20",
+            "2025-07-21",
+            "2025-08-20",
+            "2025-09-26",
+            "2025-10-17",
+            "2025-11-24",
+            "2025-12-17"
+          ],
+          "currentTablesPerLanguage": 0,
+          "tableValueDifferences": 0
+        },
+        "sourcesVerified": 28
+      },
+      "originals": [
+        {
+          "url": "https://agriculture.canada.ca/en/agriculture-and-agri-food-canada/canadas-agriculture-sectors/crops/reports-and-statistics-data-canadian-principal-field-crops",
+          "sha256": "0953b55dfa72d5efaa77952daf45e917ee02ef2546c04550936a65d0488b8b50",
+          "bytes": 27120
+        },
+        {
+          "url": "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques",
+          "sha256": "15e6bfba03e08a86d9168215146ac5fb5175f1d03e9dd530c1afd87b867d0e8d",
+          "bytes": 27196
+        },
+        {
+          "url": "https://publications.gc.ca/site/eng/9.507468/publication.html",
+          "sha256": "1f1b70829fac8c34cf08b91b323126286b491692db871ffffe9a7bbb8ca4cbc4",
+          "bytes": 178643
+        },
+        {
+          "url": "https://publications.gc.ca/site/fra/9.503860/publication.html",
+          "sha256": "58d5b44205a7463043e390cdc1b75a4f232d74fc6d98085c34e0b2b78a3ed3d9",
+          "bytes": 185276
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-1-20-eng.pdf",
+          "sha256": "d2bb3631789491b4965c473c9fa355d64ecab64560735589fdd8d0ac506ac149",
+          "bytes": 424141
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-1-20-fra.pdf",
+          "sha256": "d5395aa0e1081530a53a65d8e2f92ece23d8758c0b39752ed59ef39df508af39",
+          "bytes": 530845
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-2-19-eng.pdf",
+          "sha256": "80d483a127abcae89c63614309e081f1b0da75a6a2affbd8a692563d7b018ae3",
+          "bytes": 436607
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-2-19-fra.pdf",
+          "sha256": "50e70d29ae89cc18e318180cb5c1f34bd47cda82bb613d44bce01bfbcc6ce97e",
+          "bytes": 559064
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-3-21-eng.pdf",
+          "sha256": "23e954da33c679c8783ffd04605a2ef6eea6749cc1449e21b4886b2cb388837c",
+          "bytes": 446437
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-3-21-fra.pdf",
+          "sha256": "cf512653024645a42847a9b66dbce92ed468c64a40b88246cae7abe6523191e9",
+          "bytes": 580892
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-4-17-eng.pdf",
+          "sha256": "cc86c44cbf40aea0e50794e88234d2f331a3d70c153d5fa43b750af2235314ad",
+          "bytes": 479084
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-4-17-fra.pdf",
+          "sha256": "3070a3940af67c20c8f705b645972c559e21c1b245b3234658b6c487e3e7d346",
+          "bytes": 556049
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-5-21-eng.pdf",
+          "sha256": "c8e2349dc9b4b570c0e6a6712d52885b3a5558c87c6e9d831140524d881bab18",
+          "bytes": 483702
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-5-21-fra.pdf",
+          "sha256": "656fb6c68a6df08427e827deaccd143c1948d6e2ea14ffde56aaa9740da3146e",
+          "bytes": 556604
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-6-20-eng.pdf",
+          "sha256": "6b7fca6a8ca989ab805cafa67941cf9ef1c17e862088a85c6688eeac0cb594d6",
+          "bytes": 450994
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-6-20-fra.pdf",
+          "sha256": "453a40114a0be878ff43963e4cf1f0522d2c56add7a4d85766ed7cb3b0bc110f",
+          "bytes": 573193
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-7-21-eng.pdf",
+          "sha256": "fe91f1158ee9d27e7737eb63739709626fa0aae12d71e7798e26c66c34c27218",
+          "bytes": 453081
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-7-21-fra.pdf",
+          "sha256": "a0d98f5323747e0e9bb027dccee13c54f305b2bf66d273c3cb9dd96c650b2353",
+          "bytes": 512868
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-8-20-eng.pdf",
+          "sha256": "01e3aa48e7a592f3be537c48b7705d488cace4d1298e457d7716815f600e87a4",
+          "bytes": 444416
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-8-20-fra.pdf",
+          "sha256": "e00aa5cd057e24ebd46c8a1ce062540ac875b81e0cdad7453c30ed731ff94bef",
+          "bytes": 501180
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-9-26-eng.pdf",
+          "sha256": "070c62fc2cc39328ba1571757b1a2dc8e22b8f076fd1ee5d965b99564b4cd7c4",
+          "bytes": 433020
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-9-26-fra.pdf",
+          "sha256": "46a29d0db69a0e801b67f3f49edf382864ad3cf8397fff830590f0d6c7119f66",
+          "bytes": 474705
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-10-17-eng.pdf",
+          "sha256": "30cc71456a12882b583e757a115f88bf5cdd02c0aba03bcdfa9d9286bfc18ec5",
+          "bytes": 437097
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-10-17-fra.pdf",
+          "sha256": "3961711f751c045630ae96572bd8c7ad8c91c1a34dddcebe16214238ce1ec53e",
+          "bytes": 466963
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-11-24-eng.pdf",
+          "sha256": "8a2950c8d1859d4abf07b7499ea81b684e9e98ef7c0214779a2ce2499f4439ab",
+          "bytes": 407082
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2025/aac-aafc/A77-1-2025-11-24-fra.pdf",
+          "sha256": "8d65a40d67b1493cd0ed90deb0ed803f0511a30aec6190f53383a2e5d3c31f42",
+          "bytes": 438729
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2026/aac-aafc/A77-1-2025-12-17-eng.pdf",
+          "sha256": "76d50421dd6fb8e22b1cc47edeec8f0daade5aad4b381b35cf0016de3616b43b",
+          "bytes": 494100
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2026/aac-aafc/A77-1-2025-12-17-fra.pdf",
+          "sha256": "4df4ce8d721f7e739cab70187e52475ebd340bc4328a9b757b09acbb32ba83e8",
+          "bytes": 531483
+        }
+      ]
+    },
+    {
+      "year": 2026,
+      "archive": "data/corpus/field-crop-outlook/20261129/2026/latest.json",
+      "observedAt": "2026-11-29T03:57:54.165361+00:00",
+      "replay": {
+        "collection": "field-crop-outlook",
+        "manifestSha256": "0607bec52cbedb4c755acd5d8e459c8f203c5b3e8d68ab0e53eadbf3b74836ac",
+        "coverage": {
+          "complete": true,
+          "scope": "Bilingual editions listed in the AAFC and Government Publications indexes for the selected year",
+          "listedDates": [
+            "2026-01-21",
+            "2026-02-18",
+            "2026-03-18",
+            "2026-09-25",
+            "2026-10-20",
+            "2026-11-19"
+          ],
+          "currentHtmlDates": [
+            "2026-09-25",
+            "2026-10-20",
+            "2026-11-19"
+          ],
+          "cataloguedPdfDates": [
+            "2026-01-21",
+            "2026-02-18",
+            "2026-03-18"
+          ],
+          "currentTablesPerLanguage": 69,
+          "tableValueDifferences": 0
+        },
+        "sourcesVerified": 22
+      },
+      "originals": [
+        {
+          "url": "https://agriculture.canada.ca/en/agriculture-and-agri-food-canada/canadas-agriculture-sectors/crops/reports-and-statistics-data-canadian-principal-field-crops",
+          "sha256": "0953b55dfa72d5efaa77952daf45e917ee02ef2546c04550936a65d0488b8b50",
+          "bytes": 27120
+        },
+        {
+          "url": "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques",
+          "sha256": "15e6bfba03e08a86d9168215146ac5fb5175f1d03e9dd530c1afd87b867d0e8d",
+          "bytes": 27196
+        },
+        {
+          "url": "https://publications.gc.ca/site/eng/9.507468/publication.html",
+          "sha256": "1f1b70829fac8c34cf08b91b323126286b491692db871ffffe9a7bbb8ca4cbc4",
+          "bytes": 178643
+        },
+        {
+          "url": "https://publications.gc.ca/site/fra/9.503860/publication.html",
+          "sha256": "58d5b44205a7463043e390cdc1b75a4f232d74fc6d98085c34e0b2b78a3ed3d9",
+          "bytes": 185276
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2026/aac-aafc/A77-1-2026-1-21-eng.pdf",
+          "sha256": "2a6eaf46c6b5b5152d4019649753d3ce4a104c2887941aa00983d17c1a67a28f",
+          "bytes": 522358
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2026/aac-aafc/A77-1-2026-1-21-fra.pdf",
+          "sha256": "ce6b67e1ab3c5ec4105b5608aa6d0ba44b17c23d3c1ec3f748c92b3ceca20206",
+          "bytes": 582803
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2026/aac-aafc/A77-1-2026-2-18-eng.pdf",
+          "sha256": "fd001e807dca13a4de7b386364cd0b2bc0dd13ff568dfbbfffd5ad2ea9dd5937",
+          "bytes": 531268
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2026/aac-aafc/A77-1-2026-2-18-fra.pdf",
+          "sha256": "a62b4285804e3f74084582500b804f0b9909dff5510c7c74517127e2d2d25548",
+          "bytes": 608570
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2026/aac-aafc/A77-1-2026-3-18-eng.pdf",
+          "sha256": "1b8e708130e3df29e31581bb5bee39a43d2b17ccd725df31e5ec01afd88a15ec",
+          "bytes": 535476
+        },
+        {
+          "url": "https://publications.gc.ca/collections/collection_2026/aac-aafc/A77-1-2026-3-18-fra.pdf",
+          "sha256": "cd1f39006f1b000c7809a931abf1d72540fe9c5c900838e36a1e20b0e422068e",
+          "bytes": 609433
+        },
+        {
+          "url": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-09-25",
+          "sha256": "6f0ac4a9a9cbb4bf44582ac91135215d6407d2e114763c9ccdbed7af1ebd9090",
+          "bytes": 182616
+        },
+        {
+          "url": "https://agriculture.canada.ca/sites/default/files/documents/2026-09/Canada%20Outlook%20for%20Principal%20Field%20Crops_202609.pdf",
+          "sha256": "cdf1efa1775f863d3c1407061e9bee2295e4b9aca7aca8b44f4b62bb2e4869a7",
+          "bytes": 435493
+        },
+        {
+          "url": "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-09-25",
+          "sha256": "b6678ff0a7e55c6d981cfe7e1b192b1d95f1413964fd74634a1dd69d6d0c2396",
+          "bytes": 218488
+        },
+        {
+          "url": "https://agriculture.canada.ca/sites/default/files/documents/2026-09/Canada%20perspectives%20des%20principales%20grandes%20cultures_202609.pdf",
+          "sha256": "78ea29affbe31febe9b092d44ed6e81e5732fa1be9810382c2e262ab9931c7d9",
+          "bytes": 480380
+        },
+        {
+          "url": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal",
+          "sha256": "ff03340fc7dde6ab45432e9db52b91f0402ce6b9729648e15a236b44f9b68fe4",
+          "bytes": 176265
+        },
+        {
+          "url": "https://agriculture.canada.ca/sites/default/files/documents/2026-10/Canada%20Outlook%20for%20Principal%20Field%20Crops_202610.pdf",
+          "sha256": "42988686b621ca21dc46ff7fc8fa33947cf4a1547a96bdb788e42dccf82de647",
+          "bytes": 505673
+        },
+        {
+          "url": "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives",
+          "sha256": "763d3fd2449e98690d0506e0574c1bb69a34edfdd2fd400df5924c5b6b65e29b",
+          "bytes": 211408
+        },
+        {
+          "url": "https://agriculture.canada.ca/sites/default/files/documents/2026-10/Canada%20perspectives%20des%20principales%20grandes%20cultures_202610.pdf",
+          "sha256": "ec206bcbf65503ca7dab9e6ce2d62a89eb1db3f140a6d401b314521225561ef9",
+          "bytes": 506741
+        },
+        {
+          "url": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-11-19",
+          "sha256": "8b36567849523417565c6f0bfe1772385e022c392eddf61fb8cd079b6cdb6013",
+          "bytes": 164730
+        },
+        {
+          "url": "https://agriculture.canada.ca/sites/default/files/documents/2026-11/Canada%20Outlook%20for%20Principal%20Field%20Crops_202611.pdf",
+          "sha256": "cec9d05f8658a82b182d2b9c9887f8ad23b046b4e0e24b6261acde4e71222c19",
+          "bytes": 488198
+        },
+        {
+          "url": "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-11-19",
+          "sha256": "3f1bf26c1095a9b20935117efea24a95a205d88be6db2fb3c4c2a4d9bde0bd95",
+          "bytes": 193072
+        },
+        {
+          "url": "https://agriculture.canada.ca/sites/default/files/documents/2026-11/Canada%20perspectives%20des%20principales%20grandes%20cultures_202611.pdf",
+          "sha256": "8dcfbd97861669dd755166fc0a10d53bf7d7e960dfb80df1d587e0ab0d57f176",
+          "bytes": 539683
+        }
+      ]
+    }
+  ],
+  "pdfDistinctIssueDatesPerLanguage": 18,
+  "htmlTablesPerLanguage": 69,
+  "comparedCurrentCellsPerLanguage": 2304,
+  "crossLanguageValueDifferences": 0,
+  "publishedSourceTables": {
+    "en": {
+      "3210035901": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210035901",
+      "3210001301": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=3210001301"
+    },
+    "fr": {
+      "3210035901": "https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=3210035901&request_locale=fr",
+      "3210001301": "https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=3210001301&request_locale=fr"
+    }
+  },
+  "totalProductionRevisionControl": [
+    {
+      "reportDate": "2026-09-25",
+      "cropYear": "2026-2027",
+      "publishedProductionThousandsOfTonnes": "102,726",
+      "citation": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-09-25#table3-fn-a-rf"
+    },
+    {
+      "reportDate": "2026-10-20",
+      "cropYear": "2026-2027",
+      "publishedProductionThousandsOfTonnes": "102,735",
+      "citation": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal#table3-fn-a-rf"
+    },
+    {
+      "reportDate": "2026-11-19",
+      "cropYear": "2026-2027",
+      "publishedProductionThousandsOfTonnes": "102,726",
+      "citation": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-11-19#table3-fn-a-rf"
+    }
+  ],
+  "missingFromCheckedIndexes2026": {
+    "2026-04-17": {
+      "en": {
+        "url": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-04-17",
+        "httpStatus": 404,
+        "bytes": 23684,
+        "sha256": "485f986695b33f9ed8cc19b06e3324234c1944b90f05e96202621e8961d7b145"
+      },
+      "fr": {
+        "url": "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-04-17",
+        "httpStatus": 404,
+        "bytes": 24321,
+        "sha256": "bf83b9e613ca51298c9be5e142c0ac87fb5867af4f725ea181a242da8b185c23"
+      }
+    },
+    "2026-05-21": {
+      "en": {
+        "url": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-05-21",
+        "httpStatus": 404,
+        "bytes": 23684,
+        "sha256": "748d7ca1d78d06b87e546bdf7f59074b6ddf45c6f88b5bc99ad347d4b9db6edb"
+      },
+      "fr": {
+        "url": "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-05-21",
+        "httpStatus": 404,
+        "bytes": 24323,
+        "sha256": "75c2dd0d8afe38d6e13873344c0036c54767da7452b55dcb3c8191f555cc3447"
+      }
+    },
+    "2026-06-19": {
+      "en": {
+        "url": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-06-19",
+        "httpStatus": 404,
+        "bytes": 23684,
+        "sha256": "012eb312393482b93146b55c693ba8f59025d4c07c9d93091e12fce13480d32b"
+      },
+      "fr": {
+        "url": "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-06-19",
+        "httpStatus": 404,
+        "bytes": 24323,
+        "sha256": "706f55002ee5ac6662893f8b13c8eb5d0cca0500b030641357348e1ead88a678"
+      }
+    },
+    "2026-07-20": {
+      "en": {
+        "url": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-07-20",
+        "httpStatus": 404,
+        "bytes": 23684,
+        "sha256": "fe99e5a3dd1dff70ab494eba7ffae156a6e25b23f33a353398dc2ca68df97d36"
+      },
+      "fr": {
+        "url": "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-07-20",
+        "httpStatus": 404,
+        "bytes": 24323,
+        "sha256": "2b2546b635e4746132d6a9d48534303b66150e71ef6eccde051bdb12d565d137"
+      }
+    },
+    "2026-08-20": {
+      "en": {
+        "url": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-08-20",
+        "httpStatus": 404,
+        "bytes": 23684,
+        "sha256": "b26dfeffdd2c121a48bcbea678bd0940c81b8319b1f2a57cb81cef0ee5923d83"
+      },
+      "fr": {
+        "url": "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20",
+        "httpStatus": 404,
+        "bytes": 24323,
+        "sha256": "73b0239eca4f7a3bfd9ff5f35dcddf1e9e7d491abb8925de268c052fc59bdaa2"
+      }
+    }
+  },
+  "historicalDepositNote": "Both catalogues link the December 17, 2025 edition from the path for the 2026 deposit year. Its title and cover date agree with the 2025 reporting year.",
+  "repeatReplayIdentical": true,
+  "replayNetworkRequests": 0,
+  "lastGoodControl": "Removing the November 19 link from the French index caused an inventory mismatch and preserved the last good manifest byte-for-byte.",
+  "lastVerifiedHostedPublication": null,
+  "remaining": "Publisher-supported April through August 2026 originals, pre-2025 editions, Statistics Canada source-table version comparisons, other Agriculture and ISED series, native cadence and D-08 serving."
+}

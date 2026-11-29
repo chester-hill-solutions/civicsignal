@@ -23,6 +23,33 @@ class SenateJournalsTest(unittest.TestCase):
         self.assertEqual(en["1"]["date"], "2025-05-26")
         self.assertEqual(fr["1"]["url"], "https://sencanada.ca/fr/content/sen/chamber/451/journals/001jr_2025-05-26-f")
 
+    def test_archived_calendar_ignores_latest_navigation_but_rejects_wrong_session_entry(self):
+        archived = (FIXTURES / "index-en.html").read_text().replace("/451/journals/", "/441/journals/")
+        latest = '<a href="/en/content/sen/chamber/451/journals/107jr_2026-11-26-e">Latest</a>'
+        with_nav = archived.replace("<table>", '<div class="sc-in-the-chamber-nav-typed-page-latest-url">'
+                                    f'<div>{latest}</div></div><table>')
+        self.assertEqual(set(senate.parse_index(with_nav, "en", "44-1")), {"1", "2"})
+        with self.assertRaisesRegex(ValueError, "wrong-session or malformed"):
+            senate.parse_index(archived.replace("<td>", f"<td>{latest}", 1), "en", "44-1")
+
+    def test_archived_issue_with_a_1990s_date_retains_its_identity(self):
+        index = (FIXTURES / "index-en.html").read_text().replace("/451/journals/", "/361/journals/")
+        index = index.replace("001jr_2025-05-26-e", "001jr_1997-09-22-e")
+        row = senate.parse_index(index, "en", "36-1")["1"]
+        html = (FIXTURES / "issue-en.html").read_text().replace("May 26, 2025", "September 22, 1997")
+        parsed = senate.parse_issue(html, row)
+        self.assertEqual(parsed["date"], "1997-09-22")
+        self.assertEqual(parsed["url"], "https://sencanada.ca/en/content/sen/chamber/361/journals/001jr_1997-09-22-e")
+
+    def test_known_senate_journal_alias_does_not_hide_other_duplicate_issues(self):
+        index = ('<html><body><table class="calendar"><tr><td>'
+                 '<a href="/en/content/sen/chamber/381/journals/004jr_2004-10-08-e">8</a>'
+                 '<a href="/en/content/sen/chamber/381/journals/004jr_2004-10-07-e">7</a>'
+                 '</td></tr></table></body></html>')
+        self.assertEqual(senate.parse_index(index, "en", "38-1")["4"]["date"], "2004-10-07")
+        with self.assertRaisesRegex(ValueError, "repeats issue 4"):
+            senate.parse_index(index.replace("2004-10-08-e", "2004-10-09-e"), "en", "38-1")
+
     def test_issue_has_searchable_decision_passages_and_official_links(self):
         row = {"key": "1", "language": "en", "date": "2025-05-26",
                "url": "https://sencanada.ca/en/content/sen/chamber/451/journals/001jr_2025-05-26-e"}
@@ -65,6 +92,19 @@ class SenateJournalsTest(unittest.TestCase):
         bad = (FIXTURES / "issue-en.html").read_bytes().replace(b"Issue 1", b"Issue 2")
         with self.assertRaisesRegex(ValueError, "does not identify issue"):
             senate.parse_issue(bad, row)
+
+    def test_stale_senate_journal_title_requires_three_matching_source_headings(self):
+        row = {"key": "1", "language": "en", "date": "2013-10-16",
+               "url": "https://sencanada.ca/en/content/sen/chamber/412/journals/001jr_2013-10-16-e"}
+        document = ("<html><title>Journals, Issue 140 (February 27, 2013)</title>"
+                    "<div id='content-viewer-document'><h2>2nd Session, 41st Parliament</h2>"
+                    "<h2>Issue 1</h2><h3>Wednesday, October 16, 2013</h3>"
+                    "<p>The Senate met this day at 2 p.m.</p></div></html>")
+        self.assertEqual(senate.parse_issue(document, row)["title"], "Journals, Issue 1 (October 16, 2013)")
+        with self.assertRaisesRegex(ValueError, "does not identify issue"):
+            senate.parse_issue(document.replace("41st Parliament", "40th Parliament"), row)
+        with self.assertRaisesRegex(ValueError, "does not identify issue"):
+            senate.parse_issue(document.replace("October 16", "October 17"), row)
 
     def test_collect_makes_explicit_unavailable_entry_from_index_only(self):
         pages = {

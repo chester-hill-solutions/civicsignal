@@ -114,23 +114,46 @@ class FederalRegulatoryPlansTests(unittest.TestCase):
             self.assertEqual(report["failures"][0]["failureCode"], "acquisition-failure")
             self.assertEqual(report["failures"][0]["httpStatus"], 503)
             self.assertEqual(len(report["failures"][0]["priorVerifiedVersions"]), 1)
+            last_complete = root / "dist/latest-complete.json"
+            complete_bytes = last_complete.read_bytes()
+            self.assertEqual(json.loads(complete_bytes)["runId"], first["runId"])
+            third = MODULE.refresh(root, edition_root, max_archive_bytes=4 * MODULE.MAX_PAGE_BYTES, workers=1,
+                                   fetcher=unavailable)
+            later_report = json.loads(Path(third["report"]).read_text())
+            self.assertEqual(later_report["failures"][0]["priorVerifiedVersions"],
+                             report["failures"][0]["priorVerifiedVersions"])
+            self.assertEqual(last_complete.read_bytes(), complete_bytes)
+            self.assertEqual(MODULE.replay(root, first["runId"])["verifiedArchives"], 1)
 
             generic = b"<html><head><title>Government-wide regulatory plans and reports</title></head><body></body></html>"
             classified = MODULE.classify_target(generic, url, "en")
             self.assertFalse(classified["confirmed"])
 
-    def test_https_fallback_is_limited_to_a_connection_reset(self):
+    def test_https_fallback_handles_connection_resets_and_read_timeouts(self):
         url = "https://agency.gc.ca/en/forward-regulatory-plan"
         curl_response = (b"body", "text/html", url, 4)
         with patch.object(MODULE._editions, "_fetch_with_platform_curl", return_value=curl_response) as curl:
-            reset = MODULE._editions.FetchError("[Errno 104] Connection reset by peer")
-            with patch.object(MODULE._editions, "fetch_page", side_effect=reset):
-                self.assertEqual(MODULE.fetch_plan_page(url), curl_response)
-            curl.assert_called_once_with(url, MODULE.MAX_PAGE_BYTES, reset)
-            with patch.object(MODULE._editions, "fetch_page", side_effect=MODULE._editions.FetchError("HTTP 403", 403)):
-                with self.assertRaisesRegex(MODULE._editions.FetchError, "HTTP 403"):
-                    MODULE.fetch_plan_page(url)
-            self.assertEqual(curl.call_count, 1)
+            for detail in ("[Errno 104] Connection reset by peer", "The read operation timed out"):
+                with self.subTest(detail=detail):
+                    failure = MODULE._editions.FetchError(detail)
+                    with patch.object(MODULE._editions, "fetch_page", side_effect=failure):
+                        self.assertEqual(MODULE.fetch_plan_page(url), curl_response)
+                    curl.assert_called_with(url, MODULE.MAX_PAGE_BYTES, failure)
+            for detail, status in (("HTTP 403", 403), ("TLS certificate validation failed", None)):
+                with self.subTest(detail=detail):
+                    failure = MODULE._editions.FetchError(detail, status)
+                    with patch.object(MODULE._editions, "fetch_page", side_effect=failure):
+                        with self.assertRaises(MODULE._editions.FetchError) as raised:
+                            MODULE.fetch_plan_page(url)
+                    self.assertIs(raised.exception, failure)
+            self.assertEqual(curl.call_count, 2)
+
+    def test_canada_ca_uses_checked_curls_default_user_agent(self):
+        url = "https://www.canada.ca/en/environment-climate-change/forward-regulatory-plan.html"
+        response = (b"body", "text/html", url, 4)
+        with patch.object(MODULE._editions, "_fetch_with_platform_curl", return_value=response) as curl:
+            self.assertEqual(MODULE.fetch_plan_page(url), response)
+        curl.assert_called_once_with(url, MODULE.MAX_PAGE_BYTES, user_agent=None)
 
     def test_target_section_heading_can_confirm_a_plan_but_generic_index_cannot(self):
         section = b"<html><head><title>Acts and Regulations</title></head><body><h1>Acts and Regulations</h1>" \
