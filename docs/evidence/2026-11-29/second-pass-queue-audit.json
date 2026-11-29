@@ -42,6 +42,22 @@
       "receipt": "docs/evidence/2026-11-29/federal-workforce-statistics-replay.json",
       "field": "legacyControls.en.revisionsAgainstCurrent.2019",
       "value": "legacy core 220310 against current 220315"
+    },
+    {
+      "row": 52,
+      "pipelineId": "PAR-02",
+      "claim": "two 41-2 House aggregate tallies differ from the Journals",
+      "receipt": "docs/evidence/2026-11-29/house-41-2-journals-and-roll-calls-replay.json",
+      "field": "divisionConcordance.exactTallyMatchesPerLanguage against linksVerifiedPerLanguage",
+      "value": "465 exact matches of 467 verified per language, and two open aggregate discrepancies"
+    },
+    {
+      "row": 46,
+      "pipelineId": "GOV-23",
+      "claim": "85 September dissolution notices and 16 name changes differ from the later snapshot",
+      "receipt": "docs/evidence/2026-11-29/federal-corporations-replay.json",
+      "field": "remaining",
+      "value": "Resolve current snapshot disagreement on 85 dissolution and 16 name-change events"
     }
   ],
   "corrected": [
@@ -67,14 +83,16 @@
       "receipt": "docs/evidence/2026-11-29/fin17-row-crosswalk.json"
     }
   ],
-  "remaining": 47,
+  "finding": "The queue is not uniformly overstated. Six rows check out exactly at their recorded fields, and three overstated the work. The failure mode is specific: a publisher difference or an agreeing record counted as an unresolved defect. The audit should keep testing that class rather than distrusting every count.",
+  "remaining": 45,
   "nextBatch": [
     "Add the available receipt link to the 13 runbook-only rows that have one.",
-    "Verify the largest absolute counts first: GOV-23 1,582,665 paired corporation numbers, REG-08 1,186 regulations, DAT-03 9,467 records, GOV-09 396 issuer rows, LAW-08 4,438 treaties.",
-    "Check whether any other row counts an observed difference as an unresolved defect, as FIN-15 did."
+    "Verify the remaining large absolute counts: DAT-03 9,467 records, LAW-08 4,438 treaties, GOV-09 38 failures, REG-08 1,186 regulations.",
+    "Keep testing the observed-difference-against-unresolved-defect class, as FIN-15 did with 88 against one."
   ],
   "limits": [
-    "Four rows are verified and three are corrected. The audit is not complete.",
+    "Six rows are verified and three are corrected. The audit is not complete.",
+    "The six verified rows show the queue is accurate in places, so an unverified count is not an incorrect count.",
     "Verification reads retained receipts. It makes no publisher request and re-runs no acquisition."
   ]
 }
