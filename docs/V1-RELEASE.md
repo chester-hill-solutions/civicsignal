@@ -1930,3 +1930,59 @@ Files: `scripts/house-board-publications.py`,
 and [PAR-19 retry tests](evidence/2026-11-29/house-board-fetch-retry.json).
 
 [Master state](MASTER.md#current-position)
+
+## November 29 pipeline queue audit
+
+This audits the written work list against the retained receipts. It changes no
+source acquisition and makes no serving claim.
+
+| Check | Result |
+| --- | --- |
+| Queue rows | 54, each now citing a dated receipt |
+| Verified at the recorded field | 39 |
+| Corrected | 8 |
+| Narrowed to what was examined | 7 |
+| Still partial | 0 |
+| Coverage accounting | 43 standing plus 70 operating gaps, disjoint, covering all 113 families |
+| Publisher requests | 0 |
+| Receipts | [Queue audit](evidence/2026-11-29/second-pass-queue-audit.json) |
+
+### Corrections
+
+The recurring defect was counting a discovered or initial-stage figure as a
+verified result.
+
+| Family | Recorded | Actual |
+| --- | --- | --- |
+| FIN-15 | 88 version differences, 19 issuer conflicts | 1 and 3 |
+| LAW-05 | 547 verified issues, 88 verified extras | 537 and 85; 10 issues and 3 extras unavailable |
+| REG-17 | Eight publisher IDs appear only in English | an export asymmetry dated November 25 to 27 against a French cutoff of November 26 |
+| FIN-17 | A row crosswalk is outstanding | no crosswalk is derivable, and citation serving does not need one |
+| LAW-10 | Individual CIRB decisions removed | individual CIRB Reasons for Decision |
+| FIN-19 | 120 map project IDs; a simulated missing French project | 120 project profiles; the control records a directory ID disagreement |
+| DAT-08 | A missing live ID preserved the archive | the receipt carries no missing-ID control |
+| GOV-19 | Three anchors conflict with district numbers | three by-election heading anchors disagree, one English and two French |
+
+The audit's own first LAW-05 figure of 476 was also wrong: it summed only the
+initial acquisition stage and ignored the follow-up runs that completed 2021.
+
+### The counting rule
+
+The inventory now states it at the top of the queue: count what we hold, not what
+the publisher listed, and use the final acquisition stage.
+
+### Residual
+
+Ten LAW-05 issues and three extras remain unavailable, in 2018 and 2019. Both
+years' operator runs are marked `complete: false`, so a rerun may recover them.
+Publisher access gaps and native receipts for the other families are unchanged by
+this audit.
+
+Files: `docs/PIPELINE-INVENTORY.md`,
+`docs/evidence/2026-11-29/second-pass-queue-audit.json`,
+`docs/evidence/2026-11-29/fin15-issuer-and-version-findings.json`,
+`docs/evidence/2026-11-29/fin17-row-crosswalk.json`,
+`docs/evidence/2026-11-29/reg17-recall-citation-language.json`,
+and `bun scripts/build-pipeline-inventory.ts` `--check`.
+
+[Master state](MASTER.md#current-position)

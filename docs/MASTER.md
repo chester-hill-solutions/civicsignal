@@ -17,7 +17,7 @@ Use these documents for their stated roles:
 | [V1-EVALUATION.md](V1-EVALUATION.md) | Measurement procedure and D-01/D-02 acceptance criteria |
 | [V1-OPERATIONS.md](V1-OPERATIONS.md) | Operations, key lifecycle, and rollback procedures |
 | [AGENT-DISCOVERY.md](AGENT-DISCOVERY.md) | Deployment discovery and public client guide |
-| [PIPELINE-INVENTORY.md](PIPELINE-INVENTORY.md) | 113-family publication census, acquisition status, and the second-pass gap queue |
+| [PIPELINE-INVENTORY.md](PIPELINE-INVENTORY.md) | 113-family publication census, acquisition status, and the second-pass gap queue; `src/routes/pipeline-inventory.json` is generated from it |
 | This document | Current state, assessment reconciliation, and the unified work order |
 
 This document does not create deployment, source, generation, acquisition, or
@@ -348,3 +348,9 @@ These points were challenged by the assessment and remain as planned:
   and restated production pipeline health as partly mapped.
 - Reconciled four release-ledger source rows with the commits that landed the
   work (`912acc0`, `ce8e79d`) instead of leaving them as uncommitted trees.
+- Audited all 54 second-pass queue rows against their receipts and recorded the
+  result in
+  [V1-RELEASE.md](V1-RELEASE.md#november-29-pipeline-queue-audit): 39 verified,
+  8 corrected and 7 narrowed to what was actually examined.
+- Added `bun run check:pipeline-inventory` to `validate` and to CI so the public
+  inventory cannot drift from its source document.
