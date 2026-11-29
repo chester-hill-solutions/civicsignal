@@ -78,7 +78,7 @@ misread one metric. The table resolves each item.
 | --- | --- | --- |
 | The live corpus is from 2026-10-15; upstream is 2026-11-16; parser is `unversioned` | `PLAN.md` records the October 15 corpus and the six ingestion memory failures. MP-02 and MP-04 own recovery. `AGENT-DISCOVERY.md` explains `unversioned`. The November 28 cutover is a smoke. | **Known and tracked.** Not a new defect. It remains the largest live-versus-release gap. The live API is not v1. |
 | Hybrid retrieval reached 89.6% overall | The ledger records 20/24 English and 23/24 French. D-01 requires 22/24 in each language. Three HTTP 502s stopped the run before the benchmark. | **Corrected interpretation.** The candidate fails D-01. Do not cite 43/48 as a pass. Use `metrics.byLanguage`. |
-| Three HTTP 502s | `PLAN.md` MP-03 says to investigate the three provider-stage failures. | **Known and open.** No plan change. |
+| Three HTTP 502s | The three stored failures were interpretation and evidence provider errors. A local vector-floor fallback now keeps one hybrid-policy trace and refuses when no above-floor candidate exists. | **Mitigated locally.** The hosted D-01 rerun remains open. |
 | `section 49(2)` resolves to nothing | The current citation checks use numeric sections. No test covers a subsection label against a parent-section row. | **New work.** Reopen citation acceptance. See N-01. |
 | `section 210 of the Labour Code` resolves to an unrelated Order | The parser test uses four titles. The production-scale title list has 5,198 titles in the local export. The partial fallback accepts any word longer than four characters. | **New work.** Replace the fallback and test with the production title list. See N-02. |
 | No self-serve key issuance or paid price | `PLAN.md` Phase 2 allows manual pilot provisioning. D-06 owns the pilot audience and experiment. D-07 owns the usage contract. Paid pricing is a separate deferred commercial decision. | **Deliberate deferral.** Not a v1 defect. It is a Phase 2 adoption dependency. |
@@ -211,10 +211,11 @@ Owner: evaluation owner.
 | N-04 Serving-policy disclosure | **Done locally** | Manifest `retrieval` object and `llms.txt`; the discovery guide documents them; exact-only, rerank, hybrid, unavailable, and half-configured hybrid tests |
 | N-05 Test runtime guard | **Done locally** | `packageManager: bun@1.3.5`; `validate` fails fast; opt-in warning; runtime tests |
 | N-06 Citation data-quality cases | **Done locally** | Placeholder, repealed, and missing cases on D1, PostgreSQL, MCP, and brief status |
+| MP-03 provider failover | **Done locally** | Interpretation/evidence provider errors fall back to one hybrid-policy vector-floor trace; invalid quotes and infrastructure failures still error |
 
-The local citation repair does not close D-01. The hosted holdout, benchmark, and
-three provider failures remain open. N-04 reports the configured policy; it does
-not measure live retrieval quality.
+The local work does not close D-01. The hosted holdout, benchmark, and
+provider-failure rerun remain open; the three stored 502s now fall back locally.
+N-04 reports the configured policy; it does not measure live retrieval quality.
 Residual citation limits: bare ranges such as “5 to 7” and mixed explicit/bare questions can resolve one label instead of refusing. Callers should provide one explicit citation. The exact-title path does not reject a province name next to an otherwise exact federal title.
 
 ## Corrected quality position
@@ -327,3 +328,5 @@ These points were challenged by the assessment and remain as planned:
 - Implemented N-05 and N-06 locally: the Bun 1.3.5 validation gate and the
   placeholder/repealed/missing citation status cases. Recorded the receipt in
   [V1-RELEASE.md](V1-RELEASE.md#november-29-runtime-guard-and-citation-status-cases).
+- Added the MP-03 hybrid provider fallback locally and recorded it in
+  [V1-RELEASE.md](V1-RELEASE.md#november-29-hybrid-provider-fallback).

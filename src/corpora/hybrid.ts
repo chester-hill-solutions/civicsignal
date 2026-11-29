@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { OPENCODE_ZEN_DEEPSEEK_MODEL, PROVIDERS } from '../byok';
 import { detectLanguage } from '../language';
-import { providerJsonOnce } from '../provider-json';
+import { ProviderJsonError, providerJsonOnce } from '../provider-json';
 import { fuseRankings, readLexicalCatalog, resolveInstruments, SEARCH_DEPTH, searchScoped, titlePhrase } from './hybrid-lexical';
 import { retrievalTrace } from './retrieval-observation';
 import type { CorpusContext, CorpusQuery } from './types';
@@ -31,6 +31,22 @@ Use {"status":"supported","candidate":1,"quote":"exact supporting words"} only i
 const EVIDENCE_RETRY = EVIDENCE + '\nThe previous quote did not match the selected passage. Copy a shorter continuous excerpt, at least 24 characters long. Preserve spaces, subsection markers, and punctuation exactly as supplied.';
 const DECISION_TIMEOUT_MS = 5000;
 export const HYBRID_RETRIEVAL_POLICY = 'vectorize:hybrid-scope-evidence-v2';
+
+function isInterpretationProviderFailure(route: unknown, named: unknown, result: PromiseSettledResult<unknown>): boolean {
+  return route === undefined && named === undefined && result.status === 'rejected' && result.reason instanceof ProviderJsonError;
+}
+
+function shouldClarifyPrior(routeClarify: boolean, hasNamed: boolean, explicitFederal: boolean, personalEmployment: boolean): boolean {
+  return routeClarify || (!hasNamed && !explicitFederal && personalEmployment);
+}
+
+async function fallbackOnProviderJsonError<T, R>(work: () => Promise<T>, fallback: () => R): Promise<{ decision: T } | { fallback: R }> {
+  try { return { decision: await work() }; }
+  catch (error) {
+    if (error instanceof ProviderJsonError) return { fallback: fallback() };
+    throw error;
+  }
+}
 
 async function ask<T>(ctx: CorpusContext, key: string, prompt: string, input: object, parse: (value: unknown) => T,
   timeoutMs = DECISION_TIMEOUT_MS): Promise<T> {
@@ -98,11 +114,21 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
     if (route?.action === 'outside') return stop('outside');
     const vectors = vectorResult.status === 'fulfilled' ? vectorResult.value : [];
     const { named, scope } = resolveInstruments(catalog.instruments, language, question, route?.action === 'search' ? route.act : undefined);
+    const vectorFloorFallback = (candidates: Row[] = []) => {
+      observation.mode = 'vector-floor';
+      observation.fallback = true;
+      stages.scope = 'insufficient';
+      const aboveFloor = new Set(vectors.filter(({ score }) => score >= floor).map(({ id }) => id));
+      return trace.result(candidates.filter((row) => aboveFloor.has(String(row['id']))));
+    };
     const authorityText = named ? titlePhrase(question).replace(titlePhrase(named.title), ' ') : titlePhrase(question);
     const explicitFederal = /\b(?:federal|federally|federale|federales|federaux|government of canada|gouvernement du canada)\b/u.test(authorityText);
     // Finding a similar federal provision does not establish the jurisdiction of an individual job.
     const personalEmployment = /\b(?:my (?:job|position|workplace|employer)|mon (?:poste|emploi|employeur|lieu de travail))\b/u.test(authorityText);
-    const priorClarify = route?.action === 'clarify' || (!named && !explicitFederal && personalEmployment);
+    const priorClarify = shouldClarifyPrior(route?.action === 'clarify', !!named, explicitFederal, personalEmployment);
+    if (isInterpretationProviderFailure(route, named, routeResult)) {
+      return vectorFloorFallback();
+    }
     if (priorClarify && (!explicitFederal || (vectors[0]?.score ?? 0) < floor)) return stop('clarify');
     if (!route && !named) throw new Error('Query interpretation is unavailable.');
     if (!scope && vectorResult.status === 'rejected') throw vectorResult.reason;
@@ -127,16 +153,20 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
       return excerpt.length >= 24 && passages[candidate - 1]?.text.includes(excerpt);
     };
     const input = { question, language, passages };
-    const decision = await timed('evidence', async () => {
-      const started = performance.now();
-      const initial = await ask(ctx, hybrid.key!, EVIDENCE, input, evidenceSchema.parse);
-      stages.evidence = true;
-      if (initial.status !== 'supported' || matchesEvidence(initial.candidate, initial.quote)) return initial;
-      const remaining = DECISION_TIMEOUT_MS - Math.ceil(performance.now() - started);
-      if (remaining <= 0) return initial;
-      stages.evidenceRetry = true;
-      return ask(ctx, hybrid.key!, EVIDENCE_RETRY, input, evidenceSchema.parse, remaining);
-    });
+    const evidenceResult = await fallbackOnProviderJsonError(
+      () => timed('evidence', async () => {
+        const started = performance.now();
+        const initial = await ask(ctx, hybrid.key!, EVIDENCE, input, evidenceSchema.parse);
+        stages.evidence = true;
+        if (initial.status !== 'supported' || matchesEvidence(initial.candidate, initial.quote)) return initial;
+        const remaining = DECISION_TIMEOUT_MS - Math.ceil(performance.now() - started);
+        if (remaining <= 0) return initial;
+        stages.evidenceRetry = true;
+        return ask(ctx, hybrid.key!, EVIDENCE_RETRY, input, evidenceSchema.parse, remaining);
+      }),
+      () => vectorFloorFallback(candidates));
+    if ('fallback' in evidenceResult) return evidenceResult.fallback;
+    const decision = evidenceResult.decision;
     if (decision.status !== 'supported') return stop(priorClarify || (decision.status === 'insufficient' && !named && !explicitFederal)
       ? 'clarify' : decision.status);
     if (!matchesEvidence(decision.candidate, decision.quote)) throw new Error('The search evidence does not match a retrieved passage.');

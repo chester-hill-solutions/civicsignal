@@ -1813,3 +1813,51 @@ Files: `package.json`, `README.md`, `scripts/lib/runtime-version.ts`,
 `test/endpoints.test.ts`.
 
 [Master state](MASTER.md#implementation-status)
+
+## November 29 hybrid provider fallback
+
+This is local MP-03 resilience. It makes no hosted rerun and no D-01 claim.
+
+| Check | Result |
+| --- | --- |
+| Targeted Vitest | 298 passed, 30 skipped, 0 failed across `test/endpoints.test.ts`, `test/eval-v1-observed.test.ts`, and `test/retrieval-observation.test.ts` |
+| Full suite | 2,647 passed, 1 failed, 234 skipped across 179 files |
+| Typecheck | Four projects pass |
+| Lint ratchet | Passes |
+| Source | Working tree after `912acc0`; not committed |
+
+The one full-suite failure is the known protected-state test that requires Bun
+1.3.5. The host has Bun 1.4.4.
+
+### The three stored failures
+
+- `successor-C-15.31-64-fr`: interpretation timed out at 5 s; top vector score
+  0.5975 was below the 0.62 floor.
+- `successor-E-5.401-10-en`: evidence timed out at 3.379 s; top score 0.6567.
+- `successor-E-5.401-5-en`: evidence and retry timed out at 5 s; top score 0.6328.
+
+### Behavior
+
+- Only `ProviderJsonError` from interpretation with no named instrument, or from
+  initial/retry evidence, triggers the fallback.
+- The fallback emits exactly one trace with policy
+  `vectorize:hybrid-scope-evidence-v2`, mode `vector-floor`, `fallback: true`,
+  and `scope: insufficient`.
+- Interpretation failure before rows load refuses.
+- Evidence failure returns only already-loaded, eligible candidates with a
+  Vectorize score at or above the floor. Mixed above/below-floor candidates are
+  tested.
+- No extra provider, Vectorize, or D1 row calls occur in the fallback.
+- Invalid evidence quotes remain HTTP 502. Catalog, lexical, and row failures
+  remain errors.
+- The fallback trace passes `validateServingProvenance` and is accepted by
+  `observedCalibration` with matching hybrid provenance and stage metadata.
+
+### Residual
+
+The hosted D-01 rerun is required. The fallback can produce a refusal or a
+lower-precision item, so it does not establish the 22/24 English bar. Row-load
+counts are not separately asserted; the mixed-candidate filter is. No recall
+tuning is included.
+
+[Master state](MASTER.md#implementation-status)
