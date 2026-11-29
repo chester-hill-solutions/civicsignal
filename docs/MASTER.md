@@ -309,7 +309,7 @@ These points were challenged by the assessment and remain as planned:
 | D-08 Phase 4 source use | Open | Confirm terms, cadence, and bilingual coverage per source |
 | Live retrieval policy | Unknown | Read the authenticated `retrieval` observation or expose it in discovery |
 | Production pipeline health | Partly mapped | Acquisition is inventoried across 113 families with last-good pointers. The live serving corpus is still the October 15 snapshot while the last checked source head was November 16, so the serving advance is the unexplained part. Check the statutes export schedule and its native receipts. |
-| Pipeline bilingual document gaps | Open | Twelve indexed ECCC documents are unavailable and ten ECCC works lack a verified alternate-language edition. [ECCC alternate replay](evidence/2026-11-25/eccc-alternate-replay.json) |
+| Pipeline bilingual document gaps | Open | Ten ECCC works still lack a verified alternate-language edition, against 29 pairing gaps and 19 works with verified alternates. The twelve unavailable partner documents are NRCan-hosted pages returning HTTP 202, the same publisher behaviour recorded for REG-02. [ECCC alternate replay](evidence/2026-11-25/eccc-alternate-replay.json) · [Gap classification](evidence/2026-11-29/eccc-partner-document-gap-classification.json) |
 | Live October 15 quality | Unmeasured | Run a bounded evaluation on the live revision if approved |
 | Chat claim accuracy | Unmeasured | D-02 |
 | Demand and willingness to pay | Unmeasured | Phase 2 |
