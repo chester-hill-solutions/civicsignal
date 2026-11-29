@@ -277,7 +277,10 @@ def consolidated_history(acquire, catalogue, year, tenders_flat, annual_awards, 
     coverage = {**coverage_by_source(rows), "contractGroups": len(groups),
                 "tenderRelationships": counts["tenderRelationshipsFromHistory"],
                 "awardRelationships": counts["contractHistoryRelationshipsFromAwards"],
-                "fiscalVersionReconciliation": dict(Counter(row["status"] for row in differences)),
+                "fiscalVersionReconciliation": {
+                    **dict(Counter(row["status"] for row in differences)),
+                    "outstandingVersionDifferences": sum(
+                        row["status"] not in ("same-versions", "resolved") for row in differences)},
                 "fiscalVersionDifferences": differences}
     return resource, linked_histories, coverage
 
