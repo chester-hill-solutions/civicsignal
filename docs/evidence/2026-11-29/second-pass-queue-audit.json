@@ -90,6 +90,39 @@
       "receipt": "docs/evidence/2026-11-29/gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
       "field": "coverage.SORRegistrationsPerLanguage and coverage.SIRegistrationsPerLanguage",
       "value": "1186 and 297"
+    },
+    {
+      "row": 31,
+      "pipelineId": "REG-19",
+      "claim": "FCAC decision 124 has differing printed dates across languages",
+      "receipt": "docs/evidence/2026-11-29/fcac-commissioner-decisions-replay.json",
+      "field": "indexDateDifferences",
+      "value": "decision 124 is listed with per-language editions and printed dates"
+    },
+    {
+      "row": 47,
+      "pipelineId": "REG-22",
+      "claim": "one sort-date disagreement, row 200 category conflict and row 71 unparsed year",
+      "receipt": "docs/evidence/2026-11-29/insolvency-decisions-replay.json",
+      "field": "categoryConflict.indexRow, unparsedPrintedDateRows, sortDateDisagreementRows",
+      "value": "row 200, row 71 and row 1 respectively"
+    },
+    {
+      "row": 29,
+      "pipelineId": "REG-16",
+      "claim": "the weekly extract prints a different DIN for notice 38440 and product 79082",
+      "receipt": "docs/evidence/2026-11-29/health-canada-notices-of-compliance-replay.json",
+      "field": "sharedProductFieldDifferences",
+      "value": "weeklyDin 02752591 against nightlyDin 02572591"
+    },
+    {
+      "row": 3,
+      "pipelineId": "FIN-11",
+      "claim": "the 2024 competition search omits award 821172",
+      "receipt": "docs/evidence/2026-11-29/nserc-cci-competition-coverage-replay.json",
+      "field": "awardsOutsideCompetitionFilters",
+      "value": "[\"821172\"]",
+      "partial": "The two SSHRC edition differences in the same row were not located in either cited receipt, so the row is only partly verified."
     }
   ],
   "corrected": [
@@ -115,14 +148,15 @@
       "receipt": "docs/evidence/2026-11-29/fin17-row-crosswalk.json"
     }
   ],
-  "finding": "The queue is not uniformly overstated. Ten claims across nine rows verify exactly at their recorded fields, and three rows overstated the work. The failure mode is specific: a publisher difference or an agreeing record counted as an unresolved defect. The audit should keep testing that class rather than distrusting every count.",
-  "remaining": 42,
+  "finding": "The queue is not uniformly overstated. Fourteen claims across thirteen rows verify at their recorded fields and three rows overstated the work. The failure mode is specific: a publisher difference or an agreeing record counted as an unresolved defect. One row is only partly verified, which is a separate signal: a claim with two parts was checked on one.",
+  "remaining": 38,
   "nextBatch": [
     "Verify the remaining unverified counts at their fields, starting with the rows that use the words difference, conflict or disagree.",
     "Keep testing the observed-difference-against-unresolved-defect class, as FIN-15 did with 88 against one."
   ],
   "limits": [
-    "Ten claims across nine rows are verified and three rows are corrected. The audit is not complete.",
+    "Fourteen claims across thirteen rows are verified and three rows are corrected. The audit is not complete.",
+    "One row is partly verified: FIN-11's award 821172 is recorded, but its two SSHRC edition differences were not found in either cited receipt.",
     "Thirteen rows gained a receipt link after a scope and headline-number check. That is weaker than a field check and is not counted as verified.",
     "The nine verified rows show the queue is accurate in places, so an unverified count is not an incorrect count.",
     "Verification reads retained receipts. It makes no publisher request and re-runs no acquisition."
