@@ -49,15 +49,14 @@ reports the other 17 sources as `disabled`. This is the approved v1 scope. News,
 GDELT, debates, bills, provincial law, riding/municipal/regional filters, tone,
 and geography remain outside v1. [PLAN current scope](PLAN.md#current-release-scope)
 
-**Pipeline coverage is a separate track.** The
+**Pipeline coverage is the main line of work.** The
 [federal publication inventory](PIPELINE-INVENTORY.md) tracks 113 publication
 families: 26 scheduled with standing run evidence, 43 scheduled pending a first
 native receipt, 40 local, and 4 blocked. No family is missing or still in
-discovery. The remaining federal gaps fall into two classes: publisher refusals
-and incomplete responses such as HTTP 403, HTTP 202 and TLS failures, and native
-receipts that have not fallen due. Pipeline work therefore does not advance the
-four v1 gates. It prepares Phase 4 coverage and the cited records that later
-serving needs. [How to read the inventory](PIPELINE-INVENTORY.md#how-to-read-the-inventory)
+discovery. Pipeline work is judged on its own terms: records retained, languages
+paired, identities reconciled, citations verified, and freshness observed. The
+four v1 gates measure the first release slice, which is statutes only. They are
+not the measure of the pipeline programme. [How to read the inventory](PIPELINE-INVENTORY.md#how-to-read-the-inventory)
 
 ## Gate status
 
