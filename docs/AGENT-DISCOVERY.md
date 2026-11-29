@@ -5,9 +5,9 @@ Give an agent the API base URL and configure its workspace API key as a secret. 
 ## Release status
 
 The public API is a pre-alpha smoke. It serves the October 15 snapshot with parser
-`unversioned`. The v1 release is deferred: the November 16 staging build with parser
-`statutes-v2` is retained as a candidate, and the v1 gates are recorded but not being
-driven. Read [the master state](MASTER.md) before you treat a live response as
+`unversioned`. The v1 release is not scheduled: the November 16 staging build with parser
+`statutes-v2` is retained as a candidate, and the recorded v1 defects remain open
+rather than closed. Read [the master state](MASTER.md) before you treat a live response as
 release acceptance. [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json)
 
 ## Public deployment
