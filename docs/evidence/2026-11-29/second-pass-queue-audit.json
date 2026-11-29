@@ -4,10 +4,10 @@
   "recordedAt": "2026-11-29T20:51:02Z",
   "queue": {
     "entries": 54,
-    "withDirectEvidenceLink": 39,
-    "runbookOrNoLink": 15,
-    "runbookOnlyRows": ["7 PAR-06", "22 LAW-08", "28 GOV-19", "29 REG-16", "30 REG-21", "32 GOV-18", "33 REG-18", "34 DAT-05", "35 GOV-21", "36 LAW-10", "37 DAT-03", "38 DAT-06", "39 GOV-22", "41 GOV-24", "42 DAT-04"],
-    "note": "A runbook-only row is not automatically unsupported. DAT-05 and GOV-22 both had receipts available and were verified in this pass."
+    "withDirectEvidenceLink": 54,
+    "withDirectEvidenceLinkAtAuditStart": 39,
+    "linksAddedThisPass": ["7 PAR-06", "22 LAW-08", "28 GOV-19", "29 REG-16", "30 REG-21", "32 GOV-18", "33 REG-18", "35 GOV-21", "36 LAW-10", "37 DAT-03", "38 DAT-06", "41 GOV-24", "42 DAT-04"],
+    "note": "Every row now cites a dated receipt. A link establishes where to check a claim, not that the claim was verified at its field."
   },
   "method": "Extract each row's numeric claims, then read the cited receipt for the field that carries the claim. A claim is verified only when the receipt records the number, not when the number appears somewhere in the file.",
   "verified": [
@@ -58,6 +58,38 @@
       "receipt": "docs/evidence/2026-11-29/federal-corporations-replay.json",
       "field": "remaining",
       "value": "Resolve current snapshot disagreement on 85 dissolution and 16 name-change events"
+    },
+    {
+      "row": 37,
+      "pipelineId": "DAT-03",
+      "claim": "9,467 reported records",
+      "receipt": "docs/evidence/2026-11-29/nrc-publication-2026-backfill-replay.json",
+      "field": "counts",
+      "value": "archivedRecords 9467 and reportedRecords 9467"
+    },
+    {
+      "row": 22,
+      "pipelineId": "LAW-08",
+      "claim": "the register reports 4,438 treaties",
+      "receipt": "docs/evidence/2026-11-29/canada-treaty-register-replay.json",
+      "field": "coverage.registerReportedTreaties",
+      "value": 4438
+    },
+    {
+      "row": 13,
+      "pipelineId": "GOV-09",
+      "claim": "38 remaining failures: 24 HTTP 403, 6 HTTP 202, 6 TLS and 2 rejected redirects",
+      "receipt": "docs/evidence/2026-11-29/departmental-issuer-transport-recovery.json",
+      "field": "remainingIssuerPages status and detail",
+      "value": "39 rows: 38 failed and 1 skipped; 24 HTTP 403, 6 HTTP 202, 6 TLS timeouts, 2 redirect rejections"
+    },
+    {
+      "row": 18,
+      "pipelineId": "REG-08",
+      "claim": "1,186 regulations and 297 statutory instruments per language",
+      "receipt": "docs/evidence/2026-11-29/gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "field": "coverage.SORRegistrationsPerLanguage and coverage.SIRegistrationsPerLanguage",
+      "value": "1186 and 297"
     }
   ],
   "corrected": [
@@ -83,16 +115,16 @@
       "receipt": "docs/evidence/2026-11-29/fin17-row-crosswalk.json"
     }
   ],
-  "finding": "The queue is not uniformly overstated. Six rows check out exactly at their recorded fields, and three overstated the work. The failure mode is specific: a publisher difference or an agreeing record counted as an unresolved defect. The audit should keep testing that class rather than distrusting every count.",
-  "remaining": 45,
+  "finding": "The queue is not uniformly overstated. Ten claims across nine rows verify exactly at their recorded fields, and three rows overstated the work. The failure mode is specific: a publisher difference or an agreeing record counted as an unresolved defect. The audit should keep testing that class rather than distrusting every count.",
+  "remaining": 42,
   "nextBatch": [
-    "Add the available receipt link to the 13 runbook-only rows that have one.",
-    "Verify the remaining large absolute counts: DAT-03 9,467 records, LAW-08 4,438 treaties, GOV-09 38 failures, REG-08 1,186 regulations.",
+    "Verify the remaining unverified counts at their fields, starting with the rows that use the words difference, conflict or disagree.",
     "Keep testing the observed-difference-against-unresolved-defect class, as FIN-15 did with 88 against one."
   ],
   "limits": [
-    "Six rows are verified and three are corrected. The audit is not complete.",
-    "The six verified rows show the queue is accurate in places, so an unverified count is not an incorrect count.",
+    "Ten claims across nine rows are verified and three rows are corrected. The audit is not complete.",
+    "Thirteen rows gained a receipt link after a scope and headline-number check. That is weaker than a field check and is not counted as verified.",
+    "The nine verified rows show the queue is accurate in places, so an unverified count is not an incorrect count.",
     "Verification reads retained receipts. It makes no publisher request and re-runs no acquisition."
   ]
 }
