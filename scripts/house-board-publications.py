@@ -7,7 +7,9 @@ from datetime import date, datetime, timezone
 import json
 from pathlib import Path
 import re
+import socket
 import subprocess
+import urllib.error
 from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -66,12 +68,23 @@ def byte_limit(url):
 
 def fetch(url):
     limit = byte_limit(url)
-    with build_opener(ExactURL()).open(Request(url, headers={"User-Agent": UA}), timeout=45) as response:
-        raw = response.read(limit + 1)
-        size = response.headers.get("Content-Length")
-        if response.status != 200 or not 0 < len(raw) <= limit or (size and int(size) != len(raw)):
-            raise ValueError(f"Invalid or incomplete Board source: {url}")
-    return raw
+    opener = build_opener(ExactURL())
+    request = Request(url, headers={"User-Agent": UA})
+    transient_errors = (TimeoutError, socket.timeout, ConnectionResetError, ConnectionAbortedError)
+    for attempt in range(2):
+        try:
+            with opener.open(request, timeout=45) as response:
+                raw = response.read(limit + 1)
+                size = response.headers.get("Content-Length")
+                if response.status != 200 or not 0 < len(raw) <= limit or (size and int(size) != len(raw)):
+                    raise ValueError(f"Invalid or incomplete Board source: {url}")
+            return raw
+        except transient_errors:
+            if attempt:
+                raise
+        except urllib.error.URLError as error:
+            if isinstance(error, urllib.error.HTTPError) or not isinstance(error.reason, transient_errors) or attempt:
+                raise
 
 
 def printed_date(text, lang):
