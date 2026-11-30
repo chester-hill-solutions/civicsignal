@@ -239,7 +239,7 @@
     "detail": "The two sets are disjoint, the union is exactly the 113 pipeline IDs, and no ID appears outside the inventory.",
     "prioritySplit": "54 P1 families, of which 2 are blocked and 5 are local"
   },
-  "finding": "The queue is sound. Every row now states what is verified, what was corrected, or what was not examined. The recurring defect was counting discovered or initial-stage figures as verified results: FIN-15 reported 88 version differences where one remains, LAW-05 reported 547 verified issues where 537 verified, and this audit's own first LAW-05 figure of 476 summed the initial stage and ignored the follow-up.",
+  "finding": "The queue is sound. Two wording defects recurred: counting discovered or initial-stage figures as verified results, and presenting an edition or date difference as a disagreement. Neither involved a fabricated source.",
   "remaining": 0,
   "nextBatch": [
     "Give each of the 14 partial rows either its own receipt or a narrower sentence. A claim that no cited receipt carries should not read as verified.",
@@ -260,6 +260,13 @@
       "result": "A re-run of 2018, 2019 and 2021 recovered all ten issues and three extras. The 2015-2021 archive now verifies 547 of 547 issues and 88 of 88 extras.",
       "finding": "The 2018 sources were byte-identical before and after, so the shortfall was an incomplete run, not a publisher gap.",
       "evidence": "docs/evidence/2026-11-29/law05-gazette-annual-recovery.json"
+    },
+    {
+      "pipelineId": "DAT-05, GOV-22, REG-19, REG-16, REG-22",
+      "recordedAt": "2026-11-29T23:52:00Z",
+      "result": "Relabelled five rows that presented a dated or edition difference as a disagreement. No count changed.",
+      "finding": "A difference between editions or observation dates is not a defect. The status mapping for DAT-05 is correct for 8,044 of 8,057 stations, and GOV-22's five-person gap is a revision between editions.",
+      "evidence": "docs/evidence/2026-11-29/conflict-classification.json"
     }
   ]
 }
