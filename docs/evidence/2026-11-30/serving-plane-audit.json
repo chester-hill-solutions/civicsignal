@@ -92,13 +92,17 @@
     "trigger": "schedule 23 11 * * * applied by the deploy"
   },
   "whyNoPublication": {
-    "finding": "The corpus has not moved since 2026-10-22T16:37Z. corpus_runs holds no row after that time, so no cycle started in about 38 scheduled days; there is no record of a failed attempt either. The deploy applied the cron trigger, which the previous deployment did not carry.",
+    "finding": "corpus_runs holds no row after 2026-10-22T16:37Z, so no cycle completed and none recorded a failure for about 38 scheduled days. That is all the database shows: a cycle records a run only after it starts writing. A scheduled invocation that throws before the first write leaves no row. The trigger state of the previous deployment cannot be read with the installed CLI, so the cause is not established.",
+    "candidates": [
+      "The previous deployment carried no cron trigger.",
+      "The trigger existed and every invocation failed before the first write, for example on an expired GitHub credential."
+    ],
     "before": {
       "lastRun": "2026-10-22T16:37:09.355Z",
       "commit": "05074653",
       "rowCount": 277857,
       "parserVersion": null
     },
-    "now": "The first cycle is due at 23:11 UTC on 2026-11-30."
+    "now": "The new deployment applied the schedule 23 11 * * *. The first cycle is due at 23:11 UTC on 2026-11-30."
   }
 }
