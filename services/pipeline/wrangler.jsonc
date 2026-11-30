@@ -7,7 +7,16 @@
   // `Buffer` — `nodejs_compat` is what puts it there.
   "compatibility_flags": ["nodejs_compat"],
   "account_id": "ad5ec479b9a421faa2ed06c3d1c2b23a",
-  "vars": { "CORPUS_RETAIN_D1_TEXT": "true" },
+  // The controlled pipeline. It refuses any head other than this revision, and
+  // any snapshot other than the one whose manifest carries this parser and
+  // index identity. The cap is the November value staging proved sufficient
+  // for this revision (1,450 submitted documents), not the earlier 1,112.
+  "vars": {
+    "CORPUS_RETAIN_D1_TEXT": "true",
+    "PIPELINE_PINNED_COMMIT": "855cdfc65207a6906c414e09a77d7f93267c5356",
+    "PIPELINE_PINNED_DATE": "2026-11-16",
+    "PIPELINE_EMBEDDING_ATTEMPT_CAP": "1450"
+  },
   "observability": { "enabled": true },
   "limits": { "cpu_ms": 300000, "subrequests": 10000 },
   "durable_objects": { "bindings": [{ "name": "PIPELINE_COORDINATOR", "class_name": "PipelineCoordinator" }] },
