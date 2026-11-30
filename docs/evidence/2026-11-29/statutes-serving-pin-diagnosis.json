@@ -4,11 +4,36 @@
   "scope": "Find why the live serving corpus did not advance from 05074653 (2026-10-15) to 855cdfc6 (2026-11-16).",
   "result": "The deployed pipeline is pinned to the old revision. It stops before any write when the upstream head differs from the pin.",
   "chain": [
-    {"step": "Acquisition", "state": "works", "detail": "The weekly statutes export completed on 2026-11-27 and produced revision 855cdfc6. Report complete, six file hashes recorded.", "receipt": "docs/evidence/2026-11-26/statutes-export-cloudflare.json"},
-    {"step": "Serving corpus", "state": "stale", "detail": "The live API serves revision 05074653, 2026-10-15, 277,857 rows, parser legacy.", "receipt": "docs/evidence/2026-11-28/public-api-hard-cut.json"},
-    {"step": "Pipeline pin", "state": "blocks", "detail": "The deployment carries PIPELINE_PINNED_COMMIT=0507465393c224c0491fc8c17c88340217acc656, PIPELINE_PINNED_DATE=2026-10-15 and PIPELINE_EMBEDDING_ATTEMPT_CAP=1112.", "receipt": "docs/V1-STAGING.md"},
-    {"step": "Runtime guard", "state": "fails each cycle", "detail": "DurableAttemptBudget.assertHead throws when the upstream head differs from the pinned commit or date. GitHub head is 855cdfc6, so the cycle throws before any write.", "receipt": "services/pipeline/attempt-budget.ts:116"},
-    {"step": "Receipts", "state": "none", "detail": "No cycle receipt exists after the 2026-10-23 binding check. The failure appears in Worker logs only.", "receipt": "docs/evidence/2026-10-23/production-binding-metadata-root-validation.json"}
+    {
+      "step": "Acquisition",
+      "state": "works",
+      "detail": "The weekly statutes export completed on 2026-11-27 and produced revision 855cdfc6. Report complete, six file hashes recorded.",
+      "receipt": "docs/evidence/2026-11-26/statutes-export-cloudflare.json"
+    },
+    {
+      "step": "Serving corpus",
+      "state": "stale",
+      "detail": "The live API serves revision 05074653, 2026-10-15, 277,857 rows, parser legacy.",
+      "receipt": "docs/evidence/2026-11-28/public-api-hard-cut.json"
+    },
+    {
+      "step": "Pipeline pin",
+      "state": "blocks",
+      "detail": "The deployment carries PIPELINE_PINNED_COMMIT=0507465393c224c0491fc8c17c88340217acc656, PIPELINE_PINNED_DATE=2026-10-15 and PIPELINE_EMBEDDING_ATTEMPT_CAP=1112.",
+      "receipt": "docs/V1-STAGING.md"
+    },
+    {
+      "step": "Runtime guard",
+      "state": "fails each cycle",
+      "detail": "DurableAttemptBudget.assertHead throws when the upstream head differs from the pinned commit or date. GitHub head is 855cdfc6, so the cycle throws before any write.",
+      "receipt": "services/pipeline/attempt-budget.ts:116"
+    },
+    {
+      "step": "Receipts",
+      "state": "none",
+      "detail": "No cycle receipt exists after the 2026-10-23 binding check. The failure appears in Worker logs only.",
+      "receipt": "docs/evidence/2026-10-23/production-binding-metadata-root-validation.json"
+    }
   ],
   "catchUpCapacity": {
     "commits": 1,
@@ -19,8 +44,8 @@
   },
   "cause": "Configuration, not data. The pin holds the corpus at 05074653. Every scheduled cycle compares the upstream head with the pin, finds a difference and refuses.",
   "fixPath": [
-    "Publish an immutable snapshot for 855cdfc6 in the corpus bucket.",
-    "Set the pin to 855cdfc6, or remove the pin, on the deployment that writes the civicsignal database.",
+    "Publish the 855cdfc6 snapshot through services/snapshot, which writes immutable parts, index and manifest in the same layout.",
+    "Set the pin to 855cdfc6, or remove it, on the deployment that writes the civicsignal database.",
     "Run one cycle and read the resulting publication.",
     "Read back the served revision and row count from the API."
   ],
@@ -28,5 +53,30 @@
     "This is a code and evidence diagnosis. No deployment, variable change or publisher request was made.",
     "The fix needs hosted deploy access.",
     "The October 24 scheduled cron test never observed an invocation, so cron execution is a second, independent unknown."
-  ]
+  ],
+  "secondDefect": {
+    "what": "The local snapshot builder emitted manifests the controlled pipeline rejects.",
+    "detail": "scripts/lib/part-writer.ts wrote no parser identity, no index digest, no index sha256 and no part hashes, and used the legacy key layout. DurableAttemptBudget.assertSnapshot requires parser, a 32-hex index digest and a 64-hex index sha256 in the snapshots/<parser>/ namespace, and parseManifest also requires a 64-hex sha256 per part once a parser is set.",
+    "effect": "A locally built snapshot could never satisfy the pinned path, even with a correct pin.",
+    "repair": [
+      "part-writer writes under snapshots/statutes-v2/, namespaces the index and manifest keys, and adds the index digest, index sha256 and per-part sha256.",
+      "build-snapshot passes the parsed index entries into the manifest."
+    ],
+    "checks": {
+      "typecheck": "tsc -p tsconfig.tooling.json passed",
+      "tests": "test/snapshot-format.test.ts and test/snapshot-diff.test.ts: 51 passed",
+      "manifest": "parseManifest accepts it; parser, digest, sha256 and every part hash validate",
+      "index": "first entry acts-en-100 slices to a row whose id matches"
+    }
+  },
+  "localSnapshot": {
+    "revision": "855cdfc65207a6906c414e09a77d7f93267c5356",
+    "date": "2026-11-16",
+    "rows": 277666,
+    "parts": 6,
+    "bytes": 363589559,
+    "instrumentFiles": 11748,
+    "location": "temporary; not committed",
+    "note": "Rows differ from the live 277,857 because the live corpus used the legacy parser and the October revision."
+  }
 }
