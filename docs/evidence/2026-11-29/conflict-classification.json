@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-29T23:52:00Z",
+  "scope": "Classify the queue rows whose wording presented an edition or revision difference as a disagreement, and relabel them without changing any count.",
+  "method": "Read the values and observation dates in each cited receipt. A difference is a defect only if it is inconsistent with the dates or fails an internal mapping check.",
+  "rows": [
+    {
+      "row": 34,
+      "pipelineId": "DAT-05",
+      "values": {"hydatDiscontinued_apiActive": 11, "hydatActive_apiDiscontinued": 2, "nameDifferences": 2},
+      "observationDates": {"hydatRelease": "2025-10-16", "liveInventory": "2026-11"},
+      "control": "The A and D status mapping is correct for 8,044 of 8,057 stations; a broken mapping would misclassify thousands.",
+      "disposition": "Edition difference. Thirteen real status changes across thirteen months, in both directions."
+    },
+    {
+      "row": 39,
+      "pipelineId": "GOV-22",
+      "values": {"legacy2019Core": 220310, "current2019Core": 220315, "difference": 5},
+      "observationDates": {"legacy": "through 2019", "current": "2026 revision"},
+      "control": "The historical CSV and XML agree through 2019; the current series revises the headcount.",
+      "disposition": "Revision between editions, not a discrepancy."
+    },
+    {
+      "row": 47,
+      "pipelineId": "REG-22",
+      "values": {"sortDateDisagreementRows": [1], "categoryConflictIndexRow": 200, "unparsedPrintedDateRows": [71]},
+      "observationDates": {"en": "current index", "fr": "current index"},
+      "control": "Each finding is a single row. Category counts differ between editions, which is consistent with one row classified differently.",
+      "disposition": "Edition difference to preserve. Row 71 is a publisher date-format defect in the English index only."
+    },
+    {
+      "row": 31,
+      "pipelineId": "REG-19",
+      "values": {"differing": "decision 124 and proceeding summary 3"},
+      "observationDates": {"en": "current edition", "fr": "current edition"},
+      "control": "The receipt lists both editions with their printed dates; neither is a parse failure.",
+      "disposition": "Edition difference to preserve."
+    },
+    {
+      "row": 29,
+      "pipelineId": "REG-16",
+      "values": {"weeklyDin": "02752591", "nightlyDin": "02572591", "placeholder": "1111-11-11"},
+      "observationDates": {"weekly": "2026-11-20", "nightly": "through 2026-11-26"},
+      "control": "Both exact notice and product lookups corroborate the nightly DIN; both exact weekly lookups returned empty.",
+      "disposition": "Publisher inconsistency inside one source. The placeholder is publisher-supplied, not a parser artefact."
+    }
+  ],
+  "finding": "Five rows described dated or edition differences as disagreements. None required a repair; the counts were correct and the wording implied a defect.",
+  "limits": [
+    "No count changed. This is a classification and wording pass only.",
+    "No publisher request was made."
+  ]
+}

@@ -371,3 +371,6 @@ These points were challenged by the assessment and remain as planned:
 - Recovered the thirteen Gazette issues and extras the audit flagged as missing;
   2015–2021 now verifies all 547 issues and 88 extras. Recorded in
   [V1-RELEASE.md](V1-RELEASE.md#november-29-pipeline-queue-audit).
+- Relabelled five queue rows that presented an edition or observation-date
+  difference as a disagreement; no count changed. Recorded in
+  [V1-RELEASE.md](V1-RELEASE.md#edition-differences-relabelled).
