@@ -1985,6 +1985,16 @@ publisher gap. [Annual recovery](evidence/2026-11-29/law05-gazette-annual-recove
 Publisher access gaps and native receipts for the other families are unchanged by
 this audit.
 
+### Edition differences relabelled
+
+Five rows carried correct counts but called a dated or edition difference a
+disagreement. DAT-05's thirteen status changes run in both directions between the
+October 2025 HYDAT release and the live 2026 inventory, and its status mapping is
+correct for 8,044 of 8,057 stations. GOV-22's five-person gap is a revision between
+editions. REG-22's three findings are single rows. REG-19 and REG-16 record
+publisher-edition and in-source inconsistencies. No count changed.
+[Conflict classification](evidence/2026-11-29/conflict-classification.json)
+
 Files: `docs/PIPELINE-INVENTORY.md`,
 `docs/evidence/2026-11-29/second-pass-queue-audit.json`,
 `docs/evidence/2026-11-29/fin15-issuer-and-version-findings.json`,
