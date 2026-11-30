@@ -1,6 +1,6 @@
 # CivicSignal master state
 
-**Status:** pre-alpha, until a release is stated. **Last reconciled:** 2026-11-29.
+**Status:** pre-alpha, until a release is stated. **Last reconciled:** 2026-11-30.
 
 Known defects stay on this page whether or not a release is planned. The v1 gate table further down groups them; it is not a container that parks them. Nothing here is closed by being unscheduled.
 
@@ -69,7 +69,7 @@ the check that would settle it; none is closed by being unscheduled.
 | --- | --- | --- | --- |
 | English retrieval shortfall | **Open** | The hybrid candidate finds 20 of 24 English provisions. The bar is 22. French reaches 23. | Rerun the holdout on a reviewed budget |
 | Unverified chat claims | **Open** | Chat accepted a false claim with a valid retrieved URL. Eight cases are registered and none is independently reviewed. | Capture and review the eight cases |
-| Stale live corpus | **Open, cause found** | The API serves `05074653` (2026-10-15, 277,857 rows, parser `legacy`). The production pipeline pins that revision and refuses the `855cdfc6` head before any write. The `855cdfc6` artifact is reproducible locally and matches, byte for byte, the hash staging published on 2026-11-23. | Check the production bucket, publish if absent, set the pin, run one cycle |
+| Stale live corpus | **Open, cause found** | The API serves `05074653` (2026-10-15, 277,857 rows, parser `legacy`). The `855cdfc6` artifact is now published in production storage and verified at SHA-256 `43fdb996…`. The deployed pipeline is 2026-10-22 code: it reads the legacy manifest key, has no pin and no snapshot identity check, so it cannot read the published artifact. | Deploy the current pipeline with the November pin. Release and budget decision |
 | No scheduled first publication | **Open** | The publication path has never produced a first complete scheduled publication with artifact comparison. | One fresh UTC event with readback |
 | Provider failures | **Open** | Three stored requests returned HTTP 502. A local vector-floor fallback now covers them; the hosted path is unproven. | Rerun with provider observations |
 | Production acquisition and rollback | **Open** | No authenticated production capture, protected copy, or authorization-preserving rollback proof exists. | Name the writers, agree the interval |

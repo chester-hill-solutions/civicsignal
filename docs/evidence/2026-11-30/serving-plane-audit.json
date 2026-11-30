@@ -1,0 +1,68 @@
+{
+  "scope": "production serving audit and snapshot publication; hosted reads and one upload",
+  "date": "2026-11-30",
+  "account": "Chester Hill Solutions",
+  "before": {
+    "bucket": "civicsignal-corpus",
+    "objects": 37,
+    "layout": "legacy root keys for 05074653 only: <commit>.manifest.json, <commit>.index.jsonl, <commit>.rows.NNN.jsonl",
+    "namespacedPrefix": "absent",
+    "manifestBytes": 1039
+  },
+  "published": {
+    "revision": "855cdfc65207a6906c414e09a77d7f93267c5356",
+    "date": "2026-11-16",
+    "prefix": "snapshots/statutes-v2/",
+    "objects": 238,
+    "bytes": 389760843,
+    "manifest": {
+      "key": "snapshots/statutes-v2/855cdfc65207a6906c414e09a77d7f93267c5356.manifest.json",
+      "bytes": 44256,
+      "sha256": "43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34"
+    },
+    "method": "Uploaded parts, then index, then manifest, after checking every file against the manifest. Each object was written once; one transient transport error was retried.",
+    "readback": "The stored manifest is 44,256 bytes and hashes to 43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34. The prefix lists 238 objects totalling 389,760,843 bytes."
+  },
+  "servingPlane": {
+    "pipelineWorker": "civicsignal-pipeline",
+    "activeDeployment": "48b7df97-46cf-4ebe-b9cf-9fc0339148e7",
+    "activeVersion": "7394930d-13a2-4aad-9b20-0de60b8ccf8c",
+    "deployedOn": "2026-10-22T16:08:59Z",
+    "bindings": {
+      "CIVIC_DB": "d1",
+      "CORPUS": "civicsignal-corpus",
+      "ENCODER_SERVICE": "civicsignal-encoder",
+      "VECTORIZE": "vectorize"
+    },
+    "bundleFindings": {
+      "manifestKey": "`${commit}.manifest.json` — no parser namespace",
+      "snapshotNamespace": "absent; the strings snapshots/ and statutes-v2 do not occur",
+      "pinVariables": "absent; PIPELINE_PINNED_COMMIT, PIPELINE_PINNED_DATE and PIPELINE_EMBEDDING_ATTEMPT_CAP do not occur",
+      "indexIdentityCheck": "absent; the parseManifest in the bundle does not require index.digest or index.sha256"
+    },
+    "cycleBehaviour": [
+      "Read the head from GitHub and compare it with corpus_state.",
+      "If they differ, look for <commit>.manifest.json at the bucket root.",
+      "If that manifest exists, diff against it.",
+      "If it does not, run the incremental file cycle, which GitHub caps at 300 files."
+    ]
+  },
+  "consequence": {
+    "statement": "The published November artifact cannot be read by the deployed pipeline. The worker looks for a root-level manifest key, and the artifact is namespaced.",
+    "pin": "Setting PIPELINE_PINNED_COMMIT on this worker would have no effect: the deployed code never reads that variable. The pin exists only in the current source and in the staging deployments.",
+    "snapshotService": "There is no civicsignal-snapshot worker and no civicsignal-snapshot workflow in the account. The HTTP API returned workflow not found (404) and worker not found (404).",
+    "scheduledPublication": "The deployed worker either has no cron trigger or fails every run. The corpus has not moved since 2026-10-22, which supports both readings; the trigger state could not be read with the installed CLI."
+  },
+  "next": {
+    "option": "Deploy the current pipeline to production with PIPELINE_PINNED_COMMIT=855cdfc6, PIPELINE_PINNED_DATE=2026-11-16 and an approved embedding cap. The namespaced snapshot is already in place.",
+    "whyNotDone": "This is a production deploy of code that is five weeks newer than the running worker. Its first cycle spends provider budget. That is a release and budget decision (D-03), not an operator step.",
+    "alternative": "Let the deployed October worker run its 274-file incremental cycle. It would refresh the corpus date, but with the October parser, no pin, no snapshot identity check and no embedding cap."
+  },
+  "notDone": [
+    "No pipeline deployment.",
+    "No pin change.",
+    "No cycle.",
+    "No provider spend.",
+    "No deletion of the legacy October objects."
+  ]
+}
