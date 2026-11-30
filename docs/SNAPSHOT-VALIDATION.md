@@ -37,6 +37,29 @@ The result artifact is locally available at
 `dist/workflow-validation-v2-bounded/validation-result.json`. Reproduce it with
 `scripts/validate-snapshot-workflow.ts`; generated corpus artifacts stay ignored.
 
+## November 16 revision, checked 2026-11-30
+
+The same check ran on clean revision `855cdfc65207a6906c414e09a77d7f93267c5356`,
+dated 2026-11-16, with the same parser-source identity. It checked 11,748 files
+and all 277,666 serialized rows, then required the published manifest to match a
+recorded hash.
+
+| Measurement | Result |
+|---|---:|
+| Staged groups | 118 |
+| Parts | 236 |
+| Serialized row bytes | 363,589,559 |
+| Index bytes | 26,127,028 |
+| Published objects | 238 |
+| Published bytes | 389,760,843 |
+| Manifest bytes | 44,256 |
+| Manifest SHA-256 | `43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34` |
+| Index digest | `f2de4292a16fab8bb4a35580f0cafe73` |
+
+The four published figures are identical to the November staging reference in
+`scripts/verify-staged-snapshot.ts` and to the 238 objects the staging bucket
+returned. The artifact is therefore reproducible from the current code. [Reproduction](../evidence/2026-11-30/statutes-publication-reproduction.json)
+
 ## Runtime memory evidence
 
 DevTools `Runtime.getHeapUsage` sampled the actual `buildGroup` function in local
