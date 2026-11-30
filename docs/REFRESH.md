@@ -457,6 +457,22 @@ On November 28, two hosted Parliament occurrences verified disjoint bill-detail 
 
 The November 26 statutes export qualification checked the current Justice Canada head, cloned it, and rebuilt all six files in 2 minutes 48 seconds. The file hashes matched the verified prior generation. Independent readback checked all 10 R2 chunks and all six file hashes. The Mac's `statutes-local` step has retired. [Qualification evidence](evidence/2026-11-26/statutes-export-cloudflare.json)
 
+#### Advance the statutes serving pin
+
+The export writes artifacts. It does not change the serving corpus. The daily pipeline is pinned to one revision and refuses any other head. Until the pin matches the head, no publication completes. [Pin diagnosis](evidence/2026-11-29/statutes-serving-pin-diagnosis.json)
+
+1. Read the head from the export receipt. Confirm the report is complete and record the revision and date.
+2. Publish that revision through `services/snapshot`. It writes parts, index and manifest under `snapshots/statutes-v2/` and makes the manifest visible last.
+3. Read the manifest back. Require `parser: statutes-v2`, a 32-hex `index.digest`, a 64-hex `index.sha256`, and a 64-hex hash on every part.
+4. Set `PIPELINE_PINNED_COMMIT` and `PIPELINE_PINNED_DATE` to the published revision on the deployment that writes the `civicsignal` database. Keep `PIPELINE_EMBEDDING_ATTEMPT_CAP` as approved.
+5. Run one cycle. Read the resulting publication revision.
+6. Read `asOf`, `revision` and `rowCount` from `/api/statutes`. Require the new revision.
+7. Compare a known provision in both languages before recording the advance.
+
+Rollback: set the pin back to the prior revision and run one cycle. The prior snapshot stays published, so the store can return to it. Record the failed revision with its manifest hash.
+
+A local build is a check, not a publication. `bun scripts/build-snapshot.ts --revision <sha> --out <dir>` writes the same layout and hash fields, so it can be compared with the hosted result. It does not upload anything.
+
 The November 26 consultation notices qualification published 144 current language editions, including 98 with verified original notices. All nine acquisition failures matched known publisher gaps and the prior verified open editions remained available. The authenticated Worker check and independent R2 restore passed. The Mac's daily consultations and weekly notices steps have retired. [Qualification evidence](evidence/2026-11-26/consultation-notices-cloudflare.json)
 
 The November 26 written-questions qualification completed in 24 minutes 37 seconds. Cloudflare rechecked all 3,476 listed editions and verified 16,109 referenced originals. The four existing coverage gaps remained visible. The authenticated Worker case passed. An independent R2 restore verified the serving database, migrations and matching source digest before the Mac weekly step retired. [Qualification evidence](evidence/2026-11-26/written-questions-cloudflare.json)
