@@ -104,5 +104,35 @@
       "parserVersion": null
     },
     "now": "The new deployment applied the schedule 23 11 * * *. The first cycle is due at 23:11 UTC on 2026-11-30."
+  },
+  "firstCycleCheck": {
+    "checkedAt": "2026-11-30T23:20Z",
+    "schedule": "23 11 * * *",
+    "corpusState": {
+      "commit": "0507465393c224c0491fc8c17c88340217acc656",
+      "date": "2026-10-15",
+      "rows": 277857,
+      "lastRunAt": "2026-10-22T16:37:09.355Z",
+      "parserVersion": null
+    },
+    "newestRun": {
+      "ranAt": "2026-10-22T16:37:09.355Z",
+      "added": 0,
+      "changed": 0,
+      "removed": 0,
+      "embedded": 0,
+      "ok": 1
+    },
+    "result": "No run was recorded and the corpus did not move. The first scheduled cycle produced no row.",
+    "why": "The worker logs a failure and throws before any write, and corpus_runs only records a completed cycle. The error is therefore not in the database.",
+    "remainingHypotheses": [
+      "The cron trigger did not fire at 23:11.",
+      "It fired and the cycle threw before the first write, for example at admission, at the snapshot guard, or at the encoder."
+    ],
+    "whereTheErrorLives": [
+      "The Worker invocation log for civicsignal-pipeline at 23:11 UTC, in the dashboard.",
+      "The response body of POST /run, which returns the failure directly. It needs PIPELINE_SECRET."
+    ],
+    "notAttempted": "No retry, no redeploy and no blind rerun. A repeat without the error would waste another day."
   }
 }
