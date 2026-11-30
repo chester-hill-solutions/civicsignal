@@ -69,7 +69,7 @@ the check that would settle it; none is closed by being unscheduled.
 | --- | --- | --- | --- |
 | English retrieval shortfall | **Open** | The hybrid candidate finds 20 of 24 English provisions. The bar is 22. French reaches 23. | Rerun the holdout on a reviewed budget |
 | Unverified chat claims | **Open** | Chat accepted a false claim with a valid retrieved URL. Eight cases are registered and none is independently reviewed. | Capture and review the eight cases |
-| Stale live corpus | **Open** | The live API serves the 2026-10-15 snapshot at 277,857 rows; the last checked source head was 2026-11-16. | Read the statutes export receipts |
+| Stale live corpus | **Open, cause found** | The live API serves the 2026-10-15 snapshot at 277,857 rows. The pipeline is pinned to revision `05074653` and refuses every cycle because the upstream head is `855cdfc6`. | Publish the `855cdfc6` snapshot, set the pin to it, run one cycle |
 | No scheduled first publication | **Open** | The publication path has never produced a first complete scheduled publication with artifact comparison. | One fresh UTC event with readback |
 | Provider failures | **Open** | Three stored requests returned HTTP 502. A local vector-floor fallback now covers them; the hosted path is unproven. | Rerun with provider observations |
 | Production acquisition and rollback | **Open** | No authenticated production capture, protected copy, or authorization-preserving rollback proof exists. | Name the writers, agree the interval |
