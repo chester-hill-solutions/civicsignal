@@ -91,5 +91,11 @@
     "record": "docs/evidence/2026-11-30/statutes-publication-reproduction.json",
     "result": "The current publisher rebuilt 855cdfc6 locally and reproduced the staging artifact byte for byte: 277,666 rows, 236 parts, 238 objects, 389,760,843 bytes, manifest 44,256 bytes at SHA-256 43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34.",
     "use": "The recorded hash is now an acceptance test for the published manifest, not only a description of it."
+  },
+  "deploymentCorrection": {
+    "date": "2026-11-30",
+    "finding": "The pin described here is in the current source and in the staging deployments. The production worker civicsignal-pipeline was deployed on 2026-10-22, before the pin, the parser namespace and the snapshot identity check existed. Its bundle has no PIPELINE_PINNED_* strings, no snapshots/ namespace and no index digest check.",
+    "effect": "The production pipeline does not refuse the head because of a pin. It looks for a legacy root-level <commit>.manifest.json, does not find one, and falls back to the incremental file cycle.",
+    "record": "docs/evidence/2026-11-30/serving-plane-audit.json"
   }
 }
