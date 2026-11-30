@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-30T00:05:00Z",
+  "scope": "Find why the live serving corpus did not advance from 05074653 (2026-10-15) to 855cdfc6 (2026-11-16).",
+  "result": "The deployed pipeline is pinned to the old revision. It stops before any write when the upstream head differs from the pin.",
+  "chain": [
+    {"step": "Acquisition", "state": "works", "detail": "The weekly statutes export completed on 2026-11-27 and produced revision 855cdfc6. Report complete, six file hashes recorded.", "receipt": "docs/evidence/2026-11-26/statutes-export-cloudflare.json"},
+    {"step": "Serving corpus", "state": "stale", "detail": "The live API serves revision 05074653, 2026-10-15, 277,857 rows, parser legacy.", "receipt": "docs/evidence/2026-11-28/public-api-hard-cut.json"},
+    {"step": "Pipeline pin", "state": "blocks", "detail": "The deployment carries PIPELINE_PINNED_COMMIT=0507465393c224c0491fc8c17c88340217acc656, PIPELINE_PINNED_DATE=2026-10-15 and PIPELINE_EMBEDDING_ATTEMPT_CAP=1112.", "receipt": "docs/V1-STAGING.md"},
+    {"step": "Runtime guard", "state": "fails each cycle", "detail": "DurableAttemptBudget.assertHead throws when the upstream head differs from the pinned commit or date. GitHub head is 855cdfc6, so the cycle throws before any write.", "receipt": "services/pipeline/attempt-budget.ts:116"},
+    {"step": "Receipts", "state": "none", "detail": "No cycle receipt exists after the 2026-10-23 binding check. The failure appears in Worker logs only.", "receipt": "docs/evidence/2026-10-23/production-binding-metadata-root-validation.json"}
+  ],
+  "catchUpCapacity": {
+    "commits": 1,
+    "filesChanged": 274,
+    "ceiling": 300,
+    "source": "GitHub compare 05074653...855cdfc6",
+    "reading": "The store is not too far behind for the file path. The 300-file limit is not the blocker."
+  },
+  "cause": "Configuration, not data. The pin holds the corpus at 05074653. Every scheduled cycle compares the upstream head with the pin, finds a difference and refuses.",
+  "fixPath": [
+    "Publish an immutable snapshot for 855cdfc6 in the corpus bucket.",
+    "Set the pin to 855cdfc6, or remove the pin, on the deployment that writes the civicsignal database.",
+    "Run one cycle and read the resulting publication.",
+    "Read back the served revision and row count from the API."
+  ],
+  "limits": [
+    "This is a code and evidence diagnosis. No deployment, variable change or publisher request was made.",
+    "The fix needs hosted deploy access.",
+    "The October 24 scheduled cron test never observed an invocation, so cron execution is a second, independent unknown."
+  ]
+}
