@@ -1,0 +1,80 @@
+{
+  "scope": "investigation of the 40 families the inventory marks Local, 2026-11-30",
+  "source": "docs/PIPELINE-INVENTORY.md and src/routes/pipeline-inventory.json",
+  "whatLocalMeans": [
+    "The family has a local operator or a verified replay.",
+    "It has no standing Cloudflare cadence for that scope.",
+    "Its serving state is unqualified or unapproved.",
+    "Local is a statement about schedule and serving, not about data access or code quality. Every one of the 40 cites a replay receipt."
+  ],
+  "counts": {
+    "families": 40,
+    "byPriority": {"P1": 5, "P2": 27, "P3": 8},
+    "mentionServingOpen": 37,
+    "mentionCadenceOpen": 27,
+    "mentionReplay": 40,
+    "mentionHistoricalGap": 13,
+    "mentionD08": 4
+  },
+  "operators": {
+    "pythonScripts": 157,
+    "typescriptScripts": 92,
+    "pythonScriptsUsingHttp": 81,
+    "browserAutomation": "none found; no playwright, selenium or puppeteer in the scripts",
+    "localOrchestrator": "scripts/refresh-weekly.py now has one step, committees, with an 8 hour budget. The other weekly steps retired to Cloudflare.",
+    "reading": "The acquisition code runs headless today. What is missing is a service wrapper and a schedule, not an interactive step."
+  },
+  "p1Families": [
+    {
+      "id": "PAR-04",
+      "name": "Direct amendment notices and dispositions",
+      "localOperator": "scripts/c5-amendments.py",
+      "open": "fresh House acquisition, cross-bill discovery, recurring archive, serving",
+      "existingService": "house-collector",
+      "path": "Extend the House collector with an amendments step rather than add a service."
+    },
+    {
+      "id": "PAR-14",
+      "name": "Committee Evidence, Minutes, submissions and releases",
+      "localOperator": "the committees step of refresh-weekly.py; 8 hour local rebuild, 9,375 English and 9,417 French records",
+      "open": "fresh linked originals, standing, serving",
+      "existingService": "committee-replay, committee-senate",
+      "path": "The heaviest of the five. The replay service exists but the standing acquisition is still the Mac step."
+    },
+    {
+      "id": "FIN-03",
+      "name": "Appropriation Acts, votes and special warrants",
+      "localOperator": "scripts/special-warrants.py plus the appropriation replay",
+      "open": "earlier vote schedules, some warrant schedules, scheduled archival, approved serving",
+      "existingService": "none for this scope",
+      "path": "Needs a new service, or a scope inside the funding service."
+    },
+    {
+      "id": "REG-05",
+      "name": "Consultation outcomes and what-we-heard reports",
+      "localOperator": "the consultation outcome replay",
+      "open": "alternate titles, PDFs, historical reports, cadence, serving",
+      "existingService": "consultations",
+      "path": "Cheapest of the five. The service exists and already reads the catalogue; the outcomes are a slice of it."
+    },
+    {
+      "id": "REG-08",
+      "name": "Regulatory impact statements and proposal links",
+      "localOperator": "scripts/gazette-regulatory-lifecycle.py, cited nine times in the runbook",
+      "open": "43 explicit historical links, earlier volumes, standing, serving",
+      "existingService": "gazette",
+      "path": "Second cheapest. The gazette service already carries the volumes."
+    }
+  ],
+  "conclusion": [
+    "Three of the five P1 locals can extend a service that is already deployed.",
+    "Two need new work: FIN-03 has no service, and PAR-14 depends on an 8 hour local rebuild.",
+    "For the 35 P2 and P3 rows the same split applies. None is blocked by access, and none needs a person at the keyboard.",
+    "Scheduling them without a serving decision would fill archives that the API cannot read. D-08 is the gate for 37 of the 40."
+  ],
+  "notEstablished": [
+    "How long a hosted run of each script would take.",
+    "Whether each publisher tolerates the request rate a daily schedule implies.",
+    "Whether the existing services would accept the extra scope without a rewrite."
+  ]
+}
