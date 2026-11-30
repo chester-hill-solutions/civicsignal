@@ -477,7 +477,7 @@ The export writes artifacts. It does not change the serving corpus. The daily pi
 
 Rollback: set the pin back to the prior revision and run one cycle. The prior snapshot stays published, so the store can return to it. Record the failed revision with its manifest hash.
 
-`bun scripts/build-snapshot.ts` is a local build, not the publication artifact. It writes 64 MB parts, so its manifest and part hashes differ from the published 2 MB layout. Use it to compare rows and offsets. Store the published manifest hash from step 2.
+`bun scripts/build-snapshot.ts` is a local build, not the publication artifact. It writes 64 MB parts, so its manifest and part hashes differ from the published 2 MB layout. Use it to compare rows and offsets only. The manifest hash to require is the one from step 2.
 
 The November 26 consultation notices qualification published 144 current language editions, including 98 with verified original notices. All nine acquisition failures matched known publisher gaps and the prior verified open editions remained available. The authenticated Worker check and independent R2 restore passed. The Mac's daily consultations and weekly notices steps have retired. [Qualification evidence](evidence/2026-11-26/consultation-notices-cloudflare.json)
 
