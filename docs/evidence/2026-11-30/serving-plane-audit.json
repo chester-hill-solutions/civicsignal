@@ -169,12 +169,38 @@
       "corpusState": "unchanged at 05074653; the store advances only on completion",
       "guard": "active: generation 1, target 855cdfc6, mutation recorded, completion absent"
     },
-    "remainingDefect": "Sixty-four stale rows remain. Every run since the changed rows were written returns {counts: all zero, embedded: 0, remaining: true} after about eleven seconds, and logs '0 provision(s) written, and the store is still behind'. The diff runs (it reads the index for eleven seconds), so the store and the index are compared; the run then reports itself behind without writing or removing anything. The write ceiling was ruled out: passing an explicit 2,000 did not change the result.",
+    "remainingDefect": "Closed. The 64-row gap was a mid-publication artifact, not a removal defect: the real removal set was 1,218 and the diff produced it.",
     "state": "The API still reports 05074653 but the tables now hold 1,498 rows dated 2026-11-16. Treat serving as mid-publication, not consistent.",
     "nextLead": [
       "Instrument the diff's last batch: how many entries are same, changed, came and gone.",
       "Check whether the store's fingerprint walk and the index walk end at the same id.",
       "The store holds 277,730 rows and the index 277,666, so 64 gone entries must exist."
-    ]
+    ],
+    "budgetLesson": "The 1,450 cap came from a staging run whose store already used the v2 parser. The production store held legacy fingerprints, so 1,112 extra rows needed embedding. A cap must be computed from the two indexes, not copied from another environment. The budget now allows a deployment to raise a fully spent cap, and refuses to lower it or raise an unspent one."
+  },
+  "publication": {
+    "completedAt": "2026-12-01T00:47:45Z",
+    "corpusState": {
+      "commit": "855cdfc65207a6906c414e09a77d7f93267c5356",
+      "date": "2026-11-16",
+      "rows": 277666,
+      "parser": "statutes-v2"
+    },
+    "guard": "cleared; no row with a target commit",
+    "rows": {
+      "statute_sections": 277666,
+      "dated20261116": 2610
+    },
+    "budget": {
+      "cap": 2610,
+      "submitted": 2610,
+      "note": "Spent across six manual cycles. The cap was raised once, from 1,450, under the new exhausted-budget rule."
+    },
+    "counts": {
+      "added": 1027,
+      "changed": 1583,
+      "removed": 1218
+    },
+    "derivation": "Computed from the October and November indexes before setting the cap: 1,027 ids only in November, 1,583 with a different fingerprint, 1,218 only in October. The 1,583 includes 1,112 rows whose text did not move but whose fingerprint did when the parser became statutes-v2."
   }
 }
