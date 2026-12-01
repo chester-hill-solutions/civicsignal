@@ -459,25 +459,24 @@ The November 26 statutes export qualification checked the current Justice Canada
 
 #### Advance the statutes serving pin
 
-The export writes artifacts. It does not change the serving corpus. The served revision is still `05074653` (2026-10-15). [Pin diagnosis](evidence/2026-11-29/statutes-serving-pin-diagnosis.json)
+The served revision is `855cdfc6` (2026-11-16): 277,666 rows, parser `statutes-v2`, publication guard cleared. [Serving plane audit](evidence/2026-11-30/serving-plane-audit.json)
 
-**The November snapshot is published.** On 2026-11-30 the `855cdfc6` artifact was uploaded to `civicsignal-corpus` under `snapshots/statutes-v2/`. It holds 238 objects and 389,760,843 bytes, and the stored manifest hashes to `43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34`. [Serving plane audit](evidence/2026-11-30/serving-plane-audit.json)
+**What it took.** Four defects sat between the export and the corpus. The deployed pipeline was five weeks older than the source and read a manifest key that no longer exists. The GitHub credential returned 401. The fingerprint read paged with `OFFSET`, so a quarter-million-row corpus cost about 38 million row reads and D1 refused the cycle. And the head was re-read at every encoder boundary, which exhausts GitHub's allowance on its own. All four are fixed and deployed.
 
-**The production pipeline cannot read it.** The running worker was deployed on 2026-10-22. Its manifest key is `<commit>.manifest.json` with no parser namespace, and it has no pin, no index identity check and no embedding cap. Setting `PIPELINE_PINNED_COMMIT` on that worker does nothing, because the code never reads it. The snapshot service is not deployed at all.
+**Size the cap from the indexes, never from another environment.** The change set is the ids only in the new index, plus the ids whose fingerprint differs, minus the ids only in the old one. For `855cdfc6` that was 1,027 added, 1,583 changed and 1,218 removed: 2,610 documents. The staging figure of 1,450 was too small because the staging store already used `statutes-v2`; 1,112 of the changed rows moved only because the parser did.
 
-The remaining step is a deployment, not a variable change:
+The routine:
 
-1. Deploy the current pipeline to production with `PIPELINE_PINNED_COMMIT=855cdfc65207a6906c414e09a77d7f93267c5356`, `PIPELINE_PINNED_DATE=2026-11-16` and an approved embedding cap.
-2. Run one cycle. The namespaced snapshot is already in the bucket, so the cycle diffs against its index instead of cloning the repository.
-3. Read the resulting publication revision.
-4. Read `asOf`, `revision` and `rowCount` from `/api/statutes`. Expect `2026-11-16`, `855cdfc6` and `277,666`.
-5. Compare a known provision in both languages before recording the advance.
+1. Read the head from the export receipt and record the revision and date.
+2. Publish the snapshot if the bucket lacks it, then require the manifest hash. For `855cdfc6` it is `43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34`: 238 objects, 389,760,843 bytes. `bun scripts/validate-snapshot-workflow.ts --corpus <clean clone> --out <dir> --expect <hash>` reproduces it locally.
+3. Compute the change set from the two indexes and set `PIPELINE_EMBEDDING_ATTEMPT_CAP` to that count with the pin.
+4. Run one cycle. Repeat while it reports `remaining`; the budget and the guard both survive between runs.
+5. Require `corpus_state` to read the new revision with 277,666 rows, and the guard to hold no target.
+6. Read `asOf`, `revision` and `rowCount` from `/api/statutes`, and compare one known provision in both languages.
 
-Rollback: redeploy the `2026-10-22` version and run one cycle. The legacy October objects are still in the bucket, so the older worker can return to them. Do not delete those objects until the new worker has produced a verified publication.
+Rollback: set the pin back to the prior revision and run a cycle. The prior snapshot stays in the bucket, so the store can return to it. A spent budget rises only when a deployment approves a higher cap, and only once it is fully spent.
 
-This deploy is a release decision, because it replaces a five-week-old worker and its first cycle spends embedding budget (D-03). The alternative is to let the October worker run its 274-file incremental cycle. That refreshes the date but keeps the October parser, adds no pin and applies no embedding cap.
-
-`bun scripts/build-snapshot.ts` is a local build, not the publication artifact. It writes 64 MB parts, so its manifest and part hashes differ from the published 2 MB layout. Use it to compare rows and offsets only. `bun scripts/validate-snapshot-workflow.ts --corpus <clean clone> --out <dir> --expect 43fdb996…` reproduces the published artifact and fails on any drift.
+`bun scripts/build-snapshot.ts` is a local build, not the publication artifact. It writes 64 MB parts, so its manifest and part hashes differ from the published 2 MB layout. Use it to compare rows and offsets only.
 
 The November 26 consultation notices qualification published 144 current language editions, including 98 with verified original notices. All nine acquisition failures matched known publisher gaps and the prior verified open editions remained available. The authenticated Worker check and independent R2 restore passed. The Mac's daily consultations and weekly notices steps have retired. [Qualification evidence](evidence/2026-11-26/consultation-notices-cloudflare.json)
 
