@@ -134,5 +134,42 @@
       "The response body of POST /run, which returns the failure directly. It needs PIPELINE_SECRET."
     ],
     "notAttempted": "No retry, no redeploy and no blind rerun. A repeat without the error would waste another day."
+  },
+  "manualRecovery": {
+    "date": "2026-12-01T00:07Z",
+    "trigger": "The 23:11 cycle produced no run. A manual run was used to read the cause.",
+    "causesFound": [
+      {
+        "defect": "Dead GitHub credential",
+        "detail": "The production GITHUB_TOKEN returned HTTP 401 on the corpus head. Anonymous access replaced it, then a user token was set when the shared egress address hit the 60/hour anonymous allowance.",
+        "fix": "GITHUB_TOKEN replaced with the account's gh token."
+      },
+      {
+        "defect": "Offset pagination on the fingerprint index",
+        "detail": "D1CorpusStore.fingerprints read 1,000 rows per page with OFFSET, so a 277,000-row corpus cost about 38 million row reads and D1 answered 'Too many resources consumed within a 10 second window'.",
+        "fix": "fingerprints() now consumes fingerprintEntries(), the existing keyset walk: 277k reads, one pass."
+      },
+      {
+        "defect": "Head read at every encoder boundary",
+        "detail": "The attempt budget re-read the GitHub head for every batch, about 45 reads per cycle, which exhausts 60/hour on its own.",
+        "fix": "The head is memoised per cycle. A mid-cycle move is caught by the next cycle's diff."
+      },
+      {
+        "defect": "Budget boundary overshoot",
+        "detail": "The pipeline writes up to 2,000 rows per run while the cap counts documents, so the last batch asked for 32 with 19 left and the run failed with attempt-budget-exhausted.",
+        "fix": "The write ceiling is the remaining allowance, and a spent budget still finishes removals, which cost no embedding."
+      }
+    ],
+    "outcome": {
+      "changedRowsWritten": 1498,
+      "embedded": 1450,
+      "budget": "1,450 of 1,450 spent",
+      "statuteSectionsRows": 277730,
+      "targetRows": 277666,
+      "corpusState": "unchanged at 05074653; the store advances only on completion",
+      "guard": "active: generation 1, target 855cdfc6, mutation recorded, completion absent"
+    },
+    "remainingDefect": "Sixty-four stale rows remain and the diff does not produce them as removals, so the run ends with '0 written, the store is still behind' and never completes. The store holds 277,730 rows against the snapshot's 277,666. The publication is parked until the removal path is fixed.",
+    "state": "The API still reports 05074653 but the tables now hold 1,498 rows dated 2026-11-16. Treat serving as mid-publication, not consistent."
   }
 }
