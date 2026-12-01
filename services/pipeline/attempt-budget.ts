@@ -100,7 +100,22 @@ export class DurableAttemptBudget {
         } else this.checked(existing);
         return;
       }
-      if (existing !== undefined) { this.checked(existing); return; }
+      if (existing !== undefined) {
+        const record = existing as AttemptRecord | undefined;
+        const control = this.control;
+        // A deployment may raise a budget that is fully spent. Nothing else may
+        // change: pin, date and parser must match, the record must have spent
+        // its whole cap, and the new cap must be higher. An unspent budget
+        // cannot be raised, so a cycle cannot top itself up half way through.
+        if (!this.recovery && control && record && record.format === 1 &&
+            record.commit === control.commit && record.date === control.date && record.parser === control.parser &&
+            Number.isSafeInteger(record.cap) && Number.isSafeInteger(record.submitted) &&
+            record.submitted === record.cap && control.cap > record.cap) {
+          await this.storage.put(ATTEMPT_BUDGET_KEY, { ...record, cap: control.cap });
+          return;
+        }
+        this.checked(existing); return;
+      }
       if (this.control) await this.storage.put(ATTEMPT_BUDGET_KEY, { format: 1, ...this.control, submitted: 0 } satisfies AttemptRecord);
     });
     return this.initialized;

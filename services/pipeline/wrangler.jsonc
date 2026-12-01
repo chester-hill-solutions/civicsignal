@@ -15,7 +15,10 @@
     "CORPUS_RETAIN_D1_TEXT": "true",
     "PIPELINE_PINNED_COMMIT": "855cdfc65207a6906c414e09a77d7f93267c5356",
     "PIPELINE_PINNED_DATE": "2026-11-16",
-    "PIPELINE_EMBEDDING_ATTEMPT_CAP": "1450"
+    // 2,610: the first reconciliation from the October corpus needs 1,027 added
+    // and 1,583 changed documents. The later 1,112 are rows whose text did not
+    // move but whose fingerprint did, when the parser became statutes-v2.
+    "PIPELINE_EMBEDDING_ATTEMPT_CAP": "2610"
   },
   "observability": { "enabled": true },
   "limits": { "cpu_ms": 300000, "subrequests": 10000 },
