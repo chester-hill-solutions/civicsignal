@@ -169,7 +169,12 @@
       "corpusState": "unchanged at 05074653; the store advances only on completion",
       "guard": "active: generation 1, target 855cdfc6, mutation recorded, completion absent"
     },
-    "remainingDefect": "Sixty-four stale rows remain and the diff does not produce them as removals, so the run ends with '0 written, the store is still behind' and never completes. The store holds 277,730 rows against the snapshot's 277,666. The publication is parked until the removal path is fixed.",
-    "state": "The API still reports 05074653 but the tables now hold 1,498 rows dated 2026-11-16. Treat serving as mid-publication, not consistent."
+    "remainingDefect": "Sixty-four stale rows remain. Every run since the changed rows were written returns {counts: all zero, embedded: 0, remaining: true} after about eleven seconds, and logs '0 provision(s) written, and the store is still behind'. The diff runs (it reads the index for eleven seconds), so the store and the index are compared; the run then reports itself behind without writing or removing anything. The write ceiling was ruled out: passing an explicit 2,000 did not change the result.",
+    "state": "The API still reports 05074653 but the tables now hold 1,498 rows dated 2026-11-16. Treat serving as mid-publication, not consistent.",
+    "nextLead": [
+      "Instrument the diff's last batch: how many entries are same, changed, came and gone.",
+      "Check whether the store's fingerprint walk and the index walk end at the same id.",
+      "The store holds 277,730 rows and the index 277,666, so 64 gone entries must exist."
+    ]
   }
 }
