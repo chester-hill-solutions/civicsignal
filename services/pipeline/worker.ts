@@ -373,7 +373,9 @@ async function cycle(env: Env, budget: DurableAttemptBudget): Promise<CycleSumma
       logger: log,
       // A spent budget still leaves removals to do, and removals cost no
       // embedding: only bound the write when there is allowance to spend.
-      ...(allowance ? { maxRows: allowance } : {}),
+      // The explicit default keeps the spread out of the expression, which
+      // the bundler once flattened into a conditional on a bare number.
+      maxRows: allowance !== undefined && allowance > 0 ? allowance : 2000,
     });
     return {
       ok: true,
