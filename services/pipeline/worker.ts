@@ -50,7 +50,7 @@ import { assertCorpusVectorExportCurrent, exportSnapshotVectors, parseVectorExpo
 import { retainD1Text } from './options';
 import { DurableAttemptBudget, pipelineControl, type PipelineControlEnv } from './attempt-budget';
 import type { StageRecoveryAuthorization } from './staging-recovery-plan';
-import { GitHubCorpusSource } from '../../src/ingest/source';
+import { GitHubCorpusSource, type CorpusRevision } from '../../src/ingest/source';
 
 interface Env extends PipelineControlEnv {
   /** The corpus: the rows in D1, the vectors in Vectorize. */
@@ -216,6 +216,9 @@ function rejectionResponse(value: CoordinatorRejection): Response {
   return Response.json({ error: value.error, code: value.code }, { status: value.status, headers: { 'cache-control': 'no-store' } });
 }
 function administrativeError(error: unknown): Response {
+  // The caller gets a fixed message; the operator gets the cause in the log.
+  // Without this line a manual run and a scheduled run both fail silently.
+  console.error(`the pipeline request failed: ${error instanceof Error ? `${error.name}: ${error.message}` : String(error)}`);
   return error instanceof RequestInputError
     ? Response.json({ error: error.message }, { status: error.status })
     : Response.json({ error: 'The pipeline operation is unavailable.' }, { status: 500 });
@@ -300,6 +303,8 @@ async function finishPublication(store: D1CorpusStore, remaining: boolean): Prom
 async function cycle(env: Env, budget: DurableAttemptBudget): Promise<CycleSummary> {
   const log = (line: string) => console.log(`${new Date().toISOString()}  ${line}`);
   const source = new GitHubCorpusSource({ token: env.GITHUB_TOKEN || undefined });
+  let headRead: Promise<CorpusRevision> | undefined;
+  const headOnce = () => (headRead ??= source.head());
   const store = new D1CorpusStore(env.CIVIC_DB, env.VECTORIZE, CORPUS_ID, { textBucket: env.CORPUS,
     retainD1Text: retainD1Text(env.CORPUS_RETAIN_D1_TEXT, !!env.CORPUS) });
   await budget.initialize();
@@ -324,12 +329,18 @@ async function cycle(env: Env, budget: DurableAttemptBudget): Promise<CycleSumma
     // Budget reservations are durable before the actual binding HTTP call.
     url: 'https://encoder', token: env.ENCODER_TOKEN,
     send: (request) => budget.sendEncoder(request, {
-      head: () => source.head(), snapshot: () => reader.manifest(),
+      head: headOnce, snapshot: () => reader.manifest(),
       send: (message) => env.ENCODER_SERVICE.fetch(message),
     }),
   });
 
   const state = await store.currentCommit(CORPUS_ID);
+  // One head read per cycle. The budget still asserts it at every encoder
+  // boundary, but the answer is memoised: an anonymous GitHub allowance is 60
+  // requests an hour, and a full reconciliation crosses about 45 batch
+  // boundaries, so one read per boundary exhausts the allowance before the
+  // first half of the corpus. A head that moves mid-cycle is caught by the
+  // next cycle's diff, which is where it would be caught anyway.
   if (!active && state && state.commit === target.commit && state.parserVersion === SNAPSHOT_PARSER_VERSION) {
     log(`already at ${target.commit.slice(0, 9)} (${target.date}) — nothing to do`);
     return { ok: true, at: target.commit, nothing: true };
@@ -346,6 +357,12 @@ async function cycle(env: Env, budget: DurableAttemptBudget): Promise<CycleSumma
   const snapshot = await env.CORPUS.head(manifestKey(target.commit, SNAPSHOT_PARSER_VERSION));
   if (snapshot) {
     log(`the snapshot at ${target.commit.slice(0, 9)} is published — diffing against its index`);
+    // Never ask for more documents than the budget still holds. The default
+    // ceiling is 2,000 rows, which is above a cap of 1,450: the last batch then
+    // reserves 32 documents with 19 left and the whole run fails at the
+    // boundary. Passing the remainder spends what is left and stops cleanly.
+    const status = await budget.status();
+    const allowance = status.controlled ? status.remaining : undefined;
     const run = await runSnapshotPipeline({
       corpusId: CORPUS_ID,
       revision: { commit: target.commit, date: target.date },
@@ -354,6 +371,9 @@ async function cycle(env: Env, budget: DurableAttemptBudget): Promise<CycleSumma
       encoder,
       now: new Date(),
       logger: log,
+      // A spent budget still leaves removals to do, and removals cost no
+      // embedding: only bound the write when there is allowance to spend.
+      ...(allowance ? { maxRows: allowance } : {}),
     });
     return {
       ok: true,
