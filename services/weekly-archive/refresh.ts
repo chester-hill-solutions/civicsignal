@@ -42,7 +42,8 @@ function assertRef(ref: Ref, base: string, folder: 'manifests' | 'reports') {
 export async function runArchiveRefresh<P extends { scheduledTime: number }>(
   step: WorkflowStep, bucket: R2Bucket, runtime: Runtime, params: P,
   config: { id: (params: P) => string; base: string; label: string; schema: z.ZodType<P>; report: z.ZodType;
-    maxPolls?: number; containerInputs?: Record<string, unknown>; verifyReportWorkspace?: boolean },
+    maxPolls?: number; containerInputs?: Record<string, unknown>; verifyReportWorkspace?: boolean;
+    coldStart?: boolean },
 ) {
   const { base, label } = config;
   const instanceId = config.id(params);
@@ -59,7 +60,10 @@ export async function runArchiveRefresh<P extends { scheduledTime: number }>(
       return { state: assertRef(pointer.state, base, 'manifests'), etag: previous.etag };
     }
     const seed = await bucket.get(`${base}/bootstrap.json`);
-    if (!seed) throw new Error('A verified bootstrap manifest is required.');
+    if (!seed) {
+      if (!config.coldStart) throw new Error('A verified bootstrap manifest is required.');
+      return { state: null, etag: null };
+    }
     return { state: assertRef(refSchema.parse(await seed.json()), base, 'manifests'), etag: null };
   });
   const inputState = pinned.state;
@@ -125,5 +129,16 @@ export async function runArchiveRefresh<P extends { scheduledTime: number }>(
     await advancePointer(bucket, `${base}/latest-attempt.json`, pointer, pointerSchema);
     return JSON.stringify({ ...pointer, report });
   });
-  return z.intersection(pointerSchema, z.object({ report: refSchema.optional() })).parse(JSON.parse(saved));
+  const pointer = z.intersection(pointerSchema, z.object({ report: refSchema.optional() })).parse(JSON.parse(saved));
+  // The ledger is advisory: a failed write must never fail a verified publication.
+  try {
+    const run = {
+      schemaVersion: 1, service: label, collection: (params as P & { collection?: string }).collection ?? null,
+      scheduledTime: params.scheduledTime, instanceId, status: pointer.status, receiptKey,
+      recordedAt: new Date().toISOString(),
+    };
+    await bucket.put(`weekly/ledger/${instanceId}.json`, JSON.stringify(run),
+      { httpMetadata: { contentType: 'application/json' } });
+  } catch { /* keep the verified receipt authoritative */ }
+  return pointer;
 }

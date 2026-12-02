@@ -52,11 +52,12 @@ export class PublicationRefresh extends WorkflowEntrypoint<Env, Params> {
       manifestSha256: z.string().regex(/^[a-f0-9]{64}$/u),
       records: z.number().int().nonnegative(), sources: z.number().int().positive(),
       verification: z.record(z.string(), z.unknown()),
-      inputState: archiveRef, workspace: archiveRef,
+      inputState: archiveRef.nullable(), workspace: archiveRef,
     }).refine(value => value.records > 0 ||
       (collection === 'orders-in-council' && value.verification.verifiedNoResults === true));
     return runArchiveRefresh(step, this.env.ARCHIVE, getContainer(this.env.RUNTIME, id), params, {
       id: instance, base, label: collection, schema, report, maxPolls: 64, verifyReportWorkspace: true,
+      coldStart: true,
     });
   }
 }

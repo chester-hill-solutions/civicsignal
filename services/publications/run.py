@@ -325,9 +325,10 @@ def refresh(request):
     _, prefix = identity(request)
     storage = Archive(f"http://archive.{collection}.internal/", WORKSPACE, prefix)
     report = {"collection": collection, "scheduledTime": request["scheduledTime"],
-              "inputState": request["inputState"], "phase": "restore"}
+              "inputState": request.get("inputState"), "phase": "restore"}
     try:
-        storage.restore(request["inputState"])
+        if request.get("inputState"):
+            storage.restore(request["inputState"])
         path = WORKSPACE / "archive" / MANIFEST
         previous = verify(path, collection)[0] if path.exists() else None
         report["phase"] = "acquire"

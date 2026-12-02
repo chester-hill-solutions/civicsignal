@@ -560,7 +560,7 @@ When a collection moves to the standing calendar, check its first dated native r
 
 Read `weekly/publication-<collection>/latest-attempt.json` for the latest dated outcome and `latest-complete.json` for the last verified workspace. The occurrence receipt links the content-addressed report and workspace. Failed acquisition or verification preserves the previous complete pointer. A decline in the same period's catalogue size or in its PBO PDF or OAG report-page coverage requires review before the reduced result can replace that pointer.
 
-For first installation, generate the private bootstrap with `python3 -B scripts/bootstrap-weekly-empty.py publication-<collection> <new-output-dir>`. Upload and verify the chunk and manifest bytes before writing the bootstrap reference. Workflow parameters are `collection` and `scheduledTime` in epoch milliseconds. The instance ID is `publication-<collection>-<scheduledTime>`.
+A publications collection with no `latest-complete.json` and no `bootstrap.json` now starts cold: the Workflow passes a null input state and the container writes a fresh workspace manifest after acquisition, so a new collection needs no seed step. The empty-bootstrap script remains for services that restore a prebuilt archive (Gazette, Hansard, committee replay). Workflow parameters are `collection` and `scheduledTime` in epoch milliseconds; the instance ID is `publication-<collection>-<scheduledTime>`.
 
 After a Container rollout, confirm a newly registered collector can start before launching the full batch. The Worker can accept a collection while the previous image still handles Container starts. If a run reports HTTP 400 with `Unknown publication collection` during rollout, allow propagation and start a fresh occurrence. Verify its archive schema and read back its receipt before enabling its standing cadence.
 
@@ -600,7 +600,9 @@ collection registry expects next to the Workflow instances that actually ran,
 with each dated receipt's status. `--service parliament` or
 `--service institution-coverage` adds those workflows, `--json` emits the rows
 for a machine consumer, and `--strict` exits 1 on a missing, degraded or errored
-run. Workflow status is not publication status: a `complete` instance can carry
+run. Each refresh writes `weekly/ledger/<instanceId>.json`; the command reads
+those rows first and falls back to the dated receipt for runs recorded before
+the ledger existed. Workflow status is not publication status: a `complete` instance can carry
 a `degraded` receipt, and this ledger shows both.
 
 ### Verify a dated publication occurrence

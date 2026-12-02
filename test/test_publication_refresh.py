@@ -198,6 +198,41 @@ class PublicationCandidateTests(unittest.TestCase):
                 self.assertEqual(collector.call_args.args[5:], options)
                 self.assertEqual(collector.call_args.kwargs["timeout"], timeout)
 
+    def test_first_run_cold_starts_without_a_bootstrap_manifest(self):
+        scheduled = int(datetime.fromisoformat("2026-12-06T23:00:00+00:00").timestamp() * 1_000)
+        manifest = {"coverage": {"complete": True}}
+        with TemporaryDirectory() as directory:
+            with (
+                patch("services.publications.run.WORKSPACE", Path(directory)),
+                patch("services.publications.run.Archive") as archive,
+                patch("services.publications.run.command"),
+                patch("services.publications.run.verify", return_value=(manifest, {"records": 1})),
+                patch("services.publications.run.validate_candidate") as validate,
+            ):
+                archive.return_value.snapshot.return_value = {"snapshot": True}
+                result = refresh({"collection": "special-warrants", "scheduledTime": scheduled, "inputState": None})
+
+        archive.return_value.restore.assert_not_called()
+        validate.assert_called_once_with("special-warrants", manifest, None)
+        self.assertEqual(result["state"], {"snapshot": True})
+
+    def test_existing_workspace_is_restored_before_acquisition(self):
+        scheduled = int(datetime.fromisoformat("2026-12-13T23:00:00+00:00").timestamp() * 1_000)
+        manifest = {"coverage": {"complete": True}}
+        state = {"key": "weekly/publication-special-warrants/manifests/abc.json", "sha256": "a" * 64, "bytes": 1}
+        with TemporaryDirectory() as directory:
+            with (
+                patch("services.publications.run.WORKSPACE", Path(directory)),
+                patch("services.publications.run.Archive") as archive,
+                patch("services.publications.run.command"),
+                patch("services.publications.run.verify", return_value=(manifest, {"records": 1})),
+                patch("services.publications.run.validate_candidate"),
+            ):
+                archive.return_value.snapshot.return_value = {"snapshot": True}
+                refresh({"collection": "special-warrants", "scheduledTime": scheduled, "inputState": state})
+
+        archive.return_value.restore.assert_called_once_with(state)
+
     def test_house_status_preserves_newer_pdf_and_rejects_same_date_coverage_loss(self):
         def candidate(published, pages, bills):
             return {"publishedDate": published, "coverage": {"complete": True, "sourcePages": pages,

@@ -122,6 +122,20 @@ def instances(workflow, start, end):
     return rows
 
 
+def stored_runs():
+    """Read the ledger objects the Workflows write after each receipt."""
+    keys = json.loads(cf("r2", "objects", "list", "--bucket-name", BUCKET, "--prefix", "weekly/ledger/"))
+
+    def read(key):
+        try:
+            return json.loads(cf("r2", "objects", "get", key, "--bucket-name", BUCKET))
+        except ValueError:
+            return None
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        rows = pool.map(read, [entry["key"] for entry in keys])
+    return {row["instanceId"]: row for row in rows if row and row.get("instanceId")}
+
+
 def receipt(instance_id):
     collection = instance_id.removeprefix("publication-").rsplit("-", 1)[0]
     key = f"weekly/publication-{collection}/runs/{instance_id}.json"
@@ -176,9 +190,16 @@ def main():
 
     expected = [row for row in expected if row["service"] not in unreadable]
     if not args.no_receipts:
-        pending = [instance_id for instance_id, row in actual.items() if row["service"] == "civicsignal-stage-publications"]
+        stored = stored_runs()
+        fallback = []
+        for instance_id, row in actual.items():
+            if instance_id in stored:
+                row["receiptStatus"] = stored[instance_id].get("status")
+                row["receiptKey"] = stored[instance_id].get("receiptKey")
+            elif row["service"] == "civicsignal-stage-publications":
+                fallback.append(instance_id)
         with ThreadPoolExecutor(max_workers=8) as pool:
-            receipts = dict(zip(pending, pool.map(receipt, pending)))
+            receipts = dict(zip(fallback, pool.map(receipt, fallback)))
         for instance_id, value in receipts.items():
             actual[instance_id].update(value)
 

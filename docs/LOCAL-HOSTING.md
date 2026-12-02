@@ -200,7 +200,7 @@ Preflight complete on `4f44e6ee`. Proactive contracts joins the same Institution
 ## Acceptance for each family
 
 1. Add the collection or scope to the target service with a bounded source and replay contract.
-2. Seed an empty or verified archive and configure the cadence.
+2. Configure the cadence. Publications collections start cold; services that restore a prebuilt archive seed it per their runbook.
 3. Run local replay and service-level verification before deployment.
 4. Deploy the service, confirm the new container image is active, then trigger one manual occurrence as preflight. A Worker upload can finish before the container rollout; triggering during that window can hit the prior image.
 5. Verify the first native calendar occurrence with `scripts/verify-publication-occurrence.py` or the service equivalent.
