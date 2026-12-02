@@ -13,6 +13,7 @@ import re
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from lib.geospatial_receipt import summarize
 from lib.http_retry import retry_http
 from lib.parliament_intake import archive_inventory, replay_inventory
 from lib.wq_catalog import UA
@@ -188,15 +189,18 @@ def collect(_scope, get):
         "addedSha256": sha256("\n".join(sorted(added)).encode()).hexdigest(),
         "removedSha256": sha256("\n".join(sorted(removed)).encode()).hexdigest(),
     }
+    geospatial = summarize(records)
     return {"schemaVersion": 1, "collection": COLLECTION, "observedAt": datetime.now(timezone.utc).isoformat(),
             "publisherCatalogueId": CATALOGUE_ID, "publisherResourceId": RESOURCE_ID,
-            "sourceUrl": SNAPSHOT, "recordsByPackageId": records, "totals": totals,
+            "sourceUrl": SNAPSHOT, "recordsByPackageId": records, "totals": totals, "geospatial": geospatial,
             "coverage": {"complete": True, "scope": "Open Data public catalogue identities and all federal package and resource metadata",
                          "livePublicPackageIdentitiesMatched": len(names), "federalPackages": len(records),
                          "federalPublishers": len(totals["publishers"]), "federalResourceRows": totals["federalResourceRows"],
                          "recurringFederalPackages": totals["cadenceClass"].get("recurring", 0),
                          "federalTitlesByLanguage": totals["translatedPackageTitles"],
-                         "payloadsVerified": 0}}
+                         "payloadsVerified": 0,
+                         "geospatial": {key: geospatial[key] for key in
+                                        ("packages", "resources", "recordsPerCollection", "sinceBaseline")}}}
 
 
 def lookup(path, package_id):

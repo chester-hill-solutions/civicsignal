@@ -1,80 +1,56 @@
 #!/usr/bin/env python3
-"""Reconcile federal geospatial metadata in the official Open Government JSONL snapshot."""
-
+"""Verify the geospatial receipt that DAT-08 publishes in the archived Open Data catalogue."""
 import argparse
-from collections import Counter
-import gzip
-from hashlib import file_digest
+from datetime import datetime, timezone
+from hashlib import sha256
 import json
 from pathlib import Path
 
+from lib.geospatial_receipt import summarize
 
-COLLECTIONS = ("fgp", "geogratis")
-LANGUAGES = ("en", "fr")
+CATALOGUE = "federal-open-data-catalogue"
+PUBLISHED = ("packages", "resources", "recordsPerCollection", "sinceBaseline")
 
 
-def inspect(snapshot):
-    package_ids = set()
-    resource_ids = set()
-    scopes = {
-        name: {field: Counter() for field in ("counts", "titleLanguage", "resourceLanguage",
-                                               "formats", "publishers", "licences", "frequencies")}
-        for name in COLLECTIONS
-    }
-    with gzip.open(snapshot, "rt", encoding="utf-8") as source:
-        for line in source:
-            record = json.loads(line)
-            collection = record.get("collection")
-            if collection not in scopes or record.get("jurisdiction") != "federal":
-                continue
-            if record.get("private") is not False or record.get("state") != "active":
-                raise ValueError(f"Nonpublic package in federal catalogue: {record['id']}")
-            identity = record["id"]
-            if not identity or identity in package_ids:
-                raise ValueError(f"Missing or repeated metadata package identity: {identity}")
-            package_ids.add(identity)
-            scope = scopes[collection]
-            scope["counts"]["packages"] += 1
-            scope["publishers"][record["organization"]["name"]] += 1
-            scope["licences"][record.get("license_id") or "undeclared"] += 1
-            scope["frequencies"][record.get("frequency") or "undeclared"] += 1
-            titles = record["title_translated"]
-            languages = {lang for lang in LANGUAGES if (titles.get(lang) or "").strip()}
-            for lang in languages:
-                scope["titleLanguage"][lang] += 1
-            scope["titleLanguage"]["paired" if len(languages) == 2 else "missingEdition"] += 1
-            resources = record["resources"]
-            if len(resources) != record["num_resources"]:
-                raise ValueError(f"Resource count differs from the snapshot package: {identity}")
-            for item in resources:
-                resource = item["id"]
-                if not resource or resource in resource_ids:
-                    raise ValueError(f"Missing or repeated metadata resource identity: {resource}")
-                resource_ids.add(resource)
-                scope["counts"]["resources"] += 1
-                scope["formats"][item.get("format") or "undeclared"] += 1
-                declared = set(item["language"])
-                for lang in declared.intersection(LANGUAGES):
-                    scope["resourceLanguage"][lang] += 1
-                if set(LANGUAGES) <= declared:
-                    scope["resourceLanguage"]["paired"] += 1
-                if not declared.intersection(LANGUAGES):
-                    scope["resourceLanguage"]["noEnglishOrFrenchDeclared"] += 1
-                if not (item.get("url") or "").strip():
-                    scope["counts"]["resourcesWithoutUrl"] += 1
-    with snapshot.open("rb") as source:
-        checksum = file_digest(source, "sha256").hexdigest()
-    return {"snapshotSha256": checksum, "snapshotBytes": snapshot.stat().st_size, "collections": scopes}
+def disagreement(published, derived):
+    return sorted(field for field in set(published) | set(derived) if published.get(field) != derived.get(field))
+
+
+def verify(path):
+    """Re-derive the FGP and GeoGratis receipt from a DAT-08 manifest on disk."""
+    raw = path.read_bytes()
+    manifest = json.loads(raw)
+    if manifest.get("collection") != CATALOGUE or manifest.get("coverage", {}).get("complete") is not True:
+        raise ValueError(f"Not a complete {CATALOGUE} manifest: {path}")
+    records = manifest["recordsByPackageId"]
+    if not isinstance(records, dict):
+        raise ValueError(f"The manifest has no package records: {path}")
+    derived = summarize(records)
+    published = manifest.get("geospatial")
+    if not isinstance(published, dict):
+        raise ValueError("The manifest carries no geospatial receipt")
+    if published != derived:
+        raise ValueError("The published geospatial receipt disagrees with the archived records: "
+                         + ", ".join(disagreement(published, derived)))
+    coverage = manifest["coverage"].get("geospatial")
+    if coverage != {key: derived[key] for key in PUBLISHED}:
+        raise ValueError("The coverage geospatial block disagrees with the archived records")
+    return {"archive": path.name, "manifestSha256": sha256(raw).hexdigest(), "records": len(records),
+            "packages": derived["packages"], "recordsPerCollection": derived["recordsPerCollection"],
+            "resources": derived["resources"], "sinceBaseline": derived["sinceBaseline"],
+            "verifiedAt": datetime.now(timezone.utc).isoformat()}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("snapshot", type=Path)
+    parser.add_argument("--archive", type=Path, required=True,
+                        help="A federal-open-data-catalogue manifest to re-derive and compare.")
     args = parser.parse_args()
     try:
-        print(json.dumps(inspect(args.snapshot), ensure_ascii=False, sort_keys=True))
+        result = verify(args.archive)
     except (KeyError, OSError, TypeError, ValueError) as error:
-        parser.exit(1, f"Geospatial catalogue verification failed: {error}\n")
+        parser.exit(1, f"Geospatial metadata verification failed: {error}\n")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

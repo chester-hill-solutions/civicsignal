@@ -1,0 +1,306 @@
+{
+ "schemaVersion": 1,
+ "pipeline": "DAT-07",
+ "status": "Derived",
+ "observedAt": "2026-12-02T22:30:00+00:00",
+ "decision": "The geospatial receipt is derived inside the hosted federal-open-data-catalogue manifest. DAT-07 has no collection, cron, R2 archive read or tar restore of its own; the published block is re-derived from the manifest's own records by an independent local verifier.",
+ "derivation": {
+  "collection": "federal-open-data-catalogue",
+  "module": "scripts/lib/geospatial_receipt.py",
+  "wiredInto": "scripts/federal-open-data-catalogue.py collect()",
+  "manifestBlocks": [
+   "geospatial",
+   "coverage.geospatial"
+  ]
+ },
+ "archive": {
+  "source": "/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/swarm-dat-08/final/latest.json",
+  "bytes": 98838760,
+  "sha256": "31828aeacc5b0d55d98d19e704959af9c71924db6e4e2a191a95cce387d312d8",
+  "observedAt": "2026-12-02T22:20:30.904561+00:00",
+  "records": 36331,
+  "coverageComplete": true,
+  "carriedGeospatial": false,
+  "note": "This DAT-08 manifest was written at 2026-12-02T22:20:30Z, before the receipt wiring landed, so it does not carry the block. The counts below are the derivation over its real records; the first DAT-08 occurrence after deployment is the first hosted manifest that carries them."
+ },
+ "summary": {
+  "packages": 12083,
+  "resources": 43857,
+  "recordsPerCollection": {
+   "fgp": 2284,
+   "geogratis": 9799
+  }
+ },
+ "sinceBaseline": {
+  "archive": {
+   "pipeline": "DAT-08",
+   "observedAt": "2026-11-29T05:27:47.854963+00:00",
+   "sha256": "8812eda44882c127a805fb0bee84e6daede721a829c1099654a15354eddcacfb"
+  },
+  "recorded": {
+   "fgp": 2280,
+   "geogratis": 9799
+  },
+  "delta": {
+   "fgp": 4,
+   "geogratis": 0
+  },
+  "matches": false
+ },
+ "collections": {
+  "fgp": {
+   "counts": {
+    "packages": 2284,
+    "resources": 16647
+   },
+   "titleLanguage": {
+    "fr": 2284,
+    "en": 2284,
+    "paired": 2284
+   },
+   "resourceLanguage": {
+    "fr": 9449,
+    "en": 10456,
+    "paired": 4122,
+    "noEnglishOrFrenchDeclared": 864
+   },
+   "formats": {
+    "ESRI REST": 2785,
+    "WMS": 1377,
+    "HTML": 2833,
+    "FGDB/GDB": 929,
+    "MXD": 217,
+    "SHP": 414,
+    "PDF": 2566,
+    "JSON": 91,
+    "GeoTIF": 537,
+    "KMZ": 155,
+    "CSV": 2294,
+    "TIFF": 164,
+    "DOCX": 77,
+    "XLSX": 155,
+    "ZIP": 448,
+    "GEOJSON": 237,
+    "TXT": 99,
+    "JPG": 100,
+    "WCS": 84,
+    "ASCII Grid": 8,
+    "RDF": 1,
+    "XML": 52,
+    "XLS": 69,
+    "GML": 42,
+    "GPKG": 186,
+    "NetCDF": 200,
+    "GRIB2": 109,
+    "SQL": 8,
+    "KML": 94,
+    "COG": 39,
+    "DXF": 16,
+    "PPT": 5,
+    "WFS": 112,
+    "PNG": 58,
+    "other": 25,
+    "GDB": 2,
+    "E00": 18,
+    "WMTS": 3,
+    "TAB": 6,
+    "BAG": 2,
+    "AVI": 1,
+    "LYR": 4,
+    "JP2": 2,
+    "LAS": 6,
+    "VPF": 1,
+    "Flat raster binary": 3,
+    "DOC": 4,
+    "JAR": 2,
+    "GIF": 4,
+    "GeoPDF": 1,
+    "XLSM": 1,
+    "PDF/UA": 1
+   },
+   "publishers": {
+    "nrcan-rncan": 513,
+    "dfo-mpo": 765,
+    "ec": 380,
+    "statcan": 85,
+    "aafc-aac": 355,
+    "cer-rec": 1,
+    "phac-aspc": 1,
+    "ncc-ccn": 17,
+    "nrc-cnrc": 8,
+    "iaac-aeic": 7,
+    "pc": 78,
+    "cnsc-ccsn": 12,
+    "elections": 12,
+    "hc-sc": 4,
+    "cfia-acia": 4,
+    "aandc-aadnc": 12,
+    "pch": 9,
+    "tc": 6,
+    "isc-sac": 6,
+    "esdc-edsc": 1,
+    "csa-asc": 3,
+    "dnd-mdn": 1,
+    "atssc-scdata": 1,
+    "cannor": 1,
+    "infc": 1,
+    "vac-acc": 1
+   },
+   "licences": {
+    "ca-ogl-lgo": 2284
+   },
+   "frequencies": {
+    "P1Y": 201,
+    "irregular": 82,
+    "as_needed": 1131,
+    "not_planned": 595,
+    "P1D": 63,
+    "unknown": 78,
+    "P6M": 9,
+    "P3M": 14,
+    "continual": 67,
+    "P1M": 19,
+    "P1W": 25
+   }
+  },
+  "geogratis": {
+   "counts": {
+    "packages": 9799,
+    "resources": 27210
+   },
+   "titleLanguage": {
+    "fr": 9799,
+    "en": 9799,
+    "paired": 9799
+   },
+   "resourceLanguage": {
+    "fr": 26511,
+    "en": 26531,
+    "paired": 25832
+   },
+   "formats": {
+    "other": 11421,
+    "SHP": 3392,
+    "EDI": 1881,
+    "HTML": 1131,
+    "SEGY": 1476,
+    "JPG": 1092,
+    "PDF": 2519,
+    "GML": 269,
+    "JP2": 1316,
+    "ECW": 62,
+    "ZIP": 1970,
+    "TIFF": 7,
+    "CDR": 405,
+    "GIF": 183,
+    "CSV": 76,
+    "TXT": 3,
+    "XLS": 1,
+    "JSON": 2,
+    "WMS": 2,
+    "KML": 2
+   },
+   "publishers": {
+    "nrcan-rncan": 9607,
+    "statcan": 144,
+    "ec": 41,
+    "pch": 3,
+    "csa-asc": 4
+   },
+   "licences": {
+    "ca-ogl-lgo": 9799
+   },
+   "frequencies": {
+    "as_needed": 9766,
+    "P1Y": 7,
+    "P1M": 11,
+    "unknown": 4,
+    "continual": 2,
+    "not_planned": 7,
+    "P1D": 1,
+    "irregular": 1
+   }
+  }
+ },
+ "replayReconciliation": {
+  "path": "/Users/ladmin/WebProjects/civicsignal/data/corpus/federal-open-data-catalogue/2026-11-29/latest.json",
+  "bytes": 98803238,
+  "sha256": "8812eda44882c127a805fb0bee84e6daede721a829c1099654a15354eddcacfb",
+  "loadSeconds": 4.47,
+  "summarizeSeconds": 1.43,
+  "totalSeconds": 5.9,
+  "collectionsMatchRecordedReplay": true,
+  "recorded": {
+   "fgp": {
+    "packages": 2280,
+    "resources": 16627
+   },
+   "geogratis": {
+    "packages": 9799,
+    "resources": 27210
+   }
+  },
+  "derived": {
+   "fgp": 2280,
+   "geogratis": 9799
+  }
+ },
+ "cost": {
+  "loadSeconds": 3.33,
+  "summarizeSeconds": 0.45,
+  "totalSeconds": 3.77,
+  "peakRssBytes": 806207488,
+  "note": "Measured on the 94 MiB manifest with a cold process that also reloaded the November 29 archive. The collector already holds recordsByPackageId when it calls summarize, so the added cost of the receipt is the summarize pass only."
+ },
+ "verifier": {
+  "command": "python3 -B scripts/geospatial-open-data-metadata.py --archive <archive>/latest.json",
+  "input": {
+   "path": "/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/swarm-dat-07/final/latest.json",
+   "bytes": 98844001,
+   "sha256": "c7801ba5217e628f4a60e9c20980586399a45462184d90328434e1a5af76b224"
+  },
+  "receipt": {
+   "archive": "latest.json",
+   "manifestSha256": "c7801ba5217e628f4a60e9c20980586399a45462184d90328434e1a5af76b224",
+   "records": 36331,
+   "packages": 12083,
+   "recordsPerCollection": {
+    "fgp": 2284,
+    "geogratis": 9799
+   },
+   "resources": 43857,
+   "sinceBaseline": {
+    "archive": {
+     "pipeline": "DAT-08",
+     "observedAt": "2026-11-29T05:27:47.854963+00:00",
+     "sha256": "8812eda44882c127a805fb0bee84e6daede721a829c1099654a15354eddcacfb"
+    },
+    "recorded": {
+     "fgp": 2280,
+     "geogratis": 9799
+    },
+    "delta": {
+     "fgp": 4,
+     "geogratis": 0
+    },
+    "matches": false
+   },
+   "verifiedAt": "2026-12-02T22:26:17.072239+00:00"
+  },
+  "seconds": 1.62,
+  "peakRssBytes": 541294592
+ },
+ "tests": {
+  "command": "PYTHONPATH=.:test python3.12 -B -m unittest test_geospatial_metadata -q",
+  "tests": 10,
+  "result": "OK",
+  "also": "PYTHONPATH=.:test python3.12 -B -m unittest test_federal_open_data_catalogue test_geospatial_metadata -q -> 20 tests OK"
+ },
+ "hostedPreflight": null,
+ "open": [
+  "The first DAT-08 occurrence after deployment is the first hosted manifest carrying the geospatial block; the verifier then confirms it against the archived records.",
+  "The manifest predates the block, so the record above is a derivation over real archived records and a verifier run on a re-wrapped copy, not a native receipt.",
+  "Map file and service originals, exact edition scope for imagery and boundaries, cadence, licensed serving fields and the D-08 disposition remain outside this metadata receipt.",
+  "Hosted citation and changes for the geospatial packages remain open."
+ ]
+}

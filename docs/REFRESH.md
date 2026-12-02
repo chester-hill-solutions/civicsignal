@@ -689,17 +689,13 @@ python3 -B scripts/statcan-wds-catalogue.py --verify-archive <archive>/latest.js
 
 ### Federal geospatial metadata
 
-Keep the official JSONL snapshot, response headers and the two live CKAN count responses together. The independent restore reproduced 2,280 Federal Geospatial Platform packages and 9,799 GeoGratis packages, all with paired English and French titles. The two collections contain 16,627 and 27,210 resource entries, respectively. Resource language counts use the publisher's declared metadata. File downloads, map service content, edition history and authenticated serving have separate acceptance. [Official snapshot record](https://open.canada.ca/data/en/dataset/c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7) · [November 29 restore](evidence/2026-11-29/geospatial-metadata-replay.json)
+The Federal Geospatial Platform and GeoGratis receipt is derived inside the archived Open Data catalogue. Every `federal-open-data-catalogue` manifest carries a `geospatial` block with both collections' package and resource counts, formats, frequencies, publishers, licences, declared resource languages and title languages, plus the delta from the 2026-11-29 restore. The verifier re-derives that block from the manifest's own records and fails if the two disagree, so no separate snapshot download or live CKAN count replay is needed.
 
 ```sh
-curl -fsS --max-time 90 --max-filesize 180000000 --dump-header publisher-headers.txt \
-  --output od-do-canada.jsonl.gz https://open.canada.ca/static/od-do-canada.jsonl.gz
-python3 -B scripts/geospatial-open-data-metadata.py od-do-canada.jsonl.gz
-for collection in fgp geogratis; do
-  curl -fsSG --max-time 25 --data-urlencode "fq=jurisdiction:federal AND collection:$collection" \
-    --data-urlencode 'rows=0' https://open.canada.ca/data/api/3/action/package_search
-done
+python3 -B scripts/geospatial-open-data-metadata.py --archive <archive>/latest.json
 ```
+
+The November 29 restore reproduced 2,280 Federal Geospatial Platform packages and 9,799 GeoGratis packages, all with paired English and French titles. The two collections contain 16,627 and 27,210 resource entries, respectively. Resource language counts use the publisher's declared metadata. File downloads, map service content, edition history and authenticated serving have separate acceptance. [Official snapshot record](https://open.canada.ca/data/en/dataset/c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7) · [November 29 restore](evidence/2026-11-29/geospatial-metadata-replay.json) · [Derived receipt](evidence/2026-12-02/dat-07.json)
 
 ### Federal tax expenditures
 
