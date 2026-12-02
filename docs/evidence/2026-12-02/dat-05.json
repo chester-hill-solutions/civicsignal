@@ -1,0 +1,257 @@
+{
+  "family": "DAT-05",
+  "collection": "federal-hydrometric-data",
+  "date": "2026-12-02",
+  "observedAt": "2026-12-02T22:17:46.851949+00:00",
+  "scope": "Bilingual national hydrometric station catalogue from the ECCC GeoMet API. Dated HYDAT SQLite release deliberately excluded.",
+  "hydat": {
+    "included": false,
+    "reason": "Full HYDAT is a ~500 MB compressed / ~2.5 GB SQLite bulk lane needing its own disk budget; out of scope for this hosted A slice.",
+    "historicalPath": "python3 -B scripts/federal-hydrometric-data.py --output PATH --include-hydat (unwired)"
+  },
+  "commands": [
+    "python3.12 -B scripts/federal-hydrometric-data.py --output <scratch>/archive/latest.json",
+    "python3.12 -B scripts/federal-hydrometric-data.py --verify-archive <scratch>/archive/latest.json"
+  ],
+  "records": 8057,
+  "stationsPerLanguage": {
+    "en": 8057,
+    "fr": 8057
+  },
+  "stationStatus": {
+    "Discontinued": 5152,
+    "Active": 2896,
+    "Unspecified": 9
+  },
+  "unspecifiedStatusIds": [
+    "05JF901",
+    "05JG901",
+    "05TG004",
+    "07BF901",
+    "07BF910",
+    "08NK023",
+    "10GC004",
+    "10KB901",
+    "10KC901"
+  ],
+  "realTimeStations": 2627,
+  "stationChecks": {
+    "en": {
+      "title": "Hydrometric Data - Monitoring Stations",
+      "metadataUrl": "https://api.weather.gc.ca/collections/hydrometric-stations?f=json",
+      "numberMatched": 8057,
+      "pageOffsets": [
+        0,
+        1000,
+        2000,
+        3000,
+        4000,
+        5000,
+        6000,
+        7000,
+        8000
+      ],
+      "exactStationLookups": {
+        "01AA002": "https://api.weather.gc.ca/collections/hydrometric-stations/items/01AA002?f=json",
+        "11AF005": "https://api.weather.gc.ca/collections/hydrometric-stations/items/11AF005?f=json"
+      }
+    },
+    "fr": {
+      "title": "Données hydrométriques - Stations de surveillance",
+      "metadataUrl": "https://api.meteo.gc.ca/collections/hydrometric-stations?f=json&lang=fr",
+      "numberMatched": 8057,
+      "pageOffsets": [
+        0,
+        1000,
+        2000,
+        3000,
+        4000,
+        5000,
+        6000,
+        7000,
+        8000
+      ],
+      "exactStationLookups": {
+        "01AA002": "https://api.meteo.gc.ca/collections/hydrometric-stations/items/01AA002?f=json&lang=fr",
+        "11AF005": "https://api.meteo.gc.ca/collections/hydrometric-stations/items/11AF005?f=json&lang=fr"
+      }
+    }
+  },
+  "catalogue": {
+    "datasetId": "46763060-e859-4812-8da5-2361d99b4c34",
+    "licence": "ca-ogl-lgo",
+    "modified": "2025-10-16T14:22:04.085297"
+  },
+  "sourceCount": 25,
+  "sourceBytes": 32622692,
+  "manifestBytes": 5935223,
+  "archiveBytes": 44539904,
+  "seconds": 10.7,
+  "verifySeconds": 0.32,
+  "manifestSha256": "578493f4a803c9afd3fdd53fd3160b7cc53cbb5d07b20ed274f1fc4d6dc099f1",
+  "verifyReceipt": {
+    "collection": "federal-hydrometric-data",
+    "manifestSha256": "578493f4a803c9afd3fdd53fd3160b7cc53cbb5d07b20ed274f1fc4d6dc099f1",
+    "coverage": {
+      "complete": true,
+      "scope": "National bilingual hydrometric station catalogue; dated HYDAT SQLite release excluded",
+      "stationsPerLanguage": {
+        "en": 8057,
+        "fr": 8057
+      },
+      "stationStatus": {
+        "Discontinued": 5152,
+        "Active": 2896,
+        "Unspecified": 9
+      },
+      "unspecifiedStatusIds": [
+        "05JF901",
+        "05JG901",
+        "05TG004",
+        "07BF901",
+        "07BF910",
+        "08NK023",
+        "10GC004",
+        "10KB901",
+        "10KC901"
+      ],
+      "realTimeStations": 2627,
+      "hydatIncluded": false
+    },
+    "sourcesVerified": 25
+  },
+  "hostedPreflight": null,
+  "notes": [
+    "The nine catalogue pages per language are 1,000 stations each; the ninth page returns 57.",
+    "French page links switch from api.meteo.gc.ca to api.weather.gc.ca after the first page, so the hosted egress handler must allow both hostnames.",
+    "The 13 status and two name differences against the dated HYDAT release are not reproduced here because HYDAT is not fetched; they remain a property of the unwired bulk path.",
+    "This is a catalogue A slice: no HYDAT database, no provisional level/flow observations, no emissions/climate/energy series."
+  ],
+  "sources": [
+    {
+      "url": "https://open.canada.ca/data/api/action/package_show?id=46763060-e859-4812-8da5-2361d99b4c34",
+      "sha256": "6c4754398df6be450d5b48571b12e6ab6172d704b6e19da3fa729c261233ba19",
+      "bytes": 14578
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations?f=json",
+      "sha256": "52d63338391c614e16d91749a378b2e5c501d51336b7fc7c393c0a9336b6d46f",
+      "bytes": 3162
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?f=json&limit=1000",
+      "sha256": "1c92e9b6b0ff163795ddfd370578c3b94d1dfcbd35c911ef107e99d9ac985ba9",
+      "bytes": 2076610
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=1000&limit=1000",
+      "sha256": "5cf5ff5ed47441431ee9e16c5549a42282bd49d977a996c41dc7af181e140605",
+      "bytes": 2025617
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=2000&limit=1000",
+      "sha256": "9b6e5528e53d637f1ad5b9411a809769cfc0e1d3a1c2131d0b266874cf8c3183",
+      "bytes": 2040827
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=3000&limit=1000",
+      "sha256": "06cd70b02db7c6287cdac961537a8971e6c8b5c8824f41775ed28502125c1684",
+      "bytes": 2016175
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=4000&limit=1000",
+      "sha256": "ea6cd5e5a2ca1e6cccb04e8fb8b4330d26e0e31451985726b3d5fa2ea6ec55b8",
+      "bytes": 2086193
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=5000&limit=1000",
+      "sha256": "7d79eadf859fc71dbf072dd8bee54bc41ec8c7936bf923844b0b7b6e375e7a98",
+      "bytes": 2022254
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=6000&limit=1000",
+      "sha256": "057c90b8824e14352b8765d3603250ef1474963e7d1e4700c42259abc53e2e85",
+      "bytes": 1928106
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=7000&limit=1000",
+      "sha256": "3db334babd432cb32c35bd309a5eba3f69399af8a89a277f69ebbdec045504b2",
+      "bytes": 1989322
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=8000&limit=1000",
+      "sha256": "498acbbfbdd087922921f7b298924a4510a01d242b1f0b9c937d817a9a9bacb0",
+      "bytes": 109254
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items/01AA002?f=json",
+      "sha256": "85ae78da1acfb74439ebda9c78c26564be4d3f4e24cfb80f62bf899cbad55284",
+      "bytes": 2982
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items/11AF005?f=json",
+      "sha256": "333ae5428d1bd524146bb38165e06140cab34bd799d71a78382c9bae15f59bac",
+      "bytes": 3191
+    },
+    {
+      "url": "https://api.meteo.gc.ca/collections/hydrometric-stations?f=json&lang=fr",
+      "sha256": "c87d4a74b4395ec0e749c0d7aae7bc59d5166a96266b84fdd6617a09e5091189",
+      "bytes": 3315
+    },
+    {
+      "url": "https://api.meteo.gc.ca/collections/hydrometric-stations/items?f=json&limit=1000&lang=fr",
+      "sha256": "5189b26dc697245c21e114f66fb374ce38530d5ff4ff307e45edf719c62994bf",
+      "bytes": 2076663
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=1000&limit=1000&lang=fr",
+      "sha256": "b53742234594af0ba85ca1658a85b1165869a2f716ae571ce5818a7a0813a00f",
+      "bytes": 2025678
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=2000&limit=1000&lang=fr",
+      "sha256": "bcb00253d89f57dfb699a06a22783853482c8508a8b5de4318901ab14f96b0bf",
+      "bytes": 2040888
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=3000&limit=1000&lang=fr",
+      "sha256": "87ec1c79fa5257574ceec1c26dbf6f0c74a320f8b05d0da4282f9c561181d7e3",
+      "bytes": 2016236
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=4000&limit=1000&lang=fr",
+      "sha256": "3b953a93dd9ccad337a5080f7acc52608f3c1eb968bdb2b1a1f4e2ef253e0cbd",
+      "bytes": 2086254
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=5000&limit=1000&lang=fr",
+      "sha256": "acdba1dd23439b9c828280f2a96b628d7b043d41f8a5fdb6a363cd317f5a112e",
+      "bytes": 2022315
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=6000&limit=1000&lang=fr",
+      "sha256": "250da441d2032df33459229df7fc48a614aa2a27b3041ec7571f932599a77e8a",
+      "bytes": 1928167
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=7000&limit=1000&lang=fr",
+      "sha256": "b49dd93e000c0ab94ab88250bf080841c6d1b7a1d2cf96301b5676b99da943ac",
+      "bytes": 1989383
+    },
+    {
+      "url": "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=8000&limit=1000&lang=fr",
+      "sha256": "12c7e76d3a41fd8b62bdfd8f130214ab0d7af018e8a3ddacd0c68b78e39b7e4e",
+      "bytes": 109307
+    },
+    {
+      "url": "https://api.meteo.gc.ca/collections/hydrometric-stations/items/01AA002?f=json&lang=fr",
+      "sha256": "71c46059f598b071d49bcec1f56b911ea65045af78480297df5ae34968636ea4",
+      "bytes": 3003
+    },
+    {
+      "url": "https://api.meteo.gc.ca/collections/hydrometric-stations/items/11AF005?f=json&lang=fr",
+      "sha256": "8243e81fc1d1d1d92af9dd64ddaecaafab5fee69e4607c342eb001d748885a68",
+      "bytes": 3212
+    }
+  ]
+}
