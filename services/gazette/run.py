@@ -24,6 +24,13 @@ PART_THREE_MANIFEST = "part-three/latest.json"
 COMMENCEMENT_SCOPE = "gazette-part-three-commencement-references"
 COMMENCEMENT_CHECKPOINT = "part-three/commencement-references.json"
 MAX_COMMENCEMENT_DOCUMENT_BYTES = 1024 * 1024
+LIFECYCLE = "lifecycle"
+LIFECYCLE_SCRIPT = str(ROOT / "services/gazette/lifecycle.py")
+LIFECYCLE_COLLECTOR = str(ROOT / "scripts/gazette-regulatory-lifecycle.py")
+LIFECYCLE_COLLECTION = "gazette-regulatory-lifecycle-incremental"
+LIFECYCLE_LOOKBACK_DAYS = 90
+LIFECYCLE_MAX_ISSUES = 6
+MAX_LIFECYCLE_REPORT_BYTES = 12 * 1024 * 1024
 
 
 def store_status(database):
@@ -74,6 +81,56 @@ def annual(archive, database, cutoff):
                                 "serves separately numbered bilingual extras through search and exact lookup")
     return {"complete": completed.returncode == 0 and result["complete"], "servingTestsPassed": checked,
             "receipt": str(receipt.relative_to(archive)), "counts": counts}
+
+
+def lifecycle_phase(archive, storage, cutoff):
+    """Advance the incremental Part II lifecycle archive and verify its newest issue."""
+    root = archive / LIFECYCLE
+    checkpoint = root / "checkpoint.json"
+    previous = None
+    stage = "restore"
+    try:
+        if checkpoint.exists() or checkpoint.is_symlink():
+            if (not checkpoint.is_file() or checkpoint.is_symlink()
+                    or not 0 < checkpoint.stat().st_size <= MAX_COMMENCEMENT_DOCUMENT_BYTES):
+                raise ValueError("The retained lifecycle checkpoint is not a valid regular file.")
+            previous = json.loads(checkpoint.read_bytes())
+            if (previous.get("schemaVersion") != 1 or previous.get("collection") != LIFECYCLE_COLLECTION
+                    or not isinstance(previous.get("lastVerifiedIssue"), str)
+                    or not isinstance(previous.get("issuesVerified"), int) or previous["issuesVerified"] < 1):
+                raise ValueError("The retained lifecycle checkpoint is not the expected schema.")
+        stage = "acquire"
+        since = previous["lastVerifiedIssue"] if previous else (
+            dt.date.fromisoformat(cutoff) - dt.timedelta(days=LIFECYCLE_LOOKBACK_DAYS)).isoformat()
+        command("python3", "-B", LIFECYCLE_SCRIPT, "--root", str(root), "--since", since,
+                "--through", cutoff, "--max-issues", str(LIFECYCLE_MAX_ISSUES), timeout=900)
+        stage = "verify"
+        report_path = root / "report.json"
+        if (not report_path.is_file() or report_path.is_symlink()
+                or not 0 < report_path.stat().st_size <= MAX_LIFECYCLE_REPORT_BYTES):
+            raise ValueError("The lifecycle report is missing or exceeds its bound.")
+        report = json.loads(report_path.read_bytes())
+        if report.get("schemaVersion") != 1 or report.get("collection") != LIFECYCLE_COLLECTION:
+            raise ValueError("The lifecycle report is not the expected schema.")
+        publication = report["checkpoint"]
+        latest = root / publication["lastVerifiedIssue"] / "latest.json"
+        verified = json.loads(command("python3", "-B", LIFECYCLE_COLLECTOR, "--verify-archive",
+                                      str(latest), timeout=120))
+        if (verified.get("collection") != "gazette-regulatory-lifecycle"
+                or verified.get("manifestSha256") != publication["lastVerifiedManifestSha256"]
+                or sha256(latest.read_bytes()).hexdigest() != publication["lastVerifiedManifestSha256"]):
+            raise ValueError("The lifecycle report checkpoint differs from its verified issue manifest.")
+        advanced = previous is None or previous["lastVerifiedIssue"] != publication["lastVerifiedIssue"]
+        # Publish the read model as its own immutable R2 document; the run report
+        # keeps the ref so a reader never parses the whole records list twice.
+        return {"complete": True, "status": "verified" if advanced else "unchanged",
+                "report": storage.document("reports", report),
+                "window": report["window"],
+                "checkpoint": publication,
+                "coverage": report["coverage"]}
+    except Exception as error:
+        return {"complete": False, "status": "degraded", "reason": f"{stage}: {error}"[-2200:],
+                "lastVerified": previous}
 
 
 def part_three_publication(manifest):
@@ -219,6 +276,7 @@ def refresh(request):
             report[phase.__name__] = phase(archive, database, cutoff)
         except Exception as error:
             report[phase.__name__] = {"complete": False, "reason": str(error)[-2200:]}
+    report["lifecycle"] = lifecycle_phase(archive, storage, cutoff)
     report["partThree"] = part_three(archive, cutoff)
     report["commencementReferences"] = commencement(archive, report["partThree"])
     report["after"] = after = store_status(database)

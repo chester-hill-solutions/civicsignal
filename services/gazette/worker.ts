@@ -3,6 +3,7 @@ import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloud
 import { z } from 'zod';
 import { GazettePartThreeIssue } from '../../src/corpora/gazette-part-three';
 import { archiveGateway, occurrence, runArchiveRefresh } from '../weekly-archive/refresh';
+import { lifecycleOutcome } from './lifecycle';
 import { partThreeCitation, partThreeReport } from './part-three';
 
 export { ContainerProxy } from '@cloudflare/containers';
@@ -47,7 +48,8 @@ export class GazetteRefresh extends WorkflowEntrypoint<Env, Params> {
     const complete = z.object({ complete: z.literal(true), servingTestsPassed: z.number().int().positive() });
     return runArchiveRefresh(step, this.env.ARCHIVE, getContainer(this.env.RUNTIME, id), params, {
       id: instance, base, label: 'Gazette', schema,
-      report: z.object({ current: complete, annual: complete, partThree: partThreeReport, commencementReferences: commencementReport }),
+      report: z.object({ current: complete, annual: complete, partThree: partThreeReport,
+        commencementReferences: commencementReport, lifecycle: lifecycleOutcome.optional() }),
     });
   }
 }

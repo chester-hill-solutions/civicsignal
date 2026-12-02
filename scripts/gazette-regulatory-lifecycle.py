@@ -12,6 +12,7 @@ from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from lib.html_tree import tree
+from lib.http_retry import retry_http
 from lib.parliament_intake import archive_inventory, replay_inventory
 
 COLLECTION = "gazette-regulatory-lifecycle"
@@ -89,9 +90,7 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def fetch(url):
-    limit = byte_limit(url)
-    media_type = "application/pdf" if REGULAR_PDF.fullmatch(url) or SUPPLEMENT_PDF.fullmatch(url) else "text/html"
+def _fetch_once(url, limit, media_type):
     request = Request(url, headers={"Accept": media_type, "User-Agent": "civicsignal.ca research crawler (info@civicsignal.ca)"})
     try:
         response = build_opener(NoRedirect()).open(request, timeout=25)
@@ -99,17 +98,24 @@ def fetch(url):
         # The publisher also serves the same bilingual error page with HTTP 200.
         # Retain it only for explicit Part I references, where it is gap evidence.
         if error.code != 404 or not url.startswith(f"{ORIGIN}/rp-pr/p1/"):
-            raise
+            raise ValueError(f"Gazette lifecycle source returned HTTP {error.code}: {url}") from error
         with error:
             body = error.read(limit + 1)
         if 0 < len(body) <= limit and missing_proposal(body):
             return body
-        raise
+        raise ValueError(f"Gazette lifecycle source returned an unexpected HTTP 404: {url}")
     with response:
         body = response.read(limit + 1)
         if response.status != 200 or response.headers.get_content_type() != media_type or not 0 < len(body) <= limit:
             raise ValueError(f"Invalid Gazette lifecycle source response: {url}")
     return body
+
+
+def fetch(url):
+    """Fetch one allow-listed URL, retrying transport failures with the URL in the error."""
+    limit = byte_limit(url)
+    media_type = "application/pdf" if REGULAR_PDF.fullmatch(url) or SUPPLEMENT_PDF.fullmatch(url) else "text/html"
+    return retry_http(url, lambda: _fetch_once(url, limit, media_type))
 
 
 def normalize(text):
