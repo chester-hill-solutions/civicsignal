@@ -39,7 +39,8 @@ it.skipIf(process.env.CIVICSIGNAL_WORKERD_TESTS !== '1')('runs a native consulta
     } } } }] });
   try {
     const db = await mf.getD1Database('DB', name);
-    const ddl = await readFile('services/consultations/migrations/0001_consultations.sql', 'utf8');
+    const ddl = (await readFile('services/consultations/migrations/0001_consultations.sql', 'utf8')) + '\n' +
+      (await readFile('services/consultations/migrations/0002_consultation_outcomes.sql', 'utf8'));
     await db.batch(ddl.replace(/^--.*$/gm, '').split(';').map(s => s.trim()).filter(Boolean).map(s => db.prepare(s)));
     const bucket = await mf.getR2Bucket('ARCHIVE', name);
     const { REFRESH } = await mf.getBindings<{ REFRESH: Workflow }>(name);
