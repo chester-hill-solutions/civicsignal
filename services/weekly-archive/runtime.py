@@ -35,12 +35,12 @@ class Archive:
         self.put(key, body)
         return {"key": key, "sha256": checksum, "bytes": len(body)}
 
-    def restore(self, state):
+    def restore(self, state, allowed=("archive",)):
         body = self.read(state["key"])
         if len(body) != state["bytes"] or digest(body) != state["sha256"]:
             raise ValueError("Workspace manifest failed verification.")
         self.workspace.mkdir(exist_ok=True)
-        restore(self.workspace, json.loads(body), self.read, allowed=("archive",), prefix=self.prefix)
+        restore(self.workspace, json.loads(body), self.read, allowed=allowed, prefix=self.prefix)
 
     def snapshot(self):
         manifest = capture(self.workspace, ("archive",), self.put, allowed=("archive",), prefix=self.prefix)

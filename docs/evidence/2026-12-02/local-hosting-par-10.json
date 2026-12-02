@@ -1,0 +1,158 @@
+{
+ "schemaVersion": 1,
+ "date": "2026-12-02",
+ "family": "PAR-10",
+ "service": "parliament",
+ "workerVersion": "8576aadf-317e-4c04-a731-a748e6b68d37",
+ "scope": "Fixed Library of Parliament IRCC exact-number series 8560-451-1411-01..04, bilingual House tablings, and four related Senate citations.",
+ "custody": {
+  "manifest": "library-sessional-papers/latest.json",
+  "manifestSha256": "0880c5ea938cb87dd6a01a5e9f170cbe743ff5eca319a4b9575cd58883c51d18",
+  "series": "8560-451-1411",
+  "papers": 4,
+  "originals": 4,
+  "originalsByDocumentLanguage": {
+   "en": 4,
+   "fr": 4
+  },
+  "houseTablings": {
+   "en": 4,
+   "fr": 4
+  },
+  "senateTablings": {
+   "en": 4,
+   "fr": 4
+  },
+  "senateOriginalIdentityVerified": false,
+  "sourceReceipts": 28,
+  "sourceObjects": 24,
+  "sourceBytes": 6370494
+ },
+ "preflight": {
+  "instanceId": "parliament-1796190611425",
+  "scheduledTime": 1796190611425,
+  "workflowStatus": "complete",
+  "receiptStatus": "complete",
+  "reportSha256": "99ce5bcf13fecfb534e72314f36efc8d7f9d0950da864b31cb71e0cb55720d86",
+  "state": {
+   "key": "weekly/parliament/manifests/3176533a02e6cbc0ef3b6b62383b12ab7a6662a75daf05dd44eb67db60f9f3b8.json",
+   "sha256": "3176533a02e6cbc0ef3b6b62383b12ab7a6662a75daf05dd44eb67db60f9f3b8",
+   "bytes": 4206
+  },
+  "librarySessionalPapers": {
+   "status": "verified",
+   "publication": {
+    "manifest": "library-sessional-papers/latest.json",
+    "manifestSha256": "0880c5ea938cb87dd6a01a5e9f170cbe743ff5eca319a4b9575cd58883c51d18",
+    "series": "8560-451-1411",
+    "papers": 4,
+    "originals": 4,
+    "originalsByDocumentLanguage": {
+     "en": 4,
+     "fr": 4
+    },
+    "houseTablings": {
+     "en": 4,
+     "fr": 4
+    },
+    "senateTablings": {
+     "en": 4,
+     "fr": 4
+    },
+    "senateOriginalIdentityVerified": false,
+    "sourceReceipts": 28,
+    "sourceObjects": 24,
+    "sourceBytes": 6370494
+   }
+  },
+  "senateResponses": {
+   "status": "unchanged",
+   "publication": {
+    "manifest": "senate-responses/manifests/7bb1f701d444c8b44553109d3cfb6858ca8e46890cc6eedca66f639455f54ce0.json",
+    "manifestSha256": "7bb1f701d444c8b44553109d3cfb6858ca8e46890cc6eedca66f639455f54ce0",
+    "pairedTablings": 68,
+    "questionNumbers": 58,
+    "records": 68,
+    "responseEditions": {
+     "en": 68,
+     "fr": 68
+    },
+    "source": {
+     "collection": "senate-journals",
+     "observedAt": "2026-12-02T05:52:01.304269Z",
+     "sha256": "73690debbc3c6d6f4ced69e2b4a41e7c5ccf9e51c9ce4fa55a76c3a8cfed2d7e"
+    }
+   }
+  },
+  "sourceObjectsVerified": 1137
+ },
+ "independentReadback": {
+  "status": "complete",
+  "sourceObjectsVerified": 1137,
+  "librarySessionalPapers": {
+   "status": "verified",
+   "publication": {
+    "manifest": "library-sessional-papers/latest.json",
+    "manifestSha256": "0880c5ea938cb87dd6a01a5e9f170cbe743ff5eca319a4b9575cd58883c51d18",
+    "series": "8560-451-1411",
+    "papers": 4,
+    "originals": 4,
+    "originalsByDocumentLanguage": {
+     "en": 4,
+     "fr": 4
+    },
+    "houseTablings": {
+     "en": 4,
+     "fr": 4
+    },
+    "senateTablings": {
+     "en": 4,
+     "fr": 4
+    },
+    "senateOriginalIdentityVerified": false,
+    "sourceReceipts": 28,
+    "sourceObjects": 24,
+    "sourceBytes": 6370494
+   }
+  },
+  "senateResponses": {
+   "status": "unchanged",
+   "publication": {
+    "manifest": "senate-responses/manifests/7bb1f701d444c8b44553109d3cfb6858ca8e46890cc6eedca66f639455f54ce0.json",
+    "manifestSha256": "7bb1f701d444c8b44553109d3cfb6858ca8e46890cc6eedca66f639455f54ce0",
+    "pairedTablings": 68,
+    "questionNumbers": 58,
+    "records": 68,
+    "responseEditions": {
+     "en": 68,
+     "fr": 68
+    },
+    "source": {
+     "collection": "senate-journals",
+     "observedAt": "2026-12-02T05:52:01.304269Z",
+     "sha256": "73690debbc3c6d6f4ced69e2b4a41e7c5ccf9e51c9ce4fa55a76c3a8cfed2d7e"
+    }
+   }
+  },
+  "state": {
+   "key": "weekly/parliament/manifests/3176533a02e6cbc0ef3b6b62383b12ab7a6662a75daf05dd44eb67db60f9f3b8.json",
+   "sha256": "3176533a02e6cbc0ef3b6b62383b12ab7a6662a75daf05dd44eb67db60f9f3b8",
+   "bytes": 4206
+  },
+  "report": {
+   "key": "weekly/parliament/reports/99ce5bcf13fecfb534e72314f36efc8d7f9d0950da864b31cb71e0cb55720d86.json",
+   "sha256": "99ce5bcf13fecfb534e72314f36efc8d7f9d0950da864b31cb71e0cb55720d86",
+   "bytes": 8588
+  }
+ },
+ "nativeReadback": {
+  "occurrence": 1796475600000,
+  "scheduledFor": "2026-12-05T14:45:00Z",
+  "automation": "aut_23559a639001FrUkjqHfv841s7"
+ },
+ "notes": [
+  "The container replay passed with the image Poppler 25.03.0 build as well as the local Poppler 26.01.0 build.",
+  "This is custody/cadence for the fixed four-paper series, not general sessional-paper discovery."
+ ],
+ "publicServing": "Not changed; D-08 remains the serving gate."
+}

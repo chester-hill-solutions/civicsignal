@@ -1,4 +1,5 @@
 from collections import defaultdict
+import gzip
 import hashlib
 import importlib.util
 import json
@@ -19,6 +20,95 @@ spec.loader.exec_module(coverage)
 
 
 class InstitutionCoverageTests(unittest.TestCase):
+    def test_proactive_bulk_series_count_distinct_resource_provenance(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as temporary, chdir(temporary):
+            root = Path(temporary)
+            roster = root / "evidence"
+            roster.mkdir()
+            (roster / "federal-public-service-sources.csv").write_text(
+                "series_key,family\n"
+                "official-titles,mandates\n"
+                "briefing-titles,advice\n"
+            )
+            (roster / "federal-public-service-roster.csv").write_text(
+                "schedule,legal_name_en,legal_name_fr,tbs_table_name_en,schedule_ordinal\n"
+                "I,Known Agency,Agence connue,,1\n"
+            )
+            (roster / "federal-public-service-publisher-names.csv").write_text(
+                "psc_published_name_en,tbs_name_via_psc,legal_name_en\n"
+            )
+
+            bulk = root / "federal-bulk"
+            objects = bulk / "objects"
+            objects.mkdir(parents=True)
+            publication_rows = []
+            resources = {
+                "proactive-travel": [
+                    ("8282db2a-878f-475c-af10-ad56aa8fa72c", "travel-expenses"),
+                    ("d3f883ce-4133-48da-bc76-c6b063d257a2", "expense-nil"),
+                ],
+                "proactive-hospitality": [
+                    ("7b301f1a-2a7a-48bd-9ea9-e0ac4a5313ed", "hospitality-expenses"),
+                    ("36a3b6cc-4f45-4081-8dbd-2340ca487041", "expense-nil"),
+                ],
+                "proactive-contracts": [
+                    ("fac950c0-00d5-4ec1-a4d3-9cbebf98a305", "contract-awards"),
+                ],
+            }
+            expected = {}
+            for series, entries in resources.items():
+                published = []
+                for resource_id, filename in entries:
+                    raw = ("owner_org_title,record\nKnown Agency | Agence connue," + filename + "\n").encode()
+                    digest = hashlib.sha256(raw).hexdigest()
+                    (objects / (digest + ".csv.gz")).write_bytes(gzip.compress(raw))
+                    published.append({"id": resource_id, "url": f"https://example.test/{filename}.csv",
+                                      "sha256": digest})
+                    expected[resource_id] = {"series": series, "resourceId": resource_id, "sha256": digest}
+                publication_rows.append((series, "2026-12-01T00:00:00Z", json.dumps(published)))
+            with closing(sqlite3.connect(bulk / "publications.sqlite")) as db:
+                db.execute("CREATE TABLE publications(series TEXT, observed_at TEXT, resources TEXT NOT NULL)")
+                db.executemany("INSERT INTO publications VALUES (?,?,?)", publication_rows)
+                db.commit()
+
+            read_resources = coverage.resources
+            def resources_for_test(db, series):
+                return [] if series in ("ati-summaries", "grant-awards") else read_resources(db, series)
+
+            briefing = root / "briefing-notes" / "sources" / "objects"
+            receipt_dir = root / "dist" / "briefing-notes"
+            receipt_dir.mkdir(parents=True)
+            receipt_sources = {}
+            for kind in ("main", "nil"):
+                digest = hashlib.sha256((kind + " briefing").encode()).hexdigest()
+                target = briefing / digest[:2] / digest
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("owner_org_title\n")
+                receipt_sources[kind] = {"url": f"https://example.test/{kind}.csv", "sha256": digest,
+                                          "object": str(target.relative_to(root))}
+            (receipt_dir / "receipt.json").write_text(json.dumps({"sources": receipt_sources}))
+
+            with patch.object(coverage, "ROSTER", roster), patch.object(coverage, "BULK", bulk), \
+                    patch.object(coverage, "read_complete_titles", return_value=(
+                        "official-titles", {"series": "official-titles", "sha256": "a" * 64}, [])), \
+                    patch.object(coverage, "read_complete_service_inventory", return_value=[]), \
+                    patch.object(coverage, "count_consultations"), \
+                    patch.object(coverage, "resources", side_effect=resources_for_test):
+                result = coverage.coverage()
+
+            for resource_id, source in expected.items():
+                with self.subTest(resource_id=resource_id):
+                    self.assertEqual({field: result["sources"][resource_id][field]
+                                      for field in ("series", "resourceId", "sha256")}, source)
+                    self.assertEqual(result["sourceRecordCounts"][resource_id], {"matched": 1, "unresolved": 0})
+            self.assertEqual(set(expected), {
+                "8282db2a-878f-475c-af10-ad56aa8fa72c", "d3f883ce-4133-48da-bc76-c6b063d257a2",
+                "7b301f1a-2a7a-48bd-9ea9-e0ac4a5313ed", "36a3b6cc-4f45-4081-8dbd-2340ca487041",
+                "fac950c0-00d5-4ec1-a4d3-9cbebf98a305",
+            })
+
     def test_hosted_consultations_weight_distinct_bilingual_owners_and_pin_csv_provenance(self):
         with tempfile.TemporaryDirectory() as directory, chdir(directory):
             path = Path("projection.json")

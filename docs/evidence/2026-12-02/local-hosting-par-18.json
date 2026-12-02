@@ -1,0 +1,153 @@
+{
+ "schemaVersion": 1,
+ "date": "2026-12-02",
+ "family": "PAR-18",
+ "service": "parliament",
+ "workerVersion": "8d14f695-0c86-464f-9ad9-5e793384b4e6",
+ "scope": "Bilingual 45-1 House Speaker rulings catalogue with all 62 cited editions replayed against 54 retained publisher originals from 27 sittings.",
+ "citationSeed": {
+  "key": "weekly/parliament/manifests/ce8f1446b8424581e7a020c9aa97393547159009c381e66a79d66dc772fc22bb.json",
+  "sha256": "ce8f1446b8424581e7a020c9aa97393547159009c381e66a79d66dc772fc22bb",
+  "bytes": 386
+ },
+ "preflight": {
+  "instanceId": "parliament-1796191661212",
+  "scheduledTime": 1796191661212,
+  "workflowStatus": "complete",
+  "receiptStatus": "complete",
+  "reportSha256": "7db60ff9b94e345d305dbf6abc131eebf496465f01dd90456d751ca98e16fe24",
+  "state": {
+   "key": "weekly/parliament/manifests/01f6099e0b8817f8ab8ab7775de1c3f873f0cdfac5a8ac6b6f39728d75a1eadd.json",
+   "sha256": "01f6099e0b8817f8ab8ab7775de1c3f873f0cdfac5a8ac6b6f39728d75a1eadd",
+   "bytes": 4592
+  },
+  "librarySessionalPapers": {
+   "status": "verified",
+   "publication": {
+    "manifest": "library-sessional-papers/latest.json",
+    "manifestSha256": "12dc3dc6a142e9c712e24540dec0226402802036cc13edaa66e8a5038e381e30",
+    "series": "8560-451-1411",
+    "papers": 4,
+    "originals": 4,
+    "originalsByDocumentLanguage": {
+     "en": 4,
+     "fr": 4
+    },
+    "houseTablings": {
+     "en": 4,
+     "fr": 4
+    },
+    "senateTablings": {
+     "en": 4,
+     "fr": 4
+    },
+    "senateOriginalIdentityVerified": false,
+    "sourceReceipts": 28,
+    "sourceObjects": 24,
+    "sourceBytes": 6370484
+   }
+  },
+  "houseSpeakerRulings": {
+   "status": "verified",
+   "publication": {
+    "manifest": "house-speaker-rulings/latest.json",
+    "manifestSha256": "4fec09b457690b0dbcefdb9b5e0a915495cbc19d059d742c8131d759a98ff778",
+    "rulingsByLanguage": {
+     "en": 31,
+     "fr": 31
+    },
+    "firstRuling": "2025-06-19",
+    "lastRuling": "2026-11-17",
+    "citedEditions": 62,
+    "originalsVerified": 54,
+    "sittingsVerified": 27
+   }
+  },
+  "senateResponses": {
+   "status": "unchanged",
+   "publication": {
+    "manifest": "senate-responses/manifests/c3d3a74c9b62a69d65ec3f39cf4a8f6e091e5e6c7a8f98fef2c7422f8c665d50.json",
+    "manifestSha256": "c3d3a74c9b62a69d65ec3f39cf4a8f6e091e5e6c7a8f98fef2c7422f8c665d50",
+    "pairedTablings": 68,
+    "questionNumbers": 58,
+    "records": 68,
+    "responseEditions": {
+     "en": 68,
+     "fr": 68
+    },
+    "source": {
+     "collection": "senate-journals",
+     "observedAt": "2026-12-02T06:09:27.718163Z",
+     "sha256": "ef84c483f4c1502cfa3ad7b173f9df6ca1dcd48c0175c62b1e722f7d4ba6db84"
+    }
+   }
+  },
+  "sourceObjectsVerified": 1137
+ },
+ "independentReadback": {
+  "status": "complete",
+  "sourceObjectsVerified": 1137,
+  "houseSpeakerRulings": {
+   "status": "verified",
+   "publication": {
+    "manifest": "house-speaker-rulings/latest.json",
+    "manifestSha256": "4fec09b457690b0dbcefdb9b5e0a915495cbc19d059d742c8131d759a98ff778",
+    "rulingsByLanguage": {
+     "en": 31,
+     "fr": 31
+    },
+    "firstRuling": "2025-06-19",
+    "lastRuling": "2026-11-17",
+    "citedEditions": 62,
+    "originalsVerified": 54,
+    "sittingsVerified": 27
+   }
+  },
+  "librarySessionalPapers": {
+   "status": "verified",
+   "publication": {
+    "manifest": "library-sessional-papers/latest.json",
+    "manifestSha256": "12dc3dc6a142e9c712e24540dec0226402802036cc13edaa66e8a5038e381e30",
+    "series": "8560-451-1411",
+    "papers": 4,
+    "originals": 4,
+    "originalsByDocumentLanguage": {
+     "en": 4,
+     "fr": 4
+    },
+    "houseTablings": {
+     "en": 4,
+     "fr": 4
+    },
+    "senateTablings": {
+     "en": 4,
+     "fr": 4
+    },
+    "senateOriginalIdentityVerified": false,
+    "sourceReceipts": 28,
+    "sourceObjects": 24,
+    "sourceBytes": 6370484
+   }
+  },
+  "state": {
+   "key": "weekly/parliament/manifests/01f6099e0b8817f8ab8ab7775de1c3f873f0cdfac5a8ac6b6f39728d75a1eadd.json",
+   "sha256": "01f6099e0b8817f8ab8ab7775de1c3f873f0cdfac5a8ac6b6f39728d75a1eadd",
+   "bytes": 4592
+  },
+  "report": {
+   "key": "weekly/parliament/reports/7db60ff9b94e345d305dbf6abc131eebf496465f01dd90456d751ca98e16fe24.json",
+   "sha256": "7db60ff9b94e345d305dbf6abc131eebf496465f01dd90456d751ca98e16fe24",
+   "bytes": 9016
+  }
+ },
+ "nativeReadback": {
+  "occurrence": 1796475600000,
+  "scheduledFor": "2026-12-05T15:00:00Z",
+  "automation": "aut_23562d1c10013QjAok3RQ6KIWx"
+ },
+ "notes": [
+  "The controls-only seed restores only archive/house-speaker-rulings/citation-controls; it never replaces the full Parliament archive.",
+  "A catalogue entry without a retained publisher original fails closed as degraded with the last verified publication; the base Parliament report remains complete."
+ ],
+ "publicServing": "Not changed; D-08 remains the serving gate."
+}

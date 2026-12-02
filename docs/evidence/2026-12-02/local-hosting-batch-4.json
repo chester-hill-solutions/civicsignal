@@ -1,0 +1,395 @@
+{
+ "schemaVersion": 1,
+ "date": "2026-12-02",
+ "batch": 4,
+ "workerVersion": "87275552-4fe4-469a-98b4-fdb7aec35dde",
+ "preflights": [
+  {
+   "collection": "elections-canada-results",
+   "evidence": "docs/evidence/2026-12-02/preflight-elections-canada-results.json",
+   "instanceId": "publication-elections-canada-results-1796174520000",
+   "receiptKey": "weekly/publication-elections-canada-results/runs/publication-elections-canada-results-1796174520000.json",
+   "scheduledTime": 1796174520000,
+   "trigger": "api",
+   "workflowVersion": "5baef292-51b7-4180-bbfe-26801211d6e0",
+   "workflowCompletedAt": "2026-12-02T01:23:12.433Z",
+   "status": "complete",
+   "latestAttempt": "publication-elections-canada-results-1796174520000",
+   "lastGood": {
+    "collection": "elections-canada-results",
+    "scheduledTime": 1796174520000,
+    "instanceId": "publication-elections-canada-results-1796174520000",
+    "receiptKey": "weekly/publication-elections-canada-results/runs/publication-elections-canada-results-1796174520000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-elections-canada-results/manifests/b0a053b94ef330725da15757d4f0f493c182f93f9451ca7a7aaad081bca0f360.json",
+     "sha256": "b0a053b94ef330725da15757d4f0f493c182f93f9451ca7a7aaad081bca0f360",
+     "bytes": 370
+    }
+   },
+   "report": {
+    "key": "weekly/publication-elections-canada-results/reports/469564b13f30bcf59762b44e03a81971b23a21ba4c95d275fbbe271be169c295.json",
+    "sha256": "469564b13f30bcf59762b44e03a81971b23a21ba4c95d275fbbe271be169c295",
+    "bytes": 1324
+   },
+   "inputState": {
+    "key": "weekly/publication-elections-canada-results/manifests/db16373111b325f265da21a8e89c02e1a372386bff69b63d99a67742f13c119e.json",
+    "sha256": "db16373111b325f265da21a8e89c02e1a372386bff69b63d99a67742f13c119e",
+    "bytes": 362
+   },
+   "state": {
+    "key": "weekly/publication-elections-canada-results/manifests/b0a053b94ef330725da15757d4f0f493c182f93f9451ca7a7aaad081bca0f360.json",
+    "sha256": "b0a053b94ef330725da15757d4f0f493c182f93f9451ca7a7aaad081bca0f360",
+    "bytes": 370
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-02T01:22:53.497278+00:00",
+    "manifestSha256": "f25cad20c9b262c921e84cf990318225764cab4ea130bdd6803805ee992c06c8",
+    "records": 343,
+    "sources": 26,
+    "verification": {
+     "collection": "elections-canada-results",
+     "manifestSha256": "f25cad20c9b262c921e84cf990318225764cab4ea130bdd6803805ee992c06c8",
+     "coverage": {
+      "complete": true,
+      "scope": "45th general election official summary and nationwide poll datasets",
+      "indexLanguages": [
+       "en",
+       "fr"
+      ],
+      "summaryTables": 13,
+      "districts": 343,
+      "candidateResults": 1959,
+      "validVotes": 19641663,
+      "districtFiles": {
+       "format1": 343,
+       "format2": 343,
+       "registrations": 343
+      },
+      "rowsByFormat": {
+       "format1": 82309,
+       "format2": 476685,
+       "registrations": 73853
+      },
+      "shortPublisherMarkerRows": {
+       "format1": 1,
+       "format2": 0,
+       "registrations": 308
+      }
+     },
+     "sourcesVerified": 26
+    }
+   }
+  },
+  {
+   "collection": "elections-canada-byelections",
+   "evidence": "docs/evidence/2026-12-02/preflight-elections-canada-byelections.json",
+   "instanceId": "publication-elections-canada-byelections-1796174520000",
+   "receiptKey": "weekly/publication-elections-canada-byelections/runs/publication-elections-canada-byelections-1796174520000.json",
+   "scheduledTime": 1796174520000,
+   "trigger": "api",
+   "workflowVersion": "c15fb60a-72e9-4a45-9391-a21a63615d99",
+   "workflowCompletedAt": "2026-12-02T01:23:58.447Z",
+   "status": "complete",
+   "latestAttempt": "publication-elections-canada-byelections-1796174520000",
+   "lastGood": {
+    "collection": "elections-canada-byelections",
+    "scheduledTime": 1796174520000,
+    "instanceId": "publication-elections-canada-byelections-1796174520000",
+    "receiptKey": "weekly/publication-elections-canada-byelections/runs/publication-elections-canada-byelections-1796174520000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-elections-canada-byelections/manifests/608fe0cf3d1957aa0254b9cdd76144116f6a8ad4f48f098ef82c45134bc020fa.json",
+     "sha256": "608fe0cf3d1957aa0254b9cdd76144116f6a8ad4f48f098ef82c45134bc020fa",
+     "bytes": 372
+    }
+   },
+   "report": {
+    "key": "weekly/publication-elections-canada-byelections/reports/ee29ddd1db701810a02e75f2a579468d830a0da7e4e4779e5c328438fe8d3095.json",
+    "sha256": "ee29ddd1db701810a02e75f2a579468d830a0da7e4e4779e5c328438fe8d3095",
+    "bytes": 1156
+   },
+   "inputState": {
+    "key": "weekly/publication-elections-canada-byelections/manifests/6a7d5c841a7d8b0f20fbc1933f80dfe6cc090c4c5184bd439b2c42d3bcb2f03b.json",
+    "sha256": "6a7d5c841a7d8b0f20fbc1933f80dfe6cc090c4c5184bd439b2c42d3bcb2f03b",
+    "bytes": 366
+   },
+   "state": {
+    "key": "weekly/publication-elections-canada-byelections/manifests/608fe0cf3d1957aa0254b9cdd76144116f6a8ad4f48f098ef82c45134bc020fa.json",
+    "sha256": "608fe0cf3d1957aa0254b9cdd76144116f6a8ad4f48f098ef82c45134bc020fa",
+    "bytes": 372
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-02T01:23:46.435950+00:00",
+    "manifestSha256": "2fbf0a7e49d1117628c1220c2f5bb8bef9b26a1d275c39e6278e3eb74ff8de39",
+    "records": 7,
+    "sources": 15,
+    "verification": {
+     "collection": "elections-canada-byelections",
+     "manifestSha256": "2fbf0a7e49d1117628c1220c2f5bb8bef9b26a1d275c39e6278e3eb74ff8de39",
+     "coverage": {
+      "complete": true,
+      "scope": "Validated releases for three by-election dates through 2026-08-31",
+      "events": 3,
+      "districtResultsPerLanguage": 7,
+      "candidateResultsPerLanguage": 298,
+      "validVotes": 262704,
+      "headingAnchorDisagreements": {
+       "en": 1,
+       "fr": 2
+      }
+     },
+     "sourcesVerified": 15
+    }
+   }
+  },
+  {
+   "collection": "elections-canada-byelections-detailed",
+   "evidence": "docs/evidence/2026-12-02/preflight-elections-canada-byelections-detailed.json",
+   "instanceId": "publication-elections-canada-byelections-detailed-1796174520000",
+   "receiptKey": "weekly/publication-elections-canada-byelections-detailed/runs/publication-elections-canada-byelections-detailed-1796174520000.json",
+   "scheduledTime": 1796174520000,
+   "trigger": "api",
+   "workflowVersion": "c15fb60a-72e9-4a45-9391-a21a63615d99",
+   "workflowCompletedAt": "2026-12-02T01:24:59.368Z",
+   "status": "complete",
+   "latestAttempt": "publication-elections-canada-byelections-detailed-1796174520000",
+   "lastGood": {
+    "collection": "elections-canada-byelections-detailed",
+    "scheduledTime": 1796174520000,
+    "instanceId": "publication-elections-canada-byelections-detailed-1796174520000",
+    "receiptKey": "weekly/publication-elections-canada-byelections-detailed/runs/publication-elections-canada-byelections-detailed-1796174520000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-elections-canada-byelections-detailed/manifests/7c1104bac8ba5ad91491ef4b8375425d3ba9e12b508a4eb63234c1b61c4fbe31.json",
+     "sha256": "7c1104bac8ba5ad91491ef4b8375425d3ba9e12b508a4eb63234c1b61c4fbe31",
+     "bytes": 381
+    }
+   },
+   "report": {
+    "key": "weekly/publication-elections-canada-byelections-detailed/reports/3d1caa7928d5eedc7cd4129dcdcd6b21e88d2dab402f9ce0111789c852316d8d.json",
+    "sha256": "3d1caa7928d5eedc7cd4129dcdcd6b21e88d2dab402f9ce0111789c852316d8d",
+    "bytes": 1311
+   },
+   "inputState": {
+    "key": "weekly/publication-elections-canada-byelections-detailed/manifests/fea392f08a79bab3d84e169259a29530f4311a7a9630a6642f5ee035acfa40b8.json",
+    "sha256": "fea392f08a79bab3d84e169259a29530f4311a7a9630a6642f5ee035acfa40b8",
+    "bytes": 375
+   },
+   "state": {
+    "key": "weekly/publication-elections-canada-byelections-detailed/manifests/7c1104bac8ba5ad91491ef4b8375425d3ba9e12b508a4eb63234c1b61c4fbe31.json",
+    "sha256": "7c1104bac8ba5ad91491ef4b8375425d3ba9e12b508a4eb63234c1b61c4fbe31",
+    "bytes": 381
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-02T01:24:27.555753+00:00",
+    "manifestSha256": "010d80a6a277ef267af5d1fd53e068bd3c973a088fed9c7ca337fe6d19faaac9",
+    "records": 22,
+    "sources": 41,
+    "verification": {
+     "collection": "elections-canada-byelections-detailed",
+     "manifestSha256": "010d80a6a277ef267af5d1fd53e068bd3c973a088fed9c7ca337fe6d19faaac9",
+     "coverage": {
+      "complete": true,
+      "scope": "Validated releases for three by-election dates through 2026-08-31, with detailed releases for August 2025 and April 2026",
+      "events": 3,
+      "districtResultsPerLanguage": 7,
+      "candidateResultsPerLanguage": 298,
+      "validVotes": 262704,
+      "headingAnchorDisagreements": {
+       "en": 1,
+       "fr": 2
+      },
+      "detailedEvents": 2,
+      "detailedDistricts": 4,
+      "detailedCsvFiles": 22
+     },
+     "sourcesVerified": 41
+    }
+   }
+  },
+  {
+   "collection": "fcac-commissioner-decisions",
+   "evidence": "docs/evidence/2026-12-02/preflight-fcac-commissioner-decisions.json",
+   "instanceId": "publication-fcac-commissioner-decisions-1796174520000",
+   "receiptKey": "weekly/publication-fcac-commissioner-decisions/runs/publication-fcac-commissioner-decisions-1796174520000.json",
+   "scheduledTime": 1796174520000,
+   "trigger": "api",
+   "workflowVersion": "c15fb60a-72e9-4a45-9391-a21a63615d99",
+   "workflowCompletedAt": "2026-12-02T01:28:05.887Z",
+   "status": "complete",
+   "latestAttempt": "publication-fcac-commissioner-decisions-1796174520000",
+   "lastGood": {
+    "collection": "fcac-commissioner-decisions",
+    "scheduledTime": 1796174520000,
+    "instanceId": "publication-fcac-commissioner-decisions-1796174520000",
+    "receiptKey": "weekly/publication-fcac-commissioner-decisions/runs/publication-fcac-commissioner-decisions-1796174520000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-fcac-commissioner-decisions/manifests/a35eb5aeb5ac9aee6cd609eebaf40ccdefe96d59b72e8e5afd44a3377e47b562.json",
+     "sha256": "a35eb5aeb5ac9aee6cd609eebaf40ccdefe96d59b72e8e5afd44a3377e47b562",
+     "bytes": 373
+    }
+   },
+   "report": {
+    "key": "weekly/publication-fcac-commissioner-decisions/reports/b1a01e0b35d21f48ac22d79eead5c0ab7fedba68eccd34d3dbae8cc94433470e.json",
+    "sha256": "b1a01e0b35d21f48ac22d79eead5c0ab7fedba68eccd34d3dbae8cc94433470e",
+    "bytes": 1232
+   },
+   "inputState": {
+    "key": "weekly/publication-fcac-commissioner-decisions/manifests/7dc65bbe29e5089f9ec2ac974432b177b0430d7e5d40943678addbbf994248e9.json",
+    "sha256": "7dc65bbe29e5089f9ec2ac974432b177b0430d7e5d40943678addbbf994248e9",
+    "bytes": 365
+   },
+   "state": {
+    "key": "weekly/publication-fcac-commissioner-decisions/manifests/a35eb5aeb5ac9aee6cd609eebaf40ccdefe96d59b72e8e5afd44a3377e47b562.json",
+    "sha256": "a35eb5aeb5ac9aee6cd609eebaf40ccdefe96d59b72e8e5afd44a3377e47b562",
+    "bytes": 373
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-02T01:27:48.563045+00:00",
+    "manifestSha256": "1dfab551739e07250c96313a0aa3ffc2d54816e1968a4ce0095864be9199c518",
+    "records": 146,
+    "sources": 298,
+    "verification": {
+     "collection": "fcac-commissioner-decisions",
+     "manifestSha256": "1dfab551739e07250c96313a0aa3ffc2d54816e1968a4ce0095864be9199c518",
+     "coverage": {
+      "complete": true,
+      "scope": "Published FCAC current and historical decision and proceeding-summary originals plus court-index metadata",
+      "publicationsPerLanguage": 146,
+      "countsPerLanguage": {
+       "current-decision": 33,
+       "current-summary": 5,
+       "historical-decision": 108
+      },
+      "courtReferencesPerLanguage": 2,
+      "differingIndexedDates": 2
+     },
+     "sourcesVerified": 298
+    }
+   }
+  },
+  {
+   "collection": "pmprb-proceedings",
+   "evidence": "docs/evidence/2026-12-02/preflight-pmprb-proceedings.json",
+   "instanceId": "publication-pmprb-proceedings-1796174520000",
+   "receiptKey": "weekly/publication-pmprb-proceedings/runs/publication-pmprb-proceedings-1796174520000.json",
+   "scheduledTime": 1796174520000,
+   "trigger": "api",
+   "workflowVersion": "c15fb60a-72e9-4a45-9391-a21a63615d99",
+   "workflowCompletedAt": "2026-12-02T01:29:05.679Z",
+   "status": "complete",
+   "latestAttempt": "publication-pmprb-proceedings-1796174520000",
+   "lastGood": {
+    "collection": "pmprb-proceedings",
+    "scheduledTime": 1796174520000,
+    "instanceId": "publication-pmprb-proceedings-1796174520000",
+    "receiptKey": "weekly/publication-pmprb-proceedings/runs/publication-pmprb-proceedings-1796174520000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-pmprb-proceedings/manifests/19470225fdcfce695e770e72a66f5ed1201d7571609e472c773bf212fd2c8f3a.json",
+     "sha256": "19470225fdcfce695e770e72a66f5ed1201d7571609e472c773bf212fd2c8f3a",
+     "bytes": 363
+    }
+   },
+   "report": {
+    "key": "weekly/publication-pmprb-proceedings/reports/ab034e8bb884b04f682bbc66521d1f1a8453c00cfe25ca0b671f53ebb60fec93.json",
+    "sha256": "ab034e8bb884b04f682bbc66521d1f1a8453c00cfe25ca0b671f53ebb60fec93",
+    "bytes": 1152
+   },
+   "inputState": {
+    "key": "weekly/publication-pmprb-proceedings/manifests/513783367bd0395c0898073f5d67a0fecd6d3650bca5d787a1f7c79429eb8783.json",
+    "sha256": "513783367bd0395c0898073f5d67a0fecd6d3650bca5d787a1f7c79429eb8783",
+    "bytes": 355
+   },
+   "state": {
+    "key": "weekly/publication-pmprb-proceedings/manifests/19470225fdcfce695e770e72a66f5ed1201d7571609e472c773bf212fd2c8f3a.json",
+    "sha256": "19470225fdcfce695e770e72a66f5ed1201d7571609e472c773bf212fd2c8f3a",
+    "bytes": 363
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-02T01:28:58.610014+00:00",
+    "manifestSha256": "9e7be0b1c491f281270b76e8ff03121c1847b2e9cf633dfbeb36e687911f7e6a",
+    "records": 64,
+    "sources": 13,
+    "verification": {
+     "collection": "pmprb-proceedings",
+     "manifestSha256": "9e7be0b1c491f281270b76e8ff03121c1847b2e9cf633dfbeb36e687911f7e6a",
+     "coverage": {
+      "complete": true,
+      "scope": "PMPRB published indexes and Procysbi notice, merits and order",
+      "languages": {
+       "en": {
+        "decisionIndexHeadings": 32,
+        "ongoingStatusRows": 0,
+        "annual2025ProceedingRows": 0
+       },
+       "fr": {
+        "decisionIndexHeadings": 32,
+        "ongoingStatusRows": 0,
+        "annual2025ProceedingRows": 0
+       }
+      }
+     },
+     "sourcesVerified": 13
+    }
+   }
+  },
+  {
+   "collection": "federal-web-archive",
+   "evidence": "docs/evidence/2026-12-02/preflight-federal-web-archive-retry.json",
+   "instanceId": "publication-federal-web-archive-1796178600000",
+   "receiptKey": "weekly/publication-federal-web-archive/runs/publication-federal-web-archive-1796178600000.json",
+   "scheduledTime": 1796178600000,
+   "trigger": "api",
+   "workflowVersion": "bf38bf20-a4af-4254-9549-aa74c6b0e6c3",
+   "workflowCompletedAt": "2026-12-02T02:31:14.887Z",
+   "status": "degraded",
+   "latestAttempt": "publication-federal-web-archive-1796178600000",
+   "lastGood": null,
+   "report": {
+    "key": "weekly/publication-federal-web-archive/reports/011b1b69dc9387662bbb715b8d6186f35279b710f5255db5cc609ffd5bad41cc.json",
+    "sha256": "011b1b69dc9387662bbb715b8d6186f35279b710f5255db5cc609ffd5bad41cc",
+    "bytes": 1026
+   },
+   "inputState": {
+    "key": "weekly/publication-federal-web-archive/manifests/af6d3ed3ef59532cb7ee98b7adf25938c196032ce7566bec3239d24a08661706.json",
+    "sha256": "af6d3ed3ef59532cb7ee98b7adf25938c196032ce7566bec3239d24a08661706",
+    "bytes": 357
+   },
+   "reason": "acquire: -B exited 1:     return _publish(output, root, collect(session, archive_fetch), sources, retain_complete=retain_complete)\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/federal-web-archive.py\", line 165, in collect\n    calendars = {key: read_calendar(get, original) for key, original in CALENDARS.items()}\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/federal-web-archive.py\", line 124, in read_calendar\n    raise ValueError(f\"LAC archive rate limit reached: {url}\")\nValueError: LAC archive rate limit reached: https://webarchiveweb.wayback.bac-lac.canada.ca/*/http://cisti-icist.nrc-cnrc.gc.ca/"
+  }
+ ],
+ "nativeReadbacks": {
+  "elections-canada-results": {
+   "occurrence": 1796594400000,
+   "automation": "aut_2345fbef10015R4sUOabOArMz0"
+  },
+  "elections-canada-byelections": {
+   "occurrence": 1796594400000,
+   "automation": "aut_2345fbef60015kh5ZmPkYnCBTc"
+  },
+  "elections-canada-byelections-detailed": {
+   "occurrence": 1796594400000,
+   "automation": "aut_2345fbef8001EpgiPkgcrkT2cl"
+  },
+  "fcac-commissioner-decisions": {
+   "occurrence": 1796594400000,
+   "automation": "aut_2345fbefa001e1PlXPPQbpgMjy"
+  },
+  "pmprb-proceedings": {
+   "occurrence": 1796594400000,
+   "automation": "aut_2345fbefd001dvcZQ5hsa5D09i"
+  }
+ },
+ "notes": [
+  "Local fresh and hosted federal-web-archive acquisitions hit the LAC rate limit, including a 2026-12-02 retry. The collection was removed from the standing 22:00 batch and left Local for a later retry; the other five collections passed and have native readbacks scheduled."
+ ],
+ "publicServing": "Not changed; D-08 remains the serving gate."
+}
