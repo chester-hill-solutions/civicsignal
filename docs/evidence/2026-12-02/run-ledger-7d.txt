@@ -1,0 +1,462 @@
+window 2026-11-25T21:02:54.616248Z -> 2026-12-02T21:02:54.616248Z
+worker                                     crns  exp start miss err deg manual
+civicsignal-stage-chamber-agenda              2   17    27    5   2   0     15
+civicsignal-stage-committee-replay            0    0     1    0   0   0      1
+civicsignal-stage-committee-senate            1    1     4    0   1   0      3
+civicsignal-stage-consultation-notices        1    1    11    0   2   0     10
+civicsignal-stage-consultations               0    0    11    0   1   0     11
+civicsignal-stage-daily-checks                0    0     2    0   1   0      2
+civicsignal-stage-daily                       1    7     8    0   0   0      1
+civicsignal-stage-federal-register            1    1     9    0   1   0      8
+civicsignal-stage-esdc                        0    0    10    0   0   0     10
+civicsignal-stage-funding                     0    0    10    0   0   0     10
+civicsignal-stage-gazette                     1    1     9    0   0   0      8
+civicsignal-stage-hansard                     1    2     6    0   0   0      4
+civicsignal-stage-house                       0    0    14    0  11   0     14
+civicsignal-stage-institution-coverage        1    1    32    0  11   0     31
+civicsignal-stage-library-summaries           1    1     3    0   0   0      2
+civicsignal-stage-parliament                  1    1     7    0   0   0      6
+civicsignal-stage-publications                9  121   201   58  27  33    138
+civicsignal-snapshot                          0  n/a   n/a  n/a n/a n/a    n/a
+civicsignal-stage-statutes-export             1    1     2    0   0   0      1
+civicsignal-stage-written-questions           1    1     6    0   0   0      5
+TOTAL                                            156   373   63  57  33    280
+
+when (UTC)        worker                             run                            workflow   receipt   trigger  note
+11-25 21:40       consultations                      consultations-1795642804268    errored    -         api      manual
+11-25 21:40       consultations                      consultations-1795642828230    complete   -         api      manual
+11-25 22:10       consultations                      consultations-1795644602710    complete   -         binding  manual
+11-25 22:19       funding                            nserc-1795645182365            complete   -         api      manual
+11-25 22:40       funding                            nserc-1795646402601            complete   -         binding  manual
+11-25 22:51       esdc                               esdc-1795647028010             complete   -         api      manual
+11-25 23:15       esdc                               esdc-1795648539258             complete   -         binding  manual
+11-25 23:28       daily-checks                       daily-1795649295877            errored    -         api      manual
+11-25 23:31       daily-checks                       daily-1795649496055            complete   -         api      manual
+11-25 23:54       house                              house-calls-1795650869560      errored    -         api      manual
+11-26 00:15       house                              house-calls-1795652141644      complete   -         binding  manual
+11-26 01:00       chamber-agenda                     0 1 * * MON-SAT                MISSING    -         -        cron 0 1 * * MON-SAT
+11-26 12:15       chamber-agenda                     15 12 * * MON-FRI              MISSING    -         -        cron 15 12 * * MON-FRI
+11-26 14:22       house                              house-calls-1795702932982      errored    -         api      manual
+11-26 14:30       publications                       parliament-business-status     MISSING    -         -        cron 30 14 * * *
+11-26 14:30       publications                       house-business-status          MISSING    -         -        cron 30 14 * * *
+11-26 14:30       publications                       canadabuys-tender-notices      MISSING    -         -        cron 30 14 * * *
+11-26 14:30       publications                       crtc-proceedings               MISSING    -         -        cron 30 14 * * *
+11-26 14:30       publications                       federal-announcements          MISSING    -         -        cron 30 14 * * *
+11-26 14:30       publications                       cihr-funding-opportunities     MISSING    -         -        cron 30 14 * * *
+11-26 14:30       publications                       health-canada-recalls          MISSING    -         -        cron 30 14 * * *
+11-26 14:30       publications                       health-canada-notices-of-compl MISSING    -         -        cron 30 14 * * *
+11-26 14:42       daily                              daily-refresh-1795704135619    complete   -         api      manual
+11-26 14:42       consultations                      consultations-1795704135619    complete   -         binding  manual
+11-26 14:42       house                              house-calls-1795704135619      errored    -         binding  manual
+11-26 14:42       funding                            nserc-1795704135619            complete   -         binding  manual
+11-26 14:42       esdc                               esdc-1795704135619             complete   -         binding  manual
+11-26 15:15       daily                              daily-refresh-1795706126953    complete   -         binding  
+11-26 15:15       esdc                               esdc-1795706126953             complete   -         binding  manual
+11-26 15:15       funding                            nserc-1795706126953            complete   -         binding  manual
+11-26 15:15       house                              house-calls-1795706126953      errored    -         binding  manual
+11-26 15:15       consultations                      consultations-1795706126953    complete   -         binding  manual
+11-26 15:42       federal-register                   federal-discovery-179570773259 errored    -         api      manual
+11-26 15:43       federal-register                   federal-discovery-179570780281 complete   -         api      manual
+11-26 16:00       house                              house-calls-1795708801390      errored    -         api      manual
+11-26 16:26       federal-register                   federal-discovery-179571035648 complete   -         binding  manual
+11-26 16:40       federal-register                   federal-discovery-179571123820 complete   -         api      manual
+11-26 16:44       federal-register                   federal-discovery-179571148055 complete   -         api      manual
+11-26 17:05       federal-register                   federal-discovery-179571270288 complete   -         binding  manual
+11-26 17:15       federal-register                   federal-discovery-179571331474 complete   -         api      manual
+11-26 17:35       federal-register                   federal-discovery-179571452400 complete   -         binding  manual
+11-26 17:45       publications                       statcan-daily                  MISSING    -         -        cron 45 17 * * MON-FRI
+11-26 18:56       institution-coverage               institution-coverage-179571935 errored    -         api      manual
+11-26 18:58       institution-coverage               institution-coverage-179571953 errored    -         api      manual
+11-26 19:06       institution-coverage               institution-coverage-179571997 errored    -         api      manual
+11-26 19:24       institution-coverage               institution-coverage-179572104 errored    -         api      manual
+11-26 19:27       institution-coverage               institution-coverage-179572126 errored    -         api      manual
+11-26 19:36       institution-coverage               institution-coverage-179572181 errored    -         api      manual
+11-26 19:41       institution-coverage               institution-coverage-179572208 complete   -         api      manual
+11-26 19:50       institution-coverage               institution-coverage-179572264 complete   -         binding  manual
+11-26 20:37       institution-coverage               institution-coverage-179572542 complete   -         api      manual
+11-26 21:00       institution-coverage               institution-coverage-179572682 complete   -         binding  manual
+11-26 22:59       institution-coverage               institution-coverage-179573398 complete   -         api      manual
+11-26 23:06       institution-coverage               institution-coverage-179573438 complete   -         api      manual
+11-26 23:46       hansard                            hansard-senate-1795736803927   complete   -         api      manual
+11-26 23:46       hansard                            hansard-house-1795736803927    complete   -         api      manual
+11-27 00:04       hansard                            hansard-house-1795737840000    complete   -         binding  manual
+11-27 00:04       hansard                            hansard-senate-1795737840000   complete   -         binding  manual
+11-27 00:19       gazette                            gazette-1795738784216          complete   -         api      manual
+11-27 00:38       gazette                            gazette-1795739820000          complete   -         binding  manual
+11-27 01:00       chamber-agenda                     0 1 * * MON-SAT                MISSING    -         -        cron 0 1 * * MON-SAT
+11-27 01:40       parliament                         parliament-1795743600000       complete   -         binding  manual
+11-27 01:48       consultation-notices               consultation-notices-179574408 complete   -         binding  manual
+11-27 01:53       consultation-notices               consultation-notices-179574439 complete   -         api      manual
+11-27 01:55       statutes-export                    statutes-export-1795744500000  complete   -         binding  manual
+11-27 01:56       consultation-notices               consultation-notices-179574461 complete   -         api      manual
+11-27 02:02       institution-coverage               institution-coverage-179574492 errored    -         binding  manual
+11-27 02:13       consultation-notices               consultation-notices-179574560 complete   -         api      manual
+11-27 02:15       written-questions                  written-questions-179574570000 complete   -         binding  manual
+11-27 02:19       committee-replay                   committee-replay-1795745980260 complete   -         api      manual
+11-27 02:28       consultation-notices               consultation-notices-179574648 complete   -         binding  manual
+11-27 02:31       institution-coverage               institution-coverage-179574670 complete   -         binding  manual
+11-27 03:15       house                              house-calls-1795749303280      errored    -         api      manual
+11-27 03:36       institution-coverage               institution-coverage-179575061 complete   -         api      manual
+11-27 04:13       institution-coverage               institution-coverage-179575280 complete   -         binding  manual
+11-27 05:03       institution-coverage               institution-coverage-179575581 complete   -         api      manual
+11-27 05:13       house                              house-calls-1795756407733      errored    -         api      manual
+11-27 12:15       chamber-agenda                     15 12 * * MON-FRI              MISSING    -         -        cron 15 12 * * MON-FRI
+11-27 14:30       publications                       parliament-business-status     MISSING    -         -        cron 30 14 * * *
+11-27 14:30       publications                       house-business-status          MISSING    -         -        cron 30 14 * * *
+11-27 14:30       publications                       canadabuys-tender-notices      MISSING    -         -        cron 30 14 * * *
+11-27 14:30       publications                       crtc-proceedings               MISSING    -         -        cron 30 14 * * *
+11-27 14:30       publications                       federal-announcements          MISSING    -         -        cron 30 14 * * *
+11-27 14:30       publications                       cihr-funding-opportunities     MISSING    -         -        cron 30 14 * * *
+11-27 14:30       publications                       health-canada-recalls          MISSING    -         -        cron 30 14 * * *
+11-27 14:30       publications                       health-canada-notices-of-compl MISSING    -         -        cron 30 14 * * *
+11-27 15:15       daily                              daily-refresh-1795792526000    complete   -         binding  
+11-27 15:15       consultations                      consultations-1795792526000    complete   -         binding  manual
+11-27 15:15       house                              house-calls-1795792526000      errored    -         binding  manual
+11-27 15:15       esdc                               esdc-1795792526000             complete   -         binding  manual
+11-27 15:15       funding                            nserc-1795792526000            complete   -         binding  manual
+11-27 17:45       publications                       statcan-daily                  MISSING    -         -        cron 45 17 * * MON-FRI
+11-27 23:42       committee-senate                   committee-senate-1795822937961 errored    -         api      manual
+11-27 23:42       committee-senate                   committee-senate-1795822975796 complete   -         api      manual
+11-27 23:46       library-summaries                  library-summaries-179582316514 complete   -         api      manual
+11-28 00:11       committee-senate                   committee-senate-1795824660000 complete   -         binding  manual
+11-28 00:12       library-summaries                  library-summaries-179582472000 complete   -         binding  manual
+11-28 01:00       chamber-agenda                     0 1 * * MON-SAT                MISSING    -         -        cron 0 1 * * MON-SAT
+11-28 03:17       chamber-agenda                     chamber-agenda-house-179583582 errored    -         api      manual
+11-28 03:17       chamber-agenda                     chamber-agenda-senate-17958358 errored    -         api      manual
+11-28 03:18       chamber-agenda                     chamber-agenda-house-179583590 complete   -         api      manual
+11-28 03:18       chamber-agenda                     chamber-agenda-senate-17958359 complete   -         api      manual
+11-28 03:30       chamber-agenda                     chamber-agenda-senate-17958366 complete   -         binding  manual
+11-28 03:30       chamber-agenda                     chamber-agenda-house-179583660 complete   -         binding  manual
+11-28 03:35       chamber-agenda                     chamber-agenda-house-179583690 complete   -         api      manual
+11-28 03:35       chamber-agenda                     chamber-agenda-senate-17958369 complete   -         api      manual
+11-28 03:37       chamber-agenda                     chamber-agenda-house-179583704 complete   -         api      manual
+11-28 03:37       gazette                            gazette-1795837059804          complete   -         api      manual
+11-28 03:40       gazette                            gazette-1795837229940          complete   -         api      manual
+11-28 03:43       gazette                            gazette-1795837437933          complete   -         api      manual
+11-28 03:45       gazette                            gazette-1795837525112          complete   -         api      manual
+11-28 12:00       statutes-export                    statutes-export-1795867200000  complete   -         binding  
+11-28 13:00       parliament                         parliament-1795870800000       complete   -         binding  
+11-28 13:30       library-summaries                  library-summaries-179587260000 complete   -         binding  
+11-28 14:00       federal-register                   federal-discovery-179587441100 complete   -         binding  
+11-28 14:30       publications                       parliament-business-status     MISSING    -         -        cron 30 14 * * *
+11-28 14:30       publications                       house-business-status          MISSING    -         -        cron 30 14 * * *
+11-28 14:30       publications                       canadabuys-tender-notices      MISSING    -         -        cron 30 14 * * *
+11-28 14:30       publications                       crtc-proceedings               MISSING    -         -        cron 30 14 * * *
+11-28 14:30       publications                       federal-announcements          MISSING    -         -        cron 30 14 * * *
+11-28 14:30       publications                       cihr-funding-opportunities     MISSING    -         -        cron 30 14 * * *
+11-28 14:30       publications                       health-canada-recalls          MISSING    -         -        cron 30 14 * * *
+11-28 14:30       publications                       health-canada-notices-of-compl MISSING    -         -        cron 30 14 * * *
+11-28 15:00       gazette                            gazette-1795878000000          complete   -         binding  
+11-28 15:15       daily                              daily-refresh-1795878926000    complete   -         binding  
+11-28 15:15       esdc                               esdc-1795878926000             complete   -         binding  manual
+11-28 15:15       house                              house-calls-1795878926000      complete   -         binding  manual
+11-28 15:15       funding                            nserc-1795878926000            complete   -         binding  manual
+11-28 15:15       consultations                      consultations-1795878926000    complete   -         binding  manual
+11-28 15:34       gazette                            gazette-1795880059673          complete   -         api      manual
+11-28 15:41       chamber-agenda                     chamber-agenda-house-179588046 complete   -         binding  manual
+11-28 15:41       chamber-agenda                     chamber-agenda-senate-17958804 complete   -         binding  manual
+11-28 15:43       parliament                         parliament-1795880629164       complete   -         api      manual
+11-28 15:46       chamber-agenda                     chamber-agenda-senate-17958807 complete   -         binding  manual
+11-28 15:46       chamber-agenda                     chamber-agenda-house-179588076 complete   -         binding  manual
+11-28 15:50       gazette                            gazette-1795881004125          complete   -         api      manual
+11-28 15:50       parliament                         parliament-1795881020966       complete   -         api      manual
+11-28 15:51       chamber-agenda                     chamber-agenda-senate-17958810 complete   -         binding  manual
+11-28 15:51       chamber-agenda                     chamber-agenda-house-179588106 complete   -         binding  manual
+11-28 16:00       institution-coverage               institution-coverage-179588163 complete   -         binding  
+11-28 16:37       publications                       justice-annual-statutes        complete   complete  api      manual
+11-28 16:37       publications                       charter-statements             complete   complete  api      manual
+11-28 16:37       publications                       pbo-publications               complete   complete  api      manual
+11-28 16:39       publications                       oag-reports                    complete   complete  api      manual
+11-28 16:46       publications                       oag-reports                    complete   complete  binding  manual
+11-28 16:46       publications                       pbo-publications               complete   complete  binding  manual
+11-28 16:46       publications                       charter-statements             complete   complete  binding  manual
+11-28 16:46       publications                       justice-annual-statutes        complete   complete  binding  manual
+11-28 16:56       publications                       public-accounts                complete   degraded  api      manual
+11-28 16:56       publications                       orders-in-council              complete   complete  api      manual
+11-28 16:56       publications                       finance-fiscal-releases        complete   complete  api      manual
+11-28 16:56       publications                       treasury-estimates             complete   degraded  api      manual
+11-28 16:56       publications                       library-hillnotes              complete   complete  api      manual
+11-28 16:58       publications                       public-accounts                complete   degraded  api      manual
+11-28 16:58       publications                       treasury-estimates             complete   complete  api      manual
+11-28 17:00       written-questions                  written-questions-179588520000 complete   -         binding  
+11-28 17:00       consultation-notices               consultation-notices-179588520 complete   -         binding  
+11-28 17:05       publications                       public-accounts                complete   degraded  api      manual
+11-28 17:07       publications                       public-accounts                complete   degraded  api      manual
+11-28 17:14       publications                       public-accounts                complete   complete  api      manual
+11-28 17:22       publications                       oag-reports                    complete   complete  binding  manual
+11-28 17:22       publications                       charter-statements             complete   complete  binding  manual
+11-28 17:22       publications                       pbo-publications               complete   complete  binding  manual
+11-28 17:22       publications                       treasury-estimates             complete   complete  binding  manual
+11-28 17:22       publications                       finance-fiscal-releases        complete   complete  binding  manual
+11-28 17:22       publications                       orders-in-council              complete   complete  binding  manual
+11-28 17:22       publications                       library-hillnotes              complete   complete  binding  manual
+11-28 17:22       publications                       public-accounts                complete   complete  binding  manual
+11-28 17:22       publications                       justice-annual-statutes        complete   complete  binding  manual
+11-28 17:26       publications                       justice-public-statutes-table  terminated -         api      manual
+11-28 17:26       publications                       statcan-daily                  complete   complete  api      manual
+11-28 17:28       publications                       justice-public-statutes-table  complete   complete  api      manual
+11-28 17:30       committee-senate                   committee-senate-1795887000000 complete   -         binding  
+11-28 18:19       publications                       parliament-business-status     errored    -         api      manual
+11-28 18:19       publications                       nserc-review-committees        errored    -         api      manual
+11-28 18:19       publications                       nserc-arti-award-trace         errored    -         api      manual
+11-28 18:21       publications                       parliament-business-status     complete   complete  api      manual
+11-28 18:21       publications                       nserc-review-committees        complete   complete  api      manual
+11-28 18:21       publications                       nserc-arti-award-trace         complete   complete  api      manual
+11-28 19:10       publications                       lobbying-disclosures           errored    -         api      manual
+11-28 19:10       publications                       gazette-consultation-comments  errored    -         api      manual
+11-28 19:10       publications                       finance-draft-legislation      errored    -         api      manual
+11-28 19:10       publications                       canadabuys-tender-notices      errored    -         api      manual
+11-28 19:20       publications                       canadabuys-tender-notices      complete   complete  api      manual
+11-28 19:21       publications                       gazette-consultation-comments  complete   complete  api      manual
+11-28 19:21       publications                       lobbying-disclosures           complete   degraded  api      manual
+11-28 19:21       publications                       finance-draft-legislation      complete   degraded  api      manual
+11-28 19:21       publications                       crtc-proceedings               complete   complete  api      manual
+11-28 19:21       publications                       iaac-assessment-registry       complete   degraded  api      manual
+11-28 19:25       publications                       finance-draft-legislation      complete   degraded  api      manual
+11-28 19:25       publications                       iaac-assessment-registry       complete   degraded  api      manual
+11-28 19:27       publications                       finance-draft-legislation      complete   complete  api      manual
+11-28 19:27       publications                       iaac-assessment-registry       complete   degraded  api      manual
+11-28 19:34       publications                       iaac-assessment-registry       complete   complete  api      manual
+11-28 19:58       publications                       federal-announcements          complete   complete  api      manual
+11-28 19:58       publications                       consultation-submissions       complete   complete  api      manual
+11-28 21:01       institution-coverage               institution-coverage-179589969 complete   -         api      manual
+11-28 21:31       publications                       cihr-funding-opportunities     errored    -         api      manual
+11-28 21:31       publications                       gc-infobase-spending           errored    -         api      manual
+11-28 21:31       publications                       copyright-board-cases          errored    -         api      manual
+11-28 21:31       publications                       accessibility-standards-review errored    -         api      manual
+11-28 21:31       publications                       federal-cabinet                errored    -         api      manual
+11-28 21:37       publications                       copyright-board-cases          complete   complete  api      manual
+11-28 21:37       publications                       federal-cabinet                complete   complete  api      manual
+11-28 21:37       publications                       cihr-funding-opportunities     complete   degraded  api      manual
+11-28 21:37       publications                       gc-infobase-spending           complete   complete  api      manual
+11-28 21:37       publications                       accessibility-standards-review complete   complete  api      manual
+11-28 21:43       publications                       governor-in-council-appointmen complete   complete  api      manual
+11-28 21:43       publications                       cihr-funding-opportunities     complete   degraded  api      manual
+11-28 21:43       publications                       sshrc-funding-opportunities    errored    -         api      manual
+11-28 21:43       publications                       parliamentarian-directories    errored    -         api      manual
+11-28 21:43       publications                       cra-tax-technical-publications errored    -         api      manual
+11-28 21:43       publications                       public-ethics-declarations     errored    -         api      manual
+11-28 21:43       publications                       intergovernmental-conferences  errored    -         api      manual
+11-28 21:43       publications                       justice-point-in-time          errored    -         api      manual
+11-28 21:43       publications                       cer-project-dockets            complete   complete  api      manual
+11-28 21:46       publications                       cihr-funding-opportunities     complete   complete  api      manual
+11-28 21:46       publications                       sshrc-funding-opportunities    complete   complete  api      manual
+11-28 21:46       publications                       public-ethics-declarations     complete   complete  api      manual
+11-28 21:46       publications                       parliamentarian-directories    complete   complete  api      manual
+11-28 21:47       publications                       justice-point-in-time          complete   complete  api      manual
+11-28 21:47       publications                       cra-tax-technical-publications complete   complete  api      manual
+11-28 21:47       publications                       intergovernmental-conferences  complete   degraded  api      manual
+11-28 21:53       publications                       cnsc-commission-proceedings    errored    -         api      manual
+11-28 21:54       publications                       cnsc-commission-proceedings    complete   complete  api      manual
+11-28 21:55       publications                       governor-in-council-appointmen complete   complete  api      manual
+11-28 22:03       publications                       competition-bureau-proceedings errored    -         api      manual
+11-28 22:04       publications                       competition-bureau-proceedings complete   complete  api      manual
+11-28 22:05       publications                       federal-court-judgments        complete   complete  api      manual
+11-28 22:05       publications                       intergovernmental-conferences  complete   degraded  api      manual
+11-28 22:05       publications                       transport-trade-proceedings    complete   complete  api      manual
+11-28 22:22       publications                       intergovernmental-conferences  complete   degraded  api      manual
+11-28 22:23       publications                       first-ministers-publications   complete   complete  api      manual
+11-29 00:04       consultation-notices               consultation-notices-179591067 complete   -         api      manual
+11-29 00:04       written-questions                  written-questions-179591068117 complete   -         api      manual
+11-29 00:17       publications                       house-business-status          errored    -         api      manual
+11-29 00:19       institution-coverage               institution-coverage-179591154 errored    -         api      manual
+11-29 00:25       institution-coverage               institution-coverage-179591194 complete   -         api      manual
+11-29 00:33       publications                       house-business-status          complete   complete  api      manual
+11-29 00:33       written-questions                  written-questions-179591241211 complete   -         api      manual
+11-29 00:35       publications                       federal-tax-expenditures       complete   complete  api      manual
+11-29 00:35       publications                       canadabuys-tender-notices      complete   complete  api      manual
+11-29 00:46       consultation-notices               consultation-notices-179591320 complete   -         api      manual
+11-29 00:57       written-questions                  written-questions-179591385962 complete   -         api      manual
+11-29 01:02       consultation-notices               consultation-notices-179591411 errored    -         api      manual
+11-29 01:03       institution-coverage               institution-coverage-179591422 complete   -         api      manual
+11-29 01:04       consultation-notices               consultation-notices-179591424 complete   -         api      manual
+11-29 01:04       consultation-notices               consultation-notices-179591425 errored    -         api      manual
+11-29 01:32       written-questions                  written-questions-179591595371 complete   -         api      manual
+11-29 02:05       institution-coverage               institution-coverage-179591795 complete   -         api      manual
+11-29 02:31       publications                       intergovernmental-conferences  complete   complete  api      manual
+11-29 06:37       institution-coverage               institution-coverage-179593423 complete   -         api      manual
+11-29 06:57       institution-coverage               institution-coverage-179593542 errored    -         api      manual
+11-29 07:03       institution-coverage               institution-coverage-179593583 errored    -         api      manual
+11-29 07:17       institution-coverage               institution-coverage-179593664 complete   -         api      manual
+11-29 08:03       publications                       parliament-business-status     complete   complete  api      manual
+11-29 14:30       publications                       health-canada-recalls          MISSING    -         -        cron 30 14 * * *
+11-29 14:30       publications                       health-canada-notices-of-compl MISSING    -         -        cron 30 14 * * *
+11-29 14:30       publications                       crtc-proceedings               complete   complete  binding  
+11-29 14:30       publications                       cihr-funding-opportunities     complete   degraded  binding  acquire: -B exited 2: usage: cihr-funding-opportunities.py [
+11-29 14:30       publications                       federal-announcements          complete   complete  binding  
+11-29 14:30       publications                       house-business-status          complete   complete  binding  
+11-29 14:30       publications                       parliament-business-status     complete   complete  binding  
+11-29 14:30       publications                       canadabuys-tender-notices      complete   complete  binding  
+11-29 15:15       daily                              daily-refresh-1795965326000    complete   -         binding  
+11-29 15:15       house                              house-calls-1795965326000      errored    -         binding  manual
+11-29 15:15       esdc                               esdc-1795965326000             complete   -         binding  manual
+11-29 15:15       funding                            nserc-1795965326000            complete   -         binding  manual
+11-29 15:15       consultations                      consultations-1795965326000    complete   -         binding  manual
+11-29 17:00       publications                       public-accounts                complete   complete  binding  
+11-29 17:00       publications                       oag-reports                    complete   complete  binding  
+11-29 17:00       publications                       pbo-publications               complete   complete  binding  
+11-29 17:00       publications                       orders-in-council              complete   degraded  binding  verify: Orders in Council evidence declined within the overl
+11-29 17:00       publications                       finance-fiscal-releases        complete   complete  binding  
+11-29 17:00       publications                       library-hillnotes              complete   complete  binding  
+11-29 17:00       publications                       treasury-estimates             complete   complete  binding  
+11-29 17:00       publications                       statcan-daily                  complete   complete  binding  
+11-29 17:00       publications                       charter-statements             complete   complete  binding  
+11-29 17:00       publications                       justice-annual-statutes        complete   complete  binding  
+11-29 17:00       publications                       justice-public-statutes-table  complete   complete  binding  
+11-29 18:00       publications                       cer-project-dockets            complete   complete  binding  
+11-29 18:00       publications                       competition-bureau-proceedings complete   complete  binding  
+11-29 18:00       publications                       consultation-submissions       complete   complete  binding  
+11-29 18:00       publications                       nserc-review-committees        complete   complete  binding  
+11-29 18:00       publications                       gazette-consultation-comments  complete   complete  binding  
+11-29 18:00       publications                       cra-tax-technical-publications complete   complete  binding  
+11-29 18:00       publications                       finance-draft-legislation      complete   complete  binding  
+11-29 18:00       publications                       transport-trade-proceedings    complete   complete  binding  
+11-29 18:00       publications                       cnsc-commission-proceedings    complete   complete  binding  
+11-29 18:00       publications                       iaac-assessment-registry       complete   degraded  binding  acquire: -B exited 2: usage: iaac-assessment-registry.py [-h
+11-29 18:00       publications                       first-ministers-publications   complete   complete  binding  
+11-29 19:00       publications                       copyright-board-cases          complete   degraded  binding  acquire: -B exited 2: usage: copyright-board-cases.py [-h]
+11-29 19:00       publications                       federal-court-judgments        complete   complete  binding  
+11-29 19:00       publications                       accessibility-standards-review complete   complete  binding  
+11-29 19:00       publications                       gc-infobase-spending           complete   complete  binding  
+11-29 19:00       publications                       justice-point-in-time          complete   complete  binding  
+11-29 19:00       publications                       governor-in-council-appointmen complete   complete  binding  
+11-29 19:00       publications                       nserc-arti-award-trace         complete   complete  binding  
+11-29 19:00       publications                       parliamentarian-directories    complete   complete  binding  
+11-29 19:00       publications                       public-ethics-declarations     complete   complete  binding  
+11-29 19:00       publications                       sshrc-funding-opportunities    complete   complete  binding  
+11-29 19:00       publications                       federal-cabinet                complete   complete  binding  
+11-29 20:00       publications                       fiscal-monitor                 MISSING    -         -        cron 0 20 * * SUN
+11-29 20:00       publications                       cbsa-d-memoranda               MISSING    -         -        cron 0 20 * * SUN
+11-29 20:00       publications                       open-government-action-plan    MISSING    -         -        cron 0 20 * * SUN
+11-29 20:00       publications                       insolvency-decisions           MISSING    -         -        cron 0 20 * * SUN
+11-29 20:00       publications                       transfer-payment-program-terms MISSING    -         -        cron 0 20 * * SUN
+11-29 20:00       publications                       crown-corporation-reports      MISSING    -         -        cron 0 20 * * SUN
+11-29 20:00       publications                       cib-investment-disclosures     MISSING    -         -        cron 0 20 * * SUN
+11-29 20:00       publications                       federal-allotments             MISSING    -         -        cron 0 20 * * SUN
+11-29 20:00       publications                       federal-tax-expenditures       complete   complete  binding  
+11-29 21:00       publications                       species-at-risk-listings       MISSING    -         -        cron 0 21 * * SUN
+11-29 21:00       publications                       federal-public-inquiries       MISSING    -         -        cron 0 21 * * SUN
+11-29 21:00       publications                       federal-workforce-statistics   MISSING    -         -        cron 0 21 * * SUN
+11-29 21:00       publications                       tfwp-employer-compliance       MISSING    -         -        cron 0 21 * * SUN
+11-29 21:00       publications                       osfi-financial-publications    MISSING    -         -        cron 0 21 * * SUN
+11-29 22:00       publications                       elections-canada-results       MISSING    -         -        cron 0 22 * * SUN
+11-29 22:00       publications                       elections-canada-byelections   MISSING    -         -        cron 0 22 * * SUN
+11-29 22:00       publications                       elections-canada-byelections-d MISSING    -         -        cron 0 22 * * SUN
+11-29 22:00       publications                       fcac-commissioner-decisions    MISSING    -         -        cron 0 22 * * SUN
+11-29 22:00       publications                       pmprb-proceedings              MISSING    -         -        cron 0 22 * * SUN
+11-29 23:00       publications                       procurement-ombud-reports      MISSING    -         -        cron 0 23 * * SUN
+11-29 23:00       publications                       nrc-publication-metadata       MISSING    -         -        cron 0 23 * * SUN
+11-29 23:00       publications                       house-board-publications       MISSING    -         -        cron 0 23 * * SUN
+11-29 23:00       publications                       field-crop-outlook             MISSING    -         -        cron 0 23 * * SUN
+11-29 23:00       publications                       statcan-wds-catalogue          MISSING    -         -        cron 0 23 * * SUN
+11-29 23:00       publications                       special-warrants               MISSING    -         -        cron 0 23 * * SUN
+11-29 23:00       publications                       canada-treaty-register         MISSING    -         -        cron 0 23 * * SUN
+11-29 23:00       publications                       transportation-safety-sources  MISSING    -         -        cron 0 23 * * SUN
+11-30 01:00       chamber-agenda                     chamber-agenda-house-179600040 complete   -         binding  
+11-30 01:00       chamber-agenda                     chamber-agenda-senate-17960004 complete   -         binding  
+11-30 12:15       chamber-agenda                     chamber-agenda-senate-17960409 complete   -         binding  
+11-30 12:15       chamber-agenda                     chamber-agenda-house-179604090 complete   -         binding  
+11-30 14:00       hansard                            hansard-senate-1796047200000   complete   -         binding  
+11-30 14:00       hansard                            hansard-house-1796047200000    complete   -         binding  
+11-30 14:30       publications                       health-canada-recalls          MISSING    -         -        cron 30 14 * * *
+11-30 14:30       publications                       health-canada-notices-of-compl MISSING    -         -        cron 30 14 * * *
+11-30 14:30       publications                       canadabuys-tender-notices      complete   complete  binding  
+11-30 14:30       publications                       crtc-proceedings               complete   complete  binding  
+11-30 14:30       publications                       parliament-business-status     complete   complete  binding  
+11-30 14:30       publications                       federal-announcements          complete   complete  binding  
+11-30 14:30       publications                       house-business-status          complete   complete  binding  
+11-30 14:30       publications                       cihr-funding-opportunities     complete   degraded  binding  acquire: -B exited 2: usage: cihr-funding-opportunities.py [
+11-30 15:15       daily                              daily-refresh-1796051726000    complete   -         binding  
+11-30 15:15       funding                            nserc-1796051726000            complete   -         binding  manual
+11-30 15:15       consultations                      consultations-1796051726000    complete   -         binding  manual
+11-30 15:15       esdc                               esdc-1796051726000             complete   -         binding  manual
+11-30 15:15       house                              house-calls-1796051726000      errored    -         binding  manual
+11-30 17:45       publications                       statcan-daily                  complete   degraded  binding  verify: Statistics Canada release has coverage gaps: {'feedE
+12-01 01:00       chamber-agenda                     chamber-agenda-senate-17960868 complete   -         binding  
+12-01 01:00       chamber-agenda                     chamber-agenda-house-179608680 complete   -         binding  
+12-01 12:15       chamber-agenda                     chamber-agenda-house-179612730 complete   -         binding  
+12-01 12:15       chamber-agenda                     chamber-agenda-senate-17961273 complete   -         binding  
+12-01 14:30       publications                       health-canada-recalls          MISSING    -         -        cron 30 14 * * *
+12-01 14:30       publications                       health-canada-notices-of-compl MISSING    -         -        cron 30 14 * * *
+12-01 14:30       publications                       cihr-funding-opportunities     complete   complete  binding  
+12-01 14:30       publications                       federal-announcements          complete   complete  binding  
+12-01 14:30       publications                       canadabuys-tender-notices      complete   complete  binding  
+12-01 14:30       publications                       crtc-proceedings               complete   complete  binding  
+12-01 14:30       publications                       house-business-status          complete   complete  binding  
+12-01 14:30       publications                       parliament-business-status     complete   complete  binding  
+12-01 15:15       daily                              daily-refresh-1796138126000    complete   -         binding  
+12-01 15:15       funding                            nserc-1796138126000            complete   -         binding  manual
+12-01 15:15       consultations                      consultations-1796138126000    complete   -         binding  manual
+12-01 15:15       esdc                               esdc-1796138126000             complete   -         binding  manual
+12-01 15:15       house                              house-calls-1796138126000      complete   -         binding  manual
+12-01 17:45       publications                       statcan-daily                  complete   complete  binding  
+12-01 23:04       publications                       fiscal-monitor                 complete   degraded  api      manual
+12-01 23:05       publications                       health-canada-recalls          complete   complete  api      manual
+12-01 23:06       publications                       cbsa-d-memoranda               complete   complete  api      manual
+12-01 23:07       publications                       open-government-action-plan    complete   complete  api      manual
+12-01 23:08       publications                       insolvency-decisions           complete   complete  api      manual
+12-01 23:09       publications                       fiscal-monitor                 complete   complete  api      manual
+12-01 23:15       publications                       transfer-payment-program-terms errored    -         api      manual
+12-01 23:20       publications                       crown-corporation-reports      complete   complete  api      manual
+12-01 23:20       publications                       health-canada-recalls          complete   degraded  api      manual
+12-01 23:23       publications                       transfer-payment-program-terms complete   complete  api      manual
+12-01 23:24       publications                       cib-investment-disclosures     complete   complete  api      manual
+12-01 23:25       publications                       federal-allotments             complete   degraded  api      manual
+12-01 23:26       publications                       health-canada-notices-of-compl complete   complete  api      manual
+12-02 00:07       publications                       federal-allotments             complete   degraded  api      manual
+12-02 00:28       publications                       federal-allotments             complete   complete  api      manual
+12-02 01:00       chamber-agenda                     chamber-agenda-house-179617320 complete   -         binding  
+12-02 01:00       chamber-agenda                     chamber-agenda-senate-17961732 complete   -         binding  
+12-02 01:09       publications                       species-at-risk-listings       complete   degraded  api      manual
+12-02 01:10       publications                       federal-public-inquiries       complete   complete  api      manual
+12-02 01:10       publications                       species-at-risk-listings       complete   complete  api      manual
+12-02 01:10       publications                       federal-workforce-statistics   complete   complete  api      manual
+12-02 01:11       publications                       tfwp-employer-compliance       complete   complete  api      manual
+12-02 01:12       publications                       osfi-financial-publications    complete   complete  api      manual
+12-02 01:22       publications                       elections-canada-results       complete   complete  api      manual
+12-02 01:23       publications                       elections-canada-byelections   complete   complete  api      manual
+12-02 01:24       publications                       elections-canada-byelections-d complete   complete  api      manual
+12-02 01:25       publications                       fcac-commissioner-decisions    complete   complete  api      manual
+12-02 01:28       publications                       pmprb-proceedings              complete   complete  api      manual
+12-02 01:29       publications                       federal-web-archive            complete   degraded  api      manual
+12-02 01:35       publications                       procurement-ombud-reports      errored    -         api      manual
+12-02 01:40       publications                       nrc-publication-metadata       errored    -         api      manual
+12-02 01:48       publications                       procurement-ombud-reports      complete   degraded  api      manual
+12-02 01:49       publications                       nrc-publication-metadata       complete   complete  api      manual
+12-02 01:57       publications                       procurement-ombud-reports      complete   complete  api      manual
+12-02 02:30       publications                       federal-web-archive            complete   degraded  api      manual
+12-02 02:42       publications                       house-board-publications       complete   complete  api      manual
+12-02 02:43       parliament                         parliament-1796179380000       complete   -         api      manual
+12-02 02:43       publications                       field-crop-outlook             complete   complete  api      manual
+12-02 03:18       publications                       statcan-wds-catalogue          complete   complete  api      manual
+12-02 03:18       institution-coverage               institution-coverage-179618148 complete   -         api      manual
+12-02 04:59       institution-coverage               institution-coverage-179618148 complete   -         api      manual
+12-02 05:09       institution-coverage               institution-coverage-179618148 complete   -         api      manual
+12-02 05:22       institution-coverage               institution-coverage-179618892 errored    -         api      manual
+12-02 05:29       institution-coverage               institution-coverage-179618937 complete   -         api      manual
+12-02 05:50       parliament                         parliament-1796190611425       complete   -         api      manual
+12-02 06:07       parliament                         parliament-1796191661212       complete   -         api      manual
+12-02 12:15       chamber-agenda                     chamber-agenda-house-179621370 complete   -         binding  
+12-02 12:15       chamber-agenda                     chamber-agenda-senate-17962137 complete   -         binding  
+12-02 14:30       publications                       crtc-proceedings               complete   complete  binding  
+12-02 14:30       publications                       house-business-status          complete   complete  binding  
+12-02 14:30       publications                       cihr-funding-opportunities     complete   degraded  binding  acquire: -B exited 2: usage: cihr-funding-opportunities.py [
+12-02 14:30       publications                       health-canada-notices-of-compl complete   degraded  binding  acquire: -B exited 1:     result = func(*args)
+12-02 14:30       publications                       parliament-business-status     complete   complete  binding  
+12-02 14:30       publications                       health-canada-recalls          complete   complete  binding  
+12-02 14:30       publications                       canadabuys-tender-notices      complete   complete  binding  
+12-02 14:30       publications                       federal-announcements          complete   complete  binding  
+12-02 15:15       daily                              daily-refresh-1796224526000    complete   -         binding  
+12-02 15:15       funding                            nserc-1796224526000            complete   -         binding  manual
+12-02 15:15       consultations                      consultations-1796224526000    complete   -         binding  manual
+12-02 15:15       house                              house-calls-1796224526000      errored    -         binding  manual
+12-02 15:15       esdc                               esdc-1796224526000             complete   -         binding  manual
+12-02 17:45       publications                       statcan-daily                  complete   complete  binding  
+12-02 20:40       publications                       special-warrants               errored    -         api      manual
+12-02 20:40       publications                       canada-treaty-register         errored    -         api      manual
+12-02 20:40       publications                       transportation-safety-sources  errored    -         api      manual
+12-02 20:47       publications                       special-warrants               complete   complete  api      manual
+12-02 20:47       publications                       canada-treaty-register         complete   complete  api      manual
+12-02 20:47       publications                       transportation-safety-sources  complete   degraded  api      manual
+12-02 21:02       publications                       transportation-safety-sources  complete   complete  api      manual
+exit=0

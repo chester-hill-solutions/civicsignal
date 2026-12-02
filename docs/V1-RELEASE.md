@@ -2426,3 +2426,33 @@ completed on retry. [Batch 8 local replay](evidence/2026-12-02/local-hosting-bat
 [Hosted preflight](evidence/2026-12-02/local-hosting-batch-8-hosted-preflight.json)
 
 [Master state](MASTER.md#current-position)
+
+## December 2 seven-day run ledger
+
+`scripts/run-ledger.py` reconstructs expected versus actual for every
+Workflow-backed Worker. The expected side is each config's cron triggers, with
+Publications expanded per collection from the registry. The actual side is the
+Workflow instance list, and every publication row carries its dated receipt
+status.
+
+| Measure | Count |
+| --- | ---: |
+| Expected occurrences | 156 |
+| Workflow instances | 373 |
+| Missing | 63 |
+| Errored | 57 |
+| Degraded receipts | 33 |
+| Manual (`api`) runs | 280 |
+
+Publications contributed 121 expected, 201 started, 58 missing, 27 errored, 33
+degraded and 138 manual runs. Missing rows fall entirely before their
+collections were deployed (9, 9, 8, 28 on November 26–29; 2, 2 on November
+30–December 1; none on December 2), so the ledger cannot yet separate "not
+deployed" from "did not fire". `civicsignal-snapshot` is marked unreadable
+because the deployed Workflow name differs from its config.
+
+The ledger also shows why a stored table is needed: 33 instances report
+`complete` at the Workflow layer while their receipt is `degraded`, and 280 of
+373 rows are manual preflights rather than native runs.
+[Ledger JSON](evidence/2026-12-02/run-ledger-7d.json) ·
+[Rendered table](evidence/2026-12-02/run-ledger-7d.txt)
