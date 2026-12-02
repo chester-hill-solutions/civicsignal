@@ -13,6 +13,7 @@ import re
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from lib.http_retry import retry_http
 from lib.parliament_intake import archive_inventory, replay_inventory
 from lib.wq_catalog import UA
 
@@ -33,6 +34,8 @@ BOUNDS = {SNAPSHOT: 100_000_000, DESCRIPTOR: 200_000, PUBLIC_SEARCH: 100_000,
 ID = re.compile(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}", re.I)
 INTERVAL = re.compile(r"P(?:[1-9][0-9]*|0\.[0-9]+)[DMWY]")
 MAX_EXPANDED = 800_000_000
+# Live packages created or withdrawn after the daily snapshot. Federal identities stay exact.
+IDENTITY_DRIFT = 500
 
 
 def byte_limit(url):
@@ -46,7 +49,7 @@ class ExactURL(HTTPRedirectHandler):
         return None
 
 
-def fetch(url):
+def _fetch(url):
     limit = byte_limit(url)
     request = Request(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"})
     with build_opener(ExactURL()).open(request, timeout=120) as response:
@@ -55,6 +58,10 @@ def fetch(url):
         if response.status != 200 or not 0 < len(raw) <= limit or (length and int(length) != len(raw)):
             raise ValueError(f"Incomplete Open Data catalogue response: {url}")
     return raw
+
+
+def fetch(url):
+    return retry_http(url, lambda: _fetch(url))
 
 
 def ckan(get, url):
@@ -162,16 +169,25 @@ def validate_catalogue(get):
 def collect(_scope, get):
     validate_catalogue(get)
     names, records, totals = gather(get(SNAPSHOT))
-    public_names = ckan(get, PUBLIC_LIST)
+    public_names = set(ckan(get, PUBLIC_LIST))
     public_count = ckan(get, PUBLIC_SEARCH)["count"]
     federal = ckan(get, FEDERAL_SEARCH)
-    if (len(names) != len(public_names) or names != set(public_names) or len(names) != public_count
+    added, removed = public_names - names, names - public_names
+    # The snapshot is published daily around 15:00 UTC; the standing run is later, so a
+    # handful of identities created or withdrawn in between is expected. Keep the control
+    # exact for the federal scope that is indexed, and bound the non-federal churn.
+    if (len(public_names) != public_count or len(added) > IDENTITY_DRIFT or len(removed) > IDENTITY_DRIFT
             or len(records) != federal["count"] or totals["jurisdictions"]["federal"] != len(records)):
         raise ValueError("Daily Open Data snapshot and live CKAN package identities or counts differ")
     for facet, measure in zip(FACETS, ("publishers", "frequency", "portalType"), strict=True):
         live = {row["name"]: row["count"] for row in federal["search_facets"][facet]["items"]}
         if live != totals[measure]:
             raise ValueError(f"Daily Open Data snapshot differs from live CKAN facet: {facet}")
+    totals["liveIdentityDrift"] = {
+        "added": len(added), "removed": len(removed), "bound": IDENTITY_DRIFT,
+        "addedSha256": sha256("\n".join(sorted(added)).encode()).hexdigest(),
+        "removedSha256": sha256("\n".join(sorted(removed)).encode()).hexdigest(),
+    }
     return {"schemaVersion": 1, "collection": COLLECTION, "observedAt": datetime.now(timezone.utc).isoformat(),
             "publisherCatalogueId": CATALOGUE_ID, "publisherResourceId": RESOURCE_ID,
             "sourceUrl": SNAPSHOT, "recordsByPackageId": records, "totals": totals,

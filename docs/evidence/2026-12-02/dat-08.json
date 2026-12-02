@@ -1,0 +1,257 @@
+{
+  "family": "DAT-08",
+  "collection": "federal-open-data-catalogue",
+  "pass": "2026-12-02 local cold start and independent replay",
+  "environment": "Empty archive under /private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/swarm-dat-08/final; live Treasury Board JSONL acquisition and live CKAN reconciliation; --verify-archive replayed from the retained source objects with no network.",
+  "hostedPreflight": null,
+  "decision": {
+    "outcome": "single-manifest hosted collection",
+    "partitioningRequired": false,
+    "manifestBytes": 98838760,
+    "manifestMiB": 94.26,
+    "briefExampleCeilingBytes": 104857600,
+    "note": "The whole catalogue fits one manifest and both hosted timeouts. docs/LOCAL-HOSTING.md still names a shared partitioned/versioned lane as the target for per-publisher versioning and payload work; this receipt covers the metadata scope only, so that lane stays a follow-up rather than a prerequisite."
+  },
+  "commands": [
+    "python3 -B scripts/federal-open-data-catalogue.py --output <scratch>/latest.json",
+    "python3 -B scripts/federal-open-data-catalogue.py --verify-archive <scratch>/latest.json",
+    "python3 -B scripts/federal-open-data-catalogue.py --lookup <scratch>/latest.json 0032ce54-c5dd-4b66-99a0-320a7b5e99f2"
+  ],
+  "sources": [
+    {
+      "url": "https://open.canada.ca/data/en/api/3/action/package_show?id=c4c5c7f1-bfa6-4ff6-b4a0-c164cb2060f7",
+      "sha256": "f6a343f45737a508a990ce15eca723dc5e6ed685e208087e329bb81cb5a1e68d",
+      "bytes": 27457
+    },
+    {
+      "url": "https://open.canada.ca/static/od-do-canada.jsonl.gz",
+      "sha256": "03aa5c4794e4f7eb5c428105ba4ca0846d7b253359273a2c0d040f1b1dd17bfc",
+      "bytes": 72328471,
+      "httpLastModified": "Wed, 02 Dec 2026 14:58:23 GMT"
+    },
+    {
+      "url": "https://open.canada.ca/data/en/api/3/action/package_list",
+      "sha256": "cd109dccca8f0c69d714337136278326d633295c9418e7929bbe90a0264568ec",
+      "bytes": 1940112
+    },
+    {
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=0",
+      "sha256": "c30f8924691e3fb30fa4024dad4cc49ad211db98b17fa05e7d653006421cf144",
+      "bytes": 417
+    },
+    {
+      "url": "https://open.canada.ca/data/en/api/3/action/package_search?rows=0&fq=jurisdiction%3Afederal&facet.field=%5B%22organization%22%2C%22frequency%22%2C%22type%22%5D&facet.limit=-1",
+      "sha256": "100bbdd2535ccccf3fd666722734b813325fa0388a8a5c7f6ca85559f8075360",
+      "bytes": 21509
+    }
+  ],
+  "counts": {
+    "livePublicPackageIdentitiesMatched": 48486,
+    "federalPackages": 36331,
+    "federalPublishers": 121,
+    "federalResourceRows": 167266,
+    "recurringFederalPackages": 6991,
+    "publishedTitlesByLanguage": {
+      "en": 36331,
+      "fr": 36331
+    },
+    "jurisdictions": {
+      "federal": 36331,
+      "provincial": 11869,
+      "municipal": 286
+    },
+    "cadenceClass": {
+      "recurring": 6991,
+      "as_needed": 21632,
+      "irregular": 189,
+      "unknown": 1962,
+      "not_planned": 5557
+    },
+    "declaredEndpoints": {
+      "ckanDatastoreActive": 4053,
+      "declaredApi": 417,
+      "declaredWebService": 5523
+    },
+    "declaredResourceLanguages": {
+      "en": 108816,
+      "fr": 106600
+    },
+    "resourcesByType": {
+      "web_service": 5523,
+      "application": 1519,
+      "dataset": 86253,
+      "guide": 26400,
+      "api": 417,
+      "website": 7105,
+      "terminology": 604,
+      "report": 6626,
+      "publication": 10677,
+      "briefing_material": 4944,
+      "agreement": 665,
+      "tool": 282,
+      "performance_indicator": 12,
+      "presentation": 453,
+      "unspecified": 374,
+      "data_dictionary": 320,
+      "specification": 392,
+      "article": 1545,
+      "terms_of_reference": 26,
+      "record_of_decision": 177,
+      "plan": 334,
+      "meeting_material": 260,
+      "agenda": 96,
+      "contractual_material": 1,
+      "framework": 34,
+      "strategic_plan": 313,
+      "interim_report": 44,
+      "memorandum_of_understanding": 16,
+      "annual_report": 3393,
+      "assessment": 358,
+      "consultation": 175,
+      "notice": 2083,
+      "audit": 702,
+      "employment_opportunity": 8,
+      "policy": 734,
+      "submission": 85,
+      "resource_list": 1130,
+      "project_material": 27,
+      "statistics": 92,
+      "fact_sheet": 288,
+      "backgrounder": 136,
+      "promotional_material": 264,
+      "statement": 417,
+      "legislation_and_regulations": 170,
+      "transcript": 42,
+      "biography": 51,
+      "budget": 12,
+      "financial_material": 165,
+      "schema": 4,
+      "environmental_assessment": 164,
+      "financial_statement": 246,
+      "contact_information": 6,
+      "abstract": 44,
+      "minutes": 200,
+      "educational_material": 124,
+      "faq": 45,
+      "ministerial_correspondence": 10,
+      "best_practices": 50,
+      "media_release": 347,
+      "memorandum_to_cabinet": 4,
+      "risk_assessment": 23,
+      "correspondence": 33,
+      "comments": 7,
+      "organizational_description": 30,
+      "survey": 44,
+      "project_charter": 6,
+      "still_image": 18,
+      "business_plan": 8,
+      "workflow": 1,
+      "literary_material": 2,
+      "conference_proceedings": 6,
+      "multimedia_resource": 7,
+      "white_paper": 4,
+      "memorandum": 2,
+      "project_plan": 6,
+      "lessons_learned": 2,
+      "profile": 2,
+      "lease": 1,
+      "form": 2,
+      "examination": 2,
+      "sound_recording": 41,
+      "training_material": 4,
+      "procedure": 1,
+      "event": 26
+    },
+    "resourcesTotal": 167266,
+    "frequencyDeclarations": {
+      "P1Y": 4550,
+      "as_needed": 21632,
+      "irregular": 189,
+      "unknown": 1962,
+      "P1M": 1127,
+      "not_planned": 5557,
+      "P1D": 128,
+      "continual": 130,
+      "P3M": 769,
+      "P6M": 132,
+      "P5Y": 13,
+      "P1W": 92,
+      "P3Y": 23,
+      "P2W": 11,
+      "P0.5M": 2,
+      "P2Y": 9,
+      "P4M": 2,
+      "P4Y": 1,
+      "P2M": 2
+    }
+  },
+  "liveIdentityDrift": {
+    "added": 18,
+    "removed": 4,
+    "bound": 500,
+    "addedSha256": "5b6fec25df615ad1f61b2373379efe89ac1833e0377f10b062c48710e2cb4de2",
+    "removedSha256": "096104db97e458cdbea86d3c81615eb36acb9b342ce5d07a7156aa612b3c0ace",
+    "federalFacetsExact": true
+  },
+  "timingsSeconds": {
+    "acquire": 36.88,
+    "verify": 5.41,
+    "lookup": 0.77,
+    "acquireTimeoutSeconds": 540,
+    "verifyTimeoutSeconds": 200
+  },
+  "peakMemoryBytes": {
+    "acquire": 925728768,
+    "verify": 965394432,
+    "lookup": 645103616,
+    "instanceMemory": 4294967296
+  },
+  "manifest": {
+    "bytes": 98838760,
+    "sha256": "31828aeacc5b0d55d98d19e704959af9c71924db6e4e2a191a95cce387d312d8",
+    "observedAt": "2026-12-02T22:20:30.904561+00:00",
+    "recordsByPackageId": 36331,
+    "sourceReceipts": 5,
+    "workspaceBytes": 272003401,
+    "workspaceChunksAt16MiB": 17
+  },
+  "verifyReceipt": {
+    "collection": "federal-open-data-catalogue",
+    "manifestSha256": "31828aeacc5b0d55d98d19e704959af9c71924db6e4e2a191a95cce387d312d8",
+    "coverage": {
+      "complete": true,
+      "scope": "Open Data public catalogue identities and all federal package and resource metadata",
+      "livePublicPackageIdentitiesMatched": 48486,
+      "federalPackages": 36331,
+      "federalPublishers": 121,
+      "federalResourceRows": 167266,
+      "recurringFederalPackages": 6991,
+      "federalTitlesByLanguage": {
+        "en": 36331,
+        "fr": 36331
+      },
+      "payloadsVerified": 0
+    },
+    "sourcesVerified": 5
+  },
+  "lookupReceipt": {
+    "packageId": "0032ce54-c5dd-4b66-99a0-320a7b5e99f2",
+    "status": "catalogued",
+    "manifestSha256": "31828aeacc5b0d55d98d19e704959af9c71924db6e4e2a191a95cce387d312d8",
+    "publisher": "ic",
+    "resourceRows": 10
+  },
+  "strictIdentityGate": {
+    "attemptedAt": "2026-12-02T22:15:21Z",
+    "result": "failed",
+    "reason": "The snapshot was published at 14:58 UTC and the live CKAN index had gained 18 and withdrawn 4 package identities by 22:15 UTC; all federal counts (36,331) and all three federal facets matched exactly. Exact public identity equality would fail on every run that is not seconds after the daily refresh, so the gate now bounds the non-federal drift at 500 identities per direction and records totals.liveIdentityDrift.",
+    "retainedAttemptObjects": [
+      "https://open.canada.ca/static/od-do-canada.jsonl.gz",
+      "package_list",
+      "package_search",
+      "federal facet search",
+      "catalogue descriptor"
+    ]
+  },
+  "remaining": "Payloads, per-publisher versioning and freshness, declared API/web-service endpoint behaviour, resource language and licence review, and D-08 serving remain open. The manifest recalls public metadata only; it carries no personal data."
+}
