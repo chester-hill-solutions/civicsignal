@@ -1,0 +1,332 @@
+{
+  "pipelineId": "DAT-04",
+  "collection": "health-surveillance-exports",
+  "observedAt": "2026-12-02T22:24:02.123318+00:00",
+  "verifiedAt": "2026-12-02T22:24:02.505019+00:00",
+  "environment": "cold start from public HTTP sources on macOS, Python 3.12, no browser, no seed, no cookie",
+  "scope": "Bilingual PHAC weekly national surveillance exports: laboratory and clinical",
+  "browserVerdict": {
+    "browserRequired": false,
+    "finding": "The two weekly download controls are not server resources. In the published HTML #labDataDownload and #clinicalDataDownload carry no href; downloadableData() in sharedFunctions.js line 10174 builds both CSVs in the browser from RVD_WeeklyData.csv, Outbreaks.csv and PTSOS_Weekly_Flu_COVID.csv and assigns them as blob: URLs (URL.createObjectURL at lines 10256 and 10272). The collector reproduces that transform over the same public CSVs, so no session, POST, CSRF token or crab-headless sidecar is needed.",
+    "accessProbe": {
+      "url": "https://health-infobase.canada.ca/respiratory-virus-surveillance/explore.html",
+      "method": "GET",
+      "timestamp": "2026-12-02T22:22:27.646851+00:00",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 53229,
+      "seconds": 0.189,
+      "sha256": "8320dce3b42dd67cb90487866a7e653de2cc9d077308b734f4b50b3c62097c1a",
+      "downloadControls": [
+        "<a target=\"_blank\" class=\"downloadData\" id=\"labDataDownload\">",
+        "<a target=\"_blank\" class=\"downloadData\" id=\"clinicalDataDownload\">"
+      ],
+      "generator": {
+        "script": "https://health-infobase.canada.ca/src/js/respiratory-virus-surveillance/sharedFunctions.js",
+        "sha256": "0b0d758dd065645d611870f810656faebf7601ef1e125ae2f32734aa39abd57b",
+        "bytes": 505620,
+        "function": "downloadableData",
+        "line": 10174,
+        "blobLines": [
+          10256,
+          10272
+        ]
+      }
+    },
+    "receipt": {
+      "url": "https://health-infobase.canada.ca/respiratory-virus-surveillance/explore.html",
+      "status": 200,
+      "contentType": "text/html",
+      "bytes": 53229,
+      "anchorHref": null,
+      "generator": {
+        "script": "https://health-infobase.canada.ca/src/js/respiratory-virus-surveillance/sharedFunctions.js",
+        "sha256": "0b0d758dd065645d611870f810656faebf7601ef1e125ae2f32734aa39abd57b",
+        "bytes": 505620,
+        "function": "downloadableData",
+        "line": 10174,
+        "blobLines": [
+          10256,
+          10272
+        ]
+      },
+      "timestamp": "2026-12-02T22:22:27.646851+00:00"
+    }
+  },
+  "publisherTransformParity": {
+    "reference": "2026-11-29 isolated-Chrome capture recorded in evidence/2026-11-29/health-surveillance-exports-replay.json",
+    "pinned": {
+      "script": "https://health-infobase.canada.ca/src/js/respiratory-virus-surveillance/sharedFunctions.js",
+      "sha256": "0b0d758dd065645d611870f810656faebf7601ef1e125ae2f32734aa39abd57b",
+      "derivation": "downloadableData() in the publisher script reproduced over the public CSV inputs; byte-identical to the 2026-11-29 browser capture"
+    },
+    "exports": [
+      {
+        "language": "en",
+        "kind": "lab",
+        "bytes": 8030,
+        "rows": 120,
+        "runSha256": "406362a2427ce302aaa158867cda1111dc65ce0befdab3ee8fd20fc8977fcaa8",
+        "captureSha256": "406362a2427ce302aaa158867cda1111dc65ce0befdab3ee8fd20fc8977fcaa8",
+        "identical": true,
+        "firstWeekEnding": "2026-09-05",
+        "lastWeekEnding": "2026-11-21",
+        "printedHeaders": [
+          "Jurisdiction",
+          "Surveillance year",
+          "Surveillance week",
+          "Week ending date",
+          "Year_Week",
+          "Virus",
+          "Tests",
+          "Detections",
+          "Percent of tests positive"
+        ]
+      },
+      {
+        "language": "en",
+        "kind": "clinical",
+        "bytes": 5259,
+        "rows": 72,
+        "runSha256": "6cd6bbe0abacc4a41d6f9614b278e5408593926b963d03a0d615a64222eee26e",
+        "captureSha256": "6cd6bbe0abacc4a41d6f9614b278e5408593926b963d03a0d615a64222eee26e",
+        "identical": true,
+        "firstWeekEnding": "2026-09-05",
+        "lastWeekEnding": "2026-11-21",
+        "printedHeaders": [
+          "Jurisdiction",
+          "Surveillance year",
+          "Surveillance week",
+          "Week ending date",
+          "Year_Week",
+          "Virus",
+          "Measure",
+          "Count"
+        ]
+      },
+      {
+        "language": "fr",
+        "kind": "lab",
+        "bytes": 8044,
+        "rows": 120,
+        "runSha256": "0fbf634ed2d75a87de0da2bd216d02c9a09616696afa7a1cf593828dfc06b181",
+        "captureSha256": "0fbf634ed2d75a87de0da2bd216d02c9a09616696afa7a1cf593828dfc06b181",
+        "identical": true,
+        "firstWeekEnding": "2026-09-05",
+        "lastWeekEnding": "2026-11-21",
+        "printedHeaders": [
+          "Jurisdiction",
+          "Surveillance an",
+          "Semaine de surveillance",
+          "Week ending date",
+          "Année_Semaine",
+          "Virus",
+          "Tests",
+          "Détections",
+          "Pourcentage de tests positifs"
+        ]
+      },
+      {
+        "language": "fr",
+        "kind": "clinical",
+        "bytes": 5556,
+        "rows": 72,
+        "runSha256": "56cc4d891db31f8704d94476c985f12721dca62f8d13b03609363f23bac12932",
+        "captureSha256": "56cc4d891db31f8704d94476c985f12721dca62f8d13b03609363f23bac12932",
+        "identical": true,
+        "firstWeekEnding": "2026-09-05",
+        "lastWeekEnding": "2026-11-21",
+        "printedHeaders": [
+          "Jurisdiction",
+          "Surveillance an",
+          "Semaine de surveillance",
+          "Week ending date",
+          "Année_Semaine",
+          "Virus",
+          "Mesure",
+          "Compte"
+        ]
+      }
+    ],
+    "allIdentical": true
+  },
+  "sources": [
+    {
+      "url": "https://health-infobase.canada.ca/src/data/respiratory-virus-detections/download/RVD_UpdateDate.csv",
+      "sha256": "497444bd85baeb18c8d802b43bc7cb73198cba050e03269a7597194e647b6f4b",
+      "bytes": 19
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/data/respiratory-virus-detections/download/RVD_WeeklyData.csv",
+      "sha256": "5734379c169134ffc72f6a1a4f724456526551324e969a5bae77bde0484dd5e6",
+      "bytes": 59810
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/data/respiratory-virus-surveillance/Outbreaks.csv",
+      "sha256": "0a678b0aa7f603b2bc2eb25db37b89cccac674f6afcd52aec4960c0a2112bb88",
+      "bytes": 6383
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/data/respiratory-virus-surveillance/PTSOS_Weekly_Flu_COVID.csv",
+      "sha256": "61c1d55b1288c2b48c72ac10d962b11b576c85f19febb1ab824dba942fd31dc7",
+      "bytes": 10969
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/data/respiratory-virus-detections/download/Data_Dictionary.xlsx",
+      "sha256": "9dd9f09cb4601c7516e890583a2e8d904b7982bc30c6e126eccfa8de0eb983f2",
+      "bytes": 33171
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/js/respiratory-virus-surveillance/sharedFunctions.js",
+      "sha256": "0b0d758dd065645d611870f810656faebf7601ef1e125ae2f32734aa39abd57b",
+      "bytes": 505620
+    },
+    {
+      "url": "https://health-infobase.canada.ca/src/js/respiratory-virus-surveillance/explore.js",
+      "sha256": "61ff29373f469d6f38a71d76d65152dcf6cae4066595acc9ad9af70169aeae62",
+      "bytes": 53579
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/src/data/respiratory-virus-detections/download/RVD_UpdateDate.csv",
+      "sha256": "497444bd85baeb18c8d802b43bc7cb73198cba050e03269a7597194e647b6f4b",
+      "bytes": 19
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/src/data/respiratory-virus-detections/download/RVD_WeeklyData.csv",
+      "sha256": "5734379c169134ffc72f6a1a4f724456526551324e969a5bae77bde0484dd5e6",
+      "bytes": 59810
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/src/data/respiratory-virus-surveillance/Outbreaks.csv",
+      "sha256": "0a678b0aa7f603b2bc2eb25db37b89cccac674f6afcd52aec4960c0a2112bb88",
+      "bytes": 6383
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/src/data/respiratory-virus-surveillance/PTSOS_Weekly_Flu_COVID.csv",
+      "sha256": "61c1d55b1288c2b48c72ac10d962b11b576c85f19febb1ab824dba942fd31dc7",
+      "bytes": 10969
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/src/data/respiratory-virus-detections/download/Data_Dictionary.xlsx",
+      "sha256": "9dd9f09cb4601c7516e890583a2e8d904b7982bc30c6e126eccfa8de0eb983f2",
+      "bytes": 33171
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/src/js/respiratory-virus-surveillance/sharedFunctions.js",
+      "sha256": "0b0d758dd065645d611870f810656faebf7601ef1e125ae2f32734aa39abd57b",
+      "bytes": 505620
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/src/js/respiratory-virus-surveillance/explore.js",
+      "sha256": "61ff29373f469d6f38a71d76d65152dcf6cae4066595acc9ad9af70169aeae62",
+      "bytes": 53579
+    },
+    {
+      "url": "https://health-infobase.canada.ca/respiratory-virus-surveillance/explore.html",
+      "sha256": "8320dce3b42dd67cb90487866a7e653de2cc9d077308b734f4b50b3c62097c1a",
+      "bytes": 53229
+    },
+    {
+      "url": "https://sante-infobase.canada.ca/surveillance-virus-respiratoires/explorer.html",
+      "sha256": "b5694d82e20bdf266bae26c3e2ba1e0c5e7682bf0807d16a21c96d0e86e995c1",
+      "bytes": 52072
+    }
+  ],
+  "sourceBytes": 1444403,
+  "counts": {
+    "perLanguage": {
+      "laboratory": 120,
+      "clinical": 72,
+      "records": 192
+    },
+    "totalRecords": 384,
+    "releaseDate": "2026-11-27",
+    "through": "2026-11-21"
+  },
+  "seconds": {
+    "acquire": 3.091,
+    "verify": 0.316,
+    "requests": 16
+  },
+  "verifyReceipt": {
+    "collection": "health-surveillance-exports",
+    "manifestSha256": "d6df4b7548b6360563ea2fbec9b4beccc59d734dcd7796a992d63d0b7e9d5603",
+    "coverage": {
+      "complete": true,
+      "scope": "Bilingual PHAC weekly national surveillance exports: laboratory and clinical",
+      "weeklyReleaseDate": "2026-11-27",
+      "weeklyLaboratoryRowsPerLanguage": 120,
+      "weeklyClinicalRowsPerLanguage": 72,
+      "weeklyRecordsPerLanguage": 192,
+      "weeklyRecords": 384,
+      "weeklyThrough": "2026-11-21",
+      "publisherExportTransform": {
+        "script": "https://health-infobase.canada.ca/src/js/respiratory-virus-surveillance/sharedFunctions.js",
+        "sha256": "0b0d758dd065645d611870f810656faebf7601ef1e125ae2f32734aa39abd57b",
+        "derivation": "downloadableData() in the publisher script reproduced over the public CSV inputs; byte-identical to the 2026-11-29 browser capture"
+      }
+    },
+    "sourcesVerified": 16
+  },
+  "chronicSeries": {
+    "status": "not reachable at the recorded publisher route",
+    "effect": "The 1,008-row-per-language detailed chronic series is outside this slice. It is removed from the standing collection rather than faked; the weekly library/clinical scope verifies complete.",
+    "probes": [
+      {
+        "url": "https://health-infobase.canada.ca/ccdss/data-tool/?G=00&M=5&V=1",
+        "method": "GET",
+        "timestamp": "2026-12-02T22:22:16.497045+00:00",
+        "status": 301,
+        "location": "https://health-infobase.canada.ca/ccdss/",
+        "contentType": "text/html; charset=UTF-8",
+        "bytes": 163,
+        "seconds": 0.143,
+        "bodyPrefix": "<head><title>Document Moved</title></head>\n<body><h1>Object Moved</h1>This document may be found <a HREF=\"https://health"
+      },
+      {
+        "url": "https://sante-infobase.canada.ca/scsmc/outil-de-donnees/?G=00&M=5&V=1",
+        "method": "GET",
+        "timestamp": "2026-12-02T22:22:17.650180+00:00",
+        "status": 301,
+        "location": "https://sante-infobase.canada.ca/scsmc/",
+        "contentType": "text/html; charset=UTF-8",
+        "bytes": 162,
+        "seconds": 0.106,
+        "bodyPrefix": "<head><title>Document Moved</title></head>\n<body><h1>Object Moved</h1>This document may be found <a HREF=\"https://sante-"
+      },
+      {
+        "url": "https://health-infobase.canada.ca/ccdss/Download.aspx?i=1&s=5&b=t&l=eng",
+        "method": "GET",
+        "timestamp": "2026-12-02T22:22:18.766468+00:00",
+        "status": 302,
+        "location": "https://health-infobase.canada.ca/404.html",
+        "contentType": "text/html; charset=UTF-8",
+        "bytes": 165,
+        "seconds": 0.105,
+        "bodyPrefix": "<head><title>Document Moved</title></head>\n<body><h1>Object Moved</h1>This document may be found <a HREF=\"https://health"
+      },
+      {
+        "url": "https://sante-infobase.canada.ca/scsmc/Download.aspx?i=1&s=5&b=t&l=fra",
+        "method": "GET",
+        "timestamp": "2026-12-02T22:22:19.879558+00:00",
+        "status": 302,
+        "location": "https://sante-infobase.canada.ca/404.html",
+        "contentType": "text/html; charset=UTF-8",
+        "bytes": 164,
+        "seconds": 0.124,
+        "bodyPrefix": "<head><title>Document Moved</title></head>\n<body><h1>Object Moved</h1>This document may be found <a HREF=\"https://sante-"
+      }
+    ],
+    "replacementRoute": {
+      "page": "https://health-infobase.canada.ca/ccdss/",
+      "pageSha256": "181dc220f9c8e68c836bb4a4e96385ce8dfcfe5f2e4d0290f13cd4e87dabfe3b",
+      "application": "https://health-infobase.canada.ca/src/js/ccdss/app/main.js",
+      "apiRoot": "https://health-infobase.canada.ca/api/CCDSS_v2025/",
+      "query": "https://health-infobase.canada.ca/api/CCDSS_v2025/query?q=SELECT%20*%20FROM%20%3Ctable%3E%20WHERE%20...",
+      "download": "the page builds the CSV and a zip package in the browser from the API rows via rowsToCsv()",
+      "note": "Requalifying the chronic series means porting rowsToCsv() over the v2025/v2026 API schema and reconciling against the retained 2026-11-29 archive."
+    }
+  },
+  "hostedPreflight": null,
+  "remaining": "Other chronic conditions and measures, historical weekly editions, the requalified chronic API intake, cadence and D-08 serving."
+}
