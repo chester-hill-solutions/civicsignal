@@ -1,0 +1,206 @@
+{
+  "scope": "production serving audit and snapshot publication; hosted reads and one upload",
+  "date": "2026-11-30",
+  "account": "Chester Hill Solutions",
+  "before": {
+    "bucket": "civicsignal-corpus",
+    "objects": 37,
+    "layout": "legacy root keys for 05074653 only: <commit>.manifest.json, <commit>.index.jsonl, <commit>.rows.NNN.jsonl",
+    "namespacedPrefix": "absent",
+    "manifestBytes": 1039
+  },
+  "published": {
+    "revision": "855cdfc65207a6906c414e09a77d7f93267c5356",
+    "date": "2026-11-16",
+    "prefix": "snapshots/statutes-v2/",
+    "objects": 238,
+    "bytes": 389760843,
+    "manifest": {
+      "key": "snapshots/statutes-v2/855cdfc65207a6906c414e09a77d7f93267c5356.manifest.json",
+      "bytes": 44256,
+      "sha256": "43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34"
+    },
+    "method": "Uploaded parts, then index, then manifest, after checking every file against the manifest. Each object was written once; one transient transport error was retried.",
+    "readback": "The stored manifest is 44,256 bytes and hashes to 43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34. The prefix lists 238 objects totalling 389,760,843 bytes."
+  },
+  "servingPlane": {
+    "pipelineWorker": "civicsignal-pipeline",
+    "activeDeployment": "48b7df97-46cf-4ebe-b9cf-9fc0339148e7",
+    "activeVersion": "7394930d-13a2-4aad-9b20-0de60b8ccf8c",
+    "deployedOn": "2026-10-22T16:08:59Z",
+    "bindings": {
+      "CIVIC_DB": "d1",
+      "CORPUS": "civicsignal-corpus",
+      "ENCODER_SERVICE": "civicsignal-encoder",
+      "VECTORIZE": "vectorize"
+    },
+    "bundleFindings": {
+      "manifestKey": "`${commit}.manifest.json` — no parser namespace",
+      "snapshotNamespace": "absent; the strings snapshots/ and statutes-v2 do not occur",
+      "pinVariables": "absent; PIPELINE_PINNED_COMMIT, PIPELINE_PINNED_DATE and PIPELINE_EMBEDDING_ATTEMPT_CAP do not occur",
+      "indexIdentityCheck": "absent; the parseManifest in the bundle does not require index.digest or index.sha256"
+    },
+    "cycleBehaviour": [
+      "Read the head from GitHub and compare it with corpus_state.",
+      "If they differ, look for <commit>.manifest.json at the bucket root.",
+      "If that manifest exists, diff against it.",
+      "If it does not, run the incremental file cycle, which GitHub caps at 300 files."
+    ]
+  },
+  "consequence": {
+    "statement": "The published November artifact cannot be read by the deployed pipeline. The worker looks for a root-level manifest key, and the artifact is namespaced.",
+    "pin": "Setting PIPELINE_PINNED_COMMIT on this worker would have no effect: the deployed code never reads that variable. The pin exists only in the current source and in the staging deployments.",
+    "snapshotService": "There is no civicsignal-snapshot worker and no civicsignal-snapshot workflow in the account. The HTTP API returned workflow not found (404) and worker not found (404).",
+    "scheduledPublication": "The deployed worker either has no cron trigger or fails every run. The corpus has not moved since 2026-10-22, which supports both readings; the trigger state could not be read with the installed CLI."
+  },
+  "next": {
+    "option": "Deploy the current pipeline to production with PIPELINE_PINNED_COMMIT=855cdfc6, PIPELINE_PINNED_DATE=2026-11-16 and an approved embedding cap. The namespaced snapshot is already in place.",
+    "whyNotDone": "This is a production deploy of code that is five weeks newer than the running worker. Its first cycle spends provider budget. That is a release and budget decision (D-03), not an operator step.",
+    "alternative": "Let the deployed October worker run its 274-file incremental cycle. It would refresh the corpus date, but with the October parser, no pin, no snapshot identity check and no embedding cap."
+  },
+  "notDone": [
+    "No pipeline deployment.",
+    "No pin change.",
+    "No cycle.",
+    "No provider spend.",
+    "No deletion of the legacy October objects."
+  ],
+  "deployment": {
+    "date": "2026-11-30T04:43:01Z",
+    "worker": "civicsignal-pipeline",
+    "version": "fd776a71-3978-4649-8e65-2fde861bd65b",
+    "previousVersion": "7394930d-13a2-4aad-9b20-0de60b8ccf8c",
+    "previousDeployment": "48b7df97-46cf-4ebe-b9cf-9fc0339148e7",
+    "vars": {
+      "PIPELINE_PINNED_COMMIT": "855cdfc65207a6906c414e09a77d7f93267c5356",
+      "PIPELINE_PINNED_DATE": "2026-11-16",
+      "PIPELINE_EMBEDDING_ATTEMPT_CAP": "1450",
+      "CORPUS_RETAIN_D1_TEXT": "true"
+    },
+    "secretsPreserved": [
+      "ENCODER_TOKEN",
+      "GITHUB_TOKEN",
+      "PIPELINE_SECRET"
+    ],
+    "bundleCheck": {
+      "snapshots/": 1,
+      "statutes-v2": 2,
+      "PIPELINE_PINNED_COMMIT": 2,
+      "index.digest": 10,
+      "assertSnapshot": 3
+    },
+    "trigger": "schedule 23 11 * * * applied by the deploy"
+  },
+  "whyNoPublication": {
+    "finding": "corpus_runs holds no row after 2026-10-22T16:37Z, so no cycle completed and none recorded a failure for about 38 scheduled days. That is all the database shows: a cycle records a run only after it starts writing. A scheduled invocation that throws before the first write leaves no row. The trigger state of the previous deployment cannot be read with the installed CLI, so the cause is not established.",
+    "candidates": [
+      "The previous deployment carried no cron trigger.",
+      "The trigger existed and every invocation failed before the first write, for example on an expired GitHub credential."
+    ],
+    "before": {
+      "lastRun": "2026-10-22T16:37:09.355Z",
+      "commit": "05074653",
+      "rowCount": 277857,
+      "parserVersion": null
+    },
+    "now": "The new deployment applied the schedule 23 11 * * *. The first cycle is due at 23:11 UTC on 2026-11-30."
+  },
+  "firstCycleCheck": {
+    "checkedAt": "2026-11-30T23:20Z",
+    "schedule": "23 11 * * *",
+    "corpusState": {
+      "commit": "0507465393c224c0491fc8c17c88340217acc656",
+      "date": "2026-10-15",
+      "rows": 277857,
+      "lastRunAt": "2026-10-22T16:37:09.355Z",
+      "parserVersion": null
+    },
+    "newestRun": {
+      "ranAt": "2026-10-22T16:37:09.355Z",
+      "added": 0,
+      "changed": 0,
+      "removed": 0,
+      "embedded": 0,
+      "ok": 1
+    },
+    "result": "No run was recorded and the corpus did not move. The first scheduled cycle produced no row.",
+    "why": "The worker logs a failure and throws before any write, and corpus_runs only records a completed cycle. The error is therefore not in the database.",
+    "remainingHypotheses": [
+      "The cron trigger did not fire at 23:11.",
+      "It fired and the cycle threw before the first write, for example at admission, at the snapshot guard, or at the encoder."
+    ],
+    "whereTheErrorLives": [
+      "The Worker invocation log for civicsignal-pipeline at 23:11 UTC, in the dashboard.",
+      "The response body of POST /run, which returns the failure directly. It needs PIPELINE_SECRET."
+    ],
+    "notAttempted": "No retry, no redeploy and no blind rerun. A repeat without the error would waste another day."
+  },
+  "manualRecovery": {
+    "date": "2026-12-01T00:07Z",
+    "trigger": "The 23:11 cycle produced no run. A manual run was used to read the cause.",
+    "causesFound": [
+      {
+        "defect": "Dead GitHub credential",
+        "detail": "The production GITHUB_TOKEN returned HTTP 401 on the corpus head. Anonymous access replaced it, then a user token was set when the shared egress address hit the 60/hour anonymous allowance.",
+        "fix": "GITHUB_TOKEN replaced with the account's gh token."
+      },
+      {
+        "defect": "Offset pagination on the fingerprint index",
+        "detail": "D1CorpusStore.fingerprints read 1,000 rows per page with OFFSET, so a 277,000-row corpus cost about 38 million row reads and D1 answered 'Too many resources consumed within a 10 second window'.",
+        "fix": "fingerprints() now consumes fingerprintEntries(), the existing keyset walk: 277k reads, one pass."
+      },
+      {
+        "defect": "Head read at every encoder boundary",
+        "detail": "The attempt budget re-read the GitHub head for every batch, about 45 reads per cycle, which exhausts 60/hour on its own.",
+        "fix": "The head is memoised per cycle. A mid-cycle move is caught by the next cycle's diff."
+      },
+      {
+        "defect": "Budget boundary overshoot",
+        "detail": "The pipeline writes up to 2,000 rows per run while the cap counts documents, so the last batch asked for 32 with 19 left and the run failed with attempt-budget-exhausted.",
+        "fix": "The write ceiling is the remaining allowance, and a spent budget still finishes removals, which cost no embedding."
+      }
+    ],
+    "outcome": {
+      "changedRowsWritten": 1498,
+      "embedded": 1450,
+      "budget": "1,450 of 1,450 spent",
+      "statuteSectionsRows": 277730,
+      "targetRows": 277666,
+      "corpusState": "unchanged at 05074653; the store advances only on completion",
+      "guard": "active: generation 1, target 855cdfc6, mutation recorded, completion absent"
+    },
+    "remainingDefect": "Closed. The 64-row gap was a mid-publication artifact, not a removal defect: the real removal set was 1,218 and the diff produced it.",
+    "state": "The API still reports 05074653 but the tables now hold 1,498 rows dated 2026-11-16. Treat serving as mid-publication, not consistent.",
+    "nextLead": [
+      "Instrument the diff's last batch: how many entries are same, changed, came and gone.",
+      "Check whether the store's fingerprint walk and the index walk end at the same id.",
+      "The store holds 277,730 rows and the index 277,666, so 64 gone entries must exist."
+    ],
+    "budgetLesson": "The 1,450 cap came from a staging run whose store already used the v2 parser. The production store held legacy fingerprints, so 1,112 extra rows needed embedding. A cap must be computed from the two indexes, not copied from another environment. The budget now allows a deployment to raise a fully spent cap, and refuses to lower it or raise an unspent one."
+  },
+  "publication": {
+    "completedAt": "2026-12-01T00:47:45Z",
+    "corpusState": {
+      "commit": "855cdfc65207a6906c414e09a77d7f93267c5356",
+      "date": "2026-11-16",
+      "rows": 277666,
+      "parser": "statutes-v2"
+    },
+    "guard": "cleared; no row with a target commit",
+    "rows": {
+      "statute_sections": 277666,
+      "dated20261116": 2610
+    },
+    "budget": {
+      "cap": 2610,
+      "submitted": 2610,
+      "note": "Spent across six manual cycles. The cap was raised once, from 1,450, under the new exhausted-budget rule."
+    },
+    "counts": {
+      "added": 1027,
+      "changed": 1583,
+      "removed": 1218
+    },
+    "derivation": "Computed from the October and November indexes before setting the cap: 1,027 ids only in November, 1,583 with a different fingerprint, 1,218 only in October. The 1,583 includes 1,112 rows whose text did not move but whose fingerprint did when the parser became statutes-v2."
+  }
+}

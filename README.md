@@ -8,7 +8,10 @@ Clients should discover available HTTP sources and MCP tools from the deployed m
 
 ## Project status
 
-Start with [the master plan](docs/PLAN.md) for scope, priorities, release gates, and future phases.
+CivicSignal is pre-alpha and will stay pre-alpha until a release is stated. The v1 gates are not the current plan, but the defects behind them are still open and are listed plainly in [the master state](docs/MASTER.md#known-defects-and-open-risks). Do not read "deferred" as fixed.
+
+Start with [the master state](docs/MASTER.md) for current status and the reconciled assessment.
+Use [the master plan](docs/PLAN.md) for scope, priorities, and the active pipeline work order.
 Use its [work order](docs/PLAN.md#immediate-work-order), [package checklist](docs/PLAN.md#phase-1-close-the-v1-release), and [decision register](docs/PLAN.md#decisions-still-required).
 Read [the release evidence ledger](docs/V1-RELEASE.md) for requirement checks and dated outcomes.
 Read [the operations procedure](docs/V1-OPERATIONS.md) before any remote migration or deployment.
@@ -17,6 +20,7 @@ Local tests do not establish production accuracy or performance.
 ## Validate a change
 
 Use Bun 1.3.5, Node 24 or later, and Python 3.14. Run the full check locally before deploying.
+`bun run validate` refuses other Bun versions; `CIVICSIGNAL_ALLOW_UNPINNED_BUN=1` is only for local exploration and prints a warning.
 
 ```sh
 bash scripts/validate-workers-build.sh
@@ -49,6 +53,8 @@ The local source patch is not a published upstream release.
 ## HTTP and MCP
 
 The CivicSignal homepage links to the public discovery manifest, agent instructions, and authentication guide. The manifest reports the deployed API version, HTTP sources, and available MCP tools. [Public homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Deployment and discovery guide](docs/AGENT-DISCOVERY.md#public-deployment)
+
+The serving source builds a manifest `retrieval` object for the configured topic mode, policy, and reranker. It appears after the next serving deployment; the live manifest does not report it yet. Authenticated responses carry the per-request observation. [Retrieval policy](docs/AGENT-DISCOVERY.md#retrieval-policy)
 
 The source inventory reports queryable editions, dates, example requests and collection OpenAPI documents. Search live `sources[]` for an `available` edition before using a preview. [HTTP source inventory](docs/AGENT-DISCOVERY.md#http-source-inventory)
 

@@ -1,0 +1,250 @@
+{
+ "scope": "ECCC alternate-language recovery for single-edition works",
+ "date": "2026-12-01",
+ "method": {
+  "implementation": "scripts/eccc-intake.py adds publisher_language_route and language_route_references for www.dfo-mpo.gc.ca -eng/-fra routes, and verifies them with identity_method publisher-language-route-v1.",
+  "replay": "Cache-only run_intake on a temporary catalogue, followed by eccc-passages build. No publisher requests.",
+  "baseline": "The same replay before the change reproduced the source counts exactly."
+ },
+ "source": {
+  "works": 83,
+  "editions": 137,
+  "alternateDocuments": 31,
+  "worksWithAlternates": 19,
+  "singleEditionWorks": 29,
+  "openWorks": 10,
+  "documentGaps": 12
+ },
+ "replay": {
+  "works": 83,
+  "editions": 137,
+  "alternateDocuments": 39,
+  "worksWithAlternates": 23,
+  "openWorks": 6,
+  "methods": {
+   "publisher-language-route-v1": 8,
+   "reciprocal-hreflang-html-lang-title-h1": 31
+  },
+  "gaps": {
+   "document": 12,
+   "pairing": 29
+  }
+ },
+ "newAlternateDocuments": [
+  {
+   "id": "eccc-alt-3a89367269cae41544ff94dd",
+   "work_id": "eccc-eval-96744-eng",
+   "language": "fr",
+   "kind": "report",
+   "origin_url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/22-23/96744-eng.html",
+   "url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/22-23/96744-fra.html",
+   "sha256": "17ed1c762496f32bc94f4c08a7f6bc709fde4001e48e6e70f2ad01d1a6012b17",
+   "title": "Évaluation horizontale du Programme canadien de contrôle de la salubrité des mollusques",
+   "heading": "Évaluation horizontale du Programme canadien de contrôle de la salubrité des mollusques Rapport final Numéro de projet: 96744 9 juin 2022",
+   "identity_method": "publisher-language-route-v1"
+  },
+  {
+   "id": "eccc-alt-d53baa5a917f00bade4d8611",
+   "work_id": "eccc-eval-96744-eng",
+   "language": "fr",
+   "kind": "summary",
+   "origin_url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/22-23/summary-resume-96744-eng.html",
+   "url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/22-23/summary-resume-96744-fra.html",
+   "sha256": "6df8e3731c5254eeec6a6538682dc4fce40932b1666383aed57637f700c7751a",
+   "title": "Sommaire de l'Évaluation horizontale du Programme canadien de contrôle de la salubrité des mollusques",
+   "heading": "Sommaire de l'Évaluation horizontale du Programme canadien de contrôle de la salubrité des mollusques",
+   "identity_method": "publisher-language-route-v1"
+  },
+  {
+   "id": "eccc-alt-19815a0f862a50195fc2dd34",
+   "work_id": "eccc-eval-96744-fra",
+   "language": "en",
+   "kind": "report",
+   "origin_url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/22-23/96744-fra.html",
+   "url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/22-23/96744-eng.html",
+   "sha256": "7bf90fb447d0f5cf116c594b21d85b4dfa9e4d489608686abf06b1ecc8d95897",
+   "title": "Horizontal Evaluation of the Canadian Shellfish Sanitation Program",
+   "heading": "Horizontal Evaluation of the Canadian Shellfish Sanitation Program Final ReportProject number 96744June 9, 2022",
+   "identity_method": "publisher-language-route-v1"
+  },
+  {
+   "id": "eccc-alt-7749cc320638959214c2362f",
+   "work_id": "eccc-eval-96744-fra",
+   "language": "en",
+   "kind": "summary",
+   "origin_url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/22-23/summary-resume-96744-fra.html",
+   "url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/22-23/summary-resume-96744-eng.html",
+   "sha256": "fa61fe6d357ccd3dea9677f0f491ca039df4da7a662ca7c901b15fbc6b286a9e",
+   "title": "Summary of the Horizontal Evaluation of the Canadian Shellfish Sanitation Program",
+   "heading": "Summary of the Horizontal Evaluation of the Canadian Shellfish Sanitation Program",
+   "identity_method": "publisher-language-route-v1"
+  },
+  {
+   "id": "eccc-alt-ca72da7dd3006a29daff09d3",
+   "work_id": "eccc-eval-whales-funding-eval-financement-baleines-eng",
+   "language": "fr",
+   "kind": "report",
+   "origin_url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/23-24/whales-funding-eval-financement-baleines-eng.html",
+   "url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/23-24/whales-funding-eval-financement-baleines-fra.html",
+   "sha256": "4ececc5cd7e58ef050e46e25339310f58c3229c9d6d9bbac7f25f6a86e56b11e",
+   "title": "Évaluation horizontale du financement dédié aux baleines",
+   "heading": "Évaluation horizontale du financement dédié aux baleines Rapport Final mars 2023",
+   "identity_method": "publisher-language-route-v1"
+  },
+  {
+   "id": "eccc-alt-9f0829bc1c9efa765f6d2101",
+   "work_id": "eccc-eval-whales-funding-eval-financement-baleines-eng",
+   "language": "fr",
+   "kind": "summary",
+   "origin_url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/23-24/whales-funding-eval-financement-baleines-summary-sommaire-eng.html",
+   "url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/23-24/whales-funding-eval-financement-baleines-summary-sommaire-fra.html",
+   "sha256": "f89f3d5ea17e334b2f9ea8693bdbcacd990ff8961852d0cf4d1d943a5fccac0d",
+   "title": "Sommaire d’Évaluation horizontale du financement dédié aux baleines",
+   "heading": "Sommaire d’Évaluation horizontale du financement dédié aux baleines",
+   "identity_method": "publisher-language-route-v1"
+  },
+  {
+   "id": "eccc-alt-849af6e281ed7d4b75aa08c2",
+   "work_id": "eccc-eval-whales-funding-eval-financement-baleines-fra",
+   "language": "en",
+   "kind": "report",
+   "origin_url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/23-24/whales-funding-eval-financement-baleines-fra.html",
+   "url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/23-24/whales-funding-eval-financement-baleines-eng.html",
+   "sha256": "5c466e792235ecf3e2cbba0e4f3b1f7c3ba00fa1da69dc52ffbe1827b3869cc9",
+   "title": "Horizontal evaluation of funding dedicated to whales",
+   "heading": "Horizontal evaluation of funding dedicated to whales Final Report March 2023",
+   "identity_method": "publisher-language-route-v1"
+  },
+  {
+   "id": "eccc-alt-01152f0147f921dbb18f3ca1",
+   "work_id": "eccc-eval-whales-funding-eval-financement-baleines-fra",
+   "language": "en",
+   "kind": "summary",
+   "origin_url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/23-24/whales-funding-eval-financement-baleines-summary-sommaire-fra.html",
+   "url": "https://www.dfo-mpo.gc.ca/ae-ve/evaluations/23-24/whales-funding-eval-financement-baleines-summary-sommaire-eng.html",
+   "sha256": "fba0753eefd60536af58bcd12ab947e3f8762ce629f1a78685a2d1c431317d6f",
+   "title": "Summary of the horizontal evaluation of funding dedicated to whales",
+   "heading": "Summary of the horizontal evaluation of funding dedicated to whales",
+   "identity_method": "publisher-language-route-v1"
+  }
+ ],
+ "serving": {
+  "passages": 73735,
+  "alternatePassages": 9561
+ },
+ "tests": {
+  "eccc": 38,
+  "python": 739
+ },
+ "toolVersion": "1.2.0",
+ "remainingAccessGaps": {
+  "works": 6,
+  "documentUrls": 12,
+  "reason": "HTTP 202 on natural-resources.canada.ca and ressources-naturelles.canada.ca. No retry or URL rewrite.",
+  "rows": [
+   {
+    "id": "eccc-eval-24849",
+    "series": "eval",
+    "language": "en",
+    "title": "Evaluation of Trans Mountain Expansion Phase IV Coordination",
+    "url": "https://natural-resources.canada.ca/transparency/reporting-and-accountability/plans-and-performance-reports/strategic-evaluation-division/year/evaluation-reports-2022/summary-tmx-phase-iv-coordination/24867",
+    "status": "fetch-failed"
+   },
+   {
+    "id": "eccc-eval-24849",
+    "series": "eval",
+    "language": "en",
+    "title": "Evaluation of Trans Mountain Expansion Phase IV Coordination",
+    "url": "https://natural-resources.canada.ca/transparency/reporting-and-accountability/plans-and-performance-reports/strategic-evaluation-division/year/evaluation-reports-2022/tmx-phase-iv-coordination/24849",
+    "status": "fetch-failed"
+   },
+   {
+    "id": "eccc-eval-24853",
+    "series": "eval",
+    "language": "fr",
+    "title": "Évaluation de la coordination de la phase IV du projet d’agrandissement du réseau de Trans Mountain (mené par Ressources Naturelles Canada)",
+    "url": "https://ressources-naturelles.canada.ca/transparence/rapports-et-responsabilisation/plans-et-rapports-sur-le-rendement/division-de-levaluation-strategique/par-annee/rapports-devaluation-2022/phase-iv-tmx-coordination/24853",
+    "status": "fetch-failed"
+   },
+   {
+    "id": "eccc-eval-24853",
+    "series": "eval",
+    "language": "fr",
+    "title": "Évaluation de la coordination de la phase IV du projet d’agrandissement du réseau de Trans Mountain (mené par Ressources Naturelles Canada)",
+    "url": "https://ressources-naturelles.canada.ca/transparence/rapports-et-responsabilisation/plans-et-rapports-sur-le-rendement/division-de-levaluation-strategique/par-annee/sommaire-coordination-phase-iv-tmx/sommaire-coordination-phase-iv-tmx/24868",
+    "status": "fetch-failed"
+   },
+   {
+    "id": "eccc-eval-evaluation-horizontale-de-la-mise-en-oeuvre-des-comites-consultatifs-et-de-surve",
+    "series": "eval",
+    "language": "fr",
+    "title": "Évaluation horizontale de la mise en œuvre des comités consultatifs et de surveillance autochtones (CCSA) pour les projets d’agrandissement du réseau de Trans Mountain et de remplacement de la canalisation 3 (mené par Ressources Naturelles Canada)",
+    "url": "https://ressources-naturelles.canada.ca/transparence/rapports-et-responsabilisation/plans-et-rapports-sur-le-rendement/division-de-levaluation-strategique/evaluation-horizontale-de-la-mise-en-oeuvre-des-comites-consultatifs-et-de-surveillan",
+    "status": "fetch-failed"
+   },
+   {
+    "id": "eccc-eval-evaluation-horizontale-de-la-mise-en-oeuvre-des-comites-consultatifs-et-de-surve",
+    "series": "eval",
+    "language": "fr",
+    "title": "Évaluation horizontale de la mise en œuvre des comités consultatifs et de surveillance autochtones (CCSA) pour les projets d’agrandissement du réseau de Trans Mountain et de remplacement de la canalisation 3 (mené par Ressources Naturelles Canada)",
+    "url": "https://ressources-naturelles.canada.ca/transparence/rapports-et-responsabilisation/plans-et-rapports-sur-le-rendement/division-de-levaluation-strategique/sommaire-de-levaluation-du-comite-consultatif-et-de-surveillance-autochtone-ccsa",
+    "status": "fetch-failed"
+   },
+   {
+    "id": "eccc-eval-evaluation-interministerielle-du-programme-du-fonds-municipal-vert-fmv",
+    "series": "eval",
+    "language": "fr",
+    "title": "Évaluation interministérielle du programme du Fonds municipal vert (FMV) (mené par Ressources Naturelles Canada)",
+    "url": "https://ressources-naturelles.canada.ca/transparence/rapports-et-responsabilisation/plans-et-rapports-sur-le-rendement/division-de-levaluation-strategique/par-annee/evaluation-interministerielle-du-programme-du-fonds-municipal-vert-fmv",
+    "status": "fetch-failed"
+   },
+   {
+    "id": "eccc-eval-evaluation-interministerielle-du-programme-du-fonds-municipal-vert-fmv",
+    "series": "eval",
+    "language": "fr",
+    "title": "Évaluation interministérielle du programme du Fonds municipal vert (FMV) (mené par Ressources Naturelles Canada)",
+    "url": "https://ressources-naturelles.canada.ca/transparence/rapports-et-responsabilisation/plans-et-rapports-sur-le-rendement/division-de-levaluation-strategique/par-annee/sommaire-de-levaluation-interministerielle-du-fonds-municipal-vert/sommaire",
+    "status": "fetch-failed"
+   },
+   {
+    "id": "eccc-eval-horizontal",
+    "series": "eval",
+    "language": "en",
+    "title": "Horizontal Evaluation of the Implementation of the Indigenous Advisory and Monitoring Committees (IAMCs) for the Trans Mountain Expansion and Line 3 Replacement Projects",
+    "url": "https://natural-resources.canada.ca/transparency/reporting-and-accountability/plans-and-performance-reports/strategic-evaluation-division/horizontal-evaluation-the-implementation-the-indigenous-advisory-and-monitoring-commi/horizontal",
+    "status": "fetch-failed"
+   },
+   {
+    "id": "eccc-eval-horizontal",
+    "series": "eval",
+    "language": "en",
+    "title": "Horizontal Evaluation of the Implementation of the Indigenous Advisory and Monitoring Committees (IAMCs) for the Trans Mountain Expansion and Line 3 Replacement Projects",
+    "url": "https://natural-resources.canada.ca/transparency/reporting-and-accountability/plans-and-performance-reports/strategic-evaluation-division/year/summary-the-evaluation-the-indigenous-advisory-and-monitoring-committees/25746",
+    "status": "fetch-failed"
+   },
+   {
+    "id": "eccc-eval-interdepartmental",
+    "series": "eval",
+    "language": "en",
+    "title": "Interdepartmental Evaluation of the Green Municipal Fund (GMF) Program",
+    "url": "https://natural-resources.canada.ca/transparency/reporting-and-accountability/plans-and-performance-reports/strategic-evaluation-division/year/interdepartmental-evaluation-the-green-municipal-fund-gmf-program/interdepartmental",
+    "status": "fetch-failed"
+   },
+   {
+    "id": "eccc-eval-interdepartmental",
+    "series": "eval",
+    "language": "en",
+    "title": "Interdepartmental Evaluation of the Green Municipal Fund (GMF) Program",
+    "url": "https://natural-resources.canada.ca/transparency/reporting-and-accountability/plans-and-performance-reports/strategic-evaluation-division/year/summary-the-interdepartmental-evaluation-the-green-municipal-fund/summary-the",
+    "status": "fetch-failed"
+   }
+  ]
+ },
+ "limits": [
+  "Local archive only. No hosted acquisition, publication, or serving claim.",
+  "The six NRCan works remain single-edition access gaps.",
+  "D-08 remains the serving gate."
+ ],
+ "review": "Independent Sol re-review: safe to integrate. Final-URL route verification, no second refresh of route targets, method-aware retention, and hreflang precedence are covered.",
+ "applied": "The verified replay was then applied to data/corpus/eccc/catalogue.sqlite and serving.sqlite from the same cache. Counts matched the temporary replay."
+}

@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-29",
+  "asOf": "2026-12-02",
   "total": 113,
   "byPriority": {
     "P1": 54,
@@ -7,9 +7,9 @@
     "P3": 8
   },
   "byStatus": {
-    "scheduled": 26,
-    "scheduled_pending": 43,
-    "local": 40,
+    "scheduled": 67,
+    "scheduled_pending": 3,
+    "local": 39,
     "blocked": 4,
     "manual": 0,
     "derived": 0,
@@ -21,7 +21,7 @@
       "id": "PAR-01",
       "name": "House and Senate Debates (Hansard)",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "PAR-02",
@@ -45,19 +45,19 @@
       "id": "PAR-05",
       "name": "Senate Progress of Legislation",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "PAR-06",
       "name": "House Status of Business",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "PAR-07",
       "name": "Order Papers, Notice Papers and House projected business",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "PAR-08",
@@ -105,7 +105,7 @@
       "id": "PAR-15",
       "name": "Charter Statements",
       "priority": "P2",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "PAR-16",
@@ -117,7 +117,7 @@
       "id": "PAR-17",
       "name": "HillNotes, HillStudies, trade and investment profiles and Library research series",
       "priority": "P2",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "PAR-18",
@@ -141,19 +141,19 @@
       "id": "LAW-02",
       "name": "Annual Acts as enacted",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "LAW-03",
       "name": "Historical point-in-time Acts and regulations",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "LAW-04",
       "name": "Table of Public Statutes and Responsible Ministers",
       "priority": "P2",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "LAW-05",
@@ -183,7 +183,7 @@
       "id": "LAW-09",
       "name": "Supreme Court and federal court judgments and case status",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "LAW-10",
@@ -195,13 +195,13 @@
       "id": "FIN-01",
       "name": "Federal budgets, economic statements and fiscal updates",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "FIN-02",
       "name": "Main and Supplementary Estimates and organizational summary tables",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "FIN-03",
@@ -213,7 +213,7 @@
       "id": "FIN-04",
       "name": "Public Accounts, audited statements and supplementary expenditures",
       "priority": "P2",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "FIN-05",
@@ -231,19 +231,19 @@
       "id": "FIN-07",
       "name": "CIHR advance notices and public ResearchNet calls",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "FIN-08",
       "name": "Other public grant and transfer-payment calls",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "FIN-09",
       "name": "Competition review authority, selection criteria and published rosters",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "FIN-10",
@@ -255,7 +255,7 @@
       "id": "FIN-11",
       "name": "Agency award results and recipient lists",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "FIN-12",
@@ -267,13 +267,13 @@
       "id": "FIN-13",
       "name": "CanadaBuys tenders, amendments and closing dates",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "FIN-14",
       "name": "Notices of planned procurement and early industry engagement",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "FIN-15",
@@ -291,7 +291,7 @@
       "id": "FIN-17",
       "name": "Federal tax expenditures and supporting tables",
       "priority": "P2",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "FIN-18",
@@ -315,13 +315,13 @@
       "id": "FIN-21",
       "name": "Parliamentary Budget Officer reports and proposal costings",
       "priority": "P2",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "FIN-22",
       "name": "GC InfoBase spending authorities, forecasts, actuals, lapses and transfer payments",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "REG-01",
@@ -339,13 +339,13 @@
       "id": "REG-03",
       "name": "Gazette consultation comments and attachments",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "REG-04",
       "name": "Published consultation submissions from departments and agencies",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "REG-05",
@@ -363,7 +363,7 @@
       "id": "REG-07",
       "name": "Finance draft legislation, explanatory notes and Ways and Means motions",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "REG-08",
@@ -381,7 +381,7 @@
       "id": "REG-10",
       "name": "CRTC notices, docket interventions, deadlines, decisions and orders",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "REG-11",
@@ -393,25 +393,25 @@
       "id": "REG-12",
       "name": "Canada Energy Regulator project dockets, hearing orders, funding and instruments",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "REG-13",
       "name": "Canadian Nuclear Safety Commission hearings, intervention funding and licensing decisions",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "REG-14",
       "name": "Competition Bureau proposed guidelines, consultations, merger reviews and enforcement",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "REG-15",
       "name": "Transport and trade dockets, participation and decisions",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "REG-16",
@@ -423,7 +423,7 @@
       "id": "REG-17",
       "name": "Recalls, inspection outcomes, advisories and enforcement notices",
       "priority": "P2",
-      "status": "local"
+      "status": "scheduled"
     },
     {
       "id": "REG-18",
@@ -471,7 +471,7 @@
       "id": "REG-25",
       "name": "Federal standards work programs, draft reviews and published versions",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "REG-26",
@@ -501,19 +501,19 @@
       "id": "GOV-04",
       "name": "Ministers, Cabinet committee mandates, membership and mandate letters",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "GOV-05",
       "name": "Governor in Council offices, incumbents, vacancies and appointment opportunities",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "GOV-06",
       "name": "MPs, senators, roles, portfolios and published contact directories",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "GOV-07",
@@ -573,7 +573,7 @@
       "id": "GOV-16",
       "name": "Auditor General and Commissioner of the Environment and Sustainable Development reports",
       "priority": "P2",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "GOV-17",
@@ -597,7 +597,7 @@
       "id": "GOV-20",
       "name": "Federal announcement feeds, backgrounders, statements and readouts",
       "priority": "P2",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "GOV-21",
@@ -633,25 +633,25 @@
       "id": "GOV-26",
       "name": "Public conflict-of-interest declarations, recusals, screens and investigations",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "GOV-27",
       "name": "Intergovernmental conference communiqués, decisions and published commitments",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "GOV-28",
       "name": "CRA tax administration folios, technical bulletins and GST/HST memoranda",
       "priority": "P1",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "DAT-01",
       "name": "Statistics Canada’s The Daily and advance release calendar",
       "priority": "P2",
-      "status": "scheduled_pending"
+      "status": "scheduled"
     },
     {
       "id": "DAT-02",

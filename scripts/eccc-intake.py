@@ -16,14 +16,14 @@ import sqlite3
 import sys
 import tempfile
 from time import perf_counter
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from lib import committee_files
 from lib.eccc_index import LANGUAGES, SERIES, document_id, parse_index, work_id
 
-TOOL_VERSION = "1.1.0"
+TOOL_VERSION = "1.2.0"
 DEFAULT_ROOT = Path("data/corpus/eccc")
 INDEX_URLS = {
     ("eval", "en"): "https://www.canada.ca/en/environment-climate-change/corporate/transparency/priorities-management/evaluations.html",
@@ -209,6 +209,148 @@ def parse_publisher_alternates(html, document_url):
     return parser.alternates
 
 
+DFO_HOST = "www.dfo-mpo.gc.ca"
+_LANGUAGE_SUFFIX = {"en": "eng", "fr": "fra"}
+
+
+def publisher_language_route(url, source_language, target_language):
+    """Return the deterministic DFO language-route URL, or None."""
+    if source_language == target_language:
+        return None
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return None
+    if parsed.scheme.lower() not in {"http", "https"}:
+        return None
+    if parsed.netloc.lower() != DFO_HOST:
+        return None
+    source_suffix = _LANGUAGE_SUFFIX.get(source_language)
+    target_suffix = _LANGUAGE_SUFFIX.get(target_language)
+    if not source_suffix or not target_suffix:
+        return None
+    path = parsed.path
+    lower_path = path.lower()
+    if not (
+        lower_path.endswith(f"-{source_suffix}.html")
+        or lower_path.endswith(f"-{source_suffix}.htm")
+    ):
+        return None
+    new_path = re.sub(
+        rf"-{source_suffix}\.(html|htm)$",
+        f"-{target_suffix}.\\1",
+        path,
+        count=1,
+        flags=re.IGNORECASE,
+    )
+    return urlunsplit(
+        (parsed.scheme, parsed.netloc, new_path, parsed.query, parsed.fragment)
+    )
+
+
+def canonical_route_url(url):
+    """Normalize a route URL for final-redirect comparison."""
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return None
+    if parsed.scheme.lower() not in {"http", "https"}:
+        return None
+    return urlunsplit(
+        ("https", parsed.netloc.lower(), parsed.path, parsed.query, parsed.fragment)
+    )
+
+
+def alternate_capture_targets(hreflang_references, route_references):
+    """Only hreflang targets need a second capture; route targets are indexed."""
+    route_targets = {ref["target_url"] for ref in route_references}
+    result = []
+    seen = set()
+    for ref in hreflang_references:
+        url = ref["target_url"]
+        if url in route_targets or url in seen:
+            continue
+        seen.add(url)
+        result.append(url)
+    return result
+
+
+def alternate_reference_keys(works, hreflang_references):
+    """Return the hreflang candidates that may retain a verified hreflang row."""
+    return {
+        (work["id"], ref["target_language"], ref["target_url"])
+        for work in works
+        for language, edition in work["editions"].items()
+        for ref in hreflang_references
+        if ref["series"] == work["series"]
+        and ref["source_language"] == language
+        and ref["source_url"] in {link["href"] for link in edition.get("links", [])}
+    }
+
+
+def verified_route_reference_keys(verified_documents):
+    """Return only route documents that passed verification in this run."""
+    return {
+        (document["work_id"], document["language"], document["url"])
+        for document in verified_documents
+        if document.get("identity_method") == "publisher-language-route-v1"
+    }
+
+
+def language_route_references(entries, cache_rows):
+    """Emit alternate references for DFO pages that use publisher language routes."""
+    result = []
+    seen = set()
+    for entry in entries:
+        for link in entry.get("links", []):
+            url = link.get("href")
+            if not url:
+                continue
+            source_record = cache_rows.get(url, {})
+            if not source_record.get("digest") or source_record.get("error"):
+                continue
+            if (
+                (source_record.get("media") or "").lower().split(";", 1)[0].strip()
+                != "text/html"
+            ):
+                continue
+            target_language = "fr" if entry["language"] == "en" else "en"
+            target = publisher_language_route(url, entry["language"], target_language)
+            if not target:
+                continue
+            if not committee_files.fetchable(target):
+                continue
+            target_record = cache_rows.get(target, {})
+            if not target_record.get("digest") or target_record.get("error"):
+                continue
+            if (
+                (target_record.get("media") or "").lower().split(";", 1)[0].strip()
+                != "text/html"
+            ):
+                continue
+            key = (entry["series"], entry["language"], url, target)
+            if key in seen:
+                continue
+            seen.add(key)
+            result.append(
+                {
+                    "series": entry["series"],
+                    "source_language": entry["language"],
+                    "target_language": target_language,
+                    "source_title": entry["title"],
+                    "source_year": entry.get("fiscal_year"),
+                    "source_label": link.get("label") or "",
+                    "source_kind": link.get("kind") or "other",
+                    "source_url": url,
+                    "source_final_url": source_record.get("final_url") or url,
+                    "source_sha256": source_record["digest"],
+                    "target_url": target,
+                    "identity_method": "publisher-language-route-v1",
+                }
+            )
+    return result
+
+
 def _alternate_references(root, entries, cache_rows):
     """Return only direct formal alternate links from archived index documents."""
     result = []
@@ -286,15 +428,41 @@ def _verified_alternate_documents(root, works, references, cache_rows, observed_
                 identity = _page_identity(target_html)
                 if identity["language"] != ref["target_language"] or not identity["title"] or not identity["heading"]:
                     continue
-                reciprocal = parse_publisher_alternates(
-                    target_html, target_record.get("final_url") or ref["target_url"]
-                )
-                if not any(
-                    item["language"] == language
-                    and item["url"] in {ref["source_url"], ref["source_final_url"]}
-                    for item in reciprocal
-                ):
-                    continue
+                if ref.get("identity_method") == "publisher-language-route-v1":
+                    source_html = committee_files.read_object(Path(root), source_record["digest"]).decode("utf-8", "replace")
+                    source_identity = _page_identity(source_html)
+                    if source_identity["language"] != ref["source_language"]:
+                        continue
+                    if publisher_language_route(
+                        ref["source_url"], ref["source_language"], ref["target_language"]
+                    ) != ref["target_url"]:
+                        continue
+                    source_final = source_record.get("final_url") or ref["source_url"]
+                    target_final = target_record.get("final_url") or ref["target_url"]
+                    forward = publisher_language_route(
+                        source_final, ref["source_language"], ref["target_language"]
+                    )
+                    backward = publisher_language_route(
+                        target_final, ref["target_language"], ref["source_language"]
+                    )
+                    if not forward or not backward:
+                        continue
+                    if canonical_route_url(forward) != canonical_route_url(target_final):
+                        continue
+                    if canonical_route_url(backward) != canonical_route_url(source_final):
+                        continue
+                    identity_method = "publisher-language-route-v1"
+                else:
+                    reciprocal = parse_publisher_alternates(
+                        target_html, target_record.get("final_url") or ref["target_url"]
+                    )
+                    if not any(
+                        item["language"] == language
+                        and item["url"] in {ref["source_url"], ref["source_final_url"]}
+                        for item in reciprocal
+                    ):
+                        continue
+                    identity_method = "reciprocal-hreflang-html-lang-title-h1"
                 alternate_id = "eccc-alt-" + hashlib.sha256(
                     "\0".join((work["id"], ref["target_language"], ref["target_url"])).encode("utf-8")
                 ).hexdigest()[:24]
@@ -319,11 +487,17 @@ def _verified_alternate_documents(root, works, references, cache_rows, observed_
                     "html_lang": identity["language"],
                     "title": identity["title"],
                     "heading": identity["heading"],
-                    "identity_method": "reciprocal-hreflang-html-lang-title-h1",
+                    "identity_method": identity_method,
                     "status": "verified",
                     "observed_at": observed_at,
                 })
-    unique = {item["id"]: item for item in result}
+    unique = {}
+    for item in result:
+        current = unique.get(item["id"])
+        if current is None or current["identity_method"] == item["identity_method"]:
+            unique[item["id"]] = item
+        elif item["identity_method"] == "reciprocal-hreflang-html-lang-title-h1":
+            unique[item["id"]] = item
     return [unique[key] for key in sorted(unique)]
 
 
@@ -664,6 +838,7 @@ def write_inventory(
     selected_series=SERIES,
     alternate_documents=(),
     alternate_reference_keys=(),
+    route_reference_keys=(),
 ):
     """Atomically write prepared index, work, edition and document facts."""
     if db.in_transaction:
@@ -683,6 +858,7 @@ def write_inventory(
         selected_series = tuple(selected_series)
         alternate_documents = tuple(alternate_documents)
         alternate_reference_keys = set(alternate_reference_keys)
+        route_reference_keys = set(route_reference_keys)
         for item in indexes:
             if not item.get("sha256"):
                 continue
@@ -815,11 +991,15 @@ def write_inventory(
                     )
             current_alternate_ids = {row["id"] for row in alternate_documents}
             for previous in db.execute(
-                f"SELECT id,work_id,language,url FROM dp_alternate_documents WHERE work_id IN ({placeholders})",
+                f"SELECT id,work_id,language,url,identity_method FROM dp_alternate_documents WHERE work_id IN ({placeholders})",
                 tuple(scoped_work_ids),
             ).fetchall():
                 key = (previous["work_id"], previous["language"], previous["url"])
-                if previous["id"] not in current_alternate_ids and key not in alternate_reference_keys:
+                if previous["id"] in current_alternate_ids:
+                    continue
+                retained = (key in route_reference_keys if previous["identity_method"] == "publisher-language-route-v1"
+                            else key in alternate_reference_keys)
+                if not retained:
                     db.execute(
                         "UPDATE dp_alternate_documents SET status='removed',observed_at=? WHERE id=?",
                         (observed_at, previous["id"]),
@@ -1115,10 +1295,12 @@ def run_intake(root, db_path, receipt_path, series=SERIES, workers=4, from_cache
         from_cache=from_cache,
     )
     alternates = discover_alternates(root, parsed_entries, document_cache)
-    alternate_refs = _alternate_references(root, parsed_entries, document_cache)
+    hreflang_refs = _alternate_references(root, parsed_entries, document_cache)
+    route_refs = language_route_references(parsed_entries, document_cache)
+    alternate_refs = [*hreflang_refs, *route_refs]
     alternate_cache = capture_urls(
         root,
-        [ref["target_url"] for ref in alternate_refs],
+        alternate_capture_targets(hreflang_refs, route_refs),
         workers=workers,
         refresh=True,
         from_cache=from_cache,
@@ -1130,15 +1312,8 @@ def run_intake(root, db_path, receipt_path, series=SERIES, workers=4, from_cache
     alternate_documents = _verified_alternate_documents(
         root, paired["works"], alternate_refs, document_cache, observed_at
     )
-    alternate_reference_keys = {
-        (work["id"], ref["target_language"], ref["target_url"])
-        for work in paired["works"]
-        for language, edition in work["editions"].items()
-        for ref in alternate_refs
-        if ref["series"] == work["series"]
-        and ref["source_language"] == language
-        and ref["source_url"] in {link["href"] for link in edition.get("links", [])}
-    }
+    reference_keys = alternate_reference_keys(paired["works"], hreflang_refs)
+    route_keys = verified_route_reference_keys(alternate_documents)
 
     db_path = Path(db_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1155,7 +1330,8 @@ def run_intake(root, db_path, receipt_path, series=SERIES, workers=4, from_cache
             duplicated_index_appearances=paired["duplicated_index_appearances"],
             selected_series=series,
             alternate_documents=alternate_documents,
-            alternate_reference_keys=alternate_reference_keys,
+            alternate_reference_keys=reference_keys,
+            route_reference_keys=route_keys,
         )
         receipt = build_receipt(
             db,

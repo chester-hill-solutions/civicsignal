@@ -1,0 +1,411 @@
+{
+ "schemaVersion": 1,
+ "date": "2026-12-01",
+ "batch": 1,
+ "workerVersion": "06da5256-2843-4ec5-8e09-b44a03b55791",
+ "preflights": [
+  {
+   "collection": "fiscal-monitor",
+   "evidence": "docs/evidence/2026-12-01/preflight-fiscal-monitor-retry.json",
+   "instanceId": "publication-fiscal-monitor-1796166540000",
+   "receiptKey": "weekly/publication-fiscal-monitor/runs/publication-fiscal-monitor-1796166540000.json",
+   "scheduledTime": 1796166540000,
+   "trigger": "api",
+   "workflowVersion": "4e9a8c5a-6c70-4791-ad1a-c5862feda782",
+   "workflowCompletedAt": "2026-12-01T23:11:27.462Z",
+   "status": "complete",
+   "latestAttempt": "publication-fiscal-monitor-1796166540000",
+   "lastGood": {
+    "collection": "fiscal-monitor",
+    "scheduledTime": 1796166540000,
+    "instanceId": "publication-fiscal-monitor-1796166540000",
+    "receiptKey": "weekly/publication-fiscal-monitor/runs/publication-fiscal-monitor-1796166540000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-fiscal-monitor/manifests/278cd274061271de44d8fb2988c2b04b0c399ba9ce7fb56b258096fc90db60d2.json",
+     "sha256": "278cd274061271de44d8fb2988c2b04b0c399ba9ce7fb56b258096fc90db60d2",
+     "bytes": 358
+    }
+   },
+   "report": {
+    "key": "weekly/publication-fiscal-monitor/reports/a4fbc1f02a076140b4b121d477e039b761d66bdbc95f59da5ef2af9b3d5e6f10.json",
+    "sha256": "a4fbc1f02a076140b4b121d477e039b761d66bdbc95f59da5ef2af9b3d5e6f10",
+    "bytes": 1010
+   },
+   "inputState": {
+    "key": "weekly/publication-fiscal-monitor/manifests/73a04032b406635ddc785a4779c6879f099c4adee562c23516e377b04e45a656.json",
+    "sha256": "73a04032b406635ddc785a4779c6879f099c4adee562c23516e377b04e45a656",
+    "bytes": 352
+   },
+   "state": {
+    "key": "weekly/publication-fiscal-monitor/manifests/278cd274061271de44d8fb2988c2b04b0c399ba9ce7fb56b258096fc90db60d2.json",
+    "sha256": "278cd274061271de44d8fb2988c2b04b0c399ba9ce7fb56b258096fc90db60d2",
+    "bytes": 358
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-01T23:10:14.094339+00:00",
+    "manifestSha256": "779de57171af57ece05477d7f004a223f6358fafac0da84c755481f1a5ab7a90",
+    "records": 8,
+    "sources": 25,
+    "verification": {
+     "collection": "fiscal-monitor",
+     "manifestSha256": "779de57171af57ece05477d7f004a223f6358fafac0da84c755481f1a5ab7a90",
+     "coverage": {
+      "complete": true,
+      "releaseCount": 8,
+      "editionsPerLanguage": 8,
+      "latestPeriod": "2026-09",
+      "bundlesArchived": 7,
+      "periodsWithoutListedBundle": [
+       "2026-09"
+      ]
+     },
+     "sourcesVerified": 25
+    }
+   }
+  },
+  {
+   "collection": "health-canada-recalls",
+   "evidence": "docs/evidence/2026-12-01/preflight-health-canada-recalls.json",
+   "instanceId": "publication-health-canada-recalls-1796166240000",
+   "receiptKey": "weekly/publication-health-canada-recalls/runs/publication-health-canada-recalls-1796166240000.json",
+   "scheduledTime": 1796166240000,
+   "trigger": "api",
+   "workflowVersion": "4e9a8c5a-6c70-4791-ad1a-c5862feda782",
+   "workflowCompletedAt": "2026-12-01T23:06:05.958Z",
+   "status": "complete",
+   "latestAttempt": "publication-health-canada-recalls-1796166240000",
+   "lastGood": {
+    "collection": "health-canada-recalls",
+    "scheduledTime": 1796166240000,
+    "instanceId": "publication-health-canada-recalls-1796166240000",
+    "receiptKey": "weekly/publication-health-canada-recalls/runs/publication-health-canada-recalls-1796166240000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-health-canada-recalls/manifests/e7f3c0e4af6ca9c1ee7b7c9cf32d607ff941138ab34c045f9da8257ef520ddc3.json",
+     "sha256": "e7f3c0e4af6ca9c1ee7b7c9cf32d607ff941138ab34c045f9da8257ef520ddc3",
+     "bytes": 369
+    }
+   },
+   "report": {
+    "key": "weekly/publication-health-canada-recalls/reports/bdf67afb098c574cb4497130a8db5f6dd081eeaf4d4939a1a94c7ea65772531c.json",
+    "sha256": "bdf67afb098c574cb4497130a8db5f6dd081eeaf4d4939a1a94c7ea65772531c",
+    "bytes": 1356
+   },
+   "inputState": {
+    "key": "weekly/publication-health-canada-recalls/manifests/a297ca43cdb1b8f7824e22af483a979c36394e1f7b6fbcebfabc8a02a7a3dea7.json",
+    "sha256": "a297ca43cdb1b8f7824e22af483a979c36394e1f7b6fbcebfabc8a02a7a3dea7",
+    "bytes": 359
+   },
+   "state": {
+    "key": "weekly/publication-health-canada-recalls/manifests/e7f3c0e4af6ca9c1ee7b7c9cf32d607ff941138ab34c045f9da8257ef520ddc3.json",
+    "sha256": "e7f3c0e4af6ca9c1ee7b7c9cf32d607ff941138ab34c045f9da8257ef520ddc3",
+    "bytes": 369
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-01T23:05:41.571341+00:00",
+    "manifestSha256": "8975edf54c762d1e400b4a9206fb316f37913e163550cc526cd899bd2d952c94",
+    "records": 68904,
+    "sources": 3,
+    "verification": {
+     "collection": "health-canada-recalls",
+     "manifestSha256": "8975edf54c762d1e400b4a9206fb316f37913e163550cc526cd899bd2d952c94",
+     "coverage": {
+      "complete": true,
+      "scope": "Health Canada bilingual bulk JSON export",
+      "editions": {
+       "en": {
+        "records": 34451,
+        "archived": 14476,
+        "undated": 2717,
+        "oldestUpdated": "1991-07-17",
+        "latestUpdated": "2026-11-27",
+        "citationOtherLanguage": 8
+       },
+       "fr": {
+        "records": 34453,
+        "archived": 14476,
+        "undated": 2717,
+        "oldestUpdated": "1991-07-17",
+        "latestUpdated": "2026-11-30",
+        "citationOtherLanguage": 377
+       }
+      },
+      "pairedPublisherIds": 34451,
+      "englishOnlyPublisherIds": [],
+      "frenchOnlyPublisherIds": [
+       "82993",
+       "83031"
+      ]
+     },
+     "sourcesVerified": 3
+    }
+   }
+  },
+  {
+   "collection": "cbsa-d-memoranda",
+   "evidence": "docs/evidence/2026-12-01/preflight-cbsa-d-memoranda.json",
+   "instanceId": "publication-cbsa-d-memoranda-1796166240000",
+   "receiptKey": "weekly/publication-cbsa-d-memoranda/runs/publication-cbsa-d-memoranda-1796166240000.json",
+   "scheduledTime": 1796166240000,
+   "trigger": "api",
+   "workflowVersion": "4e9a8c5a-6c70-4791-ad1a-c5862feda782",
+   "workflowCompletedAt": "2026-12-01T23:06:50.701Z",
+   "status": "complete",
+   "latestAttempt": "publication-cbsa-d-memoranda-1796166240000",
+   "lastGood": {
+    "collection": "cbsa-d-memoranda",
+    "scheduledTime": 1796166240000,
+    "instanceId": "publication-cbsa-d-memoranda-1796166240000",
+    "receiptKey": "weekly/publication-cbsa-d-memoranda/runs/publication-cbsa-d-memoranda-1796166240000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-cbsa-d-memoranda/manifests/a7241e41c9a314419e2e8e2d806a4b14408af29c0039c36105b55b2b7cb2ace9.json",
+     "sha256": "a7241e41c9a314419e2e8e2d806a4b14408af29c0039c36105b55b2b7cb2ace9",
+     "bytes": 360
+    }
+   },
+   "report": {
+    "key": "weekly/publication-cbsa-d-memoranda/reports/8311f784440679b8ce6b1ef30ddd2893ad8026962d3cd7328055d41df6564a22.json",
+    "sha256": "8311f784440679b8ce6b1ef30ddd2893ad8026962d3cd7328055d41df6564a22",
+    "bytes": 1142
+   },
+   "inputState": {
+    "key": "weekly/publication-cbsa-d-memoranda/manifests/390dfef5d5549f10d8b4df7963993148cd20e46fb9ad0d103c93ce1e99886bd1.json",
+    "sha256": "390dfef5d5549f10d8b4df7963993148cd20e46fb9ad0d103c93ce1e99886bd1",
+    "bytes": 354
+   },
+   "state": {
+    "key": "weekly/publication-cbsa-d-memoranda/manifests/a7241e41c9a314419e2e8e2d806a4b14408af29c0039c36105b55b2b7cb2ace9.json",
+    "sha256": "a7241e41c9a314419e2e8e2d806a4b14408af29c0039c36105b55b2b7cb2ace9",
+    "bytes": 360
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-01T23:06:34.492078+00:00",
+    "manifestSha256": "fe19d559cd0449050d37b69052c6cec67901310a281dccbdb86ce3b7a6d8284e",
+    "records": 400,
+    "sources": 6,
+    "verification": {
+     "collection": "cbsa-d-memoranda",
+     "manifestSha256": "fe19d559cd0449050d37b69052c6cec67901310a281dccbdb86ce3b7a6d8284e",
+     "coverage": {
+      "complete": true,
+      "byLanguage": {
+       "en": {
+        "active": 362,
+        "cancelled": 38
+       },
+       "fr": {
+        "active": 362,
+        "cancelled": 38
+       }
+      },
+      "pairedIds": 400,
+      "englishOnly": [],
+      "frenchOnly": [],
+      "metadataDifferences": {
+       "status": [],
+       "published": [
+        "D23-1-1"
+       ],
+       "updated": [
+        "D2-6-1",
+        "D23-1-1"
+       ],
+       "cancelledAt": [
+        "D20-1-5"
+       ]
+      }
+     },
+     "sourcesVerified": 6
+    }
+   }
+  },
+  {
+   "collection": "open-government-action-plan",
+   "evidence": "docs/evidence/2026-12-01/preflight-open-government-action-plan.json",
+   "instanceId": "publication-open-government-action-plan-1796166240000",
+   "receiptKey": "weekly/publication-open-government-action-plan/runs/publication-open-government-action-plan-1796166240000.json",
+   "scheduledTime": 1796166240000,
+   "trigger": "api",
+   "workflowVersion": "4e9a8c5a-6c70-4791-ad1a-c5862feda782",
+   "workflowCompletedAt": "2026-12-01T23:08:10.482Z",
+   "status": "complete",
+   "latestAttempt": "publication-open-government-action-plan-1796166240000",
+   "lastGood": {
+    "collection": "open-government-action-plan",
+    "scheduledTime": 1796166240000,
+    "instanceId": "publication-open-government-action-plan-1796166240000",
+    "receiptKey": "weekly/publication-open-government-action-plan/runs/publication-open-government-action-plan-1796166240000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-open-government-action-plan/manifests/67b24df0f201b2793c95c49ab588d37b03fc557c30f7100e84a643bf9e1b9248.json",
+     "sha256": "67b24df0f201b2793c95c49ab588d37b03fc557c30f7100e84a643bf9e1b9248",
+     "bytes": 371
+    }
+   },
+   "report": {
+    "key": "weekly/publication-open-government-action-plan/reports/9217ba23ba03aec5610570a80a45ac90362675830c7b6d88b8f96df290376000.json",
+    "sha256": "9217ba23ba03aec5610570a80a45ac90362675830c7b6d88b8f96df290376000",
+    "bytes": 1266
+   },
+   "inputState": {
+    "key": "weekly/publication-open-government-action-plan/manifests/d01c75f2e4fe256b9ebc1188289889d0c6396039be4a706c8a1c33b157c2be31.json",
+    "sha256": "d01c75f2e4fe256b9ebc1188289889d0c6396039be4a706c8a1c33b157c2be31",
+    "bytes": 365
+   },
+   "state": {
+    "key": "weekly/publication-open-government-action-plan/manifests/67b24df0f201b2793c95c49ab588d37b03fc557c30f7100e84a643bf9e1b9248.json",
+    "sha256": "67b24df0f201b2793c95c49ab588d37b03fc557c30f7100e84a643bf9e1b9248",
+    "bytes": 371
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-01T23:07:50.929649+00:00",
+    "manifestSha256": "0af5f4eebb76e4ecbf612f2cc00613a8e04aeb177bb7227f5aa2f9070119bfdd",
+    "records": 65,
+    "sources": 21,
+    "verification": {
+     "collection": "open-government-action-plan",
+     "manifestSha256": "0af5f4eebb76e4ecbf612f2cc00613a8e04aeb177bb7227f5aa2f9070119bfdd",
+     "coverage": {
+      "complete": true,
+      "scope": "Sixth Open Government Action Plan reporting CSV and both tracker indexes",
+      "commitments": 4,
+      "milestones": 19,
+      "indicatorsPerLanguage": 65,
+      "reportedUpdatesByPeriod": {
+       "2025-12": 65,
+       "2026-06": 48
+      },
+      "latestIndicatorPeriods": {
+       "2025-12": 17,
+       "2026-06": 48
+      },
+      "latestStatuses": {
+       "C": 13,
+       "LP": 13,
+       "NS": 20,
+       "SP": 19
+      },
+      "latestUpdatePeriod": "2026-06"
+     },
+     "sourcesVerified": 21
+    }
+   }
+  },
+  {
+   "collection": "insolvency-decisions",
+   "evidence": "docs/evidence/2026-12-01/preflight-insolvency-decisions.json",
+   "instanceId": "publication-insolvency-decisions-1796166240000",
+   "receiptKey": "weekly/publication-insolvency-decisions/runs/publication-insolvency-decisions-1796166240000.json",
+   "scheduledTime": 1796166240000,
+   "trigger": "api",
+   "workflowVersion": "4e9a8c5a-6c70-4791-ad1a-c5862feda782",
+   "workflowCompletedAt": "2026-12-01T23:08:54.587Z",
+   "status": "complete",
+   "latestAttempt": "publication-insolvency-decisions-1796166240000",
+   "lastGood": {
+    "collection": "insolvency-decisions",
+    "scheduledTime": 1796166240000,
+    "instanceId": "publication-insolvency-decisions-1796166240000",
+    "receiptKey": "weekly/publication-insolvency-decisions/runs/publication-insolvency-decisions-1796166240000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-insolvency-decisions/manifests/77fb2b79916202c7f2a50b847631590606b56a086044687f2c134d828219849f.json",
+     "sha256": "77fb2b79916202c7f2a50b847631590606b56a086044687f2c134d828219849f",
+     "bytes": 364
+    }
+   },
+   "report": {
+    "key": "weekly/publication-insolvency-decisions/reports/c07214fe1cd9c0c0f6f45805ba28e309d5367d266c2367ef64cf5a663f73e7f9.json",
+    "sha256": "c07214fe1cd9c0c0f6f45805ba28e309d5367d266c2367ef64cf5a663f73e7f9",
+    "bytes": 1426
+   },
+   "inputState": {
+    "key": "weekly/publication-insolvency-decisions/manifests/2edc85b63ea27b5aeff77122f8bb235211ea334b8de2ba9c261cf0e569a59022.json",
+    "sha256": "2edc85b63ea27b5aeff77122f8bb235211ea334b8de2ba9c261cf0e569a59022",
+    "bytes": 358
+   },
+   "state": {
+    "key": "weekly/publication-insolvency-decisions/manifests/77fb2b79916202c7f2a50b847631590606b56a086044687f2c134d828219849f.json",
+    "sha256": "77fb2b79916202c7f2a50b847631590606b56a086044687f2c134d828219849f",
+    "bytes": 364
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-01T23:08:42.668097+00:00",
+    "manifestSha256": "83b899067324c0cb1bd45c4cc693a6df47c8f8cd59d6d895f1f5e43801794782",
+    "records": 564,
+    "sources": 6,
+    "verification": {
+     "collection": "insolvency-decisions",
+     "manifestSha256": "83b899067324c0cb1bd45c4cc693a6df47c8f8cd59d6d895f1f5e43801794782",
+     "coverage": {
+      "complete": true,
+      "scope": "OSB public decisions index and two file-number verified controls",
+      "languages": {
+       "en": {
+        "decisionIndexRows": 282,
+        "categories": {
+         "professional-conduct": 125,
+         "licence-cancellation-or-suspension": 8,
+         "conservatory-measures": 149
+        },
+        "unparsedPrintedDateRows": [
+         71
+        ],
+        "sortDateDisagreementRows": [
+         1
+        ]
+       },
+       "fr": {
+        "decisionIndexRows": 282,
+        "categories": {
+         "professional-conduct": 124,
+         "licence-cancellation-or-suspension": 8,
+         "conservatory-measures": 150
+        },
+        "unparsedPrintedDateRows": [],
+        "sortDateDisagreementRows": [
+         1
+        ]
+       }
+      },
+      "pairedDecisionOriginals": 2
+     },
+     "sourcesVerified": 6
+    }
+   }
+  }
+ ],
+ "nativeReadbacks": {
+  "fiscal-monitor": {
+   "occurrence": 1796587200000,
+   "automation": "aut_233d8881c0019tTGFb60XPcLym"
+  },
+  "health-canada-recalls": {
+   "occurrence": 1796221800000,
+   "automation": "aut_233d1e8b3001E9uuDgzLwmUeGi"
+  },
+  "cbsa-d-memoranda": {
+   "occurrence": 1796587200000,
+   "automation": "aut_233db23a5001rjGHfXCow4y6G9"
+  },
+  "open-government-action-plan": {
+   "occurrence": 1796587200000,
+   "automation": "aut_233d8881d001lQ2jsRmbdb34zj"
+  },
+  "insolvency-decisions": {
+   "occurrence": 1796587200000,
+   "automation": "aut_233db23a9001VDFqPlwpwEQ7R9"
+  }
+ },
+ "notes": [
+  "The first Fiscal Monitor preflight was terminated during acquisition; a fresh retry completed and passed independent replay."
+ ],
+ "publicServing": "Not changed; D-08 remains the serving gate."
+}

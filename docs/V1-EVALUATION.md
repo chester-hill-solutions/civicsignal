@@ -393,6 +393,12 @@ The product owner approved the limits below with accuracy first, speed second, a
 | Speed | Completed-client p95 at or below **8 seconds at each** benchmark concurrency level, 1 and 4. | Use the bounded benchmark with two warm-ups and 20 mixed measured requests per level. Include relay overhead and report observed cache usage, all-attempt latency, and completed throughput at each level. |
 | Freshness | Observe the upstream head within **24 hours** of the end of measurement. The served revision may match that head or be an explicitly approved ancestor with a source commit timestamp within the preceding **seven days**. | Verify the served revision and ancestry against the upstream observation. Record the source commit time and last successful ingestion time separately. A quiet upstream can still match the served revision. |
 
+Read the per-language rows. The repaired hybrid holdout recorded 43/48 overall.
+That is 20/24 English and 23/24 French. The English result is below the 22/24
+bar. The overall number is not a pass. Use `metrics.byLanguage`,
+`requestErrors`, `acceptedWithoutGold`, and the benchmark, not the overall hit
+rate. [Assessment reconciliation](MASTER.md#corrected-quality-position)
+
 The [offline acceptance checker](../scripts/check-serving-acceptance.ts) binds the calibration, holdout, and benchmark reports to the reviewed staging provenance, relay origin, result limit, and dataset. It requires a successful discovery response with the reviewed encoder model and dimensions in all three phases, checks the expected cases and warm-ups, and recomputes the pass criteria from the recorded observations. Use the benchmark split from the [reviewed request packet](STAGING-REQUEST-BUDGET.md#november-d-01-run-packet).
 
 ```sh

@@ -1,0 +1,19 @@
+{
+ "instanceId": "institution-coverage-1796189376429",
+ "status": "complete",
+ "receiptStatus": "replay",
+ "attempts": [
+  {
+   "source": "proactive-contracts",
+   "exitCodes": [
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 26.682
+  }
+ ],
+ "reportSha256": "9e1b58ae14987ff15b40ae992b8976d0dd9cf78d1824445614e9e79cac2cea6f",
+ "sources": 41,
+ "registeredSeries": 18,
+ "namesWithRecords": 99
+}

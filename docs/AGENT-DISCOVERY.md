@@ -2,11 +2,26 @@
 
 Give an agent the API base URL and configure its workspace API key as a secret. Discovery documents are anonymous GETs and consume zero workspace units. Authenticated retrieval uses `Authorization: Bearer <workspace API key>`.
 
+## Release status
+
+The public API is a pre-alpha smoke. It serves the November 16 snapshot
+`855cdfc6` with parser `statutes-v2` and 277,666 rows after the manual publication
+on 2026-12-01. The v1 release is not scheduled: the separate November 16 staging
+build with the hybrid policy is retained as a candidate, and the recorded v1
+defects remain open rather than closed. Read [the master state](MASTER.md) before
+you treat a live response as release acceptance.
+[Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) ·
+[Publication receipt](evidence/2026-11-30/serving-plane-audit.json)
+
 ## Public deployment
 
 CivicSignal is in pre-alpha. The API and MCP contracts can change between deployments. The live manifest reports the deployed version, HTTP sources, and available MCP tool names. Use a workspace key to list MCP tools and query data. [Homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Agent instructions](https://api.civicsignal.chesterhillsolutions.ca/llms.txt) · [Agent guide](https://api.civicsignal.chesterhillsolutions.ca/docs/agents.md) · [Authentication guide](https://api.civicsignal.chesterhillsolutions.ca/auth.md)
 
 The public documentation Worker serves the Markdown guides and forwards the serving API’s discovery documents. The November 28 cutover verified bilingual citations, semantic statute search, the statute change feed, and MCP retrieval against the served October 15 snapshot. [Documentation Worker](../services/api-guides/wrangler.jsonc) · [Cutover verification](evidence/2026-11-28/public-api-hard-cut.json) · [Previous deployment](evidence/2026-11-28/public-discovery-cloudflare.json)
+
+## Retrieval policy
+
+The serving source builds a public manifest `retrieval` object for configured topic retrieval: `semantic` indicates topic search availability, `exactCitations` indicates a populated statute corpus, `mode` names the configured path, `policy` identifies its policy version, and `reranker` names the configured reranker or `disabled`. Its `note` explains that the manifest is configuration, not a per-request result; authenticated responses carry the actual per-request observation and provider outcomes. The object is implemented locally and appears after the next serving deployment; the live manifest does not report it yet.
 
 ## HTTP source inventory
 

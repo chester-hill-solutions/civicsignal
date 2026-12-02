@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "scope": "Audit the second-pass gap queue for counts that overstate the remaining work, by checking each claim against its retained receipt.",
+  "recordedAt": "2026-11-29T20:51:02Z",
+  "queue": {
+    "entries": 54,
+    "withDirectEvidenceLink": 54,
+    "withDirectEvidenceLinkAtAuditStart": 39,
+    "linksAddedThisPass": [
+      "7 PAR-06",
+      "22 LAW-08",
+      "28 GOV-19",
+      "29 REG-16",
+      "30 REG-21",
+      "32 GOV-18",
+      "33 REG-18",
+      "35 GOV-21",
+      "36 LAW-10",
+      "37 DAT-03",
+      "38 DAT-06",
+      "41 GOV-24",
+      "42 DAT-04"
+    ],
+    "note": "Every row now cites a dated receipt. A link establishes where to check a claim, not that the claim was verified at its field."
+  },
+  "method": "Extract each row's numeric claims, then read the cited receipt for the field that carries the claim. A claim is verified only when the receipt records the number, not when the number appears somewhere in the file.",
+  "verified": [
+    {
+      "row": 34,
+      "pipelineId": "DAT-05",
+      "claim": "13 station statuses and two names disagree",
+      "receipt": "docs/evidence/2026-11-29/federal-hydrometric-data-replay.json",
+      "field": "openScope",
+      "value": "different name values for two linked IDs and different statuses for 13"
+    },
+    {
+      "row": 24,
+      "pipelineId": "REG-24",
+      "claim": "one pension registration number spans 16 rows per language",
+      "receipt": "docs/evidence/2026-11-29/osfi-financial-publications-replay.json",
+      "field": "directoryByLanguage.pensionPlans.*.duplicateExcessRows",
+      "value": "1 repeated identity value and 15 duplicate excess rows, which is 16 rows"
+    },
+    {
+      "row": 18,
+      "pipelineId": "REG-08",
+      "claim": "43 records have unresolved Part I citations",
+      "receipt": "docs/evidence/2026-11-29/gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "field": "coverage.explicitUnresolvedProposalLinks",
+      "value": 43
+    },
+    {
+      "row": 39,
+      "pipelineId": "GOV-22",
+      "claim": "the historical 2019 core count differs by five",
+      "receipt": "docs/evidence/2026-11-29/federal-workforce-statistics-replay.json",
+      "field": "legacyControls.en.revisionsAgainstCurrent.2019",
+      "value": "legacy core 220310 against current 220315"
+    },
+    {
+      "row": 52,
+      "pipelineId": "PAR-02",
+      "claim": "two 41-2 House aggregate tallies differ from the Journals",
+      "receipt": "docs/evidence/2026-11-29/house-41-2-journals-and-roll-calls-replay.json",
+      "field": "divisionConcordance.exactTallyMatchesPerLanguage against linksVerifiedPerLanguage",
+      "value": "465 exact matches of 467 verified per language, and two open aggregate discrepancies"
+    },
+    {
+      "row": 46,
+      "pipelineId": "GOV-23",
+      "claim": "85 September dissolution notices and 16 name changes differ from the later snapshot",
+      "receipt": "docs/evidence/2026-11-29/federal-corporations-replay.json",
+      "field": "remaining",
+      "value": "Resolve current snapshot disagreement on 85 dissolution and 16 name-change events"
+    },
+    {
+      "row": 37,
+      "pipelineId": "DAT-03",
+      "claim": "9,467 reported records",
+      "receipt": "docs/evidence/2026-11-29/nrc-publication-2026-backfill-replay.json",
+      "field": "counts",
+      "value": "archivedRecords 9467 and reportedRecords 9467"
+    },
+    {
+      "row": 22,
+      "pipelineId": "LAW-08",
+      "claim": "the register reports 4,438 treaties",
+      "receipt": "docs/evidence/2026-11-29/canada-treaty-register-replay.json",
+      "field": "coverage.registerReportedTreaties",
+      "value": 4438
+    },
+    {
+      "row": 13,
+      "pipelineId": "GOV-09",
+      "claim": "38 remaining failures: 24 HTTP 403, 6 HTTP 202, 6 TLS and 2 rejected redirects",
+      "receipt": "docs/evidence/2026-11-29/departmental-issuer-transport-recovery.json",
+      "field": "remainingIssuerPages status and detail",
+      "value": "39 rows: 38 failed and 1 skipped; 24 HTTP 403, 6 HTTP 202, 6 TLS timeouts, 2 redirect rejections"
+    },
+    {
+      "row": 18,
+      "pipelineId": "REG-08",
+      "claim": "1,186 regulations and 297 statutory instruments per language",
+      "receipt": "docs/evidence/2026-11-29/gazette-regulatory-lifecycle-volume156-and-proposal-replay.json",
+      "field": "coverage.SORRegistrationsPerLanguage and coverage.SIRegistrationsPerLanguage",
+      "value": "1186 and 297"
+    },
+    {
+      "row": 31,
+      "pipelineId": "REG-19",
+      "claim": "FCAC decision 124 has differing printed dates across languages",
+      "receipt": "docs/evidence/2026-11-29/fcac-commissioner-decisions-replay.json",
+      "field": "indexDateDifferences",
+      "value": "decision 124 is listed with per-language editions and printed dates"
+    },
+    {
+      "row": 47,
+      "pipelineId": "REG-22",
+      "claim": "one sort-date disagreement, row 200 category conflict and row 71 unparsed year",
+      "receipt": "docs/evidence/2026-11-29/insolvency-decisions-replay.json",
+      "field": "categoryConflict.indexRow, unparsedPrintedDateRows, sortDateDisagreementRows",
+      "value": "row 200, row 71 and row 1 respectively"
+    },
+    {
+      "row": 29,
+      "pipelineId": "REG-16",
+      "claim": "the weekly extract prints a different DIN for notice 38440 and product 79082",
+      "receipt": "docs/evidence/2026-11-29/health-canada-notices-of-compliance-replay.json",
+      "field": "sharedProductFieldDifferences",
+      "value": "weeklyDin 02752591 against nightlyDin 02572591"
+    },
+    {
+      "row": 3,
+      "pipelineId": "FIN-11",
+      "claim": "the 2024 competition search omits award 821172",
+      "receipt": "docs/evidence/2026-11-29/nserc-cci-competition-coverage-replay.json",
+      "field": "awardsOutsideCompetitionFilters",
+      "value": "[\"821172\"]",
+      "partial": "The two SSHRC edition differences in the same row were not located in either cited receipt, so the row is only partly verified."
+    }
+  ],
+  "batchAudit": {
+    "rowsAudited": 38,
+    "verified": 22,
+    "corrected": 2,
+    "partial": 14,
+    "overall": {
+      "rows": 54,
+      "verified": 39,
+      "corrected": 8,
+      "partial": 0,
+      "correctedRows": "5 FIN-15, 15 FIN-17, 20 REG-17, 36 LAW-10, 43 FIN-19, 48 DAT-08, 51 LAW-05",
+      "partialRowsNotInThisBatch": "3 FIN-11",
+      "narrowed": 7
+    },
+    "verifiedRows": "1 PAR-05, 4 REG-02, 6 REG-06, 7 PAR-06, 14 GOV-10, 16 FIN-14, 17 FIN-03, 19 PAR-04, 23 PAR-09, 25 REG-23, 26 PAR-18, 27 FIN-18, 30 REG-21, 32 GOV-18, 33 REG-18, 35 GOV-21, 38 DAT-06, 40 PAR-19, 41 GOV-24, 42 DAT-04, 44 GOV-25, 45 FIN-20",
+    "reclassifiedAfterSpotCheck": [
+      {
+        "row": 17,
+        "from": "partial",
+        "to": "verified",
+        "reason": "nine historical warrant authorizations is warrantsReconciled 2 plus earlierBilingualGazetteAuthorizations 7 in the warrant replay"
+      },
+      {
+        "row": 40,
+        "from": "partial",
+        "to": "verified",
+        "reason": "the 27 English and 11 French timeouts and Meeting 12 are in the Board restore receipt, which the row did not link"
+      }
+    ],
+    "partialRows": [],
+    "narrowedRows": {
+      "count": 7,
+      "rows": "2 FIN-09, 3 FIN-11, 9 REG-05, 10 REG-09, 11 GOV-27, 12 PAR-08, 21 FIN-05",
+      "detail": "Each now states that the part in question was not examined, or records the observed absence, instead of implying a measured gap."
+    }
+  },
+  "corrected": [
+    {
+      "pipelineId": "FIN-15",
+      "before": "88 version count differences and 19 issuer conflicts",
+      "after": "1 version count difference and 3 issuer conflicts",
+      "reason": "87 entries hold identical versions in both sources; 16 issuer differences are department name variants",
+      "receipt": "docs/evidence/2026-11-29/fin15-issuer-and-version-findings.json"
+    },
+    {
+      "pipelineId": "REG-17",
+      "before": "eight publisher IDs appear only in English",
+      "after": "eight publisher IDs are an export asymmetry dated November 25 to 27 against a French cutoff of November 26",
+      "reason": "The exports alone do not show English-only publication",
+      "receipt": "docs/evidence/2026-11-29/reg17-recall-citation-language.json"
+    },
+    {
+      "pipelineId": "FIN-17",
+      "before": "no qualified complete row crosswalk",
+      "after": "no crosswalk is derivable, and citation serving does not depend on one",
+      "reason": "The editions are sorted per language with translated tax codes and no measure code; each row cites its own language",
+      "receipt": "docs/evidence/2026-11-29/fin17-row-crosswalk.json"
+    },
+    {
+      "pipelineId": "LAW-10",
+      "before": "Government Publications removed individual CIRB decisions over privacy impacts",
+      "after": "Government Publications documents the removal of individual CIRB Reasons for Decision over privacy impacts",
+      "reason": "The receipt names Reasons for Decision as the removed record type",
+      "receipt": "docs/evidence/2026-11-29/administrative-tribunal-access-controls.json"
+    },
+    {
+      "pipelineId": "FIN-19",
+      "before": "120 map project IDs per language, and a simulated missing French project preserved the archive",
+      "after": "120 project profiles per language, and the control recorded the directories disagreeing on project IDs",
+      "reason": "The receipt counts project profiles and its control describes an identity disagreement, not a missing-French simulation",
+      "receipt": "docs/evidence/2026-11-29/cib-investment-disclosures-replay.json"
+    },
+    {
+      "pipelineId": "LAW-05",
+      "before": "verified 547 regular issue pairs and 88 numbered extra pairs",
+      "after": "547 issues and 88 extras are listed; 537 issues and 85 extras verified after the follow-up acquisitions, leaving 10 issues and 3 extras unavailable",
+      "reason": "547 and 88 are the discovered counts. Summing only the initial acquisition stage gives 476 and 69, which is wrong: the follow-up stage recovers 2021 and most of 2020. The remainder is five issues and two extras in 2018, five issues in 2019, and one extra in 2021. The 2018 and 2019 operator runs are both marked complete:false, so their five-issue shortfalls may be recoverable by a rerun rather than publisher gaps.",
+      "receipt": "docs/evidence/2026-11-29/gazette-annual-2021-repaired-replay.json"
+    },
+    {
+      "pipelineId": "DAT-08",
+      "before": "A missing live ID preserved the last verified archive",
+      "after": "The receipt records the operator check and an identical repeat replay; it carries no missing-ID control",
+      "reason": "The counts 36,316 and 167,207 verify, but the cited receipt has no control field for a missing live ID",
+      "receipt": "docs/evidence/2026-11-29/federal-open-data-catalogue-replay.json"
+    },
+    {
+      "pipelineId": "GOV-19",
+      "before": "Three August results anchors conflict with official district numbers",
+      "after": "Three by-election heading anchors disagree across editions, one English and two French",
+      "reason": "The receipt records heading anchor disagreements, not district-number conflicts",
+      "receipt": "docs/evidence/2026-11-29/elections-canada-byelections-replay.json"
+    }
+  ],
+  "coverageAccounting": {
+    "claim": "43 standing families plus 70 operating gap rows account for all 113 stable IDs",
+    "verified": true,
+    "detail": "The two sets are disjoint, the union is exactly the 113 pipeline IDs, and no ID appears outside the inventory.",
+    "prioritySplit": "54 P1 families, of which 2 are blocked and 5 are local"
+  },
+  "finding": "The queue is sound. Two wording defects recurred: counting discovered or initial-stage figures as verified results, and presenting an edition or date difference as a disagreement. Neither involved a fabricated source.",
+  "remaining": 0,
+  "nextBatch": [
+    "Give each of the 14 partial rows either its own receipt or a narrower sentence. A claim that no cited receipt carries should not read as verified.",
+    "Start with LAW-05 (547 and 88 totals) and PAR-03 (361 and 193 bills), which are the largest unsupported counts.",
+    "Keep the rule that produced the three corrections: a count must name what is still owed, not what was observed."
+  ],
+  "limits": [
+    "All 54 rows carry a verdict: 39 verified, 8 corrected, 7 narrowed, 0 partial.",
+    "The first LAW-05 correction in this audit was wrong for the same reason the row was: it summed the initial acquisition stage. The final stage is the only one that supports a verified count.",
+    "A partial row is not necessarily wrong. It means at least one sub-claim is not carried by any receipt the row cites.",
+    "Thirteen rows gained a receipt link after a scope and headline-number check. That is weaker than a field check.",
+    "Verification reads retained receipts. It makes no publisher request and re-runs no acquisition."
+  ],
+  "followUps": [
+    {
+      "pipelineId": "LAW-05",
+      "recordedAt": "2026-11-29T23:33:53Z",
+      "result": "A re-run of 2018, 2019 and 2021 recovered all ten issues and three extras. The 2015-2021 archive now verifies 547 of 547 issues and 88 of 88 extras.",
+      "finding": "The 2018 sources were byte-identical before and after, so the shortfall was an incomplete run, not a publisher gap.",
+      "evidence": "docs/evidence/2026-11-29/law05-gazette-annual-recovery.json"
+    },
+    {
+      "pipelineId": "DAT-05, GOV-22, REG-19, REG-16, REG-22",
+      "recordedAt": "2026-11-29T23:52:00Z",
+      "result": "Relabelled five rows that presented a dated or edition difference as a disagreement. No count changed.",
+      "finding": "A difference between editions or observation dates is not a defect. The status mapping for DAT-05 is correct for 8,044 of 8,057 stations, and GOV-22's five-person gap is a revision between editions.",
+      "evidence": "docs/evidence/2026-11-29/conflict-classification.json"
+    }
+  ]
+}

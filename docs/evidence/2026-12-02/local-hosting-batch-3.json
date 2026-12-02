@@ -1,0 +1,711 @@
+{
+ "schemaVersion": 1,
+ "date": "2026-12-02",
+ "batch": 3,
+ "workerVersion": "ecb99eb0-9d3e-4b92-b62f-8b906148cc1c",
+ "preflights": [
+  {
+   "collection": "species-at-risk-listings",
+   "evidence": "docs/evidence/2026-12-02/preflight-species-at-risk-listings-retry.json",
+   "instanceId": "publication-species-at-risk-listings-1796173800000",
+   "receiptKey": "weekly/publication-species-at-risk-listings/runs/publication-species-at-risk-listings-1796173800000.json",
+   "scheduledTime": 1796173800000,
+   "trigger": "api",
+   "workflowVersion": "5baef292-51b7-4180-bbfe-26801211d6e0",
+   "workflowCompletedAt": "2026-12-02T01:10:48.340Z",
+   "status": "complete",
+   "latestAttempt": "publication-species-at-risk-listings-1796173800000",
+   "lastGood": {
+    "collection": "species-at-risk-listings",
+    "scheduledTime": 1796173800000,
+    "instanceId": "publication-species-at-risk-listings-1796173800000",
+    "receiptKey": "weekly/publication-species-at-risk-listings/runs/publication-species-at-risk-listings-1796173800000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-species-at-risk-listings/manifests/c13ba3ac5d0e127fbea8d6f58713ae0bde3997a977a96c249c17fbf450a1efdb.json",
+     "sha256": "c13ba3ac5d0e127fbea8d6f58713ae0bde3997a977a96c249c17fbf450a1efdb",
+     "bytes": 368
+    }
+   },
+   "report": {
+    "key": "weekly/publication-species-at-risk-listings/reports/622ff4698b83b71857a02f10c3209e44dc2fa6d04d78919f42bfd8d766e0e63b.json",
+    "sha256": "622ff4698b83b71857a02f10c3209e44dc2fa6d04d78919f42bfd8d766e0e63b",
+    "bytes": 1214
+   },
+   "inputState": {
+    "key": "weekly/publication-species-at-risk-listings/manifests/f80d1f9c176a747c26dcf7e9b5e84ee64457c410f25b0e4b5d2370f0e74c9988.json",
+    "sha256": "f80d1f9c176a747c26dcf7e9b5e84ee64457c410f25b0e4b5d2370f0e74c9988",
+    "bytes": 362
+   },
+   "state": {
+    "key": "weekly/publication-species-at-risk-listings/manifests/c13ba3ac5d0e127fbea8d6f58713ae0bde3997a977a96c249c17fbf450a1efdb.json",
+    "sha256": "c13ba3ac5d0e127fbea8d6f58713ae0bde3997a977a96c249c17fbf450a1efdb",
+    "bytes": 368
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-02T01:10:35.902476+00:00",
+    "manifestSha256": "c88e250d148ddf03cdcc58466852b56b238d2e5f3820b83dcf9ebdcf92194d96",
+    "records": 738,
+    "sources": 8,
+    "verification": {
+     "collection": "species-at-risk-listings",
+     "manifestSha256": "c88e250d148ddf03cdcc58466852b56b238d2e5f3820b83dcf9ebdcf92194d96",
+     "coverage": {
+      "complete": true,
+      "scope": "All three legislative schedules and the selected bilingual registry decision",
+      "scheduleEntriesPerLanguage": {
+       "1": 670,
+       "2": 13,
+       "3": 55
+      },
+      "scheduleOneClassificationsPerLanguage": {
+       "extirpated": 23,
+       "endangered": 295,
+       "threatened": 143,
+       "special concern": 209
+      },
+      "selectedRegistryDecisionEditions": 2
+     },
+     "sourcesVerified": 8
+    }
+   }
+  },
+  {
+   "collection": "federal-public-inquiries",
+   "evidence": "docs/evidence/2026-12-02/preflight-federal-public-inquiries.json",
+   "instanceId": "publication-federal-public-inquiries-1796173680000",
+   "receiptKey": "weekly/publication-federal-public-inquiries/runs/publication-federal-public-inquiries-1796173680000.json",
+   "scheduledTime": 1796173680000,
+   "trigger": "api",
+   "workflowVersion": "5baef292-51b7-4180-bbfe-26801211d6e0",
+   "workflowCompletedAt": "2026-12-02T01:10:26.206Z",
+   "status": "complete",
+   "latestAttempt": "publication-federal-public-inquiries-1796173680000",
+   "lastGood": {
+    "collection": "federal-public-inquiries",
+    "scheduledTime": 1796173680000,
+    "instanceId": "publication-federal-public-inquiries-1796173680000",
+    "receiptKey": "weekly/publication-federal-public-inquiries/runs/publication-federal-public-inquiries-1796173680000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-federal-public-inquiries/manifests/4c34176e9d9b1ccb739060e29c63c9a090b1a90657134d6334c643a780bbf9b1.json",
+     "sha256": "4c34176e9d9b1ccb739060e29c63c9a090b1a90657134d6334c643a780bbf9b1",
+     "bytes": 368
+    }
+   },
+   "report": {
+    "key": "weekly/publication-federal-public-inquiries/reports/f44eb268d7d3ad730dddaadf44be0a3a03876a836d107104402d1a1319089437.json",
+    "sha256": "f44eb268d7d3ad730dddaadf44be0a3a03876a836d107104402d1a1319089437",
+    "bytes": 1611
+   },
+   "inputState": {
+    "key": "weekly/publication-federal-public-inquiries/manifests/3dcd75f5bc4d1eae7aa62705647a950ae5e47fb0e02963da1b7a5c64bed89587.json",
+    "sha256": "3dcd75f5bc4d1eae7aa62705647a950ae5e47fb0e02963da1b7a5c64bed89587",
+    "bytes": 362
+   },
+   "state": {
+    "key": "weekly/publication-federal-public-inquiries/manifests/4c34176e9d9b1ccb739060e29c63c9a090b1a90657134d6334c643a780bbf9b1.json",
+    "sha256": "4c34176e9d9b1ccb739060e29c63c9a090b1a90657134d6334c643a780bbf9b1",
+    "bytes": 368
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-02T01:10:21.753255+00:00",
+    "manifestSha256": "9c6f36e73ff223d89389ce7060691f46db2fad8285b1068b3d7474172e412f43",
+    "records": 744,
+    "sources": 20,
+    "verification": {
+     "collection": "federal-public-inquiries",
+     "manifestSha256": "9c6f36e73ff223d89389ce7060691f46db2fad8285b1068b3d7474172e412f43",
+     "coverage": {
+      "complete": true,
+      "scope": "The PCO register and two named inquiry publication indexes",
+      "languages": {
+       "en": {
+        "registerRows": 372,
+        "linkedRegisterRows": 370,
+        "registerLinkOccurrences": 378,
+        "distinctRegisterLinks": 378,
+        "emergencyReportVolumes": 5,
+        "hogueFinalReportVolumes": 7,
+        "hogueProcedureDocuments": 55,
+        "hogueHearingDays": 39,
+        "hogueHearingDetailControls": 1,
+        "hogueHearingSlugDayDisagreements": []
+       },
+       "fr": {
+        "registerRows": 372,
+        "linkedRegisterRows": 370,
+        "registerLinkOccurrences": 378,
+        "distinctRegisterLinks": 378,
+        "emergencyReportVolumes": 5,
+        "hogueFinalReportVolumes": 7,
+        "hogueProcedureDocuments": 55,
+        "hogueHearingDays": 39,
+        "hogueHearingDetailControls": 3,
+        "hogueHearingSlugDayDisagreements": [
+         7,
+         9
+        ]
+       }
+      },
+      "registerSourceReportPairs": 359
+     },
+     "sourcesVerified": 20
+    }
+   }
+  },
+  {
+   "collection": "federal-workforce-statistics",
+   "evidence": "docs/evidence/2026-12-02/preflight-federal-workforce-statistics.json",
+   "instanceId": "publication-federal-workforce-statistics-1796173680000",
+   "receiptKey": "weekly/publication-federal-workforce-statistics/runs/publication-federal-workforce-statistics-1796173680000.json",
+   "scheduledTime": 1796173680000,
+   "trigger": "api",
+   "workflowVersion": "5baef292-51b7-4180-bbfe-26801211d6e0",
+   "workflowCompletedAt": "2026-12-02T01:11:47.326Z",
+   "status": "complete",
+   "latestAttempt": "publication-federal-workforce-statistics-1796173680000",
+   "lastGood": {
+    "collection": "federal-workforce-statistics",
+    "scheduledTime": 1796173680000,
+    "instanceId": "publication-federal-workforce-statistics-1796173680000",
+    "receiptKey": "weekly/publication-federal-workforce-statistics/runs/publication-federal-workforce-statistics-1796173680000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-federal-workforce-statistics/manifests/92b42343c3f59a983af0c57ee2a8717ad8f71230c06688fef6334659c80e1c6a.json",
+     "sha256": "92b42343c3f59a983af0c57ee2a8717ad8f71230c06688fef6334659c80e1c6a",
+     "bytes": 374
+    }
+   },
+   "report": {
+    "key": "weekly/publication-federal-workforce-statistics/reports/01c42ca8e9fa450656ed1aed551567721fc74ee25c5c063030027252866731ae.json",
+    "sha256": "01c42ca8e9fa450656ed1aed551567721fc74ee25c5c063030027252866731ae",
+    "bytes": 1154
+   },
+   "inputState": {
+    "key": "weekly/publication-federal-workforce-statistics/manifests/2724e5d4bdc05bfda8735a5485d506bc28493aa2cf03d176ae57b03b8e77d86e.json",
+    "sha256": "2724e5d4bdc05bfda8735a5485d506bc28493aa2cf03d176ae57b03b8e77d86e",
+    "bytes": 366
+   },
+   "state": {
+    "key": "weekly/publication-federal-workforce-statistics/manifests/92b42343c3f59a983af0c57ee2a8717ad8f71230c06688fef6334659c80e1c6a.json",
+    "sha256": "92b42343c3f59a983af0c57ee2a8717ad8f71230c06688fef6334659c80e1c6a",
+    "bytes": 374
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-02T01:11:42.596743+00:00",
+    "manifestSha256": "2e441c03b48d14e01955958b8317b39d32d33291bec72c3aac884995d0b76efa",
+    "records": 113888,
+    "sources": 40,
+    "verification": {
+     "collection": "federal-workforce-statistics",
+     "manifestSha256": "2e441c03b48d14e01955958b8317b39d32d33291bec72c3aac884995d0b76efa",
+     "coverage": {
+      "complete": true,
+      "scope": "Treasury Board workforce statistics package and legacy population controls",
+      "seriesPerLanguage": 15,
+      "recordsByLanguage": {
+       "en": 56944,
+       "fr": 56944
+      },
+      "latestYear": "2026",
+      "seriesWithDifferentValueMultisets": 3
+     },
+     "sourcesVerified": 40
+    }
+   }
+  },
+  {
+   "collection": "tfwp-employer-compliance",
+   "evidence": "docs/evidence/2026-12-02/preflight-tfwp-employer-compliance.json",
+   "instanceId": "publication-tfwp-employer-compliance-1796173680000",
+   "receiptKey": "weekly/publication-tfwp-employer-compliance/runs/publication-tfwp-employer-compliance-1796173680000.json",
+   "scheduledTime": 1796173680000,
+   "trigger": "api",
+   "workflowVersion": "5baef292-51b7-4180-bbfe-26801211d6e0",
+   "workflowCompletedAt": "2026-12-02T01:12:21.141Z",
+   "status": "complete",
+   "latestAttempt": "publication-tfwp-employer-compliance-1796173680000",
+   "lastGood": {
+    "collection": "tfwp-employer-compliance",
+    "scheduledTime": 1796173680000,
+    "instanceId": "publication-tfwp-employer-compliance-1796173680000",
+    "receiptKey": "weekly/publication-tfwp-employer-compliance/runs/publication-tfwp-employer-compliance-1796173680000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-tfwp-employer-compliance/manifests/3735393b24b1f3845b234ccaef920b05aceb51484cc0d815ead929a48efce11d.json",
+     "sha256": "3735393b24b1f3845b234ccaef920b05aceb51484cc0d815ead929a48efce11d",
+     "bytes": 368
+    }
+   },
+   "report": {
+    "key": "weekly/publication-tfwp-employer-compliance/reports/0302a292f9d2e2973757b2397ff2b42c3c5d258b1a7e7ac9aa1ea6a8f46bd378.json",
+    "sha256": "0302a292f9d2e2973757b2397ff2b42c3c5d258b1a7e7ac9aa1ea6a8f46bd378",
+    "bytes": 1257
+   },
+   "inputState": {
+    "key": "weekly/publication-tfwp-employer-compliance/manifests/e14a89c8717710242fd2d2deeb485a9c271d216ec3aca92151673a1128be978c.json",
+    "sha256": "e14a89c8717710242fd2d2deeb485a9c271d216ec3aca92151673a1128be978c",
+    "bytes": 362
+   },
+   "state": {
+    "key": "weekly/publication-tfwp-employer-compliance/manifests/3735393b24b1f3845b234ccaef920b05aceb51484cc0d815ead929a48efce11d.json",
+    "sha256": "3735393b24b1f3845b234ccaef920b05aceb51484cc0d815ead929a48efce11d",
+    "bytes": 368
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-02T01:12:07.958424+00:00",
+    "manifestSha256": "7f72ebaa318be029f7b969c1552499b2ffe32f5300a6f31f71970ad445300975",
+    "records": 1570,
+    "sources": 3,
+    "verification": {
+     "collection": "tfwp-employer-compliance",
+     "manifestSha256": "7f72ebaa318be029f7b969c1552499b2ffe32f5300a6f31f71970ad445300975",
+     "coverage": {
+      "sourceRows": 1570,
+      "distinctSourceRowFingerprints": 1570,
+      "fieldCountsByLanguage": {
+       "en": {
+        "bn_address": 1570,
+        "penalty": 1570,
+        "status": 1570
+       },
+       "fr": {
+        "bn_address": 1570,
+        "penalty": 1570,
+        "status": 1570
+       }
+      },
+      "earliestIsoDecisionDate": "2016-06-30",
+      "latestIsoDecisionDate": "2026-11-20",
+      "nonIsoOrInvalidPublisherDates": {
+       "2/29/2019": 1
+      },
+      "publisherSuppliesDecisionId": false
+     },
+     "sourcesVerified": 3
+    }
+   }
+  },
+  {
+   "collection": "osfi-financial-publications",
+   "evidence": "docs/evidence/2026-12-02/preflight-osfi-financial-publications.json",
+   "instanceId": "publication-osfi-financial-publications-1796173680000",
+   "receiptKey": "weekly/publication-osfi-financial-publications/runs/publication-osfi-financial-publications-1796173680000.json",
+   "scheduledTime": 1796173680000,
+   "trigger": "api",
+   "workflowVersion": "5baef292-51b7-4180-bbfe-26801211d6e0",
+   "workflowCompletedAt": "2026-12-02T01:13:42.482Z",
+   "status": "complete",
+   "latestAttempt": "publication-osfi-financial-publications-1796173680000",
+   "lastGood": {
+    "collection": "osfi-financial-publications",
+    "scheduledTime": 1796173680000,
+    "instanceId": "publication-osfi-financial-publications-1796173680000",
+    "receiptKey": "weekly/publication-osfi-financial-publications/runs/publication-osfi-financial-publications-1796173680000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-osfi-financial-publications/manifests/0e65de0da78087a5d71d88719023765788101710a3491f964ef62e105738c993.json",
+     "sha256": "0e65de0da78087a5d71d88719023765788101710a3491f964ef62e105738c993",
+     "bytes": 373
+    }
+   },
+   "report": {
+    "key": "weekly/publication-osfi-financial-publications/reports/115d5c1dfed2a4c4697b8640098083e43b0fb6d57f935f3ca83e945842744931.json",
+    "sha256": "115d5c1dfed2a4c4697b8640098083e43b0fb6d57f935f3ca83e945842744931",
+    "bytes": 8778
+   },
+   "inputState": {
+    "key": "weekly/publication-osfi-financial-publications/manifests/208c5dc1f060dd4ce89aa1ff11685d0155eaf56c27c135b331b8221d75be4329.json",
+    "sha256": "208c5dc1f060dd4ce89aa1ff11685d0155eaf56c27c135b331b8221d75be4329",
+    "bytes": 365
+   },
+   "state": {
+    "key": "weekly/publication-osfi-financial-publications/manifests/0e65de0da78087a5d71d88719023765788101710a3491f964ef62e105738c993.json",
+    "sha256": "0e65de0da78087a5d71d88719023765788101710a3491f964ef62e105738c993",
+    "bytes": 373
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-02T01:13:24.505705+00:00",
+    "manifestSha256": "af438551fca3b1ac7fb7cddcc65c584c749483582f10a0f70999830bdf5bf61f",
+    "records": 14643,
+    "sources": 28,
+    "verification": {
+     "collection": "osfi-financial-publications",
+     "manifestSha256": "af438551fca3b1ac7fb7cddcc65c584c749483582f10a0f70999830bdf5bf61f",
+     "coverage": {
+      "complete": true,
+      "scope": "OSFI directory, bilingual CSV catalogue, latest M4 and complete LR",
+      "publisherPackages": 37,
+      "cataloguedReturnResources": 70,
+      "directoryRows": {
+       "institutions": {
+        "en": 345,
+        "fr": 345
+       },
+       "pensionPlans": {
+        "en": 1012,
+        "fr": 1012
+       }
+      },
+      "reportCoverage": [
+       {
+        "institutionClass": "Trust companies",
+        "resourceId": "6c9cfdc2-b3ea-4eb9-b564-fd28e7aba16b",
+        "code": "M4",
+        "publishedAt": "2026-11-16",
+        "citationUrl": "https://open.canada.ca/data/dataset/203bb08d-fdff-46f6-93ec-00e5d1d76a81/resource/6c9cfdc2-b3ea-4eb9-b564-fd28e7aba16b/download/trust_companies_monthly_m4.csv",
+        "repeatedSemanticKeys": 0,
+        "latestPeriod": "2026-10-31",
+        "fullResourceReportedRows": 913098,
+        "scopedRows": 52
+       },
+       {
+        "institutionClass": "Trust companies",
+        "resourceId": "bacbc9e4-c66f-4971-8fa6-562441f2c9b3",
+        "code": "LR",
+        "publishedAt": "2026-11-23",
+        "citationUrl": "https://open.canada.ca/data/dataset/203bb08d-fdff-46f6-93ec-00e5d1d76a81/resource/bacbc9e4-c66f-4971-8fa6-562441f2c9b3/download/trust_companies_quarterly_lr.csv",
+        "repeatedSemanticKeys": 2,
+        "sourceFields": [
+         "Fiscal Year/Année fiscale",
+         "Fiscal Quarter",
+         "Trimestre fiscal",
+         "Id",
+         "Total Trust Companies/FIs",
+         "Total Sociétés de fiducie/IFFs",
+         "Industry Group",
+         "Groupe Sectoriel",
+         "Return/Relevé",
+         "Return Title",
+         "Titre du relevé",
+         "Data Point Address/Adresse de point de donnée",
+         "Data Point Address Label",
+         "Libellé de l'adresse du point de données",
+         "FI Inactive Date/Date d'inactivité IFF",
+         "Measure Value/Valeur de mesure"
+        ],
+        "scopedRows": 3756,
+        "periodCounts": {
+         "Q3 - 2026": 62,
+         "Q2 - 2026": 62,
+         "Q1 - 2026": 62,
+         "Q4 - 2025": 62,
+         "Q3 - 2025": 62,
+         "Q2 - 2025": 62,
+         "Q1 - 2025": 62,
+         "Q4 - 2024": 62,
+         "Q3 - 2024": 62,
+         "Q2 - 2024": 64,
+         "Q1 - 2024": 64,
+         "Q4 - 2023": 68,
+         "Q3 - 2023": 66,
+         "Q2 - 2023": 66,
+         "Q1 - 2023": 86,
+         "Q4 - 2022": 86,
+         "Q3 - 2022": 86,
+         "Q2 - 2022": 86,
+         "Q1 - 2022": 86,
+         "Q4 - 2021": 86,
+         "Q3 - 2021": 84,
+         "Q2 - 2021": 86,
+         "Q1 - 2021": 86,
+         "Q4 - 2020": 86,
+         "Q3 - 2020": 86,
+         "Q2 - 2020": 86,
+         "Q1 - 2020": 86,
+         "Q4 - 2019": 86,
+         "Q3 - 2019": 86,
+         "Q2 - 2019": 88,
+         "Q1 - 2019": 88,
+         "Q4 - 2018": 86,
+         "Q3 - 2018": 86,
+         "Q2 - 2018": 86,
+         "Q1 - 2018": 88,
+         "Q4 - 2017": 88,
+         "Q3 - 2017": 88,
+         "Q2 - 2017": 88,
+         "Q1 - 2017": 88,
+         "Q4 - 2016": 86,
+         "Q3 - 2016": 90,
+         "Q2 - 2016": 90,
+         "Q1 - 2016": 88,
+         "Q4 - 2015": 88,
+         "Q3 - 2015": 88,
+         "Q2 - 2015": 88,
+         "Q1 - 2015": 90
+        }
+       },
+       {
+        "institutionClass": "Loan companies",
+        "resourceId": "d5e1e6e8-c13c-4224-8b22-521a1661a0ee",
+        "code": "M4",
+        "publishedAt": "2026-11-16",
+        "citationUrl": "https://open.canada.ca/data/dataset/79c99c29-deff-4093-9c55-fde484d20028/resource/d5e1e6e8-c13c-4224-8b22-521a1661a0ee/download/loan_companies_monthly_m4.csv",
+        "repeatedSemanticKeys": 0,
+        "latestPeriod": "2026-09-30",
+        "fullResourceReportedRows": 306331,
+        "scopedRows": 1219
+       },
+       {
+        "institutionClass": "Loan companies",
+        "resourceId": "39b1b0db-c7df-40be-859e-7281e3fea2f0",
+        "code": "LR",
+        "publishedAt": "2026-11-23",
+        "citationUrl": "https://open.canada.ca/data/dataset/79c99c29-deff-4093-9c55-fde484d20028/resource/39b1b0db-c7df-40be-859e-7281e3fea2f0/download/loan_companies_quarterly_lr.csv",
+        "repeatedSemanticKeys": 2,
+        "sourceFields": [
+         "Fiscal Year/Année fiscale",
+         "Fiscal Quarter",
+         "Trimestre fiscal",
+         "Id",
+         "Total Loan Companies/FIs",
+         "Total Sociétés de prêt/IFFs",
+         "Industry Group",
+         "Groupe Sectoriel",
+         "Return/Relevé",
+         "Return Title",
+         "Titre du relevé",
+         "Data Point Address/Adresse de point de donnée",
+         "Data Point Address Label",
+         "Libellé de l'adresse du point de données",
+         "FI Inactive Date/Date d'inactivité IFF",
+         "Measure Value/Valeur de mesure"
+        ],
+        "scopedRows": 1108,
+        "periodCounts": {
+         "Q3 - 2026": 22,
+         "Q2 - 2026": 22,
+         "Q1 - 2026": 22,
+         "Q4 - 2025": 22,
+         "Q3 - 2025": 22,
+         "Q2 - 2025": 22,
+         "Q1 - 2025": 22,
+         "Q4 - 2024": 22,
+         "Q3 - 2024": 22,
+         "Q2 - 2024": 22,
+         "Q1 - 2024": 22,
+         "Q4 - 2023": 24,
+         "Q3 - 2023": 24,
+         "Q2 - 2023": 24,
+         "Q1 - 2023": 24,
+         "Q4 - 2022": 24,
+         "Q3 - 2022": 24,
+         "Q2 - 2022": 24,
+         "Q1 - 2022": 24,
+         "Q4 - 2021": 24,
+         "Q3 - 2021": 24,
+         "Q2 - 2021": 24,
+         "Q1 - 2021": 24,
+         "Q4 - 2020": 24,
+         "Q3 - 2020": 24,
+         "Q2 - 2020": 24,
+         "Q1 - 2020": 24,
+         "Q4 - 2019": 24,
+         "Q3 - 2019": 24,
+         "Q2 - 2019": 24,
+         "Q1 - 2019": 24,
+         "Q4 - 2018": 24,
+         "Q3 - 2018": 24,
+         "Q2 - 2018": 24,
+         "Q1 - 2018": 24,
+         "Q4 - 2017": 24,
+         "Q3 - 2017": 24,
+         "Q2 - 2017": 24,
+         "Q1 - 2017": 24,
+         "Q4 - 2016": 24,
+         "Q3 - 2016": 24,
+         "Q2 - 2016": 24,
+         "Q1 - 2016": 24,
+         "Q4 - 2015": 24,
+         "Q3 - 2015": 24,
+         "Q2 - 2015": 24,
+         "Q1 - 2015": 26
+        }
+       },
+       {
+        "institutionClass": "Banks",
+        "resourceId": "d0f6040e-671c-4301-a235-e9e7ba164604",
+        "code": "M4",
+        "publishedAt": "2026-11-16",
+        "citationUrl": "https://open.canada.ca/data/dataset/91ed76b4-a1a2-4f87-9c4c-59cd64f7a9de/resource/d0f6040e-671c-4301-a235-e9e7ba164604/download/banks_monthly_m4.csv",
+        "repeatedSemanticKeys": 0,
+        "latestPeriod": "2026-10-31",
+        "fullResourceReportedRows": 1577294,
+        "scopedRows": 432
+       },
+       {
+        "institutionClass": "Banks",
+        "resourceId": "817d4005-aa4a-4c4f-9dad-6ce7eca40700",
+        "code": "LR",
+        "publishedAt": "2026-11-23",
+        "citationUrl": "https://open.canada.ca/data/dataset/91ed76b4-a1a2-4f87-9c4c-59cd64f7a9de/resource/817d4005-aa4a-4c4f-9dad-6ce7eca40700/download/banks_quarterly_lr.csv",
+        "repeatedSemanticKeys": 6,
+        "sourceFields": [
+         "Fiscal Year/Année fiscale",
+         "Fiscal Quarter",
+         "Trimestre fiscal",
+         "Id",
+         "Total All Banks/Total Industry Groups/FIs",
+         "Total Banques/Total des groupe sectoriel/IFFs",
+         "Industry Group",
+         "Groupe Sectoriel",
+         "Return/Relevé",
+         "Return Title",
+         "Titre du relevé",
+         "Data Point Address/Adresse de point de donnée",
+         "Data Point Address Label",
+         "Libellé de l'adresse du point de données",
+         "FI Inactive Date/Date d'inactivité IFF",
+         "Measure Value/Valeur de mesure"
+        ],
+        "scopedRows": 4988,
+        "periodCounts": {
+         "Q3 - 2026": 102,
+         "Q2 - 2026": 106,
+         "Q1 - 2026": 104,
+         "Q4 - 2025": 106,
+         "Q3 - 2025": 104,
+         "Q2 - 2025": 104,
+         "Q1 - 2025": 106,
+         "Q4 - 2024": 104,
+         "Q3 - 2024": 104,
+         "Q2 - 2024": 104,
+         "Q1 - 2024": 104,
+         "Q4 - 2023": 106,
+         "Q3 - 2023": 102,
+         "Q2 - 2023": 106,
+         "Q1 - 2023": 104,
+         "Q4 - 2022": 106,
+         "Q3 - 2022": 106,
+         "Q2 - 2022": 106,
+         "Q1 - 2022": 106,
+         "Q4 - 2021": 108,
+         "Q3 - 2021": 108,
+         "Q2 - 2021": 108,
+         "Q1 - 2021": 108,
+         "Q4 - 2020": 108,
+         "Q3 - 2020": 110,
+         "Q2 - 2020": 110,
+         "Q1 - 2020": 110,
+         "Q4 - 2019": 110,
+         "Q3 - 2019": 108,
+         "Q2 - 2019": 110,
+         "Q1 - 2019": 112,
+         "Q4 - 2018": 110,
+         "Q3 - 2018": 108,
+         "Q2 - 2018": 108,
+         "Q1 - 2018": 106,
+         "Q4 - 2017": 106,
+         "Q3 - 2017": 108,
+         "Q2 - 2017": 110,
+         "Q1 - 2017": 110,
+         "Q4 - 2016": 106,
+         "Q3 - 2016": 104,
+         "Q2 - 2016": 100,
+         "Q1 - 2016": 100,
+         "Q4 - 2015": 100,
+         "Q3 - 2015": 102,
+         "Q2 - 2015": 102,
+         "Q1 - 2015": 108
+        }
+       },
+       {
+        "institutionClass": "Retail associations",
+        "resourceId": "f1bcf4fd-0a0f-4c9b-86c8-664b3e6ffeb7",
+        "code": "M4",
+        "publishedAt": "2026-09-16",
+        "citationUrl": "https://open.canada.ca/data/dataset/af61ecdd-1a40-4630-8e75-1470e721f318/resource/f1bcf4fd-0a0f-4c9b-86c8-664b3e6ffeb7/download/cooperative_retail_associations_monthly_m4.csv",
+        "repeatedSemanticKeys": 0,
+        "latestPeriod": "2016-12-31",
+        "fullResourceReportedRows": 19480,
+        "scopedRows": 116
+       },
+       {
+        "institutionClass": "Retail associations",
+        "resourceId": "cd284239-22c6-4cc3-b049-d52e26da3388",
+        "code": "LR",
+        "publishedAt": "2026-10-09",
+        "citationUrl": "https://open.canada.ca/data/dataset/af61ecdd-1a40-4630-8e75-1470e721f318/resource/cd284239-22c6-4cc3-b049-d52e26da3388/download/cooperative_retail_associations_quarterly_lr.csv",
+        "repeatedSemanticKeys": 0,
+        "sourceFields": [
+         "Fiscal Year/Année fiscale",
+         "Fiscal Quarter",
+         "Trimestre fiscal",
+         "Id",
+         "Total Cooperative Retail Associations/FIs",
+         "Total de toutes les associations coopérative et de détail/IFFs",
+         "Industry Group",
+         "Groupe Sectoriel",
+         "Return/Relevé",
+         "Return Title",
+         "Titre du relevé",
+         "Data Point Address/Adresse de point de donnée",
+         "Data Point Address Label",
+         "Libellé de l'adresse du point de données",
+         "FI Inactive Date/Date d'inactivité IFF",
+         "Measure Value/Valeur de mesure"
+        ],
+        "scopedRows": 32,
+        "periodCounts": {
+         "Q4 - 2016": 4,
+         "Q3 - 2016": 4,
+         "Q2 - 2016": 4,
+         "Q1 - 2016": 4,
+         "Q4 - 2015": 4,
+         "Q3 - 2015": 4,
+         "Q2 - 2015": 4,
+         "Q1 - 2015": 4
+        }
+       },
+       {
+        "institutionClass": "Foreign bank branches",
+        "resourceId": "acb4cc1b-e911-4409-beb3-ccc3d660a96b",
+        "code": "M4",
+        "publishedAt": "2026-11-16",
+        "citationUrl": "https://open.canada.ca/data/dataset/c6879faf-2bc7-4c84-999c-0626ae33ec84/resource/acb4cc1b-e911-4409-beb3-ccc3d660a96b/download/foreign_bank_branches_monthly_m4.csv",
+        "repeatedSemanticKeys": 0,
+        "latestPeriod": "2026-10-31",
+        "fullResourceReportedRows": 635242,
+        "scopedRows": 226
+       }
+      ]
+     },
+     "sourcesVerified": 28
+    }
+   }
+  }
+ ],
+ "nativeReadbacks": {
+  "species-at-risk-listings": {
+   "occurrence": 1796590800000,
+   "automation": "aut_23450f07f001Bo4IIsP71u50Ua"
+  },
+  "federal-public-inquiries": {
+   "occurrence": 1796590800000,
+   "automation": "aut_23450f083001ZrPdhBpbWW2h7U"
+  },
+  "federal-workforce-statistics": {
+   "occurrence": 1796590800000,
+   "automation": "aut_23450f084001kS78ivakxj9uoH"
+  },
+  "tfwp-employer-compliance": {
+   "occurrence": 1796590800000,
+   "automation": "aut_23450f085002lg0O5pYQLDKS1s"
+  },
+  "osfi-financial-publications": {
+   "occurrence": 1796590800000,
+   "automation": "aut_23450f086002t3bJNbTdtBwKdu"
+  }
+ },
+ "notes": [
+  "The first Batch 3 deployment pushed the image but Cloudflare rejected the container-application update as Unauthorized; the retry succeeded and preflights waited for the new image digest.",
+  "The first Species at Risk preflight hit a transient connection reset during acquisition; a fresh retry passed and independently replayed."
+ ],
+ "publicServing": "Not changed; D-08 remains the serving gate."
+}

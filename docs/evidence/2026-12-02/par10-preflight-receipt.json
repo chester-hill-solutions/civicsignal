@@ -1,0 +1,22 @@
+{
+ "schemaVersion": 1,
+ "scheduledTime": 1796190611425,
+ "instanceId": "parliament-1796190611425",
+ "receiptKey": "weekly/parliament/runs/parliament-1796190611425.json",
+ "status": "complete",
+ "state": {
+  "key": "weekly/parliament/manifests/3176533a02e6cbc0ef3b6b62383b12ab7a6662a75daf05dd44eb67db60f9f3b8.json",
+  "sha256": "3176533a02e6cbc0ef3b6b62383b12ab7a6662a75daf05dd44eb67db60f9f3b8",
+  "bytes": 4206
+ },
+ "inputState": {
+  "key": "weekly/parliament/manifests/9b69dcf73dabcbd79d34fcda90692e1a1cf39e2337865a11445644eb4b4d2720.json",
+  "sha256": "9b69dcf73dabcbd79d34fcda90692e1a1cf39e2337865a11445644eb4b4d2720",
+  "bytes": 3818
+ },
+ "report": {
+  "key": "weekly/parliament/reports/99ce5bcf13fecfb534e72314f36efc8d7f9d0950da864b31cb71e0cb55720d86.json",
+  "sha256": "99ce5bcf13fecfb534e72314f36efc8d7f9d0950da864b31cb71e0cb55720d86",
+  "bytes": 8588
+ }
+}

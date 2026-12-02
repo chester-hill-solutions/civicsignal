@@ -3,38 +3,44 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
     && rm -rf /var/lib/apt/lists/* \
     && mkdir /publication-intake && chown 65534:65534 /publication-intake
 WORKDIR /app
-COPY scripts/justice-annual-statutes.py scripts/justice-charter-statements.py scripts/oag-reports.py scripts/pbo-publications.py ./scripts/
-COPY scripts/finance-fiscal-releases.py scripts/library-hillnotes.py scripts/orders-in-council.py ./scripts/
-COPY scripts/treasury-estimates.py scripts/public-accounts.py ./scripts/
-COPY scripts/statcan-daily.py scripts/justice-public-statutes-table.py ./scripts/
-COPY scripts/parliament-business-status.py scripts/house-business-status.py ./scripts/
-COPY scripts/nserc-review-committees.py scripts/nserc-arti-award-trace.py ./scripts/
+# BEGIN GENERATED COLLECTOR COPIES
+COPY scripts/justice-annual-statutes.py scripts/justice-charter-statements.py scripts/pbo-publications.py ./scripts/
+COPY scripts/oag-reports.py scripts/finance-fiscal-releases.py scripts/library-hillnotes.py ./scripts/
+COPY scripts/orders-in-council.py scripts/treasury-estimates.py scripts/public-accounts.py ./scripts/
+COPY scripts/statcan-daily.py scripts/justice-public-statutes-table.py scripts/parliament-business-status.py ./scripts/
+COPY scripts/house-business-status.py scripts/nserc-review-committees.py scripts/nserc-arti-award-trace.py ./scripts/
 COPY scripts/lobbying-disclosures.py scripts/gazette-consultation-comments.py scripts/finance-draft-legislation.py ./scripts/
-COPY scripts/canadabuys-tender-notices.py ./scripts/
-COPY scripts/iaac-assessment-registry.py scripts/crtc-proceedings.py ./scripts/
-COPY scripts/federal-announcements.py scripts/consultation-submissions.py ./scripts/
-COPY scripts/cihr-funding-opportunities.py scripts/copyright-board-cases.py ./scripts/
-COPY scripts/governor-in-council-appointments.py scripts/gc-infobase-spending.py ./scripts/
-COPY scripts/federal-cabinet.py scripts/accessibility-standards-reviews.py ./scripts/
-COPY scripts/parliamentarian-directories.py scripts/sshrc-funding-opportunities.py ./scripts/
-COPY scripts/public-ethics-declarations.py scripts/intergovernmental-conferences.py ./scripts/
-COPY scripts/first-ministers-publications.py ./scripts/
-COPY scripts/cra-tax-technical-publications.py ./scripts/
-COPY scripts/cer-project-dockets.py scripts/justice-point-in-time.py ./scripts/
-COPY scripts/cnsc-commission-proceedings.py ./scripts/
-COPY scripts/competition-bureau-proceedings.py scripts/federal-court-judgments.py ./scripts/
-COPY scripts/transport-trade-proceedings.py scripts/federal-tax-expenditures.py ./scripts/
-COPY scripts/health-canada-recalls.py scripts/fiscal-monitor.py ./scripts/
+COPY scripts/canadabuys-tender-notices.py scripts/iaac-assessment-registry.py scripts/crtc-proceedings.py ./scripts/
+COPY scripts/federal-announcements.py scripts/consultation-submissions.py scripts/cihr-funding-opportunities.py ./scripts/
+COPY scripts/copyright-board-cases.py scripts/governor-in-council-appointments.py scripts/gc-infobase-spending.py ./scripts/
+COPY scripts/federal-cabinet.py scripts/accessibility-standards-reviews.py scripts/parliamentarian-directories.py ./scripts/
+COPY scripts/sshrc-funding-opportunities.py scripts/public-ethics-declarations.py scripts/intergovernmental-conferences.py ./scripts/
+COPY scripts/first-ministers-publications.py scripts/cra-tax-technical-publications.py scripts/cer-project-dockets.py ./scripts/
+COPY scripts/justice-point-in-time.py scripts/cnsc-commission-proceedings.py scripts/competition-bureau-proceedings.py ./scripts/
+COPY scripts/federal-court-judgments.py scripts/transport-trade-proceedings.py scripts/federal-tax-expenditures.py ./scripts/
+COPY scripts/health-canada-recalls.py scripts/fiscal-monitor.py scripts/cbsa-d-memoranda.py ./scripts/
+COPY scripts/open-government-action-plan.py scripts/insolvency-decisions.py scripts/transfer-payment-program-terms.py ./scripts/
+COPY scripts/crown-corporation-reports.py scripts/cib-investment-disclosures.py scripts/federal-allotments.py ./scripts/
+COPY scripts/health-canada-notices-of-compliance.py scripts/species-at-risk-listings.py scripts/federal-public-inquiries.py ./scripts/
+COPY scripts/federal-workforce-statistics.py scripts/tfwp-employer-compliance.py scripts/osfi-financial-publications.py ./scripts/
+COPY scripts/elections-canada-results.py scripts/elections-canada-byelections.py scripts/fcac-commissioner-decisions.py ./scripts/
+COPY scripts/pmprb-proceedings.py scripts/federal-web-archive.py scripts/procurement-ombud-reports.py ./scripts/
+COPY scripts/nrc-publication-metadata.py scripts/house-board-publications.py scripts/field-crop-outlook.py ./scripts/
+COPY scripts/statcan-wds-catalogue.py scripts/special-warrants.py scripts/canada-treaty-register.py ./scripts/
+COPY scripts/transportation-safety-sources.py ./scripts/
+# END GENERATED COLLECTOR COPIES
 COPY scripts/lib/html_tree.py scripts/lib/parliament_intake.py scripts/lib/entrust-ov-tls-issuing-rsa-ca-2.pem ./scripts/lib/
 COPY scripts/lib/committee_submissions.py ./scripts/lib/
+COPY scripts/lib/wq_catalog.py ./scripts/lib/
 COPY services/funding/esdc-collector/html_tree.py ./services/funding/esdc-collector/
 COPY services/weekly-archive/runtime.py ./services/weekly-archive/
 COPY services/institution-coverage/container/snapshot.py ./services/institution-coverage/container/
-COPY services/publications/run.py ./services/publications/
+COPY services/publications/run.py services/publications/collections.json ./services/publications/
+# BEGIN GENERATED COLLECTOR CHECKS
 RUN python3 -B scripts/justice-annual-statutes.py --help >/dev/null \
     && python3 -B scripts/justice-charter-statements.py --help >/dev/null \
-    && python3 -B scripts/oag-reports.py --help >/dev/null \
     && python3 -B scripts/pbo-publications.py --help >/dev/null \
+    && python3 -B scripts/oag-reports.py --help >/dev/null \
     && python3 -B scripts/finance-fiscal-releases.py --help >/dev/null \
     && python3 -B scripts/library-hillnotes.py --help >/dev/null \
     && python3 -B scripts/orders-in-council.py --help >/dev/null \
@@ -75,7 +81,35 @@ RUN python3 -B scripts/justice-annual-statutes.py --help >/dev/null \
     && python3 -B scripts/federal-tax-expenditures.py --help >/dev/null \
     && python3 -B scripts/health-canada-recalls.py --help >/dev/null \
     && python3 -B scripts/fiscal-monitor.py --help >/dev/null \
+    && python3 -B scripts/cbsa-d-memoranda.py --help >/dev/null \
+    && python3 -B scripts/open-government-action-plan.py --help >/dev/null \
+    && python3 -B scripts/insolvency-decisions.py --help >/dev/null \
+    && python3 -B scripts/transfer-payment-program-terms.py --help >/dev/null \
+    && python3 -B scripts/crown-corporation-reports.py --help >/dev/null \
+    && python3 -B scripts/cib-investment-disclosures.py --help >/dev/null \
+    && python3 -B scripts/federal-allotments.py --help >/dev/null \
+    && python3 -B scripts/health-canada-notices-of-compliance.py --help >/dev/null \
+    && python3 -B scripts/species-at-risk-listings.py --help >/dev/null \
+    && python3 -B scripts/federal-public-inquiries.py --help >/dev/null \
+    && python3 -B scripts/federal-workforce-statistics.py --help >/dev/null \
+    && python3 -B scripts/tfwp-employer-compliance.py --help >/dev/null \
+    && python3 -B scripts/osfi-financial-publications.py --help >/dev/null \
+    && python3 -B scripts/elections-canada-results.py --help >/dev/null \
+    && python3 -B scripts/elections-canada-byelections.py --help >/dev/null \
+    && python3 -B scripts/fcac-commissioner-decisions.py --help >/dev/null \
+    && python3 -B scripts/pmprb-proceedings.py --help >/dev/null \
+    && python3 -B scripts/federal-web-archive.py --help >/dev/null \
+    && python3 -B scripts/procurement-ombud-reports.py --help >/dev/null \
+    && python3 -B scripts/nrc-publication-metadata.py --help >/dev/null \
+    && python3 -B scripts/house-board-publications.py --help >/dev/null \
+    && python3 -B scripts/field-crop-outlook.py --help >/dev/null \
+    && python3 -B scripts/statcan-wds-catalogue.py --help >/dev/null \
+    && python3 -B scripts/special-warrants.py --help >/dev/null \
+    && python3 -B scripts/canada-treaty-register.py --help >/dev/null \
+    && python3 -B scripts/transportation-safety-sources.py --help >/dev/null \
     && python3 -B services/publications/run.py --help >/dev/null
+# END GENERATED COLLECTOR CHECKS
+
 USER 65534:65534
 EXPOSE 8080
 CMD ["python3", "-B", "/app/services/publications/run.py"]

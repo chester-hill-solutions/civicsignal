@@ -1,0 +1,4157 @@
+<!doctype html>
+<html lang="en" data-visualize-standalone>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#85CED1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com https://persistent.oaistatic.com/plugins/visualize/charts/; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>CivicSignal workspace — Aqua Splash test</title>
+<style>:root {
+  color-scheme: light dark;
+  background-color: var(
+    --background,
+    var(--color-background-primary, light-dark(rgb(255 255 255), rgb(24 24 24)))
+  ) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: var(
+    --color-background-primary,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --card: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --card-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --popover: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255), rgb(45 45 45))
+  );
+  --popover-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --primary: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --primary-foreground: var(
+    --color-text-inverse,
+    light-dark(rgb(255 255 255), rgb(13 13 13))
+  );
+  --secondary: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%))
+  );
+  --secondary-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: var(
+    --color-text-secondary,
+    light-dark(rgb(26 28 31 / 49.4%), rgb(255 255 255 / 49.8%))
+  );
+  --accent: var(
+    --color-background-info,
+    light-dark(rgb(229 242 255), rgb(13 39 63))
+  );
+  --accent-foreground: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --destructive: var(
+    --color-text-warning,
+    light-dark(rgb(226 85 7), rgb(255 133 73))
+  );
+  --border: var(
+    --color-border-secondary,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+  --input: var(
+    --color-border-primary,
+    light-dark(
+      rgb(26 28 31 / 11.8%),
+      color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+    )
+  );
+  --ring: var(
+    --color-ring-primary,
+    light-dark(rgb(51 156 255), rgb(131 195 255 / 76%))
+  );
+  --font-size-base: var(--font-text-md-size, 16px);
+  --blue: light-dark(rgb(51 156 255), rgb(51 156 255));
+  --orange: light-dark(rgb(226 85 7), rgb(251 106 34));
+  --green: light-dark(rgb(0 162 64), rgb(64 201 119));
+  --red: light-dark(rgb(224 46 42), rgb(255 103 100));
+  --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
+  --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
+  --viz-series-1: light-dark(rgb(51 156 255), rgb(131 195 255));
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans:
+    -apple-system-body, ui-sans-serif, -apple-system, system-ui, "Segoe UI",
+    Helvetica, "Apple Color Emoji", Arial, sans-serif, "Segoe UI Emoji",
+    "Segoe UI Symbol";
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono",
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --icon-size: 16px;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --corner-shape: round;
+  --radius: var(--border-radius-lg, 8px);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17'%3E%3Cpath d='M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z'/%3E%3C/svg%3E");
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html > body {
+  /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
+  --color-background-primary: var(
+    --background,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --color-text-primary: var(
+    --foreground,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --color-border-secondary: var(
+    --border,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+
+  margin: 0;
+  padding: var(--visualize-paint-gutter, 0px);
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans) !important;
+  -webkit-font-smoothing: antialiased;
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-weight: var(--font-weight-normal);
+}
+
+.cursor-interaction {
+  cursor: var(--cursor-interaction, pointer);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+  text-underline-offset: 2px;
+  font-weight: inherit;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+.table {
+  font-family: var(--font-sans);
+}
+
+h1 {
+  font-size: calc(var(--font-size-base) * 1.5);
+  line-height: 1.3333333333;
+}
+
+h2 {
+  font-size: calc(var(--font-size-base) * 1.25);
+  line-height: 1.4;
+}
+h3 {
+  font-size: calc(var(--font-size-base) * 1.125);
+  line-height: 1.5555555556;
+}
+h4 {
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+h5,
+h6 {
+  font-size: var(--font-size-base);
+  line-height: calc(var(--font-size-base) * 1.625);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+b,
+strong,
+th {
+  font-weight: 600;
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: var(--corner-shape);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+pre,
+pre code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: calc(var(--font-size-base) * 0.875);
+  line-height: calc(var(--font-size-base) * 1.625);
+  font-family: var(--font-sans);
+}
+
+.table :is(th, td) {
+  padding-block: 10px;
+  padding-inline: 0 24px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 5%, transparent);
+}
+.table :is(th, td):not(:last-child) {
+  padding-inline-end: calc(var(--font-size-base) * 1.5);
+}
+
+.table-responsive > .table :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table :is(caption, thead th) {
+  font-weight: 600;
+}
+
+.table thead :is(th, td) {
+  border-bottom-color: var(--border-strong, var(--input));
+  padding-block: calc(var(--font-size-base) / 2);
+  line-height: var(--font-size-base);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.table tbody :is(th, td) {
+  padding-block: calc(var(--font-size-base) * 0.625);
+}
+
+.table.table-sm :is(th, td) {
+  padding-block: 8px;
+}
+
+.table.table-sm :is(th, td):not(:last-child) {
+  padding-inline-end: 16px;
+}
+
+.table :is(.text-end, [align="right"]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(.text-center, [align="center"]) {
+  text-align: center;
+}
+
+.table .text-nowrap {
+  white-space: nowrap;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: var(--corner-shape);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+.widget {
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  box-shadow: 0 0 0 0.5px var(--border-strong, var(--border));
+  color: var(--foreground);
+  background: var(--background);
+}
+
+#widget > :not(.card, .widget, .progress) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  border: 1px solid var(--border);
+  corner-shape: var(--corner-shape);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-sans);
+  padding: 5px 12px;
+  border-color: color-mix(
+    in oklab,
+    light-dark(var(--primary-foreground), var(--foreground)) 5%,
+    transparent
+  );
+  border-radius: var(--radius-2xl);
+  color: light-dark(var(--primary-foreground), var(--foreground));
+  background: light-dark(var(--foreground), var(--popover));
+  box-shadow: 0 8px 18px rgb(15 23 42 / 20%);
+  letter-spacing: -0.15px;
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+hr {
+  width: 100%;
+  height: 1px;
+  margin-block: 6px;
+  border: 0;
+  background: var(--border);
+}
+
+.nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.progress {
+  display: flex;
+  height: 8px;
+  margin-block: calc((var(--line-height-normal, 1.5em) - 8px) / 2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+}
+
+.progress-bar:only-child {
+  border-radius: var(--radius-full);
+}
+
+.progress-bar {
+  height: 100%;
+  flex-shrink: 0;
+  border: 0;
+  background: var(--viz-series-1);
+}
+
+.viz-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  color: color-mix(in srgb, var(--foreground) 40%, var(--muted-foreground));
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-family: var(--font-sans);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1;
+}
+
+small,
+.text-small {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls > .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls > .form-label > :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.nav-link,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+/* Match inline alignment without overriding a containing flex or grid layout. */
+.btn,
+.nav-link,
+.form-control,
+.form-select,
+.form-range,
+.form-check {
+  vertical-align: middle;
+}
+
+.btn,
+.nav-link {
+  --btn-size: calc(12px + 2 * var(--control-spacing, 12px));
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: inherit;
+  font-family: var(--font-sans);
+  height: fit-content;
+  min-height: var(--btn-size);
+  padding-inline: var(--control-spacing, 12px);
+  border-color: transparent;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.btn {
+  border-color: var(--border);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+}
+
+/* Codex Button size="compact"; appearance stays with the button variant. */
+.btn-sm {
+  --btn-size: 24px;
+  padding-inline: 8px;
+  font-size: calc(var(--font-size-base) * 12 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 12 / 16), 1px);
+  line-height: 16px;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-link:not(:disabled):not([aria-disabled="true"]):hover {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.btn-primary {
+  border-color: var(--border);
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: border-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: border-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--muted-foreground);
+  background: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.nav-pills .nav-link {
+  min-width: 0;
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.nav-justified .nav-link {
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.nav-pills .nav-link.active {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/* Shared preview chrome; product styles stay inside each variant. */
+.viz-dotted-background {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--foreground) 14%, transparent) 0.8px,
+    transparent 0.8px
+  );
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+.viz-carousel {
+  position: relative;
+  min-width: 0;
+}
+
+.viz-carousel:has(> .viz-carousel-controls) {
+  min-height: calc(60px + var(--viz-carousel-picker-height, 0px));
+  padding-bottom: 60px;
+}
+
+.viz-carousel > [data-variant][hidden] {
+  display: none !important;
+}
+
+.viz-carousel > [data-variant] {
+  isolation: isolate;
+}
+
+.viz-carousel-controls {
+  --viz-carousel-hover: light-dark(
+    color-mix(in srgb, var(--foreground) 5.4%, transparent),
+    color-mix(in srgb, var(--foreground) 7.8%, transparent)
+  );
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  /* Leave room for the host's design-controls launcher at the trailing edge. */
+  max-width: calc(100% - 96px);
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  /* Match the settings dropdown chrome independently of the content font size. */
+  font-size: 13px;
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+  transform: translateX(-50%);
+  user-select: none;
+}
+
+/* Keep authored mockup button styles out of the shared carousel chrome. */
+.viz-carousel-controls button,
+.viz-carousel-picker > summary {
+  display: flex !important;
+  height: auto !important;
+  min-height: 30px;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px;
+  padding: 0 6px !important;
+  -webkit-app-region: no-drag;
+  border: 0 !important;
+  border-radius: 14px !important;
+  color: inherit !important;
+  background: transparent !important;
+  font: inherit !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viz-carousel-controls > button,
+.viz-carousel-picker > summary {
+  position: relative;
+  isolation: isolate;
+}
+
+.viz-carousel-controls > button {
+  --icon-size: 16px;
+  width: 30px !important;
+  padding: 0 !important;
+}
+
+.viz-carousel-picker > summary {
+  padding-inline: 12px !important;
+}
+
+.viz-carousel-controls .viz-carousel-caret {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin: 0;
+  color: inherit;
+  transform: rotate(180deg);
+}
+
+.viz-carousel-controls > button > svg,
+.viz-carousel-controls .viz-carousel-caret,
+.viz-carousel-count {
+  opacity: 0.5;
+}
+
+.viz-carousel-controls > button::before,
+.viz-carousel-picker > summary::before {
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
+  border-radius: 12px;
+  content: "";
+  pointer-events: none;
+}
+
+.viz-carousel-controls > button:hover::before,
+.viz-carousel-picker > summary:hover::before {
+  background: var(--viz-carousel-hover);
+}
+
+.viz-carousel-controls > button,
+.viz-carousel-controls [data-lucide],
+.viz-carousel-controls .lucide {
+  flex-shrink: 0;
+}
+
+.viz-carousel-picker {
+  min-width: 0;
+}
+
+.viz-carousel-picker > summary {
+  min-width: 0;
+  list-style: none;
+}
+
+.viz-carousel-picker > summary::-webkit-details-marker {
+  display: none;
+}
+
+.viz-carousel-count {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.viz-carousel-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viz-carousel-options {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  max-height: 240px;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  box-shadow: 0 4px 12px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 25%));
+}
+
+.viz-carousel-options > button {
+  border-radius: max(0px, calc(var(--radius-lg) - 5px)) !important;
+  width: 100% !important;
+  min-height: 28px;
+  justify-content: flex-start !important;
+  padding: 4px 8px !important;
+  font-size: var(--font-size-small) !important;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.viz-carousel-options > [aria-current="true"],
+.viz-carousel-options > button:hover {
+  background: var(--viz-carousel-hover) !important;
+}
+
+.btn:disabled,
+.nav-link:disabled,
+.nav-link[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding-inline: calc(4px + var(--control-spacing, 12px) / 2);
+  border-color: var(--input);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--popover) 96%, transparent);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 1.4285714286;
+}
+.form-control:is(
+  [type="file"],
+  [type="date"],
+  [type="datetime-local"],
+  [type="month"],
+  [type="week"],
+  [type="color"]
+) {
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  line-height: 18px;
+}
+.form-control:is(
+  [type="date"],
+  [type="datetime-local"],
+  [type="month"],
+  [type="week"]
+) {
+  padding-inline: var(--control-spacing, 12px);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type="file"] {
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+  padding: 0;
+}
+
+.form-control[type="file"]::file-selector-button {
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+  min-height: calc(10px + 2 * var(--control-spacing, 12px));
+  padding-inline: var(--control-spacing, 12px);
+  margin-inline-end: var(--control-spacing, 12px);
+}
+
+.form-control[type="file"]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type="color"] {
+  width: 40px;
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type="color"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: var(--corner-shape);
+}
+
+textarea.form-control {
+  height: auto;
+  resize: vertical;
+  min-height: 96px;
+  padding: 8px 10px;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: none;
+}
+.form-control:disabled {
+  color: var(--muted-foreground);
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
+  opacity: 1;
+}
+.form-control[aria-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 20%, transparent);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: fit-content;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  margin: 0;
+  /* The secondary icon role is 14px at compact density and 16px at web density. */
+  --icon-size: calc(10px + var(--control-spacing, 12px) / 2);
+  /* Settings dropdowns retain a 12px inset and a 4px text-to-chevron gap. */
+  padding: 0 calc(16px + var(--icon-size)) 0 12px;
+  outline: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    ),
+    linear-gradient(
+      135deg,
+      transparent calc(50% - 0.6px),
+      var(--muted-foreground) calc(50% - 0.6px) calc(50% + 0.6px),
+      transparent calc(50% + 0.6px)
+    );
+  background-position:
+    calc(100% - 12px - var(--icon-size) / 2) 50%,
+    calc(100% - 12px - var(--icon-size) * 0.18) 50%;
+  background-repeat: no-repeat;
+  background-size: calc(var(--icon-size) * 0.32) calc(var(--icon-size) * 0.32);
+  cursor: var(--cursor-interaction, default);
+  font-size: calc(var(--font-size-base) * 14 / 16);
+  font-size: round(nearest, calc(var(--font-size-base) * 14 / 16), 1px);
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+}
+
+.form-select :is(option, optgroup) {
+  color: var(--popover-foreground);
+  background-color: var(--popover);
+}
+
+.form-select :is(option, optgroup):disabled {
+  color: var(--muted-foreground);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: light-dark(
+    color-mix(in srgb, var(--foreground) 5.5%, transparent),
+    color-mix(in srgb, var(--foreground) 8%, transparent)
+  );
+}
+
+.form-select:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.form-select:disabled {
+  opacity: 0.4;
+}
+
+.form-check {
+  display: flex;
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type="checkbox"] {
+  corner-shape: round;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  width: calc(10px + var(--control-spacing, 12px) / 2);
+  height: calc(10px + var(--control-spacing, 12px) / 2);
+  border-color: var(--border-strong, var(--input));
+  border-radius: calc(var(--radius-sm) / 2);
+  background-color: transparent;
+  color: var(--foreground);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type="checkbox"]:is(:checked, :indeterminate) {
+  border-color: var(--border-strong, var(--input));
+  background-color: color-mix(in srgb, var(--popover) 96%, transparent);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type="checkbox"]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: "";
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+  background-color: var(--foreground);
+}
+.form-check:not(.form-switch)
+  .form-check-input[type="checkbox"]:indeterminate::before {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 65%;
+  height: 6.65%;
+  margin: auto;
+  border-radius: var(--radius-full);
+  background: var(--foreground);
+  mask: none;
+  content: "";
+}
+
+.form-check-input[type="radio"] {
+  border-radius: var(--radius-full);
+  width: 16px;
+  height: 16px;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--input);
+}
+
+.form-check-input[type="radio"]:checked {
+  border: 0;
+  background: radial-gradient(
+    circle,
+    var(--primary-foreground) 0 3px,
+    var(--foreground) 3px
+  );
+  box-shadow: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.form-check:not(.form-switch) .form-check-input[type="checkbox"]:focus-visible {
+  border-color: var(--ring);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+.form-check:not(.form-switch) .form-check-input[type="radio"]:disabled,
+.form-check:not(.form-switch)
+  .form-check-input[type="radio"]:disabled
+  + .form-check-label {
+  opacity: 0.5;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  content: "";
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+  border-color: #fff;
+  background: #fff;
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--blue);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+  outline: none;
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  accent-color: var(--primary);
+  height: calc(12px + 2 * var(--control-spacing, 12px));
+  min-height: calc(12px + 2 * var(--control-spacing, 12px));
+  outline: none;
+  border-radius: var(--radius-full);
+  color: var(--foreground);
+  background: transparent;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  margin-top: -9px;
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Outline the native track and thumb, preserving the larger input hit area. */
+.form-range:focus-visible::-webkit-slider-runnable-track {
+  outline: 2px auto Highlight;
+  outline-color: -webkit-focus-ring-color;
+}
+
+.form-range::-moz-range-track {
+  background: var(--form-range-track, var(--border));
+  height: 2px;
+  border-radius: var(--radius-full);
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  border-color: transparent;
+  background: currentColor;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
+}
+
+.form-range:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  .is-selected
+) {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--blue);
+}
+
+.btn.viz-tile:is([aria-pressed="true"], [aria-selected="true"], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible,
+.nav-link:focus-visible {
+  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.viz-carousel-controls :is(button, summary):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* Web recipes are the default, including on renderers without inline style queries. */
+@supports (border-radius: if(style(--corner-shape: round): 1px; else: 2px)) {
+  /* Match the host's proportional text-sm scale at every text preference. */
+  .tooltip,
+  .viz-badge,
+  .btn,
+  .nav-link,
+  .form-control,
+  .form-select {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 14 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 13 / 14), 1px)
+    );
+  }
+
+  .btn-sm {
+    font-size: if(
+      style(--corner-shape: round): round(
+          nearest,
+          calc(var(--font-size-base) * 12 / 16),
+          1px
+        );
+        else: round(nearest, calc(var(--font-size-base) * 12 / 14), 1px)
+    );
+  }
+
+  .btn,
+  .nav-link,
+  .form-select {
+    border-radius: if(
+      style(--corner-shape: round): var(--radius-full); else: var(--radius-lg)
+    );
+  }
+
+  .form-check:not(.form-switch) .form-check-input[type="checkbox"] {
+    border-radius: if(
+      style(--corner-shape: round): calc(var(--radius-sm) / 2);
+        else: calc(var(--radius-lg) * 0.4)
+    );
+  }
+
+  .tooltip {
+    font-weight: if(
+      style(--corner-shape: round): 600; else: var(--font-weight-normal)
+    );
+  }
+}
+
+@media (pointer: coarse) {
+  .viz-carousel:has(> .viz-carousel-controls) {
+    min-height: calc(76px + var(--viz-carousel-picker-height, 0px));
+    padding-bottom: 76px;
+  }
+
+  .btn,
+  .nav-link,
+  .viz-carousel-controls button,
+  .viz-carousel-picker > summary,
+  .form-control,
+  .form-select {
+    --btn-size: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Keep small-screen WebKit from zooming when a text field receives focus. */
+  .form-control,
+  .form-select {
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+  .form-control:is(
+    [type="file"],
+    [type="date"],
+    [type="datetime-local"],
+    [type="month"],
+    [type="week"],
+    [type="time"],
+    [type="color"]
+  ) {
+    height: 44px;
+    min-height: 44px;
+    font-size: max(16px, calc(var(--font-size-base) * 14 / 16));
+    font-size: max(
+      16px,
+      round(nearest, calc(var(--font-size-base) * 14 / 16), 1px)
+    );
+  }
+
+  .form-control[type="file"]::file-selector-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .form-control-color[type="color"] {
+    width: 44px;
+    height: 44px;
+  }
+
+  .form-control:is(
+    [type="date"],
+    [type="datetime-local"],
+    [type="month"],
+    [type="time"],
+    [type="week"]
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    padding-block: 8px;
+  }
+
+  .form-check {
+    min-height: 44px;
+    padding-inline: 15px;
+  }
+
+  .form-check-input {
+    position: relative;
+  }
+
+  .form-check-input::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    content: "";
+    transform: translate(-50%, -50%);
+  }
+
+  .form-check-label {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .form-range {
+    height: 44px;
+    touch-action: pan-y;
+  }
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget > svg {
+  width: 100%;
+}
+
+/* Model-authored chart rules can otherwise stretch icons after these styles load. */
+svg.lucide {
+  display: block;
+  width: var(--icon-size) !important;
+  height: var(--icon-size) !important;
+  flex: none;
+  margin: 0 !important;
+  stroke-width: 1.6;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html>body{padding:0}</style>
+</head>
+<body>
+<script type="application/json" id="codex-visualization-widget-state">__CODEX_VISUALIZATION_WIDGET_STATE__</script>
+<script>(() => {
+  const root = document.documentElement;
+  const mediaQuery = globalThis.matchMedia("(prefers-color-scheme: dark)");
+  const apply = Reflect.apply;
+  const isArray = Array.isArray;
+  const hasOwn = Object.hasOwn;
+  const parentWindow = globalThis.parent;
+  const stringify = JSON.stringify;
+  const parse = JSON.parse;
+  const encode = TextEncoder.prototype.encode.bind(new TextEncoder());
+  const initialStateElement = document.getElementById(
+    "codex-visualization-widget-state",
+  );
+  const initialGlobals = parse(initialStateElement?.textContent ?? "{}");
+  initialStateElement?.remove();
+  /** @type {Record<string, unknown> | null} */
+  let state = initialGlobals.widgetState ?? null;
+  const statePersistence = initialGlobals.statePersistence ?? "none";
+  let nextStateRequestId = 0;
+  /** @type {Map<number, { resolve: () => void; reject: (error: Error) => void; timeout: ReturnType<typeof globalThis.setTimeout>; serializedState: string }>} */
+  const pendingStateWrites = new Map();
+  const persistenceError = () =>
+    Object.assign(
+      new Error("The host could not persist the widget state update"),
+      {
+        code: -32000,
+        data: { code: "widget_state_persistence_failed", retryable: false },
+      },
+    );
+  /**
+   * @param {object} prototype
+   * @param {string} property
+   */
+  const getPrototypeGetter = (prototype, property) => {
+    // oxlint-disable-next-line typescript/unbound-method -- invoked through captured Reflect.apply
+    const getter = Object.getOwnPropertyDescriptor(prototype, property)?.get;
+    if (getter == null) {
+      throw new Error(`Missing ${property} getter`);
+    }
+    return getter;
+  };
+  const getMessageData = getPrototypeGetter(MessageEvent.prototype, "data");
+  const getMessagePorts = getPrototypeGetter(MessageEvent.prototype, "ports");
+  const getMessageSource = getPrototypeGetter(MessageEvent.prototype, "source");
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const addHostMessageListener = MessagePort.prototype.addEventListener;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const postHostMessage = MessagePort.prototype.postMessage;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const startHostPort = MessagePort.prototype.start;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const stopMessagePropagation = Event.prototype.stopImmediatePropagation;
+  /** @type {MessagePort | null} */
+  let hostPort = null;
+  const postToHost = (type, payload) => {
+    if (hostPort != null) {
+      apply(postHostMessage, hostPort, [{ type, ...payload }]);
+    }
+  };
+  const openExternal = ({ href }) => {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost("open-external", { href });
+    }
+  };
+  const sendFollowUpMessage = ({ context, prompt, title }) => {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost("follow-up", { context, prompt, title });
+    }
+    return Promise.resolve();
+  };
+  /**
+   * @param {Record<string, unknown> | ((previous: Record<string, unknown> | null) => Record<string, unknown>)} next
+   * @returns {Promise<void>}
+   */
+  const setWidgetState = async (next) => {
+    const nextState = typeof next === "function" ? next(state) : next;
+    if (
+      nextState == null ||
+      typeof nextState !== "object" ||
+      isArray(nextState)
+    ) {
+      throw new TypeError("Widget state must be a JSON object");
+    }
+    const inputState = stringify(
+      nextState,
+      (_key, /** @type {unknown} */ value) => {
+        if (
+          typeof value === "undefined" ||
+          typeof value === "function" ||
+          typeof value === "symbol" ||
+          (typeof value === "number" && !Number.isFinite(value))
+        ) {
+          throw new TypeError("Widget state must be a JSON object");
+        }
+        return value;
+      },
+    );
+    const parsedState = parse(inputState);
+    if (
+      parsedState == null ||
+      typeof parsedState !== "object" ||
+      isArray(parsedState)
+    ) {
+      throw new TypeError("Widget state must be a JSON object");
+    }
+    const storedState = {
+      modelContent: null,
+      privateContent: null,
+      ...parsedState,
+    };
+    const serializedState = stringify(storedState);
+    if (encode(serializedState).length > 16 * 1024) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    if (
+      hasOwn(storedState, "imageIds") &&
+      (!isArray(storedState.imageIds) ||
+        storedState.imageIds.some(
+          (/** @type {unknown} */ id) => typeof id !== "string",
+        ))
+    ) {
+      throw new TypeError("Widget state imageIds must be an array of strings");
+    }
+    if (storedState.imageIds?.length > 0) {
+      throw Object.assign(
+        new TypeError("Visualization state does not support image attachments"),
+        { code: -32602, data: { code: "images_unsupported" } },
+      );
+    }
+    state = storedState;
+    globalThis.openai.widgetState = state;
+    globalThis.dispatchEvent(
+      new CustomEvent("openai:set_globals", {
+        detail: { globals: { widgetState: state } },
+      }),
+    );
+    if (statePersistence === "none") {
+      throw persistenceError();
+    }
+    const id = ++nextStateRequestId;
+    return new Promise((resolve, reject) => {
+      const timeout = globalThis.setTimeout(() => {
+        pendingStateWrites.delete(id);
+        reject(persistenceError());
+      }, 30_000);
+      pendingStateWrites.set(id, { resolve, reject, timeout, serializedState });
+      postToHost("widget-state-write", { id, state: serializedState });
+    });
+  };
+  const bindingElement = document.getElementById("codex-visualization-bindings");
+  const mockElement = document.getElementById("codex-connector-mocks");
+  const fileElement = document.getElementById("codex-preview-files");
+  const connectorGlobals = {};
+  if (bindingElement != null || mockElement != null || fileElement != null) {
+    const bindings = parse(bindingElement?.textContent ?? "{}");
+    bindingElement?.remove();
+    const values = new Map();
+    for (const [name, binding] of Object.entries(bindings)) {
+      if (binding.type === "json") values.set(name, structuredClone(binding.value));
+    }
+    const pending = [bindings];
+    while (pending.length) {
+      const object = pending.pop();
+      Object.freeze(object);
+      for (const child of Object.values(object)) {
+        if (child !== null && typeof child === "object") pending.push(child);
+      }
+    }
+    const updates = [];
+    if (mockElement != null) {
+      const mocks = Object.entries(parse(mockElement.textContent));
+      mockElement.remove();
+      for (const [name, value] of mocks) {
+        values.set(name, value);
+        updates.push({ name, revision: 1, state: "ready", value: { type: "json", value } });
+      }
+    }
+    if (fileElement != null) {
+      const files = parse(fileElement.textContent);
+      fileElement.remove();
+      const blobs = new Map();
+      const urls = [];
+      for (const [name, binding] of Object.entries(bindings)) {
+        if (binding.type !== "file" || !hasOwn(files, binding.path)) continue;
+        const file = files[binding.path];
+        let blob = blobs.get(binding.path);
+        if (blob == null) {
+          const bytes = Uint8Array.fromBase64?.(file.base64) ??
+            Uint8Array.from(atob(file.base64), (char) => char.charCodeAt(0));
+          blob = new Blob([bytes], { type: file.mimeType });
+          blobs.set(binding.path, blob);
+        }
+        const url = URL.createObjectURL(blob);
+        urls.push(url);
+        values.set(name, { name: file.name, blob, url });
+        updates.push({ name, revision: 1, state: "ready", value: { type: "file", ...file } });
+      }
+      globalThis.addEventListener("pagehide", (event) => {
+        // A persisted pagehide can restore this same document and its subscriptions.
+        if (event.persisted) return;
+        for (const url of urls) URL.revokeObjectURL(url);
+        urls.length = 0;
+      });
+    }
+    if (mockElement != null || fileElement != null) connectorGlobals.visualizationData = { updates };
+    connectorGlobals.visualization = {
+      get bindings() {
+        return bindings;
+      },
+      /** @param {string} name @param {(value: unknown) => void} callback */
+      onData(name, callback) {
+        if (typeof callback !== "function") {
+          throw new TypeError("onData requires a callback");
+        }
+        try {
+          callback(values.get(name));
+        } catch (error) {
+          // oxlint-disable-next-line no-console -- Keep authored callback failures local.
+          console.error("Live visualization data callback failed", error);
+        }
+        // A static preview delivers the current value once per subscription.
+        return () => {};
+      },
+    };
+  }
+  const syncTheme = () => {
+    const theme = mediaQuery.matches ? "dark" : "light";
+    root.dataset.theme = theme;
+    globalThis.openai = {
+      ...globalThis.openai,
+      ...connectorGlobals,
+      openExternal,
+      sendFollowUpMessage,
+      setWidgetState,
+      theme,
+      visualizationStyleVariables: {},
+      visualizationTheme: theme,
+      widgetState: state,
+      statePersistence,
+      stateModelContext: "none",
+    };
+    globalThis.dispatchEvent(
+      new CustomEvent("openai:set_globals", {
+        detail: { globals: globalThis.openai },
+      }),
+    );
+  };
+  const sendHeight = () => {
+    postToHost("height", {
+      height: Math.ceil(
+        Math.max(
+          document.body.scrollHeight,
+          document.body.getBoundingClientRect().height,
+        ),
+      ),
+    });
+  };
+
+  globalThis.addEventListener(
+    "message",
+    (event) => {
+      const data = apply(getMessageData, event, []);
+      const ports = apply(getMessagePorts, event, []);
+      const source = apply(getMessageSource, event, []);
+      if (
+        hostPort != null ||
+        source !== parentWindow ||
+        typeof data !== "object" ||
+        data?.type !== "codex-visualization-initialize" ||
+        !isArray(ports) ||
+        ports.length !== 1
+      ) {
+        return;
+      }
+      apply(stopMessagePropagation, event, []);
+      const nextHostPort = ports[0];
+      try {
+        apply(addHostMessageListener, nextHostPort, [
+          "message",
+          (event) => {
+            const data = apply(getMessageData, event, []);
+            if (typeof data === "object" && data?.type === "measure") {
+              sendHeight();
+            } else if (
+              typeof data === "object" &&
+              data?.type === "widget-state-result"
+            ) {
+              /** @type {unknown} */
+              const id = data.id;
+              if (typeof id !== "number") {
+                return;
+              }
+              const pending = pendingStateWrites.get(id);
+              if (pending != null) {
+                pendingStateWrites.delete(id);
+                globalThis.clearTimeout(pending.timeout);
+                if (data.ok === true) {
+                  pending.resolve();
+                } else {
+                  pending.reject(persistenceError());
+                }
+              }
+            }
+          },
+        ]);
+        apply(startHostPort, nextHostPort, []);
+      } catch {
+        return;
+      }
+      hostPort = nextHostPort;
+      for (const [id, { serializedState }] of pendingStateWrites) {
+        postToHost("widget-state-write", { id, state: serializedState });
+      }
+      sendHeight();
+    },
+    { capture: true },
+  );
+  document.currentScript?.remove();
+  mediaQuery.addEventListener("change", syncTheme);
+  globalThis.addEventListener("click", (event) => {
+    if (event.defaultPrevented) {
+      return;
+    }
+    let element = null;
+    if (event.target instanceof globalThis.Element) {
+      element = event.target;
+    } else if (event.target instanceof globalThis.Node) {
+      element = event.target.parentElement;
+    }
+    const link = element?.closest("a[href]");
+    const href = link?.getAttribute("href");
+    if (href == null) {
+      return;
+    }
+    if (href.startsWith("#")) {
+      let id;
+      try {
+        id = decodeURIComponent(href.slice(1));
+      } catch {
+        return;
+      }
+      const target = id.length === 0 ? root : document.getElementById(id);
+      if (
+        target == null ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      event.preventDefault();
+      postToHost("scroll-to", {
+        top: target.getBoundingClientRect().top + globalThis.scrollY,
+      });
+      return;
+    }
+    event.preventDefault();
+    openExternal({ href });
+  });
+  new ResizeObserver(sendHeight).observe(document.body);
+  syncTheme();
+})();
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600..750&family=Lato:wght@900&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Mono:wght@500;600&display=swap');
+#cs-workspace {
+  /* Aqua Splash, PANTONE 14-4812 TCX, guides the system. */
+  --aqua:#85ced1; --aqua-haze:#d8eff1; --aqua-pale:#e7f4f4; --aqua-deep:#0f4a4f;
+  --panel:#f6f6f6; --accent:hsl(4 62% 42%); --accent-line:hsl(4 50% 56%); --accent-soft:hsl(4 62% 94%); --accent-text:#fff;
+  --ink:#1e2427; --action:#0f555a; --action-hover:#146e75; --link:#17787f; --focus:#1e8a91; --danger:#c41e3a;
+  --paper:#fcfcfc; --white:#fff; --inspector:var(--panel); --line:#dedfdf; --edge:#767c7c; --dim:#5a6060; --selection:var(--aqua-pale); --tint:#f4f6f6;
+  --heading:"Instrument Sans",system-ui,sans-serif; --wordmark:Lato,system-ui,sans-serif; --body:"Noto Sans",system-ui,sans-serif; --mono:"Noto Sans Mono",monospace;
+  color:var(--ink);background:var(--paper);font:400 .9rem/1.45 var(--body);color-scheme:light;text-align:start;
+}
+#cs-workspace *,#cs-workspace *::before,#cs-workspace *::after {box-sizing:border-box}
+#cs-workspace [hidden] {display:none!important}
+#cs-workspace :is(h1,h2,h3,p,ol,ul,dl,dd) {margin:0}
+#cs-workspace :is(h1,h2,h3) {font-family:var(--heading);font-weight:750;line-height:1.13}
+#cs-workspace h1 {font-size:clamp(1.85rem,1.47rem + 1.45vw,2.7rem);letter-spacing:-.038em}
+#cs-workspace h2 {font-size:clamp(1.45rem,1.1rem + 1.1vw,2.15rem);letter-spacing:-.029em}
+#cs-workspace h3 {font-size:1.15rem;letter-spacing:-.016em}
+#cs-workspace a {color:var(--link);text-decoration:underline;text-underline-offset:.2em}
+#cs-workspace :is(button,input,textarea,select) {font:inherit;color:inherit}
+#cs-workspace :is(a,button,input,textarea,select,summary):focus-visible {outline:3px solid var(--focus);outline-offset:2px;z-index:1}
+#cs-workspace :is(button,summary) {cursor:pointer}
+#cs-workspace .sr {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#cs-workspace .skip {position:absolute;z-index:5;background:var(--white);padding:.65rem;inset-block-start:.4rem;inset-inline-start:.4rem;transform:translateY(-150%)}
+#cs-workspace .skip:focus {transform:none}
+#cs-workspace .mast {
+ display:grid;grid-template-columns:auto minmax(13rem,1fr) auto;align-items:center;
+ gap:.8rem clamp(.85rem,2.35vw,2.25rem);padding:.55rem clamp(.85rem,2.65vw,2rem);
+ min-block-size:3.75rem;border-block-end:1px solid var(--line);background:var(--panel);color:var(--ink);
+}
+#cs-workspace .mast-brand {display:flex;align-items:center;gap:clamp(.65rem,1.6vw,1.5rem)}
+#cs-workspace .lockup {display:inline-flex;align-items:center;gap:.64rem;min-block-size:2.75rem;color:inherit;text-decoration:none}
+#cs-workspace .wordmark {font:900 clamp(1.25rem,1.05rem + 1vw,1.75rem)/1 var(--wordmark);letter-spacing:-.037em;white-space:nowrap}
+#cs-workspace .mark {display:grid;place-items:center;inline-size:2.1rem;aspect-ratio:1;flex:none;background:var(--aqua);color:var(--ink);box-shadow:inset 0 0 0 1px #0f4a4f26}
+#cs-workspace .bars {display:grid;align-content:center;gap:.16rem;inline-size:62%;transform:skewY(-17deg)}
+#cs-workspace .bars b {display:block;block-size:.16rem;background:currentColor}
+#cs-workspace .bars b:first-child {inline-size:47%;justify-self:end}
+#cs-workspace .bars b:nth-child(2) {inline-size:74%;justify-self:center}
+#cs-workspace .tagline {border-inline-start:1px solid var(--line);padding:.4rem 0 .4rem clamp(.65rem,1.5vw,1.2rem);font-size:.78rem;color:var(--dim)}
+#cs-workspace .global-search {display:grid;grid-template-columns:2.65rem minmax(0,1fr);border:1px solid var(--edge);border-radius:.3rem;background:var(--white);min-inline-size:0}
+#cs-workspace .global-search button {display:grid;place-items:center;min-block-size:2.65rem;background:none;border:0;padding:0}
+#cs-workspace .global-search input {min-inline-size:0;inline-size:100%;padding:.35rem .55rem .35rem 0;border:0;background:none;font-size:.89rem}
+#cs-workspace .global-search:focus-within {outline:2px solid var(--focus);outline-offset:2px}
+#cs-workspace .global-search input:focus-visible {outline:0}
+#cs-workspace .locale {display:flex;align-items:center;gap:.35rem}
+#cs-workspace .locale button {min-inline-size:2.4rem;min-block-size:2.75rem;padding:0 .25rem;background:none;border:0;font-weight:700;color:var(--action);text-decoration:underline;text-underline-offset:.18em}
+#cs-workspace .locale button+button {border-inline-start:1px solid var(--line);border-radius:0}
+#cs-workspace .locale [aria-pressed="true"] {color:var(--ink);text-decoration:none}
+#cs-workspace .layout {display:grid;grid-template-columns:minmax(8.8rem,1fr) minmax(0,3.4fr) minmax(15.2rem,1.9fr);align-items:stretch;min-block-size:35rem}
+#cs-workspace .rail {min-inline-size:0;border-inline-end:1px solid var(--line);padding:1rem .68rem .8rem}
+#cs-workspace .rail ul {list-style:none;padding:0;display:grid;gap:.05rem}
+#cs-workspace .rail a {display:flex;align-items:center;min-block-size:2.75rem;padding:.35rem .7rem;color:var(--ink);text-decoration:none;line-height:1.23;font-size:.9rem}
+#cs-workspace .rail a:hover {background:var(--tint)}
+#cs-workspace .rail a[aria-current="page"] {font-weight:700;background:var(--selection);border-radius:.35rem;box-shadow:inset 0 0 0 1px #bfe0e2}
+#cs-workspace .rail details {border-block-start:1px solid var(--line);padding-block-start:.6rem;margin-block-start:.72rem}
+#cs-workspace .rail summary {min-block-size:2.75rem;padding:.56rem .7rem;font-size:.76rem;font-weight:650;color:var(--dim)}
+#cs-workspace .rail .brand-link {font-size:.74rem;color:var(--link);text-decoration:underline;text-underline-offset:.17em;margin-block-start:.6rem}
+#cs-workspace .work {min-inline-size:0;padding:clamp(1rem,2.05vw,1.6rem) clamp(.9rem,1.92vw,1.55rem) 2rem}
+#cs-workspace .heading-row {display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;margin-block-end:.85rem}
+#cs-workspace .dek {margin-block-start:.22rem;color:var(--dim);font-size:.92rem}
+#cs-workspace .button {display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-block-size:2.75rem;padding:.42rem .78rem;border-radius:.4rem;border:1px solid var(--action);background:var(--action);color:#fff;font-weight:700;text-decoration:none;text-align:center;line-height:1.25}
+#cs-workspace .button:hover {background:var(--action-hover);color:#fff}
+#cs-workspace .button.secondary {background:transparent;color:var(--ink)}
+#cs-workspace .button.secondary:hover {background:var(--tint)}
+#cs-workspace .queue {padding:0;list-style:none;border-block-start:1px solid var(--line)}
+#cs-workspace .queue li {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;padding:.57rem 0 .57rem .54rem;border-block-end:1px solid var(--line)}
+#cs-workspace .queue h3 {font-size:clamp(1rem,.89rem + .4vw,1.24rem)}
+#cs-workspace .queue-flag {display:inline-block;inline-size:.48rem;block-size:.48rem;border-radius:50%;background:var(--accent);margin-inline-end:.45rem;vertical-align:.1em;box-shadow:0 0 0 3px var(--accent-soft)}
+#cs-workspace .queue p {color:var(--dim);font-size:.84rem;margin-block-start:.18rem}
+#cs-workspace .queue .button {min-inline-size:5.8rem}
+#cs-workspace .queue-state {font-weight:700;color:var(--ink)}
+#cs-workspace .policy-feature {margin-block-start:1.15rem}
+#cs-workspace .policy-feature .dek {margin-block-start:.43rem}
+#cs-workspace .timeline {list-style:none;padding:0;margin-block:1rem .75rem}
+#cs-workspace .timeline li {position:relative}
+#cs-workspace .timeline li:not(:last-child)::after {content:"";position:absolute;inline-size:1px;background:#b9c6c6;inset-inline-start:.49rem;inset-block-start:50%;inset-block-end:-50%;pointer-events:none}
+#cs-workspace .step {display:grid;grid-template-columns:1rem minmax(6.1rem,.82fr) minmax(0,1.7fr);align-items:center;column-gap:.62rem;min-block-size:2.78rem;inline-size:100%;text-align:start;border:0;background:transparent;padding:.36rem 0;font-family:var(--heading);font-weight:700;letter-spacing:-.006em;font-size:clamp(.92rem,.83rem + .35vw,1.15rem)}
+#cs-workspace .step:hover {background:var(--tint)}
+#cs-workspace .step[aria-current="true"] {background:var(--selection);box-shadow:inset 3px 0 0 var(--aqua)}
+#cs-workspace .dot {inline-size:.68rem;aspect-ratio:1;border-radius:50%;justify-self:center;background:var(--paper);border:2px solid #6e7c7c;z-index:1}
+#cs-workspace .timeline li:last-child .dot {background:var(--aqua);border-color:var(--aqua-deep);box-shadow:0 0 0 3px var(--tint)}
+#cs-workspace .step-label {border-inline-start:1px solid var(--line);padding-inline-start:.73rem;line-height:1.25}
+#cs-workspace .citation-line {display:flex;align-items:baseline;gap:.34rem .55rem;flex-wrap:wrap;border-block-start:1px solid var(--line);padding-block-start:.32rem;font-size:.88rem}
+#cs-workspace .citation-line a {display:inline-flex;align-items:center;min-block-size:2.75rem;font-weight:700}
+#cs-workspace .mono {font:600 .8rem/1.38 var(--mono);overflow-wrap:anywhere}
+#cs-workspace .inspector {min-inline-size:0;background:var(--inspector);border-inline-start:1px solid var(--line);padding:clamp(.95rem,1.95vw,1.5rem) clamp(.8rem,1.62vw,1.34rem) 1.55rem}
+#cs-workspace .caption {font-size:.77rem;line-height:1.35;font-weight:650;color:var(--dim)}
+#cs-workspace .inspector h2 {margin-block:.48rem .2rem;overflow-wrap:anywhere}
+#cs-workspace .inspector h3 {font-size:clamp(1.12rem,.97rem + .55vw,1.45rem)}
+#cs-workspace .inspector .block {border-block-start:1px solid var(--line);padding-block:.64rem;margin-block-start:.7rem}
+#cs-workspace .inspector .description {margin-block-start:.35rem}
+#cs-workspace .inspector .meta {color:var(--dim);font-size:.89rem}
+#cs-workspace .inspector .buttons {display:grid;gap:.45rem;padding-block:.8rem .15rem}
+#cs-workspace .inspector .buttons > * {inline-size:100%}
+#cs-workspace .inspector dl {display:grid;gap:.47rem}
+#cs-workspace .inspector dl div {display:grid;grid-template-columns:minmax(4.4rem,1fr) minmax(0,1.95fr);column-gap:.45rem;align-items:baseline}
+#cs-workspace .inspector dt {font-size:.74rem;line-height:1.3;font-weight:650;color:var(--dim);overflow-wrap:anywhere}
+#cs-workspace .inspector dd {font-size:.8rem}
+#cs-workspace .inspector dd a {display:inline-flex;align-items:center;min-block-size:2.75rem}
+#cs-workspace .feedback {color:var(--ink);font-weight:700;font-size:.8rem;margin-block-start:.42rem}
+#cs-workspace .feedback:empty {display:none}
+#cs-workspace .pill {font-weight:700;font-size:.76rem;color:var(--ink)}
+#cs-workspace .result-controls {display:flex;align-items:center;justify-content:space-between;gap:.55rem;flex-wrap:wrap;margin-block:1rem .45rem}
+#cs-workspace .result-controls select {min-block-size:2.75rem;max-inline-size:100%;background:var(--white);border:1px solid var(--edge);border-radius:.3rem;padding:.36rem}
+#cs-workspace .result-count {font-size:.8rem;color:var(--dim);overflow-wrap:anywhere;margin-block:.5rem}
+#cs-workspace .results,#cs-workspace .brief-sources {padding:0;list-style:none;border-block-start:1px solid var(--line)}
+#cs-workspace .results li,#cs-workspace .brief-sources li {border-block-end:1px solid var(--line)}
+#cs-workspace .result {display:grid;gap:.28rem;text-align:start;inline-size:100%;min-block-size:2.75rem;padding:.64rem .5rem;background:none;border:0}
+#cs-workspace .result:hover,#cs-workspace .result[aria-current="true"] {background:var(--tint)}
+#cs-workspace .result-name {color:var(--link);font-weight:700;text-decoration:underline;text-underline-offset:.18em}
+#cs-workspace .result-sub {font-size:.77rem;color:var(--dim)}
+#cs-workspace .draft-fields {display:grid;gap:.35rem;margin-block:1rem}
+#cs-workspace .draft-fields label {font-weight:700}
+#cs-workspace .draft-fields :is(input,textarea,select) {background:var(--white);border:1px solid var(--edge);border-radius:.3rem;padding:.58rem;min-block-size:2.75rem;min-inline-size:0;inline-size:100%}
+#cs-workspace .draft-fields textarea {min-block-size:7rem;resize:vertical;margin-block-end:.2rem}
+#cs-workspace .draft-fields label:not(:first-child) {margin-block-start:.35rem}
+#cs-workspace .brief-sources {margin-block-start:.55rem}
+#cs-workspace .brief-sources li {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem;align-items:center}
+#cs-workspace .brief-sources button:not(.result) {margin-inline-end:.2rem}
+#cs-workspace .brief-empty {margin-block-start:.55rem;color:var(--dim)}
+#cs-workspace .foot {border-block-start:1px solid var(--line);padding:.7rem clamp(.85rem,2.65vw,2rem);font-size:.72rem;color:var(--dim)}
+#cs-workspace .guide {margin-block-start:1rem}
+#cs-workspace .guide h2 {margin-block:1.15rem .53rem}
+#cs-workspace .guide-locks {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+#cs-workspace .guide-lock {padding:.8rem;background:var(--paper)}
+#cs-workspace .guide-lock.inverse {background:var(--aqua-deep);color:#fff}
+#cs-workspace .guide-lock.inverse .mark {background:var(--aqua);color:var(--aqua-deep)}
+#cs-workspace .guide-lock.inverse .caption {color:#bfe0e2}
+#cs-workspace .swatches {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,4.6rem),1fr));gap:.55rem;padding:0;list-style:none}
+#cs-workspace .swatches li {font-size:.72rem}
+#cs-workspace .swatches i {display:block;block-size:2.35rem;background:var(--swatch);border:1px solid rgba(30,36,39,.16);margin-block-end:.28rem}
+#cs-workspace .guide-type {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.8rem}
+#cs-workspace .guide-type div {border-block-start:1px solid var(--line);padding-block-start:.5rem}
+#cs-workspace .guide-type h3 {margin-block-start:.24rem}
+#cs-workspace .guide-example {border:1px solid var(--line);padding:.85rem;margin-block-start:.6rem;background:var(--white)}
+#cs-workspace .guide-example h3 {margin-block:.32rem .24rem}
+/* Palette knobs */
+#cs-workspace .lab {position:fixed;inset-block-end:1rem;inset-inline-end:1rem;z-index:20;inline-size:16.5rem;background:var(--white);border:1px solid var(--line);border-radius:.6rem;box-shadow:0 .7rem 1.8rem #1e24271f;font-size:.78rem;color:var(--ink);text-align:start}
+#cs-workspace .lab-head {display:flex;align-items:center;gap:.45rem;inline-size:100%;padding:.62rem .75rem;border:0;border-radius:.6rem;background:none;font-weight:700;text-align:start}
+#cs-workspace .lab-dot {inline-size:.7rem;aspect-ratio:1;border-radius:50%;background:var(--accent);border:1px solid var(--accent-line);flex:none}
+#cs-workspace .lab-caret {margin-inline-start:auto;color:var(--dim);transition:transform .15s}
+#cs-workspace .lab[data-open="false"] .lab-caret {transform:rotate(-90deg)}
+#cs-workspace .lab[data-open="false"] .lab-body {display:none}
+#cs-workspace .lab-body {display:grid;gap:.5rem;padding:.1rem .75rem .7rem;border-block-start:1px solid var(--line)}
+#cs-workspace .lab-row {display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+#cs-workspace .lab-label {font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+#cs-workspace .lab-presets {display:flex;gap:.28rem}
+#cs-workspace .lab-presets button {inline-size:1.15rem;aspect-ratio:1;border-radius:50%;border:1px solid #1e242733;background:var(--p);padding:0}
+#cs-workspace .lab-presets button[aria-pressed="true"] {outline:2px solid var(--ink);outline-offset:1px}
+#cs-workspace .lab-slider {display:grid;grid-template-columns:4.4rem minmax(0,1fr) 2rem;align-items:center;gap:.4rem;font-size:.7rem;color:var(--dim)}
+#cs-workspace .lab-slider input {inline-size:100%;accent-color:var(--accent);margin:0}
+#cs-workspace .lab-slider output {font:600 .68rem/1 var(--mono);text-align:end;color:var(--ink)}
+#cs-workspace .lab-foot {display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding-block-start:.1rem;font:600 .66rem/1 var(--mono);color:var(--dim)}
+#cs-workspace .lab-foot button {font:650 .68rem/1 var(--body);padding:.28rem .5rem;border:1px solid var(--line);border-radius:.3rem;background:var(--white);color:var(--ink)}
+#cs-workspace .lab-foot button:hover {background:var(--tint)}
+
+/* Calendar */
+#cs-workspace .cal-week {display:flex;align-items:center;justify-content:flex-end;gap:.55rem .8rem;flex-wrap:wrap}
+#cs-workspace .cal-week p {display:grid;gap:.05rem;text-align:end;font-size:.72rem;color:var(--dim)}
+#cs-workspace .cal-week span {font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+#cs-workspace .cal-week strong {font-family:var(--heading);font-size:.98rem;font-weight:750;letter-spacing:-.012em;color:var(--ink)}
+#cs-workspace .cal-nav {display:flex;gap:.25rem}
+#cs-workspace .cal-nav-button {display:inline-flex;align-items:center;justify-content:center;min-block-size:2.2rem;min-inline-size:2.2rem;padding:.2rem .55rem;border:1px solid var(--line);border-radius:.35rem;background:var(--white);color:var(--ink);font-weight:650;font-size:.78rem}
+#cs-workspace .cal-nav-button:hover {background:var(--tint)}
+#cs-workspace .cal-nav-button:disabled {opacity:.38;cursor:not-allowed}
+#cs-workspace .cal-nav-button:disabled:hover {background:var(--white)}
+#cs-workspace .cal-nav-button span {font-size:1.15rem;line-height:1}
+#cs-workspace .cal-feeds {margin-block-start:.55rem;font-size:.7rem;line-height:1.4;color:var(--dim)}
+#cs-workspace .cal-tools {display:flex;align-items:center;justify-content:space-between;gap:.55rem 1rem;flex-wrap:wrap;margin-block:.15rem 0 .75rem}
+#cs-workspace .cal-filters {display:flex;flex-wrap:wrap;gap:.32rem}
+#cs-workspace .cal-chip {display:inline-flex;align-items:center;gap:.4rem;min-block-size:2.1rem;padding:.2rem .62rem;border:1px solid var(--line);border-radius:999px;background:var(--white);font-weight:650;font-size:.79rem;color:var(--ink)}
+#cs-workspace .cal-chip:hover {background:var(--tint)}
+#cs-workspace .cal-chip[aria-pressed="false"] {border-style:dashed;color:var(--dim);background:transparent}
+#cs-workspace .cal-chip[aria-pressed="false"] .cal-dot {opacity:.3}
+#cs-workspace .cal-dot {inline-size:.6rem;aspect-ratio:1;border-radius:50%;flex:none}
+#cs-workspace .cal-dot.house {background:var(--aqua);border:1px solid #4fb3b8}
+#cs-workspace .cal-dot.senate {background:var(--aqua-haze);border:1px solid #a9cfd2}
+#cs-workspace .cal-dot.committee {background:var(--white);border:1.5px solid var(--action)}
+#cs-workspace .cal-dot.notice {background:var(--accent);border:0;border-radius:.15rem}
+#cs-workspace .cal-count {font-size:.78rem;color:var(--dim)}
+#cs-workspace .cal-scroll {overflow-x:auto;border:1px solid var(--line);border-radius:.5rem;background:var(--white);scrollbar-width:thin;scrollbar-color:#a9c9cb transparent}
+#cs-workspace .cal-scroll::-webkit-scrollbar {block-size:.5rem}
+#cs-workspace .cal-scroll::-webkit-scrollbar-thumb {background:#a9c9cb;border-radius:999px}
+#cs-workspace .cal-scroll::-webkit-scrollbar-track {background:transparent}
+#cs-workspace .layout:has([data-screen="calendar"]:not([hidden])) {grid-template-columns:minmax(8.8rem,1fr) minmax(0,4.4fr) minmax(14.6rem,1.55fr)}
+#cs-workspace .cal {--hour:2.8125rem;min-inline-size:40rem}
+#cs-workspace .cal-head,#cs-workspace .cal-allday,#cs-workspace .cal-body {display:grid;grid-template-columns:3.35rem repeat(7,minmax(0,1fr))}
+#cs-workspace .cal-head {border-block-end:1px solid var(--line);background:var(--paper)}
+#cs-workspace .cal-corner {border-inline-end:1px solid var(--line)}
+#cs-workspace .cal-dayhead {padding:.42rem .3rem .5rem;border-inline-end:1px solid var(--line);text-align:center}
+#cs-workspace .cal-dayhead span {display:block;font-size:.63rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+#cs-workspace .cal-dayhead b {display:inline-grid;place-items:center;inline-size:1.72rem;block-size:1.72rem;margin-block-start:.14rem;border-radius:50%;font-family:var(--heading);font-size:.98rem;font-weight:750}
+#cs-workspace .cal-dayhead.is-today span {color:var(--action)}
+#cs-workspace .cal-dayhead.is-today b {background:var(--aqua);color:var(--ink)}
+#cs-workspace .cal-allday {border-block-end:1px solid var(--line);background:var(--paper)}
+#cs-workspace .cal-allday-label {display:grid;place-items:center;padding:.25rem .2rem;border-inline-end:1px solid var(--line);font-size:.56rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);text-align:center;line-height:1.2}
+#cs-workspace .cal-allday-day {display:grid;gap:.18rem;align-content:start;padding:.28rem .22rem;border-inline-end:1px solid var(--line);min-block-size:2.4rem}
+#cs-workspace .cal-allday-day:last-child {border-inline-end:0}
+#cs-workspace .cal-allday-day.is-today {background:var(--tint)}
+#cs-workspace .cal-sittings {display:grid;grid-template-columns:3.35rem repeat(7,minmax(0,1fr));border-block-end:1px solid var(--line);background:var(--paper)}
+#cs-workspace .cal-sit-label {display:grid;place-items:center;padding:.25rem .2rem;border-inline-end:1px solid var(--line);font-size:.56rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);text-align:center;line-height:1.2}
+#cs-workspace .cal-sit-day {display:grid;gap:.2rem;align-content:start;padding:.28rem .25rem;border-inline-end:1px solid var(--line);min-block-size:5.1rem}
+#cs-workspace .cal-sit-day:last-child {border-inline-end:0}
+#cs-workspace .cal-sit-day.is-today {background:var(--tint)}
+#cs-workspace .cal-sit {display:grid;gap:.04rem;padding:.2rem .34rem;overflow-wrap:anywhere;border:1px solid;border-radius:.28rem;font-size:.66rem;line-height:1.22;text-align:start}
+#cs-workspace .cal-sit b {font-size:.7rem;font-weight:700;letter-spacing:-.005em}
+#cs-workspace .cal-sit.house {background:var(--aqua);border-color:#5cb7bb;color:var(--ink)}
+#cs-workspace .cal-sit.senate {background:var(--aqua-haze);border-color:#b6dade;color:var(--aqua-deep)}
+#cs-workspace .cal-sit:hover {border-color:var(--action)}
+#cs-workspace .cal-sit[aria-current="true"] {outline:2px solid var(--ink);outline-offset:1px;z-index:2}
+#cs-workspace .cal-bar {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;inline-size:100%;padding:.18rem .38rem;border:1px solid var(--accent-line);border-radius:.28rem;background:var(--accent);color:var(--accent-text);font-size:.66rem;font-weight:650;line-height:1.25;text-align:start;overflow:hidden}
+#cs-workspace .cal-bar:hover {filter:brightness(.94)}
+#cs-workspace .cal-gutter {position:relative;block-size:calc(var(--hour) * 10);border-inline-end:1px solid var(--line)}
+#cs-workspace .cal-hour {position:absolute;inset-inline-end:.4rem;transform:translateY(-50%);font-size:.62rem;font-weight:650;color:var(--dim);white-space:nowrap}
+#cs-workspace .cal-hour:first-child {transform:none}
+#cs-workspace .cal-hour:last-child {transform:translateY(-100%)}
+#cs-workspace .cal-col {position:relative;block-size:calc(var(--hour) * 10);border-inline-end:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--hour))}
+#cs-workspace .cal-col:last-child {border-inline-end:0}
+#cs-workspace .cal-col.is-today {background-color:var(--tint)}
+#cs-workspace .cal-event {position:absolute;display:grid;align-content:start;gap:.06rem;overflow:hidden;padding:.24rem .32rem;border-radius:.3rem;border:1px solid transparent;text-align:start;line-height:1.22}
+#cs-workspace .cal-event:hover {border-color:var(--action)}
+#cs-workspace .cal-event .cal-time {font-size:.64rem;font-weight:600;letter-spacing:.01em;opacity:.85}
+#cs-workspace .cal-event .cal-name {font-size:.71rem;font-weight:650;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#cs-workspace .cal-event.house {background:var(--aqua);color:var(--ink);border-color:#5cb7bb}
+#cs-workspace .cal-event.senate {background:var(--aqua-haze);color:var(--aqua-deep);border-color:#b6dade}
+#cs-workspace .cal-event.committee {background:var(--white);color:var(--ink);border-color:#7fa6a8}
+#cs-workspace .cal-event[aria-current="true"],#cs-workspace .cal-bar[aria-current="true"] {outline:2px solid var(--ink);outline-offset:1px;z-index:4}
+#cs-workspace .cal-now {position:absolute;inset-inline:0;block-size:2px;background:var(--aqua-deep);z-index:3;pointer-events:none}
+#cs-workspace .cal-now::before {content:"";position:absolute;inset-inline-start:-.22rem;inset-block-start:-.2rem;inline-size:.5rem;aspect-ratio:1;border-radius:50%;background:var(--aqua-deep)}
+@media (max-width:55rem) {
+ #cs-workspace .tagline {display:none}
+ #cs-workspace .mast {grid-template-columns:auto minmax(9rem,1fr) auto}
+ #cs-workspace .layout {grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+ #cs-workspace .rail {grid-column:1/-1;border-inline-end:0;border-block-end:1px solid var(--line);padding:.15rem .85rem;display:flex;align-items:flex-start;flex-wrap:wrap;gap:0 .5rem}
+ #cs-workspace .rail ul {display:flex;flex-wrap:wrap}
+ #cs-workspace .rail a {padding-inline:.45rem;font-size:.82rem}
+ #cs-workspace .rail details {margin:0;padding:0;border:0}
+ #cs-workspace .rail summary {padding-inline:.45rem}
+ #cs-workspace .rail details[open] {flex-basis:100%}
+ #cs-workspace .rail .brand-link {margin:0}
+}
+@media (max-width:42rem) {
+ #cs-workspace .layout {grid-template-columns:minmax(0,1fr)}
+ #cs-workspace .inspector {border-inline-start:0;border-block-start:1px solid var(--line)}
+}
+@media (max-width:32rem) {
+ #cs-workspace .mast {grid-template-columns:minmax(0,1fr) auto;gap:.28rem .5rem}
+ #cs-workspace .global-search {grid-row:2;grid-column:1/-1}
+ #cs-workspace .global-search input {font-size:1rem}
+ #cs-workspace .locale {grid-column:2;grid-row:1}
+ #cs-workspace .rail {padding-inline:.45rem}
+ #cs-workspace .rail a {padding-inline:.36rem;font-size:.76rem}
+ #cs-workspace .rail summary {font-size:.66rem}
+ #cs-workspace .queue li {padding-inline-start:0}
+ #cs-workspace .queue .button {min-inline-size:0}
+}
+</style>
+
+<div id="cs-workspace" lang="en">
+  <a class="skip" href="#cs-work" data-t="skip">Skip to main content</a>
+  <header class="mast">
+    <div class="mast-brand">
+      <a class="lockup" href="#workspace" data-view="workspace" aria-label="CivicSignal">
+        <span class="mark" aria-hidden="true"><span class="bars"><b></b><b></b><b></b></span></span><span class="wordmark">CivicSignal</span>
+      </a>
+      <p class="tagline" data-t="tagline">Canadian policy research</p>
+    </div>
+    <div class="global-search" role="search" data-label="searchLabel" aria-label="Search source records">
+      <button type="button" data-search data-label="search" aria-label="Search"><i data-lucide="search" aria-hidden="true"></i></button>
+      <label class="sr" for="cs-workspace-search" data-t="searchLabel">Search source records</label>
+      <input id="cs-workspace-search" data-query type="search" data-placeholder="searchPlaceholder" placeholder="Search bills, topics, or citations" maxlength="160">
+    </div>
+    <div class="locale" role="group" data-label="languageLabel" aria-label="Language">
+      <button type="button" lang="en" aria-label="English" data-lang="0" aria-pressed="true">EN</button>
+      <button type="button" lang="fr" aria-label="Français" data-lang="1" aria-pressed="false">FR</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="rail" data-label="navLabel" aria-label="Workspace navigation">
+      <ul>
+        <li><a href="#workspace" data-view="workspace" data-t="workspace" aria-current="page">Workspace</a></li>
+        <li><a href="#calendar" data-view="calendar" data-t="calendar">Calendar</a></li>
+        <li><a href="#files" data-view="files" data-t="files">Policy files</a></li>
+        <li><a href="#records" data-view="records" data-t="records">Source records</a></li>
+        <li><a href="#briefings" data-view="briefings" data-t="briefings">Briefings</a></li>
+      </ul>
+      <details data-browse-menu open>
+        <summary data-t="browseLabel">Browse</summary>
+        <ul>
+          <li><a href="#records" data-browse="legislation" data-t="legislation">Bills &amp; legislation</a></li>
+          <li><a href="#records" data-browse="regulation" data-t="regulation">Regulations</a></li>
+          <li><a href="#records" data-browse="gazette" data-t="indexGazette">Canada Gazette</a></li>
+          <li><a href="#records" data-browse="committee" data-t="committees">Committees</a></li>
+          <li><a href="#records" data-browse="hansard" data-t="hansard">Hansard</a></li>
+        </ul>
+      </details>
+      <a class="brand-link" href="#brand" data-view="brand" data-t="brand">Brand guide</a>
+    </nav>
+
+    <main id="cs-work" class="work" tabindex="-1">
+      <section data-screen="workspace">
+        <div class="heading-row">
+          <div><h1 tabindex="-1" data-t="workspace">Workspace</h1><p class="dek" data-t="attention">What needs your attention.</p></div>
+          <button type="button" class="button" data-create data-t="create">Create briefing</button>
+        </div>
+        <ul class="queue" data-label="attention" aria-label="What needs your attention">
+          <li>
+            <div><h3><span class="queue-flag" aria-hidden="true"></span><span data-t="reviewTitle">Review Canada Gazette publication</span></h3><p><span data-t="exampleGazette">SOR/2026-222</span> · <time data-date="2026-11-04" datetime="2026-11-04">Nov. 4, 2026</time><span class="queue-state" data-reviewed hidden></span></p></div>
+            <button type="button" class="button secondary" data-review data-t="review">Review</button>
+          </li>
+          <li>
+            <div><h3 data-t="prepareTitle">Prepare Bill S-5 briefing</h3><p data-t="prepareMeta">Environmental protection · Policy file</p></div>
+            <button type="button" class="button secondary" data-policy-brief data-t="open">Open</button>
+          </li>
+        </ul>
+        <section class="policy-feature" aria-labelledby="cs-feature-title">
+          <h2 id="cs-feature-title" data-t="featureTitle">Bill S-5 · Environmental protection</h2>
+          <p class="dek" data-t="actName">Strengthening Environmental Protection for a Healthier Canada Act</p>
+          <ol class="timeline" data-timeline data-label="traceLabel" aria-label="Selected milestones"></ol>
+          <div class="citation-line"><span class="mono" data-t="assentCitation">S.C. 2023, c. 12</span><span aria-hidden="true">·</span><a data-official-bill target="_blank" rel="noopener" data-t="viewOfficial">View official record</a></div>
+        </section>
+      </section>
+
+      <section data-screen="calendar" hidden>
+        <div class="heading-row">
+          <div><h1 tabindex="-1" data-t="calendar">Calendar</h1><p class="dek" data-t="calendarLead">Who is sitting, and what is due.</p></div>
+          <div class="cal-week">
+            <p><span data-t="weekOf">Week of</span><strong data-cal-range></strong></p>
+            <div class="cal-nav" role="group" data-label="weekNav" aria-label="Week navigation">
+              <button type="button" class="cal-nav-button" data-cal-today="today" data-t="todayButton">Today</button>
+              <button type="button" class="cal-nav-button" data-cal-prev="prev" data-label="prevWeek" aria-label="Previous week"><span aria-hidden="true">‹</span></button>
+              <button type="button" class="cal-nav-button" data-cal-next="next" data-label="nextWeek" aria-label="Next week"><span aria-hidden="true">›</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="cal-tools">
+          <div class="cal-filters" role="group" data-label="filterEvents" aria-label="Filter events" data-cal-filters></div>
+          <p class="cal-count" data-cal-count role="status"></p>
+        </div>
+        <div class="cal-scroll">
+          <div class="cal" data-calendar>
+            <div class="cal-head" data-cal-head></div>
+            <div class="cal-allday" data-cal-allday></div>
+            <div class="cal-sittings" data-cal-sittings></div>
+            <div class="cal-body" data-cal-body></div>
+          </div>
+        </div>
+        <p class="cal-feeds" data-cal-feeds></p>
+      </section>
+
+      <section data-screen="files" hidden>
+        <div class="heading-row"><div><h1 tabindex="-1" data-t="files">Policy files</h1><p class="dek" data-t="session">44th Parliament · 1st session</p></div></div>
+        <section class="policy-feature" aria-labelledby="cs-files-title">
+          <h2 id="cs-files-title" data-t="featureTitle">Bill S-5 · Environmental protection</h2>
+          <p class="dek" data-t="actName">Strengthening Environmental Protection for a Healthier Canada Act</p>
+          <ol class="timeline" data-timeline data-label="traceLabel" aria-label="Selected milestones"></ol>
+          <div class="citation-line"><span class="mono" data-t="assentCitation">S.C. 2023, c. 12</span><span aria-hidden="true">·</span><a data-official-bill target="_blank" rel="noopener" data-t="viewOfficial">View official record</a></div>
+          <button type="button" class="button secondary" data-policy-brief data-t="prepareTitle">Prepare Bill S-5 briefing</button>
+        </section>
+      </section>
+
+      <section data-screen="records" hidden>
+        <div class="heading-row"><div><h1 tabindex="-1" data-t="records">Source records</h1><p class="dek" data-t="recordsLead">Search the sample collection by bill, subject or citation.</p></div></div>
+        <div class="result-controls">
+          <label for="cs-record-filter" data-t="filterLabel">Filter by source type</label>
+          <select id="cs-record-filter" data-filter>
+            <option value="all" data-t="all">All sources</option>
+            <option value="legislation" data-t="legislation">Bills &amp; legislation</option>
+            <option value="regulation" data-t="regulation">Regulations</option>
+            <option value="gazette" data-t="indexGazette">Canada Gazette</option>
+            <option value="committee" data-t="committees">Committees</option>
+            <option value="hansard" data-t="hansard">Hansard</option>
+          </select>
+        </div>
+        <p class="result-count" role="status" data-result-count></p>
+        <ul class="results" data-results></ul>
+        <p data-empty hidden data-t="noResultsBody">Try a bill number, a broader topic, or another source type.</p>
+        <button type="button" class="button secondary" data-reset hidden data-t="reset">Clear filters</button>
+      </section>
+
+      <section data-screen="briefings" hidden>
+        <div class="heading-row"><div><h1 tabindex="-1" data-t="briefings">Briefings</h1><p class="dek" data-t="draftHelp">Your working draft in this preview.</p></div><button type="button" class="button" data-create data-t="create">Create briefing</button></div>
+        <div class="draft-fields">
+          <label for="cs-draft-select" data-draft-picker-label data-t="drafts" hidden>Working draft</label>
+          <select id="cs-draft-select" data-draft-select hidden></select>
+          <label for="cs-draft-title" data-t="draftTitle">Title</label>
+          <input id="cs-draft-title" type="text" data-draft-title maxlength="120" data-placeholder="untitled" placeholder="Untitled briefing">
+          <label for="cs-draft-notes" data-t="notes">Notes</label>
+          <textarea id="cs-draft-notes" data-draft-notes maxlength="4000" data-placeholder="notePlaceholder" placeholder="What should the reader know?"></textarea>
+          <p class="feedback" data-draft-status role="status"></p>
+        </div>
+        <h2 data-t="records">Source records</h2>
+        <p class="brief-empty" data-brief-empty data-t="briefEmpty">Select a source record and choose Add to briefing.</p>
+        <ul class="brief-sources" data-brief-sources></ul>
+      </section>
+
+      <section data-screen="brand" hidden>
+        <h1 tabindex="-1" data-t="brandHeading">The CivicSignal brand</h1>
+        <p class="dek" data-t="guideIntro">Instrument Sans for headings, Noto Sans for reading, and a consistent citation format across the workspace.</p>
+        <div class="guide">
+          <div class="guide-locks">
+            <div class="guide-lock"><span class="lockup"><span class="mark" aria-hidden="true"><span class="bars"><b></b><b></b><b></b></span></span><span class="wordmark">CivicSignal</span></span><p class="caption" data-t="primaryLock">Primary wordmark</p></div>
+            <div class="guide-lock inverse"><span class="lockup"><span class="mark" aria-hidden="true"><span class="bars"><b></b><b></b><b></b></span></span><span class="wordmark">CivicSignal</span></span><p class="caption" data-t="reverseLock">Reversed wordmark</p></div>
+          </div>
+          <h2 data-t="palette">Palette</h2>
+          <p class="dek" data-t="paletteIntro">Aqua Splash, PANTONE 14-4812 TCX, is the brand field. Deep teal carries actions and links; graphite stays on the reading surfaces.</p>
+          <ul class="swatches">
+            <li style="--swatch:var(--aqua)"><i aria-hidden="true"></i><strong data-t="aquaColor">Aqua Splash</strong><br>#85CED1</li>
+            <li style="--swatch:var(--aqua-haze)"><i aria-hidden="true"></i><strong data-t="hazeColor">Aqua haze</strong><br>#D8EFF1</li>
+            <li style="--swatch:var(--accent)"><i aria-hidden="true"></i><strong data-t="accentColor">Accent</strong><br><span data-hex="accent">#AE3229</span></li>
+            <li style="--swatch:var(--danger)"><i aria-hidden="true"></i><strong data-t="dangerColor">Danger</strong><br>#C41E3A</li>
+            <li style="--swatch:var(--action)"><i aria-hidden="true"></i><strong data-t="actionColor">Deep teal</strong><br>#0F555A</li>
+            <li style="--swatch:var(--link)"><i aria-hidden="true"></i><strong data-t="linkColor">Link colour</strong><br>#17787F</li>
+            <li style="--swatch:var(--panel)"><i aria-hidden="true"></i><strong data-t="panelColor">Panel</strong><br><span data-hex="panel">#F6F6F6</span></li>
+            <li style="--swatch:var(--ink)"><i aria-hidden="true"></i><strong data-t="colorInk">Ink</strong><br>#1E2427</li>
+          </ul>
+          <h2 data-t="type">Typesetting</h2>
+          <div class="guide-type">
+            <div><p class="caption">Instrument Sans</p><h3 data-t="workspace">Workspace</h3></div>
+            <div><p class="caption">Noto Sans</p><p data-t="tagline">Canadian policy research</p></div>
+            <div><p class="caption">Noto Sans Mono</p><p class="mono" data-t="assentCitation">S.C. 2023, c. 12</p></div>
+          </div>
+          <h2 data-t="applications">Editorial applications</h2>
+          <div class="guide-example"><p class="caption" data-t="briefLabel">CivicSignal · Policy brief</p><h3 data-t="featureTitle">Bill S-5 · Environmental protection</h3><p class="mono" data-t="assentCitation">S.C. 2023, c. 12</p></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="inspector" id="cs-source" data-inspector data-label="detailLabel" aria-label="Source record details">
+      <p class="caption" data-t="sourceRecord" data-inspector-caption>Source record</p>
+      <h2 tabindex="-1" data-inspector-heading></h2>
+      <p class="meta" data-inspector-meta></p>
+      <div class="block" data-inspector-summary>
+        <h3 data-inspector-title></h3>
+        <p class="description" data-inspector-body></p>
+      </div>
+      <div class="block buttons" data-inspector-actions>
+        <a class="button" data-inspector-url target="_blank" rel="noopener" data-t="original">Open official source</a>
+        <button type="button" class="button secondary" data-add data-t="add">Add to briefing</button>
+        <button type="button" class="button secondary" data-mark-reviewed hidden data-t="markReviewed">Mark reviewed</button>
+        <p class="feedback" role="status" data-source-status></p>
+      </div>
+      <dl class="block" data-inspector-fields></dl>
+    </aside>
+  </div>
+  <footer class="foot" data-t="footer">CivicSignal · Independent policy research · Design preview</footer>
+
+  <aside class="lab" data-lab data-open="true" aria-label="Palette knobs">
+    <button type="button" class="lab-head" data-lab-toggle aria-expanded="true">
+      <span class="lab-dot" aria-hidden="true"></span>
+      <span data-t="labTitle">Palette knobs</span>
+      <span class="lab-caret" aria-hidden="true">▾</span>
+    </button>
+    <div class="lab-body">
+      <div class="lab-row">
+        <span class="lab-label" data-t="labAccent">Accent</span>
+        <div class="lab-presets" role="group" data-label="labAccent" aria-label="Accent presets">
+          <button type="button" data-accent-preset="4 62 42" style="--p:hsl(4 62% 42%)" aria-label="Signal"></button>
+          <button type="button" data-accent-preset="18 60 38" style="--p:hsl(18 60% 38%)" aria-label="Clay"></button>
+          <button type="button" data-accent-preset="38 68 34" style="--p:hsl(38 68% 34%)" aria-label="Amber"></button>
+          <button type="button" data-accent-preset="285 32 40" style="--p:hsl(285 32% 40%)" aria-label="Plum"></button>
+          <button type="button" data-accent-preset="205 24 32" style="--p:hsl(205 24% 32%)" aria-label="Slate"></button>
+        </div>
+      </div>
+      <label class="lab-slider"><span data-t="labHue">Hue</span><input type="range" min="0" max="360" step="1" value="4" data-knob="hue"><output data-out="hue">4</output></label>
+      <label class="lab-slider"><span data-t="labSaturation">Saturation</span><input type="range" min="20" max="85" step="1" value="62" data-knob="sat"><output data-out="sat">62</output></label>
+      <label class="lab-slider"><span data-t="labLightness">Lightness</span><input type="range" min="26" max="46" step="1" value="42" data-knob="light"><output data-out="light">42</output></label>
+      <label class="lab-slider"><span data-t="labPanel">Panel</span><input type="range" min="0" max="24" step="1" value="9" data-knob="panel"><output data-out="panel">9</output></label>
+      <div class="lab-foot"><span data-hex="accent-foot">#AE3229</span><button type="button" data-lab-reset data-t="labReset">Reset</button></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById('cs-workspace');
+  const find = (selector) => root.querySelector(selector);
+  const all = (selector) => Array.from(root.querySelectorAll(selector));
+  const copy = {
+    skip:['Skip to main content','Passer au contenu principal'],
+    tagline:['Canadian policy research','Recherche sur les politiques canadiennes'],
+    searchLabel:['Search source records','Rechercher dans les documents sources'],
+    search:['Search','Rechercher'],
+    searchPlaceholder:['Search bills, topics, or citations','Projets de loi, sujets ou références'],
+    languageLabel:['Language','Langue'],
+    navLabel:['Workspace navigation','Navigation de l’espace de travail'],
+    workspace:['Workspace','Espace de travail'],
+    files:['Policy files','Dossiers'],
+    records:['Source records','Documents sources'],
+    briefings:['Briefings','Notes de synthèse'],
+    calendar:['Calendar','Calendrier'],
+    calendarLead:['Who is sitting, and what is due.','Qui siège, et ce qui est attendu.'],
+    thisWeek:['This week','Cette semaine'],
+    weekOf:['Week of','Semaine du'],
+    todayButton:['Today','Aujourd’hui'],
+    prevWeek:['Previous week','Semaine précédente'],
+    nextWeek:['Next week','Semaine suivante'],
+    weekNav:['Week navigation','Navigation par semaine'],
+    feedNote:['Sample feeds','Sources de démonstration'],
+    feedChecked:['checked','vérifié le'],
+    noEvents:['No scheduled business','Aucune activité prévue'],
+    labTitle:['Palette knobs','Réglages de la palette'],
+    labAccent:['Accent','Accent'],
+    labHue:['Hue','Teinte'],
+    labSaturation:['Saturation','Saturation'],
+    labLightness:['Lightness','Luminosité'],
+    labPanel:['Panel','Panneau'],
+    labReset:['Reset','Réinitialiser'],
+    filterEvents:['Filter events','Filtrer les événements'],
+    calHouse:['Commons','Communes'],
+    calSenate:['Senate','Sénat'],
+    calCommittee:['Committees','Comités'],
+    calNotice:['Bills & notices','Projets et avis'],
+    allDay:['All day','Toute la journée'],
+    allDayShort:['All day','Journée'],
+    sittings:['Sittings','Séances'],
+    today:['today','aujourd’hui'],
+    calendarEvent:['Calendar event','Événement du calendrier'],
+    eventSitting:['Sitting','Séance'],
+    eventMeeting:['Committee meeting','Réunion de comité'],
+    eventNotice:['Notice','Avis'],
+    eventGazette:['Publication','Publication'],
+    eventBill:['Bill stage','Étape du projet de loi'],
+    eventOne:['event','événement'],
+    eventMany:['events','événements'],
+    fieldParticipants:['Members','Membres'],
+    fieldLocation:['Location','Lieu'],
+    fieldSource:['Source','Source'],
+    fieldFeed:['Feed','Flux'],
+    brand:['Brand guide','Guide de marque'],
+    browseLabel:['Browse','Parcourir'],
+    legislation:['Bills & legislation','Lois et projets de loi'],
+    regulation:['Regulations','Règlements'],
+    indexGazette:['Canada Gazette','Gazette du Canada'],
+    committees:['Committees','Comités'],
+    hansard:['Hansard','Hansard'],
+    attention:['What needs your attention.','À traiter.'],
+    create:['Create briefing','Créer une note'],
+    reviewTitle:['Review Canada Gazette publication','Examiner la publication de la Gazette'],
+    exampleGazette:['SOR/2026-222','DORS/2026-222'],
+    review:['Review','Examiner'],
+    reviewed:['Reviewed','Examiné'],
+    markReviewed:['Mark reviewed','Marquer comme examiné'],
+    reviewSaved:['Publication marked as reviewed.','Publication marquée comme examinée.'],
+    prepareTitle:['Prepare Bill S-5 briefing','Préparer une note sur le projet de loi S-5'],
+    prepareMeta:['Environmental protection · Policy file','Protection de l’environnement · Dossier'],
+    open:['Open','Ouvrir'],
+    featureTitle:['Bill S-5 · Environmental protection','Projet de loi S-5 · Protection de l’environnement'],
+    actName:['Strengthening Environmental Protection for a Healthier Canada Act','Loi sur le renforcement de la protection de l’environnement pour un Canada en santé'],
+    traceLabel:['Selected milestones','Principales étapes'],
+    stepCommittee:['Committee report','Rapport du comité'],
+    stepVote:['House third-reading vote','Vote de troisième lecture à la Chambre'],
+    stepAssent:['Royal Assent','Sanction royale'],
+    assentCitation:['S.C. 2023, c. 12','L.C. 2023, ch. 12'],
+    viewOfficial:['View official record','Voir le document officiel'],
+    session:['44th Parliament · 1st session','44ᵉ législature · 1ʳᵉ session'],
+    recordsLead:['Search the sample collection by bill, subject or citation.','Recherchez dans les documents de démonstration par projet de loi, sujet ou référence.'],
+    filterLabel:['Filter by source type','Filtrer par type de source'],
+    all:['All sources','Toutes les sources'],
+    noResults:['No matching records','Aucun document trouvé'],
+    noResultsBody:['Try a bill number, a broader topic, or another source type.','Essayez un numéro de projet de loi, un sujet plus général ou un autre type de source.'],
+    reset:['Clear filters','Effacer les filtres'],
+    draftHelp:['Drafts and source selections are kept while this preview is open.','Les brouillons et les sources sont conservés tant que cet aperçu reste ouvert.'],
+    draftTitle:['Title','Titre'],
+    drafts:['Working draft','Brouillon en cours'],
+    notes:['Notes','Notes'],
+    untitled:['Untitled briefing','Note sans titre'],
+    notePlaceholder:['What should the reader know?','Que doit savoir le lecteur?'],
+    briefEmpty:['Select a source record and choose Add to briefing.','Sélectionnez un document source, puis choisissez Ajouter à la note.'],
+    sourceRecord:['Source record','Document source'],
+    detailLabel:['Source record details','Détails du document source'],
+    original:['Open official source','Ouvrir la source officielle'],
+    add:['Add to briefing','Ajouter à la note'],
+    viewDraft:['View briefing','Voir la note'],
+    added:['Added to briefing.','Ajouté à la note.'],
+    removed:['Source removed from briefing.','Source retirée de la note.'],
+    remove:['Remove','Retirer'],
+    fieldType:['Type','Type'],
+    fieldStatus:['Status','État'],
+    fieldAuthority:['Authority','Fondement'],
+    fieldRelated:['Related','Connexe'],
+    fieldRegistered:['Registered','Enregistré'],
+    authorityName:['Canadian Environmental Protection Act, 1999','Loi canadienne sur la protection de l’environnement (1999)'],
+    relatedBill:['Bill S-5 · S.C. 2023, c. 12','Projet de loi S-5 · L.C. 2023, ch. 12'],
+    brandHeading:['The CivicSignal brand','La marque CivicSignal'],
+    guideIntro:['Instrument Sans for headings, Noto Sans for reading, and a consistent citation format across the workspace.','Des titres en Instrument Sans, du texte en Noto Sans et un format de citation uniforme dans l’espace de travail.'],
+    primaryLock:['Primary wordmark','Signature principale'],
+    reverseLock:['Reversed wordmark','Signature sur fond foncé'],
+    palette:['Palette','Palette'],
+    paletteIntro:['Aqua Splash, PANTONE 14-4812 TCX, is the brand field. Neutral panels keep it calm, a red accent marks deadlines, and deep teal carries actions and links.','Aqua Splash, PANTONE 14-4812 TCX, est le champ de la marque. Des panneaux neutres la calment, un accent rouge signale les échéances et le bleu-vert profond porte les actions et les liens.'],
+    aquaColor:['Aqua Splash','Aqua Splash'],
+    hazeColor:['Aqua haze','Brume aqua'],
+    actionColor:['Deep teal','Bleu-vert profond'],
+    linkColor:['Link colour','Couleur des liens'],
+    accentColor:['Accent','Accent'],
+    dangerColor:['Danger','Danger'],
+    panelColor:['Panel','Panneau'],
+    colorInk:['Ink','Encre'],
+    type:['Typesetting','Typographie'],
+    applications:['Editorial applications','Applications éditoriales'],
+    briefLabel:['CivicSignal · Policy brief','CivicSignal · Note de synthèse'],
+    footer:['CivicSignal · Independent policy research · Design preview','CivicSignal · Recherche indépendante sur les politiques publiques · Aperçu du concept']
+  };
+
+  const records = [
+    {
+      id:'gazette-222', kind:'gazette', date:'2026-11-04',
+      title:['Order adding talc to the toxic substances list','Décret inscrivant le talc à la liste des substances toxiques'],
+      source:['Canada Gazette · Part II · SOR/2026-222','Gazette du Canada · Partie II · DORS/2026-222'],
+      type:['Order (SOR)','Décret (DORS)'], status:['Published','Publié'],
+      inspector:['Adds talc to Part 2 of Schedule 1 to the Canadian Environmental Protection Act, 1999.','Inscrit le talc à la partie 2 de l’annexe 1 de la Loi canadienne sur la protection de l’environnement (1999).'],
+      body:['The order adds talc to Part 2 of Schedule 1 to the Canadian Environmental Protection Act, 1999. It was registered on October 23 and published in Part II of the Canada Gazette on November 4.','Le décret inscrit le talc à la partie 2 de l’annexe 1 de la Loi canadienne sur la protection de l’environnement (1999). Il a été enregistré le 23 octobre et publié dans la partie II de la Gazette du Canada le 4 novembre.'],
+      url:['https://gazette.gc.ca/rp-pr/p2/2026/2026-11-04/html/sor-dors222-eng.html','https://gazette.gc.ca/rp-pr/p2/2026/2026-11-04/html/sor-dors222-fra.html']
+    },
+    {
+      id:'s5', kind:'bill', date:'2023-06-13',
+      title:['Bill S-5 · Strengthening Environmental Protection for a Healthier Canada Act','Projet de loi S-5 · Loi sur le renforcement de la protection de l’environnement pour un Canada en santé'],
+      source:['Parliament of Canada · S.C. 2023, c. 12','Parlement du Canada · L.C. 2023, ch. 12'],
+      type:['Bill','Projet de loi'], status:['Royal Assent','Sanction royale'],
+      body:['Bill S-5 received Royal Assent after the Senate agreed to the House amendments. LEGISinfo records passage through both chambers and links to each published version.','Le projet de loi S-5 a reçu la sanction royale après l’adoption des amendements de la Chambre par le Sénat. LEGISinfo retrace son parcours dans les deux chambres et donne accès à ses versions publiées.'],
+      citation:['S.C. 2023, c. 12','L.C. 2023, ch. 12'],
+      timeline:['The Senate agreed to the House amendments. The bill received Royal Assent the same day.','Le Sénat a approuvé les amendements de la Chambre. Le projet de loi a reçu la sanction royale le même jour.'],
+      url:['https://www.parl.ca/legisinfo/en/bill/44-1/s-5','https://www.parl.ca/legisinfo/fr/projet-de-loi/44-1/s-5']
+    },
+    {
+      id:'vote-338', kind:'house', date:'2023-05-30',
+      title:['Bill S-5 · House third-reading vote','Projet de loi S-5 · Vote à la Chambre en troisième lecture'],
+      source:['House of Commons · Vote 338','Chambre des communes · Vote 338'],
+      type:['Recorded vote','Vote par appel nominal'], status:['Carried','Adopté'],
+      body:['The House passed Bill S-5 at third reading with 208 yeas, 116 nays and no paired votes. The official division lists how each member voted.','La Chambre a adopté le projet de loi S-5 en troisième lecture par 208 voix contre 116, sans vote pairé. Le registre officiel indique le vote de chaque député.'],
+      citation:['Vote 338','Vote 338'],
+      timeline:['Third reading carried, with 208 yeas and 116 nays.','La troisième lecture a été adoptée par 208 voix contre 116.'],
+      url:['https://www.ourcommons.ca/Members/en/votes/44/1/338','https://www.noscommunes.ca/Members/fr/votes/44/1/338']
+    },
+    {
+      id:'envi-7', kind:'house', date:'2023-03-22',
+      title:['Bill S-5 · Environment committee report','Projet de loi S-5 · Rapport du comité de l’environnement'],
+      source:['House of Commons · ENVI Report 7','Chambre des communes · 7ᵉ rapport du comité ENVI'],
+      type:['Committee report','Rapport de comité'], status:['Presented','Présenté'],
+      body:['The House environment committee reported Bill S-5 with amendments. Report 7 records changes concerning environmental justice, non-regression, and intergenerational equity.','Le comité de l’environnement de la Chambre a fait rapport du projet de loi S-5 avec des amendements. Le 7ᵉ rapport consigne des changements liés à la justice environnementale, à la non-régression et à l’équité intergénérationnelle.'],
+      citation:['ENVI Report 7','Rapport ENVI nᵒ 7'],
+      timeline:['The House environment committee presented Bill S-5 with amendments.','Le comité de l’environnement de la Chambre a présenté le projet de loi S-5 avec des amendements.'],
+      url:['https://www.ourcommons.ca/DocumentViewer/en/44-1/ENVI/report-7/','https://www.noscommunes.ca/DocumentViewer/fr/44-1/ENVI/rapport-7']
+    },
+    {
+      id:'cepa-2', kind:'law',
+      title:['Canadian Environmental Protection Act, 1999 · Section 2','Loi canadienne sur la protection de l’environnement (1999) · Article 2'],
+      source:['Justice Laws Website · S.C. 1999, c. 33','Site Web de la législation · L.C. 1999, ch. 33'],
+      type:['Statutory provision','Disposition législative'], status:['Consolidated text','Texte consolidé'],
+      body:['Section 2 sets out federal administrative duties under the Act. Paragraph 2(1)(a.2) addresses the right to a healthy environment within the scope of the Act, subject to reasonable limits.','L’article 2 énonce les obligations administratives fédérales prévues par la loi. L’alinéa 2(1)a.2) porte sur le droit à un environnement sain dans le cadre de la loi, sous réserve de limites raisonnables.'],
+      url:['https://laws-lois.justice.gc.ca/eng/acts/C-15.31/section-2.html','https://www.laws-lois.justice.gc.ca/fra/lois/C-15.31/page-1.html']
+    },
+    {
+      id:'cepa-90', kind:'law',
+      title:['Canadian Environmental Protection Act, 1999 · Section 90','Loi canadienne sur la protection de l’environnement (1999) · Article 90'],
+      source:['Justice Laws Website · S.C. 1999, c. 33','Site Web de la législation · L.C. 1999, ch. 33'],
+      type:['Statutory provision','Disposition législative'], status:['Consolidated text','Texte consolidé'],
+      body:['Subsection 90(1) gives the Governor in Council authority to add a substance to Part 1 or 2 of Schedule 1 by order when the statutory conditions are met. The Gazette cites this provision as authority for the talc order.','Le paragraphe 90(1) autorise le gouverneur en conseil à inscrire une substance à la partie 1 ou 2 de l’annexe 1 par décret lorsque les conditions prévues sont remplies. Le décret sur le talc cite cette disposition.'],
+      url:['https://laws-lois.justice.gc.ca/eng/acts/C-15.31/section-90.html','https://laws-lois.justice.gc.ca/fra/lois/C-15.31/section-90.html?txthl=convaincu']
+    },
+    {
+      id:'gazette-65', kind:'gazette', date:'2026-04-22',
+      title:['Regulations amending the Canadian Turkey Marketing Quota Regulations, 1990','Règlement modifiant le Règlement canadien sur le contingentement de la commercialisation du dindon (1990)'],
+      source:['Canada Gazette · Part II · SOR/2026-65','Gazette du Canada · Partie II · DORS/2026-65'],
+      type:['Regulation (SOR)','Règlement (DORS)'], status:['Published','Publié'],
+      citation:['SOR/2026-65','DORS/2026-65'],
+      body:['The amendment replaces the provincial quota schedule for the control period from April 26, 2026, to April 24, 2027.','La modification remplace le tableau des contingents provinciaux pour la période du 26 avril 2026 au 24 avril 2027.'],
+      url:['https://gazette.gc.ca/rp-pr/p2/2026/2026-04-22/html/sor-dors65-eng.html','https://gazette.gc.ca/rp-pr/p2/2026/2026-04-22/html/sor-dors65-fra.html']
+    },
+    {
+      id:'hansard-202', kind:'hansard', date:'2023-05-30',
+      title:['House Debates · Bill S-5 proceedings','Débats de la Chambre · Délibérations sur le projet de loi S-5'],
+      source:['House of Commons · Sitting 202','Chambre des communes · Séance 202'],
+      type:['Hansard','Hansard'], status:['Published','Publié'],
+      citation:['Sitting 202','Séance 202'],
+      body:['The official transcript records House proceedings on Bill S-5, including third reading and adoption.','Le compte rendu officiel consigne les délibérations de la Chambre sur le projet de loi S-5, dont la troisième lecture et l’adoption.'],
+      url:['https://www.ourcommons.ca/DocumentViewer/en/44-1/house/sitting-202/hansard','https://www.noscommunes.ca/DocumentViewer/fr/44-1/chambre/seance-202/debats']
+    }
+  ];
+
+  const sourceRefs = {
+    'gazette-222':['SOR/2026-222','DORS/2026-222'],
+    's5':['Bill S-5','Projet de loi S-5'],
+    'cepa-2':['Section 2','Article 2'],
+    'cepa-90':['Section 90','Article 90']
+  };
+  const steps = [
+    ['envi-7','stepCommittee'],
+    ['vote-338','stepVote'],
+    ['s5','stepAssent']
+  ];
+  const state = {language:0, view:'workspace', query:'', facet:'all', selected:'gazette-222', reviews:new Set(), reviewing:false, drafts:[], activeDraft:null, sourceStatus:'', draftStatus:'', calendarTypes:new Set(['house','senate','committee','notice']), calendarWeek:'2026-11-30', calendarSelected:'house-wed'};
+  const local = (pair) => pair[state.language];
+  const t = (key) => local(copy[key]);
+  const getRecord = (id) => records.find((record) => record.id === id);
+  const getDraft = () => state.drafts.find((draft) => draft.id === state.activeDraft);
+  const small = matchMedia('(max-width:42rem)');
+  const compact = matchMedia('(max-width:55rem)');
+  const dateFormat = (date) => new Intl.DateTimeFormat(state.language ? 'fr-CA' : 'en-CA', {
+    dateStyle:'medium', timeZone:'UTC'
+  }).format(new Date(date + 'T00:00:00Z'));
+  const ref = (record) => local(sourceRefs[record.id] ?? record.citation);
+  const sourceMeta = (record) => {
+    const source = local(record.source).split(' · ');
+    if (record.kind === 'gazette') source.splice(2);
+    else source.splice(1);
+    if (record.date) source.push(dateFormat(record.date));
+    return source.join(' · ');
+  };
+  const calendar = {
+    weeks:['2026-11-23','2026-11-30','2026-12-07'],
+    current:'2026-11-30',
+    today:'2026-12-02',
+    now:13.5,
+    open:8,
+    close:18,
+    feeds:{
+      commons:{label:['House of Commons sitting calendar','Calendrier des séances de la Chambre des communes']},
+      senate:{label:['Senate sitting calendar','Calendrier des séances du Sénat']},
+      committees:{label:['Committee schedules','Horaire des comités']},
+      legisinfo:{label:['LEGISinfo','LEGISinfo']},
+      gazette:{label:['Canada Gazette','Gazette du Canada']}
+    },
+    checked:'2026-12-02',
+    events:[
+      {id:'house-mon', day:'2026-11-30', start:11, end:18, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Government orders and question period. Second reading of Bill C-42 is listed for the evening.','Ordres émanant du gouvernement et période des questions. La deuxième lecture du projet de loi C-42 est inscrite pour la soirée.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']},
+      {id:'envi-mon', day:'2026-11-30', start:15.5, end:17.5, kind:'committee',
+        label:['ENVI · Environment','ENVI · Environnement'],
+        who:['ENVI · Environment and Sustainable Development','ENVI · Environnement et développement durable'],
+        detail:['Study of the Canadian Environmental Protection Act, 1999. Witnesses from Environment and Climate Change Canada.','Étude de la Loi canadienne sur la protection de l’environnement (1999). Témoins d’Environnement et Changement climatique Canada.'],
+        place:['Room 306, West Block','Pièce 306, édifice de l’Ouest'],
+        participants:['12','12'],
+        source:['Committee evidence · ENVI','Témoignages du comité · ENVI']},
+      {id:'secu-tue', day:'2026-12-01', start:9, end:11, kind:'committee',
+        label:['SECU · Public safety','SECU · Sécurité'],
+        who:['SECU · Public Safety and National Security','SECU · Sécurité publique et nationale'],
+        detail:['Supplementary estimates (B), 2026–27. Departmental officials appear for the first hour.','Budget supplémentaire des dépenses (B), 2026-2027. Les fonctionnaires du ministère comparaissent pendant la première heure.'],
+        place:['Room 214, Wellington Building','Pièce 214, édifice Wellington'],
+        participants:['11','11'],
+        source:['Committee evidence · SECU','Témoignages du comité · SECU']},
+      {id:'house-tue', day:'2026-12-01', start:10, end:18, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Budget debate continues. Question period at 2:15 p.m., followed by deferred divisions.','Le débat budgétaire se poursuit. Période des questions à 14 h 15, suivie de votes différés.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']},
+      {id:'senate-tue', day:'2026-12-01', start:14, end:17, kind:'senate',
+        label:['Senate','Sénat'],
+        who:['Senate of Canada','Sénat du Canada'],
+        detail:['Second reading of Bill S-12 and consideration of committee reports.','Deuxième lecture du projet de loi S-12 et examen des rapports de comités.'],
+        place:['Senate of Canada Building · Chamber','Édifice du Sénat du Canada · Chambre'],
+        participants:['105','105'],
+        source:['Debates of the Senate','Débats du Sénat']},
+      {id:'hesa-tue', day:'2026-12-01', start:15.5, end:17.5, kind:'committee',
+        label:['HESA · Health','HESA · Santé'],
+        who:['HESA · Health','HESA · Santé'],
+        detail:['Study of pharmacare coverage. Officials from Health Canada appear for the first hour.','Étude de la couverture des médicaments. Les représentants de Santé Canada comparaissent pendant la première heure.'],
+        place:['Room 216, Wellington Building','Pièce 216, édifice Wellington'],
+        participants:['11','11'],
+        source:['Committee evidence · HESA','Témoignages du comité · HESA']},
+      {id:'fina-wed', day:'2026-12-02', start:8.75, end:10.75, kind:'committee',
+        label:['FINA · Finance','FINA · Finances'],
+        who:['FINA · Finance','FINA · Finances'],
+        detail:['Pre-budget consultations. The minister appears for the first hour.','Consultations prébudgétaires. La ministre comparaît pendant la première heure.'],
+        place:['Room 214, Wellington Building','Pièce 214, édifice Wellington'],
+        participants:['11','11'],
+        source:['Committee evidence · FINA','Témoignages du comité · FINA']},
+      {id:'proc-wed', day:'2026-12-02', start:11, end:13, kind:'committee',
+        label:['PROC · Procedure','PROC · Procédure'],
+        who:['PROC · Procedure and House Affairs','PROC · Procédure et affaires de la Chambre'],
+        detail:['Review of the Standing Orders and the fall sitting calendar.','Examen du Règlement et du calendrier des séances de l’automne.'],
+        place:['Room 112, West Block','Pièce 112, édifice de l’Ouest'],
+        participants:['12','12'],
+        source:['Committee evidence · PROC','Témoignages du comité · PROC']},
+      {id:'house-wed', day:'2026-12-02', start:14, end:18, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Report stage of Bill C-42 and third reading of Bill C-31. Question period at 2:15 p.m.','Étape du rapport du projet de loi C-42 et troisième lecture du projet de loi C-31. Période des questions à 14 h 15.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']},
+      {id:'senate-wed', day:'2026-12-02', start:14, end:16, kind:'senate',
+        label:['Senate','Sénat'],
+        who:['Senate of Canada','Sénat du Canada'],
+        detail:['Third reading of Bill S-12 and Senators’ statements.','Troisième lecture du projet de loi S-12 et déclarations des sénateurs.'],
+        place:['Senate of Canada Building · Chamber','Édifice du Sénat du Canada · Chambre'],
+        participants:['105','105'],
+        source:['Debates of the Senate','Débats du Sénat']},
+      {id:'gazette-wed', day:'2026-12-02', kind:'notice', allDay:true,
+        label:['Gazette, Part II','Gazette, partie II'],
+        who:['Canada Gazette, Part II','Gazette du Canada, partie II'],
+        detail:['SOR/2026-231 registered and published. Statutory instruments take effect on registration unless the order says otherwise.','DORS/2026-231 enregistré et publié. Les textes réglementaires prennent effet à l’enregistrement, sauf indication contraire du décret.'],
+        place:['Public Services and Procurement Canada','Services publics et Approvisionnement Canada'],
+        source:['Canada Gazette · Part II','Gazette du Canada · Partie II']},
+      {id:'envi-thu', day:'2026-12-03', start:11, end:13, kind:'committee',
+        label:['ENVI · Environment','ENVI · Environnement'],
+        who:['ENVI · Environment and Sustainable Development','ENVI · Environnement et développement durable'],
+        detail:['Clause-by-clause consideration of Bill C-42, clause 12 onward.','Étude article par article du projet de loi C-42, à partir de l’article 12.'],
+        place:['Room 306, West Block','Pièce 306, édifice de l’Ouest'],
+        participants:['12','12'],
+        source:['Committee evidence · ENVI','Témoignages du comité · ENVI']},
+      {id:'house-thu', day:'2026-12-03', start:14, end:18, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Opposition day motion 8 and debate on the fall economic statement.','Motion de l’opposition n° 8 et débat sur l’énoncé économique de l’automne.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']},
+      {id:'secu-thu', day:'2026-12-03', start:15.5, end:17.5, kind:'committee',
+        label:['SECU · Public safety','SECU · Sécurité'],
+        who:['SECU · Public Safety and National Security','SECU · Sécurité publique et nationale'],
+        detail:['Briefing on the border enforcement review. Officials from the Canada Border Services Agency.','Séance d’information sur l’examen de l’application de la loi aux frontières. Représentants de l’Agence des services frontaliers du Canada.'],
+        place:['Room 214, Wellington Building','Pièce 214, édifice Wellington'],
+        participants:['11','11'],
+        source:['Committee evidence · SECU','Témoignages du comité · SECU']},
+      {id:'bill-thu', day:'2026-12-03', kind:'notice', allDay:true, feed:'legisinfo',
+        label:['Bill C-42 · Report stage','Projet de loi C-42 · Étape du rapport'],
+        who:['Bill C-42','Projet de loi C-42'],
+        detail:['Report stage motions are due before the sitting. The committee report was presented on November 26.','Les motions à l’étape du rapport sont attendues avant la séance. Le rapport du comité a été présenté le 26 novembre.'],
+        place:['House of Commons','Chambre des communes'],
+        source:['LEGISinfo · Bill C-42','LEGISinfo · Projet de loi C-42']},
+      {id:'nddn-fri', day:'2026-12-04', start:9, end:11, kind:'committee',
+        label:['NDDN · Defence','NDDN · Défense'],
+        who:['NDDN · National Defence','NDDN · Défense nationale'],
+        detail:['Briefing on Arctic surveillance procurement and the NORAD modernization program.','Séance d’information sur l’approvisionnement en surveillance de l’Arctique et le programme de modernisation du NORAD.'],
+        place:['Room 306, West Block','Pièce 306, édifice de l’Ouest'],
+        participants:['12','12'],
+        source:['Committee evidence · NDDN','Témoignages du comité · NDDN']},
+      {id:'house-fri', day:'2026-12-04', start:10, end:13, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Private members’ business and adjournment debate.','Affaires émanant des députés et débat d’ajournement.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']},
+      {id:'2026-11-23-house', day:'2026-11-23', start:11, end:18, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Government orders and question period. Debate on the fall economic statement continues.','Ordres émanant du gouvernement et période des questions. Le débat sur l’énoncé économique de l’automne se poursuit.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']},
+      {id:'2026-11-23-envi', day:'2026-11-23', start:15.5, end:17.5, kind:'committee',
+        label:['ENVI · Environment','ENVI · Environnement'],
+        who:['ENVI · Environment and Sustainable Development','ENVI · Environnement et développement durable'],
+        detail:['Study of the Canadian Environmental Protection Act, 1999. The minister appears for one hour.','Étude de la Loi canadienne sur la protection de l’environnement (1999). La ministre comparaît pendant une heure.'],
+        place:['Room 306, West Block','Pièce 306, édifice de l’Ouest'],
+        participants:['12','12'],
+        source:['Committee evidence · ENVI','Témoignages du comité · ENVI']},
+      {id:'2026-11-24-house', day:'2026-11-24', start:10, end:18, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Budget debate continues, followed by deferred divisions at the end of the sitting.','Le débat budgétaire se poursuit, suivi de votes différés à la fin de la séance.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']},
+      {id:'2026-11-24-senate', day:'2026-11-24', start:14, end:17, kind:'senate',
+        label:['Senate','Sénat'],
+        who:['Senate of Canada','Sénat du Canada'],
+        detail:['Second reading of Bill S-14 and consideration of committee reports.','Deuxième lecture du projet de loi S-14 et examen des rapports de comités.'],
+        place:['Senate of Canada Building · Chamber','Édifice du Sénat du Canada · Chambre'],
+        participants:['105','105'],
+        source:['Debates of the Senate','Débats du Sénat']},
+      {id:'2026-11-24-secu', day:'2026-11-24', start:9, end:11, kind:'committee',
+        label:['SECU · Public safety','SECU · Sécurité'],
+        who:['SECU · Public Safety and National Security','SECU · Sécurité publique et nationale'],
+        detail:['Study of the border enforcement review with officials from the Canada Border Services Agency.','Étude de l’examen de l’application de la loi aux frontières avec des représentants de l’Agence des services frontaliers du Canada.'],
+        place:['Room 214, Wellington Building','Pièce 214, édifice Wellington'],
+        participants:['11','11'],
+        source:['Committee evidence · SECU','Témoignages du comité · SECU']},
+      {id:'2026-11-25-house', day:'2026-11-25', start:14, end:18, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Report stage of Bill C-31. Question period at 2:15 p.m.','Étape du rapport du projet de loi C-31. Période des questions à 14 h 15.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']},
+      {id:'2026-11-25-senate', day:'2026-11-25', start:14, end:16, kind:'senate',
+        label:['Senate','Sénat'],
+        who:['Senate of Canada','Sénat du Canada'],
+        detail:['Third reading of Bill S-14.','Troisième lecture du projet de loi S-14.'],
+        place:['Senate of Canada Building · Chamber','Édifice du Sénat du Canada · Chambre'],
+        participants:['105','105'],
+        source:['Debates of the Senate','Débats du Sénat']},
+      {id:'2026-11-25-fina', day:'2026-11-25', start:8.75, end:10.75, kind:'committee',
+        label:['FINA · Finance','FINA · Finances'],
+        who:['FINA · Finance','FINA · Finances'],
+        detail:['Pre-budget consultations with business and labour associations.','Consultations prébudgétaires avec des associations d’affaires et syndicales.'],
+        place:['Room 214, Wellington Building','Pièce 214, édifice Wellington'],
+        participants:['11','11'],
+        source:['Committee evidence · FINA','Témoignages du comité · FINA']},
+      {id:'2026-11-25-gazette', day:'2026-11-25', kind:'notice', allDay:true,
+        label:['Gazette, Part II','Gazette, partie II'],
+        who:['Canada Gazette, Part II','Gazette du Canada, partie II'],
+        detail:['SOR/2026-226 registered and published.','DORS/2026-226 enregistré et publié.'],
+        place:['Public Services and Procurement Canada','Services publics et Approvisionnement Canada'],
+        source:['Canada Gazette · Part II','Gazette du Canada · Partie II']},
+      {id:'2026-11-26-house', day:'2026-11-26', start:14, end:18, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Opposition day motion 7.','Motion de l’opposition n° 7.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']},
+      {id:'2026-11-26-envi', day:'2026-11-26', start:11, end:13, kind:'committee',
+        label:['ENVI · Environment','ENVI · Environnement'],
+        who:['ENVI · Environment and Sustainable Development','ENVI · Environnement et développement durable'],
+        detail:['Clause-by-clause consideration of Bill C-31, clauses 1 to 11.','Étude article par article du projet de loi C-31, articles 1 à 11.'],
+        place:['Room 306, West Block','Pièce 306, édifice de l’Ouest'],
+        participants:['12','12'],
+        source:['Committee evidence · ENVI','Témoignages du comité · ENVI']},
+      {id:'2026-11-27-house', day:'2026-11-27', start:10, end:13, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Private members’ business and adjournment debate.','Affaires émanant des députés et débat d’ajournement.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']},
+      {id:'2026-12-07-house', day:'2026-12-07', start:11, end:18, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Government orders and question period.','Ordres émanant du gouvernement et période des questions.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']},
+      {id:'2026-12-07-hesa', day:'2026-12-07', start:15.5, end:17.5, kind:'committee',
+        label:['HESA · Health','HESA · Santé'],
+        who:['HESA · Health','HESA · Santé'],
+        detail:['Study of pharmacare coverage. Officials from Health Canada appear for one hour.','Étude de la couverture des médicaments. Les représentants de Santé Canada comparaissent pendant une heure.'],
+        place:['Room 216, Wellington Building','Pièce 216, édifice Wellington'],
+        participants:['11','11'],
+        source:['Committee evidence · HESA','Témoignages du comité · HESA']},
+      {id:'2026-12-08-house', day:'2026-12-08', start:10, end:18, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Third reading of Bill C-42. Question period at 2:15 p.m.','Troisième lecture du projet de loi C-42. Période des questions à 14 h 15.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']},
+      {id:'2026-12-08-senate', day:'2026-12-08', start:14, end:17, kind:'senate',
+        label:['Senate','Sénat'],
+        who:['Senate of Canada','Sénat du Canada'],
+        detail:['Second reading of Bill S-15.','Deuxième lecture du projet de loi S-15.'],
+        place:['Senate of Canada Building · Chamber','Édifice du Sénat du Canada · Chambre'],
+        participants:['105','105'],
+        source:['Debates of the Senate','Débats du Sénat']},
+      {id:'2026-12-08-secu', day:'2026-12-08', start:9, end:11, kind:'committee',
+        label:['SECU · Public safety','SECU · Sécurité'],
+        who:['SECU · Public Safety and National Security','SECU · Sécurité publique et nationale'],
+        detail:['Supplementary estimates (B), 2026–27.','Budget supplémentaire des dépenses (B), 2026-2027.'],
+        place:['Room 214, Wellington Building','Pièce 214, édifice Wellington'],
+        participants:['11','11'],
+        source:['Committee evidence · SECU','Témoignages du comité · SECU']},
+      {id:'2026-12-09-house', day:'2026-12-09', start:14, end:18, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Consideration of Senate amendments to Bill C-31.','Examen des amendements du Sénat au projet de loi C-31.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']},
+      {id:'2026-12-09-senate', day:'2026-12-09', start:14, end:16, kind:'senate',
+        label:['Senate','Sénat'],
+        who:['Senate of Canada','Sénat du Canada'],
+        detail:['Committee reports and Senators’ statements.','Rapports de comités et déclarations des sénateurs.'],
+        place:['Senate of Canada Building · Chamber','Édifice du Sénat du Canada · Chambre'],
+        participants:['105','105'],
+        source:['Debates of the Senate','Débats du Sénat']},
+      {id:'2026-12-09-fina', day:'2026-12-09', start:8.75, end:10.75, kind:'committee',
+        label:['FINA · Finance','FINA · Finances'],
+        who:['FINA · Finance','FINA · Finances'],
+        detail:['Pre-budget consultations with the Bank of Canada.','Consultations prébudgétaires avec la Banque du Canada.'],
+        place:['Room 214, Wellington Building','Pièce 214, édifice Wellington'],
+        participants:['11','11'],
+        source:['Committee evidence · FINA','Témoignages du comité · FINA']},
+      {id:'2026-12-09-proc', day:'2026-12-09', start:11, end:13, kind:'committee',
+        label:['PROC · Procedure','PROC · Procédure'],
+        who:['PROC · Procedure and House Affairs','PROC · Procédure et affaires de la Chambre'],
+        detail:['Review of the fall sitting calendar and the Standing Orders.','Examen du calendrier des séances de l’automne et du Règlement.'],
+        place:['Room 112, West Block','Pièce 112, édifice de l’Ouest'],
+        participants:['12','12'],
+        source:['Committee evidence · PROC','Témoignages du comité · PROC']},
+      {id:'2026-12-09-gazette', day:'2026-12-09', kind:'notice', allDay:true,
+        label:['Gazette, Part II','Gazette, partie II'],
+        who:['Canada Gazette, Part II','Gazette du Canada, partie II'],
+        detail:['SOR/2026-238 registered and published.','DORS/2026-238 enregistré et publié.'],
+        place:['Public Services and Procurement Canada','Services publics et Approvisionnement Canada'],
+        source:['Canada Gazette · Part II','Gazette du Canada · Partie II']},
+      {id:'2026-12-10-house', day:'2026-12-10', start:14, end:18, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Report stage of Bill C-31 continues.','L’étape du rapport du projet de loi C-31 se poursuit.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']},
+      {id:'2026-12-10-envi', day:'2026-12-10', start:11, end:13, kind:'committee',
+        label:['ENVI · Environment','ENVI · Environnement'],
+        who:['ENVI · Environment and Sustainable Development','ENVI · Environnement et développement durable'],
+        detail:['Study of the Canadian Environmental Protection Act, 1999. Witnesses from industry and civil society.','Étude de la Loi canadienne sur la protection de l’environnement (1999). Témoins de l’industrie et de la société civile.'],
+        place:['Room 306, West Block','Pièce 306, édifice de l’Ouest'],
+        participants:['12','12'],
+        source:['Committee evidence · ENVI','Témoignages du comité · ENVI']},
+      {id:'2026-12-10-bill', day:'2026-12-10', kind:'notice', allDay:true, feed:'legisinfo',
+        label:['Bill C-42 · Third reading','Projet de loi C-42 · Troisième lecture'],
+        who:['Bill C-42','Projet de loi C-42'],
+        detail:['Third reading is listed on the Order Paper for the sitting of December 10.','La troisième lecture est inscrite au Feuilleton pour la séance du 10 décembre.'],
+        place:['House of Commons','Chambre des communes'],
+        source:['LEGISinfo · Bill C-42','LEGISinfo · Projet de loi C-42']},
+      {id:'2026-12-11-house', day:'2026-12-11', start:10, end:13, kind:'house',
+        label:['Commons','Communes'],
+        who:['House of Commons','Chambre des communes'],
+        detail:['Private members’ business and adjournment debate.','Affaires émanant des députés et débat d’ajournement.'],
+        place:['West Block · Chamber','Édifice de l’Ouest · Chambre'],
+        participants:['338','338'],
+        source:['Hansard · House of Commons debates','Hansard · Débats de la Chambre des communes']}
+    ]
+  };
+
+  const shiftDay = (date, delta) => new Date(Date.parse(date + 'T00:00:00Z') + delta * 86400000).toISOString().slice(0, 10);
+  const weekDays = (start) => Array.from({length:7}, (_, index) => shiftDay(start, index));
+  const feedOf = (event) => event.feed ?? {house:'commons', senate:'senate', committee:'committees', notice:'gazette'}[event.kind];
+  const calLocale = () => state.language ? 'fr-CA' : 'en-CA';
+  const calDate = (iso) => new Date(iso + 'T12:00:00Z');
+  const calHour = (hour) => new Date(Date.UTC(2026,10,30,Math.floor(hour),Math.round((hour % 1) * 60)));
+  const timeHour = (hour) => new Intl.DateTimeFormat(calLocale(), {hour:'numeric',timeZone:'UTC'}).format(calHour(hour));
+  const clockParts = (hour) => {
+    const whole = Math.floor(hour);
+    const minutes = Math.round((hour % 1) * 60);
+    if (state.language) return {time:String(whole).padStart(2,'0') + ' h' + (minutes ? ' ' + String(minutes).padStart(2,'0') : ''), suffix:''};
+    return {time:(((whole + 11) % 12) + 1) + (minutes ? ':' + String(minutes).padStart(2,'0') : ''), suffix:whole < 12 ? 'a.m.' : 'p.m.'};
+  };
+  const clock = (hour) => {
+    const parts = clockParts(hour);
+    return parts.time + (parts.suffix ? ' ' + parts.suffix : '');
+  };
+  const timeRange = (event) => {
+    const start = clockParts(event.start);
+    const end = clockParts(event.end);
+    if (!start.suffix || start.suffix !== end.suffix) return clock(event.start) + calDash() + clock(event.end);
+    return start.time + calDash() + end.time + ' ' + start.suffix;
+  };
+  const calDash = () => state.language ? ' – ' : '–';
+  const rangeShort = (event) => {
+    const start = clockParts(event.start);
+    const end = clockParts(event.end);
+    if (!start.suffix || start.suffix !== end.suffix) return clock(event.start) + calDash() + clock(event.end);
+    return start.time + calDash() + end.time + ' ' + start.suffix;
+  };
+  const weekdayShort = (iso) => new Intl.DateTimeFormat(calLocale(), {weekday:'short',timeZone:'UTC'}).format(calDate(iso));
+  const dayLong = (iso) => new Intl.DateTimeFormat(calLocale(), {weekday:'long',month:'long',day:'numeric',timeZone:'UTC'}).format(calDate(iso));
+  const monthDay = (iso) => new Intl.DateTimeFormat(calLocale(), {month:'short',day:'numeric',timeZone:'UTC'}).format(calDate(iso));
+
+  const fold = (value) => value.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
+
+  function el(tag, value, className) {
+    const node = document.createElement(tag);
+    if (value) node.textContent = value;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function recordButton(record) {
+    const button = el('button', '', 'result');
+    button.type = 'button';
+    button.dataset.pick = record.id;
+    button.setAttribute('aria-controls','cs-source');
+    button.append(el('span',local(record.title),'result-name'),el('span',ref(record) + ' · ' + sourceMeta(record),'result-sub'));
+    return button;
+  }
+
+  function field(key, value) {
+    const fieldRow = el('div');
+    const detail = el('dd');
+    detail.append(value);
+    fieldRow.append(el('dt',t(key)),detail);
+    return fieldRow;
+  }
+
+  function recordLink(id, label) {
+    const link = el('a',label);
+    link.href = '#cs-source';
+    link.dataset.pick = id;
+    return link;
+  }
+
+  function renderSelection() {
+    for (const item of all('button[data-pick]')) {
+      if (item.dataset.pick === state.selected) item.setAttribute('aria-current','true');
+      else item.removeAttribute('aria-current');
+    }
+    for (const item of all('button[data-event]')) {
+      if (state.view === 'calendar' && item.dataset.event === state.calendarSelected) item.setAttribute('aria-current','true');
+      else item.removeAttribute('aria-current');
+    }
+  }
+
+  function renderCalFilters() {
+    find('[data-cal-filters]').replaceChildren(...['house','senate','committee','notice'].map((kind) => {
+      const chip = el('button','','cal-chip');
+      chip.type = 'button';
+      chip.dataset.calFilter = kind;
+      chip.setAttribute('aria-pressed', String(state.calendarTypes.has(kind)));
+      const dot = el('i','','cal-dot ' + kind);
+      dot.setAttribute('aria-hidden','true');
+      chip.append(dot, el('span', t('cal' + kind[0].toUpperCase() + kind.slice(1))));
+      return chip;
+    }));
+  }
+
+  function calEventButton(event) {
+    const button = el('button','','');
+    button.type = 'button';
+    button.dataset.event = event.id;
+    button.setAttribute('aria-controls','cs-source');
+    button.setAttribute('aria-label', local(event.who) + ' · ' + (event.allDay ? t('allDay') : timeRange(event)));
+    if (!event.allDay) button.title = local(event.who) + ' · ' + local(event.place);
+    if (state.calendarSelected === event.id) button.setAttribute('aria-current','true');
+
+    if (event.allDay) {
+      button.className = 'cal-bar';
+      button.append(el('span', local(event.label)));
+      return button;
+    }
+    if (event.kind === 'house' || event.kind === 'senate') {
+      button.className = 'cal-sit ' + event.kind;
+      button.append(el('b', local(event.label)), el('span', timeRange(event)));
+      return button;
+    }
+    button.className = 'cal-event ' + event.kind;
+    button.style.top = ((event.start - calendar.open) / (calendar.close - calendar.open) * 100) + '%';
+    button.style.blockSize = 'calc(' + ((event.end - event.start) / (calendar.close - calendar.open) * 100) + '% - 3px)';
+    if (event.lanes > 1) {
+      button.style.insetInlineStart = 'calc(' + (event.lane / event.lanes * 100) + '% + 2px)';
+      button.style.inlineSize = 'calc(' + (100 / event.lanes) + '% - 4px)';
+    } else {
+      button.style.insetInlineStart = '3px';
+      button.style.inlineSize = 'calc(100% - 6px)';
+    }
+    button.append(el('span', local(event.label), 'cal-name'), el('span', timeRange(event), 'cal-time'));
+    return button;
+  }
+
+  function layoutDay(events) {
+    const sorted = events.slice().sort((a, b) => a.start - b.start);
+    let cluster = [];
+    let clusterEnd = 0;
+    const flush = () => {
+      const lanes = [];
+      for (const event of cluster) {
+        let lane = 0;
+        while (lanes[lane] !== undefined && lanes[lane] > event.start) lane += 1;
+        lanes[lane] = event.end;
+        event.lane = lane;
+      }
+      for (const event of cluster) event.lanes = lanes.length;
+      cluster = [];
+      clusterEnd = 0;
+    };
+    for (const event of sorted) {
+      if (cluster.length && event.start >= clusterEnd) flush();
+      cluster.push(event);
+      clusterEnd = Math.max(clusterEnd, event.end);
+    }
+    if (cluster.length) flush();
+    return sorted;
+  }
+
+  function renderCalendar() {
+    const days = weekDays(state.calendarWeek);
+    find('[data-cal-range]').textContent = monthDay(days[0]) + ' – ' + monthDay(days[6]) + (state.language ? ' ' : ', ') + days[6].slice(0, 4);
+    const week = calendar.events.filter((event) => days.includes(event.day));
+    const shown = week.filter((event) => state.calendarTypes.has(event.kind));
+    find('[data-cal-count]').textContent = shown.length + ' ' + t(shown.length === 1 ? 'eventOne' : 'eventMany');
+    find('[data-cal-prev]').disabled = state.calendarWeek === calendar.weeks[0];
+    find('[data-cal-next]').disabled = state.calendarWeek === calendar.weeks[calendar.weeks.length - 1];
+    const feedLabels = Object.values(calendar.feeds).map((feed) => local(feed.label));
+    find('[data-cal-feeds]').textContent = t('feedNote') + ' · ' + feedLabels.join(', ') + ' · ' + t('feedChecked') + ' ' + dateFormat(calendar.checked);
+    renderCalFilters();
+
+    const head = find('[data-cal-head]');
+    head.replaceChildren(el('div','','cal-corner'));
+    for (const iso of days) {
+      const cell = el('div','','cal-dayhead');
+      if (iso === calendar.today) {
+        cell.classList.add('is-today');
+        cell.setAttribute('aria-current','date');
+        cell.setAttribute('aria-label', dayLong(iso) + ', ' + t('today'));
+      }
+      cell.append(el('span', weekdayShort(iso)), el('b', String(Number(iso.slice(-2)))));
+      head.append(cell);
+    }
+
+    const allDay = find('[data-cal-allday]');
+    allDay.replaceChildren(el('div', t('allDayShort'), 'cal-allday-label'));
+    for (const iso of days) {
+      const cell = el('div','','cal-allday-day');
+      if (iso === calendar.today) cell.classList.add('is-today');
+      for (const event of shown.filter((item) => item.allDay && item.day === iso)) cell.append(calEventButton(event));
+      allDay.append(cell);
+    }
+
+    const sittings = find('[data-cal-sittings]');
+    sittings.replaceChildren(el('div', t('sittings'), 'cal-sit-label'));
+    for (const iso of days) {
+      const cell = el('div','','cal-sit-day');
+      if (iso === calendar.today) cell.classList.add('is-today');
+      for (const event of shown.filter((item) => (item.kind === 'house' || item.kind === 'senate') && item.day === iso)) cell.append(calEventButton(event));
+      sittings.append(cell);
+    }
+
+    const body = find('[data-cal-body]');
+    const gutter = el('div','','cal-gutter');
+    for (let hour = calendar.open; hour <= calendar.close; hour += 1) {
+      const label = el('span', timeHour(hour), 'cal-hour');
+      label.style.top = ((hour - calendar.open) / (calendar.close - calendar.open) * 100) + '%';
+      gutter.append(label);
+    }
+    body.replaceChildren(gutter);
+    for (const iso of days) {
+      const column = el('div','','cal-col');
+      if (iso === calendar.today) {
+        column.classList.add('is-today');
+        const now = el('div','','cal-now');
+        now.style.top = ((calendar.now - calendar.open) / (calendar.close - calendar.open) * 100) + '%';
+        column.append(now);
+      }
+      for (const event of layoutDay(shown.filter((item) => item.kind === 'committee' && item.day === iso))) column.append(calEventButton(event));
+      body.append(column);
+    }
+    renderSelection();
+  }
+
+  function renderCalendarInspector() {
+    const caption = find('[data-inspector-caption]');
+    caption.dataset.t = 'calendarEvent';
+    caption.textContent = t('calendarEvent');
+    const days = weekDays(state.calendarWeek);
+    const event = calendar.events.find((item) => item.id === state.calendarSelected && days.includes(item.day))
+      ?? calendar.events.find((item) => days.includes(item.day));
+    if (!event) {
+      find('[data-inspector-heading]').textContent = t('noEvents');
+      find('[data-inspector-meta]').textContent = '';
+      find('[data-inspector-summary]').hidden = true;
+      find('[data-inspector-actions]').hidden = true;
+      find('[data-inspector-fields]').hidden = true;
+      find('[data-inspector-fields]').replaceChildren();
+      renderSelection();
+      return;
+    }
+    find('[data-inspector-summary]').hidden = false;
+    find('[data-inspector-actions]').hidden = false;
+    find('[data-inspector-fields]').hidden = false;
+    find('[data-inspector-heading]').textContent = local(event.who);
+    find('[data-inspector-meta]').textContent = dayLong(event.day) + ' · ' + (event.allDay ? t('allDay') : timeRange(event));
+    find('[data-inspector-title]').textContent = t(event.kind === 'committee' ? 'eventMeeting' : event.kind === 'notice' ? 'eventNotice' : 'eventSitting');
+    find('[data-inspector-body]').textContent = local(event.detail);
+    const eventUrl = {
+      house:'https://www.ourcommons.ca/en',
+      senate:'https://sencanada.ca/en',
+      committee:'https://www.ourcommons.ca/Committees/en/Home',
+      notice:'https://gazette.gc.ca/'
+    };
+    find('[data-inspector-url]').href = eventUrl[event.kind];
+    find('[data-inspector-url]').setAttribute('target','_blank');
+    find('[data-add]').hidden = true;
+    find('[data-mark-reviewed]').hidden = true;
+    find('[data-source-status]').textContent = '';
+    const typeLabel = event.kind === 'notice'
+      ? t(feedOf(event) === 'legisinfo' ? 'eventBill' : 'eventGazette')
+      : t('cal' + event.kind[0].toUpperCase() + event.kind.slice(1));
+    const rows = [field('fieldType', typeLabel), field('fieldFeed', local(calendar.feeds[feedOf(event)].label))];
+    if (event.participants) rows.push(field('fieldParticipants', local(event.participants)));
+    rows.push(field('fieldLocation', local(event.place)), field('fieldSource', local(event.source)));
+    find('[data-inspector-fields]').replaceChildren(...rows);
+    renderSelection();
+  }
+
+  function renderInspector() {
+    if (state.view === 'calendar') return renderCalendarInspector();
+    const caption = find('[data-inspector-caption]');
+    caption.dataset.t = 'sourceRecord';
+    caption.textContent = t('sourceRecord');
+    find('[data-add]').hidden = false;
+    find('[data-inspector-url]').setAttribute('target','_blank');
+    const record = getRecord(state.selected);
+    const summary = find('[data-inspector-summary]');
+    const actions = find('[data-inspector-actions]');
+    const fields = find('[data-inspector-fields]');
+    find('[data-inspector-heading]').textContent = record ? ref(record) : t('noResults');
+    find('[data-inspector-meta]').textContent = record ? sourceMeta(record) : t('noResultsBody');
+    summary.hidden = actions.hidden = fields.hidden = !record;
+    renderSelection();
+    if (!record) return;
+    const draft = getDraft();
+    find('[data-inspector-title]').textContent = local(record.title);
+    find('[data-inspector-body]').textContent = local(record.inspector ?? record.body);
+    find('[data-inspector-url]').href = local(record.url);
+    const add = find('[data-add]');
+    add.textContent = t(draft?.refs.has(record.id) ? 'viewDraft' : 'add');
+    find('[data-mark-reviewed]').hidden = record.id !== 'gazette-222' || !state.reviewing || state.reviews.has(record.id);
+    find('[data-source-status]').textContent = state.sourceStatus ? t(state.sourceStatus) : '';
+    const rows = [field('fieldType',local(record.type))];
+    if (record.id === 'gazette-222') {
+      const authority = recordLink('cepa-90',t('authorityName'));
+      authority.style.fontStyle = 'italic';
+      rows.push(field('fieldAuthority',authority),field('fieldRelated',recordLink('s5',t('relatedBill'))),field('fieldRegistered',dateFormat('2026-10-23')));
+    } else {
+      rows.push(field('fieldStatus',local(record.status)));
+      if (record.id !== 's5' && record.id !== 'gazette-65') rows.push(field('fieldRelated',recordLink('s5',t('relatedBill'))));
+    }
+    fields.replaceChildren(...rows);
+    const reviewed = find('[data-reviewed]');
+    reviewed.hidden = !state.reviews.has('gazette-222');
+    reviewed.textContent = ' · ' + t('reviewed');
+    find('[data-review]').textContent = t(reviewed.hidden ? 'review' : 'open');
+  }
+
+  function filterMatches(record) {
+    if (state.facet === 'all') return true;
+    if (state.facet === 'legislation') return ['bill','law'].includes(record.kind);
+    if (state.facet === 'gazette') return record.kind === 'gazette';
+    if (state.facet === 'regulation') return record.id === 'gazette-65';
+    if (state.facet === 'committee') return record.id === 'envi-7';
+    return record.kind === state.facet;
+  }
+
+  function renderResults() {
+    const words = fold(state.query).split(/\s+/).filter(Boolean);
+    const matches = records.filter((record) => filterMatches(record) && words.every((word) =>
+      fold([record.id,...record.title,...record.source,...record.body,...(sourceRefs[record.id] ?? record.citation)].join(' ')).includes(word)
+    ));
+    if (!matches.some(({id}) => id === state.selected)) state.selected = matches[0]?.id ?? null;
+    find('[data-filter]').value = state.facet;
+    find('[data-result-count]').textContent = (state.language ? matches.length + (matches.length === 1 ? ' document source' : ' documents sources') : matches.length + (matches.length === 1 ? ' source record' : ' source records')) + (state.query ? ' · “' + state.query + '”' : '');
+    find('[data-results]').replaceChildren(...matches.map((record) => {
+      const item = el('li');
+      item.append(recordButton(record));
+      return item;
+    }));
+    find('[data-empty]').hidden = Boolean(matches.length);
+    find('[data-reset]').hidden = state.facet === 'all' && !state.query;
+  }
+
+  function renderTimeline() {
+    for (const list of all('[data-timeline]')) {
+      list.replaceChildren(...steps.map(([id,key]) => {
+        const record = getRecord(id);
+        const item = el('li');
+        const button = el('button','','step');
+        button.type = 'button';
+        button.dataset.pick = id;
+        button.setAttribute('aria-controls','cs-source');
+        const date = el('time',dateFormat(record.date));
+        date.dateTime = record.date;
+        const dot = el('span','','dot');
+        dot.setAttribute('aria-hidden','true');
+        button.append(dot,date,el('span',t(key),'step-label'));
+        item.append(button);
+        return item;
+      }));
+    }
+    for (const link of all('[data-official-bill]')) link.href = local(getRecord('s5').url);
+  }
+
+  function createDraft(policy = false) {
+    const draft = {id:String(state.drafts.length + 1), title:null, notes:'', refs:new Set(policy ? steps.map(([id]) => id) : []), policy};
+    state.drafts.push(draft);
+    state.activeDraft = draft.id;
+    state.sourceStatus = '';
+    state.draftStatus = '';
+    return draft;
+  }
+
+  function renderDraft() {
+    const draft = getDraft();
+    const selector = find('[data-draft-select]');
+    selector.hidden = state.drafts.length < 2;
+    find('[data-draft-picker-label]').hidden = selector.hidden;
+    selector.replaceChildren(...state.drafts.map((item) => {
+      const option = el('option', item.title?.trim() || (item.policy ? t('featureTitle') : t('untitled') + ' ' + item.id));
+      option.value = item.id;
+      return option;
+    }));
+    if (draft) selector.value = draft.id;
+    find('[data-draft-title]').value = draft?.title ?? (draft?.policy ? t('featureTitle') : '');
+    find('[data-draft-notes]').value = draft?.notes ?? '';
+    find('[data-brief-empty]').hidden = Boolean(draft?.refs.size);
+    find('[data-draft-status]').textContent = state.draftStatus ? t(state.draftStatus) : '';
+    find('[data-brief-sources]').replaceChildren(...Array.from(draft?.refs ?? [], id => {
+      const record = getRecord(id);
+      const item = el('li');
+      const remove = el('button',t('remove'),'button secondary');
+      remove.type = 'button';
+      remove.dataset.remove = id;
+      remove.setAttribute('aria-label',t('remove') + ' · ' + ref(record));
+      item.append(recordButton(record),remove);
+      return item;
+    }));
+    renderSelection();
+  }
+
+  function renderNav() {
+    for (const link of all('.rail a')) {
+      const current = link.dataset.browse ?
+        state.view === 'records' && state.facet === link.dataset.browse :
+        state.view === link.dataset.view && (state.view !== 'records' || state.facet === 'all');
+      if (current) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
+  function showView(view) {
+    state.view = view;
+    if (view === 'briefings') {
+      if (!getDraft()) createDraft();
+      renderDraft();
+    }
+    if (view === 'calendar') renderCalendar();
+    if (view === 'records') renderResults();
+    else if (!state.selected) state.selected = 'gazette-222';
+    for (const panel of all('[data-screen]')) panel.hidden = panel.dataset.screen !== view;
+    renderNav();
+    renderInspector();
+    find('[data-screen="' + view + '"] h1').focus();
+  }
+
+  function selectRecord(id, fromInspector = false, reviewing = false) {
+    state.selected = id;
+    state.sourceStatus = '';
+    state.reviewing = reviewing;
+    renderInspector();
+    if (small.matches || fromInspector) find('[data-inspector-heading]').focus();
+  }
+
+  function search(query, facet = 'all') {
+    state.query = query.trim();
+    state.facet = facet;
+    state.reviewing = false;
+    state.sourceStatus = '';
+    find('[data-query]').value = state.query;
+    showView('records');
+  }
+
+  function renderLanguage() {
+    root.lang = state.language ? 'fr' : 'en';
+    for (const node of all('[data-lang]')) node.setAttribute('aria-pressed',String(Number(node.dataset.lang) === state.language));
+    for (const node of all('[data-t]')) node.textContent = t(node.dataset.t);
+    for (const node of all('[data-label]')) node.setAttribute('aria-label',t(node.dataset.label));
+    for (const node of all('[data-placeholder]')) node.placeholder = t(node.dataset.placeholder);
+    for (const node of all('[data-date]')) node.textContent = dateFormat(node.dataset.date);
+    renderTimeline();
+    renderCalendar();
+    if (state.view === 'records') renderResults();
+    renderDraft();
+    renderNav();
+    renderInspector();
+  }
+
+  function onClick(event) {
+    const control = event.target.closest('button,a[data-view],a[data-browse],a[data-pick],button[data-cal-filter],button[data-event],button[data-cal-prev],button[data-cal-next],button[data-cal-today]');
+    if (!control || !root.contains(control)) return;
+    const key = control.dataset;
+    if (key.view) {
+      event.preventDefault();
+      if (key.view === 'records') search('');
+      else showView(key.view);
+    } else if (key.browse) {
+      event.preventDefault();
+      search('',key.browse);
+    } else if (key.lang !== undefined) {
+      state.language = Number(key.lang);
+      renderLanguage();
+    } else if (key.search !== undefined) search(find('[data-query]').value);
+    else if (key.reset !== undefined) search('');
+    else if (key.calPrev || key.calNext) {
+      const index = calendar.weeks.indexOf(state.calendarWeek) + (key.calNext ? 1 : -1);
+      if (index >= 0 && index < calendar.weeks.length) {
+        state.calendarWeek = calendar.weeks[index];
+        const days = weekDays(state.calendarWeek);
+        if (!calendar.events.some((event) => event.id === state.calendarSelected && days.includes(event.day))) {
+          state.calendarSelected = calendar.events.find((event) => days.includes(event.day))?.id ?? null;
+        }
+        renderCalendar();
+        renderInspector();
+      }
+    } else if (key.calToday) {
+      state.calendarWeek = calendar.current;
+      renderCalendar();
+      renderInspector();
+    } else if (key.calFilter) {
+      if (state.calendarTypes.has(key.calFilter)) state.calendarTypes.delete(key.calFilter);
+      else state.calendarTypes.add(key.calFilter);
+      renderCalendar();
+      renderInspector();
+    } else if (key.event) {
+      event.preventDefault();
+      state.calendarSelected = key.event;
+      renderSelection();
+      renderInspector();
+      if (small.matches) find('[data-inspector-heading]').focus();
+    } else if (key.pick) {
+      event.preventDefault();
+      selectRecord(key.pick,Boolean(control.closest('[data-inspector]')));
+    } else if (key.review !== undefined) selectRecord('gazette-222',false,true);
+    else if (key.markReviewed !== undefined) {
+      state.reviews.add('gazette-222');
+      state.sourceStatus = 'reviewSaved';
+      renderInspector();
+      find('[data-inspector-heading]').focus();
+    } else if (key.create !== undefined) {
+      createDraft();
+      showView('briefings');
+      find('[data-draft-title]').focus();
+    } else if (key.policyBrief !== undefined) {
+      const existing = state.drafts.find((draft) => draft.policy);
+      if (existing) {
+        state.activeDraft = existing.id;
+        state.sourceStatus = '';
+        state.draftStatus = '';
+      } else createDraft(true);
+      showView('briefings');
+    } else if (key.add !== undefined) {
+      const draft = getDraft() ?? createDraft();
+      if (draft.refs.has(state.selected)) showView('briefings');
+      else {
+        draft.refs.add(state.selected);
+        state.sourceStatus = 'added';
+        if (state.view === 'briefings') renderDraft();
+        renderInspector();
+      }
+    } else if (key.remove) {
+      getDraft().refs.delete(key.remove);
+      state.draftStatus = 'removed';
+      state.sourceStatus = '';
+      renderDraft();
+      renderInspector();
+      (find('[data-brief-sources] [data-remove]') ?? find('[data-draft-notes]')).focus();
+    }
+  }
+
+  root.addEventListener('click',onClick);
+  root.addEventListener('keydown',(event) => {
+    if (event.key !== 'Enter' || event.isComposing || !event.target.matches('[data-query]')) return;
+    event.preventDefault();
+    search(event.target.value);
+  });
+  root.addEventListener('change',(event) => {
+    if (event.target.matches('[data-filter]')) {
+      state.facet = event.target.value;
+      state.sourceStatus = '';
+      renderResults();
+      renderNav();
+      renderInspector();
+    } else if (event.target.matches('[data-draft-select]')) {
+      state.activeDraft = event.target.value;
+      state.sourceStatus = '';
+      state.draftStatus = '';
+      renderDraft();
+      renderInspector();
+    }
+  });
+  root.addEventListener('input',(event) => {
+    if (event.target.matches('[data-draft-title]')) getDraft().title = event.target.value;
+    else if (event.target.matches('[data-draft-notes]')) getDraft().notes = event.target.value;
+  });
+  root.addEventListener('blur',(event) => {
+    if (!event.target.matches('[data-draft-title]')) return;
+    const draft = getDraft();
+    const option = Array.from(find('[data-draft-select]').options).find((item) => item.value === draft.id);
+    if (option) option.textContent = draft.title?.trim() || (draft.policy ? t('featureTitle') : t('untitled') + ' ' + draft.id);
+  },true);
+  function updateBrowse() {find('[data-browse-menu]').open = !compact.matches;}
+  compact.addEventListener('change',updateBrowse);
+  updateBrowse();
+  renderLanguage();
+})();
+</script>
+
+<script>
+(() => {
+  let positioningReady = window.FloatingUIDOM
+    ? Promise.resolve(window.FloatingUIDOM)
+    : null;
+  const loadScript = (src) => new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => {
+      script.remove();
+      reject(new Error("Could not load tooltip positioning"));
+    };
+    document.head.appendChild(script);
+  });
+  const loadPositioning = async () => {
+    const domUrl = "https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js";
+    const preload = document.createElement("link");
+    preload.rel = "preload";
+    preload.as = "script";
+    preload.href = domUrl;
+    document.head.appendChild(preload);
+    try {
+      if (window.FloatingUICore == null) {
+        await loadScript("https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js");
+      }
+      await loadScript(domUrl);
+      return window.FloatingUIDOM;
+    } finally {
+      preload.remove();
+    }
+  };
+  const getPositioning = () => positioningReady ??= loadPositioning().catch((error) => {
+    positioningReady = null;
+    throw error;
+  });
+  const tooltipPlacements = new Set(["top", "right", "bottom", "left"]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+  let lastPointerWasTouch = false;
+  let pinnedByTouch = false;
+
+  const getTrigger = (event) => {
+    for (const target of event.composedPath()) {
+      if (target?.nodeType === Node.ELEMENT_NODE) {
+        const trigger = target.closest("[data-tooltip]");
+        if (trigger) return trigger;
+      }
+    }
+    return null;
+  };
+  const containsTarget = (trigger, target) =>
+    target?.nodeType != null && trigger.contains(target);
+  const getContent = (trigger) =>
+    trigger.getAttribute("data-tooltip")?.trim() ?? "";
+  const getPlacement = (trigger) => {
+    const placement = trigger.getAttribute("data-tooltip-placement");
+    return tooltipPlacements.has(placement) ? placement : "top";
+  };
+  const getTooltip = () => {
+    if (tooltip == null) {
+      tooltip = document.createElement("div");
+      tooltip.id = tooltipId;
+      tooltip.className = "tooltip";
+      tooltip.setAttribute("role", "tooltip");
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) => {
+    const ids = new Set(
+      (trigger.getAttribute("aria-describedby") ?? "")
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute("aria-describedby");
+    } else {
+      trigger.setAttribute("aria-describedby", [...ids].join(" "));
+    }
+  };
+  const clearOpenTimeout = () => {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) => {
+    clearOpenTimeout();
+    pinnedByTouch = false;
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating, { computePosition, flip, offset, shift, size }) => {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              "--tooltip-available-width",
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              "--tooltip-available-height",
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: "fixed",
+    })
+      .then(({ x, y }) => {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = "visible";
+      })
+      .catch(() => {
+        if (activeTrigger === trigger && request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) => {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = "hidden";
+    floating.style.transform = "translate(0, 0)";
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    const request = positionRequest;
+    void getPositioning().then((positioning) => {
+      if (request !== positionRequest || !trigger.isConnected) return;
+      autoUpdateCleanup = positioning.autoUpdate(trigger, floating, () => {
+        updatePosition(trigger, floating, positioning);
+      });
+    }).catch(() => {
+      if (request === positionRequest) closeTooltip(false);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) => {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() < skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() => {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) => {
+    if (event.pointerType === "touch") {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handlePointer = (event) => {
+    lastPointerWasTouch =
+      event.type === "pointerdown" && event.pointerType === "touch";
+  };
+  const handleTouchClick = (event) => {
+    const isTouch = event.pointerType === "touch" || lastPointerWasTouch;
+    lastPointerWasTouch = false;
+    if (!isTouch || event.detail === 0) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (
+      trigger == null ||
+      !trigger.isConnected ||
+      getContent(trigger).length === 0 ||
+      (pinnedByTouch && activeTrigger === trigger)
+    ) {
+      if (pinnedByTouch) {
+        closeTooltip();
+      }
+      return;
+    }
+    openTooltip(trigger);
+    pinnedByTouch = activeTrigger === trigger;
+    window.setTimeout(() => {
+      if (activeTrigger === trigger && !trigger.isConnected) {
+        closeTooltip(false);
+      }
+    }, 0);
+  };
+  const handleLeave = (event) => {
+    if (pinnedByTouch) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) => {
+    const trigger = getTrigger(event);
+    if (trigger?.matches(":focus-visible")) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape") {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) => {
+    lastPointerWasTouch = false;
+    const trigger = getTrigger(event);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handlers = {
+    pointerover: handlePointerOpen,
+    pointerdown: handlePointer,
+    pointercancel: handlePointer,
+    click: handleTouchClick,
+    pointerout: handleLeave,
+    focusin: handleFocusIn,
+    focusout: handleLeave,
+    keydown: handleKeyDown,
+    contextmenu: handleContextMenu,
+  };
+  const roots = new Map();
+  const handledEvents = new WeakSet();
+  const handleEvent = (event) => {
+    if (handledEvents.has(event)) return;
+    handledEvents.add(event);
+    handlers[event.type](event);
+  };
+  const discoverRoots = (node) => {
+    if (node.shadowRoot) listen(node.shadowRoot);
+    for (const element of node.querySelectorAll("*")) {
+      if (element.shadowRoot) listen(element.shadowRoot);
+    }
+  };
+  const listen = (root) => {
+    if (roots.has(root)) return;
+    for (const type of Object.keys(handlers)) root.addEventListener(type, handleEvent);
+    const observer = new window.MutationObserver((records) => {
+      for (const { addedNodes } of records) {
+        for (const node of addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE) discoverRoots(node);
+        }
+      }
+      for (const [root, cleanup] of roots) {
+        if (root.host && !root.host.isConnected) {
+          cleanup();
+          roots.delete(root);
+        }
+      }
+      if (activeTrigger && !activeTrigger.isConnected) closeTooltip(false);
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    roots.set(root, () => {
+      observer.disconnect();
+      for (const type of Object.keys(handlers)) root.removeEventListener(type, handleEvent);
+    });
+    discoverRoots(root);
+  };
+  const destroy = () => {
+    closeTooltip(false);
+    lastPointerWasTouch = false;
+    for (const cleanup of roots.values()) cleanup();
+    roots.clear();
+    tooltip = null;
+  };
+
+  // Events between children of one shadow root never reach the document.
+  listen(document);
+  window.addEventListener("pagehide", destroy, { once: true });
+})();
+</script>
+<script id="codex-visualization-tabs">
+(() => {
+  const selector = '.nav[role="tablist"] [role="tab"]';
+  const disabled = ':disabled,[aria-disabled="true"]';
+  const selectTab = (selected) => {
+    const panelId = selected.getAttribute("aria-controls");
+    for (const tab of selected.closest('[role="tablist"]').querySelectorAll('[role="tab"]')) {
+      const active = tab === selected;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+      const id = tab.getAttribute("aria-controls");
+      const panel = id && document.getElementById(id);
+      if (panel != null) {
+        panel.hidden = id !== panelId;
+        if (!panel.hidden && selected.id) {
+          panel.setAttribute("aria-labelledby", selected.id);
+        }
+      }
+    }
+  };
+  const interact = (event) => {
+    const tab = event.target?.closest?.(selector);
+    if (event.defaultPrevented || tab == null || tab.matches(disabled)) {
+      return;
+    }
+    if (event.type === "click") {
+      selectTab(tab);
+      return;
+    }
+    const tabs = Array.from(
+      tab.closest('[role="tablist"]').querySelectorAll('[role="tab"]'),
+    ).filter((candidate) => !candidate.matches(disabled));
+    const current = tabs.indexOf(tab);
+    let next;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      next = (current + 1) % tabs.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      next = (current + tabs.length - 1) % tabs.length;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = tabs.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    tabs[next].focus();
+    selectTab(tabs[next]);
+  };
+
+  for (const list of document.querySelectorAll('.nav[role="tablist"]')) {
+    const selected =
+      list.querySelector('[role="tab"][aria-selected="true"]') ??
+      list.querySelector('[role="tab"].active') ??
+      list.querySelector('[role="tab"]');
+    if (selected != null) {
+      selectTab(selected);
+    }
+  }
+  document.addEventListener("click", interact);
+  document.addEventListener("keydown", interact);
+  window.addEventListener("pagehide", () => {
+    document.removeEventListener("click", interact);
+    document.removeEventListener("keydown", interact);
+  }, { once: true });
+})();
+</script>
+<script id="codex-visualization-carousel">
+  (() => {
+    for (const root of document.querySelectorAll(".viz-carousel")) {
+      const panels = Array.from(
+        root.querySelectorAll(":scope > [data-variant]"),
+      );
+      if (panels.length === 0) {
+        continue;
+      }
+      root.setAttribute("role", "group");
+      panels.forEach((panel, index) => {
+        panel.hidden = index !== 0;
+        panel.setAttribute("role", "group");
+        if (!panel.hasAttribute("aria-label")) {
+          panel.setAttribute("aria-label", panel.dataset.variant);
+        }
+      });
+      root.dataset.activeVariant = panels[0].dataset.variant;
+      if (panels.length === 1) {
+        continue;
+      }
+
+      const controls = document.createElement("div");
+      controls.className = "viz-carousel-controls";
+      // Portable copy of the settings dropdown's legacy glyph; no 14px icon-package preset matches it.
+      // https://github.com/openai/openai/blob/master/codex/codex-apps/webview/src/icons/chevron.svg
+      controls.innerHTML = `
+      <button type="button" class="viz-carousel-previous cursor-interaction"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+      <details class="viz-carousel-picker">
+        <summary class="cursor-interaction">
+          <span class="viz-carousel-count tabular-nums"></span>
+          <span class="viz-carousel-name"></span>
+          <svg class="viz-carousel-caret" width="14" height="14" viewBox="0 0 20 21" fill="none" aria-hidden="true" focusable="false">
+            <path d="M15.2793 7.71101C15.539 7.45131 15.961 7.45131 16.2207 7.71101C16.4804 7.97071 16.4804 8.39272 16.2207 8.65242L10.4707 14.4024C10.211 14.6621 9.78902 14.6621 9.52932 14.4024L3.77932 8.65242L3.69436 8.54792C3.52385 8.28979 3.55205 7.93828 3.77932 7.71101C4.00659 7.48374 4.3581 7.45554 4.61623 7.62605L4.72073 7.71101L10 12.9903L15.2793 7.71101Z" fill="currentColor" stroke="currentColor" stroke-width="0.6" />
+          </svg>
+        </summary>
+        <div class="viz-carousel-options"></div>
+      </details>
+      <button type="button" class="viz-carousel-next cursor-interaction"><i data-lucide="chevron-right" aria-hidden="true"></i></button>`;
+      const previous = controls.querySelector(".viz-carousel-previous");
+      const next = controls.querySelector(".viz-carousel-next");
+      const picker = controls.querySelector(".viz-carousel-picker");
+      const summary = picker.querySelector("summary");
+      const count = controls.querySelector(".viz-carousel-count");
+      const name = controls.querySelector(".viz-carousel-name");
+      const options = controls.querySelector(".viz-carousel-options");
+      const status = document.createElement("span");
+      status.className = "sr-only";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      status.setAttribute("aria-atomic", "true");
+      previous.setAttribute(
+        "aria-label",
+        root.dataset.previousLabel ?? "Previous variant",
+      );
+      next.setAttribute("aria-label", root.dataset.nextLabel ?? "Next variant");
+
+      let active = 0;
+      let mousePointerId = null;
+      let summaryPointerHandled = false;
+      summary.addEventListener("pointerdown", (event) => {
+        summaryPointerHandled =
+          event.pointerType === "mouse" && event.button === 0 && !event.ctrlKey;
+        if (!summaryPointerHandled) {
+          return;
+        }
+        event.preventDefault();
+        summary.focus({ preventScroll: true });
+        picker.open = !picker.open;
+        mousePointerId = picker.open ? event.pointerId : null;
+      });
+      summary.addEventListener("click", (event) => {
+        if (summaryPointerHandled && event.detail > 0) {
+          event.preventDefault();
+        }
+      });
+      const choices = panels.map((panel, index) => {
+        const choice = document.createElement("button");
+        choice.type = "button";
+        choice.className = "cursor-interaction";
+        choice.textContent = panel.dataset.variant;
+        choice.addEventListener("click", () => {
+          select(index);
+          summary.focus();
+        });
+        choice.addEventListener("pointerup", (event) => {
+          if (
+            picker.open &&
+            event.pointerType === "mouse" &&
+            event.button === 0 &&
+            event.pointerId === mousePointerId
+          ) {
+            choice.click();
+          }
+        });
+        options.appendChild(choice);
+        return choice;
+      });
+      const select = (index) => {
+        const changed = active !== index;
+        active = index;
+        panels.forEach((panel, position) => {
+          panel.hidden = position !== active;
+          choices[position].setAttribute(
+            "aria-current",
+            String(position === active),
+          );
+        });
+        root.dataset.activeVariant = panels[active].dataset.variant;
+        count.textContent = `${active + 1} / ${panels.length}`;
+        name.textContent = panels[active].dataset.variant;
+        picker.open = false;
+        mousePointerId = null;
+        if (changed) {
+          status.textContent = `${count.textContent}: ${name.textContent}`;
+        }
+      };
+      previous.addEventListener("click", () =>
+        select((active + panels.length - 1) % panels.length),
+      );
+      next.addEventListener("click", () =>
+        select((active + 1) % panels.length),
+      );
+      picker.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && picker.open) {
+          event.preventDefault();
+          picker.open = false;
+          mousePointerId = null;
+          summary.focus();
+          return;
+        }
+        if (event.altKey || event.ctrlKey || event.metaKey) {
+          return;
+        }
+        const index = choices.indexOf(document.activeElement);
+        let nextIndex;
+        if (event.key === "ArrowDown") {
+          nextIndex = index < 0 ? active : (index + 1) % choices.length;
+        } else if (event.key === "ArrowUp") {
+          nextIndex = index < 0 ? active : (index + choices.length - 1) % choices.length;
+        } else if (picker.open && event.key === "Home") {
+          nextIndex = 0;
+        } else if (picker.open && event.key === "End") {
+          nextIndex = choices.length - 1;
+        } else {
+          return;
+        }
+        event.preventDefault();
+        picker.open = true;
+        choices[nextIndex].focus();
+      });
+      picker.addEventListener("focusout", (event) => {
+        if (!picker.contains(event.relatedTarget)) {
+          picker.open = false;
+          mousePointerId = null;
+        }
+      });
+      const dismiss = (event) => {
+        if (!summary.contains(event.target)) {
+          mousePointerId = null;
+        }
+        if (!picker.contains(event.target)) {
+          picker.open = false;
+        }
+      };
+      const endPointerSelection = () => {
+        mousePointerId = null;
+      };
+      const sizePicker = () => {
+        root.style.setProperty(
+          "--viz-carousel-picker-height",
+          `${picker.open ? options.offsetHeight : 0}px`,
+        );
+      };
+      picker.addEventListener("toggle", sizePicker);
+      window.addEventListener("resize", sizePicker);
+      document.addEventListener("pointerdown", dismiss);
+      document.addEventListener("pointerup", endPointerSelection);
+      document.addEventListener("pointercancel", endPointerSelection);
+      window.addEventListener("blur", endPointerSelection);
+      window.addEventListener(
+        "pagehide",
+        () => {
+          document.removeEventListener("pointerdown", dismiss);
+          document.removeEventListener("pointerup", endPointerSelection);
+          document.removeEventListener("pointercancel", endPointerSelection);
+          window.removeEventListener("blur", endPointerSelection);
+          window.removeEventListener("resize", sizePicker);
+        },
+        { once: true },
+      );
+      root.append(controls, status);
+      select(0);
+    }
+  })();
+</script>
+<script id="codex-visualization-lucide" async src="https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js"></script>
+<script>
+(() => {
+  const initialize = () => {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById("codex-visualization-lucide")
+    ?.addEventListener("load", initialize, { once: true });
+})();
+</script>
+
+
+<script>
+(() => {
+  const root = document.getElementById('cs-workspace');
+  const lab = root.querySelector('[data-lab]');
+  const knobs = Object.fromEntries(Array.from(root.querySelectorAll('[data-knob]'), (input) => [input.dataset.knob, input]));
+  const defaults = {hue:4, sat:62, light:42, panel:9};
+  const toLinear = (value) => { const c = value / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const luminance = ([r, g, b]) => 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  const hslToRgb = (h, s, l) => {
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    const m = l - c / 2;
+    const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x]
+      : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return [r, g, b].map((value) => Math.round((value + m) * 255));
+  };
+  const hex = ([r, g, b]) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+  const ink = [30, 36, 39];
+
+  function applyAccent(hue, sat, light) {
+    const rgb = hslToRgb(hue, sat / 100, light / 100);
+    root.style.setProperty('--accent', 'hsl(' + hue + ' ' + sat + '% ' + light + '%)');
+    root.style.setProperty('--accent-line', 'hsl(' + hue + ' ' + Math.round(sat * 0.8) + '% ' + Math.min(62, light + 14) + '%)');
+    root.style.setProperty('--accent-soft', 'hsl(' + hue + ' ' + sat + '% 94%)');
+    root.style.setProperty('--accent-text', ratio(luminance(rgb), 1) >= ratio(luminance(rgb), luminance(ink)) ? '#fff' : '#1e2427');
+    for (const node of root.querySelectorAll('[data-hex="accent"], [data-hex="accent-foot"]')) node.textContent = hex(rgb).toUpperCase();
+    for (const button of root.querySelectorAll('[data-accent-preset]')) {
+      const [h, s, l] = button.dataset.accentPreset.split(' ').map(Number);
+      button.setAttribute('aria-pressed', String(h === hue && s === sat && l === light));
+    }
+  }
+
+  function applyPanel(level) {
+    const value = 255 - Number(level);
+    const grey = 'rgb(' + value + ' ' + value + ' ' + value + ')';
+    root.style.setProperty('--panel', grey);
+    const node = root.querySelector('[data-hex="panel"]');
+    if (node) node.textContent = '#' + value.toString(16).padStart(2, '0').repeat(3).toUpperCase();
+  }
+
+  function read() {
+    const hue = Number(knobs.hue.value);
+    const sat = Number(knobs.sat.value);
+    const light = Number(knobs.light.value);
+    for (const [key, input] of Object.entries(knobs)) root.querySelector('[data-out="' + key + '"]').textContent = input.value;
+    applyAccent(hue, sat, light);
+    applyPanel(knobs.panel.value);
+  }
+
+  for (const input of Object.values(knobs)) input.addEventListener('input', read);
+  for (const button of root.querySelectorAll('[data-accent-preset]')) {
+    button.addEventListener('click', () => {
+      const [hue, sat, light] = button.dataset.accentPreset.split(' ').map(Number);
+      knobs.hue.value = hue; knobs.sat.value = sat; knobs.light.value = light;
+      read();
+    });
+  }
+  root.querySelector('[data-lab-reset]').addEventListener('click', () => {
+    for (const [key, value] of Object.entries(defaults)) knobs[key].value = value;
+    read();
+  });
+  root.querySelector('[data-lab-toggle]').addEventListener('click', () => {
+    const open = lab.dataset.open !== 'true';
+    lab.dataset.open = String(open);
+    root.querySelector('[data-lab-toggle]').setAttribute('aria-expanded', String(open));
+  });
+
+  read();
+})();
+</script>
+</body>
+</html>

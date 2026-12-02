@@ -1,0 +1,139 @@
+{
+  "scope": "Native standing receipt readback and independent replay for the two local families whose first daily occurrence fell due on 2026-12-02",
+  "date": "2026-12-02",
+  "environment": "private Cloudflare staging",
+  "account": "Chester Hill Solutions",
+  "method": "scripts/verify-publication-occurrence.py <collection> 1796221800000 on the 14:30 UTC binding occurrence. The verifier checks the Workflow trigger and parameters, the dated receipt, the report and manifest hashes, restores the R2 workspace, and compares an independent replay with the hosted report.",
+  "summary": {
+    "verifiedFamilies": 1,
+    "degradedFamilies": 1,
+    "verifiedIds": [
+      "REG-17"
+    ],
+    "pendingIds": [
+      "REG-16"
+    ]
+  },
+  "verified": {
+    "REG-17": {
+      "instanceId": "publication-health-canada-recalls-1796221800000",
+      "receiptKey": "weekly/publication-health-canada-recalls/runs/publication-health-canada-recalls-1796221800000.json",
+      "collection": "health-canada-recalls",
+      "scheduledTime": 1796221800000,
+      "trigger": "binding",
+      "workflowVersion": "a8d772e1-c637-45be-ad0c-865efea48f0d",
+      "workflowCompletedAt": "2026-12-02T14:31:25.544Z",
+      "status": "complete",
+      "latestAttempt": "publication-health-canada-recalls-1796221800000",
+      "lastGood": {
+        "collection": "health-canada-recalls",
+        "scheduledTime": 1796221800000,
+        "instanceId": "publication-health-canada-recalls-1796221800000",
+        "receiptKey": "weekly/publication-health-canada-recalls/runs/publication-health-canada-recalls-1796221800000.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-health-canada-recalls/manifests/c2b47354a3eec5d8fbcdf8cfb83f55519d359da64264eca0e81394a8760280f8.json",
+          "sha256": "c2b47354a3eec5d8fbcdf8cfb83f55519d359da64264eca0e81394a8760280f8",
+          "bytes": 585
+        }
+      },
+      "report": {
+        "key": "weekly/publication-health-canada-recalls/reports/732d37ea0e127da3523d261216fcf181b093bb6b720d0ebf961ba78ca9772886.json",
+        "sha256": "732d37ea0e127da3523d261216fcf181b093bb6b720d0ebf961ba78ca9772886",
+        "bytes": 1364
+      },
+      "inputState": {
+        "key": "weekly/publication-health-canada-recalls/manifests/e7f3c0e4af6ca9c1ee7b7c9cf32d607ff941138ab34c045f9da8257ef520ddc3.json",
+        "sha256": "e7f3c0e4af6ca9c1ee7b7c9cf32d607ff941138ab34c045f9da8257ef520ddc3",
+        "bytes": 369
+      },
+      "state": {
+        "key": "weekly/publication-health-canada-recalls/manifests/c2b47354a3eec5d8fbcdf8cfb83f55519d359da64264eca0e81394a8760280f8.json",
+        "sha256": "c2b47354a3eec5d8fbcdf8cfb83f55519d359da64264eca0e81394a8760280f8",
+        "bytes": 585
+      },
+      "chunksVerified": 2,
+      "replay": {
+        "observedAt": "2026-12-02T14:30:50.474152+00:00",
+        "manifestSha256": "7fdf2f860cee886646f0ea28d445d013e43a17d67765ee4b11c6f2252014c7aa",
+        "records": 68909,
+        "sources": 3,
+        "verification": {
+          "collection": "health-canada-recalls",
+          "manifestSha256": "7fdf2f860cee886646f0ea28d445d013e43a17d67765ee4b11c6f2252014c7aa",
+          "coverage": {
+            "complete": true,
+            "scope": "Health Canada bilingual bulk JSON export",
+            "editions": {
+              "en": {
+                "records": 34453,
+                "archived": 14476,
+                "undated": 2717,
+                "oldestUpdated": "1991-07-17",
+                "latestUpdated": "2026-11-30",
+                "citationOtherLanguage": 8
+              },
+              "fr": {
+                "records": 34456,
+                "archived": 14477,
+                "undated": 2717,
+                "oldestUpdated": "1991-07-17",
+                "latestUpdated": "2026-12-01",
+                "citationOtherLanguage": 377
+              }
+            },
+            "pairedPublisherIds": 34453,
+            "englishOnlyPublisherIds": [],
+            "frenchOnlyPublisherIds": [
+              "83023",
+              "83032",
+              "83033"
+            ]
+          },
+          "sourcesVerified": 3
+        }
+      }
+    }
+  },
+  "pending": {
+    "REG-16": {
+      "instanceId": "publication-health-canada-notices-of-compliance-1796221800000",
+      "receiptKey": "weekly/publication-health-canada-notices-of-compliance/runs/publication-health-canada-notices-of-compliance-1796221800000.json",
+      "collection": "health-canada-notices-of-compliance",
+      "scheduledTime": 1796221800000,
+      "trigger": "binding",
+      "workflowVersion": "a8d772e1-c637-45be-ad0c-865efea48f0d",
+      "workflowCompletedAt": "2026-12-02T14:31:08.630Z",
+      "status": "degraded",
+      "latestAttempt": "publication-health-canada-notices-of-compliance-1796221800000",
+      "lastGood": {
+        "collection": "health-canada-notices-of-compliance",
+        "scheduledTime": 1796166900000,
+        "instanceId": "publication-health-canada-notices-of-compliance-1796166900000",
+        "receiptKey": "weekly/publication-health-canada-notices-of-compliance/runs/publication-health-canada-notices-of-compliance-1796166900000.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-health-canada-notices-of-compliance/manifests/a48364631c577adad06132c4db7f060ec4a92869cc978568c697cab38c0bf932.json",
+          "sha256": "a48364631c577adad06132c4db7f060ec4a92869cc978568c697cab38c0bf932",
+          "bytes": 383
+        }
+      },
+      "report": {
+        "key": "weekly/publication-health-canada-notices-of-compliance/reports/724ddf11d1324802464f52398964119e6afa516cf35d722ee785dc156b23174f.json",
+        "sha256": "724ddf11d1324802464f52398964119e6afa516cf35d722ee785dc156b23174f",
+        "bytes": 828
+      },
+      "inputState": {
+        "key": "weekly/publication-health-canada-notices-of-compliance/manifests/a48364631c577adad06132c4db7f060ec4a92869cc978568c697cab38c0bf932.json",
+        "sha256": "a48364631c577adad06132c4db7f060ec4a92869cc978568c697cab38c0bf932",
+        "bytes": 383
+      },
+      "reason": "acquire: -B exited 1:     result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1405, in https_open\n    return self.do_open(http.client.HTTPSConnection, req,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1360, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error [Errno 104] Connection reset by peer>"
+    }
+  },
+  "publicationReceipts": {
+    "REG-17": "docs/evidence/2026-12-02/reg-17-native-readback.json",
+    "REG-16": "docs/evidence/2026-12-02/reg-16-native-readback.json"
+  },
+  "note": "The two shell automations scheduled at 15:00 UTC wrote zero-byte files. The same commands were rerun from an interactive session and produced these receipts. REG-17 is the first complete standing receipt for health-canada-recalls. REG-16 degraded on a publisher connection reset and kept its 2026-12-01 complete state as last good."
+}
