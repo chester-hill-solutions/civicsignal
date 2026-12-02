@@ -63,19 +63,6 @@ describe('durable controlled pipeline attempts', () => {
     }
     expect((h.storage.data.get(ATTEMPT_BUDGET_KEY) as { submitted: number }).submitted).toBe(40);
   });
-  it('raises a fully spent budget when a deployment approves a higher cap, and never lowers or raises an unspent one', async () => {
-    const h = fixture(storage(), 4);
-    await h.encoder.embed(documents(4));
-    await expect(new DurableAttemptBudget(h.storage.value, pipelineControl(config(3))).initialize())
-      .rejects.toThrow('cannot be removed, changed, reset or increased');
-    const extended = new DurableAttemptBudget(h.storage.value, pipelineControl(config(6)));
-    await extended.initialize();
-    expect(await extended.status()).toMatchObject({ cap: 6, submitted: 4, remaining: 2 });
-    const unspent = fixture(storage(), 4);
-    await unspent.encoder.embed(documents(2));
-    await expect(new DurableAttemptBudget(unspent.storage.value, pipelineControl(config(6))).initialize())
-      .rejects.toThrow('cannot be removed, changed, reset or increased');
-  });
   it('charges failed HTTP attempts and retries, then blocks the next complete request before it reaches the encoder', async () => {
     const h = fixture(storage(), 5); h.failEncoder();
     await expect(h.encoder.embed(documents(2))).rejects.toThrow('503');

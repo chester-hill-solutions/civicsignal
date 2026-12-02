@@ -29,10 +29,6 @@ Everything below was measured on 2026-10-19, against the real corpus.
 The corpus is current: the upstream repository's last commit is 2026-10-15, and every
 one of the 971 Act files carries a 2025 or 2026 consolidation date.
 
-Reconciled 2026-12-01: that was the October measurement. The live corpus is now
-revision `855cdfc6`, dated 2026-11-16, with 277,666 rows and parser
-`statutes-v2`.
-
 ## The cost of the thing
 
 | | |

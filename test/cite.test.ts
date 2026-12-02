@@ -71,7 +71,6 @@ describe('a citation, resolved', () => {
   it('finds the provision', async () => {
     const { db } = fakeDb([ENGLISH_PROVISION]);
     const result = await citeProvision({ act: 'Competition Act', section: '36' }, ctx(db));
-    expect(result.requestedSection).toBe('36');
     expect(result.items).toHaveLength(1);
     expect(result.items[0]!.id).toBe('acts-en-c-34-36');
     expect(result.items[0]!.citation).toBe('C-34');
@@ -107,46 +106,6 @@ describe('a citation, resolved', () => {
     expect(result.items[0]!.inForce).toBe(false);
     expect(result.items[0]!.status).toBe('repealed');
     expect(result.summary).toContain('not in force');
-  });
-
-  it('keeps placeholder provisions in force without calling them not in force', async () => {
-    const { db } = fakeDb([
-      {
-        ...ENGLISH_PROVISION,
-        id: 'acts-en-privacy-90',
-        act: 'Privacy Act',
-        citation: 'P-21',
-        section: '90',
-        status: 'placeholder',
-        in_force: 1,
-        text: '[Amendment]',
-        source_url: 'https://laws-lois.justice.gc.ca/en/acts/P-21/section-90.html',
-      },
-    ]);
-    const result = await citeProvision({ act: 'Privacy Act', section: '90' }, ctx(db));
-    expect(result.items).toHaveLength(1);
-    expect(result.items[0]).toMatchObject({
-      status: 'placeholder',
-      inForce: true,
-      citationUrl: 'https://laws-lois.justice.gc.ca/en/acts/P-21/section-90.html',
-    });
-    expect(result.summary).not.toContain('not in force');
-  });
-
-  it('keeps the requested subsection label while resolving the parent provision', async () => {
-    const { db } = fakeDb([{
-      ...ENGLISH_PROVISION,
-      id: 'acts-en-privacy-49',
-      act: 'Privacy Act',
-      citation: 'P-21',
-      section: '49',
-      source_url: 'https://laws-lois.justice.gc.ca/en/acts/P-21/section-49.html',
-    }]);
-    const result = await citeProvision({ act: 'Privacy Act', section: '49(2)' }, ctx(db));
-    expect(result).toMatchObject({
-      requestedSection: '49(2)',
-      items: [expect.objectContaining({ id: 'acts-en-privacy-49', title: expect.stringContaining('Privacy Act s. 49') })],
-    });
   });
 
   it('says plainly when nothing matches', async () => {

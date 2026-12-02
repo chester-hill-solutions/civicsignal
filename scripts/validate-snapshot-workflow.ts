@@ -2,10 +2,6 @@
 /** Local, non-destructive full-corpus verification. No Cloudflare credentials
  * or remote resources are used. The output directory is immutable per parser.
  * bun scripts/validate-snapshot-workflow.ts --corpus /path/to/clean/clone --out dist/snapshot-check
- *
- * `--expect <sha256>` also requires the published manifest to match a recorded
- * hash. The artifact is deterministic for a revision and parser source, so a
- * recorded hash turns the build into a check of the code, not just a build.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -14,17 +10,13 @@ import { dirname, join, resolve } from 'node:path';
 import { stageCorpus, buildGroup, sortIndexPartition, publishSnapshot, PARTITIONS,
   type BuildBucket, type GroupResult, type IndexPartition } from '../services/snapshot/builder';
 import { rowsForFile } from '../src/ingest/corpus-rows';
-import { manifestKey, SNAPSHOT_PARSER_VERSION } from '../src/ingest/snapshot-format';
+import { SNAPSHOT_PARSER_VERSION } from '../src/ingest/snapshot-format';
 import type { CorpusSource } from '../src/ingest/source';
 
 const arg = (flag: string) => { const at = process.argv.indexOf(flag); return at < 0 ? undefined : process.argv[at + 1]; };
 const corpusArg = arg('--corpus');
 if (!corpusArg) throw new Error('--corpus must name a clean local justicecanada/laws-lois-xml clone');
 const corpus = resolve(corpusArg);
-const expectManifest = arg('--expect');
-if (expectManifest !== undefined && !/^[a-f0-9]{64}$/u.test(expectManifest)) {
-  throw new Error('--expect must be a lowercase SHA-256 hex digest');
-}
 const root = resolve(arg('--out') ?? `dist/snapshot-validation-${SNAPSHOT_PARSER_VERSION}`);
 const git = (...args: string[]) => execFileSync('git', ['-C', corpus, ...args], { encoding: 'utf8' }).trim();
 if (git('status', '--porcelain')) throw new Error('local corpus has modifications; use a clean pinned clone');
@@ -126,16 +118,9 @@ for (const part of manifest.rows.parts) {
   offset += bytes.length;
 }
 if (expected.size || checked !== manifest.rows.count || checked !== index.size) throw new Error('reference or snapshot count mismatch');
-const manifestPath = pathFor(manifestKey(revision.commit, SNAPSHOT_PARSER_VERSION));
-const manifestBytes = (await stat(manifestPath)).size;
-const manifestSha256 = hash(await readFile(manifestPath));
-if (expectManifest !== undefined && manifestSha256 !== expectManifest) {
-  throw new Error(`manifest ${manifestSha256} (${manifestBytes} bytes) is not the expected ${expectManifest}`);
-}
 const result = { revision, parser: SNAPSHOT_PARSER_VERSION, parserSourceDigest, parserSources, files: plan.files, groups: plan.groups.length,
   checked, exactRowJSON: true, allOffsets: true, allUTF8Lengths: true, rowBytes: manifest.rows.bytes,
-  index: manifest.index, manifest: { key: manifestKey(revision.commit, SNAPSHOT_PARSER_VERSION), bytes: manifestBytes, sha256: manifestSha256 },
-  expectedManifestMatched: expectManifest === undefined ? null : true, buildMs, totalMs: performance.now() - started,
+  index: manifest.index, buildMs, totalMs: performance.now() - started,
   limitation: 'Local parity and timing; does not establish hosted Workers CPU or memory limits.' };
 await writeFile(join(root, 'validation-result.json'), JSON.stringify(result, null, 2));
 console.log(JSON.stringify(result));

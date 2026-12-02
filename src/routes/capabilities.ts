@@ -10,20 +10,8 @@ import { discoveryContext, discoverSources, statuteSource, type DiscoverySource 
 import { apprenticeshipQuestions, type ResearchQuestion } from './discovery-questions';
 import { AGENT_GUIDE, AUTH_GUIDE, PIPELINE_INVENTORY_DOC } from './agent-guides';
 import { MCP_TOOL_DESCRIPTIONS } from '../mcp/tool-descriptions';
-import { OPENCODE_ZEN_DEEPSEEK_MODEL } from '../byok';
-import { HYBRID_RETRIEVAL_POLICY } from '../corpora/hybrid';
-import { retrievalPolicyVersion } from '../corpora/retrieval-observation';
-import { JEV_MODEL } from '../jev';
 
 export interface Capabilities {
-  retrieval: {
-    semantic: boolean;
-    exactCitations: boolean;
-    mode: 'hybrid' | 'rerank' | 'vector-floor' | 'exact-only' | 'unavailable';
-    policy: string;
-    reranker: string;
-    note: string;
-  };
   sources: DiscoverySource[];
   researchQuestions: ResearchQuestion[];
   encoder: EncoderContract;
@@ -56,42 +44,28 @@ function policyAvailable(id: string, sources: DiscoverySource[]) {
     (source.id === 'bill-trace' || (source.id === 'parliament' && source.editions.some(row => row.scope.startsWith('bills/')))))));
 }
 
-function retrievalCapabilities(env: Env, populated: boolean): Capabilities['retrieval'] {
+/** Supported coverage requires a queryable publication. */
+function buildCapabilities(env: Env, origin: string, availability: CorpusAvailabilityMap, sources: DiscoverySource[], authReady: boolean): Capabilities {
+  const baseUrl = origin.replace(/\/$/, '');
+  const statutes = availability['statutes-canada'];
+  const populated = sources.some(source => source.id === 'statutes-canada' && source.status === 'available');
   const semantic = populated && Boolean(env.VECTORIZE && env.ENCODER_TOKEN && (env.ENCODER_SERVICE || env.ENCODER_URL));
-  const hybrid = semantic && env.HYBRID_SEARCH === 'on' && Boolean(env.SEARCH_ZEN_KEY && env.CORPORA);
-  let mode: Capabilities['retrieval']['mode'];
-  if (!populated) mode = 'unavailable';
-  else if (!semantic) mode = 'exact-only';
-  else if (hybrid) mode = 'hybrid';
-  else if (env.JEV_KEY) mode = 'rerank';
-  else mode = 'vector-floor';
-  const policy = mode === 'hybrid' ? HYBRID_RETRIEVAL_POLICY
-    : mode === 'rerank' || mode === 'vector-floor' ? `vectorize:${retrievalPolicyVersion('vectorize')}`
-      : mode === 'exact-only' ? 'exact-citation' : 'unavailable';
-  const reranker = mode === 'hybrid' ? OPENCODE_ZEN_DEEPSEEK_MODEL : mode === 'rerank' ? JEV_MODEL : 'disabled';
-  return {
-    semantic, exactCitations: populated, mode, policy, reranker,
-    note: 'The manifest reports the configured topic policy; authenticated responses report the policy and provider outcomes actually used for the request.',
-  };
-}
-
-function retrievalEndpoints(env: Env, sources: DiscoverySource[], retrieval: Capabilities['retrieval'], authReady: boolean) {
   const endpoints: Capabilities['endpoints'] = [];
   const tools: Capabilities['mcp']['tools'] = [];
   if (authReady) tools.push({ name: 'list_publication_pipelines', description: MCP_TOOL_DESCRIPTIONS.list_publication_pipelines });
-  if (retrieval.exactCitations) {
-    endpoints.push({ path: '/api/statutes', description: retrieval.semantic ? 'Look up a federal provision or search by topic.' : 'Look up an exact federal act and section.' });
+  if (populated) {
+    endpoints.push({ path: '/api/statutes', description: semantic ? 'Look up a federal provision or search by topic.' : 'Look up an exact federal act and section.' });
     endpoints.push({ path: '/api/brief', description: 'Federal statute brief with explicit unavailable and excluded coverage. Exact citations are resolved structurally.' });
     endpoints.push({ path: '/api/changes', description: 'Bounded, paginated metadata for observed statute corpus changes; no full text.' });
     tools.push({ name: 'cite_provision', description: MCP_TOOL_DESCRIPTIONS.cite_provision });
     tools.push({ name: 'statute_changes', description: MCP_TOOL_DESCRIPTIONS.statute_changes });
   }
-  if (retrieval.semantic) {
+  if (semantic) {
     endpoints.push({ path: '/api/chat', description: 'Cited federal statute chat using the caller\'s generation key. Retrieval uses the CivicSignal key.' });
     tools.push({ name: 'brief_topic', description: MCP_TOOL_DESCRIPTIONS.brief_topic });
     tools.push({ name: 'statute_lookup', description: MCP_TOOL_DESCRIPTIONS.statute_lookup });
   }
-  if (retrieval.exactCitations && env.VECTORIZE) {
+  if (populated && env.VECTORIZE) {
     endpoints.push({ path: '/api/match', description: 'Nearest vector matches using the published 768-dimension encoder contract; matches do not assert answerability.' });
   }
   const listed = new Set(endpoints.map(endpoint => endpoint.path));
@@ -104,18 +78,7 @@ function retrievalEndpoints(env: Env, sources: DiscoverySource[], retrieval: Cap
       }
     }
   }
-  return { endpoints, tools };
-}
-
-/** Supported coverage requires a queryable publication. */
-function buildCapabilities(env: Env, origin: string, availability: CorpusAvailabilityMap, sources: DiscoverySource[], authReady: boolean): Capabilities {
-  const baseUrl = origin.replace(/\/$/, '');
-  const statutes = availability['statutes-canada'];
-  const populated = sources.some(source => source.id === 'statutes-canada' && source.status === 'available');
-  const retrieval = retrievalCapabilities(env, populated);
-  const { endpoints, tools } = retrievalEndpoints(env, sources, retrieval, authReady);
   return {
-    retrieval,
     sources, researchQuestions: apprenticeshipQuestions(sources),
     product: env.PRODUCT_NAME ?? 'CivicSignal',
     description: 'Canadian federal policy research. Use sources for queryable editions, dates, example requests and API specifications on this deployment.',
@@ -185,9 +148,7 @@ export function llmsTxt(caps: Capabilities): string {
     `[Agent guide](${caps.baseUrl}${AGENT_GUIDE}) and [authentication](${caps.baseUrl}${AUTH_GUIDE}).`,
     'Use only available editions. Dates describe the stored records. Recheck the official source for later changes.',
     'Discovery is public and free. Retrieval requires Authorization: Bearer <workspace API key> with civicsignal.retrieve.',
-    caps.pricing.note,
-    `Topic retrieval: ${caps.retrieval.mode} (${caps.retrieval.policy}); reranker: ${caps.retrieval.reranker}. ${caps.retrieval.note}`,
-    '', '## Sources', ...caps.sources.map(sourceInstructions), '', '## Research questions',
+    caps.pricing.note, '', '## Sources', ...caps.sources.map(sourceInstructions), '', '## Research questions',
     ...caps.researchQuestions.flatMap(q => [`- ${q.question} (${q.status})`,
       ...q.steps.map(step => `  - ${step.instruction} GET ${step.request}`),
       ...(q.missingSources.length ? ['  - Missing coverage: ' + q.missingSources.join(', ')] : []), '  - ' + q.limits]),

@@ -113,7 +113,6 @@ export async function runSnapshotPipeline(options: {
   let embedded = 0;
   let written = 0;
   let exhausted = true;
-  let goneSeen = 0;
 
   const batches = diffSnapshotStream(source.indexEntries(), store.fingerprintEntries(), {
     batchSize: BATCH_SIZE,
@@ -176,7 +175,6 @@ export async function runSnapshotPipeline(options: {
       }
     }
 
-    goneSeen += batch.gone.length;
     const removals = batch.gone.slice(0, Math.max(0, maxRows - written - rows.length));
     if (removals.length < batch.gone.length) exhausted = false;
     await store.applyBatch({
@@ -231,7 +229,7 @@ export async function runSnapshotPipeline(options: {
   } else {
     log(
       `${corpusId}: ${written} provision(s) written, and the store is still behind — ` +
-        `the next cycle continues from here (maxRows ${maxRows}, gone seen ${goneSeen})`,
+        `the next cycle continues from here`,
     );
   }
   return run;

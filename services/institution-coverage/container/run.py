@@ -23,17 +23,13 @@ PREFIX = 'weekly/institution-coverage'
 ARCHIVE = 'http://objects.coverage.internal/'
 LIMIT = 16 * 1024 ** 2
 EXPECTED_EXTRACTOR = 'pdftotext version 26.01.0'
-RETRY_SOURCES = ('federal-procurement', 'federal-regulatory-plans', 'departmental-report-editions',
-                 'proactive-travel', 'proactive-hospitality', 'proactive-contracts')
+RETRY_SOURCES = ('federal-procurement', 'federal-regulatory-plans', 'departmental-report-editions')
 
 # The commands are the same producers used by the Mac runner. Tests of the
 # local serving Worker are separate from the acquisition contract here.
 PRODUCERS = (
     ('ati-summaries', (('federal-bulk.py', 'refresh', 'ati-summaries'),), 3600),
     ('grant-awards', (('federal-bulk.py', 'refresh', 'grant-awards'),), 7200),
-    ('proactive-travel', (('federal-bulk.py', 'refresh', 'proactive-travel'),), 3600),
-    ('proactive-hospitality', (('federal-bulk.py', 'refresh', 'proactive-hospitality'),), 3600),
-    ('proactive-contracts', (('federal-bulk.py', 'refresh', 'proactive-contracts'),), 7200),
     ('briefing-notes', (('briefing-notes.py', '--download'),), 3600),
     ('federal-procurement', (('federal-procurement.py', 'refresh'), ('federal-procurement.py', 'verify')), 3600),
     ('federal-disclosures', (('federal-disclosures.py',),), 3600),

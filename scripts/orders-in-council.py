@@ -34,7 +34,7 @@ DEFAULT_DAYS = 14
 MAX_DAYS = 21
 MAX_PAGES = 24
 MAX_ROWS = 120
-MAX_ATTACHMENTS = MAX_ROWS * 2
+MAX_ATTACHMENTS = 120
 MAX_HTML_BYTES = 2 * 1024**2
 MAX_ATTACHMENT_BYTES = 64 * 1024**2
 MAX_RUNTIME = 220
@@ -164,9 +164,8 @@ def pagination(main, language, page):
     if not menus:
         if page != 1:
             raise ValueError("Orders in Council pagination is missing")
-        return (1,), None
+        return (1,)
     expected = None
-    next_pages = set()
     for menu in menus:
         links = menu.findall(lambda node: node.tag == "a" and node.attrs.get("href"))
         numbered, active = [], []
@@ -176,21 +175,16 @@ def pagination(main, language, page):
             if label in ("Previous", "Précédent", "Next", "Suivant"):
                 if number != page + (-1 if label in ("Previous", "Précédent") else 1):
                     raise ValueError("Orders in Council pagination control points to the wrong page")
-                if label in ("Next", "Suivant"):
-                    next_pages.add(number)
                 continue
             numbered.append(number)
             if cls(link.parent, "active"):
                 active.append(number)
         numbers = tuple(numbered)
-        if (not numbers or len(numbers) > MAX_PAGES or numbers[0] < 1 or numbers[-1] > MAX_PAGES
-                or numbers != tuple(range(numbers[0], numbers[0] + len(numbers)))
+        if (not numbers or len(numbers) > MAX_PAGES or numbers != tuple(range(1, len(numbers) + 1))
                 or active != [page] or (expected is not None and expected != numbers)):
             raise ValueError("Orders in Council publisher pagination is inconsistent or exceeds its bounds")
         expected = numbers
-    if len(next_pages) > 1:
-        raise ValueError("Orders in Council pagination controls disagree about the next page")
-    return expected, next(iter(next_pages), None)
+    return expected
 
 
 def row_record(cells, language, page_url, start, finish):
@@ -223,7 +217,7 @@ def results(body, language, page, start, finish):
         empty = main.find(lambda node: node.tag == "p" and node.text() in EMPTY_MESSAGES[language])
         if (page == 1 and empty is not None and empty.parent.tag == "form"
                 and urljoin(page_url, empty.parent.attrs.get("action", "")) == search_url(language)):
-            return [], (1, None)
+            return [], (1,)
         raise ValueError("Missing official Orders in Council result table or explicit no-results message")
     rows = table.findall(lambda node: node.tag == "tr")
     if not rows or tuple(cell.text() for cell in rows[0].children if cell.tag == "th") != TABLE_HEADERS[language]:
@@ -270,26 +264,21 @@ def verify_attachment(body, language, url, number, made):
 
 def acquire_editions(language, get, start, finish):
     verify_search_index(get(search_url(language)), language, start, finish)
-    rows = {}
-    page = 1
-    while page <= MAX_PAGES:
-        entries, (page_numbers, next_page) = results(
-            get(results_url(language, page)), language, page, start, finish
-        )
-        if not entries:
-            break
+    first, pages = results(get(results_url(language)), language, 1, start, finish)
+    rows = dict(first)
+    if len(rows) != len(first):
+        raise ValueError("Duplicate Orders in Council result")
+    for page in pages[1:]:
+        entries, same_pages = results(get(results_url(language, page)), language, page, start, finish)
+        if (same_pages != pages or (page != pages[-1] and len(entries) != len(first)) or len(entries) > len(first)):
+            raise ValueError("Orders in Council pagination changed during acquisition")
         for key, entry in entries:
             if key in rows:
                 raise ValueError("Orders in Council result was repeated across pages")
             rows[key] = entry
-        if next_page is None and page + 1 not in page_numbers:
-            break
-        page = next_page if next_page is not None else page + 1
-    else:
-        raise ValueError("Orders in Council result count exceeds the configured page bound")
     if len(rows) > MAX_ROWS:
         raise ValueError("Orders in Council result count exceeds the configured bound")
-    return rows, page
+    return rows, len(pages)
 
 
 def attach(record, language, get, attempts):

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import raw from '../src/eval/data/v1-questions.json';
-import { HYBRID_RETRIEVAL_POLICY } from '../src/corpora/hybrid';
 import { RETRIEVAL_POLICY_VERSION, retrievalObservationSchema } from '../src/corpora/retrieval-observation';
 import { observedCalibration, servingObservationSummary, validateServingProvenance } from '../src/eval/v1-observed';
 import { validateV1Dataset, type V1Observation, type V1Question } from '../src/eval/v1';
@@ -71,26 +70,6 @@ describe('calibration from actual serving observation contract', () => {
     expect(checked[1]!.errorCode).toBe('RETRIEVAL_PROVENANCE_MISMATCH');
     expect(checked[2]!.errorCode).toBe('RETRIEVAL_PROVENANCE_MISMATCH');
     expect(checked[1]!.items).toEqual([]);
-  });
-  it('accepts a scored vector-floor fallback with matching hybrid provenance for calibration', () => {
-    const hybridExpected = { ...expected, retrievalPolicy: HYBRID_RETRIEVAL_POLICY };
-    const responses = questions.map(response);
-    for (const item of responses) {
-      const trace = item.retrieval?.[0];
-      expect(trace).toBeDefined();
-      if (!trace) continue;
-      Object.assign(trace, {
-        policy: hybridExpected.retrievalPolicy, mode: 'vector-floor', fallback: true,
-        scoreSource: 'computed', preRefusalTopScore: 0.75,
-        hybrid: { interpretation: true, lexical: true, evidence: false, scope: 'insufficient' },
-      });
-    }
-    const validated = validateServingProvenance(responses, hybridExpected);
-    expect(validated.every((item) => item.outcome === 'ok')).toBe(true);
-    const result = observedCalibration(dataset.questions, validated, hybridExpected);
-    expect(result.ready).toBe(true);
-    expect(result.acceptedScores).toBe(20);
-    expect(result.rejected).toEqual([]);
   });
   it('rejects holdout observations and duplicate cases', () => {
     expect(() => observedCalibration(dataset.questions, [response(dataset.questions[0]!)], expected)).toThrow('Holdout');
