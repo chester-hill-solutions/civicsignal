@@ -180,6 +180,20 @@ Preflight complete on `8576aadf`. The existing Saturday 13:00 UTC Parliament occ
 
 Preflight complete on `8d14f695`. The existing Saturday 13:00 UTC Parliament occurrence now acquires the bilingual 45-1 House Speaker catalogue and independently replays all 62 cited editions against 54 retained publisher originals from 27 sittings. A controls-only seed restores just `archive/house-speaker-rulings/citation-controls`; it never replaces the full archive. New citations without a retained original fail closed as degraded with the last verified publication, while the base Parliament report remains complete. Native readback is scheduled for December 5 at 15:00 UTC. No D1 migration or new cron was needed. [PAR-18 evidence](evidence/2026-12-02/local-hosting-par-18.json)
 
+## PAR-14 — Committee meeting notices slice
+
+Investigation complete; not deployed. The existing `committee-replay` container
+is the recommended host for a first notices-only phase: House and joint 45-1
+meeting notices, both languages, 1,483 paired notices (2,966 editions), with
+minutes, evidence, briefs, reports and responses deferred. A cold House SECU
+slice completed in 548 s: 784 records, 307/306 searchable, 68,903 passages, 659
+verified objects. The full 8.9 GB linked-original lane remains local; its
+projected cold run is 1.4–3.9 h, and the current "eight-hour rebuild" is
+`refresh-weekly.py`'s timeout, not a measurement — `--refresh` disables reuse,
+so it re-fetches all 65,251 files. The continuation condition is a resumable R2
+occurrence checkpoint plus retained House index bytes. Native readback and
+serving remain open; D-08 is unchanged. [PAR-14 evidence](evidence/2026-12-02/par-14.json)
+
 ## GOV-14 — Institution Coverage bulk slice
 
 Preflight complete on `04eaa699`. The existing Saturday 16:00 UTC Institution Coverage occurrence now acquires the official proactive-travel and proactive-hospitality CSV resources through the shared `federal-bulk.py` producer path, and the reducer counts their expense and nil-return resources with per-resource provenance. Both new producer attempts and both targeted replays passed; the full manual refresh was degraded by stale daily inputs and unrelated pre-existing producer failures. Native readbacks are scheduled after the December 5 16:00 UTC occurrence, staggered at 21:00 and 21:30 UTC for the two sources. No D1 migration, new cron, or Dockerfile change was needed. [GOV-14 evidence](evidence/2026-12-02/local-hosting-gov-14.json)
@@ -230,7 +244,7 @@ Preflight complete on `4f44e6ee`. Proactive contracts joins the same Institution
 | Family | Needed path |
 |---|---|
 | PAR-04 | House collector plus PDF-capable runtime, cross-bill discovery, separate failure domain |
-| PAR-14 | Committee replay plus resumable fresh linked-original intake; eight-hour local rebuild |
+| PAR-14 | Committee replay plus a resumable, incremental notices intake; linked-original lane after the checkpoint. The unconditional eight-hour local rebuild is no longer the first step. |
 | FIN-03 | Appropriation Workflow reusing Publications inputs; `special-warrants.py` alone is an A slice |
 | REG-08 | Gazette extension with ~346 MB lifecycle seed, idempotent phase, and report/read model |
 | GOV-23 | Bulk runner, preferably Institution coverage; ~585 MB originals and 1.58M paired IDs |
