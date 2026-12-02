@@ -34,7 +34,8 @@ function archiveKey(source: Source, digest: string): string {
   return `consultations/sources/${digest}.${source.extension}`;
 }
 
-async function readBytes(body: ReadableStream<Uint8Array>, limit: number): Promise<Uint8Array<ArrayBuffer>> {
+/** Shared bounded reader: consultation sources and outcome editions both apply it. */
+export async function readBoundedBody(body: ReadableStream<Uint8Array>, limit: number, label = 'Consultation source'): Promise<Uint8Array<ArrayBuffer>> {
   const reader = body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -45,14 +46,14 @@ async function readBytes(body: ReadableStream<Uint8Array>, limit: number): Promi
       size += chunk.value.byteLength;
       if (size > limit) {
         await reader.cancel();
-        throw new Error('Consultation source exceeds its byte limit.');
+        throw new Error(`${label} exceeds its byte limit.`);
       }
       chunks.push(chunk.value);
     }
   } finally {
     reader.releaseLock();
   }
-  if (!size) throw new Error('Consultation source is empty.');
+  if (!size) throw new Error(`${label} is empty.`);
   const bytes = new Uint8Array(size);
   let offset = 0;
   for (const chunk of chunks) {
@@ -69,7 +70,7 @@ async function archivedBytes(bucket: ConsultationArchive, source: Source, ref: C
   }
   const object = await bucket.get(ref.archivedAs);
   if (!object || object.size !== ref.bytes) throw new Error('Consultation archive size mismatch or missing object.');
-  const bytes = await readBytes(object.body, ref.bytes);
+  const bytes = await readBoundedBody(object.body, ref.bytes);
   if (bytes.byteLength !== ref.bytes || await textSha256(bytes) !== ref.sha256) {
     throw new Error('Consultation archive checksum mismatch.');
   }
@@ -87,7 +88,7 @@ async function acquire(bucket: ConsultationArchive, source: Source, send: typeof
     await response.body.cancel();
     throw new Error('Invalid consultation source content length.');
   }
-  const bytes = await readBytes(response.body, source.limit);
+  const bytes = await readBoundedBody(response.body, source.limit);
   const encoding = response.headers.get('content-encoding');
   if (length !== null && (!encoding || encoding === 'identity') && Number(length) !== bytes.length) {
     throw new Error('Incomplete consultation source body.');

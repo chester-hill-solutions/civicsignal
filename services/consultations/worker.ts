@@ -1,6 +1,10 @@
 import { WorkerEntrypoint, WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
 import { lookupConsultation } from '../../src/routes/consultations';
 import { acquireConsultationSources, readConsultationSources } from './acquire';
+import {
+  acquireConsultationOutcomes, publishConsultationOutcomes, readConsultationOutcomeState,
+  selectConsultationOutcomes, verifyConsultationOutcomes,
+} from './outcomes';
 import { publishConsultations } from './publish';
 
 interface RefreshParams { scheduledTime: number }
@@ -35,6 +39,33 @@ export class ConsultationsRefresh extends WorkflowEntrypoint<Env, RefreshParams>
         csvSource: { ...sources.csv }, schemaSource: { ...sources.schema },
       });
     });
+    const outcomeAcquisition = await step.do('select and acquire publisher-listed outcome reports', {
+      timeout: '8 minutes', retries: { limit: 1, delay: '30 seconds' },
+    }, async () => {
+      const input = await readConsultationSources(this.env.ARCHIVE, sources);
+      const selection = selectConsultationOutcomes({
+        csvText: input.csvText, dictionaryJson: input.dictionaryJson, observedAt,
+      });
+      const prior = await readConsultationOutcomeState(this.env.DB);
+      const acquisition = await acquireConsultationOutcomes(this.env.ARCHIVE, selection, prior, { observedAt });
+      return { selection, acquisition };
+    });
+    const outcomes = await step.do('publish verified outcome editions to D1', { timeout: '5 minutes',
+      retries: { limit: 2, delay: '10 seconds', backoff: 'exponential' } }, async () => {
+      const publishedOutcomes = await publishConsultationOutcomes(this.env.DB, {
+        catalogueRevision: published.revision, catalogueObservedAt: published.observedAt,
+        selection: outcomeAcquisition.selection, acquisition: outcomeAcquisition.acquisition,
+      });
+      if (outcomeAcquisition.selection.editions > 0 && publishedOutcomes.editions === 0) {
+        throw new Error('The outcome slice published no verified edition.');
+      }
+      const summary = publishedOutcomes.editions > 0
+        ? await verifyConsultationOutcomes(this.env.ARCHIVE, this.env.DB) : { bilingual: 0 };
+      return { ...publishedOutcomes, bilingualReports: summary.bilingual,
+        editionsSelected: outcomeAcquisition.selection.editions,
+        reportsSelected: outcomeAcquisition.selection.reports.length,
+        windowStart: outcomeAcquisition.selection.since };
+    });
     const lookup = await step.do('verify private bilingual consultation lookup', async () => {
       const { item, observedAt: servedAt } = await this.env.LOOKUP.lookup(published.sampleId, observedAt);
       if (servedAt !== observedAt || !item || item.id !== published.sampleId || item.removedAt !== null ||
@@ -45,7 +76,7 @@ export class ConsultationsRefresh extends WorkflowEntrypoint<Env, RefreshParams>
     });
     const receiptKey = `consultations/runs/${event.instanceId}.json`;
     await step.do('write verified refresh receipt', async () => {
-      const body = JSON.stringify({ instanceId: event.instanceId, observedAt, sources, published, lookup });
+      const body = JSON.stringify({ instanceId: event.instanceId, observedAt, sources, published, outcomes, lookup });
       const created = await this.env.ARCHIVE.put(receiptKey, body, {
         onlyIf: { etagDoesNotMatch: '*' }, httpMetadata: { contentType: 'application/json' },
       });
@@ -54,7 +85,7 @@ export class ConsultationsRefresh extends WorkflowEntrypoint<Env, RefreshParams>
       }
       return receiptKey;
     });
-    return { receiptKey, rows: published.rows, revision: published.revision };
+    return { receiptKey, rows: published.rows, revision: published.revision, outcomes: outcomes.runId };
   }
 }
 
