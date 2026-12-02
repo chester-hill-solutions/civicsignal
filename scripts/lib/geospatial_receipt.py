@@ -10,7 +10,10 @@ asserted against it.
 """
 from collections import Counter
 
-from .hosted_federal_bulk import require
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
 
 COLLECTIONS = ('fgp', 'geogratis')
 LANGUAGES = ('en', 'fr')

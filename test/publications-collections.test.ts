@@ -60,14 +60,20 @@ describe('publications collections registry', () => {
     expect(dockerfile).toContain('COPY services/publications/run.py services/publications/collections.json ./services/publications/');
   });
 
-  it('copies every local lib module a collector imports into the image', () => {
+  it('copies every local lib module a collector imports into the image, transitively', () => {
     const copied = new Set([...dockerfile.matchAll(/scripts\/lib\/([a-z0-9_]+[.]py)/gu)].map(match => match[1]));
+    const libs = (text: string) => [...text.matchAll(
+      /^(?:from lib[.]([a-z0-9_]+)|from lib import ([a-z0-9_]+)|from [.]([a-z0-9_]+)|import lib[.]([a-z0-9_]+))/gmu,
+    )].map(match => `${match[1] ?? match[2] ?? match[3] ?? match[4]}.py`);
     for (const script of new Set(ids.map(id => entryOf(id).script))) {
-      const source = readFileSync(new URL(`../scripts/${script}`, import.meta.url), 'utf8');
-      const imports = source.matchAll(/^(?:from lib[.]([a-z0-9_]+)|from lib import ([a-z0-9_]+)|import lib[.]([a-z0-9_]+))/gmu);
-      for (const match of imports) {
-        const module = `${match[1] ?? match[2] ?? match[3]}.py`;
+      const seen = new Set<string>();
+      const queue = libs(readFileSync(new URL(`../scripts/${script}`, import.meta.url), 'utf8'));
+      while (queue.length) {
+        const module = queue.shift() as string;
+        if (seen.has(module)) continue;
+        seen.add(module);
         expect(copied, `${script} imports lib.${module}`).toContain(module);
+        queue.push(...libs(readFileSync(new URL(`../scripts/lib/${module}`, import.meta.url), 'utf8')));
       }
     }
   });
