@@ -10,9 +10,11 @@ from itertools import zip_longest
 import json
 from pathlib import Path
 import re
+from unicodedata import combining, normalize
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from lib.html_tree import tree
+from lib.http_retry import retry_http
 from lib.parliament_intake import archive_inventory, replay_inventory
 from lib.wq_catalog import UA
 
@@ -22,7 +24,14 @@ CATALOGUE = "https://open.canada.ca/data/api/action/package_show?id=" + PACKAGE_
 ISSUER = "https://ised-isde.canada.ca/site/corporations-canada/"
 MONTHLY = {"en": ISSUER + "en/data-services/monthly-transactions",
            "fr": ISSUER + "fr/services-donnees/transactions-mensuelles"}
-MONTH = {"en": ("September 2026", "september-2026"), "fr": ("Septembre 2026", "septembre-2026")}
+MONTH_NAMES = {"en": ("January", "February", "March", "April", "May", "June", "July", "August",
+                      "September", "October", "November", "December"),
+               "fr": ("Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août",
+                      "Septembre", "Octobre", "Novembre", "Décembre")}
+# The verified 2026-11-29 replay paired 1,582,665 registry numbers. The publisher
+# moves corporations between scopes and adds new ones, so the count only grows:
+# a decline means a truncated or partial publisher edition.
+VERIFIED_PAIRED_FLOOR = 1_582_665
 TRANSACTIONS = {
     "dissolution": {"en": "certificates-dissolution-cbca-section-212", "fr": "certificats-dissolution-lcsa-article-212"},
     "nameChange": {"en": "certificates-amendment-cbca-name-changes", "fr": "certificats-modification-lcsa-changements-nom"},
@@ -48,13 +57,33 @@ NOTICE_NUMBER = {"en": r"corporate number\s*([0-9]+-[0-9])", "fr": r"numéro de 
 CERTIFICATE_DATE = re.compile(r"\b(?:19|20)[0-9]{2}-[0-9]{2}-[0-9]{2}\b")
 
 
+def month_identity(name):
+    folded = normalize("NFD", name.casefold())
+    return "".join(character for character in folded if not combining(character))
+
+
+# A monthly edition URL is bounded to the publisher's own month names, so the
+# rollover to a new edition does not need a collector change or a guessed URL.
+MONTH_TOKENS = {lang: sorted({month_identity(name) for name in names} | {name.casefold() for name in names})
+                for lang, names in MONTH_NAMES.items()}
+MONTH_EDITION = {lang: re.compile("%s/(?:%s)-[0-9]{4}" % (
+    re.escape(MONTHLY[lang]), "|".join(map(re.escape, tokens)))) for lang, tokens in MONTH_TOKENS.items()}
+
+
+def month_number(lang, token):
+    return next((number for number, name in enumerate(MONTH_NAMES[lang], start=1)
+                 if token in (month_identity(name), name.casefold())), None)
+
+
 def byte_limit(url):
     if any(url == CDN + name for pair in RESOURCES.values() for _, name in pair.values()):
         return 220_000_000
-    if url == CATALOGUE or url in MONTHLY.values() or any(
-            url == MONTHLY[lang] + "/" + suffix
-            for lang in MONTHLY for suffix in (MONTH[lang][1], *(row[lang] for row in TRANSACTIONS.values()))):
+    if url == CATALOGUE or url in MONTHLY.values():
         return 6_000_000
+    for lang in MONTHLY:
+        if MONTH_EDITION[lang].fullmatch(url) or any(
+                url == MONTHLY[lang] + "/" + row[lang] for row in TRANSACTIONS.values()):
+            return 6_000_000
     raise ValueError(f"Unexpected corporation publisher source: {url}")
 
 
@@ -63,7 +92,7 @@ class ExactURL(HTTPRedirectHandler):
         return None
 
 
-def fetch(url):
+def fetch_bounded(url):
     limit = byte_limit(url)
     request = Request(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"})
     with build_opener(ExactURL()).open(request, timeout=120) as response:
@@ -72,6 +101,10 @@ def fetch(url):
         if response.status != 200 or not 0 < len(raw) <= limit or (size and int(size) != len(raw)):
             raise ValueError(f"Incomplete corporation publisher source: {url}")
     return raw
+
+
+def fetch(url):
+    return retry_http(url, lambda: fetch_bounded(url))
 
 
 def package(get):
@@ -103,14 +136,33 @@ def official_html(get, url, lang):
     return page
 
 
+def current_edition(page, lang):
+    """Select the publisher's newest listed monthly edition from its own index."""
+    base = MONTHLY[lang]
+    listed = []
+    for node in page.findall(lambda item: item.tag == "a"):
+        href = node.attrs.get("href", "")
+        if not href.startswith(base + "/"):
+            continue
+        token, _, year = href[len(base) + 1:].partition("-")
+        month = month_number(lang, token)
+        if month is None or not re.fullmatch(r"[0-9]{4}", year):
+            continue
+        label = f"{MONTH_NAMES[lang][month - 1]} {year}"
+        if node.text() != label:
+            raise ValueError(f"The publisher's month link no longer names its edition: {href}")
+        listed.append(((int(year), month), href, label))
+    if not listed:
+        raise ValueError(f"The publisher lists no monthly transaction edition: {lang}")
+    (year, month), href, label = max(listed, key=lambda item: item[0])
+    return {"url": href, "label": label, "edition": f"{year:04d}-{month:02d}"}
+
+
 def month_events(get, lang):
     base = MONTHLY[lang]
-    label, slug = MONTH[lang]
-    month_url = base + "/" + slug
     listing = official_html(get, base, lang)
-    if not listing.find(lambda node: node.tag == "a" and node.attrs.get("href") == month_url and node.text() == label):
-        raise ValueError(f"The selected month is no longer the publisher's current list: {lang}, {label}")
-    month = official_html(get, month_url, lang)
+    selected = current_edition(listing, lang)
+    month = official_html(get, selected["url"], lang)
     main = month.find(lambda node: node.tag == "main")
     destinations = [node.attrs["href"] for node in main.findall(lambda a: a.tag == "a" and
                     a.attrs.get("href", "").startswith(base + "/"))]
@@ -125,7 +177,8 @@ def month_events(get, lang):
         if not page.find(lambda n: n.tag == "link" and n.attrs.get("hreflang") == other and n.attrs.get("href") == peer):
             raise ValueError(f"Missing official translated transaction report: {url}")
         tabs[kind] = {"url": url, "events": transaction_rows(page, kind, lang)}
-    return {"monthIndex": base, "editionUrl": month_url, "tables": tabs,
+    return {"monthIndex": base, "edition": selected["edition"], "editionLabel": selected["label"],
+            "editionUrl": selected["url"], "tables": tabs,
             "publishedCategoryLinks": len(destinations), "distinctCategoryLinks": len(set(destinations))}
 
 
@@ -205,6 +258,9 @@ def register(get, pair, seen, controls, scope):
 def collect(_scope, get):
     sources, modified = package(get)
     events = {lang: month_events(get, lang) for lang in MONTHLY}
+    editions = {event["edition"] for event in events.values()}
+    if len(editions) != 1:
+        raise ValueError(f"Published bilingual monthly editions differ: {sorted(editions)}")
     en, fr = (events[lang]["tables"] for lang in MONTHLY)
     for kind in TRANSACTIONS:
         if en[kind]["events"] != fr[kind]["events"]:
@@ -212,6 +268,9 @@ def collect(_scope, get):
     controls = {event["corporationNumber"]: None for item in en.values() for event in item["events"]}
     seen = set()
     coverage = {scope: register(get, pair, seen, controls, scope) for scope, pair in sources.items()}
+    if len(seen) < VERIFIED_PAIRED_FLOOR:
+        raise ValueError(f"The paired corporation registry fell below its verified floor: "
+                         f"{len(seen)} of {VERIFIED_PAIRED_FLOOR}")
     links, differences = {}, {}
     for kind, table in en.items():
         matching = unlinked = mismatched = 0
@@ -227,15 +286,16 @@ def collect(_scope, get):
                 matching += 1
         check = "presentInSnapshot" if kind == "certificateNotice" else "snapshotAgrees"
         links[kind] = {check: matching, "absentFromSnapshot": unlinked, "snapshotDiffers": mismatched}
-    return {"schemaVersion": 1, "collection": COLLECTION, "observedAt": datetime.now(timezone.utc).isoformat(),
+    return {"schemaVersion": 2, "collection": COLLECTION, "observedAt": datetime.now(timezone.utc).isoformat(),
             "package": {"id": PACKAGE_ID, "metadataModified": modified, "licence": "ca-ogl-lgo", "frequency": "P1D",
                         "csvResources": sources},
-            "monthly": {"edition": "2026-09", "languages": events, "snapshotComparisons": links,
+            "monthly": {"edition": events["en"]["edition"], "languages": events, "snapshotComparisons": links,
                         "snapshotDifferences": differences,
                         "effectiveMonths": {kind: dict(Counter(event["effectiveDate"][:7] for event in tab["events"]))
                                             for kind, tab in en.items() if kind != "certificateNotice"}},
-            "coverage": {"complete": True, "scope": "Four bilingual bulk subsets and three September 2026 corporate transaction categories",
-                         "pairedCorporations": len(seen), "bulkScopes": coverage,
+            "coverage": {"complete": True, "scope": ("Four bilingual bulk subsets and the "
+                                                     f"{events['en']['editionLabel']} corporate transaction categories"),
+                         "pairedCorporations": len(seen), "pairedFloor": VERIFIED_PAIRED_FLOOR, "bulkScopes": coverage,
                          "eventsPerLanguage": {kind: len(value["events"]) for kind, value in en.items()}}}
 
 

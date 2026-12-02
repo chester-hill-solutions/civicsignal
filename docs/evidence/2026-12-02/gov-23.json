@@ -1,0 +1,355 @@
+{
+ "schemaVersion": 1,
+ "date": "2026-12-02",
+ "family": "GOV-23",
+ "service": "publications",
+ "collection": "federal-corporations",
+ "scope": "Four bilingual bulk subsets and the September 2026 corporate transaction categories",
+ "outcome": "publications-collection",
+ "decision": {
+  "measured": {
+   "wallSeconds": 38.94,
+   "peakRssBytes": 555745280,
+   "peakFootprintBytes": 593281936,
+   "totalSourceBytes": 585013650,
+   "sources": 19,
+   "pairedCorporations": 1583736
+  },
+  "budgets": {
+   "publicationsAcquireSeconds": 540,
+   "publicationsVerifySeconds": 200,
+   "briefPayloadCeilingBytes": 1000000000,
+   "containerInstanceType": "standard-1 (4 GiB)"
+  },
+  "verdict": "Acquisition uses 7% of the 540 s budget, 59% of the roughly 1 GB payload ceiling and 14% of the 4 GiB instance memory, so the family stays in the existing Publications contract instead of a new bulk lane."
+ },
+ "acquisition": {
+  "command": "python3.12 -B scripts/federal-corporations.py --output <scratch>/latest.json",
+  "observedAt": "2026-12-02T22:16:28.618074+00:00",
+  "host": "local macOS worktree",
+  "downloads": 1,
+  "seconds": 38.94,
+  "peakRssBytes": 555745280,
+  "peakMemoryFootprintBytes": 593281936,
+  "archiveBytesOnDisk": 588700682,
+  "sources": 19,
+  "bytes": 585013650,
+  "note": "One 585 MB download only, to stay inside the roughly 1 GB brief budget. The timed run used the collector before the month-selector change; the changed collector then reproduced the identical 19-URL sequence and counts from those archived bytes in 10.02 s with zero network requests, and that archive is the one this evidence verifies."
+ },
+ "archive": {
+  "manifestSha256": "11029ea3941066f17d6ab3cad119d44b2f31eb7720234fed6013b2f68b82bfe0",
+  "manifestBytes": 1843516,
+  "snapshotSeconds": 5.43,
+  "snapshotChunks": 12,
+  "snapshotCompressedBytes": 185333243,
+  "snapshotSourceBytes": 588700682
+ },
+ "sources": [
+  {
+   "url": "https://open.canada.ca/data/api/action/package_show?id=0032ce54-c5dd-4b66-99a0-320a7b5e99f2",
+   "sha256": "989d8b3b38d05588c22c44ca6389cf52c5936aacc0c7dba30f69955bcc6743c8",
+   "bytes": 20799
+  },
+  {
+   "url": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services/monthly-transactions",
+   "sha256": "5eb018f6d05a0b39b98f09382b5479e5316bff3d67e33e16b35b196712099058",
+   "bytes": 24169
+  },
+  {
+   "url": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services/monthly-transactions/september-2026",
+   "sha256": "044aa5ee8ffdfd093630e8ce0fb294ab35435b70bac2a2ce3268f5da3e2a1731",
+   "bytes": 34447
+  },
+  {
+   "url": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services/monthly-transactions/certificates-dissolution-cbca-section-212",
+   "sha256": "2a4e84f03ff777b5a8ac47fc8dc4afead0dc31172922e900e3d7cd367232577d",
+   "bytes": 1109051
+  },
+  {
+   "url": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services/monthly-transactions/certificates-amendment-cbca-name-changes",
+   "sha256": "8207d8daa19d0542aad66e839d40ab62373515c114e1bbb887ef3db8313dcdb7",
+   "bytes": 140292
+  },
+  {
+   "url": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services/monthly-transactions/notices-correction-cancellation-certificates-cbca",
+   "sha256": "f6aefb0258b0706bddef6ddc40582af2ea7587b23d827a43056a53cef39d4e6b",
+   "bytes": 30122
+  },
+  {
+   "url": "https://ised-isde.canada.ca/site/corporations-canada/fr/services-donnees/transactions-mensuelles",
+   "sha256": "40345f02209db7c718ab5f78910244c404a66096d21832bed7d646d24f4e9b08",
+   "bytes": 24693
+  },
+  {
+   "url": "https://ised-isde.canada.ca/site/corporations-canada/fr/services-donnees/transactions-mensuelles/septembre-2026",
+   "sha256": "4d27d9e957235ef84d9c8a17b1ea7b79509c1df5a2fbcc53f80908002e8c9eaf",
+   "bytes": 35150
+  },
+  {
+   "url": "https://ised-isde.canada.ca/site/corporations-canada/fr/services-donnees/transactions-mensuelles/certificats-dissolution-lcsa-article-212",
+   "sha256": "35e912f1b9c1fd985f88229dc2f2074fc0758681d98feab5ea9d876e6d11b3b4",
+   "bytes": 1109267
+  },
+  {
+   "url": "https://ised-isde.canada.ca/site/corporations-canada/fr/services-donnees/transactions-mensuelles/certificats-modification-lcsa-changements-nom",
+   "sha256": "bfb9e3a92573456bb22e2578f5f0173a586c8e8a20a8329533219f1169c3d773",
+   "bytes": 140565
+  },
+  {
+   "url": "https://ised-isde.canada.ca/site/corporations-canada/fr/services-donnees/transactions-mensuelles/avis-rectifications-annulation-certificats-lcsa",
+   "sha256": "02822b2fb961a038848d378d511c454e6aed8d4fe534ea334c54754514ca5da8",
+   "bytes": 30610
+  },
+  {
+   "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-active-cbca-en.csv",
+   "sha256": "bac14da9faba28941b158b11d859ca1f61046a4da1e3c67f05ac988ea81454d2",
+   "bytes": 103897471
+  },
+  {
+   "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-actives-lcsa-fr.csv",
+   "sha256": "e35a845243d298f2685c526167710da9ff2ff4d5e52539f34ded5e794578b519",
+   "bytes": 111746431
+  },
+  {
+   "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-active-non-cbca-en.csv",
+   "sha256": "aea53f2fbafd4f70d27c811adacc92d7c55eec4b69bbc32fb8e9757d1c776585",
+   "bytes": 9253342
+  },
+  {
+   "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-actives-non-lcsa-fr.csv",
+   "sha256": "80a71e3f4a403f45561188a93876b40f6aa7ea028b71d3d49247d590a3d5e601",
+   "bytes": 10127446
+  },
+  {
+   "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-inactive-or-dissolved-cbca-en.csv",
+   "sha256": "a43a24b4670bbc91d19d637f11976898dab00a263a62927e47e30834e3246158",
+   "bytes": 159643721
+  },
+  {
+   "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-inactives-ou-dissoutes-lcsa-fr.csv",
+   "sha256": "e2f9f51b9ad474f8025ea9b2b7e55d9c46719f3543ad7ae1c1cfb8edb4f98f7f",
+   "bytes": 169562908
+  },
+  {
+   "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-inactive-or-dissolved-non-cbca-en.csv",
+   "sha256": "7d9a3d0a068f535252e8e912065cf8f13255bbea69bbbcfba7fc1ad311ad4703",
+   "bytes": 8638740
+  },
+  {
+   "url": "https://d4bf66bykfyaf.cloudfront.net/corporations-inactives-ou-dissoutes-non-lcsa-fr.csv",
+   "sha256": "58640152b69336c6bbb479010808837bfc8e63bac87e2098b6139b9f742834a0",
+   "bytes": 9444426
+  }
+ ],
+ "counts": {
+  "pairedCorporations": 1583736,
+  "pairedFloor": 1582665,
+  "recordsByLanguage": {
+   "en": 1583736,
+   "fr": 1583736
+  },
+  "bulkScopes": {
+   "activeCbca": {
+    "pairedRows": 646098,
+    "statuses": {
+     "en": {
+      "Active": 646098
+     },
+     "fr": {
+      "Actif": 646098
+     }
+    },
+    "publisherFieldGaps": []
+   },
+   "activeOther": {
+    "pairedRows": 51468,
+    "statuses": {
+     "en": {
+      "Active": 51468
+     },
+     "fr": {
+      "Actif": 51468
+     }
+    },
+    "publisherFieldGaps": []
+   },
+   "inactiveCbca": {
+    "pairedRows": 843038,
+    "statuses": {
+     "en": {
+      "Dissolved": 745644,
+      "Inactive": 97393,
+      "": 1
+     },
+     "fr": {
+      "Dissoute": 745644,
+      "Inactif": 97393,
+      "": 1
+     }
+    },
+    "publisherFieldGaps": [
+     {
+      "corporationNumber": "15083222",
+      "field": "status",
+      "languages": [
+       "en",
+       "fr"
+      ]
+     }
+    ]
+   },
+   "inactiveOther": {
+    "pairedRows": 43132,
+    "statuses": {
+     "en": {
+      "Dissolved": 41985,
+      "Inactive": 1147
+     },
+     "fr": {
+      "Dissoute": 41985,
+      "Inactif": 1147
+     }
+    },
+    "publisherFieldGaps": []
+   }
+  },
+  "eventsPerLanguage": {
+   "dissolution": 4353,
+   "nameChange": 345,
+   "certificateNotice": 10
+  },
+  "monthlyEdition": "2026-09",
+  "monthlyEditionUrl": "https://ised-isde.canada.ca/site/corporations-canada/en/data-services/monthly-transactions/september-2026"
+ },
+ "verifyReceipt": {
+  "collection": "federal-corporations",
+  "manifestSha256": "11029ea3941066f17d6ab3cad119d44b2f31eb7720234fed6013b2f68b82bfe0",
+  "sourcesVerified": 19,
+  "coverage": {
+   "complete": true,
+   "scope": "Four bilingual bulk subsets and the September 2026 corporate transaction categories",
+   "pairedCorporations": 1583736,
+   "pairedFloor": 1582665,
+   "bulkScopes": {
+    "activeCbca": {
+     "pairedRows": 646098,
+     "statuses": {
+      "en": {
+       "Active": 646098
+      },
+      "fr": {
+       "Actif": 646098
+      }
+     },
+     "publisherFieldGaps": []
+    },
+    "activeOther": {
+     "pairedRows": 51468,
+     "statuses": {
+      "en": {
+       "Active": 51468
+      },
+      "fr": {
+       "Actif": 51468
+      }
+     },
+     "publisherFieldGaps": []
+    },
+    "inactiveCbca": {
+     "pairedRows": 843038,
+     "statuses": {
+      "en": {
+       "Dissolved": 745644,
+       "Inactive": 97393,
+       "": 1
+      },
+      "fr": {
+       "Dissoute": 745644,
+       "Inactif": 97393,
+       "": 1
+      }
+     },
+     "publisherFieldGaps": [
+      {
+       "corporationNumber": "15083222",
+       "field": "status",
+       "languages": [
+        "en",
+        "fr"
+       ]
+      }
+     ]
+    },
+    "inactiveOther": {
+     "pairedRows": 43132,
+     "statuses": {
+      "en": {
+       "Dissolved": 41985,
+       "Inactive": 1147
+      },
+      "fr": {
+       "Dissoute": 41985,
+       "Inactif": 1147
+      }
+     },
+     "publisherFieldGaps": []
+    }
+   },
+   "eventsPerLanguage": {
+    "dissolution": 4353,
+    "nameChange": 345,
+    "certificateNotice": 10
+   }
+  },
+  "seconds": 8.97,
+  "peakRssBytes": 775290880,
+  "networkRequests": 0
+ },
+ "monthlyRollover": {
+  "before": "The selected edition was a hardcoded September 2026 label and slug; the next monthly rollover would fail closed.",
+  "after": "current_edition() reads the publisher's own monthly index, accepts only a bounded month-name-and-year URL under the registered index, takes the newest listed edition and requires the English and French editions to agree.",
+  "liveProof": "The live index at 2026-12-02 listed exactly the September 2026 edition. The same archived index bytes replayed through the changed collector and selected https://ised-isde.canada.ca/site/corporations-canada/en/data-services/monthly-transactions/september-2026.",
+  "syntheticProof": "test_month_selector_takes_the_newest_listed_edition covers a rolled-over October 2026 index."
+ },
+ "completenessControl": {
+  "floor": 1582665,
+  "floorSource": "docs/evidence/2026-11-29/federal-corporations-replay.json",
+  "current": 1583736,
+  "delta": 1071,
+  "rule": "register() still pairs every English row with its French row by identity and status, and collect() fails closed when the paired total drops below the verified floor, so a truncated or single-language edition cannot publish."
+ },
+ "growth": {
+  "comparedTo": "2026-11-29T05:10:26.261508+00:00",
+  "days": 3.713,
+  "totalBytesDelta": 380662,
+  "pairedDelta": 1071,
+  "largestFile": "corporations-inactives-ou-dissoutes-lcsa-fr.csv",
+  "largestFileBytes": 169562908,
+  "largestFileGrowthBytesPerDay": 58355,
+  "perUrlBoundBytes": 220000000,
+  "daysToBound": 864,
+  "note": "Active scopes shrank while inactive scopes grew: the publisher moves corporations between the four files, so per-scope totals are not monotonic but the paired total is."
+ },
+ "openPublisherGap": {
+  "corporationNumber": "15083222",
+  "field": "status",
+  "languages": [
+   "en",
+   "fr"
+  ],
+  "note": "The same single blank status in both editions persists from the 2026-11-29 replay."
+ },
+ "blockers": [
+  "services/publications/run.py has no record_count branch for this collection; the parent must add int(coverage.pairedCorporations) and register the collection in services/publications/collections.json with cron 0 21 * * SUN.",
+  "The bulk CSVs declare frequency P1D but the offered cadence is Sunday 21:00 UTC, so each occurrence re-transfers about 585 MB for data that changes daily; a daily batch is possible later without a code change.",
+  "The 220 MB per-URL bound has about 864 days of headroom at the observed largest-file growth rate; raising it would also raise the two-body peak memory.",
+  "Significant-control, ownership, corporate API and historical edition access remain out of scope, and public serving remains a D-08 decision.",
+  "docs/REFRESH.md still describes the September 2026 edition as the selected month and has no hosted commands for this family; the parent should record the derived edition, the paired floor and the two collector commands."
+ ],
+ "hostedPreflight": null,
+ "reproduction": [
+  "python3.12 -B scripts/federal-corporations.py --output <scratch>/latest.json",
+  "python3.12 -B scripts/federal-corporations.py --verify-archive <scratch>/latest.json",
+  "PYTHONPATH=.:test python3.12 -B -m unittest test_federal_corporations -q"
+ ]
+}
