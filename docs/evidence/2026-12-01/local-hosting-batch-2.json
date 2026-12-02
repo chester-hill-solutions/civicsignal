@@ -1,0 +1,412 @@
+{
+ "schemaVersion": 1,
+ "date": "2026-12-01",
+ "batch": 2,
+ "workerVersion": "8d2e6d10-1564-47bf-ae3a-e86946364488",
+ "preflights": [
+  {
+   "collection": "transfer-payment-program-terms",
+   "evidence": "docs/evidence/2026-12-01/preflight-transfer-payment-program-terms-retry.json",
+   "instanceId": "publication-transfer-payment-program-terms-1796167380000",
+   "receiptKey": "weekly/publication-transfer-payment-program-terms/runs/publication-transfer-payment-program-terms-1796167380000.json",
+   "scheduledTime": 1796167380000,
+   "trigger": "api",
+   "workflowVersion": "819c077b-b4a1-4d9d-96d2-6bd9af4f49f0",
+   "workflowCompletedAt": "2026-12-01T23:24:42.264Z",
+   "status": "complete",
+   "latestAttempt": "publication-transfer-payment-program-terms-1796167380000",
+   "lastGood": {
+    "collection": "transfer-payment-program-terms",
+    "scheduledTime": 1796167380000,
+    "instanceId": "publication-transfer-payment-program-terms-1796167380000",
+    "receiptKey": "weekly/publication-transfer-payment-program-terms/runs/publication-transfer-payment-program-terms-1796167380000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-transfer-payment-program-terms/manifests/e9731db8f5e7cf313362a6238a1aff4930a7cc57660093e385296c8af59dad9f.json",
+     "sha256": "e9731db8f5e7cf313362a6238a1aff4930a7cc57660093e385296c8af59dad9f",
+     "bytes": 376
+    }
+   },
+   "report": {
+    "key": "weekly/publication-transfer-payment-program-terms/reports/a0323d1bf98f6aa365f52980a8906c3e395f1d452fa009f4841a0125deec19cd.json",
+    "sha256": "a0323d1bf98f6aa365f52980a8906c3e395f1d452fa009f4841a0125deec19cd",
+    "bytes": 1819
+   },
+   "inputState": {
+    "key": "weekly/publication-transfer-payment-program-terms/manifests/d2a14f278300d6281665e9755ba06beed0b1ff3d0d9bb678f39e67c4ea4f2ad0.json",
+    "sha256": "d2a14f278300d6281665e9755ba06beed0b1ff3d0d9bb678f39e67c4ea4f2ad0",
+    "bytes": 368
+   },
+   "state": {
+    "key": "weekly/publication-transfer-payment-program-terms/manifests/e9731db8f5e7cf313362a6238a1aff4930a7cc57660093e385296c8af59dad9f.json",
+    "sha256": "e9731db8f5e7cf313362a6238a1aff4930a7cc57660093e385296c8af59dad9f",
+    "bytes": 376
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-01T23:24:12.576328+00:00",
+    "manifestSha256": "500b7fa1eada401b6454edee8fefbef57e36e80f24989d5f5a532d108a0e5961",
+    "records": 6,
+    "sources": 13,
+    "verification": {
+     "collection": "transfer-payment-program-terms",
+     "manifestSha256": "500b7fa1eada401b6454edee8fefbef57e36e80f24989d5f5a532d108a0e5961",
+     "coverage": {
+      "complete": true,
+      "scope": "NRCan Green Jobs funding and service evidence from the named publisher editions",
+      "planEditionsByLanguage": {
+       "en": 1,
+       "fr": 1
+      },
+      "termsEditionsByLanguage": {
+       "en": 1,
+       "fr": 1
+      },
+      "estimatesEditionsByLanguage": {
+       "en": 1,
+       "fr": 1
+      },
+      "departmentalReportYearsByLanguage": {
+       "en": [
+        "2016-2017",
+        "2017-2018",
+        "2018-2019",
+        "2019-2020",
+        "2020-2021",
+        "2021-2022",
+        "2022-2023",
+        "2023-2024",
+        "2024-2025",
+        "2025-2026"
+       ],
+       "fr": [
+        "2016-2017",
+        "2017-2018",
+        "2018-2019",
+        "2019-2020",
+        "2020-2021",
+        "2021-2022",
+        "2022-2023",
+        "2023-2024",
+        "2024-2025",
+        "2025-2026"
+       ]
+      },
+      "registeredServiceYears": [
+       "2021-2022",
+       "2022-2023",
+       "2023-2024",
+       "2024-2025",
+       "2025-2026"
+      ],
+      "registeredStandardRowsByYear": {
+       "2021-2022": 3,
+       "2022-2023": 3,
+       "2023-2024": 3,
+       "2024-2025": 3,
+       "2025-2026": 1
+      },
+      "missingRegisteredStandardRowsByYear": {
+       "2025-2026": [
+        "STAN00005393",
+        "STAN00005394"
+       ]
+      },
+      "decisionDateApplicabilityVerified": false,
+      "currentCentralPolicyEditionsVerified": false
+     },
+     "sourcesVerified": 13
+    }
+   }
+  },
+  {
+   "collection": "crown-corporation-reports",
+   "evidence": "docs/evidence/2026-12-01/preflight-crown-corporation-reports.json",
+   "instanceId": "publication-crown-corporation-reports-1796166900000",
+   "receiptKey": "weekly/publication-crown-corporation-reports/runs/publication-crown-corporation-reports-1796166900000.json",
+   "scheduledTime": 1796166900000,
+   "trigger": "api",
+   "workflowVersion": "819c077b-b4a1-4d9d-96d2-6bd9af4f49f0",
+   "workflowCompletedAt": "2026-12-01T23:24:27.410Z",
+   "status": "complete",
+   "latestAttempt": "publication-crown-corporation-reports-1796166900000",
+   "lastGood": {
+    "collection": "crown-corporation-reports",
+    "scheduledTime": 1796166900000,
+    "instanceId": "publication-crown-corporation-reports-1796166900000",
+    "receiptKey": "weekly/publication-crown-corporation-reports/runs/publication-crown-corporation-reports-1796166900000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-crown-corporation-reports/manifests/b7d8212f94dd5ea132256575efa40151cad1e22fb9227dd997590b31074af51e.json",
+     "sha256": "b7d8212f94dd5ea132256575efa40151cad1e22fb9227dd997590b31074af51e",
+     "bytes": 371
+    }
+   },
+   "report": {
+    "key": "weekly/publication-crown-corporation-reports/reports/bfe1f7c55b1230a9d5df2477845d4c394e6c86092968974450d8bdf6970ebad5.json",
+    "sha256": "bfe1f7c55b1230a9d5df2477845d4c394e6c86092968974450d8bdf6970ebad5",
+    "bytes": 1136
+   },
+   "inputState": {
+    "key": "weekly/publication-crown-corporation-reports/manifests/66b3778aec59668ce503f6378ddcd6c0efc713cb502ed4f30d7fd6ef66ea3108.json",
+    "sha256": "66b3778aec59668ce503f6378ddcd6c0efc713cb502ed4f30d7fd6ef66ea3108",
+    "bytes": 363
+   },
+   "state": {
+    "key": "weekly/publication-crown-corporation-reports/manifests/b7d8212f94dd5ea132256575efa40151cad1e22fb9227dd997590b31074af51e.json",
+    "sha256": "b7d8212f94dd5ea132256575efa40151cad1e22fb9227dd997590b31074af51e",
+    "bytes": 371
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-01T23:23:56.873772+00:00",
+    "manifestSha256": "23aa939f410bc89f6765d9caaf79b0966ce1263b3b3e766c08c9849a2e123dff",
+    "records": 43,
+    "sources": 90,
+    "verification": {
+     "collection": "crown-corporation-reports",
+     "manifestSha256": "23aa939f410bc89f6765d9caaf79b0966ce1263b3b3e766c08c9849a2e123dff",
+     "coverage": {
+      "complete": true,
+      "scope": "Treasury Board roster and listed consolidated financial report originals",
+      "rosterEntries": {
+       "en": 44,
+       "fr": 44
+      },
+      "reportEditionsPerLanguage": 43,
+      "firstFiscalYear": "2014-2015",
+      "latestPeriod": "2024-2025/Q3"
+     },
+     "sourcesVerified": 90
+    }
+   }
+  },
+  {
+   "collection": "cib-investment-disclosures",
+   "evidence": "docs/evidence/2026-12-01/preflight-cib-investment-disclosures.json",
+   "instanceId": "publication-cib-investment-disclosures-1796166900000",
+   "receiptKey": "weekly/publication-cib-investment-disclosures/runs/publication-cib-investment-disclosures-1796166900000.json",
+   "scheduledTime": 1796166900000,
+   "trigger": "api",
+   "workflowVersion": "819c077b-b4a1-4d9d-96d2-6bd9af4f49f0",
+   "workflowCompletedAt": "2026-12-01T23:25:33.564Z",
+   "status": "complete",
+   "latestAttempt": "publication-cib-investment-disclosures-1796166900000",
+   "lastGood": {
+    "collection": "cib-investment-disclosures",
+    "scheduledTime": 1796166900000,
+    "instanceId": "publication-cib-investment-disclosures-1796166900000",
+    "receiptKey": "weekly/publication-cib-investment-disclosures/runs/publication-cib-investment-disclosures-1796166900000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-cib-investment-disclosures/manifests/262f438588bcf153d159506f4ea54f4258fc1f01282adc86e64ccfda415303cf.json",
+     "sha256": "262f438588bcf153d159506f4ea54f4258fc1f01282adc86e64ccfda415303cf",
+     "bytes": 592
+    }
+   },
+   "report": {
+    "key": "weekly/publication-cib-investment-disclosures/reports/829e344e93b576a6fb76b543f8876809921a43e5e6bf025eb01ccca50088d1c9.json",
+    "sha256": "829e344e93b576a6fb76b543f8876809921a43e5e6bf025eb01ccca50088d1c9",
+    "bytes": 1165
+   },
+   "inputState": {
+    "key": "weekly/publication-cib-investment-disclosures/manifests/d787ece63bba81e1214523571d98c44e7ccdfceb6579f045e40026ee009b4ef1.json",
+    "sha256": "d787ece63bba81e1214523571d98c44e7ccdfceb6579f045e40026ee009b4ef1",
+    "bytes": 364
+   },
+   "state": {
+    "key": "weekly/publication-cib-investment-disclosures/manifests/262f438588bcf153d159506f4ea54f4258fc1f01282adc86e64ccfda415303cf.json",
+    "sha256": "262f438588bcf153d159506f4ea54f4258fc1f01282adc86e64ccfda415303cf",
+    "bytes": 592
+   },
+   "chunksVerified": 2,
+   "replay": {
+    "observedAt": "2026-12-01T23:24:56.672178+00:00",
+    "manifestSha256": "bdd3847f77f48d34b6364b64660326a1c084527f79793d35a127a3e92f17529b",
+    "records": 122,
+    "sources": 11,
+    "verification": {
+     "collection": "cib-investment-disclosures",
+     "manifestSha256": "bdd3847f77f48d34b6364b64660326a1c084527f79793d35a127a3e92f17529b",
+     "coverage": {
+      "complete": true,
+      "scope": "CIB 2025–26 annual closes, Q2 2026–27 summary and public project map",
+      "financialClosesByLanguage": {
+       "en": 17,
+       "fr": 17
+      },
+      "pairedFinancialCloses": 17,
+      "projectProfilesByLanguage": {
+       "en": 122,
+       "fr": 122
+      },
+      "pairedProjectProfiles": 122
+     },
+     "sourcesVerified": 11
+    }
+   }
+  },
+  {
+   "collection": "federal-allotments",
+   "evidence": "docs/evidence/2026-12-01/preflight-federal-allotments-retry.json",
+   "instanceId": "publication-federal-allotments-1796171280000",
+   "receiptKey": "weekly/publication-federal-allotments/runs/publication-federal-allotments-1796171280000.json",
+   "scheduledTime": 1796171280000,
+   "trigger": "api",
+   "workflowVersion": "bfbe9c3b-1dce-4440-b38a-1023df80cfba",
+   "workflowCompletedAt": "2026-12-02T00:29:15.543Z",
+   "status": "complete",
+   "latestAttempt": "publication-federal-allotments-1796171280000",
+   "lastGood": {
+    "collection": "federal-allotments",
+    "scheduledTime": 1796171280000,
+    "instanceId": "publication-federal-allotments-1796171280000",
+    "receiptKey": "weekly/publication-federal-allotments/runs/publication-federal-allotments-1796171280000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-federal-allotments/manifests/ae59a9824e5eed8429f088b0cb126d5a1665074957d6e1573f665c2a91334fe0.json",
+     "sha256": "ae59a9824e5eed8429f088b0cb126d5a1665074957d6e1573f665c2a91334fe0",
+     "bytes": 362
+    }
+   },
+   "report": {
+    "key": "weekly/publication-federal-allotments/reports/9ad51990e33394f632809ba86bd0b74365ad0097be8905a211f4921155545e40.json",
+    "sha256": "9ad51990e33394f632809ba86bd0b74365ad0097be8905a211f4921155545e40",
+    "bytes": 1180
+   },
+   "inputState": {
+    "key": "weekly/publication-federal-allotments/manifests/d1aaca00d6997a2977e5280b263e173a371a73e742b7cec193def5904b9eb6b9.json",
+    "sha256": "d1aaca00d6997a2977e5280b263e173a371a73e742b7cec193def5904b9eb6b9",
+    "bytes": 356
+   },
+   "state": {
+    "key": "weekly/publication-federal-allotments/manifests/ae59a9824e5eed8429f088b0cb126d5a1665074957d6e1573f665c2a91334fe0.json",
+    "sha256": "ae59a9824e5eed8429f088b0cb126d5a1665074957d6e1573f665c2a91334fe0",
+    "bytes": 362
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-02T00:28:56.029615+00:00",
+    "manifestSha256": "b31cdb87fb164c0a1b9b083383ff7b7e872f5d6ed20a62cdb49a0a5d78c38457",
+    "records": 240,
+    "sources": 10,
+    "verification": {
+     "collection": "federal-allotments",
+     "manifestSha256": "b31cdb87fb164c0a1b9b083383ff7b7e872f5d6ed20a62cdb49a0a5d78c38457",
+     "coverage": {
+      "complete": true,
+      "scope": "2025–26 frozen allotments, 2026–27 central allocations and 2026 Treasury Board portfolio",
+      "languages": {
+       "en": {
+        "frozenVoteRows": 76,
+        "centralVoteRows": 125,
+        "yearEndPortfolioAmountRows": 39
+       },
+       "fr": {
+        "frozenVoteRows": 76,
+        "centralVoteRows": 125,
+        "yearEndPortfolioAmountRows": 39
+       }
+      }
+     },
+     "sourcesVerified": 10
+    }
+   }
+  },
+  {
+   "collection": "health-canada-notices-of-compliance",
+   "evidence": "docs/evidence/2026-12-01/preflight-health-canada-notices-of-compliance.json",
+   "instanceId": "publication-health-canada-notices-of-compliance-1796166900000",
+   "receiptKey": "weekly/publication-health-canada-notices-of-compliance/runs/publication-health-canada-notices-of-compliance-1796166900000.json",
+   "scheduledTime": 1796166900000,
+   "trigger": "api",
+   "workflowVersion": "819c077b-b4a1-4d9d-96d2-6bd9af4f49f0",
+   "workflowCompletedAt": "2026-12-01T23:27:58.632Z",
+   "status": "complete",
+   "latestAttempt": "publication-health-canada-notices-of-compliance-1796166900000",
+   "lastGood": {
+    "collection": "health-canada-notices-of-compliance",
+    "scheduledTime": 1796166900000,
+    "instanceId": "publication-health-canada-notices-of-compliance-1796166900000",
+    "receiptKey": "weekly/publication-health-canada-notices-of-compliance/runs/publication-health-canada-notices-of-compliance-1796166900000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-health-canada-notices-of-compliance/manifests/a48364631c577adad06132c4db7f060ec4a92869cc978568c697cab38c0bf932.json",
+     "sha256": "a48364631c577adad06132c4db7f060ec4a92869cc978568c697cab38c0bf932",
+     "bytes": 383
+    }
+   },
+   "report": {
+    "key": "weekly/publication-health-canada-notices-of-compliance/reports/72ca5abe82f117bd9239459e04b57433732d49749870f9cb5aed8962f4295bcd.json",
+    "sha256": "72ca5abe82f117bd9239459e04b57433732d49749870f9cb5aed8962f4295bcd",
+    "bytes": 1324
+   },
+   "inputState": {
+    "key": "weekly/publication-health-canada-notices-of-compliance/manifests/22c094d616c92a8c5d3696d2a2f2db67a69be72113853fc6f3004bbcc4f8c0ff.json",
+    "sha256": "22c094d616c92a8c5d3696d2a2f2db67a69be72113853fc6f3004bbcc4f8c0ff",
+    "bytes": 373
+   },
+   "state": {
+    "key": "weekly/publication-health-canada-notices-of-compliance/manifests/a48364631c577adad06132c4db7f060ec4a92869cc978568c697cab38c0bf932.json",
+    "sha256": "a48364631c577adad06132c4db7f060ec4a92869cc978568c697cab38c0bf932",
+    "bytes": 383
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-01T23:27:33.237518+00:00",
+    "manifestSha256": "316fa34d4e4f99093d88a9623a9bef0bf56673c0d20df035c45575b7707541b3",
+    "records": 38390,
+    "sources": 13,
+    "verification": {
+     "collection": "health-canada-notices-of-compliance",
+     "manifestSha256": "316fa34d4e4f99093d88a9623a9bef0bf56673c0d20df035c45575b7707541b3",
+     "coverage": {
+      "complete": true,
+      "scope": "Health Canada weekly extract and nightly public notice and drug-product API inventories",
+      "weeklyNotices": 38390,
+      "weeklyProducts": 78710,
+      "nightlyNoticesPerLanguage": 38442,
+      "nightlyProductsPerLanguage": 78829,
+      "nightlyNoticeDateRange": [
+       "1994-01-04",
+       "2026-11-30"
+      ],
+      "nightlyNoticesByActiveStatus": {
+       "1": 38430,
+       "0": 12
+      },
+      "nightlyPlaceholderUpdateDates": 38442
+     },
+     "sourcesVerified": 13
+    }
+   }
+  }
+ ],
+ "nativeReadbacks": {
+  "health-canada-notices-of-compliance": {
+   "occurrence": 1796221800000,
+   "automation": "aut_2343a0d76001EmXVo09JqaUetv"
+  },
+  "transfer-payment-program-terms": {
+   "occurrence": 1796587200000,
+   "automation": "aut_2343a0d7b001kB6PuO0xWi8YvM"
+  },
+  "crown-corporation-reports": {
+   "occurrence": 1796587200000,
+   "automation": "aut_2343a0d7c001NK0JD7KRxuUejM"
+  },
+  "cib-investment-disclosures": {
+   "occurrence": 1796587200000,
+   "automation": "aut_2343a0d7d002rnrANmnIkazn1W"
+  },
+  "federal-allotments": {
+   "occurrence": 1796587200000,
+   "automation": "aut_2343a0d80001C165GF5asQ5T17"
+  }
+ },
+ "notes": [
+  "The first Transfer Terms preflight started during the container rollout and hit the prior image; its retry passed on the new image.",
+  "The first Federal Allotments preflight failed Receiver General TLS verification. The collector now supplies the documented Entrust issuer already bundled for Public Accounts. The first repaired attempt reached archive but hit a transient R2 connection reset; the final retry passed."
+ ],
+ "publicServing": "Not changed; D-08 remains the serving gate."
+}

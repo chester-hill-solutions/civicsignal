@@ -1,0 +1,34 @@
+{
+  "instanceId": "publication-health-canada-notices-of-compliance-1796221800000",
+  "receiptKey": "weekly/publication-health-canada-notices-of-compliance/runs/publication-health-canada-notices-of-compliance-1796221800000.json",
+  "collection": "health-canada-notices-of-compliance",
+  "scheduledTime": 1796221800000,
+  "trigger": "binding",
+  "workflowVersion": "a8d772e1-c637-45be-ad0c-865efea48f0d",
+  "workflowCompletedAt": "2026-12-02T14:31:08.630Z",
+  "status": "degraded",
+  "latestAttempt": "publication-health-canada-notices-of-compliance-1796221800000",
+  "lastGood": {
+    "collection": "health-canada-notices-of-compliance",
+    "scheduledTime": 1796166900000,
+    "instanceId": "publication-health-canada-notices-of-compliance-1796166900000",
+    "receiptKey": "weekly/publication-health-canada-notices-of-compliance/runs/publication-health-canada-notices-of-compliance-1796166900000.json",
+    "status": "complete",
+    "state": {
+      "key": "weekly/publication-health-canada-notices-of-compliance/manifests/a48364631c577adad06132c4db7f060ec4a92869cc978568c697cab38c0bf932.json",
+      "sha256": "a48364631c577adad06132c4db7f060ec4a92869cc978568c697cab38c0bf932",
+      "bytes": 383
+    }
+  },
+  "report": {
+    "key": "weekly/publication-health-canada-notices-of-compliance/reports/724ddf11d1324802464f52398964119e6afa516cf35d722ee785dc156b23174f.json",
+    "sha256": "724ddf11d1324802464f52398964119e6afa516cf35d722ee785dc156b23174f",
+    "bytes": 828
+  },
+  "inputState": {
+    "key": "weekly/publication-health-canada-notices-of-compliance/manifests/a48364631c577adad06132c4db7f060ec4a92869cc978568c697cab38c0bf932.json",
+    "sha256": "a48364631c577adad06132c4db7f060ec4a92869cc978568c697cab38c0bf932",
+    "bytes": 383
+  },
+  "reason": "acquire: -B exited 1:     result = func(*args)\n             ^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1405, in https_open\n    return self.do_open(http.client.HTTPSConnection, req,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/urllib/request.py\", line 1360, in do_open\n    raise URLError(err)\nurllib.error.URLError: <urlopen error [Errno 104] Connection reset by peer>"
+}

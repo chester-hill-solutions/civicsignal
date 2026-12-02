@@ -1,0 +1,178 @@
+{
+ "schemaVersion": 1,
+ "date": "2026-12-02",
+ "batch": 6,
+ "workerVersion": "2c16a00b-036f-495b-b768-48767b262886",
+ "preflights": [
+  {
+   "collection": "house-board-publications",
+   "evidence": "docs/evidence/2026-12-02/preflight-house-board-publications.json",
+   "instanceId": "publication-house-board-publications-1796179320000",
+   "receiptKey": "weekly/publication-house-board-publications/runs/publication-house-board-publications-1796179320000.json",
+   "scheduledTime": 1796179320000,
+   "trigger": "api",
+   "workflowVersion": "469d1339-06c8-42f1-9c7b-8763a946ad9c",
+   "workflowCompletedAt": "2026-12-02T02:43:07.910Z",
+   "status": "complete",
+   "latestAttempt": "publication-house-board-publications-1796179320000",
+   "lastGood": {
+    "collection": "house-board-publications",
+    "scheduledTime": 1796179320000,
+    "instanceId": "publication-house-board-publications-1796179320000",
+    "receiptKey": "weekly/publication-house-board-publications/runs/publication-house-board-publications-1796179320000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-house-board-publications/manifests/bdf8d5489dc28eadc2f3b12a9dc95a006c47eb0272aa92201ae2dd8fa05174dc.json",
+     "sha256": "bdf8d5489dc28eadc2f3b12a9dc95a006c47eb0272aa92201ae2dd8fa05174dc",
+     "bytes": 589
+    }
+   },
+   "report": {
+    "key": "weekly/publication-house-board-publications/reports/a266e086023dca1fa9d51deb16c18169efb6a5e03b9b2a96b13b8fd5c07161ea.json",
+    "sha256": "a266e086023dca1fa9d51deb16c18169efb6a5e03b9b2a96b13b8fd5c07161ea",
+    "bytes": 1334
+   },
+   "inputState": {
+    "key": "weekly/publication-house-board-publications/manifests/4722a12c4672fbe7db458ebaa875f56bdac511d0c53da572cdf58de29e92d5fd.json",
+    "sha256": "4722a12c4672fbe7db458ebaa875f56bdac511d0c53da572cdf58de29e92d5fd",
+    "bytes": 362
+   },
+   "state": {
+    "key": "weekly/publication-house-board-publications/manifests/bdf8d5489dc28eadc2f3b12a9dc95a006c47eb0272aa92201ae2dd8fa05174dc.json",
+    "sha256": "bdf8d5489dc28eadc2f3b12a9dc95a006c47eb0272aa92201ae2dd8fa05174dc",
+    "bytes": 589
+   },
+   "chunksVerified": 2,
+   "replay": {
+    "observedAt": "2026-12-02T02:42:57.567198+00:00",
+    "manifestSha256": "0abfb782ea8d3ad8cb33b6cefb739797c2a4b0e9caba8682099f2ba7f108ef62",
+    "records": 173,
+    "sources": 12,
+    "verification": {
+     "collection": "house-board-publications",
+     "manifestSha256": "0abfb782ea8d3ad8cb33b6cefb739797c2a4b0e9caba8682099f2ba7f108ef62",
+     "coverage": {
+      "complete": true,
+      "scope": "Board meeting indexes and linked policy PDFs",
+      "indexedMeetingsPerLanguage": 173,
+      "meetingCountsByParliament": {
+       "41": 73,
+       "42": 31,
+       "43": 21,
+       "44": 36,
+       "45": 12
+      },
+      "indexedMeetingDocumentLinksByLanguage": {
+       "en": {
+        "agenda": 86,
+        "transcript": 81,
+        "minutes": 172
+       },
+       "fr": {
+        "agenda": 86,
+        "transcript": 81,
+        "minutes": 172
+       }
+      },
+      "policyPdfsPerLanguage": 4,
+      "meetingOriginalsByLanguage": {
+       "en": 0,
+       "fr": 0
+      },
+      "latestIndexedMeetingDate": "2026-11-19"
+     },
+     "sourcesVerified": 12
+    }
+   }
+  },
+  {
+   "collection": "field-crop-outlook",
+   "evidence": "docs/evidence/2026-12-02/preflight-field-crop-outlook.json",
+   "instanceId": "publication-field-crop-outlook-1796179320000",
+   "receiptKey": "weekly/publication-field-crop-outlook/runs/publication-field-crop-outlook-1796179320000.json",
+   "scheduledTime": 1796179320000,
+   "trigger": "api",
+   "workflowVersion": "469d1339-06c8-42f1-9c7b-8763a946ad9c",
+   "workflowCompletedAt": "2026-12-02T02:44:15.058Z",
+   "status": "complete",
+   "latestAttempt": "publication-field-crop-outlook-1796179320000",
+   "lastGood": {
+    "collection": "field-crop-outlook",
+    "scheduledTime": 1796179320000,
+    "instanceId": "publication-field-crop-outlook-1796179320000",
+    "receiptKey": "weekly/publication-field-crop-outlook/runs/publication-field-crop-outlook-1796179320000.json",
+    "status": "complete",
+    "state": {
+     "key": "weekly/publication-field-crop-outlook/manifests/14780d910642bd5215b35ac1163e2e62b204de783d1f1eca186ab76b9a385f33.json",
+     "sha256": "14780d910642bd5215b35ac1163e2e62b204de783d1f1eca186ab76b9a385f33",
+     "bytes": 364
+    }
+   },
+   "report": {
+    "key": "weekly/publication-field-crop-outlook/reports/cb1fd50af369043e6d441675ef030b48b8457554353347640147abac27adb8fa.json",
+    "sha256": "cb1fd50af369043e6d441675ef030b48b8457554353347640147abac27adb8fa",
+    "bytes": 1277
+   },
+   "inputState": {
+    "key": "weekly/publication-field-crop-outlook/manifests/535c9c084cf24491313dc69497d69c8ed5b3a7190f0ef9cc8b00b183db478b20.json",
+    "sha256": "535c9c084cf24491313dc69497d69c8ed5b3a7190f0ef9cc8b00b183db478b20",
+    "bytes": 356
+   },
+   "state": {
+    "key": "weekly/publication-field-crop-outlook/manifests/14780d910642bd5215b35ac1163e2e62b204de783d1f1eca186ab76b9a385f33.json",
+    "sha256": "14780d910642bd5215b35ac1163e2e62b204de783d1f1eca186ab76b9a385f33",
+    "bytes": 364
+   },
+   "chunksVerified": 1,
+   "replay": {
+    "observedAt": "2026-12-02T02:43:51.012674+00:00",
+    "manifestSha256": "4e888eef35adfbf03e32d18e2a82690316c84e253cd0ae86ba193d3249267dda",
+    "records": 6,
+    "sources": 22,
+    "verification": {
+     "collection": "field-crop-outlook",
+     "manifestSha256": "4e888eef35adfbf03e32d18e2a82690316c84e253cd0ae86ba193d3249267dda",
+     "coverage": {
+      "complete": true,
+      "scope": "Bilingual editions listed in the AAFC and Government Publications indexes for the selected year",
+      "listedDates": [
+       "2026-01-21",
+       "2026-02-18",
+       "2026-03-18",
+       "2026-09-25",
+       "2026-10-20",
+       "2026-11-19"
+      ],
+      "currentHtmlDates": [
+       "2026-09-25",
+       "2026-10-20",
+       "2026-11-19"
+      ],
+      "cataloguedPdfDates": [
+       "2026-01-21",
+       "2026-02-18",
+       "2026-03-18"
+      ],
+      "currentTablesPerLanguage": 69,
+      "tableValueDifferences": 0
+     },
+     "sourcesVerified": 22
+    }
+   }
+  }
+ ],
+ "nativeReadbacks": {
+  "house-board-publications": {
+   "occurrence": 1796598000000,
+   "automation": "aut_234a3f098001RKFK0vX8G35Yaf"
+  },
+  "field-crop-outlook": {
+   "occurrence": 1796598000000,
+   "automation": "aut_234a3f0a0001P1bE4izEIPwmml"
+  }
+ },
+ "notes": [
+  "PAR-19 is intentionally index/policy-only: it starts from an empty bootstrap and the runner rejects any non-empty meeting-original selection. DAT-06 is scoped to the editions listed for the scheduled UTC year."
+ ],
+ "publicServing": "Not changed; D-08 remains the serving gate."
+}

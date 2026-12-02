@@ -34,19 +34,24 @@ def attachment_url(language, number, attachment_id):
     return f"{oic.SITES[language]}/attachment.php?attach={attachment_id}&lang={language}&pc-number={number}"
 
 
-def result(language, number, active, *, made="2026-11-25", href=None):
+def result(language, number, active, *, made="2026-11-25", href=None, window=(1, 2), next_page="auto"):
     url = oic.results_url(language, active)
     headers = "".join(f"<th>{label}</th>" for label in oic.TABLE_HEADERS[language])
     link_url = href or attachment_url(language, number, 400 + active)
     ref = f'<a href="{escape(link_url)}">{number}</a>'
     body = "".join(f"<td>{value}</td>" for value in [ref, made, "", "", "", "Dept", "Act", "Subject", "Precis", "N/A"])
     pagination = []
-    if active == 2:
+    if active - 1 in window:
         previous = "Previous" if language == "en" else "Précédent"
-        pagination.append(f'<li><a href="results.php?pageNum=1&amp;lang={language}">{previous}</a></li>')
-    for number in (1, 2):
+        pagination.append(f'<li><a href="results.php?pageNum={active - 1}&amp;lang={language}">{previous}</a></li>')
+    for number in window:
         state = ' class="active"' if number == active else ""
         pagination.append(f'<li{state}><a href="results.php?pageNum={number}&amp;lang={language}">{number}</a></li>')
+    if next_page == "auto":
+        next_page = active + 1 if active + 1 in window else None
+    if next_page is not None and next_page is not False:
+        following = "Next" if language == "en" else "Suivant"
+        pagination.append(f'<li><a href="results.php?pageNum={next_page}&amp;lang={language}">{following}</a></li>')
     nav = f'<ul class="pagination">{"".join(pagination)}</ul>'
     return page(language, url, f'<h1>{oic.RESULTS_LABELS[language]}</h1>{nav}'
                 f'<table id="results"><tr>{headers}</tr><tr>{body}</tr></table>{nav}')
@@ -73,6 +78,9 @@ def replies():
 
 
 class OrdersInCouncilTest(unittest.TestCase):
+    def test_attachment_budget_covers_the_record_bound(self):
+        self.assertGreaterEqual(oic.MAX_ATTACHMENTS, oic.MAX_ROWS * 2)
+
     def test_archives_bilingual_pagination_and_classifies_attachment_gaps(self):
         packed = replies()
         missing = attachment_url("fr", "2026-1162", 401)
@@ -117,6 +125,34 @@ class OrdersInCouncilTest(unittest.TestCase):
         packed[url] = page("fr", url, '<h1>Résultats</h1><p>Access portal unavailable</p>')
         with self.assertRaisesRegex(ValueError, "explicit no-results"):
             oic.collect(None, packed.__getitem__, start=FINISH, finish=FINISH)
+
+    def test_accepts_sliding_pagination_windows(self):
+        packed = replies()
+        packed[oic.results_url("en", 1)] = result("en", "2026-1162", 1, window=(1, 2))
+        packed[oic.results_url("en", 2)] = result("en", "2026-1106", 2, window=(1, 2, 3))
+        packed[oic.results_url("en", 3)] = result("en", "2026-1107", 3, window=(2, 3))
+        packed[attachment_url("en", "2026-1107", 403)] = authority("en", "2026-1107", 403)
+        output = oic.collect(None, packed.__getitem__, start=START, finish=FINISH)
+        self.assertIn("2026-1107", {record["key"] for record in output["records"]})
+        self.assertEqual(output["coverage"]["pages"]["en"], 3)
+
+    def test_follows_next_links_outside_the_numbered_window(self):
+        packed = replies()
+        packed[oic.results_url("en", 1)] = result("en", "2026-1162", 1, window=(1,), next_page=2)
+        packed[oic.results_url("en", 2)] = result("en", "2026-1106", 2, window=(2,), next_page=3)
+        packed[oic.results_url("en", 3)] = result("en", "2026-1107", 3, window=(3,))
+        packed[attachment_url("en", "2026-1107", 403)] = authority("en", "2026-1107", 403)
+        output = oic.collect(None, packed.__getitem__, start=START, finish=FINISH)
+        self.assertEqual(output["coverage"]["pages"]["en"], 3)
+        self.assertIn("2026-1107", {record["key"] for record in output["records"]})
+
+    def test_continues_when_the_numbered_window_has_more_pages_without_next(self):
+        packed = replies()
+        packed[oic.results_url("en", 1)] = result("en", "2026-1162", 1, window=(1, 2), next_page=False)
+        packed[oic.results_url("en", 2)] = result("en", "2026-1106", 2, window=(1, 2))
+        output = oic.collect(None, packed.__getitem__, start=START, finish=FINISH)
+        self.assertEqual(output["coverage"]["pages"]["en"], 2)
+        self.assertEqual(len(output["records"]), 2)
 
     def test_rejects_out_of_window_rows_and_repeated_pages(self):
         packed = replies()

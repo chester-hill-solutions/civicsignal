@@ -1,0 +1,220 @@
+{
+ "schemaVersion": 1,
+ "instanceId": "institution-coverage-1796181480000",
+ "scheduledTime": 1796181480000,
+ "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1796181480000.json",
+ "status": "degraded",
+ "mode": "refresh",
+ "report": {
+  "key": "weekly/institution-coverage/reports/9d9c6caa79e78cb8005dadcf70e33350e882eb41c4d7ef2a93ad74618a922f63.json",
+  "sha256": "9d9c6caa79e78cb8005dadcf70e33350e882eb41c4d7ef2a93ad74618a922f63",
+  "bytes": 2855235
+ },
+ "state": {
+  "key": "weekly/institution-coverage/manifests/853e65a7840d9df81dfc574a2c1c820ae5e233a3ed36c6c7ec229a4496d1db9d.json",
+  "sha256": "853e65a7840d9df81dfc574a2c1c820ae5e233a3ed36c6c7ec229a4496d1db9d",
+  "bytes": 35281
+ },
+ "attempts": [
+  {
+   "source": "ati-summaries",
+   "exitCodes": [
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 7.454
+  },
+  {
+   "source": "grant-awards",
+   "exitCodes": [
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 84.478
+  },
+  {
+   "source": "proactive-travel",
+   "exitCodes": [
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 5.182
+  },
+  {
+   "source": "proactive-hospitality",
+   "exitCodes": [
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 3.376
+  },
+  {
+   "source": "briefing-notes",
+   "exitCodes": [
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 7.32
+  },
+  {
+   "source": "federal-procurement",
+   "exitCodes": [
+    0,
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 4.702
+  },
+  {
+   "source": "federal-disclosures",
+   "exitCodes": [
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 9.703
+  },
+  {
+   "source": "eccc",
+   "exitCodes": [
+    0,
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 1031.982,
+   "servingTestsPassed": 2
+  },
+  {
+   "source": "federal-report-directories",
+   "exitCodes": [
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 10.156
+  },
+  {
+   "source": "departmental-report-editions",
+   "exitCodes": [
+    2,
+    0
+   ],
+   "ok": false,
+   "elapsedSeconds": 215.066,
+   "diagnostic": "nks\": 36, \"expectedPages\": 86, \"failedPages\": 7, \"fetchedPages\": 79, \"gaps\": 57, \"indexLinks\": 804, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 840}, \"departmental-results/fr\": {\"directEditionLinks\": 29, \"expectedPages\": 86, \"failedPages\": 7, \"fetchedPages\": 79, \"gaps\": 59, \"indexLinks\": 768, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 797}, \"regulatory-plans/en\": {\"directEditionLinks\": 0, \"expectedPages\": 45, \"failedPages\": 2, \"fetchedPages\": 43, \"gaps\": 3, \"indexLinks\": 0, \"labelledDiscoveryLinks\": 71, \"skippedPages\": 0, \"yearLabelledLinks\": 0}, \"regulatory-plans/fr\": {\"directEditionLinks\": 0, \"expectedPages\": 46, \"failedPages\": 2, \"fetchedPages\": 43, \"gaps\": 7, \"indexLinks\": 0, \"labelledDiscoveryLinks\": 49, \"skippedPages\": 1, \"yearLabelledLinks\": 0}}, \"directEditionLinks\": 117, \"gaps\": 236, \"indexLinks\": 3143, \"issuerLandingPagesExpected\": 435, \"issuerLandingPagesFailed\": 32, \"issuerLandingPagesFetched\": 402, \"issuerLandingPagesPending\": 0, \"issuerLandingPagesSkipped\": 1, \"labelledDiscoveryLinks\": 120, \"yearLabelledLinks\": 3260}}\n{\"report\": \"data/corpus/departmental-report-editions/generations/6a984da872af9a490136f091bc1c66ee.json\", \"runId\": \"6a984da872af9a490136f091bc1c66ee\", \"sourceInventorySha256\": \"df0125710de3a57829739937a86160f91ce871da32a258b58adf874aa1e7623f\", \"status\": \"partial\", \"summary\": {\"acquisitionFailures\": 32, \"byFamilyLanguage\": {\"departmental-plans/en\": {\"directEditionLinks\": 26, \"expectedPages\": 86, \"failedPages\": 7, \"fetchedPages\": 79, \"gaps\": 54, \"indexLinks\": 794, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 820}, \"departmental-plans/fr\": {\"directEditionLinks\": 26, \"expectedPages\": 86, \"failedPages\": 7, \"fetchedPages\": 79, \"gaps\": 56, \"indexLinks\": 777, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 803}, \"departmental-results/en\": {\"directEditionLinks\": 36, \"expectedPages\": 86, \"failedPages\": 7, \"fetchedPages\": 79, \"gaps\": 57, \"indexLinks\": 804, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 840}, \"departmental-results/fr\": {\"directEditionLinks\": 29, \"expectedPages\": 86, \"failedPages\": 7, \"fetchedPages\": 79, \"gaps\": 59, \"indexLinks\": 768, \"labelledDiscoveryLinks\": 0, \"skippedPages\": 0, \"yearLabelledLinks\": 797}, \"regulatory-plans/en\": {\"directEditionLinks\": 0, \"expectedPages\": 45, \"failedPages\": 2, \"fetchedPages\": 43, \"gaps\": 3, \"indexLinks\": 0, \"labelledDiscoveryLinks\": 71, \"skippedPages\": 0, \"yearLabelledLinks\": 0}, \"regulatory-plans/fr\": {\"directEditionLinks\": 0, \"expectedPages\": 46, \"failedPages\": 2, \"fetchedPages\": 43, \"gaps\": 7, \"indexLinks\": 0, \"labelledDiscoveryLinks\": 49, \"skippedPages\": 1, \"yearLabelledLinks\": 0}}, \"directEditionLinks\": 117, \"gaps\": 236, \"indexLinks\": 3143, \"issuerLandingPagesExpected\": 435, \"issuerLandingPagesFailed\": 32, \"issuerLandingPagesFetched\": 402, \"issuerLandingPagesPending\": 0, \"issuerLandingPagesSkipped\": 1, \"labelledDiscoveryLinks\": 120, \"yearLabelledLinks\": 3260}}\n"
+  },
+  {
+   "source": "departmental-report-documents",
+   "exitCodes": [
+    2,
+    0
+   ],
+   "ok": false,
+   "elapsedSeconds": 18.635,
+   "diagnostic": "{\"report\": \"data/corpus/departmental-report-documents/generations/84f36d87c0edca55badadbee089016cf.json\", \"runId\": \"84f36d87c0edca55badadbee089016cf\", \"status\": \"partial\", \"summary\": {\"archivedBodyBytes\": 112582206, \"byFamilyLanguage\": {\"departmental-plans/en\": {\"acquisitionFailures\": 0, \"citations\": 26, \"languageMismatches\": 0, \"review\": 0, \"verified\": 26, \"yearMismatches\": 0}, \"departmental-plans/fr\": {\"acquisitionFailures\": 0, \"citations\": 26, \"languageMismatches\": 1, \"review\": 2, \"verified\": 24, \"yearMismatches\": 0}, \"departmental-results/en\": {\"acquisitionFailures\": 0, \"citations\": 36, \"languageMismatches\": 1, \"review\": 7, \"verified\": 29, \"yearMismatches\": 6}, \"departmental-results/fr\": {\"acquisitionFailures\": 0, \"citations\": 29, \"languageMismatches\": 0, \"review\": 3, \"verified\": 26, \"yearMismatches\": 3}}, \"directLinkCitations\": 117, \"failedTargets\": 0, \"fetchedTargets\": 116, \"readableTargets\": 116, \"reviewCitations\": 12, \"uniquePdfTargets\": 116, \"verifiedCitations\": 105}}\n{\"runId\": \"84f36d87c0edca55badadbee089016cf\", \"status\": \"partial\", \"summary\": {\"archivedBodyBytes\": 112582206, \"byFamilyLanguage\": {\"departmental-plans/en\": {\"acquisitionFailures\": 0, \"citations\": 26, \"languageMismatches\": 0, \"review\": 0, \"verified\": 26, \"yearMismatches\": 0}, \"departmental-plans/fr\": {\"acquisitionFailures\": 0, \"citations\": 26, \"languageMismatches\": 1, \"review\": 2, \"verified\": 24, \"yearMismatches\": 0}, \"departmental-results/en\": {\"acquisitionFailures\": 0, \"citations\": 36, \"languageMismatches\": 1, \"review\": 7, \"verified\": 29, \"yearMismatches\": 6}, \"departmental-results/fr\": {\"acquisitionFailures\": 0, \"citations\": 29, \"languageMismatches\": 0, \"review\": 3, \"verified\": 26, \"yearMismatches\": 3}}, \"directLinkCitations\": 117, \"failedTargets\": 0, \"fetchedTargets\": 116, \"readableTargets\": 116, \"reviewCitations\": 12, \"uniquePdfTargets\": 116, \"verifiedCitations\": 105}}\n"
+  },
+  {
+   "source": "departmental-report-html",
+   "exitCodes": [
+    2
+   ],
+   "ok": false,
+   "elapsedSeconds": 158.669,
+   "diagnostic": "{\"freeBytes\": 4525436928, \"processedTargets\": 40, \"remainingPending\": 20, \"runId\": \"0583e6850822d9317d64016a3203d1b5\", \"statusCounts\": {\"fetch-failed\": 2, \"fetched\": 1716, \"not-found\": 4, \"out-of-policy\": 12, \"pending\": 20, \"unreadable\": 1}}\n{\"freeBytes\": 4524367872, \"processedTargets\": 20, \"remainingPending\": 0, \"runId\": \"28c9b790bc7ff7f76ed5678e94274068\", \"statusCounts\": {\"fetch-failed\": 2, \"fetched\": 1736, \"not-found\": 4, \"out-of-policy\": 12, \"unreadable\": 1}}\n{\"candidateCitations\": 1767, \"candidateTargets\": 1755, \"processedTargets\": 20, \"remainingPending\": 0, \"report\": \"data/corpus/departmental-report-documents/html-generations/28c9b790bc7ff7f76ed5678e94274068.json\", \"runId\": \"28c9b790bc7ff7f76ed5678e94274068\", \"status\": \"partial\", \"targetStatusCounts\": {\"fetch-failed\": 2, \"fetched\": 1736, \"not-found\": 4, \"out-of-policy\": 12, \"unreadable\": 1}}\n"
+  },
+  {
+   "source": "federal-regulatory-plans",
+   "exitCodes": [
+    0,
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 28.423
+  },
+  {
+   "source": "federal-publications",
+   "exitCodes": [
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 1.018
+  },
+  {
+   "source": "federal-publication-checklists",
+   "exitCodes": [
+    0,
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 79.623
+  },
+  {
+   "source": "federal-guidance",
+   "exitCodes": [
+    0,
+    124
+   ],
+   "ok": false,
+   "elapsedSeconds": 3607.317,
+   "diagnostic": "Official URLs 4, cached 0, fetching 4\nFetch result [('stored', 4)]\nOfficial URLs 4, cached 0, fetching 4\nFetch result [('stored', 4)]\n{\n  \"receipt\": \"/app/data/corpus/federal-guidance/dist/receipt.json\",\n  \"inventory\": {\n    \"path\": \"/app/data/corpus/federal-guidance/inventories/665ada592cdd2ed17f96c7fff0949b1464d0f6228ecaaaf89c754cd714ff81e3.json\",\n    \"sha256\": \"665ada592cdd2ed17f96c7fff0949b1464d0f6228ecaaaf89c754cd714ff81e3\",\n    \"bytes\": 10965237\n  },\n  \"tbs\": {\n    \"current\": {\n      \"en_unique_policy_ids\": 201,\n      \"fr_unique_policy_ids\": 201,\n      \"en_index_entries\": 203,\n      \"fr_index_entries\": 203,\n      \"shared_policy_ids\": 201,\n      \"english_only_ids\": [],\n      \"french_only_ids\": [],\n      \"duplicate_policy_id_entries\": {\n        \"en\": {\n          \"32594\": 3\n        },\n        \"fr\": {\n          \"32594\": 3\n        }\n      }\n    },\n    \"inactive\": {\n      \"en_unique_policy_ids\": 488,\n      \"fr_unique_policy_ids\": 488,\n      \"en_index_entries\": 488,\n      \"fr_index_entries\": 488,\n      \"shared_policy_ids\": 488,\n      \"english_only_ids\": [],\n      \"french_only_ids\": [],\n      \"duplicate_policy_id_entries\": {\n        \"en\": {},\n        \"fr\": {}\n      }\n    }\n  },\n  \"ircc\": {\n    \"en\": {\n      \"linked_table_rows\": 390,\n      \"by_kind\": {\n        \"manual-or-guidance-pdf\": 35,\n        \"operational-bulletin\": 347,\n        \"program-guidance-or-other-index-entry\": 9\n      },\n      \"structured_data_records\": 2603,\n      \"structured_data_by_kind\": {\n        \"program-delivery-instruction\": 1213,\n        \"program-delivery-update\": 1390\n      }\n    },\n    \"fr\": {\n      \"linked_table_rows\": 390,\n      \"by_kind\": {\n        \"manual-or-guidance-pdf\": 35,\n        \"operational-bulletin\": 348,\n        \"program-guidance-or-other-index-entry\": 8\n      },\n      \"structured_data_records\": 2605,\n      \"structured_data_by_kind\": {\n        \"program-delivery-instruction\": 1215,\n        \"program-delivery-update\": 1390\n      }\n    }\n  }\n}\n"
+  },
+  {
+   "source": "federal-policy-editions",
+   "exitCodes": [
+    2,
+    0
+   ],
+   "ok": false,
+   "elapsedSeconds": 182.926,
+   "diagnostic": "{\"reportSha256\": \"fa5db3e6a15f139684506ff40d7fc01b63cb97a45a0f62db6dbcdcc8e0826d72\", \"summary\": {\"registeredLanguageIds\": 1378, \"linkedPolicyLanguageIds\": 444, \"catalogueIds\": 534, \"uniquePdfTargets\": 537, \"latestFetch\": {\"retrieved\": 531, \"failed\": 6}, \"catalogueEditionLinks\": 537, \"titleChecks\": {\"review\": 10, \"matched\": 527}, \"editionIdentityChecks\": {\"printed-catalogue-title\": 2, \"catalogue-title-first-three-pages\": 527, \"printed-catalogue-heading\": 1, \"printed-register-title\": 6, \"printed-former-catalogue-title\": 1}}}\n{\"replayedTargets\": 537, \"summary\": {\"catalogueEditionLinks\": 537, \"catalogueIds\": 534, \"editionIdentityChecks\": {\"catalogue-title-first-three-pages\": 527, \"printed-catalogue-heading\": 1, \"printed-catalogue-title\": 2, \"printed-former-catalogue-title\": 1, \"printed-register-title\": 6}, \"latestFetch\": {\"failed\": 6, \"retrieved\": 531}, \"linkedPolicyLanguageIds\": 444, \"registeredLanguageIds\": 1378, \"titleChecks\": {\"matched\": 527, \"review\": 10}, \"uniquePdfTargets\": 537}}\n"
+  },
+  {
+   "source": "geds",
+   "exitCodes": [
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 6.038,
+   "servingTestsPassed": 1
+  }
+ ],
+ "sources": 37,
+ "registeredSeries": 18,
+ "namesWithRecords": 99,
+ "provisionalNames": 109,
+ "inputState": {
+  "key": "weekly/institution-coverage/manifests/6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4.json",
+  "sha256": "6835efbb9960999d7686aea043c3c9d2410caecaf2678370c1cd7428aedf1be4",
+  "bytes": 33047
+ },
+ "inputs": {
+  "official-titles": {
+   "instanceId": "federal-discovery-1795874411000",
+   "scheduledTime": 1795874411000,
+   "receiptKey": "weekly/official-titles/runs/federal-discovery-1795874411000.json",
+   "status": "complete"
+  },
+  "service-inventory": {
+   "instanceId": "federal-discovery-1795874411000",
+   "scheduledTime": 1795874411000,
+   "receiptKey": "weekly/service-inventory/runs/federal-discovery-1795874411000.json",
+   "status": "complete"
+  }
+ },
+ "discovery": {
+  "key": "weekly/federal-discovery/runs/federal-discovery-1795874411000.json",
+  "sha256": "0b3907ee380f7c9dc5142210aa9307cd7edae6303df54cbe149d9018f67a0343",
+  "bytes": 790
+ },
+ "inputFreshness": {
+  "weekly": false,
+  "consultations": false
+ },
+ "consultations": {
+  "observedAt": "2026-12-01T15:15:26.000Z",
+  "csvSha256": "c2c7be31fd32d35b33f516ea3c4698d3715a83e680fec7c1ff1e5d30e69b1788",
+  "projection": {
+   "key": "weekly/institution-coverage/consultations/99b642b308479770330075e4e50eb253021e7e32f261256659088e4072c5363e.json",
+   "sha256": "99b642b308479770330075e4e50eb253021e7e32f261256659088e4072c5363e",
+   "bytes": 6253
+  }
+ }
+}

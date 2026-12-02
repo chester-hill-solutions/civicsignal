@@ -50,7 +50,7 @@ import { assertCorpusVectorExportCurrent, exportSnapshotVectors, parseVectorExpo
 import { retainD1Text } from './options';
 import { DurableAttemptBudget, pipelineControl, type PipelineControlEnv } from './attempt-budget';
 import type { StageRecoveryAuthorization } from './staging-recovery-plan';
-import { GitHubCorpusSource, type CorpusRevision } from '../../src/ingest/source';
+import { GitHubCorpusSource } from '../../src/ingest/source';
 
 interface Env extends PipelineControlEnv {
   /** The corpus: the rows in D1, the vectors in Vectorize. */
@@ -300,11 +300,22 @@ async function finishPublication(store: D1CorpusStore, remaining: boolean): Prom
     durationMs: run.durationMs, remaining };
 }
 
+function memoized<T>(read: () => Promise<T>): () => Promise<T> {
+  let pending: Promise<T> | undefined;
+  return () => (pending ??= read());
+}
+function rowCeiling(allowance: number | undefined): number {
+  return allowance !== undefined && allowance > 0 ? allowance : 2000;
+}
+async function remainingAllowance(budget: DurableAttemptBudget): Promise<number | undefined> {
+  const status = await budget.status();
+  return status.controlled ? status.remaining : undefined;
+}
+
 async function cycle(env: Env, budget: DurableAttemptBudget): Promise<CycleSummary> {
   const log = (line: string) => console.log(`${new Date().toISOString()}  ${line}`);
   const source = new GitHubCorpusSource({ token: env.GITHUB_TOKEN || undefined });
-  let headRead: Promise<CorpusRevision> | undefined;
-  const headOnce = () => (headRead ??= source.head());
+  const headOnce = memoized(() => source.head());
   const store = new D1CorpusStore(env.CIVIC_DB, env.VECTORIZE, CORPUS_ID, { textBucket: env.CORPUS,
     retainD1Text: retainD1Text(env.CORPUS_RETAIN_D1_TEXT, !!env.CORPUS) });
   await budget.initialize();
@@ -361,8 +372,7 @@ async function cycle(env: Env, budget: DurableAttemptBudget): Promise<CycleSumma
     // ceiling is 2,000 rows, which is above a cap of 1,450: the last batch then
     // reserves 32 documents with 19 left and the whole run fails at the
     // boundary. Passing the remainder spends what is left and stops cleanly.
-    const status = await budget.status();
-    const allowance = status.controlled ? status.remaining : undefined;
+    const allowance = await remainingAllowance(budget);
     const run = await runSnapshotPipeline({
       corpusId: CORPUS_ID,
       revision: { commit: target.commit, date: target.date },
@@ -375,7 +385,7 @@ async function cycle(env: Env, budget: DurableAttemptBudget): Promise<CycleSumma
       // embedding: only bound the write when there is allowance to spend.
       // The explicit default keeps the spread out of the expression, which
       // the bundler once flattened into a conditional on a bare number.
-      maxRows: allowance !== undefined && allowance > 0 ? allowance : 2000,
+      maxRows: rowCeiling(allowance),
     });
     return {
       ok: true,
