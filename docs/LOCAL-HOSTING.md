@@ -83,7 +83,7 @@ Preflight complete on `fe7f3b70`. DAT-02 joins the existing Sunday 23:00 UTC bat
 
 ## Batch 8 — registry and the first P1 slices
 
-Hosted preflight passed on 2026-12-02 on Worker `92a52ed6`. Each collection
+Hosted preflight passed on 2026-12-02 on Worker `92a52ed6`; the cold-start and ledger image is `50611b7c`. Each collection
 was seeded with a verified empty bootstrap, run once through the deployed
 Workflow with the `api` trigger, and read back with the independent verifier.
 Inventory statuses still do not change: the first native receipt is the Sunday
@@ -119,6 +119,33 @@ collector regions; `--check` runs in `bun run validate`. Adding a collection is
 one registry entry plus its `record_count`/`validate_candidate` rule, then
 `--write`. `statcan-daily` demonstrates the two-calendar case and the three
 off-calendar collections stay explicit.
+
+## Browser fallback candidates
+
+A TLS read timeout is not a browser problem. The hosted collectors failed
+`*.gc.ca` reads on 2026-12-02 while the same pages returned 200 in under 2.5 s
+from another host, and a non-gc.ca collection completed on the same image. A
+browser session would use the same Cloudflare egress and add cost, so transport
+failures keep the retry policy instead: two retries with backoff, one request
+per host, and the URL in the receipt reason.
+
+The browser lane is for pages that refuse the request or need JavaScript, and it
+uses **crab-headless**, the CHS Linux Chromium container with the CrabScape
+agent surface, rather than Cloudflare Browser Rendering. Scope:
+
+| Family | Symptom | What the browser does | Acceptance |
+| --- | --- | --- | --- |
+| PAR-11 | The XML inventory presents an interactive challenge | Navigate, pass the challenge as a user would, read the inventory | The reported inventory matches the published detail pages |
+| LAW-10 | CIRB and SST frames return a validation challenge | Load each frame and read the decision index | A decision sample resolves to a published citation |
+| REG-09 | The acquisition host returns HTTP 403 | Fetch the packages and dictionaries as a browser | Both language views replay from archived bytes |
+| DAT-04 | Exports are reachable only through UI download controls | Drive the export controls and hand the files to the collector | The same rows as the local browser capture |
+
+Shape: a private `services/browser` Worker running the pinned
+`ghcr.io/chester-hill-solutions/crab-headless` digest, exposing one internal
+`POST /fetch {url, want: text|html|download}`. A collector calls it only after a
+403, a challenge page or a transport failure that survived the retry policy, and
+records `browser: crab-headless@<digest>` with the archived bytes. It is never
+the default path, never used for bulk PDFs, and stays under D-08.
 
 ## PAR-09 — Parliament derived slice
 
@@ -212,3 +239,4 @@ Preflight complete on `4f44e6ee`. Proactive contracts joins the same Institution
 
 - 2026-12-02: the two daily readbacks were captured and replayed. REG-17 passed its first complete standing receipt: 68,909 records, three sources, 34,453 paired publisher IDs, no English-only IDs, and the eight-to-three language asymmetry now resolved to three French-only IDs. REG-16 degraded on a publisher connection reset during acquisition and kept its 2026-12-01 complete state; the next daily occurrence is Dec 3 14:30 UTC. The two shell automations that were scheduled for 15:00 UTC wrote zero-byte files, so both commands were rerun interactively; a later automation-shell run of the same command completed in about 15 seconds, which points at a slow first restore being cut off. The 34 per-family shell readbacks were replaced by agent-driven sweeps at 02:00 and 15:30 UTC that retry and reject empty receipts. [December 2 readback](evidence/2026-12-02/native-readback.json)
 - 2026-12-02 (batch 8): `services/publications/collections.json` became the single source for 71 collections, generating the Worker enum, cron batches and Dockerfile collector regions. FIN-03 special warrants, LAW-08 treaty register and REG-21 transportation safety passed local acquisition and independent replay (2/70/14 records). Hosted preflight and native readbacks remain open.
+- 2026-12-02 (ledger and cold start): `50611b7c` added cold start for new collections and a per-run ledger object. `elections-canada-results` completed on the same image (343 records, ledger row written); three gc.ca collections degraded on transport read timeouts, with the ledger recording each. Bounded collectors now retry twice with backoff, serialize per host, and name the failing URL.

@@ -607,6 +607,12 @@ a `degraded` receipt, and this ledger shows both.
 
 ### Verify a dated publication occurrence
 
+Collector transport failures are retried twice with backoff before a run is
+marked degraded, one request at a time per publisher host, and the failure
+reason names the URL rather than only the traceback. A page that refuses the
+request or needs JavaScript is a browser case, not a retry case; see the
+[browser fallback candidates](LOCAL-HOSTING.md#browser-fallback-candidates).
+
 Use the exact UTC epoch milliseconds of an occurrence on the [standing calendar](evidence/2026-11-29/standing-publication-queue.json). Set `CLOUDFLARE_ACCOUNT_ID` to the staging account and run `python3 -B scripts/verify-publication-occurrence.py <collection> <epoch-ms>` from an authorized host. The verifier matches the Workflow trigger and parameters, reads the dated receipt and both pointers, restores the workspace from R2, and compares replay with the report. Use `--trigger api` for a specifically identified manual occurrence. Compare binding-triggered qualification runs with the actual deployed calendar before using them as standing evidence.
 
 For a local Annual Statutes backfill, use a separate output archive per year. The `--year` option checks both official landing pages before collecting the chosen year's full chapters. The standing collector still follows the latest common year. Replay uses the archived selection and compares both language inventories and the stored official chapter originals.

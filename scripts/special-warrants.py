@@ -12,6 +12,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from lib.html_tree import tree
 from lib.parliament_intake import archive_inventory, replay_inventory
+from lib.http_retry import retry_http
 
 COLLECTION = "special-warrants"
 LANGUAGES = {"en": "eng", "fr": "fra"}
@@ -97,7 +98,7 @@ def fetch_bounded(url, maximum):
 
 
 def fetch(url):
-    return fetch_bounded(url, byte_limit(url))
+    return retry_http(url, lambda: fetch_bounded(url, byte_limit(url)))
 
 
 def content(body):

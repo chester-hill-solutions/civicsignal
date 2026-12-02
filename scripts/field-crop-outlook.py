@@ -12,6 +12,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from lib.html_tree import tree
 from lib.parliament_intake import archive_inventory, replay_inventory
+from lib.http_retry import retry_http
 from lib.wq_catalog import UA
 
 COLLECTION = "field-crop-outlook"
@@ -63,6 +64,10 @@ def byte_limit(url):
 
 
 def fetch(url):
+    return retry_http(url, lambda: _fetch(url))
+
+
+def _fetch(url):
     limit = byte_limit(url)
     with build_opener(ExactPublisherOnly()).open(Request(url, headers={"User-Agent": UA}), timeout=40) as response:
         raw = response.read(limit + 1)

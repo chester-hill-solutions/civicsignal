@@ -13,6 +13,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from lib.html_tree import tree
 from lib.parliament_intake import archive_inventory, replay_inventory
 from lib.wq_catalog import UA
+from lib.http_retry import retry_http
 
 COLLECTION = "canada-treaty-register"
 REGISTER = "https://www.treaty-accord.gc.ca"
@@ -66,6 +67,10 @@ class PublicationRedirect(HTTPRedirectHandler):
 
 
 def fetch(url):
+    return retry_http(url, lambda: _fetch(url))
+
+
+def _fetch(url):
     limit = byte_limit(url)
     with build_opener(PublicationRedirect()).open(Request(url, headers={"User-Agent": UA}), timeout=30) as response:
         raw = response.read(limit + 1)

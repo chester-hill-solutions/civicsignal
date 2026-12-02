@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-02",
+  "workerVersion": "50611b7c-1307-48df-9093-d77db4c7b28f",
+  "method": "One manual api occurrence per collection on the deployed image; the verifier read back each receipt and the ledger object was fetched by instance id.",
+  "runs": [
+    {
+      "collection": "special-warrants",
+      "scheduledTime": 1796247262968,
+      "status": "degraded",
+      "reason": "acquire: -B exited -15 (540 s acquisition timeout)",
+      "receiptKey": "weekly/publication-special-warrants/runs/publication-special-warrants-1796247262968.json",
+      "ledgerKey": "weekly/ledger/publication-special-warrants-1796247262968.json"
+    },
+    {
+      "collection": "special-warrants",
+      "scheduledTime": 1796247408834,
+      "status": "degraded",
+      "reason": "acquire: SSL read timed out",
+      "receiptKey": "weekly/publication-special-warrants/runs/publication-special-warrants-1796247408834.json",
+      "ledgerKey": "weekly/ledger/publication-special-warrants-1796247408834.json"
+    },
+    {
+      "collection": "field-crop-outlook",
+      "scheduledTime": 1796247583464,
+      "status": "degraded",
+      "reason": "acquire: SSL read timed out",
+      "receiptKey": "weekly/publication-field-crop-outlook/runs/publication-field-crop-outlook-1796247583464.json",
+      "ledgerKey": "weekly/ledger/publication-field-crop-outlook-1796247583464.json"
+    },
+    {
+      "collection": "elections-canada-results",
+      "scheduledTime": 1796248280282,
+      "status": "complete",
+      "reason": "343 records replayed; ledger row written",
+      "receiptKey": "weekly/publication-elections-canada-results/runs/publication-elections-canada-results-1796248280282.json",
+      "ledgerKey": "weekly/ledger/publication-elections-canada-results-1796248280282.json"
+    }
+  ],
+  "publisherChecks": [
+    {
+      "url": "https://laws-lois.justice.gc.ca/eng/AnnualStatutes/2025_3/FullText.html",
+      "status": 200,
+      "seconds": 0.44
+    },
+    {
+      "url": "https://www.publications.gc.ca/site/eng/9.506397/publication.html?wbdisable=false",
+      "status": 200,
+      "seconds": 0.51
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p3/2011/g3-03402.pdf",
+      "status": 200,
+      "seconds": 0.53
+    },
+    {
+      "url": "https://orders-in-council.canada.ca/",
+      "status": 200,
+      "seconds": 0.25
+    },
+    {
+      "url": "https://agriculture.canada.ca/",
+      "status": 200,
+      "seconds": 0.14
+    },
+    {
+      "url": "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/",
+      "status": 301,
+      "seconds": 2.29
+    }
+  ],
+  "finding": "The ledger object is written for both complete and degraded receipts. The three gc.ca failures are transport read timeouts; the same pages return 200/301 in under 2.5 seconds from a separate host, and the non-gc.ca collection completed on the same image."
+}

@@ -2419,8 +2419,8 @@ covers the aviation monthly catalogue and the R22-05 report-to-regulation chain.
 
 The runner now derives its Worker enum, cron batches and container collector
 copies from `services/publications/collections.json`, and validate fails when
-the generated files drift. Worker `92a52ed6` carried the collections to the
-private staging Workflow. Each empty archive needed a verified bootstrap; the
+the generated files drift. Worker `92a52ed6` carried the collections to the private staging Workflow, and
+`50611b7c` added cold start and the per-run ledger object. Each empty archive needed a verified bootstrap; the
 first REG-21 attempt then degraded on a `publications.gc.ca` read timeout and
 completed on retry. [Batch 8 local replay](evidence/2026-12-02/local-hosting-batch-8-local-replay.json) ·
 [Hosted preflight](evidence/2026-12-02/local-hosting-batch-8-hosted-preflight.json)

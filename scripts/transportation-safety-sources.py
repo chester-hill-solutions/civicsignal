@@ -13,6 +13,7 @@ from uuid import UUID
 
 from lib.html_tree import tree
 from lib.parliament_intake import archive_inventory, replay_inventory
+from lib.http_retry import retry_http
 
 COLLECTION = "transportation-safety-sources"
 PACKAGE_ID = "08132980-c6b8-45e5-a9e0-9a88f9808c8a"
@@ -39,6 +40,10 @@ def byte_limit(url):
 
 
 def fetch(url):
+    return retry_http(url, lambda: _fetch(url))
+
+
+def _fetch(url):
     limit = byte_limit(url)
     headers = {"User-Agent": "civicsignal.ca research crawler (info@civicsignal.ca)"}
     if url in REPORT_URL.values():
