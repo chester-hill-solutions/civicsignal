@@ -20,6 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils &
 COPY services/funding/esdc-collector/html_tree.py ./services/funding/esdc-collector/html_tree.py
 RUN python3 -B scripts/gazette-part-three.py --help >/dev/null
 COPY services/gazette/run.py ./services/gazette/run.py
+COPY services/gazette/lifecycle.py ./services/gazette/lifecycle.py
 COPY services/weekly-archive/runtime.py ./services/weekly-archive/runtime.py
 COPY services/institution-coverage/container/snapshot.py ./services/institution-coverage/container/snapshot.py
 COPY services/daily-checks/*.ts ./services/daily-checks/

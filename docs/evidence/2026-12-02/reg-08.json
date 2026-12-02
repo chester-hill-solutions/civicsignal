@@ -1,0 +1,401 @@
+{
+  "pipeline": "REG-08",
+  "family": "gazette-regulatory-lifecycle",
+  "collection": "gazette-regulatory-lifecycle",
+  "observedAt": "2026-12-02T22:24:02.202013+00:00",
+  "scope": "Incremental Canada Gazette Part II regulatory-lifecycle phase over regular issues published after the verified checkpoint; the 2022-2025 corpus remains a separate seed.",
+  "boundedWindow": {
+    "since": "2026-11-19",
+    "through": "2026-12-02",
+    "maxIssues": 1,
+    "issues": [
+      "2026-12-02"
+    ],
+    "wallClockSeconds": 13.35,
+    "requests": 48
+  },
+  "counts": {
+    "sorRegistrations": 17,
+    "sorByLanguage": {
+      "en": {
+        "commencementClauses": 16,
+        "impactStatements": 10,
+        "officialFinals": 17,
+        "verifiedProposals": 2
+      },
+      "fr": {
+        "commencementClauses": 16,
+        "impactStatements": 10,
+        "officialFinals": 17,
+        "verifiedProposals": 2
+      }
+    },
+    "statutoryInstrumentsDeclared": {
+      "en": [
+        "SI/2026-74",
+        "SI/2026-75",
+        "SI/2026-76"
+      ],
+      "fr": [
+        "TR/2026-74",
+        "TR/2026-75",
+        "TR/2026-76"
+      ]
+    },
+    "statutoryInstrumentsVerified": false,
+    "proposalLinksVerified": 2,
+    "proposalLinks": [
+      {
+        "id": "SOR/2026-252",
+        "partOneIssueDate": "2026-07-04",
+        "basis": "cited-date",
+        "citationUrl": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2026/2026-07-04/html/reg1-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2026/2026-07-04/html/reg1-fra.html"
+        }
+      },
+      {
+        "id": "SOR/2026-253",
+        "partOneIssueDate": "2025-03-08",
+        "basis": "cited-date-with-paired-proposal-titles",
+        "citationUrl": {
+          "en": "https://gazette.gc.ca/rp-pr/p1/2025/2025-03-08/html/reg4-eng.html",
+          "fr": "https://gazette.gc.ca/rp-pr/p1/2025/2025-03-08/html/reg4-fra.html"
+        }
+      }
+    ],
+    "impactStatementsPerLanguage": {
+      "en": 10,
+      "fr": 10
+    },
+    "commencementClausesPerLanguage": {
+      "en": 16,
+      "fr": 16
+    }
+  },
+  "sources": [
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/index-eng.html",
+      "sha256": "ca79399a4bc722ce530fe0d81e61431b4bc0deb41da0fb651d5b4ed76c960a32",
+      "bytes": 31509
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/index-eng.html",
+      "sha256": "818c836cc4c67434cb5e68fd0de26e1ad71fae11ff0ce087059fffc6b34ad946",
+      "bytes": 19480
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/index-fra.html",
+      "sha256": "b4a7da98e43fc62d6b00a75481b97e1187ebd3cf6ac0e6f1b52ebff24f1df6d2",
+      "bytes": 33364
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/index-fra.html",
+      "sha256": "10676ef8bbe099a78842313edba4053c54ffebce3cc9f262346ca9da98acf6f8",
+      "bytes": 20937
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors236-eng.html",
+      "sha256": "1e96be1d03caebb2112848bb90cd33228b3921fa25be994fa7ccdb6edac7b66b",
+      "bytes": 21663
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors236-fra.html",
+      "sha256": "0a28ec178bb2c69fabc7e8412558f487426352663b5e3125c62cd94298de17ef",
+      "bytes": 23019
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors237-eng.html",
+      "sha256": "e494186a977b855302d91c9b607594d71136170f341653956932ccae649f0818",
+      "bytes": 19238
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors237-fra.html",
+      "sha256": "bd4bf4655d119b1e23690179b8d90298b25d90c983fae27178063d0f9aa6a962",
+      "bytes": 20780
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors238-eng.html",
+      "sha256": "6cbd2fe699ea752201161a9026a205e78720bde3b6e27b05600634ada6a53da3",
+      "bytes": 54345
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors238-fra.html",
+      "sha256": "8b51f92e693032c3cb951100a94bbab55c2d28ede67aec88a4e81b91697fefa5",
+      "bytes": 61727
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors239-eng.html",
+      "sha256": "b92327e3ae91fd29360243ad92d0685ee0dc72f9d10e6c39d4b584f12fca42a4",
+      "bytes": 17325
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors239-fra.html",
+      "sha256": "fb34b14cbfc42159c5867f796d32c762e3396edba9f751bbe796162dbc0319c4",
+      "bytes": 18465
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors240-eng.html",
+      "sha256": "f46a654972ac064d24bfddeeaa5f682462ce32efdffd852f6f98301d910948bd",
+      "bytes": 19658
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors240-fra.html",
+      "sha256": "f53e8c775012c009aa794559ffdea67bee765a3a51db48c83ef9990b74013187",
+      "bytes": 21271
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors241-eng.html",
+      "sha256": "7752834608e4748dc201f630c03cc52952c5a8f619845399334e25a4b6abaa73",
+      "bytes": 74697
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors241-fra.html",
+      "sha256": "5f2005e82ae74cc4e6ad98c26ab6789441dc76e1f432d919d7e87efb38393296",
+      "bytes": 89582
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors243-eng.html",
+      "sha256": "2fb0c1ba2607a1c5f7363492b998ec4caf96d4aabd49edbc9cb1d11f5c334104",
+      "bytes": 31004
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors243-fra.html",
+      "sha256": "c7b48e41f2cf7c5b408848b04dce98f2f1208d57bde499aa84daa300dd307299",
+      "bytes": 35003
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors244-eng.html",
+      "sha256": "e0498750902f1654919979baca89738b8b6ccf68453e8959ef191eb5850204c2",
+      "bytes": 27436
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors244-fra.html",
+      "sha256": "28a10927dac0c8df8f68ef42e0f296c0492b07ca9c0c58877487aeb5449a4e14",
+      "bytes": 30863
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors245-eng.html",
+      "sha256": "e11a0abc4c880820912665df755ae98b233302aab77f2b78ff20c6ad5c212a43",
+      "bytes": 18573
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors245-fra.html",
+      "sha256": "f5f6d49189ae5286c6ba4a16272a8393be8f1b7776d119ae724b4d7285634d43",
+      "bytes": 20173
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors246-eng.html",
+      "sha256": "691ce66b452e2f5ba6bf91dfdab036585eb7670631bd6306f61ec2cdc6e373e0",
+      "bytes": 17854
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors246-fra.html",
+      "sha256": "e016abe0f56dc1820beab57789b5dd986a810b78699f07048519bcb7ef1bcb8b",
+      "bytes": 18723
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors247-eng.html",
+      "sha256": "35e399fa0dc9ed0cf261ff08ed7ece728c03ca2b7660e0094976461b516ecef1",
+      "bytes": 35882
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors247-fra.html",
+      "sha256": "b8ed2f8223bbfe1fcec700fdf6872a36b2d3d469e7625fb3061cc6ac51175879",
+      "bytes": 39297
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors248-eng.html",
+      "sha256": "060971f7b80a7854651b692aceb711483c7e9540e0daf320113a22ae5721a965",
+      "bytes": 21493
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors248-fra.html",
+      "sha256": "e4bc76c9258e7bc8dd234409cf064d753cb0ffb372d0d01c794c566b099a73fc",
+      "bytes": 22976
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors249-eng.html",
+      "sha256": "09336fe79060550c7134e78f8f75df092f163cf312341417a50dd989627ff066",
+      "bytes": 26376
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors249-fra.html",
+      "sha256": "70773aca81abe204c28a982f3c73058d98486e93cdf4b5943116af2680fb2252",
+      "bytes": 29256
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors250-eng.html",
+      "sha256": "97b2a31d21e7e2125ea9890830070f5def4b507b9fedc00a3c2e4caddde9ab73",
+      "bytes": 130868
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors250-fra.html",
+      "sha256": "fc4432d5d5688a27af3707644dfaa92c55b6f6d8ba53fe2d09c99305c096fd63",
+      "bytes": 155782
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors251-eng.html",
+      "sha256": "a6f7272581a325d4739e8f6628da4e49ee48a4f97a65a4775c5e9c3d9e4c9efb",
+      "bytes": 20903
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors251-fra.html",
+      "sha256": "f263df252f326c653302b6e8a7c56d70052e005b969d54b9508fdf3327c03495",
+      "bytes": 22342
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors252-eng.html",
+      "sha256": "c9bbf532bc54d72eaca739882a1091840727f9e3ad74e2f794c5f9a28fe67397",
+      "bytes": 39874
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors252-fra.html",
+      "sha256": "3d2253a1baa31dc2531a4e5d2412e31caa0fe4cd9a76902f9235f3798c229ef4",
+      "bytes": 45083
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-07-04/html/index-eng.html",
+      "sha256": "e005e2e21e171e0856740250df4f8e251afc5eaec83bffd0edc00e08e1d51cee",
+      "bytes": 16863
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-07-04/html/reg1-eng.html",
+      "sha256": "4d22e2c8ee9ef8e40714de048c51a2bbfc1da7295cfd75783355bbe28a278e80",
+      "bytes": 47566
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-07-04/html/index-fra.html",
+      "sha256": "0207355afb2f0de010d8302e5ad873aa67e87e3ef6773fa028f3c2d5f2e0863c",
+      "bytes": 17825
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2026/2026-07-04/html/reg1-fra.html",
+      "sha256": "25e5ea0b59a44cafc56dc2035693399fc82c479488ffba5bf3d1e06a4c10080e",
+      "bytes": 54271
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors253-eng.html",
+      "sha256": "1e01a9f1dca25f4ce192f42655978a8f310b9cb8e564d85fae7549c06e4d7865",
+      "bytes": 198910
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p2/2026/2026-12-02/html/sor-dors253-fra.html",
+      "sha256": "d3fd550fc0a8517b6e5fdf6f68068f38c86ba125d09346f8111f4d2de7c23bed",
+      "bytes": 235112
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-03-08/html/index-eng.html",
+      "sha256": "5d79c989e2c13b00bb2853ad1ac9567fb959a26d8b7e58e99f650bc49db290b0",
+      "bytes": 19453
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-03-08/html/index-fra.html",
+      "sha256": "6cd1b809b7c766368c66d34618c5eae301afe00879f1b5bdab205b66e5595825",
+      "bytes": 20675
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-03-08/html/reg4-eng.html",
+      "sha256": "ffcc77208bc2c81aedd6e87bfa2cbe443320fe54473cdf04a06c36986729e955",
+      "bytes": 111707
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-03-08/html/reg4-fra.html",
+      "sha256": "7e27b9abaed22560e6468f22808dd19f8a193915f66ad3ef1611d291dd0e72b6",
+      "bytes": 133170
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-12-04/html/index-eng.html",
+      "sha256": "fac09fbd776f03ca74a2a6fbafe17f46caa346a89980ca75e44b1aca40dd9d02",
+      "bytes": 3741
+    },
+    {
+      "url": "https://gazette.gc.ca/rp-pr/p1/2025/2025-12-04/html/index-fra.html",
+      "sha256": "fac09fbd776f03ca74a2a6fbafe17f46caa346a89980ca75e44b1aca40dd9d02",
+      "bytes": 3741
+    }
+  ],
+  "sourceBytes": 2199855,
+  "manifest": {
+    "path": "lifecycle/2026-12-02/latest.json",
+    "sha256": "7902b6f11ff25dcd739c920ff05f352f4e53299001a4937fc33ac4a9e168a277",
+    "bytes": 57352,
+    "records": 17
+  },
+  "report": {
+    "path": "lifecycle/report.json",
+    "sha256": "0e9ec91dd4aa46f36fa4b80ec392badfca66b2d98bc277fa739ac9de87806981",
+    "bytes": 16468,
+    "records": 17
+  },
+  "checkpoint": {
+    "path": "lifecycle/checkpoint.json",
+    "sha256": "66b592fb1bc6d6d537da4ee7812eeac587dcfa36d6d1189e76685023816654f9",
+    "holds": {
+      "lastVerifiedIssue": "2026-12-02",
+      "lastVerifiedManifestSha256": "7902b6f11ff25dcd739c920ff05f352f4e53299001a4937fc33ac4a9e168a277",
+      "issuesVerified": 1,
+      "verifiedProposals": 2
+    },
+    "rule": "The checkpoint advances only after the issue manifest replays byte for byte from retained sources. A rerun replays the archived manifest, skips its publisher requests, and continues with the next issue."
+  },
+  "verifyReceipt": {
+    "collection": "gazette-regulatory-lifecycle",
+    "manifestSha256": "7902b6f11ff25dcd739c920ff05f352f4e53299001a4937fc33ac4a9e168a277",
+    "coverage": {
+      "complete": true,
+      "scope": "Part II SOR entries in the declared regular issue",
+      "byLanguage": {
+        "en": {
+          "officialFinals": 17,
+          "archivedFinals": 17,
+          "impactStatements": 10,
+          "commencementClauses": 16,
+          "verifiedProposals": 2
+        },
+        "fr": {
+          "officialFinals": 17,
+          "archivedFinals": 17,
+          "impactStatements": 10,
+          "commencementClauses": 16,
+          "verifiedProposals": 2
+        }
+      }
+    },
+    "sourcesVerified": 48
+  },
+  "idempotentRerun": {
+    "copy": "idempotent-copy",
+    "wallClockSeconds": 0.53,
+    "publisherRequests": 0,
+    "manifestUnchanged": true,
+    "checkpointUnchanged": true,
+    "reportDifference": "window.since/through and window.newIssues only; records identical"
+  },
+  "seed": {
+    "sizeBytes": 362807296,
+    "localScope": "2022-2025 volumes 156-159: 105 regular issues, 14 numbered extras and one supplement; 1,186 SOR and 297 SI registrations per language and 123 bilingual proposal links. Volume 160 through 2026-11-18 adds 234 SOR, 61 SI and 27 links.",
+    "stillNeeded": [
+      "A one-off seed job that restores or uploads the verified manifests and content-addressed sources under archive/lifecycle/<issue-date>/ in the Gazette workspace, then republishes weekly/gazette/bootstrap.json before the first hosted occurrence.",
+      "The seed is not part of the weekly cadence: the phase never rescans it. The cold-start path opens only the last 90 days.",
+      "New numbered extra and supplement issues after the seed are outside the regular-issue phase; the existing per-issue collector verifies regular editions, so extras need a separate bounded pass.",
+      "Volume 155 and the 43 unresolved explicit 2022-2025 Part I citations remain open in the local corpus.",
+      "Annual SI/TR article verification stays in the separate yearly statutory archive; the incremental report carries annual-index declarations only."
+    ],
+    "measuredPublisherThroughput": {
+      "pdfBytes": 2582319,
+      "seconds": 0.401,
+      "bytesPerSecond": 6441127,
+      "note": "One bounded 2.6 MB Part II PDF read at 6.4 MB/s; the 346 MB transfer alone is about 54 s, but the seed is dominated by request count and should run as a bounded one-off job."
+    }
+  },
+  "hostedPreflight": null,
+  "risk": [
+    "The first hosted occurrence has no lifecycle checkpoint and opens a 90-day cold window; the 2022-2025 history needs the separate seed.",
+    "An annual-index/issue-HTML disagreement triggers the shared PDF reconciliation and pdftotext; a missing PDF or Part I 404 degrades the phase and preserves the checkpoint.",
+    "The report is a bounded cumulative read model (12 MB guard). A much larger archive needs a paginated read model before serving.",
+    "SI/TR numbers are publisher declarations from the annual index, not article-verified registrations.",
+    "A Worker upload can activate before the container image; the lifecycle report key is optional in the Worker schema so an older image still validates.",
+    "The incremental phase follows regular editions only; a new numbered extra or supplement needs the separate extra/supplement pass."
+  ]
+}
