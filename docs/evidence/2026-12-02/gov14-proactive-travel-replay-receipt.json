@@ -1,0 +1,69 @@
+{
+ "schemaVersion": 1,
+ "instanceId": "institution-coverage-1796181480001",
+ "scheduledTime": 1796181480001,
+ "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1796181480001.json",
+ "status": "replay",
+ "mode": "replay",
+ "report": {
+  "key": "weekly/institution-coverage/reports/9d9c6caa79e78cb8005dadcf70e33350e882eb41c4d7ef2a93ad74618a922f63.json",
+  "sha256": "9d9c6caa79e78cb8005dadcf70e33350e882eb41c4d7ef2a93ad74618a922f63",
+  "bytes": 2855235
+ },
+ "state": {
+  "key": "weekly/institution-coverage/manifests/871b9e11042b30cfab6f5d6afc4c0474458317939bafac0bcfc47666aa97b94b.json",
+  "sha256": "871b9e11042b30cfab6f5d6afc4c0474458317939bafac0bcfc47666aa97b94b",
+  "bytes": 35281
+ },
+ "attempts": [
+  {
+   "source": "proactive-travel",
+   "exitCodes": [
+    0
+   ],
+   "ok": true,
+   "elapsedSeconds": 8.138
+  }
+ ],
+ "sources": 37,
+ "registeredSeries": 18,
+ "namesWithRecords": 99,
+ "provisionalNames": 109,
+ "inputState": {
+  "key": "weekly/institution-coverage/manifests/853e65a7840d9df81dfc574a2c1c820ae5e233a3ed36c6c7ec229a4496d1db9d.json",
+  "sha256": "853e65a7840d9df81dfc574a2c1c820ae5e233a3ed36c6c7ec229a4496d1db9d",
+  "bytes": 35281
+ },
+ "inputs": {
+  "official-titles": {
+   "instanceId": "federal-discovery-1795874411000",
+   "scheduledTime": 1795874411000,
+   "receiptKey": "weekly/official-titles/runs/federal-discovery-1795874411000.json",
+   "status": "complete"
+  },
+  "service-inventory": {
+   "instanceId": "federal-discovery-1795874411000",
+   "scheduledTime": 1795874411000,
+   "receiptKey": "weekly/service-inventory/runs/federal-discovery-1795874411000.json",
+   "status": "complete"
+  }
+ },
+ "discovery": {
+  "key": "weekly/federal-discovery/runs/federal-discovery-1795874411000.json",
+  "sha256": "0b3907ee380f7c9dc5142210aa9307cd7edae6303df54cbe149d9018f67a0343",
+  "bytes": 790
+ },
+ "inputFreshness": {
+  "weekly": false,
+  "consultations": false
+ },
+ "consultations": {
+  "observedAt": "2026-12-01T15:15:26.000Z",
+  "csvSha256": "c2c7be31fd32d35b33f516ea3c4698d3715a83e680fec7c1ff1e5d30e69b1788",
+  "projection": {
+   "key": "weekly/institution-coverage/consultations/99b642b308479770330075e4e50eb253021e7e32f261256659088e4072c5363e.json",
+   "sha256": "99b642b308479770330075e4e50eb253021e7e32f261256659088e4072c5363e",
+   "bytes": 6253
+  }
+ }
+}

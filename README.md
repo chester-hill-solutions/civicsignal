@@ -54,7 +54,7 @@ The local source patch is not a published upstream release.
 
 The CivicSignal homepage links to the public discovery manifest, agent instructions, and authentication guide. The manifest reports the deployed API version, HTTP sources, and available MCP tools. [Public homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Deployment and discovery guide](docs/AGENT-DISCOVERY.md#public-deployment)
 
-The manifest's `retrieval` object reports the configured topic mode, policy, and reranker. Authenticated responses carry the per-request observation. [Retrieval policy](docs/AGENT-DISCOVERY.md#retrieval-policy)
+The serving source builds a manifest `retrieval` object for the configured topic mode, policy, and reranker. It appears after the next serving deployment; the live manifest does not report it yet. Authenticated responses carry the per-request observation. [Retrieval policy](docs/AGENT-DISCOVERY.md#retrieval-policy)
 
 The source inventory reports queryable editions, dates, example requests and collection OpenAPI documents. Search live `sources[]` for an `available` edition before using a preview. [HTTP source inventory](docs/AGENT-DISCOVERY.md#http-source-inventory)
 

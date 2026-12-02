@@ -1,6 +1,6 @@
 # CivicSignal master state
 
-**Status:** pre-alpha, until a release is stated. **Last reconciled:** 2026-11-30.
+**Status:** pre-alpha, until a release is stated. **Last reconciled:** 2026-12-01.
 
 Known defects stay on this page whether or not a release is planned. The v1 gate table further down groups them; it is not a container that parks them. Nothing here is closed by being unscheduled.
 
@@ -35,16 +35,20 @@ CivicSignal has three distinct states. Do not treat one as another.
 
 | State | What it is | Corpus | Retrieval | Status |
 | --- | --- | --- | --- | --- |
-| Live public API | Pre-alpha smoke for agents | `05074653`, 2026-10-15, parser `unversioned`, 277,857 rows | Vector search, BYOK chat, MCP; policy not publicly reported | Available; pre-alpha, not a release |
+| Live public API | Pre-alpha smoke for agents | `855cdfc6`, 2026-11-16, parser `statutes-v2`, 277,666 rows | Vector search, BYOK chat, MCP; policy not publicly reported | Available; pre-alpha, not a release |
 | v1 serving candidate | Isolated staging | `855cdfc6`, 2026-11-16, parser `statutes-v2` | Hybrid scope/evidence candidate, `vectorize:hybrid-scope-evidence-v2` | Retained candidate; D-01 failed on record and is not sequenced first |
 | Phase 4 previews | Local and private staging | Source-specific | Source-specific HTTP APIs | **Disabled in the live manifest** |
 
 The live public API is a working smoke. The November 28 cutover verified workspace
 authentication, bilingual exact citations, one semantic search, the change feed,
-and MCP against the October 15 snapshot. The cutover receipt calls this hosted
-smoke evidence for that deployment and revision. It is not a candidate-specific
-D-01 or D-02 result. The staging candidate is a separate build. It is not the
-final release source. [Public cutover receipt](evidence/2026-11-28/public-api-hard-cut.json)
+and MCP against the October 15 snapshot. On 2026-12-01 six manual cycles advanced
+the live corpus to `855cdfc6` (2026-11-16, parser `statutes-v2`, 277,666 rows).
+The live manifest reports that revision and the publication time
+`2026-12-01T00:47:45.069Z`. The cutover and the publication are hosted smoke
+evidence, not a candidate-specific D-01 or D-02 result. The staging candidate is a
+separate build with the hybrid policy. It is not the final release source.
+[Public cutover receipt](evidence/2026-11-28/public-api-hard-cut.json) ·
+[Publication receipt](evidence/2026-11-30/serving-plane-audit.json)
 
 Only `statutes-canada` is queryable on the live deployment. The live manifest
 reports the other 17 sources as `disabled`. This is the approved v1 scope. News,
@@ -53,9 +57,15 @@ and geography remain outside v1. [PLAN current scope](PLAN.md#current-release-sc
 
 **Pipeline coverage is the main line of work.** The
 [federal publication inventory](PIPELINE-INVENTORY.md) tracks 113 publication
-families: 26 scheduled with standing run evidence, 43 scheduled pending a first
-native receipt, 40 local, and 4 blocked. No family is missing or still in
-discovery. Pipeline work is judged on its own terms: records retained, languages
+families: 67 scheduled with standing run evidence, 3 scheduled pending a first
+complete native receipt, 39 local, and 4 blocked. No family is missing or still in
+discovery. On 2026-12-01, 40 of the 43 originally pending families passed native
+readback and independent replay. LAW-07, REG-11 and REG-26 remain pending. On
+2026-12-02 the first daily standing receipt passed for `health-canada-recalls`
+(REG-17), which moves from Local to Scheduled; `health-canada-notices-of-compliance`
+(REG-16) degraded on a publisher connection reset and kept its complete prior state.
+[Native readback](evidence/2026-12-01/native-publication-readback.json) ·
+[December 2 readback](evidence/2026-12-02/native-readback.json) Pipeline work is judged on its own terms: records retained, languages
 paired, identities reconciled, citations verified, and freshness observed. The
 retained v1 gates measure the first release slice, which is statutes only. They are
 not the measure of the pipeline programme. [How to read the inventory](PIPELINE-INVENTORY.md#how-to-read-the-inventory)
@@ -69,8 +79,8 @@ the check that would settle it; none is closed by being unscheduled.
 | --- | --- | --- | --- |
 | English retrieval shortfall | **Open** | The hybrid candidate finds 20 of 24 English provisions. The bar is 22. French reaches 23. | Rerun the holdout on a reviewed budget |
 | Unverified chat claims | **Open** | Chat accepted a false claim with a valid retrieved URL. Eight cases are registered and none is independently reviewed. | Capture and review the eight cases |
-| Corpus freshness | **Closed 2026-12-01** | `corpus_state` is `855cdfc6` (2026-11-16), parser `statutes-v2`, 277,666 rows, publication guard cleared. The change set was 1,027 added, 1,583 changed and 1,218 removed, against a 2,610-document budget. | Nothing. The daily cycle now finds the pinned revision | The API serves `05074653` (2026-10-15, 277,857 rows). The `855cdfc6` artifact is published and verified in production storage. The pipeline was redeployed on 2026-11-30 with the November pin and the snapshot guard. The 23:11 UTC cycle produced no run and left the corpus unchanged; a failure logs and throws before any write, so the error is in the Worker log, not the database. | Read the 23:11 Worker log, or POST /run with the pipeline secret to get the error directly |
-| No scheduled first publication | **Open** | The corpus is current, but every cycle so far was run by hand. The deployed pipeline recorded no run in about 38 scheduled days, so the schedule itself is still unproven. | One cycle started by the cron and read back |
+| Corpus freshness | **Closed 2026-12-01** | `corpus_state` and the live manifest report `855cdfc6` (2026-11-16), parser `statutes-v2`, 277,666 rows, publication guard cleared. The change set was 1,027 added, 1,583 changed and 1,218 removed, against a 2,610-document budget. | Nothing for the manual publication. The cron-started cycle is tracked separately below. |
+| No scheduled first publication | **Open** | The corpus is current, but every completed cycle was run by hand. The previous deployment recorded no run in about 38 scheduled days. The new deployment's first cron occurrence at 23:11 UTC on 2026-11-30 also produced no run. | One cycle started by the cron and read back |
 | Provider failures | **Open** | Three stored requests returned HTTP 502. A local vector-floor fallback now covers them; the hosted path is unproven. | Rerun with provider observations |
 | Production acquisition and rollback | **Open** | No authenticated production capture, protected copy, or authorization-preserving rollback proof exists. | Name the writers, agree the interval |
 | Benchmark and latency | **Not measured** | The holdout p95 is inside 8 s, but the concurrency benchmark never ran. | Benchmark at concurrency 1 and 4 |
@@ -103,7 +113,7 @@ misread one metric. The table resolves each item.
 
 | Assessment finding | Existing position | Disposition |
 | --- | --- | --- |
-| The live corpus is from 2026-10-15; upstream is 2026-11-16; parser is `unversioned` | `PLAN.md` records the October 15 corpus and the six ingestion memory failures. MP-02 and MP-04 own recovery. `AGENT-DISCOVERY.md` explains `unversioned`. The November 28 cutover is a smoke. | **Known and tracked.** Not a new defect. It remains the largest live-versus-release gap. The live API is not v1. |
+| The live corpus is from 2026-10-15; upstream is 2026-11-16; parser is `unversioned` | `PLAN.md` records the October 15 corpus and the six ingestion memory failures. MP-02 and MP-04 own recovery. `AGENT-DISCOVERY.md` explains `unversioned`. The November 28 cutover is a smoke. | **Closed for corpus freshness on 2026-12-01.** The live manifest now reports `855cdfc6`, parser `statutes-v2`, 277,666 rows. The live API is still pre-alpha and has no D-01 or D-02 result. |
 | Hybrid retrieval reached 89.6% overall | The ledger records 20/24 English and 23/24 French. D-01 requires 22/24 in each language. Three HTTP 502s stopped the run before the benchmark. | **Corrected interpretation.** The candidate fails D-01. Do not cite 43/48 as a pass. Use `metrics.byLanguage`. |
 | Three HTTP 502s | The three stored failures were interpretation and evidence provider errors. A local vector-floor fallback now keeps one hybrid-policy trace and refuses when no above-floor candidate exists. | **Mitigated locally.** The hosted D-01 rerun remains open. |
 | `section 49(2)` resolves to nothing | The current citation checks use numeric sections. No test covers a subsection label against a parent-section row. | **New work.** Reopen citation acceptance. See N-01. |
@@ -264,8 +274,9 @@ The hybrid candidate is promising. It refused every unsupported question and
 found most French provisions. It does not meet the approved English bar. It also
 did not complete the benchmark. Do not describe it as release-ready.
 
-The live October 15 deployment has no D-01 measurement. Its quality is not the
-quality of the November staging candidate.
+The live deployment has no D-01 measurement on either the October 15 or the
+November 16 revision. Its quality is not the quality of the November staging
+candidate.
 
 ## Unified work order
 
@@ -291,8 +302,9 @@ Kept for traceability. The MP-01 through MP-06 order is not the active queue and
 
 These points were challenged by the assessment and remain as planned:
 
-- **The live API is pre-alpha.** It is a smoke on the October 15 snapshot. The
-  serving candidate is the November 16 staging build. The two states are separate.
+- **The live API is pre-alpha.** It now serves the November 16 snapshot after the
+  manual publication on 2026-12-01. The serving candidate is the separate November
+  16 staging build with the hybrid policy. The two states are separate.
 - **Only statutes are in v1.** The other sources are Phase 4 previews. Their
   disabled state is honest, not a broken feature.
 - **Manual pilot provisioning is allowed.** No self-serve key flow is required
@@ -321,9 +333,9 @@ These points were challenged by the assessment and remain as planned:
 | D-07 usage and reconciliation contract | Open | Confirm the unit, retry behavior, and reconciliation |
 | D-08 Phase 4 source use | Open | Confirm terms, cadence, and bilingual coverage per source |
 | Live retrieval policy | Unknown | Read the authenticated `retrieval` observation or expose it in discovery |
-| Production pipeline health | Partly mapped | Acquisition is inventoried across 113 families with last-good pointers. The live serving corpus is still the October 15 snapshot while the last checked source head was November 16, so the serving advance is the unexplained part. Check the statutes export schedule and its native receipts. |
-| Pipeline bilingual document gaps | Open | Ten ECCC works still lack a verified alternate-language edition, against 29 pairing gaps and 19 works with verified alternates. The twelve unavailable partner documents are NRCan-hosted pages returning HTTP 202, the same publisher behaviour recorded for REG-02. [ECCC alternate replay](evidence/2026-11-25/eccc-alternate-replay.json) · [Gap classification](evidence/2026-11-29/eccc-partner-document-gap-classification.json) |
-| Live October 15 quality | Unmeasured | Run a bounded evaluation on the live revision if approved |
+| Production pipeline health | Partly mapped | Acquisition is inventoried across 113 families with last-good pointers. The statutes serving advance completed on 2026-12-01. The live manifest reports `855cdfc6`, parser `statutes-v2`, 277,666 rows. The cron-started cycle is still unproven. | Read back one cycle started by the cron |
+| Pipeline bilingual document gaps | Open | Six ECCC works still lack a verified alternate-language edition, against 29 single-edition works and 23 works with verified alternates. Four DFO works were recovered on 2026-12-01 through deterministic publisher language routes, adding eight alternate documents and 3,425 passages. The six remaining works are NRCan-hosted HTTP 202 access gaps. [ECCC alternate replay](evidence/2026-11-25/eccc-alternate-replay.json) · [Gap classification](evidence/2026-11-29/eccc-partner-document-gap-classification.json) · [Route replay](evidence/2026-12-01/eccc-alternate-language-routes.json) |
+| Live November 16 quality | Unmeasured | Run a bounded evaluation on the live revision if approved |
 | Chat claim accuracy | Unmeasured | D-02 |
 | Demand and willingness to pay | Unmeasured | Phase 2 |
 | Competitor pricing | Unmeasured | Phase 2 competitor review |
@@ -374,3 +386,83 @@ These points were challenged by the assessment and remain as planned:
 - Relabelled five queue rows that presented an edition or observation-date
   difference as a disagreement; no count changed. Recorded in
   [V1-RELEASE.md](V1-RELEASE.md#edition-differences-relabelled).
+
+## Document updates made on 2026-12-01
+
+- Reconciled the live state after the November publication: the live manifest
+  reports `855cdfc6`, 2026-11-16, parser `statutes-v2`, 277,666 rows.
+- Repaired the corpus-freshness row, which held both the closed state and the
+  superseded October text, and updated the current-position, assessment,
+  quality, and open-decision rows that still described the live corpus as
+  October 15.
+- Updated [AGENT-DISCOVERY.md](AGENT-DISCOVERY.md), [PLAN.md](PLAN.md), and
+  [V1-OPERATIONS.md](V1-OPERATIONS.md) to the same live revision.
+- Recorded that the manifest `retrieval` object is implemented locally but is
+  not in the live manifest yet.
+- Appended the publication receipt to
+  [V1-RELEASE.md](V1-RELEASE.md#december-1-statutes-publication).
+- Verified the first native receipt and independent replay for 40 of the 43
+  pending pipeline families. LAW-07, REG-11 and REG-26 remain scheduled pending.
+  Updated the inventory counts to 66 scheduled, 3 scheduled pending, 40 local,
+  and 4 blocked. [Native readback](evidence/2026-12-01/native-publication-readback.json)
+- Checked the three P1 local extension paths. REG-05, REG-08 and PAR-04 each
+  need new acquisition, schema and runtime work; none is a configuration-only
+  extension. [Scope checks](evidence/2026-12-01/local-p1-scope-checks.json)
+- Recovered four DFO works through deterministic publisher language routes.
+  Eight alternate documents and 3,425 passages were added. The six remaining
+  works are NRCan-hosted HTTP 202 access gaps. [Route replay](evidence/2026-12-01/eccc-alternate-language-routes.json)
+- Completed manual preflight and independent replay for the five Batch 1 local
+  Publications collections. Fiscal Monitor's first attempt was terminated; a
+  fresh retry passed. Native calendar readbacks are scheduled for December 2
+  and 6. Inventory statuses remain Local until those receipts pass.
+  [Batch 1 evidence](evidence/2026-12-01/local-hosting-batch-1.json)
+- Completed Batch 2 on `8d2e6d10`: all five manual preflights and independent
+  replays passed. The Receiver General TLS issuer is now supplied from the
+  existing Entrust bundle. Native readbacks are scheduled for REG-16 on
+  December 2 and the four Sunday collections on December 6.
+  [Batch 2 evidence](evidence/2026-12-01/local-hosting-batch-2.json)
+- Completed Batch 3 on `ecb99eb0`: five more Publications collections passed
+  manual preflight and independent replay on a separate Sunday 21:00 UTC batch.
+  Species at Risk passed after one transient reset. Native readbacks are
+  scheduled for December 6. [Batch 3 evidence](evidence/2026-12-02/local-hosting-batch-3.json)
+- Completed Batch 4 for GOV-19 and REG-19 on `87275552`: five collections
+  passed manual preflight and independent replay. GOV-24 was deferred after LAC
+  rate limiting and removed from the standing batch. Native readbacks are
+  scheduled for December 6. [Batch 4 evidence](evidence/2026-12-02/local-hosting-batch-4.json)
+- Completed Batch 5 on `8baf283b`: GOV-18 and DAT-03 passed manual preflight
+  and independent replay. The archive gateway now uses one catch-all egress
+  handler instead of exceeding Cloudflare's interceptor limit, and Procurement
+  Ombud uses the documented Entrust issuer. Native readbacks are scheduled for
+  December 6. [Batch 5 evidence](evidence/2026-12-02/local-hosting-batch-5.json)
+- Completed Batch 6 on `2c16a00b`: PAR-19 index/policy metadata and DAT-06
+  listed editions passed manual preflight and independent replay. Native
+  readbacks are scheduled for December 6.
+  [Batch 6 evidence](evidence/2026-12-02/local-hosting-batch-6.json)
+- Added PAR-09 to the existing Parliament occurrence on `02839345`: 68 paired
+  Senate response tablings across 58 question numbers passed manual preflight
+  and independent restore/replay. Native readback is scheduled for December 5.
+  [PAR-09 evidence](evidence/2026-12-02/local-hosting-par-09.json)
+- Added DAT-02 on `fe7f3b70`: the WDS catalogue and dated change inventory
+  passed manual preflight and independent replay. The Friday selector rejects
+  empty release inventories, so an unreleased day cannot advance the archive.
+  Native readback is scheduled for December 6.
+  [Batch 7 evidence](evidence/2026-12-02/local-hosting-batch-7.json)
+- Added GOV-14 travel and hospitality resources to Institution Coverage on
+  `04eaa699`. Both producer attempts and targeted replays passed; the full
+  manual refresh was degraded by stale inputs and unrelated pre-existing
+  failures. Native readback is scheduled for December 5.
+  [GOV-14 evidence](evidence/2026-12-02/local-hosting-gov-14.json)
+- Added FIN-16 proactive contracts on `4f44e6ee`. The targeted replay passed
+  with all four registered resources and a 26.7-second producer attempt. The
+  first replay hit the prior image during rollout; a fresh occurrence passed
+  after image activation. Native readback is scheduled for December 5.
+  [FIN-16 evidence](evidence/2026-12-02/local-hosting-fin-16.json)
+- Added PAR-10 Library originals to the Parliament occurrence on `8576aadf`.
+  The fixed four-paper IRCC series passed manual preflight and independent
+  readback with 28 receipts and 24 unique objects. Native readback is scheduled
+  for December 5. [PAR-10 evidence](evidence/2026-12-02/local-hosting-par-10.json)
+- Added PAR-18 House Speaker rulings on `8d14f695`. The bilingual catalogue
+  passed manual preflight and independent readback with 62 cited editions,
+  54 retained originals, and 27 sittings. Native readback is scheduled for
+  December 5. [PAR-18 evidence](evidence/2026-12-02/local-hosting-par-18.json)
+- Left the cron-started cycle, D-01, D-02, and the other hosted gates open.

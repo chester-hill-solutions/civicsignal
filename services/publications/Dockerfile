@@ -25,8 +25,19 @@ COPY scripts/cnsc-commission-proceedings.py ./scripts/
 COPY scripts/competition-bureau-proceedings.py scripts/federal-court-judgments.py ./scripts/
 COPY scripts/transport-trade-proceedings.py scripts/federal-tax-expenditures.py ./scripts/
 COPY scripts/health-canada-recalls.py scripts/fiscal-monitor.py ./scripts/
+COPY scripts/cbsa-d-memoranda.py scripts/open-government-action-plan.py scripts/insolvency-decisions.py ./scripts/
+COPY scripts/transfer-payment-program-terms.py scripts/crown-corporation-reports.py scripts/cib-investment-disclosures.py ./scripts/
+COPY scripts/federal-allotments.py scripts/health-canada-notices-of-compliance.py ./scripts/
+COPY scripts/species-at-risk-listings.py scripts/federal-public-inquiries.py ./scripts/
+COPY scripts/federal-workforce-statistics.py scripts/tfwp-employer-compliance.py scripts/osfi-financial-publications.py ./scripts/
+COPY scripts/elections-canada-results.py scripts/elections-canada-byelections.py ./scripts/
+COPY scripts/fcac-commissioner-decisions.py scripts/pmprb-proceedings.py scripts/federal-web-archive.py ./scripts/
+COPY scripts/procurement-ombud-reports.py scripts/nrc-publication-metadata.py ./scripts/
+COPY scripts/house-board-publications.py scripts/field-crop-outlook.py ./scripts/
+COPY scripts/statcan-wds-catalogue.py ./scripts/
 COPY scripts/lib/html_tree.py scripts/lib/parliament_intake.py scripts/lib/entrust-ov-tls-issuing-rsa-ca-2.pem ./scripts/lib/
 COPY scripts/lib/committee_submissions.py ./scripts/lib/
+COPY scripts/lib/wq_catalog.py ./scripts/lib/
 COPY services/funding/esdc-collector/html_tree.py ./services/funding/esdc-collector/
 COPY services/weekly-archive/runtime.py ./services/weekly-archive/
 COPY services/institution-coverage/container/snapshot.py ./services/institution-coverage/container/
@@ -75,6 +86,29 @@ RUN python3 -B scripts/justice-annual-statutes.py --help >/dev/null \
     && python3 -B scripts/federal-tax-expenditures.py --help >/dev/null \
     && python3 -B scripts/health-canada-recalls.py --help >/dev/null \
     && python3 -B scripts/fiscal-monitor.py --help >/dev/null \
+    && python3 -B scripts/cbsa-d-memoranda.py --help >/dev/null \
+    && python3 -B scripts/open-government-action-plan.py --help >/dev/null \
+    && python3 -B scripts/insolvency-decisions.py --help >/dev/null \
+    && python3 -B scripts/transfer-payment-program-terms.py --help >/dev/null \
+    && python3 -B scripts/crown-corporation-reports.py --help >/dev/null \
+    && python3 -B scripts/cib-investment-disclosures.py --help >/dev/null \
+    && python3 -B scripts/federal-allotments.py --help >/dev/null \
+    && python3 -B scripts/health-canada-notices-of-compliance.py --help >/dev/null \
+    && python3 -B scripts/species-at-risk-listings.py --help >/dev/null \
+    && python3 -B scripts/federal-public-inquiries.py --help >/dev/null \
+    && python3 -B scripts/federal-workforce-statistics.py --help >/dev/null \
+    && python3 -B scripts/tfwp-employer-compliance.py --help >/dev/null \
+    && python3 -B scripts/osfi-financial-publications.py --help >/dev/null \
+    && python3 -B scripts/elections-canada-results.py --help >/dev/null \
+    && python3 -B scripts/elections-canada-byelections.py --help >/dev/null \
+    && python3 -B scripts/fcac-commissioner-decisions.py --help >/dev/null \
+    && python3 -B scripts/pmprb-proceedings.py --help >/dev/null \
+    && python3 -B scripts/federal-web-archive.py --help >/dev/null \
+    && python3 -B scripts/procurement-ombud-reports.py --help >/dev/null \
+    && python3 -B scripts/nrc-publication-metadata.py --help >/dev/null \
+    && python3 -B scripts/house-board-publications.py --help >/dev/null \
+    && python3 -B scripts/field-crop-outlook.py --help >/dev/null \
+    && python3 -B scripts/statcan-wds-catalogue.py --help >/dev/null \
     && python3 -B services/publications/run.py --help >/dev/null
 USER 65534:65534
 EXPOSE 8080

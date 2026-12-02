@@ -83,7 +83,8 @@ def collect(_scope, acquire, *, release_day):
         raise ValueError("Statistics Canada catalogue repeats a product ID")
 
     changed = load(acquire, CHANGES + release_day)
-    if changed.get("status") != "SUCCESS" or not isinstance(changed.get("object"), list):
+    if (changed.get("status") != "SUCCESS" or not isinstance(changed.get("object"), list)
+            or not changed["object"]):
         raise ValueError("Statistics Canada did not supply the dated change inventory")
     changes = {}
     for row in changed["object"]:

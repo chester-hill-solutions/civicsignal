@@ -74,10 +74,12 @@ decision.
 **The API is on Cloudflare Workers, with the corpus in D1 and the vectors in
 Vectorize** — which is now the decision above rather than a half-port.
 
-What is complete and verified on this plane: 277,857 corpus rows (138,750
-English, 139,107 French) and 254,672 vectors, with the repair script — which
-asks the index what it holds rather than trusting a checkpoint — reporting **0
-missing** in each language.
+What is complete and verified on this plane: the live corpus now holds 277,666
+rows at revision `855cdfc6` (2026-11-16), parser `statutes-v2`. The October
+verification recorded 277,857 corpus rows (138,750 English, 139,107 French) and
+254,672 vectors, with the repair script — which asks the index what it holds
+rather than trusting a checkpoint — reporting **0 missing** in each language.
+That vector count belongs to the prior revision.
 
 **The pipeline is here too.** `services/pipeline/` is a second Worker with a
 cron on it, and it is the corpus's own continuous ingest: it asks the corpus

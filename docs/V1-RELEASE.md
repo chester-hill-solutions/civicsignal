@@ -2003,3 +2003,397 @@ Files: `docs/PIPELINE-INVENTORY.md`,
 and `bun scripts/build-pipeline-inventory.ts` `--check`.
 
 [Master state](MASTER.md#current-position)
+
+## December 1 statutes publication
+
+This is the production serving advance. It makes no D-01, D-02, or release claim.
+
+| Check | Result |
+| --- | --- |
+| Before | Revision `05074653`, 2026-10-15, parser `unversioned`, 277,857 rows; last completed cycle 2026-10-22T16:37:09.355Z |
+| Artifact | `855cdfc6`, 2026-11-16, 277,666 rows, 236 parts, 238 objects, 389,760,843 bytes |
+| Manifest | SHA-256 `43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34`; read back identical |
+| Publication | `corpus_state` is `855cdfc6`, parser `statutes-v2`, 277,666 rows; guard cleared |
+| Change set | 1,027 added, 1,583 changed, 1,218 removed; 2,610 documents against a 2,610 cap |
+| Live manifest | `855cdfc6`, `asOf` 2026-11-16, `rowCount` 277,666, `parserVersion` `statutes-v2`, `lastRunAt` 2026-12-01T00:47:45.069Z |
+| Cycles | Six manual cycles; the 2026-11-30 23:11 UTC cron occurrence produced no run |
+
+The artifact was rebuilt from the clean Justice Canada revision and matched the
+November staging reference byte for byte before upload. The upload used the
+`snapshots/statutes-v2/` layout. The production pipeline was then deployed with
+the November pin, the snapshot identity check, and the cron trigger
+`23 11 * * *`. [Reproduction](evidence/2026-11-30/statutes-publication-reproduction.json) ·
+[Serving plane audit](evidence/2026-11-30/serving-plane-audit.json)
+
+### Defects found by the recovery
+
+- The production `GITHUB_TOKEN` returned HTTP 401 on the corpus head. It was
+  replaced with the account token.
+- `fingerprints()` paged with `OFFSET`. A 277,000-row corpus cost about 38 million
+  row reads and D1 refused the cycle. It now uses the existing keyset walk.
+- The attempt budget re-read the GitHub head at every encoder boundary, about 45
+  reads per cycle. The head is now memoised per cycle.
+- The write ceiling could exceed the remaining document allowance. The ceiling is
+  now the remaining allowance, and a spent budget still finishes removals, which
+  cost no embedding.
+
+The first cap of 1,450 came from staging, whose store already used `statutes-v2`.
+The production store held legacy fingerprints, so 1,112 additional rows needed
+embedding. The cap is now derived from the two indexes. A deployment may raise a
+fully spent cap and may not lower it or raise an unspent one.
+
+### Residual
+
+The schedule is still unproven. Every completed cycle was manual, and the first
+cron occurrence left no `corpus_runs` row. The next check is one cycle started by
+the cron and read back. The legacy October objects remain in the bucket. D-01,
+D-02, MP-02, MP-04, MP-05, and MP-06 remain open.
+
+Source: `c3cad56`, `aef9f21`, `0ddd977`, `d5bb8eb`, `6250202`, `c45af77`,
+`9f1bd9d`, `0529f48`, and `c84486f`.
+
+[Master state](MASTER.md#current-position)
+
+## December 1 native publication readback
+
+This pass checked the 43 families that were scheduled pending. It changes
+acquisition status only. It makes no serving or D-08 claim.
+
+| Check | Result |
+| --- | --- |
+| Families checked | 43 |
+| Native receipt and independent replay passed | 40 |
+| Still scheduled pending | 3: LAW-07, REG-11, REG-26 |
+| Inventory after | 66 scheduled, 3 scheduled pending, 40 local, 4 blocked |
+| Evidence | [Native readback](evidence/2026-12-01/native-publication-readback.json) |
+
+For the 40 publication collections, `scripts/verify-publication-occurrence.py`
+checked the Workflow trigger and parameters, the dated receipt, the report and
+manifest hashes, restored the R2 workspace, and compared an independent replay
+with the hosted report. For PAR-07, both chamber workspaces were restored and
+`services/chamber-agenda/run.py --verify-archive` reproduced the hosted reports.
+For PAR-01, both input and output workspaces were restored, the archived week was
+replayed against the input store, and the output session was reconciled. Store
+status, replay counts, reconciliation counts, and worker checks matched the
+hosted reports.
+
+The occurrence must match the deployed cron. A binding trigger alone is not
+standing evidence.
+
+### Still pending
+
+- **LAW-07 Orders in Council.** The 2026-11-29 17:00 UTC native occurrence was
+  degraded: evidence declined within the overlapping window. The last good
+  binding run was 2026-11-28 17:23 UTC, outside the current Sunday 17:00 cron.
+- **REG-11 Impact Assessment Registry.** The 2026-11-29 18:00 UTC native
+  occurrence was degraded: the English exploration index returned HTTP 403.
+- **REG-26 Copyright Board.** The 2026-11-29 19:00 UTC native occurrence was
+  degraded: no case IDs were found in the English active-case index.
+
+The two access failures remain publisher-side. The Orders in Council decline
+needs a source comparison before the next native occurrence.
+
+[Master state](MASTER.md#current-position)
+
+## December 1 validation repair
+
+The November 30 pipeline fixes raised two functions above the lint-ratchet
+baseline. `bun run check:lint-ratchet` failed before this pass.
+
+| Check | Before | After |
+| --- | --- | --- |
+| `DurableAttemptBudget` initialization | Complexity 37 | 26 |
+| `cycle` | Complexity 27 | 24 |
+| Targeted tests | Not rerun | 42 passed |
+| Typecheck | Passed | Passed |
+| Lint ratchet | Failed | Passes |
+
+`attempt-budget.ts` now uses `canRaise` and `reconcileExisting`. `worker.ts`
+now uses `memoized`, `remainingAllowance`, and `rowCeiling`. The conditions and
+return values are unchanged. The explicit `maxRows` number is preserved; the
+object spread is not reintroduced.
+
+Files: `services/pipeline/attempt-budget.ts`, `services/pipeline/worker.ts`.
+
+[Master state](MASTER.md#current-position)
+
+## December 1 ECCC alternate-language routes
+
+This is local pipeline work. It makes no hosted acquisition, publication, or
+serving claim.
+
+| Check | Result |
+| --- | --- |
+| Single-edition works before | 29, with 19 carrying verified alternate documents |
+| Locally repairable | 4 DFO works with deterministic `-eng`/`-fra` publisher routes |
+| Access-gapped | 6 NRCan works with 12 HTTP 202 document URLs |
+| New alternate documents | 8, all `publisher-language-route-v1` |
+| Works with verified alternates after | 23 |
+| Alternate documents after | 39: 31 hreflang and 8 language-route |
+| Passages after | 73,735, including 9,561 alternate-language passages |
+| Tests | 38 ECCC tests and the full Python suite pass |
+| Evidence | [Route replay](evidence/2026-12-01/eccc-alternate-language-routes.json) · [Intake receipt](evidence/2026-12-01/eccc-intake-receipt.json) · [Serving build](evidence/2026-12-01/eccc-serving-build.json) |
+
+`publisher_language_route` accepts only HTTP(S) URLs on `www.dfo-mpo.gc.ca`
+with an `-eng`/`-fra` HTML suffix. `language_route_references` emits a
+reference only when both pages are archived HTML. Verification requires
+matching HTML languages, non-empty title and heading, the requested route, and
+a reciprocal route between the final archived URLs. HTTP-to-HTTPS upgrades are
+normalized. Route targets are not refreshed a second time, so a transient
+failure cannot change indexed document status.
+
+Retention is method-aware. A rejected route alternate is removed even if an
+unverified hreflang candidate shares its work, language, and target URL.
+Verified hreflang evidence takes precedence over route evidence for the same
+stable alternate ID, and same-method collisions keep the previous last-wins
+behavior.
+
+The local catalogue and serving database were rebuilt from the cache. The six
+NRCan works remain access gaps. Their twelve document URLs return HTTP 202 and
+were not retried or rewritten. D-08 remains the serving gate.
+
+Files: `scripts/eccc-intake.py`, `test/test_eccc_intake.py`, and the local
+`data/corpus/eccc/catalogue.sqlite` and `serving.sqlite`.
+
+[Master state](MASTER.md#current-position)
+
+## December 1 local hosting Batch 1 preflight
+
+The five Batch 1 collections reuse the Publications container and Workflow. No
+D1 migration or historical seed was required. Each empty archive was
+bootstrapped, a manual Workflow occurrence completed, and
+`scripts/verify-publication-occurrence.py --trigger api` restored the R2
+workspace and independently replayed it. This is preflight evidence, not a
+native calendar receipt; inventory statuses remain unchanged until the
+scheduled readbacks pass. Public serving remains under D-08.
+
+| Collection | Records replayed | Sources verified | Native readback |
+| --- | ---: | ---: | --- |
+| `fiscal-monitor` | 8 | 25 | December 6, 20:00 UTC occurrence |
+| `health-canada-recalls` | 68,904 | 3 | December 2, 14:30 UTC occurrence |
+| `cbsa-d-memoranda` | 400 | 6 | December 6, 20:00 UTC occurrence |
+| `open-government-action-plan` | 65 | 21 | December 6, 20:00 UTC occurrence |
+| `insolvency-decisions` | 564 | 6 | December 6, 20:00 UTC occurrence |
+
+The first Fiscal Monitor attempt was terminated during acquisition. A fresh
+manual occurrence completed with eight bilingual releases, seven listed data
+bundles, and all 25 sources verified. The September bundle remained unlisted
+by the publisher. [Batch 1 evidence](evidence/2026-12-01/local-hosting-batch-1.json)
+
+[Master state](MASTER.md#current-position)
+
+## December 1 local hosting Batch 2 preflight
+
+Batch 2 uses the same Publications container and Workflow. All five manual
+occurrences completed and `scripts/verify-publication-occurrence.py --trigger
+api` independently replayed the restored workspaces. Native calendar receipts
+remain pending, so inventory statuses do not change. Public serving remains
+under D-08.
+
+| Collection | Records replayed | Sources verified | Native readback |
+| --- | ---: | ---: | --- |
+| `transfer-payment-program-terms` | 6 | 13 | December 6, 20:00 UTC occurrence |
+| `crown-corporation-reports` | 43 | 90 | December 6, 20:00 UTC occurrence |
+| `cib-investment-disclosures` | 122 | 11 | December 6, 20:00 UTC occurrence |
+| `federal-allotments` | 240 | 10 | December 6, 20:00 UTC occurrence |
+| `health-canada-notices-of-compliance` | 38,390 | 13 | December 2, 14:30 UTC occurrence |
+
+The first Transfer Terms occurrence started during the container rollout and
+reached the prior image. Federal Allotments exposed a container trust-store
+gap: the Receiver General sends only its leaf certificate. The collector now
+supplies the documented Entrust issuer already bundled for Public Accounts,
+without disabling certificate or hostname verification. Its first repaired
+attempt then hit a transient R2 connection reset; the final retry passed.
+[Batch 2 evidence](evidence/2026-12-01/local-hosting-batch-2.json)
+
+[Master state](MASTER.md#current-position)
+
+## December 2 local hosting Batch 3 preflight
+
+Batch 3 uses a separate Sunday 21:00 UTC Publications batch. All five manual
+occurrences completed and independently replayed. Native calendar receipts
+remain pending, so inventory statuses do not change. Public serving remains
+under D-08.
+
+| Collection | Records replayed | Sources verified | Native readback |
+| --- | ---: | ---: | --- |
+| `species-at-risk-listings` | 738 | 8 | December 6, 21:00 UTC occurrence |
+| `federal-public-inquiries` | 744 | 20 | December 6, 21:00 UTC occurrence |
+| `federal-workforce-statistics` | 113,888 | 40 | December 6, 21:00 UTC occurrence |
+| `tfwp-employer-compliance` | 1,570 | 3 | December 6, 21:00 UTC occurrence |
+| `osfi-financial-publications` | 14,643 | 28 | December 6, 21:00 UTC occurrence |
+
+The first deployment pushed the image but Cloudflare rejected the
+container-application update as Unauthorized; the retry succeeded. Species at
+Risk also passed a fresh retry after one transient connection reset. The TFWP
+collection is the standalone three-source compliance scope; the separate LMIA
+workbook quarter selector remains deferred. [Batch 3 evidence](evidence/2026-12-02/local-hosting-batch-3.json)
+
+[Master state](MASTER.md#current-position)
+
+## December 2 local hosting Batch 4 preflight
+
+Batch 4 uses a separate Sunday 22:00 UTC Publications batch. Five collections
+passed manual preflight and independent replay; their native calendar receipts
+remain pending. Public serving remains under D-08.
+
+| Collection | Records replayed | Sources verified | Native readback |
+| --- | ---: | ---: | --- |
+| `elections-canada-results` | 343 | 26 | December 6, 22:00 UTC occurrence |
+| `elections-canada-byelections` | 7 | 15 | December 6, 22:00 UTC occurrence |
+| `elections-canada-byelections-detailed` | 22 | 41 | December 6, 22:00 UTC occurrence |
+| `fcac-commissioner-decisions` | 146 | 298 | December 6, 22:00 UTC occurrence |
+| `pmprb-proceedings` | 64 | 13 | December 6, 22:00 UTC occurrence |
+
+GOV-24 is deferred. Both local and hosted LAC calendar lookups returned the
+archive rate-limit page, so `federal-web-archive` was removed from the standing
+batch and remains Local for a later retry. Its collector and allowlist entry
+remain available; no evidence requirement was relaxed. The detailed
+by-election runner now passes `--detailed` for acquisition and independent
+replay. [Batch 4 evidence](evidence/2026-12-02/local-hosting-batch-4.json)
+
+[Master state](MASTER.md#current-position)
+
+## December 2 local hosting Batch 5 preflight
+
+Batch 5 uses a separate Sunday 23:00 UTC Publications batch. Both collections
+passed manual preflight and independent replay after two infrastructure
+repairs. Native calendar receipts remain pending; public serving remains under
+D-08.
+
+| Collection | Records replayed | Sources verified | Native readback |
+| --- | ---: | ---: | --- |
+| `procurement-ombud-reports` | 110 | 264 | December 6, 23:00 UTC occurrence |
+| `nrc-publication-metadata` | 18 | 2 | December 6, 23:00 UTC occurrence |
+
+The first hosted attempts could not start because the per-collection archive
+gateway exceeded Cloudflare's 128-interceptor limit. The Worker now uses one
+catch-all outbound handler that routes collection hostnames to the same R2
+prefixes and passes other traffic to the internet. Procurement Ombud then hit
+the same Entrust issuer gap as the Receiver General; its collector now supplies
+the documented intermediate without disabling certificate or hostname
+verification. The NRC window is a deterministic seven-day closed harvest
+derived from the scheduled UTC date. [Batch 5 evidence](evidence/2026-12-02/local-hosting-batch-5.json)
+
+[Master state](MASTER.md#current-position)
+
+## December 2 local hosting Batch 6 and PAR-09 preflight
+
+Batch 6 adds two collections to the Sunday 23:00 UTC Publications batch. PAR-19
+is deliberately index/policy-only: it starts from an empty bootstrap and the
+runner rejects any non-empty meeting-original selection. DAT-06 is scoped to
+the editions listed for the scheduled UTC year. Both passed manual preflight
+and independent replay. Native readbacks are scheduled for December 6.
+
+| Collection | Records replayed | Sources verified |
+| --- | ---: | ---: |
+| `house-board-publications` | 173 | 12 |
+| `field-crop-outlook` | 6 | 22 |
+
+PAR-09 is a derived slice in the existing Saturday 13:00 UTC Parliament
+occurrence, not a Publications collection. Its manual occurrence and
+independent restore/replay passed with 68 paired response tablings across 58
+question numbers and 1,103 verified source objects. The slice validates source
+identity and coverage, rejects regressions, and preserves the last verified
+derived publication on failure. Native readback is scheduled for December 5.
+Original notices, replies, and attachments remain out of scope.
+[Batch 6 evidence](evidence/2026-12-02/local-hosting-batch-6.json) ·
+[PAR-09 evidence](evidence/2026-12-02/local-hosting-par-09.json)
+
+[Master state](MASTER.md#current-position)
+
+## December 2 local hosting Batch 7 preflight
+
+DAT-02 joins the Sunday 23:00 UTC Publications batch. The runner derives the
+most recent Friday release day from the scheduled UTC date. The collector now
+rejects an empty change inventory, so an unreleased holiday cannot advance the
+last verified archive. Manual preflight and independent replay passed with
+8,262 catalogue products and 40 changed products. Native readback is scheduled
+for December 6. Public serving remains under D-08.
+[Batch 7 evidence](evidence/2026-12-02/local-hosting-batch-7.json)
+
+[Master state](MASTER.md#current-position)
+
+## December 2 local hosting GOV-14 preflight
+
+The existing Saturday 16:00 UTC Institution Coverage occurrence now acquires
+the official proactive-travel and proactive-hospitality CSV resources through
+the shared `federal-bulk.py` producer path. The reducer counts expense and
+nil-return resources independently and retains per-resource provenance.
+
+The manual refresh was degraded by stale daily inputs and unrelated
+pre-existing producer failures, but both new producer attempts exited 0. A
+targeted replay of each new source then completed with exit code 0 and the same
+report digest as the refresh. Native readbacks are scheduled after the December 5
+occurrence, staggered at 21:00 and 21:30 UTC. Public serving remains under D-08.
+[GOV-14 evidence](evidence/2026-12-02/local-hosting-gov-14.json)
+
+## December 2 local hosting FIN-16 preflight
+
+Proactive contracts now uses the same Institution Coverage bulk producer and
+reducer path as travel and hospitality. Its 7,200-second acquisition budget
+covers the 1.34M-row current scope. The targeted replay against the pinned
+GOV-14 workspace passed with all four registered resources: current, legacy,
+nil-return, and small-contract aggregates. The producer exited 0 in 26.7
+seconds. The first replay hit the prior image during the rollout; the exact
+request passed the deployed validator locally and a fresh occurrence passed
+after image activation. Native readback is scheduled for December 5 at 22:00
+UTC. Public serving remains under D-08.
+[FIN-16 evidence](evidence/2026-12-02/local-hosting-fin-16.json)
+
+## December 2 local hosting PAR-10 preflight
+
+The existing Saturday 13:00 UTC Parliament occurrence now acquires and
+independently replays the fixed Library of Parliament IRCC series
+`8560-451-1411-01..04`. The hosted manifest retains four bilingual PDFs, four
+bilingual House tablings, four related Senate citations, 28 source receipts,
+and 24 unique objects. This is custody for the exact-number series, not general
+sessional-paper discovery. The container replay passed with its Poppler
+25.03.0 build as well as the local 26.01.0 build. Native readback is scheduled
+for December 5 at 14:45 UTC. Public serving remains under D-08.
+[PAR-10 evidence](evidence/2026-12-02/local-hosting-par-10.json)
+
+## December 2 local hosting PAR-18 preflight
+
+The existing Saturday 13:00 UTC Parliament occurrence now acquires the
+bilingual 45-1 House Speaker catalogue and independently replays all 62 cited
+editions against 54 retained publisher originals from 27 sittings. A
+controls-only seed restores just the citation-controls subtree and never
+replaces the full archive. A new citation without a retained original fails
+closed as degraded with the last verified publication while the base report
+remains complete. Native readback is scheduled for December 5 at 15:00 UTC.
+Public serving remains under D-08.
+[PAR-18 evidence](evidence/2026-12-02/local-hosting-par-18.json)
+
+[Master state](MASTER.md#current-position)
+
+## December 2 first standing readbacks
+
+The two local families with a daily 14:30 UTC publication cadence fell due.
+`scripts/verify-publication-occurrence.py <collection> 1796221800000` checked
+each binding occurrence, its dated receipt, report and manifest hashes,
+restored the R2 workspace, and compared an independent replay with the hosted
+report.
+
+| Family | Collection | Result | Detail |
+| --- | --- | --- | --- |
+| REG-17 | `health-canada-recalls` | **Complete** | 68,909 records across three sources; 34,453 paired publisher IDs; no English-only IDs; three French-only IDs |
+| REG-16 | `health-canada-notices-of-compliance` | **Degraded** | Publisher connection reset during acquisition; the 2026-12-01 complete state remains last good |
+
+REG-17 is the first complete standing receipt for the collection and moves the
+family from Local to Scheduled. Its earlier eight-English-only-ID asymmetry is
+closed: the current export has none, and three French-only IDs remain (83023,
+83032, 83033). REG-16 needs the next daily occurrence, due December 3 at 14:30
+UTC, before its status can change.
+
+Both shell automations scheduled at 15:00 UTC wrote zero-byte evidence files.
+The same commands rerun interactively, and later rerun from an automation shell,
+completed in about 15 seconds with a full receipt, so the empty files came from a
+slow first restore being cut off rather than a broken command. The 34 per-family
+shell readbacks were replaced by agent-driven sweeps at 02:00 and 15:30 UTC that
+verify new occurrences, retry once, and reject an empty receipt.
+[December 2 readback](evidence/2026-12-02/native-readback.json) ·
+[REG-17 receipt](evidence/2026-12-02/reg-17-native-readback.json) ·
+[REG-16 receipt](evidence/2026-12-02/reg-16-native-readback.json)
+
+[Master state](MASTER.md#current-position)

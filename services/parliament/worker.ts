@@ -78,11 +78,68 @@ export class ParliamentRefresh extends WorkflowEntrypoint<Env, Params> {
       z.object({ scope: paperScope, complete: z.literal(false), status: z.literal('degraded'), reason: z.string().min(1),
         lastVerified: paperPublication.nullable() }),
     ]);
+    const responsePublication = z.object({
+      manifest: z.string(), manifestSha256: sha256, records: count, questionNumbers: count, pairedTablings: count,
+      responseEditions: z.object({ en: count, fr: count }),
+      source: z.object({ collection: z.literal('senate-journals'), observedAt: z.iso.datetime({ offset: true }), sha256 }),
+    }).refine(value => value.manifest === `senate-responses/manifests/${value.manifestSha256}.json` &&
+      value.questionNumbers <= value.records && value.pairedTablings <= value.records &&
+      value.responseEditions.en <= value.records && value.responseEditions.fr <= value.records);
+    const responseScope = z.literal('senate-response-tablings');
+    const senateResponses = z.discriminatedUnion('complete', [
+      z.object({ scope: responseScope, complete: z.literal(true), status: z.enum(['verified', 'unchanged']),
+        publication: responsePublication }),
+      z.object({ scope: responseScope, complete: z.literal(false), status: z.literal('degraded'), reason: z.string().min(1).optional(),
+        lastVerified: responsePublication.nullable() }),
+    ]);
+    const libraryPublication = z.object({
+      manifest: z.string(), manifestSha256: sha256, series: z.literal('8560-451-1411'),
+      papers: count, originals: count,
+      originalsByDocumentLanguage: z.object({ en: count, fr: count }),
+      houseTablings: z.object({ en: count, fr: count }),
+      senateTablings: z.object({ en: count, fr: count }),
+      senateOriginalIdentityVerified: z.literal(false),
+      sourceReceipts: count, sourceObjects: count, sourceBytes: count,
+    }).refine(value => value.manifest === 'library-sessional-papers/latest.json' &&
+      value.papers === 4 && value.originals === 4 &&
+      value.originalsByDocumentLanguage.en === value.papers &&
+      value.originalsByDocumentLanguage.fr === value.papers &&
+      value.houseTablings.en === value.papers && value.houseTablings.fr === value.papers &&
+      value.senateTablings.en === value.papers && value.senateTablings.fr === value.papers &&
+      value.sourceReceipts > 0 && value.sourceObjects > 0 &&
+      value.sourceObjects <= value.sourceReceipts && value.sourceBytes > 0);
+    const libraryScope = z.literal('ircc-exact-number-originals');
+    const librarySessionalPapers = z.discriminatedUnion('complete', [
+      z.object({ scope: libraryScope, complete: z.literal(true), status: z.enum(['verified', 'unchanged']),
+        publication: libraryPublication }),
+      z.object({ scope: libraryScope, complete: z.literal(false), status: z.literal('degraded'),
+        reason: z.string().min(1), lastVerified: libraryPublication.nullable() }),
+    ]);
+    const houseRulingsScope = z.literal('publisher-45-1-catalogue-and-retained-citation-originals');
+    const houseRulingsPublication = z.object({
+      manifest: z.string(), manifestSha256: sha256,
+      rulingsByLanguage: z.object({ en: count.min(1), fr: count.min(1) }),
+      firstRuling: z.iso.date(), lastRuling: z.iso.date(),
+      citedEditions: count, originalsVerified: count, sittingsVerified: count,
+    }).refine(value => value.manifest === 'house-speaker-rulings/latest.json' &&
+      value.rulingsByLanguage.en === value.rulingsByLanguage.fr &&
+      value.citedEditions === value.rulingsByLanguage.en + value.rulingsByLanguage.fr &&
+      value.originalsVerified % 2 === 0 &&
+      value.originalsVerified / 2 <= value.rulingsByLanguage.en &&
+      value.sittingsVerified > 0 && value.sittingsVerified <= value.originalsVerified / 2 &&
+      value.firstRuling <= value.lastRuling);
+    const houseSpeakerRulings = z.discriminatedUnion('complete', [
+      z.object({ scope: houseRulingsScope, complete: z.literal(true),
+        status: z.enum(['verified', 'unchanged']), publication: houseRulingsPublication }),
+      z.object({ scope: houseRulingsScope, complete: z.literal(false), status: z.literal('degraded'),
+        reason: z.string().min(1), lastVerified: houseRulingsPublication.nullable() }),
+    ]);
     return runArchiveRefresh(step, this.env.ARCHIVE, getContainer(this.env.RUNTIME, id), params, {
       id: instance, base, label: 'Parliament', schema,
       report: z.object({ complete: z.literal(true), session: z.literal('45-1'),
         servingTestsPassed: z.literal(2), verifiedCollections: z.literal(7),
-        sourceObjectsVerified: z.number().int().positive(), billDetails, sessionalPapers }),
+        sourceObjectsVerified: z.number().int().positive(), billDetails, sessionalPapers, senateResponses,
+        librarySessionalPapers, houseSpeakerRulings }),
     });
   }
 }
