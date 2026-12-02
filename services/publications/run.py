@@ -30,6 +30,8 @@ def identity(request):
 def record_count(collection, manifest):
     if collection == "statcan-wds-catalogue":
         return len(manifest["records"])
+    if collection == "federal-open-data-catalogue":
+        return len(manifest["recordsByPackageId"])
     if collection == "species-at-risk-listings":
         return len(manifest["scheduleEntries"])
     if collection == "federal-public-inquiries":
