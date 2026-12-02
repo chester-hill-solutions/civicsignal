@@ -64,8 +64,12 @@ readback and independent replay. LAW-07, REG-11 and REG-26 remain pending. On
 2026-12-02 the first daily standing receipt passed for `health-canada-recalls`
 (REG-17), which moves from Local to Scheduled; `health-canada-notices-of-compliance`
 (REG-16) degraded on a publisher connection reset and kept its complete prior state.
-[Native readback](evidence/2026-12-01/native-publication-readback.json) ·
-[December 2 readback](evidence/2026-12-02/native-readback.json) Pipeline work is judged on its own terms: records retained, languages
+[December 2 readback](evidence/2026-12-02/native-readback.json) The Publications
+runner now derives its Worker enum, cron batches and container collector copies
+from `services/publications/collections.json`, and validate fails on drift.
+FIN-03, LAW-08 and REG-21 are wired on that registry with local replay passed.
+The next platform step is a control plane and run ledger, not one merged Worker.
+[Control plane](PLAN.md#consolidate-the-control-plane-not-the-data-plane) Pipeline work is judged on its own terms: records retained, languages
 paired, identities reconciled, citations verified, and freshness observed. The
 retained v1 gates measure the first release slice, which is statutes only. They are
 not the measure of the pipeline programme. [How to read the inventory](PIPELINE-INVENTORY.md#how-to-read-the-inventory)
@@ -296,7 +300,8 @@ Kept for traceability. The MP-01 through MP-06 order is not the active queue and
 | P2 | N-06 citation data-quality cases | Evaluation owner | Placeholder, repealed, and missing cases pass | `V1-RELEASE.md` |
 | P2 | D-08 source legal review | Product owner and source owners | Each Phase 4 source has current terms, cadence, and permitted use | `LICENCE-REGISTER.md`; `PLAN.md` |
 | P2 | Edge security headers | Platform owner | Confirm HSTS and CSP at the zone or add them to the Worker before browser use | `src/security-headers.ts` |
-| P2 | Wrangler-to-`cf` migration | Platform owner | No new wrangler commands; existing calls move in the same change | House rules; `README.md` |
+| P2 | Wrangler-to-`cf` migration | Platform owner | No new wrangler commands; existing calls move in the same change. `cf deploy` needs a project manifest, so migrate the 29 services as one project rather than one at a time | House rules; `README.md`; `PLAN.md#consolidate-the-control-plane-not-the-data-plane` |
+| P2 | Pipeline control plane and run ledger | Platform and pipeline owners | One query reports every expected occurrence and its outcome; degraded families visible without per-service enumeration; each service keeps its own image, limits and logs | `PLAN.md#consolidate-the-control-plane-not-the-data-plane` |
 
 ## What did not change
 

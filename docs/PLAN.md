@@ -50,9 +50,49 @@ The first expected standing P1 runs are November 29 at 14:30, 18:00 and 19:00 UT
 
 The November 28 follow-up verified the live combined daily and Library receipts. The next new standing receipts are due November 29 at 14:30 UTC for daily publication intakes and at 17:00 and 18:00 UTC for the Sunday publication batches. The first regular chamber agenda run is due November 30 at 01:00 UTC, and both Hansard runs are due November 30 at 14:00 UTC. Use the immutable report status and independently verify archived source evidence before changing the coverage status. [Standing closeout](evidence/2026-11-28/standing-pipeline-closeout.json) · [Publication calendars](evidence/2026-11-28/additional-public-source-intakes-cloudflare.json)
 
+### Consolidate the control plane, not the data plane
+
+The repository deploys **29 Worker configurations**. Fifteen carry crons
+(**24 triggers**), thirteen run containers, four are collector sub-workers with
+no schedule, and four are Workflow hosts started by another service.
+`services/daily` already dispatches five Workflows from one cron through
+`script_name` bindings, which is the working version of a control plane.
+
+One master Worker is not the answer. Thirteen distinct images under one version
+make every container rollout all-or-nothing, a bad enum or schedule mistake
+takes down all 24 triggers, and Worker-level concurrency, CPU and logs would be
+shared, so a 585 MB bulk collection can starve the daily batch. The failure
+domains are the feature.
+
+The consolidation worth doing is above and beside the data plane:
+
+1. **`pipeline-control`**: one small Worker with the 24 cron triggers that
+   starts the existing Workflows through `script_name` bindings, as `daily`
+   does. It owns the expected-occurrence calendar, so "what should have started
+   today" is one read rather than 29 Workers' triggers.
+2. **One run ledger**: a D1 table written by every service
+   (`service, cron, expected_at, instance_id, status, receipt_key`). One query
+   answers whether every expected occurrence started and which family is
+   degraded. The readback sweep and the inventory read this instead of
+   enumerating Workflow instances per service.
+3. **Registry pattern beyond Publications**: Gazette, Parliament and Hansard
+   still hand-wire their collection lists. Move each to the
+   `collections.json` + generator form landed for Publications.
+4. **One container base image**: thirteen Dockerfiles use the same pinned
+   `python:3.12-slim` digest and six repeat the same Poppler and curl layers.
+5. **One deploy entrypoint**: a single ordered deploy script, which is also
+   where the Wrangler-to-`cf` migration belongs. `cf deploy` currently requires
+   a project manifest these services do not have, so migrating one service at a
+   time would leave 28 half-migrated projects.
+
+Acceptance: one query reports every expected occurrence and its outcome, a
+degraded family is visible without per-service enumeration, and each service
+keeps its own image, limits and log stream. [Local hosting queue](LOCAL-HOSTING.md)
+[Worker inventory](#pipeline-verification-priorities)
+
 **Current pipeline heading.** The ECCC alternate-language chunk is complete for the locally repairable works. Four DFO works now have verified alternate documents through deterministic `-eng`/`-fra` publisher language routes: eight documents and 3,425 passages. The six remaining single-edition works are NRCan-hosted HTTP 202 access gaps, not local repair targets. The LAW-07 Orders in Council source comparison is fixed locally and its native readback is due December 6. REG-11 and REG-26 remain publisher-side. On December 2, REG-17 passed its first standing receipt and left the local set; REG-16 degraded on a publisher connection reset and retries at the next daily occurrence. The three P1 local families need scoped acquisition, schema and runtime projects; none is a configuration-only extension. Pipeline coverage is the product's substance, so this work is judged by records, languages, identities and citations rather than by a v1 gate. [ECCC route replay](evidence/2026-12-01/eccc-alternate-language-routes.json) · [Gap classification](evidence/2026-11-29/eccc-partner-document-gap-classification.json) · [Local scope checks](evidence/2026-12-01/local-p1-scope-checks.json) · [Local source work](#local-source-and-staffer-work)
 
-**Local-to-hosted queue.** [LOCAL-HOSTING.md](LOCAL-HOSTING.md) tracks the 40 initially local families by hosting path and acceptance state. Twenty-seven now have a hosted cadence and manual preflight, REG-17 has a complete native receipt, and 13 remain without a hosted scope. Batch 1 is the five Publications collections: FIN-05, REG-17, REG-20, GOV-21 and REG-22. The queue distinguishes standing acquisition from public serving; D-08 remains the serving gate.
+**Local-to-hosted queue.** [LOCAL-HOSTING.md](LOCAL-HOSTING.md) tracks the 40 initially local families by hosting path and acceptance state. Twenty-seven have a hosted cadence and manual preflight, REG-17 has a complete native receipt, and three P1 slices (FIN-03, LAW-08, REG-21) are wired on the new collection registry with local replay passed. Thirteen families remain without a hosted scope. Batch 1 is the five Publications collections: FIN-05, REG-17, REG-20, GOV-21 and REG-22. The queue distinguishes standing acquisition from public serving; D-08 remains the serving gate.
 
 #### First-pass verification and follow-up
 

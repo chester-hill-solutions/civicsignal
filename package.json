@@ -19,6 +19,7 @@
     "check:corpus-invariants": "node scripts/check-corpus-invariants.mjs",
     "check:pipeline-inventory": "bun scripts/build-pipeline-inventory.ts --check",
     "check:publications-collections": "bun scripts/generate-publications-collections.ts",
+    "ledger": "python3 -B scripts/run-ledger.py",
     "refresh:committee-calls": "python3 -B scripts/committee-calls.py",
     "refresh:daily": "bun scripts/refresh-daily.ts",
     "check:railway-iac": "bun scripts/check-railway-iac.ts",
