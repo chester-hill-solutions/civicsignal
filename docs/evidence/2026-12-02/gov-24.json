@@ -1,0 +1,433 @@
+{
+ "schemaVersion": 1,
+ "family": "GOV-24",
+ "collection": "federal-web-archive",
+ "date": "2026-12-02",
+ "runBy": "swarm gov-24 agent",
+ "outcome": "throttled-no-complete-receipt",
+ "summary": "All 13 cold-start requests to the LAC wayback host, and both polite calendar probes before them, returned the archive.org rate-limit notice inside HTTP 200. The four exact-URL lookups were therefore not served, the six pinned captures could not be re-fetched, and no complete manifest exists. The collector was narrowed, not weakened: every URL is still exact and bounded, and the run now records a per-URL served/throttled receipt with a checkedAt timestamp. The family stays out of the standing Sunday 22:00 batch until a complete cold start and its replay exist.",
+ "contract": {
+  "lookups": 4,
+  "lookupScope": "Exact-URL LAC calendar routes for cisti, budget-en, crops-en and crops-fr",
+  "captures": 6,
+  "captureScope": "Pinned LAC capture pages verified by wbinfo original URL, timestamp and title",
+  "byteLimits": {
+   "calendarOrCapture": 2000000,
+   "pdf": 4000000
+  },
+  "redirectPolicy": "exact URL only; redirects are refused",
+  "retryPolicy": "scripts/lib/http_retry.py for transport failures only; a rate-limit notice is a per-URL degraded result, never a retry loop",
+  "recordCount": "int(coverage.exactUrlLookups)",
+  "completeFlag": "true only when 4/4 lookups are served, 6/6 captures verify and the AAFC PDF cover verifies"
+ },
+ "priorCompleteReceipt": {
+  "receipt": "docs/evidence/2026-11-29/federal-web-archive-replay.json",
+  "archive": "data/corpus/federal-web-archive/2026-11-29/latest.json",
+  "manifestSha256": "35e28bd30f8818ac68bc480a460f70f004740d8d5dce6afd6bba0cba248f0a9b",
+  "observedAt": "2026-11-29T04:22:18.252822+00:00",
+  "coverage": {
+   "complete": true,
+   "scope": "Pinned federal web captures and exact-URL archive lookup controls",
+   "exactUrlLookups": 4,
+   "capturePagesVerified": 6,
+   "originalPdfsRecovered": 1
+  },
+  "sourcesVerified": 17,
+  "captures": [
+   {
+    "key": "cisti",
+    "originalUrl": "http://cisti-icist.nrc-cnrc.gc.ca/",
+    "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20071116000948/http://cisti-icist.nrc-cnrc.gc.ca/",
+    "archiveTimestamp": "20071116000948",
+    "captureAt": "2007-11-16T00:09:48+00:00",
+    "language": "en/fr",
+    "sha256": "4acf8526b4c30781ef764c34fce60ef246085ef8b26e26893458ac1579a7875f",
+    "bytes": 9447,
+    "proves": "Bilingual CISTI splash page; shows the pre-amalgamation NRC library site and its EN/FR entry points on the capture date."
+   },
+   {
+    "key": "cisti-en",
+    "originalUrl": "http://cisti-icist.nrc-cnrc.gc.ca/main_e.html",
+    "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20071116000530/http://cisti-icist.nrc-cnrc.gc.ca/main_e.html",
+    "archiveTimestamp": "20071116000530",
+    "captureAt": "2007-11-16T00:05:30+00:00",
+    "language": "en",
+    "sha256": "c3f59e10b4bd54c288c4d47511cf3a521ce6a3b02bf56c143c9a67680ade99f3",
+    "bytes": 23017,
+    "proves": "English CISTI main page; shows the English navigation and programme description at the same 2007 sitting."
+   },
+   {
+    "key": "cisti-fr",
+    "originalUrl": "http://cisti-icist.nrc-cnrc.gc.ca/main_f.html",
+    "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20071116000829/http://cisti-icist.nrc-cnrc.gc.ca/main_f.html",
+    "archiveTimestamp": "20071116000829",
+    "captureAt": "2007-11-16T00:08:29+00:00",
+    "language": "fr",
+    "sha256": "62f0c3887211e01dd1221b12f3c7b70c7b4cf4ccedefae598d814417b3964194",
+    "bytes": 23636,
+    "proves": "French CISTI main page; shows the French counterpart of the same 2007 sitting."
+   },
+   {
+    "key": "budget-en",
+    "originalUrl": "https://budget.canada.ca/home-accueil-en.html",
+    "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20250106160149/https://budget.canada.ca/home-accueil-en.html",
+    "archiveTimestamp": "20250106160149",
+    "captureAt": "2025-01-06T16:01:49+00:00",
+    "language": "en",
+    "sha256": "2cbfe51d675c72d4d63b0a587346cdeb59d5d0ebe6d904d1b2de252c9adc0751",
+    "bytes": 23881,
+    "proves": "English federal Budget landing page; shows the 2025 budget home page and its linked language destination."
+   },
+   {
+    "key": "budget-fr",
+    "originalUrl": "https://budget.canada.ca/home-accueil-fr.html",
+    "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20250106160233/https://budget.canada.ca/home-accueil-fr.html",
+    "archiveTimestamp": "20250106160233",
+    "captureAt": "2025-01-06T16:02:33+00:00",
+    "language": "fr",
+    "sha256": "0478e5e0d05ffbbc23ddf97ab50ffc8cb7867a646fab55f3355756e511a9d2f4",
+    "bytes": 25362,
+    "proves": "French federal Budget landing page; pairs with budget-en on the same capture date."
+   },
+   {
+    "key": "crops-fr",
+    "originalUrl": "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20",
+    "archiveUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20261121044131/https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20",
+    "archiveTimestamp": "20261121044131",
+    "captureAt": "2026-11-21T04:41:31+00:00",
+    "language": "fr",
+    "sha256": "ca31e3253ee6bfe83c3ddce4a592c14ee219ae7268c97333f1ae9b0862479f8d",
+    "bytes": 222781,
+    "proves": "French 2026-08-20 crop outlook page; shows the archived edition that links the live AAFC PDF whose cover date and title were verified."
+   }
+  ],
+  "exactUrlLookups": [
+   {
+    "key": "cisti",
+    "originalUrl": "http://cisti-icist.nrc-cnrc.gc.ca/",
+    "calendarUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/http://cisti-icist.nrc-cnrc.gc.ca/",
+    "routeStatus": "captures listed",
+    "captureIndexRows": 434
+   },
+   {
+    "key": "budget-en",
+    "originalUrl": "https://budget.canada.ca/home-accueil-en.html",
+    "calendarUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/https://budget.canada.ca/home-accueil-en.html",
+    "routeStatus": "captures listed",
+    "captureIndexRows": 97
+   },
+   {
+    "key": "crops-en",
+    "originalUrl": "https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-08-20",
+    "calendarUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-08-20",
+    "routeStatus": "no capture at checked URL",
+    "captureIndexRows": 0
+   },
+   {
+    "key": "crops-fr",
+    "originalUrl": "https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20",
+    "calendarUrl": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20",
+    "routeStatus": "captures listed",
+    "captureIndexRows": 1
+   }
+  ],
+  "recoveredCropEdition": {
+   "language": "fr",
+   "publicationDate": "2026-08-20",
+   "originalPdfUrl": "https://agriculture.canada.ca/sites/default/files/documents/2026-08/Canada%20perspectives%20des%20principales%20grandes%20cultures_202608.pdf",
+   "discoveredFromCapture": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20261121044131/https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20"
+  },
+  "localObjectCheck": {
+   "checked": "2026-12-02",
+   "sources": 17,
+   "allDigestsAndSizesMatch": true,
+   "bytes": 1316041
+  },
+  "capturesByLanguage": {
+   "en": 2,
+   "fr": 3,
+   "en/fr": 1
+  },
+  "captureCount": 6,
+  "lookupCount": 4
+ },
+ "whyWithdrawnFromBatch4": {
+  "localAttempt": "The 2026-11-29 local refresh hit the rate-limit notice on a follow-up calendar request; the prior complete manifest was preserved.",
+  "hostedAttempts": [
+   {
+    "at": "2026-12-02T01:29:39.182Z",
+    "evidence": "docs/evidence/2026-12-02/preflight-federal-web-archive.json",
+    "reason": "first exact-URL calendar (cisti) returned the rate-limit notice; acquire exited 1"
+   },
+   {
+    "at": "2026-12-02T02:31:14.887Z",
+    "evidence": "docs/evidence/2026-12-02/preflight-federal-web-archive-retry.json",
+    "reason": "same URL and notice after the retry window; acquire exited 1"
+   }
+  ],
+  "decision": "Removed from the Batch 4 standing 22:00 Sunday batch rather than relaxing the complete-evidence rule; the family remained Local.",
+  "whyNotWeakened": "The notice is an HTTP 200 body, not a missing capture. Treating it as 'no capture' would publish a false negative about federal web history."
+ },
+ "rateLimit": {
+  "host": "webarchiveweb.wayback.bac-lac.canada.ca",
+  "title": "Rate limit reached",
+  "httpStatus": 200,
+  "bytes": 470,
+  "sha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39",
+  "hasRetryAfter": false,
+  "message": "You've reached the limit for the number of requests that can be made in a short period of time. Please wait a moment and try again.",
+  "firstObserved": "2026-11-29",
+  "lastObserved": "2026-12-02T22:18:57Z",
+  "portalHostStillServed": "webarchiveweb.bac-lac.canada.ca portal en/fr and the canada.ca guide all returned 200 in the same run"
+ },
+ "attempts": [
+  {
+   "phase": "polite-probe",
+   "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/http://cisti-icist.nrc-cnrc.gc.ca/",
+   "attemptedAt": "2026-12-02T22:15:33Z",
+   "status": 200,
+   "bytes": 470,
+   "seconds": 0.309,
+   "sha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39",
+   "outcome": "throttled"
+  },
+  {
+   "phase": "polite-probe",
+   "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/https://budget.canada.ca/home-accueil-en.html",
+   "attemptedAt": "2026-12-02T22:15:37Z",
+   "status": 200,
+   "bytes": 470,
+   "seconds": 0.269,
+   "sha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39",
+   "outcome": "throttled"
+  },
+  {
+   "phase": "polite-probe",
+   "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20071116000948/http://cisti-icist.nrc-cnrc.gc.ca/",
+   "attemptedAt": "2026-12-02T22:16:01Z",
+   "status": 200,
+   "bytes": 470,
+   "seconds": 0.702,
+   "sha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39",
+   "outcome": "throttled"
+  },
+  {
+   "phase": "cold-start",
+   "url": "https://webarchiveweb.bac-lac.canada.ca/",
+   "attemptedAt": "2026-12-02T22:18:50+00:00",
+   "status": 200,
+   "bytes": 56074,
+   "seconds": 0.995,
+   "sha256": "fc0348531986bf90323b9168dd1349aecc2814fd3bb7eba74d11d0afdbe3483e",
+   "outcome": "served"
+  },
+  {
+   "phase": "cold-start",
+   "url": "https://webarchiveweb.bac-lac.canada.ca/fr/",
+   "attemptedAt": "2026-12-02T22:18:51+00:00",
+   "status": 200,
+   "bytes": 57072,
+   "seconds": 0.381,
+   "sha256": "881ad3fa0693d3683e3ce5546a3deac8213afc602b98f82898844ecfa46c1fc5",
+   "outcome": "served"
+  },
+  {
+   "phase": "cold-start",
+   "url": "https://www.canada.ca/en/library-archives/services/government/web-social-media-preservation-program/search-web-archive.html",
+   "attemptedAt": "2026-12-02T22:18:52+00:00",
+   "status": 200,
+   "bytes": 36956,
+   "seconds": 3.268,
+   "sha256": "ab77bebf4b24c51efa25b343fb45b616dff8dd43af92b35d872ac5317f40c3fd",
+   "outcome": "served"
+  },
+  {
+   "phase": "cold-start",
+   "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/http://cisti-icist.nrc-cnrc.gc.ca/",
+   "attemptedAt": "2026-12-02T22:18:55+00:00",
+   "status": 200,
+   "bytes": 470,
+   "seconds": 0.27,
+   "sha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39",
+   "outcome": "throttled"
+  },
+  {
+   "phase": "cold-start",
+   "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/https://budget.canada.ca/home-accueil-en.html",
+   "attemptedAt": "2026-12-02T22:18:55+00:00",
+   "status": 200,
+   "bytes": 470,
+   "seconds": 0.244,
+   "sha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39",
+   "outcome": "throttled"
+  },
+  {
+   "phase": "cold-start",
+   "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/https://agriculture.canada.ca/en/sector/crops/reports-statistics/canada-outlook-principal-field-crops-2026-08-20",
+   "attemptedAt": "2026-12-02T22:18:56+00:00",
+   "status": 200,
+   "bytes": 470,
+   "seconds": 0.269,
+   "sha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39",
+   "outcome": "throttled"
+  },
+  {
+   "phase": "cold-start",
+   "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/*/https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20",
+   "attemptedAt": "2026-12-02T22:18:56+00:00",
+   "status": 200,
+   "bytes": 470,
+   "seconds": 0.237,
+   "sha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39",
+   "outcome": "throttled"
+  },
+  {
+   "phase": "cold-start",
+   "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20071116000948/http://cisti-icist.nrc-cnrc.gc.ca/",
+   "attemptedAt": "2026-12-02T22:18:56+00:00",
+   "status": 200,
+   "bytes": 470,
+   "seconds": 0.293,
+   "sha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39",
+   "outcome": "throttled"
+  },
+  {
+   "phase": "cold-start",
+   "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20071116000530/http://cisti-icist.nrc-cnrc.gc.ca/main_e.html",
+   "attemptedAt": "2026-12-02T22:18:56+00:00",
+   "status": 200,
+   "bytes": 470,
+   "seconds": 0.239,
+   "sha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39",
+   "outcome": "throttled"
+  },
+  {
+   "phase": "cold-start",
+   "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20071116000829/http://cisti-icist.nrc-cnrc.gc.ca/main_f.html",
+   "attemptedAt": "2026-12-02T22:18:57+00:00",
+   "status": 200,
+   "bytes": 470,
+   "seconds": 0.293,
+   "sha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39",
+   "outcome": "throttled"
+  },
+  {
+   "phase": "cold-start",
+   "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20250106160149/https://budget.canada.ca/home-accueil-en.html",
+   "attemptedAt": "2026-12-02T22:18:57+00:00",
+   "status": 200,
+   "bytes": 470,
+   "seconds": 0.236,
+   "sha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39",
+   "outcome": "throttled"
+  },
+  {
+   "phase": "cold-start",
+   "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20250106160233/https://budget.canada.ca/home-accueil-fr.html",
+   "attemptedAt": "2026-12-02T22:18:57+00:00",
+   "status": 200,
+   "bytes": 470,
+   "seconds": 0.278,
+   "sha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39",
+   "outcome": "throttled"
+  },
+  {
+   "phase": "cold-start",
+   "url": "https://webarchiveweb.wayback.bac-lac.canada.ca/web/20261121044131/https://agriculture.canada.ca/fr/secteur/cultures/rapports-statistiques/canada-perspectives-principales-grandes-cultures-2026-08-20",
+   "attemptedAt": "2026-12-02T22:18:57+00:00",
+   "status": 200,
+   "bytes": 470,
+   "seconds": 0.231,
+   "sha256": "40a0457e763902ed12097cffc3536f1e9a2306a95a701ab2df18f7d47e2b9c39",
+   "outcome": "throttled"
+  }
+ ],
+ "attemptTotals": {
+  "total": 16,
+  "served": 3,
+  "throttled": 13,
+  "httpErrors": 0,
+  "totalBytes": 156212
+ },
+ "coldStart": {
+  "command": "python3.12 -B scripts/federal-web-archive.py --output <scratch>/latest.json",
+  "scratch": "/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/swarm-gov-24/cold (temporary)",
+  "observedAt": "2026-12-02T22:18:50.897124+00:00",
+  "seconds": 7.2,
+  "sources": 13,
+  "bytes": 154802,
+  "coverage": {
+   "complete": false,
+   "scope": "Pinned federal web captures and exact-URL archive lookup controls",
+   "exactUrlLookups": 4,
+   "exactUrlLookupsServed": 0,
+   "lookups": [
+    {
+     "key": "cisti",
+     "status": "throttled",
+     "checkedAt": "2026-12-02T22:18:50.897124+00:00"
+    },
+    {
+     "key": "budget-en",
+     "status": "throttled",
+     "checkedAt": "2026-12-02T22:18:50.897124+00:00"
+    },
+    {
+     "key": "crops-en",
+     "status": "throttled",
+     "checkedAt": "2026-12-02T22:18:50.897124+00:00"
+    },
+    {
+     "key": "crops-fr",
+     "status": "throttled",
+     "checkedAt": "2026-12-02T22:18:50.897124+00:00"
+    }
+   ],
+   "capturePagesVerified": 0,
+   "capturePagesThrottled": [
+    "cisti",
+    "cisti-en",
+    "cisti-fr",
+    "budget-en",
+    "budget-fr",
+    "crops-fr"
+   ],
+   "originalPdfsRecovered": 0,
+   "degradedReason": "LAC rate limited 4 of 4 exact-URL lookups at 2026-12-02T22:18:50.897124+00:00"
+  },
+  "complete": false,
+  "manifestBytes": 11830,
+  "manifestSha256": "c7d73c27d8af7610bdb766be74fe3bd71760b354a964785ff46ffec9ccbb71a9",
+  "verifyReceipt": {
+   "collection": "federal-web-archive",
+   "manifestSha256": "c7d73c27d8af7610bdb766be74fe3bd71760b354a964785ff46ffec9ccbb71a9",
+   "sourcesVerified": 13
+  },
+  "verifyCommand": "python3.12 -B scripts/federal-web-archive.py --verify-archive <scratch>/latest.json",
+  "reading": "The replay passes from retained bytes, and the manifest states complete=false with every lookup throttled. It is an honest degraded receipt, not a publication candidate."
+ },
+ "retryWindow": {
+  "nextProbe": "2026-12-03T15:00:00Z",
+  "probe": "one GET to the cisti exact-URL calendar only",
+  "ifServed": "wait 600 s, then run the full cold start once and verify",
+  "ifThrottled": "re-probe at 2026-12-06T22:00:00Z, then no more than once per 24 h",
+  "maxProbesPerDay": 2,
+  "minProbeIntervalSeconds": 3600,
+  "basis": "The notice says only 'wait a moment' and carries no Retry-After or reset time, and the condition has held from 2026-11-29 through 2026-12-02. No tighter window can be proven from the response.",
+  "never": "Do not retry inside a collection run and do not loop over guessed URLs."
+ },
+ "nativeCadence": {
+  "proposedCron": "0 22 * * SUN",
+  "admitted": false,
+  "requires": [
+   "LAC serves 4/4 exact-URL calendars from the scheduled egress",
+   "All six pinned captures re-verify by original URL, timestamp and title",
+   "The archived French crop page links the live AAFC PDF and its cover date verifies",
+   "One complete native Sunday receipt with a matching independent replay"
+  ],
+  "requestBudget": "17 sources per run (3 portal/guide, 4 calendars, 3 capture indexes, 6 captures, 1 PDF), about 1.32 MB",
+  "risk": "The limiter is blanket and IP-shaped; both the Mac egress and Cloudflare egress were throttled. A dedicated egress IP or a documented LAC allowance may be required. Until then each Sunday would be a red run."
+ },
+ "hostedPreflight": null,
+ "publicServing": "Not changed; D-08 remains the serving gate."
+}
