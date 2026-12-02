@@ -858,6 +858,16 @@ python3 -B scripts/federal-corporations.py --output "<archive>/latest.json"
 python3 -B scripts/federal-corporations.py --verify-archive "<restored-archive>/latest.json"
 ```
 
+Hosted on the Publications runner (GOV-23). The monthly edition is no longer
+hardcoded: the collector reads the publisher's own index, takes the newest
+listed edition, and requires the English and French indexes to agree. The run
+fails closed below the verified 1,582,665 paired-number floor, so a partial
+publisher refresh keeps the last complete manifest. The measured payload is
+585 MB, acquired in 39 s and replayed in 9 s; the largest file grows about
+58 KB a day against a 220 MB per-URL bound, roughly two years of headroom.
+The weekly cron therefore re-downloads about 585 MB once a week. Keep the
+serving decision under D-08.
+
 ### Patented Medicine Prices Review Board proceedings
 
 The local collector uses curl and Poppler’s `pdftotext`. It verifies 32 decision and order headings per language. The current status page and the scoped 2025 report tables list zero proceedings. The Procysbi notice (official reference 1422) and final order replay in both languages. The regulator labels the September 1, 2022 merits decision English-only. The October 13 order’s three payment amounts reconcile to $22,028,977.26 in both 2022 annual reports. Other cases, court outcomes, native cadence and D-08 serving remain open. [PMPRB replay](evidence/2026-11-29/pmprb-proceedings-replay.json)
