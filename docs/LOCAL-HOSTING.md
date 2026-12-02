@@ -42,7 +42,7 @@ Preflight complete on `ecb99eb0`. These five use a separate Sunday 21:00 UTC bat
 
 ## Batch 4 — Publications runner
 
-Five of six collections passed preflight and independent replay on `87275552`; native readbacks are scheduled for December 6 at 22:00 UTC. GOV-24 is deferred: both local and hosted LAC calendar lookups were rate-limited, so `federal-web-archive` was removed from the standing batch rather than weakening its evidence contract. The detailed by-election runner passes `--detailed` for both acquisition and independent replay. [Batch 4 evidence](evidence/2026-12-02/local-hosting-batch-4.json)
+Five of six collections passed preflight and independent replay on `87275552`; native readbacks are scheduled for December 6 at 22:00 UTC. GOV-24 is deferred: both local and hosted LAC calendar lookups were rate-limited, so `federal-web-archive` was removed from the standing batch rather than weakening its evidence contract. On 2026-12-02 all 13 wayback requests still returned the 470-byte "Rate limit reached" body while the portal itself served normally; the collector now classifies each lookup as served or throttled and stays out of the batch until one complete cold start and its replay exist. Probes are capped at one per 24 hours: 2026-12-03 15:00 UTC, then 2026-12-06 22:00 UTC. The detailed by-election runner passes `--detailed` for both acquisition and independent replay. [Batch 4 evidence](evidence/2026-12-02/local-hosting-batch-4.json)
 
 | Family | Collection | Record count source |
 |---|---|---|
