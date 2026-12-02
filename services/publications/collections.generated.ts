@@ -72,6 +72,11 @@ export const collections = [
   'special-warrants',
   'canada-treaty-register',
   'transportation-safety-sources',
+  'federal-hydrometric-data',
+  'federal-corporations',
+  'federal-open-data-catalogue',
+  'health-surveillance-exports',
+  'parliament-bills',
 ] as const;
 export const offCalendarCollections = [
   'lobbying-disclosures',
@@ -148,6 +153,10 @@ export const scheduledCollections: Readonly<Record<string, readonly (typeof coll
     'federal-workforce-statistics',
     'tfwp-employer-compliance',
     'osfi-financial-publications',
+    'federal-hydrometric-data',
+    'federal-corporations',
+    'federal-open-data-catalogue',
+    'parliament-bills',
   ],
   '0 22 * * SUN': [
     'elections-canada-results',
@@ -155,6 +164,7 @@ export const scheduledCollections: Readonly<Record<string, readonly (typeof coll
     'elections-canada-byelections-detailed',
     'fcac-commissioner-decisions',
     'pmprb-proceedings',
+    'health-surveillance-exports',
   ],
   '0 23 * * SUN': [
     'procurement-ombud-reports',

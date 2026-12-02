@@ -27,13 +27,15 @@ COPY scripts/elections-canada-results.py scripts/elections-canada-byelections.py
 COPY scripts/pmprb-proceedings.py scripts/federal-web-archive.py scripts/procurement-ombud-reports.py ./scripts/
 COPY scripts/nrc-publication-metadata.py scripts/house-board-publications.py scripts/field-crop-outlook.py ./scripts/
 COPY scripts/statcan-wds-catalogue.py scripts/special-warrants.py scripts/canada-treaty-register.py ./scripts/
-COPY scripts/transportation-safety-sources.py ./scripts/
+COPY scripts/transportation-safety-sources.py scripts/federal-hydrometric-data.py scripts/federal-corporations.py ./scripts/
+COPY scripts/federal-open-data-catalogue.py scripts/health-surveillance-exports.py scripts/parliament-bills.py ./scripts/
 # END GENERATED COLLECTOR COPIES
 # Runtime-loaded by a registry collector (not a batch member itself).
 COPY scripts/c5-amendments.py ./scripts/
 COPY scripts/lib/html_tree.py scripts/lib/parliament_intake.py scripts/lib/entrust-ov-tls-issuing-rsa-ca-2.pem ./scripts/lib/
 COPY scripts/lib/http_retry.py ./scripts/lib/
 COPY scripts/lib/parliament_pdf.py ./scripts/lib/
+COPY scripts/lib/geospatial_receipt.py ./scripts/lib/
 COPY scripts/lib/committee_submissions.py ./scripts/lib/
 COPY scripts/lib/wq_catalog.py ./scripts/lib/
 COPY services/funding/esdc-collector/html_tree.py ./services/funding/esdc-collector/
@@ -111,6 +113,11 @@ RUN python3 -B scripts/justice-annual-statutes.py --help >/dev/null \
     && python3 -B scripts/special-warrants.py --help >/dev/null \
     && python3 -B scripts/canada-treaty-register.py --help >/dev/null \
     && python3 -B scripts/transportation-safety-sources.py --help >/dev/null \
+    && python3 -B scripts/federal-hydrometric-data.py --help >/dev/null \
+    && python3 -B scripts/federal-corporations.py --help >/dev/null \
+    && python3 -B scripts/federal-open-data-catalogue.py --help >/dev/null \
+    && python3 -B scripts/health-surveillance-exports.py --help >/dev/null \
+    && python3 -B scripts/parliament-bills.py --help >/dev/null \
     && python3 -B services/publications/run.py --help >/dev/null
 # END GENERATED COLLECTOR CHECKS
 

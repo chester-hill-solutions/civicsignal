@@ -583,6 +583,52 @@
       "batches": [
         "0 23 * * SUN"
       ]
+    },
+    "federal-hydrometric-data": {
+      "script": "federal-hydrometric-data.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 21 * * SUN"
+      ]
+    },
+    "federal-corporations": {
+      "script": "federal-corporations.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 21 * * SUN"
+      ]
+    },
+    "federal-open-data-catalogue": {
+      "script": "federal-open-data-catalogue.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 21 * * SUN"
+      ]
+    },
+    "health-surveillance-exports": {
+      "script": "health-surveillance-exports.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 22 * * SUN"
+      ]
+    },
+    "parliament-bills": {
+      "script": "parliament-bills.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 21 * * SUN"
+      ],
+      "args": [
+        "--session",
+        "45-1",
+        "--compose",
+        "C-5"
+      ]
     }
   }
 }

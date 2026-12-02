@@ -28,6 +28,7 @@ const DOCKERFILE = resolve(ROOT, 'services/publications/Dockerfile');
 const PERIODS = new Set([null, 'year', 'session', 'fiscalYear', 'latestYear', 'reportYear', 'publicationYear']);
 const NAME = /^[a-z][a-z0-9-]+$/u;
 const FLAG = /^--[a-z][a-z0-9-]*$/u;
+const VALUE = /^[A-Za-z0-9][A-Za-z0-9._/:+-]*$/u;
 const COPY_BEGIN = '# BEGIN GENERATED COLLECTOR COPIES';
 const COPY_END = '# END GENERATED COLLECTOR COPIES';
 const CHECK_BEGIN = '# BEGIN GENERATED COLLECTOR CHECKS';
@@ -51,8 +52,12 @@ function validateEntry(id: string, entry: Collection, crons: Set<string>): void 
       || entry.batches.some(cron => !crons.has(cron))) {
     throw new Error(`Unknown or repeated batch for ${id}: ${String(entry.batches)}`);
   }
-  for (const arg of [...(entry.args ?? []), ...(entry.verifyArgs ?? [])]) {
-    if (!FLAG.test(arg)) throw new Error(`Invalid argument for ${id}: ${arg}`);
+  const argv = [...(entry.args ?? []), ...(entry.verifyArgs ?? [])];
+  if (argv.length && !FLAG.test(argv[0])) throw new Error(`Arguments for ${id} must start with a flag`);
+  for (const arg of argv) {
+    if (!(arg.startsWith('--') ? FLAG.test(arg) : VALUE.test(arg))) {
+      throw new Error(`Invalid argument for ${id}: ${arg}`);
+    }
   }
   const timeout = entry.acquireTimeoutSeconds;
   if (timeout !== undefined && (!Number.isSafeInteger(timeout) || timeout < 30 || timeout > 7200)) {
