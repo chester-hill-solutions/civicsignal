@@ -770,6 +770,15 @@ python3 -B scripts/federal-hydrometric-data.py --output "<archive>/latest.json"
 python3 -B scripts/federal-hydrometric-data.py --verify-archive "<restored-archive>/latest.json"
 ```
 
+The default `--output` now writes the bilingual **station catalogue** only: the
+CKAN package receipt, nine national API pages per language and two exact station
+lookups per language, 8,057 records, about 33 MB and 11 s. It is hosted on the
+Publications runner (DAT-05). The October 19 HYDAT release and the historical
+replay above need `--include-hydat`, which keeps the previous output schema; they
+stay out of the hosted slice until a bulk lane has a disk and time budget.
+Both `api.weather.gc.ca` and `api.meteo.gc.ca` serve the catalogue and the
+French pages switch host between pages, so both must stay routable.
+
 ### Open Government Action Plan reporting
 
 The local replay checks the bilingual CSV against Treasury Board’s schema and catalogue size and checksum. It then checks the latest reporting period and status for every indicator across both seven-page trackers. The archive preserves all 113 update rows for 65 indicators under 19 milestones and four commitments. Of the latest statuses, 13 are complete, 19 have substantial progress, 13 have limited progress and 20 have not started. The November resource timestamp and the June reporting cutoff describe different events. Seventeen indicators still show December 2025 as their latest reported period. Both period-specific URLs for C01.1.1 display the same two-period history. Use the CSV reporting-period key when distinguishing updates. Other government-wide plans, cadence and approved serving remain open. [Open Government plan replay](evidence/2026-11-29/open-government-action-plan-replay.json)
