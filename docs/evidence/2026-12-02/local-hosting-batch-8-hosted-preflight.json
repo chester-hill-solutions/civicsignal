@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-02",
+  "batch": 8,
+  "environment": "private Cloudflare staging",
+  "workerVersion": "92a52ed6-c18e-42be-b675-d610120ed4a0",
+  "deployedAt": "2026-12-02T20:46:00Z",
+  "bootstraps": {
+    "special-warrants": {
+      "bytes": 354,
+      "key": "weekly/publication-special-warrants/manifests/234e5f492edd6aa543f9f26b7ee5faa3162ee29f54dadcce6be433fc134327d1.json",
+      "sha256": "234e5f492edd6aa543f9f26b7ee5faa3162ee29f54dadcce6be433fc134327d1"
+    },
+    "canada-treaty-register": {
+      "bytes": 360,
+      "key": "weekly/publication-canada-treaty-register/manifests/07b3b8c7718de600b637de50aec5105c5df7ccacf09c6e5719e3ab5b83548c2c.json",
+      "sha256": "07b3b8c7718de600b637de50aec5105c5df7ccacf09c6e5719e3ab5b83548c2c"
+    },
+    "transportation-safety-sources": {
+      "bytes": 367,
+      "key": "weekly/publication-transportation-safety-sources/manifests/565191a8f0b86a7488c13e9977273d34a0ce8e4e829fba28f65f007b3fda9eea.json",
+      "sha256": "565191a8f0b86a7488c13e9977273d34a0ce8e4e829fba28f65f007b3fda9eea"
+    }
+  },
+  "preflights": [
+    {
+      "collection": "special-warrants",
+      "status": "complete",
+      "records": 2,
+      "sources": 10,
+      "receipt": "docs/evidence/2026-12-02/preflight-special-warrants-hosted.json"
+    },
+    {
+      "collection": "canada-treaty-register",
+      "status": "complete",
+      "records": 70,
+      "sources": 125,
+      "receipt": "docs/evidence/2026-12-02/preflight-canada-treaty-register-hosted.json"
+    },
+    {
+      "collection": "transportation-safety-sources",
+      "status": "complete",
+      "records": 14,
+      "sources": 5,
+      "receipt": "docs/evidence/2026-12-02/preflight-transportation-safety-sources-hosted-retry.json"
+    }
+  ],
+  "degradedAttempts": [
+    {
+      "collection": "transportation-safety-sources",
+      "status": "degraded",
+      "reason": "acquire: -B exited 1:            ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/ssl.py\", line 1264, in recv_into\n    return self.read(nbytes, buffer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/ssl.py\", line 1116, in read\n    return self._sslobj.read(len, buffer)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTimeoutError: The read operation timed out",
+      "retry": "docs/evidence/2026-12-02/preflight-transportation-safety-sources-hosted-retry.json"
+    }
+  ],
+  "note": "Each collection was seeded with a verified empty workspace, then run once through the deployed Workflow and read back with the independent verifier. The first transportation-safety attempt degraded on a publications.gc.ca read timeout; the retry completed."
+}

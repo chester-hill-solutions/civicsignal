@@ -2401,8 +2401,9 @@ verify new occurrences, retry once, and reject an empty receipt.
 ## December 2 batch 8 local replay
 
 Three collections already in the Publications runner were acquired and
-independently replayed locally. This is not native calendar evidence, so the
-inventory rows stay Local.
+independently replayed locally, then run once on the deployed Worker and read
+back. This is not native calendar evidence, so the inventory rows stay Local
+until the Sunday 23:00 UTC occurrence.
 
 | Family | Collection | Records | Sources verified |
 | --- | --- | ---: | ---: |
@@ -2418,6 +2419,10 @@ covers the aviation monthly catalogue and the R22-05 report-to-regulation chain.
 
 The runner now derives its Worker enum, cron batches and container collector
 copies from `services/publications/collections.json`, and validate fails when
-the generated files drift. [Batch 8 local replay](evidence/2026-12-02/local-hosting-batch-8-local-replay.json)
+the generated files drift. Worker `92a52ed6` carried the collections to the
+private staging Workflow. Each empty archive needed a verified bootstrap; the
+first REG-21 attempt then degraded on a `publications.gc.ca` read timeout and
+completed on retry. [Batch 8 local replay](evidence/2026-12-02/local-hosting-batch-8-local-replay.json) ·
+[Hosted preflight](evidence/2026-12-02/local-hosting-batch-8-hosted-preflight.json)
 
 [Master state](MASTER.md#current-position)

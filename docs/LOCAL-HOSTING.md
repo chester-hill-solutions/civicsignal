@@ -83,15 +83,23 @@ Preflight complete on `fe7f3b70`. DAT-02 joins the existing Sunday 23:00 UTC bat
 
 ## Batch 8 — registry and the first P1 slices
 
-Preflight passed locally on 2026-12-02 for three collections already wired into
-the Publications runner. No hosted occurrence has run yet, so inventory
-statuses do not change.
+Hosted preflight passed on 2026-12-02 on Worker `92a52ed6`. Each collection
+was seeded with a verified empty bootstrap, run once through the deployed
+Workflow with the `api` trigger, and read back with the independent verifier.
+Inventory statuses still do not change: the first native receipt is the Sunday
+23:00 UTC occurrence.
 
-| Family | Collection | Records | Sources | Result |
+| Family | Collection | Records | Sources | Hosted result |
 |---|---|---:|---:|---|
-| FIN-03 | `special-warrants` | 2 | 10 | Acquire + independent replay, complete |
-| LAW-08 | `canada-treaty-register` | 70 | 125 | Acquire + independent replay, complete |
-| REG-21 | `transportation-safety-sources` | 14 | 5 | Acquire + independent replay, complete |
+| FIN-03 | `special-warrants` | 2 | 10 | Complete |
+| LAW-08 | `canada-treaty-register` | 70 | 125 | Complete |
+| REG-21 | `transportation-safety-sources` | 14 | 5 | Complete on retry |
+
+The first REG-21 attempt degraded on a `publications.gc.ca` read timeout while
+fetching the 3.3 MB rail report; the retry completed. All three needed
+`python3 -B scripts/bootstrap-weekly-empty.py publication-<collection>
+<dir>`, with the chunk, manifest and `bootstrap.json` uploaded and read back
+before the first run.
 
 The three join the Sunday 23:00 UTC batch, which now has eight collections
 against the eleven-container cap. FIN-03 covers the current 2025–26 warrants;
@@ -99,7 +107,7 @@ earlier schedules and the historical series remain open. LAW-08 covers the
 first 50 treaty IDs per language and the 20 historical index PDFs; the full
 register still returns HTTP 500. REG-21 covers the aviation catalogue and the
 R22-05 mirror/Gazette chain; primary TSB originals still return 403.
-[Batch 8 local replay](evidence/2026-12-02/local-hosting-batch-8-local-replay.json)
+[Batch 8 local replay](evidence/2026-12-02/local-hosting-batch-8-local-replay.json) · [Hosted preflight](evidence/2026-12-02/local-hosting-batch-8-hosted-preflight.json)
 
 ### The collection registry
 
