@@ -812,14 +812,15 @@ python3 -B scripts/federal-workforce-statistics.py --verify-archive "<restored-a
 
 ### Public health surveillance exports
 
-The collector opens the official English and French Health Infobase pages in an isolated headless Chrome profile. It captures the four publisher-generated weekly CSVs and compares them with the national rows reconstructed from the public raw attachments. The November 27 release matches 120 laboratory and 72 clinical records per language through November 21. Preserve the publisher’s printed labels and release marker. The checked chronic summary controls produced no CSV. The official detailed download reconciles 1,008 records per language for the selected diabetes series and preserves missing measurements and starred years. The national subset has 72 rows, matching the browser’s displayed table size. Older releases, other conditions and reference products, native cadence and serving remain open. [Current replay](evidence/2026-11-29/health-surveillance-exports-replay.json) · [Publisher routes](evidence/2026-11-29/health-surveillance-source-routes.json)
+The collector reproduces the publisher's download controls instead of driving a browser. The weekly page builds `#labDataDownload` and `#clinicalDataDownload` in `downloadableData()` (`sharedFunctions.js`) as `blob:` URLs over `RVD_WeeklyData.csv`, `Outbreaks.csv` and `PTSOS_Weekly_Flu_COVID.csv`; the collector ports that transform, pins it to the publisher's expressions, and reconciles the result with the national aggregates. The 2026-12-02 cold start reproduced all four 2026-11-29 browser captures byte for byte: 120 laboratory and 72 clinical rows per language through 2026-11-21, release 2026-11-27, in 16 bounded requests with no browser and no seed. A publisher edit to the transform fails the collection closed until the port is re-verified. Older releases and native serving remain open. [2026-12-02 evidence](evidence/2026-12-02/dat-04.json) · [2026-11-29 replay](evidence/2026-11-29/health-surveillance-exports-replay.json)
 
-Use Node with native WebSocket support and Chrome for a fresh browser capture. Provide the Chrome executable as the optional second argument if it is installed outside the default macOS path. Replay uses the archived bytes.
+The CCDSS chronic series left its recorded route: `/ccdss/data-tool/?G=00&M=5&V=1` returns 301 to `/ccdss/` and `Download.aspx?i=1&s=5&b=t&l=eng` redirects to the site 404 page. The tool now runs `/src/js/ccdss/app/main.js` over `https://health-infobase.canada.ca/api/CCDSS_v2025/`, so the 1,008-row detailed series is outside the standing weekly scope and needs its own intake.
 
 ```sh
-node scripts/capture-health-surveillance-exports.mjs "<browser-exports-dir>"
-python3 -B scripts/health-surveillance-exports.py --browser-exports "<browser-exports-dir>" --output "<archive>/latest.json"
+python3 -B scripts/health-surveillance-exports.py --output "<archive>/latest.json"
 python3 -B scripts/health-surveillance-exports.py --verify-archive "<restored-archive>/latest.json"
+# After a publisher transform change, recapture a reference and compare sha256:
+node scripts/capture-health-surveillance-exports.mjs "<browser-exports-dir>"
 ```
 
 ### Canada Infrastructure Bank investment disclosures

@@ -8,10 +8,6 @@ const WEEKLY = {
   en: "https://health-infobase.canada.ca/respiratory-virus-surveillance/explore.html",
   fr: "https://sante-infobase.canada.ca/surveillance-virus-respiratoires/explorer.html",
 };
-const CHRONIC = {
-  en: "https://health-infobase.canada.ca/ccdss/data-tool/?G=00&M=5&V=1",
-  fr: "https://sante-infobase.canada.ca/scsmc/outil-de-donnees/?G=00&M=5&V=1",
-};
 const CONTROLS = { lab: "labDataDownload", clinical: "clinicalDataDownload" };
 
 function encodeBlob(blob) {
@@ -34,31 +30,6 @@ async function weeklyCapture(controls, encode) {
     exports[kind] = { filename: anchor.download, ...await encode(body) };
   }
   return { url: location.href, language: document.documentElement.lang, exports };
-}
-
-function chronicCapture() {
-  const native = URL.createObjectURL;
-  let summaryDownloadAvailable = false;
-  URL.createObjectURL = (blob) => {
-    summaryDownloadAvailable = true;
-    return native(blob);
-  };
-  try {
-    document.querySelector("#DLSTb").click();
-  } finally {
-    URL.createObjectURL = native;
-  }
-  const table = document.querySelector("#summaryTable");
-  return {
-    url: location.href,
-    language: document.documentElement.lang,
-    summaryDownloadAvailable,
-    printedRows: table.querySelectorAll("tbody tr").length,
-    detailLink: document.querySelector("#DLDTb").href,
-    source: document.querySelector("#DBsrc").textContent,
-    caption: table.querySelector("caption").textContent.trim(),
-    headers: [...table.querySelectorAll("thead th")].map((node) => node.textContent.trim()),
-  };
 }
 
 async function connect(url) {
@@ -154,11 +125,6 @@ async function main() {
       }
       observation.observedAt = new Date().toISOString();
       await writeFile(join(output, `browser-${lang}.json`), JSON.stringify(observation, null, 2));
-      await visit(connection, CHRONIC[lang],
-        '!!document.querySelector("#summaryTable tbody tr") && typeof exportSTb === "function"');
-      const chronic = await connection.evaluate(`(${chronicCapture})()`);
-      chronic.observedAt = new Date().toISOString();
-      await writeFile(join(output, `chronic-browser-${lang}.json`), JSON.stringify(chronic, null, 2));
       console.log(`Captured the ${lang} publisher export controls`);
     }
   } finally {
