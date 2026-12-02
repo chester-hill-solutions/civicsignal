@@ -4,7 +4,6 @@ from datetime import date, datetime
 from hashlib import sha256
 import json
 from pathlib import Path
-import re
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -76,15 +75,25 @@ class PublicationCandidateTests(unittest.TestCase):
         self.assertEqual(collector.call_args.args[3:], ("--verify-archive", str(path), "--detailed"))
 
     def test_scheduled_batches_fit_the_container_cap(self):
-        source = (Path(__file__).resolve().parents[1] / "services/publications/worker.ts").read_text()
-        block = source.split("const scheduledCollections", 1)[1].split("};", 1)[0]
-        batches = re.findall(r"'([^']+)':\s*\[([^\]]*)\]", block, re.S)
+        registry = json.loads(
+            (Path(__file__).resolve().parents[1] / "services/publications/collections.json").read_text())
+        batches = {cron: [name for name, entry in registry["collections"].items() if cron in entry["batches"]]
+                   for cron in registry["crons"]}
         self.assertTrue(batches)
-        for cron, body in batches:
+        for cron, members in batches.items():
             with self.subTest(cron=cron):
-                self.assertLessEqual(len(re.findall(r"'([a-z0-9-]+)'", body)), 11)
+                self.assertTrue(members)
+                self.assertLessEqual(len(members), 11)
 
     def test_record_count_uses_collection_specific_shapes(self):
+        self.assertEqual(record_count("special-warrants", {"records": [{}, {}]}), 2)
+        self.assertEqual(record_count("canada-treaty-register", {
+            "coverage": {"registerDetailRecordsPerLanguage": 50, "historicalIndexPdfsVerified": 20},
+        }), 70)
+        self.assertEqual(record_count("transportation-safety-sources", {
+            "coverage": {"aviationMonthlyMetadataPerLanguage": 9, "railReportOriginals": 2,
+                         "gazetteRegulationOriginals": 2},
+        }), 13)
         self.assertEqual(record_count("open-government-action-plan", {
             "coverage": {"indicatorsPerLanguage": 65},
         }), 65)

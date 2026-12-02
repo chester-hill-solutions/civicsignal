@@ -81,6 +81,37 @@ Preflight complete on `fe7f3b70`. DAT-02 joins the existing Sunday 23:00 UTC bat
 |---|---|---|
 | DAT-02 | `statcan-wds-catalogue` | WDS catalogue plus the selected Friday change inventory; `len(records)` |
 
+## Batch 8 — registry and the first P1 slices
+
+Preflight passed locally on 2026-12-02 for three collections already wired into
+the Publications runner. No hosted occurrence has run yet, so inventory
+statuses do not change.
+
+| Family | Collection | Records | Sources | Result |
+|---|---|---:|---:|---|
+| FIN-03 | `special-warrants` | 2 | 10 | Acquire + independent replay, complete |
+| LAW-08 | `canada-treaty-register` | 70 | 125 | Acquire + independent replay, complete |
+| REG-21 | `transportation-safety-sources` | 14 | 5 | Acquire + independent replay, complete |
+
+The three join the Sunday 23:00 UTC batch, which now has eight collections
+against the eleven-container cap. FIN-03 covers the current 2025–26 warrants;
+earlier schedules and the historical series remain open. LAW-08 covers the
+first 50 treaty IDs per language and the 20 historical index PDFs; the full
+register still returns HTTP 500. REG-21 covers the aviation catalogue and the
+R22-05 mirror/Gazette chain; primary TSB originals still return 403.
+[Batch 8 local replay](evidence/2026-12-02/local-hosting-batch-8-local-replay.json)
+
+### The collection registry
+
+`services/publications/collections.json` is now the single source for each
+collection's script, period, complete flag, verify arguments, acquisition
+timeout and cron batches. `scripts/generate-publications-collections.ts` writes
+`collections.generated.ts` (the Worker enum and cron map) and the Dockerfile
+collector regions; `--check` runs in `bun run validate`. Adding a collection is
+one registry entry plus its `record_count`/`validate_candidate` rule, then
+`--write`. `statcan-daily` demonstrates the two-calendar case and the three
+off-calendar collections stay explicit.
+
 ## PAR-09 — Parliament derived slice
 
 Preflight complete on `02839345`. The existing Saturday 13:00 UTC Parliament occurrence now derives a Senate written-question response-tabling index from its retained bilingual Journals. The manual occurrence and independent restore/replay passed with 68 paired tablings across 58 question numbers and 1,103 verified source objects. This is tabling metadata only: original notices, replies, and attachments remain out of scope. No D1 migration, new cron, or Dockerfile change was needed. Native readback is scheduled for December 5 at 13:00 UTC. [PAR-09 evidence](evidence/2026-12-02/local-hosting-par-09.json)
@@ -172,3 +203,4 @@ Preflight complete on `4f44e6ee`. Proactive contracts joins the same Institution
 - 2026-12-01: Classified all 40. Batch 1 started for FIN-05, REG-17, REG-20, GOV-21, and REG-22. All five passed manual preflight and independent replay. The first Fiscal Monitor attempt was terminated and its fresh retry passed. The LAW-07 comparison also exposed sliding pagination and a 120-attachment cap; both are fixed and the current 72-record window now verifies all 144 attachments. The first Publications image deployed as `bcf21ae9`; a follow-up image carries the Next-link pagination fix. Native readbacks are scheduled for December 2 (REG-17) and December 6 (the four Sunday collections and LAW-07). [Batch 1 evidence](evidence/2026-12-01/local-hosting-batch-1.json) Batch 2 deployed as `8d2e6d10` with FIN-12, FIN-18, FIN-19, FIN-20, and REG-16; all five passed preflight and independent replay. Native readbacks are scheduled for December 2 (REG-16) and December 6 (the four Sunday collections). [Batch 2 evidence](evidence/2026-12-01/local-hosting-batch-2.json) Batch 3 deployed as `ecb99eb0` for REG-18, GOV-25, GOV-22, REG-23, and REG-24 on a new Sunday 21:00 UTC Publications batch; all five passed preflight and independent replay. Native readbacks are scheduled for December 6. [Batch 3 evidence](evidence/2026-12-02/local-hosting-batch-3.json) Batch 4 deployed as `87275552`; GOV-19 and REG-19 passed preflight and independent replay, while GOV-24 is deferred after LAC rate limiting and removed from the standing batch. [Batch 4 evidence](evidence/2026-12-02/local-hosting-batch-4.json) Batch 5 deployed as `8baf283b` for GOV-18 and DAT-03 on a new Sunday 23:00 UTC Publications batch; both passed preflight and independent replay after the archive-egress and TLS repairs. Native readbacks are scheduled for December 6. [Batch 5 evidence](evidence/2026-12-02/local-hosting-batch-5.json) Batch 6 deployed as `2c16a00b` for PAR-19 and DAT-06 in the Sunday 23:00 UTC Publications batch; both passed preflight and independent replay. Native readbacks are scheduled for December 6. [Batch 6 evidence](evidence/2026-12-02/local-hosting-batch-6.json) PAR-09 deployed as `02839345` into the Saturday 13:00 UTC Parliament occurrence; manual preflight and independent restore/replay passed, and its native readback is scheduled for December 5. [PAR-09 evidence](evidence/2026-12-02/local-hosting-par-09.json) Batch 7 deployed as `fe7f3b70` for DAT-02 with a deterministic Friday release-day selector; preflight and independent replay passed. Native readback is scheduled for December 6. [Batch 7 evidence](evidence/2026-12-02/local-hosting-batch-7.json) GOV-14 deployed as `04eaa699` into the existing Saturday 16:00 UTC Institution Coverage occurrence; both new producers and their targeted replays passed. Native readback is scheduled for December 5. [GOV-14 evidence](evidence/2026-12-02/local-hosting-gov-14.json) FIN-16 deployed as `4f44e6ee` on the same bulk path; its targeted replay passed with all four registered resources, and native readback is scheduled for December 5 at 22:00 UTC. [FIN-16 evidence](evidence/2026-12-02/local-hosting-fin-16.json) PAR-10 deployed as `8576aadf`; the fixed four-paper Library originals slice passed manual preflight and independent readback with 28 receipts and 24 unique objects. Native readback is scheduled for December 5 at 14:45 UTC. [PAR-10 evidence](evidence/2026-12-02/local-hosting-par-10.json) PAR-18 deployed as `8d14f695`; the bilingual House Speaker catalogue and all 62 citation editions against 54 retained originals passed manual preflight and independent readback. Native readback is scheduled for December 5 at 15:00 UTC. [PAR-18 evidence](evidence/2026-12-02/local-hosting-par-18.json)
 
 - 2026-12-02: the two daily readbacks were captured and replayed. REG-17 passed its first complete standing receipt: 68,909 records, three sources, 34,453 paired publisher IDs, no English-only IDs, and the eight-to-three language asymmetry now resolved to three French-only IDs. REG-16 degraded on a publisher connection reset during acquisition and kept its 2026-12-01 complete state; the next daily occurrence is Dec 3 14:30 UTC. The two shell automations that were scheduled for 15:00 UTC wrote zero-byte files, so both commands were rerun interactively; a later automation-shell run of the same command completed in about 15 seconds, which points at a slow first restore being cut off. The 34 per-family shell readbacks were replaced by agent-driven sweeps at 02:00 and 15:30 UTC that retry and reject empty receipts. [December 2 readback](evidence/2026-12-02/native-readback.json)
+- 2026-12-02 (batch 8): `services/publications/collections.json` became the single source for 71 collections, generating the Worker enum, cron batches and Dockerfile collector regions. FIN-03 special warrants, LAW-08 treaty register and REG-21 transportation safety passed local acquisition and independent replay (2/70/14 records). Hosted preflight and native readbacks remain open.
