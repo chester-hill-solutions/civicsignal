@@ -6,23 +6,35 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
-import subprocess
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from lib.html_tree import tree
+from lib.http_retry import retry_http
 from lib.parliament_intake import archive_inventory, replay_inventory
+from lib.parliament_pdf import pdf_text
 
 COLLECTION = "c5-amendments"
 HOUSE = "https://www.ourcommons.ca"
 NOTICE = f"{HOUSE}/Content/House/451/NoticeOrder/020/ordpaper020.PDF"
 SOURCES = {
     lang: {
-        "report": f"{HOUSE}/documentviewer/{lang}/45-1/TRAN/report-1",
+        "report": f"{HOUSE}/documentviewer/{lang}/45-1/TRAN/" + ("report-1" if lang == "en" else "rapport-1"),
         "minutes": f"{HOUSE}/documentviewer/{lang}/45-1/TRAN/" + ("meeting-3/minutes" if lang == "en" else "reunion-3/proces-verbal"),
-        "house": f"{HOUSE}/documentviewer/{lang}/45-1/house/sitting-20/journals",
+        "house": f"{HOUSE}/documentviewer/{lang}/45-1/" + ("house/sitting-20/journals" if lang == "en" else "chambre/seance-20/journaux"),
         "senate": f"https://sencanada.ca/{lang}/content/sen/chamber/451/journals/016jr_2025-06-26-{lang[0]}",
     } for lang in ("en", "fr")
 }
+# The 2026-11-28 capture used the unlocalized French report and House routes; the
+# publisher has since moved both. Keep the old route set so that archive replays.
+LEGACY_SOURCES = {
+    lang: {
+        "report": f"{HOUSE}/documentviewer/{lang}/45-1/TRAN/report-1",
+        "minutes": SOURCES[lang]["minutes"],
+        "house": f"{HOUSE}/documentviewer/{lang}/45-1/house/sitting-20/journals",
+        "senate": SOURCES[lang]["senate"],
+    } for lang in ("en", "fr")
+}
+SOURCE_SETS = (SOURCES, LEGACY_SOURCES)
 # Report ordinals and official Minutes anchors reconciled in the C-5 source trace.
 MINUTES_ANCHORS = (
     (13110005, 13109677), (13109688, 13110059), (13109697, 13109698), (13109703, 13110068),
@@ -35,10 +47,11 @@ MINUTES_ANCHORS = (
 HTML_LIMIT = 2 * 1024**2
 PDF_LIMIT = 4 * 1024**2
 CAPTURE_NAMES = {NOTICE: "house-notice-20.pdf"}
-for language, sources in SOURCES.items():
-    labels = {"report": "TRAN-report-1", "minutes": "TRAN-minutes-3",
-              "house": "house-journals-20", "senate": "senate-journals-16"}
-    CAPTURE_NAMES.update({url: f"{labels[kind]}-{language}.html" for kind, url in sources.items()})
+for candidate in SOURCE_SETS:
+    for language, sources in candidate.items():
+        labels = {"report": "TRAN-report-1", "minutes": "TRAN-minutes-3",
+                  "house": "house-journals-20", "senate": "senate-journals-16"}
+        CAPTURE_NAMES.update({url: f"{labels[kind]}-{language}.html" for kind, url in sources.items()})
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -49,7 +62,7 @@ class NoRedirect(HTTPRedirectHandler):
 def byte_limit(url):
     if url == NOTICE:
         return PDF_LIMIT
-    if any(url in edition.values() for edition in SOURCES.values()):
+    if any(url in edition.values() for candidate in SOURCE_SETS for edition in candidate.values()):
         return HTML_LIMIT
     raise ValueError(f"Unregistered C-5 source: {url}")
 
@@ -57,12 +70,24 @@ def byte_limit(url):
 def fetch(url):
     limit = byte_limit(url)
     media = "application/pdf" if url == NOTICE else "text/html"
-    request = Request(url, headers={"Accept": media, "User-Agent": "civicsignal.ca research crawler (info@civicsignal.ca)"})
-    with build_opener(NoRedirect()).open(request, timeout=30) as reply:
-        body = reply.read(limit + 1)
-        if reply.status != 200 or reply.headers.get_content_type() != media or not 0 < len(body) <= limit:
-            raise ValueError(f"Unexpected C-5 edition response: {url}")
-    return body
+
+    def read():
+        request = Request(url, headers={"Accept": media, "User-Agent": "civicsignal.ca research crawler (info@civicsignal.ca)"})
+        with build_opener(NoRedirect()).open(request, timeout=30) as reply:
+            body = reply.read(limit + 1)
+            if reply.status != 200 or reply.headers.get_content_type() != media or not 0 < len(body) <= limit:
+                raise ValueError(f"Unexpected C-5 edition response: {url}")
+        return body
+
+    return retry_http(url, read)
+
+
+def archived_routes(urls):
+    """Select the publisher route set whose exact URLs the archive retained."""
+    for candidate in SOURCE_SETS:
+        if urls == {NOTICE, *(url for edition in candidate.values() for url in edition.values())}:
+            return candidate
+    raise ValueError("Archive does not match a supported C-5 publisher route set")
 
 
 def load_capture(directory, url):
@@ -74,15 +99,11 @@ def load_capture(directory, url):
 
 
 def pdf_notices(body, lang):
-    if not body.startswith(b"%PDF-") or not body.rstrip().endswith(b"%%EOF"):
-        raise ValueError("Order and Notice Paper PDF is incomplete")
-    offset = "0" if lang == "en" else "306"
-    cmd = ["pdftotext", "-f", "27", "-l", "31", "-layout", "-enc", "UTF-8",
-           "-x", offset, "-W", "306", "-H", "792", "-", "-"]
-    result = subprocess.run(cmd, input=body, check=True, capture_output=True, timeout=30)
+    offset = 0 if lang == "en" else 306
+    text = pdf_text(body, pages=(27, 31), crop=(offset, 306, 792), timeout=30)
     pattern = re.compile(r"^\s*Motion No\.? ([1-9][0-9]*)\s+—\s+([^—\n]+)\s+—\s+", re.I | re.M)
     texts, result_pages = [], {}
-    for physical, page in enumerate(result.stdout.decode("utf-8").split("\f")[:-1], 27):
+    for physical, page in enumerate(text.split("\f")[:-1], 27):
         for match in pattern.finditer(page):
             result_pages[int(match[1])] = physical
         content = re.sub(r"^(?:Friday, June 20, 2025|Le vendredi 20 juin 2025).*\n", "", page, flags=re.M)
@@ -110,7 +131,7 @@ def pdf_notices(body, lang):
     return records
 
 
-def committee_editions(report_body, minutes_body, lang):
+def committee_editions(report_body, minutes_body, lang, sources=SOURCES):
     report = tree(report_body.decode("utf-8-sig"))
     minutes = tree(minutes_body.decode("utf-8-sig"))
     root = report.find(lambda node: node.tag == "div" and node.attrs.get("class") == "report-body")
@@ -142,12 +163,12 @@ def committee_editions(report_body, minutes_body, lang):
         deemed = re.search(r"deemed (?:to have been )?moved|réputé (?:avoir été )?proposé", motion)
         result.append({"mover": name[1].strip(), "motionBasis": "deemed-moved" if deemed else "moved",
                        "disposition": "agreed-as-amended" if amended else "agreed", "reportText": span,
-                       "reportCitationUrl": SOURCES[lang]["report"], "motionCitationUrl": SOURCES[lang]["minutes"] + f"#A_{move}",
-                       "decisionCitationUrl": SOURCES[lang]["minutes"] + f"#A_{decision}"})
+                       "reportCitationUrl": sources[lang]["report"], "motionCitationUrl": sources[lang]["minutes"] + f"#A_{move}",
+                       "decisionCitationUrl": sources[lang]["minutes"] + f"#A_{decision}"})
     return result
 
 
-def house_journal(body, lang):
+def house_journal(body, lang, sources=SOURCES):
     moved = (r"\bmoved Motion No\. (\d+)," if lang == "en" else r"\bpropose la motion no (\d+),")
     direct = (r"^The question was put on Motion No\. (\d+) and it was (agreed to|negatived) on the following division:"
               if lang == "en" else r"^La motion no (\d+), mise aux voix, est (agréée|rejetée) par le vote suivant")
@@ -190,11 +211,11 @@ def house_journal(body, lang):
         raise ValueError(f"Incomplete House mover and division crosswalk in {lang}: {sorted(set(moves) ^ set(decisions))}")
     return {ident: {**move, "disposition": "agreed" if decisions[ident][0].startswith(("agreed", "agré")) else "negatived",
                     "division": decisions[ident][1], "divisionBasis": decisions[ident][2],
-                    "tally": tallies[decisions[ident][1]], "citationUrl": SOURCES[lang]["house"]}
+                    "tally": tallies[decisions[ident][1]], "citationUrl": sources[lang]["house"]}
             for ident, move in moves.items()}
 
 
-def senate_journal(body, lang):
+def senate_journal(body, lang, sources=SOURCES):
     root = tree(body.decode("utf-8-sig")).find(lambda item: item.attrs.get("id") == "content-viewer-document")
     if root is None:
         raise ValueError(f"Missing Senate journal body in {lang}")
@@ -218,7 +239,7 @@ def senate_journal(body, lang):
             if not amendment or "C-5" not in amendment[0]:
                 raise ValueError(f"Missing the published Senate motion text for {current}/{lang}")
             records[current] = {"mover": current, "secondedBy": match[2], "amendmentText": amendment,
-                                "citationUrl": SOURCES[lang]["senate"]}
+                                "citationUrl": sources[lang]["senate"]}
         elif match := re.match(resumed, text):
             current = match[1]
         elif current and re.match(rejected, text):
@@ -236,14 +257,14 @@ def senate_journal(body, lang):
     return records
 
 
-def collect(acquisition, acquire):
+def collect(acquisition, acquire, *, sources=SOURCES):
     notice = acquire(NOTICE)
     data = {}
-    for lang, urls in SOURCES.items():
+    for lang, urls in sources.items():
         bodies = {key: acquire(url) for key, url in urls.items()}
-        data[lang] = {"notices": pdf_notices(notice, lang), "house": house_journal(bodies["house"], lang),
-                      "committee": committee_editions(bodies["report"], bodies["minutes"], lang),
-                      "senate": senate_journal(bodies["senate"], lang)}
+        data[lang] = {"notices": pdf_notices(notice, lang), "house": house_journal(bodies["house"], lang, sources),
+                      "committee": committee_editions(bodies["report"], bodies["minutes"], lang, sources),
+                      "senate": senate_journal(bodies["senate"], lang, sources)}
     en, fr = data["en"], data["fr"]
     for stage in ("house", "senate"):
         for edition in (en, fr):
@@ -294,10 +315,13 @@ def main():
                                        lambda url: load_capture(args.source_dir, url))
         print(json.dumps(packet["coverage"]))
     else:
-        acquisition = json.loads(args.verify_archive.read_bytes())["acquisition"]
+        manifest = json.loads(args.verify_archive.read_bytes())
+        acquisition = manifest["acquisition"]
         if acquisition not in ("publisher", "prior-publisher-capture"):
             raise ValueError("Unknown C-5 archive acquisition mode")
-        check = replay_inventory(args.verify_archive, COLLECTION, lambda _, read: collect(acquisition, read), byte_limit)
+        routes = archived_routes({row["url"] for row in manifest["sources"]})
+        check = replay_inventory(args.verify_archive, COLLECTION,
+                                 lambda _, read: collect(acquisition, read, sources=routes), byte_limit)
         print(json.dumps(check))
 
 

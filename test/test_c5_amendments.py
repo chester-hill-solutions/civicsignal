@@ -11,6 +11,18 @@ c5 = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(c5)
 
 
+class PublisherRouteTests(unittest.TestCase):
+    def test_localized_french_routes_are_current_and_the_capture_set_replays(self):
+        self.assertTrue(c5.SOURCES["fr"]["report"].endswith("/TRAN/rapport-1"))
+        self.assertTrue(c5.SOURCES["fr"]["house"].endswith("/chambre/seance-20/journaux"))
+        self.assertTrue(c5.LEGACY_SOURCES["fr"]["report"].endswith("/TRAN/report-1"))
+        for candidate in c5.SOURCE_SETS:
+            urls = {c5.NOTICE} | {url for edition in candidate.values() for url in edition.values()}
+            self.assertIs(c5.archived_routes(urls), candidate)
+        with self.assertRaisesRegex(ValueError, "route set"):
+            c5.archived_routes({c5.NOTICE})
+
+
 class AmendmentJournalTests(unittest.TestCase):
     def test_grouped_house_motion_uses_the_preceding_division(self):
         document = b'''<html><body>
