@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "PAR-04",
+  "family": "House of Commons bills, originals and amendments",
+  "collection": "parliament-bills",
+  "scope": "45-1 LEGISinfo catalogue and the 45-1/c-5 amendment trace",
+  "recordedAt": "2026-12-02T22:22:50Z",
+  "command": "python3 -B scripts/parliament-bills.py --session 45-1 --compose C-5 --output <work>/latest.json",
+  "verifyCommand": "python3 -B scripts/parliament-bills.py --verify-archive <work>/latest.json",
+  "wallClockSeconds": {
+    "acquire": 6.63,
+    "verify": 0.66
+  },
+  "archive": {
+    "manifestPath": "latest.json",
+    "manifestSha256": "7139dd8dd86cd4d2fad38c28d3fb3aa773e88b3f0671c178a3abcf14113eec14",
+    "manifestBytes": 328649
+  },
+  "counts": {
+    "records": 467,
+    "recordExpression": "len(records)",
+    "billsByLanguage": {
+      "en": 207,
+      "fr": 207
+    },
+    "amendmentRecords": 53,
+    "amendmentStages": {
+      "committee": 23,
+      "house-report": 26,
+      "senate-third": 4
+    },
+    "amendmentCoverage": {
+      "complete": true,
+      "committeeReportedPerLanguage": 23,
+      "houseNoticesPerLanguage": 26,
+      "houseMovedPerLanguage": 14,
+      "houseAgreedPerLanguage": 5,
+      "senateMovedPerLanguage": 4,
+      "senateRecordedDivisionsPerLanguage": 3
+    },
+    "pdfOriginals": 2,
+    "sourceBreakdown": {
+      "catalogue": 4,
+      "c5AmendmentOriginals": 9,
+      "billOriginalPdfs": 1,
+      "total": 14
+    },
+    "c5AmendmentOriginalUrls": [
+      "https://www.ourcommons.ca/Content/House/451/NoticeOrder/020/ordpaper020.PDF",
+      "https://www.ourcommons.ca/documentviewer/en/45-1/TRAN/report-1",
+      "https://www.ourcommons.ca/documentviewer/en/45-1/TRAN/meeting-3/minutes",
+      "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-20/journals",
+      "https://sencanada.ca/en/content/sen/chamber/451/journals/016jr_2025-06-26-e",
+      "https://www.ourcommons.ca/documentviewer/fr/45-1/TRAN/rapport-1",
+      "https://www.ourcommons.ca/documentviewer/fr/45-1/TRAN/reunion-3/proces-verbal",
+      "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-20/journaux",
+      "https://sencanada.ca/fr/content/sen/chamber/451/journals/016jr_2025-06-26-f"
+    ]
+  },
+  "identity": {
+    "key": "<session>/<bill-number> (for example 45-1/c-5)",
+    "bills": 207,
+    "legisInfoIds": 207,
+    "byChamber": {
+      "house": 143,
+      "senate": 64
+    },
+    "collisions": 0,
+    "counterparts": [
+      {
+        "key": "45-1/c-5",
+        "stages": [
+          "TRAN",
+          "house-report",
+          "senate-third"
+        ]
+      }
+    ],
+    "decisionLinkCrossCheck": {
+      "source": "docs/evidence/2026-11-29/parliament-44-1-bill-decision-links-replay.json",
+      "billsWithDecisionsInBothChambers": 46,
+      "distinctSessionScopedKeys": 46,
+      "houseAndSenateNumbersKeptApart": [
+        "44-1/c-5",
+        "44-1/s-5"
+      ],
+      "publisherWrongTarget": {
+        "urls": {
+          "en": "https://www.parl.ca/legisinfo/en/bill/42-1/c-48",
+          "fr": "https://www.parl.ca/legisinfo/fr/projet-de-loi/42-1/c-48"
+        },
+        "derivedKeys": {
+          "en": "42-1/c-48",
+          "fr": "42-1/c-48"
+        },
+        "ids": {
+          "en": 8936657,
+          "fr": 8936657
+        },
+        "resolvedKey": "44-1/c-48"
+      },
+      "ok": true,
+      "limit": "The 44-1 relationship archive is not in this checkout; the key is replayed against every recorded bill name and the recorded C-48 URLs."
+    }
+  },
+  "pdfText": [
+    {
+      "kind": "bill-original",
+      "bill": "45-1/c-5",
+      "publication": "first-reading",
+      "url": "https://www.parl.ca/Content/Bills/451/Government/C-5/C-5_1/C-5_1.PDF",
+      "sha256": "344655acd87b10b9eb6a94e56ea13ad60fee01e21cbd2595f06399d24b59610b",
+      "bytes": 309144,
+      "pages": 26,
+      "characters": 106702,
+      "textSha256": "f1b39fac23bdc1832d9308152073854ef633091e073824cb071580de68a1c393",
+      "markers": {
+        "en": true,
+        "fr": true
+      }
+    },
+    {
+      "kind": "amendment-package",
+      "bill": "45-1/c-5",
+      "publication": "house-notices-20",
+      "url": "https://www.ourcommons.ca/Content/House/451/NoticeOrder/020/ordpaper020.PDF",
+      "sha256": "8fb154aeb6e9243f0e81d097502956664b582bcf27a06f65eb8bef0ba7b3bb7a",
+      "bytes": 795629,
+      "pages": 32,
+      "characters": 126642,
+      "textSha256": "24e004cfbb07ce11e375bb45c8021d6ff08045fa5b5d4f24b23280e9600285ea",
+      "noticesPerLanguage": 26
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.parl.ca/legisinfo/en/bills/json?parlsession=45-1",
+      "sha256": "76cdbc7e90fdae1ffb1b154d86f50af69599dfc138602f386a4306bb071e7495",
+      "bytes": 1048278
+    },
+    {
+      "url": "https://www.parl.ca/legisinfo/fr/projets-de-loi/json?parlsession=45-1",
+      "sha256": "6a35981ef99886a12e503ccd08fb281e0ba9a18aeb7662042c27d2b91d89d632",
+      "bytes": 1060971
+    },
+    {
+      "url": "https://www.parl.ca/legisinfo/en/bills?parlsession=45-1",
+      "sha256": "df6ebef525e5fff3234e7ea8cc53b93623327d497e531970457e743749f420e0",
+      "bytes": 580072
+    },
+    {
+      "url": "https://www.parl.ca/legisinfo/fr/projets-de-loi?parlsession=45-1",
+      "sha256": "b5e4b265076f9b1978a39de8433665078844082417577b8af80aa8084ff73993",
+      "bytes": 607674
+    },
+    {
+      "url": "https://www.ourcommons.ca/Content/House/451/NoticeOrder/020/ordpaper020.PDF",
+      "sha256": "8fb154aeb6e9243f0e81d097502956664b582bcf27a06f65eb8bef0ba7b3bb7a",
+      "bytes": 795629
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/TRAN/report-1",
+      "sha256": "776ba12bceb83f9344bb452fbb5eed91f40f42e809e6be1a9b1468c832f0c9aa",
+      "bytes": 105397
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/TRAN/meeting-3/minutes",
+      "sha256": "aeb5752e5ec66c1378d81600f8fe74c185b233c8462015d12174f8fb5158cc17",
+      "bytes": 600785
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/en/45-1/house/sitting-20/journals",
+      "sha256": "2e99bccef041ad1d2544f1d8e5ff633da23761e7c9a4fe7e0b496d90fe8c8614",
+      "bytes": 442151
+    },
+    {
+      "url": "https://sencanada.ca/en/content/sen/chamber/451/journals/016jr_2025-06-26-e",
+      "sha256": "8a22cfc7085bd82c0cfac9eb39046166bc60fb0031cda32b23f1f0851c372c4a",
+      "bytes": 117711
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/fr/45-1/TRAN/rapport-1",
+      "sha256": "7b5982e589cfda8ebec9e5470fd2618fa61310ee36f51e70c4479354312702fe",
+      "bytes": 138516
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/fr/45-1/TRAN/reunion-3/proces-verbal",
+      "sha256": "971c1e8c9644ed22cb50c88bb197321789cd2310a9cd07dd0e65996ee6a6ce57",
+      "bytes": 641562
+    },
+    {
+      "url": "https://www.ourcommons.ca/documentviewer/fr/45-1/chambre/seance-20/journaux",
+      "sha256": "385685f97a15e599dd67fca9484105cd97be2cf93415cb6b04d344cb4d5b6de7",
+      "bytes": 479088
+    },
+    {
+      "url": "https://sencanada.ca/fr/content/sen/chamber/451/journals/016jr_2025-06-26-f",
+      "sha256": "c9528286f2b2a688b16af77081aa22cfd1740271da61ed5c726a4e0e194503a5",
+      "bytes": 122243
+    },
+    {
+      "url": "https://www.parl.ca/Content/Bills/451/Government/C-5/C-5_1/C-5_1.PDF",
+      "sha256": "344655acd87b10b9eb6a94e56ea13ad60fee01e21cbd2595f06399d24b59610b",
+      "bytes": 309144
+    }
+  ],
+  "sourceBytes": 7049221,
+  "hosts": [
+    "sencanada.ca",
+    "www.ourcommons.ca",
+    "www.parl.ca"
+  ],
+  "verifyReceipt": {
+    "collection": "parliament-bills",
+    "manifestSha256": "7139dd8dd86cd4d2fad38c28d3fb3aa773e88b3f0671c178a3abcf14113eec14",
+    "coverage": {
+      "complete": true,
+      "scope": "45-1 LEGISinfo catalogue and the 45-1/c-5 amendment trace",
+      "billsByLanguage": {
+        "en": 207,
+        "fr": 207
+      },
+      "amendmentRecords": 53,
+      "amendmentStages": {
+        "committee": 23,
+        "house-report": 26,
+        "senate-third": 4
+      },
+      "pdfOriginals": 2
+    },
+    "sourcesVerified": 14
+  },
+  "publisherRouteChanges": [
+    "French TRAN report moved /documentviewer/fr/45-1/TRAN/report-1 -> /TRAN/rapport-1",
+    "French House Journals moved /documentviewer/fr/45-1/house/sitting-20/journals -> /chambre/seance-20/journaux"
+  ],
+  "hostedPreflight": null,
+  "openScope": [
+    "Amendment traces for bills other than 45-1/C-5 remain unimplemented.",
+    "The House originals are the report-stage notice package; committee motion video and unattached subamendments remain out of scope.",
+    "Historical sessions are not composed; only the current 45-1 catalogue is acquired."
+  ]
+}
