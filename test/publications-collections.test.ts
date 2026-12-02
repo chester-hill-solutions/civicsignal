@@ -72,6 +72,15 @@ describe('publications collections registry', () => {
     }
   });
 
+  it('copies the scripts a collector loads from its own directory', () => {
+    for (const script of new Set(ids.map(id => entryOf(id).script))) {
+      const source = readFileSync(new URL(`../scripts/${script}`, import.meta.url), 'utf8');
+      for (const match of source.matchAll(/with_name\("([a-z0-9-]+[.]py)"\)/gu)) {
+        expect(dockerfile, `${script} loads ${match[1]}`).toContain(`scripts/${match[1]}`);
+      }
+    }
+  });
+
   it('keeps the entries that run on two calendars or no calendar explicit', () => {
     expect(entryOf('statcan-daily').batches).toEqual(['0 17 * * SUN', '45 17 * * MON-FRI']);
     expect([...offCalendarCollections].sort()).toEqual(['federal-web-archive', 'intergovernmental-conferences', 'lobbying-disclosures']);
