@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Archive the national hydrometric station inventory and its published HYDAT release."""
+"""Archive the bilingual national hydrometric station catalogue.
+
+The dated HYDAT SQLite release is a separate bulk lane: it is only read when
+--include-hydat is passed, so a hosted catalogue run cannot fetch it by accident.
+"""
 
 import argparse
 from collections import Counter
@@ -13,10 +17,11 @@ import shutil
 import sqlite3
 from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urljoin, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zipfile import ZipFile
 
 from lib.html_tree import tree
+from lib.http_retry import retry_http
 from lib.parliament_intake import archive_inventory, replay_inventory
 
 COLLECTION = "federal-hydrometric-data"
@@ -30,34 +35,57 @@ STATION = re.compile(r"\d{2}[A-Z]{2}[A-Z0-9]\d{2}")
 METADATA = f"/collections/{PRODUCT}"
 ITEMS = METADATA + "/items"
 LIMIT = 1000
+SCHEMA_CATALOGUE = 2
+SCHEMA_HYDAT = 1
 
 
-def byte_limit(url):
-    if url in {PACKAGE, DIRECTORY}:
+def catalogue_byte_limit(url):
+    """Bound the station catalogue only: CKAN package metadata and its API pages."""
+    if url == PACKAGE:
         return 2_000_000
-    if RELEASE.fullmatch(url):
-        return 500_000_000
     parsed = urlsplit(url)
     if (f"{parsed.scheme}://{parsed.netloc}" in API.values() and not parsed.fragment
             and (parsed.path in {METADATA, ITEMS} or
                  (parsed.path.startswith(ITEMS + "/") and STATION.fullmatch(parsed.path.removeprefix(ITEMS + "/"))))):
         parameters = parse_qs(parsed.query)
-        if (parameters.get("f", ["json"]) == ["json"] and parameters.get("lang", ["en"]) in (["en"], ["fr"])
+        offset = parameters.get("offset", ["0"])[0]
+        if (parameters.get("f", ["json"]) == ["json"]
+                and parameters.get("lang", ["en"]) in (["en"], ["fr"])
+                and parameters.get("limit", [str(LIMIT)]) == [str(LIMIT)]
+                and re.fullmatch(r"0|[1-9][0-9]*", offset) and int(offset) % LIMIT == 0
                 and set(parameters) <= {"f", "lang", "offset", "limit"}):
             return 6_000_000
-    raise ValueError(f"Unexpected hydrometric source: {url}")
+    raise ValueError(f"Unexpected hydrometric catalogue source: {url}")
 
 
-def fetch(url):
-    cap = byte_limit(url)
+def byte_limit(url):
+    """Allow the catalogue plus the dated HYDAT bulk lane used by the historical path."""
+    if url in {PACKAGE, DIRECTORY}:
+        return 2_000_000
+    if RELEASE.fullmatch(url):
+        return 500_000_000
+    return catalogue_byte_limit(url)
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, request, fp, code, msg, headers, newurl):
+        return None
+
+
+def read(url, cap):
     request = Request(url, headers={"User-Agent": "civicsignal.ca research crawler (info@civicsignal.ca)"})
-    with urlopen(request, timeout=120) as response:
+    with build_opener(NoRedirect()).open(request, timeout=120) as response:
         body = response.read(cap + 1)
         announced = response.headers.get("Content-Length")
         if (response.status != 200 or response.geturl() != url or not 0 < len(body) <= cap
                 or (announced is not None and int(announced) != len(body))):
             raise ValueError(f"Partial or invalid official hydrometric response: {url}")
     return body
+
+
+def fetch(url, limit=byte_limit):
+    cap = limit(url)
+    return retry_http(url, lambda: read(url, cap))
 
 
 def check_package(body):
@@ -81,6 +109,13 @@ def feature(item):
     return key, {"properties": properties, "geometry": item["geometry"]}
 
 
+def edge_stations(records):
+    """Select the first and last station identities for the exact-URL lookups."""
+    if not records:
+        raise ValueError("Station inventory is empty")
+    return sorted({min(records), max(records)})
+
+
 def collection(edition, get):
     language = "&lang=fr" if edition == "fr" else ""
     origin = API[edition]
@@ -96,7 +131,7 @@ def collection(edition, get):
     while next_url is not None:
         parts = urlsplit(next_url)
         query = parse_qs(parts.query)
-        byte_limit(next_url)
+        catalogue_byte_limit(next_url)
         if (parts.path != ITEMS or next_url in inspected or query.get("limit") != [str(LIMIT)]
                 or query.get("offset", ["0"]) != [str(len(records))]
                 or query.get("lang", ["en"]) != [edition]):
@@ -121,7 +156,7 @@ def collection(edition, get):
             raise ValueError("Premature or ambiguous end of station pagination")
         next_url = following[0] if following else None
     exact = {}
-    for key in sorted({min(records), max(records)}):
+    for key in edge_stations(records):
         url = origin + ITEMS + f"/{key}?f=json" + language
         found, row = feature(json.loads(get(url)))
         if found != key or row != records[key]:
@@ -186,12 +221,36 @@ def hydat(body, release):
                 return checked_database(connection, release)
 
 
-def collect(_scope, get):
+def inventory(get):
+    """Read the CKAN package receipt and both language editions of the station catalogue."""
     package = check_package(get(PACKAGE))
     en, en_check = collection("en", get)
     fr, fr_check = collection("fr", get)
     if en != fr:
         raise ValueError("The two station API inventories disagree on stable IDs or station fields")
+    return package, en, fr, en_check, fr_check
+
+
+def collect(_scope, get):
+    """Archive the station catalogue only; the dated HYDAT release is not fetched."""
+    package, en, fr, en_check, fr_check = inventory(get)
+    return {"schemaVersion": SCHEMA_CATALOGUE, "collection": COLLECTION,
+            "observedAt": datetime.now(timezone.utc).isoformat(), "catalogue": package,
+            "stationChecks": {"en": en_check, "fr": fr_check},
+            "records": [{"stationNumber": key, **en[key]} for key in sorted(en)],
+            "coverage": {"complete": True,
+                         "scope": "National bilingual hydrometric station catalogue; dated HYDAT SQLite release excluded",
+                         "stationsPerLanguage": {"en": len(en), "fr": len(fr)},
+                         "stationStatus": dict(Counter(x["properties"]["STATUS_EN"] or "Unspecified"
+                                                       for x in en.values())),
+                         "unspecifiedStatusIds": sorted(k for k, v in en.items() if not v["properties"]["STATUS_EN"]),
+                         "realTimeStations": sum(x["properties"]["REAL_TIME"] == 1 for x in en.values()),
+                         "hydatIncluded": False}}
+
+
+def collect_hydat(_scope, get):
+    """Historical bulk path: the catalogue cross-checked against the dated HYDAT release."""
+    package, en, _fr, en_check, fr_check = inventory(get)
     date, url = latest_release(get(DIRECTORY))
     release_stations, snapshot = hydat(get(url), date)
     differences = []
@@ -202,7 +261,7 @@ def collect(_scope, get):
         expected = {**base, "status": {"A": "Active", "D": "Discontinued", None: ""}.get(base["status"], base["status"])}
         if expected != live:
             differences.append({"stationNumber": key, "hydat": base, "api": live})
-    return {"schemaVersion": 1, "collection": COLLECTION, "observedAt": datetime.now(timezone.utc).isoformat(),
+    return {"schemaVersion": SCHEMA_HYDAT, "collection": COLLECTION, "observedAt": datetime.now(timezone.utc).isoformat(),
             "catalogue": package, "stationChecks": {"en": en_check, "fr": fr_check},
             "hydat": {**snapshot, "url": url, "publishedReleaseDate": date},
             "stationCrosscheck": {"apiOnlyIds": sorted(en.keys() - release_stations.keys()),
@@ -224,12 +283,24 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--output", type=Path)
     mode.add_argument("--verify-archive", type=Path)
+    parser.add_argument("--include-hydat", action="store_true",
+                        help="Also download and cross-check the dated HYDAT SQLite bulk release (not hosted)")
     args = parser.parse_args()
     if args.output:
-        result = archive_inventory(args.output, None, collect, fetch, retain_complete=True)
-        print(json.dumps(result["coverage"], ensure_ascii=False))
+        if args.include_hydat:
+            packet = archive_inventory(args.output, None, collect_hydat, fetch, retain_complete=True)
+        else:
+            packet = archive_inventory(args.output, None, collect,
+                                       lambda url: fetch(url, catalogue_byte_limit), retain_complete=True)
+        print(json.dumps(packet["coverage"], ensure_ascii=False))
     else:
-        print(json.dumps(replay_inventory(args.verify_archive, COLLECTION, collect, byte_limit), ensure_ascii=False))
+        version = json.loads(args.verify_archive.read_bytes())["schemaVersion"]
+        verifier = {SCHEMA_CATALOGUE: collect, SCHEMA_HYDAT: collect_hydat}.get(version)
+        if verifier is None:
+            raise ValueError(f"Unsupported hydrometric archive version: {version}")
+        limit = byte_limit if version == SCHEMA_HYDAT else catalogue_byte_limit
+        print(json.dumps(replay_inventory(args.verify_archive, COLLECTION, verifier, limit),
+                         ensure_ascii=False))
 
 
 if __name__ == "__main__":
