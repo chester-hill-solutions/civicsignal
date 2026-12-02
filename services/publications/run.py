@@ -34,6 +34,8 @@ def record_count(collection, manifest):
         return len(manifest["recordsByPackageId"])
     if collection == "federal-corporations":
         return int(manifest["coverage"]["pairedCorporations"])
+    if collection == "health-surveillance-exports":
+        return int(manifest["coverage"]["weeklyRecords"])
     if collection == "species-at-risk-listings":
         return len(manifest["scheduleEntries"])
     if collection == "federal-public-inquiries":

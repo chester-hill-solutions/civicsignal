@@ -129,8 +129,11 @@ browser session would use the same Cloudflare egress and add cost, so transport
 failures keep the retry policy instead: two retries with backoff, one request
 per host, and the URL in the receipt reason.
 
-The browser lane is for pages that refuse the request or need JavaScript, and it
-uses **crab-headless**, the CHS Linux Chromium container with the CrabScape
+DAT-04 left this list on 2026-12-02: the two download controls carry no `href`,
+and the publisher builds both CSVs in the browser from three public files, so
+the collector reproduces the transform and matched the archived browser capture
+byte for byte. The browser lane is for pages that refuse the request or need
+JavaScript, and it uses **crab-headless**, the CHS Linux Chromium container with the CrabScape
 agent surface, rather than Cloudflare Browser Rendering. Scope:
 
 | Family | Symptom | What the browser does | Acceptance |
@@ -138,7 +141,6 @@ agent surface, rather than Cloudflare Browser Rendering. Scope:
 | PAR-11 | The XML inventory presents an interactive challenge | Navigate, pass the challenge as a user would, read the inventory | The reported inventory matches the published detail pages |
 | LAW-10 | CIRB and SST frames return a validation challenge | Load each frame and read the decision index | A decision sample resolves to a published citation |
 | REG-09 | The acquisition host returns HTTP 403 | Fetch the packages and dictionaries as a browser | Both language views replay from archived bytes |
-| DAT-04 | Exports are reachable only through UI download controls | Drive the export controls and hand the files to the collector | The same rows as the local browser capture |
 
 Shape: a private `services/browser` Worker running the pinned
 `ghcr.io/chester-hill-solutions/crab-headless` digest, exposing one internal
@@ -146,6 +148,25 @@ Shape: a private `services/browser` Worker running the pinned
 403, a challenge page or a transport failure that survived the retry policy, and
 records `browser: crab-headless@<digest>` with the archived bytes. It is never
 the default path, never used for bulk PDFs, and stays under D-08.
+
+## DAT-04 — PHAC weekly surveillance exports (browser lane not needed)
+
+The exports were never behind a UI requirement. The two download controls on
+`explore.html` / `explorer.html` carry no `href`; `downloadableData()` in
+`sharedFunctions.js` builds both CSVs from the public `RVD_WeeklyData.csv`,
+`Outbreaks.csv` and `PTSOS_Weekly_Flu_COVID.csv` and assigns them as `blob:`
+URLs. The collector reproduces that transform, pins it to the publisher's
+expressions (an edit fails the run closed), and reconciles the result with the
+national aggregates. The 2026-12-02 cold start matched all four 2026-11-29
+browser captures byte for byte: 120 laboratory and 72 clinical rows per
+language, release 2026-11-27 through 2026-11-21, in 16 bounded requests with no
+browser.
+
+The chronic CCDSS series is outside the standing scope. `/ccdss/data-tool/`
+now returns 301 to `/ccdss/`, `Download.aspx` redirects to the 404 page, and the
+current tool is a JavaScript app over `https://health-infobase.canada.ca/api/CCDSS_v2025/`.
+The 1,008-row detailed series needs its own intake before the inventory row can
+claim it. [2026-12-02 evidence](evidence/2026-12-02/dat-04.json)
 
 ## PAR-09 — Parliament derived slice
 
@@ -213,7 +234,6 @@ Preflight complete on `4f44e6ee`. Proactive contracts joins the same Institution
 | FIN-03 | Appropriation Workflow reusing Publications inputs; `special-warrants.py` alone is an A slice |
 | REG-08 | Gazette extension with ~346 MB lifecycle seed, idempotent phase, and report/read model |
 | GOV-23 | Bulk runner, preferably Institution coverage; ~585 MB originals and 1.58M paired IDs |
-| DAT-04 | Browser-capable capture or equivalent verified export path |
 | DAT-05 | Station catalogue as A; full HYDAT needs a separate bulk lane and disk budget |
 | DAT-08 | Shared partitioned/versioned open-data catalogue lane, preferably Institution coverage |
 
