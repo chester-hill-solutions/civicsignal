@@ -15,23 +15,26 @@ function renderLanding({ apiOrigin, discovery, availableSources = [], mcpTools =
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#85CED1">
   <meta name="description" content="Discover which Canadian policy sources you can query, their coverage dates and example research questions.">
   ${discovery ? `<link rel="help" href="${discovery.instructions}">` : ''}
   <title>CivicSignal | Agent quickstart</title>
   <style>
     :root {
       color-scheme: light;
-      --paper: #fbfaf8;
+      --aqua: #85ced1;
+      --panel: #f6f6f6;
+      --accent: #ae3229;
+      --paper: #fcfcfc;
       --white: #fff;
-      --ink: #242329;
-      --muted: #595456;
-      --action: #2d2e33;
-      --action-hover: #42424a;
-      --signal: #a63d2e;
-      --link: #6f3a32;
-      --focus: #903f33;
-      --line: #d7d2ce;
-      --inset: #f8f6f3;
+      --ink: #1e2427;
+      --muted: #566262;
+      --action: #0f555a;
+      --action-hover: #146e75;
+      --link: #17787f;
+      --focus: #1e8a91;
+      --line: #dedfdf;
+      --inset: #f6f6f6;
       --heading: "Instrument Sans", system-ui, sans-serif;
       --body: "Noto Sans", system-ui, sans-serif;
       --mono: "Noto Sans Mono", ui-monospace, monospace;
@@ -47,7 +50,7 @@ function renderLanding({ apiOrigin, discovery, availableSources = [], mcpTools =
       padding: .55rem .85rem; background: var(--white); transform: translateY(-150%);
     }
     .skip:focus { transform: none; }
-    .masthead { background: var(--white); border-block-end: 1px solid var(--line); }
+    .masthead { background: var(--panel); border-block-end: 1px solid var(--line); }
     .masthead-inner, .identity, .masthead nav {
       display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1rem;
     }
@@ -60,7 +63,7 @@ function renderLanding({ apiOrigin, discovery, availableSources = [], mcpTools =
     }
     .mark {
       display: grid; place-items: center; flex: none; inline-size: 2.1rem;
-      aspect-ratio: 1; background: var(--signal); color: var(--white);
+      aspect-ratio: 1; background: var(--aqua); color: var(--ink);
     }
     .bars { display: grid; gap: .16rem; inline-size: 62%; transform: skewY(-17deg); }
     .bars span { block-size: .16rem; background: currentColor; }
@@ -73,7 +76,10 @@ function renderLanding({ apiOrigin, discovery, availableSources = [], mcpTools =
     a { color: var(--link); font-weight: 650; text-underline-offset: .18em; }
     a:hover { text-decoration-thickness: .12em; }
     a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-    .masthead nav a { display: inline-flex; align-items: center; min-block-size: 2.75rem; font-size: .875rem; }
+    .masthead nav a {
+      display: inline-flex; align-items: center; min-block-size: 2.75rem;
+      color: var(--action); font-size: .875rem;
+    }
     .layout {
       display: grid;
       grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
@@ -106,7 +112,7 @@ function renderLanding({ apiOrigin, discovery, availableSources = [], mcpTools =
     .secondary:hover { background: var(--inset); }
     .connect ol { margin-block: .8rem 0; padding-inline-start: 1.25rem; }
     .connect li + li { margin-block-start: .55rem; }
-    .connect li::marker { font-weight: 700; color: var(--link); }
+    .connect li::marker { font-weight: 700; color: var(--accent); }
     code { font: .9em var(--mono); overflow-wrap: anywhere; }
     pre {
       margin-block: .9rem 0; padding: .85rem 1rem; background: var(--inset);
