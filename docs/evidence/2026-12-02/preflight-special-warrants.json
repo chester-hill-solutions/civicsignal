@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-02",
+  "pipeline": "FIN-03",
+  "collection": "special-warrants",
+  "environment": "local acquisition and independent archive restore",
+  "acquireExitCode": 0,
+  "replayExitCode": 0,
+  "records": 2,
+  "manifestSha256": "7f8e6cc7500458f565f138323f74179ebc96ff42d2043ab38c3383ea1b909a0f",
+  "sourcesVerified": 10,
+  "coverage": {
+    "complete": true,
+    "warrantCount": 2,
+    "combinedAuthorizationCad": 73445886149,
+    "departmentRows": {
+      "en": [
+        129,
+        129
+      ],
+      "fr": [
+        129,
+        129
+      ]
+    }
+  },
+  "hostedPreflight": null,
+  "next": "Deploy the Publications image, trigger one manual occurrence, and verify the first native readback before changing the inventory row."
+}

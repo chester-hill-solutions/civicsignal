@@ -1,0 +1,588 @@
+{
+  "$comment": "Source of truth for the Publications runner. Run scripts/generate-publications-collections.ts --write after editing; validate with --check.",
+  "defaults": {
+    "acquireTimeoutSeconds": 540,
+    "verifyTimeoutSeconds": 200
+  },
+  "defaultBatch": "0 17 * * SUN",
+  "crons": [
+    "0 17 * * SUN",
+    "45 17 * * MON-FRI",
+    "30 14 * * *",
+    "0 18 * * SUN",
+    "0 19 * * SUN",
+    "0 20 * * SUN",
+    "0 21 * * SUN",
+    "0 22 * * SUN",
+    "0 23 * * SUN"
+  ],
+  "collections": {
+    "justice-annual-statutes": {
+      "script": "justice-annual-statutes.py",
+      "period": "year",
+      "complete": false,
+      "batches": [
+        "0 17 * * SUN"
+      ]
+    },
+    "charter-statements": {
+      "script": "justice-charter-statements.py",
+      "period": "session",
+      "complete": false,
+      "batches": [
+        "0 17 * * SUN"
+      ]
+    },
+    "pbo-publications": {
+      "script": "pbo-publications.py",
+      "period": "fiscalYear",
+      "complete": false,
+      "batches": [
+        "0 17 * * SUN"
+      ]
+    },
+    "oag-reports": {
+      "script": "oag-reports.py",
+      "period": "latestYear",
+      "complete": false,
+      "batches": [
+        "0 17 * * SUN"
+      ]
+    },
+    "finance-fiscal-releases": {
+      "script": "finance-fiscal-releases.py",
+      "period": null,
+      "complete": false,
+      "batches": [
+        "0 17 * * SUN"
+      ]
+    },
+    "library-hillnotes": {
+      "script": "library-hillnotes.py",
+      "period": null,
+      "complete": false,
+      "batches": [
+        "0 17 * * SUN"
+      ]
+    },
+    "orders-in-council": {
+      "script": "orders-in-council.py",
+      "period": null,
+      "complete": false,
+      "batches": [
+        "0 17 * * SUN"
+      ]
+    },
+    "treasury-estimates": {
+      "script": "treasury-estimates.py",
+      "period": "fiscalYear",
+      "complete": false,
+      "batches": [
+        "0 17 * * SUN"
+      ]
+    },
+    "public-accounts": {
+      "script": "public-accounts.py",
+      "period": null,
+      "complete": false,
+      "batches": [
+        "0 17 * * SUN"
+      ]
+    },
+    "statcan-daily": {
+      "script": "statcan-daily.py",
+      "period": null,
+      "complete": false,
+      "batches": [
+        "0 17 * * SUN",
+        "45 17 * * MON-FRI"
+      ]
+    },
+    "justice-public-statutes-table": {
+      "script": "justice-public-statutes-table.py",
+      "period": null,
+      "complete": false,
+      "batches": [
+        "0 17 * * SUN"
+      ]
+    },
+    "parliament-business-status": {
+      "script": "parliament-business-status.py",
+      "period": null,
+      "complete": false,
+      "batches": [
+        "30 14 * * *"
+      ]
+    },
+    "house-business-status": {
+      "script": "house-business-status.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "30 14 * * *"
+      ]
+    },
+    "nserc-review-committees": {
+      "script": "nserc-review-committees.py",
+      "period": null,
+      "complete": false,
+      "batches": [
+        "0 18 * * SUN"
+      ]
+    },
+    "nserc-arti-award-trace": {
+      "script": "nserc-arti-award-trace.py",
+      "period": null,
+      "complete": false,
+      "batches": [
+        "0 19 * * SUN"
+      ]
+    },
+    "lobbying-disclosures": {
+      "script": "lobbying-disclosures.py",
+      "period": null,
+      "complete": true,
+      "batches": []
+    },
+    "gazette-consultation-comments": {
+      "script": "gazette-consultation-comments.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 18 * * SUN"
+      ]
+    },
+    "finance-draft-legislation": {
+      "script": "finance-draft-legislation.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 18 * * SUN"
+      ]
+    },
+    "canadabuys-tender-notices": {
+      "script": "canadabuys-tender-notices.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "30 14 * * *"
+      ]
+    },
+    "iaac-assessment-registry": {
+      "script": "iaac-assessment-registry.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 18 * * SUN"
+      ]
+    },
+    "crtc-proceedings": {
+      "script": "crtc-proceedings.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "30 14 * * *"
+      ]
+    },
+    "federal-announcements": {
+      "script": "federal-announcements.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "30 14 * * *"
+      ]
+    },
+    "consultation-submissions": {
+      "script": "consultation-submissions.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 18 * * SUN"
+      ]
+    },
+    "cihr-funding-opportunities": {
+      "script": "cihr-funding-opportunities.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "30 14 * * *"
+      ]
+    },
+    "copyright-board-cases": {
+      "script": "copyright-board-cases.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 19 * * SUN"
+      ]
+    },
+    "governor-in-council-appointments": {
+      "script": "governor-in-council-appointments.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 19 * * SUN"
+      ]
+    },
+    "gc-infobase-spending": {
+      "script": "gc-infobase-spending.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 19 * * SUN"
+      ]
+    },
+    "federal-cabinet": {
+      "script": "federal-cabinet.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 19 * * SUN"
+      ]
+    },
+    "accessibility-standards-reviews": {
+      "script": "accessibility-standards-reviews.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 19 * * SUN"
+      ]
+    },
+    "parliamentarian-directories": {
+      "script": "parliamentarian-directories.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 19 * * SUN"
+      ]
+    },
+    "sshrc-funding-opportunities": {
+      "script": "sshrc-funding-opportunities.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 19 * * SUN"
+      ]
+    },
+    "public-ethics-declarations": {
+      "script": "public-ethics-declarations.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 19 * * SUN"
+      ]
+    },
+    "intergovernmental-conferences": {
+      "script": "intergovernmental-conferences.py",
+      "period": null,
+      "complete": true,
+      "batches": []
+    },
+    "first-ministers-publications": {
+      "script": "first-ministers-publications.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 18 * * SUN"
+      ]
+    },
+    "cra-tax-technical-publications": {
+      "script": "cra-tax-technical-publications.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 18 * * SUN"
+      ]
+    },
+    "cer-project-dockets": {
+      "script": "cer-project-dockets.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 18 * * SUN"
+      ]
+    },
+    "justice-point-in-time": {
+      "script": "justice-point-in-time.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 19 * * SUN"
+      ]
+    },
+    "cnsc-commission-proceedings": {
+      "script": "cnsc-commission-proceedings.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 18 * * SUN"
+      ]
+    },
+    "competition-bureau-proceedings": {
+      "script": "competition-bureau-proceedings.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 18 * * SUN"
+      ]
+    },
+    "federal-court-judgments": {
+      "script": "federal-court-judgments.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 19 * * SUN"
+      ]
+    },
+    "transport-trade-proceedings": {
+      "script": "transport-trade-proceedings.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 18 * * SUN"
+      ]
+    },
+    "federal-tax-expenditures": {
+      "script": "federal-tax-expenditures.py",
+      "period": "reportYear",
+      "complete": true,
+      "batches": [
+        "0 20 * * SUN"
+      ]
+    },
+    "health-canada-recalls": {
+      "script": "health-canada-recalls.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "30 14 * * *"
+      ]
+    },
+    "fiscal-monitor": {
+      "script": "fiscal-monitor.py",
+      "period": "publicationYear",
+      "complete": true,
+      "batches": [
+        "0 20 * * SUN"
+      ]
+    },
+    "cbsa-d-memoranda": {
+      "script": "cbsa-d-memoranda.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 20 * * SUN"
+      ]
+    },
+    "open-government-action-plan": {
+      "script": "open-government-action-plan.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 20 * * SUN"
+      ]
+    },
+    "insolvency-decisions": {
+      "script": "insolvency-decisions.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 20 * * SUN"
+      ]
+    },
+    "transfer-payment-program-terms": {
+      "script": "transfer-payment-program-terms.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 20 * * SUN"
+      ]
+    },
+    "crown-corporation-reports": {
+      "script": "crown-corporation-reports.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 20 * * SUN"
+      ]
+    },
+    "cib-investment-disclosures": {
+      "script": "cib-investment-disclosures.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 20 * * SUN"
+      ]
+    },
+    "federal-allotments": {
+      "script": "federal-allotments.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 20 * * SUN"
+      ]
+    },
+    "health-canada-notices-of-compliance": {
+      "script": "health-canada-notices-of-compliance.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "30 14 * * *"
+      ]
+    },
+    "species-at-risk-listings": {
+      "script": "species-at-risk-listings.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 21 * * SUN"
+      ]
+    },
+    "federal-public-inquiries": {
+      "script": "federal-public-inquiries.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 21 * * SUN"
+      ]
+    },
+    "federal-workforce-statistics": {
+      "script": "federal-workforce-statistics.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 21 * * SUN"
+      ]
+    },
+    "tfwp-employer-compliance": {
+      "script": "tfwp-employer-compliance.py",
+      "period": null,
+      "complete": false,
+      "batches": [
+        "0 21 * * SUN"
+      ]
+    },
+    "osfi-financial-publications": {
+      "script": "osfi-financial-publications.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 21 * * SUN"
+      ]
+    },
+    "elections-canada-results": {
+      "script": "elections-canada-results.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 22 * * SUN"
+      ]
+    },
+    "elections-canada-byelections": {
+      "script": "elections-canada-byelections.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 22 * * SUN"
+      ]
+    },
+    "elections-canada-byelections-detailed": {
+      "script": "elections-canada-byelections.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 22 * * SUN"
+      ],
+      "verifyArgs": [
+        "--detailed"
+      ]
+    },
+    "fcac-commissioner-decisions": {
+      "script": "fcac-commissioner-decisions.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 22 * * SUN"
+      ]
+    },
+    "pmprb-proceedings": {
+      "script": "pmprb-proceedings.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 22 * * SUN"
+      ]
+    },
+    "federal-web-archive": {
+      "script": "federal-web-archive.py",
+      "period": null,
+      "complete": true,
+      "batches": []
+    },
+    "procurement-ombud-reports": {
+      "script": "procurement-ombud-reports.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 23 * * SUN"
+      ],
+      "acquireTimeoutSeconds": 900
+    },
+    "nrc-publication-metadata": {
+      "script": "nrc-publication-metadata.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 23 * * SUN"
+      ]
+    },
+    "house-board-publications": {
+      "script": "house-board-publications.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 23 * * SUN"
+      ]
+    },
+    "field-crop-outlook": {
+      "script": "field-crop-outlook.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 23 * * SUN"
+      ]
+    },
+    "statcan-wds-catalogue": {
+      "script": "statcan-wds-catalogue.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 23 * * SUN"
+      ]
+    },
+    "special-warrants": {
+      "script": "special-warrants.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 23 * * SUN"
+      ]
+    },
+    "canada-treaty-register": {
+      "script": "canada-treaty-register.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 23 * * SUN"
+      ]
+    },
+    "transportation-safety-sources": {
+      "script": "transportation-safety-sources.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 23 * * SUN"
+      ]
+    }
+  }
+}
