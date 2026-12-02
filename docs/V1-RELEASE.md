@@ -2397,3 +2397,27 @@ verify new occurrences, retry once, and reject an empty receipt.
 [REG-16 receipt](evidence/2026-12-02/reg-16-native-readback.json)
 
 [Master state](MASTER.md#current-position)
+
+## December 2 batch 8 local replay
+
+Three collections already in the Publications runner were acquired and
+independently replayed locally. This is not native calendar evidence, so the
+inventory rows stay Local.
+
+| Family | Collection | Records | Sources verified |
+| --- | --- | ---: | ---: |
+| FIN-03 | `special-warrants` | 2 | 10 |
+| LAW-08 | `canada-treaty-register` | 70 | 125 |
+| REG-21 | `transportation-safety-sources` | 14 | 5 |
+
+FIN-03 reconciles both 2025–26 special warrants to their Privy Council orders,
+Gazette schedules and the Appropriation Act, with combined authorization of
+$73,445,886,149. LAW-08 covers the first 50 treaty IDs per language and all 20
+historical index PDFs against a register that reports 4,438 treaties. REG-21
+covers the aviation monthly catalogue and the R22-05 report-to-regulation chain.
+
+The runner now derives its Worker enum, cron batches and container collector
+copies from `services/publications/collections.json`, and validate fails when
+the generated files drift. [Batch 8 local replay](evidence/2026-12-02/local-hosting-batch-8-local-replay.json)
+
+[Master state](MASTER.md#current-position)

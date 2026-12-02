@@ -12,102 +12,12 @@ from runtime import Archive, command, serve  # noqa: E402
 
 WORKSPACE = Path("/publication-intake")
 MANIFEST = "latest.json"
-COLLECTORS = {
-    "justice-annual-statutes": ("justice-annual-statutes.py", "year"),
-    "charter-statements": ("justice-charter-statements.py", "session"),
-    "pbo-publications": ("pbo-publications.py", "fiscalYear"),
-    "oag-reports": ("oag-reports.py", "latestYear"),
-    "finance-fiscal-releases": ("finance-fiscal-releases.py", None),
-    "library-hillnotes": ("library-hillnotes.py", None),
-    "orders-in-council": ("orders-in-council.py", None),
-    "treasury-estimates": ("treasury-estimates.py", "fiscalYear"),
-    "public-accounts": ("public-accounts.py", None),
-    "statcan-daily": ("statcan-daily.py", None),
-    "justice-public-statutes-table": ("justice-public-statutes-table.py", None),
-    "parliament-business-status": ("parliament-business-status.py", None),
-    "house-business-status": ("house-business-status.py", None),
-    "nserc-review-committees": ("nserc-review-committees.py", None),
-    "nserc-arti-award-trace": ("nserc-arti-award-trace.py", None),
-    "lobbying-disclosures": ("lobbying-disclosures.py", None),
-    "gazette-consultation-comments": ("gazette-consultation-comments.py", None),
-    "finance-draft-legislation": ("finance-draft-legislation.py", None),
-    "canadabuys-tender-notices": ("canadabuys-tender-notices.py", None),
-    "iaac-assessment-registry": ("iaac-assessment-registry.py", None),
-    "crtc-proceedings": ("crtc-proceedings.py", None),
-    "federal-announcements": ("federal-announcements.py", None),
-    "consultation-submissions": ("consultation-submissions.py", None),
-    "cihr-funding-opportunities": ("cihr-funding-opportunities.py", None),
-    "copyright-board-cases": ("copyright-board-cases.py", None),
-    "governor-in-council-appointments": ("governor-in-council-appointments.py", None),
-    "gc-infobase-spending": ("gc-infobase-spending.py", None),
-    "federal-cabinet": ("federal-cabinet.py", None),
-    "accessibility-standards-reviews": ("accessibility-standards-reviews.py", None),
-    "parliamentarian-directories": ("parliamentarian-directories.py", None),
-    "sshrc-funding-opportunities": ("sshrc-funding-opportunities.py", None),
-    "public-ethics-declarations": ("public-ethics-declarations.py", None),
-    "intergovernmental-conferences": ("intergovernmental-conferences.py", None),
-    "first-ministers-publications": ("first-ministers-publications.py", None),
-    "cra-tax-technical-publications": ("cra-tax-technical-publications.py", None),
-    "cer-project-dockets": ("cer-project-dockets.py", None),
-    "justice-point-in-time": ("justice-point-in-time.py", None),
-    "cnsc-commission-proceedings": ("cnsc-commission-proceedings.py", None),
-    "competition-bureau-proceedings": ("competition-bureau-proceedings.py", None),
-    "federal-court-judgments": ("federal-court-judgments.py", None),
-    "transport-trade-proceedings": ("transport-trade-proceedings.py", None),
-    "federal-tax-expenditures": ("federal-tax-expenditures.py", "reportYear"),
-    "health-canada-recalls": ("health-canada-recalls.py", None),
-    "fiscal-monitor": ("fiscal-monitor.py", "publicationYear"),
-    "cbsa-d-memoranda": ("cbsa-d-memoranda.py", None),
-    "open-government-action-plan": ("open-government-action-plan.py", None),
-    "insolvency-decisions": ("insolvency-decisions.py", None),
-    "transfer-payment-program-terms": ("transfer-payment-program-terms.py", None),
-    "crown-corporation-reports": ("crown-corporation-reports.py", None),
-    "cib-investment-disclosures": ("cib-investment-disclosures.py", None),
-    "federal-allotments": ("federal-allotments.py", None),
-    "health-canada-notices-of-compliance": ("health-canada-notices-of-compliance.py", None),
-    "species-at-risk-listings": ("species-at-risk-listings.py", None),
-    "federal-public-inquiries": ("federal-public-inquiries.py", None),
-    "federal-workforce-statistics": ("federal-workforce-statistics.py", None),
-    "tfwp-employer-compliance": ("tfwp-employer-compliance.py", None),
-    "osfi-financial-publications": ("osfi-financial-publications.py", None),
-    "elections-canada-results": ("elections-canada-results.py", None),
-    "elections-canada-byelections": ("elections-canada-byelections.py", None),
-    "elections-canada-byelections-detailed": ("elections-canada-byelections.py", None),
-    "fcac-commissioner-decisions": ("fcac-commissioner-decisions.py", None),
-    "pmprb-proceedings": ("pmprb-proceedings.py", None),
-    "federal-web-archive": ("federal-web-archive.py", None),
-    "procurement-ombud-reports": ("procurement-ombud-reports.py", None),
-    "nrc-publication-metadata": ("nrc-publication-metadata.py", None),
-    "house-board-publications": ("house-board-publications.py", None),
-    "field-crop-outlook": ("field-crop-outlook.py", None),
-    "statcan-wds-catalogue": ("statcan-wds-catalogue.py", None),
-}
+REGISTRY = json.loads(Path(__file__).with_name("collections.json").read_text())
+COLLECTIONS = REGISTRY["collections"]
+DEFAULTS = REGISTRY["defaults"]
+COLLECTORS = {name: (entry["script"], entry["period"]) for name, entry in COLLECTIONS.items()}
+COMPLETE_FLAG_COLLECTIONS = {name for name, entry in COLLECTIONS.items() if entry["complete"]}
 LANGUAGES = ("en", "fr")
-COMPLETE_FLAG_COLLECTIONS = {
-    "house-business-status",
-    "lobbying-disclosures", "gazette-consultation-comments", "finance-draft-legislation", "canadabuys-tender-notices",
-    "iaac-assessment-registry", "crtc-proceedings",
-    "federal-announcements", "consultation-submissions",
-    "cihr-funding-opportunities", "copyright-board-cases", "governor-in-council-appointments", "gc-infobase-spending",
-    "federal-cabinet", "accessibility-standards-reviews",
-    "parliamentarian-directories", "sshrc-funding-opportunities",
-    "public-ethics-declarations", "intergovernmental-conferences", "first-ministers-publications",
-    "cra-tax-technical-publications",
-    "cer-project-dockets", "justice-point-in-time",
-    "cnsc-commission-proceedings",
-    "competition-bureau-proceedings", "federal-court-judgments",
-    "transport-trade-proceedings", "federal-tax-expenditures", "health-canada-recalls", "fiscal-monitor",
-    "cbsa-d-memoranda", "open-government-action-plan", "insolvency-decisions",
-    "transfer-payment-program-terms", "crown-corporation-reports", "cib-investment-disclosures",
-    "federal-allotments", "health-canada-notices-of-compliance",
-    "species-at-risk-listings", "federal-public-inquiries", "federal-workforce-statistics",
-    "osfi-financial-publications",
-    "elections-canada-results", "elections-canada-byelections",
-    "elections-canada-byelections-detailed", "fcac-commissioner-decisions",
-    "pmprb-proceedings", "federal-web-archive",
-    "procurement-ombud-reports", "nrc-publication-metadata",
-    "house-board-publications", "field-crop-outlook", "statcan-wds-catalogue",
-}
 
 
 def identity(request):
@@ -178,6 +88,13 @@ def record_count(collection, manifest):
             "frozenVoteRows", "centralVoteRows", "yearEndPortfolioAmountRows"))
     if collection == "health-canada-notices-of-compliance":
         return int(coverage["weeklyNotices"])
+    if collection == "special-warrants":
+        return len(manifest["records"])
+    if collection == "canada-treaty-register":
+        return int(coverage["registerDetailRecordsPerLanguage"]) + int(coverage["historicalIndexPdfsVerified"])
+    if collection == "transportation-safety-sources":
+        return sum(int(coverage[field]) for field in (
+            "aviationMonthlyMetadataPerLanguage", "railReportOriginals", "gazetteRegulationOriginals"))
     return 0
 
 
@@ -192,9 +109,9 @@ def verify(path, collection):
     count = record_count(collection, manifest)
     if count == 0 and not (collection == "orders-in-council" and manifest["coverage"]["verifiedNoResults"]):
         raise ValueError("Publication manifest is empty without verified publisher evidence")
-    options = ("--detailed",) if collection == "elections-canada-byelections-detailed" else ()
+    options = tuple(COLLECTIONS[collection].get("verifyArgs", ()))
     receipt = json.loads(command("python3", "-B", f"scripts/{script}", "--verify-archive", str(path), *options,
-                                 timeout=200))
+                                 timeout=DEFAULTS["verifyTimeoutSeconds"]))
     if receipt["collection"] != collection or receipt["manifestSha256"] != checksum:
         raise ValueError("Publication replay verified a different manifest")
     return manifest, {"observedAt": manifest["observedAt"], "manifestSha256": checksum,
@@ -415,7 +332,7 @@ def refresh(request):
         previous = verify(path, collection)[0] if path.exists() else None
         report["phase"] = "acquire"
         script, _ = COLLECTORS[collection]
-        options = ()
+        options = tuple(COLLECTIONS[collection].get("args", ()))
         if collection == "orders-in-council":
             options = orders_search_options(request["scheduledTime"], previous)
         if collection == "parliament-business-status":
@@ -432,7 +349,7 @@ def refresh(request):
             options = ("--year", str(datetime.fromtimestamp(request["scheduledTime"] / 1_000, timezone.utc).year))
         if collection == "statcan-wds-catalogue":
             options = ("--release-day", statcan_release_day(request["scheduledTime"]).isoformat())
-        timeout = 900 if collection == "procurement-ombud-reports" else 540
+        timeout = COLLECTIONS[collection].get("acquireTimeoutSeconds", DEFAULTS["acquireTimeoutSeconds"])
         command("python3", "-B", f"scripts/{script}", "--output", str(path), *options, timeout=timeout)
         report["phase"] = "verify"
         manifest, verified = verify(path, collection)

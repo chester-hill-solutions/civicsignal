@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-02",
+  "pipeline": "LAW-08",
+  "collection": "canada-treaty-register",
+  "environment": "local acquisition and independent archive restore",
+  "acquireExitCode": 0,
+  "replayExitCode": 0,
+  "records": 70,
+  "manifestSha256": "2968b4d1aeb531c864f5e9f61c32712ab308e40a1a9178c668e040021cfcd941",
+  "sourcesVerified": 125,
+  "coverage": {
+    "complete": true,
+    "scope": "Bilingual treaty-register first-page details and two historical index catalogue packages",
+    "registerReportedTreaties": 4438,
+    "registerDetailRecordsPerLanguage": 50,
+    "fullRegisterVerified": false,
+    "historicalIndexYearsListed": 20,
+    "historicalIndexPdfsVerified": 20
+  },
+  "hostedPreflight": null,
+  "next": "Deploy the Publications image, trigger one manual occurrence, and verify the first native readback before changing the inventory row."
+}

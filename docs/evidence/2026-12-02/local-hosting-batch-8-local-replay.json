@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-02",
+  "batch": 8,
+  "environment": "local acquisition and independent archive restore",
+  "deployed": false,
+  "collections": [
+    {
+      "pipeline": "FIN-03",
+      "collection": "special-warrants",
+      "records": 2,
+      "manifestSha256": "7f8e6cc7500458f565f138323f74179ebc96ff42d2043ab38c3383ea1b909a0f",
+      "sourcesVerified": 10,
+      "evidence": "docs/evidence/2026-12-02/preflight-special-warrants.json"
+    },
+    {
+      "pipeline": "LAW-08",
+      "collection": "canada-treaty-register",
+      "records": 70,
+      "manifestSha256": "2968b4d1aeb531c864f5e9f61c32712ab308e40a1a9178c668e040021cfcd941",
+      "sourcesVerified": 125,
+      "evidence": "docs/evidence/2026-12-02/preflight-canada-treaty-register.json"
+    },
+    {
+      "pipeline": "REG-21",
+      "collection": "transportation-safety-sources",
+      "records": 14,
+      "manifestSha256": "299bcd455db21b97764067055fcfa80c9d71a018ca8a1ae95bda526b1544fd93",
+      "sourcesVerified": 5,
+      "evidence": "docs/evidence/2026-12-02/preflight-transportation-safety-sources.json"
+    }
+  ],
+  "note": "All three collectors acquired current publisher data and replayed it from retained originals with zero network requests. This is local preflight evidence. Hosted preflight and the first native readback remain open.",
+  "cron": "0 23 * * SUN"
+}
