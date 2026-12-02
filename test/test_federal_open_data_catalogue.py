@@ -57,9 +57,9 @@ def ckan(action, result):
 class FederalOpenDataCatalogueTests(unittest.TestCase):
     def setUp(self):
         self.packages = [
-            package(PACKAGE_A, PACKAGE_A, "federal", "org-a", "P1D", RESOURCE_A),
-            package(PACKAGE_B, PACKAGE_B, "provincial", "org-b", "P1Y", RESOURCE_B),
-            package(PACKAGE_C, PACKAGE_C, "federal", "org-a", "as_needed", RESOURCE_C),
+            package(PACKAGE_A, PACKAGE_A, "federal", "org-a", "P1D", RESOURCE_A, collection="fgp"),
+            package(PACKAGE_B, PACKAGE_B, "provincial", "org-b", "P1Y", RESOURCE_B, collection="primary"),
+            package(PACKAGE_C, PACKAGE_C, "federal", "org-a", "as_needed", RESOURCE_C, collection="geogratis"),
         ]
         self.raw = snapshot(*self.packages)
         self.descriptor = ckan(catalogue.DESCRIPTOR, {
@@ -160,6 +160,8 @@ class FederalOpenDataCatalogueTests(unittest.TestCase):
         self.assertEqual(len(drift["addedSha256"]), 64)
         self.assertEqual(packet["coverage"]["federalPackages"], 2)
         self.assertEqual(packet["coverage"]["livePublicPackageIdentitiesMatched"], 3)
+        self.assertEqual(packet["geospatial"]["recordsPerCollection"], {"fgp": 1, "geogratis": 1})
+        self.assertEqual(packet["coverage"]["geospatial"]["packages"], 2)
 
     def test_collect_fails_closed_when_live_churn_exceeds_the_bound(self):
         original = catalogue.IDENTITY_DRIFT
