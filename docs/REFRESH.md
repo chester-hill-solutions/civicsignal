@@ -593,6 +593,16 @@ On November 28 independent restores verified the CanadaBuys, CRTC, Gazette comme
 
 The follow-up restored and replayed 300 entries and six sampled originals from the announcement feeds, and all 68 originals from the Treasury Board package. Verify both first regular receipts on November 29. [Follow-up archive and calendar evidence](evidence/2026-11-28/additional-public-source-intakes-cloudflare.json)
 
+### Show expected versus actual runs
+
+`python3 -B scripts/run-ledger.py --hours 48` prints every occurrence the
+collection registry expects next to the Workflow instances that actually ran,
+with each dated receipt's status. `--service parliament` or
+`--service institution-coverage` adds those workflows, `--json` emits the rows
+for a machine consumer, and `--strict` exits 1 on a missing, degraded or errored
+run. Workflow status is not publication status: a `complete` instance can carry
+a `degraded` receipt, and this ledger shows both.
+
 ### Verify a dated publication occurrence
 
 Use the exact UTC epoch milliseconds of an occurrence on the [standing calendar](evidence/2026-11-29/standing-publication-queue.json). Set `CLOUDFLARE_ACCOUNT_ID` to the staging account and run `python3 -B scripts/verify-publication-occurrence.py <collection> <epoch-ms>` from an authorized host. The verifier matches the Workflow trigger and parameters, reads the dated receipt and both pointers, restores the workspace from R2, and compares replay with the report. Use `--trigger api` for a specifically identified manual occurrence. Compare binding-triggered qualification runs with the actual deployed calendar before using them as standing evidence.
