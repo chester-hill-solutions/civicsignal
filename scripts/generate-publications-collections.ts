@@ -40,6 +40,16 @@ function entryOf(value: Registry, id: string): Collection {
   return entry;
 }
 
+function validateArguments(id: string, args: string[], verifyArgs: string[]): void {
+  const argv = [...args, ...verifyArgs];
+  if (argv.length && !FLAG.test(argv[0])) throw new Error(`Arguments for ${id} must start with a flag`);
+  for (const arg of argv) {
+    if (!(arg.startsWith('--') ? FLAG.test(arg) : VALUE.test(arg))) {
+      throw new Error(`Invalid argument for ${id}: ${arg}`);
+    }
+  }
+}
+
 function validateEntry(id: string, entry: Collection, crons: Set<string>): void {
   if (!NAME.test(id)) throw new Error(`Invalid collection id: ${id}`);
   if (!entry.script.endsWith('.py') || !NAME.test(entry.script.slice(0, -3))) {
@@ -52,13 +62,7 @@ function validateEntry(id: string, entry: Collection, crons: Set<string>): void 
       || entry.batches.some(cron => !crons.has(cron))) {
     throw new Error(`Unknown or repeated batch for ${id}: ${String(entry.batches)}`);
   }
-  const argv = [...(entry.args ?? []), ...(entry.verifyArgs ?? [])];
-  if (argv.length && !FLAG.test(argv[0])) throw new Error(`Arguments for ${id} must start with a flag`);
-  for (const arg of argv) {
-    if (!(arg.startsWith('--') ? FLAG.test(arg) : VALUE.test(arg))) {
-      throw new Error(`Invalid argument for ${id}: ${arg}`);
-    }
-  }
+  validateArguments(id, entry.args ?? [], entry.verifyArgs ?? []);
   const timeout = entry.acquireTimeoutSeconds;
   if (timeout !== undefined && (!Number.isSafeInteger(timeout) || timeout < 30 || timeout > 7200)) {
     throw new Error(`Invalid acquireTimeoutSeconds for ${id}`);
