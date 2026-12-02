@@ -121,15 +121,13 @@ def classify_sources(provenance, register):
     registered_series = {"briefing-notes": "briefing-titles", "federal-procurement": "procurement",
                          "departmental-report-html-plans": "departmental-plans",
                          "departmental-report-html-results": "departmental-results"}
-    bulk_resource_families = {"proactive-travel": "resources", "proactive-hospitality": "resources",
-                              "proactive-contracts": "resources"}
     for key, source in provenance.items():
         series = source["series"]
         if series == "federal-disclosures":
             series = "algorithmic-assessments" if key == "disclosure-aia" else "briefing-packages"
         series = registered_series.get(series, series)
         source["registeredSeries"] = series
-        source["family"] = register[series]["family"] if series in register else bulk_resource_families[series]
+        source["family"] = register[series]["family"]
 
 
 def latest_report_generation(root, report_dir=Path(".")):
@@ -922,11 +920,9 @@ def coverage(include_acquisitions=False, *, hosted_objects=None, hosted_consulta
         count_bulk_resource(key, source, records)
 
     with closing(sqlite3.connect((BULK / "publications.sqlite").resolve().as_uri() + "?mode=ro", uri=True)) as db:
-        for series in ("ati-summaries", "grant-awards", "proactive-travel", "proactive-hospitality",
-                       "proactive-contracts"):
+        for series in ("ati-summaries", "grant-awards"):
             for resource in resources(db, series):
-                source = {"series": series, "resourceId": resource["id"],
-                          "url": resource["url"], "sha256": resource["sha256"]}
+                source = {"series": series, "url": resource["url"], "sha256": resource["sha256"]}
                 count_bulk_resource(resource["id"], source, rows(resource))
 
     receipt = json.loads(Path("dist/briefing-notes/receipt.json").read_text())

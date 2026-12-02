@@ -64,85 +64,10 @@ describe.each(['D1', 'PostgreSQL'] as const)('exact source selection on %s', (ba
     expect(result[0]?.extra).toMatchObject({ inForce: false, status: 'repealed' });
   });
 
-  it('preserves placeholder and repealed status for exact Privacy Act citations', async () => {
-    await h.insert([
-      {
-        ...englishSection,
-        id: 'acts-en-privacy-90',
-        act: 'Privacy Act',
-        citation: 'P-21',
-        section: '90',
-        status: 'placeholder',
-        in_force: 1,
-        text: '[Amendment]',
-        source_url: 'https://laws-lois.justice.gc.ca/en/acts/P-21/section-90.html',
-      },
-      {
-        ...englishSection,
-        id: 'acts-en-privacy-91',
-        act: 'Privacy Act',
-        citation: 'P-21',
-        section: '91',
-        status: 'repealed',
-        in_force: 0,
-        text: '[Repealed]',
-        source_url: 'https://laws-lois.justice.gc.ca/en/acts/P-21/section-91.html',
-      },
-    ]);
-
-    const placeholder = await h.corpus.retrieve({ act: 'Privacy Act', section: '90', language: 'en', limit: 1 }, h.ctx);
-    expect(placeholder).toHaveLength(1);
-    expect(placeholder[0]?.extra).toMatchObject({ status: 'placeholder', inForce: true });
-
-    const repealed = await h.corpus.retrieve({ act: 'Privacy Act', section: '91', language: 'en', limit: 1 }, h.ctx);
-    expect(repealed).toHaveLength(1);
-    expect(repealed[0]?.extra).toMatchObject({ status: 'repealed', inForce: false });
-
-    const missing = await h.corpus.retrieve({ act: 'Privacy Act', section: '99', language: 'en', limit: 1 }, h.ctx);
-    expect(missing).toEqual([]);
-  });
-
   it('retains multiple canonical section versions within the requested limit', async () => {
     await h.insert([englishPreamble, englishSection, { ...englishSection, id: 'acts-en-151511', status: 'repealed', in_force: 0 }]);
     expect((await h.corpus.retrieve({ act: 'Canada Health Act', section: '8', limit: 10 }, h.ctx)).map((item) => item.id))
       .toEqual(['acts-en-151510', 'acts-en-151511']);
-  });
-
-  it('resolves subsection labels to the parent Privacy Act section', async () => {
-    await h.insert([
-      {
-        ...englishSection,
-        id: 'acts-en-privacy-49',
-        act: 'Privacy Act',
-        citation: 'P-21',
-        section: '49',
-        source_url: 'https://laws-lois.justice.gc.ca/en/acts/P-21/section-49.html',
-        text: 'A parent Privacy Act provision.',
-      },
-      {
-        ...englishSection,
-        id: 'acts-fr-privacy-49',
-        act: 'Loi sur la protection des renseignements personnels',
-        citation: 'P-21',
-        section: '49',
-        language: 'fr',
-        source_url: 'https://laws-lois.justice.gc.ca/fr/lois/P-21/section-49.html',
-        text: 'Une disposition parent de la Loi sur la protection des renseignements personnels.',
-      },
-    ]);
-    for (const section of ['49', '49(2)', '49(2)(a)']) {
-      const result = await h.corpus.retrieve({ act: 'Privacy Act', section, language: 'en', limit: 1 }, h.ctx);
-      expect(result.map((item) => item.id)).toEqual(['acts-en-privacy-49']);
-      expect(result[0]?.extra?.['section']).toBe('49');
-    }
-    const french = await h.corpus.retrieve({
-      act: 'Loi sur la protection des renseignements personnels',
-      section: '49(2)',
-      language: 'fr',
-      limit: 1,
-    }, h.ctx);
-    expect(french.map((item) => item.id)).toEqual(['acts-fr-privacy-49']);
-    expect(french[0]?.extra?.['section']).toBe('49');
   });
 
   it('preserves every full-text/amending match when no canonical section exists', async () => {

@@ -12,7 +12,6 @@ import { ENCODER_CONTRACT } from '../encoder';
 import { normalizeForSearch } from '../text';
 import { retrievalPolicyVersion, retrievalTrace, type RetrievalBackend } from './retrieval-observation';
 import { loadExactProvisionRows } from './provision-lookup';
-import { normalizeProvisionSection } from './citation-resolution';
 import { retrieveHybrid } from './hybrid';
 import { hansardCitation, hansardLanguagePrefix, hansardPolicy, hansardSpeechIdentity, type HansardChamber } from './hansard';
 import {
@@ -230,13 +229,12 @@ export async function retrieveStatutesByVector(
   try {
     if (!ctx.vector || !ctx.embedQuery) {
       observation.mode = 'unavailable';
-      observation.policy = 'unavailable';
       return null;
     }
     const topic = (query.topic ?? '').trim();
     const keywords = (query.keywords ?? []).map((k) => k.trim()).filter(Boolean);
     const question = topic || keywords.join(' ');
-    if (!question) { observation.mode = 'unavailable'; observation.policy = 'unavailable'; return null; }
+    if (!question) { observation.mode = 'unavailable'; return null; }
     const limit = resolveLimit(query.limit);
     const constrained = topic !== '' && keywords.length > 0;
 
@@ -454,15 +452,14 @@ async function retrieveProvision(
     ? { sql: ' AND language = ?', binds: [query.language.toLowerCase()] }
     : { sql: '', binds: [] as string[] };
 
-  const lookupSection = normalizeProvisionSection(query.section!);
-  const stored = await loadExactProvisionRows(lookupSection, (canonical) => queryRows(
+  const stored = await loadExactProvisionRows(query.section!, (canonical) => queryRows(
     ctx,
     `SELECT id, corpus_id, act, citation, section, status, schedule, part, heading, text, text_hash, source_url, jurisdiction, in_force, topics, language
        FROM statute_sections
       WHERE act = ? AND section = ?${lang.sql}${canonical}
       ORDER BY in_force DESC, id
       LIMIT ?`,
-    [query.act!, lookupSection, ...lang.binds, String(resolveLimit(query.limit))],
+    [query.act!, query.section!, ...lang.binds, String(resolveLimit(query.limit))],
   ));
   const rows = ctx.provisionTexts ? await ctx.provisionTexts.hydrate(stored) : stored;
 

@@ -49,8 +49,6 @@ export interface ResolvedProvision {
 export interface CiteResult {
   /** A sentence saying what was found. */
   summary: string;
-  /** The provision label supplied by the caller. */
-  requestedSection: string;
   /** The provisions, in the order the corpus returned them. */
   items: ResolvedProvision[];
   /** The language the lookup was made in. */
@@ -67,7 +65,7 @@ export interface CiteResult {
 export async function citeProvision(args: CiteArgs, ctx: CorpusContext): Promise<CiteResult> {
   const corpus = CORPUSES_BY_ID.get('statutes-canada');
   if (!corpus) {
-    return { summary: 'The statute corpus is unavailable.', requestedSection: args.section, items: [], language: 'en' };
+    return { summary: 'The statute corpus is unavailable.', items: [], language: 'en' };
   }
 
   const language = args.language ?? languageFor(undefined, args.act);
@@ -99,5 +97,5 @@ export async function citeProvision(args: CiteArgs, ctx: CorpusContext): Promise
     ? items.map((r) => `${r.citation ?? r.title}${r.inForce ? '' : ' (not in force)'}`).join('; ')
     : `no provision matches "${args.act}" s. ${args.section} in ${language}. Check the instrument title and section label, or use statute_lookup if available.`;
 
-  return { summary, requestedSection: args.section, items, language };
+  return { summary, items, language };
 }

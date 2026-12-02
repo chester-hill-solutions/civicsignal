@@ -4,7 +4,6 @@ import { POLICIES_BY_ID } from '../corpora/policies';
 import { gdeltCorpus, newsCorpus, statutesCorpus } from '../corpora/adapters';
 import { assertV1StatuteQuery, BRIEF_SECTIONS, CORPUSES, loadCorpusAvailability } from '../corpora/registry';
 import { languageFor } from '../language';
-import { normalizeProvisionSection } from '../corpora/citation-resolution';
 import type { Corpus, CorpusContext, CorpusQuery, Scope } from '../corpora/types';
 
 export function policyMap(): Map<string, CorpusPolicy> {
@@ -217,9 +216,7 @@ export async function buildBrief(
     let item: CorpusItem | null = null;
     if (statuteCorpus && statutePolicy && rawByCorpus.has(statutesCorpusId)) {
       const raw = rawByCorpus.get(statutesCorpusId)!;
-      const requestedSection = normalizeProvisionSection(request.citation.section);
-      const candidates = raw.filter((r) =>
-        normalizeProvisionSection(String(r.extra?.['section'] ?? '')) === requestedSection);
+      const candidates = raw.filter((r) => r.extra?.['section'] === request.citation!.section);
       // An amending instrument can hold several provisions with the same label, so
       // the live one wins over a repealed one when both are present.
       const match =

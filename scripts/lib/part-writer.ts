@@ -11,19 +11,15 @@
  * it fills, so a three-hundred-and-sixty-megabyte rows file costs one part in
  * memory rather than all of it.
  */
-import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   cutRows,
   DEFAULT_PART_BYTES,
-  indexDigest,
   indexKey,
   manifestKey,
   partKey,
   SNAPSHOT_FORMAT,
-  SNAPSHOT_PARSER_VERSION,
-  snapshotNamespace,
   type SnapshotManifest,
   type SnapshotPart,
 } from '../../src/ingest/snapshot-format';
@@ -48,20 +44,18 @@ export function writeParts(options: {
   lines: Iterable<string>;
   partBytes?: number;
 }): WrittenRows {
-  const namespace = snapshotNamespace(SNAPSHOT_PARSER_VERSION);
-  mkdirSync(join(options.out, namespace), { recursive: true });
+  mkdirSync(options.out, { recursive: true });
   const parts: SnapshotPart[] = [];
   let count = 0;
   let bytes = 0;
 
   for (const part of cutRows(options.lines, options.partBytes ?? DEFAULT_PART_BYTES)) {
-    const key = `${namespace}${partKey(options.commit, parts.length)}`;
+    const key = partKey(options.commit, parts.length);
     const path = join(options.out, key);
-    const body = part.lines.join('');
-    writeFileSync(path, body);
+    writeFileSync(path, part.lines.join(''));
     // The size on disk, not the size the lines add up to: they are the same
     // thing until they are not, and the manifest is checked against the disk.
-    parts.push({ key, bytes: statSync(path).size, sha256: createHash('sha256').update(body).digest('hex') });
+    parts.push({ key, bytes: statSync(path).size });
     count += part.lines.length;
     bytes += part.bytes;
   }
@@ -78,7 +72,7 @@ export function writeManifest(
   manifest: Omit<SnapshotManifest, 'format'> & { format?: number },
 ): string {
   mkdirSync(out, { recursive: true });
-  const path = join(out, manifestKey(manifest.commit, SNAPSHOT_PARSER_VERSION));
+  const path = join(out, manifestKey(manifest.commit));
   writeFileSync(path, `${JSON.stringify({ format: SNAPSHOT_FORMAT, ...manifest }, null, 2)}\n`);
   return path;
 }
@@ -90,14 +84,11 @@ export function manifestFor(options: {
   date: string;
   rows: WrittenRows;
   partBytes: number;
-  entries: Iterable<{ id: string; fp: string }>;
 }): SnapshotManifest {
-  const indexPath = join(options.out, indexKey(options.commit, SNAPSHOT_PARSER_VERSION));
-  const bytes = readFileSync(indexPath);
+  const indexPath = join(options.out, indexKey(options.commit));
   return {
     format: SNAPSHOT_FORMAT,
     commit: options.commit,
-    parser: SNAPSHOT_PARSER_VERSION,
     date: options.date,
     rows: {
       count: options.rows.count,
@@ -106,11 +97,9 @@ export function manifestFor(options: {
       parts: options.rows.parts,
     },
     index: {
-      key: indexKey(options.commit, SNAPSHOT_PARSER_VERSION),
+      key: indexKey(options.commit),
       bytes: statSync(indexPath).size,
       entries: options.rows.count,
-      digest: indexDigest(options.entries),
-      sha256: createHash('sha256').update(bytes).digest('hex'),
     },
   };
 }

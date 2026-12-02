@@ -43,10 +43,8 @@ def byte_limit(url):
 
 def fetch(url):
     limit = byte_limit(url)
-    # The publisher's leaf is issued by Entrust's OV intermediate, which the
-    # container trust store may not carry. Supply it without disabling checks.
+    # The publisher's TLS chain validates with the platform trust store used by curl.
     result = subprocess.run(["curl", "--silent", "--show-error", "--fail", "--proto", "=https",
-                             "--cacert", str(Path(__file__).with_name("lib") / "entrust-ov-tls-issuing-rsa-ca-2.pem"),
                              "--max-time", "45", "--max-filesize", str(limit), "--write-out", "\n%{response_code}", url],
                             capture_output=True, check=True, timeout=50)
     body, _, status = result.stdout.rpartition(b"\n")

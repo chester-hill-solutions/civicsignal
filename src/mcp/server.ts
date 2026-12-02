@@ -131,7 +131,7 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
         outputSchema, annotations,
       }, async (args) => runTool(options, async (context, retrieval) => {
         const cited = await citeProvision(args, context);
-        return result({ items: cited.items, language: cited.language, requestedSection: cited.requestedSection, retrieval }, cited.summary);
+        return result({ items: cited.items, language: cited.language, retrieval }, cited.summary);
       }));
 
       server.registerTool('statute_changes', {

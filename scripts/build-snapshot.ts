@@ -30,11 +30,11 @@
  * they were built by different code, the diff between two snapshots would be a
  * diff of parsers rather than a diff of law.
  */
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { rowsForFile } from '../src/ingest/corpus-rows';
 import { fingerprint } from '../src/ingest/reconcile';
-import { indexKey, indexLine, DEFAULT_PART_BYTES, SNAPSHOT_PARSER_VERSION } from '../src/ingest/snapshot-format';
+import { indexKey, indexLine, DEFAULT_PART_BYTES } from '../src/ingest/snapshot-format';
 import { manifestFor, writeManifest, writeParts } from './lib/part-writer';
 
 const CORPUS_DIR = join(process.env.HOME ?? '.', '.cache', 'civicsignal', 'laws-lois-xml');
@@ -179,8 +179,7 @@ async function main(): Promise<void> {
   // kept — which is what the Map used to do, without the Map. The rows file
   // keeps the duplicates as unreachable bytes: the index points at one of
   // them, and the other is read by nothing.
-  const indexPath = join(out, indexKey(rev, SNAPSHOT_PARSER_VERSION));
-  mkdirSync(dirname(indexPath), { recursive: true });
+  const indexPath = join(out, indexKey(rev));
   const indexLines: string[] = [];
   const indexIds: string[] = [];
   let offset = 0;
@@ -227,8 +226,7 @@ async function main(): Promise<void> {
   }
   writeFileSync(indexPath, kept.join(''));
 
-  const entries = kept.map((line) => JSON.parse(line) as { id: string; fp: string; off: number; len: number });
-  const manifest = manifestFor({ out, commit: rev, date, rows: written, partBytes, entries });
+  const manifest = manifestFor({ out, commit: rev, date, rows: written, partBytes });
   const manifestPath = writeManifest(out, manifest);
 
   for (const part of written.parts) console.log(`  ${part.key} — ${mb(part.bytes)}`);

@@ -162,12 +162,24 @@ export class D1CorpusStore implements CorpusStore {
    * identity, and a reconciliation is the one thing that needs all of it.
    */
   async fingerprints(): Promise<Map<string, string>> {
-    // One walk of the primary key. The offset form this replaced re-read every
-    // row before the offset on each page, so a 277,000-row corpus cost about
-    // thirty-eight million row reads and made D1 answer `Too many resources
-    // consumed within a 10 second window` before the first write.
     const fingerprints = new Map<string, string>();
-    for await (const entry of this.fingerprintEntries()) fingerprints.set(entry.id, entry.fp);
+    const pageSize = 1000;
+    let offset = 0;
+    for (;;) {
+      const result = await this.db
+        .prepare(
+          `SELECT id, text_hash FROM statute_sections
+            WHERE corpus_id = ? AND text_hash IS NOT NULL
+            ORDER BY id
+            LIMIT ? OFFSET ?`,
+        )
+        .bind(this.corpusId, pageSize, offset)
+        .all<{ id: string; text_hash: string }>();
+      const rows = result.results ?? [];
+      for (const row of rows) fingerprints.set(row.id, row.text_hash);
+      if (rows.length < pageSize) break;
+      offset += pageSize;
+    }
     return fingerprints;
   }
 

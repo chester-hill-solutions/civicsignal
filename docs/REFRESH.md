@@ -443,7 +443,7 @@ These Workflows use the private `civicsignal-stage-weekly` bucket. Each occurren
 | Job | Saturday UTC | Publication verification |
 | --- | --- | --- |
 | `statutes-export` | 12:00 | Clones the official Justice Canada laws repository into the Container and verifies the bilingual SQL, JSONL and title exports, revision and file hashes. This replaces the local export contract independently of the reviewed MP-02 snapshot promotion. |
-| `parliament` | 13:00 | Refreshes 45-1 bills, recorded votes, Journals and roll calls. Verifies seven bilingual SQLite inventories and two authenticated Worker cases. It also advances an independently checkpointed bill-details queue, derives verified sessional-paper metadata and Senate response tablings, retains the fixed Library IRCC originals, and replays the House Speaker catalogue against retained citation originals. |
+| `parliament` | 13:00 | Refreshes 45-1 bills, recorded votes, Journals and roll calls. Verifies seven bilingual SQLite inventories and two authenticated Worker cases. It also advances an independently checkpointed bill-details queue and derives verified sessional-paper metadata from the Journal inventories. |
 | `consultation-notices` | 17:00 | Pins the hosted consultations D1 revision and immutable R2 receipt. Verifies the published CSV, dictionary, notices and bilingual citations. It publishes only when no previously verified open edition loses coverage and every publisher failure matches the prior verified archive. The report retains those gaps and marks publisher coverage degraded. A new failure or exhausted archive budget preserves the previous verified publication and retains the candidate in the dated report. |
 | `written-questions` | 17:00 | Checks both official 45-1 question listings and answer objects, materializes the isolated SQLite publication, and verifies authenticated lookup against the acquired observation. |
 
@@ -455,30 +455,7 @@ The November 26 Parliament qualification completed in 4 minutes 27 seconds. Inde
 
 On November 28, two hosted Parliament occurrences verified disjoint bill-detail batches and the second published sessional-paper metadata. The `billDetails` report provides discovered, verified, pending, failed and retained counts. The `sessionalPapers` report records both verified Journal inputs, metadata totals and language gaps. Each phase retains its own last verified archive when a later acquisition or derivation fails. [Hosted publication-type evidence](evidence/2026-11-28/parliament-publications-cloudflare.json)
 
-On December 2, PAR-10 added the fixed Library of Parliament IRCC series `8560-451-1411-01..04` to the same occurrence. The hosted preflight and independent readback verified 28 source receipts and 24 unique objects, including four bilingual PDFs, four House tablings and four related Senate citations. PAR-18 then added the bilingual House Speaker catalogue and its retained citation originals. The preflight verified 31 rulings per language and all 62 cited editions against 54 originals from 27 sittings. The controls-only seed restores just `archive/house-speaker-rulings/citation-controls`; a new citation without a retained original degrades only that phase. [PAR-10 evidence](evidence/2026-12-02/local-hosting-par-10.json) · [PAR-18 evidence](evidence/2026-12-02/local-hosting-par-18.json)
-
 The November 26 statutes export qualification checked the current Justice Canada head, cloned it, and rebuilt all six files in 2 minutes 48 seconds. The file hashes matched the verified prior generation. Independent readback checked all 10 R2 chunks and all six file hashes. The Mac's `statutes-local` step has retired. [Qualification evidence](evidence/2026-11-26/statutes-export-cloudflare.json)
-
-#### Advance the statutes serving pin
-
-The served revision is `855cdfc6` (2026-11-16): 277,666 rows, parser `statutes-v2`, publication guard cleared. [Serving plane audit](evidence/2026-11-30/serving-plane-audit.json)
-
-**What it took.** Four defects sat between the export and the corpus. The deployed pipeline was five weeks older than the source and read a manifest key that no longer exists. The GitHub credential returned 401. The fingerprint read paged with `OFFSET`, so a quarter-million-row corpus cost about 38 million row reads and D1 refused the cycle. And the head was re-read at every encoder boundary, which exhausts GitHub's allowance on its own. All four are fixed and deployed.
-
-**Size the cap from the indexes, never from another environment.** The change set is the ids only in the new index, plus the ids whose fingerprint differs, minus the ids only in the old one. For `855cdfc6` that was 1,027 added, 1,583 changed and 1,218 removed: 2,610 documents. The staging figure of 1,450 was too small because the staging store already used `statutes-v2`; 1,112 of the changed rows moved only because the parser did.
-
-The routine:
-
-1. Read the head from the export receipt and record the revision and date.
-2. Publish the snapshot if the bucket lacks it, then require the manifest hash. For `855cdfc6` it is `43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34`: 238 objects, 389,760,843 bytes. `bun scripts/validate-snapshot-workflow.ts --corpus <clean clone> --out <dir> --expect <hash>` reproduces it locally.
-3. Compute the change set from the two indexes and set `PIPELINE_EMBEDDING_ATTEMPT_CAP` to that count with the pin.
-4. Run one cycle. Repeat while it reports `remaining`; the budget and the guard both survive between runs.
-5. Require `corpus_state` to read the new revision with 277,666 rows, and the guard to hold no target.
-6. Read `asOf`, `revision` and `rowCount` from `/api/statutes`, and compare one known provision in both languages.
-
-Rollback: set the pin back to the prior revision and run a cycle. The prior snapshot stays in the bucket, so the store can return to it. A spent budget rises only when a deployment approves a higher cap, and only once it is fully spent.
-
-`bun scripts/build-snapshot.ts` is a local build, not the publication artifact. It writes 64 MB parts, so its manifest and part hashes differ from the published 2 MB layout. Use it to compare rows and offsets only.
 
 The November 26 consultation notices qualification published 144 current language editions, including 98 with verified original notices. All nine acquisition failures matched known publisher gaps and the prior verified open editions remained available. The authenticated Worker check and independent R2 restore passed. The Mac's daily consultations and weekly notices steps have retired. [Qualification evidence](evidence/2026-11-26/consultation-notices-cloudflare.json)
 
@@ -685,7 +662,7 @@ done
 
 ### Federal tax expenditures
 
-The `federal-tax-expenditures` collector archives the official 2026 CKAN package and four English and French XLSX data and dictionary resources. It keeps the publisher's cost figures separate from cash spending. The November 29 Cloudflare occurrence and independent R2 replay verified 373 English and 367 French rows for 2020–2027. Do not pair rows by position or by the raw tax column: both editions are alphabetized in their own language, and the tax codes are translated (PIT/CIT/GST/TRU against IRP/IRS/TPS/FID). A value-and-code signature pairs 241 of 373 English rows uniquely and leaves the rest unresolved, and the tables carry no measure code, so a complete crosswalk is not derivable. Citation serving does not depend on it: each row already cites its own-language XLSX and report page. The Sunday 20:00 UTC process checks for a revised official release. The first standing receipt, row-level translation pairs, historical reports and D-08 serving scope remain open. [Finance Canada report](https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-2.html) · [Private staging verification](evidence/2026-11-29/publication-first-pass.json) · [Crosswalk findings](evidence/2026-11-29/fin17-row-crosswalk.json)
+The `federal-tax-expenditures` collector archives the official 2026 CKAN package and four English and French XLSX data and dictionary resources. It keeps the publisher's cost figures separate from cash spending. The November 29 Cloudflare occurrence and independent R2 replay verified 373 English and 367 French rows for 2020–2027. The Sunday 20:00 UTC process checks for a revised official release. The first standing receipt, row-level translation pairs, historical reports and D-08 serving scope remain open. [Finance Canada report](https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-2.html) · [Private staging verification](evidence/2026-11-29/publication-first-pass.json)
 
 ```sh
 python3 -B scripts/federal-tax-expenditures.py --output <archive>/latest.json
@@ -871,7 +848,7 @@ python3 -B scripts/parliament-sessional-papers.py --session 45-1 \
   --senate-journals "<senate-archive>/senate-journals.json" --output "<archive>/sessional-papers.json"
 ```
 
-The Library of Parliament collector resolves the four House papers in the IRCC `8560-451-1411` series. It preserves the exact paper numbers, Library record and file IDs, and House citations. Both Library records returned identical bilingual PDFs for each paper. The independent restore verified 28 source receipts, with targeted checks for PDF completeness, both language sections, and edition-specific dates. Four related Senate tablings replay in both languages. Resolve their published document references before linking the originals to Senate paper IDs. An omitted French file reference fails publication and leaves the verified archive available. The December 2 hosted preflight retained the same fixed series with 24 unique objects; the container replay passed with its Poppler 25.03.0 build. [IRCC Library replay](evidence/2026-11-29/ircc-sessional-paper-library-replay.json) · [Hosted PAR-10 evidence](evidence/2026-12-02/local-hosting-par-10.json)
+The Library of Parliament collector resolves the four House papers in the IRCC `8560-451-1411` series. It preserves the exact paper numbers, Library record and file IDs, and House citations. Both Library records returned identical bilingual PDFs for each paper. The independent restore verified 28 source receipts, with targeted checks for PDF completeness, both language sections, and edition-specific dates. Four related Senate tablings replay in both languages. Resolve their published document references before linking the originals to Senate paper IDs. An omitted French file reference fails publication and leaves the verified archive available. [IRCC Library replay](evidence/2026-11-29/ircc-sessional-paper-library-replay.json)
 
 ```sh
 python3 -B scripts/library-sessional-papers.py --output data/corpus/library-sessional-papers/2026-11-29/latest.json
@@ -945,7 +922,7 @@ python3 -B scripts/tfwp-lmia-publications.py --verify-archive <restored-archive>
 
 ### House Speaker rulings
 
-The local collector verifies both 45-1 catalogue editions by publisher publication ID, speech intervention ID and decision date. The November 29 restore reproduced 31 entries per language from June 19, 2025 through November 17, 2026. A separate restore verified all 62 citations in 54 originals from 27 sittings. Keep the procedural authorities, precedents, Senate rulings and approved serving as separate checks. The Senate catalogue links six historical compilations in each language. The December 2 hosted preflight and independent readback passed with the same 62/54/27 citation coverage. The controls-only seed restores just the citation subtree, and a new citation without a retained original degrades only this phase. [Catalogue replay and citation controls](evidence/2026-11-29/house-speaker-rulings-replay.json) · [Hosted PAR-18 evidence](evidence/2026-12-02/local-hosting-par-18.json)
+The local collector verifies both 45-1 catalogue editions by publisher publication ID, speech intervention ID and decision date. The November 29 restore reproduced 31 entries per language from June 19, 2025 through November 17, 2026. A separate restore verified all 62 citations in 54 originals from 27 sittings. Keep the procedural authorities, precedents, Senate rulings and approved cadence and serving as separate checks. The Senate catalogue links six historical compilations in each language. [Catalogue replay and citation controls](evidence/2026-11-29/house-speaker-rulings-replay.json)
 
 ```sh
 python3 -B scripts/house-speaker-rulings.py --output "<archive>/latest.json"
@@ -975,7 +952,7 @@ python3 -B scripts/cbsa-d-memoranda.py --compare-archive <restored-archive>/2026
 
 ### Health Canada recalls and safety alerts
 
-Acquire the official catalogue and both language exports. The November 29 local restore verified 34,446 English rows and 34,438 French rows, including archived alerts. A citation can point to the other language: at this cutoff 377 French rows cite an English alert page and 8 English rows cite a French one, and the publisher repeats the source-language title in both exports. Preserve the citation and its language verbatim. Do not build a paired URL by swapping the path segment, because 29,199 of 34,053 own-language pairs use different localized slugs. The French edition can still exist: five sampled Transport Canada recalls redirected from the English slug to the French one. The English export also carried eight publisher IDs absent from the French export, dated November 25 to 27 against a French cutoff of November 26, so recheck that asymmetry on the next acquisition instead of reading it as English-only publication. Preserve the publisher's archive flag and treat a missing edition as unobserved until there is evidence of withdrawal. Linked originals, standing qualification and serving remain separate checks. [Official catalogue](https://open.canada.ca/data/dataset/d38de914-c94c-429b-8ab1-8776c31643e3) · [Local restore](evidence/2026-11-29/health-and-fiscal-local-replay.json) · [Citation-language findings](evidence/2026-11-29/reg17-recall-citation-language.json)
+Acquire the official catalogue and both language exports. The November 29 local restore verified 34,446 English rows and 34,438 French rows, including archived alerts. A citation can point to the other language. Preserve the publisher's archive flag and treat a missing edition as unobserved until there is evidence of withdrawal. Linked originals, standing qualification and serving remain separate checks. [Official catalogue](https://open.canada.ca/data/dataset/d38de914-c94c-429b-8ab1-8776c31643e3) · [Local restore](evidence/2026-11-29/health-and-fiscal-local-replay.json)
 
 ```sh
 python3 -B scripts/health-canada-recalls.py --output <archive>/latest.json

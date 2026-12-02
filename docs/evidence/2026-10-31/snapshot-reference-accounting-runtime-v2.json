@@ -17,8 +17,8 @@
     },
     {
       "path": "scripts/validate-snapshot-workflow.ts",
-      "bytes": 8790,
-      "sha256": "d327b7995caf2cf93246c211327d52a24abc08dab162ade711ddb5db741b33a6"
+      "bytes": 7771,
+      "sha256": "89c7bca4328ebcb844b8f78c5b972836d360d04403073e71990e6f58c8408d0c"
     },
     {
       "path": "services/snapshot/builder.ts",
@@ -1828,21 +1828,5 @@
     "eventIndependentDefinitionOnly": true,
     "scheduledEventSelected": false,
     "executionDecisionRecorded": false
-  },
-  "lineageAmendments": [
-    {
-      "date": "2026-12-02",
-      "commit": "c3cad56",
-      "path": "scripts/validate-snapshot-workflow.ts",
-      "previous": {
-        "bytes": 7771,
-        "sha256": "89c7bca4328ebcb844b8f78c5b972836d360d04403073e71990e6f58c8408d0c"
-      },
-      "current": {
-        "bytes": 8790,
-        "sha256": "d327b7995caf2cf93246c211327d52a24abc08dab162ade711ddb5db741b33a6"
-      },
-      "reason": "Commit c3cad56 added an optional --expect manifest assertion and recorded the manifest in the local result of this standalone validation script. The script is not part of the deployed snapshot runtime, and the change leaves the accounted payload, operation and storage quantities unchanged. The pin is advanced so successor proposals can prove lineage to the current source. No other pin, total or policy field changes."
-    }
-  ]
+  }
 }

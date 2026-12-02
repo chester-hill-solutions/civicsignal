@@ -13,8 +13,7 @@ const archiveLimit = 16 * 1024 ** 2;
 const inputSeries = ['official-titles', 'service-inventory'] as const;
 const ref = z.strictObject({ key: z.string(), sha256: digest, bytes: z.number().int().positive().max(archiveLimit) });
 const mode = z.enum(['replay', 'refresh']);
-const retrySourceName = z.enum(['federal-procurement', 'federal-regulatory-plans', 'departmental-report-editions',
-  'proactive-travel', 'proactive-hospitality', 'proactive-contracts']);
+const retrySourceName = z.enum(['federal-procurement', 'federal-regulatory-plans', 'departmental-report-editions']);
 const stateRef = ref.refine(value => value.bytes <= 2 * 1024 ** 2 && value.key === `${prefix}/manifests/${value.sha256}.json`);
 const idSchema = z.string().regex(/^institution-coverage-[1-9][0-9]{0,15}$/);
 const runPointer = z.strictObject({ instanceId: idSchema, scheduledTime: occurrence, receiptKey: z.string(),

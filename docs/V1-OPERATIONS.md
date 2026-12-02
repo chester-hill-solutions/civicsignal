@@ -277,10 +277,8 @@ authorization back to a stale copy could reactivate revoked keys or allowances.
 Never reset usage objects or replace the Vectorize index.
 
 The local full snapshot uses parser `statutes-v2`.
-The production store has served the November 16 snapshot `855cdfc6` since the
-manual publication on 2026-12-01.
-The parser change from the legacy unversioned parser alters 1,112 fingerprints and
-preserves every provision ID.
+The production store still serves the original October 15 snapshot.
+The parser change alters 1,112 fingerprints and preserves every provision ID.
 Complete the approved normal reconciliation before a production snapshot copy claims matching parser/vector identity.
 A local source snapshot is not a protected backup of production auth or history.
 The live upload, complete D1 restore, protected-table copy, and binding switch remain release gates.

@@ -49,13 +49,9 @@ def byte_limit(url):
 
 def fetch(url):
     limit = byte_limit(url)
-    command = ["curl", "--silent", "--show-error", "--proto", "=https", "--max-time", "40",
-               "--max-filesize", str(limit), "--user-agent", UA, "--write-out", "\n%{http_code}", url]
-    if url in PORTFOLIO.values():
-        # The Receiver General sends only its leaf. Supply the documented issuer
-        # while retaining certificate and hostname verification.
-        command[1:1] = ["--cacert", str(Path(__file__).with_name("lib") / "entrust-ov-tls-issuing-rsa-ca-2.pem")]
-    result = subprocess.run(command, capture_output=True, timeout=45)
+    result = subprocess.run(["curl", "--silent", "--show-error", "--proto", "=https", "--max-time", "40",
+                             "--max-filesize", str(limit), "--user-agent", UA, "--write-out", "\n%{http_code}", url],
+                            capture_output=True, timeout=45)
     raw, _, status = result.stdout.rpartition(b"\n")
     if result.returncode or status != b"200" or not 0 < len(raw) <= limit:
         raise ValueError(f"Incomplete allotment source: {url}, curl {result.returncode}, status {status!r}")
