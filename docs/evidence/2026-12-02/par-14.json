@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-02",
+  "family": "PAR-14",
+  "title": "Committee Evidence, Minutes, submissions, reports, responses, exhibits and releases",
+  "investigation": true,
+  "scope": "Investigation plus a bounded cold-start slice. No full rebuild, no deployment, no hosted mutation.",
+  "service": "committee-replay",
+  "classification": "B - existing replay container plus a resumable fresh linked-original intake; no public serving.",
+  "verdict": {
+    "whatExists": "A verified local corpus (45-1, 9,375 English / 9,417 French searchable records), a verified hosted replay of a pinned 8.9 GB archive (589 s), a deployed calls-only collector triggered from the local 06:15 LaunchAgent, and a hosted Senate directory. ",
+    "whatIsMissing": "Fresh acquisition of the linked originals and a checkpoint that survives interruption. The weekly local operator re-fetches all 65,251 archive files (65,247 retained originals) because --refresh disables the existing skip. ",
+    "whyItIsNotScheduled": "The 8 h figure is the refresh-weekly.py timeout, not a measured run. A hosted cadence at the current shape would re-fetch 8.9 GB every week and could not resume after failure.",
+    "firstStep": "House and joint meeting notices only: 246 index pages and 2,966 notice editions (1,483 paired), retained and replayed. The 1,346 study pages that only serve brief listings are skipped. Linked originals deferred."
+  },
+  "existingPieces": [
+    {
+      "path": "scripts/committee-catalogue.py",
+      "role": "Crawl directory, Work/Meetings/studies/briefs/reports indexes; parse House study pages and Senate notices.",
+      "runs": "Manual, local.",
+      "checkpoint": "catalogue.partial.json every 100 indexes; --resume reuses completed indexes.",
+      "gap": "House directory and index HTML bytes are not retained; Senate notice parsing hard-codes data/corpus/committees at line 483, so --root isolation is broken."
+    },
+    {
+      "path": "scripts/committee-download.py",
+      "role": "Acquire every linked original into content-addressed gzip objects; --verify-only hashes them.",
+      "runs": "Manual, local; called by refresh-weekly.py with --refresh.",
+      "checkpoint": "downloads.sqlite files table every 32 URLs; objects/<aa>/<sha256>.gz.",
+      "gap": "--refresh sets existing=set(), so an interrupted or weekly run re-fetches all URLs. No generation id distinguishes this run from the prior one."
+    },
+    {
+      "path": "scripts/committee-expand.py",
+      "role": "Follow report/response pages and their cited parts; extract publication facts.",
+      "runs": "Manual, local; called with --refresh-linked-originals.",
+      "checkpoint": "publication_facts table keyed by (digest,url,language,parser version); publication-parts.json written only at the end.",
+      "gap": "Expansion-only URLs are fetched with refresh=True and tracked only in memory, so a restart re-fetches them."
+    },
+    {
+      "path": "scripts/committee-corpus.py",
+      "role": "Build committee.sqlite: records, links, passages, changes, FTS input.",
+      "runs": "Manual, local; 4-5 workers.",
+      "checkpoint": "cc_extracted per (session,id,language,digest,parser version); cc_snapshot written only after the graph is complete.",
+      "gap": "None material; this phase is genuinely resumable and fail-closed."
+    },
+    {
+      "path": "scripts/materialize-committee-corpus.py",
+      "role": "Publish a verified source-equivalent local D1 generation; --clone-local uses APFS.",
+      "runs": "Manual, local; one transaction.",
+      "checkpoint": "Single SQLite transaction plus row-hash and FTS integrity checks.",
+      "gap": "Target must be an existing migrated D1; the full 1.39 GB serving image is local-only."
+    },
+    {
+      "path": "scripts/refresh-weekly.py",
+      "role": "Orchestrate catalogue, download, expand, corpus, verify, materialize, endpoint test under one lock.",
+      "runs": "Local LaunchAgent Saturday 09:00; 8 h timeout; 3 GiB free-disk gate.",
+      "checkpoint": "No cross-phase cursor. A failed command stops the step; the next run starts the catalogue fresh unless --resume-committee-catalogue is passed.",
+      "gap": "The timeout is the whole family budget; the lock has no phase state."
+    },
+    {
+      "path": "scripts/bootstrap-committee-replay.py",
+      "role": "Seed R2 weekly/committee-replay from the retained local corpus (catalogue, parts, databases, objects).",
+      "runs": "Manual, once per archive generation.",
+      "checkpoint": "Uploads a content-addressed workspace snapshot.",
+      "gap": "It uploads a seed; it does not ingest fresh originals incrementally."
+    },
+    {
+      "path": "services/committee-replay",
+      "role": "Hosted container Workflow: restore pinned archive, verify objects, rebuild, materialize, authenticated endpoint test, archive preview.",
+      "runs": "Hosted, manual trigger; 589 s for 8.9 GB input on standard-4.",
+      "checkpoint": "Phases reported in the R2 report; input archive is immutable.",
+      "gap": "No acquisition. It can only replay what bootstrap-committee-replay.py uploaded."
+    },
+    {
+      "path": "services/house-collector + services/house",
+      "role": "Daily House calls observation and D1 publication; 30 study pages and 8 Senate probes.",
+      "runs": "Hosted Workflow, triggered by the local 06:15 LaunchAgent.",
+      "checkpoint": "Per-instance R2 page checkpoints; cc_house_runs head.",
+      "gap": "Calls only; not minutes, evidence, briefs, reports or responses."
+    },
+    {
+      "path": "services/committee-senate",
+      "role": "Weekly Senate committee directory (both languages).",
+      "runs": "Hosted Saturday 17:30 UTC.",
+      "checkpoint": "Directory receipt in R2.",
+      "gap": "Directory only; no notices or publications."
+    },
+    {
+      "path": "scripts/seed-committee-staging.py",
+      "role": "One-time import of the sealed corpus into the staging D1.",
+      "runs": "Manual; 11.4 min of timed D1 imports in the 2026-11-25 receipt.",
+      "checkpoint": "cc_seed_chunks per shard.",
+      "gap": "A bulk import path, not a standing acquisition path."
+    },
+    {
+      "path": "scripts/verify-house-staging.py",
+      "role": "Compare a private House refresh with an offline replay of its originals.",
+      "runs": "Manual verification.",
+      "checkpoint": "Temporary replay database only.",
+      "gap": "Proves the calls path, not the corpus refresh."
+    }
+  ],
+  "whereTheEightHoursGo": {
+    "whatTheNumberIs": "refresh-weekly.py configures 8*60*60 s for the committees step (scripts/refresh-weekly.py, Step('committees')). No dated local full-run wall clock exists in docs/evidence; the only dated full-corpus timing is the hosted replay at 589 s for a pinned archive with zero new extractions.",
+    "measured": "The bounded slice took 548 s for 1/30 of the corpus. Extrapolated cold full run: 1.4-3.9 h.",
+    "dominantCost": "Network re-acquisition, not compute: 65,251 files / 65,247 retained originals and 8.9 GB logical are fetched every run because --refresh disables reuse. Extraction is cached in cc_extracted; the hosted replay proves rebuild/materialize is ~10 min when extraction is warm.",
+    "consequence": "The 8 h budget is a re-download budget with a non-resumable restart. A single interruption can consume it and leave nothing new committed."
+  },
+  "boundedSlice": {
+    "root": "/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/swarm-par-14/slice",
+    "selection": "House Standing Committee on Public Safety and National Security (SECU), 45-1, both languages, full meeting history. One of 61 House directory entries; 60 meetings, 1,483 paired notices in the full family.",
+    "coldStart": true,
+    "commands": [
+      "python3.12 -B (slice harness using committee-catalogue.py functions: directories, house_index, house_briefs)",
+      "python3.12 -B scripts/committee-download.py --root <slice> --refresh --workers 1",
+      "python3.12 -B scripts/committee-expand.py --root <slice> --workers 1",
+      "python3.12 -B scripts/committee-corpus.py --root <slice> --workers 4",
+      "python3.12 -B scripts/committee-download.py --root <slice> --verify-only",
+      "python3.12 -B (slice harness calling materialize-committee-corpus.materialize into a migrated scratch D1)"
+    ],
+    "phases": [
+      {
+        "phase": "catalogue",
+        "seconds": 69.631,
+        "input": "2 directory pages, 4 Work/Meetings indexes, 48 House study pages",
+        "output": "catalogue.json 582,258 bytes; 702 linked occurrences",
+        "checkpoint": "catalogue.partial.json (not exercised; slice completed)"
+      },
+      {
+        "phase": "originals",
+        "seconds": 373.455,
+        "input": "657 bounded URLs; 1 request at a time",
+        "output": "656 stored, 1 HTTP 404, 295,928,896 raw bytes, 656 unique objects",
+        "checkpoint": "downloads.sqlite + objects/ every 32 URLs"
+      },
+      {
+        "phase": "expansion",
+        "seconds": 68.716,
+        "input": "261 notice/minutes/report/response pages",
+        "output": "3 new originals (1,066,269 bytes); publication-parts.json with 4 parents and 3 part URLs",
+        "checkpoint": "publication_facts; parts file at end"
+      },
+      {
+        "phase": "corpus",
+        "seconds": 28.788,
+        "input": "784 catalogue editions; 613 extractable publications",
+        "output": "committee.sqlite 43,167,744 bytes; 68,903 passages; 16,341,516 text characters; 2,408 relationships",
+        "checkpoint": "cc_extracted per record; cc_snapshot after graph"
+      },
+      {
+        "phase": "verify",
+        "seconds": 2.0,
+        "input": "659 objects",
+        "output": "659 originals verified by length and SHA-256",
+        "checkpoint": "read-only"
+      },
+      {
+        "phase": "materialize",
+        "seconds": 5.589,
+        "input": "committee.sqlite",
+        "output": "serving.sqlite 43,749,376 bytes; sourceEquivalent true; FTS probe 'Honourable' 81 hits",
+        "checkpoint": "single SQLite transaction"
+      }
+    ],
+    "totals": {
+      "seconds": 548.179,
+      "rawSourceBytes": 296995165,
+      "objectStoreBytes": 89203874,
+      "objects": 659,
+      "records": 784,
+      "searchable": {
+        "en": 307,
+        "fr": 306
+      },
+      "passages": 68903,
+      "textCharacters": 16341516
+    },
+    "recordsByLanguage": {
+      "en:indexed": 85,
+      "en:searchable": 307,
+      "fr:indexed": 85,
+      "fr:searchable": 306,
+      "fr:unavailable": 1
+    },
+    "recordsByKind": {
+      "en:brief": 122,
+      "en:committee": 1,
+      "en:evidence": 52,
+      "en:government-response": 2,
+      "en:meeting": 60,
+      "en:minutes": 59,
+      "en:notice": 60,
+      "en:report": 10,
+      "en:report-pdf": 2,
+      "en:study": 24,
+      "fr:brief": 122,
+      "fr:committee": 1,
+      "fr:evidence": 52,
+      "fr:government-response": 2,
+      "fr:meeting": 60,
+      "fr:minutes": 59,
+      "fr:notice": 60,
+      "fr:report": 10,
+      "fr:report-pdf": 2,
+      "fr:study": 24
+    },
+    "artifacts": {
+      "catalogue": {
+        "path": "<slice>/catalogue.json",
+        "bytes": 582258,
+        "sha256": "480b768daf776b10a93f393e9bb370bc47da2d10f513c47e2ec5f390b4f7840b"
+      },
+      "coverage": {
+        "path": "<slice>/coverage.json",
+        "bytes": 3945,
+        "sha256": "051d11182b0d928845838bd5cd739d5764be338af77d1532d0a528c054cbfad5"
+      },
+      "source": {
+        "path": "<slice>/committee.sqlite",
+        "bytes": 43167744,
+        "sha256": "cf67729b01537ba2984c4ee0a9156a75a4ffec7519e9bc418667129f6822b2a0"
+      },
+      "serving": {
+        "path": "<slice>/state/serving.sqlite",
+        "bytes": 43749376,
+        "sha256": "846c32f258ef0c3c013baede3565a57f5872e4b6d6e56ed665c9466089090a76"
+      }
+    },
+    "failures": [
+      {
+        "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/SECU/reunion-12/proces-verbal",
+        "status": "HTTP 404",
+        "effect": "one French minutes edition is unavailable; the English edition, both notices, both evidence transcripts and the rest of the committee are complete. This is the known PAR-14 French SECU-12 defect."
+      }
+    ],
+    "resumableCheckpointWhereItWouldGo": {
+      "today": "data/corpus/committees/{catalogue.partial.json,downloads.sqlite,objects/,publication-parts.json,committee.sqlite} and .wrangler/committees-45-1; each phase has its own cursor, none survives --refresh.",
+      "proposed": "R2 prefix weekly/committee-intake/<occurrence>/{state.json, objects/<sha256>, indexes/<sha256>, catalogue.partial.json, manifest.json} plus one D1 ledger row per occurrence. state.json carries the phase, last committed URL, per-language counts and the failure. Resume skips URLs already committed for that occurrence; the prior manifest stays head until the new one verifies.",
+      "why": "Content-addressed objects make object-level resume free; the missing piece is the generation cursor that says which URLs belong to this run."
+    }
+  },
+  "senateSlice": {
+    "root": "/private/var/folders/.../swarm-par-14/slice-senate",
+    "selection": "Senate OLLO, both languages, indexes plus 116 notice originals.",
+    "indexSeconds": 8.463,
+    "indexes": 8,
+    "linkedOccurrences": 650,
+    "kinds": {
+      "government-response": 8,
+      "study": 8,
+      "report": 16,
+      "notice": 280,
+      "evidence": 110,
+      "minutes": 136,
+      "submission": 92
+    },
+    "noticeOriginals": {
+      "urls": 116,
+      "rawBytes": 8194068,
+      "seconds": 49.3
+    },
+    "blocker": "senate_notice() reads data/corpus/committees regardless of --root (scripts/committee-catalogue.py:483). The scratch capture at slice-senate/downloads.sqlite was invisible, so notice expansion failed closed: 'Refreshed Senate notice original is unavailable; refusing to parse a prior cached copy'. Do not include Senate in the first hosted step until the cache root is a parameter."
+  },
+  "projectedFullRun": {
+    "basis": "Slice is 1/30 of the corpus by bytes (296,995,165 / 8,913,724,900) and by searchable records (307/9,375 EN; 306/9,417 FR).",
+    "ratios": {
+      "logicalBytes": 30.0,
+      "searchableEnglish": 30.5,
+      "searchableFrench": 30.8,
+      "notices": 24.7,
+      "passages": 25.7,
+      "sourceFiles": 99.3
+    },
+    "phases": [
+      {
+        "phase": "catalogue",
+        "lowSeconds": 900,
+        "highSeconds": 2400,
+        "note": "1,592 House requests (244 indexes + 1,346 study pages) plus Senate; default 4-5 workers."
+      },
+      {
+        "phase": "originals",
+        "lowSeconds": 2700,
+        "highSeconds": 7200,
+        "note": "65,251 URLs / 8.9 GB at default 10 workers; bandwidth and publisher throttling dominate."
+      },
+      {
+        "phase": "expansion",
+        "lowSeconds": 600,
+        "highSeconds": 2100,
+        "note": "~6,500 publication pages at 4 workers plus the 1,066,269-byte expansion sample scaled."
+      },
+      {
+        "phase": "corpus",
+        "lowSeconds": 720,
+        "highSeconds": 1800,
+        "note": "33,191 editions / 1,769,377 passages; slice extracted 613 publications in 28.8 s at 4 workers."
+      },
+      {
+        "phase": "verify",
+        "lowSeconds": 60,
+        "highSeconds": 120,
+        "note": "29,546-65,000 objects."
+      },
+      {
+        "phase": "materialize",
+        "lowSeconds": 180,
+        "highSeconds": 360,
+        "note": "1.39 GB serving image vs 43.7 MB slice."
+      },
+      {
+        "phase": "acceptance",
+        "lowSeconds": 60,
+        "highSeconds": 60,
+        "note": "authenticated bilingual endpoint test."
+      }
+    ],
+    "coldFullRunSeconds": {
+      "low": 5220,
+      "high": 14040,
+      "human": "1.4-3.9 h"
+    },
+    "configuredBudgetSeconds": 28800,
+    "reading": "The 8 h budget is 2-5x the measured projection. The gap is retries, single-worker fallbacks and the fact that an interrupted --refresh run repeats the whole download."
+  },
+  "missingPieces": [
+    {
+      "gap": "checkpoint/resume",
+      "detail": "No generation cursor. --refresh disables reuse; catalogue partial is every 100 indexes; expansion-only URLs are memory-only. A hosted run needs phase+URL cursors and idempotent object writes."
+    },
+    {
+      "gap": "original retention",
+      "detail": "Objects are retained locally and only uploaded by bootstrap-committee-replay.py as a full seed. Fresh originals never reach R2 incrementally. House directory/index HTML is not retained at all; Senate notice bytes are. A replay cannot prove the index layer."
+    },
+    {
+      "gap": "failure domain",
+      "detail": "One container does catalogue + download + expand + corpus + materialize. A full generation needs ~8.9 GB input + 2.2 GB SQLite + 1.39 GB serving + a new generation; the current 15 GiB free check and 10 GiB MAX_INPUT_BYTES are sized for replay, not for refresh-with-retained-previous."
+    },
+    {
+      "gap": "serving",
+      "detail": "committee-replay produces a private preview only. The 2.2 GB corpus D1 is seeded manually; public serving is D-08. Notice-only scope would not satisfy the 9,375/9,417 searchable product."
+    },
+    {
+      "gap": "incremental selection",
+      "detail": "The operator has no since-cutoff selector. Every weekly run re-crawls the catalogue and re-fetches all 65,251 URLs. A standing cadence needs a changed-URL/since-date filter."
+    },
+    {
+      "gap": "Senate isolation",
+      "detail": "senate_notice hard-codes data/corpus/committees, so a bounded or isolated Senate run cannot resume from its own root."
+    }
+  ],
+  "recommendedFirstStep": {
+    "name": "committee-meeting-notices",
+    "service": "committee-replay (extend the existing container with an acquire phase) or a sibling intake container sharing the image",
+    "scope": "House and joint 45-1 committee meeting notices, both languages: 61 directory entries, 244 Work/Meetings indexes, 1,483 paired notice editions (2,966 records). Retain index pages and notice HTML. The 1,346 study pages that only serve brief listings are skipped. Linked originals (minutes, evidence, briefs, reports, responses, exhibits) deferred.",
+    "contract": "One manifest through scripts/lib/parliament_intake.archive_inventory; --verify-archive replays every notice from retained bytes and checks notice number, committee, language and pairing; top-level records; coverage states noticesPerLanguage=1483, paired=1483, linkedOriginals=deferred.",
+    "estimated": {
+      "requests": 3212,
+      "rawBytes": 1540000000,
+      "objects": 3212,
+      "secondsLow": 900,
+      "secondsHigh": 2700,
+      "r2CompressedBytes": 350000000
+    },
+    "cadence": "0 21 * * SUN; first candidate 2026-12-06 21:00 UTC; monthly full index re-crawl, weekly incremental notices.",
+    "whyThis": "It proves the full acquire-retain-replay chain on the family's headline 1,483 paired notices, stays under 2 GB and 45 min, needs no seed, and does not touch the 8.9 GB linked-original lane. It also fixes the index-retention gap first, because the notice layer is what every later layer hangs from.",
+    "fallback": "If 1.5 GB or 45 min is still too much for the first occurrence, publish the index-only variant: 246 pages, 1,483 paired meeting records, ~60-120 MB, no notice bodies."
+  },
+  "narrowingLoss": [
+    "The 9,375 English and 9,417 French searchable editions and 1,769,377 passages (569.3 M characters) are not refreshed; the retained corpus stays at the 2026-11-25 cutoff.",
+    "No minutes, evidence transcripts, briefs/submissions, reports, government responses, exhibits or their PDFs. Search covers notice text and meeting metadata only.",
+    "No Senate committee notices or evidence; the first step is House and joint only.",
+    "No correction/removal detection below the notice layer; a withdrawn or reissued transcript is not observed.",
+    "No public serving decision; the notice preview is private under D-08."
+  ],
+  "hostedPreflight": null,
+  "publicServing": "Not changed; D-08 remains the serving gate.",
+  "tests": {
+    "committeePython": "99 tests OK (PYTHONPATH=.:test python3.12 -B -m unittest discover -s test -p 'test_*committee*.py' -q)"
+  },
+  "limitsHonoured": [
+    "One request at a time to the publisher for the measured slice.",
+    "296,995,165 bytes downloaded, under 1 GB.",
+    "No deploy, no R2/D1 write, no shared control-plane edit."
+  ]
+}
