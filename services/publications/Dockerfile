@@ -30,6 +30,7 @@ COPY scripts/statcan-wds-catalogue.py scripts/special-warrants.py scripts/canada
 COPY scripts/transportation-safety-sources.py ./scripts/
 # END GENERATED COLLECTOR COPIES
 COPY scripts/lib/html_tree.py scripts/lib/parliament_intake.py scripts/lib/entrust-ov-tls-issuing-rsa-ca-2.pem ./scripts/lib/
+COPY scripts/lib/http_retry.py ./scripts/lib/
 COPY scripts/lib/committee_submissions.py ./scripts/lib/
 COPY scripts/lib/wq_catalog.py ./scripts/lib/
 COPY services/funding/esdc-collector/html_tree.py ./services/funding/esdc-collector/

@@ -60,6 +60,18 @@ describe('publications collections registry', () => {
     expect(dockerfile).toContain('COPY services/publications/run.py services/publications/collections.json ./services/publications/');
   });
 
+  it('copies every local lib module a collector imports into the image', () => {
+    const copied = new Set([...dockerfile.matchAll(/scripts\/lib\/([a-z0-9_]+[.]py)/gu)].map(match => match[1]));
+    for (const script of new Set(ids.map(id => entryOf(id).script))) {
+      const source = readFileSync(new URL(`../scripts/${script}`, import.meta.url), 'utf8');
+      const imports = source.matchAll(/^(?:from lib[.]([a-z0-9_]+)|from lib import ([a-z0-9_]+)|import lib[.]([a-z0-9_]+))/gmu);
+      for (const match of imports) {
+        const module = `${match[1] ?? match[2] ?? match[3]}.py`;
+        expect(copied, `${script} imports lib.${module}`).toContain(module);
+      }
+    }
+  });
+
   it('keeps the entries that run on two calendars or no calendar explicit', () => {
     expect(entryOf('statcan-daily').batches).toEqual(['0 17 * * SUN', '45 17 * * MON-FRI']);
     expect([...offCalendarCollections].sort()).toEqual(['federal-web-archive', 'intergovernmental-conferences', 'lobbying-disclosures']);
