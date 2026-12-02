@@ -590,7 +590,8 @@
       "complete": true,
       "batches": [
         "0 21 * * SUN"
-      ]
+      ],
+      "acquireTimeoutSeconds": 900
     },
     "federal-corporations": {
       "script": "federal-corporations.py",
