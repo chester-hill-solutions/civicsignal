@@ -59,6 +59,20 @@ def command(*args, **options):
     return run(*args, **options).stdout
 
 
+def validate_start(request, identity):
+    """Reject a malformed /start request; a null input state is a cold start."""
+    scheduled, state = request["scheduledTime"], request.get("inputState")
+    instance, prefix = identity(request)
+    if type(scheduled) is not int or not 0 < scheduled < 4102444800000 or request["instanceId"] != instance:
+        raise ValueError("invalid identity")
+    if state is None:
+        return
+    if (not isinstance(state, dict) or not re.fullmatch("[0-9a-f]{64}", state.get("sha256", ""))
+            or type(state.get("bytes")) is not int or not 0 < state["bytes"] <= CHUNK_SIZE
+            or state.get("key") != f"{prefix}/manifests/{state['sha256']}.json"):
+        raise ValueError("invalid identity")
+
+
 def serve(refresh, identity):
     class Handler(BaseHTTPRequestHandler):
         lock = threading.Lock()
@@ -98,13 +112,7 @@ def serve(refresh, identity):
                 if not 0 < length <= 16_384:
                     raise ValueError("invalid request length")
                 request = json.loads(self.rfile.read(length))
-                scheduled, state = request["scheduledTime"], request["inputState"]
-                instance, prefix = identity(request)
-                if (type(scheduled) is not int or not 0 < scheduled < 4102444800000
-                        or request["instanceId"] != instance or not re.fullmatch("[0-9a-f]{64}", state["sha256"])
-                        or type(state["bytes"]) is not int or not 0 < state["bytes"] <= CHUNK_SIZE
-                        or state["key"] != f"{prefix}/manifests/{state['sha256']}.json"):
-                    raise ValueError("invalid identity")
+                validate_start(request, identity)
             except (ValueError, KeyError, TypeError) as error:
                 return self.respond(400, {"status": "invalid-request", "reason": str(error)[:160]})
             with self.lock:
