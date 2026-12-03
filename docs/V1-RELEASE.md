@@ -2538,3 +2538,17 @@ freshness on the Admin overview. The prior deployed version was
 | Public API Docs | Production returned 200 for both locales. Browser checks covered direct section links, endpoint search and keyboard copy. The five shell samples passed syntax and argument checks. Seventeen public reference URLs returned 200. |
 | Freshness | The independently observed Justice Canada revision matched the published `855cdfc6` corpus. Local browser fixtures showed current statutes, stale CIHR, and a current notices-of-compliance observation. The 113-family rollup showed one current, one stale, one partial or unknown, and 110 unmonitored. REG-16 remains partially checked at the family level. |
 | Validation | All five type checks, focused ESLint, generated inventory and collection checks, 68 focused tests and the production dry build passed. Browser checks included 320 px layouts and axe WCAG 2/2.1 A/AA scans on the registry and docs. The isolated browser Worker used the Nov. 29 compatibility date supported by its runtime. The hosted build used the Dec. 3 deployment setting. |
+
+## December 3 Admin daily refresh evidence
+
+Home Worker version `c0a2d619-786b-40c4-b185-96f5178b8b12` from `501f074`
+shows the latest combined daily refresh and the evidence behind each source's
+result. [Admin PR](https://github.com/chester-hill-solutions/civicsignal/pull/25)
+
+| Check | Result |
+| --- | --- |
+| December 3 archive | The 15:15 UTC report recorded published consultations, NSERC and ESDC data and nine passing serving checks. REG-05 was degraded with 50 verified editions and seven unresolved checks. The House publisher returned HTTP 403, and the report confirmed retention of the December 1 verified data. |
+| Native schedule confirmation | FIN-07 and REG-16 can show their separately observed scheduled instance and provider finish time when the Worker-scoped read credential is available. Trigger and finish confirmation are Unknown on this deployment. |
+| Hosted routes | The public home and API Docs responded with HTTP 200. Signed-out Admin and Pipelines redirected to sign-in, `/admin.data` returned a private sign-in response, and the development preview returned HTTP 404. |
+| Built Worker | A local staff session rendered the registry and five combined refresh rows. The browser verified schedule states with simulated Cloudflare Workflow metadata, responsive layout at 320 px, keyboard copy in Docs and the axe accessibility scan. |
+| Regression checks | All five type checks, the production dry build and 92 focused tests passed, including native Workerd authentication and the daily Workflow. |
