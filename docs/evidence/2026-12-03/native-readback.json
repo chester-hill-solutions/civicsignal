@@ -1,0 +1,79 @@
+{
+  "scope": "Automated native readback sweep for CivicSignal (pre-alpha); CivicSignal staging only; last 48 hours; new binding occurrences; no inventory or deployment changes.",
+  "date": "2026-12-03",
+  "method": "cf workflows instances list (trigger_source=binding, created_on<=48h) + verify-publication-occurrence.py / verify-parliament-occurrence.py / verify-institution-coverage-source.py, shell timeout 600000ms, one retry on failure/empty; receipts in docs/evidence/<UTC occurrence date>/.",
+  "summary": {
+    "verifiedFamilies": 6,
+    "degradedFamilies": 0,
+    "verifiedIds": [
+      "statcan-daily",
+      "federal-announcements",
+      "canadabuys-tender-notices",
+      "parliament-business-status",
+      "house-business-status",
+      "crtc-proceedings"
+    ],
+    "pendingIds": [
+      "publication-cihr-funding-opportunities-1796221800000"
+    ]
+  },
+  "verified": [
+    {
+      "id": "publication-statcan-daily-1796233500000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2026-12-02/publication-statcan-daily-1796233500000.json"
+    },
+    {
+      "id": "publication-federal-announcements-1796221800000",
+      "kind": "publications",
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2026-12-02/publication-federal-announcements-1796221800000.json"
+    },
+    {
+      "id": "publication-canadabuys-tender-notices-1796221800000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2026-12-02/publication-canadabuys-tender-notices-1796221800000.json"
+    },
+    {
+      "id": "publication-parliament-business-status-1796221800000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2026-12-02/publication-parliament-business-status-1796221800000.json"
+    },
+    {
+      "id": "publication-house-business-status-1796221800000",
+      "kind": "publications",
+      "collection": "house-business-status",
+      "receipt": "docs/evidence/2026-12-02/publication-house-business-status-1796221800000.json"
+    },
+    {
+      "id": "publication-crtc-proceedings-1796221800000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2026-12-02/publication-crtc-proceedings-1796221800000.json"
+    }
+  ],
+  "pending": [
+    {
+      "id": "publication-cihr-funding-opportunities-1796221800000",
+      "kind": "publications",
+      "reason": "verifier failed or empty after one retry"
+    }
+  ],
+  "degraded": [],
+  "skipped": [
+    {
+      "id": "publication-health-canada-recalls-1796221800000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1796221800000",
+      "reason": "receipt exists"
+    }
+  ],
+  "emptyFiles": [
+    "publication-cihr-funding-opportunities-1796221800000"
+  ]
+}
