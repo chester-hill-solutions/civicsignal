@@ -1,28 +1,30 @@
 #!/bin/sh
-# REG-08 seed upload + offline restore (EMITTED ONLY - not executed; no R2/D1 write, no deploy).
+# REG-08 seed upload + offline restore. The merged snapshot was uploaded to civicsignal-stage-weekly
+# on 2026-12-03 (3 objects) and then restored from an R2 readback; no D1 write, no deploy.
 # Requires: cf CLI authenticated; name the intended account/profile explicitly (do not rely on defaults).
-# The offline restore half below was proved locally on 2026-12-03: 26 issues replayed,
-# checkpoint 2022-12-21, 53,239,503 bytes restored (see reg-08-seed-build.json).
+# The snapshot merges the bounded lifecycle seed with the live archive's gazette-preview.sqlite and
+# dist/gazette (201 live files preserved byte-for-byte) and replays 26 issues, checkpoint 2022-12-21.
+# See reg-08-seed-build.json for the manifest hashes and the readback proof.
 set -eu
 : "${CF_R2_BUCKET:?set CF_R2_BUCKET}"
 : "${CF_ACCOUNT_ID:?set CF_ACCOUNT_ID}"          # account_id for /accounts/<id>/r2/...
 : "${CF_PROFILE:?set CF_PROFILE}"                # cf auth profile naming that account
 export CF_ACCOUNT_ID
 REPO_ROOT="${REPO_ROOT:-$(pwd)}"
-SEED="/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/swarm-reg-08-seed-build/seed"
+SEED="/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/reg08-merged"
 RESTORE="${RESTORE_DIR:-./restored}"
 PREFIX="weekly/gazette"
 BUCKET="$CF_R2_BUCKET"
 PROF="--profile $CF_PROFILE"
 
-CHUNK_KEY="weekly/gazette/chunks/2f7b46053ec46067e131cc451e5a1a72fa1222e0e1d2b38f4c2b0146e41e48c6"
-CHUNK_FILE="$SEED/package/chunks/2f7b46053ec46067e131cc451e5a1a72fa1222e0e1d2b38f4c2b0146e41e48c6"
-MANIFEST_KEY="weekly/gazette/manifests/6a1a11afb303342a09d95028e475fe8c11d9dd7b5709c979b06862911501bf5e.json"
-MANIFEST_FILE="$SEED/package/manifests/6a1a11afb303342a09d95028e475fe8c11d9dd7b5709c979b06862911501bf5e.json"
+CHUNK_KEY="weekly/gazette/chunks/afc5f40693c754dec170a0f0cc7b85b3e13f059308196d1636ce295493355795"
+CHUNK_FILE="$SEED/package/chunks/afc5f40693c754dec170a0f0cc7b85b3e13f059308196d1636ce295493355795"
+MANIFEST_KEY="weekly/gazette/manifests/33a94bcbf1e479f9b3e9d22f64dad670f0693249740dc0932045beed940a31b4.json"
+MANIFEST_FILE="$SEED/package/manifests/33a94bcbf1e479f9b3e9d22f64dad670f0693249740dc0932045beed940a31b4.json"
 BOOTSTRAP_KEY="weekly/gazette/bootstrap.json"
 BOOTSTRAP_FILE="$SEED/bootstrap.json"
 
-# ---- UPLOAD (3 objects; max 300 MB/object; chunk is 14,073,867 bytes; manifest 343 bytes; bootstrap 343 bytes) ----
+# ---- UPLOAD (3 objects; max 300 MB/object; chunk is 15,871,094 bytes; manifest 343 bytes; bootstrap 193 bytes) ----
 cf r2 objects put "$CHUNK_KEY" --bucket-name "$BUCKET" $PROF --file "$CHUNK_FILE"
 cf r2 objects put "$MANIFEST_KEY" --bucket-name "$BUCKET" $PROF --file "$MANIFEST_FILE"
 cf r2 objects put "$BOOTSTRAP_KEY" --bucket-name "$BUCKET" $PROF --file "$BOOTSTRAP_FILE"
