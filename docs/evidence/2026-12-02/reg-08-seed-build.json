@@ -168,5 +168,25 @@
   "measured_SOR_vol156": 300,
   "measured_proposals_vol156": 33
  },
- "wall_clock_seconds": 276.08
+ "wall_clock_seconds": 276.08,
+ "live_state_comparison": {
+  "date": "2026-12-03",
+  "method": "read-only: fetched and restored the current bootstrap snapshot locally; no R2 write",
+  "live_bootstrap": {
+   "key": "weekly/gazette/manifests/79909053e8c48a89acaf31ec52334dec522224a56c09eba6a2223dd2a65f1f0c.json",
+   "bytes": 341,
+   "chunk_bytes": 1796986,
+   "last_modified": "2026-11-27T00:13:56Z"
+  },
+  "live_archive_restored": {
+   "bytes": 8400000,
+   "entries": [
+    "gazette-preview.sqlite",
+    "dist/gazette"
+   ],
+   "lifecycle_issue_dirs": 0,
+   "lifecycle_checkpoint": null
+  },
+  "caution": "snapshot.restore replaces each declared root, and this seed declares only 'archive'. Uploading the seed bootstrap would replace the live archive (which holds gazette-preview.sqlite and dist/gazette) with the lifecycle-only tree, not merge into it. Do not upload without the gazette owner's decision."
+ }
 }
