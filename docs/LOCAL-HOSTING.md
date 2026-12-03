@@ -122,8 +122,8 @@ off-calendar collections stay explicit.
 
 ## Batch 9 — swarm wave on the standing batch
 
-Five families wired and deployed 2026-12-02 (publications `632bba36`, then
-`cbfe9b8e` with the retry image; latest `…`). Hosted preflight = one manual
+Five families wired and deployed 2026-12-02 (publications `cbfe9b8e`, then
+`632bba36`; Gazette `4e6f133f`; Consultations `0e98976c`). Hosted preflight = one manual
 occurrence + independent replay; nothing below is *Scheduled* until its native
 readback.
 
