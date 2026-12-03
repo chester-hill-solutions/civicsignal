@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "scope": "Read-only lookup of the four deployed Worker schedules and five Workflow ledgers. No new occurrence was created.",
+  "workflowWindow": {
+    "from": "2026-11-26T17:53:38.493791Z",
+    "to": "2026-12-03T17:53:38.493791Z"
+  },
+  "schedules": {
+    "civicsignal-v1-stage-nov16-snapshot": {
+      "observedAt": "2026-12-03T17:37:17.259923+00:00",
+      "crons": []
+    },
+    "civicsignal-stage-parliament": {
+      "observedAt": "2026-12-03T17:37:17.589102+00:00",
+      "crons": [
+        "0 13 * * SAT"
+      ]
+    },
+    "civicsignal-stage-gazette": {
+      "observedAt": "2026-12-03T17:37:17.868414+00:00",
+      "crons": [
+        "0 15 * * SAT"
+      ]
+    },
+    "civicsignal-stage-institution-coverage": {
+      "observedAt": "2026-12-03T17:37:18.318742+00:00",
+      "crons": [
+        "0 16 * * SAT"
+      ]
+    }
+  },
+  "snapshotWorkflow": {
+    "id": "c8ba63d3-a002-4c62-8669-45c7c4c2bf40",
+    "name": "civicsignal-v1-stage-nov16-snapshot",
+    "created_on": "2026-11-23T02:29:06.701Z"
+  },
+  "admittedOccurrences": [
+    {
+      "service": "civicsignal-stage-parliament",
+      "workflow": "civicsignal-stage-parliament",
+      "instanceId": "parliament-1795870800000",
+      "expectedAt": "2026-11-28T13:00:00Z",
+      "workflowStatus": "complete",
+      "trigger": "binding",
+      "receiptStatus": null
+    },
+    {
+      "service": "civicsignal-stage-gazette",
+      "workflow": "civicsignal-stage-gazette",
+      "instanceId": "gazette-1795878000000",
+      "expectedAt": "2026-11-28T15:00:00Z",
+      "workflowStatus": "complete",
+      "trigger": "binding",
+      "receiptStatus": null
+    },
+    {
+      "service": "civicsignal-stage-institution-coverage",
+      "workflow": "civicsignal-stage-institution-coverage",
+      "instanceId": "institution-coverage-1795881638000",
+      "expectedAt": "2026-11-28T16:00:00Z",
+      "workflowStatus": "complete",
+      "trigger": "binding",
+      "receiptStatus": null
+    },
+    {
+      "service": "civicsignal-stage-publications",
+      "workflow": "civicsignal-stage-publications",
+      "instanceId": "publication-cihr-funding-opportunities-1796308200000",
+      "expectedAt": "2026-12-03T14:30:00Z",
+      "workflowStatus": "complete",
+      "trigger": "binding",
+      "receiptStatus": "degraded"
+    },
+    {
+      "service": "civicsignal-stage-publications",
+      "workflow": "civicsignal-stage-publications",
+      "instanceId": "publication-health-canada-notices-of-compliance-1796308200000",
+      "expectedAt": "2026-12-03T14:30:00Z",
+      "workflowStatus": "complete",
+      "trigger": "binding",
+      "receiptStatus": "complete"
+    }
+  ],
+  "totals": {
+    "expected": 5,
+    "started": 5,
+    "missing": 0,
+    "unknown": 0,
+    "errored": 41,
+    "degraded": 41,
+    "manual": 178
+  },
+  "unknownCalendarCoverage": [
+    "civicsignal-snapshot",
+    "civicsignal-stage-gazette",
+    "civicsignal-stage-institution-coverage",
+    "civicsignal-stage-parliament",
+    "civicsignal-stage-publications"
+  ]
+}

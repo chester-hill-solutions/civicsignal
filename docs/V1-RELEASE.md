@@ -2429,11 +2429,11 @@ completed on retry. [Batch 8 local replay](evidence/2026-12-02/local-hosting-bat
 
 ## December 2 seven-day run ledger
 
-`scripts/run-ledger.py` reconstructs expected versus actual for every
-Workflow-backed Worker. The expected side is each config's cron triggers, with
-Publications expanded per collection from the registry. The actual side is the
-Workflow instance list, and every publication row carries its dated receipt
-status.
+The original `scripts/run-ledger.py` compared each Workflow-backed Worker's
+configured crons with its actual instances. It expanded Publications per
+collection using the registry and retained the dated receipt status. The
+December 3 correction uses [dated admissions](REFRESH.md#show-expected-versus-actual-runs)
+for historical expectations.
 
 | Measure | Count |
 | --- | ---: |

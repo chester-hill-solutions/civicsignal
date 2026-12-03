@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-03T17:37:18Z",
+  "services": {
+    "civicsignal-snapshot": {
+      "workflow": "civicsignal-v1-stage-nov16-snapshot",
+      "identityOverride": {
+        "observedAt": "2026-12-03T17:37:17Z",
+        "evidence": "docs/evidence/2026-12-03/run-ledger-admission-readback.json"
+      },
+      "admittedOccurrences": []
+    },
+    "civicsignal-stage-gazette": {
+      "workflow": "civicsignal-stage-gazette",
+      "admittedOccurrences": [
+        {
+          "expectedAt": "2026-11-28T15:00:00Z",
+          "cron": "0 15 * * SAT",
+          "collection": null,
+          "instanceId": "gazette-1795878000000",
+          "evidence": "docs/evidence/2026-11-27/cloudflare-standing-calendars.json"
+        },
+        {
+          "expectedAt": "2026-12-05T15:00:00Z",
+          "cron": "0 15 * * SAT",
+          "collection": null,
+          "instanceId": "gazette-1796482800000",
+          "evidence": "docs/evidence/2026-12-03/run-ledger-admission-readback.json"
+        }
+      ]
+    },
+    "civicsignal-stage-institution-coverage": {
+      "workflow": "civicsignal-stage-institution-coverage",
+      "admittedOccurrences": [
+        {
+          "expectedAt": "2026-11-28T16:00:00Z",
+          "cron": "0 16 * * SAT",
+          "collection": null,
+          "instanceId": "institution-coverage-1795881638000",
+          "evidence": "docs/evidence/2026-11-28/standing-pipeline-closeout.json"
+        },
+        {
+          "expectedAt": "2026-12-05T16:00:00Z",
+          "cron": "0 16 * * SAT",
+          "collection": null,
+          "instanceId": "institution-coverage-1796486400000",
+          "evidence": "docs/evidence/2026-12-03/run-ledger-admission-readback.json"
+        }
+      ]
+    },
+    "civicsignal-stage-parliament": {
+      "workflow": "civicsignal-stage-parliament",
+      "admittedOccurrences": [
+        {
+          "expectedAt": "2026-11-28T13:00:00Z",
+          "cron": "0 13 * * SAT",
+          "collection": null,
+          "instanceId": "parliament-1795870800000",
+          "evidence": "docs/evidence/2026-11-27/cloudflare-standing-calendars.json"
+        },
+        {
+          "expectedAt": "2026-12-05T13:00:00Z",
+          "cron": "0 13 * * SAT",
+          "collection": null,
+          "instanceId": "parliament-1796475600000",
+          "evidence": "docs/evidence/2026-12-03/parliament-native-readback-readiness.json"
+        }
+      ]
+    },
+    "civicsignal-stage-publications": {
+      "workflow": "civicsignal-stage-publications",
+      "admittedOccurrences": [
+        {
+          "expectedAt": "2026-12-03T14:30:00Z",
+          "cron": "30 14 * * *",
+          "collection": "cihr-funding-opportunities",
+          "instanceId": "publication-cihr-funding-opportunities-1796308200000",
+          "evidence": "docs/evidence/2026-12-03/scheduled-reg-05-reg-16-cihr.json"
+        },
+        {
+          "expectedAt": "2026-12-03T14:30:00Z",
+          "cron": "30 14 * * *",
+          "collection": "health-canada-notices-of-compliance",
+          "instanceId": "publication-health-canada-notices-of-compliance-1796308200000",
+          "evidence": "docs/evidence/2026-12-03/scheduled-reg-05-reg-16-cihr.json"
+        }
+      ]
+    }
+  }
+}
