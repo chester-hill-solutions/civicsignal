@@ -100,9 +100,9 @@ export function inventoryEvidence(overview: AdminOverview, serving: ServingEvide
   for (const { id, scopes, partial } of dailyFamilies) {
     evidence[id] = familyEvidence('staging', partial, scopes.map(scope => {
       const result = report?.sources.find(source => source.source === scope);
-      const verifiedAt = result?.status === 'degraded' && result.editions === 0
-        ? null : result?.observedAt ?? result?.lastVerifiedAt ?? null;
-      return { scope, verifiedAt, status: evidenceFreshness(verifiedAt, expected, now), outcome: result?.status ?? 'unknown',
+      const verifiedAt = result?.observedAt ?? result?.lastVerifiedAt ?? null;
+      return { scope, verifiedAt, status: result?.status === 'unknown' ? 'unknown' : evidenceFreshness(verifiedAt, expected, now),
+        outcome: result?.status ?? 'unknown',
         attemptedAt: result && result.status !== 'unknown' ? report?.occurredAt : undefined,
         retained: result?.retained, publisherStatus: result?.publisherStatus };
     }));

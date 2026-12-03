@@ -75,6 +75,14 @@ describe('registry freshness coverage', () => {
     expect(inventoryEvidence(afterGrace, serving, daily)['REG-01']).toMatchObject({ status: 'stale', checks: [{ outcome: 'published' }] });
   });
 
+  it('preserves a previous verified date while an unreadable outcome check remains Unknown', () => {
+    const sources = daily.sources.map(row => row.source === 'outcomes' ? { ...row,
+      status: 'unknown' as const, observedAt: null, lastVerifiedAt: houseLastGood } : row);
+    expect(inventoryEvidence(live, serving, { ...daily, sources })['REG-05']).toMatchObject({
+      status: 'unknown', checks: [{ verifiedAt: houseLastGood, outcome: 'unknown' }],
+    });
+  });
+
   it('counts unverified supported checks separately from unmonitored families and excludes recorded preview data', () => {
     const unavailable = inventoryEvidence({ ...live, pipelines: [] }, null, { state: 'unavailable' });
     expect(inventoryFreshness(inventory.pipelines, unavailable)).toEqual({
