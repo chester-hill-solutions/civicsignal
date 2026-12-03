@@ -1,8 +1,10 @@
 import importlib.util
 import json
+from io import StringIO
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
@@ -72,6 +74,14 @@ def station_routes(edition, features):
 
 
 class CatalogueAllowListTests(unittest.TestCase):
+    def test_fetch_flushes_current_validated_url_to_stderr(self):
+        output = StringIO()
+        with patch.object(hydrometric, "read", return_value=b"response"), \
+                patch.object(hydrometric, "retry_http", side_effect=lambda _url, call: call()), \
+                patch.object(hydrometric.sys, "stderr", output):
+            self.assertEqual(hydrometric.fetch(hydrometric.PACKAGE), b"response")
+        self.assertEqual(output.getvalue(), f"[hydrometric] GET {hydrometric.PACKAGE}\n")
+
     def test_accepts_only_registered_station_catalogue_urls(self):
         en, fr = hydrometric.API["en"], hydrometric.API["fr"]
         allowed = [

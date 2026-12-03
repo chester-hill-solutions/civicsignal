@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 import shutil
 import sqlite3
+import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -85,6 +86,7 @@ def read(url, cap):
 
 def fetch(url, limit=byte_limit):
     cap = limit(url)
+    print(f"[hydrometric] GET {url}", file=sys.stderr, flush=True)
     return retry_http(url, lambda: read(url, cap))
 
 

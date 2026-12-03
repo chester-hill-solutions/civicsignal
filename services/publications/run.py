@@ -357,7 +357,18 @@ def refresh(request):
         if collection == "statcan-wds-catalogue":
             options = ("--release-day", statcan_release_day(request["scheduledTime"]).isoformat())
         timeout = COLLECTIONS[collection].get("acquireTimeoutSeconds", DEFAULTS["acquireTimeoutSeconds"])
-        command("python3", "-B", f"scripts/{script}", "--output", str(path), *options, timeout=timeout)
+        try:
+            command("python3", "-B", f"scripts/{script}", "--output", str(path), *options, timeout=timeout)
+        except TimeoutExpired as error:
+            if collection != "federal-hydrometric-data":
+                raise
+            captured = error.stderr or b""
+            if isinstance(captured, bytes):
+                captured = captured.decode("utf-8", errors="replace")
+            active_requests = [line for line in captured.splitlines() if line.startswith("[hydrometric] GET ")]
+            detail = active_requests[-1] if active_requests else ""
+            suffix = f": {detail}" if detail else ""
+            raise RuntimeError(f"{script} timed out after {timeout}s{suffix}") from error
         report["phase"] = "verify"
         manifest, verified = verify(path, collection)
         report.update(verified)
