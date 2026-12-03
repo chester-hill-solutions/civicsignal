@@ -609,15 +609,27 @@ The follow-up restored and replayed 300 entries and six sampled originals from t
 
 ### Show expected versus actual runs
 
-`python3 -B scripts/run-ledger.py --hours 48` prints every occurrence the
-collection registry expects next to the Workflow instances that actually ran,
-with each dated receipt's status. `--service parliament` or
-`--service institution-coverage` adds those workflows, `--json` emits the rows
-for a machine consumer, and `--strict` exits 1 on a missing, degraded or errored
-run. Each refresh writes `weekly/ledger/<instanceId>.json`; the command reads
-those rows first and falls back to the dated receipt for runs recorded before
-the ledger existed. Workflow status is not publication status: a `complete` instance can carry
-a `degraded` receipt, and this ledger shows both.
+Set `CLOUDFLARE_ACCOUNT_ID` to the staging `account_id` in
+`services/publications/wrangler.jsonc`.
+`python3 -B scripts/run-ledger.py --hours 48` compares the admitted occurrences
+in the [dated run history](../scripts/run-ledger-history.json) with Cloudflare's
+actual instances. A dated calendar, receipt or deployment record must identify
+each expected occurrence. Current schedules are context for the operator. They
+cannot establish when a collection was first deployed. The history also records
+the deployed snapshot Workflow name.
+
+A binding-triggered instance with the exact admitted ID satisfies an admission.
+If the ID is absent from the list, the ledger reads that exact instance. An
+explicit Cloudflare instance-not-found response marks it `MISSING`. An ambiguous
+read or a different trigger marks it `UNKNOWN`. The report also identifies date
+ranges outside the admitted IDs as unknown. Both the Workflow status and dated
+receipt status appear, so a completed Workflow can still show a degraded receipt.
+
+Use `--service civicsignal-stage-parliament` to restrict the report, `--json` to
+save it, and `--issues` to focus the rows. `--strict` exits 1 for a missing,
+uncertain, degraded or errored result, including a calendar with incomplete history.
+The ledger reads `weekly/ledger/<instanceId>.json` first and falls back to the dated
+Publications receipt for older runs.
 
 ### Verify a dated publication occurrence
 
@@ -783,7 +795,9 @@ python3 -B scripts/federal-hydrometric-data.py --verify-archive "<restored-archi
 The default `--output` now writes the bilingual **station catalogue** only: the
 CKAN package receipt, nine national API pages per language and two exact station
 lookups per language, 8,057 records, about 33 MB and 11 s. It is hosted on the
-Publications runner (DAT-05). The October 19 HYDAT release and the historical
+Publications runner (DAT-05). The collector logs each outbound URL before the
+request and the runner retains the last request marker on its acquisition timeout.
+The October 19 HYDAT release and the historical
 replay above need `--include-hydat`, which keeps the previous output schema; they
 stay out of the hosted slice until a bulk lane has a disk and time budget.
 Both `api.weather.gc.ca` and `api.meteo.gc.ca` serve the catalogue and the
