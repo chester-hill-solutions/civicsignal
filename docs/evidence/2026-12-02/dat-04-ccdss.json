@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 1,
+  "pipelineId": "DAT-04",
+  "family": "DAT-04",
+  "collection": "chronic-ccdss",
+  "observedAt": "2026-12-03T00:41:24.281863+00:00",
+  "verifiedAt": "2026-12-03T00:41:24.480892+00:00",
+  "environment": "cold start from the hosted PHAC CCDSS_v2025 cube on macOS, Python 3.12, no browser, no seed, no secret, no shared-file edit",
+  "task": "DAT-04 chronic CCDSS requalification",
+  "scopeRepair": {
+    "recordedRouteNow": {
+      "/ccdss/data-tool/": {
+        "status": 301,
+        "location": "https://health-infobase.canada.ca/ccdss/",
+        "verified": true
+      },
+      "/ccdss/Download.aspx?i=1&s=5&b=t&l=eng": {
+        "status": 302,
+        "location": "https://health-infobase.canada.ca/404.html",
+        "verified": true
+      }
+    },
+    "recordedRoute": {
+      "conditionParameter": "i=1",
+      "measureParameter": "s=5",
+      "tableParameter": "b=t",
+      "en": "https://health-infobase.canada.ca/ccdss/Download.aspx?i=1&s=5&b=t&l=eng",
+      "fr": "https://sante-infobase.canada.ca/scsmc/Download.aspx?i=1&s=5&b=t&l=fra",
+      "page": "https://health-infobase.canada.ca/ccdss/data-tool/?G=00&M=5&V=1"
+    },
+    "currentApp": {
+      "page": "/src/js/ccdss/app/main.js",
+      "api": "https://health-infobase.canada.ca/api/CCDSS_v2025/query",
+      "recordedDownload": "rowsToCsv()",
+      "apiRoot": "https://health-infobase.canada.ca/api/CCDSS_v2025",
+      "table": "data"
+    },
+    "scopeCut": "chronic path removed from scripts/health-surveillance-exports.py in merged 96277ce; NOT re-added",
+    "separateCollection": "chronic-ccdss",
+    "notInStandingScope": "health-surveillance-exports",
+    "note": "probe + reproduction only; registry NOT applied; proposed wiring in entry.json"
+  },
+  "apiProbe": {
+    "request": {
+      "method": "GET",
+      "url": "https://health-infobase.canada.ca/api/CCDSS_v2025/query?q=SELECT+%2A+FROM+data+WHERE+dis_id+%3D+1+AND+indicator+%3D+2",
+      "headersSent": {
+        "User-Agent": "civicsignal.ca research crawler (info@civicsignal.ca)",
+        "Accept": "application/json"
+      },
+      "noSecrets": true,
+      "noCookies": true,
+      "noRedirectsFollowed": true,
+      "exactUrlAllowList": [
+        "https://health-infobase.canada.ca/api/CCDSS_v2025/query?q=SELECT+%2A+FROM+data+WHERE+dis_id+%3D+1+AND+indicator+%3D+2"
+      ],
+      "byteLimit": 8388608,
+      "timeoutSeconds": 40,
+      "sql": "SELECT * FROM data WHERE dis_id = 1 AND indicator = 2",
+      "filtersAppliedClientSide": {
+        "age": "1+",
+        "recordedFiscalYears": [
+          "2000-2001",
+          "2001-2002",
+          "2002-2003",
+          "2003-2004",
+          "2004-2005",
+          "2005-2006",
+          "2006-2007",
+          "2007-2008",
+          "2008-2009",
+          "2009-2010",
+          "2010-2011",
+          "2011-2012",
+          "2012-2013",
+          "2013-2014",
+          "2014-2015",
+          "2015-2016",
+          "2016-2017",
+          "2017-2018",
+          "2018-2019",
+          "2019-2020",
+          "2020-2021",
+          "2021-2022",
+          "2022-2023",
+          "2023-2024"
+        ]
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json",
+      "jsonArrayLength": 8775,
+      "keysPerRow": [
+        "RateCV",
+        "age",
+        "count",
+        "den",
+        "dis_id",
+        "flag",
+        "indicator",
+        "lower",
+        "num",
+        "pt",
+        "sex",
+        "standardError",
+        "upper",
+        "value",
+        "variance",
+        "year"
+      ],
+      "sampleRow": {
+        "pt": "AB",
+        "dis_id": "1",
+        "year": "2000",
+        "sex": "B",
+        "age": "1+",
+        "flag": "0",
+        "indicator": "2",
+        "value": "3.3",
+        "variance": "0.000107698967179494",
+        "lower": "3.28",
+        "upper": "3.32",
+        "num": "100965",
+        "den": "3061820",
+        "count": "100966",
+        "RateCV": "0.31",
+        "standardError": "0.0104"
+      },
+      "contentLengthMatchesBytes": 2182537,
+      "sha256": "968cab9f60bc566b6c40c1739d6a543f9ad7e9372159293ad8c6a3833cbd290a",
+      "bytes": 2182537
+    }
+  },
+  "reproduction": {
+    "recordedScope": {
+      "condition": "Diabetes, combined types excluding gestational",
+      "measure": "Crude prevalence, percent, age one year and older",
+      "recordedMeasureParameter": "s=5",
+      "recordedConditionParameter": "i=1",
+      "recordedTableParameter": "b=t",
+      "ageGroupType": "Total",
+      "ageGroup": "1+",
+      "geographies": 14,
+      "fiscalThrough": "2023-2024"
+    },
+    "indicatorUsed": {
+      "indicator": "2",
+      "note": "hosted CCDSS_v2025 cube measure id for Crude prevalence is '2'; recorded s=5 belongs to the retired Download.aspx app; verified prevalence==num/den*100 on source"
+    },
+    "rowsPerLanguage": {
+      "en": 1008,
+      "fr": 1008
+    },
+    "rowsPerLanguageRecorded": {
+      "en": 1008,
+      "fr": 1008
+    },
+    "nationalRowsPerLanguage": 72,
+    "byteParity": {
+      "recordedCapturePresentInEvidenceDir": false,
+      "recordedOriginalCsvSha256": {
+        "en": "3c83a7b0ce18e72ea27086af9405ba9e6a1535087083c8103681434a524c0a63",
+        "fr": "2415027db9df598d6b6655c634c095ff51b8f305a355c58b3e9ca93050977036"
+      },
+      "recordedOriginalCsvBytes": {
+        "en": 108560,
+        "fr": 112954
+      },
+      "fallback": "diff row-for-row against recorded evidence docs/evidence/2026-11-29/health-surveillance-exports-replay.json",
+      "note": "recorded 2026-11-29 capture bytes are not in docs/evidence/2026-11-29/ (only sha256+bytes+structure); recorded original used retired Download.aspx schema/cp1252/footer; my reproduction emits clean recorded-schema rows; byte-parity with recorded original bytes cannot be asserted; row-for-row structural diff + source-total reconciliation + bilingual numeric parity verified instead"
+    },
+    "rowForRowDiff": {
+      "en": {
+        "rowsMatch": true,
+        "headerMatch": true
+      },
+      "fr": {
+        "rowsMatch": true,
+        "headerMatch": true
+      }
+    },
+    "printedHeadersMatchRecorded": {
+      "en": true,
+      "fr": true
+    },
+    "fiscalYearsMatchRecorded": true,
+    "recordedBlankNumericCells": {
+      "en": 987,
+      "fr": 987
+    },
+    "reproducedBlankNumericCells": 966,
+    "blankNumericNote": "recorded blankNumericCells=987 (old Download.aspx app); reproduced=966 (69 source-flagged rows/language x 7 numeric slots x 2 languages); flagged rows blank all numerics per publisher flag semantics; recorded row bytes unavailable for exact blank-pattern match",
+    "bilingualNumericParity": true,
+    "csv": {
+      "en": {
+        "rows": 1008,
+        "columns": 12,
+        "sha256": "e23b0001c7c11e05b6dbdc57d4659d06776aee9f3e3839e2bf63dccd04ea7011",
+        "bytes": 81008,
+        "headerMatchRecorded": true
+      },
+      "fr": {
+        "rows": 1008,
+        "columns": 12,
+        "sha256": "2db27eb0a1633eb78e2095e06b3ac980eceffe47a8f9af0ec5505c05ccaff483",
+        "bytes": 84424,
+        "headerMatchRecorded": true
+      }
+    },
+    "summaryButton": {
+      "recorded": "The chronic summary button generated no CSV in either checked edition. The detailed publisher file completed for both.",
+      "note": "recorded chronic summary buttons generated no CSV; official detailed exports worked; reproduced detailed table only"
+    }
+  },
+  "sourceTotals": {
+    "sourceTotalRows": 8775,
+    "sourceSelectedRows": 1050,
+    "sourceRowsInRecordedScope": 1008,
+    "sourceYearsBeyondRecordedScope": [
+      "2024-2025"
+    ],
+    "reconciliation": "prevalence==num/den*100 verified on source; counts verified against source; not hard-coded"
+  },
+  "coverage": {
+    "complete": true,
+    "scope": "Recorded chronic CCDSS detailed series reproduced from the hosted CCDSS_v2025 cube",
+    "recordsPerLanguage": {
+      "en": 1008,
+      "fr": 1008
+    },
+    "recordsPerLanguageExpected": 1008,
+    "geographies": 14,
+    "sexes": [
+      "B",
+      "F",
+      "M"
+    ],
+    "fiscalYears": [
+      "2000–2001",
+      "2001–2002",
+      "2002–2003",
+      "2003–2004",
+      "2004–2005",
+      "2005–2006",
+      "2006–2007",
+      "2007–2008",
+      "2008–2009",
+      "2009–2010",
+      "2010–2011",
+      "2011–2012",
+      "2012–2013",
+      "2013–2014",
+      "2014–2015",
+      "2015–2016",
+      "2016–2017",
+      "2017–2018",
+      "2018–2019",
+      "2019–2020",
+      "2020–2021*",
+      "2021–2022*",
+      "2022–2023*",
+      "2023–2024"
+    ],
+    "fiscalThrough": "2023-2024",
+    "sourceTotalRows": 8775,
+    "sourceSelectedRows": 1050,
+    "sourceRowsInRecordedScope": 1008,
+    "sourceYearsBeyondRecordedScope": [
+      "2024-2025"
+    ],
+    "blankNumericCells": 966,
+    "flaggedRowsPerLanguage": 69,
+    "bilingualNumericParity": true
+  },
+  "sources": [
+    {
+      "url": "https://health-infobase.canada.ca/api/CCDSS_v2025/query?q=SELECT+%2A+FROM+data+WHERE+dis_id+%3D+1+AND+indicator+%3D+2",
+      "sha256": "968cab9f60bc566b6c40c1739d6a543f9ad7e9372159293ad8c6a3833cbd290a",
+      "bytes": 2182537
+    }
+  ],
+  "archive": {
+    "manifest": "/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/swarm-dat-04-ccdss/cold-start/latest.json",
+    "scratchDir": "/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/swarm-dat-04-ccdss",
+    "retainedObjects": "/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/swarm-dat-04-ccdss/cold-start/sources/objects"
+  },
+  "wallClockSeconds": {
+    "acquire": 0.513,
+    "verifyArchive": 0.119,
+    "total": 0.633
+  },
+  "verifyReceipt": {
+    "collection": "chronic-ccdss",
+    "manifestSha256": "33f98a4d038ab852bda106b35dd3c4b37ba91c2f0f8103965d3ccaeb9016ad4b",
+    "coverage": {
+      "complete": true,
+      "scope": "Recorded chronic CCDSS detailed series reproduced from the hosted CCDSS_v2025 cube",
+      "recordsPerLanguage": {
+        "en": 1008,
+        "fr": 1008
+      },
+      "recordsPerLanguageExpected": 1008,
+      "geographies": 14,
+      "sexes": [
+        "B",
+        "F",
+        "M"
+      ],
+      "fiscalYears": [
+        "2000–2001",
+        "2001–2002",
+        "2002–2003",
+        "2003–2004",
+        "2004–2005",
+        "2005–2006",
+        "2006–2007",
+        "2007–2008",
+        "2008–2009",
+        "2009–2010",
+        "2010–2011",
+        "2011–2012",
+        "2012–2013",
+        "2013–2014",
+        "2014–2015",
+        "2015–2016",
+        "2016–2017",
+        "2017–2018",
+        "2018–2019",
+        "2019–2020",
+        "2020–2021*",
+        "2021–2022*",
+        "2022–2023*",
+        "2023–2024"
+      ],
+      "fiscalThrough": "2023-2024",
+      "sourceTotalRows": 8775,
+      "sourceSelectedRows": 1050,
+      "sourceRowsInRecordedScope": 1008,
+      "sourceYearsBeyondRecordedScope": [
+        "2024-2025"
+      ],
+      "blankNumericCells": 966,
+      "flaggedRowsPerLanguage": 69,
+      "bilingualNumericParity": true
+    },
+    "sourcesVerified": 1
+  },
+  "recordCount": {
+    "expression": "len(records)",
+    "value": 2016,
+    "perLanguage": {
+      "en": 1008,
+      "fr": 1008
+    },
+    "note": "flat top-level records list; per-language counts in coverage"
+  },
+  "unitTests": {
+    "command": "PYTHONPATH=.:test python3.12 -B -m unittest test_chronic_ccdss -q",
+    "module": "test/test_chronic_ccdss.py"
+  },
+  "hostedPreflight": null,
+  "limits": {
+    "noDeploy": true,
+    "noSharedFileEdits": true,
+    "noSecrets": true,
+    "maxBytesTotal": "<1 GB",
+    "oneRequestAtATimePerHost": true,
+    "noGuessedUrls": true,
+    "boundedUrls": [
+      "https://health-infobase.canada.ca/api/CCDSS_v2025/query?q=SELECT+%2A+FROM+data+WHERE+dis_id+%3D+1+AND+indicator+%3D+2"
+    ]
+  },
+  "entryJsonProposal": "entry.json (not applied to services/publications/collections.json)"
+}
