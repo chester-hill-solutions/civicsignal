@@ -2505,3 +2505,36 @@ locked install, type checks, inventory check and API/MCP smoke tests.
 [Verification record](evidence/2026-12-03/scheduled-reg-05-reg-16-cihr.json) ·
 [REG-16 receipt](evidence/2026-12-03/publication-health-canada-notices-of-compliance-1796308200000.json) ·
 [CIHR receipt](evidence/2026-12-03/publication-cihr-funding-opportunities-1796308200000.json)
+
+## December 3 staff Admin launch
+
+The CivicSignal home Worker serves the read-only `/admin` route on version
+`08a50e51-3795-4842-a190-7ad204360fec`. The prior public home version was
+`ba834977-6249-4151-b3ef-f0775f0fdace`. Google OAuth uses the `CivicSignal Web`
+client in the `chsolutions` project. CHS auth stores browser sessions in the
+separate `civicsignal-app-auth` D1 database. The session gate requires a verified
+`chsolutions.ca` Google Workspace identity. [Admin plan](PLAN.md#admin-pipeline-monitoring)
+
+| Check | Result |
+| --- | --- |
+| Public and private routes | Public home returned 200, signed-out Admin redirected to staff sign-in, and the development preview returned 404 in production. |
+| Hosted sign-in and monitoring | CrabScape returned from Google sign-in to the live Admin. FIN-07 displayed Degraded with Dec. 1 last verified data, and REG-16 displayed Complete. |
+| Production serving readback | The API Worker binding probe with the final request settings returned 200, corpus revision `855cdfc6` and 277,666 published rows. The final signed-in browser refresh timed out in CrabScape. |
+| Build and regression | All type checks, the inventory check, 69 focused tests including native Workerd auth, the production dry-run and desktop and 390px browser checks passed. |
+
+Native trigger and Workflow completion confirmation remain unknown until the
+read model has an independent observation provider.
+
+## December 3 Admin registry, API Docs and freshness
+
+Home Worker version `bd75886d-7ccc-4714-9cd9-3649ca5d5a78` adds the
+staff-only Pipelines registry, public API Docs in English and French, and
+freshness on the Admin overview. The prior deployed version was
+`08a50e51-3795-4842-a190-7ad204360fec`. [Admin plan](PLAN.md#admin-pipeline-monitoring)
+
+| Check | Result |
+| --- | --- |
+| Registry and auth | The isolated built Worker and a local D1 staff session rendered all 113 families in inventory order. Search, filters and reset passed. Production redirected signed-out registry document and data requests without serving the table. |
+| Public API Docs | Production returned 200 for both locales. Browser checks covered direct section links, endpoint search and keyboard copy. The five shell samples passed syntax and argument checks. Seventeen public reference URLs returned 200. |
+| Freshness | The independently observed Justice Canada revision matched the published `855cdfc6` corpus. Local browser fixtures showed current statutes, stale CIHR, and a current notices-of-compliance observation. The 113-family rollup showed one current, one stale, one partial or unknown, and 110 unmonitored. REG-16 remains partially checked at the family level. |
+| Validation | All five type checks, focused ESLint, generated inventory and collection checks, 68 focused tests and the production dry build passed. Browser checks included 320 px layouts and axe WCAG 2/2.1 A/AA scans on the registry and docs. The isolated browser Worker used the Nov. 29 compatibility date supported by its runtime. The hosted build used the Dec. 3 deployment setting. |

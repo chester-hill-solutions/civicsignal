@@ -1,0 +1,31 @@
+[data-catalogue='screen'] { container-type: inline-size; }
+[data-catalogue='heading'] { align-items: start; flex-wrap: wrap; }
+[data-catalogue='heading'] > p { margin: 0; }
+[data-catalogue='panel'] { background: var(--card); border: 1px solid var(--border); border-radius: .45rem; }
+[data-catalogue='panel'] [data-slot='table-container'] { max-block-size: min(70svh, 48rem); overflow: auto; }
+[data-catalogue='toolbar'] { align-items: end; }
+[data-catalogue='toolbar'] label { display: grid; gap: .18rem; min-inline-size: 0; }
+[data-catalogue='toolbar'] label > span:first-child { color: var(--muted-foreground); font-weight: 600; }
+[data-catalogue='toolbar'] :is(input, select) { min-block-size: 2.75rem; }
+[data-catalogue='search'] { flex: 1 1 14rem; }
+[data-catalogue='count'] { padding: .44rem .65rem; color: var(--muted-foreground); font-size: .75rem; }
+[data-catalogue='table'] { table-layout: fixed; font-size: .8rem; }
+[data-catalogue='id'] { inline-size: 5.25rem; }
+[data-catalogue='priority'] { inline-size: 5rem; }
+[data-catalogue='status'] { inline-size: clamp(7.2rem, 24%, 11rem); }
+[data-catalogue='table'] thead { position: sticky; inset-block-start: 0; z-index: 1; background: var(--surface); }
+[data-catalogue='table'] thead th { color: var(--muted-foreground); font-size: .75rem; }
+[data-catalogue='table'] :is(th, td) { padding: .55rem .65rem; white-space: normal; overflow-wrap: anywhere; }
+[data-catalogue='table'] td { font-variant-numeric: tabular-nums; }
+[data-catalogue='table'] td code { white-space: nowrap; }
+[data-catalogue='table'] [data-slot='status-badge'] { block-size: auto; white-space: normal; text-align: start; }
+
+@container (width < 36rem) {
+  [data-catalogue='toolbar'] label { flex: 1 1 8rem; }
+  [data-catalogue='toolbar'] [data-catalogue='search'] { flex-basis: 100%; }
+  [data-catalogue='toolbar'] [data-slot='native-select-wrapper'] { inline-size: 100%; }
+  [data-catalogue='table'] :is(th, td) { padding: .45rem .35rem; }
+  [data-catalogue='id'] { inline-size: 3.75rem; }
+  [data-catalogue='priority'] { inline-size: 3.4rem; }
+  [data-catalogue='status'] { inline-size: clamp(5.4rem, 29%, 7rem); }
+}

@@ -1,0 +1,112 @@
+import type { AdminOverview } from './monitoring';
+
+const publicationsDue = '2026-12-03T14:30:00.000Z';
+const publicationsSchedule = { cadence: 'Daily at 14:30 UTC', state: 'verified', expectedAt: publicationsDue } as const;
+const unverifiedServing = { status: 'unverified', version: null, asOf: null, recordCount: null } as const;
+
+// Retained December 3 readbacks and the December 1 production serving audit.
+export const adminPreviewOverview: AdminOverview = {
+  mode: 'preview',
+  checkedAt: '2026-12-03T15:58:00.000Z',
+  pipelines: [
+    {
+      id: 'FIN-07',
+      name: 'CIHR funding opportunities',
+      environment: 'staging',
+      health: 'degraded',
+      latestAttempt: {
+        instanceId: 'publication-cihr-funding-opportunities-1796308200000',
+        occurredAt: publicationsDue,
+        finishedAt: '2026-12-03T14:30:34.338Z',
+        observedAt: null,
+        status: 'degraded',
+        trigger: 'scheduled',
+        detail: 'ResearchNet’s French index failed TLS certificate validation.',
+        recordCount: null,
+        sourceCount: null,
+      },
+      lastVerifiedArchive: {
+        instanceId: 'publication-cihr-funding-opportunities-1796135400000',
+        occurredAt: '2026-12-01T14:30:00.000Z',
+        observedAt: '2026-12-01T14:30:21.754Z',
+        recordCount: 32,
+        sourceCount: 28,
+        version: '722c4728923bbf0a6424fd5cdb072bf7cc3f5c10e5c396e03d27f5aeaf478cb7',
+      },
+      serving: unverifiedServing,
+      schedule: publicationsSchedule,
+    },
+    {
+      id: 'REG-05',
+      name: 'Consultation outcomes',
+      environment: 'staging',
+      health: 'degraded',
+      latestAttempt: {
+        instanceId: 'consultations-1796310926000',
+        occurredAt: '2026-12-03T15:15:26.000Z',
+        finishedAt: '2026-12-03T15:15:47.438Z',
+        observedAt: '2026-12-03T15:15:26.000Z',
+        status: 'degraded',
+        trigger: 'scheduled',
+        detail: 'Seven edition checks remain unresolved. The archive retains 50 verified editions across 27 reports.',
+        recordCount: 50,
+        sourceCount: null,
+      },
+      lastVerifiedArchive: null,
+      serving: unverifiedServing,
+      schedule: { cadence: 'Daily at 15:15 UTC', state: 'verified', expectedAt: '2026-12-03T15:15:00.000Z' },
+    },
+    {
+      id: 'REG-16',
+      name: 'Health Canada notices of compliance',
+      environment: 'staging',
+      health: 'healthy',
+      latestAttempt: {
+        instanceId: 'publication-health-canada-notices-of-compliance-1796308200000',
+        occurredAt: publicationsDue,
+        finishedAt: '2026-12-03T14:32:31.183Z',
+        observedAt: '2026-12-03T14:31:54.672Z',
+        status: 'complete',
+        trigger: 'scheduled',
+        detail: 'Independent replay matched the archived notices.',
+        recordCount: 38390,
+        sourceCount: 13,
+      },
+      lastVerifiedArchive: {
+        instanceId: 'publication-health-canada-notices-of-compliance-1796308200000',
+        occurredAt: publicationsDue,
+        observedAt: '2026-12-03T14:31:54.672Z',
+        recordCount: 38390,
+        sourceCount: 13,
+        version: 'c168c285673a5d153778fd8f65555be328e2cf6285fa482d350f56716591fdf9',
+      },
+      serving: unverifiedServing,
+      schedule: publicationsSchedule,
+    },
+    {
+      id: 'LAW-01',
+      name: 'Federal statutes and regulations',
+      environment: 'production',
+      health: 'healthy',
+      latestAttempt: {
+        instanceId: null,
+        occurredAt: '2026-12-01T00:47:45.069Z',
+        finishedAt: null,
+        observedAt: null,
+        status: 'complete',
+        trigger: 'manual',
+        detail: 'The production corpus advanced after six manual cycles. Scheduled execution remains unverified.',
+        recordCount: 277666,
+        sourceCount: null,
+      },
+      lastVerifiedArchive: null,
+      serving: {
+        status: 'available',
+        version: '855cdfc65207a6906c414e09a77d7f93267c5356',
+        asOf: '2026-11-16',
+        recordCount: 277666,
+      },
+      schedule: { cadence: 'Daily', state: 'unknown', expectedAt: null },
+    },
+  ],
+};

@@ -1,0 +1,86 @@
+import { useSyncExternalStore } from 'react';
+import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
+import { AppShell } from '../components/ui/app-shell';
+import { Button } from '../components/ui/button';
+import { UiI18nProvider } from '../components/ui/i18n';
+import './app.css';
+
+export function useAppLanguage() {
+  return new URLSearchParams(useLocation().search).get('lang') === 'fr' ? 'fr' : 'en';
+}
+
+export function localeHref(pathname: string, language: ReturnType<typeof useAppLanguage>) {
+  return language === 'fr' ? `${pathname}?lang=fr` : pathname;
+}
+
+function subscribeToHash(listener: () => void) {
+  window.addEventListener('hashchange', listener);
+  return () => window.removeEventListener('hashchange', listener);
+}
+
+export function useLocationHash() {
+  // The server never receives URL fragments. Start with the same snapshot on both sides of hydration.
+  return useSyncExternalStore(subscribeToHash, () => window.location.hash, () => '');
+}
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  const language = useAppLanguage();
+  return (
+    <html lang={language}>
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#85ced1" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        <UiI18nProvider locale={language === 'fr' ? 'fr-CA' : 'en-CA'}
+          messages={language === 'fr' ? { primaryNavigation: 'Navigation principale' } : undefined}>
+          {children}
+        </UiI18nProvider>
+        <ScrollRestoration /><Scripts />
+      </body>
+    </html>
+  );
+}
+
+export function CivicSignalShell({ children, section, signOut = false }: {
+  children: React.ReactNode; section?: 'admin' | 'docs'; signOut?: boolean;
+}) {
+  const { pathname, search } = useLocation();
+  const hash = useLocationHash();
+  const language = useAppLanguage();
+  const query = new URLSearchParams(search);
+  const isFrench = language === 'fr';
+  query.set('lang', isFrench ? 'en' : 'fr');
+  const nav = section === 'admin' ? { href: localeHref('/admin', language), label: 'Admin' }
+    : section === 'docs' ? { href: localeHref('/docs', language), label: isFrench ? 'Documentation API' : 'API Docs' } : null;
+  return (
+    <AppShell
+      className="civic-shell"
+      brand={<a className="lockup" href="/"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>CivicSignal</a>}
+      nav={nav ? [{ ...nav, active: true }] : undefined}
+      actions={<>
+        <a className="locale" href={`${pathname}?${query}${hash}`} lang={isFrench ? 'en' : 'fr'} aria-label={isFrench ? 'English' : 'Français'}>{isFrench ? 'EN' : 'FR'}</a>
+        {signOut && <form action="/api/auth/sign-out" method="post"><Button type="submit" variant="ghost">{isFrench ? 'Déconnexion' : 'Sign out'}</Button></form>}
+      </>}
+    >{children}</AppShell>
+  );
+}
+
+export default function App() {
+  return <Outlet />;
+}
+
+export function ErrorBoundary({ error }: { error: unknown }) {
+  const status = isRouteErrorResponse(error) ? error.status : 500;
+  const isFrench = useAppLanguage() === 'fr';
+  const messages: Record<number, [string, string]> = {
+    403: ['Staff access required', 'Accès réservé au personnel'],
+    404: ['Page not found', 'Page introuvable'],
+    503: ['Admin is temporarily unavailable', 'Administration temporairement indisponible'],
+  };
+  const heading = (messages[status] ?? messages[503])[isFrench ? 1 : 0];
+  return <CivicSignalShell><section className="auth-panel"><h1>{heading}</h1><a href={status === 404 ? '/' : '/sign-in'}>{isFrench ? 'Retour' : 'Go back'}</a></section></CivicSignalShell>;
+}
