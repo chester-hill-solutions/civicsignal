@@ -1,0 +1,153 @@
+{
+ "bounded": {
+  "extras_supplement_out_of_scope": true,
+  "known_french_404_excluded": true,
+  "max_bytes": 1073741824,
+  "measured_bytes": 120553409,
+  "under_1gb": true
+ },
+ "bounded_scope": "volume 156 (Canada Gazette Part II 2022), regular issues only, through 2022-12-31; explicit --volume 156 --through 2022-12-31",
+ "builder": "scripts/bootstrap-gazette-lifecycle.py (reuses scripts/gazette-regulatory-lifecycle.py archive_issue/replay_issue + services/gazette/lifecycle.py + services/institution-coverage/container/snapshot.py; no forked logic)",
+ "cf_r2_objects_put": {
+  "commands_file": "docs/evidence/2026-12-02/reg-08-seed-commands.sh",
+  "commands_file_scratch": "/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/swarm-reg-08-seed-build/reg08-seed-commands.sh",
+  "executed": false,
+  "no_d1_write": true,
+  "no_deploy": true,
+  "no_r2_write": true,
+  "note": "cf r2 objects put <key> --bucket-name <b> --profile <p> --file <f>; max 300 MB/object; package=1 chunk 14,073,867 B + 1 manifest 343 B; --dry-run available; NOT executed",
+  "requires": [
+   "CF_R2_BUCKET",
+   "CF_ACCOUNT_ID",
+   "CF_PROFILE (name intended account; do not rely on default)"
+  ],
+  "restore": [
+   "cf r2 objects get weekly/gazette/manifests/6a1a11afb303342a09d95028e475fe8c11d9dd7b5709c979b06862911501bf5e.json --bucket-name BUCKET --profile PROFILE > <restore>/...",
+   "cf r2 objects get weekly/gazette/chunks/2f7b46053ec46067e131cc451e5a1a72fa1222e0e1d2b38f4c2b0146e41e48c6 --bucket-name BUCKET --profile PROFILE > <restore>/...",
+   "snapshot.restore(...); verify per-chunk sha256; per-issue --verify-archive"
+  ],
+  "upload": [
+   "cf r2 objects put weekly/gazette/chunks/2f7b46053ec46067e131cc451e5a1a72fa1222e0e1d2b38f4c2b0146e41e48c6 --bucket-name BUCKET --profile PROFILE --file <seed>/package/chunks/2f7b46053ec46067e131cc451e5a1a72fa1222e0e1d2b38f4c2b0146e41e48c6",
+   "cf r2 objects put weekly/gazette/manifests/6a1a11afb303342a09d95028e475fe8c11d9dd7b5709c979b06862911501bf5e.json --bucket-name BUCKET --profile PROFILE --file <seed>/package/manifests/6a1a11afb303342a09d95028e475fe8c11d9dd7b5709c979b06862911501bf5e.json"
+  ]
+ },
+ "checkpoint_collection": "gazette-regulatory-lifecycle-incremental",
+ "collection": "gazette-regulatory-lifecycle",
+ "honesty_notes": [
+  "No R2 or D1 write performed; no deploy; commands are emitted only.",
+  "Measured totals are for the bounded volume-156 regular-issue seed; known 1,186+297+123(+27)=150 are full-corpus references.",
+  "SI measured = annual-index SI/TR declarations (complete bilingual match en==fr==44); article-verified SI totals require the separate gazette-statutory-instruments collection.",
+  "Known French-404 Canada.ca page excluded from all totals and retained only as unresolved-proposal gap evidence.",
+  "Separately observed (not part of this bounded seed): full live volumes 156-159 build reaches a pre-existing services/gazette/lifecycle.py declared_statutory edge case on empty statutory range SI/2025- on issue 2025-04-23; bootstrap builds regular issues only (extras/supplement excluded); no code modified."
+ ],
+ "host": "https://gazette.gc.ca (only host contacted)",
+ "known_french_404": {
+  "body": "Canada.ca French 404 page",
+  "bytes": 3741,
+  "excluded_honestly": true,
+  "matcher": "missing_proposal; _fetch_once retains 404 only for /rp-pr/p1/ when body matches; no retry-loop",
+  "object_sha256": "fac09fbd776f03ca74a2a6fbafe17f46caa346a89980ca75e44b1aca40dd9d02",
+  "occurrences_in_this_build": [
+   {
+    "bytes": 3741,
+    "issue": "2022-01-05",
+    "object": "fac09fbd776f03ca74a2a6fbafe17f46caa346a89980ca75e44b1aca40dd9d02",
+    "sha256": "fac09fbd776f03ca74a2a6fbafe17f46caa346a89980ca75e44b1aca40dd9d02",
+    "urls": [
+     "https://gazette.gc.ca/rp-pr/p1/2008/2008-04-26/html/index-eng.html",
+     "https://gazette.gc.ca/rp-pr/p1/2008/2008-04-26/html/index-fra.html"
+    ]
+   },
+   {
+    "bytes": 3741,
+    "issue": "2022-11-09",
+    "object": "fac09fbd776f03ca74a2a6fbafe17f46caa346a89980ca75e44b1aca40dd9d02",
+    "sha256": "fac09fbd776f03ca74a2a6fbafe17f46caa346a89980ca75e44b1aca40dd9d02",
+    "urls": [
+     "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-21/html/index-eng.html",
+     "https://gazette.gc.ca/rp-pr/p1/2022/2022-06-21/html/index-fra.html"
+    ]
+   }
+  ],
+  "retained_as": "gap evidence source object; NOT a verified article; NOT counted in SOR/SI/proposal totals; retained Part-I references become proposalStatus=unresolved-part-one-reference"
+ },
+ "known_reference": {
+  "arithmetic": "1,186 + 297 + 123 (+27) = 150 known proposals total; SOR 1,186->1,420, SI 297->358 with volume 160",
+  "full_set_known": "volumes 156-159: 105 regular issue pairs + 14 extras + 1 supplement; 1,186 SOR + 297 SI per language; 123 verified bilingual proposal links; volume 160 through 2026-11-18 adds 23 regular + 1 extra, +234 SOR +61 SI +27 links; proposal total 123+27=150",
+  "source": "docs/evidence/2026-12-01/local-p1-scope-checks.json; docs/evidence/2026-12-02/reg-08.json; docs/evidence/2026-11-29/gazette-regulatory-lifecycle-volume156-and-proposal-replay.json"
+ },
+ "measured": {
+  "SI_declared_en_distinct": 44,
+  "SI_declared_fr_distinct": 44,
+  "SOR_distinct_ids": 300,
+  "SOR_records_total": 300,
+  "issues_verified": 26,
+  "last_verified_issue": "2022-12-21",
+  "lifecycle_bytes": 53239503,
+  "package_bytes": 67313713,
+  "package_chunks": 1,
+  "proposal_status_counts": {
+   "exemption-discussed": 3,
+   "no-supported-prepublication-reference": 254,
+   "unresolved-part-one-reference": 10,
+   "verified-bilingual-proposal": 33
+  },
+  "proposal_total_distinct": 33,
+  "report_issues": 26,
+  "scratch_file_count": 1897,
+  "scratch_total_bytes": 120553409,
+  "verified_proposals_checkpoint": 33
+ },
+ "observedAt": "2026-12-02",
+ "offline_restore_proof": {
+  "bootstrap_bytes": 343,
+  "bootstrap_key": "weekly/gazette/manifests/6a1a11afb303342a09d95028e475fe8c11d9dd7b5709c979b06862911501bf5e.json",
+  "bootstrap_sha256": "6a1a11afb303342a09d95028e475fe8c11d9dd7b5709c979b06862911501bf5e",
+  "byte_for_byte_identical": true,
+  "checkpoint_valid_service_read_checkpoint": true,
+  "chunk_bytes": 14073867,
+  "chunks_read_offline": 1,
+  "issues_verified_restored": 26,
+  "manifest_bytes": 343,
+  "manifest_sha256_matches_bootstrap": true,
+  "method": "snapshot.restore(root, manifest, read_chunk, allowed=(archive,), prefix=weekly/gazette) from local package; NO network; NO R2",
+  "original_files": 947,
+  "restored_files": 947,
+  "restored_root": "/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/swarm-reg-08-seed-build/restored/archive/lifecycle"
+ },
+ "one_request_per_host": "serial, no concurrency; scripts/lib/http_retry.retry_http per-host lock; transport-only retry (attempts=3); retained-bytes replay + rerun perform no network re-acquisition; offline restore performs no network",
+ "parser_version": 5,
+ "pipeline": "REG-08",
+ "replay_issue_proof": {
+  "all_26_issues_replay_offline": true,
+  "example_2022_01_05_sourcesVerified": 62,
+  "original_equals_restored": true,
+  "total_sources_verified": 869
+ },
+ "repo_branch": "swarm/reg-08-seed-build",
+ "schemaVersion": 1,
+ "scratch": "/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/swarm-reg-08-seed-build/seed",
+ "task": "REG-08 seed",
+ "verify_archive_cli_proof": {
+  "command": "python3 scripts/gazette-regulatory-lifecycle.py --verify-archive <issue>/latest.json",
+  "fail": 0,
+  "original_equals_restored_output": true,
+  "original_ok": 26,
+  "restored_ok": 26
+ },
+ "vs_known": {
+  "SI_articles_verified": false,
+  "SI_note": "this builder emits annual-index SI/TR DECLARATIONS; article-verified SI records are the separate gazette-statutory-instruments collection (gazette-regulatory-lifecycle.py --statutory-year / collect_statutory), not built by bootstrap-gazette-lifecycle.py",
+  "bounded_note": "volume-156-only bounded build; known full-set totals are reference, not reproduced in this bounded scope",
+  "known_SI_full_297": 297,
+  "known_SOR_full_1186": 1186,
+  "known_SOR_vol156_regular": 300,
+  "known_proposals_full_123": 123,
+  "known_proposals_full_150_with_vol160": 150,
+  "known_proposals_vol156": 33,
+  "measured_SI_declared_vol156_per_language": 44,
+  "measured_SOR_vol156": 300,
+  "measured_proposals_vol156": 33
+ },
+ "wall_clock_seconds": 276.08
+}
