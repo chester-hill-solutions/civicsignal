@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "family": "PAR-14",
+  "date": "2026-12-03",
+  "candidate": {
+    "githubMain": "f4f9b0dbc7040a64239f97b1d7f2ab0266b7808b",
+    "sourceQualification": "par-14-publisher-source-qualification.json",
+    "sourceSha256": {
+      "services/committee-replay/worker.par14.ts": "ab88b8b61bc7936879a5aa52572fc07ce2eeeda4676cfa9d2ef2b96033103262",
+      "services/committee-replay/run.py": "d9e95802e9b90bf6fac2801ce142f634efd02924fc18a555d33e06ca0b308f2a",
+      "services/weekly-archive/refresh.ts": "d9b5373ce78a5b1d1e7ec780a39a757544b2a35ff74cd01646592ab71a2b1c9e",
+      "services/committee-replay/Dockerfile.preflight": "2ec2d3653a64707d5c349a0645045cb04eb8c3b54679adfc4a938eeba714144a",
+      "services/committee-replay/wrangler.par14.jsonc": "4a60567a37f75589e3b2a833638869ade6099be47cb7e555bf288225ab30b9a7",
+      "scripts/committee-notices.py": "903b684b27d522081850516c3c23f2862856e78eaec81bad92764c8158938c5a"
+    },
+    "verification": {
+      "workerTypechecksPassed": 2,
+      "typescriptTestsPassed": 12,
+      "pythonTestsPassed": 41,
+      "offlineAlternateIndexReplay": {
+        "sources": 10,
+        "canonicalNoticeUrls": 210
+      },
+      "wranglerVersion": "4.151.3",
+      "wranglerDryRunPassed": true,
+      "linuxAmd64BuildPassed": true,
+      "localContainerImage": "sha256:d985faa857dbcfde7571312690664338778a554712534eb16e9114b2a4ff511f"
+    }
+  },
+  "sourceScope": {
+    "committeeIds": {
+      "ACVA": "30554",
+      "AGRI": "30553"
+    },
+    "session": "45-1",
+    "languages": [
+      "en",
+      "fr"
+    ],
+    "publisherHost": "www.ourcommons.ca",
+    "directoryPaths": [
+      "/Committees/en/Meetings",
+      "/committees/fr/Meetings"
+    ],
+    "publisherLimits": {
+      "concurrentRequestsPerHost": 1,
+      "maxBytesPerUrl": 8388608,
+      "maxTotalBytes": 1073741824,
+      "maxSeconds": 600
+    }
+  },
+  "acquisition": {
+    "instanceId": "committee-replay-1796317957307",
+    "parameters": {
+      "scheduledTime": 1796317957307,
+      "acquireNotices": true,
+      "noticesMaxCommittees": 2
+    },
+    "trigger": "api",
+    "workflowStatus": "complete",
+    "finishedAt": "2026-12-03T17:13:09.154Z",
+    "containerStartAttempts": 1,
+    "receiptStatus": "degraded",
+    "receiptKey": "weekly/committee-replay-notices/runs/committee-replay-1796317957307.json",
+    "receiptSha256": "12c8ab0dda7104f44f0e7a3e67967d84a0bb661e6bc06047d3c0c8a0f67da701",
+    "report": {
+      "key": "weekly/committee-replay-notices/reports/982ea943a47f3c9d7e2328426bc7f1aa6b2eea5cc2dfa70b13ce586cfffce6f6.json",
+      "sha256": "982ea943a47f3c9d7e2328426bc7f1aa6b2eea5cc2dfa70b13ce586cfffce6f6",
+      "bytes": 604
+    },
+    "refusal": {
+      "url": "https://www.ourcommons.ca/Committees/en/Meetings",
+      "httpStatus": 403,
+      "stage": "initial English alternate committee directory",
+      "causeConfirmed": false
+    },
+    "noticeEditionsRetained": {
+      "en": 0,
+      "fr": 0
+    },
+    "bilingualPairs": 0,
+    "archiveManifestPresent": false,
+    "independentNoticeReplayStatus": "unavailable-no-notice-archive",
+    "receiptAndReportIndependentlyRead": true
+  },
+  "preservation": {
+    "checks": {
+      "allThreeSharedLedgerKeysAbsent": true,
+      "dec5SharedOccurrenceStillAbsent": true,
+      "legacyContainerAppsStable": true,
+      "legacyCronStable": true,
+      "legacyDeploymentStable": true,
+      "legacyPointerRawHashesEqual": true,
+      "legacySettingsStable": true,
+      "legacyWorkerSearchStable": true,
+      "legacyWorkflowIdStable": true,
+      "noNoticesLatestComplete": true,
+      "noNoticesManifest": true,
+      "parliamentCronStable": true,
+      "parliamentDeploymentStable": true,
+      "parliamentSettingsStable": true,
+      "parliamentWorkerStable": true,
+      "parliamentWorkflowStable": true,
+      "priorReceiptRawBytesIdentical": true,
+      "priorReportRawBytesIdentical": true,
+      "retryReceiptPresent": true,
+      "retryReportPresent": true
+    },
+    "dec5ParliamentOccurrence": "parliament-1796475600000"
+  },
+  "cleanup": {
+    "temporaryWorkerWorkflowAndContainerRemoved": true,
+    "receiptAndReportByteIdenticalAfterCleanup": true
+  }
+}

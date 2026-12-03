@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-02",
+  "asOf": "2026-12-03",
   "total": 113,
   "byPriority": {
     "P1": 54,
@@ -7,9 +7,9 @@
     "P3": 8
   },
   "byStatus": {
-    "scheduled": 67,
-    "scheduled_pending": 3,
-    "local": 39,
+    "scheduled": 68,
+    "scheduled_pending": 4,
+    "local": 37,
     "blocked": 4,
     "manual": 0,
     "derived": 0,
@@ -351,7 +351,7 @@
       "id": "REG-05",
       "name": "Consultation outcomes, what-we-heard reports and participant appendices",
       "priority": "P1",
-      "status": "local"
+      "status": "scheduled_pending"
     },
     {
       "id": "REG-06",
@@ -417,7 +417,7 @@
       "id": "REG-16",
       "name": "Health Canada and PMRA draft guidance, product approvals and pesticide decisions",
       "priority": "P2",
-      "status": "local"
+      "status": "scheduled"
     },
     {
       "id": "REG-17",

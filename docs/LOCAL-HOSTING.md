@@ -26,7 +26,7 @@ Preflight complete on `8d2e6d10`. Each manifest lacks a top-level `records` arra
 | FIN-18 | `crown-corporation-reports` | `coverage.reportEditionsPerLanguage` |
 | FIN-19 | `cib-investment-disclosures` | `coverage.pairedProjectProfiles` |
 | FIN-20 | `federal-allotments` | Sum of frozen, central, and portfolio rows in one language |
-| REG-16 | `health-canada-notices-of-compliance` | `coverage.weeklyNotices` |
+| REG-16 | `health-canada-notices-of-compliance` | `coverage.weeklyNotices`. Scheduled receipt and independent replay passed December 3. [Readback](evidence/2026-12-03/publication-health-canada-notices-of-compliance-1796308200000.json) |
 
 ## Batch 3 — Publications runner
 
@@ -135,8 +135,8 @@ readback.
 | PAR-04 | `parliament-bills` | Sun 21:00 | **passed** — 467 records (207+207+53), 14 sources. Pinned to 45-1/C-5; the session is explicit in `args`. [evidence](evidence/2026-12-02/preflight-parliament-bills-hosted.json) | Dec 6 21:00 UTC |
 | DAT-04 | `health-surveillance-exports` | Sun 22:00 | **passed** — 384 records, 16 sources; byte-identical to the browser capture. [evidence](evidence/2026-12-02/preflight-health-surveillance-exports-hosted.json) | Dec 6 22:00 UTC |
 | DAT-07 | derived | rides DAT-08 | **passed** inside DAT-08 — `coverage.geospatial` FGP 2,284 + GeoGratis 9,799 (+4/0 since 2026-11-29); independently re-derived | with DAT-08 |
-| REG-08 | Gazette `lifecycle` phase | Sat 15:00 | **phase verified** on a bounded window; a manual occurrence completed; not a publications collection. 346 MB seed still separate | pending |
-| REG-05 | Consultations outcomes | daily 15:15 via the daily workflow | **not yet** (OOM fixed) — the 128 MB production failure was unbounded CSV field assembly (a string node per input byte). Bounded assembly deployed as `4178ca66`, and one API-triggered production occurrence completed acquire + publish: 193 checked, 50 editions verified, 159 requests, 9.76 MB, coverage degraded. Awaiting a native binding receipt. | pending |
+| REG-08 | Gazette `lifecycle` phase | Sat 15:00 | **Phase verified** on a bounded window in a manual occurrence. The merged bootstrap was uploaded and independently restored from R2 on December 3. It preserves the preview archive and adds 26 verified volume 156 issues through December 21, 2022. [R2 readback](evidence/2026-12-02/reg-08-seed-build.json) | Dec 5 15:00 UTC |
+| REG-05 | Consultations outcomes | daily 15:15 UTC via the daily workflow | **Degraded manual receipt.** The API-triggered occurrence completed after the CSV memory repair and verified 50 editions. | **Degraded December 3.** The scheduled run retained 50 editions across 27 reports, including 23 bilingual. Seven checks remained unresolved. [Readback](evidence/2026-12-03/scheduled-reg-05-reg-16-cihr.json) |
 
 Operational notes from this wave:
 - **Cold start was broken at the container boundary.** The Workflow sends
@@ -213,17 +213,79 @@ Preflight complete on `8d14f695`. The existing Saturday 13:00 UTC Parliament occ
 
 ## PAR-14 — Committee meeting notices slice
 
-Investigation complete; not deployed. The existing `committee-replay` container
-is the recommended host for a first notices-only phase: House and joint 45-1
-meeting notices, both languages, 1,483 paired notices (2,966 editions), with
-minutes, evidence, briefs, reports and responses deferred. A cold House SECU
-slice completed in 548 s: 784 records, 307/306 searchable, 68,903 passages, 659
-verified objects. The full 8.9 GB linked-original lane remains local; its
-projected cold run is 1.4–3.9 h, and the current "eight-hour rebuild" is
-`refresh-weekly.py`'s timeout, not a measurement — `--refresh` disables reuse,
-so it re-fetches all 65,251 files. The continuation condition is a resumable R2
-occurrence checkpoint plus retained House index bytes. Native readback and
-serving remain open; D-08 is unchanged. [PAR-14 evidence](evidence/2026-12-02/par-14.json)
+The House and joint 45-1 index yielded 1,483 paired meeting notices. The locally
+verified collector slice covers ACVA and AGRI, with 105 paired notices and 210
+editions. The isolated local preflight candidate accepts a strict two-committee
+Workflow request and independently restores content-addressed notice bytes from
+`weekly/committee-replay-notices`. The staging overlay restricts verified HTTPS
+egress to the relevant `www.ourcommons.ca` and `www.parl.ca` routes, with no
+public ingress or cron. Both Worker typechecks, nine TypeScript tests, 14 Python
+tests and the pinned Linux image build passed. [Local notices receipt](evidence/2026-12-02/par-14-notices.json)
+
+On December 3, the API-triggered Workflow `committee-replay-1796315971915`
+finished with a degraded receipt. The hosted request to the initial English
+committee listing returned HTTP 403 before collection reached ACVA or AGRI.
+Independent R2 readback verified the dated receipt and its 600-byte immutable
+report. The run collected zero notice editions and produced no manifest for
+restoration. An earlier API submission encoded `params` as a string and failed
+before executing any Workflow steps. The corrected submission used a JSON
+object. The legacy Workflow, cron settings and last-good manifest matched the
+baseline. The temporary Worker, Workflow and container were removed. A second
+R2 readback verified the same receipt and report bytes after cleanup. [Hosted preflight evidence](evidence/2026-12-03/par-14-staging-preflight.json)
+
+For the next bounded retry, the House’s All Committee Meetings filters supplied
+the 45-1 session and the same ACVA `30554` and AGRI `30553` records in both
+languages. Ordinary HTTPS requests returned HTTP 200 for both directory pages,
+all eight Work and Meetings indexes and four sampled notice documents. The
+four Meetings indexes rediscovered the exact archived URL set of 52 ACVA and
+53 AGRI bilingual pairs. Both editions of ACVA 52 expose document ID `14405435`.
+Both editions of the historical AGRI 42 expose `14177601`. The sampled live HTML
+hashes differ from the retained captures, so retain the earlier bytes under
+their existing hashes and verify fresh bytes independently. A publisher revision
+chain remains unverified. [House committee site guide](https://www.ourcommons.ca/procedure/procedure-and-practice-4/ch20-9-e.html) · [Exact source checks](evidence/2026-12-03/par-14-publisher-source-qualification.json)
+
+The official compiled full-text notices are useful for the current schedule.
+Both editions fetched on December 3 carried ACVA 52 with the same content anchor
+and publication time. Historical AGRI 42 was absent from both. Those views
+explicitly exclude joint committees. The House Open Data catalogue documents a
+committee evidence XML export. Use the individual historical notice links for
+this bounded replay. [English compiled notices](https://www.ourcommons.ca/DocumentViewer/en/committees-meetings-notices) · [French compiled notices](https://www.ourcommons.ca/DocumentViewer/fr/avis-reunions-comites) · [House Open Data](https://www.ourcommons.ca/en/open-data) · [Publisher use terms](https://www.ourcommons.ca/en/important-notices)
+
+The authorized retry used verified HTTPS GETs on `www.ourcommons.ca` with the
+exact routes below, a private notices-only Workflow, and the existing R2 path
+`weekly/committee-replay-notices` for receipts and content-addressed notice
+objects. The legacy Workflow, archive pointers, cron and shared ledger were
+outside its write scope. The locally pinned retry candidate passed both Worker
+typechecks, 12 TypeScript tests, 41 Python tests and the Linux image build.
+
+| Publisher surface | Exact path or bounded pattern |
+| --- | --- |
+| English directory | `/Committees/en/Meetings` |
+| French directory | `/committees/fr/Meetings` |
+| Work and Meetings indexes | `/Committees/{en,fr}/{ACVA,AGRI}/{Work,Meetings}?parl=45&session=1` |
+| English individual notice | `/DocumentViewer/en/45-1/{ACVA,AGRI}/meeting-{number}/notice` |
+| French individual notice | `/DocumentViewer/fr/45-1/{ACVA,AGRI}/reunion-{number}/avis-convocation` |
+
+The retry checked the directory first, with one request at a time per host and
+caps of 8 MiB per URL, 1 GiB total and 600 seconds. The one API instance
+`committee-replay-1796317957307` completed at 17:13:09 UTC on December 3. Its
+initial English All Committee Meetings request returned HTTP 403. The collector
+stopped before requesting the French directory or either committee’s notices.
+The run retained zero notices. The dated receipt and 604-byte immutable report
+passed independent R2 readback. Their bytes matched again after the temporary
+Worker, Workflow and container were removed. The receipt has no archive
+manifest to restore. Complete hosted qualification still needs a supported
+publisher route from the runtime and a matching independent bilingual replay.
+The three legacy archive pointers and the earlier degraded notice receipt and
+report matched their before-run hashes. The separate Parliament deployment and
+Saturday schedule also matched the baseline.
+[Initial hosted result](evidence/2026-12-03/par-14-staging-preflight.json) · [Retry evidence](evidence/2026-12-03/par-14-qualified-staging-retry.json)
+
+The linked-original work is a later slice. A cold House SECU run took 548 seconds
+for 784 records, 307 English and 306 French searchable records, 68,903 passages
+and 659 verified objects. The full 8.9 GB linked-original lane needs a resumable
+R2 checkpoint and retained House index bytes. Native readback, serving and D-08
+remain open. [Measured full-scope evidence](evidence/2026-12-02/par-14.json)
 
 ## GOV-14 — Institution Coverage bulk slice
 
@@ -232,6 +294,153 @@ Preflight complete on `04eaa699`. The existing Saturday 16:00 UTC Institution Co
 ## FIN-16 — Institution Coverage bulk slice
 
 Preflight complete on `4f44e6ee`. Proactive contracts joins the same Institution Coverage producer/reducer path, with a 7,200-second acquisition timeout for its 1.34M-row current scope. The targeted replay against the pinned GOV-14 workspace passed with all four registered resources (current, legacy, nil-return, and small-contract aggregates) and a 26.7-second producer attempt. The first replay hit the prior image during the rollout; the exact request passed the deployed validator locally and a fresh occurrence passed after image activation. Native readback is scheduled for December 5 at 22:00 UTC. [FIN-16 evidence](evidence/2026-12-02/local-hosting-fin-16.json)
+
+## December 5–6 native readbacks
+
+These are expected runs. Record a result only after inspecting the exact binding-triggered occurrence and its dated receipt. Times are UTC. Parliament's later readback slots and Institution Coverage's 21:00–22:00 checks refer to the same native occurrences shown below. [Calendar and collection registry](../services/publications/collections.json)
+
+| Expected start | Workflow | Instance or instance suffix | Readback scope |
+| --- | --- | --- | --- |
+| Dec 5 13:00 | `civicsignal-stage-parliament` | `parliament-1796475600000` | PAR-09, PAR-10 and PAR-18 phases |
+| Dec 5 14:30 and Dec 6 14:30 | `civicsignal-stage-publications` | `publication-cihr-funding-opportunities-1796481000000`, `publication-cihr-funding-opportunities-1796567400000` | FIN-07 follow-up, including the last-good pointer if degraded |
+| Dec 5 15:00 | `civicsignal-stage-gazette` | `gazette-1796482800000` | REG-08 lifecycle checkpoint and archived issues |
+| Dec 5 16:00 | `civicsignal-stage-institution-coverage` | `institution-coverage-1796486400000` | GOV-14 travel and hospitality, FIN-16 contracts |
+| Dec 6 17:00, 18:00 and 19:00 | `civicsignal-stage-publications` | `1796576400000`, `1796580000000`, `1796583600000` | LAW-07, REG-11 and REG-26 respectively |
+| Dec 6 20:00, 21:00, 22:00 and 23:00 | `civicsignal-stage-publications` | `1796587200000`, `1796590800000`, `1796594400000`, `1796598000000` | Weekly Publications batches, with one `publication-<collection>-<suffix>` instance per registered collection |
+
+Run these read-only checks from the repository root with authenticated `cf`, Python 3 and `jq`. Each successful Publications or Parliament verifier matches the trigger and date, reads the receipt and pinned report, restores the archive, and checks its independent replay. A complete Workflow with a degraded receipt remains degraded. Inspect the Parliament verifier's individual phase results because an unchanged last-good phase can coexist with a complete base receipt.
+
+The deployed Parliament Worker version `8d14f695` currently has `0 13 * * SAT`
+and one `PARLIAMENT` binding. On December 3 the corrected local verifier restored
+the latest API occurrence `parliament-1796191661212` from 23 R2 chunks and
+verified 1,137 source objects. Its Senate response phase verified 68 tablings
+across 58 question numbers. The Library phase verified four originals and 28
+source receipts. The Speaker phase verified 62 cited editions from 54
+originals. The verifier reports the dated PAR-09 and PAR-10 statuses alongside
+the independently verified publication. The December 5 checkpoints are 13:00
+UTC for PAR-09, 14:45 for PAR-10 and 15:00 for PAR-18. Read all three phases
+from the same receipt once the native instance finishes. [Current deployment and replay evidence](evidence/2026-12-03/parliament-native-readback-readiness.json)
+
+```bash
+export CLOUDFLARE_ACCOUNT_ID=$(jq -er .account_id services/publications/wrangler.jsonc)
+readbacks=$(mktemp -d)
+python3 -B scripts/verify-parliament-occurrence.py 1796475600000 > "$readbacks/parliament.json"
+for epoch in 1796481000000 1796567400000; do
+  python3 -B scripts/verify-publication-occurrence.py cihr-funding-opportunities "$epoch" \
+    > "$readbacks/cihr-$epoch.json" || printf 'Check FIN-07 receipt for %s\n' "$epoch" >&2
+done
+while read -r collection epoch; do
+  python3 -B scripts/verify-publication-occurrence.py "$collection" "$epoch" \
+    > "$readbacks/publication-$collection-$epoch.json" || printf 'Check %s receipt for %s\n' "$collection" "$epoch" >&2
+done <<'PENDING'
+orders-in-council 1796576400000
+iaac-assessment-registry 1796580000000
+copyright-board-cases 1796583600000
+PENDING
+while read -r hour epoch; do
+  jq -er --arg cron "0 $hour * * SUN" \
+    '.collections | to_entries[] | select(.value.batches | index($cron)) | .key' \
+    services/publications/collections.json |
+  while read -r collection; do
+    python3 -B scripts/verify-publication-occurrence.py "$collection" "$epoch" \
+      > "$readbacks/publication-$collection-$epoch.json" || printf 'Check %s receipt for %s\n' "$collection" "$epoch" >&2
+  done
+done <<'BATCHES'
+20 1796587200000
+21 1796590800000
+22 1796594400000
+23 1796598000000
+BATCHES
+```
+
+Use the two pinned receipts and the shared archive restorer for Gazette and Institution Coverage. This reads existing objects and writes only into the temporary directory. For Institution Coverage, replay the original files locally. The separate hosted verifier creates a replay when called without `--replay-instance`.
+
+```bash
+for service in gazette institution-coverage; do
+  python3 -B - "$readbacks" "$service" <<'PY' || printf 'Check %s receipt or replay\n' "$service" >&2
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, 'services/institution-coverage/container')
+from snapshot import DEFAULT_ROOTS, LEGACY_ROOTS, digest, restore
+
+output = Path(sys.argv[1])
+
+def read(key):
+    return subprocess.check_output(['cf', 'r2', 'objects', 'get', key,
+                                    '--bucket-name', 'civicsignal-stage-weekly'], timeout=120)
+
+def pinned(prefix, directory, ref):
+    if not re.fullmatch(r'[0-9a-f]{64}', ref['sha256']):
+        raise ValueError('Invalid archive reference digest')
+    key = f"{prefix}/{directory}/{ref['sha256']}.json"
+    if ref['key'] != key:
+        raise ValueError('Unexpected archive key')
+    data = read(key)
+    if len(data) != ref['bytes'] or digest(data) != ref['sha256']:
+        raise ValueError(f'Archive reference failed verification: {key}')
+    return data
+
+for name, epoch, params, roots in (
+    ('gazette', 1796482800000, {}, ('archive',)),
+    ('institution-coverage', 1796486400000, {'mode': 'refresh'}, DEFAULT_ROOTS + LEGACY_ROOTS),
+):
+    if name != sys.argv[2]:
+        continue
+    instance = f'{name}-{epoch}'
+    prefix = f'weekly/{name}'
+    workflow = json.loads(subprocess.check_output([
+        'cf', 'workflows', 'instances', 'get', instance, '--workflow-name', f'civicsignal-stage-{name}',
+    ], timeout=120))
+    if (workflow['status'], workflow['trigger']['source'], workflow['params']) != (
+        'complete', 'binding', {'scheduledTime': epoch, **params}
+    ):
+        raise ValueError(f'Unexpected Workflow status or identity: {instance}')
+    receipt_key = f'{prefix}/runs/{instance}.json'
+    raw = read(receipt_key)
+    receipt = json.loads(raw)
+    if (receipt['instanceId'], receipt['scheduledTime'], receipt['receiptKey']) != (instance, epoch, receipt_key):
+        raise ValueError(f'Unexpected receipt identity: {instance}')
+    report = pinned(prefix, 'reports', receipt['report'])
+    (output / f'{name}-receipt.json').write_bytes(raw)
+    (output / f'{name}-report.json').write_bytes(report)
+    if receipt['status'] not in ({'complete'} if name == 'gazette' else {'complete', 'degraded'}):
+        raise ValueError(f'{instance} receipt status {receipt["status"]}')
+    workspace = output / name
+    workspace.mkdir()
+    manifest = json.loads(pinned(prefix, 'manifests', receipt['state']))
+    restore(workspace, manifest, read, allowed=roots, prefix=prefix)
+    if name == 'gazette':
+        spec = importlib.util.spec_from_file_location('gazette_lifecycle', 'services/gazette/lifecycle.py')
+        lifecycle = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(lifecycle)
+        phase = json.loads(report)['lifecycle']
+        root = workspace / 'archive' / 'lifecycle'
+        checkpoint = lifecycle.read_checkpoint(root)
+        if not phase['complete'] or checkpoint != phase['checkpoint']:
+            raise ValueError('Gazette lifecycle differs from the dated report')
+        count = sum(lifecycle.verify_issue(root, issue.name) is not None
+                    for issue in root.iterdir() if issue.is_dir())
+        if count != checkpoint['issuesVerified']:
+            raise ValueError('Gazette lifecycle issue inventory differs from its checkpoint')
+    else:
+        for source in ('proactive-travel', 'proactive-hospitality', 'proactive-contracts'):
+            attempts = [row for row in receipt['attempts'] if row['source'] == source]
+            if len(attempts) != 1 or not attempts[0]['ok'] or attempts[0]['exitCodes'] != [0]:
+                raise ValueError(f'{source} did not succeed in the native receipt')
+            if not any(isinstance(row, dict) and row.get('series') == source
+                       for row in json.loads(report)['sources'].values()):
+                raise ValueError(f'{source} is missing from the native report')
+            subprocess.run(['python3', '-B', 'scripts/federal-bulk.py', 'verify', source, '--root',
+                            str(workspace / 'data/corpus/federal-bulk')], check=True)
+    print(instance, receipt['status'], flush=True)
+PY
+done
+```
 
 ## Queue by hosting path
 
@@ -275,9 +484,9 @@ Preflight complete on `4f44e6ee`. Proactive contracts joins the same Institution
 | Family | Needed path |
 |---|---|
 | PAR-04 | House collector plus PDF-capable runtime, cross-bill discovery, separate failure domain |
-| PAR-14 | Committee replay plus a resumable, incremental notices intake; linked-original lane after the checkpoint. The unconditional eight-hour local rebuild is no longer the first step. |
+| PAR-14 | Qualify the bounded notices phase through the hosted Workflow and retain a resumable R2 checkpoint before extending linked-original intake. |
 | FIN-03 | Appropriation Workflow reusing Publications inputs; `special-warrants.py` alone is an A slice |
-| REG-08 | Gazette extension with ~346 MB lifecycle seed, idempotent phase, and report/read model |
+| REG-08 | Qualify the Gazette lifecycle phase on its standing occurrence using the merged volume 156 bootstrap. Wider historical coverage and the read model remain open. |
 | GOV-23 | Bulk runner, preferably Institution coverage; ~585 MB originals and 1.58M paired IDs |
 | DAT-05 | Station catalogue as A; full HYDAT needs a separate bulk lane and disk budget |
 | DAT-08 | Shared partitioned/versioned open-data catalogue lane, preferably Institution coverage |
