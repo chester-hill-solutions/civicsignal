@@ -4,6 +4,7 @@ from datetime import date, datetime
 from hashlib import sha256
 import json
 from pathlib import Path
+from subprocess import TimeoutExpired
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -52,6 +53,24 @@ class OrdersWindowTests(unittest.TestCase):
 
 
 class PublicationCandidateTests(unittest.TestCase):
+    def test_hydrometric_timeout_retains_flushed_active_request(self):
+        scheduled = int(datetime.fromisoformat("2026-12-06T23:00:00+00:00").timestamp() * 1_000)
+        active_url = "https://api.weather.gc.ca/collections/hydrometric-stations/items?offset=4000&limit=1000"
+        with TemporaryDirectory() as directory:
+            with (
+                patch("services.publications.run.WORKSPACE", Path(directory)),
+                patch("services.publications.run.Archive") as archive,
+                patch("services.publications.run.command", side_effect=TimeoutExpired(
+                    "python3", 900, stderr=f"[hydrometric] GET {active_url}\n".encode())),
+            ):
+                archive.return_value.document.side_effect = lambda _folder, report: report
+                result = refresh({"collection": "federal-hydrometric-data", "scheduledTime": scheduled,
+                                  "inputState": None})
+
+        self.assertEqual(result["status"], "failed")
+        self.assertIn("federal-hydrometric-data.py timed out after 900s", result["report"]["reason"])
+        self.assertIn(active_url, result["report"]["reason"])
+
     def test_statcan_release_day_uses_the_most_recent_friday(self):
         self.assertEqual(statcan_release_day(1796598000000), date(2026, 12, 4))
         friday = int(datetime.fromisoformat("2026-12-04T17:00:00+00:00").timestamp() * 1_000)
