@@ -78,6 +78,15 @@ function familyEvidence(environment: FamilyEvidence['environment'], partial: boo
   return { environment, partial, status, checks };
 }
 
+function publicationEvidence(scope: Scope, partial: boolean, checkedAt: string, pipeline?: AdminPipeline) {
+  const archive = pipeline?.lastVerifiedArchive;
+  return familyEvidence('staging', partial, [{ scope,
+    status: pipeline ? stagingFreshness(pipeline, checkedAt).status : 'unknown',
+    verifiedAt: archive?.observedAt ?? archive?.occurredAt ?? null, outcome: pipeline?.latestAttempt?.status ?? 'unknown',
+    attemptedAt: pipeline?.latestAttempt?.occurredAt,
+  }]);
+}
+
 export function inventoryEvidence(overview: AdminOverview, serving: ServingEvidence | null, daily?: AdminDailyRefresh) {
   const evidence: Partial<Record<string, FamilyEvidence>> = {};
   if (overview.mode !== 'live') return evidence;
@@ -87,12 +96,7 @@ export function inventoryEvidence(overview: AdminOverview, serving: ServingEvide
   }]);
   for (const { id, scope, partial } of publicationFamilies) {
     const pipeline = overview.pipelines.find(row => row.id === id && row.environment === 'staging');
-    const archive = pipeline?.lastVerifiedArchive;
-    evidence[id] = familyEvidence('staging', partial, [{ scope,
-      status: pipeline ? stagingFreshness(pipeline, overview.checkedAt).status : 'unknown',
-      verifiedAt: archive?.observedAt ?? archive?.occurredAt ?? null, outcome: pipeline?.latestAttempt?.status ?? 'unknown',
-      attemptedAt: pipeline?.latestAttempt?.occurredAt,
-    }]);
+    evidence[id] = publicationEvidence(scope, partial, overview.checkedAt, pipeline);
   }
   const now = Date.parse(overview.checkedAt);
   const expected = expectedDailySlot(now, 15, 15);
