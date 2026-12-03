@@ -630,6 +630,14 @@
         "--compose",
         "C-5"
       ]
+    },
+    "chronic-ccdss": {
+      "script": "chronic-ccdss.py",
+      "period": null,
+      "complete": true,
+      "batches": [
+        "0 22 * * SUN"
+      ]
     }
   }
 }

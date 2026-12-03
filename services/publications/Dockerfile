@@ -29,6 +29,7 @@ COPY scripts/nrc-publication-metadata.py scripts/house-board-publications.py scr
 COPY scripts/statcan-wds-catalogue.py scripts/special-warrants.py scripts/canada-treaty-register.py ./scripts/
 COPY scripts/transportation-safety-sources.py scripts/federal-hydrometric-data.py scripts/federal-corporations.py ./scripts/
 COPY scripts/federal-open-data-catalogue.py scripts/health-surveillance-exports.py scripts/parliament-bills.py ./scripts/
+COPY scripts/chronic-ccdss.py ./scripts/
 # END GENERATED COLLECTOR COPIES
 # Runtime-loaded by a registry collector (not a batch member itself).
 COPY scripts/c5-amendments.py ./scripts/
@@ -118,6 +119,7 @@ RUN python3 -B scripts/justice-annual-statutes.py --help >/dev/null \
     && python3 -B scripts/federal-open-data-catalogue.py --help >/dev/null \
     && python3 -B scripts/health-surveillance-exports.py --help >/dev/null \
     && python3 -B scripts/parliament-bills.py --help >/dev/null \
+    && python3 -B scripts/chronic-ccdss.py --help >/dev/null \
     && python3 -B services/publications/run.py --help >/dev/null
 # END GENERATED COLLECTOR CHECKS
 

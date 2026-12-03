@@ -77,6 +77,7 @@ export const collections = [
   'federal-open-data-catalogue',
   'health-surveillance-exports',
   'parliament-bills',
+  'chronic-ccdss',
 ] as const;
 export const offCalendarCollections = [
   'lobbying-disclosures',
@@ -165,6 +166,7 @@ export const scheduledCollections: Readonly<Record<string, readonly (typeof coll
     'fcac-commissioner-decisions',
     'pmprb-proceedings',
     'health-surveillance-exports',
+    'chronic-ccdss',
   ],
   '0 23 * * SUN': [
     'procurement-ombud-reports',
