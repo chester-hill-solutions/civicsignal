@@ -2559,3 +2559,17 @@ counts confirmed schedule misses under Needs attention. It also keeps French
 sign-out visible at 320 px. The browser checks, all five type checks and 95
 focused tests passed. Hosted route checks and Google OAuth initiation passed
 again after deployment.
+
+## December 3 registry freshness and CanadaBuys monitoring
+
+Home Worker version `d44b4e37-8b40-480b-a281-e296885140d1` from `6c2d86d`
+shows current, stale, partial, unknown and unmonitored families in the registry.
+The overview counts link to the matching filter. Eight families have freshness
+checks, with partial scope shown where applicable. [Admin PR](https://github.com/chester-hill-solutions/civicsignal/pull/26)
+
+| Check | Result |
+| --- | --- |
+| December 3 staging readback | CanadaBuys completed with 955 new and open tender notices across three sources. The combined daily readback confirmed the House publisher HTTP 403 and December 1 retained data. |
+| Browser checks | A local staff session rendered all 113 families. The Stale filter showed CIHR and House in the dated fixture. House showed its December 3 attempt and December 1 verified date. REG-05 preserved an older verified date after a zero-edition run and showed Unknown when the newest receipt hash did not match. Keyboard scrolling at 320 px, bilingual Docs and axe checks passed. |
+| Hosted routes | The home and both API Docs locales responded with HTTP 200. Admin and the filtered registry redirected to sign-in, the registry loader returned a private sign-in response, and Google OAuth initiation passed. Native trigger and finish confirmation still show Unknown under the current Cloudflare access. |
+| Regression checks | All five type checks, focused lint, both inventory checks, the production dry build and 99 focused tests passed. |
