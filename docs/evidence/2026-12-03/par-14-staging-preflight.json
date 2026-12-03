@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "family": "PAR-14",
+  "date": "2026-12-03",
+  "candidate": {
+    "githubMain": "f4f9b0dbc7040a64239f97b1d7f2ab0266b7808b",
+    "workerTypechecksPassed": 2,
+    "typescriptTestsPassed": 9,
+    "pythonTestsPassed": 14,
+    "linuxAmd64BuildPassed": true
+  },
+  "rejectedSubmission": {
+    "id": "committee-replay-1796315906822",
+    "status": "errored",
+    "parameterType": "string",
+    "steps": 0
+  },
+  "acquisition": {
+    "instanceId": "committee-replay-1796315971915",
+    "parameters": {
+      "scheduledTime": 1796315971915,
+      "acquireNotices": true,
+      "noticesMaxCommittees": 2
+    },
+    "trigger": "api",
+    "workflowStatus": "complete",
+    "finishedAt": "2026-12-03T16:40:08.951Z",
+    "receiptStatus": "degraded",
+    "receiptKey": "weekly/committee-replay-notices/runs/committee-replay-1796315971915.json",
+    "receiptSha256": "ef5d183182b110d1fa3e00c711ffcec217d5b5965176e4fdcd1f326656d9026f",
+    "report": {
+      "key": "weekly/committee-replay-notices/reports/ff19747eda1d28ef2344f089a078999245510a1a65e139d2c2305f7f98e1bb85.json",
+      "sha256": "ff19747eda1d28ef2344f089a078999245510a1a65e139d2c2305f7f98e1bb85",
+      "bytes": 600
+    },
+    "refusal": {
+      "url": "https://www.ourcommons.ca/Committees/en/List",
+      "httpStatus": 403,
+      "stage": "initial English committee directory",
+      "causeConfirmed": false
+    },
+    "noticeEditionsRetained": {
+      "en": 0,
+      "fr": 0
+    },
+    "bilingualPairs": 0,
+    "archiveManifest": null,
+    "independentNoticeReplay": "unavailable-no-archive",
+    "independentR2ReceiptAndReportReadback": true
+  },
+  "preservation": {
+    "legacyLastGoodManifestStable": true,
+    "legacyCron": [],
+    "archiveManifestPresent": false
+  },
+  "cleanup": {
+    "temporaryWorkerWorkflowAndContainerRemoved": true,
+    "receiptAndReportByteIdenticalAfterCleanup": true
+  }
+}

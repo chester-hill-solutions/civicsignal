@@ -2457,6 +2457,25 @@ The ledger also shows why a stored table is needed: 33 instances report
 [Ledger JSON](evidence/2026-12-02/run-ledger-7d.json) ·
 [Rendered table](evidence/2026-12-02/run-ledger-7d.txt)
 
+## December 3 main and pipeline reconciliation
+
+Before PR #21, GitHub `main` and the local checkout were at `01b82a5`.
+The Basic CI run installed the frozen dependencies and stopped on four
+type errors in the REG-05 tracing helper. The local type check reproduced all
+four errors. The public inventory check, 51 API/MCP smoke tests, 48 focused
+Python tests for the notices, outcomes and seed paths, and the vendor and
+billing invariant checks passed locally. Local checks used Bun 1.4.4, Node
+26.3.1 and, for the Python tests, Python 3.14. Full pinned-runtime validation was pending at that checkpoint. [GitHub Actions job](https://github.com/chester-hill-solutions/civicsignal/actions/runs/47080537440/job/144162993635) ·
+[Next work](PLAN.md#next-pass-from-main)
+
+The staging sweep verified six native pipeline receipts. CIHR funding
+opportunities degraded on a publisher certificate-chain error and retained its
+last-good complete state. The REG-05 staging preflight was API-triggered and
+completed with degraded coverage. For REG-08, the R2 readback restored all 26
+seed issues and the existing Gazette preview archive. The expanded REG-05 and REG-08 scopes were still awaiting native readback at that checkpoint. [Native sweep](evidence/2026-12-03/native-readback.json) ·
+[REG-05 occurrence summary](LOCAL-HOSTING.md#batch-9--swarm-wave-on-the-standing-batch) ·
+[REG-08 readback](evidence/2026-12-02/reg-08-seed-build.json)
+
 ## December 3 REG-05 tracing repair
 
 The helper derives its span type from `tracing.Span`, records attributes through
@@ -2470,5 +2489,19 @@ TypeScript projects, the public inventory check and 51 API/MCP smoke tests
 passed. The 19 focused telemetry and outcomes tests and the isolated workerd
 test also passed. The workerd test bootstrapped and replayed consultation
 outcomes using local D1 and R2 fixtures. The lint ratchet passed in the working
-checkout. See the pull request’s Basic CI check for the Linux result. [Basic CI workflow](../.github/workflows/basic-ci.yml) ·
+checkout. GitHub Basic CI passed on Ubuntu for PR head `9c0494a`, including the
+locked install, type checks, inventory check and API/MCP smoke tests.
+[PR #21](https://github.com/chester-hill-solutions/civicsignal/pull/21) · [Linux run](https://github.com/chester-hill-solutions/civicsignal/actions/runs/47142974447) ·
 [Local workerd test](../test/consultations-outcomes-workerd.test.ts)
+
+## December 3 scheduled REG-05, REG-16 and CIHR readback
+
+| Scope | Scheduled result | Next work |
+| --- | --- | --- |
+| REG-05 consultation outcomes | At 15:15 UTC the bound Workflow completed and its receipt hash matched the daily coordinator. D1 matched 193 candidates and 50 retained verified editions across 27 reports, 23 bilingual. Seven checks remained degraded: four refused HTTP 302 redirects, two HTTP 202 responses and one HTTP 400. Independent R2 checks matched the catalogue, dictionary and one bilingual outcome pair. The coordinator’s consultations catalogue check passed and its overall report degraded on a separate House publisher HTTP 403. | PR #22 corrected the duplicated GAC outcome URL and passed Basic CI on `main`. Four CTA redirects and two NRCan HTTP 202 responses still need publisher qualification. Verify a complete scheduled receipt. Public outcome serving and broader formats remain open. |
+| REG-16 Health Canada notices of compliance | At 14:30 UTC the standing receipt completed. Independent R2 replay reproduced 13 originals, 38,390 weekly notices and 38,452 nightly notices per language, with nightly authorization dates through December 2. | Compare dated notices for corrections and removals, and qualify the wider guidance, linked-original and PMRA scopes. |
+| FIN-07 CIHR funding opportunities | At 14:30 UTC the receipt degraded on the French ResearchNet index with curl error 60. The December 2 failure was on the English index. The latest attempt preserved the December 1 complete pointer. An independent restore reproduced 32 records from 28 sources. | Compare the hosted collector’s trusted CA bundle with the publisher chain and verify both languages on a fresh standing occurrence. |
+
+[Verification record](evidence/2026-12-03/scheduled-reg-05-reg-16-cihr.json) ·
+[REG-16 receipt](evidence/2026-12-03/publication-health-canada-notices-of-compliance-1796308200000.json) ·
+[CIHR receipt](evidence/2026-12-03/publication-cihr-funding-opportunities-1796308200000.json)

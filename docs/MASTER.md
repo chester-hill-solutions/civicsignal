@@ -1,6 +1,6 @@
 # CivicSignal master state
 
-**Status:** pre-alpha, until a release is stated. **Last reconciled:** 2026-12-01.
+**Status:** pre-alpha, until a release is stated. **Last reconciled:** 2026-12-03.
 
 Known defects stay on this page whether or not a release is planned. The v1 gate table further down groups them; it is not a container that parks them. Nothing here is closed by being unscheduled.
 
@@ -31,6 +31,8 @@ of the evidence, the correction is recorded here and in the release ledger.
 
 ## Current position
 
+The [current blocker register](BLOCKERS.md) tracks outstanding acquisition, engineering and release work.
+
 CivicSignal has three distinct states. Do not treat one as another.
 
 | State | What it is | Corpus | Retrieval | Status |
@@ -57,18 +59,26 @@ and geography remain outside v1. [PLAN current scope](PLAN.md#current-release-sc
 
 **Pipeline coverage is the main line of work.** The
 [federal publication inventory](PIPELINE-INVENTORY.md) tracks 113 publication
-families: 67 scheduled with standing run evidence, 3 scheduled pending a first
-complete native receipt, 39 local, and 4 blocked. No family is missing or still in
+families: 68 scheduled with standing run evidence, 4 scheduled pending a first
+complete native receipt, 37 local, and 4 blocked. No family is missing or still in
 discovery. On 2026-12-01, 40 of the 43 originally pending families passed native
 readback and independent replay. LAW-07, REG-11 and REG-26 remain pending. On
 2026-12-02 the first daily standing receipt passed for `health-canada-recalls`
-(REG-17), which moves from Local to Scheduled; `health-canada-notices-of-compliance`
-(REG-16) degraded on a publisher connection reset and kept its complete prior state.
+(REG-17), which moves from Local to Scheduled. `health-canada-notices-of-compliance`
+(REG-16) degraded on December 2 and passed its first complete native readback on
+December 3. The Notice of Compliance scope moves to Scheduled.
 [December 2 readback](evidence/2026-12-02/native-readback.json) The Publications
 runner now derives its Worker enum, cron batches and container collector copies
 from `services/publications/collections.json`, and validate fails on drift.
 FIN-03, LAW-08 and REG-21 are wired on that registry with local replay passed.
-The next platform step is a control plane and run ledger, not one merged Worker.
+The December 3 REG-05 scheduled run retained 50 verified outcome editions and
+reported degraded coverage. CIHR funding opportunities repeated a publisher
+certificate-chain failure. Its December 1 archive replayed independently.
+REG-08's merged Gazette bootstrap passed independent R2 restore and still needs
+a native lifecycle receipt. [Current work order](PLAN.md#next-pass-from-main) ·
+[December 3 readback](V1-RELEASE.md#december-3-scheduled-reg-05-reg-16-and-cihr-readback)
+The control-plane work now has a run-ledger script and a seven-day baseline.
+Deployment-aware expected occurrences and consistent receipt coverage remain open.
 [Control plane](PLAN.md#consolidate-the-control-plane-not-the-data-plane) Pipeline work is judged on its own terms: records retained, languages
 paired, identities reconciled, citations verified, and freshness observed. The
 retained v1 gates measure the first release slice, which is statutes only. They are
@@ -81,7 +91,7 @@ the check that would settle it; none is closed by being unscheduled.
 
 | Defect or risk | Status | What is actually wrong | Next check |
 | --- | --- | --- | --- |
-| Basic CI type-check | **Repair verified locally** | The REG-05 helper now uses the pinned Workers span types. All Basic CI steps passed in a clean local checkout on Bun 1.3.5 and Node 24.22.3. | Check the repair’s Basic CI result on GitHub. [Local validation](V1-RELEASE.md#december-3-reg-05-tracing-repair) |
+| Basic CI type-check | **Closed 2026-12-03** | PR #21 repaired the REG-05 tracing helper and the push-triggered Basic CI run passed on `main`. | [Merged PR](https://github.com/chester-hill-solutions/civicsignal/pull/21) · [Main Linux run](https://github.com/chester-hill-solutions/civicsignal/actions/runs/47143659206) |
 | English retrieval shortfall | **Open** | The hybrid candidate finds 20 of 24 English provisions. The bar is 22. French reaches 23. | Rerun the holdout on a reviewed budget |
 | Unverified chat claims | **Open** | Chat accepted a false claim with a valid retrieved URL. Eight cases are registered and none is independently reviewed. | Capture and review the eight cases |
 | Corpus freshness | **Closed 2026-12-01** | `corpus_state` and the live manifest report `855cdfc6` (2026-11-16), parser `statutes-v2`, 277,666 rows, publication guard cleared. The change set was 1,027 added, 1,583 changed and 1,218 removed, against a 2,610-document budget. | Nothing for the manual publication. The cron-started cycle is tracked separately below. |
