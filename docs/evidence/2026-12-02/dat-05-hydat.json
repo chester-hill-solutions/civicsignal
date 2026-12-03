@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-02",
+  "family": "DAT-05",
+  "pipeline": "federal-hydrometric-data",
+  "scope": "HYDAT historical bulk",
+  "conclusion": "Separate disk-backed bulk lane; NOT part of the hosted station catalogue; NOT Publications.",
+  "publisherRelease": {
+    "directory": "https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/",
+    "artifact": "Hydat_sqlite3_20261019.zip",
+    "releaseDate": "2026-10-19",
+    "measuredVia": "HTTP HEAD + directory listing (no download)",
+    "compressedBytes": 279999388,
+    "compressedMiB": 267.1,
+    "member": "Hydat.sqlite3",
+    "memberMaxBytes": 2500000000,
+    "companion": "Hydat_mdb_20261019.zip",
+    "selector": "RELEASE = Hydat_sqlite3_(20YYMMDD).zip, exactly one member, PRAGMA quick_check, internal version-date match"
+  },
+  "recordedLocalReplay": {
+    "evidence": "docs/evidence/2026-11-29/federal-hydrometric-data-replay.json",
+    "release": "HYDAT Oct 19 2026 local Nov-19 replay",
+    "stations": 8057,
+    "stationsMatch": "all 8,057 station IDs match live inventory",
+    "seriesCounts": "4 series in receipt are stored rows",
+    "dailyLevelFlow": "monthly rows containing daily values",
+    "diskRule": "uncompressed size + 256 MB free",
+    "bound": "byte bound + PRAGMA quick_check + schema version + no duplicate/invalid station"
+  },
+  "whyNotPublications": [
+    "Separate bulk lane and disk budget are required by the DAT-05 hosting decision; the hosted slice is the bilingual station catalogue (8,057 records, ~33 MB, ~11 s).",
+    "Acquisition pulls ~280 MB and extracts up to 2.5 GB SQLite; Publications acquisition cap is 540 s (max 7200) and container is 4 GiB with no scratch-disk guarantee.",
+    "Retry policy helps flaky reads but cannot create scratch disk or raise the member bound."
+  ],
+  "recommendedLane": {
+    "target": "Reuse services/institution-coverage bulk pattern (federal-bulk / hosted_federal_bulk, content-addressed chunks, verified replay) OR a dedicated disk-backed service; preferably NOT a Publications collection.",
+    "phases": [
+      "download exact release zip once, sha256",
+      "extract member with byte bound, retain zip + sqlite chunks content-addressed",
+      "PRAGMA quick_check + schema version + version-date match",
+      "read-only queries; never fetch unbounded URL",
+      "verify replay from retained bytes without network"
+    ],
+    "diskBudgetBytes": 3048435456,
+    "diskBudgetNote": "compressed + uncompressed + 256 MB headroom ~3.0 GB scratch; plus retained copy ~280 MB",
+    "timeBudgetSeconds": 7200,
+    "cadence": "weekly (release cadence ~monthly; idempotent skip if release id unchanged)",
+    "smallestFirstHostedProof": "A scoped partition: one station (e.g. 05JA004) or one fiscal year of one series, replayed from retained sqlite, OR full station table + DAILY_LEVELS/DAILY_FLOWS for one year. Full 2.5 GB single-manifest is not first proof."
+  },
+  "downloadsThisProof": {
+    "bytesDownloaded": 0,
+    "measuredVia": "HEAD Content-Length=279999388 + listing",
+    "withinOneGB": true
+  },
+  "collector": "scripts/federal-hydrometric-data.py",
+  "flag": "--include-hydat",
+  "reusedNotForked": true,
+  "hostedCatalogueUnaffected": true,
+  "hostedPreflight": null
+}
