@@ -8,6 +8,20 @@ The [staging Worker configuration](../services/consultations/wrangler.jsonc) ide
 
 The [Workflow](../services/consultations/worker.ts) archives the public CSV and dictionary by SHA-256 before publication. A retry of the publication step reads those checkpointed objects. The D1 transaction publishes record changes and their history together. A private service binding then uses the same lookup function as the product API to verify a source row's English and French titles. Its dated receipt in `consultations/runs/` identifies the original bytes, catalogue revision, D1 publication rows read and written, and the verified record. Request these objects through authenticated Cloudflare access. Customer workspace authorization and billing belong to the product API.
 
+Traces are enabled for this Worker. Read them with `cf observability telemetry query` and an explicit camelCase body: the API rejects the CLI's kebab-case flags, and an ad-hoc query needs a `parameters` object even when it is empty. The `traces` view returns one summary per trace (services, duration, span count, errors); the `events` view filtered by `$metadata.traceId` returns that trace's log and span events.
+
+```sh
+body=$(cat <<'JSON'
+{"queryId":"consultations-traces","timeframe":{"from":1796274000000,"to":1796275800000},
+ "view":"traces","limit":50,
+ "parameters":{"filters":[{"key":"$metadata.service","operation":"includes","type":"string","value":"consultation"}]}}
+JSON
+)
+cf observability telemetry query --body "$body"
+```
+
+Replace the two timestamps (Unix milliseconds) with the occurrence window. The same body shape works without filters for an account-wide view, with `"view":"events"` for log lines, and with `"view":"calculations"` plus a `calculations` array for aggregates.
+
 For an operator-triggered staging check, select the project account in `cf` and run the command below. It creates one manual instance with the current time. For calendar evidence, correlate the combined coordinator occurrence with this child instance and its R2 receipt.
 
 ```sh

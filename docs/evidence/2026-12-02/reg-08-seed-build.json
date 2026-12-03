@@ -15,21 +15,40 @@
   "no_d1_write": true,
   "no_deploy": true,
   "no_r2_write": true,
-  "note": "cf r2 objects put <key> --bucket-name <b> --profile <p> --file <f>; max 300 MB/object; package=1 chunk 14,073,867 B + 1 manifest 343 B; --dry-run available; NOT executed",
+  "note": "cf r2 objects put <key> --bucket-name <b> --profile <p> --file <f>; max 300 MB/object; package=1 chunk 14,073,867 B + 1 manifest 343 B + bootstrap pointer 343 B; --dry-run available; NOT executed",
   "requires": [
    "CF_R2_BUCKET",
    "CF_ACCOUNT_ID",
    "CF_PROFILE (name intended account; do not rely on default)"
   ],
   "restore": [
+   "cf r2 objects get weekly/gazette/bootstrap.json --bucket-name BUCKET --profile PROFILE > <restore>/downloads/weekly/gazette/bootstrap.json",
    "cf r2 objects get weekly/gazette/manifests/6a1a11afb303342a09d95028e475fe8c11d9dd7b5709c979b06862911501bf5e.json --bucket-name BUCKET --profile PROFILE > <restore>/...",
    "cf r2 objects get weekly/gazette/chunks/2f7b46053ec46067e131cc451e5a1a72fa1222e0e1d2b38f4c2b0146e41e48c6 --bucket-name BUCKET --profile PROFILE > <restore>/...",
    "snapshot.restore(...); verify per-chunk sha256; per-issue --verify-archive"
   ],
   "upload": [
    "cf r2 objects put weekly/gazette/chunks/2f7b46053ec46067e131cc451e5a1a72fa1222e0e1d2b38f4c2b0146e41e48c6 --bucket-name BUCKET --profile PROFILE --file <seed>/package/chunks/2f7b46053ec46067e131cc451e5a1a72fa1222e0e1d2b38f4c2b0146e41e48c6",
-   "cf r2 objects put weekly/gazette/manifests/6a1a11afb303342a09d95028e475fe8c11d9dd7b5709c979b06862911501bf5e.json --bucket-name BUCKET --profile PROFILE --file <seed>/package/manifests/6a1a11afb303342a09d95028e475fe8c11d9dd7b5709c979b06862911501bf5e.json"
-  ]
+   "cf r2 objects put weekly/gazette/manifests/6a1a11afb303342a09d95028e475fe8c11d9dd7b5709c979b06862911501bf5e.json --bucket-name BUCKET --profile PROFILE --file <seed>/package/manifests/6a1a11afb303342a09d95028e475fe8c11d9dd7b5709c979b06862911501bf5e.json",
+   "cf r2 objects put weekly/gazette/bootstrap.json --bucket-name BUCKET --profile PROFILE --file <seed>/bootstrap.json"
+  ],
+  "script_verification": {
+   "date": "2026-12-03",
+   "executed": "the restore half only, against a simulated download tree built from the local seed; no R2 read or write",
+   "result": {
+    "issuesVerified": 26,
+    "lastVerifiedIssue": "2022-12-21",
+    "issueDirs": 26,
+    "replayed": 26
+   },
+   "method": "extracted the emitted python3 heredoc from reg-08-seed-commands.sh and ran it with REPO_ROOT/RESTORE/PREFIX",
+   "checks": [
+    "bootstrap bytes and sha256 match the downloaded manifest",
+    "snapshot.restore validates the aggregate chunk hash",
+    "service.read_checkpoint validates the restored checkpoint against its newest issue",
+    "every retained issue replays from its own bytes"
+   ]
+  }
  },
  "checkpoint_collection": "gazette-regulatory-lifecycle-incremental",
  "collection": "gazette-regulatory-lifecycle",
