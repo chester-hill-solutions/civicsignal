@@ -6,6 +6,7 @@ import {
   selectConsultationOutcomes, verifyConsultationOutcomes,
 } from './outcomes';
 import { publishConsultations } from './publish';
+import { withSpanAsync } from './telemetry';
 
 interface RefreshParams { scheduledTime: number }
 interface Env {
@@ -41,17 +42,24 @@ export class ConsultationsRefresh extends WorkflowEntrypoint<Env, RefreshParams>
     });
     const outcomeAcquisition = await step.do('select and acquire publisher-listed outcome reports', {
       timeout: '8 minutes', retries: { limit: 1, delay: '30 seconds' },
-    }, async () => {
+    }, async () => withSpanAsync('consultation.outcomes.acquire', async span => {
       const input = await readConsultationSources(this.env.ARCHIVE, sources);
       const selection = selectConsultationOutcomes({
         csvText: input.csvText, dictionaryJson: input.dictionaryJson, observedAt,
       });
+      span.setAttribute('editions', selection.editions);
+      span.setAttribute('reports', selection.reports.length);
       const prior = await readConsultationOutcomeState(this.env.DB);
       const acquisition = await acquireConsultationOutcomes(this.env.ARCHIVE, selection, prior, { observedAt });
+      span.setAttribute('requests', acquisition.requests);
+      span.setAttribute('bytes', acquisition.bytes);
+      span.setAttribute('attempts', acquisition.attempts.length);
+      span.setAttribute('coverage', acquisition.coverage);
       return { selection, acquisition };
-    });
+    }));
     const outcomes = await step.do('publish verified outcome editions to D1', { timeout: '5 minutes',
-      retries: { limit: 2, delay: '10 seconds', backoff: 'exponential' } }, async () => {
+      retries: { limit: 2, delay: '10 seconds', backoff: 'exponential' } }, async () => withSpanAsync('consultation.outcomes.publish', async span => {
+      span.setAttribute('editions', outcomeAcquisition.acquisition.attempts.length);
       const publishedOutcomes = await publishConsultationOutcomes(this.env.DB, {
         catalogueRevision: published.revision, catalogueObservedAt: published.observedAt,
         selection: outcomeAcquisition.selection, acquisition: outcomeAcquisition.acquisition,
@@ -61,11 +69,14 @@ export class ConsultationsRefresh extends WorkflowEntrypoint<Env, RefreshParams>
       }
       const summary = publishedOutcomes.editions > 0
         ? await verifyConsultationOutcomes(this.env.ARCHIVE, this.env.DB) : { bilingual: 0 };
+      span.setAttribute('verified', publishedOutcomes.verified);
+      span.setAttribute('failed', publishedOutcomes.failed);
+      span.setAttribute('editions', publishedOutcomes.editions);
       return { ...publishedOutcomes, bilingualReports: summary.bilingual,
         editionsSelected: outcomeAcquisition.selection.editions,
         reportsSelected: outcomeAcquisition.selection.reports.length,
         windowStart: outcomeAcquisition.selection.since };
-    });
+    }));
     const lookup = await step.do('verify private bilingual consultation lookup', async () => {
       const { item, observedAt: servedAt } = await this.env.LOOKUP.lookup(published.sampleId, observedAt);
       if (servedAt !== observedAt || !item || item.id !== published.sampleId || item.removedAt !== null ||
