@@ -2552,3 +2552,10 @@ result. [Admin PR](https://github.com/chester-hill-solutions/civicsignal/pull/25
 | Hosted routes | The public home and API Docs responded with HTTP 200. Signed-out Admin and Pipelines redirected to sign-in, `/admin.data` returned a private sign-in response, and the development preview returned HTTP 404. |
 | Built Worker | A local staff session rendered the registry and five combined refresh rows. The browser verified schedule states with simulated Cloudflare Workflow metadata, responsive layout at 320 px, keyboard copy in Docs and the axe accessibility scan. |
 | Regression checks | All five type checks, the production dry build and 92 focused tests passed, including native Workerd authentication and the daily Workflow. |
+
+The follow-up deployment `fea17c2c-608a-4748-ae03-15ee1bd504db` from `d8c7aaa`
+keeps the latest Workflow status separate from the last verified archive and
+counts confirmed schedule misses under Needs attention. It also keeps French
+sign-out visible at 320 px. The browser checks, all five type checks and 95
+focused tests passed. Hosted route checks and Google OAuth initiation passed
+again after deployment.
