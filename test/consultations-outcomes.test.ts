@@ -126,6 +126,32 @@ describe('standing consultation outcome selector', () => {
       observedAt, since: 'last year' })).toThrow('window');
   });
 
+  it('repairs only the exact GAC Costa Rica English duplicate report URL', () => {
+    const canonical = 'https://international.canada.ca/en/global-affairs/consultations/trade/2025-02-15-costa-rica/report';
+    const duplicate = `${canonical}%20${canonical}`;
+    const selected = selectConsultationOutcomes({
+      csvText: catalogue([
+        link(58, 'dfatd-maecd', '2025-03-16', {
+          registration_number: 'C0000586',
+          report_link_en: duplicate,
+          report_link_fr: duplicate,
+        }),
+        link(58, 'other-provider', '2025-03-16', {
+          registration_number: 'C0000586',
+          report_link_en: duplicate,
+        }),
+      ]), dictionaryJson: dictionary, observedAt,
+    });
+    const gac = selected.reports.find(report => report.reportId === 'dfatd-maecd_C0000586');
+    expect(gac?.editions.find(edition => edition.language === 'en')).toMatchObject({
+      sourceUrl: canonical, publishedUrl: duplicate,
+    });
+    expect(gac?.editions.find(edition => edition.language === 'fr')?.sourceUrl)
+      .toBe(duplicate);
+    expect(selected.reports.find(report => report.reportId === 'other-provider_C0000586')
+      ?.editions[0]?.sourceUrl).toBe(duplicate);
+  });
+
   it('validates the publisher language and outcome heading instead of trusting the index', () => {
     const english = new TextEncoder().encode(page('en-CA', 'What we heard: Alpha'));
     expect(validateOutcomeReport(english, 'text/html', 'en')).toContain('what we heard');

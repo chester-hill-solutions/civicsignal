@@ -75,6 +75,14 @@ export interface OutcomeSelection {
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 const originAllow = new Set<string>(OUTCOME_ORIGINS);
 
+const GAC_COSTA_RICA_REPORT_ID = 'dfatd-maecd_C0000586';
+const GAC_COSTA_RICA_REPORT_URL =
+  'https://international.canada.ca/en/global-affairs/consultations/trade/2025-02-15-costa-rica/report';
+const GAC_COSTA_RICA_DUPLICATE_REPORT_URLS = new Set([
+  `${GAC_COSTA_RICA_REPORT_URL} ${GAC_COSTA_RICA_REPORT_URL}`,
+  `${GAC_COSTA_RICA_REPORT_URL}%20${GAC_COSTA_RICA_REPORT_URL}`,
+]);
+
 export function outcomeAllowedHost(value: string) {
   try {
     const url = new URL(value);
@@ -120,10 +128,13 @@ export function selectConsultationOutcomes(input: {
       const edition = facts.editions[language];
       const report = edition.reportUrl;
       if (!report) continue;
-      if (report.kind !== 'official' || !report.url) { skipped.refusedLink++; continue; }
-      if (!outcomeAllowedHost(report.url)) { skipped.refusedLink++; continue; }
-      if (NON_HTML.test(new URL(report.url).pathname)) { skipped.refusedLink++; continue; }
-      editions.push({ language, sourceUrl: report.url, publishedUrl: report.published, title: edition.title });
+      const sourceUrl = facts.id === GAC_COSTA_RICA_REPORT_ID && language === 'en' &&
+        GAC_COSTA_RICA_DUPLICATE_REPORT_URLS.has(report.published)
+        ? GAC_COSTA_RICA_REPORT_URL : report.url;
+      if (report.kind !== 'official' || !sourceUrl) { skipped.refusedLink++; continue; }
+      if (!outcomeAllowedHost(sourceUrl)) { skipped.refusedLink++; continue; }
+      if (NON_HTML.test(new URL(sourceUrl).pathname)) { skipped.refusedLink++; continue; }
+      editions.push({ language, sourceUrl, publishedUrl: report.published, title: edition.title });
     }
     if (editions.length === 0) { skipped.withoutReportLink++; continue; }
     reports.push({
