@@ -142,6 +142,33 @@ def replay(corpus, output, report):
     report["servingBytes"] = serving.stat().st_size
 
 
+def acquire_notices(workspace, occurrence, max_committees=None):
+    """PAR-14 first hosted step (notices-only): acquire + independently replay a
+    bounded House + joint 45-1 meeting-notice slice.
+
+    Runs scripts/committee-notices.py into a separate occurrence directory. Does
+    NOT touch the pinned 8.9 GB linked-original corpus, the committee.sqlite
+    replay inputs, R2, or any shared control-plane file. No linked originals,
+    minutes, evidence, briefs, reports, responses or Senate scope; no serving.
+    Bounded URLs, per-URL byte cap, exact-URL handler, shared UA, timeout,
+    one request per host, retry_http; total <= 1 GB, <= 600 s; fail closed.
+    """
+    out = workspace / "notices" / occurrence
+    args = ["python3", "-B", str(ROOT / "scripts/committee-notices.py"), "--output", str(out / "latest.json")]
+    if max_committees is not None:
+        args += ["--max-committees", str(max_committees)]
+    command(*args, timeout=600)
+    receipt = command("python3", "-B", str(ROOT / "scripts/committee-notices.py"),
+                      "--verify-archive", str(out / "latest.json"), timeout=600)
+    verified = json.loads(receipt.strip().splitlines()[-1])
+    if verified.get("collection") != "committee-notices":
+        raise ValueError("PAR-14 notices acquisition did not produce a verified committee-notices manifest.")
+    return {"noticesOccurrence": occurrence, "noticesVerification": verified,
+            "noticesScope": verified.get("coverage", {}).get("scope"),
+            "noticesPaired": verified.get("coverage", {}).get("paired"),
+            "noticesPerLanguage": verified.get("coverage", {}).get("noticesPerLanguage")}
+
+
 def refresh(request):
     storage = Archive(GATEWAY, WORKSPACE, PREFIX)
     report = {"scheduledTime": request["scheduledTime"], "scope": "offline-replay", "phase": "restore"}
@@ -154,6 +181,11 @@ def refresh(request):
         if report["freeBeforeRestore"] < 15 * GIB:
             raise ValueError("The committee replay requires at least 15 GiB free before restore.")
         storage.restore(request["inputState"])
+        if request.get("acquireNotices"):
+            # optional PAR-14 notices-only acquire phase; independent of pinned linked-original replay
+            report["phase"] = "acquire-notices"
+            report["notices"] = acquire_notices(WORKSPACE, f"committee-notices-{request['scheduledTime']}",
+                                                request.get("noticesMaxCommittees"))
         replay(WORKSPACE / SOURCE_DIR, WORKSPACE / RESULT_DIR, report)
         report["phase"] = "archive-preview"
         report["servingState"] = Archive(GATEWAY, WORKSPACE / "result", PREFIX).snapshot()
