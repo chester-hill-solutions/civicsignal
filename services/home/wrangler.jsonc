@@ -10,9 +10,14 @@
   "preview_urls": false,
   "vars": {
     "APP_ORIGIN": "https://civicsignal.chesterhillsolutions.ca",
-    "APP_STAFF_DOMAIN": "chsolutions.ca"
+    "APP_STAFF_DOMAIN": "chsolutions.ca",
+    "STAGING_PUBLICATIONS_ACCOUNT_ID": "ad5ec479b9a421faa2ed06c3d1c2b23a"
   },
-  "r2_buckets": [{ "binding": "STAGING_PUBLICATIONS", "bucket_name": "civicsignal-stage-weekly" }],
+  "r2_buckets": [
+    { "binding": "STAGING_PUBLICATIONS", "bucket_name": "civicsignal-stage-weekly" },
+    { "binding": "STAGING_DAILY_REPORTS", "bucket_name": "civicsignal-stage-funding" },
+    { "binding": "STAGING_CONSULTATION_REPORTS", "bucket_name": "civicsignal-stage-consultations" }
+  ],
   "services": [{ "binding": "CIVICSIGNAL_API", "service": "civicsignal" }],
   "d1_databases": [{
     "binding": "APP_AUTH_DB",

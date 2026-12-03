@@ -76,6 +76,9 @@ time { white-space: nowrap; }
 .summary-card .attention-count { padding: .32rem 0 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .pipeline-runs { margin-block-start: 1.5rem; scroll-margin-block-start: 4rem; }
 .runs-heading { padding-block-end: .65rem; }
+.daily-panel { min-inline-size: 0; border: 1px solid var(--border); border-radius: .45rem; background: var(--card); }
+.daily-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .32rem .75rem; padding: .65rem; color: var(--muted-foreground); }
+.daily-summary code { margin-inline-start: .35rem; }
 .run-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15.5rem, 20rem); align-items: start; border: 1px solid var(--border); border-radius: .45rem; background: var(--card); }
 .run-list { min-inline-size: 0; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .65rem; border-block-end: 1px solid var(--border); }

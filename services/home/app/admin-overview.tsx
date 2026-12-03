@@ -2,6 +2,8 @@ import { Database, Layers, Search, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import type { AdminOverview, AdminPipeline } from '../../../src/admin/monitoring';
+import type { AdminDailyRefresh } from '../../../src/admin/daily-refresh';
+import { AdminDailyRefreshPanel } from './admin-daily-refresh';
 import inventory from '../../../src/routes/pipeline-inventory.json';
 import { Button } from '../components/ui/button';
 import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from '../components/ui/description-list';
@@ -208,7 +210,9 @@ function Inspector({ row, language, checkedAt }: { row: AdminPipeline; language:
   );
 }
 
-export function AdminOverviewScreen({ overview, serving }: { overview: AdminOverview; serving: ServingSnapshot | null }) {
+export function AdminOverviewScreen({ overview, serving, daily }: {
+  overview: AdminOverview; serving: ServingSnapshot | null; daily?: AdminDailyRefresh;
+}) {
   const { pathname, search } = useLocation();
   const [query, setQuery] = useState('');
   const [environment, setEnvironment] = useState('');
@@ -239,6 +243,7 @@ export function AdminOverviewScreen({ overview, serving }: { overview: AdminOver
           <MetricCard className="attention-count" value={f.number(attention)} label={`${f.number(overview.pipelines.length)} ${t.watched}`} />
         </section>
       </div>
+      {daily && <AdminDailyRefreshPanel run={daily} language={language} time={f.time} />}
       <section className="pipeline-runs" id="pipeline-runs" aria-labelledby="runs-title">
         <header className="runs-heading"><h2 id="runs-title">{t.runs}</h2><p aria-live="polite">{f.number(rows.length)} / {f.number(overview.pipelines.length)} {t.found}</p></header>
         <div className="run-grid">
