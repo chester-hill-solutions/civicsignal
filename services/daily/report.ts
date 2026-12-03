@@ -48,7 +48,11 @@ export function receiptKey(source: Source, instance: string) {
   return `${prefix[source]}/runs/${instance}.json`;
 }
 
-export async function readJson(bucket: R2Bucket, key: string, limit = 128 * 1024) {
+export interface ArchivedJsonReader {
+  get(key: string): Promise<Pick<R2ObjectBody, 'size' | 'arrayBuffer'> | null>;
+}
+
+export async function readJson(bucket: ArchivedJsonReader, key: string, limit = 128 * 1024) {
   const object = await bucket.get(key);
   if (!object || object.size <= 0 || object.size > limit) throw new Error('Missing or oversized archived record.');
   const bytes = new Uint8Array(await object.arrayBuffer());

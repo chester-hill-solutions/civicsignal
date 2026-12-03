@@ -1,0 +1,22 @@
+{
+  "version": "0.9.2",
+  "componentsDir": "components/ui",
+  "libDir": "lib",
+  "hooksDir": "hooks",
+  "stylesDir": "styles",
+  "themeFile": "ui-theme.css",
+  "components": [
+    "app-shell",
+    "badge",
+    "button",
+    "description-list",
+    "empty",
+    "i18n",
+    "input",
+    "metric-card",
+    "native-select",
+    "separator",
+    "status-badge",
+    "table"
+  ]
+}

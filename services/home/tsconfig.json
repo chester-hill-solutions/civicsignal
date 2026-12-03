@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "types": ["@cloudflare/workers-types", "node", "vite/client", "@react-router/dev/vite"],
+    "jsx": "react-jsx",
+    "rootDirs": [".", "./.react-router/types"]
+  },
+  "include": ["*.ts", "app/**/*.ts", "app/**/*.tsx", "components/**/*.tsx", "lib/**/*.ts", ".react-router/types/**/*"]
+}

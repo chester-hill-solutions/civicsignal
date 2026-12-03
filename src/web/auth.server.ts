@@ -1,0 +1,159 @@
+import { normalizeEmail, type AuthUser, type SessionReader, type SessionUserResult } from '@chester-hill-solutions/auth';
+import { loginUrlWithContinue, safePostLoginRedirectPath } from '@chester-hill-solutions/auth/redirect';
+import { auth, createSessionReader, mergeAuthSetCookieHeaders } from '@chester-hill-solutions/auth-d1';
+import { drizzleAdapter } from '@chester-hill-solutions/auth-d1/drizzle-adapter';
+import { authSchema } from '@chester-hill-solutions/auth-d1/schema';
+import { drizzle } from 'drizzle-orm/d1';
+
+const signInPath = '/sign-in';
+const authPath = '/api/auth';
+const adminPath = '/admin';
+
+export interface AppAuthBindings {
+  APP_AUTH_DB?: D1Database;
+  APP_AUTH_SECRET?: string;
+  APP_GOOGLE_CLIENT_ID?: string;
+  APP_GOOGLE_CLIENT_SECRET?: string;
+  APP_ORIGIN?: string;
+  APP_STAFF_DOMAIN?: string;
+}
+
+function failure(status: number, message: string): Response {
+  return new Response(message, { status, headers: { 'Cache-Control': 'private, no-store' } });
+}
+
+function unavailable(): Response {
+  return failure(503, 'CivicSignal sign-in is temporarily unavailable.');
+}
+
+function redirect(location: string, headers: Headers, status: 302 | 303): Response {
+  const responseHeaders = new Headers({ Location: location, 'Cache-Control': 'private, no-store' });
+  mergeAuthSetCookieHeaders(responseHeaders, headers);
+  return new Response(null, { status, headers: responseHeaders });
+}
+
+function isStaff(user: Pick<AuthUser, 'email' | 'emailVerified'>, staffDomain: string): boolean {
+  const [name, domain, extra] = normalizeEmail(user.email).split('@');
+  return user.emailVerified === true && Boolean(name) && domain === staffDomain && extra === undefined;
+}
+
+export async function requireStaffSession(
+  request: Request,
+  getSession: SessionReader['getSessionUser'],
+  staffDomain: string,
+  url?: URL,
+): Promise<{ user: AuthUser; headers: Headers }> {
+  let session: SessionUserResult;
+  try {
+    session = await getSession(request);
+  } catch {
+    throw unavailable();
+  }
+
+  const { user, headers } = session;
+  if (!user) {
+    throw redirect(loginUrlWithContinue(request, { loginPath: signInPath, redirectParam: 'continue', url }), headers, 302);
+  }
+  if (!isStaff(user, staffDomain)) throw failure(403, 'This page is restricted to CivicSignal staff.');
+  headers.set('Cache-Control', 'private, no-store');
+  return { user, headers };
+}
+
+function configuredOrigin(value: string | undefined): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    const loopback = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+    const secure = url.protocol === 'https:' || (url.protocol === 'http:' && loopback);
+    return secure && (value === url.origin || value === `${url.origin}/`) ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+function postLoginPath(request: Request, raw: string | null | undefined): string {
+  const target = safePostLoginRedirectPath(request, raw);
+  if (!target) return adminPath;
+  const pathname = new URL(target, request.url).pathname;
+  return pathname === adminPath || pathname.startsWith(`${adminPath}/`) ? target : adminPath;
+}
+
+export function createAppAuth(env: AppAuthBindings) {
+  const origin = configuredOrigin(env.APP_ORIGIN);
+  const secret = env.APP_AUTH_SECRET?.trim();
+  const clientId = env.APP_GOOGLE_CLIENT_ID?.trim();
+  const clientSecret = env.APP_GOOGLE_CLIENT_SECRET?.trim();
+  const staffDomain = env.APP_STAFF_DOMAIN?.trim().toLowerCase();
+  if (!origin || !secret || secret.length < 32 || !clientId || !clientSecret || !env.APP_AUTH_DB ||
+    !staffDomain || !/^(?:[a-z0-9-]+\.)+[a-z0-9-]+$/u.test(staffDomain)) {
+    throw unavailable();
+  }
+
+  const db = drizzle(env.APP_AUTH_DB, { schema: authSchema });
+  const instance = auth({
+    appName: 'CivicSignal',
+    baseURL: origin,
+    basePath: authPath,
+    secret,
+    trustedOrigins: [origin],
+    database: drizzleAdapter(db, { provider: 'sqlite', schema: authSchema }),
+    socialProviders: { google: {
+      clientId,
+      clientSecret,
+      hd: staffDomain,
+      prompt: 'select_account',
+      mapProfileToUser: profile => ({ emailVerified: profile.email_verified === true }),
+    } },
+    databaseHooks: { user: { create: { before: async user => isStaff(user, staffDomain) } } },
+    account: { accountLinking: { enabled: false }, encryptOAuthTokens: true },
+    session: { expiresIn: 8 * 60 * 60, disableSessionRefresh: true },
+    advanced: { cookiePrefix: 'civicsignal', ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] } },
+    onAPIError: { errorURL: `${origin}${signInPath}` },
+  });
+  const { getSessionUser } = createSessionReader(instance);
+
+  function checkOrigin(request: Request, mustBeSameOrigin: boolean): void {
+    if (new URL(request.url).origin !== origin || (mustBeSameOrigin && request.headers.get('Origin') !== origin)) {
+      throw failure(403, 'Sign-in requests must come from CivicSignal.');
+    }
+  }
+
+  return {
+    async requireStaff(request: Request, url?: URL) {
+      checkOrigin(request, false);
+      return requireStaffSession(request, getSessionUser, staffDomain, url);
+    },
+    async beginSignIn(request: Request, redirectTo?: string | null): Promise<Response> {
+      if (request.method !== 'POST') throw failure(405, 'Use POST to sign in.');
+      checkOrigin(request, true);
+      const headers = new Headers({ 'Content-Type': 'application/json', Origin: origin });
+      const clientIp = request.headers.get('CF-Connecting-IP');
+      if (clientIp) headers.set('CF-Connecting-IP', clientIp);
+      const response = await instance.handler(new Request(`${origin}${authPath}/sign-in/social`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ provider: 'google', callbackURL: postLoginPath(request, redirectTo) }),
+      }));
+      if (response.status === 429) return response;
+      const location = response.headers.get('Location');
+      if (!response.ok || !location) throw unavailable();
+      await response.body?.cancel();
+      return redirect(location, response.headers, 303);
+    },
+    async handler(request: Request): Promise<Response> {
+      checkOrigin(request, false);
+      const { pathname } = new URL(request.url);
+      if (pathname === `${authPath}/callback/google` && (request.method === 'GET' || request.method === 'POST')) {
+        return instance.handler(request);
+      }
+      if (pathname === `${authPath}/sign-out` && request.method === 'POST') {
+        checkOrigin(request, true);
+        const response = await instance.handler(request);
+        if (!response.ok) return response;
+        await response.body?.cancel();
+        return redirect(signInPath, response.headers, 303);
+      }
+      return failure(404, 'Auth route not found.');
+    },
+  };
+}
