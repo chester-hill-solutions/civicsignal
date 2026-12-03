@@ -120,6 +120,37 @@ one registry entry plus its `record_count`/`validate_candidate` rule, then
 `--write`. `statcan-daily` demonstrates the two-calendar case and the three
 off-calendar collections stay explicit.
 
+## Batch 9 — swarm wave on the standing batch
+
+Five families wired and deployed 2026-12-02 (publications `632bba36`, then
+`cbfe9b8e` with the retry image; latest `…`). Hosted preflight = one manual
+occurrence + independent replay; nothing below is *Scheduled* until its native
+readback.
+
+| Family | Collection | Cron | Hosted preflight | Native readback |
+|---|---|---|---|---|
+| DAT-05 | `federal-hydrometric-data` | Sun 21:00 | **pending** — two honest degraded receipts (540 s timeout, then SIGTERM) on flaky `*.gc.ca` egress; local 11 s. Budget raised to 900 s. | pending |
+| GOV-23 | `federal-corporations` | Sun 21:00 | **passed** — 1,583,736 paired, 19 sources, 12 chunks. 585 MB download once a week. [evidence](evidence/2026-12-02/preflight-federal-corporations-hosted.json) | Dec 6 21:00 UTC |
+| DAT-08 | `federal-open-data-catalogue` | Sun 21:00 | **passed** — 36,331 records, 5 sources; manifest 94 MiB, 17 chunks, 272 MB workspace. [evidence](evidence/2026-12-02/preflight-federal-open-data-catalogue-hosted.json) | Dec 6 21:00 UTC |
+| PAR-04 | `parliament-bills` | Sun 21:00 | **passed** — 467 records (207+207+53), 14 sources. Pinned to 45-1/C-5; the session is explicit in `args`. [evidence](evidence/2026-12-02/preflight-parliament-bills-hosted.json) | Dec 6 21:00 UTC |
+| DAT-04 | `health-surveillance-exports` | Sun 22:00 | **passed** — 384 records, 16 sources; byte-identical to the browser capture. [evidence](evidence/2026-12-02/preflight-health-surveillance-exports-hosted.json) | Dec 6 22:00 UTC |
+| DAT-07 | derived | rides DAT-08 | **passed** inside DAT-08 — `coverage.geospatial` FGP 2,284 + GeoGratis 9,799 (+4/0 since 2026-11-29); independently re-derived | with DAT-08 |
+| REG-08 | Gazette `lifecycle` phase | Sat 15:00 | **phase verified** on a bounded window; a manual occurrence completed; not a publications collection. 346 MB seed still separate | pending |
+| REG-05 | Consultations outcomes | daily 15:15 via the daily workflow | **not yet** — migration 0002 applied and service deployed; production trigger exceeds the Workers 128 MB memory limit. Local workerd proof green. | pending |
+
+Operational notes from this wave:
+- **Cold start was broken at the container boundary.** The Workflow sends
+  `inputState: null`; `runtime.py` required `state["sha256"]`. Fixed in
+  `d64f9d6`. The first hosted occurrence of any new collection would otherwise
+  fail. Worth one synthetic cold-start test in CI.
+- The Worker reports a **workflow "complete"** while the receipt says
+  **degraded**. Read the receipt, not the workflow status.
+- The container logs hide which URL stalled; a 540 s acquisition kill reports
+  only `-B exited -15`.
+- Registry `args` may now carry values after flags (needed for
+  `--session 45-1 --compose C-5`), not only bare flags.
+- The image gate now follows `lib` imports transitively.
+
 ## Browser fallback candidates
 
 A TLS read timeout is not a browser problem. The hosted collectors failed
