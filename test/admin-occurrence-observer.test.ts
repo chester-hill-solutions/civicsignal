@@ -40,7 +40,7 @@ function observerFor(response: (path: string, url: URL) => Response | Promise<Re
     const url = new URL(target);
     expect(url.origin).toBe('https://api.cloudflare.com');
     expect(url.pathname.startsWith(apiBase)).toBe(true);
-    expect(init).toMatchObject({ method: 'GET', credentials: 'omit', redirect: 'error' });
+    expect(init).toMatchObject({ method: 'GET', credentials: 'omit', redirect: 'manual' });
     expect(new Headers(init.headers).get('Authorization')).toBe(`Bearer ${token}`);
     expect(init.signal).toBeInstanceOf(AbortSignal);
     const path = url.pathname.slice(apiBase.length);
@@ -116,6 +116,7 @@ describe('Admin publication occurrence observations', () => {
 
   it.each([
     ['permission denial', () => new Response(null, { status: 403 })],
+    ['redirect', () => Response.redirect('https://example.com/untrusted-redirect')],
     ['unrelated 404', () => notFound('workflows.api.error.workflow.not_found')],
     ['unreadable JSON', () => new Response('{')],
     ['oversized metadata', () => new Response('x'.repeat(65 * 1024))],

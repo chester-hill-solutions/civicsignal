@@ -61,7 +61,7 @@ function metadataReader(accountId: string, token: string, send: Send) {
     const timer = setTimeout(() => controller.abort(), deadlineMs);
     try {
       const init: RequestInit & { credentials: 'omit' } = {
-        method: 'GET', credentials: 'omit', redirect: 'error', signal: controller.signal,
+        method: 'GET', credentials: 'omit', redirect: 'manual', signal: controller.signal,
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Cache-Control': 'no-cache, no-store' },
       };
       const response = await send(`${base}${path}`, init);
