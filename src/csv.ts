@@ -14,15 +14,40 @@ export class CsvError extends Error {
 export class CsvParser {
   private row: string[] = [];
   private field = '';
+  private pending: string[] = [];
   private quoted = false;
   private pendingQuote = false;
   private afterCR = false;
 
+  /** Join field text in bounded runs. Appending one character at a time and
+   * keeping the result retains one cons-string node per input byte, which
+   * exhausts a Worker's heap on multi-MB CSV sources. */
+  private append(value: string) {
+    this.pending.push(value);
+    if (this.pending.length >= 1024) this.flush();
+  }
+
+  private flush() {
+    if (this.pending.length === 0) return;
+    this.field += this.pending.join('');
+    this.pending = [];
+  }
+
+  private takeField(): string {
+    this.flush();
+    const value = this.field;
+    this.field = '';
+    return value;
+  }
+
+  private fieldEmpty() {
+    return this.field === '' && this.pending.length === 0;
+  }
+
   private endRow(): string[] | undefined {
-    this.row.push(this.field);
+    this.row.push(this.takeField());
     const row = this.row;
     this.row = [];
-    this.field = '';
     return row.length === 1 && row[0] === '' ? undefined : row;
   }
 
@@ -35,32 +60,32 @@ export class CsvParser {
       if (this.pendingQuote) {
         this.pendingQuote = false;
         if (char === '"') {
-          this.field += '"';
+          this.append('"');
           continue;
         }
         if (char !== ',' && char !== '\r' && char !== '\n') {
-          this.field += '"' + char;
+          this.append('"');
+          this.append(char);
           continue;
         }
         this.quoted = false;
       }
       if (this.quoted) {
         if (char === '"') this.pendingQuote = true;
-        else this.field += char;
+        else this.append(char);
         continue;
       }
-      if (char === '"' && this.field === '') {
+      if (char === '"' && this.fieldEmpty()) {
         this.quoted = true;
         continue;
       }
       if (char === ',') {
-        this.row.push(this.field);
-        this.field = '';
+        this.row.push(this.takeField());
       } else if (char === '\r' || char === '\n') {
         this.afterCR = char === '\r';
         const row = this.endRow();
         if (row) yield row;
-      } else this.field += char;
+      } else this.append(char);
     }
   }
 
