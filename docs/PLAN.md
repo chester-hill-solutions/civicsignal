@@ -21,6 +21,10 @@ Before reporting a pass complete or choosing the next pass, reconcile its result
 
 ## Immediate work order
 
+### REG-05 tracing validation
+
+The REG-05 tracing repair passed a clean frozen install, all four type checks, the inventory check and all 51 API/MCP smokes on Bun 1.3.5 and Node 24.22.3. The 19 focused telemetry and outcomes tests and the isolated workerd D1/R2 replay also passed. See the pull request’s Basic CI check for the Linux result. [Validation receipt](V1-RELEASE.md#december-3-reg-05-tracing-repair) · [Tracing helper](../services/consultations/telemetry.ts)
+
 ### Unbuilt publication pipelines
 
 The P1 implementation pass started with 17 missing families. All 17 have hosted acquisition and independent R2 replay evidence. On 2026-12-01, 16 passed native readback and independent replay. REG-26 remains scheduled pending after its English active-case index returned no case IDs. The November 29 inventory has no families in the Missing or Discovery states. Check the full inventory for outstanding collection, cadence and serving work. [Pipeline inventory](PIPELINE-INVENTORY.md) · [Qualification receipts](evidence/2026-11-28/p1-publication-pipelines.json) · [Native readback](evidence/2026-12-01/native-publication-readback.json)

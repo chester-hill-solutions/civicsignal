@@ -2456,3 +2456,19 @@ The ledger also shows why a stored table is needed: 33 instances report
 373 rows are manual preflights rather than native runs.
 [Ledger JSON](evidence/2026-12-02/run-ledger-7d.json) ·
 [Rendered table](evidence/2026-12-02/run-ledger-7d.txt)
+
+## December 3 REG-05 tracing repair
+
+The helper derives its span type from `tracing.Span`, records attributes through
+`setAttribute`, and reads the trace ID when the runtime exposes active-span
+context. The repair uses the existing Workers dependency pin. [Tracing helper](../services/consultations/telemetry.ts) ·
+[Cloudflare span API](https://developers.cloudflare.com/workers/observability/traces/custom-spans/)
+
+Basic CI passed in a clean macOS checkout of `01b82a5` with the repair, using
+Bun 1.3.5 and Node 24.22.3. The frozen install preserved the lockfile. All four
+TypeScript projects, the public inventory check and 51 API/MCP smoke tests
+passed. The 19 focused telemetry and outcomes tests and the isolated workerd
+test also passed. The workerd test bootstrapped and replayed consultation
+outcomes using local D1 and R2 fixtures. The lint ratchet passed in the working
+checkout. See the pull request’s Basic CI check for the Linux result. [Basic CI workflow](../.github/workflows/basic-ci.yml) ·
+[Local workerd test](../test/consultations-outcomes-workerd.test.ts)

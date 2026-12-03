@@ -81,6 +81,7 @@ the check that would settle it; none is closed by being unscheduled.
 
 | Defect or risk | Status | What is actually wrong | Next check |
 | --- | --- | --- | --- |
+| Basic CI type-check | **Repair verified locally** | The REG-05 helper now uses the pinned Workers span types. All Basic CI steps passed in a clean local checkout on Bun 1.3.5 and Node 24.22.3. | Check the repair’s Basic CI result on GitHub. [Local validation](V1-RELEASE.md#december-3-reg-05-tracing-repair) |
 | English retrieval shortfall | **Open** | The hybrid candidate finds 20 of 24 English provisions. The bar is 22. French reaches 23. | Rerun the holdout on a reviewed budget |
 | Unverified chat claims | **Open** | Chat accepted a false claim with a valid retrieved URL. Eight cases are registered and none is independently reviewed. | Capture and review the eight cases |
 | Corpus freshness | **Closed 2026-12-01** | `corpus_state` and the live manifest report `855cdfc6` (2026-11-16), parser `statutes-v2`, 277,666 rows, publication guard cleared. The change set was 1,027 added, 1,583 changed and 1,218 removed, against a 2,610-document budget. | Nothing for the manual publication. The cron-started cycle is tracked separately below. |
