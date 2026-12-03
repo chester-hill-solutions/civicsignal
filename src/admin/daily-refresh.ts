@@ -32,6 +32,7 @@ export type AdminDailySource = {
   source: Source | 'outcomes';
   status: 'published' | 'degraded' | 'failed' | 'timed-out' | 'unknown';
   observedAt: string | null;
+  lastVerifiedAt?: string;
   retained: boolean;
   publisherStatus?: number;
   editions?: number;
@@ -48,18 +49,20 @@ interface DailyArchive extends ArchivedJsonReader {
 }
 type DailyReport = z.infer<typeof reportSchema>;
 
-async function listLatestReport(archive: DailyArchive, now: number) {
+type ReportRef = { key: string; time: number };
+
+async function listRecentReports(archive: DailyArchive, now: number) {
   const start = now - retentionWindowMs;
   const page = await archive.list({ prefix: runPrefix, startAfter: `${runPrefix}${start}.json`, limit: pageSize });
   if (page.truncated) throw new Error('Daily run list exceeded the observation limit.');
-  let latest: { key: string; time: number } | null = null;
+  const reports: ReportRef[] = [];
   for (const { key } of page.objects) {
     const match = /^daily\/runs\/daily-refresh-(\d{13})\.json$/u.exec(key);
     if (!match) continue;
     const time = Number(match[1]);
-    if (time >= start && time <= now && (!latest || time > latest.time)) latest = { key, time };
+    if (time >= start && time <= now) reports.push({ key, time });
   }
-  return latest;
+  return reports.sort((a, b) => b.time - a.time);
 }
 
 function sourceRows(report: DailyReport, now: number): AdminDailySource[] {
@@ -68,7 +71,9 @@ function sourceRows(report: DailyReport, now: number): AdminDailySource[] {
     const entry = validSources.get(source);
     if (!entry || entry.instanceId !== sourceInstance(source, report.scheduledTime)) throw new Error('Unmatched daily source.');
     if (entry.status === 'published') {
-      if (entry.receipt.receiptKey !== receiptKey(source, entry.instanceId) || Date.parse(entry.receipt.observedAt) > now) {
+      const observedAt = Date.parse(entry.receipt.observedAt);
+      if (entry.receipt.receiptKey !== receiptKey(source, entry.instanceId) || observedAt > now ||
+          (source !== 'house' && observedAt !== report.scheduledTime)) {
         throw new Error('Unmatched daily source receipt.');
       }
       return { source, status: entry.status, observedAt: entry.receipt.observedAt, retained: false };
@@ -93,9 +98,40 @@ async function readOutcomes(report: DailyReport, archive?: ArchivedJsonReader): 
     if (sha256 !== entry.receipt.receiptSha256 || receipt.instanceId !== entry.instanceId ||
         receipt.observedAt !== entry.receipt.observedAt) return unknown;
     return { ...unknown, status: receipt.outcomes.coverage === 'complete' ? 'published' : 'degraded',
-      observedAt: receipt.observedAt, editions: receipt.outcomes.verified, failedChecks: receipt.outcomes.failed };
+      observedAt: receipt.outcomes.verified > 0 ? receipt.observedAt : null,
+      editions: receipt.outcomes.verified, failedChecks: receipt.outcomes.failed };
   } catch {
     return unknown;
+  }
+}
+
+async function readReport(archive: DailyArchive, ref: ReportRef) {
+  const { data } = await readJson(archive, ref.key);
+  const report = reportSchema.parse(data);
+  if (report.scheduledTime !== ref.time || Date.parse(report.scheduledAt) !== ref.time ||
+      report.instanceId !== `daily-refresh-${ref.time}`) throw new Error('Unmatched daily report.');
+  return report;
+}
+
+async function addVerifiedDates(
+  rows: AdminDailySource[], archive: DailyArchive, consultations: ArchivedJsonReader | undefined, previous: ReportRef[], now: number,
+) {
+  const unresolved = new Map(rows.filter(row => !row.observedAt &&
+    (row.status === 'failed' || row.status === 'timed-out' || (row.source === 'outcomes' && consultations)))
+    .map(row => [row.source, row]));
+  for (const ref of previous) {
+    if (unresolved.size === 0) break;
+    const older = await readReport(archive, ref).then(async report => {
+      const earlier = sourceRows(report, now);
+      if (unresolved.has('outcomes')) earlier.push(await readOutcomes(report, consultations));
+      return earlier;
+    }).catch(() => []);
+    for (const row of older) {
+      const latest = unresolved.get(row.source);
+      if (!latest || !row.observedAt) continue;
+      latest.lastVerifiedAt = row.observedAt;
+      unresolved.delete(row.source);
+    }
   }
 }
 
@@ -103,16 +139,15 @@ export async function readDailyRefresh(archive?: DailyArchive, consultations?: A
   if (!archive) return { state: 'unavailable' };
   try {
     const now = clock.getTime();
-    const latest = await listLatestReport(archive, now);
+    const [latest, ...previous] = await listRecentReports(archive, now);
     if (!latest) return { state: 'no-recent-report' };
-    const { data } = await readJson(archive, latest.key);
-    const report = reportSchema.parse(data);
-    if (report.scheduledTime !== latest.time || Date.parse(report.scheduledAt) !== latest.time ||
-        report.instanceId !== `daily-refresh-${latest.time}`) return { state: 'unavailable' };
+    const report = await readReport(archive, latest);
     const rows = sourceRows(report, now);
     const outcomes = await readOutcomes(report, consultations);
+    rows.splice(1, 0, outcomes);
+    await addVerifiedDates(rows, archive, consultations, previous.slice(0, 6), now);
     return { state: 'available', instanceId: report.instanceId, occurredAt: report.scheduledAt,
-      status: report.status, sources: [rows[0], outcomes, ...rows.slice(1)],
+      status: report.status, sources: rows,
       verification: 'error' in report.verification ? null : report.verification };
   } catch {
     return { state: 'unavailable' };

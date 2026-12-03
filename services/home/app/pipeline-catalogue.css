@@ -9,15 +9,22 @@
 [data-catalogue='toolbar'] :is(input, select) { min-block-size: 2.75rem; }
 [data-catalogue='search'] { flex: 1 1 14rem; }
 [data-catalogue='count'] { padding: .44rem .65rem; color: var(--muted-foreground); font-size: .75rem; }
-[data-catalogue='table'] { table-layout: fixed; font-size: .8rem; }
-[data-catalogue='id'] { inline-size: 5.25rem; }
+[data-catalogue='table'] { table-layout: fixed; min-inline-size: 51rem; font-size: .8rem; border-collapse: separate; border-spacing: 0; }
+[data-catalogue='family'] { inline-size: clamp(9rem, 36cqi, 17rem); }
 [data-catalogue='priority'] { inline-size: 5rem; }
-[data-catalogue='status'] { inline-size: clamp(7.2rem, 24%, 11rem); }
-[data-catalogue='table'] thead { position: sticky; inset-block-start: 0; z-index: 1; background: var(--surface); }
+[data-catalogue='status'], [data-catalogue='freshness'] { inline-size: 9rem; }
+[data-catalogue='table'] thead { position: sticky; inset-block-start: 0; z-index: 2; background: var(--surface); }
 [data-catalogue='table'] thead th { color: var(--muted-foreground); font-size: .75rem; }
-[data-catalogue='table'] :is(th, td) { padding: .55rem .65rem; white-space: normal; overflow-wrap: anywhere; }
+[data-catalogue='table'] :is(th, td) { padding: .55rem .65rem; white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+[data-catalogue='table'] tbody tr + tr > * { border-block-start: 1px solid var(--border); }
+[data-catalogue='table'] :is(th, td):first-child { position: sticky; inset-inline-start: 0; z-index: 1; }
+[data-catalogue='table'] thead th:first-child { background: var(--surface); }
+[data-catalogue='table'] tbody th { background: var(--card); }
 [data-catalogue='table'] td { font-variant-numeric: tabular-nums; }
-[data-catalogue='table'] td code { white-space: nowrap; }
+[data-catalogue='table'] tbody th code, [data-catalogue='scope'] { display: block; margin-block-start: .18rem; color: var(--muted-foreground); }
+[data-catalogue='check'] { display: grid; }
+[data-catalogue='check'] > span { color: var(--muted-foreground); }
+[data-catalogue='check'] + [data-catalogue='check'] { margin-block-start: .4rem; }
 [data-catalogue='table'] [data-slot='status-badge'] { block-size: auto; white-space: normal; text-align: start; }
 
 @container (width < 36rem) {
@@ -25,7 +32,5 @@
   [data-catalogue='toolbar'] [data-catalogue='search'] { flex-basis: 100%; }
   [data-catalogue='toolbar'] [data-slot='native-select-wrapper'] { inline-size: 100%; }
   [data-catalogue='table'] :is(th, td) { padding: .45rem .35rem; }
-  [data-catalogue='id'] { inline-size: 3.75rem; }
-  [data-catalogue='priority'] { inline-size: 3.4rem; }
-  [data-catalogue='status'] { inline-size: clamp(5.4rem, 29%, 7rem); }
+  [data-catalogue='priority'] { inline-size: 4rem; }
 }

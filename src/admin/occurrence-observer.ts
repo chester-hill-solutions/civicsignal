@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import { scheduledCollections } from '../../services/publications/collections.generated';
-import type { AdminObservedRun, AdminOccurrenceObservation, AdminOverviewOptions } from './monitoring';
+import { monitoredStagingPublications, type AdminObservedRun, type AdminOccurrenceObservation, type AdminOverviewOptions } from './monitoring';
 
 type Observe = NonNullable<AdminOverviewOptions['observeOccurrence']>;
 type Send = (url: string, init: RequestInit) => Promise<Response>;
 
 const workflow = 'civicsignal-stage-publications';
 const dailyCron = '30 14 * * *';
-const monitoredCollections = new Set(['cihr-funding-opportunities', 'health-canada-notices-of-compliance']);
+const monitoredCollections = new Set<string>(monitoredStagingPublications.map(source => source.collection));
 const deadlineMs = 3_000;
 const responseLimit = 64 * 1024;
 const propagationMs = 15 * 60_000;
@@ -156,7 +156,7 @@ export function createStagingPublicationObserver({ accountId, token, send = fetc
     if (environment !== 'staging' || !Number.isFinite(now) || !monitoredCollections.has(collection)
       || !scheduledCollections[dailyCron].some(entry => entry === collection)) return null;
 
-    // One calendar read is shared by the two monitored rows. The archive pointer may be a newer manual run.
+    // Monitored rows share one calendar read. The archive pointer may be a newer manual run.
     const retainedAt = retainedAttempt && epoch.safeParse(retainedAttempt.scheduledTime).success
       && retainedAttempt.scheduledTime <= now
       && retainedAttempt.instanceId === instanceId(collection, retainedAttempt.scheduledTime) ? retainedAttempt.scheduledTime : null;

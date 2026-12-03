@@ -1,6 +1,10 @@
 import { z } from 'zod';
+import { readDailyRefresh } from '../../../src/admin/daily-refresh';
+import { readAdminOverview } from '../../../src/admin/monitoring';
+import { createStagingPublicationObserver } from '../../../src/admin/occurrence-observer';
 import { CORPUS_REPO } from '../../../src/ingest/source';
 import { requestSourceHead, SourceHeadError, type SourceHeadErrorCode, type SourceHeadSend } from '../../../src/ingest/source-head';
+import type { AppEnv } from './env.server';
 
 const manifest = z.object({ coverage: z.array(z.looseObject({ corpusId: z.string() })) });
 const statuteCoverage = z.object({
@@ -95,4 +99,15 @@ export async function readServingSnapshot(api?: Pick<Fetcher, 'fetch'>, { now = 
   if (!publication) return null;
   const observedAt = now().toISOString();
   return { ...publication, observedAt, freshness: await compareWithSource(publication.revision, now, send) };
+}
+
+export async function readAdminData(env: AppEnv) {
+  const now = new Date();
+  const [overview, serving, daily] = await Promise.all([
+    readAdminOverview({ now, archive: env.STAGING_PUBLICATIONS, observeOccurrence: createStagingPublicationObserver({
+      accountId: env.STAGING_PUBLICATIONS_ACCOUNT_ID, token: env.STAGING_PUBLICATIONS_METADATA_TOKEN,
+    }) }), readServingSnapshot(env.CIVICSIGNAL_API),
+    readDailyRefresh(env.STAGING_DAILY_REPORTS, env.STAGING_CONSULTATION_REPORTS, now),
+  ]);
+  return { overview, serving, daily };
 }

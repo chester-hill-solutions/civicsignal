@@ -14,7 +14,8 @@ import { NativeSelect } from '../components/ui/native-select';
 import { StatusBadge, type StatusTone } from '../components/ui/status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import type { readServingSnapshot } from './admin-data.server';
-import { countPipelinesNeedingAttention, inventoryFreshness, stagingFreshness, type FreshnessStatus } from './admin-freshness';
+import { countPipelinesNeedingAttention, inventoryEvidence, inventoryFreshness, registryFreshnessLabels, registryFreshnessStates,
+  stagingFreshness, type FreshnessStatus } from './admin-freshness';
 import { useAppLanguage } from './root';
 
 const strings = {
@@ -22,11 +23,10 @@ const strings = {
     admin: 'Admin', overview: 'Overview', runs: 'Pipeline runs', preview: 'Recorded evidence', asOf: 'Evidence as of', checked: 'Checked',
     serving: 'Production serving', inventory: 'Source inventory', attention: 'Needs attention', rows: 'published rows',
     revision: 'Revision', freshness: 'Data as of', inventoryCount: 'source families',
-    current: 'Current', stale: 'Stale', partialOrUnknown: 'Partial or unknown', unmonitored: 'Unmonitored',
+    current: 'Current', stale: 'Stale',
     sourceChecked: 'Source head checked', headCheckAttempted: 'Source check attempted',
     headChanged: 'Source head differs', noHead: 'Source head could not be verified.', incompleteRevision: 'Full published revision could not be verified.',
     previewCounts: 'Live freshness counts are unavailable in the recorded preview.',
-    inventoryScope: 'REG-16 includes sources beyond the notices monitored here.',
     archiveOccurrence: 'Archive occurrence', expectedArchive: 'Expected run',
     archiveCurrent: 'A verified archive meets the daily cadence.', archiveStale: 'The last verified archive predates the expected run.',
     archiveUnknown: 'The last verified archive could not be confirmed.', archiveNoRule: 'No archive freshness check is available here.', grace: 'One-hour grace period',
@@ -45,11 +45,10 @@ const strings = {
     admin: 'Administration', overview: 'Vue d’ensemble', runs: 'Exécutions des pipelines', preview: 'Données enregistrées', asOf: 'Données au', checked: 'Vérifié',
     serving: 'Production', inventory: 'Inventaire des sources', attention: 'À surveiller', rows: 'lignes publiées',
     revision: 'Révision', freshness: 'Données au', inventoryCount: 'familles de sources',
-    current: 'À jour', stale: 'En retard', partialOrUnknown: 'Partiel ou inconnu', unmonitored: 'Non surveillé',
+    current: 'À jour', stale: 'En retard',
     sourceChecked: 'Dernière révision source vérifiée', headCheckAttempted: 'Vérification de la source tentée',
     headChanged: 'La révision source diffère', noHead: 'La dernière révision source n’a pas pu être vérifiée.', incompleteRevision: 'La révision publiée complète n’a pas pu être vérifiée.',
     previewCounts: 'Les données enregistrées de l’aperçu ne fournissent pas de bilan de fraîcheur en direct.',
-    inventoryScope: 'REG-16 comprend des sources au-delà des avis surveillés ici.',
     archiveOccurrence: 'Exécution archivée', expectedArchive: 'Exécution attendue',
     archiveCurrent: 'Une archive vérifiée respecte la fréquence quotidienne.', archiveStale: 'La dernière archive vérifiée précède l’exécution attendue.',
     archiveUnknown: 'La dernière archive vérifiée n’a pas pu être confirmée.', archiveNoRule: 'Aucune vérification de fraîcheur des archives ici.', grace: 'Délai de grâce d’une heure',
@@ -71,6 +70,7 @@ const healthTones: Record<AdminPipeline['health'], StatusTone> = {
 };
 const frenchNames: Record<string, string> = {
   'FIN-07': 'Possibilités de financement des IRSC',
+  'FIN-13': 'Avis d’appel d’offres d’AchatsCanada',
   'REG-16': 'Avis de conformité de Santé Canada',
   'REG-05': 'Résultats des consultations fédérales',
 };
@@ -132,23 +132,26 @@ function ServingCard({ language, serving }: { language: Language; serving: Servi
   );
 }
 
-function InventoryCard({ language, overview, serving }: { language: Language; overview: AdminOverview; serving: ServingSnapshot | null }) {
+function InventoryCard({ language, overview, serving, daily }: {
+  language: Language; overview: AdminOverview; serving: ServingSnapshot | null; daily?: AdminDailyRefresh;
+}) {
   const t = strings[language];
   const f = useFormat(language);
-  const counts = inventoryFreshness(inventory.pipelines, overview, serving?.freshness?.status ?? 'unknown');
+  const counts = inventoryFreshness(inventory.pipelines, inventoryEvidence(overview, serving, daily));
   return (
     <section className="summary-card">
       <h2><Layers aria-hidden="true" />{t.inventory}</h2>
       <div className="stat"><strong>{f.number(inventory.total)}</strong> <span>{t.inventoryCount}</span></div>
-      {counts ? <>
+      {overview.mode === 'live' ? (
         <dl className="freshness-totals">
-          <div><dt>{t.current}</dt><dd>{f.number(counts.current)}</dd></div>
-          <div><dt>{t.stale}</dt><dd>{f.number(counts.stale)}</dd></div>
-          <div><dt>{t.partialOrUnknown}</dt><dd>{f.number(counts.partialOrUnknown)}</dd></div>
-          <div><dt>{t.unmonitored}</dt><dd>{f.number(counts.unmonitored)}</dd></div>
+          {registryFreshnessStates.map(status => <div key={status}>
+            <dt><Link to={`/admin/pipelines?freshness=${status}${language === 'fr' ? '&lang=fr' : ''}`}>
+              {registryFreshnessLabels[language][status]} <span className="sr-only">({f.number(counts[status])})</span>
+            </Link></dt>
+            <dd aria-hidden="true">{f.number(counts[status])}</dd>
+          </div>)}
         </dl>
-        <p>{t.inventoryScope}</p>
-      </> : <p>{t.previewCounts}</p>}
+      ) : <p>{t.previewCounts}</p>}
       <p>{t.asOf} {f.date(inventory.asOf)}</p>
     </section>
   );
@@ -237,7 +240,7 @@ export function AdminOverviewScreen({ overview, serving, daily }: {
       </header>
       <div className="overview-cards" aria-label={t.overview}>
         <ServingCard language={language} serving={serving} />
-        <InventoryCard language={language} overview={overview} serving={serving} />
+        <InventoryCard language={language} overview={overview} serving={serving} daily={daily} />
         <section className="summary-card">
           <h2><ShieldCheck aria-hidden="true" />{t.attention}</h2>
           <MetricCard className="attention-count" value={f.number(attention)} label={`${f.number(overview.pipelines.length)} ${t.watched}`} />

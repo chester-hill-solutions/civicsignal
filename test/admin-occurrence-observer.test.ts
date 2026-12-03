@@ -7,6 +7,7 @@ const token = 'test-only-publications-metadata-token';
 const workflow = 'civicsignal-stage-publications';
 const cihr = 'cihr-funding-opportunities';
 const notices = 'health-canada-notices-of-compliance';
+const canadaBuys = 'canadabuys-tender-notices';
 const expectedAt = '2026-12-03T14:30:00.000Z';
 const scheduledTime = Date.parse(expectedAt);
 const checkedAt = '2026-12-03T15:58:00.000Z';
@@ -58,15 +59,16 @@ const query = {
 };
 
 describe('Admin publication occurrence observations', () => {
-  it('uses a single deployed calendar read and exact parameter-matched native evidence for both rows', async () => {
+  it('uses a single deployed calendar read and exact parameter-matched native evidence for every monitored row', async () => {
     const { observe, send } = observerFor(path => {
       if (path === calendarPath) return calendar();
       if (path === instancePath(cihr, scheduledTime)) return instance(cihr);
       if (path === instancePath(notices, scheduledTime)) return instance(notices);
+      if (path === instancePath(canadaBuys, scheduledTime)) return instance(canadaBuys);
       throw new Error('Unexpected request.');
     });
     const result = await readAdminOverview({ now: new Date(checkedAt), observeOccurrence: observe });
-    expect(send).toHaveBeenCalledTimes(3);
+    expect(send).toHaveBeenCalledTimes(4);
     for (const pipeline of result.pipelines) {
       expect(pipeline).toMatchObject({
         schedule: { state: 'verified', expectedAt },
