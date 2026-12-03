@@ -136,7 +136,7 @@ readback.
 | DAT-04 | `health-surveillance-exports` | Sun 22:00 | **passed** — 384 records, 16 sources; byte-identical to the browser capture. [evidence](evidence/2026-12-02/preflight-health-surveillance-exports-hosted.json) | Dec 6 22:00 UTC |
 | DAT-07 | derived | rides DAT-08 | **passed** inside DAT-08 — `coverage.geospatial` FGP 2,284 + GeoGratis 9,799 (+4/0 since 2026-11-29); independently re-derived | with DAT-08 |
 | REG-08 | Gazette `lifecycle` phase | Sat 15:00 | **phase verified** on a bounded window; a manual occurrence completed; not a publications collection. 346 MB seed still separate | pending |
-| REG-05 | Consultations outcomes | daily 15:15 via the daily workflow | **not yet** — migration 0002 applied and service deployed; production trigger exceeds the Workers 128 MB memory limit. Local workerd proof green. | pending |
+| REG-05 | Consultations outcomes | daily 15:15 via the daily workflow | **not yet** (OOM fixed) — the 128 MB production failure was unbounded CSV field assembly (a string node per input byte). Bounded assembly deployed as `4178ca66`, and one API-triggered production occurrence completed acquire + publish: 193 checked, 50 editions verified, 159 requests, 9.76 MB, coverage degraded. Awaiting a native binding receipt. | pending |
 
 Operational notes from this wave:
 - **Cold start was broken at the container boundary.** The Workflow sends
