@@ -26,6 +26,10 @@ export function stagingFreshness(pipeline: AdminPipeline, checkedAt: string): St
   return { status: archiveTime >= checked.getTime() ? 'current' : 'stale', expectedAt };
 }
 
+export function countPipelinesNeedingAttention(pipelines: readonly AdminPipeline[]) {
+  return pipelines.filter(row => row.schedule.state === 'missing' || (row.health !== 'healthy' && row.health !== 'running')).length;
+}
+
 export function inventoryFreshness(
   families: readonly { id: string }[], overview: AdminOverview, statutes: FreshnessStatus,
 ) {

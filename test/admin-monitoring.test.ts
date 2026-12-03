@@ -3,6 +3,7 @@ import { readAdminOverview, type AdminArchiveReader, type AdminObservedRun } fro
 import { adminPreviewOverview } from '../src/admin/preview';
 import { textSha256 } from '../src/corpora/text-store';
 import { readServingSnapshot } from '../services/home/app/admin-data.server';
+import { countPipelinesNeedingAttention } from '../services/home/app/admin-freshness';
 
 const now = new Date('2026-12-03T15:58:00.000Z');
 const december3 = Date.parse('2026-12-03T14:30:00.000Z');
@@ -140,6 +141,44 @@ describe('Admin live pipeline monitoring', () => {
     });
     expect(pipelines[1]).toMatchObject({ health: 'unknown', latestAttempt: null, lastVerifiedArchive: null,
       schedule: { state: 'unknown', expectedAt: null } });
+  });
+
+  it.each(['failed', 'running'] as const)('shows a %s Workflow even after its complete receipt is archived', async state => {
+    const fixture = fixtureArchive();
+    await addOccurrence(fixture, cihr, december3, 'complete');
+    const { pipelines } = await readAdminOverview({ archive: fixture.archive, now,
+      async observeOccurrence({ collection }) {
+        const run = observed(collection, december3);
+        return { schedule: { state: 'found', expectedAt: december3, run: {
+          ...run, state, finishedAt: state === 'running' ? null : run.finishedAt,
+        } } };
+      },
+    });
+    expect(pipelines[0]).toMatchObject({
+      health: state,
+      latestAttempt: { status: state, trigger: 'scheduled', occurredAt: '2026-12-03T14:30:00.000Z',
+        finishedAt: state === 'running' ? null : '2026-12-03T14:31:08.455Z' },
+      lastVerifiedArchive: { instanceId: instance(cihr, december3), recordCount: 32, version: archiveDigest },
+      schedule: { state: 'verified' },
+    });
+  });
+
+  it('counts a confirmed schedule miss once even when the prior attempt is healthy', async () => {
+    const fixture = fixtureArchive();
+    await addOccurrence(fixture, cihr, december1, 'complete');
+    const withObserver = await readAdminOverview({ archive: fixture.archive, now,
+      async observeOccurrence({ collection }) {
+        return { schedule: { state: 'missing', expectedAt: december3, instanceId: instance(collection, december3) } };
+      },
+    });
+    const [priorComplete, noArchive] = withObserver.pipelines;
+    expect(priorComplete).toMatchObject({ health: 'healthy', schedule: { state: 'missing' },
+      lastVerifiedArchive: { instanceId: instance(cihr, december1) } });
+    expect(countPipelinesNeedingAttention([priorComplete])).toBe(1);
+    expect(countPipelinesNeedingAttention([noArchive])).toBe(1);
+    const withoutObserver = await readAdminOverview({ archive: fixture.archive, now });
+    expect(withoutObserver.pipelines[0]).toMatchObject({ health: 'healthy', schedule: { state: 'unknown' } });
+    expect(countPipelinesNeedingAttention([withoutObserver.pipelines[0]])).toBe(0);
   });
 
   it('reports a newer observed Workflow failure when it produced no retained receipt', async () => {

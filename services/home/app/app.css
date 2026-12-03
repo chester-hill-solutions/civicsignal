@@ -128,6 +128,9 @@ time { white-space: nowrap; }
   .overview-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr)); }
   .civic-shell [data-slot='app-shell-header'] > div { gap: .4rem; }
 }
+@media (width < 22rem) {
+  .civic-shell [data-slot='app-shell-header'] :is([data-slot='app-shell-nav'], [data-slot='separator']) { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }

@@ -215,7 +215,7 @@ function summarizeAttempt(
   observed: AdminObservedRun | undefined, schedule: AdminPipeline['schedule'], now: number,
 ): AdminAttempt {
   const state = observed?.state;
-  const status = snapshot?.receipt.status ?? (state === 'failed' || state === 'running' ? state : 'unknown');
+  const status = state === 'failed' || state === 'running' ? state : snapshot?.receipt.status ?? 'unknown';
   const occurredAt = iso(run.scheduledTime);
   return {
     instanceId: run.instanceId,

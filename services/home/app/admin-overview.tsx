@@ -14,7 +14,7 @@ import { NativeSelect } from '../components/ui/native-select';
 import { StatusBadge, type StatusTone } from '../components/ui/status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import type { readServingSnapshot } from './admin-data.server';
-import { inventoryFreshness, stagingFreshness, type FreshnessStatus } from './admin-freshness';
+import { countPipelinesNeedingAttention, inventoryFreshness, stagingFreshness, type FreshnessStatus } from './admin-freshness';
 import { useAppLanguage } from './root';
 
 const strings = {
@@ -39,7 +39,7 @@ const strings = {
     noAttempt: 'No attempt recorded', noVerified: 'No verified data recorded', scheduled: 'Scheduled', manual: 'Manual',
     healthy: 'Complete', degraded: 'Degraded', failed: 'Failed', running: 'Running', unknown: 'Unknown',
     staging: 'Staging', production: 'Production', missing: 'Missed', available: 'Available', unverified: 'Unverified',
-    scheduleVerified: 'Verified', daily: 'Daily', refresh: 'Refresh', lastSync: 'Last published',
+    scheduleVerified: 'Verified', scheduleMissed: 'Schedule missed', daily: 'Daily', refresh: 'Refresh', lastSync: 'Last published',
   },
   fr: {
     admin: 'Administration', overview: 'Vue d’ensemble', runs: 'Exécutions des pipelines', preview: 'Données enregistrées', asOf: 'Données au', checked: 'Vérifié',
@@ -62,7 +62,7 @@ const strings = {
     noAttempt: 'Aucune tentative enregistrée', noVerified: 'Aucune donnée vérifiée', scheduled: 'Planifié', manual: 'Manuel',
     healthy: 'Terminé', degraded: 'Dégradé', failed: 'Échec', running: 'En cours', unknown: 'Inconnu',
     staging: 'Préproduction', production: 'Production', missing: 'Manquée', available: 'Disponible', unverified: 'Non vérifié',
-    scheduleVerified: 'Vérifiée', daily: 'Quotidien', refresh: 'Actualiser', lastSync: 'Dernière publication',
+    scheduleVerified: 'Vérifiée', scheduleMissed: 'Exécution manquée', daily: 'Quotidien', refresh: 'Actualiser', lastSync: 'Dernière publication',
   },
 };
 
@@ -222,7 +222,7 @@ export function AdminOverviewScreen({ overview, serving, daily }: {
   const preview = overview.mode === 'preview';
   const t = strings[language];
   const f = useFormat(language);
-  const attention = overview.pipelines.filter(row => row.health !== 'healthy' && row.health !== 'running').length;
+  const attention = countPipelinesNeedingAttention(overview.pipelines);
   const needle = query.trim().toLocaleLowerCase();
   const rows = overview.pipelines.filter(row => (!environment || row.environment === environment) &&
     (!health || row.health === health) && `${row.name} ${pipelineName(row, language)} ${row.id}`.toLocaleLowerCase().includes(needle));
@@ -257,7 +257,10 @@ export function AdminOverviewScreen({ overview, serving, daily }: {
               <TableHeader><TableRow><TableHead scope="col">{t.pipeline}</TableHead><TableHead scope="col">{t.status}</TableHead><TableHead scope="col">{t.attempt}</TableHead><TableHead scope="col">{t.verified}</TableHead></TableRow></TableHeader>
               <TableBody>{rows.map(row => <TableRow key={row.id} data-selected={row.id === current?.id || undefined}>
                 <TableHead scope="row"><button className="pipeline-link" type="button" aria-pressed={row.id === current?.id} aria-controls="run-details" onClick={() => setSelected(row.id)}>{pipelineName(row, language)}</button><small>{row.id} · {t[row.environment]}</small></TableHead>
-                <TableCell><Health health={row.health} language={language} /></TableCell>
+                <TableCell><div className="grid justify-items-start gap-1">
+                  <Health health={row.health} language={language} />
+                  {row.schedule.state === 'missing' && <StatusBadge tone="warn" status="missing">{t.scheduleMissed}</StatusBadge>}
+                </div></TableCell>
                 <TableCell>{f.time(row.latestAttempt?.occurredAt)}</TableCell>
                   <TableCell><div className="verified-cell"><FreshnessBadge status={stagingFreshness(row, overview.checkedAt).status} language={language} />
                     {f.time(row.lastVerifiedArchive?.observedAt ?? row.lastVerifiedArchive?.occurredAt)}</div></TableCell>
