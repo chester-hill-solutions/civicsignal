@@ -10,6 +10,7 @@ const december3 = Date.parse('2026-12-03T14:30:00.000Z');
 const december1 = Date.parse('2026-12-01T14:30:00.000Z');
 const cihr = 'cihr-funding-opportunities';
 const healthCanada = 'health-canada-notices-of-compliance';
+const canadaBuys = 'canadabuys-tender-notices';
 const archiveDigest = 'a'.repeat(64);
 const root = (collection: string) => `weekly/publication-${collection}`;
 const instance = (collection: string, epoch: number) => `publication-${collection}-${epoch}`;
@@ -49,7 +50,9 @@ function fixtureArchive() {
 
 async function addOccurrence(
   { put }: ReturnType<typeof fixtureArchive>, collection: string, scheduledTime: number,
-  status: 'complete' | 'degraded', reason?: string,
+  status: 'complete' | 'degraded',
+  { reason, observedAt = new Date(scheduledTime + 21_000).toISOString(), records = 32, sources = 28 }:
+  { reason?: string; observedAt?: string; records?: number; sources?: number } = {},
 ) {
   const prefix = root(collection);
   const instanceId = instance(collection, scheduledTime);
@@ -58,7 +61,7 @@ async function addOccurrence(
   const pointer = { collection, scheduledTime, instanceId, receiptKey, status,
     ...(status === 'complete' ? { state: workspace } : {}) };
   const body = { collection, scheduledTime, complete: status === 'complete', ...(status === 'complete' ? {
-    workspace, observedAt: new Date(scheduledTime + 21_000).toISOString(), records: 32, sources: 28,
+    workspace, observedAt, records, sources,
   } : {}) };
   const bytes = encode(body);
   const reportDigest = await textSha256(bytes);
@@ -81,10 +84,13 @@ describe('Admin live pipeline monitoring', () => {
   it('reads a dated failed refresh and its older verified archive alongside a complete refresh', async () => {
     const fixture = fixtureArchive();
     await addOccurrence(fixture, cihr, december1, 'complete');
-    await addOccurrence(fixture, cihr, december3, 'degraded', 'acquire: SSL certificate verification failed at https://private.internal/token');
+    await addOccurrence(fixture, cihr, december3, 'degraded', {
+      reason: 'acquire: SSL certificate verification failed at https://private.internal/token',
+    });
     await addOccurrence(fixture, healthCanada, december3, 'complete');
     const view = await readAdminOverview({ archive: fixture.archive, now,
       async observeOccurrence({ collection, environment, checkedAt, retainedAttempt }) {
+        if (collection === canadaBuys) return null;
         expect(environment).toBe('staging');
         expect(checkedAt).toBe(now.toISOString());
         expect(retainedAttempt).toEqual({ instanceId: instance(collection, december3), scheduledTime: december3 });
@@ -93,7 +99,7 @@ describe('Admin live pipeline monitoring', () => {
     });
 
     expect(view).toMatchObject({ mode: 'live', checkedAt: now.toISOString() });
-    expect(view.pipelines.map(row => row.id)).toEqual(['FIN-07', 'REG-16']);
+    expect(view.pipelines.map(row => row.id)).toEqual(['FIN-07', 'REG-16', 'FIN-13']);
     expect(view.pipelines[0]).toMatchObject({
       environment: 'staging', health: 'degraded', schedule: { state: 'verified' },
       latestAttempt: { status: 'degraded', trigger: 'scheduled', occurredAt: '2026-12-03T14:30:00.000Z',
@@ -109,6 +115,37 @@ describe('Admin live pipeline monitoring', () => {
       serving: { status: 'unverified' },
     });
     expect(JSON.stringify(view)).not.toContain('private.internal');
+  });
+
+  it('reads the December 3 CanadaBuys notice archive and keeps native schedule evidence independent', async () => {
+    const fixture = fixtureArchive();
+    // Reproduce the observed metadata from the December 3 independent CanadaBuys readback.
+    await addOccurrence(fixture, canadaBuys, december3, 'complete', {
+      observedAt: '2026-12-03T14:30:50.781642Z', records: 955, sources: 3,
+    });
+    const expectedArchive = {
+      instanceId: instance(canadaBuys, december3), occurredAt: '2026-12-03T14:30:00.000Z',
+      observedAt: '2026-12-03T14:30:50.781Z', recordCount: 955, sourceCount: 3,
+    };
+    const { pipelines } = await readAdminOverview({ archive: fixture.archive, now });
+    expect(pipelines.find(row => row.id === 'FIN-13')).toMatchObject({
+      name: 'CanadaBuys tender notices', environment: 'staging', health: 'healthy',
+      latestAttempt: { ...expectedArchive, status: 'complete', trigger: 'unknown', finishedAt: null },
+      lastVerifiedArchive: expectedArchive,
+      serving: { status: 'unverified' }, schedule: { state: 'unknown', cadence: 'Daily at 14:30 UTC' },
+    });
+
+    const live = await readAdminOverview({ archive: fixture.archive, now, async observeOccurrence({ collection }) {
+      if (collection !== canadaBuys) return null;
+      return { schedule: { state: 'found', expectedAt: december3, run: {
+        ...observed(collection, december3), finishedAt: '2026-12-03T14:31:13.050Z',
+      } } };
+    } });
+    expect(live.pipelines.find(row => row.id === 'FIN-13')).toMatchObject({
+      latestAttempt: { ...expectedArchive, trigger: 'scheduled', finishedAt: '2026-12-03T14:31:13.050Z' },
+      lastVerifiedArchive: expectedArchive,
+      schedule: { state: 'verified', expectedAt: '2026-12-03T14:30:00.000Z' },
+    });
   });
 
   it('keeps manual activity distinct from the calendar even when it uses an expected occurrence ID', async () => {
@@ -249,7 +286,7 @@ describe('Admin live pipeline monitoring', () => {
     const { mode, pipelines } = await readAdminOverview({ archive, now });
     expect(mode).toBe('live');
     expect(pipelines.map(({ id, health, latestAttempt, lastVerifiedArchive }) => ({ id, health, latestAttempt, lastVerifiedArchive })))
-      .toEqual(['FIN-07', 'REG-16'].map(id => ({ id, health: 'unknown', latestAttempt: null, lastVerifiedArchive: null })));
+      .toEqual(['FIN-07', 'REG-16', 'FIN-13'].map(id => ({ id, health: 'unknown', latestAttempt: null, lastVerifiedArchive: null })));
     expect(adminPreviewOverview.pipelines.map(row => row.id)).toEqual(['FIN-07', 'REG-05', 'REG-16', 'LAW-01']);
   });
 });

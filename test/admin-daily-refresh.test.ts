@@ -69,6 +69,25 @@ describe('combined daily Admin evidence', () => {
     ] });
   });
 
+  it('recovers a previously verified date without implying that a failed child retained serving data', async () => {
+    const { archive, data, receipt, sha256 } = await fixture();
+    const priorTime = scheduledTime - 86_400_000;
+    const priorAt = new Date(priorTime).toISOString();
+    archive.get.mockResolvedValueOnce(object({ ...data, sources: data.sources.map(row => row.source === 'nserc'
+      ? { source: row.source, instanceId: row.instanceId, status: 'timed-out', failure: {} } : row) }));
+    archive.get.mockResolvedValueOnce(object({ ...data, instanceId: `daily-refresh-${priorTime}`,
+      scheduledAt: priorAt, scheduledTime: priorTime, sources: sources.map(source => {
+        const instanceId = sourceInstance(source, priorTime);
+        return { source, instanceId, status: 'published', receipt: { receiptKey: receiptKey(source, instanceId),
+          receiptSha256: sha256, observedAt: priorAt } };
+      }) }));
+    const result = await readDailyRefresh(archive, { async get() { return receipt; } }, now);
+    expect(result).toMatchObject({ state: 'available', occurredAt: scheduledAt, sources: expect.arrayContaining([
+      { source: 'nserc', status: 'timed-out', observedAt: null, publisherStatus: undefined, lastVerifiedAt: priorAt, retained: false },
+    ]) });
+    expect(archive.get.mock.calls).toEqual([[key], [`daily/runs/daily-refresh-${priorTime}.json`]]);
+  });
+
   it('does not present older, incomplete, or mismatched report reads as the latest result', async () => {
     const { archive, data } = await fixture();
     archive.list.mockResolvedValueOnce({ truncated: true, objects: [{ key }] });

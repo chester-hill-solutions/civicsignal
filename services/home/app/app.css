@@ -72,6 +72,7 @@ time { white-space: nowrap; }
 .freshness-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .05rem .55rem; margin-block: .22rem; }
 .freshness-totals > div { display: flex; justify-content: space-between; align-items: baseline; gap: .45rem; }
 .freshness-totals dt { color: var(--muted-foreground); font-size: .75rem; }
+.freshness-totals a { text-decoration: underline; text-underline-offset: .15em; }
 .freshness-totals dd { font-weight: 650; font-variant-numeric: tabular-nums; }
 .summary-card .attention-count { padding: .32rem 0 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .pipeline-runs { margin-block-start: 1.5rem; scroll-margin-block-start: 4rem; }

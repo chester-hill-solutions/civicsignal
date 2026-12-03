@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { inventoryFreshness, stagingFreshness } from '../services/home/app/admin-freshness';
+import { inventoryEvidence, inventoryFreshness, stagingFreshness } from '../services/home/app/admin-freshness';
+import type { AdminDailyRefresh } from '../src/admin/daily-refresh';
 import { adminPreviewOverview } from '../src/admin/preview';
 import inventory from '../src/routes/pipeline-inventory.json';
 import { collections } from '../services/publications/collections.json';
@@ -7,9 +8,10 @@ import { collections } from '../services/publications/collections.json';
 const [cihr, consultations, healthCanada, production] = adminPreviewOverview.pipelines;
 
 describe('staging archive freshness', () => {
-  it('evaluates the same daily cadence configured for both monitored publication collections', () => {
+  it('evaluates the same daily cadence configured for the monitored publication collections', () => {
     expect(collections['cihr-funding-opportunities'].batches).toEqual(['30 14 * * *']);
     expect(collections['health-canada-notices-of-compliance'].batches).toEqual(['30 14 * * *']);
+    expect(collections['canadabuys-tender-notices'].batches).toEqual(['30 14 * * *']);
   });
 
   it('keeps retained archival freshness independent of both success and schedule proof', () => {
@@ -38,19 +40,47 @@ describe('staging archive freshness', () => {
 });
 
 describe('registry freshness coverage', () => {
-  const live = { ...adminPreviewOverview, mode: 'live' as const, pipelines: [cihr, healthCanada] };
+  const live = { ...adminPreviewOverview, mode: 'live' as const, checkedAt: '2026-12-03T16:16:00Z',
+    pipelines: [cihr, healthCanada, { ...healthCanada, id: 'FIN-13' }] };
+  const occurredAt = '2026-12-03T15:15:26.000Z';
+  const houseLastGood = '2026-12-01T15:16:05.000Z';
+  const serving = { lastRunAt: '2026-12-01T00:47:45.069Z', freshness: { status: 'current' as const } };
+  const daily: Extract<AdminDailyRefresh, { state: 'available' }> = {
+    state: 'available', occurredAt, instanceId: 'daily-refresh-1796310926000', status: 'degraded', verification: null,
+    sources: [
+      { source: 'consultations', observedAt: occurredAt, status: 'published', retained: false },
+      { source: 'outcomes', observedAt: occurredAt, status: 'degraded', editions: 50, retained: false },
+      { source: 'nserc', observedAt: occurredAt, status: 'published', retained: false },
+      { source: 'esdc', observedAt: occurredAt, status: 'published', retained: false },
+      { source: 'house', observedAt: houseLastGood, status: 'failed', publisherStatus: 403, retained: true },
+    ],
+  };
 
-  it('counts each registered family once and keeps REG-16 partial even when its notices are current', () => {
+  it('counts each family once and keeps fresh notices and funding within their verified scopes', () => {
     const families = [...inventory.pipelines, inventory.pipelines[0]];
-    const counts = inventoryFreshness(families, live, 'current');
-    expect(counts).toEqual({ current: 1, stale: 1, partialOrUnknown: 1, unmonitored: 110 });
-    expect(Object.values(counts ?? {}).reduce((left, right) => left + right, 0)).toBe(inventory.total);
+    const evidence = inventoryEvidence(live, serving, daily);
+    const counts = inventoryFreshness(families, evidence);
+    expect(counts).toEqual({ current: 2, stale: 2, partial: 4, unknown: 0, unmonitored: 105 });
+    expect(Object.values(counts).reduce((left, right) => left + right, 0)).toBe(inventory.total);
+    expect(evidence['FIN-06']).toMatchObject({ status: 'partial', checks: [{ scope: 'nserc' }, { scope: 'esdc' }] });
+    expect(evidence['FIN-13']).toMatchObject({ status: 'partial', checks: [{ scope: 'tenders', status: 'current' }] });
+    expect(evidence['PAR-13']).toMatchObject({ status: 'stale', partial: true,
+      checks: [{ scope: 'house', outcome: 'failed', verifiedAt: houseLastGood, retained: true, publisherStatus: 403 }] });
+  });
+
+  it('applies a grace window to archived dates without treating an older report as a missed run', () => {
+    const beforeGrace = { ...live, checkedAt: '2026-12-04T16:14:59Z' };
+    const afterGrace = { ...live, checkedAt: '2026-12-04T16:15:00Z' };
+    expect(inventoryEvidence(beforeGrace, serving, daily)['REG-01']?.status).toBe('current');
+    expect(inventoryEvidence(afterGrace, serving, daily)['REG-01']).toMatchObject({ status: 'stale', checks: [{ outcome: 'published' }] });
   });
 
   it('counts unverified supported checks separately from unmonitored families and excludes recorded preview data', () => {
-    expect(inventoryFreshness(inventory.pipelines, { ...live, pipelines: [] }, 'unknown')).toEqual({
-      current: 0, stale: 0, partialOrUnknown: 3, unmonitored: 110,
+    const unavailable = inventoryEvidence({ ...live, pipelines: [] }, null, { state: 'unavailable' });
+    expect(inventoryFreshness(inventory.pipelines, unavailable)).toEqual({
+      current: 0, stale: 0, partial: 0, unknown: 8, unmonitored: 105,
     });
-    expect(inventoryFreshness(inventory.pipelines, adminPreviewOverview, 'current')).toBeNull();
+    expect(unavailable['PAR-13']).toMatchObject({ status: 'unknown', checks: [{ outcome: 'unknown', verifiedAt: null }] });
+    expect(inventoryEvidence(adminPreviewOverview, serving, daily)).toEqual({});
   });
 });

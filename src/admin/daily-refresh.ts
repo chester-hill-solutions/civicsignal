@@ -32,6 +32,7 @@ export type AdminDailySource = {
   source: Source | 'outcomes';
   status: 'published' | 'degraded' | 'failed' | 'timed-out' | 'unknown';
   observedAt: string | null;
+  lastVerifiedAt?: string;
   retained: boolean;
   publisherStatus?: number;
   editions?: number;
@@ -48,18 +49,20 @@ interface DailyArchive extends ArchivedJsonReader {
 }
 type DailyReport = z.infer<typeof reportSchema>;
 
-async function listLatestReport(archive: DailyArchive, now: number) {
+type ReportRef = { key: string; time: number };
+
+async function listRecentReports(archive: DailyArchive, now: number) {
   const start = now - retentionWindowMs;
   const page = await archive.list({ prefix: runPrefix, startAfter: `${runPrefix}${start}.json`, limit: pageSize });
   if (page.truncated) throw new Error('Daily run list exceeded the observation limit.');
-  let latest: { key: string; time: number } | null = null;
+  const reports: ReportRef[] = [];
   for (const { key } of page.objects) {
     const match = /^daily\/runs\/daily-refresh-(\d{13})\.json$/u.exec(key);
     if (!match) continue;
     const time = Number(match[1]);
-    if (time >= start && time <= now && (!latest || time > latest.time)) latest = { key, time };
+    if (time >= start && time <= now) reports.push({ key, time });
   }
-  return latest;
+  return reports.sort((a, b) => b.time - a.time);
 }
 
 function sourceRows(report: DailyReport, now: number): AdminDailySource[] {
@@ -99,18 +102,38 @@ async function readOutcomes(report: DailyReport, archive?: ArchivedJsonReader): 
   }
 }
 
+async function readReport(archive: DailyArchive, ref: ReportRef) {
+  const { data } = await readJson(archive, ref.key);
+  const report = reportSchema.parse(data);
+  if (report.scheduledTime !== ref.time || Date.parse(report.scheduledAt) !== ref.time ||
+      report.instanceId !== `daily-refresh-${ref.time}`) throw new Error('Unmatched daily report.');
+  return report;
+}
+
+async function addVerifiedDates(rows: AdminDailySource[], archive: DailyArchive, previous: ReportRef[], now: number) {
+  const unresolved = new Map(rows.filter(row => !row.observedAt && (row.status === 'failed' || row.status === 'timed-out'))
+    .map(row => [row.source, row]));
+  for (const ref of previous) {
+    if (unresolved.size === 0) break;
+    const older = await readReport(archive, ref).then(report => sourceRows(report, now)).catch(() => []);
+    for (const row of older) {
+      const latest = unresolved.get(row.source);
+      if (!latest || !row.observedAt) continue;
+      latest.lastVerifiedAt = row.observedAt;
+      unresolved.delete(row.source);
+    }
+  }
+}
+
 export async function readDailyRefresh(archive?: DailyArchive, consultations?: ArchivedJsonReader, clock = new Date()): Promise<AdminDailyRefresh> {
   if (!archive) return { state: 'unavailable' };
   try {
     const now = clock.getTime();
-    const latest = await listLatestReport(archive, now);
+    const [latest, ...previous] = await listRecentReports(archive, now);
     if (!latest) return { state: 'no-recent-report' };
-    const { data } = await readJson(archive, latest.key);
-    const report = reportSchema.parse(data);
-    if (report.scheduledTime !== latest.time || Date.parse(report.scheduledAt) !== latest.time ||
-        report.instanceId !== `daily-refresh-${latest.time}`) return { state: 'unavailable' };
+    const report = await readReport(archive, latest);
     const rows = sourceRows(report, now);
-    const outcomes = await readOutcomes(report, consultations);
+    const [outcomes] = await Promise.all([readOutcomes(report, consultations), addVerifiedDates(rows, archive, previous.slice(0, 6), now)]);
     return { state: 'available', instanceId: report.instanceId, occurredAt: report.scheduledAt,
       status: report.status, sources: [rows[0], outcomes, ...rows.slice(1)],
       verification: 'error' in report.verification ? null : report.verification };

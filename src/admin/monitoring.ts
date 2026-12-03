@@ -74,11 +74,12 @@ export interface AdminOverviewOptions {
   }) => Promise<AdminOccurrenceObservation | null>;
 }
 
-const publications = [
+export const monitoredStagingPublications = [
   { id: 'FIN-07', name: 'CIHR funding opportunities', collection: 'cihr-funding-opportunities' },
   { id: 'REG-16', name: 'Health Canada notices of compliance', collection: 'health-canada-notices-of-compliance' },
-];
-type Publication = typeof publications[number];
+  { id: 'FIN-13', name: 'CanadaBuys tender notices', collection: 'canadabuys-tender-notices' },
+] as const;
+type Publication = typeof monitoredStagingPublications[number];
 
 const epoch = z.number().int().positive().lt(4102444800000);
 const timestamp = z.iso.datetime({ offset: true });
@@ -290,5 +291,5 @@ async function readPublication(
 
 export async function readAdminOverview(options: AdminOverviewOptions = {}): Promise<AdminOverview> {
   const now = (options.now ?? new Date()).getTime();
-  return { mode: 'live', checkedAt: iso(now), pipelines: await Promise.all(publications.map(source => readPublication(source, options, now))) };
+  return { mode: 'live', checkedAt: iso(now), pipelines: await Promise.all(monitoredStagingPublications.map(source => readPublication(source, options, now))) };
 }
