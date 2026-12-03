@@ -65,7 +65,7 @@ describe('registry freshness coverage', () => {
     expect(evidence['FIN-06']).toMatchObject({ status: 'partial', checks: [{ scope: 'nserc' }, { scope: 'esdc' }] });
     expect(evidence['FIN-13']).toMatchObject({ status: 'partial', checks: [{ scope: 'tenders', status: 'current' }] });
     expect(evidence['PAR-13']).toMatchObject({ status: 'stale', partial: true,
-      checks: [{ scope: 'house', outcome: 'failed', verifiedAt: houseLastGood, retained: true, publisherStatus: 403 }] });
+      checks: [{ scope: 'house', outcome: 'failed', attemptedAt: occurredAt, verifiedAt: houseLastGood, retained: true, publisherStatus: 403 }] });
   });
 
   it('applies a grace window to archived dates without treating an older report as a missed run', () => {

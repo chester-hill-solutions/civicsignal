@@ -196,6 +196,7 @@ export default function AdminPipelines({ loaderData: { language, asOf, pipelines
                     <strong>{t.scopes[check.scope]}</strong>
                     <span>{check.verifiedAt ? <time dateTime={check.verifiedAt}>{time.format(new Date(check.verifiedAt))}</time> : t.noDate}</span>
                     {check.outcome && <span>{t.outcomes[check.outcome]}{check.publisherStatus && ` · HTTP ${check.publisherStatus}`}
+                      {check.attemptedAt && <> · <time dateTime={check.attemptedAt}>{time.format(new Date(check.attemptedAt))}</time></>}
                       {check.retained && ` · ${t.retained}`}</span>}
                   </div>)}</TableCell>
                   <TableCell>{row.priority}</TableCell>

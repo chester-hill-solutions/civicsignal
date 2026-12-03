@@ -14,6 +14,7 @@ type RegistryCheck = {
   scope: Scope;
   status: FreshnessStatus;
   verifiedAt: string | null;
+  attemptedAt?: string | null;
   outcome?: AdminAttempt['status'] | AdminDailySource['status'];
   retained?: boolean;
   publisherStatus?: number;
@@ -90,16 +91,19 @@ export function inventoryEvidence(overview: AdminOverview, serving: ServingEvide
     evidence[id] = familyEvidence('staging', partial, [{ scope,
       status: pipeline ? stagingFreshness(pipeline, overview.checkedAt).status : 'unknown',
       verifiedAt: archive?.observedAt ?? archive?.occurredAt ?? null, outcome: pipeline?.latestAttempt?.status ?? 'unknown',
+      attemptedAt: pipeline?.latestAttempt?.occurredAt,
     }]);
   }
   const now = Date.parse(overview.checkedAt);
   const expected = expectedDailySlot(now, 15, 15);
+  const report = daily?.state === 'available' ? daily : undefined;
   for (const { id, scopes, partial } of dailyFamilies) {
     evidence[id] = familyEvidence('staging', partial, scopes.map(scope => {
-      const result = daily?.state === 'available' ? daily.sources.find(source => source.source === scope) : undefined;
+      const result = report?.sources.find(source => source.source === scope);
       const verifiedAt = result?.status === 'degraded' && result.editions === 0
         ? null : result?.observedAt ?? result?.lastVerifiedAt ?? null;
       return { scope, verifiedAt, status: evidenceFreshness(verifiedAt, expected, now), outcome: result?.status ?? 'unknown',
+        attemptedAt: result && result.status !== 'unknown' ? report?.occurredAt : undefined,
         retained: result?.retained, publisherStatus: result?.publisherStatus };
     }));
   }
