@@ -1,0 +1,1358 @@
+{
+  "schemaVersion": 1,
+  "family": "PAR-14",
+  "slice": "PAR-14 notices-only first hosted step: House + joint 45-1 meeting notices, no linked originals",
+  "date": "2026-12-02",
+  "collector": "scripts/committee-notices.py",
+  "collection": "committee-notices",
+  "manifestSchemaVersion": 1,
+  "session": "45-1",
+  "scope": "house-joint-meeting-notices",
+  "observedAt": "2026-12-03T00:46:55+00:00",
+  "coldStart": {
+    "command": "python3.12 -B scripts/committee-notices.py --output <scratch>/latest.json --max-committees 2",
+    "scratchDir": "/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/swarm-par-14-notices/evidence",
+    "noSeed": true,
+    "noBootstrap": true,
+    "noR2": true,
+    "noDeploy": true,
+    "coldStartSeconds": 148.331,
+    "bounding": {
+      "maxCommittees": 2,
+      "maxNotices": null
+    },
+    "label": "BOUNDED SLICE PROOF — not a full 2,966-edition sweep"
+  },
+  "budget": {
+    "maxTotalBytes": 1073741824,
+    "maxSeconds": 600,
+    "oneRequestPerHost": true,
+    "sourcesFetched": 221,
+    "totalSourceBytes": 109569606,
+    "retainedObjectsOnDisk": 221,
+    "retainedBytesOnDisk": 109569606,
+    "underOneGigabyte": true,
+    "underTenMinutes": true
+  },
+  "sourcesFetched": [
+    {
+      "url": "https://www.ourcommons.ca/Committees/en/List",
+      "sha256": "64cd3ca911e03e84d25fd65973c3ff8dbe9b825ac260f87f032318ce190867a7",
+      "bytes": 211658
+    },
+    {
+      "url": "https://www.ourcommons.ca/Committees/en/List?parl=45&session=1",
+      "sha256": "4f2f65df3bc32e63a27ed4092f1b5c9cb14f47d22e00fc9daafe735141aa646e",
+      "bytes": 211676
+    },
+    {
+      "url": "https://www.ourcommons.ca/Committees/fr/List?parl=45&session=1",
+      "sha256": "6a325941f26234f7b7180ce0c363a7ff0095fb7accea2b114820acbd60d6859e",
+      "bytes": 251343
+    },
+    {
+      "url": "https://www.ourcommons.ca/Committees/en/ACVA/Work?parl=45&session=1",
+      "sha256": "aec83c72d8a0f087964fbc151f281350ee1bba665fcf172d78c45480ecbea1c5",
+      "bytes": 176259
+    },
+    {
+      "url": "https://www.ourcommons.ca/Committees/en/ACVA/Meetings?parl=45&session=1",
+      "sha256": "aa9a261f128a0beba1d31e245e049a13ca43dcd14007f90ab2db7650dad3b75c",
+      "bytes": 478311
+    },
+    {
+      "url": "https://www.ourcommons.ca/Committees/fr/ACVA/Work?parl=45&session=1",
+      "sha256": "54d5b411c6d4af371f8ea71591e20919167e0c7d0fde1ae1eb3182504bcda614",
+      "bytes": 210159
+    },
+    {
+      "url": "https://www.ourcommons.ca/Committees/fr/ACVA/Meetings?parl=45&session=1",
+      "sha256": "082efccaaf48ac6e6dc16f46aca8e54a54a700f63be38530cde242ca48faa5fd",
+      "bytes": 516848
+    },
+    {
+      "url": "https://www.ourcommons.ca/Committees/en/AGRI/Work?parl=45&session=1",
+      "sha256": "81540ada64596e360f009564f81300923755d1bc7453dea77f419f7ba5976eef",
+      "bytes": 172398
+    },
+    {
+      "url": "https://www.ourcommons.ca/Committees/en/AGRI/Meetings?parl=45&session=1",
+      "sha256": "db1cd195aa7d07db5381ea11e5a4ef164b164cf7679b1ed9acab2881afce550e",
+      "bytes": 496546
+    },
+    {
+      "url": "https://www.ourcommons.ca/Committees/fr/AGRI/Work?parl=45&session=1",
+      "sha256": "579f86eec442d496453f59cc4b3fb2e2e7d0652c0ef049e9e03bfe27486d5760",
+      "bytes": 206138
+    },
+    {
+      "url": "https://www.ourcommons.ca/Committees/fr/AGRI/Meetings?parl=45&session=1",
+      "sha256": "493754731709baad65dee7c021645774e6a5c23fd6b85b860e089468da53d64e",
+      "bytes": 536847
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-1/notice",
+      "sha256": "4746a1556e70332d2eb3e55141d11ac7d90c5eedef0d508b0c2d47a804e9a461",
+      "bytes": 477634
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-2/notice",
+      "sha256": "93bae15f4769051051cf6ed0b2e2da3ede6c94e689d054d20bc41e108096b6ee",
+      "bytes": 478894
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-3/notice",
+      "sha256": "26d55c0cd3a9f1ecc75cc5c241a273c1e82b90ebc4562dd7325795b2ba879f2c",
+      "bytes": 478439
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-4/notice",
+      "sha256": "364265e5d730ecef3681d978fd7fc415a45fa31ef6cc62a0b5b9b2ba9eb443d5",
+      "bytes": 479074
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-5/notice",
+      "sha256": "74f373115f7091914fe2c635407763273fc134365cc696b16c5372663295aba8",
+      "bytes": 478816
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-6/notice",
+      "sha256": "e1f6488fef3f29c64ed3fbe640feb01dda2a393783fc6e1af4bf60eff073105a",
+      "bytes": 479145
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-7/notice",
+      "sha256": "93ae340e781287097d4a258c4a860e85dddd4dd0c48d0e4ed73fbf3c224a95da",
+      "bytes": 479617
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-8/notice",
+      "sha256": "901fa50ecb84579751e999e19fc13c96e1dcb51612adf69afe658cecb9bc8e58",
+      "bytes": 479140
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-9/notice",
+      "sha256": "356373eac1b9a61d7cfa48934f1ead4f842edf79526f278a33a3add7232132df",
+      "bytes": 479050
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-10/notice",
+      "sha256": "ad33ade09d7601ed22eefe676c57c7bec9ab228d4cc4946c9436cd9e4599e415",
+      "bytes": 479030
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-11/notice",
+      "sha256": "ab4d7b95f8dc783bb75b348a9f1a928169a6e314dbc3d64ec3fe0bed88a378a9",
+      "bytes": 477655
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-12/notice",
+      "sha256": "c908d9e8363c991c304dcb3698a9eaf2d2e20d8c8796a34e7849285ad4d006d7",
+      "bytes": 478831
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-13/notice",
+      "sha256": "a001e15126b227f436b1cf8705f4e3b5aa318b1ed5c1b0318a3904b45259b79a",
+      "bytes": 479486
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-14/notice",
+      "sha256": "309de3e21d35d7a781d99f3628558f577fe74e54095ffadec4070104219f4377",
+      "bytes": 478422
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-15/notice",
+      "sha256": "4d5cf8aaed364f4ffeac99f9851c21d05e7a73309f2714aa8607db6087db7671",
+      "bytes": 478701
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-16/notice",
+      "sha256": "4ea695644e30aadc7813d919d291f980ecde5180f1ef7f3f04b0c9e26422c00b",
+      "bytes": 479186
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-17/notice",
+      "sha256": "b7ff7bf420ac0a0ad1cbed6d08084af9b9838936c9375ae0b7b06b1442ec1b2d",
+      "bytes": 479316
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-18/notice",
+      "sha256": "0aec5570a94ab6579ba4e62a846f688fd4e08dfc6364f753ce62785f372fa767",
+      "bytes": 479056
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-19/notice",
+      "sha256": "40556f00573e659a6d3b4330da1f8809a27ecfaec00aee773391156996296269",
+      "bytes": 479041
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-20/notice",
+      "sha256": "5179014de9a7e8dbe3598b8d963c39c8bea03b3af7601653ae0c9143df3c6ade",
+      "bytes": 479276
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-21/notice",
+      "sha256": "ef836d715e5345f0d1cea2d347192e1501b5482823e6b414e864af0b67c08c51",
+      "bytes": 479702
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-22/notice",
+      "sha256": "a9c155004ab0cde6a072329b9017af6c64fbd79be6fa8d1e338c7e5abe5b73f3",
+      "bytes": 478858
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-23/notice",
+      "sha256": "9213abd9cbf74ef9dad860a45dfc8dee5836afb75b19471e3898d558b9757631",
+      "bytes": 479326
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-24/notice",
+      "sha256": "15cf0ce34f15485cdcf6a304b682fdc7c3c0ca7c89085d20d24e3c216c37a137",
+      "bytes": 477158
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-25/notice",
+      "sha256": "c2e998d28dc2139453625bea3391b93139a7fb8f59c2152f0cd7eee4039410b6",
+      "bytes": 477161
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-26/notice",
+      "sha256": "3e37e40d768548de958649721ff014316efb544cab48f2fd48eaaad81804a777",
+      "bytes": 479094
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-27/notice",
+      "sha256": "68b821d0087b3e2272e4c0027c1563f230db2bf1eb753b98104f785689e11301",
+      "bytes": 479567
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-28/notice",
+      "sha256": "988139e04fc00db35b028565dede96188c34d43235f00b059a407d70074ced27",
+      "bytes": 479254
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-29/notice",
+      "sha256": "7449c3813db069dfdd20dd0115facb14ec93746ce3010f978d255d0c6cb8ce31",
+      "bytes": 477161
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-30/notice",
+      "sha256": "803de9e32b43c9fdcaa6ed1c318c7a45e0d0efa3e0a6117446859ce406ca6f50",
+      "bytes": 479767
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-31/notice",
+      "sha256": "f2e8b01c375d8b8185ddfa9173a4de17f95573da91bc61984bb024723165da87",
+      "bytes": 479233
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-32/notice",
+      "sha256": "fea12b926e6af5cbfd50bf2db06f4ff050387ccfdb912257200355c118f4205b",
+      "bytes": 481729
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-33/notice",
+      "sha256": "8db93b6e5fc9ae6ae0c5e52ca1cc993d1b2fe1a3e3e883dd89bae2471196c9ea",
+      "bytes": 477165
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-34/notice",
+      "sha256": "6f9267d69e4faab8abd6e5a627a6139caf4ef6de43da5fb551a9c3cdc3f32c2a",
+      "bytes": 478912
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-35/notice",
+      "sha256": "017e7e0898a1289217695ebeaa628c6b85482bcd8291d2ff387027d9da27ca1a",
+      "bytes": 479481
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-36/notice",
+      "sha256": "11c4c74b5227a3bfdd1e882b62f8ac0b28e2e7dec9fab4885b9af614af2a8ce5",
+      "bytes": 479516
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-37/notice",
+      "sha256": "f9e13061316891d2307d0247bc3d84f37426685e5673a1d1bcdea7fc6ce6ada4",
+      "bytes": 478370
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-38/notice",
+      "sha256": "6c6d1f80283aedd9ae04eb6f12dfb4cd6f0ba6097a1e792a80960417eaa104d0",
+      "bytes": 479754
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-39/notice",
+      "sha256": "9db8678517d08ccd7d7dbb8881febffbcfe7c2233a170bd26ceb6123673618d9",
+      "bytes": 477130
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-40/notice",
+      "sha256": "140a3637f82c5f7d752ed29b4dac401f0380c7dc8ade24b5cce5f4709d01d344",
+      "bytes": 477200
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-41/notice",
+      "sha256": "fda5892a8efe87302b749ef007b51540c5c998d610a1e7d88d6f4594e1c57b78",
+      "bytes": 477203
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-42/notice",
+      "sha256": "476348cf663efef23efdeb1464b2b77772e2880972d0c9d8880fde9ff4987492",
+      "bytes": 479245
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-43/notice",
+      "sha256": "58ff7bd8dbfb14c66a30dcee55055f428e99531d976306f5d3db170caee4635e",
+      "bytes": 479272
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-44/notice",
+      "sha256": "c6e2ba077408bb611f9c8d6523befcd08d0eaa37615821b6761e870798c7b54d",
+      "bytes": 479400
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-45/notice",
+      "sha256": "ed85e65ed58897a3a4f7e359c10f4dc1c2f3c61193409c61f2d5683634e946c4",
+      "bytes": 479346
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-46/notice",
+      "sha256": "30153b261c2d2bd8488242e8b63027c1908905b990323e6be78deec3fb7d175d",
+      "bytes": 479131
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-47/notice",
+      "sha256": "695ff2cd933ab3c4820e02268010b0df776cdfa9dc719068bbb75b3a5d1c6334",
+      "bytes": 478140
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-48/notice",
+      "sha256": "ef8fd640d96ee74795857a692d58c6f42c7d3928b1954ed3c85f29e4d6a766f9",
+      "bytes": 479276
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-49/notice",
+      "sha256": "a74ecffabab7d5716db4b247600e692c5372897ea5c4d075f64c189c14cf6a13",
+      "bytes": 478889
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-50/notice",
+      "sha256": "9357e8143d3ca94d3ecaa3cc807837d5e8c120f646e2a2d78447b5c25a205dad",
+      "bytes": 479369
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-51/notice",
+      "sha256": "68f1538b0e1c8d8241ed4acd9be5bc59fbd5432e7dbf0cbaf3dcbda5e918848d",
+      "bytes": 479623
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-52/notice",
+      "sha256": "b1f3d7d3d5f7b952e86827017e9b3b33d5c6f8a090a25ce722af5a5f07d89704",
+      "bytes": 479163
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-1/avis-convocation",
+      "sha256": "d06483ee5c4f6869e301e5ebfb31ff4de590aee180a5affefb5abd44ea396954",
+      "bytes": 511779
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-2/avis-convocation",
+      "sha256": "a83b8e172ae00159d9c5b5fa050d9d19a8d9c1cef3c5118c36750b280ff94e79",
+      "bytes": 513105
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-3/avis-convocation",
+      "sha256": "7458e75acc46e4aed7c422613b57f9a9a043d56f9b2a644b32492c8b237d3d22",
+      "bytes": 512625
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-4/avis-convocation",
+      "sha256": "1c12b62753948967a66fc0c07b02fae8e242d575bd40f3c83a1fdd300b8bcca9",
+      "bytes": 513277
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-5/avis-convocation",
+      "sha256": "93a88a0c146240fe906fd4494105c7b8c7afe9d76d887c1cb8fcf66493c06761",
+      "bytes": 513031
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-6/avis-convocation",
+      "sha256": "df99e320222975c2e30863e0e7ba98c363166397c81fd706ab93335243663fcf",
+      "bytes": 513355
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-7/avis-convocation",
+      "sha256": "de5fe1fd31b7698520598b87f4ae4ec76046d57d9b8a9738601ac929f59673df",
+      "bytes": 513874
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-8/avis-convocation",
+      "sha256": "52baff37a6c5a9115f697aa337fbfe7bc18c755d80bdd05e78ca733066e066bb",
+      "bytes": 513348
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-9/avis-convocation",
+      "sha256": "88622744731a5ebdcbdef4b5942c98316d8fd086a8f862a63baceae84e8237d3",
+      "bytes": 513249
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-10/avis-convocation",
+      "sha256": "1817e89cdaa6620c858adb9b92818055e241639d86eeb38aec0cf45f370db208",
+      "bytes": 513198
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-11/avis-convocation",
+      "sha256": "e698f19fe1a15519014cbb4b3f5b0b5d04a8a9fb04c1161e420c54eace6c9af1",
+      "bytes": 511793
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-12/avis-convocation",
+      "sha256": "1ac8c78825f828a18b96def52c31e781477033d3cb48b429c544f6c8751b5b97",
+      "bytes": 513021
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-13/avis-convocation",
+      "sha256": "dd8c8b0b5a610e2d178634cf6d353c34cf936173c0e6ecb9b7a098706c70239d",
+      "bytes": 513647
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-14/avis-convocation",
+      "sha256": "918380c2e9fa9b39541efb46f66049b0417a18bcf8ac693e01a0357f8738443b",
+      "bytes": 512572
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-15/avis-convocation",
+      "sha256": "8a15b7e5f117cfdf23775f10fb5e6ef93b4cdb3836ada3e3585e176e12981c25",
+      "bytes": 512868
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-16/avis-convocation",
+      "sha256": "9edf785431ca8c85701645fc8f380c01fa3c92ef42671b89b23925018bcf5232",
+      "bytes": 513437
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-17/avis-convocation",
+      "sha256": "ec88840a48535286a5307b1a48e33a30cbab20e3433dfb7b10357d813d289e50",
+      "bytes": 513519
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-18/avis-convocation",
+      "sha256": "66a0dc779923721387911339618c4e285e73e56953a3e0fc0c6451d2740f5d1c",
+      "bytes": 513213
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-19/avis-convocation",
+      "sha256": "a4774f36fa03c21c6c00cf2a929ac7bbc661454411b0d7c98d593b7c41a86933",
+      "bytes": 513260
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-20/avis-convocation",
+      "sha256": "0f11be185b229c530f5538afc3be5d82884a72d8dbed837a3b392777b19f1dfd",
+      "bytes": 513463
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-21/avis-convocation",
+      "sha256": "9986e8c7ac6499c42c3a380371444ad24280fc38b92eb3050ad5d70642590dfc",
+      "bytes": 513913
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-22/avis-convocation",
+      "sha256": "cdfb259cb34b454d26b9e0851161902e0aea3727c6f385b6b7335d8abe32bb61",
+      "bytes": 513031
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-23/avis-convocation",
+      "sha256": "62f27728e8c2ba49e2faff5b3706714747dcf567fbd44a93807ce4793a8e4e24",
+      "bytes": 513507
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-24/avis-convocation",
+      "sha256": "6fa8b58773084d72b7a699037f767d0ff901fa72aa9a3e76ba215b45562a30a6",
+      "bytes": 511292
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-25/avis-convocation",
+      "sha256": "10a53e5c2e9caa7da468be3cba097b713eb2f911e7f16d2a41baa396f7853eab",
+      "bytes": 511293
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-26/avis-convocation",
+      "sha256": "b035b8e781f785c9ee8cd5620dbd4cdd08eb949290a569daf39c8f65361fb1c0",
+      "bytes": 513319
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-27/avis-convocation",
+      "sha256": "67b8c61f8a3860fcd5ef1b64140e1dcb7aa3d805cebf79217a00e53ef57a205a",
+      "bytes": 513799
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-28/avis-convocation",
+      "sha256": "631ec87f29e4b7c29d329980c4e371e1fbf73ff6bb4a2cda8e69cc7c2aa71ff5",
+      "bytes": 513485
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-29/avis-convocation",
+      "sha256": "4563a4aaebf59fbeb327397a0b907cee25f8b08bf471624197b94b32975267b2",
+      "bytes": 511294
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-30/avis-convocation",
+      "sha256": "99992236395a1851642b8b30c4e72a4e891005377dc4a0c756069c2d47170a28",
+      "bytes": 513961
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-31/avis-convocation",
+      "sha256": "79753fbb448b84fa9c8c3188dcf5533a6a5f15bbb52b950c6ee30703bd72ecdb",
+      "bytes": 513384
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-32/avis-convocation",
+      "sha256": "b462a389fc3d5885540b6fab9031be1cbf495eaca41e3b71de5582ed0a0fc14b",
+      "bytes": 516130
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-33/avis-convocation",
+      "sha256": "708e10b22b68f143038983d659514daebc44598665d979092b81ce50249eabea",
+      "bytes": 511303
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-34/avis-convocation",
+      "sha256": "2417b93d39a733ff28bb38d1e79be71e6c03bb765bc91f0816933146c6de2031",
+      "bytes": 513073
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-35/avis-convocation",
+      "sha256": "183b17f2e7bf9c0211f84ad79549fbb6a35e06de9302fa7d4d80e914946edd28",
+      "bytes": 513676
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-36/avis-convocation",
+      "sha256": "e3467ecbb0c1215dc7a993f8dfcb71c5b411eb596fb72eb234f4131eb8c58943",
+      "bytes": 513676
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-37/avis-convocation",
+      "sha256": "de085ac8c660826f87c0e83988cbf5caf92f79efaa54c226f978d360ff36089f",
+      "bytes": 512527
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-38/avis-convocation",
+      "sha256": "a82ccc42e4d2c333cfc70ec98b83e2893c6e70a7f7aed4c347ff7efbf30fec06",
+      "bytes": 513966
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-39/avis-convocation",
+      "sha256": "6021fdc5409aae6d99e371f4b61ad00286f502e579989822b0a77e2351936422",
+      "bytes": 511278
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-40/avis-convocation",
+      "sha256": "3d325bb24339eda9eff76c063d9107a870db571ab64ebd015ec938e87951203a",
+      "bytes": 511322
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-41/avis-convocation",
+      "sha256": "b24a3728d4157baae25112593649b6c45c0c98b5c3366f5ae93ef604b45b1282",
+      "bytes": 511321
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-42/avis-convocation",
+      "sha256": "ae4377ead3108255b3dea9f1300f4ec8e467041d4fc783cebf95db13fe3f31f0",
+      "bytes": 513462
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-43/avis-convocation",
+      "sha256": "b7c6ebd4a4fb9fa775ecbe54ccfb50213215a365beb537c7ff67917049ccf782",
+      "bytes": 513493
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-44/avis-convocation",
+      "sha256": "8b0c36b7e3d30589fdac0e61de3830adc00aaea9ea8b736e6594bd35142dbc92",
+      "bytes": 513634
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-45/avis-convocation",
+      "sha256": "2f3d3375f15705cf95f02cd07f8fe9dbd996f73ef29252d45851429f9c30437f",
+      "bytes": 513562
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-46/avis-convocation",
+      "sha256": "e332578e7715a80b911513baa5840ba64a642f8d3b7555c12ab854535f6be49e",
+      "bytes": 513313
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-47/avis-convocation",
+      "sha256": "b0ab04e0d037da839ebc6e56d5b71f3528b1641b39f642ee2699c8c9a2141b0b",
+      "bytes": 512420
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-48/avis-convocation",
+      "sha256": "b00fc7155d946e83ea633c3183036b7c8de7c22e41acf0c76786e3597c6f4378",
+      "bytes": 513483
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-49/avis-convocation",
+      "sha256": "0b1b42b07d47c183601b5b6ff25080d4a4526c11bac6d471c78818f1610ebeb7",
+      "bytes": 513102
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-50/avis-convocation",
+      "sha256": "03863020dc25d5bc2f653aeaed4cb380ad0bb4724e4edfd87f6cd7c57666d13c",
+      "bytes": 513579
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-51/avis-convocation",
+      "sha256": "941b9d2a4e7c7f71d89b5ea80cad8e5d11b1bc7c22138d4082a68f40572b240f",
+      "bytes": 513865
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-52/avis-convocation",
+      "sha256": "f63c5fbae8a14683112b448b5867a0523a4e9efe92621c9ece77f41428d4e8a8",
+      "bytes": 513341
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-1/notice",
+      "sha256": "1ceab07b74ccff2883482e44a2b051909139440de059ccc77d6f7e508f9c2fe3",
+      "bytes": 495530
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-2/notice",
+      "sha256": "b155a94ccd6f89114955da4fee0df35e9b2a9ff0bc822793318b97708a7a7983",
+      "bytes": 496005
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-3/notice",
+      "sha256": "ebbef03375456c7d9f367ee1827b669155aec4e7a6e20bf042de575ba2905db7",
+      "bytes": 499521
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-4/notice",
+      "sha256": "8c5535a43e91924ced2579747776d11dfd9431de6d1d64597c8be7616474eb1b",
+      "bytes": 497990
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-5/notice",
+      "sha256": "163c49a515056e1f4a61fcc872adc974b1e8b25b43491f452ac1a455981e8475",
+      "bytes": 498058
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-6/notice",
+      "sha256": "e891ac15c88fe7e399c474df4d701d65f42c41da8f6df2a30e29767b6667a7f1",
+      "bytes": 497643
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-7/notice",
+      "sha256": "639031e6c6a00c46cf2c07b70f5f048ca47c166cf7940ec23cc7b7cd24993b93",
+      "bytes": 497192
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-8/notice",
+      "sha256": "91a420be671b67617c0dc2f6cbbe3b3ef0f00cb40e7b5a7c5bc2b8f1943f09ee",
+      "bytes": 497300
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-9/notice",
+      "sha256": "2421fab8c3a061c53070fb9eefcb9fe5bed91a6d0488729cff5e5eacd96ceb0b",
+      "bytes": 497993
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-10/notice",
+      "sha256": "22c6982be22a54ad4ed31717923da055a11b43a0f82ad18f39d492f3d677bf00",
+      "bytes": 497691
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-11/notice",
+      "sha256": "17d486f3db2b0d81bcfd4c428ca8598000a2deaf8a396c97ece54e6b7da2466b",
+      "bytes": 497377
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-12/notice",
+      "sha256": "31f5837093dda27cb1880db15355f44a93a62d65b1b9b093672a70ffc894cb37",
+      "bytes": 497800
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-13/notice",
+      "sha256": "0ac83a8d6da3338e033384dc65071785d853aad80d4b7f755b23da69b98afafd",
+      "bytes": 498245
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-14/notice",
+      "sha256": "c896b771a6e31720d7ada1f0c4ec5db20a6596a42badb6bf143be29da21be343",
+      "bytes": 495105
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-15/notice",
+      "sha256": "0d905a3c22c46bb850dea0094cc89469feff482c702d2152579536c38eb97837",
+      "bytes": 498530
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-16/notice",
+      "sha256": "e6255b4ccdfca1bbc66eca0b4a2cb5ec4ee4f1022d9886e13c7fccbdee024964",
+      "bytes": 495912
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-17/notice",
+      "sha256": "88488b10cac428754da9ccaf7de5cbd1513dcdc2ce656d06d16e0e0be5848fd5",
+      "bytes": 495296
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-18/notice",
+      "sha256": "e6e01a747ee107d36cf8e8ed78b551727a6783c3bd6211c37ad23a3f4c0c0590",
+      "bytes": 495103
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-19/notice",
+      "sha256": "5271f7519fd32e019e440a5fcae39cbcb0cdf33f0c38bfe0b1279860d9896072",
+      "bytes": 497733
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-20/notice",
+      "sha256": "80042985e20d56e6db3b02769c267df092eeaef1d8337c53f3721d465e6baba2",
+      "bytes": 497880
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-21/notice",
+      "sha256": "af0cf0fe6190bbc241d069120584b9a3e3eb339c56609497ce23b09f9152b06f",
+      "bytes": 497362
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-22/notice",
+      "sha256": "2091971ae61706f499bb6844f04b0ca858b3a63ebf62c5f65ff3f26c0f992896",
+      "bytes": 497997
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-23/notice",
+      "sha256": "7c8e219c84735a326c8cc5627f37a9fedece046503043ff7da57f9b91a245e2e",
+      "bytes": 497388
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-24/notice",
+      "sha256": "1f0bbeb3c58422f36ac284e5a0f0db58de67aaab98207c92a5930f8bd99e4a2c",
+      "bytes": 498317
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-25/notice",
+      "sha256": "d21cd73ec71f7a7da0a5f1724184cfca95e57287f1740e84eccb5885c2726b69",
+      "bytes": 497739
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-26/notice",
+      "sha256": "9275e538146192ee26f8eae6baeb76c966a69778b664f46ad42038eed21d069e",
+      "bytes": 498079
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-27/notice",
+      "sha256": "3487110e424d0923de698a7851a10ad918aff7cd52d2a2914a7fb8973f49a3c0",
+      "bytes": 495561
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-28/notice",
+      "sha256": "7e09c436757ee3acf3479b893685d87525489595c5ddf0634259cc7ba5304b42",
+      "bytes": 497233
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-29/notice",
+      "sha256": "91921fc8bbc7952e1363087c15d69e6d4c7309ea044858db4e8f596491a2d32a",
+      "bytes": 495089
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-30/notice",
+      "sha256": "a36df38076d70adb663565a2883190c8c47f1511f3163bef7146036a39c6347d",
+      "bytes": 497799
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-31/notice",
+      "sha256": "156fecce5f18f8fb176957efb834bb7706d7a36a8cb28f065d122e5c3b818a0f",
+      "bytes": 497607
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-32/notice",
+      "sha256": "632dee3d1ac04ed26a9ecb1e56307da7c7b6120002756483a93989f92be17414",
+      "bytes": 497341
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-33/notice",
+      "sha256": "4e10ef29a14ab895a794183c84387668d7d4ec60e535002ae119473f12ace606",
+      "bytes": 497763
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-34/notice",
+      "sha256": "b2863b98c6644e4f9113209374654f23f4abf701472e57b888ffe00eb7e89aa9",
+      "bytes": 497913
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-35/notice",
+      "sha256": "0f0d2f355f27f9914505b1c8404aea844882a671441d2e2be45e7c2f9a37d49d",
+      "bytes": 498729
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-36/notice",
+      "sha256": "997ac16cc718d1a390915ac815e00f89ce40edb45c26f40c8902e6f191390268",
+      "bytes": 497060
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-37/notice",
+      "sha256": "c193ce2e453002ac4ffd0bcb3d7df02393de4f72126d3884c7e68a7de9c4a8b2",
+      "bytes": 497594
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-38/notice",
+      "sha256": "9a161c52bfe023457fe5e426f53faa1188c1dcd33bbfd2d3724c76b509e1fd3d",
+      "bytes": 498847
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-39/notice",
+      "sha256": "7904294c3d25a70a93c2a21843f6b53c0e73bffe48f27dd845016d4e01cbdb73",
+      "bytes": 498299
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-40/notice",
+      "sha256": "63bbe7dc632ec10199d36223f64eb55883c8ddb12838d25e5d77ccc8f8dd98c9",
+      "bytes": 498588
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-41/notice",
+      "sha256": "b2a8cd95d8d67c3b09cae786331018650ca4403fb596beb104b2d75dac186d12",
+      "bytes": 498493
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-42/notice",
+      "sha256": "a01a4c5fb1668322f1b1c188894a61db0a3cc375b8e8e6332641b8dd82e35bd9",
+      "bytes": 498312
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-43/notice",
+      "sha256": "4f1e29586c9779ef4be30f4447c931bf70968aa7c3ebe569323301ba272883a5",
+      "bytes": 496934
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-44/notice",
+      "sha256": "b67fed61a412ff166fc2570814f20da81a79061b17f7fa30a8b8b5e8745eafff",
+      "bytes": 497247
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-45/notice",
+      "sha256": "927c3f77173b57f52d9639a4f334b54ba244040f9eb9f1e89422ec56c8e1ea4d",
+      "bytes": 498302
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-46/notice",
+      "sha256": "5713bd0654d59be989bd986f55cc56a4f2174d7f210879dbca1c35eae88d209e",
+      "bytes": 496888
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-47/notice",
+      "sha256": "57e300d18612d45f7bf5b3a8d6e41c8bef18e5b02f266a2315f0435784802211",
+      "bytes": 497375
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-48/notice",
+      "sha256": "03bce24e1b735fc76124d5e8966db9f5d323d5d021461569f6782183d2feb5fa",
+      "bytes": 495823
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-49/notice",
+      "sha256": "6649dca56a35befa58525aefc99dfb1848fde6be5b503ce2b54331cc1fdc111f",
+      "bytes": 496112
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-50/notice",
+      "sha256": "fd4191997df47ad2306983babc9a980be4c7f5230d12fce7a667d95cecdfb80d",
+      "bytes": 495067
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-51/notice",
+      "sha256": "303223284b339d1ff7230d81747708e86bdb654dd22bceca292abe2e9d51efd0",
+      "bytes": 495094
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-52/notice",
+      "sha256": "ab9b0d1410b6c974a0024e7b1acae731c6c2feebb893d552dad6e3908a6418ac",
+      "bytes": 495283
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-53/notice",
+      "sha256": "9a248984cf56d2edca920814584971a8d5e56698235be4f6d787d7c4e9f697d3",
+      "bytes": 495343
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-1/avis-convocation",
+      "sha256": "726e80e6609ddfcf261bccaadb21e7c4c5705caf82d49ffce59cb030585fdc73",
+      "bytes": 529709
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-2/avis-convocation",
+      "sha256": "1593457a9542ba2e0d921d0d131f550d0818ae750489e2e535647f61f577166b",
+      "bytes": 530187
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-3/avis-convocation",
+      "sha256": "66a77c554a823fd420f5d6f06d81b527ce35a296ce8df0ccd1aca47769fd976d",
+      "bytes": 533968
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-4/avis-convocation",
+      "sha256": "a05837749dd78db8b13f2a6cf1192d489c55b129e7dcaf9b2b5e29cac5d576c4",
+      "bytes": 532332
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-5/avis-convocation",
+      "sha256": "9be241e18cbd91661cb172f57a3fca6c1954d19c00642379d1c78771fd3a6c8e",
+      "bytes": 532381
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-6/avis-convocation",
+      "sha256": "0b629fa95c2bdbad0e84b0c622f6ef020aa682bb97d456b46c8e9d02072f6604",
+      "bytes": 531918
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-7/avis-convocation",
+      "sha256": "19b01e1806c1b251b1dff9fe9ab99f13d64b877586ecf2151b63628502c87980",
+      "bytes": 531450
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-8/avis-convocation",
+      "sha256": "277b7500d6e4f0b4e233c63c844cd065dcbc7f4ca89c3bd7feffa509f23e77d1",
+      "bytes": 531549
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-9/avis-convocation",
+      "sha256": "47c3caf56fa51985cc1c86683c74d51891abf9e9323f6f1f83f0ef7e4d52bd11",
+      "bytes": 532300
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-10/avis-convocation",
+      "sha256": "0bea854feb922755964eb4b19e9b22ccb69635034e6bf5cde01ff95742a9bd5e",
+      "bytes": 532028
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-11/avis-convocation",
+      "sha256": "57ce3bde5640dfbccfd34e64d078baa55b40c127e3e06026b18887d9cabd8dc9",
+      "bytes": 531634
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-12/avis-convocation",
+      "sha256": "481361144aeec399dbf0c2eb46c6251a49c723061909fdcda02a38c5e993b201",
+      "bytes": 532097
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-13/avis-convocation",
+      "sha256": "4cf45f3016d8bb2d8d0ee14769f1295f2f0a5322dd5b957be91dd82a3a24ccb1",
+      "bytes": 532519
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-14/avis-convocation",
+      "sha256": "d942cf517d7d76567cd795a19b85805a48a79dfa54c3ce6e48458571899c8fdf",
+      "bytes": 529303
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-15/avis-convocation",
+      "sha256": "4a4511bf11443af2e52e1ba02c3659c32718ae6543aa5be7dfa0047269b717bb",
+      "bytes": 532860
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-16/avis-convocation",
+      "sha256": "cadb61755f3bdbbfed06b165e477eabaa76cf75bc4691ddf9276c09c09c10a87",
+      "bytes": 530104
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-17/avis-convocation",
+      "sha256": "886c247100c10d6ccd30617ee60edc2d43f9ab351f52b0e9ea86d56d81e6633a",
+      "bytes": 529493
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-18/avis-convocation",
+      "sha256": "a162157079ff62251e95b1f82d7480b318027669f78c1e581b9f7efa5e226fb5",
+      "bytes": 529306
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-19/avis-convocation",
+      "sha256": "5d10f929d00780bbd4979b4e6170dab8539cd72afabb5b70d8a63ed4f30ff9ca",
+      "bytes": 532032
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-20/avis-convocation",
+      "sha256": "65bebe0582b53af899025a9809169162d07a16b864c7cf1f8e8ce9bca5582bf8",
+      "bytes": 532123
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-21/avis-convocation",
+      "sha256": "439ed68d36a25b0dc3fd35edec9e541dd8dfc7afbcb3a01405e2b6a679049b54",
+      "bytes": 531595
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-22/avis-convocation",
+      "sha256": "cbcf92bffc6a950983d618a742efe4dd0c1cd81a5fe3d88684af0eede64139e7",
+      "bytes": 532276
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-23/avis-convocation",
+      "sha256": "3c29ec94dd84803ceb2e54e46704f7d977218c886db79301caa13977f9d3da8a",
+      "bytes": 531631
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-24/avis-convocation",
+      "sha256": "d3f5900bbedbb6179a426a9a81f8180a00ef59a1f25f6b0fdab9db7f13f469ee",
+      "bytes": 532582
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-25/avis-convocation",
+      "sha256": "244de3024a6364340804044d7655d60bc47482f09be4e29cb95dc37445c256f4",
+      "bytes": 532001
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-26/avis-convocation",
+      "sha256": "800f1c988418e803e15b27e423a34af311b5f3462889f558bbdc3f12e5d1bd48",
+      "bytes": 532352
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-27/avis-convocation",
+      "sha256": "054f2a26da1d345085a831ec0e1e2e39a4755e834664b68a6f5825dd477d792c",
+      "bytes": 529779
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-28/avis-convocation",
+      "sha256": "75b93fa484ebe5527662d88fcf9d5ca68564c4f88126f59d57e8bab4c4daf117",
+      "bytes": 531521
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-29/avis-convocation",
+      "sha256": "0e6b7409ea8c0aedb7a9f650508aade85ec29780e89c6f7732e8d6398a1df037",
+      "bytes": 529262
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-30/avis-convocation",
+      "sha256": "222089702871623821e6df8206269187add09a124760df4b642f7ba390c58460",
+      "bytes": 532071
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-31/avis-convocation",
+      "sha256": "26f5fc4b3bac7467121bb14545bb88f68bc2afcbb5c05506ef2644802d433437",
+      "bytes": 531820
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-32/avis-convocation",
+      "sha256": "e5db274941b50a71f8defd5dc68eb104f094523ed1280296146a9a68e606d07b",
+      "bytes": 531579
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-33/avis-convocation",
+      "sha256": "8574a731db6af1659d047046cc8d6af0046ae4dadcd6d893996b6d1ab2da9898",
+      "bytes": 532060
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-34/avis-convocation",
+      "sha256": "04cf18c8d7d734d83b03a70eaae476bcf248deab432969a1c1cf0b4be5fb2960",
+      "bytes": 532154
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-35/avis-convocation",
+      "sha256": "1c81543b639cea86a063432a61cea7ce97895621dc8a509b8d946a8b3c4e8814",
+      "bytes": 533048
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-36/avis-convocation",
+      "sha256": "0c753332fef3f1c20342b930f0fc6f455aa49cecc016921742b562883b3a2573",
+      "bytes": 531312
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-37/avis-convocation",
+      "sha256": "bec77765b16c6e3b549889b9a5d215b415ffa505dd56fae508c8e3cdc816bf12",
+      "bytes": 531910
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-38/avis-convocation",
+      "sha256": "b833c0b9672a0f17245c625155e90aab5a7454bd93084df6b7c04ff3d22e4645",
+      "bytes": 533141
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-39/avis-convocation",
+      "sha256": "7c2a0d9f10ce733a6a389f1069cfb02b1dd06f97ab18f91d442224977830f987",
+      "bytes": 532592
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-40/avis-convocation",
+      "sha256": "9f175807fc670e6c0b117f21829e34c566bafca75f3a9f10e428bf10b213edcd",
+      "bytes": 532897
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-41/avis-convocation",
+      "sha256": "309d1e3696b79ad6373266fca263a928fb8646125500fbe903110f5d44f5dec4",
+      "bytes": 532770
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-42/avis-convocation",
+      "sha256": "1ae75813a010b7f1c3c12aa85bad6440677004e3455f8188971b1e8f320d9027",
+      "bytes": 532645
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-43/avis-convocation",
+      "sha256": "701277ad6ba97bc1c3c742a7330367cbd9a88eadc308c8a8a086ebedcf506ae7",
+      "bytes": 531175
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-44/avis-convocation",
+      "sha256": "b9cfaec6ff6ab574b4dffab4e7f4c793bff7009d6e5eecbef8f6b8af48d774c1",
+      "bytes": 531468
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-45/avis-convocation",
+      "sha256": "516aebd272d66b1e50e00804a1a2261fb3f80a5e9e07f79a3a4351a608e544cc",
+      "bytes": 532624
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-46/avis-convocation",
+      "sha256": "2e5838ed00520d810e31fd38671466e1500189828630a3adc769b5d13c9f3401",
+      "bytes": 531140
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-47/avis-convocation",
+      "sha256": "0bf5a21c01d90a804060436cf6b4110b5c2ef5ba798bf97b78518ce6a6a45788",
+      "bytes": 531640
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-48/avis-convocation",
+      "sha256": "96ecc38479bb3eebe9e1ace4296d989c22356db7b92b84d6f76b0b596f6f3211",
+      "bytes": 529989
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-49/avis-convocation",
+      "sha256": "997be20ccf8e8b611f5559b56175733a9d32f22fc5bdf779b8e47ee2fb32b7e5",
+      "bytes": 530325
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-50/avis-convocation",
+      "sha256": "3a7e41299ea155eac3962c007de11a337710545711a8b21c120e0dc854e46be1",
+      "bytes": 529233
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-51/avis-convocation",
+      "sha256": "81a9cc0ef75e73c81c65dc8c8727e67a215a0c8560eb4208f2c0634e3a39e863",
+      "bytes": 529263
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-52/avis-convocation",
+      "sha256": "8aaff923325eec3f785defa5e102efd6a8f1334f5b5aaa6fc43c0de8cc79c713",
+      "bytes": 529454
+    },
+    {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-53/avis-convocation",
+      "sha256": "2e38699210c3ce07d56d574823a4152e6a2228bb44a09959e09f739cfd7e7ff5",
+      "bytes": 529497
+    }
+  ],
+  "sourcesBreakdown": {
+    "sessionList": 1,
+    "directory": 2,
+    "index": 8,
+    "notice": 210
+  },
+  "recordCounts": {
+    "recordCountExpression": "len(records)",
+    "records": 210,
+    "noticesPerLanguage": {
+      "en": 105,
+      "fr": 105
+    },
+    "noticeEditions": 210,
+    "paired": 105,
+    "unpaired": 0,
+    "workMeetingsIndexes": 8,
+    "workMeetingsIndexesExpected": 8,
+    "committeesTotal": 61,
+    "committeesScanned": 2,
+    "committeeCodesScanned": [
+      "ACVA",
+      "AGRI"
+    ],
+    "noticeRefsDiscovered": 210,
+    "noticeEditionsCollected": 210
+  },
+  "indexAndNoticeBytesRetained": {
+    "indexPagesRetained": 8,
+    "noticePagesRetained": 210,
+    "contentAddressed": "sources/objects/<sha256[:2]>/<sha256>",
+    "perSourceSha256AndBytes": true
+  },
+  "coverage": {
+    "complete": false,
+    "scope": "house-joint-meeting-notices",
+    "session": "45-1",
+    "parliament": 45,
+    "sessionNumber": 1,
+    "chamber": [
+      "house",
+      "joint"
+    ],
+    "languages": [
+      "en",
+      "fr"
+    ],
+    "committeesTotal": 61,
+    "committeesScanned": 2,
+    "committeeCodesScanned": [
+      "ACVA",
+      "AGRI"
+    ],
+    "workMeetingsIndexes": 8,
+    "workMeetingsIndexesExpected": 8,
+    "noticeRefsDiscovered": 210,
+    "noticeEditionsCollected": 210,
+    "noticesPerLanguage": {
+      "en": 105,
+      "fr": 105
+    },
+    "noticeEditions": 210,
+    "paired": 105,
+    "unpaired": 0,
+    "linkedOriginals": "deferred",
+    "excluded": [
+      "minutes",
+      "evidence",
+      "briefs",
+      "reports",
+      "responses",
+      "studies",
+      "senate",
+      "linked-originals"
+    ],
+    "slice": {
+      "maxCommittees": 2,
+      "maxNotices": null
+    },
+    "bounded": true,
+    "projection": {
+      "label": "projection-from-bounded-slice",
+      "measuredPairedInSlice": 105,
+      "measuredCommitteesScanned": 2,
+      "committeesTotal": 61,
+      "projectedPairedFull": 3202,
+      "projectedNoticeEditionsFull": 6404,
+      "note": "Linear projection from a bounded slice; NOT measured on the full scope."
+    }
+  },
+  "projection": {
+    "label": "projection-from-bounded-slice",
+    "measuredPairedInSlice": 105,
+    "measuredCommitteesScanned": 2,
+    "committeesTotal": 61,
+    "projectedPairedFull": 3202,
+    "projectedNoticeEditionsFull": 6404,
+    "note": "Linear projection from a bounded slice; NOT measured on the full scope."
+  },
+  "verifyArchive": {
+    "command": "python3.12 -B scripts/committee-notices.py --verify-archive <scratch>/latest.json",
+    "seconds": 10.259,
+    "receipt": {
+      "collection": "committee-notices",
+      "manifestSha256": "34c84ae24a445b42c95843d8925eb838ce1d1b4464020193da84d13c67dc3a91",
+      "coverage": {
+        "complete": false,
+        "scope": "house-joint-meeting-notices",
+        "session": "45-1",
+        "parliament": 45,
+        "sessionNumber": 1,
+        "chamber": [
+          "house",
+          "joint"
+        ],
+        "languages": [
+          "en",
+          "fr"
+        ],
+        "committeesTotal": 61,
+        "committeesScanned": 2,
+        "committeeCodesScanned": [
+          "ACVA",
+          "AGRI"
+        ],
+        "workMeetingsIndexes": 8,
+        "workMeetingsIndexesExpected": 8,
+        "noticeRefsDiscovered": 210,
+        "noticeEditionsCollected": 210,
+        "noticesPerLanguage": {
+          "en": 105,
+          "fr": 105
+        },
+        "noticeEditions": 210,
+        "paired": 105,
+        "unpaired": 0,
+        "linkedOriginals": "deferred",
+        "excluded": [
+          "minutes",
+          "evidence",
+          "briefs",
+          "reports",
+          "responses",
+          "studies",
+          "senate",
+          "linked-originals"
+        ],
+        "slice": {
+          "maxCommittees": 2,
+          "maxNotices": null
+        },
+        "bounded": true,
+        "projection": {
+          "label": "projection-from-bounded-slice",
+          "measuredPairedInSlice": 105,
+          "measuredCommitteesScanned": 2,
+          "committeesTotal": 61,
+          "projectedPairedFull": 3202,
+          "projectedNoticeEditionsFull": 6404,
+          "note": "Linear projection from a bounded slice; NOT measured on the full scope."
+        }
+      },
+      "sourcesVerified": 221
+    },
+    "offline": true,
+    "noNetwork": true
+  },
+  "manifestSha256": "34c84ae24a445b42c95843d8925eb838ce1d1b4464020193da84d13c67dc3a91",
+  "honestLossVsPlan": {
+    "reference": "docs/evidence/2026-12-02/par-14-plan.md",
+    "boundedSliceNotFullSweep": true,
+    "measuredThisRun": {
+      "committeesScanned": 2,
+      "noticeEditions": 210,
+      "paired": 105,
+      "sourceBytes": 109569606,
+      "seconds": 158.58999999999997
+    },
+    "planFullScope": {
+      "committeesTotal": 61,
+      "workMeetingsIndexes": 244,
+      "noticesPerLanguage": {
+        "en": 1483,
+        "fr": 1483
+      },
+      "paired": 1483,
+      "noticeEditions": 2966,
+      "scopeNote": "House + joint 45-1, no linked originals; plan projection, not re-measured here"
+    },
+    "ourProjection": {
+      "label": "projection-from-bounded-slice",
+      "measuredPairedInSlice": 105,
+      "measuredCommitteesScanned": 2,
+      "committeesTotal": 61,
+      "projectedPairedFull": 3202,
+      "projectedNoticeEditionsFull": 6404,
+      "note": "Linear projection from a bounded slice; NOT measured on the full scope."
+    },
+    "projectionCaveat": "Linear per-committee projection from a 2-committee slice; NOT measured. The plan's full 1,483 paired / 2,966 editions and 61-committee / 244-index scope is cited from par-14-plan.md, re-measured only on the bounded slice.",
+    "fullSweepNotAttempted": "Full 2,966-edition sweep exceeds the 1 GB total budget and 10-minute limit from this host (notice pages ~0.5 MB each; ~1.5 GB raw); bounded subset proven + projected per instructions.",
+    "notCollected": {
+      "minutes": "deferred — not fetched",
+      "evidence": "deferred",
+      "briefs": "deferred",
+      "reports": "deferred",
+      "governmentResponses": "deferred",
+      "linkedOriginals": "deferred (no originals download)",
+      "senate": "out of scope",
+      "studyPages": "not fetched (1,346 study pages skipped)",
+      "serving": "D-08 untouched; no public serving",
+      "noticePage404Edge": "fail-closed per edition; known French SECU meeting-12 case in plan applies to minutes, not notices"
+    }
+  },
+  "hostedPreflight": null
+}
