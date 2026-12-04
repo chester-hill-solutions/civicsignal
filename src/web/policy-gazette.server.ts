@@ -23,11 +23,12 @@ function readPage(raw: string | null, row: Pick<LaneRow, 'term' | 'language'>) {
 export function createPolicyGazette(database: D1Database) {
   const files = createPolicyFiles(database);
 
-  async function references(actor: FileActor): Promise<GazetteReference[]> {
+  async function references(actor: FileActor, eventKeys?: readonly string[]): Promise<GazetteReference[]> {
     const rows = await database.prepare(`SELECT event_key AS sourceId, language, label AS citation, source_url AS sourceUrl,
         part, kind, publication_date AS publicationDate, observed_at AS observedAt
       FROM policy_file_gazette_reference WHERE workspace_id = ?1 AND file_id = ?3 AND ${readable}
-      ORDER BY saved_at DESC, event_key`).bind(...actorArgs(actor)).all<ReferenceRow>();
+      ${eventKeys ? 'AND event_key IN (SELECT value FROM json_each(?4))' : ''}
+      ORDER BY saved_at DESC, event_key`).bind(...actorArgs(actor), ...(eventKeys ? [JSON.stringify(eventKeys)] : [])).all<ReferenceRow>();
     return rows.results.map(({ part, kind, publicationDate, observedAt, ...source }) => ({
       ...source, gazette: { part, kind, publicationDate, observedAt },
     }));

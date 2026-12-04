@@ -65,22 +65,26 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
     return { workspace, files: results };
   }
 
-  async function read(actor: Actor & { fileId: string }) {
+  async function read(actor: FileActor, selected?: { sourceIds: readonly string[]; noteIds: readonly string[] }) {
     const workspace = await access.requireWorkspace(actor);
+    const identity = [actor.workspaceId, actor.userId, actor.fileId] as const;
     const [file, notes, evidence] = await database.batch<PolicyFile | PolicyNote | PolicyFileEvidence>([
       fileQuery(actor),
       database.prepare(`SELECT note.id, author.name AS author, note.body, note.citation,
           note.source_url AS sourceUrl, note.created_at AS createdAt
         FROM policy_file_note AS note LEFT JOIN user AS author ON author.id = note.author_id
         WHERE note.workspace_id = ?1 AND note.file_id = ?3 AND ${allowedMember('workspace.read')}
-        ORDER BY note.created_at DESC, note.id`).bind(actor.workspaceId, actor.userId, actor.fileId),
+        ${selected ? 'AND note.id IN (SELECT value FROM json_each(?4))' : ''}
+        ORDER BY note.created_at DESC, note.id`).bind(...identity, ...(selected ? [JSON.stringify(selected.noteIds)] : [])),
       database.prepare(`SELECT evidence.source_id AS sourceId, evidence.act, evidence.section, evidence.language,
           evidence.citation, evidence.source_url AS sourceUrl, evidence.attribution, evidence.excerpt,
           evidence.observed_at AS observedAt, evidence.saved_at AS savedAt, author.name AS author, watch.id AS watchId
         FROM policy_file_evidence AS evidence LEFT JOIN user AS author ON author.id = evidence.saved_by
         LEFT JOIN policy_file_watch AS watch USING (workspace_id, file_id, corpus_id, source_id, language)
         WHERE evidence.workspace_id = ?1 AND evidence.file_id = ?3 AND ${allowedMember('workspace.read')}
-        ORDER BY evidence.saved_at DESC, evidence.source_id, evidence.language`).bind(actor.workspaceId, actor.userId, actor.fileId),
+        ${selected ? 'AND evidence.source_id IN (SELECT value FROM json_each(?4))' : ''}
+        ORDER BY evidence.saved_at DESC, evidence.source_id, evidence.language`)
+        .bind(...identity, ...(selected ? [JSON.stringify(selected.sourceIds)] : [])),
     ]);
     const record = file.results[0] as PolicyFile | undefined;
     if (!record) throw new PolicyFileError('not-found');
@@ -199,14 +203,15 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
     if (!removed) await requireLookupAccess(actor);
   }
 
-  async function readWatches(actor: FileActor) {
+  async function readWatches(actor: FileActor, watchIds?: readonly string[]) {
     const workspace = await access.requireWorkspace(actor);
     const [file, watches] = await database.batch<PolicyFile | WatchRow>([fileQuery(actor), database.prepare(`SELECT watch.id,
         watch.source_id AS sourceId, watch.language, evidence.citation, evidence.source_url AS sourceUrl,
         watch.followed_at AS followedAt, watch.last_result AS lastResult
       FROM policy_file_watch AS watch JOIN policy_file_evidence AS evidence USING (workspace_id, file_id, corpus_id, source_id, language)
       WHERE watch.workspace_id = ?1 AND watch.file_id = ?3 AND ${allowedMember('workspace.read')}
-      ORDER BY watch.followed_at DESC, watch.id`).bind(actor.workspaceId, actor.userId, actor.fileId)]);
+      ${watchIds ? 'AND watch.id IN (SELECT value FROM json_each(?4))' : ''}
+      ORDER BY watch.followed_at DESC, watch.id`).bind(actor.workspaceId, actor.userId, actor.fileId, ...(watchIds ? [JSON.stringify(watchIds)] : []))]);
     const record = file.results[0] as PolicyFile | undefined;
     if (!record) throw new PolicyFileError('not-found');
     return { workspace, file: record, watches: (watches.results as WatchRow[]).map(({ lastResult, ...row }) => ({
