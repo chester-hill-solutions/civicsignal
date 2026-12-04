@@ -73,6 +73,35 @@ panels do the large surfaces, and a warm accent does the small signals.
   Aqua Splash mark on ink bars, deep-teal actions, and red markers for the
   connect steps.
 
+## Density and flow
+
+The first pass was roomy: a 43px page title, 44px nav rows, a 12px list inset and a
+subtitle under every heading. It read as a document, not a workspace. The second
+pass tightens the shell toward a Linear-like app:
+
+- **Type scale.** 13px body, 23px page title, 18px section title, 15px item title.
+  Subtitles that only restate the screen are gone (Workspace, Calendar, Source
+  records, Briefings). What remains is data: the bill's long title, the session,
+  the palette rationale.
+- **Rail.** 28px rows, 8px horizontal inset, 14px icons, 6px radius. The current
+  item is a quiet wash with no outline. `Browse` is a small caps label. Labels
+  never wrap.
+- **No left emphasis.** The timeline step was the last inset bar; it is a wash
+  now, and the rule between date and label is gone. Nothing in the product uses
+  a coloured left border.
+- **Chrome.** Mast, rail and inspector are `#F6F6F6`; the reading column is
+  `#FCFCFC`. The app is framed by chrome and the content sits on paper.
+- **Shell height.** The layout fills the viewport (`100dvh - 5.5rem`) instead of
+  stopping at 35rem, so the rail and inspector reach the footer.
+- **Controls.** Buttons are 30px tall, inputs 34px, focus rings 2px. The secondary
+  button border is a hairline; the primary stays deep teal.
+- **Links in lists.** Record titles are plain until hover or selection, so a list
+  of eight results does not read as eight underlines.
+- **Search.** `/` focuses the search field; the key cap fills the right edge of
+  the input at full height.
+- **Calendar.** Week navigation, chips and day headers drop to the same scale, so
+  the grid gains about 60px of height without losing a row.
+
 ## Palette knobs
 
 A fixed panel in the bottom-right corner of the mockup lets you dial the system
