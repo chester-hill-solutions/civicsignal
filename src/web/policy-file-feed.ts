@@ -24,7 +24,7 @@ export type FeedFlag = typeof feedFlagKeys[number];
 
 export type FeedMeta = { type: string; subtype?: string; body?: string; date?: string; language?: 'en' | 'fr'; saved?: boolean;
   chamber?: 'house' | 'senate'; speaker?: string; sitting?: string; committee?: string; committeeCode?: string;
-  study?: string; meeting?: string; deadline?: string; officialUrl?: string };
+  study?: string; meeting?: string; deadline?: string; deadlineAt?: string; officialUrl?: string };
 export type FeedRecord = {
   recordKey: string;
   source: FeedSource;
@@ -48,7 +48,8 @@ export const feedResponseSchema = z.object({
       date: z.string().optional(), language: z.enum(['en', 'fr']).optional(), saved: z.boolean().optional(),
       chamber: z.enum(['house', 'senate']).optional(), speaker: z.string().optional(), sitting: z.string().optional(),
       committee: z.string().optional(), committeeCode: z.string().optional(), study: z.string().optional(),
-      meeting: z.string().optional(), deadline: z.string().optional(), officialUrl: z.string().optional() }),
+      meeting: z.string().optional(), deadline: z.string().optional(), deadlineAt: z.iso.datetime().optional(),
+      officialUrl: z.string().optional() }),
     matchReasons: z.array(z.enum(feedMatchReasons)), excludedBy: z.string().optional(),
     flags: z.array(z.enum(feedFlagKeys)).default([]), saved: z.boolean(), tracked: z.boolean(), excerpt: z.string().optional(),
     reader: z.object({ path: z.string(), contentState: z.enum(readerContentStates) }),
@@ -118,6 +119,18 @@ export function defaultFeedCoverage(): FeedCoverage[] {
     { source: 'funding', state: 'not-covered' },
     { source: 'written-question', state: 'not-covered' },
   ];
+}
+
+export const upcomingWindowMs = 14 * 24 * 60 * 60 * 1000;
+
+export function upcomingRecordKeys(rows: readonly FeedRecord[], now: number) {
+  return rows.filter(record => {
+    if (!['committee', 'committee-report'].includes(record.source)) return false;
+    if (record.kind !== 'meeting' && !record.meta.deadlineAt) return false;
+    const value = record.meta.deadlineAt ?? record.meta.date;
+    const at = value ? Date.parse(value) : Number.NaN;
+    return Number.isFinite(at) && at >= now && at <= now + upcomingWindowMs;
+  }).map(record => record.recordKey);
 }
 
 export function coverageFor(coverage: readonly FeedCoverage[], source: FeedSource) {

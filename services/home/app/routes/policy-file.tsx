@@ -90,7 +90,8 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
     const briefReady = record.evidence.length > 0 || gazette.savedKeys.length > 0;
     const checksAvailable = Boolean(workspaceGazetteRequest(env, params.workspaceId));
     const committeeRequest = workspaceApiRequest(env, params.workspaceId);
-    const feed = await readPolicyFileFeed(database, actor, { committeeRequest: committeeRequest ?? undefined });
+    const feed = await readPolicyFileFeed(database, actor, { committeeRequest: committeeRequest ?? undefined,
+      language: languageFromParams(url.searchParams) });
     return data({ ...record, setup, lanes: gazette.watches, lookupAvailable, briefReady, checksAvailable, feed,
       feedEnabled: featureState(context, 'workspace.file_feed').allowed,
       readerEnabled: featureState(context, 'workspace.reader').allowed,
@@ -342,7 +343,8 @@ function PolicyFileContent({ workspace, file, notes, evidence, setup, lanes, loo
       <PolicySetupSummary draft={setup.draft} language={language}
         state={{ stage: 'confirmed', createdLocales: setup.confirmation.createdLocales, lanes, checksAvailable }} />
     </section>}
-    {feedEnabled && <PolicyFileFeed feed={feed} language={language} flagsEnabled={flagsEnabled} readerEnabled={readerEnabled} />}
+    {feedEnabled && <PolicyFileFeed feed={feed} language={language} flagsEnabled={flagsEnabled} readerEnabled={readerEnabled}
+      criteria={{ question: setup?.draft.question ?? '', termEn: setup?.draft.termEn ?? '', termFr: setup?.draft.termFr ?? '' }} />}
     <div className="policy-file-grid" data-finder={lookupAvailable || undefined}>
       <div>
         <PolicyFileEvidence language={language} evidence={evidence} canFind={lookupAvailable} destination={destination}

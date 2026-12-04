@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { coverageFor, defaultFeedCoverage, feedFilterParams, feedResponseSchema, feedState, feedSourceKeys, readFeedFilters } from '../src/web/policy-file-feed';
+import { coverageFor, defaultFeedCoverage, feedFilterParams, feedResponseSchema, feedState, feedSourceKeys, readFeedFilters,
+  upcomingRecordKeys, type FeedRecord } from '../src/web/policy-file-feed';
 import { readerRecordKey, readerSearchParams } from '../src/web/policy-reader';
 
 describe('policy file feed contract', () => {
@@ -34,7 +35,8 @@ describe('policy file feed contract', () => {
       records: [{
         recordKey: 'committee:house-acva-meeting-1:en', source: 'committee', kind: 'meeting', title: 'Meeting 1',
         meta: { type: 'Meeting', subtype: 'Meeting', committee: 'Veterans Affairs', committeeCode: 'ACVA',
-          study: 'A study', meeting: 'Meeting 1', date: '2025-06-17', language: 'en' },
+          study: 'A study', meeting: 'Meeting 1', date: '2025-06-17', language: 'en',
+          deadline: 'before 11:59 p.m. (EST) on Tuesday, December 8, 2026', deadlineAt: '2026-12-09T04:59:00Z' },
         matchReasons: ['study-link'], flags: [], saved: false, tracked: false,
         reader: { path: '', contentState: 'metadata-only' },
       }],
@@ -42,6 +44,21 @@ describe('policy file feed contract', () => {
       hiddenExclusionCount: 0, checkedAt: null,
     });
     expect(parsed.success).toBe(true);
+  });
+
+  it('finds committee meetings and deadlines in the next 14 days', () => {
+    const now = Date.parse('2026-12-04T00:00:00Z');
+    const record = (recordKey: string, meta: FeedRecord['meta'], kind = 'meeting'): FeedRecord => ({
+      recordKey, source: 'committee', kind, title: recordKey, meta, matchReasons: [], hiddenExclusionCount: 0,
+      flags: [], saved: false, tracked: false, reader: { path: '', contentState: 'metadata-only' },
+    });
+    const keys = upcomingRecordKeys([
+      record('soon', { type: 'Meeting', date: '2026-12-10' }),
+      record('later', { type: 'Meeting', date: '2027-02-01' }),
+      record('call', { type: 'Call for briefs', deadlineAt: '2026-12-09T04:59:00Z' }),
+      record('other', { type: 'Saved source', date: '2026-12-10' }, 'Provision'),
+    ], now);
+    expect(keys).toEqual(['soon', 'call']);
   });
 
   it('keeps the reader key in the URL', () => {

@@ -4,7 +4,7 @@ import { createPolicyFileFlags } from './policy-file-flags.server';
 import { createPolicyFiles } from './policy-files.server';
 import { createPolicyGazette } from './policy-gazette.server';
 import { createPolicySetups } from './policy-setup.server';
-import { defaultFeedCoverage, feedResponseSchema, type FeedCoverage, type FeedMatchReason, type FeedRecord } from './policy-file-feed';
+import { defaultFeedCoverage, upcomingRecordKeys, feedResponseSchema, type FeedCoverage, type FeedMatchReason, type FeedRecord } from './policy-file-feed';
 import type { GazetteReference } from './policy-gazette';
 import type { WatchedProvision } from './policy-watch';
 
@@ -81,18 +81,19 @@ function evidenceRows(evidence: readonly EvidenceRow[], scope: FeedScope, keywor
 
 
 
-function previewQuery(scope: FeedScope) {
+function previewQuery(scope: FeedScope, language: 'en' | 'fr') {
   const draft = scope.draft;
   if (!draft || (!draft.termEn && !draft.termFr && !draft.question)) return null;
-  return { question: draft.question, termEn: draft.termEn, termFr: draft.termFr,
-    exclusionsEn: draft.exclusionsEn.join('\n'), exclusionsFr: draft.exclusionsFr.join('\n'), language: 'en', limit: 20 };
+  const term = language === 'fr' ? draft.termFr : draft.termEn;
+  return { question: draft.question, termEn: language === 'en' ? term : '', termFr: language === 'fr' ? term : '',
+    exclusionsEn: draft.exclusionsEn.join('\n'), exclusionsFr: draft.exclusionsFr.join('\n'), language, limit: 20 };
 }
 
 async function readPreviewFeed(
   request: ((path: string, query: Record<string, string | number>) => Promise<Response>) | undefined,
-  scope: FeedScope, byKey: Map<string, FeedRecord['flags']>,
+  scope: FeedScope, byKey: Map<string, FeedRecord['flags']>, language: 'en' | 'fr',
 ): Promise<{ records: FeedRecord[]; coverage?: FeedCoverage[]; hidden: number }> {
-  const query = previewQuery(scope);
+  const query = previewQuery(scope, language);
   if (!request || !query) return { records: [], hidden: 0 };
   try {
     const response = await request('/api/workspace/feed', query);
@@ -113,8 +114,10 @@ async function readPreviewFeed(
 
 export async function readPolicyFileFeed(database: D1Database, actor: FileActor, options: {
   committeeRequest?: (path: string, query: Record<string, string | number>) => Promise<Response>;
+  language?: 'en' | 'fr';
 } = {}): Promise<{
-  rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean; checkedAt: null;
+  rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean;
+  comingUpKeys: string[]; checkedAt: null;
 }> {
   const files = createPolicyFiles(database);
   const gazette = createPolicyGazette(database);
@@ -174,7 +177,7 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   }
 
   let coverage = defaultFeedCoverage();
-  const preview = await readPreviewFeed(options.committeeRequest, scope, byKey);
+  const preview = await readPreviewFeed(options.committeeRequest, scope, byKey, options.language ?? 'en');
   if (preview.coverage) coverage = preview.coverage;
   hiddenExclusionCount += preview.hidden;
   rows.push(...preview.records);
@@ -183,5 +186,6 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
     : item.matchReasons.includes('term') ? 2 : item.matchReasons.includes('question') ? 1 : 0;
   rows.sort((left, right) => score(right) - score(left) || right.meta.date?.localeCompare(left.meta.date ?? '') || left.title.localeCompare(right.title));
   const hasCriteria = Boolean(scope.draft?.question || scope.draft?.termEn || scope.draft?.termFr);
-  return { rows, coverage, hiddenExclusionCount, hasCriteria, checkedAt: null };
+  const comingUpKeys = upcomingRecordKeys(rows, Date.now());
+  return { rows, coverage, hiddenExclusionCount, hasCriteria, comingUpKeys, checkedAt: null };
 }

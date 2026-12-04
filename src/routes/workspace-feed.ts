@@ -80,9 +80,9 @@ type SearchScope = { language: CommitteeLanguage; term: string; exclusions: stri
 
 type CommitteeSearchItem = z.infer<typeof CommitteeCorpusSearchResponseSchema>['items'][number];
 
-function meetingLabel(id: string | undefined) {
+function meetingLabel(id: string | undefined, language: CommitteeLanguage) {
   const number = id?.match(/meeting-(\d{1,4})$/u)?.[1];
-  return number ? `Meeting ${number}` : undefined;
+  return number ? `${language === 'fr' ? 'Réunion' : 'Meeting'} ${number}` : undefined;
 }
 
 function parentId(item: CommitteeSearchItem, kind: string) {
@@ -96,11 +96,11 @@ function primaryRow(item: CommitteeSearchItem, key: string, contexts: Map<string
   const meeting = meetingId ? contexts.get(meetingId) : undefined;
   return {
     recordKey: key, source: 'committee', kind: item.citation.kind,
-    title: item.speaker ? `${item.citation.title} · ${item.speaker}` : item.citation.title,
+    title: item.citation.kind === 'evidence' && item.speaker ? item.speaker : item.citation.title,
     meta: { type: item.citation.kind === 'evidence' ? 'Committee evidence' : titleCase(item.citation.kind),
       subtype: titleCase(item.citation.kind), committee: committeeId ? contexts.get(committeeId)?.title : undefined,
       committeeCode: committeeCode(committeeId), study: studyId ? contexts.get(studyId)?.title : undefined,
-      meeting: meetingLabel(meetingId), speaker: item.speaker ?? undefined,
+      meeting: meetingLabel(meetingId, scope.language), speaker: item.speaker ?? undefined,
       date: meeting ? metadataDate('meeting', parseJson(meeting.metadataJson)) : undefined,
       language: scope.language, officialUrl: item.citation.url },
     matchReasons: ['term'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
@@ -112,10 +112,10 @@ function contextRow(kind: 'meeting' | 'study', id: string, context: ContextRecor
   fields: { committee?: string; committeeCode?: string; study?: string; meeting?: string; language: CommitteeLanguage }): FeedRecord {
   return {
     recordKey: `committee:${id}:${fields.language}`, source: 'committee', kind,
-    title: kind === 'meeting' ? fields.meeting ?? `Meeting · ${context.title}` : context.title,
+    title: kind === 'meeting' ? fields.meeting ?? `${fields.language === 'fr' ? 'Réunion' : 'Meeting'} · ${context.title}` : context.title,
     meta: { type: titleCase(kind), subtype: titleCase(kind), committee: fields.committee, committeeCode: fields.committeeCode,
       study: fields.study, meeting: kind === 'meeting' ? fields.meeting : undefined,
-      date: kind === 'meeting' && fields.meeting ? metadataDate('meeting', parseJson(context.metadataJson)) : undefined,
+      date: kind === 'meeting' ? metadataDate('meeting', parseJson(context.metadataJson)) : undefined,
       language: fields.language },
     matchReasons: ['study-link'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
     reader: { path: '', contentState: 'metadata-only' },
@@ -137,7 +137,7 @@ function rowsForItem(item: CommitteeSearchItem, contexts: Map<string, ContextRec
   const fields = {
     committee: committee?.title, committeeCode: committeeCode(committeeId),
     study: contexts.get(parentId(item, 'study') ?? '')?.title,
-    meeting: meetingLabel(parentId(item, 'meeting')),
+    meeting: meetingLabel(parentId(item, 'meeting'), scope.language),
     language: scope.language,
   };
   for (const kind of ['meeting', 'study'] as const) {
@@ -171,7 +171,13 @@ async function searchRecords({ db, scope, limit, session, seen, committees }: {
 function supportingTitle(row: ContextRecord, reportId: string | null) {
   if (row.kind === 'report') return row.title === 'View the Committee Report' ? `Committee report ${reportId ?? ''}`.trim() : row.title;
   if (row.kind === 'government-response') return `Government response ${reportId ? `to report ${reportId}` : ''}`.trim();
-  return row.kind === 'order-of-reference' ? `Order paper · ${row.title}` : `Call for briefs · ${row.title}`;
+  return row.kind === 'order-of-reference' ? 'Order paper' : `Call for briefs · ${row.title}`;
+}
+
+function callDeadline(metadata: Record<string, unknown>) {
+  const deadline = metadata['deadline'];
+  return deadline && typeof deadline === 'object' && typeof (deadline as Record<string, unknown>)['instant'] === 'string'
+    ? String((deadline as Record<string, unknown>)['instant']) : undefined;
 }
 
 function supportingRow(row: ContextRecord, contexts: Map<string, ContextRecord>, language: CommitteeLanguage): FeedRecord {
@@ -182,8 +188,10 @@ function supportingRow(row: ContextRecord, contexts: Map<string, ContextRecord>,
   return {
     recordKey: `committee:${row.id}:${language}`, source: 'committee-report', kind: row.kind, title: supportingTitle(row, reportId),
     meta: { type: subtype, subtype, committee: row.committeeId ? contexts.get(row.committeeId)?.title : undefined,
-      committeeCode: committeeCode(row.committeeId ?? undefined), date: row.kind === 'call' ? undefined : metadata ? metadataDate(row.kind, metadata) : undefined,
-      deadline: row.kind === 'call' && metadata ? metadataDate('call', metadata) : undefined, language },
+      committeeCode: committeeCode(row.committeeId ?? undefined),
+      date: row.kind === 'call' ? undefined : row.kind === 'order-of-reference' ? row.title.match(/\d{4}-\d{2}-\d{2}/u)?.[0] : metadata ? metadataDate(row.kind, metadata) : undefined,
+      deadline: row.kind === 'call' && metadata ? metadataDate('call', metadata) : undefined,
+      deadlineAt: row.kind === 'call' && metadata ? callDeadline(metadata) : undefined, language },
     matchReasons: ['study-link'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
     reader: { path: '', contentState: 'metadata-only' },
   };
