@@ -9,9 +9,18 @@ def source_module(name,path):
  return module
 op=source_module('owned_under_test',ROOT/'scripts/protected-state-d1-owned.py')
 cap=source_module('capture_under_test',ROOT/'scripts/lib/capture_owned.py')
-NODE=shutil.which('node')
 TEMP_ROOT=str(Path(tempfile.gettempdir()).resolve())
 TOKEN='SYNTHETIC-RESTORE-TOKEN-'*3
+
+def installed_runtime(name):
+ # Resolve the executable while the installer's shim can still see its HOME.
+ shim = shutil.which(name)
+ if not shim:
+  raise RuntimeError(f'{name} is unavailable')
+ reported = Path(subprocess.check_output([shim, '-p', 'process.execPath'], text=True, timeout=5).strip())
+ if not reported.is_absolute() or not reported.is_file() or not os.access(reported, os.X_OK):
+  raise RuntimeError(f'{name} did not resolve to an absolute executable')
+ return str(reported.resolve(strict=True))
 
 def write(path,value):
  with path.open('x') as f:f.write(json.dumps(value)+'\n')
@@ -29,8 +38,10 @@ def prepared(root):
 class OperatorTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
+  node, bun = installed_runtime('node'), installed_runtime('bun')
   cls.cache=Path(tempfile.mkdtemp(prefix='protected-owned-prepared-',dir=TEMP_ROOT));prepared(cls.cache)
-  r=cap.capture_owned([NODE,str(ROOT/'scripts/build-protected-state-d1-owned.mjs'),'--inputs',str(cls.cache/'inputs.json'),'--bun',str(Path(shutil.which('bun')).resolve())],ROOT,{'PATH':'/usr/bin:/bin','HOME':str(cls.cache)},cls.cache/'build.log',timeout=30,max_bytes=2097152)
+  args = [node, str(ROOT/'scripts/build-protected-state-d1-owned.mjs'), '--inputs', str(cls.cache/'inputs.json'), '--bun', bun]
+  r=cap.capture_owned(args,ROOT,{'PATH':'/usr/bin:/bin','HOME':str(cls.cache)},cls.cache/'build.log',timeout=30,max_bytes=2097152)
   if not op.successful(r):raise AssertionError('Actual fixed builder failed: '+(cls.cache/'build.log').read_text())
   cls.base=op.private_json(cls.cache/'journal.owned/window-000001.review-template.json');cls.bundle=(cls.cache/'journal.owned/protected-state-d1.mjs').read_bytes();cls.manifest=(cls.cache/'journal.owned/bundle-manifest.json').read_bytes()
  @classmethod
@@ -250,17 +261,32 @@ class CaptureTests(unittest.TestCase):
  def test_actual_log_cap_waits_for_term_resistant_descendant(self):
   program='''import os,signal,time
 read_fd,write_fd=os.pipe()
+release_read,release_write=os.pipe()
 pid=os.fork()
 if pid==0:
  signal.signal(signal.SIGTERM,signal.SIG_IGN)
  os.close(read_fd)
+ os.close(release_write)
  os.write(write_fd,b"ready")
  os.close(write_fd)
+ os.read(release_read,1)
+ os.close(release_read)
  time.sleep(.3)
  os._exit(0)
 os.close(write_fd)
+os.close(release_read)
 os.read(read_fd,5)
 os.close(read_fd)
+# Keep reaping inside the fixture instead of relying on the build container's PID 1.
+def reap_then_terminate(signum, _frame):
+ os.write(release_write,b"x")
+ os.close(release_write)
+ _,status=os.waitpid(pid, 0)
+ if os.waitstatus_to_exitcode(status)!=0:
+  os._exit(1)
+ signal.signal(signum, signal.SIG_DFL)
+ os.kill(os.getpid(), signum)
+signal.signal(signal.SIGTERM, reap_then_terminate)
 print("x"*100000,flush=True)
 time.sleep(60)
 '''
