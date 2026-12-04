@@ -71,6 +71,38 @@ describe('statute change feed', () => {
     expect(statements).toHaveLength(0);
   });
 
+  it('filters the exact source ID and inclusive recorded window before paging', async () => {
+    const { ctx, sqlite, statements } = fixture();
+    ctx.corpusAvailability = { 'statutes-canada': { available: true, reason: 'Fixture publication',
+      revision: 'snapshot-revision', asOf: '2026-03-01', lastRunAt: '2026-03-03T00:00:00Z' } };
+    const insert = sqlite.prepare(`INSERT INTO corpus_changes (id, corpus_id, change, row_id, instrument, citation, section,
+      occurred_at, recorded_at, summary) VALUES (?, 'statutes-canada', ?, ?, 'Competition Act', 'C-34', '36', ?, ?, 'source text')`);
+    insert.run(1, 'added', 'acts-fr-5487', '2026-03-01', '2026-03-02T08:00:00Z');
+    insert.run(4, 'added', 'acts-en-5487', '2026-03-01', '2026-03-02T07:59:59.999Z');
+    insert.run(8, 'changed', 'acts-en-5487', '2026-02-28', '2026-03-02T08:00:00.000Z');
+    insert.run(9, 'changed', 'acts-en-5488', '2026-02-28', '2026-03-02T09:00:00.000Z');
+    insert.run(11, 'removed', 'acts-en-5487', '2026-03-02T10:00:00Z', '2026-03-03T08:00:00.000Z');
+    insert.run(12, 'added', 'acts-en-5487', '2026-03-03', '2026-03-03T08:00:00.001Z');
+    const scope = { sourceId: 'acts-en-5487', language: 'en' as const,
+      recordedSince: '2026-03-02T08:00:00Z', recordedUntil: '2026-03-03T08:00:00Z' };
+    const first = await readStatuteChanges({ scope, limit: 1 }, ctx);
+    expect(first).toMatchObject({
+      scope: { sourceId: scope.sourceId, language: 'en' },
+      recordedWindow: { since: scope.recordedSince, until: scope.recordedUntil },
+      coverage: { status: 'observed-only', revision: 'snapshot-revision', asOf: '2026-03-01', lastRunAt: '2026-03-03T00:00:00Z' },
+      items: [{ id: 8, rowId: scope.sourceId, change: 'changed', occurredAt: '2026-02-28', recordedAt: '2026-03-02T08:00:00.000Z' }],
+      count: 1, nextAfter: 8, hasMore: true,
+    });
+    expect(JSON.stringify(first)).not.toContain('source text');
+    expect(statements[0]).toContain('INDEXED BY idx_corpus_changes_row');
+    const next = await readStatuteChanges({ scope, limit: 1, after: first.nextAfter }, ctx);
+    expect(next).toMatchObject({ items: [{ id: 11, change: 'removed' }], count: 1, nextAfter: 11, hasMore: false });
+    const empty = await readStatuteChanges({ scope: { ...scope, sourceId: 'acts-en-5489' } }, ctx);
+    expect(empty).toMatchObject({ items: [], count: 0, hasMore: false, coverage: { status: 'observed-only' } });
+    delete ctx.corpusAvailability;
+    await expect(readStatuteChanges({ scope }, ctx)).rejects.toBeInstanceOf(UnsupportedCoverageError);
+  });
+
   it('validates URL input without coercing blanks, fractions, duplicates or unknown filters', () => {
     expect(parseChangesQuery(new URL('https://api.example/api/changes?after=5&limit=10&since=2026-03-01&change=removed'))).toMatchObject({ after: 5, limit: 10, change: 'removed' });
     for (const query of ['limit=', 'limit=1.5', 'limit=2&limit=3', 'after=-1', 'since=yesterday', 'change=deleted', 'topic=housing']) {
@@ -78,5 +110,28 @@ describe('statute change feed', () => {
     }
     expect(() => parseChangesQuery(new URL('https://api.example/api/changes?corpus=news-canada'))).toThrow(UnsupportedCoverageError);
     expect(validateChangesRequest({})).toMatchObject({ after: 0, limit: 50 });
+  });
+
+  it('requires an exact workspace, language and ordered UTC recorded window of at most 30 days', () => {
+    const url = new URL('https://api.example/api/changes?workspace=pilot&sourceId=regulations-fr-301&language=fr&recordedSince=2026-03-01T09:15:00Z&recordedUntil=2026-03-31T09:15:00Z');
+    expect(parseChangesQuery(url)).toMatchObject({ scope: { sourceId: 'regulations-fr-301', language: 'fr' } });
+    for (const name of ['workspace', 'sourceId', 'language', 'recordedSince', 'recordedUntil']) {
+      const incomplete = new URL(url);
+      incomplete.searchParams.delete(name);
+      expect(() => parseChangesQuery(incomplete)).toThrow(RequestInputError);
+    }
+    for (const [name, value] of [
+      ['sourceId', 'regulations-en-301'], ['sourceId', 'regulations-fr-301%'], ['language', 'both'],
+      ['sourceId', 'regulations-fr-sor-2020-35-36-4'], ['sourceId', 'regulations-fr-301-2'],
+      ['recordedUntil', '2026-03-31T09:15:00.001Z'], ['recordedUntil', '2026-03-01T09:14:59Z'],
+      ['recordedSince', '2026-03-01'], ['recordedSince', '2026-02-30T09:15:00Z'],
+      ['since', '2026-03-01'], ['change', 'added'],
+    ] as const) {
+      const invalid = new URL(url);
+      invalid.searchParams.set(name, value);
+      expect(() => parseChangesQuery(invalid)).toThrow(RequestInputError);
+    }
+    url.searchParams.append('sourceId', 'regulations-fr-302');
+    expect(() => parseChangesQuery(url)).toThrow(RequestInputError);
   });
 });

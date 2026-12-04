@@ -50,6 +50,14 @@ writer looked it up. Saving evidence and citing it from a note use no retrieval
 units. Rotating the Home auth secret invalidates outstanding receipts. Stored
 evidence remains available to members with access to the file.
 
+The Followed provisions page requires Home migration `0005_policy_file_watch.sql`.
+It uses the existing lookup binding and pilot workspace configuration. Verify
+that the deployed API accepts workspace-scoped `/api/changes` before enabling
+the pilot. Each explicit check reads one provision and up to 20 recorded events
+under the existing allowance. Share the last completed check with policy file
+readers. Partial responses, transport errors and uncertain settlements leave
+the most recent complete check available for comparison.
+
 ## Local and Cloudflare build checks
 
 Use Bun 1.3.5, Node 24 or later, and a Python version that supports the source operators. Run the same validation command locally or as the build command in Cloudflare Workers Builds.

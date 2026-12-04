@@ -6,3 +6,4 @@ export const workspaceRolesCopy = {
 export const workspaceHref = (id: string) => `/workspaces/${encodeURIComponent(id)}`;
 export const policyFileHref = (workspaceId: string, fileId: string) => `${workspaceHref(workspaceId)}/files/${encodeURIComponent(fileId)}`;
 export const policyBriefHref = (workspaceId: string, fileId: string) => `${policyFileHref(workspaceId, fileId)}/brief`;
+export const policyWatchHref = (workspaceId: string, fileId: string) => `${policyFileHref(workspaceId, fileId)}/watch`;

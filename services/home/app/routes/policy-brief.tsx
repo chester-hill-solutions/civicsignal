@@ -43,7 +43,7 @@ function Selection({ label, checked, onChange, children }: {
 }
 
 type BriefData = Route.ComponentProps['loaderData'];
-const sourceKey = (source: BriefData['sources'][number]) => JSON.stringify([source.sourceId, source.language]);
+const sourceKey = (source: Pick<BriefData['sources'][number], 'sourceId' | 'language'>) => JSON.stringify([source.sourceId, source.language]);
 
 function BriefEditor({ workspaceId, file, sources, notes }: BriefData) {
   const language = useAppLanguage();

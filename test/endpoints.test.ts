@@ -171,6 +171,83 @@ it('checks the workspace of an exact statute request before consuming its retrie
   expect([...new Set(fixture.names)]).toEqual(['customer:customer_kept']);
 });
 
+function exactChangesQuery(sourceId = 'acts-fr-481', workspace = 'customer_kept') {
+  return '/api/changes?' + new URLSearchParams({ workspace, sourceId, language: 'fr', limit: '20',
+    recordedSince: '2026-10-01T00:00:00.000Z', recordedUntil: '2026-10-28T00:00:00.000Z' });
+}
+
+it('limits exact statute change checks to the key workspace and the existing retrieval counter', async () => {
+  const fixture = await setup(2);
+  const insert = fixture.sqlite.prepare(`INSERT INTO corpus_changes (corpus_id, change, row_id, instrument,
+    citation, section, occurred_at, recorded_at, summary) VALUES ('statutes-canada', 'changed', ?, 'Loi', 'C-1',
+    '1', '2026-09-29', '2026-10-22T00:00:00Z', 'full text')`);
+  insert.run('acts-en-481');
+  insert.run('acts-fr-481');
+  // Same title and section, but an ordinal fallback may be recycled on reparse.
+  insert.run('acts-fr-c-1-1-6');
+  const path = exactChangesQuery();
+  expect((await fixture.send(path, {}, false)).status).toBe(401);
+  const mismatch = await fixture.send(exactChangesQuery('acts-fr-481', 'another-workspace'));
+  expect(mismatch.status).toBe(403);
+  expect(await mismatch.json()).toMatchObject({ code: 'WORKSPACE_MISMATCH' });
+  expect((await fixture.send(path + '&workspace=another-workspace')).status).toBe(400);
+  expect((await fixture.send(exactChangesQuery('acts-en-481'))).status).toBe(400);
+  const fallback = await fixture.send(exactChangesQuery('acts-fr-c-1-1-6'));
+  expect(fallback.status).toBe(400);
+  expect(await fallback.json()).toMatchObject({ code: 'INVALID_ARGUMENT' });
+  expect(fixture.names).toEqual([]);
+
+  const response = await fixture.send(path);
+  expect(response.status).toBe(200);
+  const result = await response.json();
+  expect(result).toMatchObject({
+    count: 1, items: [{ rowId: 'acts-fr-481', occurredAt: '2026-09-29', recordedAt: '2026-10-22T00:00:00Z' }],
+    scope: { sourceId: 'acts-fr-481', language: 'fr' },
+    recordedWindow: { since: '2026-10-01T00:00:00.000Z', until: '2026-10-28T00:00:00.000Z' },
+    coverage: { status: 'observed-only', revision: 'test-revision', asOf: '2026-10-22', lastRunAt: '2026-10-22T00:00:00Z' },
+    retrieval: [],
+  });
+  expect(JSON.stringify(result)).not.toContain('full text');
+  expect(await fixture.count()).toBe(1);
+
+  const empty = await fixture.send(exactChangesQuery('acts-fr-482'));
+  expect(empty.status).toBe(200);
+  expect(await empty.json()).toMatchObject({ items: [], count: 0, coverage: { status: 'observed-only' } });
+  expect(await fixture.count()).toBe(2);
+  expect((await fixture.send(path)).status).toBe(429);
+  expect(await fixture.count()).toBe(2);
+});
+
+it('fails closed without charging when an exact change feed publication opens or crosses generations', async () => {
+  const fixture = await setup();
+  fixture.sqlite.exec("INSERT INTO corpus_publication_guard(corpus_id, generation, target_commit, target_date) VALUES ('statutes-canada', 1, 'next', '2026-10-29')");
+  const response = await fixture.send(exactChangesQuery());
+  expect(response.status).toBe(503);
+  expect(await response.json()).toMatchObject({ code: 'RETRIEVAL_UNAVAILABLE' });
+  expect(await fixture.count()).toBe(0);
+
+  fixture.sqlite.exec("UPDATE corpus_publication_guard SET target_commit = NULL, target_date = NULL WHERE corpus_id = 'statutes-canada'");
+  const prepare = fixture.db.prepare.bind(fixture.db);
+  const changed = vi.spyOn(fixture.db, 'prepare').mockImplementation(sql => {
+    if (sql.includes('FROM corpus_changes INDEXED BY')) {
+      fixture.sqlite.exec("UPDATE corpus_publication_guard SET generation = 2 WHERE corpus_id = 'statutes-canada'");
+    }
+    return prepare(sql);
+  });
+  const crossed = await fixture.send(exactChangesQuery());
+  expect(crossed.status).toBe(503);
+  expect(await crossed.json()).toMatchObject({ code: 'RETRIEVAL_UNAVAILABLE' });
+  expect(await fixture.count()).toBe(0);
+  changed.mockRestore();
+
+  const general = await fixture.send('/api/changes?limit=1');
+  expect(general.status).toBe(200);
+  const result = await general.json();
+  expect(result).toMatchObject({ count: 0, window: { since: null, until: null } });
+  for (const property of ['scope', 'recordedWindow', 'coverage']) expect(result).not.toHaveProperty(property);
+  expect(await fixture.count()).toBe(1);
+});
+
 it('routes a French policy-file lookup through the same workspace counter and exact corpus response', async () => {
   const fixture = await setup();
   fixture.sqlite.prepare(`INSERT INTO statute_sections(id,corpus_id,act,citation,section,status,text,source_url,jurisdiction,in_force,language)

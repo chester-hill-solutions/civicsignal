@@ -3,6 +3,7 @@ import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPolicyFiles, type PolicySourceEvidence } from '../src/web/policy-files.server';
 import { createWorkspaceAccess } from '../src/web/workspace-access.server';
+import { watchWindow, type SavedWatchCheck } from '../src/web/policy-watch';
 
 const owner = { workspaceId: 'workspace-a', userId: 'owner' };
 const writer = { workspaceId: 'workspace-a', userId: 'writer' };
@@ -64,7 +65,8 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('shared workspace 
       } } },
     } }] });
     db = await worker.getD1Database('DB', name);
-    for (const file of ['0001_browser_auth.sql', '0002_workspace_membership.sql', '0003_workspace_policy_files.sql', '0004_policy_file_evidence.sql']) {
+    for (const file of ['0001_browser_auth.sql', '0002_workspace_membership.sql', '0003_workspace_policy_files.sql',
+      '0004_policy_file_evidence.sql', '0005_policy_file_watch.sql']) {
       const ddl = await readFile(`services/home/auth-migrations/${file}`, 'utf8');
       await db.batch(ddl.split(';').filter(statement => statement.trim()).map(statement => db.prepare(statement)));
     }
@@ -153,6 +155,48 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('shared workspace 
     } finally {
       await db.prepare("UPDATE workspace_member SET role_id = 'member' WHERE id = 'writer-a'").run();
     }
+  });
+
+  it('shares only completed follow checks and fences prior follow instances and slower requests', async () => {
+    const fileId = await files.create({ ...owner, operationId: crypto.randomUUID(), title: 'Observed changes' });
+    await files.create({ ...other, operationId: fileId, title: 'Other workspace' });
+    const source = { ...evidence, sourceId: 'acts-en-998817' };
+    const target = { ...owner, fileId };
+    const { sourceId, language } = source;
+    const scope = { sourceId, language };
+    await files.saveEvidence({ ...target, proof: await proofFor(files, target, source) });
+    const fallback = { ...source, sourceId: 'acts-en-c-6-8-5' };
+    await files.saveEvidence({ ...target, proof: await proofFor(files, target, fallback) });
+    await expect(files.followEvidence({ ...target, sourceId: fallback.sourceId, language })).rejects.toMatchObject({ status: 400 });
+    await expect(files.followEvidence({ ...viewer, fileId, ...scope })).rejects.toMatchObject({ status: 403 });
+    await expect(files.followEvidence({ ...other, fileId, ...scope })).rejects.toMatchObject({ status: 404 });
+    await Promise.all([files.followEvidence({ ...target, ...scope }), files.followEvidence({ ...writer, fileId, ...scope })]);
+    const page = await files.readWatches({ ...viewer, fileId });
+    expect(page.watches).toHaveLength(1);
+    const [watch] = page.watches;
+    expect(watch).toMatchObject({ ...scope, lastCheck: null });
+    if (!watch) throw new Error('The fixture was not followed.');
+    const watchId = watch.id;
+    await expect(files.watchForCheck({ ...viewer, fileId, watchId })).rejects.toMatchObject({ status: 403 });
+    await expect(files.watchForCheck({ ...outsider, fileId, watchId })).rejects.toMatchObject({ status: 404 });
+    await expect(files.watchForCheck({ ...other, fileId, watchId })).rejects.toMatchObject({ status: 404 });
+    await expect(files.watchForCheck({ ...writer, fileId, watchId })).resolves.toEqual(scope);
+
+    const result: SavedWatchCheck = { scope, recordedWindow: watchWindow('7', evidenceDate), checkedAt: new Date(evidenceDate).toISOString(),
+      coverage: { status: 'observed-only', revision: '855cdfc6', asOf: '2026-11-16', lastRunAt: '2026-12-01T00:47:45Z' }, items: [] };
+    await expect(files.recordWatchCheck({ ...target, watchId, startedAt: evidenceDate, result })).resolves.toBe(true);
+    await expect(files.recordWatchCheck({ ...target, watchId, startedAt: evidenceDate - 10, result })).resolves.toBe(false);
+    await expect(files.recordWatchCheck({ ...viewer, fileId, watchId, startedAt: evidenceDate + 10, result })).resolves.toBe(false);
+    expect((await files.readWatches({ ...viewer, fileId })).watches[0]?.lastCheck).toEqual(result);
+
+    await files.unfollowEvidence({ ...target, watchId });
+    await files.followEvidence({ ...target, ...scope });
+    await files.unfollowEvidence({ ...target, watchId });
+    await expect(files.recordWatchCheck({ ...target, watchId, startedAt: evidenceDate + 1, result })).resolves.toBe(false);
+    const refollowed = (await files.readWatches({ ...viewer, fileId })).watches;
+    expect(refollowed).toEqual([expect.objectContaining({ ...scope, lastCheck: null })]);
+    expect(refollowed[0]?.id).not.toBe(watchId);
+    expect((await files.read(target)).evidence).toHaveLength(2);
   });
 
   it('saves one exact shared snapshot per source and language, preserving attribution after revocation', async () => {

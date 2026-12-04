@@ -11,6 +11,7 @@ export default [
     route(':workspaceId/members', 'routes/workspace-members.tsx'),
     route(':workspaceId/files/:fileId', 'routes/policy-file.tsx'),
     route(':workspaceId/files/:fileId/brief', 'routes/policy-brief.tsx'),
+    route(':workspaceId/files/:fileId/watch', 'routes/policy-watch.tsx'),
   ]),
   route('sign-in', 'routes/sign-in.tsx'),
   route('api/auth/*', 'routes/auth.ts'),

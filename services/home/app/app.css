@@ -176,6 +176,7 @@ time { white-space: nowrap; }
 .policy-evidence summary { min-block-size: 2.75rem; align-content: center; cursor: pointer; }
 .policy-evidence-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem .85rem; }
 .policy-evidence-meta p, .workspace-save-feedback { font-size: .8rem; }
+.policy-evidence-actions { display: flex; flex-wrap: wrap; align-items: start; gap: .4rem .55rem; }
 .policy-evidence-empty { padding: .8rem .9rem; border: 1px solid var(--border); border-radius: .45rem; }
 .policy-file-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .policy-file-actions > a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
@@ -192,9 +193,16 @@ time { white-space: nowrap; }
 .policy-brief-references h4 { font-weight: 650; }
 .policy-brief-references ol { padding-inline-start: 1.45rem; list-style: decimal; }
 .policy-brief-references li { margin-block-start: .35rem; scroll-margin-block-start: 4.5rem; }
+.watch-grid { display: grid; gap: 0 2rem; overflow-wrap: anywhere; }
+.watch-grid > * { min-inline-size: 0; }
+.watch-card { display: grid; gap: .65rem; padding: .95rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--card); }
+.watch-check-result { display: grid; gap: .35rem; }
+.watch-events { display: grid; gap: .65rem; border-block-start: 1px solid var(--border); }
+.watch-events li { display: grid; gap: .2rem; padding-block-start: .65rem; }
 
 @container (width >= 55rem) {
   .policy-file-grid[data-finder] { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
   .policy-brief-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
   .policy-file .policy-add-evidence { display: none; }
+  .watch-grid[data-checker] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
 }

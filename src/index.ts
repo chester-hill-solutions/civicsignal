@@ -114,6 +114,7 @@ export default {
             () => index.query(parsed.vector, parsed.topK ?? 10)), { waitUntil });
         body = { matches, count: matches.length, corpus: parsed.corpus ?? 'statutes-canada' };
       } else if (url.pathname === '/api/changes') {
+        assertRequestedWorkspace(url, identity.actor.workspaceId);
         const query = parseChangesQuery(url);
         body = await runBillableRetrieval(env, identity, async () => {
           const publication = await loadD1CorpusPublication(env.CIVIC_DB);
@@ -153,15 +154,20 @@ function isRetrievalPath(path: string): boolean {
   return ['/api/statutes', '/api/brief', '/api/changes'].includes(path);
 }
 
-function parseRetrievalQuery(url: URL, authenticatedWorkspaceId: string) {
-  if (url.pathname !== '/api/statutes' || !url.searchParams.has('workspace')) return parseQuery(url);
+function assertRequestedWorkspace(url: URL, authenticatedWorkspaceId: string): boolean {
   const workspaces = url.searchParams.getAll('workspace');
+  if (workspaces.length === 0) return false;
   if (url.search.length > 16_384 || workspaces.length !== 1 || !workspaces[0] || workspaces[0].length > 160) {
     throw new RequestInputError('Supply one workspace ID of 1 to 160 characters.');
   }
   if (workspaces[0] !== authenticatedWorkspaceId) {
     throw new AccessError('WORKSPACE_MISMATCH', 'The key does not belong to the requested workspace.', 403);
   }
+  return true;
+}
+
+function parseRetrievalQuery(url: URL, authenticatedWorkspaceId: string) {
+  if (url.pathname !== '/api/statutes' || !assertRequestedWorkspace(url, authenticatedWorkspaceId)) return parseQuery(url);
   const queryUrl = new URL(url);
   queryUrl.searchParams.delete('workspace');
   const query = parseQuery(queryUrl);
