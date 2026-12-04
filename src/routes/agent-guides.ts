@@ -15,6 +15,7 @@ export function agentGuide(path: string, origin: string): string | undefined {
       '',
       '- HTTP 401 `KEY_REQUIRED` means the request omitted the authorization header. `KEY_INVALID` covers malformed headers and unknown, expired, or revoked keys.',
       '- HTTP 403 `CAPABILITY_REQUIRED` means the key lacks the retrieval capability. `WRONG_KEY_KIND` means a public browser key was supplied.',
+      '- For an exact `/api/statutes` lookup, optionally supply `workspace` to require that the key belongs to that workspace. A mismatch returns HTTP 403 `WORKSPACE_MISMATCH` before usage is consumed.',
       `- Check ${manifest} for this deployment’s version, authentication details, pricing, and monthly allowance.`,
       '',
       `[Agent guide](${origin}${AGENT_GUIDE})`,

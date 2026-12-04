@@ -160,3 +160,5 @@ time { white-space: nowrap; }
 .workspace-list.policy-notes > li { display: grid; gap: .3rem; }
 .policy-notes time { color: var(--muted-foreground); font-size: .8rem; }
 .policy-note-body { white-space: pre-wrap; }
+.workspace-citation { display: grid; gap: .6rem; padding: 1rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--card); }
+.workspace-citation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }

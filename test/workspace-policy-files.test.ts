@@ -69,6 +69,10 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('shared workspace 
     await files.create({ ...other, operationId, title: 'Separate policy' });
     expect(await files.read({ ...other, fileId })).toMatchObject({ file: { title: 'Separate policy' }, notes: [] });
     expect(await files.read({ ...viewer, fileId })).toMatchObject({ file: { title: 'Protected policy' } });
+    await expect(files.requireLookupAccess({ ...writer, fileId })).resolves.toBeUndefined();
+    await expect(files.requireLookupAccess({ ...viewer, fileId })).rejects.toMatchObject({ status: 403 });
+    await expect(files.requireLookupAccess({ ...outsider, fileId })).rejects.toMatchObject({ status: 404 });
+    await expect(files.requireLookupAccess({ ...writer, fileId: crypto.randomUUID() })).rejects.toMatchObject({ status: 404 });
     await expect(files.addNote({ ...viewer, fileId, operationId: crypto.randomUUID(), body: 'Viewer denied', citation: '', sourceUrl: '' }))
       .rejects.toMatchObject({ status: 403 });
     await expect(files.read({ ...outsider, fileId })).rejects.toMatchObject({ status: 404 });

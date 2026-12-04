@@ -1,0 +1,70 @@
+import { createSearchParams } from '@chester-hill-solutions/search-params';
+import { truncate } from '@chester-hill-solutions/corpus';
+import { z } from 'zod';
+import { normalizeProvisionSection } from '../../../src/corpora/citation-resolution';
+import { apiOrigin } from './api-docs-content';
+
+export const statuteLookupForm = z.object({ act: z.string().trim().min(1).max(200), section: z.string().trim().min(1).max(60),
+  language: z.enum(['en', 'fr']),
+});
+
+const statute = z.object({
+  id: z.string().min(1), kind: z.literal('statute'), corpusId: z.literal('statutes-canada'),
+  citationUrl: z.url({ protocol: /^https$/u }).max(1500), language: z.enum(['en', 'fr']), body: z.string().optional(), excerpt: z.string().optional(),
+  extra: z.object({ act: z.string().min(1), section: z.string().min(1), citation: z.string().optional(),
+    status: z.string().optional(), inForce: z.boolean() }),
+});
+const responseSchema = z.object({ items: z.array(statute).max(1), attribution: z.string().min(1) });
+const uncertainSchema = z.object({ code: z.literal('USAGE_UNAVAILABLE'), uncertain: z.literal(true),
+  operationId: z.uuid().optional(), month: z.string().regex(/^\d{4}-\d{2}$/u).optional(),
+});
+
+export type WorkspaceStatute = { id: string; act: string; section: string; citation?: string; sourceUrl: string;
+  language: 'en' | 'fr'; status?: string; inForce: boolean; excerpt: string | null };
+export type StatuteLookup = { state: 'found'; provision: WorkspaceStatute; attribution: string }
+  | { state: 'empty' | 'unavailable' | 'quota' } | { state: 'uncertain'; operationId?: string; month?: string };
+
+type LookupEnv = {
+  CIVICSIGNAL_API?: Pick<Fetcher, 'fetch'>;
+  WORKSPACE_STATUTE_LOOKUP_ID?: string;
+  WORKSPACE_STATUTE_LOOKUP_KEY?: string;
+};
+
+export function workspaceStatuteLookup(env: LookupEnv, workspaceId: string) {
+  const api = env.CIVICSIGNAL_API;
+  const key = env.WORKSPACE_STATUTE_LOOKUP_KEY?.trim();
+  if (!api || !key || /\s/u.test(key) || !workspaceId || env.WORKSPACE_STATUTE_LOOKUP_ID !== workspaceId) return null;
+
+  return async (query: z.infer<typeof statuteLookupForm>): Promise<StatuteLookup> => {
+    const url = new URL('/api/statutes', apiOrigin);
+    url.search = createSearchParams({ ...query, limit: 1, workspace: workspaceId }).toString();
+    try {
+      const response = await api.fetch(new Request(url, {
+        headers: { Accept: 'application/json', Authorization: `Bearer ${key}` },
+        redirect: 'manual', signal: AbortSignal.timeout(8000),
+      }));
+      if (response.status === 503) {
+        const uncertain = uncertainSchema.safeParse(await response.json().catch(() => null));
+        return uncertain.success ? { state: 'uncertain', operationId: uncertain.data.operationId, month: uncertain.data.month } : { state: 'unavailable' };
+      }
+      if (response.status !== 200) {
+        await response.body?.cancel().catch(() => {});
+        return { state: response.status === 429 ? 'quota' : 'unavailable' };
+      }
+      const parsed = responseSchema.safeParse(await response.json());
+      if (!parsed.success) return { state: 'uncertain' };
+      const item = parsed.data.items[0];
+      if (!item) return { state: 'empty' };
+      if (item.language !== query.language || item.extra.act !== query.act || item.extra.section !== normalizeProvisionSection(query.section)) {
+        return { state: 'uncertain' };
+      }
+      return { state: 'found', attribution: parsed.data.attribution, provision: {
+        id: item.id, sourceUrl: item.citationUrl, language: item.language, ...item.extra,
+        excerpt: item.excerpt ? truncate(item.excerpt, 1800) : item.body ? truncate(item.body, 1800) : null,
+      } };
+    } catch {
+      // A transport failure can follow retrieval and usage settlement. Let the user decide whether to submit again.
+      return { state: 'uncertain' };
+    }
+  };
+}

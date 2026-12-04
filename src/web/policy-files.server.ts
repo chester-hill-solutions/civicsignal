@@ -71,6 +71,14 @@ export function createPolicyFiles(database: D1Database) {
     return { workspace, file: record, notes: notes.results as PolicyNote[] };
   }
 
+  async function requireLookupAccess(actor: Actor & { fileId: string }) {
+    await access.requireWorkspace(actor, 'write-policy');
+    const file = await database.prepare(`SELECT id FROM policy_file WHERE workspace_id = ?1 AND id = ?3
+      AND ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')}`)
+      .bind(actor.workspaceId, actor.userId, actor.fileId).first<{ id: string }>();
+    if (!file) throw new PolicyFileError('not-found');
+  }
+
   async function create(actor: Actor & { operationId: string; title: string }) {
     await access.requireWorkspace(actor, 'write-policy');
     const input = createPolicyFileForm.safeParse(actor);
@@ -113,5 +121,5 @@ export function createPolicyFiles(database: D1Database) {
     throw new PolicyFileError('already-submitted');
   }
 
-  return { list, read, create, addNote };
+  return { list, read, create, addNote, requireLookupAccess };
 }

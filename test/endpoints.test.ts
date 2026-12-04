@@ -24,6 +24,7 @@ import type { Env } from '../src/types';
 import { testD1 } from './helpers/d1';
 import { acquiredParliamentInventory, acquiredWrittenCoverage, archivedSenateVote } from './helpers/parliament-archives';
 import { prepareWorkspaceKey } from '../src/key-operations';
+import { workspaceStatuteLookup } from '../services/home/app/workspace-statute.server';
 import { COMPACT_CORPUS_SCHEMA, COMPACT_STATUTE_COLUMNS, INSERT_COMPACT_STATUTE_SQL, applyCompactRestorePage, compactPageDigest } from '../src/corpora/compact-restore';
 import { prepareProvisionText, rowFingerprintWithText, textReferenceBindings, UPSERT_TEXT_REFERENCE_SQL, writeImmutableProvisionText } from '../src/corpora/text-store';
 import { memoryTextBucket } from './helpers/text-bucket';
@@ -151,6 +152,47 @@ async function manifest(fixture: Awaited<ReturnType<typeof setup>>): Promise<Cap
   expect(response.status).toBe(200);
   return response.json();
 }
+
+it('checks the workspace of an exact statute request before consuming its retrieval unit', async () => {
+  const fixture = await setup();
+  const exact = '/api/statutes?act=Test+Act&section=1&language=en';
+  const mismatch = await fixture.send(`${exact}&workspace=another-workspace`);
+  expect(mismatch.status).toBe(403);
+  expect(await mismatch.json()).toMatchObject({ code: 'WORKSPACE_MISMATCH' });
+  expect(fixture.names).toEqual([]);
+  expect((await fixture.send(`${exact}&workspace=customer_kept&workspace=another-workspace`)).status).toBe(400);
+  expect((await fixture.send('/api/statutes?topic=policy&workspace=customer_kept')).status).toBe(400);
+  expect(fixture.names).toEqual([]);
+
+  const accepted = await fixture.send(`${exact}&workspace=customer_kept`);
+  expect(accepted.status).toBe(200);
+  expect(await accepted.json()).toMatchObject({ items: [{ id: 'acts-en-one' }] });
+  expect(await fixture.count()).toBe(1);
+  expect([...new Set(fixture.names)]).toEqual(['customer:customer_kept']);
+});
+
+it('routes a French policy-file lookup through the same workspace counter and exact corpus response', async () => {
+  const fixture = await setup();
+  fixture.sqlite.prepare(`INSERT INTO statute_sections(id,corpus_id,act,citation,section,status,text,source_url,jurisdiction,in_force,language)
+    VALUES(?, 'statutes-canada', ?, 'C-6', '8', 'in-force', ?, ?, 'CA', 1, 'fr')`)
+    .run('acts-fr-health', 'Loi canadienne sur la santé', 'Disposition en français.', 'https://laws-lois.justice.gc.ca/fr/lois/C-6/section-8.html');
+  const api = { async fetch(input: RequestInfo | URL, init?: RequestInit) {
+    const request = new Request(input, init);
+    const url = new URL(request.url);
+    return fixture.send(url.pathname + url.search, { headers: Object.fromEntries(request.headers) }, false);
+  } };
+  const lookup = workspaceStatuteLookup({ CIVICSIGNAL_API: api, WORKSPACE_STATUTE_LOOKUP_ID: 'customer_kept',
+    WORKSPACE_STATUTE_LOOKUP_KEY: fixture.key.rawKey }, 'customer_kept');
+  expect(lookup).toBeDefined();
+  expect(await lookup?.({ act: 'Loi canadienne sur la santé', section: '8', language: 'fr' })).toMatchObject({
+    state: 'found', provision: { section: '8', language: 'fr', citation: 'C-6',
+      sourceUrl: 'https://laws-lois.justice.gc.ca/fr/lois/C-6/section-8.html', inForce: true },
+  });
+  expect(await fixture.count()).toBe(1);
+  expect(await lookup?.({ act: 'Loi canadienne sur la santé', section: '99', language: 'fr' })).toEqual({ state: 'empty' });
+  expect(await fixture.count()).toBe(2);
+  expect([...new Set(fixture.names)]).toEqual(['customer:customer_kept']);
+});
 
 async function publishedEditions(fixture: Awaited<ReturnType<typeof setup>>, id: string) {
   const source = (await manifest(fixture)).sources.find(item => item.id === id);
