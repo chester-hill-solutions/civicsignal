@@ -150,7 +150,9 @@ function InventoryCard({ language, overview, serving, daily }: {
   return (
     <section className="summary-card">
       <h2><Layers aria-hidden="true" />{t.inventory}</h2>
-      <div className="stat"><strong>{f.number(summary.configured)} / {f.number(summary.total)}</strong> <span>{t.checkedCount}</span></div>
+      <div className="stat">{overview.mode === 'live'
+        ? <><strong>{f.number(summary.configured)} / {f.number(summary.total)}</strong> <span>{t.checkedCount}</span></>
+        : <><strong>{f.number(summary.total)}</strong> <span>{t.inventoryCount}</span></>}</div>
       {overview.mode === 'live' ? (<>
         <dl className="freshness-totals">
           {registryFreshnessStates.map(status => <div key={status}>
