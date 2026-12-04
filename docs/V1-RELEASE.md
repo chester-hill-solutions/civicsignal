@@ -2764,3 +2764,19 @@ local-only and no-runner buckets, local-archive source, read-error handling,
 evidence-unavailable handling, and the 77/36 configured split. Lighthouse on the
 full preview reports 1.00 for accessibility, best practices and SEO. No deploy
 was performed in this change.
+
+## December 4 Admin freshness rendered verification
+
+`008e0fb` fixed the coverage and card layout at narrow widths. The full
+113-family preview was reviewed in English and French at 1000 and 320 CSS
+pixels, plus 1280 for the desktop composition.
+
+| Check | Result |
+| --- | --- |
+| Desktop 1280 | No horizontal overflow. Four coverage cards, the date, the grouped table and the evidence cells render cleanly. |
+| Medium 1000 | No overflow. Coverage is two columns and the date wraps inside its card. |
+| Mobile 320 | No horizontal overflow in either language. Coverage is one column; the priority, inventory-status and freshness controls are full width; rows become cards with auto-height headers and block field labels. |
+| Local and partial states | Rows show `Local · not scheduled` with `Source: Local archive`; partial rows show `Partial scope (n of m checks)`; unreadable archives say the evidence could not be read. |
+| Accessibility | Lighthouse on the full preview: 1.00 accessibility, 1.00 best practices, 1.00 SEO, no failures. |
+| CI | Basic CI passed for `008e0fb` at [47411618665](https://github.com/chester-hill-solutions/civicsignal/actions/runs/47411618665). |
+
