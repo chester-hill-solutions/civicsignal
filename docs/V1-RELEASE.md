@@ -2696,11 +2696,14 @@ certificate chain. No registered family remained pending.
 ## December 4 main landing
 
 The cleanup tree landed on `main` as `8eff879` (14 commits on top of
-`cfacab6`). Basic CI run
+`cfacab6`). Follow-up receipts brought `main` to `80b78a0`. Basic CI passed on
+both heads: run
 [47401894566](https://github.com/chester-hill-solutions/civicsignal/actions/runs/47401894566)
-passed in 1m3s: locked install, source type check, public inventory check and
-API/MCP discovery smokes. The pinned Bun `1.3.5` suite, lint ratchet, Home dry
-build and focused Python tests had passed locally before the push.
+for `8eff879` in 1m3s, then run
+[47402339844](https://github.com/chester-hill-solutions/civicsignal/actions/runs/47402339844)
+for `80b78a0`. Both ran the locked install, source type check, public inventory
+check and API/MCP discovery smokes. The pinned Bun `1.3.5` suite, lint ratchet,
+Home dry build and focused Python tests had passed locally before the push.
 
 
 ## December 4 open-PR triage
