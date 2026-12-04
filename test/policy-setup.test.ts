@@ -1,0 +1,183 @@
+import { readFile, readdir } from 'node:fs/promises';
+import { Miniflare } from 'miniflare';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createPolicyGazette } from '../src/web/policy-gazette.server';
+import type { PolicySetupDraft } from '../src/web/policy-setup';
+import { createPolicySetups, PolicySetupAvailabilityError } from '../src/web/policy-setup.server';
+
+const owner = { workspaceId: 'setup', userId: 'owner' };
+const writer = { ...owner, userId: 'writer' };
+const viewer = { ...owner, userId: 'viewer' };
+const outsider = { ...owner, userId: 'outsider' };
+const draft: PolicySetupDraft = { title: 'Cosmetics safety', question: 'What changes affect cosmetics safety?',
+  termEn: 'cosmetic', termFr: 'cosmétique', exclusionsEn: [], exclusionsFr: [],
+};
+
+describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('guided policy-file setup in D1', () => {
+  let worker: Miniflare;
+  let database: D1Database;
+  let setups: ReturnType<typeof createPolicySetups>;
+
+  beforeAll(async () => {
+    const name = 'policy-setup-test';
+    worker = new Miniflare({ telemetry: { enabled: false }, workers: [{ config: {
+      name, compatibilityDate: '2026-10-22', env: { DB: { type: 'd1', id: name, dev: { remote: false } } },
+      manifest: { mainModule: 'worker.js', modules: { 'worker.js': {
+        type: 'esm', contents: 'export default { fetch() { return new Response(null); } };',
+      } } },
+    } }] });
+    database = await worker.getD1Database('DB', name);
+    setups = createPolicySetups(database);
+    const directory = 'services/home/auth-migrations';
+    for (const file of (await readdir(directory)).filter(path => path.endsWith('.sql')).sort()) {
+      const ddl = await readFile(`${directory}/${file}`, 'utf8');
+      await database.batch(ddl.split(';').filter(statement => statement.trim()).map(statement => database.prepare(statement)));
+    }
+    const workspaces = ['setup', 'other', 'confirm', 'gated', 'review', 'rollback', 'revocation'];
+    await database.batch([
+      ...workspaces.map(id => database.prepare('INSERT INTO workspace(id,name) VALUES (?,?)').bind(id, id)),
+      database.prepare(`INSERT INTO user(id,name,email,email_verified) VALUES
+        ('owner','Owner','owner@example.test',1),('writer','Writer','writer@example.test',1),
+        ('viewer','Viewer','viewer@example.test',1),('outsider','Outsider','outsider@chsolutions.ca',1)`),
+      ...workspaces.map(id => database.prepare("INSERT INTO workspace_member(id,workspace_id,user_id,role_id) VALUES (?,?,'owner','owner')")
+        .bind(`owner-${id}`, id)),
+      database.prepare(`INSERT INTO workspace_member(id,workspace_id,user_id,role_id) VALUES
+        ('writer-setup','setup','writer','member'),('viewer-setup','setup','viewer','viewer'),
+        ('viewer-confirm','confirm','viewer','viewer')`),
+    ]);
+  });
+
+  afterAll(async () => { await worker?.dispose(); });
+
+  async function lanes(workspaceId: string, fileId: string) {
+    const result = await database.prepare(`SELECT language,term FROM policy_file_gazette_watch
+      WHERE workspace_id = ? AND file_id = ? ORDER BY language`).bind(workspaceId, fileId).all();
+    return result.results;
+  }
+
+  it('resumes a private partial draft, validates readiness, and fences concurrent edits', async () => {
+    const draftId = crypto.randomUUID();
+    const partial = { ...draft, title: '', termEn: '', exclusionsEn: ['advertising'] };
+    const save = { ...owner, draftId, expectedVersion: null, draft: partial };
+    expect(await setups.read(owner)).toBeNull();
+    const first = await setups.save(save);
+    expect(await setups.save(save)).toEqual(first);
+    expect(await setups.read(owner)).toEqual(first);
+    expect(first).toMatchObject({ id: draftId, version: 1, draft: partial, confirmation: null });
+    expect(await setups.read(writer)).toBeNull();
+    await expect(setups.read(writer, draftId)).rejects.toMatchObject({ status: 404 });
+    await expect(setups.read({ ...owner, workspaceId: 'other' }, draftId)).rejects.toMatchObject({ status: 404 });
+    await expect(setups.save({ ...save, ...viewer })).rejects.toMatchObject({ status: 403 });
+    await expect(setups.read(outsider)).rejects.toMatchObject({ status: 404 });
+    await expect(setups.save({ ...save, draftId: crypto.randomUUID() })).rejects.toMatchObject({ status: 409 });
+    const confirm = { ...owner, draftId, expectedVersion: 1, gazetteAvailable: true, reviewedGazetteAvailable: true };
+    await expect(setups.confirm(confirm)).rejects.toMatchObject({ status: 400 });
+    const sameVersion = { ...save, expectedVersion: 1 };
+    const [left, right] = await Promise.allSettled([
+      setups.save({ ...sameVersion, draft }),
+      setups.save({ ...sameVersion, draft: { ...draft, question: 'Another revision' } }),
+    ]);
+    expect([left, right].map(result => result.status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect(await setups.read(owner, draftId)).toMatchObject({ version: 2, confirmation: null });
+    await expect(setups.confirm(confirm)).rejects.toMatchObject({ status: 409 });
+  });
+
+  it('commits one shared file and eligible lanes, and replays exactly without changing later file settings', async () => {
+    const actor = { ...owner, workspaceId: 'confirm', draftId: crypto.randomUUID() };
+    const reviewed = { ...draft, exclusionsEn: ['advertising'] };
+    await setups.save({ ...actor, expectedVersion: null, draft: reviewed });
+    const confirm = { ...actor, expectedVersion: 1, gazetteAvailable: true, reviewedGazetteAvailable: true };
+    const [first, replay] = await Promise.all([setups.confirm(confirm), setups.confirm(confirm)]);
+    expect(first).toEqual(replay);
+    expect(first).toMatchObject({ fileId: actor.draftId, createdLocales: ['fr'] });
+    const file = await database.prepare('SELECT title, created_by AS creator FROM policy_file WHERE workspace_id = ? AND id = ?')
+      .bind(actor.workspaceId, first.fileId).first();
+    expect(file).toEqual({ title: reviewed.title, creator: owner.userId });
+    expect(await lanes(actor.workspaceId, first.fileId)).toEqual([{ language: 'fr', term: reviewed.termFr }]);
+    const target = { workspaceId: actor.workspaceId, userId: viewer.userId, fileId: first.fileId };
+    expect(await setups.readFileSetup(target)).toEqual({ draft: reviewed, confirmation: first });
+    await expect(setups.readFileSetup({ ...target, userId: outsider.userId })).rejects.toMatchObject({ status: 404 });
+    expect(await setups.readFileSetup({ ...target, workspaceId: 'other', userId: owner.userId })).toBeNull();
+    expect(await setups.read(actor)).toBeNull();
+    expect(await setups.read(actor, actor.draftId)).toMatchObject({ confirmation: first });
+    await expect(setups.save({ ...actor, expectedVersion: 1, draft })).rejects.toMatchObject({ status: 409 });
+    await createPolicyGazette(database).saveTerms({ ...actor, fileId: first.fileId }, { en: 'New manual term', fr: 'Nouveau terme' });
+    expect(await setups.confirm({ ...confirm, gazetteAvailable: false })).toEqual(first);
+    expect(await lanes(actor.workspaceId, first.fileId)).toEqual([
+      { language: 'en', term: 'New manual term' }, { language: 'fr', term: 'Nouveau terme' },
+    ]);
+    const next = await setups.save({ ...actor, draftId: crypto.randomUUID(), expectedVersion: null, draft });
+    expect(await setups.read(actor)).toEqual(next);
+  });
+
+  it('records proposed terms without creating lanes when the workspace API is unavailable', async () => {
+    const actor = { ...owner, workspaceId: 'gated', draftId: crypto.randomUUID() };
+    await setups.save({ ...actor, expectedVersion: null, draft });
+    const confirm = { ...actor, expectedVersion: 1, gazetteAvailable: false, reviewedGazetteAvailable: false };
+    const first = await setups.confirm(confirm);
+    expect(first.createdLocales).toEqual([]);
+    expect(await setups.readFileSetup({ ...actor, fileId: first.fileId })).toEqual({ draft, confirmation: first });
+    expect(await setups.confirm({ ...confirm, gazetteAvailable: true })).toEqual(first);
+    expect(await lanes(actor.workspaceId, first.fileId)).toEqual([]);
+  });
+
+  it('requires renewed review when the live capability would change the initialized lanes', async () => {
+    const actor = { ...owner, workspaceId: 'review', draftId: crypto.randomUUID() };
+    const saved = await setups.save({ ...actor, expectedVersion: null, draft });
+    const confirm = { ...actor, expectedVersion: saved.version };
+    await expect(setups.confirm({ ...confirm, gazetteAvailable: true, reviewedGazetteAvailable: false }))
+      .rejects.toBeInstanceOf(PolicySetupAvailabilityError);
+    await expect(setups.confirm({ ...confirm, gazetteAvailable: false, reviewedGazetteAvailable: true }))
+      .rejects.toBeInstanceOf(PolicySetupAvailabilityError);
+    expect(await setups.read(actor, actor.draftId)).toEqual(saved);
+    expect(await setups.readFileSetup({ ...actor, fileId: actor.draftId })).toBeNull();
+    expect(await lanes(actor.workspaceId, actor.draftId)).toEqual([]);
+
+    const reviewed = await setups.save({ ...actor, expectedVersion: saved.version,
+      draft: { ...draft, termEn: '', exclusionsFr: ['Une exception'] } });
+    await expect(setups.confirm({ ...confirm, expectedVersion: reviewed.version, gazetteAvailable: true, reviewedGazetteAvailable: false }))
+      .resolves.toMatchObject({ fileId: actor.draftId, createdLocales: [] });
+  });
+
+  it('rolls back the draft claim, file and terms when a lane insert fails', async () => {
+    const actor = { ...owner, workspaceId: 'rollback', draftId: crypto.randomUUID() };
+    const termFr = 'Term to block';
+    await database.batch([
+      database.prepare("INSERT INTO policy_file(workspace_id,id,title) VALUES ('rollback','existing','Existing')"),
+      database.prepare(`INSERT INTO policy_file_gazette_watch(workspace_id,file_id,language,term,version)
+        VALUES ('rollback','existing','fr',?,'existing')`).bind(termFr),
+      database.prepare("CREATE UNIQUE INDEX setup_test_term ON policy_file_gazette_watch(term) WHERE term = 'Term to block'"),
+    ]);
+    await setups.save({ ...actor, expectedVersion: null, draft: { ...draft, termFr } });
+    const confirm = { ...actor, expectedVersion: 1, gazetteAvailable: true, reviewedGazetteAvailable: true };
+    try {
+      await expect(setups.confirm(confirm)).rejects.toThrow(/UNIQUE/iu);
+      expect(await setups.read(actor, actor.draftId)).toMatchObject({ confirmation: null, version: 1 });
+      expect(await setups.readFileSetup({ ...actor, fileId: actor.draftId })).toBeNull();
+      expect(await lanes(actor.workspaceId, actor.draftId)).toEqual([]);
+      expect(await database.prepare('SELECT id FROM policy_file WHERE workspace_id = ? AND id = ?')
+        .bind(actor.workspaceId, actor.draftId).first()).toBeNull();
+    } finally {
+      await database.prepare('DROP INDEX setup_test_term').run();
+    }
+    expect(await setups.confirm(confirm)).toMatchObject({ fileId: actor.draftId, createdLocales: ['en', 'fr'] });
+  });
+
+  it('rechecks the writer grant inside the confirmation transaction', async () => {
+    const actor = { ...owner, workspaceId: 'revocation', draftId: crypto.randomUUID() };
+    await setups.save({ ...actor, expectedVersion: null, draft });
+    const withRevocation = new Proxy(database, { get(target, property) {
+      if (property !== 'batch') return Reflect.get(target, property);
+      return async (statements: D1PreparedStatement[]) => {
+        await target.prepare("UPDATE workspace_member SET role_id = 'viewer' WHERE id = 'owner-revocation'").run();
+        return target.batch(statements);
+      };
+    } });
+    await expect(createPolicySetups(withRevocation).confirm({
+      ...actor, expectedVersion: 1, gazetteAvailable: true, reviewedGazetteAvailable: true,
+    }))
+      .rejects.toMatchObject({ status: 403 });
+    expect(await setups.readFileSetup({ ...actor, fileId: actor.draftId })).toBeNull();
+    expect(await lanes(actor.workspaceId, actor.draftId)).toEqual([]);
+  });
+});

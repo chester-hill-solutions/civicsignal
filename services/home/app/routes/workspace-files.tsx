@@ -2,11 +2,12 @@ import { useId } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { data, Link, useActionData, useFetcher } from 'react-router';
 import { createPolicyFiles } from '../../../../src/web/policy-files.server';
-import { Button } from '../../components/ui/button';
+import { Button, buttonVariants } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { appEnv } from '../env.server';
+import { setupCopy } from '../policy-setup-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyFileHref, workspaceFilesHref } from '../workspace-copy';
+import { policyFileHref, policySetupHref, workspaceFilesHref } from '../workspace-copy';
 import { createWorkspacePolicyFile } from '../workspace-file-create.server';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-files';
@@ -67,6 +68,8 @@ export default function WorkspaceFiles({ loaderData: { workspace, files, operati
   return <section className="workspace-surface" aria-labelledby="workspace-title">
     <header className="workspace-surface-header">
       <div><h1 id="workspace-title">{t.files}</h1><p className="workspace-surface-description">{t.description}</p></div>
+      {workspace.canWritePolicy && <Link to={localeHref(policySetupHref(workspace.id), language)} data-slot="button"
+        className={buttonVariants({ size: 'touch', className: 'whitespace-normal' })}>{setupCopy[language].setupLink}</Link>}
     </header>
     <div className={workspace.canWritePolicy ? 'workspace-overview' : undefined}>
       {files.length ? <ul className="workspace-editorial-list">{files.map(file => <li className="workspace-editorial-row" key={file.id}>

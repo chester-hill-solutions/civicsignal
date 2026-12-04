@@ -4,6 +4,7 @@
 @import './workspace-home.css';
 @import './workspace-calendar.css';
 @import './workspace-source-records.css';
+@import './policy-setup.css';
 
 @theme inline {
   --color-secondary-hover: color-mix(in oklch, var(--secondary), var(--foreground) 5%);
