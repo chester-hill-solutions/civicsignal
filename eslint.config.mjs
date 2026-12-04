@@ -4,7 +4,7 @@ import { plugin as shadcn } from '@shadcn/lint';
 import { policy } from './house-rules/index.mjs';
 
 export default [
-  { ignores: ['vendor/**', 'data/corpus/**', '**/dist/**', '**/build/**', '**/coverage/**', '**/.agents/**', '**/.codex/**', '**/.opencode/**', '**/.wrangler/**'] },
+  { ignores: ['vendor/**', 'data/corpus/**', '**/dist/**', '**/build/**', '**/coverage/**', '**/.agents/**', '**/.codex/**', '**/.opencode/**', '**/.wrangler/**', '**/.cloudflare/**'] },
   {
     files: ['**/*.{js,mjs,cjs,jsx,ts,tsx}'],
     languageOptions: { ecmaVersion: 'latest', parserOptions: { ecmaFeatures: { jsx: true } } },

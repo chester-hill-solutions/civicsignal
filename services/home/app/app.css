@@ -276,7 +276,7 @@
 .feed-group ul { margin: 0; padding: 0; list-style: none; }
 .feed-row {
   display: grid;
-  grid-template-columns: 4px minmax(0, 1fr) auto auto;
+  grid-template-columns: 4px minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: .2rem .6rem;
   min-block-size: 56px;
@@ -285,6 +285,7 @@
 }
 .feed-row[data-selected] { background: var(--aqua-pale); }
 .feed-flag-dot { inline-size: 4px; block-size: 4px; border-radius: 50%; background: var(--primary); }
+.feed-flag-dot[data-empty] { visibility: hidden; }
 .feed-row-open { display: grid; gap: .1rem; min-inline-size: 0; min-block-size: 44px; padding: 0; border: 0; background: none; color: inherit; text-align: start; }
 .feed-row-title { display: -webkit-box; overflow: hidden; font-size: 15px; font-weight: 650; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .feed-row-meta { overflow: hidden; color: var(--muted-foreground); font-size: 12px; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
@@ -298,7 +299,7 @@
 .feed-flag-option { min-block-size: 32px; padding-inline: .5rem; border: 0; background: none; color: var(--foreground); font-size: 12px; text-align: start; }
 .feed-flag-option[data-active] { color: var(--primary); font-weight: 650; }
 @media (max-width: 40rem) {
-  .feed-row { grid-template-columns: 4px minmax(0, 1fr) auto; }
+  .feed-row { grid-template-columns: 4px minmax(0, 1fr) auto auto; }
   .feed-row-state { display: none; }
   .feed-row-meta { white-space: normal; }
 }

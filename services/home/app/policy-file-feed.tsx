@@ -171,7 +171,7 @@ function FeedRow({ record, language, selected, flagsEnabled, onOpen }: {
   const meta = [record.meta.type, record.meta.body, record.meta.date, record.meta.language?.toUpperCase(), record.saved ? t.savedMark : record.tracked ? t.trackedMark : '']
     .filter(Boolean).join(' · ');
   return <li className="feed-row" data-selected={selected || undefined}>
-    {record.flags.length > 0 && <span className="feed-flag-dot" aria-label={t.flagged} />}
+    <span className="feed-flag-dot" data-empty={record.flags.length === 0 || undefined} aria-label={record.flags.length > 0 ? t.flagged : undefined} />
     <button type="button" className="feed-row-open" onClick={event => onOpen(event.currentTarget)}>
       <span className="feed-row-title">{record.title}</span>
       <span className="feed-row-meta">{meta}</span>

@@ -23,6 +23,7 @@ import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { savedBriefCopy } from '../saved-brief-copy';
 import { policyBriefHref, policyFileHref, policyGazetteHref, policyWatchHref, savedBriefsHref, workspaceHref } from '../workspace-copy';
 import { citationLabel, WorkspaceStatuteLookup, type CitationFields, type EvidenceSaveResponse, type LookupResponse } from '../workspace-statute-lookup';
+import { workspaceApiRequest } from '../workspace-api.server';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { statuteLookupForm, workspaceStatuteLookup } from '../workspace-statute.server';
 import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError, workspaceRequest } from '../workspace.server';
@@ -88,7 +89,8 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
     ]);
     const briefReady = record.evidence.length > 0 || gazette.savedKeys.length > 0;
     const checksAvailable = Boolean(workspaceGazetteRequest(env, params.workspaceId));
-    const feed = await readPolicyFileFeed(database, actor);
+    const committeeRequest = workspaceApiRequest(env, params.workspaceId);
+    const feed = await readPolicyFileFeed(database, actor, { committeeRequest: committeeRequest ?? undefined });
     return data({ ...record, setup, lanes: gazette.watches, lookupAvailable, briefReady, checksAvailable, feed,
       feedEnabled: featureState(context, 'workspace.file_feed').allowed,
       readerEnabled: featureState(context, 'workspace.reader').allowed,

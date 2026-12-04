@@ -8,6 +8,8 @@ export type AppEnv = Parameters<typeof createAppAuth>[0] & {
   STAGING_PUBLICATIONS_ACCOUNT_ID?: string;
   STAGING_PUBLICATIONS_METADATA_TOKEN?: string;
   CIVICSIGNAL_API?: Fetcher;
+  /** Local/preview API origin. When set, bypasses the production service binding. */
+  CIVICSIGNAL_API_URL?: string;
   WORKSPACE_STATUTE_LOOKUP_ID?: string;
   WORKSPACE_STATUTE_LOOKUP_KEY?: string;
   WORKSPACE_GAZETTE_WATCH?: string;

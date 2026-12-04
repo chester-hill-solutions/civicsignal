@@ -40,6 +40,21 @@ export type FeedRecord = {
   reader: { path: string; contentState: ReaderContentState };
 };
 
+export const feedResponseSchema = z.object({
+  records: z.array(z.object({
+    recordKey: z.string().min(1).max(300), source: z.enum(feedSourceKeys), kind: z.string().min(1).max(80),
+    title: z.string().min(1), meta: z.object({ type: z.string().min(1), body: z.string().optional(), date: z.string().optional(),
+      language: z.enum(['en', 'fr']).optional(), saved: z.boolean().optional(), chamber: z.enum(['house', 'senate']).optional(),
+      speaker: z.string().optional(), sitting: z.string().optional(), officialUrl: z.string().optional() }),
+    matchReasons: z.array(z.enum(feedMatchReasons)), excludedBy: z.string().optional(),
+    flags: z.array(z.enum(feedFlagKeys)).default([]), saved: z.boolean(), tracked: z.boolean(), excerpt: z.string().optional(),
+    reader: z.object({ path: z.string(), contentState: z.enum(readerContentStates) }),
+  })).max(50),
+  coverage: z.array(z.object({ source: z.enum(feedSourceKeys), state: z.enum(feedCoverageStates), note: z.string().optional() })),
+  hiddenExclusionCount: z.number().int().nonnegative(),
+  checkedAt: z.iso.datetime().nullable(),
+});
+
 export type FeedGroupResult = { group: FeedGroup; records: FeedRecord[]; total?: number; hasMore?: boolean };
 export type FeedCoverageSummary = { coverage: FeedCoverage[]; checkedAt: string | null };
 

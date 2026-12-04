@@ -4,7 +4,7 @@ import { createPolicyFileFlags } from './policy-file-flags.server';
 import { createPolicyFiles } from './policy-files.server';
 import { createPolicyGazette } from './policy-gazette.server';
 import { createPolicySetups } from './policy-setup.server';
-import { defaultFeedCoverage, type FeedCoverage, type FeedMatchReason, type FeedRecord } from './policy-file-feed';
+import { defaultFeedCoverage, feedResponseSchema, type FeedCoverage, type FeedMatchReason, type FeedRecord } from './policy-file-feed';
 import type { GazetteReference } from './policy-gazette';
 import type { WatchedProvision } from './policy-watch';
 
@@ -39,9 +39,27 @@ function matched(text: string, scope: FeedScope, language: 'en' | 'fr', keywords
 
 type EvidenceRow = { sourceId: string; language: 'en' | 'fr'; citation: string; act: string; section: string;
   excerpt: string | null; observedAt: string; watchId: string | null };
+type NoteRow = { id: string; body: string; author: string | null; createdAt: number };
 
 function row(input: Omit<FeedRecord, 'matchReasons' | 'hiddenExclusionCount' | 'flags'>, match: FeedMatchReason[], flags: FeedRecord['flags']): FeedRecord {
   return { ...input, matchReasons: match, hiddenExclusionCount: 0, flags };
+}
+
+
+function noteRows(notes: readonly NoteRow[], scope: FeedScope, keywords: string[], byKey: Map<string, FeedRecord['flags']>) {
+  const rows: FeedRecord[] = [];
+  let hidden = 0;
+  for (const note of notes) {
+    const key = 'note:' + note.id;
+    const match = matched(note.body, scope, 'en', keywords);
+    if (match.excluded) hidden += 1;
+    rows.push(row({ recordKey: key, source: 'note', kind: 'Note', title: truncate(note.body, 90),
+      meta: { type: 'Shared note', body: note.author ?? undefined, date: new Date(note.createdAt).toISOString(), saved: true },
+      saved: true, tracked: false, excerpt: note.body, excludedBy: match.excludedBy,
+      reader: { path: '?reader=' + encodeURIComponent(key), contentState: 'full' } },
+    ['saved', ...match.reasons], byKey.get(key) ?? []));
+  }
+  return { rows, hidden };
 }
 
 function evidenceRows(evidence: readonly EvidenceRow[], scope: FeedScope, keywords: string[], byKey: Map<string, FeedRecord['flags']>) {
@@ -62,7 +80,40 @@ function evidenceRows(evidence: readonly EvidenceRow[], scope: FeedScope, keywor
 }
 
 
-export async function readPolicyFileFeed(database: D1Database, actor: FileActor): Promise<{
+
+function previewQuery(scope: FeedScope) {
+  const draft = scope.draft;
+  if (!draft || (!draft.termEn && !draft.termFr && !draft.question)) return null;
+  return { question: draft.question, termEn: draft.termEn, termFr: draft.termFr,
+    exclusionsEn: draft.exclusionsEn.join('\n'), exclusionsFr: draft.exclusionsFr.join('\n'), language: 'en', limit: 20 };
+}
+
+async function readPreviewFeed(
+  request: ((path: string, query: Record<string, string | number>) => Promise<Response>) | undefined,
+  scope: FeedScope, byKey: Map<string, FeedRecord['flags']>,
+): Promise<{ records: FeedRecord[]; coverage?: FeedCoverage[]; hidden: number }> {
+  const query = previewQuery(scope);
+  if (!request || !query) return { records: [], hidden: 0 };
+  try {
+    const response = await request('/api/workspace/feed', query);
+    if (response.status !== 200) { await response.body?.cancel(); return { records: [], hidden: 0 }; }
+    const parsed = feedResponseSchema.safeParse(await response.json());
+    if (!parsed.success) return { records: [], hidden: 0 };
+    return {
+      coverage: parsed.data.coverage,
+      hidden: parsed.data.hiddenExclusionCount,
+      records: parsed.data.records.map(record => ({ ...record, hiddenExclusionCount: 0,
+        flags: byKey.get(record.recordKey) ?? record.flags,
+        reader: { ...record.reader, path: `?reader=${encodeURIComponent(record.recordKey)}` } })),
+    };
+  } catch {
+    return { records: [], hidden: 0 };
+  }
+}
+
+export async function readPolicyFileFeed(database: D1Database, actor: FileActor, options: {
+  committeeRequest?: (path: string, query: Record<string, string | number>) => Promise<Response>;
+} = {}): Promise<{
   rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean; checkedAt: null;
 }> {
   const files = createPolicyFiles(database);
@@ -94,14 +145,9 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor)
   const evidenceResult = evidenceRows(record.evidence, scope, keywords, byKey);
   rows.push(...evidenceResult.rows);
   hiddenExclusionCount += evidenceResult.hidden;
-  for (const note of record.notes) {
-    const key = `note:${note.id}`;
-    addMatched({ recordKey: key, source: 'note', kind: 'Note', title: truncate(note.body, 90),
-      meta: { type: 'Shared note', body: note.author ?? undefined, date: new Date(note.createdAt).toISOString(), saved: true },
-      saved: true, tracked: false, excerpt: note.body,
-      reader: { path: `?reader=${encodeURIComponent(key)}`, contentState: 'full' } },
-    note.body, 'en', ['saved']);
-  }
+  const noteResult = noteRows(record.notes, scope, keywords, byKey);
+  rows.push(...noteResult.rows);
+  hiddenExclusionCount += noteResult.hidden;
   for (const reference of references) {
     const key = `gazette:${reference.sourceId}:${reference.language}`;
     addMatched({ recordKey: key, source: 'gazette', kind: 'Gazette record', title: reference.citation,
@@ -127,9 +173,15 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor)
     watch.term, watch.language, ['saved']);
   }
 
+  let coverage = defaultFeedCoverage();
+  const preview = await readPreviewFeed(options.committeeRequest, scope, byKey);
+  if (preview.coverage) coverage = preview.coverage;
+  hiddenExclusionCount += preview.hidden;
+  rows.push(...preview.records);
+
   const score = (item: FeedRecord) => item.saved || item.tracked || item.flags.length > 0 ? 3
     : item.matchReasons.includes('term') ? 2 : item.matchReasons.includes('question') ? 1 : 0;
   rows.sort((left, right) => score(right) - score(left) || right.meta.date?.localeCompare(left.meta.date ?? '') || left.title.localeCompare(right.title));
   const hasCriteria = Boolean(scope.draft?.question || scope.draft?.termEn || scope.draft?.termFr);
-  return { rows, coverage: defaultFeedCoverage(), hiddenExclusionCount, hasCriteria, checkedAt: null };
+  return { rows, coverage, hiddenExclusionCount, hasCriteria, checkedAt: null };
 }
