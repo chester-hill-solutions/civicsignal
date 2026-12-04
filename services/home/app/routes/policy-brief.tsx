@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { data, Link } from 'react-router';
 import { truncate } from '@chester-hill-solutions/corpus';
-import { assemblePolicyBrief, gazetteBriefMetadata, type BriefReferenceSource } from '../../../../src/web/policy-brief';
+import { assemblePolicyBrief, briefChecksCopy, briefCheckTime, gazetteBriefMetadata, type BriefReferenceSource } from '../../../../src/web/policy-brief';
+import { createPolicyFiles } from '../../../../src/web/policy-files.server';
 import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
+import { isCompletedProvisionCheck, type CompletedProvisionCheck } from '../../../../src/web/policy-watch';
 import { Button } from '../../components/ui/button';
 import { Textarea } from '../../components/ui/textarea';
 import { appEnv } from '../env.server';
@@ -28,8 +30,12 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   const { record, headers, database, userId } = await readWorkspacePolicyFile(context.get(appEnv), request, url, params);
   if (!record.workspace.canWritePolicy) throw new Response(null, { status: 403, headers });
   try {
-    const gazette = await createPolicyGazette(database).references({ userId, workspaceId: record.workspace.id, fileId: record.file.id });
-    return data({ workspaceId: record.workspace.id, file: record.file, sources: record.evidence, notes: record.notes, gazette }, { headers });
+    const actor = { userId, workspaceId: record.workspace.id, fileId: record.file.id };
+    const [gazette, { watches }] = await Promise.all([
+      createPolicyGazette(database).references(actor), createPolicyFiles(database).readWatches(actor),
+    ]);
+    return data({ workspaceId: actor.workspaceId, file: record.file, sources: record.evidence, notes: record.notes,
+      gazette, checks: watches.filter(isCompletedProvisionCheck) }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
   }
@@ -39,26 +45,30 @@ export function headers({ loaderHeaders }: Route.HeadersArgs) { return loaderHea
 
 export function meta() { return [{ title: 'Prepare brief · CivicSignal' }]; }
 
-function Selection({ label, checked, onChange, children }: {
-  label: string; checked: boolean; onChange: (checked: boolean) => void; children: ReactNode;
+function Selection({ label, lang, checked, onChange, children }: {
+  label: string; lang?: string; checked: boolean; onChange: (checked: boolean) => void; children: ReactNode;
 }) {
   return <label className="policy-brief-choice">
     <input type="checkbox" checked={checked} onChange={event => onChange(event.currentTarget.checked)} />
-    <span><strong>{label}</strong>{children}</span>
+    <span><strong lang={lang}>{label}</strong>{children}</span>
   </label>;
 }
 
 type BriefData = Route.ComponentProps['loaderData'];
 const sourceKey = (source: BriefReferenceSource) => JSON.stringify([!!source.gazette, source.sourceId, source.language]);
+const checkKey = (check: CompletedProvisionCheck) => JSON.stringify([check.id, check.lastCheck.checkedAt]);
 
-function BriefEditor({ workspaceId, file, sources, notes, gazette }: BriefData) {
+function BriefEditor({ workspaceId, file, sources, notes, gazette, checks }: BriefData) {
   const language = useAppLanguage();
   const t = copy[language];
+  const checkCopy = briefChecksCopy[language];
   const [selectedSources, setSelectedSources] = useState(() => new Set(sources.map(sourceKey)));
   const [selectedNotes, setSelectedNotes] = useState<Set<string>>(() => new Set());
+  const [selectedChecks, setSelectedChecks] = useState<Set<string>>(() => new Set());
   const [copyResult, setCopyResult] = useState<{ text: string; ok: boolean } | null>(null);
   const brief = assemblePolicyBrief({ title: file.title, language,
-    sources: [...sources, ...gazette].filter(source => selectedSources.has(sourceKey(source))), notes: notes.filter(note => selectedNotes.has(note.id)) });
+    sources: [...sources, ...gazette].filter(source => selectedSources.has(sourceKey(source))),
+    notes: notes.filter(note => selectedNotes.has(note.id)), checks: checks.filter(check => selectedChecks.has(checkKey(check))) });
   const copyState = copyResult?.text === brief.text ? copyResult.ok : undefined;
 
   function choose(set: typeof setSelectedSources, key: string, checked: boolean) {
@@ -102,6 +112,13 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette }: BriefData) 
             <small>{t[source.language]}</small>
           </Selection>)}
         </fieldset>}
+        {checks.length > 0 && <fieldset className="workspace-section policy-brief-picks">
+          <legend>{checkCopy.heading}</legend>
+          {checks.map(check => <Selection key={checkKey(check)} label={check.citation} lang={check.language}
+            checked={selectedChecks.has(checkKey(check))} onChange={checked => choose(setSelectedChecks, checkKey(check), checked)}>
+            <small>{checkCopy.latest} · <time dateTime={check.lastCheck.checkedAt}>{briefCheckTime(check.lastCheck.checkedAt, language)}</time></small>
+          </Selection>)}
+        </fieldset>}
         <fieldset className="workspace-section policy-brief-picks">
           <legend>{t.notes}</legend>
           {notes.length ? notes.map(note => <Selection key={note.id} label={note.author ?? t.former} checked={selectedNotes.has(note.id)}
@@ -126,6 +143,19 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette }: BriefData) 
             {source.gazette && <p className="muted">{gazetteBriefMetadata(source.gazette, language)}</p>}
           </li>)}</ol>
         </div> : <p className="muted">{t.selectSource}</p>}
+        {brief.provisionChecks.length > 0 && <div className="policy-brief-checks">
+          <h4>{checkCopy.heading}</h4>
+          {brief.provisionChecks.map(({ watch, details, events, empty }) => <div key={checkKey(watch)}>
+            <h5><a lang={watch.language} href={watch.sourceUrl}>{watch.citation}</a></h5>
+            <ul className="policy-brief-check-details">{details.map(detail => <li key={detail}>{detail}</li>)}</ul>
+            {empty ? <p>{empty}</p> : <ul className="watch-events">{events.map(event => <li key={event.id}>
+              <strong>{event.kind}</strong>
+              <p>{event.dates}</p>
+              {event.sourceUrl && <a href={event.sourceUrl}>{checkCopy.open}</a>}
+            </li>)}</ul>}
+          </div>)}
+          <p className="muted">{checkCopy.coverage}</p>
+        </div>}
         <p role="status">{copyState === true ? t.copied : copyState === false ? t.manual : ''}</p>
         {copyState === false && <label>{t.plainText}<Textarea rows={8} readOnly value={brief.text} /></label>}
       </section>

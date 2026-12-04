@@ -38,6 +38,16 @@ export type WatchedProvision = z.infer<typeof watchFollowForm> & {
   id: string; citation: string; sourceUrl: string; followedAt: number; lastCheck: SavedWatchCheck | null;
 };
 
+export type CompletedProvisionCheck = WatchedProvision & { lastCheck: SavedWatchCheck };
+
+export function isCompletedProvisionCheck(watch: WatchedProvision): watch is CompletedProvisionCheck {
+  return watch.lastCheck !== null;
+}
+
+export function publicationPredatesWatchWindow(check: SavedWatchCheck) {
+  return Date.parse(check.coverage.lastRunAt) < Date.parse(check.recordedWindow.since);
+}
+
 export function sameWatchScope(left: z.infer<typeof changesScope>, right: z.infer<typeof changesScope>) {
   return left.sourceId === right.sourceId && left.language === right.language;
 }
