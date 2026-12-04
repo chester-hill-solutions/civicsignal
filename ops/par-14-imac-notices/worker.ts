@@ -229,8 +229,9 @@ export class CommitteeNotices extends WorkflowEntrypoint<Env> {
       await step.do("release the copied iMac archive", ONCE, async () => {
         try {
           await (await relayCall(`${run}/release`, "POST")).body?.cancel();
-        } catch (error) {
-          console.warn("The R2 archive is complete. iMac release needs readback.", String(error));
+        } catch {
+          // The R2 archive is already complete. A failed local release is read
+          // back through verify-occurrence.py instead of failing this run.
         }
       });
     }
