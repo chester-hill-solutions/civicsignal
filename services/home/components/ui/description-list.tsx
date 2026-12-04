@@ -29,7 +29,7 @@ function DescriptionItem({ className, ...props }: DescriptionItemProps) {
     <div
       data-slot="description-item"
       className={cn(
-        "grid min-w-0 gap-x-6 gap-y-1 group-data-[orientation=horizontal]/description-list:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:group-data-[orientation=responsive]/description-list:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]",
+        "grid min-w-0 gap-x-6 gap-y-1 group-data-[orientation=horizontal]/description-list:grid-cols-(--description-grid-columns) sm:group-data-[orientation=responsive]/description-list:grid-cols-(--description-grid-columns)",
         className
       )}
       {...props}

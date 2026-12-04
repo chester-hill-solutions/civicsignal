@@ -7,11 +7,11 @@ const metricCardVariants = cva(
   {
     variants: {
       tone: {
-        muted: "border-t-[3px] border-t-muted-foreground/40",
-        ok: "border-t-[3px] border-t-success",
-        warn: "border-t-[3px] border-t-warning",
-        danger: "border-t-[3px] border-t-destructive",
-        action: "border-t-[3px] border-t-info",
+        muted: "border-t-3 border-t-muted-foreground/40",
+        ok: "border-t-3 border-t-success",
+        warn: "border-t-3 border-t-warning",
+        danger: "border-t-3 border-t-destructive",
+        action: "border-t-3 border-t-info",
       },
     },
     defaultVariants: {

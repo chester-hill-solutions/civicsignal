@@ -74,7 +74,7 @@ function Table({ className, children, ...props }: React.ComponentProps<"table">)
       aria-label={label}
       aria-labelledby={labelledBy}
       tabIndex={0}
-      className="relative w-full overflow-x-auto [container-type:inline-size] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="relative w-full overflow-x-auto @container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <TableCaptionIdContext.Provider value={hasCaption ? captionId : null}>
         <table
