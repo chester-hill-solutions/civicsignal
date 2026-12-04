@@ -50,14 +50,14 @@ export class RequestInputError extends Error {
   }
 }
 
-/** Bound bytes before decoding JSON, including when Content-Length is absent or false. */
-export async function readJsonBody(request: Pick<Request, 'headers' | 'body'>, maxBytes = 128 * 1024): Promise<unknown> {
+/** Bound bytes before decoding, including when Content-Length is absent or false. */
+export async function readRequestBytes(request: Pick<Request, 'headers' | 'body'>, maxBytes: number, missingBody: string) {
   const length = request.headers.get('content-length');
   if (length !== null && Number(length) > maxBytes) {
     throw new RequestInputError(`The request body must not exceed ${maxBytes} bytes.`, 413);
   }
   const reader = request.body?.getReader();
-  if (!reader) throw new RequestInputError('The body must be JSON.');
+  if (!reader) throw new RequestInputError(missingBody);
   const chunks: Uint8Array[] = [];
   let size = 0;
   try {
@@ -80,6 +80,11 @@ export async function readJsonBody(request: Pick<Request, 'headers' | 'body'>, m
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
+  return bytes;
+}
+
+export async function readJsonBody(request: Pick<Request, 'headers' | 'body'>, maxBytes = 128 * 1024): Promise<unknown> {
+  const bytes = await readRequestBytes(request, maxBytes, 'The body must be JSON.');
   try {
     return JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bytes)) as unknown;
   } catch {

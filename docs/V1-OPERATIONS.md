@@ -27,6 +27,21 @@ The hosted API binds `AUTH_DB` to `civicsignal-api-auth` for CHS keys and worksp
 billing. Keep that binding and the usage namespace fixed through corpus switches
 and rollback. If the auth store is unavailable, retrieval returns HTTP 503. [Corpus rollback procedure](CORPUS-ROLLBACK.md)
 
+## Workspace citation pilot
+
+The Home Worker can enable exact policy-file lookup for one workspace through
+`WORKSPACE_STATUTE_LOOKUP_ID` and the server secret `WORKSPACE_STATUTE_LOOKUP_KEY`.
+Use the existing API workspace ID and a key with `civicsignal.retrieve`. The
+Home Worker uses the existing API binding. Its exact statutes request includes
+the intended workspace ID, and the API checks the key's issuing workspace
+before admitting retrieval. Verify these contracts on the intended builds
+before enabling the pilot. With the settings absent, the policy file still
+supports shared notes and manually linked citations.
+
+The lookup uses the workspace's existing allowance. A successful exact lookup
+uses one unit even when it returns no matches. If usage is uncertain, keep the
+operation ID and usage month for reconciliation before choosing to submit again.
+
 ## Local and Cloudflare build checks
 
 Use Bun 1.3.5, Node 24 or later, and a Python version that supports the source operators. Run the same validation command locally or as the build command in Cloudflare Workers Builds.

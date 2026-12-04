@@ -120,7 +120,7 @@ export default {
           return readPublishedStatutes(env, publication, () => readStatuteChanges(query, corpusContext(env, publication)));
         }, { waitUntil });
       } else {
-        const query = parseQuery(url);
+        const query = parseRetrievalQuery(url, identity.actor.workspaceId);
         body = await runBillableRetrieval(env, identity, () => runQuery(url.pathname, query, env, observe, fresh), { waitUntil });
       }
       return jsonResponse({ ...(body as Record<string, unknown>), retrieval }, env, origin, correlationId);
@@ -151,6 +151,22 @@ function requireMethod(request: Request, expected: string): void {
 
 function isRetrievalPath(path: string): boolean {
   return ['/api/statutes', '/api/brief', '/api/changes'].includes(path);
+}
+
+function parseRetrievalQuery(url: URL, authenticatedWorkspaceId: string) {
+  if (url.pathname !== '/api/statutes' || !url.searchParams.has('workspace')) return parseQuery(url);
+  const workspaces = url.searchParams.getAll('workspace');
+  if (url.search.length > 16_384 || workspaces.length !== 1 || !workspaces[0] || workspaces[0].length > 160) {
+    throw new RequestInputError('Supply one workspace ID of 1 to 160 characters.');
+  }
+  if (workspaces[0] !== authenticatedWorkspaceId) {
+    throw new AccessError('WORKSPACE_MISMATCH', 'The key does not belong to the requested workspace.', 403);
+  }
+  const queryUrl = new URL(url);
+  queryUrl.searchParams.delete('workspace');
+  const query = parseQuery(queryUrl);
+  if (!query.act || !query.section) throw new RequestInputError('A workspace-scoped lookup requires an exact act and section.');
+  return query;
 }
 
 function matchPreview(url: URL): ((env: Env) => () => Promise<unknown>) | undefined {
