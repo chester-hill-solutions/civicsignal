@@ -56,24 +56,6 @@ service = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(service)
 lifecycle = service.lifecycle
 
-# services.gazette.lifecycle.declared_statutory calls registration_ids() on the
-# annual-index SI/TR cell, which raises on a "<PREFIX>/<year>-" empty-no-SI cell
-# (e.g. "SI/2025-"). The collector's own statutory_catalogue treats that cell as
-# "no statutory instrument". Patch at runtime only (the shared file is untouched):
-# return no declarations when the cell is exactly "<prefix>/<year>-".
-_service_declared_statutory = service.declared_statutory
-
-
-def _declared_statutory_allow_empty(body, year, day, language):
-    cells = lifecycle.regular_issue_row(body, year, day, language)
-    prefix = lifecycle.STATUTORY_PREFIX[language]
-    if cells[3].text() == f"{prefix}/{year}-":
-        return []
-    return _service_declared_statutory(body, year, day, language)
-
-
-service.declared_statutory = _declared_statutory_allow_empty
-
 import snapshot  # noqa: E402  (services/institution-coverage/container)
 
 # Canada Gazette Part II volume numbering: volume = year - 1466 (vol 156 = 2022).

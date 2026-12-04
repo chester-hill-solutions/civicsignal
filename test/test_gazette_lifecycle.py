@@ -225,6 +225,15 @@ class GazetteLifecycleCadenceTests(unittest.TestCase):
             self.assertEqual(failed["lastVerified"]["lastVerifiedIssue"], day)
             self.assertEqual((archive / "lifecycle" / "checkpoint.json").read_bytes(), checkpoint)
 
+    def test_empty_statutory_cell_on_an_annual_index_declares_nothing(self):
+        day = "2026-12-02"
+        for language in ("en", "fr"):
+            label = "Regular edition" if language == "en" else "Édition régulière"
+            prefix = collector.STATUTORY_PREFIX[language]
+            registration = "SOR/2026-245" if language == "en" else "DORS/2026-245"
+            _, body = annual_index(language, [(day, label, registration, f"{prefix}/2026-")])
+            self.assertEqual(lifecycle.declared_statutory(body, "2026", day, language), [])
+
     def test_cold_start_requires_an_explicit_lower_bound(self):
         with TemporaryDirectory() as sandbox:
             with self.assertRaisesRegex(ValueError, "since is required"):

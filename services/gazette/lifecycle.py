@@ -97,6 +97,9 @@ def declared_statutory(body, year, day, language):
     """Read the publisher's declared SI/TR registrations from one annual index row."""
     cells = lifecycle.regular_issue_row(body, year, day, language)
     prefix = lifecycle.STATUTORY_PREFIX[language]
+    # An annual index uses "<PREFIX>/<year>-" for a regular issue with no SI/TR.
+    if cells[3].text() == f"{prefix}/{year}-":
+        return []
     return sorted(f"{prefix}/{registered}-{number}" for registered, number
                   in lifecycle.registration_ids(cells[3].text(), year, day, prefix))
 
