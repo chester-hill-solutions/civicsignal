@@ -2,12 +2,16 @@ import { getIntParam } from '@chester-hill-solutions/search-params';
 import { data, Link } from 'react-router';
 import { readWorkspaceBriefings, workspaceLibraryMaxPage } from '../../../../src/web/workspace-library.server';
 import { appEnv } from '../env.server';
+import { FeatureDenied } from '../feature-denial';
+import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime, savedBriefCopy } from '../saved-brief-copy';
 import { policyFileHref, savedBriefHref, workspaceBriefingsHref, workspaceFilesHref } from '../workspace-copy';
 import { WorkspaceLibraryPagination } from '../workspace-library';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-briefings';
+
+export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.brief')];
 
 const copy = {
   en: {
@@ -21,11 +25,13 @@ const copy = {
 };
 
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+  const denied = featureDenial(context, 'workspace.brief');
+  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
   const { user, headers, database } = await workspaceRequest(context.get(appEnv), request, url);
   const page = getIntParam(url.searchParams, 'page', { min: 1, max: workspaceLibraryMaxPage }) ?? 1;
   try {
     const result = await readWorkspaceBriefings(database, { userId: user.id, workspaceId: params.workspaceId }, page);
-    return data({ ...result, page, workspaceId: params.workspaceId }, { headers });
+    return data({ ...result, page, workspaceId: params.workspaceId, denied: null }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
   }
@@ -38,7 +44,7 @@ export function meta({ location }: Route.MetaArgs) {
 }
 
 function BriefingList({ items, language, workspaceId }: {
-  items: Route.ComponentProps['loaderData']['items']; language: keyof typeof copy; workspaceId: string;
+  items: Extract<Route.ComponentProps['loaderData'], { denied: null }>['items']; language: keyof typeof copy; workspaceId: string;
 }) {
   const t = copy[language];
   const versions = savedBriefCopy[language];
@@ -48,9 +54,9 @@ function BriefingList({ items, language, workspaceId }: {
       <div>
         <h2 className="workspace-editorial-title">
           <Link to={localeHref(savedBriefHref(workspaceId, brief.fileId, brief.id), language)}
-            aria-label={`${brief.title} · ${savedTime} · ${versions[brief.language]}`}>{brief.title}</Link>
+            aria-label={`${brief.firstLine || brief.title} · ${savedTime} · ${versions[brief.language]}`}>{brief.firstLine || brief.title}</Link>
         </h2>
-        <p className="workspace-editorial-meta">
+        <p className="workspace-editorial-meta">{brief.fileTitle} · {versions.counts(brief.sourceCount, brief.noteCount)} ·{' '}
           <time dateTime={new Date(brief.savedAt).toISOString()}>{savedTime}</time> · {versions.authorship(brief.author)} · {versions[brief.language]}
         </p>
       </div>
@@ -62,8 +68,10 @@ function BriefingList({ items, language, workspaceId }: {
   })}</ul>;
 }
 
-export default function WorkspaceBriefings({ loaderData: { items, workspaceId, page, hasNext } }: Route.ComponentProps) {
+export default function WorkspaceBriefings({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].title} language={language} />;
+  const { items, workspaceId, page, hasNext } = loaderData;
   const t = copy[language];
   return <section className="workspace-surface" aria-labelledby="workspace-briefings-title">
     <header className="workspace-surface-header"><div>

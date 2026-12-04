@@ -22,7 +22,8 @@ export const savePolicyBriefInput = z.object({
 
 type FileActor = { workspaceId: string; userId: string; fileId: string };
 export type SavePolicyBriefInput = z.infer<typeof savePolicyBriefInput>;
-export type SavedPolicyBriefSummary = { id: string; title: string; language: z.infer<typeof language>; author: string; savedAt: number };
+export type SavedPolicyBriefSummary = { id: string; title: string; firstLine: string; sourceCount: number; noteCount: number;
+  language: z.infer<typeof language>; author: string; savedAt: number };
 export type SavedPolicyBrief = SavedPolicyBriefSummary & {
   text: string; snapshot: Omit<ReturnType<typeof assemblePolicyBrief>, 'text'>;
 };
@@ -30,7 +31,11 @@ type BriefRow = SavedPolicyBriefSummary & { text: string; snapshotJson: string }
 
 const readable = allowedPolicyFileMember('workspace.read');
 const writable = `${readable} AND ${allowedPolicyFileMember('workspace.policy.write')}`;
-const summaryColumns = 'id, title, language, author_name AS author, saved_at AS savedAt';
+const summaryColumns = `id, title, language, author_name AS author, saved_at AS savedAt,
+  COALESCE(NULLIF(json_extract(snapshot_json, '$.references[0].source.citation'), ''),
+    NULLIF(substr(json_extract(snapshot_json, '$.notes[0].note.body'), 1, 140), ''), title) AS firstLine,
+  COALESCE(json_array_length(snapshot_json, '$.references'), 0) AS sourceCount,
+  COALESCE(json_array_length(snapshot_json, '$.notes'), 0) AS noteCount`;
 const actorArgs = ({ workspaceId, userId, fileId }: FileActor) => [workspaceId, userId, fileId] as const;
 
 function parseKeys<T>(keys: readonly string[], schema: z.ZodType<T>) {

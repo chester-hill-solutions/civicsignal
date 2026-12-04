@@ -11,6 +11,11 @@ export type AppEnv = Parameters<typeof createAppAuth>[0] & {
   WORKSPACE_STATUTE_LOOKUP_ID?: string;
   WORKSPACE_STATUTE_LOOKUP_KEY?: string;
   WORKSPACE_GAZETTE_WATCH?: string;
+  /** Commercial gate configuration. All optional; defaults are the free plan. */
+  WORKSPACE_GATE_PLAN?: string;
+  WORKSPACE_GATE_KILL?: string;
+  WORKSPACE_GATE_ALLOW?: string;
+  WORKSPACE_GATE_OVERRIDES?: string;
 };
 
 export const appEnv = createContext<AppEnv>();

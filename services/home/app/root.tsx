@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { getStringParam, updateSearchParams } from '@chester-hill-solutions/search-params';
 import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
 import { AppShell } from '../components/ui/app-shell';
@@ -41,7 +41,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <UiI18nProvider locale={language === 'fr' ? 'fr-CA' : 'en-CA'}
-          messages={language === 'fr' ? { primaryNavigation: 'Navigation principale' } : undefined}>
+          messages={language === 'fr' ? { primaryNavigation: 'Navigation principale', skipToContent: 'Aller au contenu' } : undefined}>
           {children}
         </UiI18nProvider>
         <ScrollRestoration /><Scripts />
@@ -56,6 +56,19 @@ export function CivicSignalShell({ children, section, signOut = false }: {
   const { pathname, search } = useLocation();
   const hash = useLocationHash();
   const language = useAppLanguage();
+  const routeKey = `${pathname}${search}`;
+  const previousRoute = useRef(routeKey);
+  useEffect(() => {
+    if (previousRoute.current === routeKey) return;
+    previousRoute.current = routeKey;
+    const frame = requestAnimationFrame(() => {
+      const heading = document.querySelector<HTMLElement>('#main-content h1');
+      if (!heading) return;
+      if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
+      heading.focus({ preventScroll: false });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [routeKey]);
   const isFrench = language === 'fr';
   const query = updateSearchParams(new URLSearchParams(search), { lang: isFrench ? 'en' : 'fr' });
   const localePath = `${pathname}?${query}${hash}`;

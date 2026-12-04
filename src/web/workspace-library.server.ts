@@ -10,7 +10,8 @@ type SourceEntry = FileContext & Edition & {
   id: string; kind: SourceKind; label: string; sourceUrl: string; part: 'I' | 'II' | null;
 };
 export type WorkspaceSetupSource = SourceEntry & { excerpt: string | null };
-export type WorkspaceBriefEntry = FileContext & Edition & { id: string; title: string; author: string };
+export type WorkspaceBriefEntry = FileContext & Edition & { id: string; title: string; firstLine: string;
+  sourceCount: number; noteCount: number; author: string };
 
 export const workspaceLibraryPageSize = 24;
 export const workspaceLibraryMaxPage = Math.floor(Number.MAX_SAFE_INTEGER / workspaceLibraryPageSize);
@@ -66,7 +67,11 @@ export function workspaceBriefingsQuery(database: D1Database, actor: Actor, { li
   limit: number; offset?: number;
 }) {
   return database.prepare(`SELECT brief.id, brief.title, brief.language, brief.author_name AS author,
-      brief.saved_at AS savedAt, file.id AS fileId, file.title AS fileTitle
+      brief.saved_at AS savedAt, file.id AS fileId, file.title AS fileTitle,
+      COALESCE(NULLIF(json_extract(brief.snapshot_json, '$.references[0].source.citation'), ''),
+        NULLIF(substr(json_extract(brief.snapshot_json, '$.notes[0].note.body'), 1, 140), ''), brief.title) AS firstLine,
+      COALESCE(json_array_length(brief.snapshot_json, '$.references'), 0) AS sourceCount,
+      COALESCE(json_array_length(brief.snapshot_json, '$.notes'), 0) AS noteCount
     FROM policy_file_saved_brief AS brief JOIN policy_file AS file
       ON file.workspace_id = brief.workspace_id AND file.id = brief.file_id
     WHERE brief.workspace_id = ?1 AND ${readable}

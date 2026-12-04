@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createPolicyFiles, type PolicySourceEvidence } from '../src/web/policy-files.server';
+import { createPolicyFiles, policyNoteForm, type PolicySourceEvidence } from '../src/web/policy-files.server';
 import { createPolicyGazette } from '../src/web/policy-gazette.server';
 import type { GazettePage } from '../src/web/policy-gazette';
 import { createWorkspaceAccess } from '../src/web/workspace-access.server';
@@ -278,4 +278,25 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('shared workspace 
     expect((await files.read({ ...owner, fileId })).evidence).toEqual(expect.arrayContaining(expected));
   });
 
+});
+
+describe('policy note source validation', () => {
+  const base = { operationId: crypto.randomUUID(), body: 'A note', citation: 'Canada Health Act, s. 8' };
+
+  it('names the source field for a non-HTTPS URL', () => {
+    const result = policyNoteForm.safeParse({ ...base, sourceUrl: 'http://laws-lois.justice.gc.ca/eng/acts/C-6/' });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues).toContainEqual(expect.objectContaining({ path: ['sourceUrl'], message: 'https-required' }));
+  });
+
+  it('accepts an HTTPS URL with a citation and rejects a citation without a URL', () => {
+    expect(policyNoteForm.safeParse({ ...base, sourceUrl: 'https://laws-lois.justice.gc.ca/eng/acts/C-6/' }).success).toBe(true);
+    const missingUrl = policyNoteForm.safeParse({ ...base, sourceUrl: '' });
+    expect(missingUrl.success).toBe(false);
+    expect(missingUrl.error?.issues).toContainEqual(expect.objectContaining({ path: ['sourceUrl'], message: 'source-required' }));
+  });
+
+  it('allows a note with no citation at all', () => {
+    expect(policyNoteForm.safeParse({ ...base, citation: '', sourceUrl: '' }).success).toBe(true);
+  });
 });

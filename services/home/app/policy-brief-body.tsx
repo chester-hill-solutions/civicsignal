@@ -38,7 +38,7 @@ export function PolicyBriefBody({ brief, title, language, heading = 'h3' }: {
         {empty ? <p>{empty}</p> : <ul className="watch-events">{events.map(event => <li key={event.id}>
           <strong>{event.kind}</strong>
           <p>{event.dates}</p>
-          {event.sourceUrl && <a href={event.sourceUrl}>{checkCopy.open}</a>}
+          {event.sourceUrl && <a href={event.sourceUrl} target="_blank" rel="noopener noreferrer">{checkCopy.open}</a>}
         </li>)}</ul>}
       </div>)}
       <p className="muted">{checkCopy.coverage}</p>

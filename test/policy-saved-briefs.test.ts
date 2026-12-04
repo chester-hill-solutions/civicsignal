@@ -109,8 +109,8 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('immutable saved p
     try {
       expect(await briefs.save({ ...owner, ...request, sourceKeys: [...request.sourceKeys].reverse() })).toEqual({ id, outcome: 'existing' });
       const { text, ...snapshot } = content;
-      expect(await briefs.read({ ...viewer, briefId: id })).toEqual({ id, title, language: 'fr', author: 'Owner Before',
-        savedAt: expect.any(Number), text, snapshot });
+      expect(await briefs.read({ ...viewer, briefId: id })).toEqual({ id, title, firstLine: source.citation,
+        sourceCount: 2, noteCount: 1, language: 'fr', author: 'Owner Before', savedAt: expect.any(Number), text, snapshot });
       expect(await briefs.read({ ...writer, briefId: id })).toMatchObject({ text, author: 'Owner Before' });
       await expect(briefs.save({ ...owner, ...request, operationId: crypto.randomUUID() })).rejects.toMatchObject({ status: 409 });
     } finally {
@@ -182,7 +182,8 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('immutable saved p
     const all = [...first.briefs, ...second.briefs];
     expect(new Set(all.map(item => item.id)).size).toBe(all.length);
     expect(all.map(item => item.id)).toEqual(expect.arrayContaining(saved.map(item => item.id)));
-    expect(Object.keys(all[0] ?? {}).sort()).toEqual(['author', 'id', 'language', 'savedAt', 'title']);
+    expect(Object.keys(all[0] ?? {}).sort()).toEqual(['author', 'firstLine', 'id', 'language', 'noteCount', 'savedAt', 'sourceCount', 'title']);
+    expect(all[0]).toMatchObject({ firstLine: source.citation, sourceCount: 1, noteCount: 0 });
     expect(await briefs.list(otherWorkspace, first.nextCursor)).toEqual({ briefs: [], nextCursor: null });
     await expect(briefs.list(viewer, 'bad cursor')).rejects.toMatchObject({ status: 400 });
   });

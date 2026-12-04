@@ -3,28 +3,44 @@ import { data, Link } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles, PolicyFileError } from '../../../../src/web/policy-files.server';
 import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
+import { createPolicySetups } from '../../../../src/web/policy-setup.server';
+import { derivePolicyWatchStates, laneWatchStates } from '../../../../src/web/policy-watch-state';
 import { gazetteSaveForm, gazetteTermsForm, gazetteWatchForm } from '../../../../src/web/policy-gazette';
 import { appEnv } from '../env.server';
+import { FeatureDenied } from '../feature-denial';
+import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
 import { GazetteLanes, GazetteTerms, type GazetteResponse } from '../policy-gazette-view';
-import { localeHref, useAppLanguage } from '../root';
+import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyBriefHref, policyFileHref, policyGazetteHref } from '../workspace-copy';
 import { checkGazetteLane, workspaceGazetteRequest } from '../workspace-gazette.server';
 import { readWorkspaceForm, workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-gazette';
 
+export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.gazette_watch')];
+
 const copy = {
-  en: { title: 'Canada Gazette', brief: 'Prepare brief', empty: 'No Gazette watch terms have been saved.', review: 'Gazette editions',
-    inactive: 'Gazette checks are unavailable in this workspace.', source: 'Checks use Gazette titles and registration numbers.' },
-  fr: { title: 'Gazette du Canada', brief: 'Préparer une note de breffage', empty: 'Aucun terme de veille de la Gazette n’a été enregistré.', review: 'Éditions de la Gazette',
-    inactive: 'Les vérifications de la Gazette sont indisponibles dans cet espace.', source: 'Les vérifications portent sur les titres et les numéros d’enregistrement de la Gazette.' },
+  en: { title: 'Canada Gazette', brief: 'Prepare brief', empty: 'No watch terms have been saved for this file.', review: 'Terms',
+    inactive: 'Gazette checks are unavailable in this workspace. Saved terms are not being watched.' },
+  fr: { title: 'Gazette du Canada', brief: 'Préparer une note de breffage', empty: 'Aucun terme de veille n’a été enregistré pour ce dossier.', review: 'Termes',
+    inactive: 'Les vérifications de la Gazette sont indisponibles dans cet espace. Les termes enregistrés ne sont pas en veille.' },
 };
 
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+  const denied = featureDenial(context, 'workspace.gazette_watch');
+  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
   const env = context.get(appEnv);
   const { user, database, headers } = await workspaceRequest(env, request, url);
   try {
-    const page = await createPolicyGazette(database).read({ userId: user.id, workspaceId: params.workspaceId, fileId: params.fileId });
-    return data({ ...page, canCheck: page.workspace.canWritePolicy && Boolean(workspaceGazetteRequest(env, params.workspaceId)) }, { headers });
+    const actor = { userId: user.id, workspaceId: params.workspaceId, fileId: params.fileId };
+    const [page, setup] = await Promise.all([
+      createPolicyGazette(database).read(actor),
+      createPolicySetups(database).readFileSetup(actor),
+    ]);
+    const states = setup
+      ? derivePolicyWatchStates(setup.draft, setup.confirmation.createdLocales, page.watches)
+      : laneWatchStates(page.watches);
+    return data({ ...page, states, canCheck: page.workspace.canWritePolicy && Boolean(workspaceGazetteRequest(env, params.workspaceId)),
+      denied: null }, { headers });
   } catch (error) {
     if (error instanceof PolicyFileError) throw new Response(null, { status: error.status, headers });
     return workspaceReadError(error, headers);
@@ -49,6 +65,7 @@ async function runCheck(gazette: ReturnType<typeof createPolicyGazette>, actor: 
 }
 
 export async function action({ context, request, url, params }: Route.ActionArgs) {
+  requireFeature(context, 'workspace.gazette_watch');
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const env = context.get(appEnv);
   const { user, database, headers } = await workspaceRequest(env, request, url);
@@ -89,10 +106,14 @@ export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
   return actionHeaders.has('Cache-Control') ? actionHeaders : loaderHeaders;
 }
 
-export function meta() { return [{ title: 'Canada Gazette · CivicSignal' }]; }
+export function meta({ location }: Route.MetaArgs) {
+  return [{ title: `${copy[languageFromParams(new URLSearchParams(location.search))].title} · CivicSignal` }];
+}
 
-export default function PolicyGazette({ loaderData: { workspace, file, watches, savedKeys, canCheck } }: Route.ComponentProps) {
+export default function PolicyGazette({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].title} language={language} />;
+  const { workspace, file, watches, states, savedKeys, canCheck } = loaderData;
   const t = copy[language];
   const destination = localeHref(policyGazetteHref(workspace.id, file.id), language);
   return <section className="workspace-page policy-file" aria-labelledby="gazette-title">
@@ -103,13 +124,13 @@ export default function PolicyGazette({ loaderData: { workspace, file, watches, 
         <Link to={localeHref(policyBriefHref(workspace.id, file.id), language)}>{t.brief}</Link>
       </div>}
     </header>
+    {!canCheck && <div className="workspace-notice" role="status"><p>{t.inactive}</p></div>}
     <div className="watch-grid" data-checker={workspace.canWritePolicy || undefined}>
-      {workspace.canWritePolicy && <GazetteTerms language={language} destination={destination} watches={watches} />}
+      {workspace.canWritePolicy && <GazetteTerms language={language} destination={destination} watches={watches} states={states}
+        disabled={!canCheck} />}
       <section className="workspace-section" aria-labelledby="gazette-review-title">
         <h2 id="gazette-review-title">{t.review}</h2>
-        <p className="muted">{t.source}</p>
-        {!canCheck && workspace.canWritePolicy && <p>{t.inactive}</p>}
-        {watches.length ? <GazetteLanes language={language} destination={destination} watches={watches} savedKeys={savedKeys}
+        {states.length ? <GazetteLanes language={language} destination={destination} watches={watches} states={states} savedKeys={savedKeys}
           canCheck={canCheck} canSave={workspace.canWritePolicy} /> : <p className="muted">{t.empty}</p>}
       </section>
     </div>

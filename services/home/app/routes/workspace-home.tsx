@@ -1,27 +1,30 @@
-import { useId } from 'react';
 import { data, Link } from 'react-router';
-import { briefCheckTime } from '../../../../src/web/policy-brief';
-import { readWorkspaceOverview, type RecentWorkspaceWatch } from '../../../../src/web/workspace-overview.server';
+import { readWorkspaceOverview } from '../../../../src/web/workspace-overview.server';
 import { appEnv } from '../env.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { formatSavedBriefTime, savedBriefCopy } from '../saved-brief-copy';
-import { policyFileHref, policyGazetteHref, policyWatchHref, savedBriefHref, workspaceBriefingsHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-copy';
-import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../workspace-watch-copy';
+import { workspaceGazetteRequest } from '../workspace-gazette.server';
+import { savedBriefCopy } from '../saved-brief-copy';
+import { policyFileHref, savedBriefHref, workspaceBriefingsHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-copy';
+
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-home';
 
 const copy = {
   en: {
     title: 'Overview', description: 'Catch up on saved watch results and work across your policy files.',
-    watch: 'Recent watch activity', watchLink: 'Open Watchlist', noWatched: 'No provisions or Gazette terms are being watched yet.',
-    noChecks: 'No completed checks yet.', unreadable: 'No recent saved check results could be read.', partial: 'Some recent saved check results are unavailable.',
+    watch: 'Recent watch activity', watchLink: 'Open Watchlist', noWatched: 'No watch entries are saved yet.',
+    noChecks: 'No completed checks yet.', noChecksUnavailable: 'No completed checks can run while Gazette checks are unavailable.',
+    unreadable: 'No recent saved check results could be read.', partial: 'Some recent saved check results are unavailable.',
+    watchSummary: (count: number, flags: number, available: boolean) => `${count} saved${flags ? ` · ${flags} flagged` : ''} · ${available ? 'checks available' : 'checks unavailable'}`,
     briefings: 'Recent briefings', briefingLink: 'View all briefings', noBriefs: 'No briefings have been saved yet.',
     files: 'Recent policy files', fileLink: 'View all policy files', noFiles: 'No policy files yet.', create: 'Create a policy file', created: 'Created',
   },
   fr: {
     title: 'Aperçu', description: 'Consultez les résultats de veille enregistrés et les travaux dans vos dossiers.',
-    watch: 'Activité récente de la veille', watchLink: 'Ouvrir la liste de veille', noWatched: 'Aucune disposition ni aucun terme de la Gazette n’est suivi pour le moment.',
-    noChecks: 'Aucune vérification complète pour le moment.', unreadable: 'Aucun résultat récent enregistré n’a pu être lu.', partial: 'Certains résultats récents enregistrés sont indisponibles.',
+    watch: 'Activité récente de la veille', watchLink: 'Ouvrir la liste de veille', noWatched: 'Aucune entrée de veille n’est enregistrée pour le moment.',
+    noChecks: 'Aucune vérification complète pour le moment.', noChecksUnavailable: 'Aucune vérification complète ne peut être exécutée tant que les vérifications de la Gazette sont indisponibles.',
+    unreadable: 'Aucun résultat récent enregistré n’a pu être lu.', partial: 'Certains résultats récents enregistrés sont indisponibles.',
+    watchSummary: (count: number, flags: number, available: boolean) => `${count} enregistrées${flags ? ` · ${flags} signalées` : ''} · ${available ? 'vérifications disponibles' : 'vérifications indisponibles'}`,
     briefings: 'Notes de breffage récentes', briefingLink: 'Voir toutes les notes', noBriefs: 'Aucune note de breffage enregistrée pour le moment.',
     files: 'Dossiers récents', fileLink: 'Voir tous les dossiers', noFiles: 'Aucun dossier pour le moment.', create: 'Créer un dossier', created: 'Créé le',
   },
@@ -33,7 +36,8 @@ type Overview = Route.ComponentProps['loaderData'];
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
   const { user, database, headers } = await workspaceRequest(context.get(appEnv), request, url);
   try {
-    return data(await readWorkspaceOverview(database, { userId: user.id, workspaceId: params.workspaceId }), { headers });
+    const gazetteAvailable = Boolean(workspaceGazetteRequest(context.get(appEnv), params.workspaceId));
+    return data(await readWorkspaceOverview(database, { userId: user.id, workspaceId: params.workspaceId }, { gazetteAvailable }), { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
   }
@@ -54,39 +58,12 @@ function SectionHeader({ id, title, link }: { id: string; title: string; link?: 
   </header>;
 }
 
-function RecentWatchRow({ entry, language, workspaceId }: { entry: RecentWorkspaceWatch; language: Language; workspaceId: string }) {
-  const t = workspaceWatchCopy[language];
-  const id = useId();
-  const path = entry.kind === 'provision' ? policyWatchHref(workspaceId, entry.file.id) : policyGazetteHref(workspaceId, entry.file.id);
-  return <li className="workspace-editorial-row">
-    <div>
-      <h3 className="workspace-editorial-title">
-        <Link to={localeHref(path, language)} lang={entry.language} aria-describedby={id}>{entry.title}</Link>
-      </h3>
-      <p className="workspace-editorial-meta workspace-home-watch-meta" id={id}>
-        <Link to={localeHref(policyFileHref(workspaceId, entry.file.id), language)}>{entry.file.title}</Link>
-        <span>{t[entry.kind]} · {t[entry.language]}</span>
-      </p>
-    </div>
-    <div className="workspace-home-watch-result">
-      <p>{summarizeWorkspaceWatch(entry.result, t)}</p>
-      <p className="workspace-editorial-meta">{t.checked}{' '}
-        <time dateTime={entry.result.checkedAt}>{briefCheckTime(entry.result.checkedAt, language)}</time>
-      </p>
-    </div>
-  </li>;
-}
-
 function RecentWatch({ overview, language }: { overview: Overview; language: Language }) {
-  const { workspace, recentChecks, hasWatchedItems, hasSavedChecks, hasUnavailableChecks } = overview;
+  const { workspace, watchCount, flagCount, gazetteAvailable } = overview;
   const t = copy[language];
-  const empty = hasSavedChecks ? t.unreadable : hasWatchedItems ? t.noChecks : t.noWatched;
   return <section className="workspace-home-watch workspace-surface-section" aria-labelledby="home-watch">
     <SectionHeader id="home-watch" title={t.watch} link={{ label: t.watchLink, target: localeHref(workspaceWatchlistHref(workspace.id), language) }} />
-    {recentChecks.length ? <ul className="workspace-editorial-list" role="list">
-      {recentChecks.map(entry => <RecentWatchRow key={JSON.stringify([entry.kind, entry.file.id, entry.id])} entry={entry} language={language} workspaceId={workspace.id} />)}
-    </ul> : <p className="workspace-surface-empty">{empty}</p>}
-    {recentChecks.length > 0 && hasUnavailableChecks && <p className="workspace-editorial-meta">{t.partial}</p>}
+    <p className="workspace-watch-summary">{t.watchSummary(watchCount, flagCount, gazetteAvailable)}</p>
   </section>;
 }
 
@@ -97,16 +74,15 @@ function RecentBriefings({ overview, language }: { overview: Overview; language:
   return <section className="workspace-surface-section" aria-labelledby="home-briefings">
     <SectionHeader id="home-briefings" title={t.briefings} link={{ label: t.briefingLink, target: localeHref(workspaceBriefingsHref(workspace.id), language) }} />
     {recentBriefs.length ? <ul className="workspace-editorial-list" role="list">{recentBriefs.map(brief => {
-      const timestamp = formatSavedBriefTime(brief.savedAt, language);
+      const date = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', { day: 'numeric', month: 'short' })
+        .format(brief.savedAt);
       const href = localeHref(savedBriefHref(workspace.id, brief.fileId, brief.id), language);
       return <li className="workspace-editorial-row" key={JSON.stringify([brief.fileId, brief.id])}>
         <div>
           <h3 className="workspace-editorial-title">
-            <Link to={href} aria-label={`${brief.title} · ${timestamp} · ${briefCopy[brief.language]}`}>{brief.title}</Link>
+            <Link to={href} aria-label={`${brief.firstLine || brief.title} · ${date}`}>{brief.firstLine || brief.title}</Link>
           </h3>
-          <p className="workspace-editorial-meta">
-            <time dateTime={new Date(brief.savedAt).toISOString()}>{timestamp}</time> · {briefCopy.authorship(brief.author)} · {briefCopy[brief.language]}
-          </p>
+          <p className="workspace-editorial-meta">{briefCopy.counts(brief.sourceCount, brief.noteCount)} · {date}</p>
         </div>
       </li>;
     })}</ul> : <p className="workspace-surface-empty">{t.noBriefs}</p>}

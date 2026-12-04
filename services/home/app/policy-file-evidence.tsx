@@ -53,7 +53,7 @@ export function PolicyFileEvidence({ language, evidence, canFind, onCite, destin
     {evidence.length ? <ul className="workspace-list policy-evidence">
       {evidence.map(source => <li key={JSON.stringify([source.sourceId, source.language])}>
         <div>
-          <h3 lang={source.language}><a href={source.sourceUrl}>{source.citation}</a></h3>
+          <h3 lang={source.language}><a href={source.sourceUrl} target="_blank" rel="noopener noreferrer">{source.citation}</a></h3>
           <p className="muted">{t[source.language]} · <span lang="en">{source.attribution}</span></p>
         </div>
         {source.excerpt && <details>

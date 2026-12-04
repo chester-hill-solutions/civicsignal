@@ -8,12 +8,16 @@ import { publicationPredatesWatchWindow, sameWatchScope, watchCheckForm, watchCh
 import { Button } from '../../components/ui/button';
 import { NativeSelect } from '../../components/ui/native-select';
 import { appEnv } from '../env.server';
-import { localeHref, useAppLanguage } from '../root';
+import { FeatureDenied } from '../feature-denial';
+import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
+import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyFileHref, policyWatchHref } from '../workspace-copy';
 import { workspaceStatuteRequest, type WorkspaceRetrievalFailure } from '../workspace-statute.server';
 import { checkWatchedProvision } from '../workspace-watch.server';
 import { readWorkspaceForm, workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-watch';
+
+export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.provision_watch')];
 
 const copy = {
   en: {
@@ -55,11 +59,14 @@ type CheckResponse = { state: 'complete' | 'invalid' | 'unrecorded' } | { state:
   | WorkspaceRetrievalFailure;
 
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+  const denied = featureDenial(context, 'workspace.provision_watch');
+  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
   const env = context.get(appEnv);
   const { user, database, headers } = await workspaceRequest(env, request, url);
   try {
     const page = await createPolicyFiles(database).readWatches({ userId: user.id, workspaceId: params.workspaceId, fileId: params.fileId });
-    return data({ ...page, canCheck: page.workspace.canWritePolicy && Boolean(workspaceStatuteRequest(env, params.workspaceId)) }, { headers });
+    return data({ ...page, canCheck: page.workspace.canWritePolicy && Boolean(workspaceStatuteRequest(env, params.workspaceId)),
+      denied: null }, { headers });
   } catch (error) {
     if (error instanceof PolicyFileError) throw new Response(null, { status: error.status, headers });
     return workspaceReadError(error, headers);
@@ -67,6 +74,7 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
 }
 
 export async function action({ context, request, url, params }: Route.ActionArgs) {
+  requireFeature(context, 'workspace.provision_watch');
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const env = context.get(appEnv);
   const { user, database, headers } = await workspaceRequest(env, request, url);
@@ -98,7 +106,9 @@ export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
   return actionHeaders.has('Cache-Control') ? actionHeaders : loaderHeaders;
 }
 
-export function meta() { return [{ title: 'Followed provisions · CivicSignal' }]; }
+export function meta({ location }: Route.MetaArgs) {
+  return [{ title: `${copy[languageFromParams(new URLSearchParams(location.search))].title} · CivicSignal` }];
+}
 
 function useUtcFormat(language: Language) {
   const format = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
@@ -118,7 +128,7 @@ function ChangeCheck({ check, language }: { check: SavedWatchCheck; language: La
     {check.items.length ? <ul className="watch-events" aria-label={t.results}>{check.items.map(item => <li key={item.id}>
       <strong>{t[item.change]}</strong>
       <p>{t.revised} {time(item.occurredAt)} · {t.recorded} {time(item.recordedAt)}</p>
-      {item.sourceUrl && <a href={item.sourceUrl}>{t.open}</a>}
+      {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{t.open}</a>}
     </li>)}</ul> : <p>{publicationPredatesWatchWindow(check) ? t.noUpdate : t.noChanges}</p>}
     <p className="muted">{t.coverage}</p>
   </div>;
@@ -159,8 +169,10 @@ function WatchForm({ language, watches, destination }: { language: Language; wat
   </section>;
 }
 
-export default function PolicyWatch({ loaderData: { workspace, file, watches, canCheck } }: Route.ComponentProps) {
+export default function PolicyWatch({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].title} language={language} />;
+  const { workspace, file, watches, canCheck } = loaderData;
   const t = copy[language];
   return <section className="workspace-page policy-file" aria-labelledby="watch-title">
     <header className="workspace-file-heading">
@@ -173,7 +185,7 @@ export default function PolicyWatch({ loaderData: { workspace, file, watches, ca
         <h2 id="watch-results-title">{t.recent}</h2>
         {!canCheck && workspace.canWritePolicy && <p className="muted">{t.inactive}</p>}
         {watches.map(watch => <article className="watch-card" key={watch.id}>
-          <div><h3 lang={watch.language}><a href={watch.sourceUrl}>{watch.citation}</a></h3><p className="muted">{t[watch.language]}</p></div>
+          <div><h3 lang={watch.language}><a href={watch.sourceUrl} target="_blank" rel="noopener noreferrer">{watch.citation}</a></h3><p className="muted">{t[watch.language]}</p></div>
           {watch.lastCheck ? <ChangeCheck check={watch.lastCheck} language={language} /> : <p className="muted">{t.never}</p>}
         </article>)}
       </section>

@@ -1,0 +1,114 @@
+import { z } from 'zod';
+
+export const feedSourceKeys = [
+  'committee', 'committee-report', 'hansard', 'gazette', 'evidence', 'note',
+  'bill', 'consultation', 'publication', 'funding', 'written-question',
+] as const;
+export type FeedSource = typeof feedSourceKeys[number];
+
+export const feedCoverageStates = ['covered', 'partial', 'not-covered', 'unavailable'] as const;
+export type FeedCoverageState = typeof feedCoverageStates[number];
+export type FeedCoverage = { source: FeedSource; state: FeedCoverageState; note?: string };
+
+export const readerContentStates = ['excerpt', 'full', 'metadata-only', 'unavailable'] as const;
+export type ReaderContentState = typeof readerContentStates[number];
+
+export const feedMatchReasons = ['saved', 'term', 'question', 'study-link', 'flagged', 'excluded'] as const;
+export type FeedMatchReason = typeof feedMatchReasons[number];
+
+export const feedGroups = ['changed', 'flagged', 'coming-up', 'all'] as const;
+export type FeedGroup = typeof feedGroups[number];
+
+export const feedFlagKeys = ['priority', 'review', 'follow-up', 'irrelevant'] as const;
+export type FeedFlag = typeof feedFlagKeys[number];
+
+export type FeedMeta = { type: string; body?: string; date?: string; language?: 'en' | 'fr'; saved?: boolean;
+  chamber?: 'house' | 'senate'; speaker?: string; sitting?: string; officialUrl?: string };
+export type FeedRecord = {
+  recordKey: string;
+  source: FeedSource;
+  kind: string;
+  title: string;
+  meta: FeedMeta;
+  matchReasons: FeedMatchReason[];
+  excludedBy?: string;
+  hiddenExclusionCount: number;
+  flags: FeedFlag[];
+  saved: boolean;
+  tracked: boolean;
+  excerpt?: string;
+  reader: { path: string; contentState: ReaderContentState };
+};
+
+export type FeedGroupResult = { group: FeedGroup; records: FeedRecord[]; total?: number; hasMore?: boolean };
+export type FeedCoverageSummary = { coverage: FeedCoverage[]; checkedAt: string | null };
+
+export const feedFilterSchema = z.object({
+  type: z.enum(['all', ...feedSourceKeys]).default('all'),
+  committee: z.string().trim().max(120).default(''),
+  language: z.enum(['all', 'en', 'fr']).default('all'),
+  from: z.string().trim().max(10).default(''),
+  to: z.string().trim().max(10).default(''),
+  flag: z.enum(['all', ...feedFlagKeys]).default('all'),
+  saved: z.enum(['all', 'saved', 'tracked']).default('all'),
+  includeExcluded: z.boolean().default(false),
+});
+export type FeedFilters = z.infer<typeof feedFilterSchema>;
+
+const filterKeys = Object.keys(feedFilterSchema.shape) as (keyof FeedFilters)[];
+
+export function readFeedFilters(params: URLSearchParams): FeedFilters {
+  return feedFilterSchema.parse({
+    type: params.get('type') ?? undefined,
+    committee: params.get('committee') ?? undefined,
+    language: params.get('language') ?? undefined,
+    from: params.get('from') ?? undefined,
+    to: params.get('to') ?? undefined,
+    flag: params.get('flag') ?? undefined,
+    saved: params.get('saved') ?? undefined,
+    includeExcluded: params.get('excluded') === '1',
+  });
+}
+
+export function feedFilterParams(filters: FeedFilters): URLSearchParams {
+  const params = new URLSearchParams();
+  for (const key of filterKeys) {
+    const value = filters[key];
+    if (key === 'type' && value === 'all') continue;
+    if (key === 'committee' && value === '') continue;
+    if (key === 'language' && value === 'all') continue;
+    if ((key === 'from' || key === 'to') && value === '') continue;
+    if (key === 'flag' && value === 'all') continue;
+    if (key === 'saved' && value === 'all') continue;
+    if (key === 'includeExcluded') { if (value === true) params.set('excluded', '1'); continue; }
+    params.set(key, String(value));
+  }
+  return params;
+}
+
+export function defaultFeedCoverage(): FeedCoverage[] {
+  return [
+    { source: 'committee', state: 'not-covered', note: 'Committee corpus is staged, but the preview API is not connected yet.' },
+    { source: 'committee-report', state: 'not-covered', note: 'Committee reports are staged, but the preview API is not connected yet.' },
+    { source: 'hansard', state: 'not-covered', note: 'The 45-1 House and Senate Hansard corpus is absent from the deployed database.' },
+    { source: 'gazette', state: 'partial', note: 'Saved Gazette references only; the live Gazette feed is not connected.' },
+    { source: 'evidence', state: 'covered' },
+    { source: 'note', state: 'covered' },
+    { source: 'bill', state: 'not-covered' },
+    { source: 'consultation', state: 'not-covered' },
+    { source: 'publication', state: 'not-covered' },
+    { source: 'funding', state: 'not-covered' },
+    { source: 'written-question', state: 'not-covered' },
+  ];
+}
+
+export function coverageFor(coverage: readonly FeedCoverage[], source: FeedSource) {
+  return coverage.find(item => item.source === source)?.state ?? 'unavailable';
+}
+
+export function feedState(coverage: readonly FeedCoverage[], recordCount: number, hasCriteria: boolean) {
+  if (!hasCriteria) return 'no-criteria' as const;
+  if (recordCount > 0) return coverage.some(item => item.state !== 'covered') ? 'partial' as const : 'covered' as const;
+  if (coverage.some(item => item.state === 'not-covered' || item.state === 'unavailable')) return 'partial' as const;
+  return 'empty' as const;
+}

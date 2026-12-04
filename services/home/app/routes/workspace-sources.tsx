@@ -98,7 +98,7 @@ function SourceList({ items, language, workspaceId }: {
         <p className="workspace-editorial-meta"><Link to={fileHref}>{source.fileTitle}</Link></p>
       </div>
       <div className="workspace-editorial-actions">
-        <a href={source.sourceUrl} aria-label={`${t.official} · ${source.label}`}>
+        <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t.official} · ${source.label}`}>
           {t.official}<ExternalLink size={14} aria-hidden="true" />
         </a>
       </div>

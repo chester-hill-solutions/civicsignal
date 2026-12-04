@@ -5,20 +5,26 @@ import { createSavedPolicyBriefs } from '../../../../src/web/policy-saved-briefs
 import { Button } from '../../components/ui/button';
 import { Textarea } from '../../components/ui/textarea';
 import { appEnv } from '../env.server';
+import { FeatureDenied } from '../feature-denial';
+import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
 import { PolicyBriefBody } from '../policy-brief-body';
-import { localeHref, useAppLanguage } from '../root';
+import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime, savedBriefCopy } from '../saved-brief-copy';
 import { policyFileHref, savedBriefsHref } from '../workspace-copy';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-saved-brief';
 
+export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.brief')];
+
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+  const denied = featureDenial(context, 'workspace.brief');
+  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
   const { user, database, headers } = await workspaceRequest(context.get(appEnv), request, url);
   const actor = { ...params, userId: user.id };
   try {
     const { workspace, file } = await createPolicyFiles(database).readFile(actor);
     const brief = await createSavedPolicyBriefs(database).read(actor);
-    return data({ workspaceId: workspace.id, file, brief }, { headers });
+    return data({ workspaceId: workspace.id, file, brief, denied: null }, { headers });
   } catch (error) {
     if (error instanceof PolicyFileError) throw new Response(null, { status: error.status, headers });
     return workspaceReadError(error, headers);
@@ -27,9 +33,11 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
 
 export function headers({ loaderHeaders }: Route.HeadersArgs) { return loaderHeaders; }
 
-export function meta() { return [{ title: 'Saved brief · CivicSignal' }]; }
+export function meta({ location }: Route.MetaArgs) {
+  return [{ title: `${savedBriefCopy[languageFromParams(new URLSearchParams(location.search))].detail} · CivicSignal` }];
+}
 
-function SavedBriefContent({ workspaceId, file, brief }: Route.ComponentProps['loaderData']) {
+function SavedBriefContent({ workspaceId, file, brief }: Extract<Route.ComponentProps['loaderData'], { denied: null }>) {
   const language = useAppLanguage();
   const t = savedBriefCopy[language];
   const [copied, setCopied] = useState<boolean | null>(null);
@@ -67,5 +75,7 @@ function SavedBriefContent({ workspaceId, file, brief }: Route.ComponentProps['l
 }
 
 export default function PolicySavedBrief({ loaderData }: Route.ComponentProps) {
+  const language = useAppLanguage();
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={savedBriefCopy[language].detail} language={language} />;
   return <SavedBriefContent key={JSON.stringify([loaderData.workspaceId, loaderData.file.id, loaderData.brief.id])} {...loaderData} />;
 }

@@ -10,6 +10,7 @@ type SetupRow = { id: string; draftJson: string; version: number; updatedAt: num
 export type PolicySetupConfirmation = { fileId: string; confirmedAt: number; createdLocales: GazetteLanguage[] };
 export type PolicySetupRecord = { id: string; version: number; draft: PolicySetupDraft; updatedAt: number;
   confirmation: PolicySetupConfirmation | null };
+export type PolicySetupDraftSummary = { id: string; title: string; updatedAt: number; stage: 'edit' | 'review' };
 
 export class PolicySetupAvailabilityError extends PolicyFileError {
   constructor() {
@@ -146,6 +147,36 @@ export function createPolicySetups(database: D1Database) {
     return saved.confirmation;
   }
 
+  async function listDrafts(actor: Actor, { limit = 20 }: { limit?: number } = {}) {
+    await access.requireWorkspace(actor, 'write-policy');
+    const { results } = await database.prepare(`SELECT setup.id, setup.updated_at AS updatedAt,
+        json_extract(setup.draft_json, '$.title') AS title, setup.draft_json AS draftJson
+      FROM policy_file_setup AS setup
+      WHERE setup.workspace_id = ?1 AND setup.created_by = ?2 AND setup.confirmed_at IS NULL
+      ORDER BY setup.updated_at DESC, setup.id LIMIT ?3`)
+      .bind(...actorKeys(actor), Math.min(Math.max(limit, 1), 50)).all<{ id: string; title: string; updatedAt: number; draftJson: string }>();
+    return results.flatMap(row => {
+      try {
+        const draft = policySetupDraftSchema.parse(JSON.parse(row.draftJson));
+        return [{
+          id: row.id, title: draft.title, updatedAt: row.updatedAt,
+          stage: readyPolicySetupDraftSchema.safeParse(draft).success ? 'review' as const : 'edit' as const,
+        }];
+      } catch {
+        return [];
+      }
+    });
+  }
+
+  async function discard(actor: Actor & { draftId: string }) {
+    await access.requireWorkspace(actor, 'write-policy');
+    if (!uuid.safeParse(actor.draftId).success) throw new PolicyFileError('invalid');
+    const row = await database.prepare(`DELETE FROM policy_file_setup
+      WHERE workspace_id = ?1 AND created_by = ?2 AND id = ?3 AND confirmed_at IS NULL
+      RETURNING id`).bind(...actorKeys(actor), actor.draftId).first<{ id: string }>();
+    return Boolean(row);
+  }
+
   async function readFileSetup(actor: Actor & { fileId: string }) {
     await access.requireWorkspace(actor);
     const row = await database.prepare(`SELECT ${columns} FROM policy_file_setup AS setup
@@ -158,5 +189,5 @@ export function createPolicySetups(database: D1Database) {
     return { draft, confirmation };
   }
 
-  return { read, save, confirm, readFileSetup };
+  return { read, save, confirm, listDrafts, discard, readFileSetup };
 }

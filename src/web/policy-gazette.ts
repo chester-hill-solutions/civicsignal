@@ -6,7 +6,10 @@ export const gazetteLanguages = ['en', 'fr'] as const;
 export type GazetteLanguage = typeof gazetteLanguages[number];
 
 const term = z.string().trim().min(1).max(300).refine(value => Boolean(foldAccents(value)) && !/\p{Cc}/u.test(value));
-export const gazetteTermsForm = z.object({ termEn: term, termFr: term });
+const optionalTerm = z.string().trim().max(300)
+  .refine(value => value === '' || (Boolean(foldAccents(value)) && !/\p{Cc}/u.test(value)));
+export const gazetteTermsForm = z.object({ termEn: optionalTerm, termFr: optionalTerm })
+  .refine(terms => Boolean(terms.termEn || terms.termFr), { path: ['termEn'] });
 export const gazetteWatchForm = z.object({ language: z.enum(gazetteLanguages), version: z.uuid() });
 const eventKey = z.string().regex(/^[a-f0-9]{64}$/u);
 export const gazetteSaveForm = gazetteWatchForm.extend({ pageId: z.uuid(), eventKey });

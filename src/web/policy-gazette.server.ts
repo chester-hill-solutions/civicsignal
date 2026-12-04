@@ -45,14 +45,19 @@ export function createPolicyGazette(database: D1Database) {
       savedKeys: saved.map(source => source.sourceId) };
   }
 
-  async function saveTerms(actor: FileActor, terms: Record<GazetteLanguage, string>) {
+  async function saveTerms(actor: FileActor, terms: Partial<Record<GazetteLanguage, string>>) {
     await files.requireLookupAccess(actor);
-    await database.batch(gazetteLanguages.map(language => database.prepare(`INSERT INTO policy_file_gazette_watch(workspace_id,file_id,language,term,version)
+    const provided = gazetteLanguages.flatMap(language => {
+      const value = terms[language];
+      return value ? [{ language, term: value }] : [];
+    });
+    if (!provided.length) throw new PolicyFileError('invalid');
+    await database.batch(provided.map(({ language, term }) => database.prepare(`INSERT INTO policy_file_gazette_watch(workspace_id,file_id,language,term,version)
       SELECT workspace_id,id,?4,?5,?6 FROM policy_file WHERE workspace_id = ?1 AND id = ?3 AND ${writable}
       ON CONFLICT(workspace_id,file_id,language) DO UPDATE SET term = excluded.term, version = excluded.version,
         cursor = NULL, page_id = NULL, latest_page = NULL, lease_id = NULL, lease_until = NULL
       WHERE policy_file_gazette_watch.term <> excluded.term`)
-      .bind(...actorArgs(actor), language, terms[language], crypto.randomUUID())));
+      .bind(...actorArgs(actor), language, term, crypto.randomUUID())));
     await files.requireLookupAccess(actor);
   }
 

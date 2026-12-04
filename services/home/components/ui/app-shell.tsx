@@ -37,6 +37,7 @@ function AppShell({
       className={cn("flex min-h-svh flex-col bg-background text-foreground", className)}
       {...props}
     >
+      <a className="skip-link" href="#main-content">{t("skipToContent")}</a>
       <header
         data-slot="app-shell-header"
         className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur supports-backdrop-filter:bg-card/80"
@@ -98,6 +99,8 @@ function AppShell({
         </div>
       </header>
       <main
+        id="main-content"
+        tabIndex={-1}
         data-slot="app-shell-main"
         className="mx-auto w-full max-w-6xl flex-1 px-4 py-6"
       >

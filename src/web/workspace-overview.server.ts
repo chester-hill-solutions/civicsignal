@@ -7,7 +7,7 @@ import { summarizeWorkspaceWatch, type CompletedWorkspaceWatchResult, type Works
 type WorkspaceActor = { workspaceId: string; userId: string };
 export type RecentWorkspaceFile = { id: string; title: string; createdAt: number };
 export type RecentWorkspaceWatch = Omit<WorkspaceWatch, 'result'> & { result: CompletedWorkspaceWatchResult };
-type WatchPresence = { hasWatchedItems: number };
+type WatchPresence = { watchCount: number };
 
 const recentLimit = 3;
 // Give valid checks room to fill the overview when recent saved payloads fail validation.
@@ -38,27 +38,34 @@ function isCompletedWatch(watch: WorkspaceWatch): watch is RecentWorkspaceWatch 
   return 'checkedAt' in watch.result;
 }
 
-export async function readWorkspaceOverview(database: D1Database, actor: WorkspaceActor) {
+export async function readWorkspaceOverview(database: D1Database, actor: WorkspaceActor,
+  { gazetteAvailable = true }: { gazetteAvailable?: boolean } = {}) {
   const workspace = await createWorkspaceAccess(database).requireWorkspace(actor);
-  const [checks, briefs, files, watchPresence] = await database.batch<
-    WorkspaceWatchRow | WorkspaceBriefEntry | RecentWorkspaceFile | WatchPresence
+  const [checks, briefs, files, watchPresence, flags] = await database.batch<
+    WorkspaceWatchRow | WorkspaceBriefEntry | RecentWorkspaceFile | WatchPresence | { flagCount: number }
   >([
     recentChecksQuery(database, actor),
     workspaceBriefingsQuery(database, actor, { limit: recentLimit }),
     database.prepare(`SELECT id, title, created_at AS createdAt FROM policy_file
       WHERE workspace_id = ?1 AND ${readable} ORDER BY created_at DESC, id LIMIT ?3`)
       .bind(actor.workspaceId, actor.userId, recentLimit),
-    database.prepare(`SELECT (EXISTS (SELECT 1 FROM policy_file_watch WHERE workspace_id = ?1)
-      OR EXISTS (SELECT 1 FROM policy_file_gazette_watch WHERE workspace_id = ?1)) AS hasWatchedItems
+    database.prepare(`SELECT ((SELECT COUNT(*) FROM policy_file_watch WHERE workspace_id = ?1)
+      + (SELECT COUNT(*) FROM policy_file_gazette_watch WHERE workspace_id = ?1)) AS watchCount
       WHERE ${readable}`).bind(actor.workspaceId, actor.userId),
+    database.prepare(`SELECT COUNT(*) AS flagCount FROM policy_file_feed_flag AS flag
+      JOIN policy_file AS file ON file.workspace_id = flag.workspace_id AND file.id = flag.file_id
+      WHERE flag.workspace_id = ?1 AND flag.flag <> 'irrelevant' AND ${readable}`).bind(actor.workspaceId, actor.userId),
   ]);
-  const candidates = (checks.results as WorkspaceWatchRow[]).map(summarizeWorkspaceWatch);
+  const candidates = (checks.results as WorkspaceWatchRow[]).map(row => summarizeWorkspaceWatch(row));
   return {
     workspace,
     recentChecks: candidates.filter(isCompletedWatch).slice(0, recentLimit),
     recentBriefs: briefs.results as WorkspaceBriefEntry[],
     recentFiles: files.results as RecentWorkspaceFile[],
-    hasWatchedItems: (watchPresence.results[0] as WatchPresence | undefined)?.hasWatchedItems === 1,
+    watchCount: (watchPresence.results[0] as WatchPresence | undefined)?.watchCount ?? 0,
+    flagCount: (flags.results[0] as { flagCount: number } | undefined)?.flagCount ?? 0,
+    gazetteAvailable,
+    hasWatchedItems: ((watchPresence.results[0] as WatchPresence | undefined)?.watchCount ?? 0) > 0,
     hasSavedChecks: candidates.length > 0,
     hasUnavailableChecks: candidates.some(check => check.result.state === 'unavailable'),
   };

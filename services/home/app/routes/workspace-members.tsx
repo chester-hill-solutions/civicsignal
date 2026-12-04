@@ -11,10 +11,14 @@ import { NativeSelect } from '../../components/ui/native-select';
 import { WorkspaceAccessError, type WorkspaceMember } from '../../../../src/web/workspace-access.server';
 import { assignableWorkspaceRoles, workspaceRoles, type WorkspaceRole } from '../../../../src/web/workspace-role-policy';
 import { appEnv } from '../env.server';
+import { FeatureDenied } from '../feature-denial';
+import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
 import { localeHref, useAppLanguage } from '../root';
 import { workspaceHref, workspaceRolesCopy } from '../workspace-copy';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-members';
+
+export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.members')];
 
 const copy = {
   en: {
@@ -57,18 +61,22 @@ const membershipForm = z.discriminatedUnion('intent', [
 ]);
 
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+  const denied = featureDenial(context, 'workspace.members');
+  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
   const { user, headers, access } = await workspaceRequest(context.get(appEnv), request, url);
   const actor = { userId: user.id, workspaceId: params.workspaceId };
   try {
     const workspace = await access.requireWorkspace(actor, 'manage-members');
     const members = await access.listMembers(actor);
-    return data({ workspace, members, viewerId: user.id, assignableRoles: assignableWorkspaceRoles(workspace.role) }, { headers });
+    return data({ workspace, members, viewerId: user.id, denied: null,
+      assignableRoles: assignableWorkspaceRoles(workspace.role) }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
   }
 }
 
 export async function action({ context, params, request, url }: Route.ActionArgs) {
+  requireFeature(context, 'workspace.members');
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const { user, headers, access } = await workspaceRequest(context.get(appEnv), request, url);
   const actor = { userId: user.id, workspaceId: params.workspaceId };
@@ -169,8 +177,10 @@ function RemoveMemberDialog({ member, workspaceName, language, destination, remo
   </AlertDialogContent>;
 }
 
-export default function WorkspaceMembers({ loaderData: { workspace, members, viewerId, assignableRoles: roles } }: Route.ComponentProps) {
+export default function WorkspaceMembers({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].members} language={language} />;
+  const { workspace, members, viewerId, assignableRoles: roles } = loaderData;
   const t = copy[language];
   const roleLabels = workspaceRolesCopy[language];
   const workspacePath = workspaceHref(workspace.id);
