@@ -2692,3 +2692,13 @@ occurrence verified. CIHR funding opportunities stayed degraded on the ResearchN
 certificate chain. No registered family remained pending.
 [Readback](evidence/2026-12-04/native-readback.json)
 
+
+## December 4 main landing
+
+The cleanup tree landed on `main` as `8eff879` (14 commits on top of
+`cfacab6`). Basic CI run
+[47401894566](https://github.com/chester-hill-solutions/civicsignal/actions/runs/47401894566)
+passed in 1m3s: locked install, source type check, public inventory check and
+API/MCP discovery smokes. The pinned Bun `1.3.5` suite, lint ratchet, Home dry
+build and focused Python tests had passed locally before the push.
+
