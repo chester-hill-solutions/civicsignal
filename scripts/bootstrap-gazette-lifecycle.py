@@ -56,6 +56,24 @@ service = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(service)
 lifecycle = service.lifecycle
 
+# services.gazette.lifecycle.declared_statutory calls registration_ids() on the
+# annual-index SI/TR cell, which raises on a "<PREFIX>/<year>-" empty-no-SI cell
+# (e.g. "SI/2025-"). The collector's own statutory_catalogue treats that cell as
+# "no statutory instrument". Patch at runtime only (the shared file is untouched):
+# return no declarations when the cell is exactly "<prefix>/<year>-".
+_service_declared_statutory = service.declared_statutory
+
+
+def _declared_statutory_allow_empty(body, year, day, language):
+    cells = lifecycle.regular_issue_row(body, year, day, language)
+    prefix = lifecycle.STATUTORY_PREFIX[language]
+    if cells[3].text() == f"{prefix}/{year}-":
+        return []
+    return _service_declared_statutory(body, year, day, language)
+
+
+service.declared_statutory = _declared_statutory_allow_empty
+
 import snapshot  # noqa: E402  (services/institution-coverage/container)
 
 # Canada Gazette Part II volume numbering: volume = year - 1466 (vol 156 = 2022).
@@ -163,9 +181,6 @@ def package(seed, *, prefix=PREFIX):
     package_root = seed / "package"
     if package_root.exists():
         shutil.rmtree(package_root)
-    staged_archive = package_root / "archive"
-    staged_archive.mkdir(parents=True)
-    shutil.copytree(lifecycle_root, staged_archive / LIFECYCLE_DIR)
     chunks = package_root / "chunks"
     manifests = package_root / "manifests"
     chunks.mkdir(parents=True, exist_ok=True)
@@ -177,7 +192,13 @@ def package(seed, *, prefix=PREFIX):
         if not target.exists():
             atomic_write(target, data)
 
-    manifest = snapshot.capture(package_root, ("archive",), put_chunk, allowed=("archive",), prefix=prefix)
+    # Stage the capture copy in a temp dir so only chunks + manifest are retained.
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="gazette-lifecycle-package-") as temporary:
+        staged_archive = Path(temporary) / "archive"
+        staged_archive.mkdir(parents=True)
+        shutil.copytree(lifecycle_root, staged_archive / LIFECYCLE_DIR)
+        manifest = snapshot.capture(Path(temporary), ("archive",), put_chunk, allowed=("archive",), prefix=prefix)
     raw = snapshot.canonical(manifest)
     checksum = snapshot.digest(raw)
     atomic_write(manifests / (checksum + ".json"), raw)

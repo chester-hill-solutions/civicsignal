@@ -1,0 +1,216 @@
+{
+ "accountability": {
+  "Not enough": "scripts/bootstrap-gazette.py seeds 2.3 MB gazette-preview.sqlite (not lifecycle); service.declared_statutory cannot accept SI/<year>- (runtime patch; cannot edit services/gazette/*); known 123/148 denominator not found in repo (measured 123 verified + 43 unresolved = 166); full ~346 MB not reached in bounded regular-only vols 156-159 run.",
+  "Searched": "services/gazette/lifecycle.py + lifecycle.ts; services/gazette/run.py; services/weekly-archive/refresh.ts + runtime.py; services/institution-coverage/container/snapshot.py; scripts/gazette-regulatory-lifecycle.py; scripts/lib/parliament_intake.py; scripts/lib/http_retry.py; scripts/bootstrap-gazette.py; scripts/bootstrap-institution-coverage.py; test/test_gazette_lifecycle.py; test/test_gazette_regulatory_lifecycle.py; docs/PIPELINE-INVENTORY.md REG-08; docs/evidence/2026-11-29/gazette-regulatory-lifecycle-*; docs/REFRESH.md; parent checkout data/corpus; BRIEF.",
+  "Used": "archive_issue, replay_issue, archive_inventory, replay_inventory, atomic_write, retry_http, byte_limit, fetch; services.gazette.lifecycle verify_issue/read_checkpoint/write_checkpoint/build_report/canonical/annual_calendar/day_value; snapshot.capture/restore/canonical/digest; collector COLLECTION; version=5; stdlib only."
+ },
+ "bootstrapManifestReference": {
+  "bytes": 1483,
+  "key": "weekly/gazette/manifests/4397f274807f6ac7f931b02416f12a6169d2ed1a8d5b418d4a1d0d8493c62f30.json",
+  "note": "services/weekly-archive/refresh.ts refSchema; uploaded to R2 key weekly/gazette/bootstrap.json.",
+  "sha256": "4397f274807f6ac7f931b02416f12a6169d2ed1a8d5b418d4a1d0d8493c62f30"
+ },
+ "checkpoint": {
+  "collection": "gazette-regulatory-lifecycle-incremental",
+  "issuesVerified": 105,
+  "lastVerifiedIssue": "2025-12-31",
+  "lastVerifiedManifestSha256": "9943325287f00db6fa0dcab9e529df7e83c8903009d6f6472bfdcf5ffb5a3130",
+  "schemaVersion": 1,
+  "verifiedProposals": 123
+ },
+ "checkpointNote": "updatedAt is a wall-clock stamp; not part of replayable content; services/gazette/lifecycle.py read_checkpoint validates schema + recomputes lastVerifiedManifestSha256 + replays last issue offline.",
+ "family": "gazette-regulatory-lifecycle-incremental",
+ "generatedAt": "2026-12-02",
+ "idempotentRerunAndNotRescanning": {
+  "reproduction": "PYTHONPATH=scripts python3.12 -B scripts/bootstrap-gazette-lifecycle.py --seed SEED --volume 156 --volume 157 --volume 158 --volume 159 --through 2025-12-31",
+  "rerunWithSameSeed": "already-verified issues replayed offline; archive_issue NOT called; no fetch; checkpoint + report rebuilt from retained manifests (not incremented); no duplicate retained sources",
+  "test": "test/test_gazette_lifecycle_seed.py (stdlib unittest) checkpoint validity + idempotent rerun + not rescanning; run: PYTHONPATH=.:test python3.12 -B -m unittest test_gazette_lifecycle_seed -q"
+ },
+ "offlineRestoreProof": {
+  "checkpointReadback": {
+   "collection": "gazette-regulatory-lifecycle-incremental",
+   "issuesVerified": 105,
+   "lastVerifiedIssue": "2025-12-31",
+   "schemaVersion": 1,
+   "verifiedProposals": 123
+  },
+  "method": "snapshot.restore(...) from packaged chunks into an EMPTY directory (no network); then replay; no R2/D1 reads.",
+  "restoredRoot": "<empty>/archive/lifecycle",
+  "steps": [
+   "restored=mktemp -d; snapshot.restore(restored, manifest, read_chunk, allowed=(\"archive\",), prefix=\"weekly/gazette\")",
+   "services.gazette.lifecycle.read_checkpoint(restored/archive/lifecycle) -> OK (schema + lastVerifiedManifestSha256 + offline replay of last issue)",
+   "services.gazette.lifecycle.verify_issue(root, day) -> collection=gazette-regulatory-lifecycle, sourcesVerified=84",
+   "replay_issue(restored/archive/lifecycle/<issue>/latest.json) -> collection=gazette-regulatory-lifecycle, manifestSha256=9943325287f00db6fa0dcab9e529df7e83c8903009d6f6472bfdcf5ffb5a3130, no network",
+   "python3 -B scripts/gazette-regulatory-lifecycle.py --verify-archive restored/archive/lifecycle/<issue>/latest.json -> exit 0, receipt printed",
+   "python3 -B services/gazette/run.py equivalent without network: read_checkpoint + verify_issue + replay_issue + --verify-archive; NOTE standalone python3 -B services/gazette/lifecycle.py rebuild hits a PRE-EXISTING gap in services/gazette/lifecycle.py declared_statutory on annual-index cell SI/2025- (empty-SI), cannot be fixed here (services/gazette/* untouched); my report.json is built with a runtime patch (no file change); full python3 -B services/gazette/run.py needs network + gazette-preview.sqlite + bun, not runnable offline."
+  ],
+  "verifyArchiveReceipt": {
+   "collection": "gazette-regulatory-lifecycle",
+   "complete": true,
+   "manifestSha256": "9943325287f00db6fa0dcab9e529df7e83c8903009d6f6472bfdcf5ffb5a3130",
+   "sourcesVerified": 84
+  }
+ },
+ "perLanguageTotals": {
+  "SI_articleVerified": false,
+  "SI_perLanguage": {
+   "en": 297,
+   "fr": 297
+  },
+  "SOR_perLanguage": {
+   "en": 1186,
+   "fr": 1186
+  },
+  "byLanguage": {
+   "en": {
+    "commencementClauses": 1082,
+    "impactStatements": 854,
+    "officialFinals": 1186,
+    "verifiedProposals": 123
+   },
+   "fr": {
+    "commencementClauses": 1079,
+    "impactStatements": 849,
+    "officialFinals": 1186,
+    "verifiedProposals": 123
+   }
+  },
+  "languageTotalSI": 297,
+  "languageTotalSOR": 1186,
+  "note": "SI counts are annual-index declarations; article verification stays in the yearly statutory archive.",
+  "proposalStatuses": {
+   "exemption-discussed": 7,
+   "no-supported-prepublication-reference": 1013,
+   "unresolved-part-one-reference": 43,
+   "verified-bilingual-proposal": 123
+  },
+  "recordsWithExplicitPartOneCitation": 166,
+  "statutoryDeclaredTotalEn": 297,
+  "verifiedBilingualProposals_perLanguage": {
+   "en": 123,
+   "fr": 123
+  }
+ },
+ "pipelineId": "REG-08",
+ "producedBy": "scripts/bootstrap-gazette-lifecycle.py (new; reuses scripts/gazette-regulatory-lifecycle.py archive_issue/replay_issue + services/gazette/lifecycle.py + services/institution-coverage/container/snapshot.py; does NOT fork the collector; NOT scripts/bootstrap-gazette.py)",
+ "reused": {
+  "NOTReused": "scripts/bootstrap-gazette.py (seeds weekly/gazette from 2.3 MB data/corpus/gazette-preview.sqlite preview; NOT lifecycle; NOT called); gazette-preview.sqlite NOT used; no R2/D1 writes; no deploy",
+  "collector": "scripts/gazette-regulatory-lifecycle.py archive_issue + replay_issue + byte_limit + fetch (NOT forked); scripts/lib/parliament_intake.archive_inventory + replay_inventory + atomic_write; scripts/lib/http_retry.retry_http (per-host lock; one request at a time); lib.html_tree",
+  "service": "services/gazette/lifecycle.py verify_issue + read_checkpoint + write_checkpoint + build_report + canonical + annual_calendar + day_value + statutory logic + COLLECTION + CHECKPOINT/REPORT + MAX_REPORT_BYTES (imported, NOT modified); schemaVersion=1 checkpoint",
+  "snapshotPackaging": "services/institution-coverage/container/snapshot.py capture + restore + canonical + digest; 16 MiB chunks; key scheme <prefix>/chunks/<sha256>, <prefix>/manifests/<sha256>.json; pattern from scripts/bootstrap-institution-coverage.py publish (read, NOT called; no R2)"
+ },
+ "runtimePatchNote": "services/gazette/lifecycle.py declared_statutory does not accept annual-index SI/TR cell <PREFIX>/<YEAR>- (empty-no-SI, e.g. SI/2025-); collector statutory_catalogue does. Because services/gazette/* must not be modified, my script applies an in-process runtime patch service.declared_statutory -> return [] for that exact cell when calling service.build_report. No shared file is edited. Recommend upstream fix in services/gazette/lifecycle.py.",
+ "schemaVersion": 1,
+ "scope": {
+  "bound": "--through 2025-12-31",
+  "description": "Bounded regular Part II issues, volumes 156-159 (regular editions), excluding separately numbered extras and supplements. Known reference totals count extras+supplement too; see totalsMatch.",
+  "extrasIncluded": false,
+  "firstIssue": "2022-01-05",
+  "issueCount": 105,
+  "lastIssue": "2025-12-31",
+  "networkRequestsBounded": true,
+  "noSecrets": true,
+  "oneRequestPerHost": true,
+  "regularOnly": true,
+  "statutoryArchiveSeparate": true,
+  "supplementsIncluded": false,
+  "version": 5,
+  "volumeYearOffset": 1866,
+  "volumes": [
+   156,
+   157,
+   158,
+   159
+  ],
+  "years": [
+   "2022",
+   "2023",
+   "2024",
+   "2025"
+  ]
+ },
+ "scratchLayout": {
+  "bootstrapManifestReference": "bootstrap.json",
+  "checkpoint": "lifecycle/checkpoint.json",
+  "hostedRestoreMemberRoot": "archive (tar member archive/lifecycle/...; snapshot roots=(archive,); R2 prefix weekly/gazette)",
+  "lifecyclePerIssue": "lifecycle/<issue>/latest.json",
+  "packagedSnapshot": "package/chunks/<sha256> + package/manifests/<sha256>.json",
+  "report": "lifecycle/report.json",
+  "retainedSources": "lifecycle/<issue>/sources/objects/<sha[:2]>/<sha256> + lifecycle/<issue>/sources/inventories/gazette-regulatory-lifecycle/<sha256>.json",
+  "root": "<seed>"
+ },
+ "scratchSeed": "/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/swarm-reg-08-seed/seed-156-159 (scratch; not committed)",
+ "seedBytesMeasured": {
+  "bootstrapJsonBytes": 194,
+  "knownHistoricalSeedBytesApprox": 362807296,
+  "lifecycleScratchBytes": 278094453,
+  "note": "Measured on disk (os.path.getsize). Scratch lifecycle tree = per-issue latest.json + retained sources + checkpoint + report. Packaged snapshot (gzip tar, 16 MiB chunks) under seed/package is what would be uploaded; scratch lifecycle is not uploaded. Bounded regular-only seed; full ~346 MB historical seed additionally needs 14 numbered extras + 1 supplement + volume 160/newer + earlier volumes + separate SI/TR statutory archives not included here.",
+  "packagedChunkBytes": 102650297,
+  "packagedManifestBytes": 1483,
+  "printedSummaryFromScript": "{\"bytes\": 380746427, \"issues\": 105, \"lastVerifiedIssue\": \"2025-12-31\", \"lifecycleBytes\": 278094453, \"verifiedProposals\": 123}",
+  "scratchSeedTotalBytes": 380746427
+ },
+ "totalsMatch": {
+  "known": {
+   "SI": 297,
+   "SOR": 1186,
+   "proposals": "123/148",
+   "source": "docs/PIPELINE-INVENTORY.md REG-08 + docs/evidence/2026-11-29/gazette-regulatory-lifecycle-volume156-and-proposal-replay.json (verifiedProposalLinks 123, explicitUnresolvedProposalLinks 43)"
+  },
+  "measuredOnThisSeed": {
+   "SI_perLanguage": 297,
+   "SOR_perLanguage": 1186,
+   "unresolvedExplicitPartOneLinks": 43,
+   "verifiedBilingualProposals": 123,
+   "verifiedPlusUnresolved": 166
+  },
+  "whichDoNotMatch": [
+   "123/148 proposal denominator: measured verified+unresolved = 166 (123 verified + 43 unresolved), NOT 148; no 148 proposal figure appears in repo REG-08 evidence; reported honestly.",
+   "1,186/297 in repo include 14 numbered extras + 1 supplement in vols 156-159; my bounded seed is regular-only (105 regular issues) yet still measures exactly 1,186 SOR + 297 SI per language; extras/supplement not added.",
+   "Volume 160 / newer issues NOT in this bounded seed (known vol-160-through-2026-11-18 separately +234 SOR +61 SI +27 proposals per docs/PIPELINE-INVENTORY.md).",
+   "Full ~346 MB historical seed NOT assembled in this bounded run; see seedBytesMeasured + whatRemainsForFull346MBSeed."
+  ],
+  "whichMatch": [
+   "SOR total 1,186 per language - MATCH",
+   "SI total 297 per language - MATCH",
+   "123 bilingual proposal links - MATCH",
+   "Forty-three unresolved explicit Part I links (PIPELINE) - MATCH (43)"
+  ]
+ },
+ "uploadRestoreCommands": {
+  "hostedRestoreMemberRoots": "snapshot roots=(archive,); members archive/lifecycle/...; R2 prefix weekly/gazette; checkpoint R2 key weekly/gazette/lifecycle/checkpoint.json; restored member archive/lifecycle/checkpoint.json; services/gazette/run.py root=<workspace>/archive/lifecycle; refresh.ts base=weekly/gazette reads weekly/gazette/bootstrap.json + restored lifecycle checkpoint.",
+  "note": "NOT PERFORMED. No R2/D1 writes. Requires CLOUDFLARE_ACCOUNT_ID + cf auth against the intended account; name the account explicitly. Bucket example civicsignal-stage-weekly (scripts/bootstrap-institution-coverage.py staging); production bucket chosen by parent. PREFIX=weekly/gazette.",
+  "ordering": "chunks first, then manifest, then bootstrap.json, then lifecycle/checkpoint.json.",
+  "restoreStepsOffline": [
+   "mkdir -p \"$RESTORE\"",
+   "python3 -B scripts/snapshot-restore-helper.py ... (use snapshot.restore; see uploadSteps notes)",
+   "python3 -B <repo>/scripts/gazette-regulatory-lifecycle.py --verify-archive \"$RESTORE/archive/lifecycle/<issue>/latest.json\"",
+   "replay_issue on one issue (no network)",
+   "python3 -B <repo>/services/gazette/lifecycle.py --root \"$RESTORE/archive/lifecycle\" --through <lastVerifiedIssue>  # offline when through==lastVerifiedIssue; see runtimePatchNote"
+  ],
+  "uploadSteps": [
+   "export CLOUDFLARE_ACCOUNT_ID=<account-id>",
+   "SEED=<scratch seed dir>; BUCKET=civicsignal-stage-weekly; PREFIX=weekly/gazette",
+   "# 1) upload every content-addressed snapshot chunk (key <prefix>/chunks/<sha256>; each chunk <= 16 MiB; sha256 in key):",
+   "for f in \"$SEED\"/package/chunks/*; do sha=$(basename \"$f\"); cf r2 objects put \"$PREFIX/chunks/$sha\" --bucket-name \"$BUCKET\" --file \"$f\" --content-type application/octet-stream --content-length \"$(wc -c < \"$f\")\"; done",
+   "# 2) upload the snapshot manifest (key <prefix>/manifests/<sha256>.json):",
+   "cf r2 objects put \"$PREFIX/manifests/$(basename \"$SEED\"/package/manifests/*.json)\" --bucket-name \"$BUCKET\" --file \"$SEED\"/package/manifests/*.json --content-type application/json",
+   "# 3) upload the bootstrap manifest reference to weekly/gazette/bootstrap.json (services/weekly-archive/refresh.ts reads this first):",
+   "cf r2 objects put \"$PREFIX/bootstrap.json\" --bucket-name \"$BUCKET\" --file \"$SEED/bootstrap.json\" --content-type application/json",
+   "# 4) upload the lifecycle checkpoint to weekly/gazette/lifecycle/checkpoint.json (matches restored member archive/lifecycle/checkpoint.json read by services/gazette/run.py lifecycle_phase; explicit R2 object too):",
+   "cf r2 objects put \"$PREFIX/lifecycle/checkpoint.json\" --bucket-name \"$BUCKET\" --file \"$SEED/lifecycle/checkpoint.json\" --content-type application/json"
+  ],
+  "variables": [
+   "SEED=<scratch seed dir>",
+   "BUCKET=civicsignal-stage-weekly",
+   "CLOUDFLARE_ACCOUNT_ID=<account-id>",
+   "PREFIX=weekly/gazette",
+   "RESTORE=<empty restore dir>"
+  ]
+ },
+ "whatRemainsForFull346MBSeed": [
+  "Bounded regular-only vols 156-159. Full ~346 MB also needs: 14 separately-numbered extras + 1 supplement in vols 156-159 (not fetched), volume 160 (2026) + issues to date (known vol-160-through-2026-11-18 +234 SOR +61 SI +27 proposals; my service.annual_calendar would discover regular issues but they were not fetched in this bounded run), earlier volumes before 156, separate yearly statutory-instrument archives (SI/TR article verification; my seed marks SI verified=false annual-index declarations).",
+  "No R2 writes performed. Exact upload commands under uploadRestoreCommands; hosted preflight + native readback are the parent job.",
+  "Pre-existing service gap (not my seed): services/gazette/lifecycle.py declared_statutory raises on SI/<year>- empty-SI annual cells; cannot be fixed here; my report built with runtime patch."
+ ]
+}
