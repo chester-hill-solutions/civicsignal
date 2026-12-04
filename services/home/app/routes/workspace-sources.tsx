@@ -8,7 +8,7 @@ import { NativeSelect } from '../../components/ui/native-select';
 import { appEnv } from '../env.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime } from '../saved-brief-copy';
-import { policyFileHref, workspaceHref, workspaceSourcesHref } from '../workspace-copy';
+import { policyFileHref, workspaceHref, workspaceSourceRecordsHref, workspaceSourcesHref } from '../workspace-copy';
 import { WorkspaceLibraryPagination } from '../workspace-library';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-sources';
@@ -17,6 +17,7 @@ const maxQueryLength = 160;
 const copy = {
   en: {
     title: 'Saved sources', description: 'Find federal provisions and Canada Gazette records saved to your policy files.',
+    lookup: 'Look up a provision',
     query: 'Citation, title or policy file', type: 'Source type', all: 'All types', search: 'Search', reset: 'Clear filters',
     provision: 'Federal provision', gazette: 'Canada Gazette', official: 'Official record',
     en: 'English source', fr: 'French source', saved: 'Saved', noResults: 'No saved sources match these filters.',
@@ -26,6 +27,7 @@ const copy = {
   },
   fr: {
     title: 'Sources enregistrées', description: 'Retrouvez les dispositions fédérales et les documents de la Gazette du Canada enregistrés dans vos dossiers.',
+    lookup: 'Rechercher une disposition',
     query: 'Référence, titre ou dossier', type: 'Type de source', all: 'Tous les types', search: 'Rechercher', reset: 'Effacer les filtres',
     provision: 'Disposition fédérale', gazette: 'Gazette du Canada', official: 'Document officiel',
     en: 'Source en anglais', fr: 'Source en français', saved: 'Enregistré', noResults: 'Aucune source enregistrée ne correspond à ces filtres.',
@@ -112,10 +114,15 @@ export default function WorkspaceSources({ loaderData }: Route.ComponentProps) {
   const unfiltered = !query && !kind;
   const emptyMessage = page > 1 ? t.emptyPage : unfiltered ? (canWritePolicy ? t.empty : t.readEmpty) : t.noResults;
   return <section className="workspace-surface" aria-labelledby="workspace-sources-title">
-    <header className="workspace-surface-header"><div>
-      <h1 id="workspace-sources-title">{t.title}</h1>
-      <p className="workspace-surface-description">{t.description}</p>
-    </div></header>
+    <header className="workspace-surface-header">
+      <div>
+        <h1 id="workspace-sources-title">{t.title}</h1>
+        <p className="workspace-surface-description">{t.description}</p>
+      </div>
+      {canWritePolicy && <div className="workspace-record-companion">
+        <Link to={localeHref(workspaceSourceRecordsHref(workspaceId), language)}>{t.lookup}</Link>
+      </div>}
+    </header>
     <SourcesSearch path={path} language={language} query={query} kind={kind} />
     <div className="workspace-surface-section">
       <p className={items.length ? 'workspace-editorial-meta' : 'workspace-surface-empty'} role="status">

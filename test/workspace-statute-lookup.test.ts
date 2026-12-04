@@ -64,4 +64,15 @@ describe('workspace statute lookup transport', () => {
     const lookup = makeLookup(fetch);
     for (let attempt = 0; attempt < 3; attempt++) expect(await lookup?.(query)).toEqual({ state: 'uncertain' });
   });
+
+  it('never exposes a publisher lookalike or an oversized successful response, with no retry', async () => {
+    const fetch = vi.fn(async () => Response.json({ items: [result], attribution: 'Justice Laws Website' }))
+      .mockResolvedValueOnce(Response.json({ items: [{ ...result, citationUrl: 'https://laws-lois.justice.gc.ca.example.test/section-8.html' }],
+        attribution: 'Untrusted label' }))
+      .mockResolvedValueOnce(Response.json({ items: [{ ...result, body: 'a'.repeat(1024 * 1024) }], attribution: 'Justice Laws Website' }));
+    const lookup = makeLookup(fetch);
+    expect(await lookup?.(query)).toEqual({ state: 'uncertain' });
+    expect(await lookup?.(query)).toEqual({ state: 'uncertain' });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
 });

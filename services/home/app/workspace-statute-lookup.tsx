@@ -3,7 +3,10 @@ import { useFetcher } from 'react-router';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { NativeSelect } from '../components/ui/native-select';
-import type { StatuteLookup, WorkspaceStatute } from './workspace-statute.server';
+import { citationLabel } from './workspace-statute-citation';
+import type { StatuteLookup } from './workspace-statute.server';
+
+export { citationLabel } from './workspace-statute-citation';
 
 const copy = {
   en: {
@@ -13,7 +16,7 @@ const copy = {
     uncertain: 'The lookup could not be confirmed. It may have used a retrieval unit.',
     invalid: 'Enter an act or regulation and a section.', operation: 'Operation ID', month: 'Usage month',
     charged: 'A completed lookup uses one workspace retrieval unit, even when there is no match.',
-    official: 'Read the official provision', use: 'Use citation in note', inForce: 'In force', s: 's.',
+    official: 'Read the official provision', use: 'Use citation in note', inForce: 'In force',
     save: 'Save to policy file', saving: 'Saving…', saved: 'Saved', savedToFile: 'Saved to this file.',
     saveInvalid: 'This result can no longer be saved. Look up the provision again to get a new result.',
     saveForbidden: 'Your role can read the evidence in this file.', saveUnavailable: 'Couldn’t save the source. Try again.',
@@ -26,7 +29,7 @@ const copy = {
     uncertain: 'La recherche n’a pas pu être confirmée. Elle a peut-être utilisé une unité de consultation.',
     invalid: 'Indiquez une loi ou un règlement et un article.', operation: 'Identifiant de l’opération', month: 'Mois de facturation',
     charged: 'Une recherche effectuée utilise une unité de consultation, même sans résultat.',
-    official: 'Lire la disposition officielle', use: 'Insérer la référence dans la note', inForce: 'En vigueur', s: 'art.',
+    official: 'Lire la disposition officielle', use: 'Insérer la référence dans la note', inForce: 'En vigueur',
     save: 'Enregistrer dans le dossier', saving: 'Enregistrement…', saved: 'Enregistré', savedToFile: 'Source enregistrée dans ce dossier.',
     saveInvalid: 'Ce résultat ne peut plus être enregistré. Recherchez de nouveau la disposition.',
     saveForbidden: 'Votre rôle permet de consulter les sources du dossier.', saveUnavailable: 'Impossible d’enregistrer la source. Réessayez.',
@@ -34,15 +37,12 @@ const copy = {
   },
 };
 
+export { copy as workspaceStatuteCopy };
+
 type Language = keyof typeof copy;
 export type LookupResponse = { lookup: StatuteLookup | { state: 'invalid' }; evidenceProof?: string | null };
 export type EvidenceSaveResponse = { state: 'saved' | 'already-saved' | 'saveInvalid' | 'saveForbidden' | 'saveUnavailable' };
 export type CitationFields = { citation: string; sourceUrl: string };
-
-export function citationLabel(provision: WorkspaceStatute) {
-  const suffix = `, ${copy[provision.language].s} ${provision.section}`;
-  return `${provision.act.slice(0, Math.max(0, 240 - suffix.length))}${suffix}`;
-}
 
 function SaveEvidence({ destination, proof, saved, language }: {
   destination: string; proof: string; saved: boolean; language: Language;

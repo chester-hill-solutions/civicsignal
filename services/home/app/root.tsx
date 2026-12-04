@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { getStringParam, updateSearchParams } from '@chester-hill-solutions/search-params';
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
+import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
 import { AppShell } from '../components/ui/app-shell';
 import { Button } from '../components/ui/button';
 import { UiI18nProvider } from '../components/ui/i18n';
@@ -58,6 +58,8 @@ export function CivicSignalShell({ children, section, signOut = false }: {
   const language = useAppLanguage();
   const isFrench = language === 'fr';
   const query = updateSearchParams(new URLSearchParams(search), { lang: isFrench ? 'en' : 'fr' });
+  const localePath = `${pathname}?${query}${hash}`;
+  const localeProps = { className: 'locale', lang: isFrench ? 'en' : 'fr', 'aria-label': isFrench ? 'English' : 'Français' };
   const nav = section === 'admin' ? { href: localeHref('/admin', language), label: 'Admin' }
     : section === 'docs' ? { href: localeHref('/docs', language), label: isFrench ? 'Documentation API' : 'API Docs' }
       : section === 'workspaces' ? { href: localeHref('/workspaces', language), label: isFrench ? 'Espaces de travail' : 'Workspaces' } : null;
@@ -67,7 +69,8 @@ export function CivicSignalShell({ children, section, signOut = false }: {
       brand={<a className="lockup" href={section === 'workspaces' ? localeHref('/workspaces', language) : '/'}><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>CivicSignal</a>}
       nav={nav ? [{ ...nav, active: section !== 'workspaces' || pathname === '/workspaces' }] : undefined}
       actions={<>
-        <a className="locale" href={`${pathname}?${query}${hash}`} lang={isFrench ? 'en' : 'fr'} aria-label={isFrench ? 'English' : 'Français'}>{isFrench ? 'EN' : 'FR'}</a>
+        {section === 'workspaces' ? <Link {...localeProps} to={localePath} preventScrollReset>{isFrench ? 'EN' : 'FR'}</Link>
+          : <a {...localeProps} href={localePath}>{isFrench ? 'EN' : 'FR'}</a>}
         {signOut && <form action="/api/auth/sign-out" method="post"><Button type="submit" variant="ghost">{isFrench ? 'Déconnexion' : 'Sign out'}</Button></form>}
       </>}
     >{children}</AppShell>

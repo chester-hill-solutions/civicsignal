@@ -11,6 +11,7 @@ export default [
       index('routes/workspace.tsx'),
       route('calendar', 'routes/workspace-calendar.tsx'),
       route('watchlist', 'routes/workspace-watchlist.tsx'),
+      route('records', 'routes/workspace-source-records.tsx'),
       route('sources', 'routes/workspace-sources.tsx'),
       route('briefings', 'routes/workspace-briefings.tsx'),
       route('members', 'routes/workspace-members.tsx'),
