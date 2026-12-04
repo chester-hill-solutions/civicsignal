@@ -35,8 +35,9 @@ describe('policy file feed contract', () => {
       records: [{
         recordKey: 'committee:house-acva-meeting-1:en', source: 'committee', kind: 'meeting', title: 'Meeting 1',
         meta: { type: 'Meeting', subtype: 'Meeting', committee: 'Veterans Affairs', committeeCode: 'ACVA',
-          study: 'A study', meeting: 'Meeting 1', date: '2025-06-17', language: 'en',
-          deadline: 'before 11:59 p.m. (EST) on Tuesday, December 8, 2026', deadlineAt: '2026-12-09T04:59:00Z' },
+          study: 'A study', meeting: 'Meeting 1', date: '2025-06-17', time: '11:11 a.m.', reportNumber: '1',
+          language: 'en', deadline: 'before 11:59 p.m. (EST) on Tuesday, December 8, 2026',
+          deadlineAt: '2026-12-09T04:59:00Z' },
         matchReasons: ['study-link'], flags: [], saved: false, tracked: false,
         reader: { path: '', contentState: 'metadata-only' },
       }],

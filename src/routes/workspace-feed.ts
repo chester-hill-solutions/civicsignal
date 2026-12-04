@@ -80,13 +80,70 @@ type SearchScope = { language: CommitteeLanguage; term: string; exclusions: stri
 
 type CommitteeSearchItem = z.infer<typeof CommitteeCorpusSearchResponseSchema>['items'][number];
 
-function meetingLabel(id: string | undefined, language: CommitteeLanguage) {
+const kindLabels = {
+  evidence: { en: 'Evidence', fr: 'Preuve' },
+  meeting: { en: 'Meeting', fr: 'Réunion' },
+  study: { en: 'Study', fr: 'Étude' },
+  report: { en: 'Committee report', fr: 'Rapport du comité' },
+  'government-response': { en: 'Government response', fr: 'Réponse du gouvernement' },
+  'order-of-reference': { en: 'Order paper', fr: 'Feuilleton' },
+  call: { en: 'Call for briefs', fr: 'Appel de mémoires' },
+} as const;
+
+type FeedKind = keyof typeof kindLabels;
+
+function typeLabel(kind: string, language: CommitteeLanguage) {
+  return kindLabels[kind as FeedKind]?.[language] ?? titleCase(kind);
+}
+
+function meetingName(id: string | undefined, language: CommitteeLanguage) {
   const number = id?.match(/meeting-(\d{1,4})$/u)?.[1];
-  return number ? `${language === 'fr' ? 'Réunion' : 'Meeting'} ${number}` : undefined;
+  const label = typeLabel('meeting', language);
+  return number ? `${label} ${number}` : label;
+}
+
+function reportNumber(id: string | undefined) {
+  return id?.match(/report-(\d+)/u)?.[1];
+}
+
+function titleWithCode(code: string | undefined, title: string) {
+  return [code, title].filter(Boolean).join(' · ');
+}
+
+function reportTitle(code: string | undefined, reportId: string | undefined, language: CommitteeLanguage) {
+  return titleWithCode(code, `${typeLabel('report', language)}${reportId ? ` ${reportId}` : ''}`);
 }
 
 function parentId(item: CommitteeSearchItem, kind: string) {
   return item.parents.find(parent => parent.kind === kind)?.id;
+}
+
+function meetingTime(metadata: Record<string, unknown> | null) {
+  const groups = metadata?.['publications'];
+  if (!Array.isArray(groups)) return undefined;
+  for (const group of groups) {
+    const record = group && typeof group === 'object' ? group as Record<string, unknown> : null;
+    const details = record && typeof record['details'] === 'object' ? record['details'] as Record<string, unknown> : record;
+    const dates = details?.['dates'];
+    if (!Array.isArray(dates)) continue;
+    for (const date of dates) {
+      const value = (date as Record<string, unknown>)['value'];
+      const match = typeof value === 'string' ? value.match(/(\d{1,2}:\d{2}\s*[ap]\.m\.(?:\s*(?:ET|HE))?|\d{1,2}\s*h\s*\d{2})/iu) : null;
+      if (match) return match[1];
+    }
+  }
+  return undefined;
+}
+
+function primaryTitle(item: CommitteeSearchItem, code: string | undefined, meetingId: string | undefined,
+  study: string | undefined, language: CommitteeLanguage) {
+  const kind = item.citation.kind;
+  if (kind === 'evidence' && item.speaker) return item.speaker;
+  if (kind === 'meeting') return titleWithCode(code, meetingName(meetingId, language));
+  if (kind === 'study') return study ?? item.citation.title;
+  if (kind === 'report') return reportTitle(code, reportNumber(item.citation.id), language);
+  if (kind === 'order-of-reference' || kind === 'government-response') return titleWithCode(code, typeLabel(kind, language));
+  return item.citation.title;
 }
 
 function primaryRow(item: CommitteeSearchItem, key: string, contexts: Map<string, ContextRecord>, scope: SearchScope): FeedRecord {
@@ -94,15 +151,21 @@ function primaryRow(item: CommitteeSearchItem, key: string, contexts: Map<string
   const studyId = parentId(item, 'study');
   const meetingId = parentId(item, 'meeting');
   const meeting = meetingId ? contexts.get(meetingId) : undefined;
+  const meetingMetadata = meeting ? parseJson(meeting.metadataJson) : null;
+  const code = committeeCode(committeeId);
+  const study = studyId ? contexts.get(studyId)?.title : undefined;
+  const kind = item.citation.kind;
+  const reportId = reportNumber(item.citation.id);
+  const title = primaryTitle(item, code, meetingId, study, scope.language);
   return {
-    recordKey: key, source: 'committee', kind: item.citation.kind,
-    title: item.citation.kind === 'evidence' && item.speaker ? item.speaker : item.citation.title,
-    meta: { type: item.citation.kind === 'evidence' ? 'Committee evidence' : titleCase(item.citation.kind),
-      subtype: titleCase(item.citation.kind), committee: committeeId ? contexts.get(committeeId)?.title : undefined,
-      committeeCode: committeeCode(committeeId), study: studyId ? contexts.get(studyId)?.title : undefined,
-      meeting: meetingLabel(meetingId, scope.language), speaker: item.speaker ?? undefined,
-      date: meeting ? metadataDate('meeting', parseJson(meeting.metadataJson)) : undefined,
-      language: scope.language, officialUrl: item.citation.url },
+    recordKey: key, source: 'committee', kind, title,
+    meta: { type: typeLabel(kind, scope.language), subtype: typeLabel(kind, scope.language),
+      committee: committeeId ? contexts.get(committeeId)?.title : undefined, committeeCode: code, study,
+      meeting: meetingId ? meetingName(meetingId, scope.language) : undefined,
+      speaker: item.speaker ?? undefined,
+      date: meeting ? metadataDate('meeting', meetingMetadata) : undefined,
+      time: meeting ? meetingTime(meetingMetadata) : undefined,
+      reportNumber: reportId, language: scope.language, officialUrl: item.citation.url },
     matchReasons: ['term'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
     excerpt: item.text ?? undefined, reader: { path: '', contentState: item.text ? 'excerpt' : 'metadata-only' },
   };
@@ -110,13 +173,15 @@ function primaryRow(item: CommitteeSearchItem, key: string, contexts: Map<string
 
 function contextRow(kind: 'meeting' | 'study', id: string, context: ContextRecord,
   fields: { committee?: string; committeeCode?: string; study?: string; meeting?: string; language: CommitteeLanguage }): FeedRecord {
+  const meetingMetadata = kind === 'meeting' ? parseJson(context.metadataJson) : null;
   return {
     recordKey: `committee:${id}:${fields.language}`, source: 'committee', kind,
-    title: kind === 'meeting' ? fields.meeting ?? `${fields.language === 'fr' ? 'Réunion' : 'Meeting'} · ${context.title}` : context.title,
-    meta: { type: titleCase(kind), subtype: titleCase(kind), committee: fields.committee, committeeCode: fields.committeeCode,
-      study: fields.study, meeting: kind === 'meeting' ? fields.meeting : undefined,
-      date: kind === 'meeting' ? metadataDate('meeting', parseJson(context.metadataJson)) : undefined,
-      language: fields.language },
+    title: kind === 'meeting' ? titleWithCode(fields.committeeCode, fields.meeting ?? typeLabel('meeting', fields.language)) : context.title,
+    meta: { type: typeLabel(kind, fields.language), subtype: typeLabel(kind, fields.language),
+      committee: fields.committee, committeeCode: fields.committeeCode, study: fields.study,
+      meeting: kind === 'meeting' ? fields.meeting : undefined,
+      date: kind === 'meeting' ? metadataDate('meeting', meetingMetadata) : undefined,
+      time: kind === 'meeting' ? meetingTime(meetingMetadata) : undefined, language: fields.language },
     matchReasons: ['study-link'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
     reader: { path: '', contentState: 'metadata-only' },
   };
@@ -137,7 +202,7 @@ function rowsForItem(item: CommitteeSearchItem, contexts: Map<string, ContextRec
   const fields = {
     committee: committee?.title, committeeCode: committeeCode(committeeId),
     study: contexts.get(parentId(item, 'study') ?? '')?.title,
-    meeting: meetingLabel(parentId(item, 'meeting'), scope.language),
+    meeting: meetingName(parentId(item, 'meeting'), scope.language),
     language: scope.language,
   };
   for (const kind of ['meeting', 'study'] as const) {
@@ -168,10 +233,13 @@ async function searchRecords({ db, scope, limit, session, seen, committees }: {
   return { records, hidden };
 }
 
-function supportingTitle(row: ContextRecord, reportId: string | null) {
-  if (row.kind === 'report') return row.title === 'View the Committee Report' ? `Committee report ${reportId ?? ''}`.trim() : row.title;
-  if (row.kind === 'government-response') return `Government response ${reportId ? `to report ${reportId}` : ''}`.trim();
-  return row.kind === 'order-of-reference' ? 'Order paper' : `Call for briefs · ${row.title}`;
+function supportingTitle(row: ContextRecord, code: string | undefined, reportId: string | undefined, language: CommitteeLanguage) {
+  if (row.kind === 'report') {
+    if (reportId) return reportTitle(code, reportId, language);
+    return /View the Committee Report|Voir le rapport/iu.test(row.title) ? titleWithCode(code, typeLabel('report', language)) : titleWithCode(code, row.title);
+  }
+  if (row.kind === 'government-response') return titleWithCode(code, typeLabel(row.kind, language));
+  return row.kind === 'order-of-reference' ? titleWithCode(code, typeLabel(row.kind, language)) : row.title;
 }
 
 function callDeadline(metadata: Record<string, unknown>) {
@@ -182,16 +250,17 @@ function callDeadline(metadata: Record<string, unknown>) {
 
 function supportingRow(row: ContextRecord, contexts: Map<string, ContextRecord>, language: CommitteeLanguage): FeedRecord {
   const metadata = parseJson(row.metadataJson);
-  const reportId = metadata && typeof metadata['reportId'] === 'string' ? metadata['reportId'] : null;
-  const subtype = row.kind === 'report' ? 'Committee report' : row.kind === 'government-response' ? 'Government response'
-    : row.kind === 'order-of-reference' ? 'Order paper' : 'Call for briefs';
+  const reportId = metadata && typeof metadata['reportId'] === 'string' ? metadata['reportId'] : reportNumber(row.id);
+  const code = committeeCode(row.committeeId ?? undefined);
   return {
-    recordKey: `committee:${row.id}:${language}`, source: 'committee-report', kind: row.kind, title: supportingTitle(row, reportId),
-    meta: { type: subtype, subtype, committee: row.committeeId ? contexts.get(row.committeeId)?.title : undefined,
-      committeeCode: committeeCode(row.committeeId ?? undefined),
+    recordKey: `committee:${row.id}:${language}`, source: 'committee-report', kind: row.kind,
+    title: supportingTitle(row, code, reportId ?? undefined, language),
+    meta: { type: typeLabel(row.kind, language), subtype: typeLabel(row.kind, language),
+      committee: row.committeeId ? contexts.get(row.committeeId)?.title : undefined, committeeCode: code,
       date: row.kind === 'call' ? undefined : row.kind === 'order-of-reference' ? row.title.match(/\d{4}-\d{2}-\d{2}/u)?.[0] : metadata ? metadataDate(row.kind, metadata) : undefined,
       deadline: row.kind === 'call' && metadata ? metadataDate('call', metadata) : undefined,
-      deadlineAt: row.kind === 'call' && metadata ? callDeadline(metadata) : undefined, language },
+      deadlineAt: row.kind === 'call' && metadata ? callDeadline(metadata) : undefined,
+      reportNumber: reportId ?? undefined, language },
     matchReasons: ['study-link'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
     reader: { path: '', contentState: 'metadata-only' },
   };

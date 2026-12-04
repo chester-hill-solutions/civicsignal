@@ -24,7 +24,8 @@ export type FeedFlag = typeof feedFlagKeys[number];
 
 export type FeedMeta = { type: string; subtype?: string; body?: string; date?: string; language?: 'en' | 'fr'; saved?: boolean;
   chamber?: 'house' | 'senate'; speaker?: string; sitting?: string; committee?: string; committeeCode?: string;
-  study?: string; meeting?: string; deadline?: string; deadlineAt?: string; officialUrl?: string };
+  study?: string; meeting?: string; time?: string; reportNumber?: string; deadline?: string; deadlineAt?: string;
+  officialUrl?: string };
 export type FeedRecord = {
   recordKey: string;
   source: FeedSource;
@@ -48,7 +49,8 @@ export const feedResponseSchema = z.object({
       date: z.string().optional(), language: z.enum(['en', 'fr']).optional(), saved: z.boolean().optional(),
       chamber: z.enum(['house', 'senate']).optional(), speaker: z.string().optional(), sitting: z.string().optional(),
       committee: z.string().optional(), committeeCode: z.string().optional(), study: z.string().optional(),
-      meeting: z.string().optional(), deadline: z.string().optional(), deadlineAt: z.iso.datetime().optional(),
+      meeting: z.string().optional(), time: z.string().optional(), reportNumber: z.string().optional(),
+      deadline: z.string().optional(), deadlineAt: z.iso.datetime().optional(),
       officialUrl: z.string().optional() }),
     matchReasons: z.array(z.enum(feedMatchReasons)), excludedBy: z.string().optional(),
     flags: z.array(z.enum(feedFlagKeys)).default([]), saved: z.boolean(), tracked: z.boolean(), excerpt: z.string().optional(),

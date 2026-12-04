@@ -38,7 +38,10 @@ const coverageLabels: Record<Language, Record<FeedCoverage['state'], string>> = 
   en: { covered: 'Covered', partial: 'Partial', 'not-covered': 'Not connected', unavailable: 'Unavailable' },
   fr: { covered: 'Couvert', partial: 'Partiel', 'not-covered': 'Non connecté', unavailable: 'Indisponible' },
 };
-const flagLabels: Record<FeedFlag, string> = { priority: 'Priority', review: 'Review', 'follow-up': 'Follow-up', irrelevant: 'Irrelevant' };
+const flagLabels: Record<Language, Record<FeedFlag, string>> = {
+  en: { priority: 'Priority', review: 'Review', 'follow-up': 'Follow-up', irrelevant: 'Irrelevant' },
+  fr: { priority: 'Priorité', review: 'À revoir', 'follow-up': 'Relance', irrelevant: 'Non pertinent' },
+};
 const subtypeLabelsFr: Record<string, string> = {
   Evidence: 'Preuve', Meeting: 'Réunion', Study: 'Étude', 'Committee report': 'Rapport du comité',
   'Government response': 'Réponse du gouvernement', 'Order paper': 'Feuilleton', 'Call for briefs': 'Appel de mémoires',
@@ -53,12 +56,12 @@ const copy = {
     hidden: (count: number) => `${count} excluded ${count === 1 ? 'record' : 'records'}`,
     filters: 'Filters', include: 'Include excluded', allTypes: 'All types', allFlags: 'All flags', allLanguages: 'All languages',
     saved: 'Saved / tracked', flagged: 'Flagged', comingUp: 'Coming up', allMatches: 'All matches',
-    flag: 'Flag', undo: 'Undo', savedMark: 'Saved', trackedMark: 'Tracked',
+    flag: 'Flag options', undo: 'Undo', savedMark: 'Saved', trackedMark: 'Tracked',
     partialLower: 'partial', notConnected: (count: number) => `${count} ${count === 1 ? 'source' : 'sources'} not connected`,
     partialCount: (count: number) => `${count} partial`, shortNotConnected: (count: number) => `${count} not connected`,
     matchedTerm: (term: string) => `Matched “${term}”`, matchedQuestion: 'Matched the policy question',
     linkedToStudy: 'Linked to study', savedToFile: 'Saved to this file', due: 'Due',
-    reader: { type: 'Type', committee: 'Committee', study: 'Study', witness: 'Witness', date: 'Date', deadline: 'Deadline' },
+    reader: { type: 'Type', committee: 'Committee', study: 'Study', witness: 'Witness', date: 'Date', time: 'Time', deadline: 'Deadline' },
   },
   fr: {
     heading: 'Fil', scope: 'Portée du dossier', noCriteria: 'Ajoutez une question ou un terme de veille pour construire ce fil.',
@@ -66,12 +69,12 @@ const copy = {
     hidden: (count: number) => `${count} ${count === 1 ? 'document exclu' : 'documents exclus'}`,
     filters: 'Filtres', include: 'Inclure les exclus', allTypes: 'Tous les types', allFlags: 'Tous les drapeaux', allLanguages: 'Toutes les langues',
     saved: 'Enregistré / suivi', flagged: 'Drapeaux', comingUp: 'À venir', allMatches: 'Tous les résultats',
-    flag: 'Drapeau', undo: 'Annuler', savedMark: 'Enregistré', trackedMark: 'Suivi',
+    flag: 'Options de drapeau', undo: 'Annuler', savedMark: 'Enregistré', trackedMark: 'Suivi',
     partialLower: 'partiels', notConnected: (count: number) => `${count} source${count === 1 ? '' : 's'} non connectée${count === 1 ? '' : 's'}`,
     partialCount: (count: number) => `${count} partiel${count === 1 ? '' : 's'}`, shortNotConnected: (count: number) => `${count} non connectée${count === 1 ? '' : 's'}`,
     matchedTerm: (term: string) => `Correspond à « ${term} »`, matchedQuestion: 'Correspond à la question du dossier',
     linkedToStudy: 'Lié à une étude', savedToFile: 'Enregistré dans ce dossier', due: 'Échéance',
-    reader: { type: 'Type', committee: 'Comité', study: 'Étude', witness: 'Témoin', date: 'Date', deadline: 'Échéance' },
+    reader: { type: 'Type', committee: 'Comité', study: 'Étude', witness: 'Témoin', date: 'Date', time: 'Heure', deadline: 'Échéance' },
   },
 };
 
@@ -105,27 +108,52 @@ function subtypeLabel(value: string, language: Language) {
   return language === 'fr' ? subtypeLabelsFr[value] ?? value : value;
 }
 
+function normalize(value: string) {
+  return value.normalize('NFKD').replace(/[\u0300-\u036f]/gu, '').toLowerCase();
+}
+
 function metaSegments(record: FeedRecord, language: Language) {
   const t = copy[language];
   const subtype = subtypeLabel(record.meta.subtype ?? record.meta.type, language);
   const code = record.meta.committeeCode;
   const date = record.meta.date ? formatDate(record.meta.date, language) : undefined;
-  const due = record.meta.deadlineAt ? `${t.due} ${formatDate(record.meta.deadlineAt, language)}` : undefined;
-  if (record.kind === 'evidence') return [subtype, code, record.meta.speaker].filter(Boolean);
-  if (record.kind === 'meeting') return [subtype, code, date].filter(Boolean);
-  if (record.source === 'committee-report') return [subtype, code, due ?? date].filter(Boolean);
-  if (record.source === 'committee') return [subtype, code].filter(Boolean);
-  return [subtype, record.meta.speaker, date].filter(Boolean);
+  const time = record.meta.time;
+  const due = record.meta.deadlineAt ? `${t.due} ${formatDate(record.meta.deadlineAt, language)}`
+    : record.meta.deadline;
+  const committeeRecord = record.source === 'committee' || record.source === 'committee-report';
+  if (!committeeRecord) return [subtype, record.meta.speaker, date].filter(Boolean);
+  switch (record.kind) {
+    case 'evidence': return [subtype, code, date].filter(Boolean);
+    case 'meeting': return [record.meta.study, date, time].filter(Boolean);
+    case 'study': return [subtype, code].filter(Boolean);
+    case 'report': return record.meta.study && record.title === record.meta.study ? [subtype, date].filter(Boolean) : [date].filter(Boolean);
+    case 'government-response': return record.meta.study && record.title === record.meta.study ? [subtype, date].filter(Boolean) : [date].filter(Boolean);
+    case 'order-of-reference': return [date].filter(Boolean);
+    case 'call': return [due].filter(Boolean);
+    default: return [subtype, code].filter(Boolean);
+  }
 }
 
-function whyClause(record: FeedRecord, criteria: Criteria, language: Language) {
+function mobileMetaSegments(record: FeedRecord, language: Language) {
+  const segments = metaSegments(record, language);
+  if (record.kind === 'evidence' || record.kind === 'meeting') return segments.slice(-2);
+  return segments.slice(0, 2);
+}
+
+function metaParts(segments: Array<string | undefined>) {
+  return segments.filter((part): part is string => Boolean(part)).map((part, index) => <span key={index}>{part}</span>);
+}
+
+function whyClause(record: FeedRecord, criteria: Criteria, language: Language, segments: Array<string | undefined>) {
   const t = copy[language];
   if (record.matchReasons.includes('term')) {
     const term = record.meta.language === 'fr' ? criteria.termFr : criteria.termEn;
-    return term ? t.matchedTerm(term) : t.matchedQuestion;
+    if (!term) return t.matchedQuestion;
+    const visible = normalize(`${record.title} ${segments.join(' ')}`);
+    return visible.includes(normalize(term)) ? null : t.matchedTerm(term);
   }
   if (record.matchReasons.includes('question')) return t.matchedQuestion;
-  if (record.source === 'committee-report' && record.matchReasons.includes('study-link')) return t.linkedToStudy;
+  if (record.kind === 'report' && record.matchReasons.includes('study-link')) return t.linkedToStudy;
   if (record.saved) return t.savedToFile;
   return null;
 }
@@ -170,7 +198,7 @@ function buildReader(record: FeedRecord, language: Language): ReaderRecord {
     caption: `${sourceLabels[language][record.source]} · ${record.kind}`,
     title: record.title,
     meta: [record.meta.type, [record.meta.committeeCode, record.meta.committee].filter(Boolean).join(' '),
-      record.meta.meeting, record.meta.date, record.meta.language?.toUpperCase()].filter(Boolean).join(' · '),
+      record.meta.meeting, [record.meta.date, record.meta.time].filter(Boolean).join(' '), record.meta.language?.toUpperCase()].filter(Boolean).join(' · '),
     contentState: record.reader.contentState,
     body: record.excerpt ?? null,
     metadata: [{ label: t.type, value: subtypeLabel(record.meta.type, language) },
@@ -178,6 +206,7 @@ function buildReader(record: FeedRecord, language: Language): ReaderRecord {
       ...(record.meta.study ? [{ label: t.study, value: record.meta.study }] : []),
       ...(record.meta.speaker ? [{ label: t.witness, value: record.meta.speaker }] : []),
       ...(record.meta.date ? [{ label: t.date, value: record.meta.date }] : []),
+      ...(record.meta.time ? [{ label: t.time, value: record.meta.time }] : []),
       ...(record.meta.deadline ? [{ label: t.deadline, value: record.meta.deadline }] : [])],
     related: [], officialUrl: record.meta.officialUrl ?? null, primaryAction: null,
   };
@@ -205,7 +234,7 @@ function RowFlags({ record, language, enabled }: { record: FeedRecord; language:
   return <details className="feed-flags">
     <summary aria-label={t.flag} title={t.flag}>⋯</summary>
     <div className="feed-flag-menu">
-      {Object.entries(flagLabels).map(([flag, label]) => <fetcher.Form method="post" key={flag}>
+      {Object.entries(flagLabels[language]).map(([flag, label]) => <fetcher.Form method="post" key={flag}>
         <input type="hidden" name="recordKey" value={record.recordKey} />
         <input type="hidden" name="intent" value={record.flags.includes(flag as FeedFlag) ? 'unflag' : 'flag'} />
         <input type="hidden" name="flag" value={flag} />
@@ -277,7 +306,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
         <div className="feed-filters-panel">
           <select aria-label={t.allFlags} value={filters.flag} onChange={event => setFilter('flag', event.currentTarget.value)}>
             <option value="all">{t.allFlags}</option>
-            {Object.entries(flagLabels).map(([flag, label]) => <option value={flag} key={flag}>{label}</option>)}
+            {Object.entries(flagLabels[language]).map(([flag, label]) => <option value={flag} key={flag}>{label}</option>)}
           </select>
           <select aria-label={t.allLanguages} value={filters.language} onChange={event => setFilter('language', event.currentTarget.value)}>
             <option value="all">{t.allLanguages}</option><option value="en">English</option><option value="fr">Français</option>
@@ -315,7 +344,9 @@ function FeedRow({ record, criteria, language, selected, flagsEnabled, onOpen }:
   onOpen: (element: HTMLButtonElement) => void;
 }) {
   const t = copy[language];
-  const why = whyClause(record, criteria, language);
+  const segments = metaSegments(record, language);
+  const mobileSegments = mobileMetaSegments(record, language);
+  const why = whyClause(record, criteria, language, segments);
   const state = rowState(record, language);
   const marker = record.meta.language?.toUpperCase();
   const flagged = record.flags.length > 0;
@@ -323,7 +354,10 @@ function FeedRow({ record, criteria, language, selected, flagsEnabled, onOpen }:
     {flagged && <span className="feed-flag-dot" aria-hidden="true" />}
     <button type="button" className="feed-row-open" onClick={event => onOpen(event.currentTarget)}>
       <span className="feed-row-title">{record.title}</span>
-      <span className="feed-row-meta">{metaSegments(record, language).join(' · ')}</span>
+      <span className="feed-row-meta">
+        <span className="feed-meta-full">{metaParts(segments)}</span>
+        <span className="feed-meta-short">{metaParts(mobileSegments)}</span>
+      </span>
       {why && <span className="feed-row-why">{why}</span>}
     </button>
     <span className="feed-row-aside">

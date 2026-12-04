@@ -315,19 +315,24 @@
 .feed-row[data-flagged] { grid-template-columns: 4px minmax(0, 1fr) auto; }
 .feed-row[data-selected] { background: var(--aqua-pale); }
 .feed-flag-dot { inline-size: 4px; block-size: 4px; align-self: start; margin-block-start: .5rem; border-radius: 50%; background: var(--primary); }
-.feed-row-open { display: grid; gap: .1rem; min-inline-size: 0; min-block-size: 0; padding: 0; overflow: hidden; border: 0; background: none; color: inherit; text-align: start; }
+.feed-row-open { display: grid; align-content: start; gap: .1rem; min-inline-size: 0; min-block-size: 0; padding: 0; overflow: hidden; border: 0; background: none; color: inherit; text-align: start; }
 .feed-row-title { display: -webkit-box; overflow: hidden; font-size: 15px; font-weight: 650; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
-.feed-row-meta { display: -webkit-box; overflow: hidden; color: var(--muted-foreground); font-size: 12px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+.feed-row-meta { display: flex; min-inline-size: 0; overflow: hidden; color: var(--muted-foreground); font-size: 12px; line-height: 1.35; white-space: nowrap; }
+.feed-meta-full, .feed-meta-short { display: flex; min-inline-size: 0; }
+.feed-meta-short { display: none; }
+.feed-meta-full > span, .feed-meta-short > span { flex: 0 0 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed-meta-full > span:first-child, .feed-meta-short > span:first-child { flex: 1 1 auto; min-inline-size: 0; }
+.feed-meta-full > span + span::before, .feed-meta-short > span + span::before { content: ' · '; }
 .feed-row-why { overflow: hidden; color: var(--muted-foreground); font-size: 11px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
 .feed-row-aside { display: flex; align-items: center; gap: .4rem; min-inline-size: 0; }
 .feed-row-state { color: var(--muted-foreground); font-size: 11px; white-space: nowrap; }
 .feed-row-lang { padding-inline: .15rem; border: 1px solid var(--border); border-radius: 2px; color: var(--muted-foreground); font-size: 9px; line-height: 1.4; letter-spacing: .04em; }
 .feed-flags { position: relative; }
-.feed-flags summary { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 32px; min-block-size: 32px; color: var(--muted-foreground); cursor: pointer; font-size: 16px; line-height: 1; list-style: none; }
+.feed-flags summary { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 44px; min-block-size: 44px; color: var(--muted-foreground); cursor: pointer; font-size: 16px; line-height: 1; list-style: none; }
 .feed-flags summary::-webkit-details-marker { display: none; }
 .feed-flags[open] summary { color: var(--foreground); }
 .feed-flag-menu { position: absolute; inset-block-start: 100%; inset-inline-end: 0; z-index: 30; display: grid; min-inline-size: 9rem; padding: .35rem; border: 1px solid var(--border); border-radius: .35rem; background: var(--card); box-shadow: 0 4px 12px color-mix(in oklab, var(--foreground) 10%, transparent); }
-.feed-flag-option { min-block-size: 32px; padding-inline: .5rem; border: 0; background: none; color: var(--foreground); font-size: 12px; text-align: start; }
+.feed-flag-option { min-block-size: 44px; padding-inline: .5rem; border: 0; background: none; color: var(--foreground); font-size: 12px; text-align: start; }
 .feed-flag-option[data-active] { color: var(--primary); font-weight: 650; }
 @media (max-width: 40rem) {
   .feed-filter-bar { flex-wrap: wrap; }
@@ -335,12 +340,14 @@
   .feed-row { block-size: 88px; align-items: start; padding: .2rem .25rem; }
   .feed-row-open { block-size: 100%; }
   .feed-row-title { line-height: 1.2; -webkit-line-clamp: 2; }
-  .feed-row-meta { line-height: 1.25; -webkit-line-clamp: 2; }
+  .feed-row-meta { font-size: 11px; line-height: 1.25; }
+  .feed-meta-full { display: none; }
+  .feed-meta-short { display: flex; }
   .feed-row-why { font-size: 10.5px; line-height: 1.2; }
   .feed-row-aside { padding-block-start: .1rem; gap: .3rem; }
   .feed-coverage-full { display: none; }
   .feed-coverage-short { display: inline; }
-  .feed-flags summary { min-inline-size: 36px; min-block-size: 36px; }
+  .feed-flags summary { min-inline-size: 44px; min-block-size: 44px; }
 }
 
 @utility policy-reader-body { margin: 0; font-size: 13px; line-height: 1.6; }
