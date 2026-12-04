@@ -78,6 +78,8 @@
     "@chester-hill-solutions/app-origin": "workspace:*",
     "@chester-hill-solutions/auth": "workspace:*",
     "@chester-hill-solutions/auth-d1": "workspace:*",
+    "@chester-hill-solutions/search-params": "workspace:*",
+    "@chester-hill-solutions/validation": "workspace:*",
     "better-auth": "1.7.29",
     "@better-auth/drizzle-adapter": "1.7.29",
     "drizzle-orm": "0.45.2",

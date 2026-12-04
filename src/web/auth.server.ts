@@ -8,6 +8,7 @@ import { drizzle } from 'drizzle-orm/d1';
 const signInPath = '/sign-in';
 const authPath = '/api/auth';
 const adminPath = '/admin';
+const workspacesPath = '/workspaces';
 
 export interface AppAuthBindings {
   APP_AUTH_DB?: D1Database;
@@ -37,10 +38,9 @@ function isStaff(user: Pick<AuthUser, 'email' | 'emailVerified'>, staffDomain: s
   return user.emailVerified === true && Boolean(name) && domain === staffDomain && extra === undefined;
 }
 
-export async function requireStaffSession(
+async function requireSignedIn(
   request: Request,
   getSession: SessionReader['getSessionUser'],
-  staffDomain: string,
   url?: URL,
 ): Promise<{ user: AuthUser; headers: Headers }> {
   let session: SessionUserResult;
@@ -54,9 +54,25 @@ export async function requireStaffSession(
   if (!user) {
     throw redirect(loginUrlWithContinue(request, { loginPath: signInPath, redirectParam: 'continue', url }), headers, 302);
   }
-  if (!isStaff(user, staffDomain)) throw failure(403, 'This page is restricted to CivicSignal staff.');
   headers.set('Cache-Control', 'private, no-store');
   return { user, headers };
+}
+
+export async function requireStaffSession(
+  request: Request,
+  getSession: SessionReader['getSessionUser'],
+  staffDomain: string,
+  url?: URL,
+) {
+  const session = await requireSignedIn(request, getSession, url);
+  if (!isStaff(session.user, staffDomain)) throw failure(403, 'This page is restricted to CivicSignal staff.');
+  return session;
+}
+
+export async function requireVerifiedBrowserSession(request: Request, getSession: SessionReader['getSessionUser'], url?: URL) {
+  const session = await requireSignedIn(request, getSession, url);
+  if (session.user.emailVerified !== true) throw failure(403, 'A verified email is required.');
+  return session;
 }
 
 function configuredOrigin(value: string | undefined): string | null {
@@ -75,7 +91,7 @@ function postLoginPath(request: Request, raw: string | null | undefined): string
   const target = safePostLoginRedirectPath(request, raw);
   if (!target) return adminPath;
   const pathname = new URL(target, request.url).pathname;
-  return pathname === adminPath || pathname.startsWith(`${adminPath}/`) ? target : adminPath;
+  return [adminPath, workspacesPath].some(root => pathname === root || pathname.startsWith(`${root}/`)) ? target : adminPath;
 }
 
 export function createAppAuth(env: AppAuthBindings) {
@@ -122,6 +138,10 @@ export function createAppAuth(env: AppAuthBindings) {
     async requireStaff(request: Request, url?: URL) {
       checkOrigin(request, false);
       return requireStaffSession(request, getSessionUser, staffDomain, url);
+    },
+    async requireWorkspaceUser(request: Request, url?: URL) {
+      checkOrigin(request, request.method !== 'GET' && request.method !== 'HEAD');
+      return requireVerifiedBrowserSession(request, getSessionUser, url);
     },
     async beginSignIn(request: Request, redirectTo?: string | null): Promise<Response> {
       if (request.method !== 'POST') throw failure(405, 'Use POST to sign in.');

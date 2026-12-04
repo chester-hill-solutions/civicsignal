@@ -6,6 +6,7 @@
   "stylesDir": "styles",
   "themeFile": "ui-theme.css",
   "components": [
+    "alert-dialog",
     "app-shell",
     "badge",
     "button",
@@ -17,6 +18,7 @@
     "native-select",
     "separator",
     "status-badge",
-    "table"
+    "table",
+    "textarea"
   ]
 }

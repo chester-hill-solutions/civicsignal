@@ -6,7 +6,7 @@ import { testUtils } from 'better-auth/plugins';
 import { drizzle } from 'drizzle-orm/d1';
 import { Miniflare } from 'miniflare';
 import { describe, expect, it } from 'vitest';
-import { createAppAuth, requireStaffSession } from '../src/web/auth.server';
+import { createAppAuth, requireStaffSession, requireVerifiedBrowserSession } from '../src/web/auth.server';
 
 const origin = 'https://civic.example';
 const domain = 'staff.example';
@@ -49,6 +49,17 @@ describe('CivicSignal staff authorization', () => {
   it('reports a failed session read without exposing the storage error', async () => {
     await expect(requireStaffSession(new Request(protectedUrl), async () => { throw new Error('D1 read failed'); }, domain))
       .rejects.toMatchObject({ status: 503 });
+  });
+
+  it('separates a verified user identity from staff privileges', async () => {
+    const workspaceRequest = new Request(`${origin}/workspaces/team-b?lang=fr`);
+    const user = { id: 'pilot', email: 'pilot@example.org', emailVerified: true };
+    const session = async () => ({ user, headers: new Headers() });
+    await expect(requireVerifiedBrowserSession(workspaceRequest, session)).resolves.toMatchObject({ user });
+    await expect(requireStaffSession(new Request(protectedUrl), session, domain)).rejects.toMatchObject({ status: 403 });
+    await expect(requireVerifiedBrowserSession(workspaceRequest, async () => ({
+      user: { ...user, emailVerified: false }, headers: new Headers(),
+    }))).rejects.toMatchObject({ status: 403 });
   });
 });
 
@@ -95,6 +106,14 @@ it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('starts Google sign-in a
     expect(signIn.headers.get('Set-Cookie')).toMatch(/HttpOnly; Secure/iu);
     expect(await database.prepare('SELECT value FROM verification').first<string>('value')).toContain('"callbackURL":"/admin"');
 
+    const workspaceUrl = `${origin}/workspaces/team-a?lang=fr`;
+    const workspaceSignIn = await app.beginSignIn(new Request(`${origin}/sign-in`, {
+      method: 'POST', headers: { Origin: origin },
+    }), '/workspaces/team-a?lang=fr');
+    expect(workspaceSignIn.status).toBe(303);
+    const workspaceRedirect = await database.prepare("SELECT value FROM verification WHERE value LIKE '%/workspaces/team-a%'").first<string>('value');
+    expect(workspaceRedirect).toContain('"callbackURL":"/workspaces/team-a?lang=fr"');
+
     const testAuth = auth({
       baseURL: origin,
       secret: env.APP_AUTH_SECRET,
@@ -108,6 +127,10 @@ it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('starts Google sign-in a
     const access = await app.requireStaff(new Request(protectedUrl, { headers }));
     expect(access.user.id).toBe(operator.id);
     expect(access.headers.get('Cache-Control')).toBe('private, no-store');
+    expect((await app.requireWorkspaceUser(new Request(workspaceUrl, { headers }))).user.id).toBe(operator.id);
+    await expect(app.requireWorkspaceUser(new Request(workspaceUrl, {
+      method: 'POST', headers: new Headers([...headers, ['Origin', 'https://another.example']]),
+    }))).rejects.toMatchObject({ status: 403 });
 
     const signedOut = await app.handler(new Request(`${origin}/api/auth/sign-out`, {
       method: 'POST', headers: new Headers([...headers, ['Origin', origin]]),

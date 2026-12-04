@@ -1,0 +1,117 @@
+import { z } from 'zod';
+import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
+
+type Actor = { userId: string; workspaceId: string };
+type PolicyFile = { id: string; title: string };
+type PolicyNote = { id: string; author: string | null; body: string; citation: string | null; sourceUrl: string | null; createdAt: number };
+type NoteInput = Actor & { fileId: string; operationId: string; body: string; citation: string; sourceUrl: string };
+
+const statuses = { invalid: 400, 'not-found': 404, 'already-submitted': 409 } as const;
+
+export class PolicyFileError extends Error {
+  readonly status: typeof statuses[keyof typeof statuses];
+
+  constructor(readonly code: keyof typeof statuses) {
+    super(code);
+    this.status = statuses[code];
+  }
+}
+
+// Resolve capabilities again inside each storage statement so concurrent role changes take effect before writing.
+const allowedMember = (feature: 'workspace.read' | 'workspace.policy.write') => `EXISTS (
+  SELECT 1 FROM workspace_member AS member
+  WHERE member.workspace_id = ?1 AND member.user_id = ?2
+    AND member.role_id IN ('owner', 'admin', 'member'${feature === 'workspace.read' ? ", 'viewer'" : ''}) AND COALESCE((
+    SELECT permission.allowed FROM workspace_feature_permission AS permission
+    WHERE permission.feature_id = '${feature}' AND permission.role_id = member.role_id
+      AND (permission.workspace_id = member.workspace_id OR permission.workspace_id IS NULL)
+    ORDER BY permission.workspace_id IS NULL LIMIT 1
+  ), 0) = 1
+)`;
+
+export const createPolicyFileForm = z.object({ operationId: z.uuid(), title: z.string().trim().min(1).max(160) });
+export const policyNoteForm = z.object({ operationId: z.uuid(), body: z.string().trim().min(1).max(4000),
+  citation: z.string().trim().max(240).default(''), sourceUrl: z.string().trim().max(1500).default(''),
+});
+
+function noteSource(citation: string, url: string) {
+  if (!citation && !url) return null;
+  if (!citation || citation.length > 240 || url.length > 1500) throw new PolicyFileError('invalid');
+  let source: URL;
+  try { source = new URL(url); }
+  catch { throw new PolicyFileError('invalid'); }
+  if (source.protocol !== 'https:' || source.username || source.password) throw new PolicyFileError('invalid');
+  return { citation, url: source.href };
+}
+
+export function createPolicyFiles(database: D1Database) {
+  const access = createWorkspaceAccess(database);
+
+  async function list(actor: Actor) {
+    const workspace = await access.requireWorkspace(actor);
+    const { results } = await database.prepare(`SELECT id, title FROM policy_file
+      WHERE workspace_id = ?1 AND ${allowedMember('workspace.read')} ORDER BY created_at DESC, id`)
+      .bind(actor.workspaceId, actor.userId).all<PolicyFile>();
+    return { workspace, files: results };
+  }
+
+  async function read(actor: Actor & { fileId: string }) {
+    const workspace = await access.requireWorkspace(actor);
+    const [file, notes] = await database.batch<PolicyFile | PolicyNote>([
+      database.prepare(`SELECT id, title FROM policy_file WHERE workspace_id = ?1 AND id = ?3
+        AND ${allowedMember('workspace.read')}`).bind(actor.workspaceId, actor.userId, actor.fileId),
+      database.prepare(`SELECT note.id, author.name AS author, note.body, note.citation,
+          note.source_url AS sourceUrl, note.created_at AS createdAt
+        FROM policy_file_note AS note LEFT JOIN user AS author ON author.id = note.author_id
+        WHERE note.workspace_id = ?1 AND note.file_id = ?3 AND ${allowedMember('workspace.read')}
+        ORDER BY note.created_at DESC, note.id`).bind(actor.workspaceId, actor.userId, actor.fileId),
+    ]);
+    const record = file.results[0] as PolicyFile | undefined;
+    if (!record) throw new PolicyFileError('not-found');
+    return { workspace, file: record, notes: notes.results as PolicyNote[] };
+  }
+
+  async function create(actor: Actor & { operationId: string; title: string }) {
+    await access.requireWorkspace(actor, 'write-policy');
+    const input = createPolicyFileForm.safeParse(actor);
+    if (!input.success) throw new PolicyFileError('invalid');
+    const { title } = input.data;
+    const inserted = await database.prepare(`INSERT INTO policy_file(workspace_id, id, title, created_by)
+      SELECT ?1, ?3, ?4, ?2 WHERE ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')}
+      ON CONFLICT(workspace_id, id) DO NOTHING RETURNING id`)
+      .bind(actor.workspaceId, actor.userId, actor.operationId, title).first<{ id: string }>();
+    if (inserted) return inserted.id;
+    await access.requireWorkspace(actor, 'write-policy');
+    const prior = await database.prepare('SELECT id, title FROM policy_file WHERE workspace_id = ? AND id = ? AND created_by = ?')
+      .bind(actor.workspaceId, actor.operationId, actor.userId).first<PolicyFile>();
+    if (prior?.title === title) return prior.id;
+    throw new PolicyFileError('already-submitted');
+  }
+
+  async function addNote(actor: NoteInput) {
+    await access.requireWorkspace(actor, 'write-policy');
+    const input = policyNoteForm.safeParse(actor);
+    if (!input.success) throw new PolicyFileError('invalid');
+    const { body } = input.data;
+    const source = noteSource(input.data.citation, input.data.sourceUrl);
+    const citation = source?.citation ?? null;
+    const sourceUrl = source?.url ?? null;
+    const inserted = await database.prepare(`INSERT INTO policy_file_note(workspace_id, file_id, id, author_id, body, citation, source_url)
+      SELECT file.workspace_id, file.id, ?4, ?2, ?5, ?6, ?7 FROM policy_file AS file
+      WHERE file.workspace_id = ?1 AND file.id = ?3 AND ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')}
+      ON CONFLICT(workspace_id, file_id, id) DO NOTHING RETURNING id`)
+      .bind(actor.workspaceId, actor.userId, actor.fileId, actor.operationId, body, citation, sourceUrl).first<{ id: string }>();
+    if (inserted) return;
+    await access.requireWorkspace(actor, 'write-policy');
+    const file = await database.prepare('SELECT id FROM policy_file WHERE workspace_id = ? AND id = ?')
+      .bind(actor.workspaceId, actor.fileId).first<{ id: string }>();
+    if (!file) throw new PolicyFileError('not-found');
+    const prior = await database.prepare(`SELECT body, citation, source_url AS sourceUrl FROM policy_file_note
+      WHERE workspace_id = ? AND file_id = ? AND id = ? AND author_id = ?`)
+      .bind(actor.workspaceId, actor.fileId, actor.operationId, actor.userId).first<Pick<PolicyNote, 'body' | 'citation' | 'sourceUrl'>>();
+    if (prior?.body === body && prior.citation === citation && prior.sourceUrl === sourceUrl) return;
+    throw new PolicyFileError('already-submitted');
+  }
+
+  return { list, read, create, addNote };
+}

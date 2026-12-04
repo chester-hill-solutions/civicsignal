@@ -5,6 +5,12 @@ export default [
     index('routes/admin.tsx'),
     route('pipelines', 'routes/admin-pipelines.tsx'),
   ]),
+  route('workspaces', 'routes/workspace-layout.tsx', [
+    index('routes/workspaces.tsx'),
+    route(':workspaceId', 'routes/workspace.tsx'),
+    route(':workspaceId/members', 'routes/workspace-members.tsx'),
+    route(':workspaceId/files/:fileId', 'routes/policy-file.tsx'),
+  ]),
   route('sign-in', 'routes/sign-in.tsx'),
   route('api/auth/*', 'routes/auth.ts'),
   route('admin/preview', 'routes/admin-preview.tsx'),

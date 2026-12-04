@@ -2573,3 +2573,10 @@ checks, with partial scope shown where applicable. [Admin PR](https://github.com
 | Browser checks | A local staff session rendered all 113 families. The Stale filter showed CIHR and House in the dated fixture. House showed its December 3 attempt and December 1 verified date. REG-05 preserved an older verified date after a zero-edition run and showed Unknown when the newest receipt hash did not match. Keyboard scrolling at 320 px, bilingual Docs and axe checks passed. |
 | Hosted routes | The home and both API Docs locales responded with HTTP 200. Admin and the filtered registry redirected to sign-in, the registry loader returned a private sign-in response, and Google OAuth initiation passed. Native trigger and finish confirmation still show Unknown under the current Cloudflare access. |
 | Regression checks | All five type checks, focused lint, both inventory checks, the production dry build and 99 focused tests passed. |
+
+The signed-in walkthrough on December 3 at 6:51 p.m. EST closed Admin v1. It
+verified the Current production badge for `855cdfc6` and 277,666 published rows.
+The Stale count opened exactly House and CIHR. House showed its December 3
+HTTP 403 attempt and December 1 last verified data. Clearing the filter restored
+all 113 families. Additional freshness coverage and native schedule verification
+remain operations work.

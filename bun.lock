@@ -12,6 +12,8 @@
         "@chester-hill-solutions/auth": "workspace:*",
         "@chester-hill-solutions/auth-d1": "workspace:*",
         "@chester-hill-solutions/corpus": "workspace:*",
+        "@chester-hill-solutions/search-params": "workspace:*",
+        "@chester-hill-solutions/validation": "workspace:*",
         "@cloudflare/containers": "^0.3.7",
         "@cloudflare/workers-types": "^4.20250109.0",
         "@modelcontextprotocol/server": "2.3.1",
@@ -102,6 +104,17 @@
     "vendor/@chester-hill-solutions/corpus": {
       "name": "@chester-hill-solutions/corpus",
       "version": "0.1.0",
+    },
+    "vendor/@chester-hill-solutions/search-params": {
+      "name": "@chester-hill-solutions/search-params",
+      "version": "0.2.0",
+    },
+    "vendor/@chester-hill-solutions/validation": {
+      "name": "@chester-hill-solutions/validation",
+      "version": "0.3.0",
+      "dependencies": {
+        "zod": "^4.6.7",
+      },
     },
   },
   "packages": {
@@ -222,6 +235,10 @@
     "@chester-hill-solutions/corpus": ["@chester-hill-solutions/corpus@workspace:vendor/@chester-hill-solutions/corpus"],
 
     "@chester-hill-solutions/ratchet-strap": ["@chester-hill-solutions/ratchet-strap@0.7.2", "", { "bin": { "ratchet-strap": "dist/cli.js" } }, "sha512-YpGneiiDwesogSQdmJ2lK1jjICQpsbxJlyV8mjs750cG+TlnIA0On57TS0ddefymR30uTfTTWOp3UGvTh8NUdA=="],
+
+    "@chester-hill-solutions/search-params": ["@chester-hill-solutions/search-params@workspace:vendor/@chester-hill-solutions/search-params"],
+
+    "@chester-hill-solutions/validation": ["@chester-hill-solutions/validation@workspace:vendor/@chester-hill-solutions/validation"],
 
     "@cloudflare/containers": ["@cloudflare/containers@0.3.7", "", {}, "sha512-DM9dm3FnIBSyiSJ1FLavKwl/lk3oAmTaynCzZQ9pZR0ncRPquSxkxd8Nu2MFILxmDDsPkxKsSNEh9mHHMty4Fw=="],
 
