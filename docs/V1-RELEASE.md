@@ -2580,3 +2580,22 @@ The Stale count opened exactly House and CIHR. House showed its December 3
 HTTP 403 attempt and December 1 last verified data. Clearing the filter restored
 all 113 families. Additional freshness coverage and native schedule verification
 remain operations work.
+
+## December 3 internal cosmetics workspace pilot
+
+The Home and API Workers serve commit `c331d2d` at 100%. The Home release
+applied auth migrations `0002` through `0005`. The API release used its
+existing schema. [Workspace pilot plan](PLAN.md#phase-5-develop-the-staffer-front-end)
+
+| Check | Result |
+| --- | --- |
+| Active versions | Home `d772c5da-f98f-4ac9-b834-f9fd8790457d` and API `40426791-1eb4-45e5-80b2-2de85be4b27e`. Prior rollback versions are Home `d44b4e37-8b40-480b-a281-e296885140d1` and API `bbb68378-f144-4553-a6c1-1389d9f691c1`. |
+| Pilot access | One atomic D1 batch created one workspace, one verified Owner membership, and one Owner-authored starter policy file. The existing signed-in CrabScape session opened the workspace, Members, and the starter file. |
+| Public and private routes | Home, both API Docs locales, API health, and API discovery returned 200. Signed-out Home workspace routes redirected privately to sign-in. Unauthenticated statutes and changes returned 401. |
+| Admin readback | The live inventory showed 113 families: 2 current, 3 stale, 10 with partial coverage, 1 unknown, and 97 without an Admin freshness check. Admin showed Unknown for production serving after a source-head check. An independent public GitHub read matched the full revision `855cdfc65207a6906c414e09a77d7f93267c5356` in the public serving manifest, which listed 277,666 rows. The Home observation path still needs diagnosis. |
+| Build validation | Pinned local macOS and clean Ubuntu runs of the full build command passed. Cloudflare's validation-only job still reports a failure in the separate protected-copy operator tests. [Ubuntu validation and diagnostics](https://github.com/chester-hill-solutions/civicsignal/actions/runs/47265263308) |
+
+The pilot has one seat. The second writer, viewer, and three-unit manual
+retrieval smoke check await confirmation. Metered lookup is disabled. Gazette
+watch is on main ([PR #33](https://github.com/chester-hill-solutions/civicsignal/pull/33))
+and awaits its own Home migration and qualified source rollout.
