@@ -1488,7 +1488,11 @@ Check each source's coverage and publication policy before the API advertises su
 
 **Entry:** the public search API supports the core staffer workflow end to end.
 
-Start with a policy file view. Staffers can flag records, set terms and filters, and review what changed.
+**Workspace and users.** The workspace owns policy files, watchlists, flags, notes, and briefs. A user signs in with their own identity and can belong to multiple workspaces. Each membership grants a role within that workspace. Check membership and the required workspace permission on the server before reading or changing workspace data. Record which user created a note or flag so its author remains visible within the workspace. CivicSignal staff Admin has its own access check. Reuse CHS workspace membership and role permissions, and preserve the existing workspace ID for retrieval keys and usage when connecting a workspace to the API. [CHS membership schema](../vendor/@chester-hill-solutions/auth-d1/dist/workspace-member-sql.js) · [Workspace identity](V1-OPERATIONS.md#platform-and-identity)
+
+Start with an invited member opening a policy file in their workspace. Staffers can flag records, set terms and filters, and review what changed. Verify that two members with permission can work in the same file and that a user outside the workspace cannot read or change it.
+
+**First internal workspace slice.** Existing verified CivicSignal users can be added by workspace owners and admins. Owners can manage admins, members and viewers. Admins can manage members and viewers. Owners, admins and members can create policy files and write shared notes. Viewers can read files. The Members page and each policy file have their own workspace-scoped route. Apply access checks again on each read and mutation. Store notes with the user's attribution and support manually linked citations while the released-source search interface is built. [CallCaster workspace authorization](https://github.com/chester-hill-solutions/callcaster/blob/main/app/lib/workspace-route.server.ts) · [QuickCanvass route authorization](https://github.com/chester-hill-solutions/quick-canvass/blob/main/docs/adr/0005-route-auth-gate.md)
 Let them open the official transcript or video moment, add a note, and gather cited results for a brief.
 Use the same documented API for search, ranking, evidence, and source links. Add workspace APIs for flags and notes as the front end needs them.
 Extend the workspace API with saved watchlists, scheduled checks, and recipient preferences.

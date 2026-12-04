@@ -1,12 +1,17 @@
 import { useSyncExternalStore } from 'react';
+import { getStringParam, updateSearchParams } from '@chester-hill-solutions/search-params';
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
 import { AppShell } from '../components/ui/app-shell';
 import { Button } from '../components/ui/button';
 import { UiI18nProvider } from '../components/ui/i18n';
 import './app.css';
 
+export function languageFromParams(params: URLSearchParams) {
+  return getStringParam(params, 'lang', { trim: false }) === 'fr' ? 'fr' : 'en';
+}
+
 export function useAppLanguage() {
-  return new URLSearchParams(useLocation().search).get('lang') === 'fr' ? 'fr' : 'en';
+  return languageFromParams(new URLSearchParams(useLocation().search));
 }
 
 export function localeHref(pathname: string, language: ReturnType<typeof useAppLanguage>) {
@@ -46,16 +51,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export function CivicSignalShell({ children, section, signOut = false }: {
-  children: React.ReactNode; section?: 'admin' | 'docs'; signOut?: boolean;
+  children: React.ReactNode; section?: 'admin' | 'docs' | 'workspaces'; signOut?: boolean;
 }) {
   const { pathname, search } = useLocation();
   const hash = useLocationHash();
   const language = useAppLanguage();
-  const query = new URLSearchParams(search);
   const isFrench = language === 'fr';
-  query.set('lang', isFrench ? 'en' : 'fr');
+  const query = updateSearchParams(new URLSearchParams(search), { lang: isFrench ? 'en' : 'fr' });
   const nav = section === 'admin' ? { href: localeHref('/admin', language), label: 'Admin' }
-    : section === 'docs' ? { href: localeHref('/docs', language), label: isFrench ? 'Documentation API' : 'API Docs' } : null;
+    : section === 'docs' ? { href: localeHref('/docs', language), label: isFrench ? 'Documentation API' : 'API Docs' }
+      : section === 'workspaces' ? { href: localeHref('/workspaces', language), label: isFrench ? 'Espaces de travail' : 'Workspaces' } : null;
   return (
     <AppShell
       className="civic-shell"

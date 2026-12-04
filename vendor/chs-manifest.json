@@ -143,6 +143,40 @@
         "dist/policy.js": "936065769378a7d97bc6e3742d8a4bf54a3eb25d7c9dcd7c5bf05824feb3b3d1",
         "package.json": "6a2ea6658ffa59f85da66dc9e775313792dea427a16627a5bc867f42a68d036c"
       }
+    },
+    "search-params": {
+      "version": "0.2.0",
+      "files": {
+        "dist/index.d.ts": "aa617bfd89bf19c127136eb56e287fd9641217c2d167f2ddcd0bec44384ec6c4",
+        "dist/index.js": "4c08fc4b8d8a18dfb70f56787e192a7c5781a767b8f289f5324b5e6256524270",
+        "dist/search-params.d.ts": "622051bd96a3cd94bb81867c63b8b6af5534452629caa4766356117622056ea7",
+        "dist/search-params.js": "ee3e79fd5b2df3b51b5f1aca770e7228345c90a4efe83c565bdc196227586605",
+        "package.json": "22a5d9854a36d0491e74fe2660abc4d3595ae3e0aa984c2db6c8fe94d87b1aec"
+      }
+    },
+    "validation": {
+      "version": "0.3.0",
+      "files": {
+        "dist/canadian-address.d.ts": "6201c9c2985c2bb60678dbfe2aa1188ca933af680c35636dbf2ad5b7ce3ecf61",
+        "dist/canadian-address.js": "1e8e430f054c00ee638f8ed7c1cb63cf8675b85a20ad12e0defca819a672b8ae",
+        "dist/email-list.d.ts": "f150de23d9a23b5127662c90f4728fb38b49a5cc04cc817e241795866b54f4fc",
+        "dist/email-list.js": "ed6970f79aa3f5b0170b2400a957810cc1ad9ec03975cf857650d1618150851b",
+        "dist/fixtures/canadian-address.d.ts": "d4990c4ef1b128e6506540590ddfb15708c682a24a605adb23ad8e54a5f465ef",
+        "dist/fixtures/canadian-address.js": "c7b046d53b070b2e9b1998c9ba34401ce7311c74b62455e69c3b3a1011ed1dc6",
+        "dist/index.d.ts": "a0af309bf69206b58699733fd8ce70e97096c17054faa2db45305b1a797d6306",
+        "dist/index.js": "4156b14a4727c6bb0bfbac87789dc533164a2127de8562bc532209b527eee51b",
+        "dist/normalization.d.ts": "ac75d2f58001a66d80f7762b635d2ff07813890e9a4eadf2e8a7daa2a20383e9",
+        "dist/normalization.js": "6533f5962830469cdc8abb4feb519d731cd0180d462fee9eada40e5befd43b78",
+        "dist/schemas/common.d.ts": "e583e8bbab0e9a16ada4d80e81a7bb217aea724a4c66cf7e53b717b59f8d3fe5",
+        "dist/schemas/common.js": "1b01bdd1aec05cf1fb8d6eab3ff6fe04d5c136056d9092534b30a2897cf10df8",
+        "dist/schemas/errors.d.ts": "dd96f02578fa5c3d72ecdcb80c4e97125b20c779d9a27d932e38cedab8f4e7c3",
+        "dist/schemas/errors.js": "caa08a6fcf6a7f6b91d3d145e3fae14a049603c9966e2f33d949b4a161bc4fb7",
+        "dist/schemas/form-validation.d.ts": "4a9d2d936683083d19d59af13f8b0948a307cd2d74301c944a22d7ea6ea58b24",
+        "dist/schemas/form-validation.js": "f3a790f7cea0c8959e0426cf804492dceb1896cfdfdf907ae83316e806be0f11",
+        "dist/unescape-js-string.d.ts": "4870f62c2aed0d77c24fa7eefcdd2e4bcc67937aec493d27c181afdf03ad70f6",
+        "dist/unescape-js-string.js": "ce043c56f6811163551c44307471082ea79580d71a9cf7e5afe55b95019af29f",
+        "package.json": "897bbd5fecb1588797057dc87aeaf5311d5301d700fa2dc33c25c4f154da4693"
+      }
     }
   },
   "baseRevision": "853ffc5a606e5526cb64cf453238180223a39d12",
@@ -150,5 +184,9 @@
     "path": "vendor/patches/api-billing-0.1.2.patch",
     "sha256": "b76e15b2b3872902e700c797c653f086f5145b3332e165e3f0e854e67e99a16f"
   },
-  "sourceTree": "5e8a9e878d08f35a7f67e3c309a68ac7cfeb1057"
+  "sourceTree": "5e8a9e878d08f35a7f67e3c309a68ac7cfeb1057",
+  "workspaceUtilities": {
+    "revision": "f59bad6839bc8ff232202e8b2053e9bff85524d7",
+    "sourceTree": "ea64a70ff754a41961b68020f0fe5116a9d5534b"
+  }
 }

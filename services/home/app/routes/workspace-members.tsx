@@ -1,0 +1,156 @@
+import { useId } from 'react';
+import { validateFormDataWithFieldErrors, EmailSchema } from '@chester-hill-solutions/validation';
+import { data, Link, useFetcher } from 'react-router';
+import { z } from 'zod';
+import { Badge } from '../../components/ui/badge';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { NativeSelect } from '../../components/ui/native-select';
+import { WorkspaceAccessError, workspaceRoles, type WorkspaceMember, type WorkspaceRole } from '../../../../src/web/workspace-access.server';
+import { appEnv } from '../env.server';
+import { localeHref, useAppLanguage } from '../root';
+import { workspaceHref, workspaceRolesCopy } from '../workspace-copy';
+import { workspaceReadError, workspaceRequest } from '../workspace.server';
+import type { Route } from './+types/workspace-members';
+
+const copy = {
+  en: {
+    members: 'Members', role: 'Workspace role', email: 'Verified email', addTitle: 'Add a member', add: 'Add member',
+    edit: 'Change role', saved: 'Role updated.', added: 'Member added.', saving: 'Saving…', required: 'required',
+    accountHint: 'Use a colleague’s verified CivicSignal sign-in email.',
+    errors: {
+      forbidden: 'You don’t have permission to make this change.', 'not-found': 'No matching verified account or workspace member was found.',
+      'invalid-email': 'Enter a valid email address.', 'invalid-role': 'Choose an available workspace role.',
+      'already-member': 'This person is already a member.', unavailable: 'Couldn’t save the change. Try again.',
+    },
+  },
+  fr: {
+    members: 'Membres', role: 'Rôle dans l’espace', email: 'Courriel vérifié', addTitle: 'Ajouter un membre', add: 'Ajouter le membre',
+    edit: 'Modifier le rôle', saved: 'Rôle mis à jour.', added: 'Membre ajouté.', saving: 'Enregistrement…', required: 'obligatoire',
+    accountHint: 'Utilisez le courriel vérifié de votre collègue dans CivicSignal.',
+    errors: {
+      forbidden: 'Vous n’avez pas la permission d’effectuer ce changement.', 'not-found': 'Aucun compte vérifié ni membre correspondant trouvé.',
+      'invalid-email': 'Saisissez une adresse courriel valide.', 'invalid-role': 'Choisissez un rôle disponible.',
+      'already-member': 'Cette personne est déjà membre.', unavailable: 'Impossible d’enregistrer le changement. Réessayez.',
+    },
+  },
+};
+
+type Language = keyof typeof copy;
+type MembershipResult = { outcome: 'added' | 'saved' } | { error: keyof typeof copy.en.errors };
+const membershipForm = z.discriminatedUnion('intent', [
+  z.object({ intent: z.literal('add'), email: z.string().trim().max(254).pipe(EmailSchema), role: z.enum(workspaceRoles) }),
+  z.object({ intent: z.literal('role'), memberUserId: z.string().min(1).max(160), role: z.enum(workspaceRoles) }),
+]);
+
+export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+  const { user, headers, access } = await workspaceRequest(context.get(appEnv), request, url);
+  const actor = { userId: user.id, workspaceId: params.workspaceId };
+  try {
+    const workspace = await access.requireWorkspace(actor, 'manage-members');
+    const members = await access.listMembers(actor);
+    return data({ workspace, members, viewerId: user.id }, { headers });
+  } catch (error) {
+    return workspaceReadError(error, headers);
+  }
+}
+
+export async function action({ context, params, request, url }: Route.ActionArgs) {
+  if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
+  const { user, headers, access } = await workspaceRequest(context.get(appEnv), request, url);
+  const actor = { userId: user.id, workspaceId: params.workspaceId };
+  try {
+    await access.requireWorkspace(actor, 'manage-members');
+    const parsed = await validateFormDataWithFieldErrors(membershipForm, await request.formData());
+    if (!parsed.success) return data<MembershipResult>({
+      error: Object.hasOwn(parsed.errors, 'email') ? 'invalid-email' : 'invalid-role',
+    }, { status: 400, headers });
+    if (parsed.data.intent === 'add') {
+      await access.addMember({ ...actor, email: parsed.data.email, role: parsed.data.role });
+      return data<MembershipResult>({ outcome: 'added' }, { headers });
+    }
+    await access.changeMemberRole({ ...actor, memberUserId: parsed.data.memberUserId, role: parsed.data.role });
+    return data<MembershipResult>({ outcome: 'saved' }, { headers });
+  } catch (error) {
+    if (error instanceof WorkspaceAccessError) return data<MembershipResult>({ error: error.code }, { status: error.status, headers });
+    return data<MembershipResult>({ error: 'unavailable' }, { status: 503, headers });
+  }
+}
+
+export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
+  return actionHeaders.has('Cache-Control') ? actionHeaders : loaderHeaders;
+}
+
+export function meta() { return [{ title: 'Members · CivicSignal' }]; }
+
+function MembershipFeedback({ result, language }: { result?: MembershipResult; language: Language }) {
+  const t = copy[language];
+  return <p className="workspace-feedback" role="status">
+    {result && ('error' in result ? t.errors[result.error] : t[result.outcome])}
+  </p>;
+}
+
+function RoleOptions({ roles, language }: { roles: readonly WorkspaceRole[]; language: Language }) {
+  return roles.map(role => <option key={role} value={role}>{workspaceRolesCopy[language][role]}</option>);
+}
+
+function AddMemberForm({ roles, language, destination }: { roles: readonly WorkspaceRole[]; language: Language; destination: string }) {
+  const fetcher = useFetcher<typeof action>();
+  const id = useId();
+  const t = copy[language];
+  return <fetcher.Form className="workspace-form" method="post" action={destination} aria-labelledby={`${id}-heading`}>
+    <h3 id={`${id}-heading`}>{t.addTitle}</h3>
+    <input type="hidden" name="intent" value="add" />
+    <label htmlFor={`${id}-email`}>{t.email} ({t.required})</label>
+    <Input id={`${id}-email`} name="email" type="email" required maxLength={254} size="touch" aria-describedby={`${id}-hint`} />
+    <p className="muted" id={`${id}-hint`}>{t.accountHint}</p>
+    <label htmlFor={`${id}-role`}>{t.role}</label>
+    <NativeSelect id={`${id}-role`} name="role" defaultValue="member" size="touch"><RoleOptions roles={roles} language={language} /></NativeSelect>
+    <Button type="submit" size="touch" pending={fetcher.state !== 'idle'} pendingLabel={t.saving}>{t.add}</Button>
+    <MembershipFeedback result={fetcher.data} language={language} />
+  </fetcher.Form>;
+}
+
+function MemberRoleForm({ member, roles, language, destination }: {
+  member: WorkspaceMember; roles: readonly WorkspaceRole[]; language: Language; destination: string;
+}) {
+  const fetcher = useFetcher<typeof action>();
+  const id = useId();
+  const t = copy[language];
+  return <fetcher.Form className="workspace-role-form" method="post" action={destination} aria-labelledby={`${id}-role-label`}>
+    <input type="hidden" name="intent" value="role" />
+    <input type="hidden" name="memberUserId" value={member.userId} />
+    <label id={`${id}-role-label`} className="sr-only" htmlFor={`${id}-role`}>{t.role} · {member.name}</label>
+    <NativeSelect key={member.role} id={`${id}-role`} name="role" defaultValue={member.role} size="touch">
+      <RoleOptions roles={roles} language={language} />
+    </NativeSelect>
+    <Button type="submit" variant="outline" size="touch" pending={fetcher.state !== 'idle'} pendingLabel={t.saving}>{t.edit}</Button>
+    <MembershipFeedback result={fetcher.data} language={language} />
+  </fetcher.Form>;
+}
+
+export default function WorkspaceMembers({ loaderData: { workspace, members, viewerId } }: Route.ComponentProps) {
+  const language = useAppLanguage();
+  const t = copy[language];
+  const roleLabels = workspaceRolesCopy[language];
+  const workspacePath = workspaceHref(workspace.id);
+  const destination = localeHref(`${workspacePath}/members`, language);
+  const roles: readonly WorkspaceRole[] = workspace.role === 'owner' ? ['admin', 'member', 'viewer'] : ['member', 'viewer'];
+  return <section className="workspace-page" aria-labelledby="workspace-title">
+    <header className="workspace-file-heading">
+      <Link to={localeHref(workspacePath, language)}>{workspace.name}</Link>
+      <h1 id="workspace-title">{t.members}</h1>
+    </header>
+    <div className="workspace-section">
+      <AddMemberForm roles={roles} language={language} destination={destination} />
+      <ul className="workspace-list workspace-members">
+        {members.map(member => <li key={member.userId}>
+          <div><strong>{member.name}</strong><p className="muted">{member.email}</p></div>
+          {member.userId !== viewerId && roles.includes(member.role) ?
+            <MemberRoleForm member={member} roles={roles} language={language} destination={destination} /> :
+            <Badge variant="secondary">{roleLabels[member.role]}</Badge>}
+        </li>)}
+      </ul>
+    </div>
+  </section>;
+}

@@ -8,20 +8,23 @@ import { tmpdir } from 'node:os';
 import { CHS_VENDOR_PACKAGES, preparePinnedChsSource, vendorPackageMetadata, type PinnedChsSource } from './lib/vendor-source';
 
 const args = process.argv.slice(2);
-if (args.length > 1 || (args.length === 1 && args[0] !== '--verify-source')) throw new Error('Usage: bun scripts/vendor-corpus.ts [--verify-source]');
-const verifySourceOnly = args[0] === '--verify-source';
+if (args.some(arg => arg !== '--verify-source' && arg !== '--workspace-utilities') || new Set(args).size !== args.length) {
+  throw new Error('Usage: bun scripts/vendor-corpus.ts [--workspace-utilities] [--verify-source]');
+}
+const verifySourceOnly = args.includes('--verify-source');
+const utilityBuild = args.includes('--workspace-utilities');
 const root = resolve(import.meta.dir, '..');
-const packages = CHS_VENDOR_PACKAGES;
+const packages = utilityBuild ? ['search-params', 'validation'] : CHS_VENDOR_PACKAGES;
 const source = process.env.CHS_REPO;
 if (!source) throw new Error('Set CHS_REPO to a local CHS repository. This command builds an isolated pinned checkout.');
 const previous = JSON.parse(readFileSync(join(root, 'vendor/chs-manifest.json'), 'utf8'));
-const revision = process.env.CHS_REVISION ?? previous.revision;
+const previousPin: PinnedChsSource | undefined = utilityBuild ? previous.workspaceUtilities : previous;
+const revision = process.env.CHS_REVISION ?? previousPin?.revision;
+if (!revision) throw new Error('Set CHS_REVISION for the first workspace utility build.');
 const temporary = mkdtempSync(join(tmpdir(), 'civicsignal-chs-build-'));
 const checkout = join(temporary, 'source');
 try {
-  const pin: PinnedChsSource = revision === previous.revision
-    ? { revision, sourceTree: previous.sourceTree, baseRevision: previous.baseRevision, sourcePatch: previous.sourcePatch }
-    : { revision };
+  const pin: PinnedChsSource = revision === previousPin?.revision ? previousPin : { revision };
   const provenance = preparePinnedChsSource(root, source, checkout, pin);
   if (verifySourceOnly) {
     console.log(JSON.stringify({ verified: true, ...provenance, vendorChanged: false }));
@@ -30,9 +33,11 @@ try {
       ...packages.flatMap((name) => ['--filter', `@chester-hill-solutions/${name}`])], { cwd: checkout, stdio: 'inherit' });
     const staged = join(temporary, 'vendor');
     mkdirSync(staged);
-    const manifest: { source: string; packages: Record<string, { version: string; files: Record<string, string> }> } & PinnedChsSource = {
-      source: previous.source, ...provenance, packages: {},
+    const sourcePins = utilityBuild ? { workspaceUtilities: provenance } : {
+      revision: provenance.revision, sourceTree: provenance.sourceTree,
+      baseRevision: provenance.baseRevision, sourcePatch: provenance.sourcePatch,
     };
+    const manifest = { ...previous, ...sourcePins, packages: { ...previous.packages } };
     const files = (dir: string, prefix = ''): string[] => readdirSync(join(dir, prefix), { withFileTypes: true })
       .flatMap((entry) => entry.isDirectory() ? files(dir, join(prefix, entry.name)) : [join(prefix, entry.name)]).sort();
     for (const name of packages) {

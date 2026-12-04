@@ -48,7 +48,9 @@ Source verification reconstructs the exact pinned Git tree without changing the
 source checkout or vendored files. Refresh installs frozen build dependencies for
 the five selected packages in a temporary checkout, builds all five, then replaces
 the vendored output and records revision, source tree, base and patch fingerprints.
-The local source patch is not a published upstream release.
+The local source patch is not a published upstream release. The workspace URL
+and form utilities have a separate CHS source pin. Add `--workspace-utilities`
+to either command to work with that pin.
 
 ## HTTP and MCP
 

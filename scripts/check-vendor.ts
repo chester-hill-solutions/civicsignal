@@ -7,8 +7,11 @@ const manifest = JSON.parse(readFileSync(resolve(root, 'vendor/chs-manifest.json
   source: string; revision: string;
   packages: Record<string, { version: string; files: Record<string, string> }>;
   sourcePatch?: { path: string; sha256: string };
+  workspaceUtilities?: { revision: string; sourceTree: string };
 };
 if (!/^[a-f0-9]{40}$/.test(manifest.revision)) throw new Error('The CHS source revision is missing.');
+if (manifest.workspaceUtilities && ![manifest.workspaceUtilities.revision, manifest.workspaceUtilities.sourceTree]
+  .every(value => /^[a-f0-9]{40}$/.test(value))) throw new Error('The CHS workspace utility source pin is invalid.');
 if (manifest.sourcePatch) {
   const patch = resolve(root, manifest.sourcePatch.path);
   if (relative(root, patch).startsWith('..') || createHash('sha256').update(readFileSync(patch)).digest('hex') !== manifest.sourcePatch.sha256) {

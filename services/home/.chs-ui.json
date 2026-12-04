@@ -17,6 +17,7 @@
     "native-select",
     "separator",
     "status-badge",
-    "table"
+    "table",
+    "textarea"
   ]
 }

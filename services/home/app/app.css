@@ -135,3 +135,27 @@ time { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+.workspace-page { inline-size: min(100% - 2rem, 66rem); margin-inline: auto; padding-block: 1.5rem 3rem; }
+.workspace-page h1 { font-size: clamp(1.55rem, 1.2rem + 1vw, 2.2rem); font-weight: 650; }
+.workspace-page h2, .workspace-page h3 { font-weight: 650; }
+.workspace-page a { text-decoration: underline; text-underline-offset: .18em; }
+.workspace-page .page-head { flex-wrap: wrap; }
+.workspace-members-link { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+.workspace-section { display: grid; gap: .85rem; margin-block-start: 1.3rem; }
+.workspace-list { display: grid; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: .45rem; background: var(--card); }
+.workspace-list > li { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: .55rem 1.25rem; padding: .75rem .9rem; overflow-wrap: anywhere; }
+.workspace-list > li + li { border-block-start: 1px solid var(--border); }
+.workspace-members > li { align-items: center; }
+.workspace-form { display: grid; gap: .4rem; inline-size: min(100%, 30rem); border: 1px solid var(--border); border-radius: .45rem; background: var(--card); padding: .85rem; }
+.workspace-form :is(label, h3) { margin-block-start: .25rem; }
+.workspace-form button[type='submit'] { justify-self: start; margin-block-start: .25rem; }
+.workspace-role-form { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .55rem; max-inline-size: 100%; }
+.workspace-role-form .workspace-feedback { flex-basis: 100%; }
+.workspace-form :is(input, select), .workspace-role-form select { font-size: 1rem; }
+.workspace-file-heading { display: grid; gap: .3rem; justify-items: start; }
+.workspace-note-fields { display: grid; gap: .4rem; }
+.workspace-note-fields textarea { resize: vertical; font-size: 1rem; }
+.workspace-list.policy-notes > li { display: grid; gap: .3rem; }
+.policy-notes time { color: var(--muted-foreground); font-size: .8rem; }
+.policy-note-body { white-space: pre-wrap; }

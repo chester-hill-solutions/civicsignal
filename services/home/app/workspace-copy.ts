@@ -1,0 +1,7 @@
+export const workspaceRolesCopy = {
+  en: { owner: 'Owner', admin: 'Admin', member: 'Member', viewer: 'Viewer' },
+  fr: { owner: 'Propriétaire', admin: 'Administrateur', member: 'Membre', viewer: 'Lecteur' },
+};
+
+export const workspaceHref = (id: string) => `/workspaces/${encodeURIComponent(id)}`;
+export const policyFileHref = (workspaceId: string, fileId: string) => `${workspaceHref(workspaceId)}/files/${encodeURIComponent(fileId)}`;
