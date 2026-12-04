@@ -209,7 +209,7 @@ function PolicyFileContent({ workspace, file, notes, evidence, lookupAvailable, 
       <Link to={localeHref(workspaceHref(workspace.id), language)}>{workspace.name}</Link>
       <h1 id="policy-file-title">{file.title}</h1>
       <div className="policy-file-actions">
-        {workspace.canWritePolicy && evidence.length > 0 && <Link to={localeHref(policyBriefHref(workspace.id, file.id), language)}>{t.brief}</Link>}
+        {workspace.canWritePolicy && <Link to={localeHref(policyBriefHref(workspace.id, file.id), language)}>{t.brief}</Link>}
         <Link to={localeHref(policyWatchHref(workspace.id, file.id), language)}>{t.watch}</Link>
         <Link to={localeHref(policyGazetteHref(workspace.id, file.id), language)}>{t.gazette}</Link>
         {lookupAvailable && <a className="policy-add-evidence" href="#find-provision">{t.addEvidence}</a>}

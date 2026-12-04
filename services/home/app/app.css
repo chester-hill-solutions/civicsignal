@@ -204,6 +204,7 @@ time { white-space: nowrap; }
 .policy-file-actions > a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
 .policy-brief-grid { display: grid; align-items: start; gap: 0 2rem; overflow-wrap: anywhere; }
 .policy-brief-grid > * { min-inline-size: 0; }
+.policy-brief-empty { max-inline-size: 40rem; overflow-wrap: anywhere; }
 .policy-brief-picks { min-inline-size: 0; }
 .policy-brief-picks legend { margin-block-end: .65rem; font-weight: 650; }
 .policy-brief-choice { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .6rem; min-block-size: 2.75rem; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--card); cursor: pointer; }
