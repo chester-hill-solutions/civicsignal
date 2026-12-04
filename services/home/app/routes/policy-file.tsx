@@ -3,6 +3,7 @@ import { validateFormData } from '@chester-hill-solutions/validation';
 import { data, Link, useFetcher, type FetcherWithComponents, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles, maxEvidenceProofLength, PolicyFileError, policyNoteForm } from '../../../../src/web/policy-files.server';
+import { createPolicySetups } from '../../../../src/web/policy-setup.server';
 import { watchFollowForm, watchUnfollowForm } from '../../../../src/web/policy-watch';
 import { WorkspaceAccessError } from '../../../../src/web/workspace-access.server';
 import { Button } from '../../components/ui/button';
@@ -10,6 +11,8 @@ import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
 import { appEnv, type AppEnv } from '../env.server';
 import { PolicyFileEvidence, type FollowResponse } from '../policy-file-evidence';
+import { setupCopy } from '../policy-setup-copy';
+import { PolicySetupSummary } from '../policy-setup-summary';
 import { localeHref, useAppLanguage } from '../root';
 import { savedBriefCopy } from '../saved-brief-copy';
 import { policyBriefHref, policyFileHref, policyGazetteHref, policyWatchHref, savedBriefsHref, workspaceHref } from '../workspace-copy';
@@ -43,9 +46,15 @@ type Actor = { userId: string; workspaceId: string; fileId: string };
 
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
   const env = context.get(appEnv);
-  const { record, headers } = await readWorkspacePolicyFile(env, request, url, params);
+  const { record, headers, database, userId } = await readWorkspacePolicyFile(env, request, url, params);
   const lookupAvailable = record.workspace.canWritePolicy && Boolean(workspaceStatuteLookup(env, params.workspaceId));
-  return data({ ...record, lookupAvailable, operationId: crypto.randomUUID() }, { headers });
+  try {
+    const setup = await createPolicySetups(database).readFileSetup({ ...params, userId });
+    return data({ ...record, setup, lookupAvailable, operationId: crypto.randomUUID() }, { headers });
+  } catch (error) {
+    if (error instanceof PolicyFileError) throw new Response(null, { status: error.status, headers });
+    return workspaceReadError(error, headers);
+  }
 }
 
 async function runLookup(env: AppEnv, files: ReturnType<typeof createPolicyFiles>, actor: Actor, form: FormData, headers: Headers) {
@@ -185,7 +194,7 @@ function NoteForm({ language, operationId, destination, prefill, bodyRef, fetche
 
 type PolicyFileData = Route.ComponentProps['loaderData'];
 
-function PolicyFileContent({ workspace, file, notes, evidence, lookupAvailable, operationId }: PolicyFileData) {
+function PolicyFileContent({ workspace, file, notes, evidence, setup, lookupAvailable, operationId }: PolicyFileData) {
   const language = useAppLanguage();
   const t = copy[language];
   const noteFetcher = useFetcher<NoteResult>();
@@ -217,6 +226,11 @@ function PolicyFileContent({ workspace, file, notes, evidence, lookupAvailable, 
         {lookupAvailable && <a className="policy-add-evidence" href="#find-provision">{t.addEvidence}</a>}
       </div>
     </header>
+    {setup && <section className="workspace-section policy-setup-confirmed" aria-labelledby="confirmed-setup-title">
+      <h2 id="confirmed-setup-title">{setupCopy[language].summaryTitle}</h2>
+      <PolicySetupSummary draft={setup.draft} language={language} state={{ stage: 'confirmed', createdLocales: setup.confirmation.createdLocales }} />
+      {workspace.canWritePolicy && evidence.length === 0 && <p className="muted">{setupCopy[language].briefHandoff}</p>}
+    </section>}
     <div className="policy-file-grid" data-finder={lookupAvailable || undefined}>
       <div>
         <PolicyFileEvidence language={language} evidence={evidence} canFind={lookupAvailable} destination={destination}

@@ -10,6 +10,7 @@ export const workspaceSourceRecordsHref = (id: string) => `${workspaceHref(id)}/
 export const workspaceSourcesHref = (id: string) => `${workspaceHref(id)}/sources`;
 export const workspaceBriefingsHref = (id: string) => `${workspaceHref(id)}/briefings`;
 export const workspaceFilesHref = (id: string) => `${workspaceHref(id)}/files`;
+export const policySetupHref = (id: string) => `${workspaceFilesHref(id)}/setup`;
 export const policyFileHref = (workspaceId: string, fileId: string) => `${workspaceFilesHref(workspaceId)}/${encodeURIComponent(fileId)}`;
 export const policyBriefHref = (workspaceId: string, fileId: string) => `${policyFileHref(workspaceId, fileId)}/brief`;
 export const savedBriefsHref = (workspaceId: string, fileId: string) => `${policyFileHref(workspaceId, fileId)}/briefs`;

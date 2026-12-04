@@ -97,6 +97,22 @@ lives at `/workspaces/:workspaceId/files` and posts to the same page. The
 existing POST at `/workspaces/:workspaceId` remains available. Overview reads existing records and uses no
 retrieval units.
 
+## Guided policy file setup
+
+Apply Home migrations through `0008_policy_file_setup.sql` before deploying a
+build with guided setup. From Policy files, a Writer can open, save, and review
+their private draft. Review checks up to 24 of the most recently saved workspace
+records. The file created on confirmation shares the question and watch settings
+with readers. A stale form asks the writer to open the current draft. Repeating
+the same confirmation returns the original file.
+
+Verify the flow as a Writer and a Viewer. Check that titles and phrases in
+another workspace never appear in review. Preview and confirmation make no
+retrieval calls. In a workspace with Gazette checks configured, only a language
+with a term and no exclusions initializes a manual Gazette watch. The watch's
+first check still needs a separate explicit request and the existing rollout
+requirements above.
+
 ## Workspace Calendar
 
 The Home Worker bundles a verified House of Commons schedule for 2026 and
