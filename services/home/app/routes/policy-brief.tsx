@@ -1,32 +1,38 @@
 import { useState, type ReactNode } from 'react';
 import { data, Link } from 'react-router';
 import { truncate } from '@chester-hill-solutions/corpus';
-import { assemblePolicyBrief } from '../../../../src/web/policy-brief';
+import { assemblePolicyBrief, gazetteBriefMetadata, type BriefReferenceSource } from '../../../../src/web/policy-brief';
+import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
 import { Button } from '../../components/ui/button';
 import { Textarea } from '../../components/ui/textarea';
 import { appEnv } from '../env.server';
 import { localeHref, useAppLanguage } from '../root';
 import { policyFileHref } from '../workspace-copy';
-import { readWorkspacePolicyFile } from '../workspace.server';
+import { readWorkspacePolicyFile, workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/policy-brief';
 
 const copy = {
   en: { heading: 'Prepare brief', sources: 'Sources', notes: 'Shared notes', preview: 'Brief preview', analysis: 'Staff analysis', reference: 'Source',
-    noNotes: 'No shared notes in this file.', noSources: 'Save a source to this policy file to start a brief.',
+    noNotes: 'No shared notes in this file.', noSources: 'Save a source to this policy file to start a brief.', noStatutes: 'No saved statutory sources.',
     selectSource: 'Select at least one source to copy the brief.', former: 'Former user',
     copy: 'Copy brief', copied: 'Brief copied.', manual: 'Clipboard unavailable. Select and copy the plain text below.',
-    plainText: 'Brief text', en: 'English source', fr: 'French source' },
+    plainText: 'Brief text', en: 'English source', fr: 'French source', gazette: 'Gazette observations' },
   fr: { heading: 'Préparer une note de breffage', sources: 'Sources', notes: 'Notes partagées', preview: 'Aperçu de la note', analysis: 'Analyse du personnel', reference: 'Source',
-    noNotes: 'Aucune note partagée dans ce dossier.', noSources: 'Enregistrez une source dans ce dossier pour commencer.',
+    noNotes: 'Aucune note partagée dans ce dossier.', noSources: 'Enregistrez une source dans ce dossier pour commencer.', noStatutes: 'Aucune disposition enregistrée.',
     selectSource: 'Sélectionnez au moins une source pour copier la note.', former: 'Ancien compte',
     copy: 'Copier la note', copied: 'Note copiée.', manual: 'Presse-papiers indisponible. Sélectionnez et copiez le texte ci-dessous.',
-    plainText: 'Texte de la note', en: 'Source en anglais', fr: 'Source en français' },
+    plainText: 'Texte de la note', en: 'Source en anglais', fr: 'Source en français', gazette: 'Observations de la Gazette' },
 };
 
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
-  const { record, headers } = await readWorkspacePolicyFile(context.get(appEnv), request, url, params);
+  const { record, headers, database, userId } = await readWorkspacePolicyFile(context.get(appEnv), request, url, params);
   if (!record.workspace.canWritePolicy) throw new Response(null, { status: 403, headers });
-  return data({ workspaceId: record.workspace.id, file: record.file, sources: record.evidence, notes: record.notes }, { headers });
+  try {
+    const gazette = await createPolicyGazette(database).references({ userId, workspaceId: record.workspace.id, fileId: record.file.id });
+    return data({ workspaceId: record.workspace.id, file: record.file, sources: record.evidence, notes: record.notes, gazette }, { headers });
+  } catch (error) {
+    return workspaceReadError(error, headers);
+  }
 }
 
 export function headers({ loaderHeaders }: Route.HeadersArgs) { return loaderHeaders; }
@@ -43,16 +49,16 @@ function Selection({ label, checked, onChange, children }: {
 }
 
 type BriefData = Route.ComponentProps['loaderData'];
-const sourceKey = (source: Pick<BriefData['sources'][number], 'sourceId' | 'language'>) => JSON.stringify([source.sourceId, source.language]);
+const sourceKey = (source: BriefReferenceSource) => JSON.stringify([!!source.gazette, source.sourceId, source.language]);
 
-function BriefEditor({ workspaceId, file, sources, notes }: BriefData) {
+function BriefEditor({ workspaceId, file, sources, notes, gazette }: BriefData) {
   const language = useAppLanguage();
   const t = copy[language];
   const [selectedSources, setSelectedSources] = useState(() => new Set(sources.map(sourceKey)));
   const [selectedNotes, setSelectedNotes] = useState<Set<string>>(() => new Set());
   const [copyResult, setCopyResult] = useState<{ text: string; ok: boolean } | null>(null);
   const brief = assemblePolicyBrief({ title: file.title, language,
-    sources: sources.filter(source => selectedSources.has(sourceKey(source))), notes: notes.filter(note => selectedNotes.has(note.id)) });
+    sources: [...sources, ...gazette].filter(source => selectedSources.has(sourceKey(source))), notes: notes.filter(note => selectedNotes.has(note.id)) });
   const copyState = copyResult?.text === brief.text ? copyResult.ok : undefined;
 
   function choose(set: typeof setSelectedSources, key: string, checked: boolean) {
@@ -87,8 +93,15 @@ function BriefEditor({ workspaceId, file, sources, notes }: BriefData) {
           {sources.length ? sources.map(source => <Selection key={sourceKey(source)} label={source.citation}
             checked={selectedSources.has(sourceKey(source))} onChange={checked => choose(setSelectedSources, sourceKey(source), checked)}>
             <small>{t[source.language]}</small>
-          </Selection>) : <p className="muted">{t.noSources}</p>}
+          </Selection>) : <p className="muted">{gazette.length ? t.noStatutes : t.noSources}</p>}
         </fieldset>
+        {gazette.length > 0 && <fieldset className="workspace-section policy-brief-picks">
+          <legend>{t.gazette}</legend>
+          {gazette.map(source => <Selection key={sourceKey(source)} label={source.citation}
+            checked={selectedSources.has(sourceKey(source))} onChange={checked => choose(setSelectedSources, sourceKey(source), checked)}>
+            <small>{t[source.language]}</small>
+          </Selection>)}
+        </fieldset>}
         <fieldset className="workspace-section policy-brief-picks">
           <legend>{t.notes}</legend>
           {notes.length ? notes.map(note => <Selection key={note.id} label={note.author ?? t.former} checked={selectedNotes.has(note.id)}
@@ -110,6 +123,7 @@ function BriefEditor({ workspaceId, file, sources, notes }: BriefData) {
           <h4>{t.sources}</h4>
           <ol>{brief.references.map(({ number, source }) => <li key={sourceKey(source)} id={`brief-source-${number}`}>
             <a lang={source.language} href={source.sourceUrl}>{source.citation}</a> <span className="muted">· {t[source.language]}</span>
+            {source.gazette && <p className="muted">{gazetteBriefMetadata(source.gazette, language)}</p>}
           </li>)}</ol>
         </div> : <p className="muted">{t.selectSource}</p>}
         <p role="status">{copyState === true ? t.copied : copyState === false ? t.manual : ''}</p>

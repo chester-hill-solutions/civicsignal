@@ -199,12 +199,15 @@ time { white-space: nowrap; }
 .policy-brief-references h4 { font-weight: 650; }
 .policy-brief-references ol { padding-inline-start: 1.45rem; list-style: decimal; }
 .policy-brief-references li { margin-block-start: .35rem; scroll-margin-block-start: 4.5rem; }
-.watch-grid { display: grid; gap: 0 2rem; overflow-wrap: anywhere; }
+.watch-grid { display: grid; align-items: start; gap: 0 2rem; overflow-wrap: anywhere; }
 .watch-grid > * { min-inline-size: 0; }
 .watch-card { display: grid; gap: .65rem; padding: .95rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--card); }
 .watch-check-result { display: grid; gap: .35rem; }
 .watch-events { display: grid; gap: .65rem; border-block-start: 1px solid var(--border); }
 .watch-events li { display: grid; gap: .2rem; padding-block-start: .65rem; }
+.gazette-check, .gazette-results, .gazette-coverage { display: grid; gap: .4rem; }
+.gazette-coverage dt { font-weight: 650; }
+.gazette-coverage dd { color: var(--muted-foreground); }
 
 @container (width >= 55rem) {
   .policy-file-grid[data-finder] { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }

@@ -12,6 +12,7 @@ export default [
     route(':workspaceId/files/:fileId', 'routes/policy-file.tsx'),
     route(':workspaceId/files/:fileId/brief', 'routes/policy-brief.tsx'),
     route(':workspaceId/files/:fileId/watch', 'routes/policy-watch.tsx'),
+    route(':workspaceId/files/:fileId/gazette', 'routes/policy-gazette.tsx'),
   ]),
   route('sign-in', 'routes/sign-in.tsx'),
   route('api/auth/*', 'routes/auth.ts'),

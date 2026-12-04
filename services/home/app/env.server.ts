@@ -10,6 +10,7 @@ export type AppEnv = Parameters<typeof createAppAuth>[0] & {
   CIVICSIGNAL_API?: Fetcher;
   WORKSPACE_STATUTE_LOOKUP_ID?: string;
   WORKSPACE_STATUTE_LOOKUP_KEY?: string;
+  WORKSPACE_GAZETTE_WATCH?: string;
 };
 
 export const appEnv = createContext<AppEnv>();

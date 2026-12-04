@@ -28,7 +28,7 @@ export async function readWorkspacePolicyFile(env: AppEnv, request: Request, url
   const { user, headers, database } = await workspaceRequest(env, request, url);
   try {
     const { workspaceId, fileId } = params;
-    return { record: await createPolicyFiles(database).read({ userId: user.id, workspaceId, fileId }), headers };
+    return { record: await createPolicyFiles(database).read({ userId: user.id, workspaceId, fileId }), headers, database, userId: user.id };
   } catch (error) {
     if (error instanceof PolicyFileError) throw new Response(null, { status: error.status, headers });
     return workspaceReadError(error, headers);

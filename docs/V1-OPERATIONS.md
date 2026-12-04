@@ -58,6 +58,15 @@ under the existing allowance. Share the last completed check with policy file
 readers. Partial responses, transport errors and uncertain settlements leave
 the most recent complete check available for comparison.
 
+Apply Home migration `0006_policy_file_gazette.sql` before deploying a Home
+build with Gazette watch terms. Enable `WORKSPACE_GAZETTE_WATCH=on` only for a
+qualified rollout with verified Gazette Parts I and II feed coverage, the
+matching workspace key and compatible workspace-guarded API. A writer's
+explicit check reads one language and one page of at most 20 matches. A
+successful page uses one unit, including an empty page. Confirm the next cursor
+only after the page is stored. A term change starts a fresh baseline for that
+language. Saved Gazette references remain available for the brief.
+
 ## Local and Cloudflare build checks
 
 Use Bun 1.3.5, Node 24 or later, and a Python version that supports the source operators. Run the same validation command locally or as the build command in Cloudflare Workers Builds.

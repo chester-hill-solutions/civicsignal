@@ -47,6 +47,11 @@ When a local historical Gazette archive is first loaded, the feed reports its in
 
 The three data routes require a workspace Bearer key with `civicsignal.retrieve`. Each successful page costs one workspace unit, including an empty poll. An invalid cursor or mismatched filters return `400 INVALID_ARGUMENT`. Missing requested coverage returns `503 RETRIEVAL_UNAVAILABLE`. Disabled previews return `501 UNSUPPORTED_COVERAGE`. The public OpenAPI 3.1 documents are at `/api/gazette/openapi.json` and `/api/debates/openapi.json`. [Runtime schemas](../src/routes/source-feed-contract.ts)
 
+For a workspace-bound Gazette check, supply `workspace` with the expected
+key-issuing workspace ID. The API rejects a mismatch with `403
+WORKSPACE_MISMATCH` before metering. The existing cursor and metadata response
+contracts apply.
+
 Local imports initialize the [journal tables](../preview/source-feed/migrations/0001_source_feed.sql) in the same database as their records. Replay a previously imported edition once to initialize its feed. For an isolated Worker, enable `GAZETTE_PREVIEW=on` with `GAZETTE_DB`, or `HANSARD_PREVIEW=on` with the debate records and journal in `CIVIC_DB`. These previews refresh on import. Hosted publication and an automatic refresh schedule remain open.
 
 Try all three without provisioning a Worker. The Gazette sync reads four official April 2026 issue indexes. The two Hansard commands use synthetic fixtures.
