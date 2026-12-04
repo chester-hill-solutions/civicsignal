@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { readDailyRefresh } from '../../../src/admin/daily-refresh';
 import { readAdminOverview } from '../../../src/admin/monitoring';
 import { createStagingPublicationObserver } from '../../../src/admin/occurrence-observer';
-import { CORPUS_REPO } from '../../../src/ingest/source';
-import { requestSourceHead, SourceHeadError, type SourceHeadErrorCode, type SourceHeadSend } from '../../../src/ingest/source-head';
+import { SourceHeadError, type SourceHeadErrorCode, type SourceHeadSend } from '../../../src/ingest/source-head';
+import { readStatutesSourceHead } from './admin-source-head.server';
 import type { AppEnv } from './env.server';
 
 const manifest = z.object({ coverage: z.array(z.looseObject({ corpusId: z.string() })) });
@@ -13,14 +13,11 @@ const statuteCoverage = z.object({
 });
 
 export const manifestUrl = 'https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json';
-const sourceApi = `https://api.github.com/repos/${CORPUS_REPO}`;
-const sourceTimeoutMs = 3_000;
 const sourceCacheMs = 60_000;
 const fullRevision = /^[a-f0-9]{40}$/u;
 
 interface SourceObservation {
   revision: string;
-  commitDate: string;
   observedAt: string;
 }
 
@@ -66,19 +63,10 @@ async function readSourceObservation(now: () => Date, send?: SourceHeadSend): Pr
     const age = now().getTime() - Date.parse(cachedSource.observedAt);
     if (age >= 0 && age < sourceCacheMs) return cachedSource;
   }
-  const deadline = AbortSignal.timeout(sourceTimeoutMs);
-  const request = send ?? fetch;
-  try {
-    const head = await requestSourceHead(sourceApi, 'main', {
-      Accept: 'application/vnd.github+json', 'User-Agent': 'CivicSignal-admin-freshness', 'Cache-Control': 'no-cache',
-    }, (url, init) => request(url, { ...init, signal: init.signal ? AbortSignal.any([deadline, init.signal]) : deadline }));
-    const observation = { revision: head.commit, commitDate: head.date, observedAt: now().toISOString() };
-    if (!send) cachedSource = observation;
-    return observation;
-  } catch (error) {
-    if (deadline.aborted) throw new SourceHeadError('timeout');
-    throw error;
-  }
+  const revision = await readStatutesSourceHead(send);
+  const observation = { revision, observedAt: now().toISOString() };
+  if (!send) cachedSource = observation;
+  return observation;
 }
 
 async function compareWithSource(revision: string, now: () => Date, send?: SourceHeadSend): Promise<ServingFreshness> {
