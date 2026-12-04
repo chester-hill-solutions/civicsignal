@@ -1,0 +1,59 @@
+name: Temporary pilot Linux validation
+
+on:
+  push:
+    branches:
+      - validation/cosmetics-linux-fixtures
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.5
+      - name: Validate the exact pilot source and fixture correction
+        run: |
+          test "$(git merge-base HEAD c331d2d)" = "$(git rev-parse c331d2d)"
+          test "$(git diff --name-only c331d2d HEAD)" = "$(printf '%s\n' .github/workflows/pilot-linux-validation.yml test/protected-state-d1-owned.test.py)"
+          bash scripts/validate-workers-build.sh
+      - name: Compare standard init and non-reaping Linux containers
+        if: always()
+        run: |
+          set -eu
+          image=python:3.13-bookworm
+          docker pull "$image"
+          original_test="$RUNNER_TEMP/protected-state-original.py"
+          git show c331d2d:test/protected-state-d1-owned.test.py > "$original_test"
+          owned_case=CaptureTests.test_actual_log_cap_waits_for_term_resistant_descendant
+          base=(--rm --network none --volume "$GITHUB_WORKSPACE:/work:ro" --workdir /work)
+          original=(--volume "$original_test:/work/test/protected-state-d1-owned.test.py:ro")
+          command=(python3 -I -B test/protected-state-d1-owned.test.py)
+          echo "Original fixture with reaping init"
+          docker run "${base[@]}" --init "${original[@]}" "$image" "${command[@]}" "$owned_case"
+          echo "Original fixture without reaping init (expected failure)"
+          if docker run "${base[@]}" "${original[@]}" "$image" "${command[@]}" "$owned_case"; then
+            echo "The original fixture did not reproduce the hosted failure in this environment."
+          fi
+          echo "Corrected fixture without reaping init"
+          docker run "${base[@]}" "$image" "${command[@]}" "$owned_case"
+          runtimes=(--env PATH=/tools:/usr/local/bin:/usr/bin:/bin
+            --volume "$(node -p process.execPath):/tools/node:ro"
+            --volume "$(bun -p process.execPath):/tools/bun:ro")
+          echo "Fixed builder testing with reaping init"
+          docker run "${base[@]}" --init "${runtimes[@]}" "$image" "${command[@]}" OperatorTests
+          echo "Fixed builder testing without reaping init (diagnostic)"
+          if docker run "${base[@]}" "${runtimes[@]}" "$image" "${command[@]}" OperatorTests; then
+            echo "Builder settled without a reaping init."
+          fi
