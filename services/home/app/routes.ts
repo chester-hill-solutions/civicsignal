@@ -11,6 +11,8 @@ export default [
     route(':workspaceId/members', 'routes/workspace-members.tsx'),
     route(':workspaceId/files/:fileId', 'routes/policy-file.tsx'),
     route(':workspaceId/files/:fileId/brief', 'routes/policy-brief.tsx'),
+    route(':workspaceId/files/:fileId/briefs', 'routes/policy-saved-briefs.tsx'),
+    route(':workspaceId/files/:fileId/briefs/:briefId', 'routes/policy-saved-brief.tsx'),
     route(':workspaceId/files/:fileId/watch', 'routes/policy-watch.tsx'),
     route(':workspaceId/files/:fileId/gazette', 'routes/policy-gazette.tsx'),
   ]),

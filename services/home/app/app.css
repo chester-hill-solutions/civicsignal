@@ -205,6 +205,11 @@ time { white-space: nowrap; }
 .policy-brief-grid { display: grid; align-items: start; gap: 0 2rem; overflow-wrap: anywhere; }
 .policy-brief-grid > * { min-inline-size: 0; }
 .policy-brief-empty { max-inline-size: 40rem; overflow-wrap: anywhere; }
+.policy-brief-content { display: grid; gap: .85rem; min-inline-size: 0; }
+.policy-brief-date, .policy-saved-brief-list time { white-space: normal; }
+.policy-saved-brief-heading { inline-size: 100%; }
+.workspace-list.policy-saved-brief-list > li { display: grid; gap: .2rem; }
+.policy-saved-brief-list a { display: inline-flex; align-items: center; min-block-size: 2.75rem; justify-self: start; }
 .policy-brief-picks { min-inline-size: 0; }
 .policy-brief-picks legend { margin-block-end: .65rem; font-weight: 650; }
 .policy-brief-choice { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .6rem; min-block-size: 2.75rem; padding: .65rem .8rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--card); cursor: pointer; }
@@ -212,8 +217,10 @@ time { white-space: nowrap; }
 .policy-brief-choice small { display: block; color: var(--muted-foreground); }
 .policy-brief-preview { scroll-margin-block-start: 4.5rem; padding: 1.1rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--card); }
 .policy-brief-preview-head { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; }
+.policy-brief-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+.policy-brief-save-feedback:empty { position: absolute; }
 .policy-brief-note, .policy-brief-references, .policy-brief-checks { padding-block-start: .75rem; border-block-start: 1px solid var(--border); }
-.policy-brief-references h4, .policy-brief-checks :is(h4, h5) { font-weight: 650; }
+.policy-brief-references :is(h3, h4), .policy-brief-checks :is(h3, h4, h5) { font-weight: 650; }
 .policy-brief-checks { display: grid; gap: .65rem; overflow-wrap: anywhere; }
 .policy-brief-check-details { margin-block: .25rem; color: var(--muted-foreground); }
 .policy-brief-references ol { padding-inline-start: 1.45rem; list-style: decimal; }
