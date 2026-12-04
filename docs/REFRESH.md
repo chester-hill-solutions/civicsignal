@@ -753,8 +753,10 @@ python3 -B scripts/elections-canada-results.py --verify-archive "<restored-archi
 python3 -B scripts/elections-canada-byelections.py --output "<by-election-archive>/latest.json"
 python3 -B scripts/elections-canada-byelections.py --verify-archive "<restored-by-election-archive>/latest.json"
 python3 -B scripts/elections-canada-byelections.py --detailed --output "<by-election-detail-archive>/latest.json"
-python3 -B scripts/elections-canada-byelections.py --detailed --verify-archive "<restored-by-election-detail-archive>/latest.json"
+python3 -B scripts/elections-canada-byelections.py --verify-archive "<restored-by-election-detail-archive>/latest.json"
 ```
+
+Verification reads the collection from the archived manifest, so the detailed archive does not need `--detailed`; passing it still requires the detailed collection.
 
 ### Procurement Ombud reports
 

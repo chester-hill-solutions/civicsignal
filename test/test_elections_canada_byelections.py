@@ -1,6 +1,8 @@
 import importlib.util
+import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 
 
@@ -9,6 +11,24 @@ sys.path.insert(0, str(SCRIPTS))
 spec = importlib.util.spec_from_file_location("elections_canada_byelections", SCRIPTS / "elections-canada-byelections.py")
 byelections = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(byelections)
+
+
+class ByElectionArchiveSelection(unittest.TestCase):
+    def test_verify_reads_the_collection_from_the_archive(self):
+        with TemporaryDirectory() as sandbox:
+            regular = Path(sandbox) / "regular.json"
+            regular.write_text(json.dumps({"collection": byelections.COLLECTION}))
+            detailed = Path(sandbox) / "detailed.json"
+            detailed.write_text(json.dumps({"collection": byelections.DETAILED_COLLECTION}))
+            unknown = Path(sandbox) / "unknown.json"
+            unknown.write_text(json.dumps({"collection": "something-else"}))
+            self.assertEqual(byelections.verify_target(regular)[0], byelections.COLLECTION)
+            self.assertEqual(byelections.verify_target(detailed)[0], byelections.DETAILED_COLLECTION)
+            self.assertEqual(byelections.verify_target(detailed, True)[0], byelections.DETAILED_COLLECTION)
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                byelections.verify_target(regular, True)
+            with self.assertRaisesRegex(ValueError, "Unknown"):
+                byelections.verify_target(unknown)
 
 
 class ByElectionResults(unittest.TestCase):

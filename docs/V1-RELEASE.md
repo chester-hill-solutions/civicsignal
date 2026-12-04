@@ -2643,3 +2643,13 @@ Direct Cloudflare PAR-14 access and linked originals remain open. The PAR-14
 and DAT-05 December 6 native receipts are still pending. Private credentials and
 relay tokens remain outside the repository.
 
+
+## December 4 by-election verifier follow-up
+
+The by-election verifier now reads the collection from the archived manifest, so
+`--verify-archive` replays either the regular or detailed archive without the
+`--detailed` selector. Passing `--detailed` still requires the detailed
+collection. Both retained 2026-11-29 archives replayed: 15 sources for the
+regular collection and 41 for the detailed collection, which reported 22 detail
+CSVs. The focused selection and heading-anchor tests passed.
+

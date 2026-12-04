@@ -303,6 +303,21 @@ def collect_detailed(scope, get):
     return result
 
 
+COLLECTORS = {COLLECTION: collect, DETAILED_COLLECTION: collect_detailed}
+
+
+def verify_target(output, detailed=False):
+    """Choose the collector from the archived manifest so --detailed is optional."""
+    packet = json.loads(Path(output).read_bytes())
+    collection = packet.get("collection")
+    collector = COLLECTORS.get(collection)
+    if collector is None:
+        raise ValueError(f"Unknown by-election archive collection: {collection!r}")
+    if detailed and collection != DETAILED_COLLECTION:
+        raise ValueError("--detailed does not match the archived collection")
+    return collection, collector
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -315,6 +330,7 @@ def main():
         result = archive_inventory(args.output, None, collector, fetch)
         print(json.dumps(result["coverage"], ensure_ascii=False))
     else:
+        collection, collector = verify_target(args.verify_archive, args.detailed)
         print(json.dumps(replay_inventory(args.verify_archive, collection, collector, byte_limit), ensure_ascii=False))
 
 
