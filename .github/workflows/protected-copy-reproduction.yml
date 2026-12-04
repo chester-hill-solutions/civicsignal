@@ -1,0 +1,47 @@
+name: Temporary protected-copy Linux reproduction
+
+on:
+  push:
+    branches: [validation/protected-copy-child-reaping]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.5
+      - run: bun install --frozen-lockfile
+      - name: Compare the production preparation entry in a non-reaping container
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=python:3.13-bookworm
+          docker pull "$image"
+          prior="$RUNNER_TEMP/previous-protected-builder.mjs"
+          git show f356180f88be6828fd8c50e177b451d99466cc25:scripts/build-protected-state-d1-owned.mjs > "$prior"
+          base=(--rm --network none --volume "$GITHUB_WORKSPACE:/work:ro" --workdir /work
+            --volume "$(node -p process.execPath):/tools/node:ro"
+            --volume "$(bun -p process.execPath):/tools/bun:ro")
+          driver='install -m 0755 /tools/node /usr/local/bin/node
+          install -m 0755 /tools/bun /usr/local/bin/bun
+          exec python3 -I -B test/protected-state-d1-owned.test.py "$@"'
+          baseline=(--volume "$prior:/work/scripts/build-protected-state-d1-owned.mjs:ro")
+          docker run "${base[@]}" --init "${baseline[@]}" "$image" bash -ec "$driver" -- OperatorTests
+          if docker run "${base[@]}" "${baseline[@]}" "$image" bash -ec "$driver" -- OperatorTests > "$RUNNER_TEMP/previous-process.log" 2>&1; then
+            echo 'Original builder settled without init on this runner.'
+          else
+            rg 'Actual fixed builder capture|owned-process-cleanup-uncertain' "$RUNNER_TEMP/previous-process.log"
+          fi
+          docker run "${base[@]}" "$image" bash -ec "$driver" --
