@@ -174,7 +174,7 @@ function BriefSaveControls({ canCopy, selection, initialFingerprint, text, works
       <h2 id="brief-preview-title">{t.preview}</h2>
       <div className="policy-brief-controls">
         <Button type={saved ? 'button' : 'submit'} size="touch" variant={saved ? 'secondary' : 'default'} isDisabled={!canCopy}
-          aria-disabled={Boolean(saved) || pending || undefined}
+          aria-disabled={Boolean(saved) || pending}
           aria-describedby={canCopy ? 'brief-save-audience' : 'brief-copy-readiness'}>{pending ? t.saving : saved ? t.savedAction : t.save}</Button>
         <Button type="button" size="touch" variant="outline" onPress={onCopy} isDisabled={!canCopy}
           aria-describedby={canCopy ? undefined : 'brief-copy-readiness'}>{t.copy}</Button>
