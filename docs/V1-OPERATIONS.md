@@ -42,6 +42,14 @@ The lookup uses the workspace's existing allowance. A successful exact lookup
 uses one unit even when it returns no matches. If usage is uncertain, keep the
 operation ID and usage month for reconciliation before choosing to submit again.
 
+Source records in the workspace rail uses this same lookup configuration and
+writer permission. Verify that loading the page, changing the interface
+language, copying a citation and saving a result make no retrieval calls.
+Select a policy file before submitting a lookup to receive a proof scoped to
+that file and the signed-in writer. The API checks the workspace before
+metering. In a workspace with lookup disabled, readers and writers can still
+open Saved sources from the page.
+
 Apply the Home D1 migrations through `0004_policy_file_evidence.sql` before
 deploying a Home build with Saved evidence. It reuses the Home auth secret to
 derive a distinct signing key for lookup receipts. A receipt is valid for 30

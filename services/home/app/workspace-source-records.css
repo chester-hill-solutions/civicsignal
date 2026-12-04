@@ -1,0 +1,182 @@
+.workspace-record-companion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .15rem .7rem;
+  color: var(--muted-foreground);
+  font-size: .825rem;
+}
+
+.workspace-record-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: .8rem 1rem;
+  max-inline-size: 68rem;
+  padding-block: 1rem 1.1rem;
+  border-block: 1px solid var(--border);
+}
+
+.workspace-record-field {
+  display: grid;
+  gap: .28rem;
+  min-inline-size: 0;
+}
+
+.workspace-record-field label {
+  color: var(--foreground);
+  font-size: .825rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.workspace-record-field p {
+  color: var(--muted-foreground);
+  font-size: .8rem;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.workspace-record-field :is([data-slot='input'], [data-slot='native-select']) {
+  min-block-size: 3rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  background-color: var(--background);
+  font-size: max(1rem, 1em);
+}
+
+.workspace-record-field [data-slot='input']:not(:focus-visible, [aria-invalid='true']) {
+  border-color: var(--input);
+}
+
+.workspace-record-submit {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem .75rem;
+  padding-block-start: .15rem;
+}
+
+.workspace-record-submit p,
+.workspace-record-status,
+.workspace-record-meta,
+.workspace-record-gate p {
+  color: var(--muted-foreground);
+  font-size: .85rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.workspace-record-submit p {
+  max-inline-size: 56ch;
+}
+
+.workspace-record-status:not(:empty) {
+  margin-block-start: .8rem;
+}
+
+.workspace-record-result,
+.workspace-record-gate {
+  display: grid;
+  gap: .55rem;
+  max-inline-size: 68rem;
+}
+
+.workspace-record-result {
+  margin-block-start: 1.25rem;
+  padding-block: .9rem 1rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.workspace-record-result h2,
+.workspace-record-gate h2 {
+  max-inline-size: 60ch;
+  font-size: clamp(1.2rem, 1.11rem + .45vw, 1.55rem);
+  line-height: 1.25;
+  letter-spacing: -.024em;
+  overflow-wrap: break-word;
+}
+
+.workspace-record-excerpt {
+  max-inline-size: 75ch;
+  margin-block: .2rem;
+  color: var(--foreground);
+  font-size: .925rem;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.workspace-record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: .45rem .8rem;
+  margin-block-start: .25rem;
+}
+
+.workspace-record-gate {
+  justify-items: start;
+  padding-block: 1rem;
+  border-block: 1px solid var(--border);
+}
+
+.workspace-record-gate p {
+  max-inline-size: 64ch;
+}
+
+:is(.workspace-record-companion, .workspace-record-actions, .workspace-record-gate) > a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-inline-size: 3rem;
+  min-block-size: 3rem;
+  max-inline-size: 100%;
+}
+
+.workspace-record-actions a > svg {
+  flex: none;
+}
+
+:is(.workspace-record-submit, .workspace-record-actions) [data-slot='button'] {
+  min-block-size: 3rem;
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+:is(.workspace-record-submit, .workspace-record-actions) [data-slot='button'][data-pending='true'] {
+  border-color: var(--input);
+  border-style: dashed;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  cursor: progress;
+}
+
+:is(.workspace-record-submit, .workspace-record-actions) [data-slot='button'][data-pending='true']:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.workspace-record-actions form,
+.workspace-record-copy {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.workspace-record-copy [data-slot='textarea'] {
+  display: block;
+  margin-block-start: .4rem;
+}
+
+@container workspace-main (inline-size >= 40rem) {
+  .workspace-record-form {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+
+@container workspace-main (inline-size >= 64rem) {
+  .workspace-record-form {
+    grid-template-columns: minmax(0, 2.4fr) minmax(6.5rem, .75fr) minmax(9.5rem, 1fr) minmax(15rem, 1.5fr);
+  }
+}

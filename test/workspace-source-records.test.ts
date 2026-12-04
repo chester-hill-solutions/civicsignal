@@ -1,0 +1,118 @@
+import { readFile, readdir } from 'node:fs/promises';
+import { Miniflare } from 'miniflare';
+import { RouterContextProvider } from 'react-router';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { appEnv, type AppEnv } from '../services/home/app/env.server';
+import { loadWorkspaceSourceRecords, submitWorkspaceSourceRecords } from '../services/home/app/workspace-source-records.server';
+import { workspaceRequest } from '../services/home/app/workspace.server';
+import { createPolicyFiles } from '../src/web/policy-files.server';
+import { createWorkspaceAccess } from '../src/web/workspace-access.server';
+
+vi.mock('../services/home/app/workspace.server', async importOriginal => {
+  const actual = await importOriginal<typeof import('../services/home/app/workspace.server')>();
+  return { ...actual, workspaceRequest: vi.fn() };
+});
+
+const workspace = 'scope-1';
+const key = 'fixture-service-binding-key';
+const appSecret = 'fixture-statutory-evidence-signing-secret';
+const query = { intent: 'lookup', act: 'Food and Drugs Act', section: '16.1', language: 'en' };
+const sourceUrl = 'https://laws-lois.justice.gc.ca/eng/acts/F-27/section-16.1.html';
+
+const answer = async () => Response.json({ attribution: 'Justice Laws Website', items: [{
+  id: 'acts-en-1002', kind: 'statute', corpusId: 'statutes-canada', citationUrl: sourceUrl, language: 'en', excerpt: 'Example statutory excerpt.',
+  extra: { act: query.act, section: query.section, inForce: true },
+}] });
+
+function routeArgs(database: D1Database, { userId = 'owner', workspaceId = workspace,
+  form, search = '', fetch = vi.fn(answer), credential = key }: {
+  userId?: string; workspaceId?: string; form?: URLSearchParams; search?: string; fetch?: Fetcher['fetch']; credential?: string | null;
+} = {}) {
+  const url = new URL(`https://local.example.test/workspaces/${workspaceId}/records${search}`);
+  const request = new Request(url, { method: form ? 'POST' : 'GET', body: form, headers: { 'x-fixture-user': userId } });
+  const context = new RouterContextProvider();
+  const env: AppEnv = { APP_AUTH_DB: database, APP_AUTH_SECRET: appSecret,
+    WORKSPACE_STATUTE_LOOKUP_ID: workspace, WORKSPACE_STATUTE_LOOKUP_KEY: credential ?? undefined,
+    CIVICSIGNAL_API: { fetch, connect: () => { throw new Error('Unexpected TCP request'); } } };
+  context.set(appEnv, env);
+  return { request, url, context, params: { workspaceId }, pattern: '/workspaces/:workspaceId/records' };
+}
+
+describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace source records actions with disposable D1', () => {
+  let worker: Miniflare;
+  let db: D1Database;
+  beforeAll(async () => {
+    const name = 'workspace-source-records-test';
+    worker = new Miniflare({ telemetry: { enabled: false }, workers: [{ config: {
+      name, compatibilityDate: '2026-10-22', env: { DB: { type: 'd1', id: name, dev: { remote: false } } },
+      manifest: { mainModule: 'worker.js', modules: { 'worker.js': {
+        type: 'esm', contents: 'export default { fetch() { return new Response(null); } };',
+      } } },
+    } }] });
+    db = await worker.getD1Database('DB', name);
+    const directory = 'services/home/auth-migrations';
+    for (const filename of (await readdir(directory)).filter(filename => filename.endsWith('.sql')).sort()) {
+      const ddl = await readFile(`${directory}/${filename}`, 'utf8');
+      await db.batch(ddl.split(';').filter(statement => statement.trim()).map(statement => db.prepare(statement)));
+    }
+    await db.batch([
+      db.prepare("INSERT INTO workspace(id,name) VALUES ('scope-1','Primary'), ('scope-2','Other')"),
+      db.prepare(`INSERT INTO user(id,name,email,email_verified) VALUES
+        ('owner','Owner','owner@example.test',1), ('writer','Writer','writer@example.test',1), ('viewer','Viewer','viewer@example.test',1)`),
+      db.prepare(`INSERT INTO workspace_member(id,workspace_id,user_id,role_id) VALUES
+        ('owner-1','scope-1','owner','owner'), ('owner-2','scope-2','owner','owner'),
+        ('writer-1','scope-1','writer','member'), ('viewer-1','scope-1','viewer','viewer')`),
+      db.prepare(`INSERT INTO policy_file(workspace_id,id,title) VALUES ('scope-1','file','Policy file'),
+        ('scope-1','other-file','Another file'), ('scope-2','private-file','Private file')`),
+    ]);
+    vi.mocked(workspaceRequest).mockImplementation(async (_env, request) => {
+      const id = request.headers.get('x-fixture-user') ?? '';
+      return { user: { id, email: `${id}@example.test`, emailVerified: true }, database: db, access: createWorkspaceAccess(db),
+        headers: new Headers({ 'Cache-Control': 'private, no-store' }) };
+    });
+  });
+  afterAll(async () => { await worker?.dispose(); });
+
+  it('uses the API once, saves the signed result to the chosen file without retrieval, and deduplicates the save', async () => {
+    const fetch = vi.fn<Fetcher['fetch']>(async request => {
+      const url = new URL(new Request(request).url);
+      expect(url.pathname).toBe('/api/statutes');
+      expect(Object.fromEntries(url.searchParams)).toEqual({ act: query.act, section: query.section, language: 'en', limit: '1', workspace });
+      return answer();
+    });
+    const lookup = await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form: new URLSearchParams({ ...query, fileId: 'file' }) }));
+    if (lookup.data.kind !== 'lookup' || !lookup.data.evidenceProof) throw new Error('Expected a signed saved-evidence receipt');
+    const proof = lookup.data.evidenceProof;
+    expect(lookup.data.lookup).toMatchObject({ state: 'found', provision: { sourceUrl } });
+    const form = new URLSearchParams({ intent: 'save', fileId: 'file', proof });
+    const save = await submitWorkspaceSourceRecords(routeArgs(db, { fetch, credential: null, form }));
+    expect(save.data).toEqual({ kind: 'save', state: 'saved', fileId: 'file' });
+    expect((await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form }))).data).toMatchObject({ state: 'already-saved' });
+    expect((await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form, userId: 'writer' }))).data).toMatchObject({ state: 'invalid' });
+    const other = new URLSearchParams({ intent: 'save', fileId: 'other-file', proof });
+    expect((await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form: other }))).data).toMatchObject({ state: 'invalid' });
+    const saved = await createPolicyFiles(db).read({ workspaceId: workspace, fileId: 'file', userId: 'viewer' });
+    expect(saved.evidence).toHaveLength(1);
+    expect(saved.evidence[0]).toMatchObject({ sourceUrl, citation: 'Food and Drugs Act, s. 16.1' });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('makes zero calls for GET, wrong workspace or file, viewers, invalid or repeated fields, and oversized input', async () => {
+    const fetch = vi.fn(answer);
+    const page = await loadWorkspaceSourceRecords(routeArgs(db, { fetch, search: '?file=file' }));
+    expect(page.data).toMatchObject({ selectedFileId: 'file', lookupAvailable: true, canWritePolicy: true });
+    expect((await loadWorkspaceSourceRecords(routeArgs(db, { fetch, search: '?file=private-file' }))).data.selectedFileId).toBeNull();
+    const form = new URLSearchParams(query);
+    const viewer = await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form, userId: 'viewer' }));
+    expect(viewer).toMatchObject({ data: { kind: 'error', state: 'forbidden' }, init: { status: 403 } });
+    const wrong = await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form, workspaceId: 'scope-2' }));
+    expect(wrong.data).toMatchObject({ kind: 'lookup', lookup: { state: 'unavailable' } });
+    await expect(submitWorkspaceSourceRecords(routeArgs(db, { fetch, form: new URLSearchParams({ ...query, fileId: 'private-file' }) })))
+      .rejects.toMatchObject({ status: 404 });
+    form.append('act', 'A second title');
+    expect((await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form }))).init?.status).toBe(400);
+    const tooLarge = new URLSearchParams({ ...query, act: 'a'.repeat(66_000) });
+    expect((await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form: tooLarge }))).init?.status).toBe(413);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});

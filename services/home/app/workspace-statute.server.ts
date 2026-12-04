@@ -2,6 +2,8 @@ import { createSearchParams } from '@chester-hill-solutions/search-params';
 import { truncate } from '@chester-hill-solutions/corpus';
 import { z } from 'zod';
 import { normalizeProvisionSection } from '../../../src/corpora/citation-resolution';
+import { readJsonBody } from '../../../src/http';
+import { isOfficialStatutesUrl } from '../../../src/web/policy-evidence.server';
 import { apiOrigin } from './api-docs-content';
 
 export const statuteLookupForm = z.object({ act: z.string().trim().min(1).max(200), section: z.string().trim().min(1).max(60),
@@ -10,7 +12,7 @@ export const statuteLookupForm = z.object({ act: z.string().trim().min(1).max(20
 
 const statute = z.object({
   id: z.string().min(1), kind: z.literal('statute'), corpusId: z.literal('statutes-canada'),
-  citationUrl: z.url({ protocol: /^https$/u }).max(1500), language: z.enum(['en', 'fr']), body: z.string().optional(), excerpt: z.string().optional(),
+  citationUrl: z.string().max(1500).refine(isOfficialStatutesUrl), language: z.enum(['en', 'fr']), body: z.string().optional(), excerpt: z.string().optional(),
   extra: z.object({ act: z.string().min(1), section: z.string().min(1), citation: z.string().optional(),
     status: z.string().optional(), inForce: z.boolean() }),
 });
@@ -47,7 +49,7 @@ export function workspaceStatuteRequest(env: LookupEnv, workspaceId: string) {
 
 export async function workspaceRetrievalFailure(response: Response): Promise<WorkspaceRetrievalFailure> {
   if (response.status === 503) {
-    const uncertain = uncertainSchema.safeParse(await response.json().catch(() => null));
+    const uncertain = uncertainSchema.safeParse(await readJsonBody(response, 64 * 1024).catch(() => null));
     return uncertain.success ? { state: 'uncertain', operationId: uncertain.data.operationId, month: uncertain.data.month } : { state: 'unavailable' };
   }
   await response.body?.cancel().catch(() => {});
@@ -60,9 +62,10 @@ export function workspaceStatuteLookup(env: LookupEnv, workspaceId: string) {
 
   return async (query: z.infer<typeof statuteLookupForm>): Promise<StatuteLookup> => {
     try {
-      const response = await request('/api/statutes', { ...query, limit: 1 });
+      const { act, section, language } = query;
+      const response = await request('/api/statutes', { act, section, language, limit: 1 });
       if (response.status !== 200) return await workspaceRetrievalFailure(response);
-      const parsed = responseSchema.safeParse(await response.json());
+      const parsed = responseSchema.safeParse(await readJsonBody(response, 1024 * 1024));
       if (!parsed.success) return { state: 'uncertain' };
       const item = parsed.data.items[0];
       if (!item) return { state: 'empty' };
