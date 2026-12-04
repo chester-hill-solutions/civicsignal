@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "family": "PAR-14",
+  "date": "2026-12-03",
+  "visibility": "internal",
+  "firstRun": {
+    "workflowInstance": "egress-20261203-k74j-once",
+    "workflowStatus": "complete",
+    "workflowFinishedAt": "2026-12-03T18:34:44.729Z",
+    "tcpBefore": false,
+    "tcpEnabledReadbackAt": "2026-12-03T18:34:40.160922+00:00",
+    "tcpRestoredReadbackAt": "2026-12-03T18:34:49.962266+00:00",
+    "tcpAfter": false,
+    "udpRemainedOff": true,
+    "tlsInspectionRemainedOff": true,
+    "gatewayPolicyCount": 0,
+    "cleanup": {
+      "deviceSettingsMatch": true,
+      "tlsInspectionMatches": true,
+      "gatewayRulesMatch": true,
+      "workerAbsent": true,
+      "workflowAbsent": true
+    },
+    "observations": {
+      "instance": "egress-20261203-k74j-once",
+      "comparison": "inconclusive",
+      "corroborated": false,
+      "direct": [
+        {
+          "observer": "ipify",
+          "httpStatus": 200,
+          "validPublicAddress": true
+        },
+        {
+          "observer": "aws-checkip",
+          "httpStatus": 200,
+          "validPublicAddress": true
+        }
+      ],
+      "gateway": [
+        {
+          "observer": "ipify",
+          "httpStatus": 200,
+          "validPublicAddress": true
+        },
+        {
+          "observer": "aws-checkip",
+          "httpStatus": 200,
+          "validPublicAddress": true
+        }
+      ],
+      "publisher": null
+    }
+  },
+  "firstRunLimitation": "The initial gate required matching source addresses across separate observer hosts on each route. The record retained validity flags but omitted paired equalities and families.",
+  "pairedRun": {
+    "workflowInstance": "egress-20261203-m42r-once",
+    "workflowStatus": "complete",
+    "workflowFinishedAt": "2026-12-03T18:38:27.470Z",
+    "tcpBefore": false,
+    "tcpEnabledReadbackAt": "2026-12-03T18:38:21.880789+00:00",
+    "tcpRestoredReadbackAt": "2026-12-03T18:38:32.417994+00:00",
+    "tcpAfter": false,
+    "udpRemainedOff": true,
+    "tlsInspectionRemainedOff": true,
+    "gatewayPolicyCount": 0,
+    "cleanup": {
+      "deviceSettingsMatch": true,
+      "tlsInspectionMatches": true,
+      "gatewayRulesMatch": true,
+      "workerAbsent": true,
+      "workflowAbsent": true
+    },
+    "observations": {
+      "instance": "egress-20261203-m42r-once",
+      "comparison": {
+        "result": "different",
+        "observations": {
+          "direct": [
+            {
+              "observer": "ipify",
+              "httpStatus": 200,
+              "validPublicAddress": true,
+              "family": "IPv6",
+              "digest": "c4be3517654aad3e8de3ae425656acfe325d212247949cb1fbbe70d8764583b6"
+            },
+            {
+              "observer": "aws-checkip",
+              "httpStatus": 200,
+              "validPublicAddress": true,
+              "family": "IPv6",
+              "digest": "c4be3517654aad3e8de3ae425656acfe325d212247949cb1fbbe70d8764583b6"
+            }
+          ],
+          "gateway": [
+            {
+              "observer": "ipify",
+              "httpStatus": 200,
+              "validPublicAddress": true,
+              "family": "IPv4",
+              "digest": "f053ac81cb2d2530aa44073aa92aeb0fb7ccf08e5e836df052dbf3d4ef7418ab"
+            },
+            {
+              "observer": "aws-checkip",
+              "httpStatus": 200,
+              "validPublicAddress": true,
+              "family": "IPv4",
+              "digest": "139ee5f8435c41c2ee6e999ee72d4c2dbc6d58224b980221114a72c00c43ee75"
+            }
+          ]
+        },
+        "equality": {
+          "firstObserverDirectGateway": false,
+          "secondObserverDirectGateway": false,
+          "directAcrossObservers": true,
+          "gatewayAcrossObservers": false,
+          "firstDirectSecondGateway": false,
+          "secondDirectFirstGateway": false,
+          "anyCrossRouteOverlap": false
+        }
+      },
+      "publisher": {
+        "url": "https://www.ourcommons.ca/Committees/en/Meetings",
+        "statusCode": 403,
+        "verifiedHttps": true,
+        "observedAt": "2026-12-03T18:38:27.450Z",
+        "contentType": "text/html",
+        "redirect": false,
+        "challengeIndicated": false
+      }
+    }
+  },
+  "pairedGate": "The direct and Gateway address must both be valid and differ at each independent observer. Cross-observer stability is recorded separately.",
+  "houseRequests": 1,
+  "outreachDisposition": "Internal draft retained."
+}

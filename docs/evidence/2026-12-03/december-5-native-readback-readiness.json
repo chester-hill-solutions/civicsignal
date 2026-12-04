@@ -1,0 +1,113 @@
+{
+  "observedAt": "2026-12-03T19:34:45.681569+00:00",
+  "readOnly": true,
+  "staging": [
+    {
+      "worker": "civicsignal-stage-parliament",
+      "workflowId": "99cbbcf2-1ae0-410d-9a64-70ba778b9249",
+      "workflowBinding": [
+        "PARLIAMENT"
+      ],
+      "workflowClass": "ParliamentRefresh",
+      "cron": [
+        "0 13 * * SAT"
+      ],
+      "expectedCronPresent": true,
+      "deploymentId": "c74691b5-9b8f-4db6-aa95-d77671cfa300",
+      "workerVersions": [
+        {
+          "version_id": "8d14f695-0c86-464f-9ad9-5e793384b4e6",
+          "percentage": 100
+        }
+      ],
+      "deploymentUpdatedAt": "2026-12-02T06:06:22.309292Z",
+      "expectedInstance": "parliament-1796475600000",
+      "providerReadback": {
+        "state": "future-instance-absent"
+      }
+    },
+    {
+      "worker": "civicsignal-stage-gazette",
+      "workflowId": "a1f18bfe-7b6a-4e81-a93b-b4e4384a07a3",
+      "workflowBinding": [
+        "GAZETTE"
+      ],
+      "workflowClass": "GazetteRefresh",
+      "cron": [
+        "0 15 * * SAT"
+      ],
+      "expectedCronPresent": true,
+      "deploymentId": "6b2999e7-197e-4d9a-868d-ee015b6c5668",
+      "workerVersions": [
+        {
+          "version_id": "4e6f133f-e530-4a8d-a9af-3316cf59d9c0",
+          "percentage": 100
+        }
+      ],
+      "deploymentUpdatedAt": "2026-12-02T23:48:28.308112Z",
+      "expectedInstance": "gazette-1796482800000",
+      "providerReadback": {
+        "state": "future-instance-absent"
+      }
+    },
+    {
+      "worker": "civicsignal-stage-institution-coverage",
+      "workflowId": "191ceedd-4fe2-4ed2-9e6a-14fabea37b21",
+      "workflowBinding": [
+        "COVERAGE"
+      ],
+      "workflowClass": "InstitutionCoverage",
+      "cron": [
+        "0 16 * * SAT"
+      ],
+      "expectedCronPresent": true,
+      "deploymentId": "9201ab8b-9c9f-4642-a246-10a7c8543b25",
+      "workerVersions": [
+        {
+          "version_id": "4f44e6ee-184c-47f2-92d3-ac48936e3cc6",
+          "percentage": 100
+        }
+      ],
+      "deploymentUpdatedAt": "2026-12-02T05:20:14.536051Z",
+      "expectedInstance": "institution-coverage-1796486400000",
+      "providerReadback": {
+        "state": "future-instance-absent"
+      }
+    },
+    {
+      "worker": "civicsignal-stage-publications",
+      "workflowId": "b51fb803-e392-4acd-b80b-7620a0f76d55",
+      "workflowBinding": [
+        "PUBLICATIONS"
+      ],
+      "workflowClass": "PublicationRefresh",
+      "cron": [
+        "0 17 * * SUN",
+        "0 18 * * SUN",
+        "0 19 * * SUN",
+        "0 20 * * SUN",
+        "0 21 * * SUN",
+        "0 22 * * SUN",
+        "0 23 * * SUN",
+        "30 14 * * *",
+        "45 17 * * MON-FRI"
+      ],
+      "expectedCronPresent": true,
+      "deploymentId": "92b75daf-dcb7-4de5-9aee-ade8956ae864",
+      "workerVersions": [
+        {
+          "version_id": "da9486c0-924b-461e-a0f4-c2e57f91abab",
+          "percentage": 100
+        }
+      ],
+      "deploymentUpdatedAt": "2026-12-03T02:29:38.877953Z",
+      "expectedInstance": "publication-cihr-funding-opportunities-1796481000000",
+      "providerReadback": {
+        "state": "future-instance-absent"
+      }
+    }
+  ],
+  "visibility": "internal",
+  "runbook": "../../LOCAL-HOSTING.md#december-56-native-readbacks",
+  "readinessOnly": true
+}

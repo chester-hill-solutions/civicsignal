@@ -1,0 +1,150 @@
+{
+  "name": "civicsignal-stage-par14-imac-notices",
+  "bootstrap": {
+    "scheduledTime": 1796328600000,
+    "utc": "2026-12-03T20:10:00+00:00",
+    "cron": "10 20 3 12 *"
+  },
+  "firstNativeFailure": {
+    "instanceId": "0 20 3 12 *-1796328000000",
+    "metadata": {
+      "params": {},
+      "trigger": {
+        "source": "cron"
+      },
+      "schedule": {
+        "cron": "0 20 3 12 *",
+        "scheduledTime": 1796328044855
+      },
+      "versionId": "22d63d9f-638e-432d-b250-7e216eeb1144",
+      "queued": "2026-12-03T19:43:56.169Z",
+      "start": "2026-12-03T20:00:45.203Z",
+      "end": "2026-12-03T20:00:45.317Z",
+      "success": false,
+      "error": {
+        "message": "A native PAR-14 collection schedule is required",
+        "name": "Error"
+      },
+      "rollback": null,
+      "status": "errored",
+      "step_count": 0,
+      "steps": []
+    }
+  },
+  "bootstrapProviderReadback": {
+    "worker": "civicsignal-stage-par14-imac-notices",
+    "private": true,
+    "workflow": {
+      "name": "civicsignal-stage-par14-imac-notices",
+      "id": "f8e1a99e-28fd-4885-a781-cd755bacc3a4",
+      "script_name": "civicsignal-stage-par14-imac-notices",
+      "created_on": "2026-12-03T19:42:28.886Z",
+      "modified_on": "2026-12-03T20:01:38.055Z",
+      "triggered_on": "2026-12-03T20:00:45.274Z",
+      "instances": {
+        "queued": 0,
+        "running": 0,
+        "paused": 0,
+        "errored": 1,
+        "terminated": 0,
+        "complete": 0,
+        "unknown": 0,
+        "waitingForPause": 0,
+        "waiting": 0,
+        "rollingBack": 0
+      },
+      "class_name": "CommitteeNotices",
+      "schedules": [
+        {
+          "cron": "0 21 * * SUN",
+          "next_instance": "0 21 * * SUN-1796590800000"
+        },
+        {
+          "cron": "10 20 3 12 *",
+          "next_instance": "10 20 3 12 *-1796328600000"
+        }
+      ]
+    }
+  },
+  "readback": {
+    "worker": "civicsignal-stage-par14-imac-notices",
+    "private": true,
+    "workflow": {
+      "name": "civicsignal-stage-par14-imac-notices",
+      "id": "f8e1a99e-28fd-4885-a781-cd755bacc3a4",
+      "script_name": "civicsignal-stage-par14-imac-notices",
+      "created_on": "2026-12-03T19:42:28.886Z",
+      "modified_on": "2026-12-03T20:17:01.115Z",
+      "triggered_on": "2026-12-03T20:10:03.387Z",
+      "instances": {
+        "queued": 0,
+        "running": 0,
+        "paused": 0,
+        "errored": 1,
+        "terminated": 0,
+        "complete": 1,
+        "unknown": 0,
+        "waitingForPause": 0,
+        "waiting": 0,
+        "rollingBack": 0
+      },
+      "class_name": "CommitteeNotices",
+      "schedules": [
+        {
+          "cron": "0 21 * * SUN",
+          "next_instance": "0 21 * * SUN-1796590800000"
+        }
+      ]
+    }
+  },
+  "schedules": [
+    "0 21 * * SUN"
+  ],
+  "postRunReadback": {
+    "at": "2026-12-03T20:17:48.593184+00:00",
+    "december5Unchanged": [
+      {
+        "worker": "civicsignal-stage-parliament",
+        "exactRun": "parliament-1796475600000",
+        "deploymentId": "c74691b5-9b8f-4db6-aa95-d77671cfa300",
+        "cron": [
+          "0 13 * * SAT"
+        ]
+      },
+      {
+        "worker": "civicsignal-stage-gazette",
+        "exactRun": "gazette-1796482800000",
+        "deploymentId": "6b2999e7-197e-4d9a-868d-ee015b6c5668",
+        "cron": [
+          "0 15 * * SAT"
+        ]
+      },
+      {
+        "worker": "civicsignal-stage-institution-coverage",
+        "exactRun": "institution-coverage-1796486400000",
+        "deploymentId": "9201ab8b-9c9f-4642-a246-10a7c8543b25",
+        "cron": [
+          "0 16 * * SAT"
+        ]
+      },
+      {
+        "worker": "civicsignal-stage-publications",
+        "exactRun": "publication-cihr-funding-opportunities-1796481000000",
+        "deploymentId": "92b75daf-dcb7-4de5-9aee-ade8956ae864",
+        "cron": [
+          "0 17 * * SUN",
+          "0 18 * * SUN",
+          "0 19 * * SUN",
+          "0 20 * * SUN",
+          "0 21 * * SUN",
+          "0 22 * * SUN",
+          "0 23 * * SUN",
+          "30 14 * * *",
+          "45 17 * * MON-FRI"
+        ]
+      }
+    ],
+    "iMacServicesActive": true,
+    "firstRunLocalArchiveReleased": true
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "visibility": "internal",
+  "host": "10.0.0.38",
+  "method": "private Worker VPC Service over tunnel and SSH",
+  "resources": {
+    "tunnel": "1358ea68-483c-4a99-9baa-a3740c1db694",
+    "vpcService": "01a23d45-d6ef-71b0-a067-0536ee9b19d2",
+    "worker": "civicsignal-stage-imac-23962e7985428827",
+    "workflow": "civicsignal-stage-imac-23962e7985428827",
+    "private": true
+  },
+  "cleanup": {
+    "iMacProcess": true,
+    "workflow": true,
+    "worker": true,
+    "vpcService": true,
+    "tunnel": true,
+    "independentTunnelListEmpty": true,
+    "independentVPCServiceListEmpty": true,
+    "tokenFileAbsent": true,
+    "independentReadbackAt": "2026-12-03T18:59:57.677776+00:00"
+  },
+  "at": "2026-12-03T18:58:33.498185+00:00",
+  "invocationSentAt": "2026-12-03T18:58:47.733509+00:00",
+  "workflow": {
+    "params": {
+      "nonce": "imac-23962e7985428827"
+    },
+    "trigger": {
+      "source": "api"
+    },
+    "versionId": "e312d26e-e5fd-4a5e-90a5-f5169e899315",
+    "queued": "2026-12-03T18:58:48.784Z",
+    "start": "2026-12-03T18:58:50.590Z",
+    "end": "2026-12-03T18:58:52.722Z",
+    "success": true,
+    "error": null,
+    "output": {
+      "nonce": "imac-23962e7985428827",
+      "houseAttempts": 1,
+      "at": "2026-12-03T18:58:49.238836+00:00",
+      "status": "unknown",
+      "contentType": "text/html; charset=utf-8",
+      "redirect": false,
+      "bytes": 285063,
+      "sha256": "c3c9510e1582907ca5d084e80c8550e8c3c74950a54cb14a89667a8f9218354a"
+    },
+    "rollback": null,
+    "status": "complete",
+    "step_count": 1,
+    "steps": [
+      {
+        "name": "check iMac readiness and make one public request-1",
+        "start": "2026-12-03T18:58:50.641Z",
+        "end": "2026-12-03T18:58:52.701Z",
+        "attempts": [
+          {
+            "start": "2026-12-03T18:58:50.641Z",
+            "end": "2026-12-03T18:58:52.701Z",
+            "success": true,
+            "error": null
+          }
+        ],
+        "config": {
+          "retries": {
+            "limit": 0,
+            "delay": "1 second",
+            "backoff": "exponential"
+          },
+          "timeout": "30 seconds"
+        },
+        "output": "{\"nonce\":\"imac-23962e7985428827\",\"houseAttempts\":1,\"at\":\"2026-12-03T18:58:49.238836+00:00\",\"status\":200,\"contentType\":\"text/html; charset=utf-8\",\"redirect\":false,\"bytes\":285063,\"sha256\":\"c3c9510e1582907ca5d084e80c8550e8c3c74950a54cb14a89667a8f9218354a\"}",
+        "success": true,
+        "type": "step"
+      }
+    ]
+  },
+  "publisher": {
+    "nonce": "imac-23962e7985428827",
+    "houseAttempts": 1,
+    "at": "2026-12-03T18:58:49.238836+00:00",
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "redirect": false,
+    "bytes": 285063,
+    "sha256": "c3c9510e1582907ca5d084e80c8550e8c3c74950a54cb14a89667a8f9218354a",
+    "url": "https://www.ourcommons.ca/Committees/en/Meetings",
+    "statusEvidence": "Captured by the iMac probe in the SSH session. The Cloudflare CLI normalized the nested status field, while its output preserved the same nonce, request count, body size, and SHA-256."
+  },
+  "setupRecovery": "Two setup attempts ended before invoking a Workflow. Their temporary Cloudflare resources were independently verified absent before the successful run."
+}

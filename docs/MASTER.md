@@ -1,6 +1,6 @@
 # CivicSignal master state
 
-**Status:** pre-alpha, until a release is stated. **Last reconciled:** 2026-12-03.
+**Status:** pre-alpha, until a release is stated. **Last reconciled:** 2026-12-04.
 
 Known defects stay on this page whether or not a release is planned. The v1 gate table further down groups them; it is not a container that parks them. Nothing here is closed by being unscheduled.
 
@@ -73,9 +73,14 @@ from `services/publications/collections.json`, and validate fails on drift.
 FIN-03, LAW-08 and REG-21 are wired on that registry with local replay passed.
 The December 3 REG-05 scheduled run retained 50 verified outcome editions and
 reported degraded coverage. CIHR funding opportunities repeated a publisher
-certificate-chain failure. Its December 1 archive replayed independently.
-REG-08's merged Gazette bootstrap passed independent R2 restore and still needs
-a native lifecycle receipt. [Current work order](PLAN.md#next-pass-from-main) ·
+certificate-chain failure. Its December 1 archive replayed independently. The
+same native sweep verified eight Publications families and independently replayed
+their dated receipts. REG-08's merged Gazette bootstrap passed independent R2
+restore and still needs a native lifecycle receipt. PAR-14 now has a standing
+private iMac-backed weekly notice acquisition, and DAT-05 passed an isolated
+private station-catalogue preflight; both still need their December 6 native
+receipts. Direct Cloudflare access for PAR-14 remains unresolved.
+[Current work order](PLAN.md#next-pass-from-main) ·
 [December 3 readback](V1-RELEASE.md#december-3-scheduled-reg-05-reg-16-and-cihr-readback)
 The control-plane work now has a run-ledger script and a seven-day baseline.
 Deployment-aware expected occurrences and consistent receipt coverage remain open.

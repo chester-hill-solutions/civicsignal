@@ -1,0 +1,38 @@
+{
+  "name": "civicsignal-stage-par14-imac-notices",
+  "account_id": "ad5ec479b9a421faa2ed06c3d1c2b23a",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": {
+    "crons": []
+  },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {},
+  "vpc_services": [
+    {
+      "binding": "IMAC",
+      "service_id": "01a23d6b-fc23-7b61-be6d-68d9e29a2938",
+      "remote": true
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "ARCHIVE",
+      "bucket_name": "civicsignal-stage-weekly"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "civicsignal-stage-par14-imac-notices",
+      "binding": "NOTICES",
+      "class_name": "CommitteeNotices",
+      "schedules": [
+        "0 21 * * SUN"
+      ]
+    }
+  ]
+}

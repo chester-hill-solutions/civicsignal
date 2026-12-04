@@ -129,7 +129,7 @@ readback.
 
 | Family | Collection | Cron | Hosted preflight | Native readback |
 |---|---|---|---|---|
-| DAT-05 | `federal-hydrometric-data` | Sun 21:00 | **pending** — two honest degraded receipts (540 s timeout, then SIGTERM) on flaky `*.gc.ca` egress; local 11 s. Budget raised to 900 s. | pending |
+| DAT-05 | `federal-hydrometric-data` | Sun 21:00 | **passed isolated preflight**. One cold-start API occurrence verified 8,057 stations per language and 25 sources through a private R2 restore and offline replay. Historical HYDAT stayed outside the catalogue. [Private station-catalogue proof](evidence/2026-12-03/dat-05-private-catalogue-staging.json) | Scheduled receipt pending |
 | GOV-23 | `federal-corporations` | Sun 21:00 | **passed** — 1,583,736 paired, 19 sources, 12 chunks. 585 MB download once a week. [evidence](evidence/2026-12-02/preflight-federal-corporations-hosted.json) | Dec 6 21:00 UTC |
 | DAT-08 | `federal-open-data-catalogue` | Sun 21:00 | **passed** — 36,331 records, 5 sources; manifest 94 MiB, 17 chunks, 272 MB workspace. [evidence](evidence/2026-12-02/preflight-federal-open-data-catalogue-hosted.json) | Dec 6 21:00 UTC |
 | PAR-04 | `parliament-bills` | Sun 21:00 | **passed** — 467 records (207+207+53), 14 sources. Pinned to 45-1/C-5; the session is explicit in `args`. [evidence](evidence/2026-12-02/preflight-parliament-bills-hosted.json) | Dec 6 21:00 UTC |
@@ -212,6 +212,8 @@ Preflight complete on `8576aadf`. The existing Saturday 13:00 UTC Parliament occ
 Preflight complete on `8d14f695`. The existing Saturday 13:00 UTC Parliament occurrence now acquires the bilingual 45-1 House Speaker catalogue and independently replays all 62 cited editions against 54 retained publisher originals from 27 sittings. A controls-only seed restores just `archive/house-speaker-rulings/citation-controls`; it never replaces the full archive. New citations without a retained original fail closed as degraded with the last verified publication, while the base Parliament report remains complete. Native readback is scheduled for December 5 at 15:00 UTC. No D1 migration or new cron was needed. [PAR-18 evidence](evidence/2026-12-02/local-hosting-par-18.json)
 
 ## PAR-14 — Committee meeting notices slice
+
+A December 3 private Crab diagnostic made one ordinary navigation to the English All Committee Meetings directory. It used the same verified Cloudflare HTTPS egress and exact path as the earlier raw HTTP collector. The main document returned HTTP 403 without a redirect, and Chromium rendered the House system error page. Fresh acquisition remains blocked pending a supported hosted route. The publisher contact draft stays internal. The temporary Worker, Workflow, container application and image tag were removed. A private Worker through the iMac later completed the bounded ACVA/AGRI acquisition and its standing Sunday recurrence. [Browser comparison](evidence/2026-12-03/par-14-crab-browser-comparison.json) [Recurring native readback](evidence/2026-12-03/par-14-recurring-native-readback.json)
 
 The House and joint 45-1 index yielded 1,483 paired meeting notices. The locally
 verified collector slice covers ACVA and AGRI, with 105 paired notices and 210
@@ -304,9 +306,11 @@ These are expected runs. Record a result only after inspecting the exact binding
 | Dec 5 13:00 | `civicsignal-stage-parliament` | `parliament-1796475600000` | PAR-09, PAR-10 and PAR-18 phases |
 | Dec 5 14:30 and Dec 6 14:30 | `civicsignal-stage-publications` | `publication-cihr-funding-opportunities-1796481000000`, `publication-cihr-funding-opportunities-1796567400000` | FIN-07 follow-up, including the last-good pointer if degraded |
 | Dec 5 15:00 | `civicsignal-stage-gazette` | `gazette-1796482800000` | REG-08 lifecycle checkpoint and archived issues |
-| Dec 5 16:00 | `civicsignal-stage-institution-coverage` | `institution-coverage-1796486400000` | GOV-14 travel and hospitality, FIN-16 contracts |
+| Dec 5 16:00 | `civicsignal-stage-institution-coverage` | Planned `institution-coverage-1796486400000`, with the delivered epoch from provider history if needed | GOV-14 travel and hospitality, FIN-16 contracts |
 | Dec 6 17:00, 18:00 and 19:00 | `civicsignal-stage-publications` | `1796576400000`, `1796580000000`, `1796583600000` | LAW-07, REG-11 and REG-26 respectively |
 | Dec 6 20:00, 21:00, 22:00 and 23:00 | `civicsignal-stage-publications` | `1796587200000`, `1796590800000`, `1796594400000`, `1796598000000` | Weekly Publications batches, with one `publication-<collection>-<suffix>` instance per registered collection |
+| Dec 6 21:00 | `civicsignal-stage-publications` | `publication-federal-hydrometric-data-1796590800000` | DAT-05 station catalogue |
+| Dec 6 21:00 | `civicsignal-stage-par14-imac-notices` | `0 21 * * SUN-1796590800000` | PAR-14 ACVA and AGRI bilingual notices |
 
 Run these read-only checks from the repository root with authenticated `cf`, Python 3 and `jq`. Each successful Publications or Parliament verifier matches the trigger and date, reads the receipt and pinned report, restores the archive, and checks its independent replay. A complete Workflow with a degraded receipt remains degraded. Inspect the Parliament verifier's individual phase results because an unchanged last-good phase can coexist with a complete base receipt.
 
@@ -353,94 +357,7 @@ done <<'BATCHES'
 BATCHES
 ```
 
-Use the two pinned receipts and the shared archive restorer for Gazette and Institution Coverage. This reads existing objects and writes only into the temporary directory. For Institution Coverage, replay the original files locally. The separate hosted verifier creates a replay when called without `--replay-instance`.
-
-```bash
-for service in gazette institution-coverage; do
-  python3 -B - "$readbacks" "$service" <<'PY' || printf 'Check %s receipt or replay\n' "$service" >&2
-import importlib.util
-import json
-import re
-import subprocess
-import sys
-from pathlib import Path
-
-sys.path.insert(0, 'services/institution-coverage/container')
-from snapshot import DEFAULT_ROOTS, LEGACY_ROOTS, digest, restore
-
-output = Path(sys.argv[1])
-
-def read(key):
-    return subprocess.check_output(['cf', 'r2', 'objects', 'get', key,
-                                    '--bucket-name', 'civicsignal-stage-weekly'], timeout=120)
-
-def pinned(prefix, directory, ref):
-    if not re.fullmatch(r'[0-9a-f]{64}', ref['sha256']):
-        raise ValueError('Invalid archive reference digest')
-    key = f"{prefix}/{directory}/{ref['sha256']}.json"
-    if ref['key'] != key:
-        raise ValueError('Unexpected archive key')
-    data = read(key)
-    if len(data) != ref['bytes'] or digest(data) != ref['sha256']:
-        raise ValueError(f'Archive reference failed verification: {key}')
-    return data
-
-for name, epoch, params, roots in (
-    ('gazette', 1796482800000, {}, ('archive',)),
-    ('institution-coverage', 1796486400000, {'mode': 'refresh'}, DEFAULT_ROOTS + LEGACY_ROOTS),
-):
-    if name != sys.argv[2]:
-        continue
-    instance = f'{name}-{epoch}'
-    prefix = f'weekly/{name}'
-    workflow = json.loads(subprocess.check_output([
-        'cf', 'workflows', 'instances', 'get', instance, '--workflow-name', f'civicsignal-stage-{name}',
-    ], timeout=120))
-    if (workflow['status'], workflow['trigger']['source'], workflow['params']) != (
-        'complete', 'binding', {'scheduledTime': epoch, **params}
-    ):
-        raise ValueError(f'Unexpected Workflow status or identity: {instance}')
-    receipt_key = f'{prefix}/runs/{instance}.json'
-    raw = read(receipt_key)
-    receipt = json.loads(raw)
-    if (receipt['instanceId'], receipt['scheduledTime'], receipt['receiptKey']) != (instance, epoch, receipt_key):
-        raise ValueError(f'Unexpected receipt identity: {instance}')
-    report = pinned(prefix, 'reports', receipt['report'])
-    (output / f'{name}-receipt.json').write_bytes(raw)
-    (output / f'{name}-report.json').write_bytes(report)
-    if receipt['status'] not in ({'complete'} if name == 'gazette' else {'complete', 'degraded'}):
-        raise ValueError(f'{instance} receipt status {receipt["status"]}')
-    workspace = output / name
-    workspace.mkdir()
-    manifest = json.loads(pinned(prefix, 'manifests', receipt['state']))
-    restore(workspace, manifest, read, allowed=roots, prefix=prefix)
-    if name == 'gazette':
-        spec = importlib.util.spec_from_file_location('gazette_lifecycle', 'services/gazette/lifecycle.py')
-        lifecycle = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(lifecycle)
-        phase = json.loads(report)['lifecycle']
-        root = workspace / 'archive' / 'lifecycle'
-        checkpoint = lifecycle.read_checkpoint(root)
-        if not phase['complete'] or checkpoint != phase['checkpoint']:
-            raise ValueError('Gazette lifecycle differs from the dated report')
-        count = sum(lifecycle.verify_issue(root, issue.name) is not None
-                    for issue in root.iterdir() if issue.is_dir())
-        if count != checkpoint['issuesVerified']:
-            raise ValueError('Gazette lifecycle issue inventory differs from its checkpoint')
-    else:
-        for source in ('proactive-travel', 'proactive-hospitality', 'proactive-contracts'):
-            attempts = [row for row in receipt['attempts'] if row['source'] == source]
-            if len(attempts) != 1 or not attempts[0]['ok'] or attempts[0]['exitCodes'] != [0]:
-                raise ValueError(f'{source} did not succeed in the native receipt')
-            if not any(isinstance(row, dict) and row.get('series') == source
-                       for row in json.loads(report)['sources'].values()):
-                raise ValueError(f'{source} is missing from the native report')
-            subprocess.run(['python3', '-B', 'scripts/federal-bulk.py', 'verify', source, '--root',
-                            str(workspace / 'data/corpus/federal-bulk')], check=True)
-    print(instance, receipt['status'], flush=True)
-PY
-done
-```
+Use the [private December 5–6 checklist](../ops/december-5-6-readbacks/README.md) for the exact Gazette, Institution Coverage and PAR-14 provider checks and read-only restores. The verifier records Gazette provider, receipt and lifecycle outcomes independently. Institution Coverage can use Cloudflare's delivered epoch and reports its exact instance alongside report replay, producer success and input freshness. The previous native control was delivered 38 seconds after the planned time. Cloudflare had already reserved the Sunday PAR-14 cron instance when readiness was checked on December 3. Its dated receipt and the five other scheduled receipts were still pending. [Provider readiness](evidence/2026-12-03/december-5-6-native-readback-readiness.json)
 
 ## Queue by hosting path
 

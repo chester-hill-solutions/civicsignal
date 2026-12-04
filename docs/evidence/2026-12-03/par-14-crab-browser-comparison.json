@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "family": "PAR-14",
+  "date": "2026-12-03",
+  "rawHttpComparison": {
+    "instanceId": "committee-replay-1796317957307",
+    "publisherUrl": "https://www.ourcommons.ca/Committees/en/Meetings",
+    "httpStatus": 403,
+    "evidence": "par-14-qualified-staging-retry.json"
+  },
+  "browserComparison": {
+    "instanceId": "par14-crab-1796321868715",
+    "trigger": "api",
+    "finishedAt": "2026-12-03T18:18:19.283Z",
+    "workflowStatus": "complete",
+    "crabRevision": "6e2050cbc1f501ab651d92edc9b8aae30911e956",
+    "deployedImageDigest": "sha256:558114b942f9ae1d4e3e778a4ef659e1478bbe75f7709bc5aa703b25cd1d8a97",
+    "transport": "Private Cloudflare Workers HTTPS egress with publisher certificate and hostname verification",
+    "ordinaryNavigations": 1,
+    "upstreamRequestClaimed": true,
+    "publisherResponse": {
+      "url": "https://www.ourcommons.ca/Committees/en/Meetings",
+      "status": 403,
+      "contentType": "text/html",
+      "redirect": false
+    },
+    "renderedContentClass": "house-system-error",
+    "publisherStatusSource": "Serialized read-the-main-document-response step output from the authenticated Cloudflare API. The aggregate output normalizes this nested status to unknown."
+  },
+  "initialProvisioning": {
+    "instanceId": "par14-crab-1796321168559",
+    "workflowStatus": "errored",
+    "failure": "The Container SDK returned its no-instance response before the browser step could execute. The Workflow tried to parse the plain-text response as JSON.",
+    "nativeRecovery": "The same application reported a healthy instance. The Worker waited for the private container port before navigation and reused the first occurrence\u2019s Durable Object one-request guard."
+  },
+  "isolation": {
+    "publicOrPreviewIngress": false,
+    "cronTriggers": [],
+    "archiveBindings": false,
+    "auxiliaryPublisherRequestsAllowed": false,
+    "cleanupReadback": {
+      "workerAbsent": true,
+      "workflowAbsent": true,
+      "containerApplicationAbsent": true,
+      "registryTagAbsent": true
+    },
+    "preservationReadback": {
+      "legacyWorkflowRetained": true,
+      "legacySchedulesRetained": true,
+      "legacyArchivePointerDigestsRetained": true,
+      "december5CalendarsRetained": true
+    }
+  },
+  "outreachDisposition": "The user chose to retain the publisher contact draft and evidence internally.",
+  "conclusion": "An ordinary browser through this staging egress received the same HTTP 403 and rendered the House system error page. The publisher\u2019s refusal cause remains unresolved."
+}

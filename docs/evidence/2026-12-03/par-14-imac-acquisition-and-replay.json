@@ -1,0 +1,180 @@
+{
+  "visibility": "internal",
+  "host": "10.0.0.38",
+  "method": "private Worker VPC Service over tunnel and SSH",
+  "resources": {
+    "tunnel": "d8539237-d236-4a70-b3dd-9f4cf8a1a97b",
+    "vpcService": "01a23d5d-7438-7f93-a0ba-e04714c692c3",
+    "worker": "civicsignal-stage-par14-imac-d65a1609a815dfdf",
+    "workflow": "civicsignal-stage-par14-imac-d65a1609a815dfdf",
+    "private": true
+  },
+  "cleanup": {
+    "iMacProcess": true,
+    "workflow": true,
+    "worker": true,
+    "vpcService": true,
+    "tunnel": true,
+    "tokenFileAbsent": true,
+    "independentTunnelListEmpty": true,
+    "independentVPCServiceListEmpty": true,
+    "captureReportRetained": true,
+    "independentReadbackAt": "2026-12-03T19:32:11.183849+00:00"
+  },
+  "at": "2026-12-03T19:24:20.845101+00:00",
+  "invocationSentAt": "2026-12-03T19:24:36.970474+00:00",
+  "workflow": {
+    "params": {
+      "nonce": "imac-d65a1609a815dfdf"
+    },
+    "trigger": {
+      "source": "api"
+    },
+    "versionId": "1598504e-de38-4764-b704-9503eb11c37c",
+    "queued": "2026-12-03T19:24:37.892Z",
+    "start": "2026-12-03T19:24:41.583Z",
+    "end": "2026-12-03T19:29:49.839Z",
+    "success": true,
+    "error": null,
+    "output": {
+      "reportKey": "weekly/committee-replay-notices/imac-staging/imac-d65a1609a815dfdf/capture.json",
+      "reportSha256": "d2a9f78bb505292156a41edbcc53867753c7502142c48cbc707604d76bcb6b51",
+      "captured": 220,
+      "failure": null,
+      "totalBytes": 109505201,
+      "houseAttempts": 220
+    },
+    "rollback": null,
+    "status": "complete",
+    "step_count": 1,
+    "steps": [
+      {
+        "name": "capture the fixed bilingual committee notices scope once-1",
+        "start": "2026-12-03T19:24:41.892Z",
+        "end": "2026-12-03T19:29:49.816Z",
+        "attempts": [
+          {
+            "start": "2026-12-03T19:24:41.892Z",
+            "end": "2026-12-03T19:29:49.816Z",
+            "success": true,
+            "error": null
+          }
+        ],
+        "config": {
+          "retries": {
+            "limit": 0,
+            "delay": "1 second",
+            "backoff": "exponential"
+          },
+          "timeout": "10 minutes"
+        },
+        "output": "{\"reportKey\":\"weekly/committee-replay-notices/imac-staging/imac-d65a1609a815dfdf/capture.json\",\"reportSha256\":\"d2a9f78bb505292156a41edbcc53867753c7502142c48cbc707604d76bcb6b51\",\"captured\":220,\"failure\":null,\"totalBytes\":109505201,\"houseAttempts\":220}",
+        "success": true,
+        "type": "step"
+      }
+    ]
+  },
+  "publisher": {
+    "houseAttempts": 220,
+    "captured": 220,
+    "last": {
+      "attemptedSource": 219,
+      "upstreamStatus": 200,
+      "outcome": "captured",
+      "bytes": 529665
+    }
+  },
+  "independentReplay": {
+    "r2CaptureSha256": "d2a9f78bb505292156a41edbcc53867753c7502142c48cbc707604d76bcb6b51",
+    "captured": 220,
+    "houseAttempts": 220,
+    "failure": null,
+    "archive": "Rebuilt in private scratch from the content-addressed R2 report above.",
+    "verified": {
+      "collection": "committee-notices",
+      "manifestSha256": "dffab2be3a617cec5a0644cdc144d5cbe836fbc6c54023ab6db8d1ae480ea333",
+      "coverage": {
+        "complete": false,
+        "scope": "house-joint-meeting-notices",
+        "session": "45-1",
+        "parliament": 45,
+        "sessionNumber": 1,
+        "chamber": [
+          "house",
+          "joint"
+        ],
+        "languages": [
+          "en",
+          "fr"
+        ],
+        "committeesTotal": 2,
+        "committeesScanned": 2,
+        "committeeCodesScanned": [
+          "ACVA",
+          "AGRI"
+        ],
+        "workMeetingsIndexes": 8,
+        "workMeetingsIndexesExpected": 8,
+        "noticeRefsDiscovered": 210,
+        "noticeEditionsCollected": 210,
+        "noticesPerLanguage": {
+          "en": 105,
+          "fr": 105
+        },
+        "noticeEditions": 210,
+        "paired": 105,
+        "unpaired": 0,
+        "linkedOriginals": "deferred",
+        "excluded": [
+          "minutes",
+          "evidence",
+          "briefs",
+          "reports",
+          "responses",
+          "studies",
+          "senate",
+          "linked-originals"
+        ],
+        "slice": {
+          "maxCommittees": 2,
+          "maxNotices": null,
+          "stagingPar14Directory": true
+        },
+        "bounded": true,
+        "directorySource": "all-committee-meetings",
+        "committeeIds": {
+          "ACVA": "30554",
+          "AGRI": "30553"
+        }
+      },
+      "sourcesVerified": 220
+    },
+    "r2DistinctBodies": 220,
+    "r2Bytes": 109505201
+  },
+  "operatorIndependentOfflineReplay": {
+    "manifestSha256": "dffab2be3a617cec5a0644cdc144d5cbe836fbc6c54023ab6db8d1ae480ea333",
+    "collectorSha256": "903b684b27d522081850516c3c23f2862856e78eaec81bad92764c8158938c5a",
+    "offlineVerifiedAt": "2026-12-03T19:31:01.678589+00:00",
+    "session": "45-1",
+    "directorySource": "all-committee-meetings",
+    "sourceEntries": 220,
+    "uniqueSourceObjects": 220,
+    "sourceBytes": 109505201,
+    "bilingualPairs": 105,
+    "unpairedEditions": 0,
+    "editionCounts": {
+      "ACVA": {
+        "en": 52,
+        "fr": 52
+      },
+      "AGRI": {
+        "en": 53,
+        "fr": 53
+      }
+    },
+    "sourceTreeUnchanged": true,
+    "detachedTreeUnchanged": true,
+    "socketAndChildProcessCallsDeniedDuringReplay": true
+  }
+}

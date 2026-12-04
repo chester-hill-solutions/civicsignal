@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "family": "PAR-14",
+  "visibility": "internal",
+  "verifiedAt": "2026-12-03T19:24:02.164093+00:00",
+  "baselineReceipt": "../2026-12-02/par-14-notices.json",
+  "mode": "detached replay of retained bytes",
+  "verifier": {
+    "script": "scripts/committee-notices.py",
+    "mode": "--verify-archive",
+    "runtime": "Python 3.12.9",
+    "socketAndChildProcessCallsDenied": true
+  },
+  "archive": {
+    "manifestSha256": "34c84ae24a445b42c95843d8925eb838ce1d1b4464020193da84d13c67dc3a91",
+    "sourceEntries": 221,
+    "uniqueSourceObjects": 221,
+    "sourceBytes": 109569606,
+    "bilingualPairs": 105,
+    "editionsByCommittee": {
+      "ACVA": {
+        "en": 52,
+        "fr": 52
+      },
+      "AGRI": {
+        "en": 53,
+        "fr": 53
+      }
+    },
+    "session": "45-1",
+    "unpairedEditions": 0,
+    "bounded": true,
+    "publisherRequestsDuringVerification": 0
+  },
+  "tests": {
+    "noticeCollector": {
+      "testsPassed": 24
+    },
+    "replayBoundary": {
+      "testsPassed": 14
+    }
+  },
+  "freshHostedAcquisition": "pending"
+}

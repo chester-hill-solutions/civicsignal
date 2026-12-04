@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "family": "DAT-05",
+  "date": "2026-12-03",
+  "visibility": "internal",
+  "scope": "National bilingual hydrometric station catalogue",
+  "code": {
+    "pinnedGitHubMain": "1c85227566c355591891a1202ccee760461c3c57",
+    "timeoutDiagnosticPullRequest": 24,
+    "baseImageDigest": "sha256:dd6571f6ccd5d808a185d4e25c3ab7b2db5592428f9231e0fb64efaeb7c66094",
+    "stagingImageDigest": "sha256:8ec84c5c73e8746a4d4fb959cf6c4ef1d6945464ab203403a51588dca4e71855",
+    "acquireTimeoutSeconds": 900,
+    "collectorArguments": [],
+    "pinnedRuntimeFileCount": 8
+  },
+  "occurrence": {
+    "trigger": "api",
+    "instanceId": "publication-federal-hydrometric-data-1796329831461",
+    "start": "2026-12-03T20:34:50.473Z",
+    "completedAt": "2026-12-03T20:35:14.012Z",
+    "durationSeconds": 23.539,
+    "acquisitionStarts": 1,
+    "status": "complete",
+    "inputState": null,
+    "observedAt": "2026-12-03T20:35:00.265541+00:00"
+  },
+  "archive": {
+    "privateBucket": "civicsignal-stage-dat05-20261203-h82p-evidence",
+    "receiptKey": "weekly/publication-federal-hydrometric-data/runs/publication-federal-hydrometric-data-1796329831461.json",
+    "receiptSha256": "d3f9d3938e3711c77c290ffa07c618f297bd93ba87aa58ca6d749333abe17108",
+    "report": {
+      "key": "weekly/publication-federal-hydrometric-data/reports/565a296121062f9cf39fef600d5682bb65a83378aa286811b4b51b1b6b6bf059.json",
+      "sha256": "565a296121062f9cf39fef600d5682bb65a83378aa286811b4b51b1b6b6bf059",
+      "bytes": 1078
+    },
+    "workspaceManifest": {
+      "key": "weekly/publication-federal-hydrometric-data/manifests/09be8d8c7de05bc2f590e9b81344da099118f78f0eec318e5b189ddbe72dbc93.json",
+      "sha256": "09be8d8c7de05bc2f590e9b81344da099118f78f0eec318e5b189ddbe72dbc93",
+      "bytes": 370
+    },
+    "catalogueManifestSha256": "8f56fc1b469d360d5cd3d2b4789f376505e357518d98565275ba5d334382c13f",
+    "sourceObjects": 25,
+    "workspaceChunksVerified": 1,
+    "stationsPerLanguage": {
+      "en": 8057,
+      "fr": 8057
+    },
+    "realTimeStations": 2627,
+    "hydatIncluded": false,
+    "independentR2Replay": "passed",
+    "independentOfflineCollectorReplay": "passed with socket calls blocked",
+    "receiptMatchedAfterCleanup": true
+  },
+  "preservation": {
+    "publicIngressEnabled": false,
+    "stagingCronCount": 0,
+    "computeCleanupReadback": {
+      "workerAbsent": true,
+      "workflowAbsent": true,
+      "containerAbsent": true,
+      "imageTagAbsent": true
+    },
+    "sharedWorkflowAndDeploymentReadbacksUnchanged": [
+      "civicsignal-stage-gazette",
+      "civicsignal-stage-institution-coverage",
+      "civicsignal-stage-par14-imac-notices",
+      "civicsignal-stage-parliament",
+      "civicsignal-stage-publications"
+    ],
+    "sharedArchiveReadsUnchanged": 7
+  },
+  "remaining": "Read the next native station-catalogue occurrence before claiming scheduled recovery. Full historical HYDAT needs a separate bulk path."
+}

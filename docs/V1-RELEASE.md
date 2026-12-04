@@ -2620,3 +2620,26 @@ refused the Home binding change pending explicit authorization for the
 short-lived, server-only retrieval key. No production access, quota, or
 credential change was applied. The brief change is on main. Live Gazette
 discovery still reports no verified editions.
+
+## December 3 private acquisition salvage
+
+The December 3 worktree contained unpublished receipts for a private iMac-backed
+PAR-14 notice acquisition, a DAT-05 station-catalogue preflight, and the
+December 5–6 provider readiness check. They are merged here with their private
+operations scripts. They are private staging evidence, not production or public
+serving.
+
+| Check | Result |
+| --- | --- |
+| PAR-14 access | Direct Cloudflare staging, Crab and Gateway got HTTP 403 at the House directory. A private Worker through the iMac reached the directory with HTTP 200 and acquired all 220 fixed ACVA/AGRI sources. |
+| PAR-14 replay | Independent R2 readback and detached offline replay matched the manifest SHA-256 and verified 105 bilingual pairs with zero unpaired editions. The corrected native run repeated the result. [Recurring readback](evidence/2026-12-03/par-14-recurring-native-readback.json) |
+| PAR-14 recurrence | The private notices Workflow is scheduled Sundays at 21:00 UTC. The December 3 native trigger delivered within a minute and the corrected provider-triggered run completed. December 6 is the first standing occurrence. [Private operations](../ops/par-14-imac-notices/README.md) |
+| DAT-05 | The isolated API run completed in 24 seconds under the 900-second budget. Independent R2 and offline replay verified 8,057 stations per language and 25 sources; historical HYDAT stayed outside the catalogue. [Private station-catalogue proof](evidence/2026-12-03/dat-05-private-catalogue-staging.json) |
+| December 5–6 readiness | The six live schedules and Workflow bindings matched. The Parliament, CIHR, Gazette and Institution Coverage expected IDs and all six dated receipts were absent before their scheduled times. [Provider readiness](evidence/2026-12-03/december-5-6-native-readback-readiness.json) |
+| Native publication sweep | Eight Publications families verified with independent replay: statcan-daily, federal-announcements, canadabuys-tender-notices, parliament-business-status, house-business-status, crtc-proceedings, health-canada-notices-of-compliance and health-canada-recalls. CIHR stayed degraded on its publisher certificate chain. [Native readback](evidence/2026-12-03/native-readback.json) |
+| REG-08 seed | The bounded lifecycle seed script now tolerates an empty `SI/<year>-` annual-index cell and stops retaining the staged archive copy. The fix is covered by the existing seed test; the seed replay remains bounded to regular volumes 156–159. [Seed evidence](evidence/2026-12-02/reg-08-seed.json) |
+
+Direct Cloudflare PAR-14 access and linked originals remain open. The PAR-14
+and DAT-05 December 6 native receipts are still pending. Private credentials and
+relay tokens remain outside the repository.
+

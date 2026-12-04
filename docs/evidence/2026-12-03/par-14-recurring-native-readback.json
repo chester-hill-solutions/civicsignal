@@ -1,0 +1,496 @@
+{
+  "visibility": "internal",
+  "recordedAt": "2026-12-03T20:18:18.820745+00:00",
+  "nativeScheduledRun": {
+    "occurrenceKey": "weekly/committee-replay-notices/imac-recurring/occurrences/1796328600000.json",
+    "occurrenceSha256": "f8b29c03e660adc30cc55bceb97bb28424dbed9bfa8039ac3f8e8e3517eda17d",
+    "receipt": {
+      "instanceId": "10 20 3 12 *-1796328600000",
+      "scheduledTime": 1796328600000,
+      "deliveredTime": 1796328602851,
+      "cron": "10 20 3 12 *",
+      "trigger": "native-workflow-schedule",
+      "outcome": "complete",
+      "manifestKey": "weekly/committee-replay-notices/imac-recurring/manifests/8e63768911d6da1224b4fab0894489ee53597567bc5a8530b1657db790b16674.json",
+      "manifestSha256": "8e63768911d6da1224b4fab0894489ee53597567bc5a8530b1657db790b16674",
+      "sourceEntries": 220,
+      "uniqueSourceObjects": 220,
+      "totalBytes": 109546867,
+      "houseAttempts": 220,
+      "coverage": {
+        "complete": false,
+        "scope": "house-joint-meeting-notices",
+        "session": "45-1",
+        "parliament": 45,
+        "sessionNumber": 1,
+        "chamber": [
+          "house",
+          "joint"
+        ],
+        "languages": [
+          "en",
+          "fr"
+        ],
+        "committeesTotal": 2,
+        "committeesScanned": 2,
+        "committeeCodesScanned": [
+          "ACVA",
+          "AGRI"
+        ],
+        "workMeetingsIndexes": 8,
+        "workMeetingsIndexesExpected": 8,
+        "noticeRefsDiscovered": 210,
+        "noticeEditionsCollected": 210,
+        "noticesPerLanguage": {
+          "en": 105,
+          "fr": 105
+        },
+        "noticeEditions": 210,
+        "paired": 105,
+        "unpaired": 0,
+        "linkedOriginals": "deferred",
+        "excluded": [
+          "minutes",
+          "evidence",
+          "briefs",
+          "reports",
+          "responses",
+          "studies",
+          "senate",
+          "linked-originals"
+        ],
+        "slice": {
+          "maxCommittees": 2,
+          "maxNotices": null,
+          "stagingPar14Directory": true
+        },
+        "bounded": true,
+        "directorySource": "all-committee-meetings",
+        "committeeIds": {
+          "ACVA": "30554",
+          "AGRI": "30553"
+        }
+      }
+    },
+    "readbackAt": "2026-12-03T20:15:58.331310+00:00",
+    "providerWorkflow": {
+      "queriedInstanceId": "10 20 3 12 *-1796328600000",
+      "params": {},
+      "trigger": {
+        "source": "cron"
+      },
+      "schedule": {
+        "cron": "10 20 3 12 *",
+        "scheduledTime": 1796328602851
+      },
+      "versionId": "4d1b43b4-8068-4cd4-9383-0a11cf8a28a5",
+      "queued": "2026-12-03T20:01:47.297Z",
+      "start": "2026-12-03T20:10:03.272Z",
+      "end": "2026-12-03T20:15:49.176Z",
+      "success": true,
+      "error": null,
+      "output": {
+        "instanceId": "10 20 3 12 *-1796328600000",
+        "scheduledTime": 1796328600000,
+        "deliveredTime": 1796328602851,
+        "cron": "10 20 3 12 *",
+        "trigger": "native-workflow-schedule",
+        "outcome": "complete",
+        "manifestKey": "weekly/committee-replay-notices/imac-recurring/manifests/8e63768911d6da1224b4fab0894489ee53597567bc5a8530b1657db790b16674.json",
+        "manifestSha256": "8e63768911d6da1224b4fab0894489ee53597567bc5a8530b1657db790b16674",
+        "sourceEntries": 220,
+        "uniqueSourceObjects": 220,
+        "totalBytes": 109546867,
+        "houseAttempts": 220,
+        "coverage": {
+          "complete": false,
+          "scope": "house-joint-meeting-notices",
+          "session": "45-1",
+          "parliament": 45,
+          "sessionNumber": 1,
+          "chamber": [
+            "house",
+            "joint"
+          ],
+          "languages": [
+            "en",
+            "fr"
+          ],
+          "committeesTotal": 2,
+          "committeesScanned": 2,
+          "committeeCodesScanned": [
+            "ACVA",
+            "AGRI"
+          ],
+          "workMeetingsIndexes": 8,
+          "workMeetingsIndexesExpected": 8,
+          "noticeRefsDiscovered": 210,
+          "noticeEditionsCollected": 210,
+          "noticesPerLanguage": {
+            "en": 105,
+            "fr": 105
+          },
+          "noticeEditions": 210,
+          "paired": 105,
+          "unpaired": 0,
+          "linkedOriginals": "deferred",
+          "excluded": [
+            "minutes",
+            "evidence",
+            "briefs",
+            "reports",
+            "responses",
+            "studies",
+            "senate",
+            "linked-originals"
+          ],
+          "slice": {
+            "maxCommittees": 2,
+            "maxNotices": null,
+            "stagingPar14Directory": true
+          },
+          "bounded": true,
+          "directorySource": "all-committee-meetings",
+          "committeeIds": {
+            "ACVA": "30554",
+            "AGRI": "30553"
+          }
+        }
+      },
+      "rollback": null,
+      "status": "complete",
+      "step_count": 5,
+      "steps": [
+        {
+          "name": "read existing occurrence-1",
+          "start": "2026-12-03T20:10:03.450Z",
+          "end": "2026-12-03T20:10:03.646Z",
+          "attempts": [
+            {
+              "start": "2026-12-03T20:10:03.450Z",
+              "end": "2026-12-03T20:10:03.646Z",
+              "success": true,
+              "error": null
+            }
+          ],
+          "config": {
+            "retries": {
+              "limit": 0,
+              "delay": "1 second",
+              "backoff": "exponential"
+            },
+            "timeout": "10 minutes"
+          },
+          "output": "null",
+          "success": true,
+          "type": "step"
+        },
+        {
+          "name": "acquire and verify the bilingual notices on the iMac-1",
+          "start": "2026-12-03T20:10:03.698Z",
+          "end": "2026-12-03T20:13:32.110Z",
+          "attempts": [
+            {
+              "start": "2026-12-03T20:10:03.698Z",
+              "end": "2026-12-03T20:13:32.110Z",
+              "success": true,
+              "error": null
+            }
+          ],
+          "config": {
+            "retries": {
+              "limit": 0,
+              "delay": "1 second",
+              "backoff": "exponential"
+            },
+            "timeout": "12 minutes"
+          },
+          "output": "{\"state\":\"complete\",\"scheduledTime\":1796328600000,\"verification\":{\"collection\":\"committee-notices\",\"manifestSha256\":\"8e63768911d6da1224b4fab0894489ee53597567bc5a8530b1657db790b16674\",\"coverage\":{\"complete\":false,\"scope\":\"house-joint-meeting-notices\",\"session\":\"45-1\",\"parliament\":45,\"sessionNumber\":1,\"chamber\":[\"house\",\"joint\"],\"languages\":[\"en\",\"fr\"],\"committeesTotal\":2,\"committeesScanned\":2,\"committeeCodesScanned\":[\"ACVA\",\"AGRI\"],\"workMeetingsIndexes\":8,\"workMeetingsIndexesExpected\":8,\"noticeRefsDiscovered\":210,\"noticeEditionsCollected\":210,\"noticesPerLanguage\":{\"en\":105,\"fr\":105},\"noticeEditions\":210,\"paired\":105,\"unpaired\":0,\"linkedOriginals\":\"deferred\",\"excluded\":[\"minutes\",\"evidence\",\"briefs\",\"reports\",\"responses\",\"studies\",\"senate\",\"linked-originals\"],\"slice\":{\"maxCommittees\":2,\"maxNotices\":null,\"stagingPar14Directory\":true},\"bounded\":true,\"directorySource\":\"all-committee-meetings\",\"committeeIds\":{\"ACVA\":\"30554\",\"AGRI\":\"30553\"}},\"sourcesVerified\":220},\"houseAttempts\":220,\"publisherBytes\":109546867}",
+          "success": true,
+          "type": "step"
+        },
+        {
+          "name": "persist and verify the private R2 archive-1",
+          "start": "2026-12-03T20:13:32.165Z",
+          "end": "2026-12-03T20:15:48.470Z",
+          "attempts": [
+            {
+              "start": "2026-12-03T20:13:32.165Z",
+              "end": "2026-12-03T20:15:48.470Z",
+              "success": true,
+              "error": null
+            }
+          ],
+          "config": {
+            "retries": {
+              "limit": 0,
+              "delay": "1 second",
+              "backoff": "exponential"
+            },
+            "timeout": "12 minutes"
+          },
+          "output": "{\"instanceId\":\"10 20 3 12 *-1796328600000\",\"scheduledTime\":1796328600000,\"deliveredTime\":1796328602851,\"cron\":\"10 20 3 12 *\",\"trigger\":\"native-workflow-schedule\",\"outcome\":\"complete\",\"manifestKey\":\"weekly/committee-replay-notices/imac-recurring/manifests/8e63768911d6da1224b4fab0894489ee53597567bc5a8530b1657db790b16674.json\",\"manifestSha256\":\"8e63768911d6da1224b4fab0894489ee53597567bc5a8530b1657db790b16674\",\"sourceEntries\":220,\"uniqueSourceObjects\":220,\"totalBytes\":109546867,\"houseAttempts\":220,\"coverage\":{\"complete\":false,\"scope\":\"house-joint-meeting-notices\",\"session\":\"45-1\",\"parliament\":45,\"sessionNumber\":1,\"chamber\":[\"house\",\"joint\"],\"languages\":[\"en\",\"fr\"],\"committeesTotal\":2,\"committeesScanned\":2,\"committeeCodesScanned\":[\"ACVA\",\"AGRI\"],\"workMeetingsIndexes\":8,\"workMeetingsIndexesExpected\":8,\"noticeRefsDiscovered\":210,\"noticeEditionsCollected\":210,\"noticesPerLanguage\":{\"en\":105,\"fr\":105},\"noticeEditions\":210,\"paired\":105,\"unpaired\":0,\"linkedOriginals\":\"deferred\",\"excluded\":[\"minutes\",\"evidence\",\"briefs\",\"[truncated output]",
+          "success": true,
+          "type": "step"
+        },
+        {
+          "name": "write immutable occurrence receipt-1",
+          "start": "2026-12-03T20:15:48.527Z",
+          "end": "2026-12-03T20:15:48.875Z",
+          "attempts": [
+            {
+              "start": "2026-12-03T20:15:48.527Z",
+              "end": "2026-12-03T20:15:48.875Z",
+              "success": true,
+              "error": null
+            }
+          ],
+          "config": {
+            "retries": {
+              "limit": 0,
+              "delay": "1 second",
+              "backoff": "exponential"
+            },
+            "timeout": "10 minutes"
+          },
+          "output": "{\"instanceId\":\"10 20 3 12 *-1796328600000\",\"scheduledTime\":1796328600000,\"deliveredTime\":1796328602851,\"cron\":\"10 20 3 12 *\",\"trigger\":\"native-workflow-schedule\",\"outcome\":\"complete\",\"manifestKey\":\"weekly/committee-replay-notices/imac-recurring/manifests/8e63768911d6da1224b4fab0894489ee53597567bc5a8530b1657db790b16674.json\",\"manifestSha256\":\"8e63768911d6da1224b4fab0894489ee53597567bc5a8530b1657db790b16674\",\"sourceEntries\":220,\"uniqueSourceObjects\":220,\"totalBytes\":109546867,\"houseAttempts\":220,\"coverage\":{\"complete\":false,\"scope\":\"house-joint-meeting-notices\",\"session\":\"45-1\",\"parliament\":45,\"sessionNumber\":1,\"chamber\":[\"house\",\"joint\"],\"languages\":[\"en\",\"fr\"],\"committeesTotal\":2,\"committeesScanned\":2,\"committeeCodesScanned\":[\"ACVA\",\"AGRI\"],\"workMeetingsIndexes\":8,\"workMeetingsIndexesExpected\":8,\"noticeRefsDiscovered\":210,\"noticeEditionsCollected\":210,\"noticesPerLanguage\":{\"en\":105,\"fr\":105},\"noticeEditions\":210,\"paired\":105,\"unpaired\":0,\"linkedOriginals\":\"deferred\",\"excluded\":[\"minutes\",\"evidence\",\"briefs\",\"[truncated output]",
+          "success": true,
+          "type": "step"
+        },
+        {
+          "name": "release the copied iMac archive-1",
+          "start": "2026-12-03T20:15:48.931Z",
+          "end": "2026-12-03T20:15:49.122Z",
+          "attempts": [
+            {
+              "start": "2026-12-03T20:15:48.931Z",
+              "end": "2026-12-03T20:15:49.122Z",
+              "success": true,
+              "error": null
+            }
+          ],
+          "config": {
+            "retries": {
+              "limit": 0,
+              "delay": "1 second",
+              "backoff": "exponential"
+            },
+            "timeout": "10 minutes"
+          },
+          "output": null,
+          "success": true,
+          "type": "step"
+        }
+      ]
+    },
+    "independentReplay": {
+      "collection": "committee-notices",
+      "manifestSha256": "8e63768911d6da1224b4fab0894489ee53597567bc5a8530b1657db790b16674",
+      "coverage": {
+        "complete": false,
+        "scope": "house-joint-meeting-notices",
+        "session": "45-1",
+        "parliament": 45,
+        "sessionNumber": 1,
+        "chamber": [
+          "house",
+          "joint"
+        ],
+        "languages": [
+          "en",
+          "fr"
+        ],
+        "committeesTotal": 2,
+        "committeesScanned": 2,
+        "committeeCodesScanned": [
+          "ACVA",
+          "AGRI"
+        ],
+        "workMeetingsIndexes": 8,
+        "workMeetingsIndexesExpected": 8,
+        "noticeRefsDiscovered": 210,
+        "noticeEditionsCollected": 210,
+        "noticesPerLanguage": {
+          "en": 105,
+          "fr": 105
+        },
+        "noticeEditions": 210,
+        "paired": 105,
+        "unpaired": 0,
+        "linkedOriginals": "deferred",
+        "excluded": [
+          "minutes",
+          "evidence",
+          "briefs",
+          "reports",
+          "responses",
+          "studies",
+          "senate",
+          "linked-originals"
+        ],
+        "slice": {
+          "maxCommittees": 2,
+          "maxNotices": null,
+          "stagingPar14Directory": true
+        },
+        "bounded": true,
+        "directorySource": "all-committee-meetings",
+        "committeeIds": {
+          "ACVA": "30554",
+          "AGRI": "30553"
+        }
+      },
+      "sourcesVerified": 220
+    }
+  },
+  "secondIndependentOfflineReplay": {
+    "providerProof": {
+      "queriedInstanceId": "10 20 3 12 *-1796328600000",
+      "trigger": "cron",
+      "scheduledTime": 1796328600000,
+      "deliveredTime": 1796328602851,
+      "deliveryOffsetMs": 2851
+    },
+    "instanceId": "10 20 3 12 *-1796328600000",
+    "scheduledTime": 1796328600000,
+    "manifestSha256": "8e63768911d6da1224b4fab0894489ee53597567bc5a8530b1657db790b16674",
+    "collectorSha256": "903b684b27d522081850516c3c23f2862856e78eaec81bad92764c8158938c5a",
+    "offlineVerifiedAt": "2026-12-03T20:17:04.862582+00:00",
+    "session": "45-1",
+    "directorySource": "all-committee-meetings",
+    "sourceEntries": 220,
+    "uniqueSourceObjects": 220,
+    "sourceBytes": 109546867,
+    "bilingualPairs": 105,
+    "unpairedEditions": 0,
+    "editionCounts": {
+      "ACVA": {
+        "en": 52,
+        "fr": 52
+      },
+      "AGRI": {
+        "en": 53,
+        "fr": 53
+      }
+    },
+    "sourceTreeUnchanged": true,
+    "detachedTreeUnchanged": true,
+    "socketAndChildProcessCallsDeniedDuringReplay": true
+  },
+  "firstNativeFailure": {
+    "instanceId": "0 20 3 12 *-1796328000000",
+    "metadata": {
+      "params": {},
+      "trigger": {
+        "source": "cron"
+      },
+      "schedule": {
+        "cron": "0 20 3 12 *",
+        "scheduledTime": 1796328044855
+      },
+      "versionId": "22d63d9f-638e-432d-b250-7e216eeb1144",
+      "queued": "2026-12-03T19:43:56.169Z",
+      "start": "2026-12-03T20:00:45.203Z",
+      "end": "2026-12-03T20:00:45.317Z",
+      "success": false,
+      "error": {
+        "message": "A native PAR-14 collection schedule is required",
+        "name": "Error"
+      },
+      "rollback": null,
+      "status": "errored",
+      "step_count": 0,
+      "steps": []
+    }
+  },
+  "currentDeployment": {
+    "worker": "civicsignal-stage-par14-imac-notices",
+    "private": true,
+    "workflow": {
+      "name": "civicsignal-stage-par14-imac-notices",
+      "id": "f8e1a99e-28fd-4885-a781-cd755bacc3a4",
+      "script_name": "civicsignal-stage-par14-imac-notices",
+      "created_on": "2026-12-03T19:42:28.886Z",
+      "modified_on": "2026-12-03T20:17:01.115Z",
+      "triggered_on": "2026-12-03T20:10:03.387Z",
+      "instances": {
+        "queued": 0,
+        "running": 0,
+        "paused": 0,
+        "errored": 1,
+        "terminated": 0,
+        "complete": 1,
+        "unknown": 0,
+        "waitingForPause": 0,
+        "waiting": 0,
+        "rollingBack": 0
+      },
+      "class_name": "CommitteeNotices",
+      "schedules": [
+        {
+          "cron": "0 21 * * SUN",
+          "next_instance": "0 21 * * SUN-1796590800000"
+        }
+      ]
+    }
+  },
+  "privateInfrastructureReadback": {
+    "at": "2026-12-03T20:17:48.593184+00:00",
+    "december5Unchanged": [
+      {
+        "worker": "civicsignal-stage-parliament",
+        "exactRun": "parliament-1796475600000",
+        "deploymentId": "c74691b5-9b8f-4db6-aa95-d77671cfa300",
+        "cron": [
+          "0 13 * * SAT"
+        ]
+      },
+      {
+        "worker": "civicsignal-stage-gazette",
+        "exactRun": "gazette-1796482800000",
+        "deploymentId": "6b2999e7-197e-4d9a-868d-ee015b6c5668",
+        "cron": [
+          "0 15 * * SAT"
+        ]
+      },
+      {
+        "worker": "civicsignal-stage-institution-coverage",
+        "exactRun": "institution-coverage-1796486400000",
+        "deploymentId": "9201ab8b-9c9f-4642-a246-10a7c8543b25",
+        "cron": [
+          "0 16 * * SAT"
+        ]
+      },
+      {
+        "worker": "civicsignal-stage-publications",
+        "exactRun": "publication-cihr-funding-opportunities-1796481000000",
+        "deploymentId": "92b75daf-dcb7-4de5-9aee-ade8956ae864",
+        "cron": [
+          "0 17 * * SUN",
+          "0 18 * * SUN",
+          "0 19 * * SUN",
+          "0 20 * * SUN",
+          "0 21 * * SUN",
+          "0 22 * * SUN",
+          "0 23 * * SUN",
+          "30 14 * * *",
+          "45 17 * * MON-FRI"
+        ]
+      }
+    ],
+    "iMacServicesActive": true,
+    "firstRunLocalArchiveReleased": true
+  },
+  "sourceBounds": {
+    "session": "45-1",
+    "committees": [
+      "ACVA",
+      "AGRI"
+    ],
+    "languages": [
+      "en",
+      "fr"
+    ],
+    "maximumSources": 350
+  }
+}
