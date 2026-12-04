@@ -1,6 +1,6 @@
 # CivicSignal blockers
 
-Status as of December 3, 2026. CivicSignal's active work is publication acquisition and replay. The public API remains pre-alpha. The four `Blocked` inventory rows cover entire or major family scopes. This register also records failures within other families and gates that hold back release. [Work order](PLAN.md) · [Publication inventory](PIPELINE-INVENTORY.md)
+Status as of December 4, 2026. CivicSignal's active work is publication acquisition and replay. The public API remains pre-alpha. The four `Blocked` inventory rows cover entire or major family scopes. This register also records failures within other families and gates that hold back release. [Work order](PLAN.md) · [Publication inventory](PIPELINE-INVENTORY.md)
 
 ## Publisher and hosted acquisition blockers
 
