@@ -2667,5 +2667,5 @@ applied before deploying the Home build.
 | --- | --- |
 | Pull-request CI | The `check` job passed. The PR reported six Workerd D1 tests and the writer, viewer, outsider, stale-form, bilingual 320 px and native form walkthroughs. |
 | Local gates | The five type checks, lint ratchet across 727 files, pipeline inventory check and Home dry build passed on the rebased tree. |
-| Test suite | 176 files and 2,793 tests passed. The only failure remains the protected-copy fixture that pins Bun `1.3.5`, which this workstation does not run. |
+| Test suite | 177 files and 2,794 tests passed on the pinned Bun `1.3.5` runtime, with 26 files skipped. The runtime-version check also passed on that binary. |
 
