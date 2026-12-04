@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { assemblePolicyBrief, type BriefNote } from '../src/web/policy-brief';
+import type { SavedPolicyEvidence } from '../src/web/policy-evidence.server';
+
+const url = 'https://laws-lois.justice.gc.ca/eng/acts/C-6/section-8.html';
+const source: SavedPolicyEvidence = {
+  sourceId: 'act-eng-fixture', act: 'Canada Health Act', section: '8', language: 'en',
+  citation: 'Canada Health Act, s. 8', sourceUrl: url, attribution: 'Justice Laws Website', excerpt: 'Selected excerpt.',
+  observedAt: '2026-12-03T18:00:00Z', savedAt: 1796320800000, author: 'Avery',
+};
+const note: BriefNote = { id: 'n1', author: 'Avery', body: 'Check the publication dates.\nConfirm both editions.',
+  sourceUrl: url, citation: 'Existing manual label' };
+
+function brief(language: 'en' | 'fr', sources: readonly SavedPolicyEvidence[], notes: readonly BriefNote[]) {
+  return assemblePolicyBrief({ title: 'Policy file', language, sources, notes });
+}
+
+describe('policy brief text', () => {
+  it('preserves selected order, note text and author, and links only an exact URL to the first matching reference', () => {
+    const priorSource = { ...source, sourceId: 'unmatched-source', citation: 'Canada Health Act, s. 9',
+      sourceUrl: url.replace('section-8', 'section-9') };
+    const alternate = { ...source, sourceId: 'second-citation', citation: 'Same URL, different citation' };
+    const staff = { ...note, id: 'n2', author: 'Morgan', body: 'Check the figure independently.', sourceUrl: `${url}?ref=manual` };
+    const result = brief('en', [priorSource, source, alternate], [note, staff]);
+    expect(result.references).toEqual([
+      { number: 1, source: priorSource }, { number: 2, source }, { number: 3, source: alternate },
+    ]);
+    expect(result.notes).toEqual([{ note, reference: 2 }, { note: staff, reference: null }]);
+    expect(result.text).toBe([
+      'Policy file', 'Notes', `[2] · Avery\n${note.body}`, `Staff analysis · Morgan\n${staff.body}`,
+      'References', `[1] ${priorSource.citation}\n${priorSource.sourceUrl}`,
+      `[2] ${source.citation}\n${source.sourceUrl}`, `[3] ${alternate.citation}\n${alternate.sourceUrl}`,
+    ].join('\n\n'));
+    expect(result.text).not.toContain(staff.sourceUrl);
+    expect(result.text).not.toContain(note.citation);
+  });
+
+  it('labels an unattributed or unselected reference in French without adding a source or author', () => {
+    const unmatched = { ...note, author: null, body: 'Vérifier les faits.', sourceUrl: url };
+    const result = brief('fr', [], [unmatched]);
+    expect(result.notes).toEqual([{ note: unmatched, reference: null }]);
+    expect(result.references).toEqual([]);
+    expect(result.text).toBe('Policy file\n\nNotes\n\nAnalyse du personnel\nVérifier les faits.');
+  });
+
+  it('renders the selection even with only sources and leaves empty selections as just the title', () => {
+    const french = { ...source, language: 'fr' as const, citation: 'Loi canadienne sur la santé, art. 8',
+      sourceUrl: 'https://laws-lois.justice.gc.ca/fra/lois/C-6/article-8.html' };
+    expect(brief('fr', [french], []).text).toBe(`Policy file\n\nRéférences\n\n[1] ${french.citation}\n${french.sourceUrl}`);
+    expect(brief('en', [], [])).toEqual({ references: [], notes: [], text: 'Policy file' });
+    expect(brief('en', [source], [{ ...note, sourceUrl: null }]).notes[0].reference).toBeNull();
+  });
+});

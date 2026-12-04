@@ -10,6 +10,7 @@ export default [
     route(':workspaceId', 'routes/workspace.tsx'),
     route(':workspaceId/members', 'routes/workspace-members.tsx'),
     route(':workspaceId/files/:fileId', 'routes/policy-file.tsx'),
+    route(':workspaceId/files/:fileId/brief', 'routes/policy-brief.tsx'),
   ]),
   route('sign-in', 'routes/sign-in.tsx'),
   route('api/auth/*', 'routes/auth.ts'),

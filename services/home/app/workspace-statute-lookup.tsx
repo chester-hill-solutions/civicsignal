@@ -14,6 +14,10 @@ const copy = {
     invalid: 'Enter an act or regulation and a section.', operation: 'Operation ID', month: 'Usage month',
     charged: 'A completed lookup uses one workspace retrieval unit, even when there is no match.',
     official: 'Read the official provision', use: 'Use citation in note', inForce: 'In force', s: 's.',
+    save: 'Save to policy file', saving: 'Saving…', saved: 'Saved', savedToFile: 'Saved to this file.',
+    saveInvalid: 'This result can no longer be saved. Look up the provision again to get a new result.',
+    saveForbidden: 'Your role can read the evidence in this file.', saveUnavailable: 'Couldn’t save the source. Try again.',
+    noProof: 'Saving is unavailable for this result.',
   },
   fr: {
     heading: 'Trouver une disposition fédérale', act: 'Loi ou règlement (obligatoire)', section: 'Article (obligatoire)', language: 'Langue de la source',
@@ -23,27 +27,52 @@ const copy = {
     invalid: 'Indiquez une loi ou un règlement et un article.', operation: 'Identifiant de l’opération', month: 'Mois de facturation',
     charged: 'Une recherche effectuée utilise une unité de consultation, même sans résultat.',
     official: 'Lire la disposition officielle', use: 'Insérer la référence dans la note', inForce: 'En vigueur', s: 'art.',
+    save: 'Enregistrer dans le dossier', saving: 'Enregistrement…', saved: 'Enregistré', savedToFile: 'Source enregistrée dans ce dossier.',
+    saveInvalid: 'Ce résultat ne peut plus être enregistré. Recherchez de nouveau la disposition.',
+    saveForbidden: 'Votre rôle permet de consulter les sources du dossier.', saveUnavailable: 'Impossible d’enregistrer la source. Réessayez.',
+    noProof: 'Ce résultat ne peut pas être enregistré pour le moment.',
   },
 };
 
 type Language = keyof typeof copy;
-export type LookupResponse = { lookup: StatuteLookup | { state: 'invalid' } };
+export type LookupResponse = { lookup: StatuteLookup | { state: 'invalid' }; evidenceProof?: string | null };
+export type EvidenceSaveResponse = { state: 'saved' | 'already-saved' | 'saveInvalid' | 'saveForbidden' | 'saveUnavailable' };
 export type CitationFields = { citation: string; sourceUrl: string };
 
-function citationLabel(provision: WorkspaceStatute) {
+export function citationLabel(provision: WorkspaceStatute) {
   const suffix = `, ${copy[provision.language].s} ${provision.section}`;
   return `${provision.act.slice(0, Math.max(0, 240 - suffix.length))}${suffix}`;
 }
 
-export function WorkspaceStatuteLookup({ destination, language, onCite }: {
+function SaveEvidence({ destination, proof, saved, language }: {
+  destination: string; proof: string; saved: boolean; language: Language;
+}) {
+  const t = copy[language];
+  const fetcher = useFetcher<EvidenceSaveResponse>();
+  const busy = fetcher.state !== 'idle';
+  const state = busy ? undefined : fetcher.data?.state;
+  const status = state === 'saved' || state === 'already-saved' ? t.savedToFile : state && t[state];
+  return <fetcher.Form method="post" action={destination} onSubmit={event => { if (saved || busy) event.preventDefault(); }}>
+    <input type="hidden" name="intent" value="save-evidence" />
+    <input type="hidden" name="proof" value={proof} />
+    <Button type="submit" size="touch" aria-disabled={saved || busy || undefined} variant={saved ? 'outline' : 'default'}>
+      {busy ? t.saving : saved ? t.saved : t.save}
+    </Button>
+    <p className="workspace-save-feedback" role="status">{status}</p>
+  </fetcher.Form>;
+}
+
+export function WorkspaceStatuteLookup({ destination, language, onCite, isSaved }: {
   destination: string; language: Language; onCite: (citation: CitationFields) => void;
+  isSaved: (sourceId: string, language: Language) => boolean;
 }) {
   const t = copy[language];
   const id = useId();
   const fetcher = useFetcher<LookupResponse>();
   const busy = fetcher.state !== 'idle';
   const result = busy ? undefined : fetcher.data?.lookup;
-  return <section className="workspace-section" aria-labelledby={`${id}-heading`}>
+  const proof = fetcher.data?.evidenceProof;
+  return <section id="find-provision" className="workspace-section policy-source-finder" aria-labelledby={`${id}-heading`} tabIndex={-1}>
     <h2 id={`${id}-heading`}>{t.heading}</h2>
     <search>
       <fetcher.Form method="post" action={destination} className="workspace-form" aria-labelledby={`${id}-heading`}>
@@ -71,10 +100,12 @@ export function WorkspaceStatuteLookup({ destination, language, onCite }: {
       {result.provision.excerpt && <p className="policy-note-body" lang={result.provision.language}>{result.provision.excerpt}</p>}
       <p lang="en" className="muted">{result.attribution}</p>
       <div className="workspace-citation-actions">
-        <a href={result.provision.sourceUrl}>{t.official}</a>
+        {proof ? <SaveEvidence key={proof} destination={destination} proof={proof} language={language}
+          saved={isSaved(result.provision.id, result.provision.language)} /> : <p>{t.noProof}</p>}
         <Button type="button" variant="outline" size="touch" onPress={() => onCite({
           citation: citationLabel(result.provision), sourceUrl: result.provision.sourceUrl,
         })}>{t.use}</Button>
+        <a href={result.provision.sourceUrl}>{t.official}</a>
       </div>
     </article>}
   </section>;

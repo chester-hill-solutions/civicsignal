@@ -1,13 +1,54 @@
 import { readFile } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createPolicyFiles } from '../src/web/policy-files.server';
+import { createPolicyFiles, type PolicySourceEvidence } from '../src/web/policy-files.server';
+import { createWorkspaceAccess } from '../src/web/workspace-access.server';
 
 const owner = { workspaceId: 'workspace-a', userId: 'owner' };
 const writer = { workspaceId: 'workspace-a', userId: 'writer' };
 const viewer = { workspaceId: 'workspace-a', userId: 'viewer' };
 const outsider = { workspaceId: 'workspace-a', userId: 'outsider' };
 const other = { workspaceId: 'workspace-b', userId: 'owner' };
+const evidenceSecret = 'local-only-policy-evidence-proof-secret-01234';
+const evidenceDate = Date.parse('2026-12-03T18:00:00Z');
+const evidence: PolicySourceEvidence = {
+  sourceId: 'acts-eng-verified-fixture', language: 'en', act: 'Canada Health Act', section: '8',
+  citation: 'Canada Health Act, s. 8', sourceUrl: 'https://laws-lois.justice.gc.ca/eng/acts/C-6/section-8.html',
+  attribution: 'Justice Laws Website, Government of Canada', excerpt: 'Bounded source excerpt …',
+};
+
+async function proofFor(files: ReturnType<typeof createPolicyFiles>, actor: typeof owner & { fileId: string },
+  source: PolicySourceEvidence = evidence) {
+  const proof = await files.issueEvidenceProof(actor, source);
+  if (!proof) throw new Error('The fixture could not sign its source evidence.');
+  return proof;
+}
+
+function beforeEvidenceInsert(db: D1Database, interleave: () => Promise<unknown>): D1Database {
+  return new Proxy(db, {
+    get(database, property) {
+      if (property !== 'prepare') return Reflect.get(database, property);
+      return (query: string) => {
+        const statement = database.prepare(query);
+        if (!query.includes('INSERT INTO policy_file_evidence')) return statement;
+        return new Proxy(statement, {
+          get(prepared, name) {
+            if (name !== 'bind') return Reflect.get(prepared, name);
+            return (...values: Parameters<D1PreparedStatement['bind']>) => new Proxy(prepared.bind(...values), {
+              get(bound, method) {
+                if (method !== 'first') return Reflect.get(bound, method);
+                return async () => {
+                  await interleave();
+                  return bound.first();
+                };
+              },
+            });
+          },
+        });
+      };
+    },
+  });
+}
 
 describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('shared workspace policy files in D1', () => {
   const name = 'civicsignal-workspace-policy-files';
@@ -23,7 +64,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('shared workspace 
       } } },
     } }] });
     db = await worker.getD1Database('DB', name);
-    for (const file of ['0001_browser_auth.sql', '0002_workspace_membership.sql', '0003_workspace_policy_files.sql']) {
+    for (const file of ['0001_browser_auth.sql', '0002_workspace_membership.sql', '0003_workspace_policy_files.sql', '0004_policy_file_evidence.sql']) {
       const ddl = await readFile(`services/home/auth-migrations/${file}`, 'utf8');
       await db.batch(ddl.split(';').filter(statement => statement.trim()).map(statement => db.prepare(statement)));
     }
@@ -36,7 +77,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('shared workspace 
         ('owner-a','workspace-a','owner','owner'), ('writer-a','workspace-a','writer','member'),
         ('viewer-a','workspace-a','viewer','viewer'), ('owner-b','workspace-b','owner','owner')`),
     ]);
-    files = createPolicyFiles(db);
+    files = createPolicyFiles(db, { evidenceSecret, evidenceClock: () => evidenceDate });
   });
   afterAll(async () => { await worker?.dispose(); });
 
@@ -78,4 +119,71 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('shared workspace 
     await expect(files.read({ ...outsider, fileId })).rejects.toMatchObject({ status: 404 });
     await expect(files.create({ ...outsider, operationId: crypto.randomUUID(), title: 'Denied' })).rejects.toMatchObject({ status: 404 });
   });
+  it('fails closed on invalid sources, altered or expired proof, and mismatched identity', async () => {
+    const fileId = await files.create({ ...owner, operationId: crypto.randomUUID(), title: 'Evidence identity' });
+    await files.create({ ...other, operationId: fileId, title: 'Same ID in another workspace' });
+    const alternateId = await files.create({ ...owner, operationId: crypto.randomUUID(), title: 'Different file' });
+    const target = { ...owner, fileId };
+    const proof = await proofFor(files, target);
+    const mutated = (proof[0] === 'A' ? 'B' : 'A') + proof.slice(1);
+    await expect(files.saveEvidence({ ...target, proof: mutated })).rejects.toMatchObject({ status: 400 });
+    await expect(files.saveEvidence({ ...writer, fileId, proof })).rejects.toMatchObject({ status: 400 });
+    await expect(files.saveEvidence({ ...other, fileId, proof })).rejects.toMatchObject({ status: 400 });
+    await expect(files.saveEvidence({ ...owner, fileId: alternateId, proof })).rejects.toMatchObject({ status: 400 });
+    await expect(files.saveEvidence({ ...viewer, fileId, proof })).rejects.toMatchObject({ status: 403 });
+    await expect(files.saveEvidence({ ...outsider, fileId, proof })).rejects.toMatchObject({ status: 404 });
+    const afterExpiry = createPolicyFiles(db, { evidenceSecret, evidenceClock: () => evidenceDate + 30 * 60_000 + 1 });
+    await expect(afterExpiry.saveEvidence({ ...target, proof })).rejects.toMatchObject({ status: 400 });
+    await expect(files.issueEvidenceProof(target, { ...evidence, sourceUrl: 'https://laws-lois.justice.gc.ca@elsewhere.test/' })).resolves.toBeNull();
+    await expect(files.issueEvidenceProof(target, { ...evidence, sourceUrl: 'https://user@laws-lois.justice.gc.ca/' })).resolves.toBeNull();
+    await expect(createPolicyFiles(db).issueEvidenceProof(target, evidence)).resolves.toBeNull();
+    expect(await files.read(target)).toMatchObject({ notes: [], evidence: [] });
+    expect(await files.read({ ...other, fileId })).toMatchObject({ evidence: [] });
+  });
+
+  it('rechecks live write authorization in the insert after a valid source proof is issued', async () => {
+    const fileId = await files.create({ ...owner, operationId: crypto.randomUUID(), title: 'Change permission during save' });
+    const target = { ...writer, fileId };
+    const proof = await proofFor(files, target);
+    const changed = beforeEvidenceInsert(db, () => db.prepare("UPDATE workspace_member SET role_id = 'viewer' WHERE id = 'writer-a'").run());
+    const afterDemotion = createPolicyFiles(changed, { evidenceSecret, evidenceClock: () => evidenceDate });
+    try {
+      await expect(afterDemotion.saveEvidence({ ...target, proof })).rejects.toMatchObject({ status: 403 });
+      expect(await files.read({ ...owner, fileId })).toMatchObject({ evidence: [] });
+    } finally {
+      await db.prepare("UPDATE workspace_member SET role_id = 'member' WHERE id = 'writer-a'").run();
+    }
+  });
+
+  it('saves one exact shared snapshot per source and language, preserving attribution after revocation', async () => {
+    const fileId = await files.create({ ...owner, operationId: crypto.randomUUID(), title: 'Shared policy evidence' });
+    const contributor = { ...writer, fileId };
+    const proof = await proofFor(files, contributor);
+    const requests = await Promise.all([files.saveEvidence({ ...contributor, proof }), files.saveEvidence({ ...contributor, proof })]);
+    expect(requests.sort()).toEqual(['already-saved', 'saved']);
+
+    const sameSource = await proofFor(files, { ...owner, fileId }, { ...evidence, excerpt: 'A later snapshot never replaces saved evidence.' });
+    await expect(files.saveEvidence({ ...owner, fileId, proof: sameSource })).resolves.toBe('already-saved');
+    const french: PolicySourceEvidence = { ...evidence, language: 'fr', act: 'Loi canadienne sur la santé',
+      citation: 'Loi canadienne sur la santé, art. 8', sourceUrl: 'https://laws-lois.justice.gc.ca/fra/lois/C-6/article-8.html',
+      excerpt: null };
+    const otherLanguage = await proofFor(files, { ...owner, fileId }, french);
+    await expect(files.saveEvidence({ ...owner, fileId, proof: otherLanguage })).resolves.toBe('saved');
+
+    const captured = { observedAt: new Date(evidenceDate).toISOString(), savedAt: expect.any(Number) };
+    const expected = [
+      expect.objectContaining({ ...evidence, ...captured, author: 'Writer' }),
+      expect.objectContaining({ ...french, ...captured, author: 'Owner' }),
+    ];
+    const visible = await files.read({ ...viewer, fileId });
+    expect(visible.notes).toEqual([]);
+    expect(visible.evidence).toHaveLength(2);
+    expect(visible.evidence).toEqual(expect.arrayContaining(expected));
+
+    await createWorkspaceAccess(db).removeMember({ ...owner, membershipId: 'writer-a' });
+    await expect(files.read(contributor)).rejects.toMatchObject({ status: 404 });
+    await expect(files.saveEvidence({ ...contributor, proof })).rejects.toMatchObject({ status: 404 });
+    expect((await files.read({ ...owner, fileId })).evidence).toEqual(expect.arrayContaining(expected));
+  });
+
 });
