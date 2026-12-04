@@ -2702,3 +2702,17 @@ passed in 1m3s: locked install, source type check, public inventory check and
 API/MCP discovery smokes. The pinned Bun `1.3.5` suite, lint ratchet, Home dry
 build and focused Python tests had passed locally before the push.
 
+
+## December 4 open-PR triage
+
+Three stale drafts were closed with their branches preserved on origin. PR #1
+was 263 commits behind and conflicting, and its candidate deltas are superseded
+by current `main`. PR #15's Dependabot activation premise was PR #1, which no
+longer applies now that Basic CI runs on `main`. PR #16 replaced the current
+pinned vendor manifest at `592aa6c` with an older provenance layout and
+conflicted; main still passes the vendor and billing invariants. A fresh,
+smaller PR can carry any specific delta that is still wanted.
+[PR #1](https://github.com/chester-hill-solutions/civicsignal/pull/1) ·
+[PR #15](https://github.com/chester-hill-solutions/civicsignal/pull/15) ·
+[PR #16](https://github.com/chester-hill-solutions/civicsignal/pull/16)
+
