@@ -61,7 +61,12 @@ and geography remain outside v1. [PLAN current scope](PLAN.md#current-release-sc
 [federal publication inventory](PIPELINE-INVENTORY.md) tracks 113 publication
 families: 68 scheduled with standing run evidence, 4 scheduled pending a first
 complete native receipt, 37 local, and 4 blocked. No family is missing or still in
-discovery. On 2026-12-01, 40 of the 43 originally pending families passed native
+discovery. Admin configures freshness checks for 77 of the 113: 72 families with
+runner collections, four combined daily sources, and LAW-01 production serving.
+The remaining 36 have no runner in Admin: 28 Not monitored and 8 Local only. The
+registry reports configured checks separately from usable verdicts, keeps partial
+scope outside the verdict, and aggregates every collection in a multi-collection
+family. On 2026-12-01, 40 of the 43 originally pending families passed native
 readback and independent replay. LAW-07, REG-11 and REG-26 remain pending. On
 2026-12-02 the first daily standing receipt passed for `health-canada-recalls`
 (REG-17), which moves from Local to Scheduled. `health-canada-notices-of-compliance`

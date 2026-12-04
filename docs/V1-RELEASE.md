@@ -2719,3 +2719,35 @@ smaller PR can carry any specific delta that is still wanted.
 [PR #15](https://github.com/chester-hill-solutions/civicsignal/pull/15) ·
 [PR #16](https://github.com/chester-hill-solutions/civicsignal/pull/16)
 
+
+## December 4 registry coverage model
+
+The Admin pipelines registry now separates four questions that were previously
+collapsed into one scalar. **Source** is the staging publications archive,
+production serving, the daily refresh archive, a local operator, or no runner.
+**Verdict** is Current, Overdue, or No verdict yet with a named reason. **Scope**
+is Full or Partial with the covered and configured checks. **Last attempt** is
+succeeded, degraded, failed, retained last-good, running, not run, or unknown.
+
+Configured checks are not coverage. The registry configures **77 of 113** families:
+72 inventory families with at least one runner collection, the four combined
+daily sources (REG-01, REG-05, FIN-06, PAR-13), and LAW-01 production serving.
+The other **36** have no runner in this service: 28 are Not monitored (25
+scheduled and 3 blocked) and 8 are Local only. The header reports configured
+checks, usable verdicts (Current plus Overdue only), and an attention count; a
+configured family with unreadable evidence is No verdict yet, not Not monitored.
+
+Partial scope is a separate facet. The 25 collection-level partial hints map to
+23 families. Multi-collection families aggregate one check per collection, so
+GOV-19 (three collections), GOV-27, REG-19 and DAT-04 cannot be overwritten by
+the last collection. Current data with a failed or degraded latest attempt keeps
+the failure visible and marks the archive retained. The page states the staging
+source once, shows production or daily sources where they differ, defaults to
+Needs attention, and keeps query, priority, inventory status, view and freshness
+in the URL. Read failure renders the static 113-family registry with an
+evidence-unavailable banner and retry link instead of failing the page.
+
+The focused local checks pass for the partition, partial-scope separation,
+multi-collection aggregation, current-partial/stale-partial/unknown-partial,
+local-only and no-runner buckets, evidence-unavailable handling, and the 77/36
+configured split. No deploy was performed in this change.
