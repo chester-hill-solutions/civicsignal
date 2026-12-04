@@ -6,6 +6,7 @@
   "stylesDir": "styles",
   "themeFile": "ui-theme.css",
   "components": [
+    "alert-dialog",
     "app-shell",
     "badge",
     "button",

@@ -147,6 +147,7 @@ time { white-space: nowrap; }
 .workspace-list > li { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: .55rem 1.25rem; padding: .75rem .9rem; overflow-wrap: anywhere; }
 .workspace-list > li + li { border-block-start: 1px solid var(--border); }
 .workspace-members > li { align-items: center; }
+.workspace-member-controls { display: flex; flex-wrap: wrap; align-items: start; gap: .35rem .55rem; }
 .workspace-form { display: grid; gap: .4rem; inline-size: min(100%, 30rem); border: 1px solid var(--border); border-radius: .45rem; background: var(--card); padding: .85rem; }
 .workspace-form :is(label, h3) { margin-block-start: .25rem; }
 .workspace-form button[type='submit'] { justify-self: start; margin-block-start: .25rem; }
