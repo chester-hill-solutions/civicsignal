@@ -39,13 +39,13 @@ class OperatorTests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
   node, bun = installed_runtime('node'), installed_runtime('bun')
-  cls.cache=Path(tempfile.mkdtemp(prefix='protected-owned-prepared-',dir=TEMP_ROOT));prepared(cls.cache)
+  cls.cache=Path(tempfile.mkdtemp(prefix='protected-owned-prepared-',dir=TEMP_ROOT))
+  cls.addClassCleanup(shutil.rmtree,cls.cache)
+  prepared(cls.cache)
   args = [node, str(ROOT/'scripts/build-protected-state-d1-owned.mjs'), '--inputs', str(cls.cache/'inputs.json'), '--bun', bun]
   r=cap.capture_owned(args,ROOT,{'PATH':'/usr/bin:/bin','HOME':str(cls.cache)},cls.cache/'build.log',timeout=30,max_bytes=2097152)
-  if not op.successful(r):raise AssertionError('Actual fixed builder failed: '+(cls.cache/'build.log').read_text())
+  if not op.successful(r):raise AssertionError(f'Actual fixed builder capture: {r!r}\n'+(cls.cache/'build.log').read_text())
   cls.base=op.private_json(cls.cache/'journal.owned/window-000001.review-template.json');cls.bundle=(cls.cache/'journal.owned/protected-state-d1.mjs').read_bytes();cls.manifest=(cls.cache/'journal.owned/bundle-manifest.json').read_bytes()
- @classmethod
- def tearDownClass(cls):shutil.rmtree(cls.cache)
  def setUp(self):
   self.root=Path(tempfile.mkdtemp(prefix='protected-owned-unit-',dir=TEMP_ROOT));self.c=prepared(self.root);self.registry=self.root/'journal.owned';self.registry.mkdir(mode=0o700);(self.registry/'home').mkdir(mode=0o700)
   for name,b in [('protected-state-d1.mjs',self.bundle),('bundle-manifest.json',self.manifest)]: (self.registry/name).write_bytes(b);(self.registry/name).chmod(0o600)
@@ -287,7 +287,7 @@ def reap_then_terminate(signum, _frame):
  signal.signal(signum, signal.SIG_DFL)
  os.kill(os.getpid(), signum)
 signal.signal(signal.SIGTERM, reap_then_terminate)
-print("x"*100000,flush=True)
+os.write(1,b"x"*256)
 time.sleep(60)
 '''
   r=self.capture(program,timeout=2,max_bytes=128)

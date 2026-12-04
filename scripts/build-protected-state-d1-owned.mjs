@@ -1,5 +1,4 @@
 /** Local preparation only. Fixed CLI entry; never reads a credential's bytes. */
-import {build,version} from 'esbuild';
 import {execFileSync} from 'node:child_process';
 import {accessSync,constants,readFileSync,lstatSync,realpathSync,mkdirSync,openSync,writeSync,fsyncSync,closeSync} from 'node:fs';
 import {resolve,dirname,relative,join} from 'node:path';
@@ -20,7 +19,11 @@ try{
  for(const k of ['directory','cutoverBundle'])privatePath(c[k],true);for(const k of ['admissionPath','targetFile','credentialFile'])privatePath(c[k]);privatePath(dirname(c.journalDirectory),true);require(c.journalDirectory===resolve(c.journalDirectory)&&!c.journalDirectory.startsWith(ROOT+'/'));
  const limits={maxRequests:c.maxRequests??64,wallMs:c.wallMs??300000,requestMs:c.requestMs??15000};for(const [k,max]of Object.entries({maxRequests:64,wallMs:300000,requestMs:15000}))require(Number.isSafeInteger(limits[k])&&limits[k]>=1&&limits[k]<=max);
  const registry=c.journalDirectory+'.owned';if(c.window===1){mkdirSync(registry,{mode:0o700});mkdirSync(join(registry,'home'),{mode:0o700});}privatePath(registry,true);privatePath(join(registry,'home'),true);
- const result=await build({entryPoints:[join(ROOT,ENTRY)],absWorkingDir:ROOT,outfile:join(registry,'protected-state-d1.mjs'),bundle:true,write:false,format:'esm',platform:'node',target:'esnext',conditions:['bun','import'],metafile:true,legalComments:'none',logLevel:'error',define:{'import.meta.dirname':JSON.stringify(join(ROOT,'scripts/lib'))}});
+ // The fixed builder must reap esbuild before exiting, including in containers
+ // where PID 1 does not reap orphaned children.
+ process.env.ESBUILD_WORKER_THREADS='0';
+ const {buildSync,version}=await import('esbuild');
+ const result=buildSync({entryPoints:[join(ROOT,ENTRY)],absWorkingDir:ROOT,outfile:join(registry,'protected-state-d1.mjs'),bundle:true,write:false,format:'esm',platform:'node',target:'esnext',conditions:['bun','import'],metafile:true,legalComments:'none',logLevel:'error',define:{'import.meta.dirname':JSON.stringify(join(ROOT,'scripts/lib'))}});
  const uses=[];for(const name of Object.keys(result.metafile.inputs)){const text=readFileSync(join(ROOT,name),'utf8'),count=(text.match(/import\.meta\.dirname/g)??[]).length;if(count)uses.push({path:name,count});}
  require(JSON.stringify(uses)===JSON.stringify([{path:'scripts/lib/protected-state.ts',count:1}]));
  for(const output of Object.values(result.metafile.outputs))require(output.imports.every(i=>i.external&&/^(node:|bun:)/.test(i.path)));
