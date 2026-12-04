@@ -195,8 +195,10 @@ time { white-space: nowrap; }
 .policy-brief-choice small { display: block; color: var(--muted-foreground); }
 .policy-brief-preview { scroll-margin-block-start: 4.5rem; padding: 1.1rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--card); }
 .policy-brief-preview-head { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; }
-.policy-brief-note, .policy-brief-references { padding-block-start: .75rem; border-block-start: 1px solid var(--border); }
-.policy-brief-references h4 { font-weight: 650; }
+.policy-brief-note, .policy-brief-references, .policy-brief-checks { padding-block-start: .75rem; border-block-start: 1px solid var(--border); }
+.policy-brief-references h4, .policy-brief-checks :is(h4, h5) { font-weight: 650; }
+.policy-brief-checks { display: grid; gap: .65rem; overflow-wrap: anywhere; }
+.policy-brief-check-details { margin-block: .25rem; color: var(--muted-foreground); }
 .policy-brief-references ol { padding-inline-start: 1.45rem; list-style: decimal; }
 .policy-brief-references li { margin-block-start: .35rem; scroll-margin-block-start: 4.5rem; }
 .watch-grid { display: grid; align-items: start; gap: 0 2rem; overflow-wrap: anywhere; }

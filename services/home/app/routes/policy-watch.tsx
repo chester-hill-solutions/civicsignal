@@ -3,7 +3,8 @@ import { validateFormData } from '@chester-hill-solutions/validation';
 import { data, Link, useFetcher } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles, PolicyFileError } from '../../../../src/web/policy-files.server';
-import { sameWatchScope, watchCheckForm, watchCheckLimit, watchPeriods, watchWindow, type SavedWatchCheck, type WatchedProvision } from '../../../../src/web/policy-watch';
+import { publicationPredatesWatchWindow, sameWatchScope, watchCheckForm, watchCheckLimit, watchPeriods, watchWindow,
+  type SavedWatchCheck, type WatchedProvision } from '../../../../src/web/policy-watch';
 import { Button } from '../../components/ui/button';
 import { NativeSelect } from '../../components/ui/native-select';
 import { appEnv } from '../env.server';
@@ -118,7 +119,7 @@ function ChangeCheck({ check, language }: { check: SavedWatchCheck; language: La
       <strong>{t[item.change]}</strong>
       <p>{t.revised} {time(item.occurredAt)} · {t.recorded} {time(item.recordedAt)}</p>
       {item.sourceUrl && <a href={item.sourceUrl}>{t.open}</a>}
-    </li>)}</ul> : <p>{Date.parse(check.coverage.lastRunAt) < Date.parse(check.recordedWindow.since) ? t.noUpdate : t.noChanges}</p>}
+    </li>)}</ul> : <p>{publicationPredatesWatchWindow(check) ? t.noUpdate : t.noChanges}</p>}
     <p className="muted">{t.coverage}</p>
   </div>;
 }

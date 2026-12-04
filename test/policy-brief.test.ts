@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { assemblePolicyBrief, type BriefNote } from '../src/web/policy-brief';
 import type { SavedPolicyEvidence } from '../src/web/policy-evidence.server';
 import type { GazetteReference } from '../src/web/policy-gazette';
+import type { CompletedProvisionCheck } from '../src/web/policy-watch';
 
 const url = 'https://laws-lois.justice.gc.ca/eng/acts/C-6/section-8.html';
 const source: SavedPolicyEvidence = {
@@ -48,7 +49,7 @@ describe('policy brief text', () => {
     const french = { ...source, language: 'fr' as const, citation: 'Loi canadienne sur la santé, art. 8',
       sourceUrl: 'https://laws-lois.justice.gc.ca/fra/lois/C-6/article-8.html' };
     expect(brief('fr', [french], []).text).toBe(`Policy file\n\nRéférences\n\n[1] ${french.citation}\n${french.sourceUrl}`);
-    expect(brief('en', [], [])).toEqual({ references: [], notes: [], text: 'Policy file' });
+    expect(brief('en', [], [])).toEqual({ references: [], notes: [], provisionChecks: [], text: 'Policy file' });
     expect(brief('en', [source], [{ ...note, sourceUrl: null }]).notes[0].reference).toBeNull();
   });
 
@@ -60,5 +61,36 @@ describe('policy brief text', () => {
     expect(result.notes[0]?.reference).toBeNull();
     expect(result.text).toContain('Métadonnées de la Gazette du Canada · Partie II · Correction · Publié 2026-04-22 · Observé 2026-12-03T18:00:00Z');
     expect(result.text).toContain(gazette.sourceUrl);
+  });
+
+  it('exports only the selected completed checks and keeps their coverage distinct from staff analysis', () => {
+    const check: CompletedProvisionCheck = { id: 'watch-fixture', sourceId: source.sourceId, language: source.language,
+      citation: source.citation, sourceUrl: source.sourceUrl, followedAt: source.savedAt,
+      lastCheck: { scope: { sourceId: source.sourceId, language: 'en' },
+        recordedWindow: { since: '2026-11-26T18:00:00Z', until: '2026-12-03T18:00:00Z' },
+        coverage: { status: 'observed-only', revision: '855cdfc6', asOf: '2026-11-16', lastRunAt: '2026-12-01T00:47:45Z' },
+        checkedAt: '2026-12-03T18:00:05Z', items: [] } };
+    const options = { title: 'Policy file', language: 'en' as const, sources: [], notes: [note] };
+    expect(assemblePolicyBrief(options).text).not.toContain('Provision checks');
+    const quiet = assemblePolicyBrief({ ...options, checks: [check] });
+    expect(quiet.notes[0]?.reference).toBeNull();
+    expect(quiet.references).toEqual([]);
+    expect(quiet.text).toContain('No matching changes were recorded in this published feed window.');
+    expect(quiet.text).toContain('Corpus revision · 855cdfc6');
+    expect(quiet.text).toContain('UTC');
+    expect(quiet.text).toContain(url);
+
+    const predates = { ...check, lastCheck: { ...check.lastCheck,
+      coverage: { ...check.lastCheck.coverage, lastRunAt: '2026-11-16T12:00:00Z' } } };
+    const late = assemblePolicyBrief({ ...options, language: 'fr', checks: [predates] });
+    expect(late.text).toContain('La dernière publication est antérieure à cette période.');
+    expect(late.text).not.toContain('Aucun changement correspondant');
+
+    const changed = assemblePolicyBrief({ ...options, checks: [{ ...check, lastCheck: { ...check.lastCheck, items: [
+      { id: 3, rowId: source.sourceId, change: 'changed', occurredAt: '2026-11-16', recordedAt: '2026-12-01T00:47:45Z', sourceUrl: url },
+    ] } }] });
+    expect(changed.text).toContain('Changed\nSource revision date');
+    expect(changed.text).toContain('Recorded in feed');
+    expect(changed.text).not.toContain('No matching changes');
   });
 });
