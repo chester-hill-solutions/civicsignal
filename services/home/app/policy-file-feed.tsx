@@ -109,12 +109,17 @@ export function PolicyFileFeed({ feed, language, flagsEnabled, readerEnabled }: 
     recordKey: readerRecord.recordKey,
     caption: `${sourceLabels[readerRecord.source]} · ${readerRecord.kind}`,
     title: readerRecord.title,
-    meta: [readerRecord.meta.type, readerRecord.meta.body, readerRecord.meta.date, readerRecord.meta.language?.toUpperCase()].filter(Boolean).join(' · '),
+    meta: [readerRecord.meta.type, [readerRecord.meta.committeeCode, readerRecord.meta.committee].filter(Boolean).join(' '),
+      readerRecord.meta.meeting, readerRecord.meta.date, readerRecord.meta.language?.toUpperCase()].filter(Boolean).join(' · '),
     contentState: readerRecord.reader.contentState,
     body: readerRecord.excerpt ?? null,
-    metadata: [{ label: 'Type', value: readerRecord.meta.type }, ...(readerRecord.meta.body ? [{ label: 'Source', value: readerRecord.meta.body }] : []),
-      ...(readerRecord.meta.date ? [{ label: 'Date', value: readerRecord.meta.date }] : [])],
-    related: [], officialUrl: null, primaryAction: null,
+    metadata: [{ label: 'Type', value: readerRecord.meta.type },
+      ...(readerRecord.meta.committee ? [{ label: 'Committee', value: [readerRecord.meta.committeeCode, readerRecord.meta.committee].filter(Boolean).join(' ') }] : []),
+      ...(readerRecord.meta.study ? [{ label: 'Study', value: readerRecord.meta.study }] : []),
+      ...(readerRecord.meta.speaker ? [{ label: 'Witness', value: readerRecord.meta.speaker }] : []),
+      ...(readerRecord.meta.date ? [{ label: 'Date', value: readerRecord.meta.date }] : []),
+      ...(readerRecord.meta.deadline ? [{ label: 'Deadline', value: readerRecord.meta.deadline }] : [])],
+    related: [], officialUrl: readerRecord.meta.officialUrl ?? null, primaryAction: null,
   } : null;
 
   return <section className="workspace-section policy-file-feed" aria-labelledby="policy-file-feed-title">
@@ -167,9 +172,11 @@ function FeedRow({ record, language, selected, flagsEnabled, onOpen }: {
   onOpen: (element: HTMLButtonElement) => void;
 }) {
   const t = copy[language];
-  const reasons = record.matchReasons.filter(reason => reason !== 'saved');
-  const meta = [record.meta.type, record.meta.body, record.meta.date, record.meta.language?.toUpperCase(), record.saved ? t.savedMark : record.tracked ? t.trackedMark : '']
-    .filter(Boolean).join(' · ');
+  const reasons = record.matchReasons.filter(reason => reason !== 'saved' && reason !== 'flagged');
+  const committee = [record.meta.committeeCode, record.meta.committee].filter(Boolean).join(' ');
+  const when = record.meta.deadline ? `Deadline ${record.meta.deadline}` : record.meta.date;
+  const meta = [record.meta.subtype ?? record.meta.type, committee, record.meta.meeting, when, record.meta.speaker,
+    record.meta.language?.toUpperCase(), record.meta.study].filter(Boolean).join(' · ');
   return <li className="feed-row" data-selected={selected || undefined}>
     <span className="feed-flag-dot" data-empty={record.flags.length === 0 || undefined} aria-label={record.flags.length > 0 ? t.flagged : undefined} />
     <button type="button" className="feed-row-open" onClick={event => onOpen(event.currentTarget)}>

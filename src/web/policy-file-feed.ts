@@ -22,8 +22,9 @@ export type FeedGroup = typeof feedGroups[number];
 export const feedFlagKeys = ['priority', 'review', 'follow-up', 'irrelevant'] as const;
 export type FeedFlag = typeof feedFlagKeys[number];
 
-export type FeedMeta = { type: string; body?: string; date?: string; language?: 'en' | 'fr'; saved?: boolean;
-  chamber?: 'house' | 'senate'; speaker?: string; sitting?: string; officialUrl?: string };
+export type FeedMeta = { type: string; subtype?: string; body?: string; date?: string; language?: 'en' | 'fr'; saved?: boolean;
+  chamber?: 'house' | 'senate'; speaker?: string; sitting?: string; committee?: string; committeeCode?: string;
+  study?: string; meeting?: string; deadline?: string; officialUrl?: string };
 export type FeedRecord = {
   recordKey: string;
   source: FeedSource;
@@ -43,9 +44,11 @@ export type FeedRecord = {
 export const feedResponseSchema = z.object({
   records: z.array(z.object({
     recordKey: z.string().min(1).max(300), source: z.enum(feedSourceKeys), kind: z.string().min(1).max(80),
-    title: z.string().min(1), meta: z.object({ type: z.string().min(1), body: z.string().optional(), date: z.string().optional(),
-      language: z.enum(['en', 'fr']).optional(), saved: z.boolean().optional(), chamber: z.enum(['house', 'senate']).optional(),
-      speaker: z.string().optional(), sitting: z.string().optional(), officialUrl: z.string().optional() }),
+    title: z.string().min(1), meta: z.object({ type: z.string().min(1), subtype: z.string().optional(), body: z.string().optional(),
+      date: z.string().optional(), language: z.enum(['en', 'fr']).optional(), saved: z.boolean().optional(),
+      chamber: z.enum(['house', 'senate']).optional(), speaker: z.string().optional(), sitting: z.string().optional(),
+      committee: z.string().optional(), committeeCode: z.string().optional(), study: z.string().optional(),
+      meeting: z.string().optional(), deadline: z.string().optional(), officialUrl: z.string().optional() }),
     matchReasons: z.array(z.enum(feedMatchReasons)), excludedBy: z.string().optional(),
     flags: z.array(z.enum(feedFlagKeys)).default([]), saved: z.boolean(), tracked: z.boolean(), excerpt: z.string().optional(),
     reader: z.object({ path: z.string(), contentState: z.enum(readerContentStates) }),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coverageFor, defaultFeedCoverage, feedFilterParams, feedState, feedSourceKeys, readFeedFilters } from '../src/web/policy-file-feed';
+import { coverageFor, defaultFeedCoverage, feedFilterParams, feedResponseSchema, feedState, feedSourceKeys, readFeedFilters } from '../src/web/policy-file-feed';
 import { readerRecordKey, readerSearchParams } from '../src/web/policy-reader';
 
 describe('policy file feed contract', () => {
@@ -27,6 +27,21 @@ describe('policy file feed contract', () => {
     const covered = defaultFeedCoverage().map(item => ({ ...item, state: 'covered' as const }));
     expect(feedState(covered, 0, true)).toBe('empty');
     expect(feedState(defaultFeedCoverage(), 2, true)).toBe('partial');
+  });
+
+  it('accepts enriched committee meta on normalized records', () => {
+    const parsed = feedResponseSchema.safeParse({
+      records: [{
+        recordKey: 'committee:house-acva-meeting-1:en', source: 'committee', kind: 'meeting', title: 'Meeting 1',
+        meta: { type: 'Meeting', subtype: 'Meeting', committee: 'Veterans Affairs', committeeCode: 'ACVA',
+          study: 'A study', meeting: 'Meeting 1', date: '2025-06-17', language: 'en' },
+        matchReasons: ['study-link'], flags: [], saved: false, tracked: false,
+        reader: { path: '', contentState: 'metadata-only' },
+      }],
+      coverage: [{ source: 'committee', state: 'partial' }, { source: 'committee-report', state: 'partial' }],
+      hiddenExclusionCount: 0, checkedAt: null,
+    });
+    expect(parsed.success).toBe(true);
   });
 
   it('keeps the reader key in the URL', () => {
