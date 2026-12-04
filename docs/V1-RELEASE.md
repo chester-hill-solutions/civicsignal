@@ -2747,7 +2747,20 @@ Needs attention, and keeps query, priority, inventory status, view and freshness
 in the URL. Read failure renders the static 113-family registry with an
 evidence-unavailable banner and retry link instead of failing the page.
 
+Local families with a runner now read **Local · not scheduled** and their evidence
+line says **Source: local archive**, even though the receipt remains in the shared
+R2 archive. Scheduled families keep the staging-archive source; production stays
+Production. A per-family R2 read failure now carries read-error through the
+collection scope and renders as “Evidence could not be read” instead of missing
+evidence. A lightweight pending banner uses navigation state while evidence
+revalidates.
+
+The dev-only /admin/pipelines/preview route renders the same
+AdminPipelinesScreen with the recorded preview overview, serving and daily
+evidence, and returns 404 outside DEV; it needs no staff session in development.
 The focused local checks pass for the partition, partial-scope separation,
 multi-collection aggregation, current-partial/stale-partial/unknown-partial,
-local-only and no-runner buckets, evidence-unavailable handling, and the 77/36
-configured split. No deploy was performed in this change.
+local-only and no-runner buckets, local-archive source, read-error handling,
+evidence-unavailable handling, and the 77/36 configured split. Lighthouse on the
+full preview reports 1.00 for accessibility, best practices and SEO. No deploy
+was performed in this change.

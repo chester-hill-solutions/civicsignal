@@ -22,6 +22,7 @@ export interface AdminPublicationScope {
   collection: string;
   latestAttempt: AdminAttempt | null;
   lastVerifiedArchive: AdminPipeline['lastVerifiedArchive'];
+  readError?: boolean;
 }
 
 export interface AdminPipeline {
@@ -104,15 +105,18 @@ const baseKey = (collection: string) => `weekly/publication-${collection}`;
 const occurrenceId = (collection: string, scheduledTime: number) => `publication-${collection}-${scheduledTime}`;
 const iso = (time: number) => new Date(time).toISOString();
 
-async function readJson(archive: AdminArchiveReader | undefined, key: string, ref?: Ref): Promise<unknown> {
+type JsonRead = { value: unknown; error: boolean };
+
+async function readJson(archive: AdminArchiveReader | undefined, key: string, ref?: Ref): Promise<JsonRead> {
   try {
     const object = await archive?.get(key);
-    if (!object || object.size > 1024 ** 2 || (ref && object.size !== ref.bytes)) return null;
+    if (!object) return { value: null, error: false };
+    if (object.size > 1024 ** 2 || (ref && object.size !== ref.bytes)) return { value: null, error: true };
     const bytes = new Uint8Array(await object.arrayBuffer());
-    if (bytes.length !== object.size || (ref && await textSha256(bytes) !== ref.sha256)) return null;
-    return JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bytes));
+    if (bytes.length !== object.size || (ref && await textSha256(bytes) !== ref.sha256)) return { value: null, error: true };
+    return { value: JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(bytes)), error: false };
   } catch {
-    return null;
+    return { value: null, error: true };
   }
 }
 
@@ -132,18 +136,24 @@ function sameRef(left?: Ref, right?: Ref) {
 }
 
 async function readSnapshot(archive: AdminArchiveReader | undefined, pointer: Pointer | null) {
-  if (!pointer) return null;
-  const { data: receipt } = receiptSchema.safeParse(await readJson(archive, pointer.receiptKey));
+  if (!pointer) return { receipt: null, report: null, error: false };
+  const receiptRead = await readJson(archive, pointer.receiptKey);
+  const { data: receipt } = receiptSchema.safeParse(receiptRead.value);
   if (!receipt || receipt.instanceId !== pointer.instanceId || receipt.receiptKey !== pointer.receiptKey
     || receipt.collection !== pointer.collection || receipt.scheduledTime !== pointer.scheduledTime
-    || receipt.status !== pointer.status || !sameRef(receipt.state, pointer.state)) return null;
+    || receipt.status !== pointer.status || !sameRef(receipt.state, pointer.state)) {
+    return { receipt: null, report: null, error: true };
+  }
 
   const ref = receipt.report;
-  if (!ref || ref.key !== `${baseKey(pointer.collection)}/reports/${ref.sha256}.json`) return { receipt, report: null };
-  const { data: report } = reportSchema.safeParse(await readJson(archive, ref.key, ref));
+  if (!ref || ref.key !== `${baseKey(pointer.collection)}/reports/${ref.sha256}.json`) {
+    return { receipt, report: null, error: true };
+  }
+  const reportRead = await readJson(archive, ref.key, ref);
+  const { data: report } = reportSchema.safeParse(reportRead.value);
   const matched = report && report.collection === pointer.collection && report.scheduledTime === pointer.scheduledTime
     && report.complete === (receipt.status === 'complete') && (!report.complete || sameRef(report.workspace, receipt.state));
-  return { receipt, report: matched ? report : null };
+  return { receipt, report: matched ? report : null, error: reportRead.error || !matched };
 }
 
 function degradedDetail(reason: string | undefined): string {
@@ -215,11 +225,11 @@ function attemptDetail(status: AttemptStatus, reason: string | undefined, hasRep
 type PublicationSnapshot = Awaited<ReturnType<typeof readSnapshot>>;
 
 function summarizeAttempt(
-  run: { instanceId: string; scheduledTime: number }, snapshot: PublicationSnapshot,
+  run: { instanceId: string; scheduledTime: number }, snapshot: PublicationSnapshot | null,
   observed: AdminObservedRun | undefined, schedule: AdminPipeline['schedule'], now: number,
 ): AdminAttempt {
   const state = observed?.state;
-  const status = state === 'failed' || state === 'running' ? state : snapshot?.receipt.status ?? 'unknown';
+  const status = state === 'failed' || state === 'running' ? state : snapshot?.receipt?.status ?? 'unknown';
   const occurredAt = iso(run.scheduledTime);
   return {
     instanceId: run.instanceId,
@@ -227,7 +237,7 @@ function summarizeAttempt(
     finishedAt: validTimestamp(observed?.finishedAt, run.scheduledTime, now),
     status,
     trigger: attemptTrigger(observed, schedule, occurredAt),
-    detail: attemptDetail(status, snapshot?.receipt.reason, Boolean(snapshot?.report)),
+    detail: attemptDetail(status, snapshot?.receipt?.reason, Boolean(snapshot?.report)),
     ...sourceObservation(snapshot?.report, run.scheduledTime, now),
   };
 }
@@ -245,15 +255,15 @@ function normalizeAttempt(
 
 async function readPointers(collection: string, archive: AdminArchiveReader | undefined, now: number) {
   const base = baseKey(collection);
-  const [attemptValue, completeValue] = await Promise.all([
+  const [attemptRead, completeRead] = await Promise.all([
     readJson(archive, `${base}/latest-attempt.json`), readJson(archive, `${base}/latest-complete.json`),
   ]);
-  let attempt = readPointer(attemptValue, collection, now);
-  const completePointer = readPointer(completeValue, collection, now);
+  let attempt = readPointer(attemptRead.value, collection, now);
+  const completePointer = readPointer(completeRead.value, collection, now);
   const complete = completePointer?.status === 'complete' ? completePointer : null;
   // A successful refresh advances the complete pointer first, so it can be newer than the attempt pointer.
   if (attempt && complete && complete.scheduledTime > attempt.scheduledTime) attempt = complete;
-  return { attempt, complete };
+  return { attempt, complete, error: attemptRead.error || completeRead.error };
 }
 
 function describeArchive(complete: Pointer | null, snapshot: PublicationSnapshot, now: number): AdminPipeline['lastVerifiedArchive'] {
@@ -271,7 +281,8 @@ function describeArchive(complete: Pointer | null, snapshot: PublicationSnapshot
 async function readCollection(
   collection: string, { archive, observeOccurrence }: AdminOverviewOptions, now: number, observe: boolean,
 ): Promise<AdminPublicationScope & { schedule: AdminPipeline['schedule'] }> {
-  const { attempt, complete } = await readPointers(collection, archive, now);
+  const pointers = await readPointers(collection, archive, now);
+  const { attempt, complete } = pointers;
   const attemptRead = readSnapshot(archive, attempt);
   const completeRead = complete && complete.instanceId === attempt?.instanceId && sameRef(complete.state, attempt.state)
     ? attemptRead : readSnapshot(archive, complete);
@@ -289,6 +300,7 @@ async function readCollection(
     latestAttempt: normalizeAttempt(attempt, attemptSnapshot, provider, schedule, now),
     lastVerifiedArchive: describeArchive(complete, completeSnapshot, now),
     schedule,
+    readError: pointers.error || attemptSnapshot.error || completeSnapshot.error,
   };
 }
 
@@ -312,7 +324,7 @@ async function readPublication(
     id, name, environment: 'staging', health: outcome === 'complete' ? 'healthy' : outcome,
     latestAttempt,
     lastVerifiedArchive: newestArchive(scopes),
-    publicationScopes: scopes.map(({ collection, latestAttempt, lastVerifiedArchive }) => ({ collection, latestAttempt, lastVerifiedArchive })),
+    publicationScopes: scopes.map(({ collection, latestAttempt, lastVerifiedArchive, readError }) => ({ collection, latestAttempt, lastVerifiedArchive, readError })),
     serving: { status: 'unverified', version: null, asOf: null, recordCount: null },
     schedule: scopes[0].schedule,
   };

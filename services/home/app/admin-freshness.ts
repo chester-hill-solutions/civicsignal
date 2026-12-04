@@ -1,6 +1,7 @@
 import type { AdminDailyRefresh, AdminDailySource } from '../../../src/admin/daily-refresh';
 import type { AdminAttempt, AdminOverview, AdminPipeline } from '../../../src/admin/monitoring';
 import { expectedPublicationSlot, monitoredStagingPublications } from '../../../src/admin/publication-monitoring';
+import inventory from '../../../src/routes/pipeline-inventory.json';
 
 export type FreshnessStatus = 'current' | 'stale' | 'unknown';
 export const registryFreshnessStates = ['current', 'stale', 'unknown', 'unmonitored', 'local'] as const;
@@ -47,6 +48,8 @@ export type FamilyEvidence = {
 
 type ServingEvidence = { lastRunAt: string; freshness?: { status: FreshnessStatus; reason?: string } };
 type StagingFreshness = { status: FreshnessStatus; expectedAt: string | null; reason?: UnknownReason };
+
+const localFamilies = new Set(inventory.pipelines.filter(pipeline => pipeline.status === 'local').map(pipeline => pipeline.id));
 
 const dailyFamilies = [
   { id: 'REG-01', scopes: ['consultations'], partial: false },
@@ -134,6 +137,7 @@ function familyEvidence(source: EvidenceSource, hintedPartial: boolean, checks: 
 }
 
 function publicationEvidence(publication: Publication, checkedAt: string, pipeline?: AdminPipeline): FamilyEvidence {
+  const source: EvidenceSource = localFamilies.has(publication.id) ? 'local' : 'staging';
   const scopes = pipeline?.publicationScopes
     ?? (pipeline ? [{ collection: publication.collection, latestAttempt: pipeline.latestAttempt, lastVerifiedArchive: pipeline.lastVerifiedArchive }]
       : publication.collections.map(collection => ({ collection, latestAttempt: null, lastVerifiedArchive: null })));
@@ -142,14 +146,14 @@ function publicationEvidence(publication: Publication, checkedAt: string, pipeli
     const archive = scope.lastVerifiedArchive;
     const outcome = scope.latestAttempt?.status ?? 'unknown';
     return {
-      scope: scope.collection, label: publication.scope, source: 'staging' as const,
+      scope: scope.collection, label: publication.scope, source,
       status: freshness.status, verifiedAt: archive?.observedAt ?? archive?.occurredAt ?? null,
       outcome, attemptedAt: scope.latestAttempt?.occurredAt,
       retained: Boolean(archive) && (outcome === 'failed' || outcome === 'degraded'),
-      reason: freshness.reason,
+      reason: scope.readError ? 'read-error' as const : freshness.reason,
     };
   });
-  return familyEvidence('staging', publication.partial, checks);
+  return familyEvidence(source, publication.partial, checks);
 }
 
 export function inventoryEvidence(overview: AdminOverview, serving: ServingEvidence | null, daily?: AdminDailyRefresh) {

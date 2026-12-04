@@ -28,5 +28,6 @@ export default [
   route('sign-in', 'routes/sign-in.tsx'),
   route('api/auth/*', 'routes/auth.ts'),
   route('admin/preview', 'routes/admin-preview.tsx'),
+  route('admin/pipelines/preview', 'routes/admin-pipelines-preview.tsx'),
   route('docs', 'routes/docs.tsx'),
 ] satisfies RouteConfig;

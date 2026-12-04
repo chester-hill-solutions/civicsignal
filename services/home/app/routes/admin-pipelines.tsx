@@ -1,4 +1,4 @@
-import { data, Link, useSearchParams, type ShouldRevalidateFunctionArgs } from 'react-router';
+import { data, Link, useNavigation, useSearchParams, type ShouldRevalidateFunctionArgs } from 'react-router';
 import inventory from '../../../../src/routes/pipeline-inventory.json';
 import { createAppAuth } from '../../../../src/web/auth.server';
 import { Button } from '../../components/ui/button';
@@ -30,7 +30,7 @@ const strings = {
     source: 'Source', lastAttempt: 'Last attempt', checks: 'checks', oneCheck: 'check',
     outcomes: { complete: 'Complete', published: 'Published', degraded: 'Degraded', failed: 'Failed', running: 'Running', 'timed-out': 'Timed out', unknown: 'Outcome unknown' },
     attempts: { succeeded: 'Succeeded', degraded: 'Degraded', failed: 'Failed', retained: 'Retained last-good', running: 'Running', 'not-run': 'Not run', unknown: 'Unknown' },
-    sources: { staging: 'Staging publications archive', production: 'Production serving', daily: 'Daily refresh archive', local: 'Local operator', none: 'No runner' },
+    sources: { staging: 'Staging publications archive', production: 'Production serving', daily: 'Daily refresh archive', local: 'Local archive', none: 'No runner' },
     reasons: {
       'awaiting-first-run': 'Awaiting the first run', 'no-rule': 'No expectation rule for this cadence',
       'evidence-unavailable': 'Evidence unavailable', 'read-error': 'Evidence could not be read',
@@ -39,12 +39,12 @@ const strings = {
       nserc: 'NSERC funding', esdc: 'ESDC funding', house: 'House committee calls' },
     shown: 'families shown', clear: 'Clear filters', empty: 'No matching pipelines', tryAgain: 'Change the search or filters to find a publication family.',
     namesLanguage: 'Family and scope names are in English in the register.',
-    unknown: 'Unknown', notMonitored: 'Not monitored', localOnly: 'Local only', noRunner: 'No runner in this service.',
+    unknown: 'Unknown', notMonitored: 'Not monitored', localOnly: 'Local only', localNotScheduled: 'Local · not scheduled', noRunner: 'No runner in this service.',
     localNotReported: 'Local operator or replay · no receipt in Admin.', blocked: 'No runner · blocked.',
     partialScope: 'Partial scope', bounded: 'bounded family coverage', ofChecks: 'of',
-    sourceNote: 'Checks read the staging publications archive. Production serving is checked separately.',
+    sourceNote: 'Checks read the staging publications archive; local families read their local archive. Production serving is checked separately.',
     unavailable: 'No live evidence', unavailableDetail: 'Admin could not read check evidence. This is not a not-monitored result.',
-    retry: 'Retry', views: 'Coverage views', needsAttention: 'Needs attention', checked: 'Checked', all: 'All',
+    retry: 'Retry', views: 'Coverage views', needsAttention: 'Needs attention', checked: 'Checked', all: 'All', pending: 'Refreshing check evidence…',
     coverage: 'Coverage', usable: 'Usable verdict', configured: 'Configured checks', total: 'families',
     summary: 'Freshness summary', group: 'Section', usableFilter: 'Usable verdict',
     statuses: { scheduled: 'Scheduled', scheduled_pending: 'Awaiting run evidence', local: 'Local', blocked: 'Blocked',
@@ -59,7 +59,7 @@ const strings = {
     source: 'Source', lastAttempt: 'Dernière tentative', checks: 'contrôles', oneCheck: 'contrôle',
     outcomes: { complete: 'Terminé', published: 'Publié', degraded: 'Dégradé', failed: 'Échec', running: 'En cours', 'timed-out': 'Délai dépassé', unknown: 'Résultat inconnu' },
     attempts: { succeeded: 'Réussie', degraded: 'Dégradée', failed: 'Échouée', retained: 'Dernières données conservées', running: 'En cours', 'not-run': 'Non exécutée', unknown: 'Inconnue' },
-    sources: { staging: 'Archive des publications en préproduction', production: 'Diffusion en production', daily: 'Archive de l’actualisation quotidienne', local: 'Exploitant local', none: 'Aucun exécutant' },
+    sources: { staging: 'Archive des publications en préproduction', production: 'Diffusion en production', daily: 'Archive de l’actualisation quotidienne', local: 'Archive locale', none: 'Aucun exécutant' },
     reasons: {
       'awaiting-first-run': 'En attente de la première exécution', 'no-rule': 'Aucune règle d’attente pour cette fréquence',
       'evidence-unavailable': 'Données probantes indisponibles', 'read-error': 'Les données probantes n’ont pas pu être lues',
@@ -68,12 +68,12 @@ const strings = {
       nserc: 'Financement du CRSNG', esdc: 'Financement d’EDSC', house: 'Appels des comités de la Chambre' },
     shown: 'familles affichées', clear: 'Effacer les filtres', empty: 'Aucun pipeline correspondant', tryAgain: 'Modifiez la recherche ou les filtres pour trouver une famille de publications.',
     namesLanguage: 'Les noms des familles et des portées sont en anglais dans le registre.',
-    unknown: 'Inconnu', notMonitored: 'Non surveillé', localOnly: 'Local seulement', noRunner: 'Aucun exécutant dans ce service.',
+    unknown: 'Inconnu', notMonitored: 'Non surveillé', localOnly: 'Local seulement', localNotScheduled: 'Local · non planifié', noRunner: 'Aucun exécutant dans ce service.',
     localNotReported: 'Exploitant ou reprise local · aucun reçu dans Admin.', blocked: 'Aucun exécutant · bloqué.',
     partialScope: 'Portée partielle', bounded: 'couverture familiale limitée', ofChecks: 'sur',
-    sourceNote: 'Les contrôles lisent l’archive des publications en préproduction. La diffusion en production est vérifiée séparément.',
+    sourceNote: 'Les contrôles lisent l’archive des publications en préproduction; les familles locales lisent leur archive locale. La diffusion en production est vérifiée séparément.',
     unavailable: 'Aucune donnée probante en direct', unavailableDetail: 'Admin n’a pas pu lire les données probantes. Ce n’est pas un résultat « non surveillé ».',
-    retry: 'Réessayer', views: 'Vues de couverture', needsAttention: 'À surveiller', checked: 'Vérifiés', all: 'Tous',
+    retry: 'Réessayer', views: 'Vues de couverture', needsAttention: 'À surveiller', checked: 'Vérifiés', all: 'Tous', pending: 'Actualisation des données probantes…',
     coverage: 'Couverture', usable: 'Verdict utilisable', configured: 'Contrôles configurés', total: 'familles',
     summary: 'Sommaire de la fraîcheur', group: 'Section', usableFilter: 'Verdict utilisable',
     statuses: { scheduled: 'Planifié', scheduled_pending: 'Exécution à vérifier', local: 'Local', blocked: 'Bloqué',
@@ -117,6 +117,13 @@ function matchesRow(
     && `${row.id} ${row.name}`.toLocaleLowerCase().includes(filters.needle);
 }
 
+function viewFrom(params: URLSearchParams, available: boolean): View {
+  if (!available) return 'all';
+  if (params.get('view') === 'checked') return 'checked';
+  if (params.get('view') === 'all' || params.get('freshness')) return 'all';
+  return 'attention';
+}
+
 function scopedLink(params: URLSearchParams, nextView: View | '', nextFreshness = '') {
   const next = new URLSearchParams(params);
   if (nextView) next.set('view', nextView); else next.delete('view');
@@ -155,8 +162,13 @@ export function shouldRevalidate({ currentUrl, nextUrl, formMethod, defaultShoul
 }
 
 export function meta({ location }: Route.MetaArgs) {
-  const language = new URLSearchParams(location.search).get('lang') === 'fr' ? 'fr' : 'en';
-  return [{ title: language === 'fr' ? 'Pipelines · CivicSignal' : 'Pipelines · CivicSignal' }];
+  const french = new URLSearchParams(location.search).get('lang') === 'fr';
+  return [
+    { title: 'Pipelines · CivicSignal' },
+    { name: 'description', content: french
+      ? 'Registre Admin des familles de publications : source, verdict, portée et dernière tentative.'
+      : 'Admin registry of publication families: source, verdict, scope and last attempt.' },
+  ];
 }
 
 function ScopeChip({ evidence, language, t }: { evidence: FamilyEvidence; language: 'en' | 'fr'; t: typeof strings.en }) {
@@ -214,6 +226,34 @@ function ViewTabs({ view, summary, t, number, link }: {
   </nav>;
 }
 
+function RowFreshness({ state, observed, language, t }: {
+  state: RowState; observed: FamilyEvidence | undefined; language: 'en' | 'fr'; t: typeof strings.en;
+}) {
+  const muted = state === 'unmonitored' || state === 'local' || state === 'unavailable';
+  const label = state === 'local' ? t.localOnly : state === 'unavailable' ? t.unavailable : t.notMonitored;
+  return <TableCell data-label={t.freshness}>
+    {muted ? <span data-catalogue="muted">{label}</span>
+      : <StatusBadge tone={freshnessTones[state]} status={state}>{registryFreshnessLabels[language][state]}</StatusBadge>}
+    {observed && <ScopeChip evidence={observed} language={language} t={t} />}
+    {observed?.source === 'local' && <span data-catalogue="scope">{t.localNotScheduled}</span>}
+    {state === 'unknown' && observed?.reason && <span data-catalogue="reason">{t.reasons[observed.reason]}</span>}
+  </TableCell>;
+}
+
+function RowEvidence({ row, observed, available, language, t, formatTime }: {
+  row: CatalogRow; observed: FamilyEvidence | undefined; available: boolean; language: 'en' | 'fr';
+  t: typeof strings.en; formatTime: (value: string) => string;
+}) {
+  const missing = !available ? t.unavailableDetail : row.status === 'local' ? t.localNotReported : row.status === 'blocked' ? t.blocked : t.noRunner;
+  return <TableCell data-label={t.verified}>
+    {observed ? <>
+      {observed.source !== 'staging' && <p data-catalogue="source">{t.source}: {t.sources[observed.source]}</p>}
+      <p data-catalogue="attempt">{t.lastAttempt}: {t.attempts[observed.attempt]}{observed.retained ? ` · ${t.retained}` : ''}</p>
+      {observed.checks.length > 0 && <CheckList evidence={observed} language={language} t={t} time={formatTime} />}
+    </> : <span data-catalogue="muted">{missing}</span>}
+  </TableCell>;
+}
+
 function PipelineRow({ row, observed, state, available, language, t, formatTime }: {
   row: CatalogRow; observed: FamilyEvidence | undefined; state: RowState; available: boolean; language: 'en' | 'fr';
   t: typeof strings.en; formatTime: (value: string) => string;
@@ -224,27 +264,25 @@ function PipelineRow({ row, observed, state, available, language, t, formatTime 
       <code>{row.id}</code>
       <small>{row.priority} · {isInventoryStatus(row.status) ? t.statuses[row.status] : t.unknown}</small>
     </TableHead>
-    <TableCell data-label={t.freshness}>
-      {state === 'unmonitored' || state === 'local' || state === 'unavailable'
-        ? <span data-catalogue="muted">{state === 'local' ? t.localOnly : state === 'unavailable' ? t.unavailable : t.notMonitored}</span>
-        : <StatusBadge tone={freshnessTones[state]} status={state}>{registryFreshnessLabels[language][state]}</StatusBadge>}
-      {observed && <ScopeChip evidence={observed} language={language} t={t} />}
-      {state === 'unknown' && observed?.reason && <span data-catalogue="reason">{t.reasons[observed.reason]}</span>}
-    </TableCell>
-    <TableCell data-label={t.verified}>
-      {observed ? <>
-        {observed.source !== 'staging' && <p data-catalogue="source">{t.source}: {t.sources[observed.source]}</p>}
-        <p data-catalogue="attempt">{t.lastAttempt}: {t.attempts[observed.attempt]}{observed.retained ? ` · ${t.retained}` : ''}</p>
-        {observed.checks.length > 0 && <CheckList evidence={observed} language={language} t={t} time={formatTime} />}
-      </> : <span data-catalogue="muted">{!available ? t.unavailableDetail : row.status === 'local' ? t.localNotReported : row.status === 'blocked' ? t.blocked : t.noRunner}</span>}
-    </TableCell>
+    <RowFreshness state={state} observed={observed} language={language} t={t} />
+    <RowEvidence row={row} observed={observed} available={available} language={language} t={t} formatTime={formatTime} />
   </TableRow>;
 }
 
-export default function AdminPipelines({ loaderData: { language, asOf, checkedAt, available, pipelines, evidence } }: Route.ComponentProps) {
+type AdminPipelinesScreenProps = {
+  language: 'en' | 'fr';
+  asOf: string;
+  checkedAt: string;
+  available: boolean;
+  pipelines: readonly CatalogRow[];
+  evidence: Partial<Record<string, FamilyEvidence>>;
+};
+
+export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pipelines, evidence }: AdminPipelinesScreenProps) {
   const t = strings[language];
   const locale = language === 'fr' ? 'fr-CA' : 'en-CA';
   const [params, setParams] = useSearchParams();
+  const pending = useNavigation().state !== 'idle';
   const number = new Intl.NumberFormat(locale);
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
   const time = new Intl.DateTimeFormat(locale, {
@@ -255,8 +293,7 @@ export default function AdminPipelines({ loaderData: { language, asOf, checkedAt
   const priority = params.get('priority') ?? '';
   const status = params.get('status') ?? '';
   const freshness = params.get('freshness') ?? '';
-  const view: View = !available ? 'all' : params.get('view') === 'checked' ? 'checked'
-    : params.get('view') === 'all' || freshness ? 'all' : 'attention';
+  const view = viewFrom(params, available);
   const needle = query.trim().toLocaleLowerCase(locale);
   const summary = inventorySummary(pipelines, evidence);
 
@@ -288,7 +325,7 @@ export default function AdminPipelines({ loaderData: { language, asOf, checkedAt
   const link: LinkTo = (nextView, nextFreshness) => scopedLink(params, nextView, nextFreshness);
 
   return (
-    <section aria-labelledby="catalogue-title" data-catalogue="screen">
+    <section aria-labelledby="catalogue-title" data-catalogue="screen" aria-busy={pending}>
       <header className="page-head" data-catalogue="heading">
         <div>
           <h1 id="catalogue-title">{t.title}</h1>
@@ -298,6 +335,7 @@ export default function AdminPipelines({ loaderData: { language, asOf, checkedAt
         <p>{t.asOf} <time dateTime={asOf}>{date.format(new Date(asOf))}</time></p>
       </header>
       <Coverage available={available} summary={summary} checkedAt={checkedAt} t={t} number={number} time={time} link={link} />
+      {pending && <p role="status" data-catalogue="pending">{t.pending}</p>}
       {!available && <div role="status" data-catalogue="banner">
         <p>{t.unavailableDetail}</p>
         <Link to={{ search: params.toString() }} reloadDocument>{t.retry}</Link>
@@ -362,4 +400,10 @@ export default function AdminPipelines({ loaderData: { language, asOf, checkedAt
       </div>
     </section>
   );
+}
+
+export default function AdminPipelines({ loaderData }: Route.ComponentProps) {
+  const { language, asOf, checkedAt, available, pipelines, evidence } = loaderData;
+  return <AdminPipelinesScreen language={language} asOf={asOf} checkedAt={checkedAt} available={available}
+    pipelines={pipelines} evidence={evidence} />;
 }

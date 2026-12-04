@@ -103,12 +103,12 @@ describe('registry freshness coverage', () => {
         { collection: 'elections-canada-byelections-detailed', latestAttempt: null, lastVerifiedArchive: null },
       ] };
     const evidence = inventoryEvidence({ ...live, pipelines: [...live.pipelines, gov19] }, serving, daily)['GOV-19'];
-    expect(evidence).toMatchObject({ status: 'unknown', partial: true, scope: { covered: 1, total: 3, partial: true } });
+    expect(evidence).toMatchObject({ status: 'unknown', partial: true, source: 'local', scope: { covered: 1, total: 3, partial: true } });
     expect(evidence?.checks.map(check => check.scope)).toEqual([
       'elections-canada-results', 'elections-canada-byelections', 'elections-canada-byelections-detailed',
     ]);
-    expect(evidence?.checks[0]).toMatchObject({ status: 'current', reason: undefined });
-    expect(evidence?.checks[1]).toMatchObject({ status: 'unknown', reason: 'awaiting-first-run' });
+    expect(evidence?.checks[0]).toMatchObject({ source: 'local', status: 'current', reason: undefined });
+    expect(evidence?.checks[1]).toMatchObject({ source: 'local', status: 'unknown', reason: 'awaiting-first-run' });
   });
 
   it('shows named, bounded archive evidence for the newly checked families', () => {
@@ -136,6 +136,14 @@ describe('registry freshness coverage', () => {
     expect(inventoryEvidence(live, serving, { ...daily, sources })['REG-05']).toMatchObject({
       status: 'unknown', reason: 'evidence-unavailable', checks: [{ verifiedAt: houseLastGood, outcome: 'unknown' }],
     });
+  });
+
+  it('keeps a per-family archive read failure distinct from missing evidence', () => {
+    const failed = inventoryEvidence({ ...live, pipelines: [{ ...healthCanada, publicationScopes: [{
+      collection: 'health-canada-notices-of-compliance', latestAttempt: null, lastVerifiedArchive: null, readError: true,
+    }] }] }, serving, daily);
+    expect(failed['REG-16']).toMatchObject({ status: 'unknown', reason: 'read-error',
+      checks: [{ scope: 'health-canada-notices-of-compliance', reason: 'read-error' }] });
   });
 
   it('counts unverified configured checks separately from local and no-runner families', () => {

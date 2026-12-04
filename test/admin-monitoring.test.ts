@@ -357,6 +357,7 @@ describe('Admin live pipeline monitoring', () => {
     expect(mode).toBe('live');
     expect(pipelines.map(({ id, health, latestAttempt, lastVerifiedArchive }) => ({ id, health, latestAttempt, lastVerifiedArchive })))
       .toEqual(monitoredStagingPublications.map(({ id }) => ({ id, health: 'unknown', latestAttempt: null, lastVerifiedArchive: null })));
+    expect(pipelines[0].publicationScopes?.[0]).toMatchObject({ readError: true });
     expect(adminPreviewOverview.pipelines.map(row => row.id)).toEqual(['FIN-07', 'REG-05', 'REG-16', 'LAW-01']);
   });
 });
