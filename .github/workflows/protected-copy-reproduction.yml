@@ -42,6 +42,6 @@ jobs:
           if docker run "${base[@]}" "${baseline[@]}" "$image" bash -ec "$driver" -- OperatorTests > "$RUNNER_TEMP/previous-process.log" 2>&1; then
             echo 'Original builder settled without init on this runner.'
           else
-            rg 'Actual fixed builder capture|owned-process-cleanup-uncertain' "$RUNNER_TEMP/previous-process.log"
+            grep -E 'Actual fixed builder capture|owned-process-cleanup-uncertain' "$RUNNER_TEMP/previous-process.log"
           fi
           docker run "${base[@]}" "$image" bash -ec "$driver" --
