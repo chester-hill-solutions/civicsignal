@@ -3,10 +3,10 @@ import { manifestUrl, readServingSnapshot } from '../services/home/app/admin-dat
 import type { SourceHeadSend } from '../src/ingest/source-head';
 
 const revision = '855cdfc65207a6906c414e09a77d7f93267c5356';
-const sourceTime = '2026-11-16T11:23:00Z';
 const at = '2026-12-03T16:00:00.000Z';
 const now = () => new Date(at);
 const serving = { revision, rowCount: 277666, asOf: '2026-11-16', lastRunAt: '2026-12-01T00:47:45.069Z' };
+const gitMediaType = 'application/x-git-upload-pack-advertisement';
 
 function published(sha = revision) {
   return { async fetch(request: Request) {
@@ -16,29 +16,50 @@ function published(sha = revision) {
   } };
 }
 
-function sourceHead(sha = revision, date = sourceTime) {
-  return Response.json([{ sha, commit: { committer: { date } } }]);
+function packet(payload: string) {
+  const size = new TextEncoder().encode(payload).byteLength + 4;
+  return size.toString(16).padStart(4, '0') + payload;
+}
+
+function advertisement(...lines: string[]) {
+  return packet('# service=git-upload-pack\n') + '0000' + lines.map(packet).join('') + '0000';
+}
+
+function gitResponse(body: BodyInit, headers: Record<string, string> = {}) {
+  return new Response(body, { headers: { 'content-type': gitMediaType, ...headers } });
+}
+
+function sourceHead(sha = revision) {
+  return gitResponse(advertisement(
+    `${'a'.repeat(40)} HEAD\0symref=HEAD:refs/heads/main multi_ack\n`,
+    `${'b'.repeat(40)} refs/heads/café\n`,
+    `${sha} refs/heads/main\n`,
+  ));
 }
 
 describe('Production statutes freshness', () => {
-  it('matches the complete serving revision against one anonymous Justice source head observation', async () => {
+  it('compares the exact advertised main reference with the complete serving revision without claiming a source commit date', async () => {
     const send = vi.fn<SourceHeadSend>(async (url, init) => {
-      expect(url).toBe('https://api.github.com/repos/justicecanada/laws-lois-xml/commits?sha=main&per_page=1');
+      expect(url).toBe('https://github.com/justicecanada/laws-lois-xml.git/info/refs?service=git-upload-pack');
       expect(init.method).toBe('GET');
       expect(init.redirect).toBe('manual');
+      expect(init).toMatchObject({ cache: 'no-store' });
       expect(init.signal).toBeInstanceOf(AbortSignal);
-      expect(new Headers(init.headers).has('Authorization')).toBe(false);
+      const headers = new Headers(init.headers);
+      expect(headers.get('git-protocol')).toBe('version=0');
+      expect(headers.get('accept')).toBe(gitMediaType);
+      expect(headers.has('authorization')).toBe(false);
       return sourceHead();
     });
     expect(await readServingSnapshot(published(), { send, now })).toEqual({
       ...serving, observedAt: at, freshness: { status: 'current', reason: 'head-matches', checkedAt: at,
-        source: { revision, commitDate: '2026-11-16', observedAt: at } },
+        source: { revision, observedAt: at } },
     });
     expect(send).toHaveBeenCalledTimes(1);
   });
 
-  it('reports a different exact SHA as stale even when publication and source dates match', async () => {
-    const upstream = 'b'.repeat(40);
+  it('reports a different exact SHA as stale while preserving the known publication', async () => {
+    const upstream = 'c'.repeat(40);
     const send = async () => sourceHead(upstream);
     expect(await readServingSnapshot(published(), { send, now })).toMatchObject({
       ...serving, freshness: { status: 'stale', reason: 'head-differs', source: { revision: upstream } },
@@ -53,16 +74,46 @@ describe('Production statutes freshness', () => {
   });
 
   it.each([
-    ['invalid-response', () => sourceHead('bad-response')],
-    ['invalid-response', () => sourceHead(revision, '2026-02-30T00:00:00Z')],
+    ['HEAD or a similar branch without exact main', () => gitResponse(advertisement(`${revision} HEAD\n`, `${revision} refs/heads/main-alternate\n`))],
+    ['duplicate main', () => gitResponse(advertisement(`${revision} refs/heads/main\n`, `${revision} refs/heads/main\n`))],
+    ['zero object ID', () => gitResponse(advertisement(`${'0'.repeat(40)} refs/heads/main\n`))],
+    ['malformed bytes', () => gitResponse(Uint8Array.of(0xff, 0xff, 0xff, 0xff))],
+    ['truncated final flush', () => gitResponse(advertisement(`${revision} refs/heads/main\n`).slice(0, -1))],
+    ['data after final flush', () => gitResponse(advertisement(`${revision} refs/heads/main\n`) + '0000')],
+    ['wrong service', () => gitResponse(packet('# service=git-receive-pack\n') + '0000' + packet(`${revision} refs/heads/main\n`) + '0000')],
+    ['non-Git media type', () => gitResponse(advertisement(`${revision} refs/heads/main\n`), { 'content-type': 'text/html' })],
+  ])('rejects an unverified advertisement with %s', async (_failure, respond) => {
+    const send = vi.fn(async () => respond());
+    expect(await readServingSnapshot(published(), { send, now })).toEqual({ ...serving, observedAt: at,
+      freshness: { status: 'unknown', reason: 'invalid-response', checkedAt: at, source: null } });
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
     ['http-refused', () => new Response('private detail', { status: 503 })],
     ['redirect-refused', () => new Response(null, { status: 302, headers: { Location: 'https://other.example/source' } })],
-    ['primary-rate-limit', () => new Response(null, { status: 429, headers: { 'x-ratelimit-remaining': '0' } })],
+    ['transport', () => { throw new Error('private detail'); }],
   ])('preserves the known publication and reports upstream %s as unknown', async (reason, respond) => {
     const send = vi.fn(async () => respond());
     expect(await readServingSnapshot(published(), { send, now })).toEqual({ ...serving, observedAt: at,
       freshness: { status: 'unknown', reason, checkedAt: at, source: null } });
     expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([true, false])('cancels an oversized response (declared length %s)', async advertised => {
+    const maximumBytes = 64 * 1024;
+    const cancel = vi.fn();
+    const pull = vi.fn((controller: ReadableStreamDefaultController<Uint8Array>) => {
+      controller.enqueue(new Uint8Array(maximumBytes + 1));
+    });
+    const body = new ReadableStream({ pull, cancel }, { highWaterMark: 0 });
+    const headers: Record<string, string> = advertised ? { 'content-length': String(maximumBytes + 1) } : {};
+    const send = async () => gitResponse(body, headers);
+    expect(await readServingSnapshot(published(), { send, now })).toMatchObject({
+      freshness: { status: 'unknown', reason: 'response-too-large', source: null },
+    });
+    expect(pull).toHaveBeenCalledTimes(advertised ? 0 : 1);
+    expect(cancel).toHaveBeenCalledTimes(1);
   });
 
   it('makes no source request if the serving manifest cannot identify a single published statutes entry', async () => {
@@ -75,25 +126,33 @@ describe('Production statutes freshness', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('applies a three-second Admin deadline and preserves serving after it expires', async () => {
-    const deadline = new AbortController();
-    const timeout = vi.spyOn(AbortSignal, 'timeout')
-      .mockReturnValueOnce(new AbortController().signal).mockReturnValueOnce(deadline.signal);
-    const send: SourceHeadSend = async (_url, { signal }) => new Promise((_resolve, reject) => {
-      signal?.addEventListener('abort', () => reject(signal.reason), { once: true });
-      queueMicrotask(() => deadline.abort());
+  it('applies the three-second deadline even after headers and cancels a stalled response stream', async () => {
+    const cancel = vi.fn();
+    const source = new ReadableStream({
+      pull: () => new Promise<void>(() => {}),
+      cancel,
     });
+    const send = vi.fn<SourceHeadSend>(async () => gitResponse(source));
+    vi.useFakeTimers();
     try {
-      expect(await readServingSnapshot(published(), { send, now })).toEqual({ ...serving, observedAt: at,
+      const result = readServingSnapshot(published(), { send, now });
+      await vi.advanceTimersByTimeAsync(2999);
+      expect(send.mock.calls[0]?.[1].signal?.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await result).toEqual({ ...serving, observedAt: at,
         freshness: { status: 'unknown', reason: 'timeout', checkedAt: at, source: null } });
-      expect(timeout).toHaveBeenNthCalledWith(2, 3000);
+      expect(send.mock.calls[0]?.[1].signal?.aborted).toBe(true);
+      expect(cancel).toHaveBeenCalledTimes(1);
     } finally {
-      timeout.mockRestore();
+      vi.useRealTimers();
     }
   });
 
-  it('retains the original successful observation time during a cache hit and refreshes after a minute', async () => {
-    const send = vi.fn().mockResolvedValueOnce(sourceHead()).mockResolvedValueOnce(sourceHead('c'.repeat(40)));
+  it('retains the original successful observation time and never reuses an expired observation after failure', async () => {
+    const send = vi.fn()
+      .mockResolvedValueOnce(sourceHead())
+      .mockResolvedValueOnce(sourceHead('c'.repeat(40)))
+      .mockResolvedValueOnce(new Response(null, { status: 503 }));
     vi.stubGlobal('fetch', send);
     try {
       await readServingSnapshot(published(), { now });
@@ -105,7 +164,11 @@ describe('Production statutes freshness', () => {
       expect(await readServingSnapshot(published(), { now: () => new Date(expired) })).toMatchObject({
         observedAt: expired, freshness: { checkedAt: expired, status: 'stale', source: { observedAt: expired } },
       });
-      expect(send).toHaveBeenCalledTimes(2);
+      const unavailable = '2026-12-03T16:02:00.000Z';
+      expect(await readServingSnapshot(published(), { now: () => new Date(unavailable) })).toMatchObject({
+        observedAt: unavailable, freshness: { checkedAt: unavailable, status: 'unknown', source: null },
+      });
+      expect(send).toHaveBeenCalledTimes(3);
     } finally {
       vi.unstubAllGlobals();
     }

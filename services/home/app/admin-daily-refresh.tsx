@@ -1,4 +1,5 @@
 import type { AdminDailyRefresh, AdminDailySource } from '../../../src/admin/daily-refresh';
+import { DescriptionDetails, DescriptionItem, DescriptionList, DescriptionTerm } from '../components/ui/description-list';
 import { StatusBadge, type StatusTone } from '../components/ui/status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 
@@ -28,6 +29,15 @@ const tones: Record<AdminDailySource['status'] | 'complete', StatusTone> = {
   published: 'ok', complete: 'ok', degraded: 'warn', failed: 'danger', 'timed-out': 'warn', unknown: 'muted',
 };
 
+function dailySourceDetails(row: AdminDailySource, t: typeof copy[Language]) {
+  if (!row.publisherStatus && !row.retained && row.editions === undefined) return null;
+  return <>
+    {row.publisherStatus && <span>HTTP {row.publisherStatus}</span>}
+    {row.retained && <p>{t.retained}</p>}
+    {row.editions !== undefined && <p>{row.editions} {t.editions} · {row.failedChecks} {t.failedChecks}</p>}
+  </>;
+}
+
 export function AdminDailyRefreshPanel({ run, language, time }: {
   run: AdminDailyRefresh; language: Language; time: (value: string | null) => React.ReactNode;
 }) {
@@ -49,13 +59,31 @@ export function AdminDailyRefreshPanel({ run, language, time }: {
             <TableHead scope="row">{t[row.source]}</TableHead>
             <TableCell><StatusBadge tone={tones[row.status]}>{t[row.status]}</StatusBadge></TableCell>
             <TableCell>{time(row.observedAt)}</TableCell>
-            <TableCell>
-              {row.publisherStatus && <span>HTTP {row.publisherStatus}</span>}
-              {row.retained && <p>{t.retained}</p>}
-              {row.editions !== undefined && <p>{row.editions} {t.editions} · {row.failedChecks} {t.failedChecks}</p>}
-            </TableCell>
+            <TableCell>{dailySourceDetails(row, t)}</TableCell>
           </TableRow>)}</TableBody>
         </Table>
+        <ul className="daily-source-list" role="list">
+          {run.sources.map(row => {
+            const details = dailySourceDetails(row, t);
+            return <li key={row.source} className="daily-source">
+              <h3>{t[row.source]}</h3>
+              <DescriptionList orientation="horizontal">
+                <DescriptionItem>
+                  <DescriptionTerm>{t.outcome}</DescriptionTerm>
+                  <DescriptionDetails><StatusBadge tone={tones[row.status]}>{t[row.status]}</StatusBadge></DescriptionDetails>
+                </DescriptionItem>
+                <DescriptionItem>
+                  <DescriptionTerm>{t.data}</DescriptionTerm>
+                  <DescriptionDetails>{time(row.observedAt)}</DescriptionDetails>
+                </DescriptionItem>
+                {details && <DescriptionItem>
+                  <DescriptionTerm>{t.notes}</DescriptionTerm>
+                  <DescriptionDetails>{details}</DescriptionDetails>
+                </DescriptionItem>}
+              </DescriptionList>
+            </li>;
+          })}
+        </ul>
       </div> : <p className="daily-panel daily-summary">{run.state === 'unavailable' ? t.unavailable : t.noReport}</p>}
     </section>
   );
