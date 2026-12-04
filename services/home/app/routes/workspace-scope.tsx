@@ -1,0 +1,60 @@
+import { data, Link, NavLink, Outlet } from 'react-router';
+import { Binoculars, FileStack, Files, LibraryBig, Users } from 'lucide-react';
+import { Badge } from '../../components/ui/badge';
+import { appEnv } from '../env.server';
+import { localeHref, useAppLanguage } from '../root';
+import { workspaceBriefingsHref, workspaceHref, workspaceRolesCopy, workspaceSourcesHref, workspaceWatchlistHref } from '../workspace-copy';
+import { createWorkspacePolicyFile } from '../workspace-file-create.server';
+import { workspaceReadError, workspaceRequest } from '../workspace.server';
+import type { Route } from './+types/workspace-scope';
+
+export function action(args: Route.ActionArgs) { return createWorkspacePolicyFile(args); }
+
+export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+  const { user, headers, access } = await workspaceRequest(context.get(appEnv), request, url);
+  try {
+    const { id, name, role, canManageMembers } = await access.requireWorkspace({ userId: user.id, workspaceId: params.workspaceId });
+    return data({ id, name, role, canManageMembers }, { headers });
+  } catch (error) {
+    return workspaceReadError(error, headers);
+  }
+}
+
+export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
+  return actionHeaders.has('Cache-Control') ? actionHeaders : loaderHeaders;
+}
+
+const copy = {
+  en: { navigation: 'Workspace navigation', files: 'Policy files', watchlist: 'Watchlist', sources: 'Saved sources', briefings: 'Briefings', members: 'Members', workspaces: 'Your workspaces' },
+  fr: { navigation: 'Navigation de l’espace de travail', files: 'Dossiers', watchlist: 'Liste de veille', sources: 'Sources enregistrées', briefings: 'Notes de breffage', members: 'Membres', workspaces: 'Vos espaces de travail' },
+};
+
+export default function WorkspaceScope({ loaderData: workspace }: Route.ComponentProps) {
+  const language = useAppLanguage();
+  const t = copy[language];
+  const path = workspaceHref(workspace.id);
+  const destinations = [
+    { href: path, label: t.files, Icon: Files },
+    { href: workspaceWatchlistHref(workspace.id), label: t.watchlist, Icon: Binoculars },
+    { href: workspaceSourcesHref(workspace.id), label: t.sources, Icon: LibraryBig },
+    { href: workspaceBriefingsHref(workspace.id), label: t.briefings, Icon: FileStack },
+    ...(workspace.canManageMembers ? [{ href: `${path}/members`, label: t.members, Icon: Users }] : []),
+  ];
+  return <div className="workspace-shell">
+    <div className="workspace-rail">
+      <div className="workspace-rail-identity">
+        <Link className="workspace-rail-switch" to={localeHref('/workspaces', language)}>{t.workspaces}</Link>
+        <p className="workspace-rail-name">{workspace.name}</p>
+        <Badge variant="secondary">{workspaceRolesCopy[language][workspace.role]}</Badge>
+      </div>
+      <nav aria-label={t.navigation}>
+        <ul>
+          {destinations.map(({ href, label, Icon }) => <li key={href}>
+            <NavLink to={localeHref(href, language)} end><Icon aria-hidden="true" />{label}</NavLink>
+          </li>)}
+        </ul>
+      </nav>
+    </div>
+    <div className="workspace-main"><Outlet /></div>
+  </div>;
+}

@@ -64,8 +64,8 @@ export function CivicSignalShell({ children, section, signOut = false }: {
   return (
     <AppShell
       className="civic-shell"
-      brand={<a className="lockup" href="/"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>CivicSignal</a>}
-      nav={nav ? [{ ...nav, active: true }] : undefined}
+      brand={<a className="lockup" href={section === 'workspaces' ? localeHref('/workspaces', language) : '/'}><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span>CivicSignal</a>}
+      nav={nav ? [{ ...nav, active: section !== 'workspaces' || pathname === '/workspaces' }] : undefined}
       actions={<>
         <a className="locale" href={`${pathname}?${query}${hash}`} lang={isFrench ? 'en' : 'fr'} aria-label={isFrench ? 'English' : 'Français'}>{isFrench ? 'EN' : 'FR'}</a>
         {signOut && <form action="/api/auth/sign-out" method="post"><Button type="submit" variant="ghost">{isFrench ? 'Déconnexion' : 'Sign out'}</Button></form>}

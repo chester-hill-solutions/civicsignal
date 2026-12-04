@@ -1,0 +1,63 @@
+import { normalizeForSearch } from '../text';
+import { allowedPolicyFileMember } from './policy-files.server';
+import { createWorkspaceAccess } from './workspace-access.server';
+
+type Actor = { userId: string; workspaceId: string };
+type SourceKind = 'provision' | 'gazette';
+type FileContext = { fileId: string; fileTitle: string };
+type Edition = { language: 'en' | 'fr'; savedAt: number };
+type SourceEntry = FileContext & Edition & {
+  id: string; kind: SourceKind; label: string; sourceUrl: string; part: 'I' | 'II' | null;
+};
+type BriefEntry = FileContext & Edition & { id: string; title: string; author: string };
+
+export const workspaceLibraryPageSize = 24;
+export const workspaceLibraryMaxPage = Math.floor(Number.MAX_SAFE_INTEGER / workspaceLibraryPageSize);
+const readable = allowedPolicyFileMember('workspace.read');
+
+// SQLite lower() covers ASCII. Fold the French publisher's characters before a literal comparison.
+const frenchAccents = [...'àâäçéèêëîïôöùûüÿœÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸŒ'];
+const searchColumn = frenchAccents.reduce((value, character) =>
+  `replace(${value}, '${character}', '${normalizeForSearch(character)}')`, 'lower(searchText)');
+
+function pageRows<T>(rows: T[]) {
+  return { items: rows.slice(0, workspaceLibraryPageSize), hasNext: rows.length > workspaceLibraryPageSize };
+}
+
+export async function readWorkspaceSources(database: D1Database, actor: Actor, filters: {
+  query: string; kind: SourceKind | null; page: number;
+}) {
+  const { canWritePolicy } = await createWorkspaceAccess(database).requireWorkspace(actor);
+  const { results } = await database.prepare(`WITH saved_sources AS (
+    SELECT evidence.source_id AS id, 'provision' AS kind, evidence.citation AS label, evidence.language,
+      evidence.source_url AS sourceUrl, evidence.saved_at AS savedAt, file.id AS fileId, file.title AS fileTitle,
+      NULL AS part, evidence.citation || ' ' || evidence.act || ' ' || file.title AS searchText
+    FROM policy_file_evidence AS evidence JOIN policy_file AS file
+      ON file.workspace_id = evidence.workspace_id AND file.id = evidence.file_id
+    WHERE evidence.workspace_id = ?1 AND (?3 IS NULL OR ?3 = 'provision') AND ${readable}
+    UNION ALL
+    SELECT reference.event_key, 'gazette', reference.label, reference.language, reference.source_url,
+      reference.saved_at, file.id, file.title, reference.part, reference.label || ' ' || file.title
+    FROM policy_file_gazette_reference AS reference JOIN policy_file AS file
+      ON file.workspace_id = reference.workspace_id AND file.id = reference.file_id
+    WHERE reference.workspace_id = ?1 AND (?3 IS NULL OR ?3 = 'gazette') AND ${readable}
+  )
+  SELECT id, kind, label, language, sourceUrl, savedAt, fileId, fileTitle, part FROM saved_sources
+  WHERE ?4 = '' OR instr(${searchColumn}, ?4) > 0
+  ORDER BY savedAt DESC, kind, fileId, id, language LIMIT ?5 OFFSET ?6`)
+    .bind(actor.workspaceId, actor.userId, filters.kind, normalizeForSearch(filters.query),
+      workspaceLibraryPageSize + 1, (filters.page - 1) * workspaceLibraryPageSize).all<SourceEntry>();
+  return { ...pageRows(results), canWritePolicy };
+}
+
+export async function readWorkspaceBriefings(database: D1Database, actor: Actor, page: number) {
+  await createWorkspaceAccess(database).requireWorkspace(actor);
+  const { results } = await database.prepare(`SELECT brief.id, brief.title, brief.language, brief.author_name AS author,
+      brief.saved_at AS savedAt, file.id AS fileId, file.title AS fileTitle
+    FROM policy_file_saved_brief AS brief JOIN policy_file AS file
+      ON file.workspace_id = brief.workspace_id AND file.id = brief.file_id
+    WHERE brief.workspace_id = ?1 AND ${readable}
+    ORDER BY brief.saved_at DESC, file.id, brief.id DESC LIMIT ?3 OFFSET ?4`)
+    .bind(actor.workspaceId, actor.userId, workspaceLibraryPageSize + 1, (page - 1) * workspaceLibraryPageSize).all<BriefEntry>();
+  return pageRows(results);
+}
