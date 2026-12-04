@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readAdminOverview } from '../src/admin/monitoring';
 import { createStagingPublicationObserver } from '../src/admin/occurrence-observer';
+import { monitoredStagingPublications } from '../src/admin/publication-monitoring';
 
 const accountId = 'a'.repeat(32);
 const token = 'test-only-publications-metadata-token';
@@ -59,7 +60,7 @@ const query = {
 };
 
 describe('Admin publication occurrence observations', () => {
-  it('uses a single deployed calendar read and exact parameter-matched native evidence for every monitored row', async () => {
+  it('uses a single deployed calendar read and exact parameter-matched native evidence only for the three eligible archive lanes', async () => {
     const { observe, send } = observerFor(path => {
       if (path === calendarPath) return calendar();
       if (path === instancePath(cihr, scheduledTime)) return instance(cihr);
@@ -69,13 +70,26 @@ describe('Admin publication occurrence observations', () => {
     });
     const result = await readAdminOverview({ now: new Date(checkedAt), observeOccurrence: observe });
     expect(send).toHaveBeenCalledTimes(4);
-    for (const pipeline of result.pipelines) {
+    const existingIds = ['FIN-07', 'FIN-13', 'REG-16'];
+    const existing = result.pipelines.filter(pipeline => existingIds.includes(pipeline.id));
+    expect(existing).toHaveLength(3);
+    for (const pipeline of existing) {
       expect(pipeline).toMatchObject({
         schedule: { state: 'verified', expectedAt },
         latestAttempt: { trigger: 'scheduled', finishedAt: '2026-12-03T14:30:34.338Z', status: 'unknown' },
         lastVerifiedArchive: null,
       });
     }
+    const expanded = result.pipelines.filter(pipeline => !existingIds.includes(pipeline.id));
+    expect(expanded).toHaveLength(8);
+    for (const pipeline of expanded) {
+      expect(pipeline).toMatchObject({ schedule: { state: 'unknown', expectedAt: null }, latestAttempt: null });
+    }
+    const additional = monitoredStagingPublications.filter(publication => !existingIds.includes(publication.id));
+    for (const publication of additional) {
+      await expect(observe({ ...query, collection: publication.collection })).resolves.toBeNull();
+    }
+    expect(send).toHaveBeenCalledTimes(4);
   });
 
   it('avoids a repeated metadata read when the R2 pointer is the admitted instance', async () => {

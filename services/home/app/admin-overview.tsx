@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import type { AdminOverview, AdminPipeline } from '../../../src/admin/monitoring';
 import type { AdminDailyRefresh } from '../../../src/admin/daily-refresh';
+import { monitoredStagingPublications, publicationCadence } from '../../../src/admin/publication-monitoring';
 import { AdminDailyRefreshPanel } from './admin-daily-refresh';
 import inventory from '../../../src/routes/pipeline-inventory.json';
 import { Button } from '../components/ui/button';
@@ -28,9 +29,9 @@ const strings = {
     headChanged: 'Source head differs', noHead: 'Source head could not be verified.', incompleteRevision: 'Full published revision could not be verified.',
     previewCounts: 'Live freshness counts are unavailable in the recorded preview.',
     archiveOccurrence: 'Archive occurrence', expectedArchive: 'Expected run',
-    archiveCurrent: 'A verified archive meets the daily cadence.', archiveStale: 'The last verified archive predates the expected run.',
+    archiveCurrent: 'A verified archive meets the configured cadence.', archiveStale: 'The last verified archive predates the expected run.',
     archiveUnknown: 'The last verified archive could not be confirmed.', archiveNoRule: 'No archive freshness check is available here.', grace: 'One-hour grace period',
-    watched: 'monitored pipelines', found: 'shown', checkedUnknown: 'No serving readback', all: 'All environments',
+    watched: 'pipelines in this run view', found: 'shown', checkedUnknown: 'No serving readback', all: 'All environments',
     status: 'Run health', anyStatus: 'All run states', pipeline: 'Pipeline', environment: 'Environment', attempt: 'Last attempt',
     verified: 'Last verified data', detail: 'Run details', search: 'Find a pipeline', noResults: 'No pipelines match',
     clear: 'Clear filters', filters: 'Change the environment, run state, or search.', noData: 'Unknown', source: 'Source observation',
@@ -50,9 +51,9 @@ const strings = {
     headChanged: 'La révision source diffère', noHead: 'La dernière révision source n’a pas pu être vérifiée.', incompleteRevision: 'La révision publiée complète n’a pas pu être vérifiée.',
     previewCounts: 'Les données enregistrées de l’aperçu ne fournissent pas de bilan de fraîcheur en direct.',
     archiveOccurrence: 'Exécution archivée', expectedArchive: 'Exécution attendue',
-    archiveCurrent: 'Une archive vérifiée respecte la fréquence quotidienne.', archiveStale: 'La dernière archive vérifiée précède l’exécution attendue.',
+    archiveCurrent: 'Une archive vérifiée respecte la fréquence configurée.', archiveStale: 'La dernière archive vérifiée précède l’exécution attendue.',
     archiveUnknown: 'La dernière archive vérifiée n’a pas pu être confirmée.', archiveNoRule: 'Aucune vérification de fraîcheur des archives ici.', grace: 'Délai de grâce d’une heure',
-    watched: 'pipelines surveillés', found: 'affichés', checkedUnknown: 'Diffusion non vérifiée', all: 'Tous les environnements',
+    watched: 'pipelines dans cette vue', found: 'affichés', checkedUnknown: 'Diffusion non vérifiée', all: 'Tous les environnements',
     status: 'État', anyStatus: 'Tous les états', pipeline: 'Pipeline', environment: 'Environnement', attempt: 'Dernière tentative',
     verified: 'Dernières données vérifiées', detail: 'Détails de l’exécution', search: 'Rechercher un pipeline', noResults: 'Aucun pipeline trouvé',
     clear: 'Effacer les filtres', filters: 'Modifiez l’environnement, l’état ou la recherche.', noData: 'Inconnu', source: 'Observation de la source',
@@ -98,7 +99,14 @@ function useFormat(language: Language) {
 
 function pipelineName(pipeline: AdminPipeline, language: Language) {
   if (language === 'en') return pipeline.name;
-  return frenchNames[pipeline.id] ?? (pipeline.environment === 'production' ? 'Lois et règlements fédéraux' : pipeline.name);
+  return frenchNames[pipeline.id] ?? monitoredStagingPublications.find(({ id }) => id === pipeline.id)?.scope.fr
+    ?? (pipeline.environment === 'production' ? 'Lois et règlements fédéraux' : pipeline.name);
+}
+
+function pipelineCadence(pipeline: AdminPipeline, language: Language) {
+  const publication = monitoredStagingPublications.find(({ id }) => id === pipeline.id);
+  return publication ? publicationCadence(publication.collection, language)
+    : pipeline.schedule.cadence.replace(/^Daily/u, strings[language].daily);
 }
 
 function Health({ health, language }: { health: AdminPipeline['health']; language: Language }) {
@@ -203,7 +211,7 @@ function Inspector({ row, language, checkedAt }: { row: AdminPipeline; language:
       <section className="inspect-block">
         <h3>{t.schedule}</h3>
         <DescriptionList orientation="horizontal">
-          <Detail term={t.cadence}>{row.schedule.cadence.replace(/^Daily/u, t.daily)}</Detail>
+          <Detail term={t.cadence}>{pipelineCadence(row, language)}</Detail>
           <Detail term={t.evidenceState}>{row.schedule.state === 'verified' ? t.scheduleVerified : t[row.schedule.state]}</Detail>
           {row.schedule.expectedAt && <Detail term={t.next}>{f.time(row.schedule.expectedAt)}</Detail>}
           <Detail term={t.publicServing}>{t[row.serving.status]}</Detail>

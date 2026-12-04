@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { inventoryEvidence, inventoryFreshness, stagingFreshness } from '../services/home/app/admin-freshness';
 import type { AdminDailyRefresh } from '../src/admin/daily-refresh';
 import { adminPreviewOverview } from '../src/admin/preview';
+import { monitoredStagingPublications } from '../src/admin/publication-monitoring';
 import inventory from '../src/routes/pipeline-inventory.json';
 import { collections } from '../services/publications/collections.json';
 
@@ -28,6 +29,18 @@ describe('staging archive freshness', () => {
     });
     expect(stagingFreshness(healthCanada, '2026-12-04T15:30:00.000Z')).toEqual({
       status: 'stale', expectedAt: '2026-12-04T14:30:00.000Z',
+    });
+  });
+
+  it('retains the weekly archive through the next Sunday grace window', () => {
+    const row = { ...healthCanada, id: 'LAW-04', lastVerifiedArchive: {
+      occurredAt: '2026-11-29T17:00:00Z', observedAt: null, instanceId: null, version: null, recordCount: null, sourceCount: null,
+    } };
+    expect(stagingFreshness(row, '2026-12-06T17:59:59Z')).toEqual({
+      status: 'current', expectedAt: '2026-11-29T17:00:00.000Z',
+    });
+    expect(stagingFreshness(row, '2026-12-06T18:00:00Z')).toEqual({
+      status: 'stale', expectedAt: '2026-12-06T17:00:00.000Z',
     });
   });
 
@@ -60,12 +73,23 @@ describe('registry freshness coverage', () => {
     const families = [...inventory.pipelines, inventory.pipelines[0]];
     const evidence = inventoryEvidence(live, serving, daily);
     const counts = inventoryFreshness(families, evidence);
-    expect(counts).toEqual({ current: 2, stale: 2, partial: 4, unknown: 0, unmonitored: 105 });
+    expect(counts).toEqual({ current: 2, stale: 2, partial: 4, unknown: 8, unmonitored: 97 });
     expect(Object.values(counts).reduce((left, right) => left + right, 0)).toBe(inventory.total);
     expect(evidence['FIN-06']).toMatchObject({ status: 'partial', checks: [{ scope: 'nserc' }, { scope: 'esdc' }] });
-    expect(evidence['FIN-13']).toMatchObject({ status: 'partial', checks: [{ scope: 'tenders', status: 'current' }] });
+    expect(evidence['FIN-13']).toMatchObject({ status: 'partial', checks: [{ scope: 'canadabuys-tender-notices', status: 'current' }] });
     expect(evidence['PAR-13']).toMatchObject({ status: 'stale', partial: true,
       checks: [{ scope: 'house', outcome: 'failed', attemptedAt: occurredAt, verifiedAt: houseLastGood, retained: true, publisherStatus: 403 }] });
+  });
+
+  it('shows named, bounded archive evidence for the newly checked families', () => {
+    const evidence = inventoryEvidence({ ...live, pipelines: [...live.pipelines, { ...healthCanada, id: 'REG-17' }] }, serving, daily);
+    expect(evidence['REG-17']).toMatchObject({ status: 'partial', checks: [{
+      scope: 'health-canada-recalls', status: 'current', label: { en: expect.any(String), fr: expect.any(String) },
+    }] });
+    expect(evidence['DAT-01']).toMatchObject({ status: 'unknown', partial: true, checks: [{ scope: 'statcan-daily', verifiedAt: null }] });
+    expect(evidence['PAR-01']).toBeUndefined();
+    expect(new Set(monitoredStagingPublications.map(row => row.id)).size).toBe(monitoredStagingPublications.length);
+    expect(monitoredStagingPublications.every(row => inventory.pipelines.some(family => family.id === row.id))).toBe(true);
   });
 
   it('applies a grace window to archived dates without treating an older report as a missed run', () => {
@@ -86,7 +110,7 @@ describe('registry freshness coverage', () => {
   it('counts unverified supported checks separately from unmonitored families and excludes recorded preview data', () => {
     const unavailable = inventoryEvidence({ ...live, pipelines: [] }, null, { state: 'unavailable' });
     expect(inventoryFreshness(inventory.pipelines, unavailable)).toEqual({
-      current: 0, stale: 0, partial: 0, unknown: 8, unmonitored: 105,
+      current: 0, stale: 0, partial: 0, unknown: 16, unmonitored: 97,
     });
     expect(unavailable['PAR-13']).toMatchObject({ status: 'unknown', checks: [{ outcome: 'unknown', verifiedAt: null }] });
     expect(inventoryEvidence(adminPreviewOverview, serving, daily)).toEqual({});

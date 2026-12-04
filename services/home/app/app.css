@@ -71,6 +71,7 @@ time { white-space: nowrap; }
 .freshness-metric [data-slot='status-badge'] { font-size: .84rem; padding-inline: .52rem; min-block-size: 1.55rem; }
 .freshness-totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: .05rem .55rem; margin-block: .22rem; }
 .freshness-totals > div { display: flex; justify-content: space-between; align-items: baseline; gap: .45rem; }
+.freshness-totals > div:last-child { grid-column: 1 / -1; }
 .freshness-totals dt { color: var(--muted-foreground); font-size: .75rem; }
 .freshness-totals a { text-decoration: underline; text-underline-offset: .15em; }
 .freshness-totals dd { font-weight: 650; font-variant-numeric: tabular-nums; }
