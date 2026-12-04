@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { createEvidenceProofs, type EvidenceProofOptions, type SavedPolicyEvidence } from './policy-evidence.server';
+import { canFollowProvision, sameWatchScope, savedWatchCheck, type SavedWatchCheck, type WatchedProvision } from './policy-watch';
 import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
 
 export { maxEvidenceProofLength, type PolicySourceEvidence, type SavedPolicyEvidence } from './policy-evidence.server';
@@ -8,6 +9,9 @@ type Actor = { userId: string; workspaceId: string };
 type PolicyFile = { id: string; title: string };
 type PolicyNote = { id: string; author: string | null; body: string; citation: string | null; sourceUrl: string | null; createdAt: number };
 type NoteInput = Actor & { fileId: string; operationId: string; body: string; citation: string; sourceUrl: string };
+type FileActor = Actor & { fileId: string };
+export type PolicyFileEvidence = SavedPolicyEvidence & { watchId: string | null };
+type WatchRow = Omit<WatchedProvision, 'lastCheck'> & { lastResult: string | null };
 
 const statuses = { invalid: 400, 'not-found': 404, 'already-submitted': 409 } as const;
 
@@ -61,9 +65,8 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
 
   async function read(actor: Actor & { fileId: string }) {
     const workspace = await access.requireWorkspace(actor);
-    const [file, notes, evidence] = await database.batch<PolicyFile | PolicyNote | SavedPolicyEvidence>([
-      database.prepare(`SELECT id, title FROM policy_file WHERE workspace_id = ?1 AND id = ?3
-        AND ${allowedMember('workspace.read')}`).bind(actor.workspaceId, actor.userId, actor.fileId),
+    const [file, notes, evidence] = await database.batch<PolicyFile | PolicyNote | PolicyFileEvidence>([
+      fileQuery(actor),
       database.prepare(`SELECT note.id, author.name AS author, note.body, note.citation,
           note.source_url AS sourceUrl, note.created_at AS createdAt
         FROM policy_file_note AS note LEFT JOIN user AS author ON author.id = note.author_id
@@ -71,14 +74,20 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
         ORDER BY note.created_at DESC, note.id`).bind(actor.workspaceId, actor.userId, actor.fileId),
       database.prepare(`SELECT evidence.source_id AS sourceId, evidence.act, evidence.section, evidence.language,
           evidence.citation, evidence.source_url AS sourceUrl, evidence.attribution, evidence.excerpt,
-          evidence.observed_at AS observedAt, evidence.saved_at AS savedAt, author.name AS author
+          evidence.observed_at AS observedAt, evidence.saved_at AS savedAt, author.name AS author, watch.id AS watchId
         FROM policy_file_evidence AS evidence LEFT JOIN user AS author ON author.id = evidence.saved_by
+        LEFT JOIN policy_file_watch AS watch USING (workspace_id, file_id, corpus_id, source_id, language)
         WHERE evidence.workspace_id = ?1 AND evidence.file_id = ?3 AND ${allowedMember('workspace.read')}
         ORDER BY evidence.saved_at DESC, evidence.source_id, evidence.language`).bind(actor.workspaceId, actor.userId, actor.fileId),
     ]);
     const record = file.results[0] as PolicyFile | undefined;
     if (!record) throw new PolicyFileError('not-found');
-    return { workspace, file: record, notes: notes.results as PolicyNote[], evidence: evidence.results as SavedPolicyEvidence[] };
+    return { workspace, file: record, notes: notes.results as PolicyNote[], evidence: evidence.results as PolicyFileEvidence[] };
+  }
+
+  function fileQuery(actor: FileActor) {
+    return database.prepare(`SELECT id, title FROM policy_file WHERE workspace_id = ?1 AND id = ?3
+      AND ${allowedMember('workspace.read')}`).bind(actor.workspaceId, actor.userId, actor.fileId);
   }
 
   async function requireLookupAccess(actor: Actor & { fileId: string }) {
@@ -155,5 +164,78 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
     throw new PolicyFileError('not-found');
   }
 
-  return { list, read, create, addNote, requireLookupAccess, issueEvidenceProof: proofs.issue, saveEvidence };
+  async function followEvidence(actor: FileActor & { sourceId: string; language: 'en' | 'fr' }) {
+    await requireLookupAccess(actor);
+    if (!canFollowProvision(actor)) throw new PolicyFileError('invalid');
+    const followed = await database.prepare(`INSERT INTO policy_file_watch(id, workspace_id, file_id, corpus_id, source_id, language)
+      SELECT ?6, workspace_id, file_id, corpus_id, source_id, language FROM policy_file_evidence
+      WHERE workspace_id = ?1 AND file_id = ?3 AND corpus_id = 'statutes-canada' AND source_id = ?4 AND language = ?5
+        AND ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')}
+      ON CONFLICT(workspace_id, file_id, corpus_id, source_id, language) DO NOTHING RETURNING id`)
+      .bind(actor.workspaceId, actor.userId, actor.fileId, actor.sourceId, actor.language, crypto.randomUUID()).first<{ id: string }>();
+    if (followed) return;
+    await requireLookupAccess(actor);
+    const prior = await database.prepare(`SELECT id FROM policy_file_watch WHERE workspace_id = ?1 AND file_id = ?3
+      AND corpus_id = 'statutes-canada' AND source_id = ?4 AND language = ?5
+      AND ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')}`)
+      .bind(actor.workspaceId, actor.userId, actor.fileId, actor.sourceId, actor.language).first<{ id: string }>();
+    if (!prior) throw new PolicyFileError('not-found');
+  }
+
+  async function unfollowEvidence(actor: FileActor & { watchId: string }) {
+    await requireLookupAccess(actor);
+    const removed = await database.prepare(`DELETE FROM policy_file_watch WHERE workspace_id = ?1 AND file_id = ?3 AND id = ?4
+      AND ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')} RETURNING id`)
+      .bind(actor.workspaceId, actor.userId, actor.fileId, actor.watchId).first<{ id: string }>();
+    if (!removed) await requireLookupAccess(actor);
+  }
+
+  async function readWatches(actor: FileActor) {
+    const workspace = await access.requireWorkspace(actor);
+    const [file, watches] = await database.batch<PolicyFile | WatchRow>([fileQuery(actor), database.prepare(`SELECT watch.id,
+        watch.source_id AS sourceId, watch.language, evidence.citation, evidence.source_url AS sourceUrl,
+        watch.followed_at AS followedAt, watch.last_result AS lastResult
+      FROM policy_file_watch AS watch JOIN policy_file_evidence AS evidence USING (workspace_id, file_id, corpus_id, source_id, language)
+      WHERE watch.workspace_id = ?1 AND watch.file_id = ?3 AND ${allowedMember('workspace.read')}
+      ORDER BY watch.followed_at DESC, watch.id`).bind(actor.workspaceId, actor.userId, actor.fileId)]);
+    const record = file.results[0] as PolicyFile | undefined;
+    if (!record) throw new PolicyFileError('not-found');
+    return { workspace, file: record, watches: (watches.results as WatchRow[]).map(({ lastResult, ...row }) => ({
+      ...row, lastCheck: parseStoredCheck(row, lastResult),
+    })) };
+  }
+
+  async function watchForCheck(actor: FileActor & { watchId: string }) {
+    await requireLookupAccess(actor);
+    const watch = await database.prepare(`SELECT source_id AS sourceId, language FROM policy_file_watch
+      WHERE workspace_id = ?1 AND file_id = ?3 AND id = ?4
+      AND ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')}`)
+      .bind(actor.workspaceId, actor.userId, actor.fileId, actor.watchId).first<Pick<WatchedProvision, 'sourceId' | 'language'>>();
+    if (!watch) throw new PolicyFileError('not-found');
+    return watch;
+  }
+
+  async function recordWatchCheck(actor: FileActor & { watchId: string; startedAt: number; result: SavedWatchCheck }) {
+    const { scope } = actor.result;
+    const updated = await database.prepare(`UPDATE policy_file_watch SET last_started_at = ?7, last_result = ?8
+      WHERE workspace_id = ?1 AND file_id = ?3 AND id = ?4 AND source_id = ?5 AND language = ?6
+        AND (last_started_at IS NULL OR last_started_at < ?7)
+        AND ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')}`)
+      .bind(actor.workspaceId, actor.userId, actor.fileId, actor.watchId, scope.sourceId, scope.language,
+        actor.startedAt, JSON.stringify(actor.result)).run();
+    return updated.meta.changes > 0;
+  }
+
+  return { list, read, create, addNote, requireLookupAccess, issueEvidenceProof: proofs.issue, saveEvidence,
+    followEvidence, unfollowEvidence, readWatches, watchForCheck, recordWatchCheck };
+}
+
+function parseStoredCheck(watch: Omit<WatchRow, 'lastResult'>, raw: string | null) {
+  if (!raw) return null;
+  try {
+    const result = savedWatchCheck.safeParse(JSON.parse(raw));
+    return result.success && sameWatchScope(result.data.scope, watch) ? result.data : null;
+  } catch {
+    return null;
+  }
 }

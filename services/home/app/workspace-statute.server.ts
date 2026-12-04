@@ -21,8 +21,9 @@ const uncertainSchema = z.object({ code: z.literal('USAGE_UNAVAILABLE'), uncerta
 
 export type WorkspaceStatute = { id: string; act: string; section: string; citation?: string; sourceUrl: string;
   language: 'en' | 'fr'; status?: string; inForce: boolean; excerpt: string | null };
+export type WorkspaceRetrievalFailure = { state: 'unavailable' | 'quota' } | { state: 'uncertain'; operationId?: string; month?: string };
 export type StatuteLookup = { state: 'found'; provision: WorkspaceStatute; attribution: string }
-  | { state: 'empty' | 'unavailable' | 'quota' } | { state: 'uncertain'; operationId?: string; month?: string };
+  | { state: 'empty' } | WorkspaceRetrievalFailure;
 
 type LookupEnv = {
   CIVICSIGNAL_API?: Pick<Fetcher, 'fetch'>;
@@ -30,27 +31,37 @@ type LookupEnv = {
   WORKSPACE_STATUTE_LOOKUP_KEY?: string;
 };
 
-export function workspaceStatuteLookup(env: LookupEnv, workspaceId: string) {
+export function workspaceStatuteRequest(env: LookupEnv, workspaceId: string) {
   const api = env.CIVICSIGNAL_API;
   const key = env.WORKSPACE_STATUTE_LOOKUP_KEY?.trim();
   if (!api || !key || /\s/u.test(key) || !workspaceId || env.WORKSPACE_STATUTE_LOOKUP_ID !== workspaceId) return null;
+  return (path: '/api/statutes' | '/api/changes', query: Record<string, string | number>) => {
+    const url = new URL(path, apiOrigin);
+    url.search = createSearchParams({ ...query, workspace: workspaceId }).toString();
+    return api.fetch(new Request(url, {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${key}` },
+      redirect: 'manual', signal: AbortSignal.timeout(8000),
+    }));
+  };
+}
+
+export async function workspaceRetrievalFailure(response: Response): Promise<WorkspaceRetrievalFailure> {
+  if (response.status === 503) {
+    const uncertain = uncertainSchema.safeParse(await response.json().catch(() => null));
+    return uncertain.success ? { state: 'uncertain', operationId: uncertain.data.operationId, month: uncertain.data.month } : { state: 'unavailable' };
+  }
+  await response.body?.cancel().catch(() => {});
+  return { state: response.status === 429 ? 'quota' : 'unavailable' };
+}
+
+export function workspaceStatuteLookup(env: LookupEnv, workspaceId: string) {
+  const request = workspaceStatuteRequest(env, workspaceId);
+  if (!request) return null;
 
   return async (query: z.infer<typeof statuteLookupForm>): Promise<StatuteLookup> => {
-    const url = new URL('/api/statutes', apiOrigin);
-    url.search = createSearchParams({ ...query, limit: 1, workspace: workspaceId }).toString();
     try {
-      const response = await api.fetch(new Request(url, {
-        headers: { Accept: 'application/json', Authorization: `Bearer ${key}` },
-        redirect: 'manual', signal: AbortSignal.timeout(8000),
-      }));
-      if (response.status === 503) {
-        const uncertain = uncertainSchema.safeParse(await response.json().catch(() => null));
-        return uncertain.success ? { state: 'uncertain', operationId: uncertain.data.operationId, month: uncertain.data.month } : { state: 'unavailable' };
-      }
-      if (response.status !== 200) {
-        await response.body?.cancel().catch(() => {});
-        return { state: response.status === 429 ? 'quota' : 'unavailable' };
-      }
+      const response = await request('/api/statutes', { ...query, limit: 1 });
+      if (response.status !== 200) return await workspaceRetrievalFailure(response);
       const parsed = responseSchema.safeParse(await response.json());
       if (!parsed.success) return { state: 'uncertain' };
       const item = parsed.data.items[0];

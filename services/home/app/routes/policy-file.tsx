@@ -1,19 +1,20 @@
 import { useId, useRef, useState, type Ref } from 'react';
 import { validateFormData } from '@chester-hill-solutions/validation';
 import { data, Link, useFetcher, type FetcherWithComponents, type ShouldRevalidateFunctionArgs } from 'react-router';
-import { readRequestBytes, RequestInputError } from '../../../../src/http';
+import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles, maxEvidenceProofLength, PolicyFileError, policyNoteForm } from '../../../../src/web/policy-files.server';
+import { watchFollowForm, watchUnfollowForm } from '../../../../src/web/policy-watch';
 import { WorkspaceAccessError } from '../../../../src/web/workspace-access.server';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
 import { appEnv, type AppEnv } from '../env.server';
-import { PolicyFileEvidence } from '../policy-file-evidence';
+import { PolicyFileEvidence, type FollowResponse } from '../policy-file-evidence';
 import { localeHref, useAppLanguage } from '../root';
-import { policyBriefHref, policyFileHref, workspaceHref } from '../workspace-copy';
+import { policyBriefHref, policyFileHref, policyWatchHref, workspaceHref } from '../workspace-copy';
 import { citationLabel, WorkspaceStatuteLookup, type CitationFields, type EvidenceSaveResponse, type LookupResponse } from '../workspace-statute-lookup';
 import { statuteLookupForm, workspaceStatuteLookup } from '../workspace-statute.server';
-import { readWorkspacePolicyFile, workspaceReadError, workspaceRequest } from '../workspace.server';
+import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-file';
 
 const copy = {
@@ -22,14 +23,14 @@ const copy = {
     sourceHint: 'To cite a source, enter both its citation and its HTTPS link.', add: 'Save note', saving: 'Saving…', saved: 'Note saved.',
     invalid: 'Enter a note and complete both citation fields if you include a source.', forbidden: 'Your role can read this file.',
     unavailable: 'Couldn’t save the note. Try again.', resubmit: 'Reload the file and try again.', former: 'Former user',
-    addEvidence: 'Add evidence', brief: 'Prepare brief',
+    addEvidence: 'Add evidence', brief: 'Prepare brief', watch: 'Followed provisions',
   },
   fr: {
     notes: 'Notes partagées', empty: 'Aucune note pour le moment.', write: 'Ajouter une note', note: 'Note (obligatoire)', citation: 'Référence', source: 'Adresse de la source',
     sourceHint: 'Pour citer une source, indiquez sa référence et son lien HTTPS.', add: 'Enregistrer la note', saving: 'Enregistrement…', saved: 'Note enregistrée.',
     invalid: 'Saisissez une note et remplissez les deux champs de référence si vous ajoutez une source.', forbidden: 'Votre rôle permet de consulter ce dossier.',
     unavailable: 'Impossible d’enregistrer la note. Réessayez.', resubmit: 'Rechargez le dossier et réessayez.', former: 'Ancien compte',
-    addEvidence: 'Ajouter une source', brief: 'Préparer une note de breffage',
+    addEvidence: 'Ajouter une source', brief: 'Préparer une note de breffage', watch: 'Dispositions suivies',
   },
 };
 
@@ -44,14 +45,6 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   const { record, headers } = await readWorkspacePolicyFile(env, request, url, params);
   const lookupAvailable = record.workspace.canWritePolicy && Boolean(workspaceStatuteLookup(env, params.workspaceId));
   return data({ ...record, lookupAvailable, operationId: crypto.randomUUID() }, { headers });
-}
-
-async function policyFormData(request: Request) {
-  const bytes = await readRequestBytes(request, 64 * 1024, 'Use a policy file form.');
-  const type = request.headers.get('Content-Type');
-  if (!type) throw new RequestInputError('Use a policy file form.');
-  try { return await new Response(bytes, { headers: { 'Content-Type': type } }).formData(); }
-  catch { throw new RequestInputError('Use a policy file form.'); }
 }
 
 async function runLookup(env: AppEnv, files: ReturnType<typeof createPolicyFiles>, actor: Actor, form: FormData, headers: Headers) {
@@ -97,6 +90,24 @@ async function saveEvidence(files: ReturnType<typeof createPolicyFiles>, actor: 
   }
 }
 
+async function changeFollow(files: ReturnType<typeof createPolicyFiles>, actor: Actor, form: FormData, intent: 'follow' | 'unfollow', headers: Headers) {
+  try {
+    if (intent === 'follow') {
+      const parsed = await validateFormData(watchFollowForm, form);
+      if (!parsed.success) throw new PolicyFileError('invalid');
+      await files.followEvidence({ ...actor, ...parsed.data });
+    } else {
+      const parsed = await validateFormData(watchUnfollowForm, form);
+      if (!parsed.success) throw new PolicyFileError('invalid');
+      await files.unfollowEvidence({ ...actor, ...parsed.data });
+    }
+    return data<FollowResponse>({ state: intent === 'follow' ? 'followed' : 'unfollowed' }, { headers });
+  } catch (error) {
+    const status = error instanceof PolicyFileError || error instanceof WorkspaceAccessError ? error.status : 503;
+    return data<FollowResponse>({ state: 'followError' }, { headers, status });
+  }
+}
+
 export async function action({ context, request, url, params }: Route.ActionArgs) {
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const env = context.get(appEnv);
@@ -104,13 +115,15 @@ export async function action({ context, request, url, params }: Route.ActionArgs
   const actor = { userId: user.id, workspaceId: params.workspaceId, fileId: params.fileId };
   const files = createPolicyFiles(database, { evidenceSecret: env.APP_AUTH_SECRET });
   let form: FormData;
-  try { form = await policyFormData(request); }
+  try { form = await readWorkspaceForm(request); }
   catch (error) {
     const status = error instanceof RequestInputError ? error.status : 400;
     return data<NoteResult>({ error: 'invalid' }, { status, headers });
   }
-  if (form.get('intent') === 'lookup') return runLookup(env, files, actor, form, headers);
-  if (form.get('intent') === 'save-evidence') return saveEvidence(files, actor, form, headers);
+  const intent = form.get('intent');
+  if (intent === 'lookup') return runLookup(env, files, actor, form, headers);
+  if (intent === 'save-evidence') return saveEvidence(files, actor, form, headers);
+  if (intent === 'follow' || intent === 'unfollow') return changeFollow(files, actor, form, intent, headers);
   try {
     const parsed = await validateFormData(policyNoteForm, form);
     if (!parsed.success) return data<NoteResult>({ error: 'invalid' }, { status: 400, headers });
@@ -197,12 +210,14 @@ function PolicyFileContent({ workspace, file, notes, evidence, lookupAvailable, 
       <h1 id="policy-file-title">{file.title}</h1>
       <div className="policy-file-actions">
         {workspace.canWritePolicy && evidence.length > 0 && <Link to={localeHref(policyBriefHref(workspace.id, file.id), language)}>{t.brief}</Link>}
+        <Link to={localeHref(policyWatchHref(workspace.id, file.id), language)}>{t.watch}</Link>
         {lookupAvailable && <a className="policy-add-evidence" href="#find-provision">{t.addEvidence}</a>}
       </div>
     </header>
     <div className="policy-file-grid" data-finder={lookupAvailable || undefined}>
       <div>
-        <PolicyFileEvidence language={language} evidence={evidence} canFind={lookupAvailable} onCite={workspace.canWritePolicy ? cite : undefined} />
+        <PolicyFileEvidence language={language} evidence={evidence} canFind={lookupAvailable} destination={destination}
+          onCite={workspace.canWritePolicy ? cite : undefined} />
         <section className="workspace-section" aria-labelledby="policy-notes-title">
           <h2 id="policy-notes-title">{t.notes}</h2>
           {notes.length ? <ol className="workspace-list policy-notes">

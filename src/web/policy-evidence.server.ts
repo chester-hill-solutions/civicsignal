@@ -6,7 +6,7 @@ const maxProofAgeMs = 30 * 60_000;
 export const maxEvidenceProofLength = 16_384;
 const encoder = new TextEncoder();
 
-function isOfficialStatutesUrl(value: string) {
+export function isOfficialStatutesUrl(value: string) {
   try {
     const url = new URL(value);
     return url.origin === officialStatutesOrigin && !url.username && !url.password;
