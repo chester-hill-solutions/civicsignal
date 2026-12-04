@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '../styles/ui-theme.css';
 @import './workspace-surfaces.css';
+@import './workspace-calendar.css';
 
 @theme inline {
   --color-secondary-hover: color-mix(in oklch, var(--secondary), var(--foreground) 5%);

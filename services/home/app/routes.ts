@@ -9,6 +9,7 @@ export default [
     index('routes/workspaces.tsx'),
     route(':workspaceId', 'routes/workspace-scope.tsx', [
       index('routes/workspace.tsx'),
+      route('calendar', 'routes/workspace-calendar.tsx'),
       route('watchlist', 'routes/workspace-watchlist.tsx'),
       route('sources', 'routes/workspace-sources.tsx'),
       route('briefings', 'routes/workspace-briefings.tsx'),

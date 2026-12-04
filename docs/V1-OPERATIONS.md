@@ -81,6 +81,31 @@ records and remain available with retrieval disabled. Check a Viewer can use all
 three screens, a separate workspace sees only its own records, and a Writer
 can still create a policy file from the workspace landing page.
 
+## Workspace Calendar
+
+The Home Worker bundles a verified House of Commons schedule for 2026 and
+2027. It displays the date that the English and French copies were checked.
+Weeks use Ottawa civil dates. They describe the House's published schedule,
+which can change. The Senate link opens the publisher's calendar.
+
+To update the schedule, save the [official English](https://www.ourcommons.ca/en/sitting-calendar/2026)
+and [French](https://www.noscommunes.ca/fr/calendrier-des-seances/2026) editions
+for each included year as `en-YYYY.html` and `fr-YYYY.html` in a temporary
+directory. Set `calendar_checked_at` to the UTC time of the last successful
+fetch and `calendar_source_dir` to the temporary directory. Include the full
+set of years you want the application to cover.
+
+```sh
+python3 scripts/build-house-sitting-calendar.py "$calendar_source_dir" 2026 2027 \
+  --verified-at "$calendar_checked_at" > "$calendar_source_dir/house-sitting-calendar.json"
+```
+
+The script compares the publisher's visual grid, accessible list and sitting
+count in each language, then compares dates across languages. Review changes
+to the dates before replacing `src/web/house-sitting-calendar.json`. A failed
+comparison leaves the bundled snapshot available. Verify a week with sittings,
+a tabling day and a year boundary before releasing the new Home build.
+
 ## Local and Cloudflare build checks
 
 Use Bun 1.3.5, Node 24 or later, and a Python version that supports the source operators. Run the same validation command locally or as the build command in Cloudflare Workers Builds.

@@ -1,9 +1,9 @@
 import { data, Link, NavLink, Outlet } from 'react-router';
-import { Binoculars, FileStack, Files, LibraryBig, Users } from 'lucide-react';
+import { Binoculars, CalendarDays, FileStack, Files, LibraryBig, Users } from 'lucide-react';
 import { Badge } from '../../components/ui/badge';
 import { appEnv } from '../env.server';
 import { localeHref, useAppLanguage } from '../root';
-import { workspaceBriefingsHref, workspaceHref, workspaceRolesCopy, workspaceSourcesHref, workspaceWatchlistHref } from '../workspace-copy';
+import { workspaceBriefingsHref, workspaceCalendarHref, workspaceHref, workspaceRolesCopy, workspaceSourcesHref, workspaceWatchlistHref } from '../workspace-copy';
 import { createWorkspacePolicyFile } from '../workspace-file-create.server';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-scope';
@@ -25,8 +25,8 @@ export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
 }
 
 const copy = {
-  en: { navigation: 'Workspace navigation', files: 'Policy files', watchlist: 'Watchlist', sources: 'Saved sources', briefings: 'Briefings', members: 'Members', workspaces: 'Your workspaces' },
-  fr: { navigation: 'Navigation de l’espace de travail', files: 'Dossiers', watchlist: 'Liste de veille', sources: 'Sources enregistrées', briefings: 'Notes de breffage', members: 'Membres', workspaces: 'Vos espaces de travail' },
+  en: { navigation: 'Workspace navigation', files: 'Policy files', calendar: 'Calendar', watchlist: 'Watchlist', sources: 'Saved sources', briefings: 'Briefings', members: 'Members', workspaces: 'Your workspaces' },
+  fr: { navigation: 'Navigation de l’espace de travail', files: 'Dossiers', calendar: 'Calendrier', watchlist: 'Liste de veille', sources: 'Sources enregistrées', briefings: 'Notes de breffage', members: 'Membres', workspaces: 'Vos espaces de travail' },
 };
 
 export default function WorkspaceScope({ loaderData: workspace }: Route.ComponentProps) {
@@ -35,6 +35,7 @@ export default function WorkspaceScope({ loaderData: workspace }: Route.Componen
   const path = workspaceHref(workspace.id);
   const destinations = [
     { href: path, label: t.files, Icon: Files },
+    { href: workspaceCalendarHref(workspace.id), label: t.calendar, Icon: CalendarDays },
     { href: workspaceWatchlistHref(workspace.id), label: t.watchlist, Icon: Binoculars },
     { href: workspaceSourcesHref(workspace.id), label: t.sources, Icon: LibraryBig },
     { href: workspaceBriefingsHref(workspace.id), label: t.briefings, Icon: FileStack },
