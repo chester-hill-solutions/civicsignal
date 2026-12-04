@@ -12,6 +12,7 @@
   ],
   "exclude": [
     "services/**/worker.ts",
-    "services/snapshot/**"
+    "services/snapshot/**",
+    "services/home/**"
   ]
 }

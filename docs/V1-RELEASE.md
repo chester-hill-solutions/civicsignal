@@ -2456,3 +2456,108 @@ The ledger also shows why a stored table is needed: 33 instances report
 373 rows are manual preflights rather than native runs.
 [Ledger JSON](evidence/2026-12-02/run-ledger-7d.json) ·
 [Rendered table](evidence/2026-12-02/run-ledger-7d.txt)
+
+## December 3 main and pipeline reconciliation
+
+The exact `main` commit was `01b82a5` on GitHub and in the local checkout.
+The latest Basic CI run installed the frozen dependencies and stopped on four
+type errors in the REG-05 tracing helper. The local type check reproduced all
+four errors. The public inventory check, 51 API/MCP smoke tests, 48 focused
+Python tests for the notices, outcomes and seed paths, and the vendor and
+billing invariant checks passed locally. Local checks used Bun 1.4.4, Node
+26.3.1 and, for the Python tests, Python 3.14. Full pinned-runtime validation
+is pending. [GitHub Actions job](https://github.com/chester-hill-solutions/civicsignal/actions/runs/47080537440/job/144162993635) ·
+[Next work](PLAN.md#next-pass-from-main)
+
+The staging sweep verified six native pipeline receipts. CIHR funding
+opportunities degraded on a publisher certificate-chain error and retained its
+last-good complete state. The REG-05 production run was API-triggered and
+completed with degraded coverage. For REG-08, the R2 readback restored all 26
+seed issues and the existing Gazette preview archive. First native receipts
+for the expanded REG-05 and REG-08 scopes remain pending. [Native sweep](evidence/2026-12-03/native-readback.json) ·
+[REG-05 occurrence summary](LOCAL-HOSTING.md#batch-9--swarm-wave-on-the-standing-batch) ·
+[REG-08 readback](evidence/2026-12-02/reg-08-seed-build.json)
+
+## December 3 REG-05 tracing repair
+
+The helper derives its span type from `tracing.Span`, records attributes through
+`setAttribute`, and reads the trace ID when the runtime exposes active-span
+context. The repair uses the existing Workers dependency pin. [Tracing helper](../services/consultations/telemetry.ts) ·
+[Cloudflare span API](https://developers.cloudflare.com/workers/observability/traces/custom-spans/)
+
+Basic CI passed in a clean macOS checkout of `01b82a5` with the repair, using
+Bun 1.3.5 and Node 24.22.3. The frozen install preserved the lockfile. All four
+TypeScript projects, the public inventory check and 51 API/MCP smoke tests
+passed. The 19 focused telemetry and outcomes tests and the isolated workerd
+test also passed. The workerd test bootstrapped and replayed consultation
+outcomes using local D1 and R2 fixtures. The lint ratchet passed in the working
+checkout. GitHub Basic CI passed on Ubuntu for PR head `9c0494a`, including the
+locked install, type checks, inventory check and API/MCP smoke tests.
+[PR #21](https://github.com/chester-hill-solutions/civicsignal/pull/21) · [Linux run](https://github.com/chester-hill-solutions/civicsignal/actions/runs/47142974447) ·
+[Local workerd test](../test/consultations-outcomes-workerd.test.ts)
+
+## December 3 scheduled REG-05, REG-16 and CIHR readback
+
+| Scope | Scheduled result | Next work |
+| --- | --- | --- |
+| REG-05 consultation outcomes | At 15:15 UTC the bound Workflow completed and its receipt hash matched the daily coordinator. D1 matched 193 candidates and 50 retained verified editions across 27 reports, 23 bilingual. Seven checks remained degraded: four refused HTTP 302 redirects, two HTTP 202 responses and one HTTP 400. Independent R2 checks matched the catalogue, dictionary and one bilingual outcome pair. The coordinator’s consultations catalogue check passed and its overall report degraded on a separate House publisher HTTP 403. | Trace the seven unresolved edition checks and verify a complete scheduled outcome receipt. Public outcome serving and broader formats remain open. |
+| REG-16 Health Canada notices of compliance | At 14:30 UTC the standing receipt completed. Independent R2 replay reproduced 13 originals, 38,390 weekly notices and 38,452 nightly notices per language, with nightly authorization dates through December 2. | Compare dated notices for corrections and removals, and qualify the wider guidance, linked-original and PMRA scopes. |
+| FIN-07 CIHR funding opportunities | At 14:30 UTC the receipt degraded on the French ResearchNet index with curl error 60. The December 2 failure was on the English index. The latest attempt preserved the December 1 complete pointer. An independent restore reproduced 32 records from 28 sources. | Compare the hosted collector’s trusted CA bundle with the publisher chain and verify both languages on a fresh standing occurrence. |
+
+[Verification record](evidence/2026-12-03/scheduled-reg-05-reg-16-cihr.json) ·
+[REG-16 receipt](evidence/2026-12-03/publication-health-canada-notices-of-compliance-1796308200000.json) ·
+[CIHR receipt](evidence/2026-12-03/publication-cihr-funding-opportunities-1796308200000.json)
+
+## December 3 staff Admin launch
+
+The CivicSignal home Worker serves the read-only `/admin` route on version
+`08a50e51-3795-4842-a190-7ad204360fec`. The prior public home version was
+`ba834977-6249-4151-b3ef-f0775f0fdace`. Google OAuth uses the `CivicSignal Web`
+client in the `chsolutions` project. CHS auth stores browser sessions in the
+separate `civicsignal-app-auth` D1 database. The session gate requires a verified
+`chsolutions.ca` Google Workspace identity. [Admin plan](PLAN.md#admin-pipeline-monitoring)
+
+| Check | Result |
+| --- | --- |
+| Public and private routes | Public home returned 200, signed-out Admin redirected to staff sign-in, and the development preview returned 404 in production. |
+| Hosted sign-in and monitoring | CrabScape returned from Google sign-in to the live Admin. FIN-07 displayed Degraded with Dec. 1 last verified data, and REG-16 displayed Complete. |
+| Production serving readback | The API Worker binding probe with the final request settings returned 200, corpus revision `855cdfc6` and 277,666 published rows. The final signed-in browser refresh timed out in CrabScape. |
+| Build and regression | All type checks, the inventory check, 69 focused tests including native Workerd auth, the production dry-run and desktop and 390px browser checks passed. |
+
+Native trigger and Workflow completion confirmation remain unknown until the
+read model has an independent observation provider.
+
+## December 3 Admin registry, API Docs and freshness
+
+Home Worker version `bd75886d-7ccc-4714-9cd9-3649ca5d5a78` adds the
+staff-only Pipelines registry, public API Docs in English and French, and
+freshness on the Admin overview. The prior deployed version was
+`08a50e51-3795-4842-a190-7ad204360fec`. [Admin plan](PLAN.md#admin-pipeline-monitoring)
+
+| Check | Result |
+| --- | --- |
+| Registry and auth | The isolated built Worker and a local D1 staff session rendered all 113 families in inventory order. Search, filters and reset passed. Production redirected signed-out registry document and data requests without serving the table. |
+| Public API Docs | Production returned 200 for both locales. Browser checks covered direct section links, endpoint search and keyboard copy. The five shell samples passed syntax and argument checks. Seventeen public reference URLs returned 200. |
+| Freshness | The independently observed Justice Canada revision matched the published `855cdfc6` corpus. Local browser fixtures showed current statutes, stale CIHR, and a current notices-of-compliance observation. The 113-family rollup showed one current, one stale, one partial or unknown, and 110 unmonitored. REG-16 remains partially checked at the family level. |
+| Validation | All five type checks, focused ESLint, generated inventory and collection checks, 68 focused tests and the production dry build passed. Browser checks included 320 px layouts and axe WCAG 2/2.1 A/AA scans on the registry and docs. The isolated browser Worker used the Nov. 29 compatibility date supported by its runtime. The hosted build used the Dec. 3 deployment setting. |
+
+## December 3 Admin daily refresh evidence
+
+Home Worker version `c0a2d619-786b-40c4-b185-96f5178b8b12` from `501f074`
+shows the latest combined daily refresh and the evidence behind each source's
+result. [Admin PR](https://github.com/chester-hill-solutions/civicsignal/pull/25)
+
+| Check | Result |
+| --- | --- |
+| December 3 archive | The 15:15 UTC report recorded published consultations, NSERC and ESDC data and nine passing serving checks. REG-05 was degraded with 50 verified editions and seven unresolved checks. The House publisher returned HTTP 403, and the report confirmed retention of the December 1 verified data. |
+| Native schedule confirmation | FIN-07 and REG-16 can show their separately observed scheduled instance and provider finish time when the Worker-scoped read credential is available. Trigger and finish confirmation are Unknown on this deployment. |
+| Hosted routes | The public home and API Docs responded with HTTP 200. Signed-out Admin and Pipelines redirected to sign-in, `/admin.data` returned a private sign-in response, and the development preview returned HTTP 404. |
+| Built Worker | A local staff session rendered the registry and five combined refresh rows. The browser verified schedule states with simulated Cloudflare Workflow metadata, responsive layout at 320 px, keyboard copy in Docs and the axe accessibility scan. |
+| Regression checks | All five type checks, the production dry build and 92 focused tests passed, including native Workerd authentication and the daily Workflow. |
+
+The follow-up deployment `fea17c2c-608a-4748-ae03-15ee1bd504db` from `d8c7aaa`
+keeps the latest Workflow status separate from the last verified archive and
+counts confirmed schedule misses under Needs attention. It also keeps French
+sign-out visible at 320 px. The browser checks, all five type checks and 95
+focused tests passed. Hosted route checks and Google OAuth initiation passed
+again after deployment.

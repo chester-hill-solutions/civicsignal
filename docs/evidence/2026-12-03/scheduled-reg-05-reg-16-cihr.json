@@ -1,0 +1,128 @@
+{
+  "checkedAt": "2026-12-03T15:58:00+00:00",
+  "scope": "Read-only verification of the December 3 Cloudflare schedules for consultation outcomes, Health Canada notices of compliance and CIHR funding opportunities.",
+  "REG-05": {
+    "observedAt": "2026-12-03T15:15:26.000Z",
+    "scheduledTime": 1796310926000,
+    "parentInstance": "daily-refresh-1796310926000",
+    "parentReportStatus": "degraded",
+    "parentReportSha256": "cb65dc3e6361e84f8991585b48230b4c75d06bcd2d20b004d2bdcf235844e512",
+    "houseFailureCode": "publisher-http",
+    "instanceId": "consultations-1796310926000",
+    "trigger": "binding",
+    "workflowVersion": "f15eeba2-0ae6-436c-ad5d-947f83cb03b9",
+    "workflowCompletedAt": "2026-12-03T15:15:47.438Z",
+    "receiptKey": "consultations/runs/consultations-1796310926000.json",
+    "receiptSha256": "cff2743568497a0e6ecaec3d5bc50c8d7ae45e5acab2f97b9f06455219a2837f",
+    "catalogueRevision": "edd0340b2905f72526448d40acd70fb80af27e4a190a3e653922f93af8e03334",
+    "catalogueRows": 5216,
+    "catalogueServingCheck": "passed",
+    "outcomes": {
+      "runId": "9fb405d463f6933e566f0443dc3390b6f17b557bda09c707860a098e40208567",
+      "replayed": false,
+      "coverage": "degraded",
+      "candidates": 193,
+      "checks": 7,
+      "verified": 50,
+      "reused": 186,
+      "failed": 7,
+      "requests": 5,
+      "bytes": 0,
+      "reports": 27,
+      "editions": 50,
+      "rowsRead": 266,
+      "rowsWritten": 50,
+      "bilingualReports": 23,
+      "editionsSelected": 193,
+      "reportsSelected": 97,
+      "windowStart": "2025-01-01"
+    },
+    "d1RunMatchedReceipt": true,
+    "attemptStatuses": [
+      {
+        "status": "http-error",
+        "http_status": 202,
+        "n": 2
+      },
+      {
+        "status": "http-error",
+        "http_status": 400,
+        "n": 1
+      },
+      {
+        "status": "redirect-refused",
+        "http_status": 302,
+        "n": 4
+      }
+    ],
+    "d1RetainedTotals": {
+      "reports": 27,
+      "editions": 50,
+      "bilingual": 23
+    },
+    "independentR2Checks": [
+      {
+        "name": "csv",
+        "key": "consultations/sources/c1bb364599308beffb9f7a817c567fa22172141f591eeda4622ff5457dbbeaf0.csv",
+        "sha256": "c1bb364599308beffb9f7a817c567fa22172141f591eeda4622ff5457dbbeaf0",
+        "bytes": 6811375
+      },
+      {
+        "name": "schema",
+        "key": "consultations/sources/712cf342ed36f8349d71513bb963ada6adf32fb2210582cd331e122bcc5d10da.json",
+        "sha256": "712cf342ed36f8349d71513bb963ada6adf32fb2210582cd331e122bcc5d10da",
+        "bytes": 42120
+      },
+      {
+        "name": "en",
+        "key": "consultations/outcomes/15f79e31a0ae5114615c183b1c0dab3284296ad14d6e1ebd062df90bb11dcb55.html",
+        "sha256": "15f79e31a0ae5114615c183b1c0dab3284296ad14d6e1ebd062df90bb11dcb55",
+        "bytes": 36121
+      },
+      {
+        "name": "fr",
+        "key": "consultations/outcomes/3d3c1ff9c8eba38864fa4f794cc19b19c696b747b9c3719dd05ee1a3de66345b.html",
+        "sha256": "3d3c1ff9c8eba38864fa4f794cc19b19c696b747b9c3719dd05ee1a3de66345b",
+        "bytes": 42371
+      }
+    ]
+  },
+  "REG-16": {
+    "status": "complete",
+    "evidence": "publication-health-canada-notices-of-compliance-1796308200000.json",
+    "independentReplayMatched": true
+  },
+  "FIN-07": {
+    "status": "degraded",
+    "evidence": "publication-cihr-funding-opportunities-1796308200000.json",
+    "lastGoodReplay": {
+      "instanceId": "publication-cihr-funding-opportunities-1796135400000",
+      "trigger": "binding",
+      "status": "complete",
+      "state": {
+        "key": "weekly/publication-cihr-funding-opportunities/manifests/722c4728923bbf0a6424fd5cdb072bf7cc3f5c10e5c396e03d27f5aeaf478cb7.json",
+        "sha256": "722c4728923bbf0a6424fd5cdb072bf7cc3f5c10e5c396e03d27f5aeaf478cb7",
+        "bytes": 370
+      },
+      "chunksVerified": 1,
+      "replay": {
+        "observedAt": "2026-12-01T14:30:21.754500+00:00",
+        "manifestSha256": "8904aeac03ebce51158395a613f2b15ee2fcfcc6dc70fc99302dfdc9db54b61c",
+        "records": 32,
+        "sources": 28,
+        "verification": {
+          "collection": "cihr-funding-opportunities",
+          "manifestSha256": "8904aeac03ebce51158395a613f2b15ee2fcfcc6dc70fc99302dfdc9db54b61c",
+          "coverage": {
+            "previewNotices": 3,
+            "pairedNotices": 3,
+            "currentOpportunities": 18,
+            "sampledNoticeDetails": 24,
+            "complete": true
+          },
+          "sourcesVerified": 28
+        }
+      }
+    }
+  }
+}

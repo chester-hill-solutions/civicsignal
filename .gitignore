@@ -2,6 +2,9 @@ node_modules/
 dist/
 .wrangler/
 .dev.vars
+.dev.vars.*
+/services/home/.react-router/
+/services/home/build/
 *.local
 data/corpus/
 dist/

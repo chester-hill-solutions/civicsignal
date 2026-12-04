@@ -1,0 +1,13 @@
+import { createContext } from 'react-router';
+import type { createAppAuth } from '../../../src/web/auth.server';
+
+export type AppEnv = Parameters<typeof createAppAuth>[0] & {
+  STAGING_PUBLICATIONS?: R2Bucket;
+  STAGING_DAILY_REPORTS?: R2Bucket;
+  STAGING_CONSULTATION_REPORTS?: R2Bucket;
+  STAGING_PUBLICATIONS_ACCOUNT_ID?: string;
+  STAGING_PUBLICATIONS_METADATA_TOKEN?: string;
+  CIVICSIGNAL_API?: Fetcher;
+};
+
+export const appEnv = createContext<AppEnv>();

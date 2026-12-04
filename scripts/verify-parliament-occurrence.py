@@ -116,8 +116,9 @@ def verify_occurrence(scheduled_time, trigger):
             "verifiedCollections": len(collections),
             "sourceObjectsVerified": sources,
             "sessionalPapers": {"status": sessional["status"], "publication": sessional["publication"]},
-            "senateResponses": {"status": senate["status"], "publication": senate["publication"]},
-            "librarySessionalPapers": {"status": library["status"], "publication": library["publication"]},
+            "senateResponses": {"status": report["senateResponses"]["status"], "publication": senate["publication"]},
+            "librarySessionalPapers": {"status": report["librarySessionalPapers"]["status"],
+                                       "publication": library["publication"]},
             "houseSpeakerRulings": {"status": hosted_house["status"],
                                     "publication": (house or hosted_house).get("publication")},
         }

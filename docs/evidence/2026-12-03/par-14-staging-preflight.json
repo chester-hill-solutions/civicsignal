@@ -1,0 +1,608 @@
+{
+  "schemaVersion": 1,
+  "family": "PAR-14",
+  "date": "2026-12-03",
+  "candidate": {
+    "githubMain": "f4f9b0dbc7040a64239f97b1d7f2ab0266b7808b",
+    "sourceSha256": {
+      "services/committee-replay/worker.par14.ts": "ff45286a04e99c29972f341fa0147393bcb298eec9f8f57850dc7fae35160e8d",
+      "services/committee-replay/run.py": "6c8ace84cd6f8de9c1013976cd870d04f23388ca691a28e1963dde5760393e39",
+      "services/weekly-archive/refresh.ts": "3dbea118a8b2bb452d8929d280dfa96a0219e8a26c2d31464d5933258d04a7f2",
+      "services/committee-replay/Dockerfile.preflight": "2ec2d3653a64707d5c349a0645045cb04eb8c3b54679adfc4a938eeba714144a",
+      "services/committee-replay/wrangler.par14.jsonc": "7a7793095c7a98d1e406d93ca0a01270705f541dfe9da2c051797428a0d381e9"
+    },
+    "workerTypechecksPassed": 2,
+    "typescriptTestsPassed": 9,
+    "pythonTestsPassed": 14,
+    "wranglerVersion": "4.151.3",
+    "wranglerDryRunPassed": true,
+    "linuxAmd64BuildPassed": true
+  },
+  "privateResources": {
+    "worker": {
+      "script": "civicsignal-stage-par14-preflight-261203-a93c",
+      "workersDev": false,
+      "previewUrls": false,
+      "schedules": [],
+      "bindings": [
+        {
+          "name": "ARCHIVE",
+          "type": "r2_bucket",
+          "bucket_name": "civicsignal-stage-weekly"
+        },
+        {
+          "name": "COMMITTEE_REPLAY",
+          "type": "workflow",
+          "class_name": "CommitteeReplay",
+          "workflow_name": "civicsignal-stage-par14-preflight-261203-a93c"
+        },
+        {
+          "name": "RUNTIME",
+          "type": "durable_object_namespace",
+          "class_name": "CommitteeReplayRuntime"
+        }
+      ]
+    },
+    "workerVersionId": "28e27256-8d71-4433-b75f-95ed5a1dc429",
+    "workflow": {
+      "id": "3ca310f5-7008-4d01-9d48-d42e6f99658f",
+      "name": "civicsignal-stage-par14-preflight-261203-a93c",
+      "script_name": "civicsignal-stage-par14-preflight-261203-a93c",
+      "class_name": "CommitteeReplay",
+      "created_on": "2026-12-03T16:37:08.681Z"
+    },
+    "container": {
+      "id": "a035ab93-a58d-40c1-bfbf-49c9d356fdeb",
+      "name": "civicsignal-stage-par14-preflight-261203-a93c",
+      "version": 1,
+      "namespaceId": "a6c512d8f69342b19083d5cd82844b6e",
+      "image": "registry.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/civicsignal-stage-par14-preflight-261203-a93c@sha256:87b38f1b492fb7799e14fddb120ecbf74d7eb24804af1b961aa4b7b389bdc148",
+      "maxInstances": 1
+    },
+    "publisherHosts": [
+      "www.ourcommons.ca",
+      "www.parl.ca"
+    ],
+    "publisherHttps": {
+      "verifyHostnameAndPeer": true,
+      "followRedirects": false
+    },
+    "bucket": "civicsignal-stage-weekly",
+    "noticePrefix": "weekly/committee-replay-notices"
+  },
+  "rejectedSubmission": {
+    "id": "committee-replay-1796315906822",
+    "trigger": {
+      "source": "api"
+    },
+    "status": "errored",
+    "workflowVersionId": "02b574d6-246b-4f18-9bf0-41b2de6e05fc",
+    "parameterType": "string",
+    "steps": 0,
+    "error": {
+      "message": "ZodError",
+      "name": "Error"
+    },
+    "workflowReadbackSha256": "b8674b35bf20acf60423b32e9737b1a9aa8c34359c244d80b15489563dc03976",
+    "workflowReadback": {
+      "params": "{\"scheduledTime\":1796315906822,\"acquireNotices\":true,\"noticesMaxCommittees\":2}",
+      "trigger": {
+        "source": "api"
+      },
+      "versionId": "02b574d6-246b-4f18-9bf0-41b2de6e05fc",
+      "queued": "2026-12-03T16:38:27.826Z",
+      "start": "2026-12-03T16:38:29.743Z",
+      "end": "2026-12-03T16:38:29.811Z",
+      "success": false,
+      "error": {
+        "message": "ZodError",
+        "name": "Error"
+      },
+      "rollback": null,
+      "status": "errored",
+      "step_count": 0,
+      "steps": []
+    }
+  },
+  "acquisition": {
+    "request": {
+      "instance_id": "committee-replay-1796315971915",
+      "params": {
+        "scheduledTime": 1796315971915,
+        "acquireNotices": true,
+        "noticesMaxCommittees": 2
+      }
+    },
+    "trigger": {
+      "source": "api"
+    },
+    "workflowStatus": "complete",
+    "workflowVersionId": "02b574d6-246b-4f18-9bf0-41b2de6e05fc",
+    "startedAt": "2026-12-03T16:39:43.701Z",
+    "finishedAt": "2026-12-03T16:40:08.951Z",
+    "stepCount": 7,
+    "workflowReadbackSha256": "6f6f6987bd9acb4b91c00be6303c79d8bac0fabd8e87703f634cf25910c6ba9d",
+    "workflowReadback": {
+      "params": {
+        "scheduledTime": 1796315971915,
+        "acquireNotices": true,
+        "noticesMaxCommittees": 2
+      },
+      "trigger": {
+        "source": "api"
+      },
+      "versionId": "02b574d6-246b-4f18-9bf0-41b2de6e05fc",
+      "queued": "2026-12-03T16:39:43.393Z",
+      "start": "2026-12-03T16:39:43.701Z",
+      "end": "2026-12-03T16:40:08.951Z",
+      "success": true,
+      "error": null,
+      "output": {
+        "scheduledTime": 1796315971915,
+        "acquireNotices": true,
+        "noticesMaxCommittees": 2,
+        "instanceId": "committee-replay-1796315971915",
+        "receiptKey": "weekly/committee-replay-notices/runs/committee-replay-1796315971915.json",
+        "status": "degraded",
+        "report": {
+          "key": "weekly/committee-replay-notices/reports/ff19747eda1d28ef2344f089a078999245510a1a65e139d2c2305f7f98e1bb85.json",
+          "sha256": "ff19747eda1d28ef2344f089a078999245510a1a65e139d2c2305f7f98e1bb85",
+          "bytes": 600
+        }
+      },
+      "rollback": null,
+      "status": "complete",
+      "step_count": 7,
+      "steps": [
+        {
+          "name": "pin the last verified committee notices preflight workspace-1",
+          "start": "2026-12-03T16:39:43.816Z",
+          "end": "2026-12-03T16:39:44.027Z",
+          "attempts": [
+            {
+              "start": "2026-12-03T16:39:43.816Z",
+              "end": "2026-12-03T16:39:44.027Z",
+              "success": true,
+              "error": null
+            }
+          ],
+          "config": {
+            "retries": {
+              "limit": 5,
+              "delay": 10000,
+              "backoff": "exponential"
+            },
+            "timeout": "10 minutes"
+          },
+          "output": "{\"state\":null,\"etag\":null}",
+          "success": true,
+          "type": "step"
+        },
+        {
+          "name": "start the committee notices preflight acquisition container-1",
+          "start": "2026-12-03T16:39:44.055Z",
+          "end": "2026-12-03T16:39:47.320Z",
+          "attempts": [
+            {
+              "start": "2026-12-03T16:39:44.055Z",
+              "end": "2026-12-03T16:39:47.320Z",
+              "success": true,
+              "error": null
+            }
+          ],
+          "config": {
+            "retries": {
+              "limit": 5,
+              "delay": 10000,
+              "backoff": "exponential"
+            },
+            "timeout": "10 minutes"
+          },
+          "output": null,
+          "success": true,
+          "type": "step"
+        },
+        {
+          "name": "inspect the committee notices preflight container 0-1",
+          "start": "2026-12-03T16:39:47.346Z",
+          "end": "2026-12-03T16:39:47.398Z",
+          "attempts": [
+            {
+              "start": "2026-12-03T16:39:47.346Z",
+              "end": "2026-12-03T16:39:47.398Z",
+              "success": true,
+              "error": null
+            }
+          ],
+          "config": {
+            "retries": {
+              "limit": 5,
+              "delay": 10000,
+              "backoff": "exponential"
+            },
+            "timeout": "10 minutes"
+          },
+          "output": "{\"status\":\"running\",\"instanceId\":\"committee-replay-1796315971915\"}",
+          "success": true,
+          "type": "step"
+        },
+        {
+          "name": "wait for the committee notices preflight container 1-1",
+          "start": "2026-12-03T16:39:47.425Z",
+          "end": "2026-12-03T16:40:07.425Z",
+          "finished": true,
+          "type": "sleep",
+          "error": null
+        },
+        {
+          "name": "inspect the committee notices preflight container 1-1",
+          "start": "2026-12-03T16:40:07.452Z",
+          "end": "2026-12-03T16:40:07.510Z",
+          "attempts": [
+            {
+              "start": "2026-12-03T16:40:07.452Z",
+              "end": "2026-12-03T16:40:07.510Z",
+              "success": true,
+              "error": null
+            }
+          ],
+          "config": {
+            "retries": {
+              "limit": 5,
+              "delay": 10000,
+              "backoff": "exponential"
+            },
+            "timeout": "10 minutes"
+          },
+          "output": "{\"status\":\"failed\",\"instanceId\":\"committee-replay-1796315971915\",\"reason\":\"acquire-notices: -B exited 1:     return call()\\n           ^^^^^^\\n  File \\\"/app/scripts/committee-notices.py\\\", line 126, in <lambda>\\n    return retry_http(url, lambda: fetch_bounded(url, byte_limit(url)))\\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \\\"/app/scripts/committee-notices.py\\\", line 118, in fetch_bounded\\n    raise ValueError(f\\\"{url}: HTTP {error.code}\\\") from error\\nValueError: https://www.ourcommons.ca/Committees/en/List: HTTP 403\",\"report\":{\"key\":\"weekly/committee-replay-notices/reports/ff19747eda1d28ef2344f089a078999245510a1a65e139d2c2305f7f98e1bb85.json\",\"sha256\":\"ff19747eda1d28ef2344f089a078999245510a1a65e139d2c2305f7f98e1bb85\",\"bytes\":600}}",
+          "success": true,
+          "type": "step"
+        },
+        {
+          "name": "release the committee notices preflight acquisition container-1",
+          "start": "2026-12-03T16:40:07.537Z",
+          "end": "2026-12-03T16:40:07.972Z",
+          "attempts": [
+            {
+              "start": "2026-12-03T16:40:07.537Z",
+              "end": "2026-12-03T16:40:07.972Z",
+              "success": true,
+              "error": null
+            }
+          ],
+          "config": {
+            "retries": {
+              "limit": 5,
+              "delay": 10000,
+              "backoff": "exponential"
+            },
+            "timeout": "10 minutes"
+          },
+          "output": null,
+          "success": true,
+          "type": "step"
+        },
+        {
+          "name": "verify the committee notices preflight result and retain the occurrence receipt-1",
+          "start": "2026-12-03T16:40:08.000Z",
+          "end": "2026-12-03T16:40:08.924Z",
+          "attempts": [
+            {
+              "start": "2026-12-03T16:40:08.000Z",
+              "end": "2026-12-03T16:40:08.924Z",
+              "success": true,
+              "error": null
+            }
+          ],
+          "config": {
+            "retries": {
+              "limit": 5,
+              "delay": 10000,
+              "backoff": "exponential"
+            },
+            "timeout": "10 minutes"
+          },
+          "output": "{\"scheduledTime\":1796315971915,\"acquireNotices\":true,\"noticesMaxCommittees\":2,\"instanceId\":\"committee-replay-1796315971915\",\"receiptKey\":\"weekly/committee-replay-notices/runs/committee-replay-1796315971915.json\",\"status\":\"degraded\",\"report\":{\"key\":\"weekly/committee-replay-notices/reports/ff19747eda1d28ef2344f089a078999245510a1a65e139d2c2305f7f98e1bb85.json\",\"sha256\":\"ff19747eda1d28ef2344f089a078999245510a1a65e139d2c2305f7f98e1bb85\",\"bytes\":600}}",
+          "success": true,
+          "type": "step"
+        }
+      ]
+    },
+    "receipt": {
+      "schemaVersion": 1,
+      "scheduledTime": 1796315971915,
+      "acquireNotices": true,
+      "noticesMaxCommittees": 2,
+      "instanceId": "committee-replay-1796315971915",
+      "receiptKey": "weekly/committee-replay-notices/runs/committee-replay-1796315971915.json",
+      "status": "degraded",
+      "inputState": null,
+      "reason": "acquire-notices: -B exited 1:     return call()\n           ^^^^^^\n  File \"/app/scripts/committee-notices.py\", line 126, in <lambda>\n    return retry_http(url, lambda: fetch_bounded(url, byte_limit(url)))\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/committee-notices.py\", line 118, in fetch_bounded\n    raise ValueError(f\"{url}: HTTP {error.code}\") from error\nValueError: https://www.ourcommons.ca/Committees/en/List: HTTP 403",
+      "report": {
+        "key": "weekly/committee-replay-notices/reports/ff19747eda1d28ef2344f089a078999245510a1a65e139d2c2305f7f98e1bb85.json",
+        "sha256": "ff19747eda1d28ef2344f089a078999245510a1a65e139d2c2305f7f98e1bb85",
+        "bytes": 600
+      }
+    },
+    "receiptSha256": "ef5d183182b110d1fa3e00c711ffcec217d5b5965176e4fdcd1f326656d9026f",
+    "report": {
+      "complete": false,
+      "phase": "acquire-notices",
+      "reason": "acquire-notices: -B exited 1:     return call()\n           ^^^^^^\n  File \"/app/scripts/committee-notices.py\", line 126, in <lambda>\n    return retry_http(url, lambda: fetch_bounded(url, byte_limit(url)))\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/committee-notices.py\", line 118, in fetch_bounded\n    raise ValueError(f\"{url}: HTTP {error.code}\") from error\nValueError: https://www.ourcommons.ca/Committees/en/List: HTTP 403",
+      "scheduledTime": 1796315971915,
+      "scope": "notices-preflight"
+    },
+    "reportSha256": "ff19747eda1d28ef2344f089a078999245510a1a65e139d2c2305f7f98e1bb85",
+    "refusal": {
+      "url": "https://www.ourcommons.ca/Committees/en/List",
+      "httpStatus": 403,
+      "stage": "initial English committee directory",
+      "causeConfirmed": false
+    },
+    "committeesReached": 0,
+    "noticesRetained": {
+      "en": 0,
+      "fr": 0
+    },
+    "bilingualPairs": 0,
+    "archiveManifest": null,
+    "independentNoticeReplay": "unavailable-no-archive",
+    "independentR2ReceiptAndReportReadback": true
+  },
+  "legacyPreservation": {
+    "accountId": "ad5ec479b9a421faa2ed06c3d1c2b23a",
+    "baselineFromPriorReadback": {
+      "bootstrapStateKey": "weekly/committee-replay/manifests/7955518a904e26fc3e973dedb4c5a8b49638a65f8ecc32443ffa2b058f6fbe58.json",
+      "isolatedNoticesPrefixEmpty": true,
+      "latestCompleteAndLatestAttemptBody": {
+        "instanceId": "committee-replay-1795745980260",
+        "receiptKey": "weekly/committee-replay/runs/committee-replay-1795745980260.json",
+        "scheduledTime": 1795745980260,
+        "state": {
+          "bytes": 90899,
+          "key": "weekly/committee-replay/manifests/7955518a904e26fc3e973dedb4c5a8b49638a65f8ecc32443ffa2b058f6fbe58.json",
+          "sha256": "7955518a904e26fc3e973dedb4c5a8b49638a65f8ecc32443ffa2b058f6fbe58"
+        },
+        "status": "complete"
+      },
+      "legacyContainerAppId": "a0383bea-6e37-4ebd-acc1-b8f483b0540c",
+      "legacyCronSchedulesEmpty": true,
+      "legacyWorkflowId": "1ec1d1c5-a79d-43a5-9931-64fc2e68d7e9"
+    },
+    "bucket": "civicsignal-stage-weekly",
+    "capturedAt": "2026-12-03T16:44:06.920425+00:00",
+    "correctedOccurrence": {
+      "end": "2026-12-03T16:40:08.951Z",
+      "failure": "acquire-notices; https://www.ourcommons.ca/Committees/en/List returned HTTP 403",
+      "outputStatus": "degraded",
+      "receiptSha256": "ef5d183182b110d1fa3e00c711ffcec217d5b5965176e4fdcd1f326656d9026f",
+      "reportKey": "weekly/committee-replay-notices/reports/ff19747eda1d28ef2344f089a078999245510a1a65e139d2c2305f7f98e1bb85.json",
+      "scheduledTime": 1796315971915,
+      "start": "2026-12-03T16:39:43.701Z",
+      "status": "complete",
+      "stepCount": 7,
+      "workflow": "committee-replay-1796315971915"
+    },
+    "evidence": "PAR-14 staging after-state; read-only capture",
+    "forbiddenSharedLedgerKeys": {
+      "weekly/ledger/committee-replay-1796315906822.json": {
+        "absent": true,
+        "objects": []
+      },
+      "weekly/ledger/committee-replay-1796315971915.json": {
+        "absent": true,
+        "objects": []
+      }
+    },
+    "isolatedNoticesPrefix": {
+      "hasLatestComplete": false,
+      "hasManifest": false,
+      "objects": [
+        {
+          "custom_metadata": {},
+          "etag": "66b0e3365d7f38607b82e3154ac1c606",
+          "http_metadata": {
+            "contentType": "application/json"
+          },
+          "key": "weekly/committee-replay-notices/latest-attempt.json",
+          "last_modified": "2026-12-03T16:40:08.814Z",
+          "size": 232,
+          "storage_class": "Standard"
+        },
+        {
+          "custom_metadata": {},
+          "etag": "fc2b969cd8391f101b35cc26a5244198",
+          "http_metadata": {},
+          "key": "weekly/committee-replay-notices/reports/ff19747eda1d28ef2344f089a078999245510a1a65e139d2c2305f7f98e1bb85.json",
+          "last_modified": "2026-12-03T16:39:48.370Z",
+          "size": 600,
+          "storage_class": "Standard"
+        },
+        {
+          "custom_metadata": {},
+          "etag": "d6ea61b7a50f73e036feca44d9daa210",
+          "http_metadata": {
+            "contentType": "application/json"
+          },
+          "key": "weekly/committee-replay-notices/runs/committee-replay-1796315971915.json",
+          "last_modified": "2026-12-03T16:40:08.458Z",
+          "size": 983,
+          "storage_class": "Standard"
+        }
+      ]
+    },
+    "legacyContainerApps": [
+      {
+        "account_id": "ad5ec479b9a421faa2ed06c3d1c2b23a",
+        "configuration": {
+          "command": [],
+          "disk": {
+            "size": "20GB",
+            "size_mb": 20000
+          },
+          "entrypoint": [],
+          "image": "registry.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/civicsignal-stage-committee-replay@sha256:1da9998786dce135543e2840a4b0bf984ab4e9587f823f46114c3e9bc281f2d2",
+          "memory": "12GiB",
+          "memory_mib": 12288,
+          "network": {
+            "assign_ipv4": "none",
+            "assign_ipv6": "none",
+            "mode": "private"
+          },
+          "runtime": "firecracker",
+          "vcpu": 4
+        },
+        "constraints": {
+          "tiers": [
+            1,
+            2
+          ]
+        },
+        "created_at": "2026-11-27T01:35:52.512Z",
+        "durable_objects": {
+          "namespace_id": "35f43e47c1b14e66b65710cf641750ef"
+        },
+        "health": {
+          "errors": [],
+          "instances": {
+            "active": 0,
+            "assigned": 0,
+            "failed": 0,
+            "healthy": 1,
+            "scheduling": 0,
+            "starting": 0,
+            "stopped": 0
+          }
+        },
+        "id": "a0383bea-6e37-4ebd-acc1-b8f483b0540c",
+        "instances": 1,
+        "max_instances": 1,
+        "name": "civicsignal-stage-committee-replay",
+        "network": {
+          "bandwidth_limit_mbps": 4000
+        },
+        "observability": {
+          "logs": {
+            "enabled": true
+          }
+        },
+        "rollout_active_grace_period": 0,
+        "scheduling_policy": "default",
+        "updated_at": "2026-11-27T02:08:50.623000064Z",
+        "version": 4
+      }
+    ],
+    "legacyCronApiRead": {
+      "errors": [],
+      "messages": [],
+      "result": {
+        "schedules": []
+      },
+      "success": true
+    },
+    "legacyInstances": [
+      {
+        "created_on": "2026-11-27T02:19:42.448Z",
+        "ended_on": "2026-11-27T02:29:34.000Z",
+        "id": "committee-replay-1795745980260",
+        "modified_on": "2026-11-27T02:29:34.121Z",
+        "started_on": "2026-11-27T02:19:45.000Z",
+        "status": "complete",
+        "trigger_source": "api",
+        "version_id": "28fbf2eb-3112-4221-acb5-c37804ba8523",
+        "workflow_id": "1ec1d1c5-a79d-43a5-9931-64fc2e68d7e9"
+      }
+    ],
+    "legacyPointers": {
+      "weekly/committee-replay/bootstrap.json": {
+        "body": {
+          "bytes": 90899,
+          "key": "weekly/committee-replay/manifests/7955518a904e26fc3e973dedb4c5a8b49638a65f8ecc32443ffa2b058f6fbe58.json",
+          "sha256": "7955518a904e26fc3e973dedb4c5a8b49638a65f8ecc32443ffa2b058f6fbe58"
+        },
+        "bytes_raw": 204,
+        "sha256_raw": "39a6c71e9f53d8d5877f5a1df23093b97466a8a864713a6346a776845f3c8e20"
+      },
+      "weekly/committee-replay/latest-attempt.json": {
+        "body": {
+          "instanceId": "committee-replay-1795745980260",
+          "receiptKey": "weekly/committee-replay/runs/committee-replay-1795745980260.json",
+          "scheduledTime": 1795745980260,
+          "state": {
+            "bytes": 90899,
+            "key": "weekly/committee-replay/manifests/7955518a904e26fc3e973dedb4c5a8b49638a65f8ecc32443ffa2b058f6fbe58.json",
+            "sha256": "7955518a904e26fc3e973dedb4c5a8b49638a65f8ecc32443ffa2b058f6fbe58"
+          },
+          "status": "complete"
+        },
+        "bytes_raw": 389,
+        "sha256_raw": "99c6565dfc295b73419f8304733d3e773776c5068305a0167a2c98d86b617e30"
+      },
+      "weekly/committee-replay/latest-complete.json": {
+        "body": {
+          "instanceId": "committee-replay-1795745980260",
+          "receiptKey": "weekly/committee-replay/runs/committee-replay-1795745980260.json",
+          "scheduledTime": 1795745980260,
+          "state": {
+            "bytes": 90899,
+            "key": "weekly/committee-replay/manifests/7955518a904e26fc3e973dedb4c5a8b49638a65f8ecc32443ffa2b058f6fbe58.json",
+            "sha256": "7955518a904e26fc3e973dedb4c5a8b49638a65f8ecc32443ffa2b058f6fbe58"
+          },
+          "status": "complete"
+        },
+        "bytes_raw": 389,
+        "sha256_raw": "99c6565dfc295b73419f8304733d3e773776c5068305a0167a2c98d86b617e30"
+      }
+    },
+    "legacyPointersIdenticalRaw": false,
+    "legacyWorkerSearch": [
+      {
+        "created_on": "2026-11-27T01:35:19.663022Z",
+        "id": "1a9bc2bee03a4d6ea88cbe2bd851d502",
+        "modified_on": "2026-11-27T02:07:24.121009Z",
+        "script_name": "civicsignal-stage-committee-replay"
+      }
+    ],
+    "legacyWorkflow": {
+      "class_name": "CommitteeReplay",
+      "created_on": "2026-11-27T01:35:54.997Z",
+      "id": "1ec1d1c5-a79d-43a5-9931-64fc2e68d7e9",
+      "instances": {
+        "complete": 1,
+        "errored": 0,
+        "paused": 0,
+        "queued": 0,
+        "rollingBack": 0,
+        "running": 0,
+        "terminated": 0,
+        "unknown": 0,
+        "waiting": 0,
+        "waitingForPause": 0
+      },
+      "modified_on": "2026-11-27T02:19:42.781Z",
+      "name": "civicsignal-stage-committee-replay",
+      "script_name": "civicsignal-stage-committee-replay",
+      "triggered_on": "2026-11-27T02:19:42.448Z"
+    },
+    "notes": [
+      "Current legacy pointer raw-byte hashes are recorded. Prior baseline retained semantic pointer bodies but not their raw-byte hashes, so historical raw-hash equality is not asserted.",
+      "Malformed occurrence committee-replay-1796315906822 is distinct: terminal event-schema parse failure with zero steps, per manager readback."
+    ]
+  },
+  "cleanup": {
+    "worker": {
+      "name": "civicsignal-stage-par14-preflight-261203-a93c",
+      "readback": "absent"
+    },
+    "workflow": {
+      "name": "civicsignal-stage-par14-preflight-261203-a93c",
+      "readback": "404"
+    },
+    "container": {
+      "id": "a035ab93-a58d-40c1-bfbf-49c9d356fdeb",
+      "readback": "404"
+    },
+    "receiptAndReportByteIdenticalAfterCleanup": true,
+    "registryImageDeletionRequested": false
+  }
+}

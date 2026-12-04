@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "typecheck": "bun run typecheck:worker && bun run typecheck:bun && bun run typecheck:tooling && bun run typecheck:snapshot",
+    "typecheck": "bun run typecheck:worker && bun run typecheck:bun && bun run typecheck:tooling && bun run typecheck:snapshot && bun run typecheck:app",
     "test": "vitest run",
     "validate": "bun run check:runtime-version && bun run check:vendor && bun run check:lint-ratchet && bun run typecheck && CIVICSIGNAL_WORKERD_TESTS=1 bun run test && bun run check:runtime && bun run check:billing-invariants && bun run check:corpus-invariants && bun run check:pipeline-inventory && bun run check:publications-collections",
     "lint": "eslint .",
@@ -58,7 +58,9 @@
     "check:vendor": "bun scripts/check-vendor.ts",
     "typecheck:snapshot": "tsc -p services/snapshot/tsconfig.json",
     "build:snapshot": "wrangler deploy --config services/snapshot/wrangler.jsonc --dry-run --outdir dist/build/snapshot",
-    "build:home": "wrangler deploy --config services/home/wrangler.jsonc --dry-run --outdir dist/build/home",
+    "dev:app": "cd services/home && react-router dev",
+    "typecheck:app": "cd services/home && react-router typegen && tsc -p tsconfig.json",
+    "build:home": "cd services/home && react-router build && wrangler deploy --dry-run --outdir ../../dist/build/home",
     "eval:v1": "bun scripts/eval-v1.ts",
     "bench:v1": "bun scripts/bench-v1.ts",
     "check:runtime": "node scripts/check-usage-ledger-runtime.ts && node scripts/check-r2-immutability.ts",
@@ -76,10 +78,20 @@
     "@chester-hill-solutions/app-origin": "workspace:*",
     "@chester-hill-solutions/auth": "workspace:*",
     "@chester-hill-solutions/auth-d1": "workspace:*",
-    "better-auth": "1.7.10",
-    "@better-auth/drizzle-adapter": "1.7.10",
+    "better-auth": "1.7.29",
+    "@better-auth/drizzle-adapter": "1.7.29",
     "drizzle-orm": "0.45.2",
-    "cookie": "1.1.1"
+    "cookie": "1.1.1",
+    "@base-ui/react": "1.9.0",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.86.0",
+    "react": "19.3.1",
+    "react-aria-components": "1.22.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.1",
+    "tailwind-merge": "3.7.3",
+    "isbot": "5.2.5"
   },
   "devDependencies": {
     "@chester-hill-solutions/ratchet-strap": "0.7.2",
@@ -97,7 +109,14 @@
     "railway": "^3.16.0",
     "typescript": "^5.7.3",
     "vitest": "^2.1.8",
-    "wrangler": "4.151.3"
+    "wrangler": "4.170.0",
+    "@cloudflare/vite-plugin": "1.72.0",
+    "@react-router/dev": "8.5.1",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.3",
+    "vite": "8.4.0"
   },
   "workspaces": [
     "vendor/@chester-hill-solutions/*"

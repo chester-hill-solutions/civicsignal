@@ -2,10 +2,29 @@
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "civicsignal-home",
   "account_id": "ad5ec479b9a421faa2ed06c3d1c2b23a",
-  "main": "worker.ts",
-  "compatibility_date": "2026-11-23",
+  "main": "app-worker.ts",
+  "compatibility_date": "2026-12-03",
+  "compatibility_flags": ["nodejs_compat"],
+  "upload_source_maps": true,
   "workers_dev": false,
   "preview_urls": false,
+  "vars": {
+    "APP_ORIGIN": "https://civicsignal.chesterhillsolutions.ca",
+    "APP_STAFF_DOMAIN": "chsolutions.ca",
+    "STAGING_PUBLICATIONS_ACCOUNT_ID": "ad5ec479b9a421faa2ed06c3d1c2b23a"
+  },
+  "r2_buckets": [
+    { "binding": "STAGING_PUBLICATIONS", "bucket_name": "civicsignal-stage-weekly" },
+    { "binding": "STAGING_DAILY_REPORTS", "bucket_name": "civicsignal-stage-funding" },
+    { "binding": "STAGING_CONSULTATION_REPORTS", "bucket_name": "civicsignal-stage-consultations" }
+  ],
+  "services": [{ "binding": "CIVICSIGNAL_API", "service": "civicsignal" }],
+  "d1_databases": [{
+    "binding": "APP_AUTH_DB",
+    "database_name": "civicsignal-app-auth",
+    "database_id": "64bb6d62-550c-476d-a9d8-001ff806b8e0",
+    "migrations_dir": "auth-migrations"
+  }],
   "observability": { "enabled": true },
   "routes": [{ "pattern": "civicsignal.chesterhillsolutions.ca", "custom_domain": true }]
 }

@@ -1,0 +1,278 @@
+{
+  "accountId": "ad5ec479b9a421faa2ed06c3d1c2b23a",
+  "capturedAt": "2026-12-03T16:49:07.608113+00:00",
+  "latestAttemptPointer": {
+    "instanceId": "parliament-1796191661212",
+    "receiptKey": "weekly/parliament/runs/parliament-1796191661212.json",
+    "scheduledTime": 1796191661212,
+    "state": {
+      "bytes": 4592,
+      "key": "weekly/parliament/manifests/01f6099e0b8817f8ab8ab7775de1c3f873f0cdfac5a8ac6b6f39728d75a1eadd.json",
+      "sha256": "01f6099e0b8817f8ab8ab7775de1c3f873f0cdfac5a8ac6b6f39728d75a1eadd"
+    },
+    "status": "complete"
+  },
+  "readbackSlots": {
+    "PAR-09": "2026-12-05T13:00:00Z",
+    "PAR-10": "2026-12-05T14:45:00Z",
+    "PAR-18": "2026-12-05T15:00:00Z"
+  },
+  "scheduledOccurrence": {
+    "instanceId": "parliament-1796475600000",
+    "presentInWorkflowInstanceList": false,
+    "receiptExists": false,
+    "receiptKey": "weekly/parliament/runs/parliament-1796475600000.json",
+    "scheduledFor": "2026-12-05T13:00:00Z",
+    "trigger": "binding"
+  },
+  "verificationCommands": {
+    "dec5_slots_from_docs": "PAR-09 13:00 UTC; PAR-10 14:45 UTC; PAR-18 15:00 UTC (same native occurrence; verifier report phase output required)",
+    "native": "python3 -B scripts/verify-parliament-occurrence.py 1796475600000 > \"$readbacks/parliament.json\""
+  },
+  "worker": {
+    "bindings": {
+      "ARCHIVE": "civicsignal-stage-weekly",
+      "PARLIAMENT": "civicsignal-stage-parliament (ParliamentRefresh)",
+      "RUNTIME": "ParliamentRuntime; namespace a0d3e0ea27484e879f6ef2b0cbde54d3"
+    },
+    "compatibilityDate": "2026-11-26",
+    "compatibilityFlags": [
+      "nodejs_compat"
+    ],
+    "cron": [
+      "0 13 * * SAT"
+    ],
+    "deployedVersion": "8d14f695-0c86-464f-9ad9-5e793384b4e6",
+    "deploymentId": "c74691b5-9b8f-4db6-aa95-d77671cfa300",
+    "id": "3dc6d91894d4438b8a9caff2356de533",
+    "scheduleCreatedOn": "2026-11-27T01:14:28.146217Z",
+    "trafficPercent": 100,
+    "versionNumber": 9
+  },
+  "workflow": {
+    "className": "ParliamentRefresh",
+    "id": "99cbbcf2-1ae0-410d-9a64-70ba778b9249",
+    "latestTerminal": {
+      "end": "2026-12-02T06:12:50.173Z",
+      "instanceId": "parliament-1796191661212",
+      "receiptKey": "weekly/parliament/runs/parliament-1796191661212.json",
+      "receiptSha256": "3a09592d2aab3b8ebf1eb7ae41df44bc3db79a2437a214a55aa903d49915212f",
+      "reportBytes": 9016,
+      "reportKey": "weekly/parliament/reports/7db60ff9b94e345d305dbf6abc131eebf496465f01dd90456d751ca98e16fe24.json",
+      "reportPhaseSummary": {
+        "billDetails": {
+          "complete": true,
+          "counts": {},
+          "manifestSha256": null,
+          "status": "verified"
+        },
+        "houseSpeakerRulings": {
+          "complete": true,
+          "counts": {
+            "citedEditions": 62,
+            "originalsVerified": 54,
+            "sittingsVerified": 27
+          },
+          "manifestSha256": "4fec09b457690b0dbcefdb9b5e0a915495cbc19d059d742c8131d759a98ff778",
+          "status": "verified"
+        },
+        "librarySessionalPapers": {
+          "complete": true,
+          "counts": {
+            "originals": 4,
+            "papers": 4,
+            "sourceBytes": 6370484,
+            "sourceObjects": 24,
+            "sourceReceipts": 28
+          },
+          "manifestSha256": "12dc3dc6a142e9c712e24540dec0226402802036cc13edaa66e8a5038e381e30",
+          "status": "verified"
+        },
+        "senateResponses": {
+          "complete": true,
+          "counts": {
+            "pairedTablings": 68,
+            "questionNumbers": 58,
+            "records": 68
+          },
+          "manifestSha256": "c3d3a74c9b62a69d65ec3f39cf4a8f6e091e5e6c7a8f98fef2c7422f8c665d50",
+          "status": "verified"
+        },
+        "sessionalPapers": {
+          "complete": true,
+          "counts": {},
+          "manifestSha256": "f9ec6ba9602984711f67ff1601500cb55e8d2c3d3eabb3fa8808d6bd580e1402",
+          "status": "verified"
+        }
+      },
+      "reportSha256": "7db60ff9b94e345d305dbf6abc131eebf496465f01dd90456d751ca98e16fe24",
+      "scheduledTime": 1796191661212,
+      "servingTestsPassed": 2,
+      "sourceObjectsVerified": 1137,
+      "start": "2026-12-02T06:07:44.331Z",
+      "state": {
+        "bytes": 4592,
+        "key": "weekly/parliament/manifests/01f6099e0b8817f8ab8ab7775de1c3f873f0cdfac5a8ac6b6f39728d75a1eadd.json",
+        "sha256": "01f6099e0b8817f8ab8ab7775de1c3f873f0cdfac5a8ac6b6f39728d75a1eadd"
+      },
+      "status": "complete",
+      "trigger": "api",
+      "verifiedCollections": 7,
+      "workflowVersion": "37346d22-96fd-4771-9e28-0d3bd2ba2da1"
+    },
+    "latestWorkflowVersion": "37346d22-96fd-4771-9e28-0d3bd2ba2da1",
+    "name": "civicsignal-stage-parliament",
+    "terminalCounts": {
+      "complete": 7,
+      "errored": 0,
+      "queued": 0,
+      "running": 0
+    },
+    "triggeredOn": "2026-12-02T06:07:42.746Z"
+  },
+  "archiveSize": {
+    "compressedBytes": 379007240,
+    "chunks": 23
+  },
+  "independentPriorApiReplay": {
+    "instanceId": "parliament-1796191661212",
+    "receiptKey": "weekly/parliament/runs/parliament-1796191661212.json",
+    "scheduledTime": 1796191661212,
+    "trigger": "api",
+    "workflowVersion": "37346d22-96fd-4771-9e28-0d3bd2ba2da1",
+    "workflowCompletedAt": "2026-12-02T06:12:50.173Z",
+    "status": "complete",
+    "state": {
+      "key": "weekly/parliament/manifests/01f6099e0b8817f8ab8ab7775de1c3f873f0cdfac5a8ac6b6f39728d75a1eadd.json",
+      "sha256": "01f6099e0b8817f8ab8ab7775de1c3f873f0cdfac5a8ac6b6f39728d75a1eadd",
+      "bytes": 4592
+    },
+    "report": {
+      "key": "weekly/parliament/reports/7db60ff9b94e345d305dbf6abc131eebf496465f01dd90456d751ca98e16fe24.json",
+      "sha256": "7db60ff9b94e345d305dbf6abc131eebf496465f01dd90456d751ca98e16fe24",
+      "bytes": 9016
+    },
+    "verifiedCollections": 7,
+    "sourceObjectsVerified": 1137,
+    "sessionalPapers": {
+      "status": "unchanged",
+      "publication": {
+        "coverage": {
+          "house": {
+            "bilingualObservations": 2474,
+            "citationGaps": 0,
+            "journalDateMismatches": 0,
+            "journalGaps": 2,
+            "latestVerifiedJournalDate": {
+              "en": "2026-12-01",
+              "fr": "2026-12-01"
+            },
+            "papers": 2473,
+            "unpairedObservations": 0,
+            "verifiedJournalEditions": {
+              "en": 186,
+              "fr": 186
+            }
+          },
+          "senate": {
+            "bilingualObservations": 1707,
+            "citationGaps": 0,
+            "journalDateMismatches": 0,
+            "journalGaps": 0,
+            "latestVerifiedJournalDate": {
+              "en": "2026-12-01",
+              "fr": "2026-12-01"
+            },
+            "papers": 1707,
+            "unpairedObservations": 0,
+            "verifiedJournalEditions": {
+              "en": 108,
+              "fr": 108
+            }
+          }
+        },
+        "inputs": {
+          "house": {
+            "collection": "house-journals",
+            "observedAt": "2026-12-02T06:09:13.351230Z",
+            "sha256": "bf2d73dd4edd5563d890b1c712480ee36bd298d3bee8fb8c8cde7f483fa7d54d"
+          },
+          "senate": {
+            "collection": "senate-journals",
+            "observedAt": "2026-12-02T06:09:27.718163Z",
+            "sha256": "ef84c483f4c1502cfa3ad7b173f9df6ca1dcd48c0175c62b1e722f7d4ba6db84"
+          }
+        },
+        "manifest": "sessional-papers/manifests/f9ec6ba9602984711f67ff1601500cb55e8d2c3d3eabb3fa8808d6bd580e1402.json",
+        "manifestSha256": "f9ec6ba9602984711f67ff1601500cb55e8d2c3d3eabb3fa8808d6bd580e1402",
+        "metadataRecords": 4180
+      }
+    },
+    "senateResponses": {
+      "status": "verified",
+      "publication": {
+        "manifest": "senate-responses/manifests/c3d3a74c9b62a69d65ec3f39cf4a8f6e091e5e6c7a8f98fef2c7422f8c665d50.json",
+        "manifestSha256": "c3d3a74c9b62a69d65ec3f39cf4a8f6e091e5e6c7a8f98fef2c7422f8c665d50",
+        "pairedTablings": 68,
+        "questionNumbers": 58,
+        "records": 68,
+        "responseEditions": {
+          "en": 68,
+          "fr": 68
+        },
+        "source": {
+          "collection": "senate-journals",
+          "observedAt": "2026-12-02T06:09:27.718163Z",
+          "sha256": "ef84c483f4c1502cfa3ad7b173f9df6ca1dcd48c0175c62b1e722f7d4ba6db84"
+        }
+      }
+    },
+    "librarySessionalPapers": {
+      "status": "verified",
+      "publication": {
+        "manifest": "library-sessional-papers/latest.json",
+        "manifestSha256": "12dc3dc6a142e9c712e24540dec0226402802036cc13edaa66e8a5038e381e30",
+        "series": "8560-451-1411",
+        "papers": 4,
+        "originals": 4,
+        "originalsByDocumentLanguage": {
+          "en": 4,
+          "fr": 4
+        },
+        "houseTablings": {
+          "en": 4,
+          "fr": 4
+        },
+        "senateTablings": {
+          "en": 4,
+          "fr": 4
+        },
+        "senateOriginalIdentityVerified": false,
+        "sourceReceipts": 28,
+        "sourceObjects": 24,
+        "sourceBytes": 6370484
+      }
+    },
+    "houseSpeakerRulings": {
+      "status": "verified",
+      "publication": {
+        "manifest": "house-speaker-rulings/latest.json",
+        "manifestSha256": "4fec09b457690b0dbcefdb9b5e0a915495cbc19d059d742c8131d759a98ff778",
+        "rulingsByLanguage": {
+          "en": 31,
+          "fr": 31
+        },
+        "firstRuling": "2025-06-19",
+        "lastRuling": "2026-11-17",
+        "citedEditions": 62,
+        "originalsVerified": 54,
+        "sittingsVerified": 27
+      }
+    }
+  },
+  "localOperatorChecks": {
+    "archiveTestsPassed": 23,
+    "regression": "A degraded Library phase stays degraded when the last-good archive independently verifies; the Senate phase reports the dated hosted status."
+  },
+  "nativeReadbackAsOf20261203": "pending"
+}

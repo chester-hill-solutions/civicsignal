@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "family": "PAR-14",
+  "observedAt": "2026-12-03T17:00:27.252868+00:00",
+  "publisher": "https://www.ourcommons.ca",
+  "scope": {
+    "session": "45-1",
+    "committees": [
+      "ACVA",
+      "AGRI"
+    ],
+    "languages": [
+      "en",
+      "fr"
+    ]
+  },
+  "baseline": {
+    "path": "docs/evidence/2026-12-02/par-14-notices.json",
+    "manifestSha256": "34c84ae24a445b42c95843d8925eb838ce1d1b4464020193da84d13c67dc3a91",
+    "noticePairs": 105,
+    "noticeEditions": 210
+  },
+  "documentedSources": {
+    "houseOpenData": "https://www.ourcommons.ca/en/open-data",
+    "committeeProcedure": "https://www.ourcommons.ca/procedure/procedure-and-practice-4/ch20-9-e.html",
+    "committeeFaq": "https://www.ourcommons.ca/committees/en/faqs",
+    "publishedUseTerms": "https://www.ourcommons.ca/en/important-notices"
+  },
+  "directory": {
+    "en": {
+      "url": "https://www.ourcommons.ca/Committees/en/Meetings",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 275057,
+      "sha256": "cf90daeff9a0bb617754a1dcd2795856420fc0910ec2d506db35faedfd223163",
+      "sessionLabel": "45th Parliament, 1st Session",
+      "committeeIds": {
+        "ACVA": "30554",
+        "AGRI": "30553"
+      },
+      "committeeNames": {
+        "ACVA": "Veterans Affairs",
+        "AGRI": "Agriculture and Agri-Food"
+      }
+    },
+    "fr": {
+      "url": "https://www.ourcommons.ca/committees/fr/Meetings",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 312014,
+      "sha256": "80f20d0a97457e47f88002578df8b15657e6eb86c2151dd7461f5cdc2f76ad10",
+      "sessionLabel": "45e législature, 1re session",
+      "committeeIds": {
+        "ACVA": "30554",
+        "AGRI": "30553"
+      },
+      "committeeNames": {
+        "ACVA": "Anciens combattants",
+        "AGRI": "Agriculture et agroalimentaire"
+      }
+    }
+  },
+  "meetingIndexes": {
+    "ACVA-en": {
+      "url": "https://www.ourcommons.ca/Committees/en/ACVA/Meetings?parl=45&session=1",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 479072,
+      "sha256": "2bb5f684af1726be0fa0c7eb3564af8726667c31e7e635748f086a4732054679",
+      "noticeRefs": 52,
+      "archiveIdentityMatches": 52,
+      "archiveExactUrlMatches": 52,
+      "firstMeeting": 1,
+      "lastMeeting": 52
+    },
+    "AGRI-en": {
+      "url": "https://www.ourcommons.ca/Committees/en/AGRI/Meetings?parl=45&session=1",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 496679,
+      "sha256": "c920434fdbdcb30a617defe5d4d0b16cbf922a27625149a98febfe5a4f0a42ca",
+      "noticeRefs": 53,
+      "archiveIdentityMatches": 53,
+      "archiveExactUrlMatches": 53,
+      "firstMeeting": 1,
+      "lastMeeting": 53
+    },
+    "ACVA-fr": {
+      "url": "https://www.ourcommons.ca/Committees/fr/ACVA/Meetings?parl=45&session=1",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 517644,
+      "sha256": "b0923d9745a5bd6f25c2530192f5149e7f6efb4b812c8f14dd937e0a381af5f7",
+      "noticeRefs": 52,
+      "archiveIdentityMatches": 52,
+      "archiveExactUrlMatches": 52,
+      "firstMeeting": 1,
+      "lastMeeting": 52
+    },
+    "AGRI-fr": {
+      "url": "https://www.ourcommons.ca/Committees/fr/AGRI/Meetings?parl=45&session=1",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 537060,
+      "sha256": "a5d59297c249bcde6bc2bd6492680ed6c03a450e75e4197f6dd360f2260663b2",
+      "noticeRefs": 53,
+      "archiveIdentityMatches": 53,
+      "archiveExactUrlMatches": 53,
+      "firstMeeting": 1,
+      "lastMeeting": 53
+    }
+  },
+  "workIndexes": {
+    "ACVA-en": {
+      "url": "https://www.ourcommons.ca/Committees/en/ACVA/Work?parl=45&session=1",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 176259,
+      "sha256": "44e45f6a29392ae731f971e5fd4feb628c5297b1d4844541fc0f07c7419214c1"
+    },
+    "AGRI-en": {
+      "url": "https://www.ourcommons.ca/Committees/en/AGRI/Work?parl=45&session=1",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 172398,
+      "sha256": "a3472272a1f52cc54a5fed87ad7ca10c1123e9e32972ffb79a42ba5aeca7edad"
+    },
+    "ACVA-fr": {
+      "url": "https://www.ourcommons.ca/Committees/fr/ACVA/Work?parl=45&session=1",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 210159,
+      "sha256": "4b8293d094e02c8c9f327360dccc6daa404da561792e2ca1ad120969b08b1778"
+    },
+    "AGRI-fr": {
+      "url": "https://www.ourcommons.ca/Committees/fr/AGRI/Work?parl=45&session=1",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 206138,
+      "sha256": "4b603662097151b7657f534656d00be13217ba441a3e43c759dedf62eb630e0b"
+    }
+  },
+  "individualNoticeSamples": {
+    "ACVA-52-en": {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/ACVA/meeting-52/notice",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 479163,
+      "sha256": "c0500369d559a6d4762adeaddd9c6ee913017c877df2acecfa38edd31d755a61",
+      "committee": "ACVA",
+      "language": "en",
+      "meetingNumber": 52,
+      "session": "45-1",
+      "documentId": "14405435",
+      "meetingDate": "2026-12-03",
+      "publicationTimestampText": "2026-12-02 5:14 p.m.",
+      "amendedLabel": false,
+      "archiveSourceSha256": "b1f3d7d3d5f7b952e86827017e9b3b33d5c6f8a090a25ce722af5a5f07d89704",
+      "archiveSourceSha256Matches": false
+    },
+    "AGRI-42-en": {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/45-1/AGRI/meeting-42/notice",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 498312,
+      "sha256": "c88ba6f8e39ec7015573d3938c2f5479400d77b4273e32df81fdcb690af39f1c",
+      "committee": "AGRI",
+      "language": "en",
+      "meetingNumber": 42,
+      "session": "45-1",
+      "documentId": "14177601",
+      "meetingDate": "2026-06-16",
+      "publicationTimestampText": "2026-06-11 1:57 p.m.",
+      "amendedLabel": false,
+      "archiveSourceSha256": "a01a4c5fb1668322f1b1c188894a61db0a3cc375b8e8e6332641b8dd82e35bd9",
+      "archiveSourceSha256Matches": false
+    },
+    "ACVA-52-fr": {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/ACVA/reunion-52/avis-convocation",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 513341,
+      "sha256": "4034437e6ae6394cc3957e1327bace423c77fbdc0a1c3852a4cda282b042c200",
+      "committee": "ACVA",
+      "language": "fr",
+      "meetingNumber": 52,
+      "session": "45-1",
+      "documentId": "14405435",
+      "meetingDate": "2026-12-03",
+      "publicationTimestampText": "2026-12-02 17 h 14",
+      "amendedLabel": false,
+      "archiveSourceSha256": "f63c5fbae8a14683112b448b5867a0523a4e9efe92621c9ece77f41428d4e8a8",
+      "archiveSourceSha256Matches": false
+    },
+    "AGRI-42-fr": {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/45-1/AGRI/reunion-42/avis-convocation",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 532645,
+      "sha256": "ba03614444a80d45ad834dc39f196134ed6b0a316b5d2651155eb727a04db75b",
+      "committee": "AGRI",
+      "language": "fr",
+      "meetingNumber": 42,
+      "session": "45-1",
+      "documentId": "14177601",
+      "meetingDate": "2026-06-16",
+      "publicationTimestampText": "2026-06-11 13 h 57",
+      "amendedLabel": false,
+      "archiveSourceSha256": "1ae75813a010b7f1c3c12aa85bad6440677004e3455f8188971b1e8f320d9027",
+      "archiveSourceSha256Matches": false
+    }
+  },
+  "rollingCompiledView": {
+    "en": {
+      "url": "https://www.ourcommons.ca/DocumentViewer/en/committees-meetings-notices",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 176305,
+      "sha256": "bb3cb0659b440919e09bf6c95cf56f9e18285c5b80f7b69a817aa9c0658e1ee8",
+      "productionTimeText": "Produced on Thursday, December 3, 2026 at 11:51 am (EST).",
+      "jointExclusion": "This document does not include the notices of meetings for joint committees.",
+      "acva52": {
+        "contentAnchor": "A_13731125",
+        "publicationTimestampText": "2026-12-02 5:14 p.m.",
+        "amendedLabel": false
+      },
+      "historicalAgri42Present": false
+    },
+    "fr": {
+      "url": "https://www.ourcommons.ca/DocumentViewer/fr/avis-reunions-comites",
+      "httpStatus": 200,
+      "contentType": "text/html; charset=utf-8",
+      "bytes": 210624,
+      "sha256": "f04119ae2776c1fd150c0a25d75a9d67f832a290ea5dca98e21674da90da2e2f",
+      "productionTimeText": "Produit le jeudi 3 décembre 2026 à 11h51 (HNE).",
+      "jointExclusion": "Ce document n’inclut pas les avis de convocation des comités mixtes.",
+      "acva52": {
+        "contentAnchor": "A_13731125",
+        "publicationTimestampText": "2026-12-02 17 h 14",
+        "amendedLabel": false
+      },
+      "historicalAgri42Present": false
+    }
+  },
+  "conclusion": {
+    "exactArchivedUrlsRediscovered": 210,
+    "bilingualMeetingIdentities": 105,
+    "individualOriginalsSampled": 4,
+    "fullFreshNoticeArchiveReplayed": false,
+    "hostedReachabilityVerified": false,
+    "revisionChainVerified": false,
+    "acquisitionStarted": false
+  }
+}

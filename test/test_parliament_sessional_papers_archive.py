@@ -5,6 +5,7 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -53,6 +54,69 @@ class SessionalPaperArchiveTest(unittest.TestCase):
             self.assertEqual(report["sessionalPapers"]["lastVerified"], previous)
             self.assertEqual(report["sessionalPapers"]["status"], "degraded")
             self.assertIn("invalid retained Journal edition", report["sessionalPapers"]["reason"])
+
+    def test_occurrence_readback_reports_degraded_library_with_verified_last_good(self):
+        script = SCRIPT.parents[2] / "scripts" / "verify-parliament-occurrence.py"
+        spec = importlib.util.spec_from_file_location("parliament_occurrence", script)
+        verifier = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(verifier)
+
+        scheduled_time = 1796475600000
+        instance = f"parliament-{scheduled_time}"
+        receipt_key = f"weekly/parliament/runs/{instance}.json"
+        packet, objects = library_sessional_packet()
+        inventory = json.dumps(packet, sort_keys=True).encode()
+        last_good = parliament.library_sessional_paper_publication(inventory)
+        sessions = {"status": "unchanged", "complete": True, "publication": {}}
+        senate = {"status": "unchanged", "complete": True, "publication": {"records": 1}}
+        report = {"scheduledTime": scheduled_time, "complete": True, "collections": {"journals": {}},
+                  "sourceObjectsVerified": 1, "verifiedCollections": 1, "sessionalPapers": sessions,
+                  "senateResponses": {**senate, "status": "verified"},
+                  "houseSpeakerRulings": {"complete": False, "status": "degraded"},
+                  "librarySessionalPapers": {"complete": False, "status": "degraded", "lastVerified": last_good}}
+        workflow = {"status": "complete", "trigger": {"source": "binding"}, "versionId": "fixture",
+                    "end": "2026-12-05T13:01:00Z", "params": {"scheduledTime": scheduled_time}}
+        archive_objects = {}
+
+        def pin(directory, payload):
+            body = json.dumps(payload).encode()
+            checksum = sha256(body).hexdigest()
+            key = f"weekly/parliament/{directory}/{checksum}.json"
+            archive_objects[key] = body
+            return {"key": key, "sha256": checksum, "bytes": len(body)}
+
+        archive_objects[receipt_key] = json.dumps({
+            "instanceId": instance, "receiptKey": receipt_key, "scheduledTime": scheduled_time, "status": "complete",
+            "report": pin("reports", report), "state": pin("manifests", {}),
+        }).encode()
+
+        def cf(*args):
+            if args[:3] == ("workflows", "instances", "get"):
+                self.assertEqual(args[3], instance)
+                return json.dumps(workflow).encode()
+            return archive_objects[args[3]]
+
+        def restore(root, *_args, **_kwargs):
+            retain_library_archive(Path(root) / "archive", inventory, objects)
+
+        loaded_parliament = SimpleNamespace(util=SimpleNamespace(
+            spec_from_file_location=lambda *_: SimpleNamespace(loader=SimpleNamespace(exec_module=lambda _: None)),
+            module_from_spec=lambda _: parliament,
+        ))
+        with (
+            patch.object(verifier, "importlib", loaded_parliament),
+            patch.object(verifier, "cf", side_effect=cf),
+            patch.object(verifier, "restore", side_effect=restore),
+            patch.object(parliament, "verify_archive", return_value=(report["collections"], 1)),
+            patch.object(parliament, "sessional_papers", return_value=sessions),
+            patch.object(parliament, "senate_responses", return_value=senate),
+            patch.object(parliament, "replay_library_sessional_papers", side_effect=replay_library_receipt),
+        ):
+            result = verifier.verify_occurrence(scheduled_time, "binding")
+
+        self.assertEqual(result["status"], "complete")
+        self.assertEqual(result["senateResponses"], {"status": "verified", "publication": senate["publication"]})
+        self.assertEqual(result["librarySessionalPapers"], {"status": "degraded", "publication": last_good})
 
 
 def senate_response_packet(*, latest_date="2026-11-27"):
