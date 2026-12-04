@@ -50,6 +50,10 @@ function SavedBriefContent({ workspaceId, file, brief }: Route.ComponentProps['l
         <h1 id="saved-brief-title">{t.detail}</h1>
         <Button type="button" size="touch" variant="outline" onPress={copyBrief}>{t.copy}</Button>
       </div>
+      <p className="policy-brief-save-feedback" role="status">{copied === true ? t.copied : copied === false ? t.manual : ''}</p>
+      {copied === false && <label className="policy-saved-brief-heading">{t.plainText}
+        <Textarea lang={brief.language} rows={8} readOnly value={brief.text} />
+      </label>}
       <p className="muted">{t.authorship(brief.author)} · <time className="policy-brief-date"
         dateTime={new Date(brief.savedAt).toISOString()}>{formatSavedBriefTime(brief.savedAt, language)}</time> · {t[brief.language]}</p>
       <div className="policy-file-actions"><Link to={localeHref(savedBriefsHref(workspaceId, file.id), language)}>{t.list}</Link></div>
@@ -58,8 +62,6 @@ function SavedBriefContent({ workspaceId, file, brief }: Route.ComponentProps['l
       <div className="policy-brief-content" lang={brief.language}>
         <PolicyBriefBody brief={brief.snapshot} title={brief.title} language={brief.language} heading="h2" />
       </div>
-      <p className="policy-brief-save-feedback" role="status">{copied === true ? t.copied : copied === false ? t.manual : ''}</p>
-      {copied === false && <label>{t.plainText}<Textarea lang={brief.language} rows={8} readOnly value={brief.text} /></label>}
     </div>
   </section>;
 }
