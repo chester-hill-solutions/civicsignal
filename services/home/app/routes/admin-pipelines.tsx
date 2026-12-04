@@ -24,8 +24,7 @@ const strings = {
     freshness: 'Freshness', allFreshness: 'All freshness states', verified: 'Last verified data · Latest outcome',
     partialScope: 'Partial scope', noDate: 'No verified date', retained: 'Last-good data retained', staging: 'Staging', production: 'Production',
     outcomes: { complete: 'Complete', published: 'Published', degraded: 'Degraded', failed: 'Failed', running: 'Running', 'timed-out': 'Timed out', unknown: 'Outcome unknown' },
-    scopes: { statutes: 'Published statutes and regulations', cihr: 'CIHR funding opportunities', compliance: 'Health Canada notices of compliance',
-      tenders: 'CanadaBuys new and open notices', consultations: 'Federal consultations catalogue', outcomes: 'Consultation outcomes',
+    scopes: { statutes: 'Published statutes and regulations', consultations: 'Federal consultations catalogue', outcomes: 'Consultation outcomes',
       nserc: 'NSERC funding', esdc: 'ESDC funding', house: 'House committee calls' },
     shown: 'families shown', clear: 'Clear filters', empty: 'No matching pipelines', tryAgain: 'Change the search or filters to find a publication family.',
     namesLanguage: '', unknown: 'Unknown',
@@ -41,8 +40,7 @@ const strings = {
     freshness: 'Fraîcheur', allFreshness: 'Tous les états de fraîcheur', verified: 'Dernières données vérifiées · Dernier résultat',
     partialScope: 'Portée partielle', noDate: 'Aucune date vérifiée', retained: 'Dernières données vérifiées conservées', staging: 'Préproduction', production: 'Production',
     outcomes: { complete: 'Terminé', published: 'Publié', degraded: 'Dégradé', failed: 'Échec', running: 'En cours', 'timed-out': 'Délai dépassé', unknown: 'Résultat inconnu' },
-    scopes: { statutes: 'Lois et règlements publiés', cihr: 'Possibilités de financement des IRSC', compliance: 'Avis de conformité de Santé Canada',
-      tenders: 'Avis nouveaux et ouverts d’AchatsCanada', consultations: 'Catalogue des consultations fédérales', outcomes: 'Résultats des consultations',
+    scopes: { statutes: 'Lois et règlements publiés', consultations: 'Catalogue des consultations fédérales', outcomes: 'Résultats des consultations',
       nserc: 'Financement du CRSNG', esdc: 'Financement d’EDSC', house: 'Appels des comités de la Chambre' },
     shown: 'familles affichées', clear: 'Effacer les filtres', empty: 'Aucun pipeline correspondant', tryAgain: 'Modifiez la recherche ou les filtres pour trouver une famille de publications.',
     namesLanguage: 'Les noms des familles sont en anglais dans le registre.', unknown: 'Inconnu',
@@ -193,7 +191,7 @@ export default function AdminPipelines({ loaderData: { language, asOf, pipelines
                       {observed.partial && state !== 'partial' && ` · ${t.partialScope}`}</span>}
                   </TableCell>
                   <TableCell>{observed?.checks.map(check => <div key={check.scope} data-catalogue="check">
-                    <strong>{t.scopes[check.scope]}</strong>
+                    <strong>{'label' in check ? check.label[language] : t.scopes[check.scope]}</strong>
                     <span>{check.verifiedAt ? <time dateTime={check.verifiedAt}>{time.format(new Date(check.verifiedAt))}</time> : t.noDate}</span>
                     {check.outcome && <span>{t.outcomes[check.outcome]}{check.publisherStatus && ` · HTTP ${check.publisherStatus}`}
                       {check.attemptedAt && <> · <time dateTime={check.attemptedAt}>{time.format(new Date(check.attemptedAt))}</time></>}

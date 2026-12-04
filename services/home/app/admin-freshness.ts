@@ -1,17 +1,19 @@
 import type { AdminDailyRefresh, AdminDailySource } from '../../../src/admin/daily-refresh';
 import type { AdminAttempt, AdminOverview, AdminPipeline } from '../../../src/admin/monitoring';
+import { expectedPublicationSlot, monitoredStagingPublications } from '../../../src/admin/publication-monitoring';
 
 export type FreshnessStatus = 'current' | 'stale' | 'unknown';
 export const registryFreshnessStates = ['current', 'stale', 'partial', 'unknown', 'unmonitored'] as const;
 export type RegistryFreshness = typeof registryFreshnessStates[number];
 export const registryFreshnessLabels = {
-  en: { current: 'Current', stale: 'Stale', partial: 'Partial coverage', unknown: 'Unknown', unmonitored: 'Unmonitored' },
-  fr: { current: 'À jour', stale: 'En retard', partial: 'Couverture partielle', unknown: 'Inconnu', unmonitored: 'Non surveillé' },
+  en: { current: 'Current', stale: 'Stale', partial: 'Partial coverage', unknown: 'Unknown', unmonitored: 'No Admin freshness check' },
+  fr: { current: 'À jour', stale: 'En retard', partial: 'Couverture partielle', unknown: 'Inconnu', unmonitored: 'Sans contrôle dans Admin' },
 };
 
-type Scope = 'statutes' | 'cihr' | 'compliance' | 'tenders' | AdminDailySource['source'];
-type RegistryCheck = {
-  scope: Scope;
+type Publication = typeof monitoredStagingPublications[number];
+type RegistryCheck = ({ scope: 'statutes' | AdminDailySource['source'] } | {
+  scope: Publication['collection']; label: Publication['scope'];
+}) & {
   status: FreshnessStatus;
   verifiedAt: string | null;
   attemptedAt?: string | null;
@@ -34,11 +36,6 @@ type StagingFreshness = {
   expectedAt: string | null;
 };
 
-const publicationFamilies = [
-  { id: 'FIN-07', scope: 'cihr', partial: false },
-  { id: 'REG-16', scope: 'compliance', partial: true },
-  { id: 'FIN-13', scope: 'tenders', partial: true },
-] as const;
 const dailyFamilies = [
   { id: 'REG-01', scopes: ['consultations'], partial: false },
   { id: 'REG-05', scopes: ['outcomes'], partial: true },
@@ -61,10 +58,10 @@ function evidenceFreshness(value: string | null | undefined, expected: Date, now
 
 export function stagingFreshness(pipeline: AdminPipeline, checkedAt: string): StagingFreshness {
   const now = Date.parse(checkedAt);
-  if (pipeline.environment !== 'staging' || !publicationFamilies.some(({ id }) => id === pipeline.id) || !Number.isFinite(now)) {
-    return { status: 'unknown', expectedAt: null };
-  }
-  const expected = expectedDailySlot(now, 14, 30);
+  const publication = pipeline.environment === 'staging' && monitoredStagingPublications.find(({ id }) => id === pipeline.id);
+  const slot = publication ? expectedPublicationSlot(publication.collection, now) : null;
+  if (slot === null) return { status: 'unknown', expectedAt: null };
+  const expected = new Date(slot);
   return { status: evidenceFreshness(pipeline.lastVerifiedArchive?.occurredAt, expected, now), expectedAt: expected.toISOString() };
 }
 
@@ -78,9 +75,9 @@ function familyEvidence(environment: FamilyEvidence['environment'], partial: boo
   return { environment, partial, status, checks };
 }
 
-function publicationEvidence(scope: Scope, partial: boolean, checkedAt: string, pipeline?: AdminPipeline) {
+function publicationEvidence(publication: Publication, checkedAt: string, pipeline?: AdminPipeline) {
   const archive = pipeline?.lastVerifiedArchive;
-  return familyEvidence('staging', partial, [{ scope,
+  return familyEvidence('staging', publication.partial, [{ scope: publication.collection, label: publication.scope,
     status: pipeline ? stagingFreshness(pipeline, checkedAt).status : 'unknown',
     verifiedAt: archive?.observedAt ?? archive?.occurredAt ?? null, outcome: pipeline?.latestAttempt?.status ?? 'unknown',
     attemptedAt: pipeline?.latestAttempt?.occurredAt,
@@ -94,9 +91,9 @@ export function inventoryEvidence(overview: AdminOverview, serving: ServingEvide
   evidence['LAW-01'] = familyEvidence('production', false, [{
     scope: 'statutes', status: serving?.freshness?.status ?? 'unknown', verifiedAt: serving?.lastRunAt ?? null,
   }]);
-  for (const { id, scope, partial } of publicationFamilies) {
-    const pipeline = overview.pipelines.find(row => row.id === id && row.environment === 'staging');
-    evidence[id] = publicationEvidence(scope, partial, overview.checkedAt, pipeline);
+  for (const publication of monitoredStagingPublications) {
+    const pipeline = overview.pipelines.find(row => row.id === publication.id && row.environment === 'staging');
+    evidence[publication.id] = publicationEvidence(publication, overview.checkedAt, pipeline);
   }
   const now = Date.parse(overview.checkedAt);
   const expected = expectedDailySlot(now, 15, 15);

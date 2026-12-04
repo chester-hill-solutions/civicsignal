@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readAdminOverview, type AdminArchiveReader, type AdminObservedRun } from '../src/admin/monitoring';
 import { adminPreviewOverview } from '../src/admin/preview';
+import { expectedPublicationSlot, monitoredStagingPublications, publicationCadence } from '../src/admin/publication-monitoring';
 import { textSha256 } from '../src/corpora/text-store';
 import { readServingSnapshot } from '../services/home/app/admin-data.server';
 import { countPipelinesNeedingAttention } from '../services/home/app/admin-freshness';
@@ -80,6 +81,33 @@ function observed(
     finishedAt: '2026-12-03T09:31:08.455-05:00' };
 }
 
+describe('Admin publication schedules', () => {
+  const dailyStatcan = 'statcan-daily';
+  const sundayTable = 'justice-public-statutes-table';
+  const expected = (collection: string, value: string) => expectedPublicationSlot(collection, Date.parse(value));
+
+  it('uses The Daily’s weekday and Sunday schedules without requiring a Saturday run', () => {
+    const friday = Date.parse('2026-12-04T17:45:00Z');
+    const sunday = Date.parse('2026-12-06T17:00:00Z');
+    expect(expected(dailyStatcan, '2026-12-05T20:00:00Z')).toBe(friday);
+    expect(expected(dailyStatcan, '2026-12-06T17:59:59Z')).toBe(friday);
+    expect(expected(dailyStatcan, '2026-12-06T18:00:00Z')).toBe(sunday);
+    expect(expected(dailyStatcan, '2026-12-07T18:44:59Z')).toBe(sunday);
+    expect(expected(dailyStatcan, '2026-12-07T18:45:00Z')).toBe(Date.parse('2026-12-07T17:45:00Z'));
+    expect(publicationCadence(dailyStatcan)).toBe('Sundays at 17:00 UTC · Weekdays at 17:45 UTC');
+    expect(publicationCadence(dailyStatcan, 'fr')).toBe('Le dimanche à 17 h 00 UTC · En semaine à 17 h 45 UTC');
+  });
+
+  it('uses the previous Sunday until the grace window ends and leaves unscheduled collections unknown', () => {
+    expect(expected(sundayTable, '2026-12-06T17:59:59Z')).toBe(Date.parse('2026-11-29T17:00:00Z'));
+    expect(expected(sundayTable, '2026-12-06T18:00:00Z')).toBe(Date.parse('2026-12-06T17:00:00Z'));
+    expect(expected('health-canada-recalls', '2026-12-03T15:29:59Z')).toBe(Date.parse('2026-12-02T14:30:00Z'));
+    expect(expected('health-canada-recalls', '2026-12-03T15:30:00Z')).toBe(december3);
+    expect(expected('lobbying-disclosures', now.toISOString())).toBeNull();
+    expect(publicationCadence('lobbying-disclosures', 'fr')).toBe('Fréquence indisponible');
+  });
+});
+
 describe('Admin live pipeline monitoring', () => {
   it('reads a dated failed refresh and its older verified archive alongside a complete refresh', async () => {
     const fixture = fixtureArchive();
@@ -99,7 +127,7 @@ describe('Admin live pipeline monitoring', () => {
     });
 
     expect(view).toMatchObject({ mode: 'live', checkedAt: now.toISOString() });
-    expect(view.pipelines.map(row => row.id)).toEqual(['FIN-07', 'REG-16', 'FIN-13']);
+    expect(view.pipelines.map(row => row.id)).toEqual(monitoredStagingPublications.map(({ id }) => id));
     expect(view.pipelines[0]).toMatchObject({
       environment: 'staging', health: 'degraded', schedule: { state: 'verified' },
       latestAttempt: { status: 'degraded', trigger: 'scheduled', occurredAt: '2026-12-03T14:30:00.000Z',
@@ -146,6 +174,48 @@ describe('Admin live pipeline monitoring', () => {
       lastVerifiedArchive: expectedArchive,
       schedule: { state: 'verified', expectedAt: '2026-12-03T14:30:00.000Z' },
     });
+  });
+
+  it('reads each additional family’s exact archive without expanding native metadata observations', async () => {
+    const fixture = fixtureArchive();
+    const weekday = Date.parse('2026-12-02T17:45:00Z');
+    const sunday = Date.parse('2026-11-29T17:00:00Z');
+    const roster = [
+      ['PAR-05', 'parliament-business-status', december3], ['PAR-06', 'house-business-status', december3],
+      ['REG-10', 'crtc-proceedings', december3], ['REG-17', 'health-canada-recalls', december3],
+      ['GOV-20', 'federal-announcements', december3], ['DAT-01', 'statcan-daily', weekday],
+      ['LAW-04', 'justice-public-statutes-table', sunday], ['PAR-15', 'charter-statements', sunday],
+    ] as const;
+    for (const [, collection, occurredAt] of roster) await addOccurrence(fixture, collection, occurredAt, 'complete');
+    const observations: string[] = [];
+    const { pipelines } = await readAdminOverview({ archive: fixture.archive, now, async observeOccurrence({ collection }) {
+      observations.push(collection);
+      return null;
+    } });
+    expect(observations.sort()).toEqual([canadaBuys, cihr, healthCanada].sort());
+    for (const [id, collection, occurredAt] of roster) {
+      expect(pipelines.find(row => row.id === id)).toMatchObject({
+        health: 'healthy', lastVerifiedArchive: { instanceId: instance(collection, occurredAt), recordCount: 32 },
+        latestAttempt: { trigger: 'unknown', finishedAt: null },
+        schedule: { state: 'unknown', expectedAt: null, cadence: publicationCadence(collection) },
+        serving: { status: 'unverified' },
+      });
+    }
+    expect(pipelines).toHaveLength(11);
+  });
+
+  it('does not substitute an occurrence for an invalid source observation', async () => {
+    const fixture = fixtureArchive();
+    await addOccurrence(fixture, 'health-canada-recalls', december3, 'complete', { observedAt: '2026-12-03T16:00:00Z' });
+    const { pipelines } = await readAdminOverview({ archive: fixture.archive, now });
+    expect(pipelines.find(row => row.id === 'REG-17')).toMatchObject({ latestAttempt: { status: 'complete' }, lastVerifiedArchive: null });
+  });
+
+  it('retains a verified zero-result archive when a valid source was checked', async () => {
+    const fixture = fixtureArchive();
+    await addOccurrence(fixture, 'health-canada-recalls', december3, 'complete', { records: 0, sources: 3 });
+    const { pipelines } = await readAdminOverview({ archive: fixture.archive, now });
+    expect(pipelines.find(row => row.id === 'REG-17')).toMatchObject({ lastVerifiedArchive: { recordCount: 0, sourceCount: 3 } });
   });
 
   it('keeps manual activity distinct from the calendar even when it uses an expected occurrence ID', async () => {
@@ -240,7 +310,7 @@ describe('Admin live pipeline monitoring', () => {
     fixture.put(`${root(healthCanada)}/latest-attempt.json`, pointer);
     const { pipelines } = await readAdminOverview({ archive: fixture.archive, now });
     expect(pipelines[0]).toMatchObject({ latestAttempt: { recordCount: null, observedAt: null },
-      lastVerifiedArchive: { recordCount: null } });
+      lastVerifiedArchive: null });
     expect(pipelines[1]).toMatchObject({ health: 'unknown', latestAttempt: null });
     expect(fixture.reads).not.toContain('unrelated-private-object');
 
@@ -257,7 +327,7 @@ describe('Admin live pipeline monitoring', () => {
     expect(pipelines[0]).toMatchObject({
       health: 'healthy', latestAttempt: { status: 'complete', occurredAt: '2026-12-03T14:30:00.000Z',
         observedAt: null, finishedAt: null, recordCount: null },
-      lastVerifiedArchive: { observedAt: null, recordCount: null },
+      lastVerifiedArchive: null,
       schedule: { state: 'unknown', expectedAt: null },
     });
   });
@@ -286,7 +356,7 @@ describe('Admin live pipeline monitoring', () => {
     const { mode, pipelines } = await readAdminOverview({ archive, now });
     expect(mode).toBe('live');
     expect(pipelines.map(({ id, health, latestAttempt, lastVerifiedArchive }) => ({ id, health, latestAttempt, lastVerifiedArchive })))
-      .toEqual(['FIN-07', 'REG-16', 'FIN-13'].map(id => ({ id, health: 'unknown', latestAttempt: null, lastVerifiedArchive: null })));
+      .toEqual(monitoredStagingPublications.map(({ id }) => ({ id, health: 'unknown', latestAttempt: null, lastVerifiedArchive: null })));
     expect(adminPreviewOverview.pipelines.map(row => row.id)).toEqual(['FIN-07', 'REG-05', 'REG-16', 'LAW-01']);
   });
 });

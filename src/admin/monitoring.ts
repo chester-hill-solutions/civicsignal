@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { refSchema } from '../../services/federal-register/inventory';
 import { textSha256 } from '../corpora/text-store';
+import { hasPublicationOccurrenceMetadata, monitoredStagingPublications, publicationCadence } from './publication-monitoring';
 
 type Environment = 'staging' | 'production';
 type AttemptStatus = 'complete' | 'degraded' | 'failed' | 'running' | 'unknown';
@@ -74,11 +75,6 @@ export interface AdminOverviewOptions {
   }) => Promise<AdminOccurrenceObservation | null>;
 }
 
-export const monitoredStagingPublications = [
-  { id: 'FIN-07', name: 'CIHR funding opportunities', collection: 'cihr-funding-opportunities' },
-  { id: 'REG-16', name: 'Health Canada notices of compliance', collection: 'health-canada-notices-of-compliance' },
-  { id: 'FIN-13', name: 'CanadaBuys tender notices', collection: 'canadabuys-tender-notices' },
-] as const;
 type Publication = typeof monitoredStagingPublications[number];
 
 const epoch = z.number().int().positive().lt(4102444800000);
@@ -163,7 +159,7 @@ function latestValidRun(collection: string, now: number, attempts: (AdminObserve
 }
 
 function observeSchedule(observation: AdminOccurrenceObservation['schedule'], collection: string, now: number): AdminPipeline['schedule'] {
-  const cadence = 'Daily at 14:30 UTC';
+  const cadence = publicationCadence(collection);
   if (!observation || !epoch.safeParse(observation.expectedAt).success || observation.expectedAt > now) {
     return { cadence, state: 'unknown', expectedAt: null };
   }
@@ -254,11 +250,13 @@ async function readPointers(collection: string, archive: AdminArchiveReader | un
 }
 
 function describeArchive(complete: Pointer | null, snapshot: PublicationSnapshot, now: number): AdminPipeline['lastVerifiedArchive'] {
-  if (!complete || !snapshot) return null;
+  if (!complete || !snapshot?.report) return null;
+  const observation = sourceObservation(snapshot.report, complete.scheduledTime, now);
+  if (!observation.observedAt || observation.recordCount === null || !observation.sourceCount) return null;
   return {
     instanceId: complete.instanceId,
     occurredAt: iso(complete.scheduledTime),
-    ...sourceObservation(snapshot.report, complete.scheduledTime, now),
+    ...observation,
     version: complete.state?.sha256 ?? null,
   };
 }
@@ -270,10 +268,11 @@ async function readPublication(
   const attemptRead = readSnapshot(archive, attempt);
   const completeRead = complete && complete.instanceId === attempt?.instanceId && sameRef(complete.state, attempt.state)
     ? attemptRead : readSnapshot(archive, complete);
-  const observationRead = Promise.resolve().then(() => observeOccurrence?.({
-    collection, environment: 'staging', checkedAt: iso(now),
-    retainedAttempt: attempt && { instanceId: attempt.instanceId, scheduledTime: attempt.scheduledTime },
-  })).catch(() => null);
+  const observationRead = hasPublicationOccurrenceMetadata(collection)
+    ? Promise.resolve().then(() => observeOccurrence?.({
+      collection, environment: 'staging', checkedAt: iso(now),
+      retainedAttempt: attempt && { instanceId: attempt.instanceId, scheduledTime: attempt.scheduledTime },
+    })).catch(() => null) : null;
   const [attemptSnapshot, completeSnapshot, observation] = await Promise.all([attemptRead, completeRead, observationRead]);
   const schedule = observeSchedule(observation?.schedule, collection, now);
   const scheduledRun = observation?.schedule?.state === 'found' ? observation.schedule.run : null;
@@ -291,5 +290,12 @@ async function readPublication(
 
 export async function readAdminOverview(options: AdminOverviewOptions = {}): Promise<AdminOverview> {
   const now = (options.now ?? new Date()).getTime();
-  return { mode: 'live', checkedAt: iso(now), pipelines: await Promise.all(monitoredStagingPublications.map(source => readPublication(source, options, now))) };
+  const pipelines: AdminPipeline[] = [];
+  // Bound concurrent pointer and report reads as the monitoring cohort grows.
+  const batchSize = 3;
+  for (let index = 0; index < monitoredStagingPublications.length; index += batchSize) {
+    const batch = monitoredStagingPublications.slice(index, index + batchSize);
+    pipelines.push(...await Promise.all(batch.map(source => readPublication(source, options, now))));
+  }
+  return { mode: 'live', checkedAt: iso(now), pipelines };
 }
