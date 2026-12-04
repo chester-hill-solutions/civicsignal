@@ -2680,3 +2680,15 @@ isolated and Linux passes; it does not explain the original EPIPE failure or
 close [issue #12](https://github.com/chester-hill-solutions/civicsignal/issues/12).
 Exact-candidate full native validation remains the closing check.
 
+
+## December 4 native publication readback
+
+The December 4 sweep verified eight Publications families with independent
+replay: statcan-daily, health-canada-notices-of-compliance,
+health-canada-recalls, crtc-proceedings, federal-announcements,
+parliament-business-status, house-business-status and canadabuys-tender-notices.
+An earlier statcan-daily occurrence degraded on its acquisition and a later
+occurrence verified. CIHR funding opportunities stayed degraded on the ResearchNet
+certificate chain. No registered family remained pending.
+[Readback](evidence/2026-12-04/native-readback.json)
+

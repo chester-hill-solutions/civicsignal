@@ -75,8 +75,10 @@ The December 3 REG-05 scheduled run retained 50 verified outcome editions and
 reported degraded coverage. CIHR funding opportunities repeated a publisher
 certificate-chain failure. Its December 1 archive replayed independently. The
 same native sweep verified eight Publications families and independently replayed
-their dated receipts. REG-08's merged Gazette bootstrap passed independent R2
-restore and still needs a native lifecycle receipt. PAR-14 now has a standing
+their dated receipts. The December 4 sweep repeated the eight verified families;
+an earlier statcan-daily attempt degraded and recovered in a later occurrence,
+while CIHR stayed degraded. REG-08's merged Gazette bootstrap passed independent
+R2 restore and still needs a native lifecycle receipt. PAR-14 now has a standing
 private iMac-backed weekly notice acquisition, and DAT-05 passed an isolated
 private station-catalogue preflight; both still need their December 6 native
 receipts. Direct Cloudflare access for PAR-14 remains unresolved.
