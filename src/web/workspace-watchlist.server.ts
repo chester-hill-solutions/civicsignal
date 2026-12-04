@@ -9,15 +9,16 @@ type WorkspaceActor = { workspaceId: string; userId: string };
 type Language = 'en' | 'fr';
 type WatchKind = 'provision' | 'gazette';
 
-export type WorkspaceWatchResult = { state: 'unchecked' | 'unavailable' }
-  | { state: 'provision'; checkedAt: string; matchCount: number; publicationPredatesWindow: boolean;
+export type CompletedWorkspaceWatchResult = { state: 'provision'; checkedAt: string; matchCount: number; publicationPredatesWindow: boolean;
     recordedWindow: { since: string; until: string } }
   | { state: 'gazette'; checkedAt: string; matchCount: number; baseline: boolean; hasMore: boolean };
+
+export type WorkspaceWatchResult = { state: 'unchecked' | 'unavailable' } | CompletedWorkspaceWatchResult;
 
 export type WorkspaceWatch = { kind: WatchKind; id: string; file: { id: string; title: string }; title: string;
   language: Language; result: WorkspaceWatchResult };
 
-type WatchRow = Pick<WorkspaceWatch, 'kind' | 'id' | 'title' | 'language'> & {
+export type WorkspaceWatchRow = Pick<WorkspaceWatch, 'kind' | 'id' | 'title' | 'language'> & {
   fileId: string; fileTitle: string; sourceId: string | null; rawResult: string | null;
 };
 const cursorSchema = z.tuple([z.string().min(1).max(160), z.string().min(1).max(240), z.enum(['provision', 'gazette']), z.string().min(1).max(240)]);
@@ -37,7 +38,7 @@ function parseCursor(after: string | undefined) {
   throw new RequestInputError('Invalid watchlist cursor.');
 }
 
-function summarizeResult(row: WatchRow): WorkspaceWatchResult {
+function summarizeResult(row: WorkspaceWatchRow): WorkspaceWatchResult {
   if (row.rawResult === null) return { state: 'unchecked' };
   let raw: unknown;
   try { raw = JSON.parse(row.rawResult); } catch { return { state: 'unavailable' }; }
@@ -56,7 +57,7 @@ function summarizeResult(row: WatchRow): WorkspaceWatchResult {
   return { state: 'gazette', checkedAt: page.checkedAt, matchCount: page.events.length, baseline: page.baseline, hasMore: page.hasMore };
 }
 
-function toWatch(row: WatchRow): WorkspaceWatch {
+export function summarizeWorkspaceWatch(row: WorkspaceWatchRow): WorkspaceWatch {
   return { kind: row.kind, id: row.id, file: { id: row.fileId, title: row.fileTitle }, title: row.title,
     language: row.language, result: summarizeResult(row) };
 }
@@ -90,9 +91,9 @@ export async function readWorkspaceWatchlist(database: D1Database, actor: Worksp
     LEFT JOIN policy_file_gazette_watch AS gazette ON page.kind = 'gazette' AND gazette.workspace_id = ?1
       AND gazette.file_id = page.fileId AND gazette.language = page.id
     ORDER BY page.fileTitle COLLATE NOCASE, page.fileId, page.kind, page.id`)
-    .bind(actor.workspaceId, actor.userId, ...cursor, limit + 1).all<WatchRow>();
+    .bind(actor.workspaceId, actor.userId, ...cursor, limit + 1).all<WorkspaceWatchRow>();
   const page = results.slice(0, limit);
   const last = page.at(-1);
   const next = results.length > limit && last ? JSON.stringify([last.fileTitle, last.fileId, last.kind, last.id]) : null;
-  return { workspace, items: page.map(toWatch), next };
+  return { workspace, items: page.map(summarizeWorkspaceWatch), next };
 }

@@ -4,7 +4,7 @@ import { readWorkspaceBriefings, workspaceLibraryMaxPage } from '../../../../src
 import { appEnv } from '../env.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime, savedBriefCopy } from '../saved-brief-copy';
-import { policyFileHref, savedBriefHref, workspaceBriefingsHref, workspaceHref } from '../workspace-copy';
+import { policyFileHref, savedBriefHref, workspaceBriefingsHref, workspaceFilesHref } from '../workspace-copy';
 import { WorkspaceLibraryPagination } from '../workspace-library';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-briefings';
@@ -72,7 +72,7 @@ export default function WorkspaceBriefings({ loaderData: { items, workspaceId, p
     </div></header>
     {items.length ? <BriefingList items={items} language={language} workspaceId={workspaceId} /> : <div className="workspace-surface-empty">
       <p>{page === 1 ? t.empty : t.emptyPage}</p>
-      {page === 1 && <Link to={localeHref(workspaceHref(workspaceId), language)}>{t.files}</Link>}
+      {page === 1 && <Link to={localeHref(workspaceFilesHref(workspaceId), language)}>{t.files}</Link>}
     </div>}
     <WorkspaceLibraryPagination path={workspaceBriefingsHref(workspaceId)} language={language} page={page} hasNext={hasNext} />
   </section>;

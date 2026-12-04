@@ -1,0 +1,97 @@
+.workspace-home-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.6rem 2rem;
+  overflow-wrap: break-word;
+}
+
+.workspace-home-watch {
+  container: workspace-home-watch / inline-size;
+}
+
+.workspace-home-rail {
+  min-inline-size: 0;
+}
+
+.workspace-home-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .15rem .75rem;
+  min-block-size: 2.75rem;
+}
+
+.workspace-home-rail .workspace-home-section-header h2 {
+  font-size: clamp(1.125rem, 1.025rem + .44vw, 1.35rem);
+  line-height: 1.25;
+}
+
+.workspace-home-section-header > a,
+.workspace-home-watch-meta > a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+}
+
+.workspace-home-section-header > a {
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.workspace-home-layout a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.workspace-home-rail .workspace-editorial-row {
+  gap: .05rem;
+  padding-block: .3rem;
+}
+
+.workspace-home-rail .workspace-editorial-title {
+  font-size: 1rem;
+}
+
+.workspace-home-watch-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: .55rem;
+}
+
+.workspace-home-watch-meta > span {
+  min-inline-size: 0;
+}
+
+.workspace-home-watch-result {
+  display: grid;
+  gap: .2rem;
+}
+
+.workspace-home-watch-result > p:first-child {
+  font-size: .9rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+@container workspace-main (inline-size >= 49rem) {
+  .workspace-home-layout {
+    grid-template-columns: minmax(0, 1.95fr) minmax(15.5rem, 1fr);
+  }
+
+  .workspace-home-rail {
+    padding-inline-start: 1.25rem;
+    border-inline-start: 1px solid var(--border);
+  }
+}
+
+@container workspace-home-watch (inline-size >= 34rem) {
+  .workspace-home-watch .workspace-editorial-row:has(> .workspace-home-watch-result) {
+    grid-template-columns: minmax(0, 1.45fr) minmax(12rem, 1fr);
+  }
+}

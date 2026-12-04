@@ -9,7 +9,8 @@ export const workspaceWatchlistHref = (id: string) => `${workspaceHref(id)}/watc
 export const workspaceSourceRecordsHref = (id: string) => `${workspaceHref(id)}/records`;
 export const workspaceSourcesHref = (id: string) => `${workspaceHref(id)}/sources`;
 export const workspaceBriefingsHref = (id: string) => `${workspaceHref(id)}/briefings`;
-export const policyFileHref = (workspaceId: string, fileId: string) => `${workspaceHref(workspaceId)}/files/${encodeURIComponent(fileId)}`;
+export const workspaceFilesHref = (id: string) => `${workspaceHref(id)}/files`;
+export const policyFileHref = (workspaceId: string, fileId: string) => `${workspaceFilesHref(workspaceId)}/${encodeURIComponent(fileId)}`;
 export const policyBriefHref = (workspaceId: string, fileId: string) => `${policyFileHref(workspaceId, fileId)}/brief`;
 export const savedBriefsHref = (workspaceId: string, fileId: string) => `${policyFileHref(workspaceId, fileId)}/briefs`;
 export const savedBriefHref = (workspaceId: string, fileId: string, briefId: string) => `${savedBriefsHref(workspaceId, fileId)}/${encodeURIComponent(briefId)}`;

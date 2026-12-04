@@ -2,39 +2,15 @@ import { useId } from 'react';
 import { data, Link } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { briefCheckTime } from '../../../../src/web/policy-brief';
-import { readWorkspaceWatchlist, type WorkspaceWatch, type WorkspaceWatchResult } from '../../../../src/web/workspace-watchlist.server';
+import { readWorkspaceWatchlist, type WorkspaceWatch } from '../../../../src/web/workspace-watchlist.server';
 import { appEnv } from '../env.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyFileHref, policyGazetteHref, policyWatchHref, workspaceHref, workspaceWatchlistHref } from '../workspace-copy';
+import { policyFileHref, policyGazetteHref, policyWatchHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-copy';
+import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../workspace-watch-copy';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-watchlist';
 
-const copy = {
-  en: {
-    heading: 'Watchlist', description: 'Review the latest saved results for followed provisions and Gazette terms across your policy files.',
-    items: 'Watched items', provision: 'Followed provision', gazette: 'Gazette term', en: 'English', fr: 'French',
-    empty: 'Nothing is being watched yet.', emptyPage: 'No watched items on this page.', files: 'Policy files', pages: 'Watchlist pages',
-    first: 'First page', next: 'Next page',
-    never: 'No completed check yet', unavailable: 'Saved result unavailable', checked: 'Last checked', window: 'Checked window',
-    quiet: 'No matching changes in the checked window', predates: 'Publication predates the checked window',
-    baseline: 'Archive baseline', more: 'More pages available', noMatches: 'No matches in this saved page',
-    changes: (count: number) => count === 1 ? '1 recorded change' : `${count} recorded changes`,
-    matches: (count: number) => count === 1 ? '1 match in this saved page' : `${count} matches in this saved page`,
-  },
-  fr: {
-    heading: 'Liste de veille', description: 'Consultez les derniers résultats enregistrés pour les dispositions suivies et les termes de la Gazette dans vos dossiers.',
-    items: 'Éléments suivis', provision: 'Disposition suivie', gazette: 'Terme de la Gazette', en: 'Anglais', fr: 'Français',
-    empty: 'Aucun élément n’est suivi pour le moment.', emptyPage: 'Aucun élément suivi sur cette page.', files: 'Dossiers', pages: 'Pages de veille',
-    first: 'Première page', next: 'Page suivante',
-    never: 'Aucune vérification complète', unavailable: 'Résultat enregistré indisponible', checked: 'Dernière vérification', window: 'Période vérifiée',
-    quiet: 'Aucun changement correspondant dans la période vérifiée', predates: 'La publication est antérieure à la période vérifiée',
-    baseline: 'Relevé des archives', more: 'D’autres pages sont disponibles', noMatches: 'Aucun résultat dans cette page enregistrée',
-    changes: (count: number) => count === 1 ? '1 changement enregistré' : `${count} changements enregistrés`,
-    matches: (count: number) => count === 1 ? '1 résultat dans cette page enregistrée' : `${count} résultats dans cette page enregistrée`,
-  },
-};
-
-type Language = keyof typeof copy;
+type Language = keyof typeof workspaceWatchCopy;
 
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
   const { user, database, headers } = await workspaceRequest(context.get(appEnv), request, url);
@@ -51,25 +27,11 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
 export function headers({ loaderHeaders }: Route.HeadersArgs) { return loaderHeaders; }
 export function meta({ location }: Route.MetaArgs) {
   const language = languageFromParams(new URLSearchParams(location.search));
-  return [{ title: `${copy[language].heading} · CivicSignal` }];
-}
-
-function summarize(result: WorkspaceWatchResult, t: typeof copy[Language]) {
-  switch (result.state) {
-    case 'unchecked': return t.never;
-    case 'unavailable': return t.unavailable;
-    case 'provision':
-      if (result.matchCount > 0) return t.changes(result.matchCount);
-      return result.publicationPredatesWindow ? t.predates : t.quiet;
-    case 'gazette': {
-      const matches = result.matchCount === 0 ? t.noMatches : t.matches(result.matchCount);
-      return [result.baseline && t.baseline, matches, result.hasMore && t.more].filter(Boolean).join(' · ');
-    }
-  }
+  return [{ title: `${workspaceWatchCopy[language].heading} · CivicSignal` }];
 }
 
 function WatchlistRow({ entry, language, workspaceId }: { entry: WorkspaceWatch; language: Language; workspaceId: string }) {
-  const t = copy[language];
+  const t = workspaceWatchCopy[language];
   const id = useId();
   const fileHref = policyFileHref(workspaceId, entry.file.id);
   const detailHref = entry.kind === 'provision' ? policyWatchHref(workspaceId, entry.file.id) : policyGazetteHref(workspaceId, entry.file.id);
@@ -84,7 +46,7 @@ function WatchlistRow({ entry, language, workspaceId }: { entry: WorkspaceWatch;
       </p>
     </div>
     <div className="workspace-watch-result">
-      <p>{summarize(entry.result, t)}</p>
+      <p>{summarizeWorkspaceWatch(entry.result, t)}</p>
       {'checkedAt' in entry.result && <p className="workspace-editorial-meta">{t.checked} <time dateTime={entry.result.checkedAt}>
         {briefCheckTime(entry.result.checkedAt, language)}
       </time></p>}
@@ -98,7 +60,7 @@ function WatchlistRow({ entry, language, workspaceId }: { entry: WorkspaceWatch;
 
 export default function WorkspaceWatchlist({ loaderData: { workspace, items, after, next } }: Route.ComponentProps) {
   const language = useAppLanguage();
-  const t = copy[language];
+  const t = workspaceWatchCopy[language];
   const path = workspaceWatchlistHref(workspace.id);
   const nextParams = new URLSearchParams(language === 'fr' ? { lang: language } : {});
   if (next) nextParams.set('after', next);
@@ -111,7 +73,7 @@ export default function WorkspaceWatchlist({ loaderData: { workspace, items, aft
       {items.map(entry => <WatchlistRow key={JSON.stringify([entry.file.id, entry.kind, entry.id])}
         entry={entry} language={language} workspaceId={workspace.id} />)}</ul> : <div className="workspace-surface-empty">
       <p>{after ? t.emptyPage : t.empty}</p>
-      <Link to={localeHref(workspaceHref(workspace.id), language)}>{t.files}</Link>
+      <Link to={localeHref(workspaceFilesHref(workspace.id), language)}>{t.files}</Link>
     </div>}
     {(after || next) && <nav className="workspace-surface-controls" aria-label={t.pages}>
       {after && <Link to={localeHref(path, language)}>{t.first}</Link>}
