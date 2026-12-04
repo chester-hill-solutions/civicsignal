@@ -17,7 +17,7 @@ const maxQueryLength = 160;
 const copy = {
   en: {
     title: 'Saved sources', description: 'Find federal provisions and Canada Gazette records saved to your policy files.',
-    query: 'Citation, title or policy file', type: 'Source type', all: 'All saved sources', search: 'Search', reset: 'Clear filters',
+    query: 'Citation, title or policy file', type: 'Source type', all: 'All types', search: 'Search', reset: 'Clear filters',
     provision: 'Federal provision', gazette: 'Canada Gazette', official: 'Official record',
     en: 'English source', fr: 'French source', saved: 'Saved', noResults: 'No saved sources match these filters.',
     empty: 'Open a policy file to find and save source evidence.', readEmpty: 'Your team hasn’t saved any sources yet.',
@@ -26,7 +26,7 @@ const copy = {
   },
   fr: {
     title: 'Sources enregistrées', description: 'Retrouvez les dispositions fédérales et les documents de la Gazette du Canada enregistrés dans vos dossiers.',
-    query: 'Référence, titre ou dossier', type: 'Type de source', all: 'Toutes les sources enregistrées', search: 'Rechercher', reset: 'Effacer les filtres',
+    query: 'Référence, titre ou dossier', type: 'Type de source', all: 'Tous les types', search: 'Rechercher', reset: 'Effacer les filtres',
     provision: 'Disposition fédérale', gazette: 'Gazette du Canada', official: 'Document officiel',
     en: 'Source en anglais', fr: 'Source en français', saved: 'Enregistré', noResults: 'Aucune source enregistrée ne correspond à ces filtres.',
     empty: 'Ouvrez un dossier pour trouver et enregistrer des sources.', readEmpty: 'Votre équipe n’a enregistré aucune source pour le moment.',
