@@ -8,7 +8,7 @@ import { NativeSelect } from '../../components/ui/native-select';
 import { appEnv } from '../env.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime } from '../saved-brief-copy';
-import { policyFileHref, workspaceHref, workspaceSourceRecordsHref, workspaceSourcesHref } from '../workspace-copy';
+import { policyFileHref, workspaceFilesHref, workspaceSourceRecordsHref, workspaceSourcesHref } from '../workspace-copy';
 import { WorkspaceLibraryPagination } from '../workspace-library';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-sources';
@@ -129,7 +129,7 @@ export default function WorkspaceSources({ loaderData }: Route.ComponentProps) {
         {items.length ? t.range(start, start + items.length - 1) : emptyMessage}
       </p>
       {items.length > 0 && <SourceList items={items} language={language} workspaceId={workspaceId} />}
-      {!items.length && unfiltered && page === 1 && <Link to={localeHref(workspaceHref(workspaceId), language)}>{t.files}</Link>}
+      {!items.length && unfiltered && page === 1 && <Link to={localeHref(workspaceFilesHref(workspaceId), language)}>{t.files}</Link>}
       <WorkspaceLibraryPagination path={path} language={language} page={page} hasNext={hasNext} filters={{ q: query || null, type: kind }} />
     </div>
   </section>;

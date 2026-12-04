@@ -8,13 +8,14 @@ export default [
   route('workspaces', 'routes/workspace-layout.tsx', [
     index('routes/workspaces.tsx'),
     route(':workspaceId', 'routes/workspace-scope.tsx', [
-      index('routes/workspace.tsx'),
+      index('routes/workspace-home.tsx'),
       route('calendar', 'routes/workspace-calendar.tsx'),
       route('watchlist', 'routes/workspace-watchlist.tsx'),
       route('records', 'routes/workspace-source-records.tsx'),
       route('sources', 'routes/workspace-sources.tsx'),
       route('briefings', 'routes/workspace-briefings.tsx'),
       route('members', 'routes/workspace-members.tsx'),
+      route('files', 'routes/workspace-files.tsx'),
       route('files/:fileId', 'routes/policy-file.tsx'),
       route('files/:fileId/brief', 'routes/policy-brief.tsx'),
       route('files/:fileId/briefs', 'routes/policy-saved-briefs.tsx'),

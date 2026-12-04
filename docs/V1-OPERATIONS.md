@@ -87,7 +87,15 @@ through `0007_policy_file_saved_briefs.sql` before deploying the workspace
 Watchlist, Saved sources, and Briefings. These screens read saved workspace
 records and remain available with retrieval disabled. Check a Viewer can use all
 three screens, a separate workspace sees only its own records, and a Writer
-can still create a policy file from the workspace landing page.
+can create a policy file from the files directory.
+
+Overview shows up to three recent saved checks, briefings and policy files.
+Recent watch activity uses the latest readable saved result per followed
+provision or Gazette term and shows when it was checked. Verify that quiet,
+archive baseline and unavailable evidence remain distinct. The full file list
+lives at `/workspaces/:workspaceId/files` and posts to the same page. The
+existing POST at `/workspaces/:workspaceId` remains available. Overview reads existing records and uses no
+retrieval units.
 
 ## Workspace Calendar
 

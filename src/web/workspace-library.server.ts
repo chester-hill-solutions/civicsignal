@@ -9,7 +9,7 @@ type Edition = { language: 'en' | 'fr'; savedAt: number };
 type SourceEntry = FileContext & Edition & {
   id: string; kind: SourceKind; label: string; sourceUrl: string; part: 'I' | 'II' | null;
 };
-type BriefEntry = FileContext & Edition & { id: string; title: string; author: string };
+export type WorkspaceBriefEntry = FileContext & Edition & { id: string; title: string; author: string };
 
 export const workspaceLibraryPageSize = 24;
 export const workspaceLibraryMaxPage = Math.floor(Number.MAX_SAFE_INTEGER / workspaceLibraryPageSize);
@@ -50,14 +50,22 @@ export async function readWorkspaceSources(database: D1Database, actor: Actor, f
   return { ...pageRows(results), canWritePolicy };
 }
 
-export async function readWorkspaceBriefings(database: D1Database, actor: Actor, page: number) {
-  await createWorkspaceAccess(database).requireWorkspace(actor);
-  const { results } = await database.prepare(`SELECT brief.id, brief.title, brief.language, brief.author_name AS author,
+export function workspaceBriefingsQuery(database: D1Database, actor: Actor, { limit, offset = 0 }: {
+  limit: number; offset?: number;
+}) {
+  return database.prepare(`SELECT brief.id, brief.title, brief.language, brief.author_name AS author,
       brief.saved_at AS savedAt, file.id AS fileId, file.title AS fileTitle
     FROM policy_file_saved_brief AS brief JOIN policy_file AS file
       ON file.workspace_id = brief.workspace_id AND file.id = brief.file_id
     WHERE brief.workspace_id = ?1 AND ${readable}
     ORDER BY brief.saved_at DESC, file.id, brief.id DESC LIMIT ?3 OFFSET ?4`)
-    .bind(actor.workspaceId, actor.userId, workspaceLibraryPageSize + 1, (page - 1) * workspaceLibraryPageSize).all<BriefEntry>();
+    .bind(actor.workspaceId, actor.userId, limit, offset);
+}
+
+export async function readWorkspaceBriefings(database: D1Database, actor: Actor, page: number) {
+  await createWorkspaceAccess(database).requireWorkspace(actor);
+  const { results } = await workspaceBriefingsQuery(database, actor, {
+    limit: workspaceLibraryPageSize + 1, offset: (page - 1) * workspaceLibraryPageSize,
+  }).all<WorkspaceBriefEntry>();
   return pageRows(results);
 }

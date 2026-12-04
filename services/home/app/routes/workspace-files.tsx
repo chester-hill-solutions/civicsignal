@@ -1,15 +1,15 @@
 import { useId } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { data, Link, useFetcher } from 'react-router';
+import { data, Link, useActionData, useFetcher } from 'react-router';
 import { createPolicyFiles } from '../../../../src/web/policy-files.server';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { appEnv } from '../env.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyFileHref, workspaceHref } from '../workspace-copy';
-import type { createWorkspacePolicyFile } from '../workspace-file-create.server';
+import { policyFileHref, workspaceFilesHref } from '../workspace-copy';
+import { createWorkspacePolicyFile } from '../workspace-file-create.server';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
-import type { Route } from './+types/workspace';
+import type { Route } from './+types/workspace-files';
 
 const copy = {
   en: { files: 'Policy files', description: 'Open a file to review its notes, evidence and briefings.', empty: 'No policy files yet.', name: 'Policy file name (required)',
@@ -31,7 +31,10 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   }
 }
 
-export function headers({ loaderHeaders, parentHeaders }: Route.HeadersArgs) {
+export function action(args: Route.ActionArgs) { return createWorkspacePolicyFile(args); }
+
+export function headers({ loaderHeaders, actionHeaders, parentHeaders }: Route.HeadersArgs) {
+  if (actionHeaders.has('Cache-Control')) return actionHeaders;
   return parentHeaders.has('Cache-Control') ? parentHeaders : loaderHeaders;
 }
 export function meta({ location }: Route.MetaArgs) {
@@ -41,22 +44,26 @@ export function meta({ location }: Route.MetaArgs) {
 
 function CreateFileForm({ operationId, language, destination }: { operationId: string; language: Language; destination: string }) {
   const t = copy[language];
-  const fetcher = useFetcher<typeof createWorkspacePolicyFile>();
+  const fetcher = useFetcher<typeof action>();
+  const documentResult = useActionData<typeof action>();
+  const busy = fetcher.state !== 'idle';
+  const result = busy ? undefined : fetcher.data ?? documentResult;
   const id = useId();
-  return <fetcher.Form className="workspace-form" method="post" action={destination} aria-labelledby={`${id}-title`}>
+  return <fetcher.Form id="create-policy-file" className="workspace-form" method="post" action={destination} aria-labelledby={`${id}-title`} tabIndex={-1}
+    aria-busy={busy || undefined} onSubmit={event => { if (busy) event.preventDefault(); }}>
     <h2 id={`${id}-title`}>{t.create}</h2>
     <input type="hidden" name="operationId" value={operationId} />
     <label htmlFor={`${id}-name`}>{t.name}</label>
     <Input id={`${id}-name`} name="title" required maxLength={160} size="touch" />
-    <Button type="submit" size="touch" pending={fetcher.state !== 'idle'} pendingLabel={t.saving}>{t.create}</Button>
-    <p role="status">{fetcher.data && t[fetcher.data.error]}</p>
+    <Button type="submit" size="touch" aria-disabled={busy || undefined}>{busy ? t.saving : t.create}</Button>
+    <p role="status">{result && t[result.error]}</p>
   </fetcher.Form>;
 }
 
-export default function Workspace({ loaderData: { workspace, files, operationId } }: Route.ComponentProps) {
+export default function WorkspaceFiles({ loaderData: { workspace, files, operationId } }: Route.ComponentProps) {
   const language = useAppLanguage();
   const t = copy[language];
-  const path = workspaceHref(workspace.id);
+  const path = workspaceFilesHref(workspace.id);
   return <section className="workspace-surface" aria-labelledby="workspace-title">
     <header className="workspace-surface-header">
       <div><h1 id="workspace-title">{t.files}</h1><p className="workspace-surface-description">{t.description}</p></div>

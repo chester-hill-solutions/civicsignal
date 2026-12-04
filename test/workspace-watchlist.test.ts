@@ -1,6 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { readWorkspaceOverview } from '../src/web/workspace-overview.server';
 import { readWorkspaceWatchlist } from '../src/web/workspace-watchlist.server';
 
 const owner = { workspaceId: 'research', userId: 'owner' };
@@ -18,8 +19,8 @@ const gazettePage = {
     matches: { before: false, after: true } }],
 };
 
-function provisionResult(sourceId: string, lastRunAt = coverage.lastRunAt, items: unknown[] = []) {
-  return JSON.stringify({ scope: { language: 'en', sourceId }, recordedWindow, coverage: { ...coverage, lastRunAt }, checkedAt, items });
+function provisionResult(sourceId: string, lastRunAt = coverage.lastRunAt, items: unknown[] = [], checkTime = checkedAt) {
+  return JSON.stringify({ scope: { language: 'en', sourceId }, recordedWindow, coverage: { ...coverage, lastRunAt }, checkedAt: checkTime, items });
 }
 
 describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace watchlist in D1', () => {
@@ -124,9 +125,87 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace watchli
       VALUES ('deny-research-viewer','research','viewer','workspace.read',0)`).run();
     try {
       await expect(readWorkspaceWatchlist(db, reader)).rejects.toMatchObject({ status: 404 });
+      await expect(readWorkspaceOverview(db, reader)).rejects.toMatchObject({ status: 404 });
       expect((await readWorkspaceWatchlist(db, owner)).items).toHaveLength(8);
     } finally {
       await db.prepare("DELETE FROM workspace_feature_permission WHERE id = 'deny-research-viewer'").run();
     }
+  });
+
+  it('selects bounded, tenant-scoped overview rows by true saved and completed times', async () => {
+    const actor = { ...reader, workspaceId: 'overview' };
+    const latest = '2026-12-04T10:00:00.010Z';
+    const baseline = '2026-12-04T10:00:00.001Z';
+    const briefIds = [1, 2, 3, 4].map(id => `00000000-0000-4000-8000-00000000000${id}`);
+    const savedBrief = `INSERT INTO policy_file_saved_brief(workspace_id,file_id,id,title,language,author_id,author_name,saved_at,
+      request_fingerprint,copy_text,snapshot_json) VALUES (?1,?2,?3,?4,'fr','owner','Former author',?5,?6,'Private copy text','{}')`;
+    const provisionChecks = [
+      ['file-2', 'quiet', 'acts-eng-104', 1, provisionResult('acts-eng-104', undefined, [], latest)],
+      ['file-1', 'recorded', 'acts-eng-101', 9999999999999, provisionResult('acts-eng-101', undefined, [
+        { id: 1, rowId: 'acts-eng-101', change: 'changed', occurredAt: '2026-12-01', recordedAt: checkedAt, sourceUrl },
+      ])],
+      ['file-2', 'bad-scope', 'acts-eng-105', 2, provisionResult('acts-eng-999', undefined, [], '2026-12-04T12:00:00Z')],
+      ['file-2', 'earlier', 'acts-eng-103', 3, provisionResult('acts-eng-103', undefined, [], '2026-12-03T14:20:00Z')],
+    ] as const;
+    await db.batch([
+      db.prepare("INSERT INTO workspace(id,name) VALUES ('overview','Overview'), ('outside','Outside')"),
+      db.prepare("INSERT INTO workspace_member(id,workspace_id,user_id,role_id) VALUES ('overview-reader','overview','reader','viewer')"),
+      db.prepare(`INSERT INTO policy_file(workspace_id,id,title,created_by,created_at) VALUES
+        ('overview','file-1','Cosmetics','owner',10), ('overview','file-2','Water','owner',20),
+        ('overview','file-3','Zebra','owner',30), ('overview','file-4','First alphabetical','owner',40),
+        ('outside','file-1','Foreign file','owner',50)`),
+      ...briefIds.map((id, index) => db.prepare(savedBrief)
+        .bind('overview', index % 2 ? 'file-2' : 'file-1', id, `Brief ${index}`, (index + 1) * 100, 'a'.repeat(64))),
+      db.prepare(savedBrief).bind('outside', 'file-1', briefIds[0], 'Foreign brief', 1000, 'a'.repeat(64)),
+      ...provisionChecks.flatMap(([file, id, sourceId, started, result]) => [
+        db.prepare(`INSERT INTO policy_file_evidence(workspace_id,file_id,corpus_id,source_id,language,act,section,citation,source_url,attribution,observed_at)
+          VALUES ('overview',?1,'statutes-canada',?2,'en','Food and Drugs Act','16.1',?3,?4,'Justice Canada',?5)`)
+          .bind(file, sourceId, `Food and Drugs Act, ${id}`, sourceUrl, checkedAt),
+        db.prepare(`INSERT INTO policy_file_watch(workspace_id,id,file_id,corpus_id,source_id,language,last_started_at,last_result)
+          VALUES ('overview',?1,?2,'statutes-canada',?3,'en',?4,?5)`).bind(`overview-${id}`, file, sourceId, started, result),
+      ]),
+      db.prepare(`INSERT INTO policy_file_gazette_watch(workspace_id,file_id,language,term,version,latest_page,page_id,cursor) VALUES
+        ('overview','file-1','en','Cosmetics','version',?1,'page','cursor'),
+        ('outside','file-1','en','Private term','outside-version',?2,'outside-page','outside-cursor')`)
+        .bind(JSON.stringify({ ...gazettePage, checkedAt: baseline }),
+          JSON.stringify({ ...gazettePage, term: 'Private term', checkedAt: '2026-12-04T19:00:00Z' })),
+    ]);
+    const overview = await readWorkspaceOverview(db, actor);
+    expect(overview.workspace).toMatchObject({ id: actor.workspaceId, canWritePolicy: false });
+    expect(overview).toMatchObject({ hasWatchedItems: true, hasSavedChecks: true, hasUnavailableChecks: true });
+    expect(overview.recentChecks).toMatchObject([
+      { id: 'overview-quiet', result: { state: 'provision', matchCount: 0, checkedAt: latest, recordedWindow } },
+      { id: 'en', result: { state: 'gazette', baseline: true, hasMore: true, matchCount: 1, checkedAt: baseline } },
+      { id: 'overview-recorded', result: { state: 'provision', matchCount: 1, checkedAt } },
+    ]);
+    expect(overview.recentBriefs.map(brief => brief.id)).toEqual(briefIds.slice(1).reverse());
+    expect(overview.recentBriefs[0]).toMatchObject({ savedAt: 400, fileId: 'file-2', language: 'fr', author: 'Former author' });
+    expect(overview.recentFiles).toEqual([
+      { id: 'file-4', title: 'First alphabetical', createdAt: 40 },
+      { id: 'file-3', title: 'Zebra', createdAt: 30 },
+      { id: 'file-2', title: 'Water', createdAt: 20 },
+    ]);
+    expect(JSON.stringify(overview)).not.toMatch(/Foreign (brief|file)|Private term|Private copy text|snapshot_json|rawResult/u);
+    await expect(readWorkspaceOverview(db, { ...actor, workspaceId: 'outside' })).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('distinguishes first use, unchecked lanes and unreadable saved values without showing a result', async () => {
+    const actor = { ...owner, workspaceId: 'overview-empty' };
+    await db.batch([
+      db.prepare("INSERT INTO workspace(id,name) VALUES ('overview-empty','Empty overview')"),
+      db.prepare("INSERT INTO workspace_member(id,workspace_id,user_id,role_id) VALUES ('overview-empty-owner','overview-empty','owner','owner')"),
+    ]);
+    expect(await readWorkspaceOverview(db, actor)).toMatchObject({ recentChecks: [], recentBriefs: [], recentFiles: [],
+      hasWatchedItems: false, hasSavedChecks: false, hasUnavailableChecks: false });
+    await db.batch([
+      db.prepare("INSERT INTO policy_file(workspace_id,id,title,created_by) VALUES ('overview-empty','file','Empty file','owner')"),
+      db.prepare(`INSERT INTO policy_file_gazette_watch(workspace_id,file_id,language,term,version)
+        VALUES ('overview-empty','file','en','Unchecked','version')`),
+    ]);
+    expect(await readWorkspaceOverview(db, actor)).toMatchObject({ recentChecks: [],
+      hasWatchedItems: true, hasSavedChecks: false, hasUnavailableChecks: false });
+    await db.prepare("UPDATE policy_file_gazette_watch SET latest_page = '{', page_id = 'bad', cursor = 'cursor' WHERE workspace_id = 'overview-empty'").run();
+    expect(await readWorkspaceOverview(db, actor)).toMatchObject({ recentChecks: [],
+      hasWatchedItems: true, hasSavedChecks: true, hasUnavailableChecks: true });
   });
 });
