@@ -74,6 +74,13 @@ copy text, original source links and dates, and authorship. Current file readers
 can reopen saved versions. Saving or reopening a version uses zero retrieval
 units.
 
+The workspace navigation uses those same Home D1 migrations. Apply migrations
+through `0007_policy_file_saved_briefs.sql` before deploying the workspace
+Watchlist, Saved sources, and Briefings. These screens read saved workspace
+records and remain available with retrieval disabled. Check a Viewer can use all
+three screens, a separate workspace sees only its own records, and a Writer
+can still create a policy file from the workspace landing page.
+
 ## Local and Cloudflare build checks
 
 Use Bun 1.3.5, Node 24 or later, and a Python version that supports the source operators. Run the same validation command locally or as the build command in Cloudflare Workers Builds.

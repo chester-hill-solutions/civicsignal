@@ -1508,6 +1508,8 @@ Start with an invited member opening a policy file in their workspace. Staffers 
 
 **Gazette watch terms.** Save one literal phrase per official language inside the policy file. A writer can check one language and at most 20 matching records at a time. Keep separate cursors and label the archive baseline through its final page. Display publication and observation dates, Part I and II edition coverage, and why a prior or updated record matched. A saved observation stays available for explicit inclusion in a brief with its official link. Label this evidence as Gazette metadata and keep authored analysis attribution independent. [Change feed contracts](SOURCE-CHANGE-FEEDS.md) · [Pilot operating notes](V1-OPERATIONS.md#workspace-citation-pilot)
 
+**Workspace navigation.** Policy files is the workspace landing page. Watchlist brings followed provisions and Gazette terms together with their last saved result and policy-file context. Saved sources searches saved provisions and Gazette references by citation, title, or policy file. Briefings lists saved versions across the workspace and opens the original version. Every screen is available in English and French and rechecks workspace access. Viewing or searching these records uses zero retrieval units. Calendar and corpus-wide search depend on their own published source coverage. [Workspace operations](V1-OPERATIONS.md#workspace-citation-pilot)
+
 Let them open the official transcript or video moment, add a note, and gather cited results for a brief.
 Use the same documented API for search, ranking, evidence, and source links. Add workspace APIs for flags and notes as the front end needs them.
 Extend the workspace API with saved watchlists, scheduled checks, and recipient preferences.

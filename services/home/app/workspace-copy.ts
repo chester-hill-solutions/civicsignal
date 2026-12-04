@@ -4,6 +4,9 @@ export const workspaceRolesCopy = {
 };
 
 export const workspaceHref = (id: string) => `/workspaces/${encodeURIComponent(id)}`;
+export const workspaceWatchlistHref = (id: string) => `${workspaceHref(id)}/watchlist`;
+export const workspaceSourcesHref = (id: string) => `${workspaceHref(id)}/sources`;
+export const workspaceBriefingsHref = (id: string) => `${workspaceHref(id)}/briefings`;
 export const policyFileHref = (workspaceId: string, fileId: string) => `${workspaceHref(workspaceId)}/files/${encodeURIComponent(fileId)}`;
 export const policyBriefHref = (workspaceId: string, fileId: string) => `${policyFileHref(workspaceId, fileId)}/brief`;
 export const savedBriefsHref = (workspaceId: string, fileId: string) => `${policyFileHref(workspaceId, fileId)}/briefs`;
