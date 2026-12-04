@@ -157,7 +157,7 @@ describe('Admin live pipeline monitoring', () => {
     };
     const { pipelines } = await readAdminOverview({ archive: fixture.archive, now });
     expect(pipelines.find(row => row.id === 'FIN-13')).toMatchObject({
-      name: 'CanadaBuys tender notices', environment: 'staging', health: 'healthy',
+      name: 'CanadaBuys tenders, amendments and closing dates', environment: 'staging', health: 'healthy',
       latestAttempt: { ...expectedArchive, status: 'complete', trigger: 'unknown', finishedAt: null },
       lastVerifiedArchive: expectedArchive,
       serving: { status: 'unverified' }, schedule: { state: 'unknown', cadence: 'Daily at 14:30 UTC' },
@@ -201,7 +201,7 @@ describe('Admin live pipeline monitoring', () => {
         serving: { status: 'unverified' },
       });
     }
-    expect(pipelines).toHaveLength(11);
+    expect(pipelines).toHaveLength(monitoredStagingPublications.length);
   });
 
   it('does not substitute an occurrence for an invalid source observation', async () => {

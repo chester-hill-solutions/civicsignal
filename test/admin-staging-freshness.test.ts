@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inventoryEvidence, inventoryFreshness, stagingFreshness } from '../services/home/app/admin-freshness';
+import { inventoryEvidence, inventoryFreshness, inventorySummary, stagingFreshness } from '../services/home/app/admin-freshness';
 import type { AdminDailyRefresh } from '../src/admin/daily-refresh';
 import { adminPreviewOverview } from '../src/admin/preview';
 import { monitoredStagingPublications } from '../src/admin/publication-monitoring';
@@ -69,26 +69,57 @@ describe('registry freshness coverage', () => {
     ],
   };
 
-  it('counts each family once and keeps fresh notices and funding within their verified scopes', () => {
+  it('partitions all 113 families and keeps partial scope out of the verdict counts', () => {
     const families = [...inventory.pipelines, inventory.pipelines[0]];
     const evidence = inventoryEvidence(live, serving, daily);
     const counts = inventoryFreshness(families, evidence);
-    expect(counts).toEqual({ current: 2, stale: 2, partial: 4, unknown: 8, unmonitored: 97 });
+    expect(counts).toEqual({ current: 6, stale: 2, unknown: 69, unmonitored: 28, local: 8 });
     expect(Object.values(counts).reduce((left, right) => left + right, 0)).toBe(inventory.total);
-    expect(evidence['FIN-06']).toMatchObject({ status: 'partial', checks: [{ scope: 'nserc' }, { scope: 'esdc' }] });
-    expect(evidence['FIN-13']).toMatchObject({ status: 'partial', checks: [{ scope: 'canadabuys-tender-notices', status: 'current' }] });
-    expect(evidence['PAR-13']).toMatchObject({ status: 'stale', partial: true,
+    expect(inventorySummary(families, evidence)).toMatchObject({ total: 113, configured: 77, usable: 8, attention: 72 });
+    expect(evidence['FIN-06']).toMatchObject({ status: 'current', partial: true,
+      checks: [{ scope: 'nserc' }, { scope: 'esdc' }] });
+    expect(evidence['FIN-13']).toMatchObject({ status: 'current', partial: true,
+      checks: [{ scope: 'canadabuys-tender-notices', status: 'current' }] });
+    expect(evidence['PAR-13']).toMatchObject({ status: 'stale', partial: true, attempt: 'failed', retained: true,
       checks: [{ scope: 'house', outcome: 'failed', attemptedAt: occurredAt, verifiedAt: houseLastGood, retained: true, publisherStatus: 403 }] });
+  });
+
+  it('keeps current, stale and unknown partial families distinct from their scope marker', () => {
+    const evidence = inventoryEvidence(live, serving, daily);
+    expect(evidence['FIN-13']).toMatchObject({ status: 'current', partial: true });
+    expect(evidence['PAR-13']).toMatchObject({ status: 'stale', partial: true });
+    expect(evidence['DAT-01']).toMatchObject({ status: 'unknown', partial: true });
+  });
+
+  it('aggregates every configured collection as its own check instead of letting the last one win', () => {
+    const archive = { occurredAt: '2026-12-03T14:30:00.000Z', observedAt: '2026-12-03T14:30:21.000Z',
+      instanceId: 'publication-elections-canada-results-1796308200000', version: null, recordCount: 32, sourceCount: 2 };
+    const gov19 = { id: 'GOV-19', name: 'Election results', environment: 'staging' as const, health: 'healthy' as const,
+      latestAttempt: null, lastVerifiedArchive: null, serving: { status: 'unverified' as const, version: null, asOf: null, recordCount: null },
+      schedule: { cadence: 'Sundays at 22:00 UTC', state: 'unknown' as const, expectedAt: null },
+      publicationScopes: [
+        { collection: 'elections-canada-results', latestAttempt: null, lastVerifiedArchive: archive },
+        { collection: 'elections-canada-byelections', latestAttempt: null, lastVerifiedArchive: null },
+        { collection: 'elections-canada-byelections-detailed', latestAttempt: null, lastVerifiedArchive: null },
+      ] };
+    const evidence = inventoryEvidence({ ...live, pipelines: [...live.pipelines, gov19] }, serving, daily)['GOV-19'];
+    expect(evidence).toMatchObject({ status: 'unknown', partial: true, scope: { covered: 1, total: 3, partial: true } });
+    expect(evidence?.checks.map(check => check.scope)).toEqual([
+      'elections-canada-results', 'elections-canada-byelections', 'elections-canada-byelections-detailed',
+    ]);
+    expect(evidence?.checks[0]).toMatchObject({ status: 'current', reason: undefined });
+    expect(evidence?.checks[1]).toMatchObject({ status: 'unknown', reason: 'awaiting-first-run' });
   });
 
   it('shows named, bounded archive evidence for the newly checked families', () => {
     const evidence = inventoryEvidence({ ...live, pipelines: [...live.pipelines, { ...healthCanada, id: 'REG-17' }] }, serving, daily);
-    expect(evidence['REG-17']).toMatchObject({ status: 'partial', checks: [{
+    expect(evidence['REG-17']).toMatchObject({ status: 'current', partial: true, checks: [{
       scope: 'health-canada-recalls', status: 'current', label: { en: expect.any(String), fr: expect.any(String) },
     }] });
     expect(evidence['DAT-01']).toMatchObject({ status: 'unknown', partial: true, checks: [{ scope: 'statcan-daily', verifiedAt: null }] });
     expect(evidence['PAR-01']).toBeUndefined();
     expect(new Set(monitoredStagingPublications.map(row => row.id)).size).toBe(monitoredStagingPublications.length);
+    expect(monitoredStagingPublications).toHaveLength(72);
     expect(monitoredStagingPublications.every(row => inventory.pipelines.some(family => family.id === row.id))).toBe(true);
   });
 
@@ -99,20 +130,24 @@ describe('registry freshness coverage', () => {
     expect(inventoryEvidence(afterGrace, serving, daily)['REG-01']).toMatchObject({ status: 'stale', checks: [{ outcome: 'published' }] });
   });
 
-  it('preserves a previous verified date while an unreadable outcome check remains Unknown', () => {
+  it('keeps an unreadable outcome check unknown with a named reason instead of calling it not monitored', () => {
     const sources = daily.sources.map(row => row.source === 'outcomes' ? { ...row,
       status: 'unknown' as const, observedAt: null, lastVerifiedAt: houseLastGood } : row);
     expect(inventoryEvidence(live, serving, { ...daily, sources })['REG-05']).toMatchObject({
-      status: 'unknown', checks: [{ verifiedAt: houseLastGood, outcome: 'unknown' }],
+      status: 'unknown', reason: 'evidence-unavailable', checks: [{ verifiedAt: houseLastGood, outcome: 'unknown' }],
     });
   });
 
-  it('counts unverified supported checks separately from unmonitored families and excludes recorded preview data', () => {
+  it('counts unverified configured checks separately from local and no-runner families', () => {
     const unavailable = inventoryEvidence({ ...live, pipelines: [] }, null, { state: 'unavailable' });
     expect(inventoryFreshness(inventory.pipelines, unavailable)).toEqual({
-      current: 0, stale: 0, partial: 0, unknown: 16, unmonitored: 97,
+      current: 0, stale: 0, unknown: 77, unmonitored: 28, local: 8,
     });
-    expect(unavailable['PAR-13']).toMatchObject({ status: 'unknown', checks: [{ outcome: 'unknown', verifiedAt: null }] });
+    expect(inventorySummary(inventory.pipelines, unavailable)).toMatchObject({
+      total: 113, configured: 77, usable: 0, attention: 77,
+    });
+    expect(unavailable['PAR-13']).toMatchObject({ status: 'unknown', reason: 'evidence-unavailable',
+      checks: [{ outcome: 'unknown', verifiedAt: null }] });
     expect(inventoryEvidence(adminPreviewOverview, serving, daily)).toEqual({});
   });
 });

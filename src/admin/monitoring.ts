@@ -18,6 +18,12 @@ export interface AdminAttempt {
   sourceCount: number | null;
 }
 
+export interface AdminPublicationScope {
+  collection: string;
+  latestAttempt: AdminAttempt | null;
+  lastVerifiedArchive: AdminPipeline['lastVerifiedArchive'];
+}
+
 export interface AdminPipeline {
   id: string;
   name: string;
@@ -32,6 +38,7 @@ export interface AdminPipeline {
     sourceCount: number | null;
     version: string | null;
   } | null;
+  publicationScopes?: AdminPublicationScope[];
   serving: { status: 'available' | 'unverified'; version: string | null; asOf: string | null; recordCount: number | null };
   schedule: { cadence: string; state: 'verified' | 'missing' | 'unknown'; expectedAt: string | null };
 }
@@ -261,14 +268,14 @@ function describeArchive(complete: Pointer | null, snapshot: PublicationSnapshot
   };
 }
 
-async function readPublication(
-  { id, name, collection }: Publication, { archive, observeOccurrence }: AdminOverviewOptions, now: number,
-): Promise<AdminPipeline> {
+async function readCollection(
+  collection: string, { archive, observeOccurrence }: AdminOverviewOptions, now: number, observe: boolean,
+): Promise<AdminPublicationScope & { schedule: AdminPipeline['schedule'] }> {
   const { attempt, complete } = await readPointers(collection, archive, now);
   const attemptRead = readSnapshot(archive, attempt);
   const completeRead = complete && complete.instanceId === attempt?.instanceId && sameRef(complete.state, attempt.state)
     ? attemptRead : readSnapshot(archive, complete);
-  const observationRead = hasPublicationOccurrenceMetadata(collection)
+  const observationRead = observe && hasPublicationOccurrenceMetadata(collection)
     ? Promise.resolve().then(() => observeOccurrence?.({
       collection, environment: 'staging', checkedAt: iso(now),
       retainedAttempt: attempt && { instanceId: attempt.instanceId, scheduledTime: attempt.scheduledTime },
@@ -277,22 +284,45 @@ async function readPublication(
   const schedule = observeSchedule(observation?.schedule, collection, now);
   const scheduledRun = observation?.schedule?.state === 'found' ? observation.schedule.run : null;
   const provider = latestValidRun(collection, now, [observation?.attempt, scheduledRun]);
-  const latestAttempt = normalizeAttempt(attempt, attemptSnapshot, provider, schedule, now);
+  return {
+    collection,
+    latestAttempt: normalizeAttempt(attempt, attemptSnapshot, provider, schedule, now),
+    lastVerifiedArchive: describeArchive(complete, completeSnapshot, now),
+    schedule,
+  };
+}
+
+function newestAttempt(scopes: readonly AdminPublicationScope[]) {
+  return scopes.map(scope => scope.latestAttempt).filter((attempt): attempt is AdminAttempt => attempt !== null)
+    .sort((left, right) => Date.parse(right.occurredAt) - Date.parse(left.occurredAt))[0] ?? null;
+}
+
+function newestArchive(scopes: readonly AdminPublicationScope[]) {
+  return scopes.map(scope => scope.lastVerifiedArchive).filter((archive): archive is NonNullable<typeof archive> => archive !== null)
+    .sort((left, right) => Date.parse(right.occurredAt) - Date.parse(left.occurredAt))[0] ?? null;
+}
+
+async function readPublication(
+  { id, name, collections }: Publication, options: AdminOverviewOptions, now: number,
+): Promise<AdminPipeline> {
+  const scopes = await Promise.all(collections.map((collection, index) => readCollection(collection, options, now, index === 0)));
+  const latestAttempt = newestAttempt(scopes);
   const outcome = latestAttempt?.status ?? 'unknown';
   return {
     id, name, environment: 'staging', health: outcome === 'complete' ? 'healthy' : outcome,
     latestAttempt,
-    lastVerifiedArchive: describeArchive(complete, completeSnapshot, now),
+    lastVerifiedArchive: newestArchive(scopes),
+    publicationScopes: scopes.map(({ collection, latestAttempt, lastVerifiedArchive }) => ({ collection, latestAttempt, lastVerifiedArchive })),
     serving: { status: 'unverified', version: null, asOf: null, recordCount: null },
-    schedule,
+    schedule: scopes[0].schedule,
   };
 }
 
 export async function readAdminOverview(options: AdminOverviewOptions = {}): Promise<AdminOverview> {
   const now = (options.now ?? new Date()).getTime();
   const pipelines: AdminPipeline[] = [];
-  // Bound concurrent pointer and report reads as the monitoring cohort grows.
-  const batchSize = 3;
+  // Bound concurrent reads, but keep the 77-family registry from serialising into dozens of rounds.
+  const batchSize = 12;
   for (let index = 0; index < monitoredStagingPublications.length; index += batchSize) {
     const batch = monitoredStagingPublications.slice(index, index + batchSize);
     pipelines.push(...await Promise.all(batch.map(source => readPublication(source, options, now))));

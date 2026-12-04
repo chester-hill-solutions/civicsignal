@@ -1,38 +1,56 @@
-import { scheduledCollections } from '../../services/publications/collections.generated';
+import { publicationMonitoring, scheduledCollections } from '../../services/publications/collections.generated';
+import inventory from '../routes/pipeline-inventory.json';
 
 type Language = 'en' | 'fr';
 type Publication = {
   id: string;
-  collection: typeof scheduledCollections[string][number];
+  collection: string;
+  collections: readonly string[];
   name: string;
   partial: boolean;
   scope: Record<Language, string>;
 };
 
-export const monitoredStagingPublications = [
-  { id: 'FIN-07', collection: 'cihr-funding-opportunities', name: 'CIHR funding opportunities', partial: false,
-    scope: { en: 'CIHR funding opportunities', fr: 'Possibilités de financement des IRSC' } },
-  { id: 'REG-16', collection: 'health-canada-notices-of-compliance', name: 'Health Canada notices of compliance', partial: true,
-    scope: { en: 'Health Canada notices of compliance', fr: 'Avis de conformité de Santé Canada' } },
-  { id: 'FIN-13', collection: 'canadabuys-tender-notices', name: 'CanadaBuys tender notices', partial: true,
-    scope: { en: 'CanadaBuys new and open notices', fr: 'Avis nouveaux et ouverts d’AchatsCanada' } },
-  { id: 'PAR-05', collection: 'parliament-business-status', name: 'Senate Progress of Legislation', partial: true,
-    scope: { en: 'Senate Progress of Legislation, session 45-1', fr: 'État des travaux législatifs du Sénat, session 45-1' } },
-  { id: 'PAR-06', collection: 'house-business-status', name: 'House Status of Business', partial: true,
-    scope: { en: 'Bilingual House Status of Business PDF, session 45-1', fr: 'PDF bilingue de l’État des travaux de la Chambre, session 45-1' } },
-  { id: 'REG-10', collection: 'crtc-proceedings', name: 'CRTC publication feeds', partial: true,
-    scope: { en: 'CRTC bilingual publication feeds', fr: 'Fils de publications bilingues du CRTC' } },
-  { id: 'REG-17', collection: 'health-canada-recalls', name: 'Health Canada recalls and safety alerts', partial: true,
-    scope: { en: 'Health Canada recalls and safety alerts catalogue', fr: 'Catalogue des rappels et avis de sécurité de Santé Canada' } },
-  { id: 'GOV-20', collection: 'federal-announcements', name: 'Federal announcements', partial: true,
-    scope: { en: 'Finance Canada, ISED and Health Canada announcement feeds', fr: 'Fils d’annonces de Finances Canada, d’ISDE et de Santé Canada' } },
-  { id: 'DAT-01', collection: 'statcan-daily', name: 'Statistics Canada’s The Daily', partial: true,
-    scope: { en: 'Statistics Canada’s bilingual The Daily feeds', fr: 'Fils bilingues du Quotidien de Statistique Canada' } },
-  { id: 'LAW-04', collection: 'justice-public-statutes-table', name: 'Table of Public Statutes', partial: false,
-    scope: { en: 'Current bilingual Table of Public Statutes and Responsible Ministers', fr: 'Table bilingue actuelle des lois d’intérêt public et des ministres responsables' } },
-  { id: 'PAR-15', collection: 'charter-statements', name: 'Charter Statements', partial: true,
-    scope: { en: 'Justice Canada Charter Statements, session 45-1', fr: 'Énoncés concernant la Charte de Justice Canada, session 45-1' } },
-] as const satisfies readonly Publication[];
+const familyNames = new Map(inventory.pipelines.map(pipeline => [pipeline.id, pipeline.name]));
+const scopeOverrides: Record<string, Record<Language, string>> = {
+  'cihr-funding-opportunities': { en: 'CIHR funding opportunities', fr: 'Possibilités de financement des IRSC' },
+  'health-canada-notices-of-compliance': { en: 'Health Canada notices of compliance', fr: 'Avis de conformité de Santé Canada' },
+  'canadabuys-tender-notices': { en: 'CanadaBuys new and open notices', fr: 'Avis nouveaux et ouverts d’AchatsCanada' },
+  'parliament-business-status': { en: 'Senate Progress of Legislation, session 45-1', fr: 'État des travaux législatifs du Sénat, session 45-1' },
+  'house-business-status': { en: 'Bilingual House Status of Business PDF, session 45-1', fr: 'PDF bilingue de l’État des travaux de la Chambre, session 45-1' },
+  'crtc-proceedings': { en: 'CRTC bilingual publication feeds', fr: 'Fils de publications bilingues du CRTC' },
+  'health-canada-recalls': { en: 'Health Canada recalls and safety alerts catalogue', fr: 'Catalogue des rappels et avis de sécurité de Santé Canada' },
+  'federal-announcements': { en: 'Finance Canada, ISED and Health Canada announcement feeds', fr: 'Fils d’annonces de Finances Canada, d’ISDE et de Santé Canada' },
+  'statcan-daily': { en: 'Statistics Canada’s bilingual The Daily feeds', fr: 'Fils bilingues du Quotidien de Statistique Canada' },
+  'justice-public-statutes-table': { en: 'Current bilingual Table of Public Statutes and Responsible Ministers', fr: 'Table bilingue actuelle des lois d’intérêt public et des ministres responsables' },
+  'charter-statements': { en: 'Justice Canada Charter Statements, session 45-1', fr: 'Énoncés concernant la Charte de Justice Canada, session 45-1' },
+};
+
+// Keep the original curated order first so the overview’s familiar rows stay put.
+const curatedOrder = ['FIN-07', 'REG-16', 'FIN-13', 'PAR-05', 'PAR-06', 'REG-10', 'REG-17', 'GOV-20', 'DAT-01', 'LAW-04', 'PAR-15'];
+const curatedRank = new Map(curatedOrder.map((id, index) => [id, index]));
+
+const families = new Map<string, { collection: string; partial: boolean; index: number }[]>();
+for (const [index, entry] of publicationMonitoring.entries()) {
+  const collections = families.get(entry.family) ?? [];
+  collections.push({ collection: entry.collection, partial: entry.partial, index });
+  families.set(entry.family, collections);
+}
+
+export const monitoredStagingPublications: readonly Publication[] = [...families.entries()]
+  .sort(([left], [right]) => (curatedRank.get(left) ?? curatedOrder.length) - (curatedRank.get(right) ?? curatedOrder.length))
+  .map(([id, entries]) => {
+    const name = familyNames.get(id) ?? entries[0].collection;
+    const override = entries.map(entry => scopeOverrides[entry.collection]).find(Boolean);
+    return {
+      id,
+      collection: entries[0].collection,
+      collections: entries.map(entry => entry.collection),
+      name,
+      partial: entries.some(entry => entry.partial),
+      scope: override ?? { en: name, fr: name },
+    };
+  });
 
 const occurrenceMetadataCollections = new Set(['cihr-funding-opportunities', 'health-canada-notices-of-compliance', 'canadabuys-tender-notices']);
 

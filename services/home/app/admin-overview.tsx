@@ -15,7 +15,7 @@ import { NativeSelect } from '../components/ui/native-select';
 import { StatusBadge, type StatusTone } from '../components/ui/status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import type { readServingSnapshot } from './admin-data.server';
-import { countPipelinesNeedingAttention, inventoryEvidence, inventoryFreshness, registryFreshnessLabels, registryFreshnessStates,
+import { countPipelinesNeedingAttention, inventoryEvidence, inventorySummary, registryFreshnessLabels, registryFreshnessStates,
   stagingFreshness, type FreshnessStatus } from './admin-freshness';
 import { useAppLanguage } from './root';
 
@@ -23,7 +23,7 @@ const strings = {
   en: {
     admin: 'Admin', overview: 'Overview', runs: 'Pipeline runs', preview: 'Recorded evidence', asOf: 'Evidence as of', checked: 'Checked',
     serving: 'Production serving', inventory: 'Source inventory', attention: 'Needs attention', rows: 'published rows',
-    revision: 'Revision', freshness: 'Data as of', inventoryCount: 'source families',
+    revision: 'Revision', freshness: 'Data as of', inventoryCount: 'source families', checkedCount: 'checked', usableCount: 'usable verdict', attentionCount: 'need attention',
     current: 'Current', stale: 'Stale',
     sourceChecked: 'Source head checked', headCheckAttempted: 'Source check attempted',
     headChanged: 'Source head differs', noHead: 'Source head could not be verified.', incompleteRevision: 'Full published revision could not be verified.',
@@ -45,7 +45,7 @@ const strings = {
   fr: {
     admin: 'Administration', overview: 'Vue d’ensemble', runs: 'Exécutions des pipelines', preview: 'Données enregistrées', asOf: 'Données au', checked: 'Vérifié',
     serving: 'Production', inventory: 'Inventaire des sources', attention: 'À surveiller', rows: 'lignes publiées',
-    revision: 'Révision', freshness: 'Données au', inventoryCount: 'familles de sources',
+    revision: 'Révision', freshness: 'Données au', inventoryCount: 'familles de sources', checkedCount: 'vérifiées', usableCount: 'verdict utilisable', attentionCount: 'à surveiller',
     current: 'À jour', stale: 'En retard',
     sourceChecked: 'Dernière révision source vérifiée', headCheckAttempted: 'Vérification de la source tentée',
     headChanged: 'La révision source diffère', noHead: 'La dernière révision source n’a pas pu être vérifiée.', incompleteRevision: 'La révision publiée complète n’a pas pu être vérifiée.',
@@ -145,12 +145,13 @@ function InventoryCard({ language, overview, serving, daily }: {
 }) {
   const t = strings[language];
   const f = useFormat(language);
-  const counts = inventoryFreshness(inventory.pipelines, inventoryEvidence(overview, serving, daily));
+  const summary = inventorySummary(inventory.pipelines, inventoryEvidence(overview, serving, daily));
+  const counts = summary.counts;
   return (
     <section className="summary-card">
       <h2><Layers aria-hidden="true" />{t.inventory}</h2>
-      <div className="stat"><strong>{f.number(inventory.total)}</strong> <span>{t.inventoryCount}</span></div>
-      {overview.mode === 'live' ? (
+      <div className="stat"><strong>{f.number(summary.configured)} / {f.number(summary.total)}</strong> <span>{t.checkedCount}</span></div>
+      {overview.mode === 'live' ? (<>
         <dl className="freshness-totals">
           {registryFreshnessStates.map(status => <div key={status}>
             <dt><Link to={`/admin/pipelines?freshness=${status}${language === 'fr' ? '&lang=fr' : ''}`}>
@@ -159,7 +160,8 @@ function InventoryCard({ language, overview, serving, daily }: {
             <dd aria-hidden="true">{f.number(counts[status])}</dd>
           </div>)}
         </dl>
-      ) : <p>{t.previewCounts}</p>}
+        <p>{f.number(summary.usable)} {t.usableCount} · {f.number(summary.attention)} {t.attentionCount}</p>
+      </>) : <p>{t.previewCounts}</p>}
       <p>{t.asOf} {f.date(inventory.asOf)}</p>
     </section>
   );

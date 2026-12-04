@@ -54,14 +54,18 @@ function validateArguments(id: string, args: string[], verifyArgs: string[]): vo
   }
 }
 
-function validateEntry(id: string, entry: Collection, crons: Set<string>, families: Set<string>): void {
-  if (!NAME.test(id)) throw new Error(`Invalid collection id: ${id}`);
+function validateFamily(id: string, entry: Collection, families: Set<string>): void {
   if (entry.family !== undefined && (!FAMILY.test(entry.family) || !families.has(entry.family))) {
     throw new Error(`Unknown or invalid family for ${id}: ${String(entry.family)}`);
   }
   if (entry.partial !== undefined && (typeof entry.partial !== 'boolean' || entry.family === undefined)) {
     throw new Error(`partial requires a family for ${id}`);
   }
+}
+
+function validateEntry(id: string, entry: Collection, crons: Set<string>, families: Set<string>): void {
+  if (!NAME.test(id)) throw new Error(`Invalid collection id: ${id}`);
+  validateFamily(id, entry, families);
   if (!entry.script.endsWith('.py') || !NAME.test(entry.script.slice(0, -3))) {
     throw new Error(`Invalid collector script for ${id}: ${entry.script}`);
   }

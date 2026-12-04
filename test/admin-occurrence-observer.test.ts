@@ -81,7 +81,7 @@ describe('Admin publication occurrence observations', () => {
       });
     }
     const expanded = result.pipelines.filter(pipeline => !existingIds.includes(pipeline.id));
-    expect(expanded).toHaveLength(8);
+    expect(expanded).toHaveLength(monitoredStagingPublications.length - existingIds.length);
     for (const pipeline of expanded) {
       expect(pipeline).toMatchObject({ schedule: { state: 'unknown', expectedAt: null }, latestAttempt: null });
     }
