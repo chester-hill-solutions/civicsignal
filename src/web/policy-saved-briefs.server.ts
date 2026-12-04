@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { assemblePolicyBrief, policyBriefCheckKey, policyBriefFingerprint, policyBriefSourceKey } from './policy-brief';
 import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
 import { createPolicyGazette } from './policy-gazette.server';
-import { isCompletedProvisionCheck, type WatchedProvision } from './policy-watch';
 
 const language = z.enum(['en', 'fr']);
 const uuid = z.uuid();
@@ -96,19 +95,19 @@ export function createSavedPolicyBriefs(database: D1Database) {
     checkIds: string[]) {
     const statuteIds = sources.filter(([isGazette]) => !isGazette).map(([, id]) => id);
     const gazetteIds = sources.filter(([isGazette]) => isGazette).map(([, id]) => id);
-    const [{ file, evidence, notes }, observations, { watches }] = await Promise.all([
+    const [{ file, evidence, notes }, observations, checkResults] = await Promise.all([
       files.read(actor, { sourceIds: statuteIds, noteIds: selection.noteIds }),
       gazetteIds.length > 0 ? gazette.references(actor, gazetteIds) : [],
-      checkIds.length > 0 ? files.readWatches(actor, checkIds) : { watches: [] },
+      checkIds.length > 0 ? files.readSelectedCheckResults(actor, checkIds) : [],
     ]);
-    const candidates: WatchedProvision[] = watches;
+    const checks = selectedRows(selection.checkKeys, checkResults, ({ watch }) => policyBriefCheckKey(watch));
     const brief = assemblePolicyBrief({ title: file.title, language: selection.language,
       sources: selectedRows(selection.sourceKeys, [...evidence.map(({ sourceId, language: sourceLanguage, citation, sourceUrl }) =>
         ({ sourceId, language: sourceLanguage, citation, sourceUrl })), ...observations], policyBriefSourceKey),
       notes: selectedRows(selection.noteIds, notes.map(({ id, author, body, sourceUrl, citation }) =>
         ({ id, author, body, sourceUrl, citation })), note => note.id),
-      checks: selectedRows(selection.checkKeys, candidates.filter(isCompletedProvisionCheck), policyBriefCheckKey) });
-    return { title: file.title, ...brief };
+      checks: checks.map(({ watch }) => watch) });
+    return { title: file.title, checkResults: checks.map(({ watch, storedResult }) => [watch.id, storedResult]), ...brief };
   }
 
   async function save(actor: FileActor & SavePolicyBriefInput) {
@@ -123,7 +122,7 @@ export function createSavedPolicyBriefs(database: D1Database) {
     const existing = await replay(actor, selection.operationId, fingerprint);
     if (existing) return existing;
 
-    const { title, text, ...snapshot } = await assembleSelection(actor, selection, keys, checks.map(([id]) => id));
+    const { title, text, checkResults, ...snapshot } = await assembleSelection(actor, selection, keys, checks.map(([id]) => id));
     const snapshotJson = JSON.stringify(snapshot);
     if (new TextEncoder().encode(text).byteLength + new TextEncoder().encode(snapshotJson).byteLength > maximumBriefBytes) {
       throw new PolicyFileError('invalid');
@@ -151,11 +150,10 @@ export function createSavedPolicyBriefs(database: D1Database) {
       AND NOT EXISTS (SELECT 1 FROM json_each(?13) AS picked
         WHERE NOT EXISTS (SELECT 1 FROM policy_file_watch AS watch
           WHERE watch.workspace_id = ?1 AND watch.file_id = ?3 AND watch.id = json_extract(picked.value, '$[0]')
-            AND json_extract(CASE WHEN json_valid(watch.last_result) THEN watch.last_result END, '$.checkedAt')
-              = json_extract(picked.value, '$[1]')))
+            AND watch.last_result = json_extract(picked.value, '$[1]')))
       ON CONFLICT(workspace_id, file_id, id) DO NOTHING RETURNING id`)
       .bind(...actorArgs(actor), selection.operationId, selection.language, Date.now(), fingerprint, text, snapshotJson, title,
-        JSON.stringify(keys), JSON.stringify(selection.noteIds), JSON.stringify(checks)).first<{ id: string }>();
+        JSON.stringify(keys), JSON.stringify(selection.noteIds), JSON.stringify(checkResults)).first<{ id: string }>();
     if (inserted) return { id: inserted.id, outcome: 'saved' as const };
     await files.requireLookupAccess(actor);
     const concurrent = await replay(actor, selection.operationId, fingerprint);

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { createEvidenceProofs, type EvidenceProofOptions, type SavedPolicyEvidence } from './policy-evidence.server';
-import { canFollowProvision, sameWatchScope, savedWatchCheck, type SavedWatchCheck, type WatchedProvision } from './policy-watch';
+import { canFollowProvision, isCompletedProvisionCheck, sameWatchScope, savedWatchCheck, type SavedWatchCheck, type WatchedProvision } from './policy-watch';
 import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
 
 export { maxEvidenceProofLength, type PolicySourceEvidence, type SavedPolicyEvidence } from './policy-evidence.server';
@@ -203,7 +203,7 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
     if (!removed) await requireLookupAccess(actor);
   }
 
-  async function readWatches(actor: FileActor, watchIds?: readonly string[]) {
+  async function readWatchRows(actor: FileActor, watchIds?: readonly string[]) {
     const workspace = await access.requireWorkspace(actor);
     const [file, watches] = await database.batch<PolicyFile | WatchRow>([fileQuery(actor), database.prepare(`SELECT watch.id,
         watch.source_id AS sourceId, watch.language, evidence.citation, evidence.source_url AS sourceUrl,
@@ -214,9 +214,20 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
       ORDER BY watch.followed_at DESC, watch.id`).bind(actor.workspaceId, actor.userId, actor.fileId, ...(watchIds ? [JSON.stringify(watchIds)] : []))]);
     const record = file.results[0] as PolicyFile | undefined;
     if (!record) throw new PolicyFileError('not-found');
-    return { workspace, file: record, watches: (watches.results as WatchRow[]).map(({ lastResult, ...row }) => ({
-      ...row, lastCheck: parseStoredCheck(row, lastResult),
-    })) };
+    return { workspace, file: record, rows: watches.results as WatchRow[] };
+  }
+
+  async function readWatches(actor: FileActor) {
+    const { workspace, file, rows } = await readWatchRows(actor);
+    return { workspace, file, watches: rows.map(readWatchResult) };
+  }
+
+  async function readSelectedCheckResults(actor: FileActor, watchIds: readonly string[]) {
+    const { rows } = await readWatchRows(actor, watchIds);
+    return rows.flatMap(row => {
+      const watch = readWatchResult(row);
+      return row.lastResult !== null && isCompletedProvisionCheck(watch) ? [{ watch, storedResult: row.lastResult }] : [];
+    });
   }
 
   async function watchForCheck(actor: FileActor & { watchId: string }) {
@@ -241,7 +252,11 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
   }
 
   return { list, read, readFile, create, addNote, requireLookupAccess, issueEvidenceProof: proofs.issue, saveEvidence,
-    followEvidence, unfollowEvidence, readWatches, watchForCheck, recordWatchCheck };
+    followEvidence, unfollowEvidence, readWatches, readSelectedCheckResults, watchForCheck, recordWatchCheck };
+}
+
+function readWatchResult({ lastResult, ...watch }: WatchRow): WatchedProvision {
+  return { ...watch, lastCheck: parseStoredCheck(watch, lastResult) };
 }
 
 function parseStoredCheck(watch: Omit<WatchRow, 'lastResult'>, raw: string | null) {

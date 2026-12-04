@@ -160,7 +160,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('immutable saved p
     }
     const watched = await preview({ checks: [check] });
     const racing = createSavedPolicyBriefs(beforeInsert(db, () => db.prepare(
-      "UPDATE policy_file_watch SET last_result = json_set(last_result, '$.checkedAt', '2026-12-04T18:00:01Z') WHERE id = ?")
+      "UPDATE policy_file_watch SET last_result = json_set(last_result, '$.coverage.revision', '09876ab') WHERE id = ?")
       .bind(check.id).run()));
     try {
       await expect(racing.save({ ...owner, ...watched.request })).rejects.toMatchObject({ status: 409 });
