@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { assemblePolicyBrief, type BriefNote } from '../src/web/policy-brief';
 import type { SavedPolicyEvidence } from '../src/web/policy-evidence.server';
+import type { GazetteReference } from '../src/web/policy-gazette';
 
 const url = 'https://laws-lois.justice.gc.ca/eng/acts/C-6/section-8.html';
 const source: SavedPolicyEvidence = {
@@ -49,5 +50,15 @@ describe('policy brief text', () => {
     expect(brief('fr', [french], []).text).toBe(`Policy file\n\nRéférences\n\n[1] ${french.citation}\n${french.sourceUrl}`);
     expect(brief('en', [], [])).toEqual({ references: [], notes: [], text: 'Policy file' });
     expect(brief('en', [source], [{ ...note, sourceUrl: null }]).notes[0].reference).toBeNull();
+  });
+
+  it('includes an explicitly selected Gazette observation as dated metadata without treating it as evidence for an authored note', () => {
+    const gazette: GazetteReference = { sourceId: 'gazette-entry', language: 'fr', citation: 'Correction à un règlement',
+      sourceUrl: 'https://gazette.gc.ca/rp-pr/p2/2026/2026-04-22/html/sor-dors65-fra.html',
+      gazette: { part: 'II', kind: 'corrected', publicationDate: '2026-04-22', observedAt: '2026-12-03T18:00:00Z' } };
+    const result = assemblePolicyBrief({ title: 'Dossier', language: 'fr', sources: [gazette], notes: [{ ...note, sourceUrl: gazette.sourceUrl }] });
+    expect(result.notes[0]?.reference).toBeNull();
+    expect(result.text).toContain('Métadonnées de la Gazette du Canada · Partie II · Correction · Publié 2026-04-22 · Observé 2026-12-03T18:00:00Z');
+    expect(result.text).toContain(gazette.sourceUrl);
   });
 });

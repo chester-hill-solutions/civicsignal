@@ -44,7 +44,7 @@ import { replayBillTrace } from '../scripts/lib/bill-trace-store';
 import { BILL_BRIEF_PATH, BILL_OPENAPI_PATH } from '../src/routes/bill-trace';
 import { billTraceOpenApi } from '../src/routes/bill-trace-openapi';
 import { COMMITTEE_STUDY_BRIEF_PATH } from '../src/routes/committee-study';
-import { SourceFeedResponseSchema } from '../src/routes/source-feed-contract';
+import { SourceFeedErrorSchema, SourceFeedResponseSchema } from '../src/routes/source-feed-contract';
 import { normalizeForSearch } from '../src/text';
 import { readHansardWeekFiles } from '../scripts/lib/hansard-week';
 import {
@@ -1498,9 +1498,21 @@ describe('source change feeds through authenticated Worker routes', () => {
       fixture.env.CIVIC_DB = localD1(sqlite);
     }
     expect((await publishedEditions(fixture, source.source + '-changes')).some(e => e.observedAt && e.latestRecordDate)).toBe(true);
-    if (source.source === 'gazette') expect(await publishedEditions(fixture, 'canada-gazette')).toHaveLength(4);
-    const poll = async (cursor?: string) => {
-      const response = await fixture.send(path + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''));
+    const scopedPath = path + (source.source === 'gazette' ? '&workspace=customer_kept' : '');
+    if (source.source === 'gazette') {
+      expect(await publishedEditions(fixture, 'canada-gazette')).toHaveLength(4);
+      const mismatch = await fixture.send(path + '&workspace=another-workspace');
+      expect(mismatch.status).toBe(403);
+      expect(SourceFeedErrorSchema.parse(await mismatch.json())).toMatchObject({ code: 'WORKSPACE_MISMATCH' });
+      expect((await fixture.send(scopedPath + '&workspace=customer_kept')).status).toBe(400);
+      expect((await fixture.send(path + '&workspace=')).status).toBe(400);
+      expect((await fixture.send(`${path}&workspace=${'x'.repeat(161)}`)).status).toBe(400);
+    } else {
+      expect((await fixture.send(path + '&workspace=customer_kept')).status).toBe(400);
+    }
+    expect(fixture.names).toEqual([]);
+    const poll = async (cursor?: string, url = scopedPath) => {
+      const response = await fixture.send(url + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''));
       expect(response.status).toBe(200);
       return SourceFeedResponseSchema.parse(await response.json());
     };
@@ -1516,7 +1528,7 @@ describe('source change feeds through authenticated Worker routes', () => {
     expect(corrected.events).toMatchObject([{ kind: 'corrected', recordId: baseline.events[0]?.recordId,
       citationUrl: baseline.events[0]?.citationUrl, matches: { before: true, after: false } }]);
     replay();
-    expect(await poll(corrected.nextCursor)).toMatchObject({ events: [], hasMore: false, nextCursor: corrected.nextCursor });
+    expect(await poll(corrected.nextCursor, path)).toMatchObject({ events: [], hasMore: false, nextCursor: corrected.nextCursor });
     expect((await fixture.send(path)).status).toBe(429);
     expect(await fixture.count()).toBe(3);
   }, 30_000);

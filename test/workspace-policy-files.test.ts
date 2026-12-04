@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createPolicyFiles, type PolicySourceEvidence } from '../src/web/policy-files.server';
+import { createPolicyGazette } from '../src/web/policy-gazette.server';
+import type { GazettePage } from '../src/web/policy-gazette';
 import { createWorkspaceAccess } from '../src/web/workspace-access.server';
 import { watchWindow, type SavedWatchCheck } from '../src/web/policy-watch';
 
@@ -66,7 +68,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('shared workspace 
     } }] });
     db = await worker.getD1Database('DB', name);
     for (const file of ['0001_browser_auth.sql', '0002_workspace_membership.sql', '0003_workspace_policy_files.sql',
-      '0004_policy_file_evidence.sql', '0005_policy_file_watch.sql']) {
+      '0004_policy_file_evidence.sql', '0005_policy_file_watch.sql', '0006_policy_file_gazette.sql']) {
       const ddl = await readFile(`services/home/auth-migrations/${file}`, 'utf8');
       await db.batch(ddl.split(';').filter(statement => statement.trim()).map(statement => db.prepare(statement)));
     }
@@ -197,6 +199,52 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('shared workspace 
     expect(refollowed).toEqual([expect.objectContaining({ ...scope, lastCheck: null })]);
     expect(refollowed[0]?.id).not.toBe(watchId);
     expect((await files.read(target)).evidence).toHaveLength(2);
+  });
+
+  it('persists independent Gazette terms, fences active lanes, and keeps explicitly saved brief references', async () => {
+    const fileId = await files.create({ ...owner, operationId: crypto.randomUUID(), title: 'Gazette research' });
+    await files.create({ ...other, operationId: fileId, title: 'Unrelated file' });
+    const actor = { ...owner, fileId };
+    const gazette = createPolicyGazette(db);
+    const terms = { en: 'Turkey marketing quota', fr: 'du dindon' };
+    await expect(gazette.saveTerms({ ...viewer, fileId }, terms)).rejects.toMatchObject({ status: 403 });
+    await gazette.saveTerms(actor, terms);
+    const [english, french] = (await gazette.read({ ...viewer, fileId })).watches;
+    if (!english || !french) throw new Error('Gazette terms were not saved.');
+    const lane = { ...actor, language: english.language, version: english.version };
+    await expect(gazette.acquire({ ...lane, ...viewer }, evidenceDate)).rejects.toMatchObject({ status: 403 });
+    await expect(gazette.read({ ...outsider, fileId })).rejects.toMatchObject({ status: 404 });
+    expect((await gazette.read({ ...other, fileId })).watches).toEqual([]);
+    const claims = await Promise.all([gazette.acquire(lane, evidenceDate), gazette.acquire(lane, evidenceDate)]);
+    const [claim] = claims.filter(Boolean);
+    if (!claim) throw new Error('Gazette lease was not acquired.');
+    expect(claims.filter(Boolean)).toHaveLength(1);
+    const { leaseId } = claim;
+    const eventKey = 'e'.repeat(64);
+    const sourceUrl = 'https://gazette.gc.ca/rp-pr/p2/2026/2026-04-22/html/sor-dors65-eng.html';
+    const page: GazettePage = { language: 'en', term: terms.en, baseline: true, hasMore: false, checkedAt: '2026-12-03T18:00:00Z',
+      editions: [{ part: 'I', editionCount: 1, latest: '2026-04-18' }, { part: 'II', editionCount: 1, latest: '2026-04-22' }],
+      events: [{ eventKey, label: 'Updated turkey regulations', citationUrl: sourceUrl, kind: 'corrected', part: 'II', editionId: 'part-ii',
+        publicationDate: '2026-04-22', observedAt: '2026-12-03T18:00:00Z', matches: { before: true, after: false } }],
+      attribution: 'Source: Canada Gazette, Government of Canada.' };
+    expect(await gazette.finish({ ...lane, leaseId }, 'NextPage', page)).toBe(true);
+    const saved = { ...lane, pageId: leaseId, eventKey };
+    await expect(gazette.saveReference({ ...saved, eventKey: 'f'.repeat(64) })).rejects.toMatchObject({ status: 409 });
+    await Promise.all([gazette.saveReference(saved), gazette.saveReference(saved)]);
+    const [reference] = await gazette.references({ ...viewer, fileId });
+    expect(reference).toMatchObject({ sourceId: eventKey, sourceUrl, gazette: { kind: 'corrected', publicationDate: '2026-04-22' } });
+    expect(await gazette.references({ ...other, fileId })).toEqual([]);
+
+    const pending = await gazette.acquire(lane, evidenceDate + 1);
+    expect(pending?.cursor).toBe('NextPage');
+    if (!pending) throw new Error('Gazette continuation was not acquired.');
+    await gazette.saveTerms(actor, { ...terms, en: 'Animal testing' });
+    expect(await gazette.finish({ ...lane, leaseId: pending.leaseId }, 'UncommittedPage', page)).toBe(false);
+    const [reset, kept] = (await gazette.read(actor)).watches;
+    expect(reset).toMatchObject({ term: 'Animal testing', page: null });
+    expect(reset?.version).not.toBe(english.version);
+    expect(kept?.version).toBe(french.version);
+    expect(await gazette.references(actor)).toEqual([reference]);
   });
 
   it('saves one exact shared snapshot per source and language, preserving attribution after revocation', async () => {

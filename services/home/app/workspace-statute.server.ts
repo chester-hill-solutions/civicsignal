@@ -35,7 +35,7 @@ export function workspaceStatuteRequest(env: LookupEnv, workspaceId: string) {
   const api = env.CIVICSIGNAL_API;
   const key = env.WORKSPACE_STATUTE_LOOKUP_KEY?.trim();
   if (!api || !key || /\s/u.test(key) || !workspaceId || env.WORKSPACE_STATUTE_LOOKUP_ID !== workspaceId) return null;
-  return (path: '/api/statutes' | '/api/changes', query: Record<string, string | number>) => {
+  return (path: '/api/statutes' | '/api/changes' | '/api/gazette/changes', query: Record<string, string | number>) => {
     const url = new URL(path, apiOrigin);
     url.search = createSearchParams({ ...query, workspace: workspaceId }).toString();
     return api.fetch(new Request(url, {

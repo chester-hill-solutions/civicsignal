@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { FeedSource } from '../corpora/source-feed';
 import { CANADA_GAZETTE, HANSARD_FEDERAL, HANSARD_SENATE } from '../corpora/policies';
 import {
-  SOURCE_FEED_ERROR_CODES, SourceFeedErrorSchema, SourceFeedQuerySchema, SourceFeedResponseSchema,
+  GAZETTE_FEED_WORKSPACE_MISMATCH, SOURCE_FEED_ERROR_CODES, SourceFeedErrorSchema, SourceFeedQuerySchema, SourceFeedResponseSchema,
 } from './source-feed-contract';
 
 const names: Record<FeedSource, string> = {
@@ -31,9 +31,15 @@ export function sourceFeedOperation(source: FeedSource) {
       ...(name === 'part' ? { example: 'I' } : {}),
       ...(name === 'limit' ? { example: 25 } : {}),
     }));
+  if (source === 'gazette') {
+    params.push({ name: 'workspace', in: 'query', required: false, schema: jsonSchema(z.string().min(1).max(160)
+      .describe('Assert that the authenticated key belongs to this workspace. A mismatch consumes no units.'), true) });
+  }
   const feedPolicy = policies[source];
   const errors = Object.fromEntries(Object.entries(SOURCE_FEED_ERROR_CODES).map(([status, codes]) => [status,
-    response(`The request failed with HTTP ${status}.`, SourceFeedErrorSchema.extend({ code: z.enum(codes) }))]));
+    response(`The request failed with HTTP ${status}.`, SourceFeedErrorSchema.extend({
+      code: z.enum(source === 'gazette' && status === '403' ? [...codes, GAZETTE_FEED_WORKSPACE_MISMATCH] : codes),
+    }))]));
   const example = {
     events: [{ id: 204, kind: 'corrected', recordId: 'example-record', publicationDate: '2026-04-25',
       observedAt: '2026-04-26T12:00:00.000Z', citationUrl: 'https://example.gc.ca/record',

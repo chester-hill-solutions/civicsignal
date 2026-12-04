@@ -92,7 +92,7 @@ export default {
       const identity = await authenticateRequest(env, request);
       const waitUntil = (task: Promise<unknown>) => ctx.waitUntil(task);
       if (preview) {
-        const work = preview(env);
+        const work = preview(env, identity.actor.workspaceId);
         const body = await runBillableRetrieval(env, identity, work, { waitUntil });
         return jsonResponse(body, env, origin, correlationId);
       }
@@ -166,22 +166,30 @@ function assertRequestedWorkspace(url: URL, authenticatedWorkspaceId: string): b
   return true;
 }
 
-function parseRetrievalQuery(url: URL, authenticatedWorkspaceId: string) {
-  if (url.pathname !== '/api/statutes' || !assertRequestedWorkspace(url, authenticatedWorkspaceId)) return parseQuery(url);
+function queryForRequestedWorkspace(url: URL, authenticatedWorkspaceId: string): URL {
+  if (!assertRequestedWorkspace(url, authenticatedWorkspaceId)) return url;
   const queryUrl = new URL(url);
   queryUrl.searchParams.delete('workspace');
+  return queryUrl;
+}
+
+function parseRetrievalQuery(url: URL, authenticatedWorkspaceId: string) {
+  const queryUrl = url.pathname === '/api/statutes' ? queryForRequestedWorkspace(url, authenticatedWorkspaceId) : url;
   const query = parseQuery(queryUrl);
-  if (!query.act || !query.section) throw new RequestInputError('A workspace-scoped lookup requires an exact act and section.');
+  if (queryUrl !== url && (!query.act || !query.section)) {
+    throw new RequestInputError('A workspace-scoped lookup requires an exact act and section.');
+  }
   return query;
 }
 
-function matchPreview(url: URL): ((env: Env) => () => Promise<unknown>) | undefined {
+function matchPreview(url: URL): ((env: Env, workspaceId: string) => () => Promise<unknown>) | undefined {
   const brief = prepareFunding(url) ?? prepareConsultations(url) ?? prepareDepartmentalPublications(url) ?? prepareGeds(url) ?? prepareParliamentCatalogue(url) ?? prepareBillBrief(url) ?? prepareCommitteeStudyBrief(url) ?? prepareCommitteeCorpus(url);
   if (brief) return brief;
   const source = matchSourceFeed(url.pathname);
-  if (source) return (env) => {
+  if (source) return (env, workspaceId) => {
+    const queryUrl = source === 'gazette' ? queryForRequestedWorkspace(url, workspaceId) : url;
     const db = source === 'gazette' ? gazetteDatabase(env) : hansardDatabase(env);
-    const query = parseSourceFeedRequest(source, url);
+    const query = parseSourceFeedRequest(source, queryUrl);
     return () => readSourceFeed(db, { source, query });
   };
   const writtenQuestion = matchWrittenQuestionRoute(url.pathname);

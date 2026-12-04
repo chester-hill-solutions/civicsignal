@@ -7,6 +7,8 @@ export const SOURCE_FEED_PATHS = {
   senate: '/api/debates/senate/changes',
 } as const satisfies Record<FeedSource, string>;
 
+export const GAZETTE_FEED_WORKSPACE_MISMATCH = 'WORKSPACE_MISMATCH';
+
 export const SourceFeedQuerySchema = z.strictObject({
   language: z.enum(['en', 'fr']).describe('Language of the watched editions.'),
   topic: z.string().trim().min(1).max(300).optional()
@@ -63,7 +65,7 @@ export const SOURCE_FEED_ERROR_CODES = {
 } as const;
 
 export const SourceFeedErrorSchema = z.strictObject({
-  code: z.enum(Object.values(SOURCE_FEED_ERROR_CODES).flat()),
+  code: z.enum([...Object.values(SOURCE_FEED_ERROR_CODES).flat(), GAZETTE_FEED_WORKSPACE_MISMATCH]),
   error: z.string(),
   correlationId: z.string(),
   timestamp: z.number().int().optional(),

@@ -11,7 +11,7 @@ import { Textarea } from '../../components/ui/textarea';
 import { appEnv, type AppEnv } from '../env.server';
 import { PolicyFileEvidence, type FollowResponse } from '../policy-file-evidence';
 import { localeHref, useAppLanguage } from '../root';
-import { policyBriefHref, policyFileHref, policyWatchHref, workspaceHref } from '../workspace-copy';
+import { policyBriefHref, policyFileHref, policyGazetteHref, policyWatchHref, workspaceHref } from '../workspace-copy';
 import { citationLabel, WorkspaceStatuteLookup, type CitationFields, type EvidenceSaveResponse, type LookupResponse } from '../workspace-statute-lookup';
 import { statuteLookupForm, workspaceStatuteLookup } from '../workspace-statute.server';
 import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError, workspaceRequest } from '../workspace.server';
@@ -23,14 +23,14 @@ const copy = {
     sourceHint: 'To cite a source, enter both its citation and its HTTPS link.', add: 'Save note', saving: 'Saving…', saved: 'Note saved.',
     invalid: 'Enter a note and complete both citation fields if you include a source.', forbidden: 'Your role can read this file.',
     unavailable: 'Couldn’t save the note. Try again.', resubmit: 'Reload the file and try again.', former: 'Former user',
-    addEvidence: 'Add evidence', brief: 'Prepare brief', watch: 'Followed provisions',
+    addEvidence: 'Add evidence', brief: 'Prepare brief', watch: 'Followed provisions', gazette: 'Canada Gazette',
   },
   fr: {
     notes: 'Notes partagées', empty: 'Aucune note pour le moment.', write: 'Ajouter une note', note: 'Note (obligatoire)', citation: 'Référence', source: 'Adresse de la source',
     sourceHint: 'Pour citer une source, indiquez sa référence et son lien HTTPS.', add: 'Enregistrer la note', saving: 'Enregistrement…', saved: 'Note enregistrée.',
     invalid: 'Saisissez une note et remplissez les deux champs de référence si vous ajoutez une source.', forbidden: 'Votre rôle permet de consulter ce dossier.',
     unavailable: 'Impossible d’enregistrer la note. Réessayez.', resubmit: 'Rechargez le dossier et réessayez.', former: 'Ancien compte',
-    addEvidence: 'Ajouter une source', brief: 'Préparer une note de breffage', watch: 'Dispositions suivies',
+    addEvidence: 'Ajouter une source', brief: 'Préparer une note de breffage', watch: 'Dispositions suivies', gazette: 'Gazette du Canada',
   },
 };
 
@@ -211,6 +211,7 @@ function PolicyFileContent({ workspace, file, notes, evidence, lookupAvailable, 
       <div className="policy-file-actions">
         {workspace.canWritePolicy && evidence.length > 0 && <Link to={localeHref(policyBriefHref(workspace.id, file.id), language)}>{t.brief}</Link>}
         <Link to={localeHref(policyWatchHref(workspace.id, file.id), language)}>{t.watch}</Link>
+        <Link to={localeHref(policyGazetteHref(workspace.id, file.id), language)}>{t.gazette}</Link>
         {lookupAvailable && <a className="policy-add-evidence" href="#find-provision">{t.addEvidence}</a>}
       </div>
     </header>

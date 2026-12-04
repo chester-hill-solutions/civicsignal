@@ -154,9 +154,19 @@ describe('source feed API', () => {
       expect.objectContaining({ name: 'language', in: 'query', required: true }),
       expect.objectContaining({ name: 'part', in: 'query', required: false }),
       expect.objectContaining({ name: 'cursor', in: 'query', required: false }),
+      expect.objectContaining({ name: 'workspace', in: 'query', required: false, schema: { type: 'string', minLength: 1, maxLength: 160,
+        description: expect.any(String) } }),
     ]));
     const responses = operation.responses as Record<string, { content: { 'application/json': { schema: unknown } } }>;
     expect(responses['429']?.content['application/json'].schema).toMatchObject({ properties: { count: expect.any(Object), limit: expect.any(Object), retrieval: expect.any(Object) } });
     expect(responses['200']?.content['application/json'].schema).toMatchObject({ properties: { hasMore: expect.any(Object) } });
+    expect(responses['403']?.content['application/json'].schema).toMatchObject({ properties: {
+      code: { enum: expect.arrayContaining(['WORKSPACE_MISMATCH']) },
+    } });
+    const house = sourceFeedOperation('house').get;
+    expect(house.parameters.map(({ name }) => name)).not.toContain('workspace');
+    expect(house.responses).not.toMatchObject({ 403: { content: { 'application/json': { schema: { properties: {
+      code: { enum: expect.arrayContaining(['WORKSPACE_MISMATCH']) },
+    } } } } } });
   });
 });

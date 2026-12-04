@@ -25,7 +25,7 @@ export class PolicyFileError extends Error {
 }
 
 // Resolve capabilities again inside each storage statement so concurrent role changes take effect before writing.
-const allowedMember = (feature: 'workspace.read' | 'workspace.policy.write') => `EXISTS (
+export const allowedPolicyFileMember = (feature: 'workspace.read' | 'workspace.policy.write') => `EXISTS (
   SELECT 1 FROM workspace_member AS member
   WHERE member.workspace_id = ?1 AND member.user_id = ?2
     AND member.role_id IN ('owner', 'admin', 'member'${feature === 'workspace.read' ? ", 'viewer'" : ''}) AND COALESCE((
@@ -35,6 +35,8 @@ const allowedMember = (feature: 'workspace.read' | 'workspace.policy.write') => 
     ORDER BY permission.workspace_id IS NULL LIMIT 1
   ), 0) = 1
 )`;
+
+const allowedMember = allowedPolicyFileMember;
 
 export const createPolicyFileForm = z.object({ operationId: z.uuid(), title: z.string().trim().min(1).max(160) });
 export const policyNoteForm = z.object({ operationId: z.uuid(), body: z.string().trim().min(1).max(4000),
@@ -88,6 +90,13 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
   function fileQuery(actor: FileActor) {
     return database.prepare(`SELECT id, title FROM policy_file WHERE workspace_id = ?1 AND id = ?3
       AND ${allowedMember('workspace.read')}`).bind(actor.workspaceId, actor.userId, actor.fileId);
+  }
+
+  async function readFile(actor: FileActor) {
+    const workspace = await access.requireWorkspace(actor);
+    const file = await fileQuery(actor).first<PolicyFile>();
+    if (!file) throw new PolicyFileError('not-found');
+    return { workspace, file };
   }
 
   async function requireLookupAccess(actor: Actor & { fileId: string }) {
@@ -226,7 +235,7 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
     return updated.meta.changes > 0;
   }
 
-  return { list, read, create, addNote, requireLookupAccess, issueEvidenceProof: proofs.issue, saveEvidence,
+  return { list, read, readFile, create, addNote, requireLookupAccess, issueEvidenceProof: proofs.issue, saveEvidence,
     followEvidence, unfollowEvidence, readWatches, watchForCheck, recordWatchCheck };
 }
 
