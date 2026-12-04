@@ -229,7 +229,7 @@ function PolicyFileContent({ workspace, file, notes, evidence, setup, lookupAvai
     {setup && <section className="workspace-section policy-setup-confirmed" aria-labelledby="confirmed-setup-title">
       <h2 id="confirmed-setup-title">{setupCopy[language].summaryTitle}</h2>
       <PolicySetupSummary draft={setup.draft} language={language} state={{ stage: 'confirmed', createdLocales: setup.confirmation.createdLocales }} />
-      {workspace.canWritePolicy && evidence.length === 0 && <p className="muted">{setupCopy[language].briefHandoff}</p>}
+      {workspace.canWritePolicy && <p className="muted">{setupCopy[language].briefHandoff}</p>}
     </section>}
     <div className="policy-file-grid" data-finder={lookupAvailable || undefined}>
       <div>
