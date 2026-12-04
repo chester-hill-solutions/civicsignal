@@ -1,5 +1,8 @@
 import { z } from 'zod';
+import { createEvidenceProofs, type EvidenceProofOptions, type SavedPolicyEvidence } from './policy-evidence.server';
 import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
+
+export { maxEvidenceProofLength, type PolicySourceEvidence, type SavedPolicyEvidence } from './policy-evidence.server';
 
 type Actor = { userId: string; workspaceId: string };
 type PolicyFile = { id: string; title: string };
@@ -44,8 +47,9 @@ function noteSource(citation: string, url: string) {
   return { citation, url: source.href };
 }
 
-export function createPolicyFiles(database: D1Database) {
+export function createPolicyFiles(database: D1Database, options?: EvidenceProofOptions) {
   const access = createWorkspaceAccess(database);
+  const proofs = createEvidenceProofs(options);
 
   async function list(actor: Actor) {
     const workspace = await access.requireWorkspace(actor);
@@ -57,7 +61,7 @@ export function createPolicyFiles(database: D1Database) {
 
   async function read(actor: Actor & { fileId: string }) {
     const workspace = await access.requireWorkspace(actor);
-    const [file, notes] = await database.batch<PolicyFile | PolicyNote>([
+    const [file, notes, evidence] = await database.batch<PolicyFile | PolicyNote | SavedPolicyEvidence>([
       database.prepare(`SELECT id, title FROM policy_file WHERE workspace_id = ?1 AND id = ?3
         AND ${allowedMember('workspace.read')}`).bind(actor.workspaceId, actor.userId, actor.fileId),
       database.prepare(`SELECT note.id, author.name AS author, note.body, note.citation,
@@ -65,10 +69,16 @@ export function createPolicyFiles(database: D1Database) {
         FROM policy_file_note AS note LEFT JOIN user AS author ON author.id = note.author_id
         WHERE note.workspace_id = ?1 AND note.file_id = ?3 AND ${allowedMember('workspace.read')}
         ORDER BY note.created_at DESC, note.id`).bind(actor.workspaceId, actor.userId, actor.fileId),
+      database.prepare(`SELECT evidence.source_id AS sourceId, evidence.act, evidence.section, evidence.language,
+          evidence.citation, evidence.source_url AS sourceUrl, evidence.attribution, evidence.excerpt,
+          evidence.observed_at AS observedAt, evidence.saved_at AS savedAt, author.name AS author
+        FROM policy_file_evidence AS evidence LEFT JOIN user AS author ON author.id = evidence.saved_by
+        WHERE evidence.workspace_id = ?1 AND evidence.file_id = ?3 AND ${allowedMember('workspace.read')}
+        ORDER BY evidence.saved_at DESC, evidence.source_id, evidence.language`).bind(actor.workspaceId, actor.userId, actor.fileId),
     ]);
     const record = file.results[0] as PolicyFile | undefined;
     if (!record) throw new PolicyFileError('not-found');
-    return { workspace, file: record, notes: notes.results as PolicyNote[] };
+    return { workspace, file: record, notes: notes.results as PolicyNote[], evidence: evidence.results as SavedPolicyEvidence[] };
   }
 
   async function requireLookupAccess(actor: Actor & { fileId: string }) {
@@ -121,5 +131,29 @@ export function createPolicyFiles(database: D1Database) {
     throw new PolicyFileError('already-submitted');
   }
 
-  return { list, read, create, addNote, requireLookupAccess };
+  async function saveEvidence(actor: Actor & { fileId: string; proof: string }) {
+    await requireLookupAccess(actor);
+    const evidence = await proofs.verify(actor, actor.proof);
+    if (!evidence) throw new PolicyFileError('invalid');
+    const { sourceId, language, act, section, citation, sourceUrl, attribution, excerpt, observedAt } = evidence;
+    const inserted = await database.prepare(`INSERT INTO policy_file_evidence(
+        workspace_id, file_id, corpus_id, source_id, language, act, section, citation, source_url, attribution, excerpt, observed_at, saved_by)
+      SELECT file.workspace_id, file.id, 'statutes-canada', ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?2
+      FROM policy_file AS file
+      WHERE file.workspace_id = ?1 AND file.id = ?3 AND ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')}
+      ON CONFLICT(workspace_id, file_id, corpus_id, source_id, language) DO NOTHING RETURNING source_id`)
+      .bind(actor.workspaceId, actor.userId, actor.fileId, sourceId, language, act, section, citation, sourceUrl,
+        attribution, excerpt, observedAt).first<{ source_id: string }>();
+    if (inserted) return 'saved' as const;
+
+    await requireLookupAccess(actor);
+    const prior = await database.prepare(`SELECT source_id FROM policy_file_evidence
+      WHERE workspace_id = ?1 AND file_id = ?3 AND corpus_id = 'statutes-canada' AND source_id = ?4 AND language = ?5
+        AND ${allowedMember('workspace.read')} AND ${allowedMember('workspace.policy.write')}`)
+      .bind(actor.workspaceId, actor.userId, actor.fileId, sourceId, language).first<{ source_id: string }>();
+    if (prior) return 'already-saved' as const;
+    throw new PolicyFileError('not-found');
+  }
+
+  return { list, read, create, addNote, requireLookupAccess, issueEvidenceProof: proofs.issue, saveEvidence };
 }

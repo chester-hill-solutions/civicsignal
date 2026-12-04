@@ -42,6 +42,14 @@ The lookup uses the workspace's existing allowance. A successful exact lookup
 uses one unit even when it returns no matches. If usage is uncertain, keep the
 operation ID and usage month for reconciliation before choosing to submit again.
 
+Apply the Home D1 migrations through `0004_policy_file_evidence.sql` before
+deploying a Home build with Saved evidence. It reuses the Home auth secret to
+derive a distinct signing key for lookup receipts. A receipt is valid for 30
+minutes and can save only one source edition to the policy file where the same
+writer looked it up. Saving evidence and citing it from a note use no retrieval
+units. Rotating the Home auth secret invalidates outstanding receipts. Stored
+evidence remains available to members with access to the file.
+
 ## Local and Cloudflare build checks
 
 Use Bun 1.3.5, Node 24 or later, and a Python version that supports the source operators. Run the same validation command locally or as the build command in Cloudflare Workers Builds.
