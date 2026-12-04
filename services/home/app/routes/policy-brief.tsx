@@ -165,14 +165,14 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, looku
       {hasChoices && <div>
         {sources.length > 0 && <fieldset className="workspace-section policy-brief-picks">
           <legend>{t.sources}</legend>
-          {sources.map(source => <Selection key={sourceKey(source)} label={source.citation}
+          {sources.map(source => <Selection key={sourceKey(source)} label={source.citation} lang={source.language}
             checked={selectedSources.has(sourceKey(source))} onChange={checked => choose(setSelectedSources, sourceKey(source), checked)}>
             <small>{t[source.language]}</small>
           </Selection>)}
         </fieldset>}
         {gazette.length > 0 && <fieldset className="workspace-section policy-brief-picks">
           <legend>{t.gazette}</legend>
-          {gazette.map(source => <Selection key={sourceKey(source)} label={source.citation}
+          {gazette.map(source => <Selection key={sourceKey(source)} label={source.citation} lang={source.language}
             checked={selectedSources.has(sourceKey(source))} onChange={checked => choose(setSelectedSources, sourceKey(source), checked)}>
             <small>{t[source.language]}</small>
           </Selection>)}
