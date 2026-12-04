@@ -67,6 +67,13 @@ successful page uses one unit, including an empty page. Confirm the next cursor
 only after the page is stored. A term change starts a fresh baseline for that
 language. Saved Gazette references remain available for the brief.
 
+Apply Home migration `0007_policy_file_saved_briefs.sql` before deploying a
+build with Saved briefs. A writer must select at least one saved source. The
+server assembles the version from current same-file inputs and retains the exact
+copy text, original source links and dates, and authorship. Current file readers
+can reopen saved versions. Saving or reopening a version uses zero retrieval
+units.
+
 ## Local and Cloudflare build checks
 
 Use Bun 1.3.5, Node 24 or later, and a Python version that supports the source operators. Run the same validation command locally or as the build command in Cloudflare Workers Builds.

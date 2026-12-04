@@ -1,37 +1,68 @@
-import { useState, type ReactNode } from 'react';
-import { data, Link } from 'react-router';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { data, Link, useFetcher, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { truncate } from '@chester-hill-solutions/corpus';
-import { assemblePolicyBrief, briefChecksCopy, briefCheckTime, gazetteBriefMetadata, type BriefReferenceSource } from '../../../../src/web/policy-brief';
-import { createPolicyFiles } from '../../../../src/web/policy-files.server';
+import { RequestInputError } from '../../../../src/http';
+import { assemblePolicyBrief, briefChecksCopy, briefCheckTime, policyBriefCheckKey, policyBriefFingerprint,
+  policyBriefSourceKey } from '../../../../src/web/policy-brief';
+import { createPolicyFiles, PolicyFileError } from '../../../../src/web/policy-files.server';
 import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
-import { isCompletedProvisionCheck, type CompletedProvisionCheck } from '../../../../src/web/policy-watch';
+import { createSavedPolicyBriefs, savePolicyBriefInput, type SavePolicyBriefInput } from '../../../../src/web/policy-saved-briefs.server';
+import { isCompletedProvisionCheck } from '../../../../src/web/policy-watch';
+import { WorkspaceAccessError } from '../../../../src/web/workspace-access.server';
 import { Button } from '../../components/ui/button';
 import { Textarea } from '../../components/ui/textarea';
 import { appEnv } from '../env.server';
-import { localeHref, useAppLanguage } from '../root';
-import { policyFileHref } from '../workspace-copy';
+import { briefContentCopy, PolicyBriefBody } from '../policy-brief-body';
+import { languageFromParams, localeHref, useAppLanguage } from '../root';
+import { policyBriefHref, policyFileHref, savedBriefHref } from '../workspace-copy';
 import { workspaceStatuteLookup } from '../workspace-statute.server';
-import { readWorkspacePolicyFile, workspaceReadError } from '../workspace.server';
+import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-brief';
 
 const copy = {
-  en: { heading: 'Prepare brief', sources: 'Sources', notes: 'Shared notes', preview: 'Brief preview', analysis: 'Staff analysis', reference: 'Source',
-    noSources: 'Save a source to this policy file before copying the brief.',
+  en: { heading: 'Prepare brief', notes: 'Shared notes', preview: 'Brief preview',
+    noSources: 'Save a source to this policy file before saving or copying the brief.',
     findProvision: 'Find a provision', backToFile: 'Back to policy file',
     lookupUnavailable: 'Provision lookup is unavailable in this workspace.',
-    selectSource: 'Select at least one source to copy the brief.',
-    selectGazette: 'Select a saved Gazette observation to copy the brief.', former: 'Former user',
+    selectSource: 'Select at least one source to save or copy the brief.',
+    selectGazette: 'Select a saved Gazette observation to save or copy the brief.',
     copy: 'Copy brief', copied: 'Brief copied.', manual: 'Clipboard unavailable. Select and copy the plain text below.',
-    plainText: 'Brief text', en: 'English source', fr: 'French source', gazette: 'Gazette observations' },
-  fr: { heading: 'Préparer une note de breffage', sources: 'Sources', notes: 'Notes partagées', preview: 'Aperçu de la note', analysis: 'Analyse du personnel', reference: 'Source',
-    noSources: 'Enregistrez une source dans ce dossier avant de copier la note.',
+    plainText: 'Brief text', gazette: 'Gazette observations',
+    save: 'Save brief', saving: 'Saving…', saved: 'Brief saved.', savedAction: 'Saved', open: 'View saved brief',
+    audience: 'People with access to this policy file can read saved briefs.',
+    stale: 'The brief inputs changed. Review the preview, then save again.',
+    invalid: 'Select a saved source and fewer items before saving.', forbidden: 'Your role can read saved briefs.',
+    unavailable: 'Couldn’t save the brief. Your selections are still here. Try again.' },
+  fr: { heading: 'Préparer une note de breffage', notes: 'Notes partagées', preview: 'Aperçu de la note',
+    noSources: 'Enregistrez une source dans ce dossier avant d’enregistrer ou de copier la note.',
     findProvision: 'Rechercher une disposition', backToFile: 'Retour au dossier',
     lookupUnavailable: 'La recherche de dispositions est indisponible dans cet espace de travail.',
-    selectSource: 'Sélectionnez au moins une source pour copier la note.',
-    selectGazette: 'Sélectionnez une observation enregistrée de la Gazette pour copier la note.', former: 'Ancien compte',
+    selectSource: 'Sélectionnez au moins une source pour enregistrer ou copier la note.',
+    selectGazette: 'Sélectionnez une observation enregistrée de la Gazette pour enregistrer ou copier la note.',
     copy: 'Copier la note', copied: 'Note copiée.', manual: 'Presse-papiers indisponible. Sélectionnez et copiez le texte ci-dessous.',
-    plainText: 'Texte de la note', en: 'Source en anglais', fr: 'Source en français', gazette: 'Observations de la Gazette' },
+    plainText: 'Texte de la note', gazette: 'Observations de la Gazette',
+    save: 'Enregistrer la note', saving: 'Enregistrement…', saved: 'Note enregistrée.', savedAction: 'Enregistrée', open: 'Voir la note enregistrée',
+    audience: 'Les personnes ayant accès à ce dossier peuvent consulter les notes enregistrées.',
+    stale: 'Le contenu de la note a changé. Vérifiez l’aperçu, puis enregistrez de nouveau.',
+    invalid: 'Sélectionnez une source enregistrée et réduisez le nombre d’éléments avant d’enregistrer.',
+    forbidden: 'Votre rôle permet de consulter les notes enregistrées.',
+    unavailable: 'Impossible d’enregistrer la note. Votre sélection est conservée. Réessayez.' },
 };
+
+type SaveBriefResult = { state: 'saved'; operationId: string; briefId: string }
+  | { state: 'invalid' | 'stale' | 'forbidden' | 'unavailable'; operationId?: string };
+
+function parseSelection(form: FormData): unknown {
+  const [selection, ...otherSelections] = form.getAll('selection');
+  const [expectedFingerprint, ...otherFingerprints] = form.getAll('expectedFingerprint');
+  if (typeof selection !== 'string' || typeof expectedFingerprint !== 'string' || otherSelections.length || otherFingerprints.length) return null;
+  try {
+    const value: unknown = JSON.parse(selection);
+    return typeof value === 'object' && value !== null ? { ...value, expectedFingerprint } : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
   const env = context.get(appEnv);
@@ -42,15 +73,50 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
     const [gazette, { watches }] = await Promise.all([
       createPolicyGazette(database).references(actor), createPolicyFiles(database).readWatches(actor),
     ]);
+    const initial = assemblePolicyBrief({ title: record.file.title, language: languageFromParams(url.searchParams),
+      sources: record.evidence, notes: [] });
     return data({ workspaceId: actor.workspaceId, file: record.file, sources: record.evidence, notes: record.notes,
       gazette, checks: watches.filter(isCompletedProvisionCheck),
+      operationIds: { en: crypto.randomUUID(), fr: crypto.randomUUID() }, initialFingerprint: await policyBriefFingerprint(initial.text),
       lookupAvailable: Boolean(workspaceStatuteLookup(env, actor.workspaceId)) }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
   }
 }
 
-export function headers({ loaderHeaders }: Route.HeadersArgs) { return loaderHeaders; }
+export async function action({ context, request, url, params }: Route.ActionArgs) {
+  if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
+  const { user, database, headers } = await workspaceRequest(context.get(appEnv), request, url);
+  const actor = { ...params, userId: user.id };
+  let operationId: string | undefined;
+  try {
+    await createPolicyFiles(database).requireLookupAccess(actor);
+    const parsed = savePolicyBriefInput.safeParse(parseSelection(await readWorkspaceForm(request)));
+    if (!parsed.success) return data<SaveBriefResult>({ state: 'invalid' }, { status: 400, headers });
+    operationId = parsed.data.operationId;
+    const { id } = await createSavedPolicyBriefs(database).save({ ...actor, ...parsed.data });
+    return data<SaveBriefResult>({ state: 'saved', operationId, briefId: id }, { headers });
+  } catch (error) {
+    if ((error instanceof PolicyFileError || error instanceof WorkspaceAccessError) && error.status === 404) {
+      throw new Response(null, { status: 404, headers });
+    }
+    if (error instanceof WorkspaceAccessError && error.status === 403) {
+      return data<SaveBriefResult>({ state: 'forbidden', operationId }, { status: 403, headers });
+    }
+    if (error instanceof PolicyFileError || error instanceof RequestInputError) {
+      return data<SaveBriefResult>({ state: error.status === 409 ? 'stale' : 'invalid', operationId }, { status: error.status, headers });
+    }
+    return data<SaveBriefResult>({ state: 'unavailable', operationId }, { status: 503, headers });
+  }
+}
+
+export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
+  return actionHeaders.has('Cache-Control') ? actionHeaders : loaderHeaders;
+}
+
+export function shouldRevalidate({ formMethod, actionStatus, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
+  return (formMethod === 'POST' && actionStatus === 409) || defaultShouldRevalidate;
+}
 
 export function meta() { return [{ title: 'Prepare brief · CivicSignal' }]; }
 
@@ -65,23 +131,72 @@ function Selection({ label, lang, checked, onChange, children }: {
 
 type BriefData = Route.ComponentProps['loaderData'];
 type SourceKind = 'statute' | 'gazette' | 'empty';
-const sourceKey = (source: BriefReferenceSource) => JSON.stringify([!!source.gazette, source.sourceId, source.language]);
-const checkKey = (check: CompletedProvisionCheck) => JSON.stringify([check.id, check.lastCheck.checkedAt]);
+type SaveSelection = Omit<SavePolicyBriefInput, 'expectedFingerprint'>;
 
-function BriefPreview({ brief, title, language, fileHref, sourceKind, lookupAvailable, copyState, onCopy }: {
+function BriefSaveControls({ canCopy, selection, initialFingerprint, text, workspaceId, fileId, fallbackResult, onCopy }: {
+  canCopy: boolean; selection: SaveSelection; initialFingerprint: string; text: string; workspaceId: string; fileId: string;
+  fallbackResult: SaveBriefResult | undefined; onCopy: () => Promise<void>;
+}) {
+  const t = copy[selection.language];
+  const fetcher = useFetcher<SaveBriefResult>();
+  const submitting = useRef(false);
+  const [digesting, setDigesting] = useState(false);
+  const [localFailure, setLocalFailure] = useState<string | null>(null);
+  const destination = localeHref(policyBriefHref(workspaceId, fileId), selection.language);
+  const response = fetcher.data ?? fallbackResult;
+  const result = response && (!response.operationId || response.operationId === selection.operationId) ? response : undefined;
+  const saved = result?.state === 'saved' ? result : null;
+  const pending = digesting || fetcher.state !== 'idle';
+  const feedback = localFailure === selection.operationId ? t.unavailable : result && t[result.state];
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!canCopy || saved || submitting.current || fetcher.state !== 'idle') return;
+    const form = new FormData(event.currentTarget);
+    submitting.current = true;
+    setDigesting(true);
+    setLocalFailure(null);
+    try {
+      form.set('expectedFingerprint', await policyBriefFingerprint(text));
+      await fetcher.submit(form, { method: 'POST', action: destination });
+    } catch {
+      setLocalFailure(selection.operationId);
+    } finally {
+      submitting.current = false;
+      setDigesting(false);
+    }
+  }
+
+  return <fetcher.Form method="post" action={destination} onSubmit={submit} aria-labelledby="brief-preview-title" className="policy-brief-content">
+    <input type="hidden" name="selection" value={JSON.stringify(selection)} />
+    <input type="hidden" name="expectedFingerprint" value={initialFingerprint} />
+    <div className="policy-brief-preview-head">
+      <h2 id="brief-preview-title">{t.preview}</h2>
+      <div className="policy-brief-controls">
+        <Button type={saved ? 'button' : 'submit'} size="touch" variant={saved ? 'secondary' : 'default'} isDisabled={!canCopy}
+          aria-disabled={Boolean(saved) || pending}
+          aria-describedby={canCopy ? 'brief-save-audience' : 'brief-copy-readiness'}>{pending ? t.saving : saved ? t.savedAction : t.save}</Button>
+        <Button type="button" size="touch" variant="outline" onPress={onCopy} isDisabled={!canCopy}
+          aria-describedby={canCopy ? undefined : 'brief-copy-readiness'}>{t.copy}</Button>
+      </div>
+    </div>
+    {canCopy && <p id="brief-save-audience" className="muted">{t.audience}</p>}
+    <p className="policy-brief-save-feedback" role="status">{pending ? '' : feedback}</p>
+    {saved && <div className="policy-file-actions">
+      <Link to={localeHref(savedBriefHref(workspaceId, fileId, saved.briefId), selection.language)}>{t.open}</Link>
+    </div>}
+  </fetcher.Form>;
+}
+
+function BriefPreview({ brief, title, language, fileHref, sourceKind, lookupAvailable, copyState, controls }: {
   brief: ReturnType<typeof assemblePolicyBrief>; title: string; language: keyof typeof copy; fileHref: string;
-  sourceKind: SourceKind; lookupAvailable: boolean; copyState: boolean | undefined; onCopy: () => Promise<void>;
+  sourceKind: SourceKind; lookupAvailable: boolean; copyState: boolean | undefined; controls: ReactNode;
 }) {
   const t = copy[language];
-  const checkCopy = briefChecksCopy[language];
   const canCopy = brief.references.length > 0;
   const instruction = { statute: t.selectSource, gazette: t.selectGazette, empty: t.noSources }[sourceKind];
   return <section id="brief-preview" className="workspace-section policy-brief-preview" aria-labelledby="brief-preview-title" tabIndex={-1}>
-    <div className="policy-brief-preview-head">
-      <h2 id="brief-preview-title">{t.preview}</h2>
-      <Button type="button" size="touch" onPress={onCopy} isDisabled={!canCopy}
-        aria-describedby={canCopy ? undefined : 'brief-copy-readiness'}>{t.copy}</Button>
-    </div>
+    {controls}
     {!canCopy && <p id="brief-copy-readiness" className="muted">
       {instruction}
       {sourceKind === 'empty' && !lookupAvailable && <> {t.lookupUnavailable}</>}
@@ -89,48 +204,29 @@ function BriefPreview({ brief, title, language, fileHref, sourceKind, lookupAvai
     {sourceKind === 'empty' && <div className="policy-file-actions">
       <Link to={lookupAvailable ? `${fileHref}#find-provision` : fileHref}>{lookupAvailable ? t.findProvision : t.backToFile}</Link>
     </div>}
-    <h3>{title}</h3>
-    {brief.notes.map(({ note, reference }) => <article key={note.id} className="policy-brief-note">
-      <p className="muted">{note.author ?? t.former} · {reference === null ? t.analysis
-        : <a href={`#brief-source-${reference}`} aria-label={`${t.reference} ${reference}`}>[{reference}]</a>}</p>
-      <p className="policy-note-body">{note.body}</p>
-    </article>)}
-    {canCopy && <div className="policy-brief-references">
-      <h4>{t.sources}</h4>
-      <ol>{brief.references.map(({ number, source }) => <li key={sourceKey(source)} id={`brief-source-${number}`}>
-        <a lang={source.language} href={source.sourceUrl}>{source.citation}</a> <span className="muted">· {t[source.language]}</span>
-        {source.gazette && <p className="muted">{gazetteBriefMetadata(source.gazette, language)}</p>}
-      </li>)}</ol>
-    </div>}
-    {brief.provisionChecks.length > 0 && <div className="policy-brief-checks">
-      <h4>{checkCopy.heading}</h4>
-      {brief.provisionChecks.map(({ watch, details, events, empty }) => <div key={checkKey(watch)}>
-        <h5><a lang={watch.language} href={watch.sourceUrl}>{watch.citation}</a></h5>
-        <ul className="policy-brief-check-details">{details.map(detail => <li key={detail}>{detail}</li>)}</ul>
-        {empty ? <p>{empty}</p> : <ul className="watch-events">{events.map(event => <li key={event.id}>
-          <strong>{event.kind}</strong>
-          <p>{event.dates}</p>
-          {event.sourceUrl && <a href={event.sourceUrl}>{checkCopy.open}</a>}
-        </li>)}</ul>}
-      </div>)}
-      <p className="muted">{checkCopy.coverage}</p>
-    </div>}
-    <p role="status">{copyState === true ? t.copied : copyState === false ? t.manual : ''}</p>
+    <p className="policy-brief-save-feedback" role="status">{copyState === true ? t.copied : copyState === false ? t.manual : ''}</p>
     {copyState === false && <label>{t.plainText}<Textarea rows={8} readOnly value={brief.text} /></label>}
+    <PolicyBriefBody brief={brief} title={title} language={language} />
   </section>;
 }
 
-function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, lookupAvailable }: BriefData) {
+function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, lookupAvailable, initialFingerprint,
+  operationIds: initialOperationIds, fallbackResult }: BriefData & { fallbackResult: SaveBriefResult | undefined }) {
   const language = useAppLanguage();
   const t = copy[language];
+  const bodyCopy = briefContentCopy[language];
   const checkCopy = briefChecksCopy[language];
-  const [selectedSources, setSelectedSources] = useState(() => new Set(sources.map(sourceKey)));
+  const [operationIds, setOperationIds] = useState(() => fallbackResult?.operationId
+    ? { ...initialOperationIds, [language]: fallbackResult.operationId } : initialOperationIds);
+  const [selectedSources, setSelectedSources] = useState(() => new Set(sources.map(policyBriefSourceKey)));
   const [selectedNotes, setSelectedNotes] = useState<Set<string>>(() => new Set());
   const [selectedChecks, setSelectedChecks] = useState<Set<string>>(() => new Set());
   const [copyResult, setCopyResult] = useState<{ text: string; ok: boolean } | null>(null);
   const brief = assemblePolicyBrief({ title: file.title, language,
-    sources: [...sources, ...gazette].filter(source => selectedSources.has(sourceKey(source))),
-    notes: notes.filter(note => selectedNotes.has(note.id)), checks: checks.filter(check => selectedChecks.has(checkKey(check))) });
+    sources: [...sources, ...gazette].filter(source => selectedSources.has(policyBriefSourceKey(source))),
+    notes: notes.filter(note => selectedNotes.has(note.id)), checks: checks.filter(check => selectedChecks.has(policyBriefCheckKey(check))) });
+  const selection: SaveSelection = { operationId: operationIds[language], language, sourceKeys: brief.references.map(({ source }) => policyBriefSourceKey(source)),
+    noteIds: brief.notes.map(({ note }) => note.id), checkKeys: brief.provisionChecks.map(({ watch }) => policyBriefCheckKey(watch)) };
   const copyState = copyResult?.text === brief.text ? copyResult.ok : undefined;
   const fileHref = localeHref(policyFileHref(workspaceId, file.id), language);
   const sourceKind = sources.length > 0 ? 'statute' : gazette.length > 0 ? 'gazette' : 'empty';
@@ -143,6 +239,7 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, looku
       else next.delete(key);
       return next;
     });
+    setOperationIds({ en: crypto.randomUUID(), fr: crypto.randomUUID() });
     setCopyResult(null);
   }
 
@@ -164,38 +261,41 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, looku
     <div className={hasChoices ? 'policy-brief-grid' : 'policy-brief-empty'}>
       {hasChoices && <div>
         {sources.length > 0 && <fieldset className="workspace-section policy-brief-picks">
-          <legend>{t.sources}</legend>
-          {sources.map(source => <Selection key={sourceKey(source)} label={source.citation} lang={source.language}
-            checked={selectedSources.has(sourceKey(source))} onChange={checked => choose(setSelectedSources, sourceKey(source), checked)}>
-            <small>{t[source.language]}</small>
+          <legend>{bodyCopy.sources}</legend>
+          {sources.map(source => <Selection key={policyBriefSourceKey(source)} label={source.citation} lang={source.language}
+            checked={selectedSources.has(policyBriefSourceKey(source))} onChange={checked => choose(setSelectedSources, policyBriefSourceKey(source), checked)}>
+            <small>{bodyCopy[source.language]}</small>
           </Selection>)}
         </fieldset>}
         {gazette.length > 0 && <fieldset className="workspace-section policy-brief-picks">
           <legend>{t.gazette}</legend>
-          {gazette.map(source => <Selection key={sourceKey(source)} label={source.citation} lang={source.language}
-            checked={selectedSources.has(sourceKey(source))} onChange={checked => choose(setSelectedSources, sourceKey(source), checked)}>
-            <small>{t[source.language]}</small>
+          {gazette.map(source => <Selection key={policyBriefSourceKey(source)} label={source.citation} lang={source.language}
+            checked={selectedSources.has(policyBriefSourceKey(source))} onChange={checked => choose(setSelectedSources, policyBriefSourceKey(source), checked)}>
+            <small>{bodyCopy[source.language]}</small>
           </Selection>)}
         </fieldset>}
         {checks.length > 0 && <fieldset className="workspace-section policy-brief-picks">
           <legend>{checkCopy.heading}</legend>
-          {checks.map(check => <Selection key={checkKey(check)} label={check.citation} lang={check.language}
-            checked={selectedChecks.has(checkKey(check))} onChange={checked => choose(setSelectedChecks, checkKey(check), checked)}>
+          {checks.map(check => <Selection key={policyBriefCheckKey(check)} label={check.citation} lang={check.language}
+            checked={selectedChecks.has(policyBriefCheckKey(check))} onChange={checked => choose(setSelectedChecks, policyBriefCheckKey(check), checked)}>
             <small>{checkCopy.latest} · <time dateTime={check.lastCheck.checkedAt}>{briefCheckTime(check.lastCheck.checkedAt, language)}</time></small>
           </Selection>)}
         </fieldset>}
         {notes.length > 0 && <fieldset className="workspace-section policy-brief-picks">
           <legend>{t.notes}</legend>
-          {notes.map(note => <Selection key={note.id} label={note.author ?? t.former} checked={selectedNotes.has(note.id)}
+          {notes.map(note => <Selection key={note.id} label={note.author ?? bodyCopy.former} checked={selectedNotes.has(note.id)}
             onChange={checked => choose(setSelectedNotes, note.id, checked)}><small>{truncate(note.body, 220)}</small></Selection>)}
         </fieldset>}
       </div>}
       <BriefPreview brief={brief} title={file.title} language={language} fileHref={fileHref} sourceKind={sourceKind}
-        lookupAvailable={lookupAvailable} copyState={copyState} onCopy={copyBrief} />
+        lookupAvailable={lookupAvailable} copyState={copyState} controls={
+          <BriefSaveControls canCopy={brief.references.length > 0} selection={selection} initialFingerprint={initialFingerprint}
+            text={brief.text} workspaceId={workspaceId} fileId={file.id} onCopy={copyBrief} fallbackResult={fallbackResult} />
+        } />
     </div>
   </section>;
 }
 
-export default function PolicyBrief({ loaderData }: Route.ComponentProps) {
-  return <BriefEditor key={JSON.stringify([loaderData.workspaceId, loaderData.file.id])} {...loaderData} />;
+export default function PolicyBrief({ loaderData, actionData }: Route.ComponentProps) {
+  return <BriefEditor key={JSON.stringify([loaderData.workspaceId, loaderData.file.id])} {...loaderData} fallbackResult={actionData} />;
 }

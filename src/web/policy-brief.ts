@@ -6,6 +6,19 @@ export type BriefNote = { id: string; author: string | null; body: string; sourc
 export type BriefReferenceSource = Pick<SavedPolicyEvidence, 'sourceId' | 'language' | 'citation' | 'sourceUrl'> & { gazette?: GazetteReference['gazette'] };
 type Language = 'en' | 'fr';
 
+export function policyBriefSourceKey(source: BriefReferenceSource) {
+  return JSON.stringify([Boolean(source.gazette), source.sourceId, source.language]);
+}
+
+export function policyBriefCheckKey(check: CompletedProvisionCheck) {
+  return JSON.stringify([check.id, check.lastCheck.checkedAt]);
+}
+
+export async function policyBriefFingerprint(text: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 const copy = {
   en: { notes: 'Notes', analysis: 'Staff analysis', references: 'References', gazette: 'Canada Gazette metadata', part: 'Part',
     published: 'Published', observed: 'Observed', added: 'Added', corrected: 'Corrected', removed: 'Removed' },

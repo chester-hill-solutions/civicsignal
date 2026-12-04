@@ -11,7 +11,8 @@ import { Textarea } from '../../components/ui/textarea';
 import { appEnv, type AppEnv } from '../env.server';
 import { PolicyFileEvidence, type FollowResponse } from '../policy-file-evidence';
 import { localeHref, useAppLanguage } from '../root';
-import { policyBriefHref, policyFileHref, policyGazetteHref, policyWatchHref, workspaceHref } from '../workspace-copy';
+import { savedBriefCopy } from '../saved-brief-copy';
+import { policyBriefHref, policyFileHref, policyGazetteHref, policyWatchHref, savedBriefsHref, workspaceHref } from '../workspace-copy';
 import { citationLabel, WorkspaceStatuteLookup, type CitationFields, type EvidenceSaveResponse, type LookupResponse } from '../workspace-statute-lookup';
 import { statuteLookupForm, workspaceStatuteLookup } from '../workspace-statute.server';
 import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError, workspaceRequest } from '../workspace.server';
@@ -210,6 +211,7 @@ function PolicyFileContent({ workspace, file, notes, evidence, lookupAvailable, 
       <h1 id="policy-file-title">{file.title}</h1>
       <div className="policy-file-actions">
         {workspace.canWritePolicy && <Link to={localeHref(policyBriefHref(workspace.id, file.id), language)}>{t.brief}</Link>}
+        <Link to={localeHref(savedBriefsHref(workspace.id, file.id), language)}>{savedBriefCopy[language].list}</Link>
         <Link to={localeHref(policyWatchHref(workspace.id, file.id), language)}>{t.watch}</Link>
         <Link to={localeHref(policyGazetteHref(workspace.id, file.id), language)}>{t.gazette}</Link>
         {lookupAvailable && <a className="policy-add-evidence" href="#find-provision">{t.addEvidence}</a>}
