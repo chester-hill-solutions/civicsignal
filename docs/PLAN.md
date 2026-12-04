@@ -548,7 +548,7 @@ Canonical artifact proof alone is insufficient.
 The retained October Workflow calendar remains unknown. The November Workflow qualifies through its recorded creation without schedules and a fresh match to the Workflow ID and timestamps.
 
 The [earlier local EPIPE failure](evidence/2026-10-31/integrated-candidate-local-observation-v7.json) and [inconclusive diagnostic](evidence/2026-10-31/restore-frame-diagnostic-observation.json) remain intact.
-Later full passes do not explain that failure. [Issue 12](https://github.com/chester-hill-solutions/civicsignal/issues/12) remains open.
+Later full passes do not explain that failure. A December 4 focused recheck passed the gated restore file four consecutive times on the pinned Bun 1.3.5 runtime, including the four-concurrent-frame case. Exact-candidate full native validation remains the closing check. [Issue 12](https://github.com/chester-hill-solutions/civicsignal/issues/12) remains open.
 The repair, independent review, and complete local/Linux checks close the reproduced [relay abort defect, issue 13](https://github.com/chester-hill-solutions/civicsignal/issues/13).
 Open public decisions also include [chat evidence, issue 4](https://github.com/chester-hill-solutions/civicsignal/issues/4) and [scheduled operation accounting, issue 6](https://github.com/chester-hill-solutions/civicsignal/issues/6).
 The release ledger retains closed findings and their source-specific qualification.

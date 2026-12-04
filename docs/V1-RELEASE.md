@@ -2669,3 +2669,14 @@ applied before deploying the Home build.
 | Local gates | The five type checks, lint ratchet across 727 files, pipeline inventory check and Home dry build passed on the rebased tree. |
 | Test suite | 177 files and 2,794 tests passed on the pinned Bun `1.3.5` runtime, with 26 files skipped. The runtime-version check also passed on that binary. |
 
+
+## December 4 restore-frame recheck
+
+The gated `test/staging-text-restore.test.ts` file ran four consecutive times
+on the pinned Bun `1.3.5` runtime with `CIVICSIGNAL_WORKERD_TESTS=1`. All 18
+tests passed each time, including the four concurrent full 2 MiB frames with
+sixteen independently verified objects each. This strengthens the earlier
+isolated and Linux passes; it does not explain the original EPIPE failure or
+close [issue #12](https://github.com/chester-hill-solutions/civicsignal/issues/12).
+Exact-candidate full native validation remains the closing check.
+
