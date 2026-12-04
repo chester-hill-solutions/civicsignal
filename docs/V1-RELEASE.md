@@ -2653,3 +2653,19 @@ collection. Both retained 2026-11-29 archives replayed: 15 sources for the
 regular collection and 41 for the detailed collection, which reported 22 detail
 CSVs. The focused selection and heading-anchor tests passed.
 
+
+## December 4 guided policy setup merge
+
+[PR #46](https://github.com/chester-hill-solutions/civicsignal/pull/46) added
+guided policy file setup and merged as `cfacab6` after its Basic CI check
+passed. The PR adds private drafts, a 24-record preview, atomic confirmation,
+eligible manual Gazette watches and Home migration
+`0008_policy_file_setup.sql`. It changes source only; the migration must be
+applied before deploying the Home build.
+
+| Check | Result |
+| --- | --- |
+| Pull-request CI | The `check` job passed. The PR reported six Workerd D1 tests and the writer, viewer, outsider, stale-form, bilingual 320 px and native form walkthroughs. |
+| Local gates | The five type checks, lint ratchet across 727 files, pipeline inventory check and Home dry build passed on the rebased tree. |
+| Test suite | 176 files and 2,793 tests passed. The only failure remains the protected-copy fixture that pins Bun `1.3.5`, which this workstation does not run. |
+

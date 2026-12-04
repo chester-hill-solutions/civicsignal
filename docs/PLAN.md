@@ -25,7 +25,7 @@ The [current blocker register](BLOCKERS.md) records attempted fixes, active bloc
 
 ### Next pass from `main`
 
-Reconciled against `5772244` and the December 3 staging evidence. [Validation and pipeline evidence](V1-RELEASE.md#december-3-main-and-pipeline-reconciliation)
+Reconciled against `cfacab6` and the December 3 staging evidence. [Validation and pipeline evidence](V1-RELEASE.md#december-3-main-and-pipeline-reconciliation)
 
 1. **REG-05 tracing repair merged and passed Basic CI on `main`.** The frozen install, all four type checks, the inventory check and all 51 API/MCP smoke tests passed. The 19 focused tests and isolated workerd D1/R2 replay passed locally. [PR #21](https://github.com/chester-hill-solutions/civicsignal/pull/21) · [Main Linux run](https://github.com/chester-hill-solutions/civicsignal/actions/runs/47143659206) · [Validation receipt](V1-RELEASE.md#december-3-reg-05-tracing-repair)
 2. **Follow up on the December 3 native receipts.** REG-16 passed independent replay and moves to Scheduled for Health Canada notices of compliance. REG-05 ran on schedule and retained 50 verified editions, including 23 bilingual reports. Its outcome coverage remains degraded across seven publisher responses. Diagnose the redirect and HTTP gaps and verify the next complete outcome receipt. CIHR funding opportunities degraded for a second day on ResearchNet certificate verification. Its December 1 snapshot replayed. Compare the chain presented to the hosted collector with its trusted CA bundle and requalify bilingual intake with TLS verification enabled. [Dated readback](V1-RELEASE.md#december-3-scheduled-reg-05-reg-16-and-cihr-readback)
