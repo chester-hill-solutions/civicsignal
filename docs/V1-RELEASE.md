@@ -2599,3 +2599,24 @@ The pilot has one seat. The second writer, viewer, and three-unit manual
 retrieval smoke check await confirmation. Metered lookup is disabled. Gazette
 watch is on main ([PR #33](https://github.com/chester-hill-solutions/civicsignal/pull/33))
 and awaits its own Home migration and qualified source rollout.
+
+## December 3 Admin source verification and brief walkthrough
+
+Home `fdc8c7d4-f8be-4e8f-be73-f1a9bde735fd` serves the Admin fix at 100% from
+`ec6bc3b`, the previous pilot release plus the Admin changes. The prior Home
+rollback target is `d772c5da-f98f-4ac9-b834-f9fd8790457d`. The API remains on
+`40426791-1eb4-45e5-80b2-2de85be4b27e` and Home migrations remain `0001` through
+`0005`. [Admin fix](https://github.com/chester-hill-solutions/civicsignal/pull/37)
+
+| Check | Result |
+| --- | --- |
+| Serving and inventory | Signed-in CrabScape showed Current at 11:49 p.m. EST after the read-only Git reference check matched `855cdfc6` and 277,666 rows. The 113-family inventory showed 3 current, 3 stale, 10 partial, 0 unknown and 97 without an Admin freshness check. |
+| Responsive Admin | Desktop retains the four-column report. The narrow report preserves source, outcome, observed date and details. Chromium verified desktop, 880px, and English and French at 320px, including native 200% zoom, keyboard filtering and axe. |
+| Brief provision checks | The merged brief lets a writer select a completed check from the same file. Preview and clipboard preserve the official link, original UTC window, dates and corpus revision. A disposable browser walkthrough made two exact bilingual lookups and one manual change check. Brief selection and copy made zero retrievals. Viewer, outsider and separate-file isolation passed. [Brief update](https://github.com/chester-hill-solutions/civicsignal/pull/38) |
+| Protected-copy build | The prior builder reproduced the uncertain process settlement in a Linux container without a reaping init. The one-shot build passed all 31 protected-copy tests under the same conditions. Full pinned local validation and the hosted validation-only rerun passed. [Fix](https://github.com/chester-hill-solutions/civicsignal/pull/36) · [Linux comparison](https://github.com/chester-hill-solutions/civicsignal/actions/runs/47268157206) · [Cloudflare build](https://dash.cloudflare.com/ad5ec479b9a421faa2ed06c3d1c2b23a/workers/services/view/civicsignal/production/builds/0f8af666-6b28-46a3-b47b-8c08da9f92c8) |
+
+Production remains owner-only with retrieval disabled. Automated review
+refused the Home binding change pending explicit authorization for the
+short-lived, server-only retrieval key. No production access, quota, or
+credential change was applied. The brief change is on main. Live Gazette
+discovery still reports no verified editions.
