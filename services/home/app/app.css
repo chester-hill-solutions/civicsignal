@@ -1,7 +1,13 @@
 @import 'tailwindcss';
 @import '../styles/ui-theme.css';
 
+@theme inline {
+  --color-secondary-hover: color-mix(in oklch, var(--secondary), var(--foreground) 5%);
+}
+
 :root:root {
+  --description-grid-columns: minmax(0, 1fr) minmax(0, 2fr);
+  --input-transition-properties: color, box-shadow;
   color-scheme: light;
   --aqua: #85ced1;
   --aqua-pale: #e7f4f4;
