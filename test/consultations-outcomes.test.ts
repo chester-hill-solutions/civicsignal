@@ -152,6 +152,24 @@ describe('standing consultation outcome selector', () => {
       ?.editions[0]?.sourceUrl).toBe(duplicate);
   });
 
+  it('repairs the space-separated GAC duplicate with trailing whitespace', () => {
+    const canonical = 'https://international.canada.ca/en/global-affairs/consultations/trade/2025-02-15-costa-rica/report';
+    const duplicate = `${canonical} ${canonical} `;
+    const selected = selectConsultationOutcomes({
+      csvText: catalogue([
+        link(58, 'dfatd-maecd', '2025-03-16', {
+          registration_number: 'C0000586',
+          report_link_en: duplicate,
+          report_link_fr: canonical,
+        }),
+      ]), dictionaryJson: dictionary, observedAt,
+    });
+    expect(selected.reports.find(report => report.reportId === 'dfatd-maecd_C0000586')
+      ?.editions.find(edition => edition.language === 'en')).toMatchObject({
+      sourceUrl: canonical, publishedUrl: duplicate.trim(),
+    });
+  });
+
   it('validates the publisher language and outcome heading instead of trusting the index', () => {
     const english = new TextEncoder().encode(page('en-CA', 'What we heard: Alpha'));
     expect(validateOutcomeReport(english, 'text/html', 'en')).toContain('what we heard');
