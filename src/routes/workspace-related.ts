@@ -28,7 +28,9 @@ const relatedResultSchema = z.object({
   citationUrl: z.string().optional(),
   excerpt: z.string().min(1).max(400),
   chunkIndex: z.number().int().nonnegative().optional(),
-  score: z.number(),
+  score: z.number().nullable(),
+  method: z.enum(['semantic', 'lexical']),
+  label: z.string().min(1).max(80),
   matchedQuery: z.string().optional(),
   contentState: z.literal('excerpt'),
 });
@@ -41,6 +43,7 @@ export const workspaceRelatedResponseSchema = z.object({
   queries: z.array(z.string().min(1)).max(6),
   coverage: z.array(z.object({ source: z.enum(feedSourceKeys), state: z.enum(feedCoverageStates), note: z.string().optional() })),
   results: z.array(relatedResultSchema).max(20),
+  lexical: z.object({ terms: z.array(z.string()).max(8), count: z.number().int().nonnegative() }).optional(),
   note: z.string().optional(),
 });
 export type WorkspaceRelatedResponse = z.infer<typeof workspaceRelatedResponseSchema>;
@@ -70,6 +73,95 @@ function queriesFor(input: Query) {
     if (synonym.match.test(source)) candidates.push(input.language === 'fr' ? synonym.fr : synonym.en);
   }
   return [...new Set(candidates)].slice(0, 4);
+}
+
+const lexicalStopwords = new Set(['about', 'after', 'before', 'between', 'changed', 'could', 'does', 'from', 'have', 'into', 'should', 'that', 'their', 'there', 'these', 'they', 'this', 'what', 'when', 'where', 'which', 'while', 'with', 'would', 'cite', 'closes', 'close']);
+
+function normalizedWords(value: string) {
+  return value.normalize('NFKD').replace(/[\u0300-\u036f]/gu, '').toLowerCase()
+    .split(/[^a-z0-9]+/u).filter(word => word.length >= 4 && !lexicalStopwords.has(word));
+}
+
+export function lexicalTerms(input: Query) {
+  const term = input.language === 'fr' ? input.termFr : input.termEn;
+  const termWords = normalizedWords(term);
+  const questionWords = normalizedWords(input.question).filter(word => !termWords.includes(word));
+  return { termWords, questionWords, all: [...new Set([...termWords, ...questionWords])].slice(0, 8) };
+}
+
+function prefixClause(words: string[]) {
+  return words.map(word => word + '*').join(' OR ');
+}
+
+function lexicalMatch(terms: { termWords: string[]; questionWords: string[] }) {
+  const term = prefixClause(terms.termWords);
+  const question = prefixClause(terms.questionWords);
+  if (term && question) return '(' + term + ') AND (' + question + ')';
+  return term || question;
+}
+
+function firstDate(value: string | null) {
+  return value?.match(/20\d{2}-\d{2}-\d{2}/u)?.[0];
+}
+
+type CommitteeLexicalRow = { id: string; language: 'en' | 'fr'; kind: string; title: string; url: string | null;
+  metadata_json: string | null; hits: number };
+
+async function committeeLexical(db: D1Database | undefined, terms: ReturnType<typeof lexicalTerms>,
+  language: 'en' | 'fr') {
+  const match = lexicalMatch(terms);
+  if (!db || !match) return [] as Array<Record<string, unknown>>;
+  try {
+    const { results } = await db.prepare(`SELECT r.id, r.language, r.kind, r.title, r.url,
+        r.metadata_json, count(*) AS hits
+      FROM cc_fts f JOIN cc_records r ON r.session = f.session AND r.id = f.document_id AND r.language = f.language
+      WHERE cc_fts MATCH ? AND r.session = '45-1' AND f.language = ?
+      GROUP BY r.id, r.language ORDER BY hits DESC, r.title LIMIT 8`)
+      .bind(match, language).all<CommitteeLexicalRow>();
+    const rows: Array<Record<string, unknown>> = [];
+    for (const row of results) {
+      const passage = await db.prepare(`SELECT snippet(cc_fts, 4, '', '', '…', 32) AS excerpt
+        FROM cc_fts WHERE cc_fts MATCH ? AND session = '45-1' AND language = ? AND document_id = ?
+        ORDER BY bm25(cc_fts) LIMIT 1`)
+        .bind(match, language, row.id).first<{ excerpt: string | null }>();
+      rows.push({
+        recordKey: 'committee:' + row.id + ':' + row.language,
+        source: ['report', 'government-response', 'order-of-reference', 'call'].includes(row.kind)
+          ? 'committee-report' : 'committee',
+        kind: row.kind, title: row.title, language: row.language,
+        date: firstDate(row.metadata_json), citationUrl: row.url ?? undefined,
+        excerpt: (passage?.excerpt ?? '').slice(0, 400),
+        score: null, method: 'lexical', label: 'Term match + semantic',
+        matchedQuery: terms.termWords.join(' ') || terms.questionWords.join(' '),
+        contentState: 'excerpt',
+      });
+    }
+    return rows.filter(row => Boolean(row['excerpt']));
+  } catch {
+    return [] as Array<Record<string, unknown>>;
+  }
+}
+
+async function hansardLexical(db: D1Database | undefined, terms: ReturnType<typeof lexicalTerms>,
+  language: 'en' | 'fr') {
+  if (!db || !terms.all.length) return [] as Array<Record<string, unknown>>;
+  try {
+    const clauses = terms.all.map(() => 's.search_text_full LIKE ?').join(' OR ');
+    const { results } = await db.prepare(`SELECT h.id, h.speaker, h.sitting_date, h.excerpt, h.source_url
+      FROM hansard_search s JOIN hansard_speeches h ON h.id = s.id
+      WHERE h.id LIKE ? AND (${clauses}) ORDER BY h.sitting_date DESC, h.id DESC LIMIT 8`)
+      .bind('%:' + language + ':%', ...terms.all.map(term => '%' + term + '%'))
+      .all<{ id: string; speaker: string; sitting_date: string; excerpt: string; source_url: string }>();
+    return results.map(row => ({
+      recordKey: 'hansard:' + row.id, source: 'hansard', kind: 'speech', title: row.speaker,
+      language, date: row.sitting_date, citationUrl: row.source_url, excerpt: row.excerpt.slice(0, 400),
+      score: null, method: 'lexical', label: 'Term match + semantic',
+      matchedQuery: terms.termWords.join(' ') || terms.questionWords.join(' '),
+      contentState: 'excerpt',
+    })).filter(row => Boolean(row.excerpt));
+  } catch {
+    return [] as Array<Record<string, unknown>>;
+  }
 }
 
 function parseQuery(url: URL) {
@@ -127,9 +219,14 @@ export function prepareWorkspaceRelated(url: URL) {
         if (!existing || match.score > existing.match.score) best.set(recordKey, { match, query: text });
       }
     }
-    const results = [...best.values()]
+    const terms = lexicalTerms(query);
+    const [committeeLexicalRows, hansardLexicalRows] = await Promise.all([
+      committeeLexical(env.COMMITTEE_DB, terms, query.language),
+      hansardLexical(env.HANSARD_DB ?? env.CIVIC_DB, terms, query.language),
+    ]);
+    const lexical = [...committeeLexicalRows, ...hansardLexicalRows].slice(0, 3);
+    const semantic = [...best.values()]
       .sort((left, right) => right.match.score - left.match.score)
-      .slice(0, query.limit)
       .map(({ match, query: matchedQuery }) => {
         const meta = match.metadata ?? {};
         return {
@@ -143,13 +240,18 @@ export function prepareWorkspaceRelated(url: URL) {
           excerpt: String(meta['excerpt'] ?? '').slice(0, 400),
           chunkIndex: typeof meta['chunkIndex'] === 'number' ? meta['chunkIndex'] : undefined,
           score: Number(match.score.toFixed(4)),
+          method: 'semantic' as const,
+          label: 'Semantic match',
           matchedQuery,
           contentState: 'excerpt' as const,
         };
       })
       .filter(result => result.recordKey && result.excerpt);
+    const lexicalKeys = new Set(lexical.map(row => String(row['recordKey'])));
+    const results = [...lexical, ...semantic.filter(row => !lexicalKeys.has(row.recordKey))].slice(0, query.limit);
     return { mode: 'semantic-related', trusted: false, checkedAt, queries, coverage,
       index: { name: RELATED_INDEX, model: RELATED_MODEL, dimensions: 768 },
-      results, note: 'Semantic matches are untrusted candidates over a preview index; they are not structural or saved links.' };
+      lexical: { terms: terms.all, count: lexical.length },
+      results, note: 'Semantic matches are untrusted candidates over a preview index. Term match + semantic rows come from the existing committee/Hansard full-text indexes; they are not structural or saved links.' };
   };
 }

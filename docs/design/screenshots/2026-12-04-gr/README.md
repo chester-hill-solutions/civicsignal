@@ -73,7 +73,7 @@ The linked study appears in **Likely related** as a direct row. The count is **2
 
 ![Search related](09-search-related.png)
 
-**Search related** sits below the deterministic feed and is clearly labelled **Semantic preview · untrusted · never merged into Likely related**. It calls the preview API, shows the similarity score and the query that produced each result, and offers Save as note and flags. The cosmetics top five are adjacent health-product briefs, not a cosmetics-regulation record; that is the recorded precision limitation, not a UI promotion. Results never enter the trusted groups.
+**Search related** sits below the deterministic feed and is clearly labelled **Semantic preview · untrusted · never merged into Likely related**. It calls the preview API, shows the similarity score or the **Term match + semantic** label, and offers Save as note and flags. Up to three exact-term rows from the existing committee/Hansard full-text indexes are merged first, so the cosmetics top five now begins with the Animal-Free Science brief (Cosmetics Alliance), cosmetics manufacturers evidence and an NFFN cosmetics submission, followed by the semantic pesticide/specialty-products results. The remaining semantic precision gap is recorded, not promoted. Results never enter the trusted groups.
 
 ## Caveats to say out loud
 

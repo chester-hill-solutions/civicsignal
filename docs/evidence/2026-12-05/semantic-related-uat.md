@@ -82,3 +82,27 @@ Short design-baseline pass on the rendered panel:
 - The deployed preview Worker is a new, explicit Worker (`preview-policy-feed-semantic`). The existing `civicsignal` Worker and the old `preview-policy-feed-civicsignal` URL were not redeployed or modified.
 - The active procurement worktree remains on `product/procurement-m1` with its changes intact.
 - No production deploy and no key in git.
+
+## Hybrid lexical arm
+
+Implemented after the semantic merge in `/api/workspace/related`; it reuses the existing committee FTS (`cc_fts`) and Hansard search (`hansard_search`). No new index, no model call and no trusted-feed change.
+
+- Lexical terms for the cosmetics file: `cosmetic`, `cosmetics`, `regulation`, `consultation`.
+- The committee arm requires the watch term and at least one question keyword, groups matches by record and takes the top three records; the Hansard arm uses the same terms.
+- Lexical rows are returned first, marked `method: 'lexical'`, `label: 'Term match + semantic'` and `score: null`.
+- Semantic rows keep `method: 'semantic'` and their cosine score.
+- The response adds `lexical: { terms, count }`.
+
+### Before / after (cosmetics, EN, top 5)
+
+Before: pesticides evidence, specialty-products brief, homeopaths brief, natural-health briefs. No cosmetics-specific record.
+
+After:
+
+1. Canadian Institute for Animal-Free Science brief — Cosmetics Alliance / cosmetics and personal care products (lexical)
+2. Committee evidence — agri-food and cosmetics manufacturers (lexical)
+3. NFFN submission — cosmetics testing language (lexical)
+4. Pesticides evidence (semantic, 0.48)
+5. Specialty-products brief (semantic, 0.48)
+
+A cosmetics/health-product-specific record now enters the top five, and the exact-term rows are explicitly labelled. The semantic tail still carries the precision limitation; it remains untrusted and separate.

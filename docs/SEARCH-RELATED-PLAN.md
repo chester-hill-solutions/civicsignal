@@ -185,6 +185,8 @@ with the same Workers AI template.
 
 ## Cosmetics precision — smallest next improvement
 
+Status: the hybrid lexical arm is implemented in `feature/semantic-hybrid-lexical`; the reranker remains unwired.
+
 The full-index cosmetics query is semantically broad: its top five are health-product briefs and pesticides evidence, not a cosmetics-regulation record. This is recorded as a precision limitation, not a UI bug. The semantic panel stays untrusted and separate.
 
 Two small options, in order:
