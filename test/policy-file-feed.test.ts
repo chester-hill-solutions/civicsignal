@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { coverageFor, defaultFeedCoverage, feedFilterParams, feedResponseSchema, feedState, feedSourceKeys, readFeedFilters,
-  upcomingRecordKeys, type FeedRecord } from '../src/web/policy-file-feed';
+  upcomingRecordKeys, relevanceFor, containsTermStem, type FeedRecord } from '../src/web/policy-file-feed';
 import { readerRecordKey, readerSearchParams } from '../src/web/policy-reader';
 
 describe('policy file feed contract', () => {
@@ -60,6 +60,23 @@ describe('policy file feed contract', () => {
       record('other', { type: 'Saved source', date: '2026-12-10' }, 'Provision'),
     ], now);
     expect(keys).toEqual(['soon', 'call']);
+  });
+
+  it('relates plural and singular terms without substring noise', () => {
+    expect(containsTermStem('cosmetics regulation', 'cosmetic')).toBe(true);
+    expect(containsTermStem('foreign affairs and Cuba', 'cosmetic')).toBe(false);
+    expect(containsTermStem('Projet de loi sur les cosmétiques', 'cosmétique')).toBe(true);
+  });
+
+  it('promotes controlled-field and explicit links but not body-only mentions', () => {
+    const base: FeedRecord = { recordKey: 'x', source: 'committee', kind: 'evidence', title: 'Cosmetics regulation',
+      meta: { type: 'Evidence', study: 'Cosmetics regulation' }, matchReasons: ['term'], hiddenExclusionCount: 0,
+      flags: [], saved: false, tracked: false, reader: { path: '', contentState: 'excerpt' } };
+    expect(relevanceFor(base, 'cosmetic')).toBe('likely');
+    expect(relevanceFor({ ...base, title: 'Foreign affairs', meta: { type: 'Evidence' }, excerpt: 'cosmetic fees' }, 'cosmetic'))
+      .toBe('passing');
+    expect(relevanceFor({ ...base, title: 'Foreign affairs', meta: { type: 'Evidence' }, saved: true }, 'cosmetic'))
+      .toBe('likely');
   });
 
   it('accepts Hansard excerpt records with chamber and sitting meta', () => {

@@ -30,7 +30,7 @@ Exact-term feed evidence:
 - Hansard rows in both chambers and both languages
 - 64px desktop / 88px mobile
 - Reader: excerpt + metadata + official transcript
-- Flagged group appears while a flag is open; cleaned afterward
+- Flagged rows are promoted to Likely related while a flag is open; cleaned afterward
 - No horizontal overflow at 1440 or 320
 
 Fixture-only findings: the saved Gazette watch rows, the mixed saved evidence
@@ -57,22 +57,55 @@ substances list.
   Food and Drugs Act, R.S.C., 1985, c. F-27, s. 2. The note correctly says s. 64
   is an assessment trigger, not a ban.
 
+### Relevance repair: before and after
+
+Before the repair, the file feed exposed one unfiltered "All matches" queue of
+**27 rows**. Cuba, tax-haven, foreign-affairs, Bill C-231 and unrelated committee
+rows sat beside the file's own saved notes and evidence. No row was ranked, and
+the week view still presented the C-231 row as a result.
+
+After the repair, the full file view is:
+
+- **27 rows = 7 Likely related + 20 Mentioned in passing + 0 Dismissed**
+- Likely related: the 5 saved notes/evidence rows and 2 Gazette watch terms
+- Passing: 20 rows, including C-231, Cuba, tax-haven and foreign-affairs material
+- No Cuba, tax-haven or foreign-affairs row appears in Likely related
+- C-231 is passing, not likely
+
+The complete-week view (from=2026-11-16, to=2026-11-20) is:
+
+- **1 row = 0 Likely related + 1 Mentioned in passing + 0 Dismissed**
+- State: "1 record mentions these terms for Nov 16–20, 2026. None appear to be
+  about this file."
+- No structural link to a bill, study, report or response is recorded for the
+  file
+- C-231 is the one passing mention
+
+Dismissing C-231 as "term ambiguity" changed the week view to **0 likely + 0
+passing + 1 dismissed**. The dismissed list showed the record, the reason and
+"Dismissed by Avery Chen"; Undo restored the passing state. No record was
+deleted.
+
+The full file's 27 rows reconcile exactly: 7 likely + 20 passing + 0 dismissed.
+The week's 1 row reconciles as 0 likely + 1 passing + 0 dismissed.
+
 ### What the feed showed in the week
 
 - One Hansard row: Christine Normandin, House sitting 165, 2026-11-16.
 - Its excerpt concerns Bill C-231, not cosmetics regulation.
 - No relevant committee, Gazette, bill or consultation row appeared in the
   checked week.
-- Total file feed: 27 rows; coverage `Committees, Reports, Hansard, Gazette
-  partial · 5 sources not connected`.
-- The term `cosmetic` also produced unrelated matches in foreign affairs, Cuba,
-  tax havens and other committee work. This is a grounded relevance failure, not
-  a UI defect.
+- Coverage remains separate: "Committees, Reports, Hansard, Gazette partial ·
+  5 sources not connected".
+- The term "cosmetic" also produced unrelated matches in foreign affairs, Cuba,
+  tax havens and other committee work; those are now passing only.
 
 ### Grounded findings
 
 - The saved file supports the legal citation and the change note.
-- The feed does not yet let the analyst verify the consultation deadline or
+- The feed no longer mixes Cuba, tax-haven or foreign-affairs material into the
+  likely group; the C-231 row is passing.
+- The feed still does not let the analyst verify the consultation deadline or
   identify a week-specific official change.
 - The real file is useful as a truthful negative: coverage is honest, and the
   feed does not fabricate a cosmetics-specific record for the week.
@@ -80,6 +113,13 @@ substances list.
 ## Classification
 
 - **Grounded:** real file content, saved notes/evidence, the one Hansard row,
-  official citations, coverage states, the relevance gap.
+  official citations, coverage states, the relevance split and the remaining
+  week-specific gap.
 - **Fixture-only:** synthetic watch terms, seeded saved rows, empty/partial/
   unavailable state coverage, flag and exclusion state checks.
+
+## Search related plan
+
+A separate preview Vectorize index is planned in
+[SEARCH-RELATED-PLAN.md](../../SEARCH-RELATED-PLAN.md). It is not wired into the
+feed, is labelled semantic and is never merged into Likely related or Passing.

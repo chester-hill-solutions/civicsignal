@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { normalizeForSearch } from '../text';
 
 export const feedSourceKeys = [
   'committee', 'committee-report', 'hansard', 'gazette', 'evidence', 'note',
@@ -17,6 +18,8 @@ export const feedMatchReasons = ['saved', 'term', 'question', 'study-link', 'fla
 export type FeedMatchReason = typeof feedMatchReasons[number];
 
 export const feedGroups = ['changed', 'flagged', 'coming-up', 'all'] as const;
+export const feedRelevanceGroups = ['likely', 'passing'] as const;
+export type FeedRelevanceGroup = typeof feedRelevanceGroups[number];
 export type FeedGroup = typeof feedGroups[number];
 
 export const feedFlagKeys = ['priority', 'review', 'follow-up', 'irrelevant'] as const;
@@ -60,6 +63,40 @@ export const feedResponseSchema = z.object({
   hiddenExclusionCount: z.number().int().nonnegative(),
   checkedAt: z.iso.datetime().nullable(),
 });
+
+
+function stemWord(word: string) {
+  if (word.length > 5 && word.endsWith('ies')) return `${word.slice(0, -3)}y`;
+  if (word.length > 5 && word.endsWith('ing')) return word.slice(0, -3);
+  if (word.length > 4 && word.endsWith('ed')) return word.slice(0, -2);
+  if (word.length > 3 && word.endsWith('s') && !word.endsWith('ss')) return word.slice(0, -1);
+  return word;
+}
+
+export function termStems(value: string) {
+  return normalizeForSearch(value).split(/[^a-z0-9]+/u).filter(Boolean).map(stemWord);
+}
+
+export function containsTermStem(text: string, term: string) {
+  const reader = termStems(text);
+  const wanted = termStems(term);
+  if (!wanted.length) return false;
+  if (wanted.length > reader.length) return false;
+  for (let start = 0; start <= reader.length - wanted.length; start += 1) {
+    if (wanted.every((word, offset) => reader[start + offset] === word)) return true;
+  }
+  return false;
+}
+
+export function relevanceFor(record: FeedRecord, term: string): FeedRelevanceGroup {
+  if (record.saved || record.tracked || record.flags.some(flag => flag !== 'irrelevant')) return 'likely';
+  if (term && [record.title, record.meta.study ?? ''].some(value => containsTermStem(value, term))) return 'likely';
+  return 'passing';
+}
+
+export function passingTag(record: FeedRecord) {
+  return record.matchReasons.includes('term') ? 'term-only' as const : 'one-mention' as const;
+}
 
 export type FeedGroupResult = { group: FeedGroup; records: FeedRecord[]; total?: number; hasMore?: boolean };
 export type FeedCoverageSummary = { coverage: FeedCoverage[]; checkedAt: string | null };

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { normalizeForSearch } from '../text';
 
 export const feedFlagKeys = ['priority', 'review', 'follow-up', 'irrelevant'] as const;
 export type FeedFlag = typeof feedFlagKeys[number];
@@ -10,11 +11,60 @@ export const feedFlagInput = z.object({
 });
 
 export type PolicyFileFeedFlag = { recordKey: string; flag: FeedFlag; createdAt: number };
+export const feedDismissalReasons = ['off-topic', 'term-ambiguity', 'wrong-subject'] as const;
+export type FeedDismissalReason = typeof feedDismissalReasons[number];
+export const feedDismissalInput = z.object({
+  recordKey: z.string().trim().min(1).max(300),
+  term: z.string().trim().min(1).max(300),
+  reason: z.enum(feedDismissalReasons),
+});
+export type PolicyFileFeedDismissal = { recordKey: string; term: string; reason: FeedDismissalReason;
+  createdBy: string; createdAt: number };
 
 type FileActor = { workspaceId: string; userId: string; fileId: string };
 const readable = allowedPolicyFileMember('workspace.read');
 const writable = `${readable} AND ${allowedPolicyFileMember('workspace.policy.write')}`;
 const actorArgs = ({ workspaceId, userId, fileId }: FileActor) => [workspaceId, userId, fileId] as const;
+
+
+export function createPolicyFileDismissals(database: D1Database) {
+  const files = createPolicyFiles(database);
+
+  async function list(actor: FileActor): Promise<PolicyFileFeedDismissal[]> {
+    await files.readFile(actor);
+    const { results } = await database.prepare(`SELECT d.record_key AS recordKey, d.term, d.reason,
+        COALESCE(u.name, u.email, 'Former user') AS createdBy, d.created_at AS createdAt
+      FROM policy_file_feed_dismissal d LEFT JOIN user u ON u.id = d.created_by
+      WHERE d.workspace_id = ?1 AND d.file_id = ?3 AND ${readable}
+      ORDER BY d.created_at DESC, d.record_key`)
+      .bind(...actorArgs(actor)).all<PolicyFileFeedDismissal>();
+    return results;
+  }
+
+  async function set(actor: FileActor & z.infer<typeof feedDismissalInput>) {
+    await files.requireLookupAccess(actor);
+    const input = feedDismissalInput.safeParse(actor);
+    if (!input.success) throw new PolicyFileError('invalid');
+    await database.prepare(`INSERT INTO policy_file_feed_dismissal(
+        workspace_id, file_id, record_key, term, reason, created_by, created_at)
+      SELECT ?1, ?3, ?4, ?5, ?6, ?2, ?7 FROM policy_file
+      WHERE workspace_id = ?1 AND id = ?3 AND ${writable}
+      ON CONFLICT(workspace_id, file_id, record_key, term) DO NOTHING`)
+      .bind(...actorArgs(actor), input.data.recordKey, normalizeForSearch(input.data.term),
+        input.data.reason, Date.now()).run();
+    return true;
+  }
+
+  async function clear(actor: FileActor & Pick<z.infer<typeof feedDismissalInput>, 'recordKey' | 'term'>) {
+    await files.requireLookupAccess(actor);
+    const result = await database.prepare(`DELETE FROM policy_file_feed_dismissal
+      WHERE workspace_id = ?1 AND file_id = ?3 AND record_key = ?4 AND term = ?5 AND ${writable}`)
+      .bind(...actorArgs(actor), actor.recordKey, normalizeForSearch(actor.term)).run();
+    return result.meta.changes > 0;
+  }
+
+  return { list, set, clear };
+}
 
 export function createPolicyFileFlags(database: D1Database) {
   const files = createPolicyFiles(database);

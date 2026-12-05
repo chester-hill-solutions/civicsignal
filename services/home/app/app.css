@@ -145,6 +145,28 @@
   text-decoration: underline;
   text-underline-offset: .17em;
 }
+.feed-relevance-empty { display: grid; gap: .4rem; margin-block: .5rem; }
+.feed-empty-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: 12px; }
+.feed-show-all { margin-block-start: .25rem; padding: 0; border: 0; background: none; color: var(--primary); font-size: 12px; cursor: pointer; }
+.feed-passing, .feed-dismissed, .feed-all { margin-block-start: .6rem; border-block-start: 1px solid var(--border); padding-block-start: .3rem; }
+.feed-passing > summary, .feed-dismissed > summary, .feed-all > summary { display: flex; align-items: center; min-block-size: 32px; color: var(--muted-foreground); cursor: pointer; font-size: 12px; list-style: none; }
+.feed-passing > summary::-webkit-details-marker, .feed-dismissed > summary::-webkit-details-marker, .feed-all > summary::-webkit-details-marker { display: none; }
+.feed-passing > summary::before, .feed-dismissed > summary::before, .feed-all > summary::before { content: '▸'; margin-inline-end: .35rem; font-size: 10px; }
+.feed-passing[open] > summary::before, .feed-dismissed[open] > summary::before, .feed-all[open] > summary::before { content: '▾'; }
+.feed-passing ul, .feed-dismissed ul, .feed-all ul { margin: 0; padding: 0; list-style: none; }
+.feed-passing-note { margin: .15rem 0; color: var(--muted-foreground); font-size: 11px; }
+.feed-passing-why { color: var(--muted-foreground); font-size: 11px; }
+.feed-passing-why > summary { cursor: pointer; list-style: none; }
+.feed-passing-why > summary::-webkit-details-marker { display: none; }
+.feed-passing-why > p { margin: .2rem 0 0; font-size: 11px; line-height: 1.35; }
+.feed-passing-why > summary { color: var(--muted-foreground); }
+.feed-dismiss-form { display: grid; gap: .25rem; margin-block-start: .3rem; padding-block-start: .3rem; border-block-start: 1px solid var(--border); }
+.feed-dismiss-reason { min-block-size: 32px; border: 1px solid var(--border); border-radius: .3rem; background: var(--background); color: var(--foreground); font-size: 12px; }
+.feed-undo { padding: 0; border: 0; background: none; color: var(--primary); font-size: 12px; cursor: pointer; }
+.feed-row-dismissed { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.feed-row-dismissed .feed-row-title { font-size: 13px; font-weight: 600; }
+.feed-row-dismissed .feed-row-meta, .feed-row-dismissed .feed-row-why { grid-column: 1; }
+
 @media (max-width: 40rem) {
   .workspace-draft-strip { block-size: 96px; min-block-size: 96px; flex-direction: column; align-items: flex-start; gap: 2px; padding-block: .5rem; }
   .workspace-draft-main { inline-size: 100%; }
@@ -314,7 +336,10 @@
 }
 .feed-row[data-flagged] { grid-template-columns: 4px minmax(0, 1fr) auto; }
 .feed-row[data-selected] { background: var(--aqua-pale); }
+.feed-row:has(.feed-passing-why[open]) { block-size: auto; min-block-size: 64px; overflow: visible; }
+.feed-row:has(.feed-passing-why[open]) .feed-row-main { overflow: visible; }
 .feed-flag-dot { inline-size: 4px; block-size: 4px; align-self: start; margin-block-start: .5rem; border-radius: 50%; background: var(--primary); }
+.feed-row-main { display: grid; align-content: start; gap: .1rem; min-inline-size: 0; overflow: hidden; }
 .feed-row-open { display: grid; align-content: start; gap: .1rem; min-inline-size: 0; min-block-size: 0; padding: 0; overflow: hidden; border: 0; background: none; color: inherit; text-align: start; }
 .feed-row-title { display: -webkit-box; overflow: hidden; font-size: 15px; font-weight: 650; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
 .feed-row-meta { display: flex; min-inline-size: 0; overflow: hidden; color: var(--muted-foreground); font-size: 12px; line-height: 1.35; white-space: nowrap; }
@@ -338,7 +363,7 @@
   .feed-filter-bar { flex-wrap: wrap; }
   .feed-filters-panel { position: static; min-inline-size: 0; margin-block-start: .35rem; }
   .feed-row { block-size: 88px; align-items: start; padding: .2rem .25rem; }
-  .feed-row-open { block-size: 100%; }
+  .feed-row-main { block-size: 100%; }
   .feed-row-title { line-height: 1.2; -webkit-line-clamp: 2; }
   .feed-row-meta { font-size: 11px; line-height: 1.25; }
   .feed-meta-full { display: none; }

@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createPolicyFileFlags } from '../src/web/policy-file-flags.server';
+import { createPolicyFileDismissals, createPolicyFileFlags } from '../src/web/policy-file-flags.server';
 
 const owner = { workspaceId: 'flags', userId: 'owner', fileId: 'file' };
 const writer = { ...owner, userId: 'writer' };
@@ -12,6 +12,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('file-scoped feed 
   let worker: Miniflare;
   let db: D1Database;
   let flags: ReturnType<typeof createPolicyFileFlags>;
+  let dismissals: ReturnType<typeof createPolicyFileDismissals>;
 
   beforeAll(async () => {
     const name = 'policy-file-flags-test';
@@ -38,6 +39,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('file-scoped feed 
       db.prepare("INSERT INTO policy_file(workspace_id,id,title,created_by) VALUES ('flags','file','Flags','owner'),('other','file','Other','owner')"),
     ]);
     flags = createPolicyFileFlags(db);
+    dismissals = createPolicyFileDismissals(db);
   });
   afterAll(async () => { await worker?.dispose(); });
 
@@ -61,6 +63,16 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('file-scoped feed 
     await expect(flags.set({ ...other, recordKey: 'committee:meeting:15', flag: 'follow-up' }))
       .rejects.toMatchObject({ status: 404 });
     await expect(flags.list(other)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('dismisses a record-term pair without deleting the record', async () => {
+    expect(await dismissals.set({ ...owner, recordKey: 'committee:meeting:14', term: 'Cosmetic', reason: 'term-ambiguity' })).toBe(true);
+    expect((await dismissals.list(owner)).map(item => ({ recordKey: item.recordKey, term: item.term, reason: item.reason, createdBy: item.createdBy })))
+      .toEqual([{ recordKey: 'committee:meeting:14', term: 'cosmetic', reason: 'term-ambiguity', createdBy: 'Owner' }]);
+    expect(await dismissals.clear({ ...owner, recordKey: 'committee:meeting:14', term: 'cosmetic' })).toBe(true);
+    expect(await dismissals.list(owner)).toEqual([]);
+    await expect(dismissals.set({ ...viewer, recordKey: 'committee:meeting:15', term: 'cosmetic', reason: 'off-topic' }))
+      .rejects.toMatchObject({ status: 403 });
   });
 
   it('rejects invalid flags and record keys without writing', async () => {

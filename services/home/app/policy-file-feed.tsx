@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
-import { useFetcher, useSearchParams } from 'react-router';
-import { readFeedFilters, type FeedCoverage, type FeedRecord, type FeedSource, type FeedFlag } from '../../../src/web/policy-file-feed';
+import { Form, useFetcher, useSearchParams } from 'react-router';
+import { readFeedFilters, relevanceFor, type FeedCoverage, type FeedRecord, type FeedSource, type FeedFlag } from '../../../src/web/policy-file-feed';
+import { normalizeForSearch } from '../../../src/text';
 import type { ReaderRecord } from '../../../src/web/policy-reader';
 import { PolicyReaderSheet } from './policy-reader-sheet';
 
 type Language = 'en' | 'fr';
 type Criteria = { question: string; termEn: string; termFr: string };
+type Dismissal = { recordKey: string; term: string; reason: 'off-topic' | 'term-ambiguity' | 'wrong-subject';
+  createdBy: string; createdAt: number };
 type FeedData = { rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean;
-  comingUpKeys: string[]; checkedAt: null };
+  comingUpKeys: string[]; dismissals: Dismissal[]; checkedAt: null };
 type FlagResult = { state: 'saved' | 'cleared' | 'invalid' | 'unavailable'; flag?: FeedFlag; recordKey?: string };
 
 const sourceLabels: Record<Language, Record<FeedSource, string>> = {
@@ -38,6 +41,7 @@ const coverageLabels: Record<Language, Record<FeedCoverage['state'], string>> = 
   en: { covered: 'Covered', partial: 'Partial', 'not-covered': 'Not connected', unavailable: 'Unavailable' },
   fr: { covered: 'Couvert', partial: 'Partiel', 'not-covered': 'Non connecté', unavailable: 'Indisponible' },
 };
+const rowFlagKeys: FeedFlag[] = ['priority', 'review', 'follow-up'];
 const flagLabels: Record<Language, Record<FeedFlag, string>> = {
   en: { priority: 'Priority', review: 'Review', 'follow-up': 'Follow-up', irrelevant: 'Irrelevant' },
   fr: { priority: 'Priorité', review: 'À revoir', 'follow-up': 'Relance', irrelevant: 'Non pertinent' },
@@ -57,6 +61,17 @@ const copy = {
     filters: 'Filters', include: 'Include excluded', allTypes: 'All types', allFlags: 'All flags', allLanguages: 'All languages',
     saved: 'Saved / tracked', flagged: 'Flagged', comingUp: 'Coming up', allMatches: 'All matches',
     flag: 'Flag options', undo: 'Undo', savedMark: 'Saved', trackedMark: 'Tracked',
+    likely: 'Likely related', passing: 'Mentioned in passing', dismissed: 'Dismissed', allMatchesAudit: 'All matches',
+    showAll: (count: number) => `Show all ${count} likely`, mentions: (total: number, likely: number) => `${total} ${total === 1 ? 'mention' : 'mentions'} · ${likely} directly related`,
+    passingRule: 'The term appears; the record is not about this file.', tagTermOnly: 'Term only', tagOneMention: 'One mention',
+    passingWhy: 'The term appears in the text, but the record is not about this file.',
+    noRelevant: (count: number, range: string) => `${count} ${count === 1 ? 'record mentions' : 'records mention'} these terms${range}. None appear to be about this file.`,
+    noStructural: 'No structural link to a bill, study, report or response is recorded for this file.',
+    noMatches: (range: string) => `No records mention these terms${range}.`,
+    notChecked: 'Not checked — no covered source returned these terms.',
+    reviewPassing: 'Review passing mentions', adjustTerms: 'Adjust terms',
+    dismiss: 'Irrelevant', dismissReason: 'Reason', dismissOffTopic: 'Off topic', dismissTermAmbiguity: 'Term ambiguity',
+    dismissWrongSubject: 'Wrong subject', dismissedBy: (name: string) => `Dismissed by ${name}`,
     partialLower: 'partial', notConnected: (count: number) => `${count} ${count === 1 ? 'source' : 'sources'} not connected`,
     partialCount: (count: number) => `${count} partial`, shortNotConnected: (count: number) => `${count} not connected`,
     matchedTerm: (term: string) => `Matched “${term}”`, matchedQuestion: 'Matched the policy question',
@@ -72,6 +87,17 @@ const copy = {
     filters: 'Filtres', include: 'Inclure les exclus', allTypes: 'Tous les types', allFlags: 'Tous les drapeaux', allLanguages: 'Toutes les langues',
     saved: 'Enregistré / suivi', flagged: 'Drapeaux', comingUp: 'À venir', allMatches: 'Tous les résultats',
     flag: 'Options de drapeau', undo: 'Annuler', savedMark: 'Enregistré', trackedMark: 'Suivi',
+    likely: 'Probablement liés', passing: 'Mentionnés en passant', dismissed: 'Écartés', allMatchesAudit: 'Tous les résultats',
+    showAll: (count: number) => `Afficher les ${count} résultats probables`, mentions: (total: number, likely: number) => `${total} ${total === 1 ? 'mention' : 'mentions'} · ${likely} directement liés`,
+    passingRule: 'Le terme apparaît; le document ne porte pas sur ce dossier.', tagTermOnly: 'Terme seulement', tagOneMention: 'Une mention',
+    passingWhy: 'Le terme apparaît dans le texte, mais le document ne porte pas sur ce dossier.',
+    noRelevant: (count: number, range: string) => `${count} ${count === 1 ? 'document mentionne' : 'documents mentionnent'} ces termes${range}. Aucun ne semble porter sur ce dossier.`,
+    noStructural: 'Aucun lien structurel à un projet de loi, une étude, un rapport ou une réponse n’est consigné pour ce dossier.',
+    noMatches: (range: string) => `Aucun document ne mentionne ces termes${range}.`,
+    notChecked: 'Non vérifié — aucune source couverte ne fournit ces termes.',
+    reviewPassing: 'Examiner les mentions', adjustTerms: 'Ajuster les termes',
+    dismiss: 'Non pertinent', dismissReason: 'Raison', dismissOffTopic: 'Hors sujet', dismissTermAmbiguity: 'Terme ambigu',
+    dismissWrongSubject: 'Mauvais sujet', dismissedBy: (name: string) => `Écarté par ${name}`,
     partialLower: 'partiels', notConnected: (count: number) => `${count} source${count === 1 ? '' : 's'} non connectée${count === 1 ? '' : 's'}`,
     partialCount: (count: number) => `${count} partiel${count === 1 ? '' : 's'}`, shortNotConnected: (count: number) => `${count} non connectée${count === 1 ? '' : 's'}`,
     matchedTerm: (term: string) => `Correspond à « ${term} »`, matchedQuestion: 'Correspond à la question du dossier',
@@ -199,17 +225,26 @@ function coverageShortLine(coverage: FeedCoverage[], language: Language) {
   return [partial ? t.partialCount(partial) : '', disconnected ? t.shortNotConnected(disconnected) : ''].filter(Boolean).join(' · ');
 }
 
+function inDateRange(record: FeedRecord, filters: ReturnType<typeof readFeedFilters>) {
+  const date = record.meta.date?.slice(0, 10);
+  if (filters.from && (!date || date < filters.from)) return false;
+  if (filters.to && (!date || date > filters.to)) return false;
+  return true;
+}
+
+function matchesScope(record: FeedRecord, filters: ReturnType<typeof readFeedFilters>) {
+  if (!filters.includeExcluded && record.excludedBy) return false;
+  if (filters.type !== 'all' && record.source !== filters.type) return false;
+  if (filters.language !== 'all' && record.meta.language !== filters.language) return false;
+  if (filters.flag !== 'all' && !record.flags.includes(filters.flag)) return false;
+  if (filters.saved === 'saved' && !record.saved) return false;
+  if (filters.saved === 'tracked' && !record.tracked) return false;
+  if (filters.flag !== 'irrelevant' && record.flags.includes('irrelevant')) return false;
+  return true;
+}
+
 function shownRows(rows: FeedRecord[], filters: ReturnType<typeof readFeedFilters>) {
-  return rows.filter(record => {
-    if (!filters.includeExcluded && record.excludedBy) return false;
-    if (filters.type !== 'all' && record.source !== filters.type) return false;
-    if (filters.language !== 'all' && record.meta.language !== filters.language) return false;
-    if (filters.flag !== 'all' && !record.flags.includes(filters.flag)) return false;
-    if (filters.saved === 'saved' && !record.saved) return false;
-    if (filters.saved === 'tracked' && !record.tracked) return false;
-    if (filters.flag !== 'irrelevant' && record.flags.includes('irrelevant')) return false;
-    return true;
-  });
+  return rows.filter(record => matchesScope(record, filters) && inDateRange(record, filters));
 }
 
 function buildReader(record: FeedRecord, language: Language): ReaderRecord {
@@ -238,16 +273,23 @@ function buildReader(record: FeedRecord, language: Language): ReaderRecord {
   };
 }
 
-function feedGroups(visible: FeedRecord[], comingUp: FeedRecord[], flagged: FeedRecord[],
-  titles: { comingUp: string; flagged: string; all: string }) {
-  return [
-    ...(comingUp.length ? [{ id: 'coming-up', title: titles.comingUp, rows: comingUp }] : []),
-    ...(flagged.length ? [{ id: 'flagged', title: titles.flagged, rows: flagged }] : []),
-    { id: 'all', title: titles.all, rows: visible },
-  ];
+
+function recordTerm(record: FeedRecord, criteria: Criteria, language: Language) {
+  const preferred = record.meta.language === 'fr' ? criteria.termFr : criteria.termEn;
+  return preferred || (language === 'fr' ? criteria.termFr : criteria.termEn);
 }
 
-function RowFlags({ record, language, enabled }: { record: FeedRecord; language: Language; enabled: boolean }) {
+function rangeLabel(filters: ReturnType<typeof readFeedFilters>, language: Language) {
+  if (!filters.from || !filters.to) return '';
+  return ` ${language === 'fr' ? 'du' : 'for'} ${formatDate(filters.from, language)}–${formatDate(filters.to, language)}`;
+}
+
+const dismissalReasonLabels: Record<Language, Record<Dismissal['reason'], string>> = {
+  en: { 'off-topic': 'Off topic', 'term-ambiguity': 'Term ambiguity', 'wrong-subject': 'Wrong subject' },
+  fr: { 'off-topic': 'Hors sujet', 'term-ambiguity': 'Terme ambigu', 'wrong-subject': 'Mauvais sujet' },
+};
+
+function RowFlags({ record, language, enabled, term }: { record: FeedRecord; language: Language; enabled: boolean; term: string }) {
   const t = copy[language];
   const fetcher = useFetcher<FlagResult>();
   const [last, setLast] = useState<{ flag: FeedFlag; recordKey: string } | null>(null);
@@ -260,12 +302,24 @@ function RowFlags({ record, language, enabled }: { record: FeedRecord; language:
   return <details className="feed-flags">
     <summary aria-label={t.flag} title={t.flag}>⋯</summary>
     <div className="feed-flag-menu">
-      {Object.entries(flagLabels[language]).map(([flag, label]) => <fetcher.Form method="post" key={flag}>
+      {rowFlagKeys.map(flag => <fetcher.Form method="post" key={flag}>
         <input type="hidden" name="recordKey" value={record.recordKey} />
-        <input type="hidden" name="intent" value={record.flags.includes(flag as FeedFlag) ? 'unflag' : 'flag'} />
+        <input type="hidden" name="intent" value={record.flags.includes(flag) ? 'unflag' : 'flag'} />
         <input type="hidden" name="flag" value={flag} />
-        <button type="submit" className="feed-flag-option" data-active={record.flags.includes(flag as FeedFlag) || undefined}>{label}</button>
+        <button type="submit" className="feed-flag-option" data-active={record.flags.includes(flag) || undefined}>{flagLabels[language][flag]}</button>
       </fetcher.Form>)}
+      {term && <fetcher.Form method="post" className="feed-dismiss-form">
+        <input type="hidden" name="recordKey" value={record.recordKey} />
+        <input type="hidden" name="intent" value="dismiss" />
+        <input type="hidden" name="term" value={term} />
+        <label className="sr-only" htmlFor={`dismiss-reason-${record.recordKey}`}>{t.dismissReason}</label>
+        <select id={`dismiss-reason-${record.recordKey}`} name="reason" className="feed-dismiss-reason" defaultValue="off-topic">
+          <option value="off-topic">{t.dismissOffTopic}</option>
+          <option value="term-ambiguity">{t.dismissTermAmbiguity}</option>
+          <option value="wrong-subject">{t.dismissWrongSubject}</option>
+        </select>
+        <button type="submit" className="feed-flag-option">{t.dismiss}</button>
+      </fetcher.Form>}
       {last && <button type="button" className="feed-flag-option" onClick={() => {
         void fetcher.submit({ intent: 'unflag', recordKey: last.recordKey, flag: last.flag }, { method: 'post' });
       }}>{t.undo}</button>}
@@ -282,15 +336,25 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
   const readerKey = params.get('reader');
   const [returnFocus, setReturnFocus] = useState<HTMLElement | null>(null);
 
+  const [showAllLikely, setShowAllLikely] = useState(false);
   const visible = shownRows(feed.rows, filters);
-  const comingUpKeys = new Set(feed.comingUpKeys);
-  const comingUp = visible.filter(record => comingUpKeys.has(record.recordKey));
-  const flagged = visible.filter(record => record.flags.some(flag => flag !== 'irrelevant'));
   const readerRecord = readerKey ? visible.find(record => record.recordKey === readerKey) : undefined;
   const activeFilters = [filters.flag !== 'all', filters.language !== 'all', filters.includeExcluded].filter(Boolean).length;
   const coverageSummary = coverageLine(feed.coverage, language);
   const coverageShort = coverageShortLine(feed.coverage, language);
-  const groups = feedGroups(visible, comingUp, flagged, { comingUp: t.comingUp, flagged: t.flagged, all: t.allMatches });
+  const range = rangeLabel(filters, language);
+  const dismissedByKey = new Map(feed.dismissals.map(item => [`${item.recordKey}|${item.term}`, item]));
+  const classified = visible.map(record => {
+    const term = recordTerm(record, criteria, language);
+    const dismissal = dismissedByKey.get(`${record.recordKey}|${normalizeForSearch(term)}`);
+    return { record, term, dismissal, relevance: relevanceFor(record, term) };
+  });
+  const likelyAll = classified.filter(item => !item.dismissal && item.relevance === 'likely').map(item => item.record);
+  const likely = showAllLikely ? likelyAll : likelyAll.slice(0, 8);
+  const passing = classified.filter(item => !item.dismissal && item.relevance === 'passing');
+  const dismissed = classified.filter((item): item is typeof item & { dismissal: Dismissal } => Boolean(item.dismissal));
+  const covered = feed.coverage.some(item => item.state === 'covered' || item.state === 'partial');
+  const unavailableNote = feed.coverage.find(item => item.state === 'not-covered' || item.state === 'unavailable')?.note;
 
   const setFilter = (key: keyof typeof filters, value: string | boolean) => {
     const next = new URLSearchParams(params);
@@ -320,6 +384,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
     <header className="policy-file-feed-head">
       <div><h2 id="policy-file-feed-title">{t.heading}</h2><p className="muted">{t.scope}</p></div>
       <span className="policy-file-feed-count">{visible.length}</span>
+      <p className="sr-only" role="status" aria-live="polite">{t.mentions(visible.length, likelyAll.length)}</p>
     </header>
     <div className="feed-filter-bar">
       <label className="sr-only" htmlFor="feed-type">{t.allTypes}</label>
@@ -351,23 +416,98 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
       </ul>
     </details>}
     {!feed.hasCriteria ? <p className="workspace-surface-empty">{t.noCriteria}</p>
-      : visible.length === 0 ? <p className="workspace-surface-empty">{filters.type !== 'all' || filters.flag !== 'all' || filters.language !== 'all' ? t.filtersOnly : t.empty}</p>
-        : groups.map(group => <section className="feed-group" key={group.id} aria-labelledby={`feed-group-${group.id}`}>
-          <div className="feed-group-head">
-            <h3 id={`feed-group-${group.id}`}>{group.title}</h3>
-            <span>{group.rows.length}</span>
-          </div>
-          <ul>{group.rows.map(record => <FeedRow key={`${group.id}-${record.recordKey}`} record={record} criteria={criteria}
-            language={language} selected={readerKey === record.recordKey} flagsEnabled={flagsEnabled}
-            onOpen={element => openReader(record, element)} />)}</ul>
-        </section>)}
+      : visible.length === 0 ? <div className="feed-relevance-empty">
+        <p className="workspace-surface-empty">{filters.type !== 'all' || filters.flag !== 'all' || filters.language !== 'all'
+          ? t.filtersOnly : covered ? t.noMatches(range) : t.notChecked}</p>
+        {!covered && unavailableNote && <p className="muted">{unavailableNote}</p>}
+        <div className="feed-empty-actions"><a href="#policy-file-feed-title">{t.adjustTerms}</a></div>
+      </div>
+        : <FeedResults likely={likely} likelyAll={likelyAll} passing={passing} dismissed={dismissed} visible={visible}
+          showAllLikely={showAllLikely} onShowAll={() => setShowAllLikely(true)} criteria={criteria} language={language}
+          readerKey={readerKey} flagsEnabled={flagsEnabled} range={range} onOpen={openReader} />}
     <PolicyReaderSheet open={Boolean(reader)} record={reader} onClose={closeReader} returnFocus={returnFocus} />
   </section>;
 }
 
-function FeedRow({ record, criteria, language, selected, flagsEnabled, onOpen }: {
+function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLikely, onShowAll, criteria, language,
+  readerKey, flagsEnabled, range, onOpen }: {
+  likely: FeedRecord[]; likelyAll: FeedRecord[];
+  passing: Array<{ record: FeedRecord; term: string; dismissal?: Dismissal; relevance: 'likely' | 'passing' }>;
+  dismissed: Array<{ record: FeedRecord; term: string; dismissal: Dismissal; relevance: 'likely' | 'passing' }>;
+  visible: FeedRecord[]; showAllLikely: boolean; onShowAll: () => void; criteria: Criteria; language: Language;
+  readerKey: string | null; flagsEnabled: boolean; range: string; onOpen: (record: FeedRecord, element: HTMLButtonElement) => void;
+}) {
+  const t = copy[language];
+  return <>
+    {likelyAll.length === 0 && <div className="feed-relevance-empty">
+      <p className="workspace-surface-empty">{t.noRelevant(visible.length, range)}</p>
+      <p className="muted">{t.noStructural}</p>
+      <div className="feed-empty-actions">
+        {passing.length > 0 && <a href="#feed-passing" onClick={() => {
+          const details = document.getElementById('feed-passing');
+          if (details instanceof HTMLDetailsElement) details.open = true;
+        }}>{t.reviewPassing}</a>}
+        <a href="#policy-file-feed-title">{t.adjustTerms}</a>
+      </div>
+    </div>}
+    {likely.length > 0 && <section className="feed-group" aria-labelledby="feed-group-likely">
+      <div className="feed-group-head">
+        <h3 id="feed-group-likely">{t.likely}</h3>
+        <span>{likelyAll.length}</span>
+      </div>
+      <ul>{likely.map(record => <FeedRow key={`likely-${record.recordKey}`} record={record} criteria={criteria}
+        language={language} selected={readerKey === record.recordKey} flagsEnabled={flagsEnabled}
+        term={recordTerm(record, criteria, language)} relevance="likely"
+        onOpen={element => onOpen(record, element)} />)}</ul>
+      {likelyAll.length > likely.length && <button type="button" className="feed-show-all" onClick={onShowAll}>
+        {t.showAll(likelyAll.length)}
+      </button>}
+    </section>}
+    {passing.length > 0 && <p className="feed-passing-note">{t.mentions(visible.length, likelyAll.length)}</p>}
+    {passing.length > 0 && <details className="feed-passing" id="feed-passing">
+      <summary>{t.passing} · {passing.length}</summary>
+      <p className="feed-passing-note">{t.passingRule}</p>
+      <ul>{passing.map(item => <FeedRow key={`passing-${item.record.recordKey}`} record={item.record} criteria={criteria}
+        language={language} selected={readerKey === item.record.recordKey} flagsEnabled={flagsEnabled}
+        term={item.term} relevance="passing" onOpen={element => onOpen(item.record, element)} />)}</ul>
+    </details>}
+    {dismissed.length > 0 && <details className="feed-dismissed">
+      <summary>{t.dismissed} · {dismissed.length}</summary>
+      <ul>{dismissed.map(item => <DismissedRow key={`dismissed-${item.record.recordKey}`} record={item.record}
+        dismissal={item.dismissal} term={item.term} language={language} />)}</ul>
+    </details>}
+    <details className="feed-all">
+      <summary>{t.allMatchesAudit} · {visible.length}</summary>
+      <ul>{visible.map(record => <FeedRow key={`all-${record.recordKey}`} record={record} criteria={criteria}
+        language={language} selected={readerKey === record.recordKey} flagsEnabled={flagsEnabled}
+        term={recordTerm(record, criteria, language)} onOpen={element => onOpen(record, element)} />)}</ul>
+    </details>
+  </>;
+}
+
+function DismissedRow({ record, dismissal, term, language }: {
+  record: FeedRecord; dismissal: Dismissal; term: string; language: Language;
+}) {
+  const t = copy[language];
+  const segments = metaSegments(record, language);
+  return <li className="feed-row feed-row-dismissed">
+    <div className="feed-row-main">
+      <span className="feed-row-title">{record.title}</span>
+      <span className="feed-row-meta">{segments.join(' · ')}</span>
+      <span className="feed-row-why">{dismissalReasonLabels[language][dismissal.reason]} · {t.dismissedBy(dismissal.createdBy)}</span>
+    </div>
+    <Form method="post">
+      <input type="hidden" name="recordKey" value={record.recordKey} />
+      <input type="hidden" name="term" value={term} />
+      <input type="hidden" name="intent" value="undismiss" />
+      <button type="submit" className="feed-undo">{t.undo}</button>
+    </Form>
+  </li>;
+}
+
+function FeedRow({ record, criteria, language, selected, flagsEnabled, term, relevance, onOpen }: {
   record: FeedRecord; criteria: Criteria; language: Language; selected: boolean; flagsEnabled: boolean;
-  onOpen: (element: HTMLButtonElement) => void;
+  term: string; relevance?: 'likely' | 'passing'; onOpen: (element: HTMLButtonElement) => void;
 }) {
   const t = copy[language];
   const segments = metaSegments(record, language);
@@ -376,20 +516,26 @@ function FeedRow({ record, criteria, language, selected, flagsEnabled, onOpen }:
   const state = rowState(record, language);
   const marker = record.meta.language?.toUpperCase();
   const flagged = record.flags.length > 0;
+  const tag = relevance === 'passing' ? (record.matchReasons.includes('term') ? t.tagTermOnly : t.tagOneMention) : null;
   return <li className="feed-row" data-selected={selected || undefined} data-flagged={flagged || undefined}>
     {flagged && <span className="feed-flag-dot" aria-hidden="true" />}
-    <button type="button" className="feed-row-open" onClick={event => onOpen(event.currentTarget)}>
-      <span className="feed-row-title">{record.title}</span>
-      <span className="feed-row-meta">
-        <span className="feed-meta-full">{metaParts(segments)}</span>
-        <span className="feed-meta-short">{metaParts(mobileSegments)}</span>
-      </span>
-      {why && <span className="feed-row-why">{why}</span>}
-    </button>
+    <div className="feed-row-main">
+      <button type="button" className="feed-row-open" onClick={event => onOpen(event.currentTarget)}>
+        <span className="feed-row-title">{record.title}</span>
+        <span className="feed-row-meta">
+          <span className="feed-meta-full">{metaParts(segments)}</span>
+          <span className="feed-meta-short">{metaParts(mobileSegments)}</span>
+        </span>
+      </button>
+      {relevance === 'passing' ? <details className="feed-passing-why">
+        <summary>{tag}</summary>
+        <p>{t.passingWhy}</p>
+      </details> : why && <span className="feed-row-why">{why}</span>}
+    </div>
     <span className="feed-row-aside">
       {state && <span className="feed-row-state">{state}</span>}
       {marker && <span className="feed-row-lang">{marker}</span>}
-      <RowFlags record={record} language={language} enabled={flagsEnabled} />
+      <RowFlags record={record} language={language} enabled={flagsEnabled} term={term} />
     </span>
   </li>;
 }
