@@ -1,63 +1,201 @@
-import { Form, Link, useLoaderData } from 'react-router';
-import type { WatchView } from '../../../src/procurement/chain';
+import { useLoaderData } from 'react-router';
+import type { WatchView, WatchViewItem } from '../../../src/procurement/chain';
+import './procurement.css';
 
 const copy = {
   en: {
-    title: 'Watch', description: 'Since your last visit. Needs action today first.', needsActionToday: 'Needs action today', thisWeek: 'This week', alertsTitle: 'In-app alerts', unread: 'unread', reviewed: 'Reviewed',
-    review: 'Mark reviewed', since: 'Since', empty: 'No watched changes yet.', alerts: 'In-app alerts',
-    organization: 'Organization watch', brief: 'Create a cited brief', back: 'Back to the record', watch: 'Watch',
-    unwatch: 'Stop watching', events: { new: 'New', changed: 'Changed', planned: 'Planned', acan: 'ACAN', awarded: 'Awarded' },
-    action: 'Action', citation: 'Source',
+    title: 'Since your last visit',
+    alertsTitle: 'In-app alerts',
+    organizationTitle: 'This week for DND',
+    description: 'Changes since your last review. Needs action today first.',
+    needsActionToday: 'Needs action today',
+    thisWeek: 'This week',
+    unread: 'unread',
+    reviewed: 'Reviewed',
+    since: 'Since',
+    lastReviewed: 'Last reviewed',
+    reviewedAt: 'Reviewed',
+    empty: 'No watched changes yet.',
+    noChanges: 'No changes since your last review.',
+    alerts: 'In-app alerts',
+    organization: 'Organization watch',
+    brief: 'Create a cited brief',
+    back: 'Back to the record',
+    unwatch: 'Stop watching',
+    actBy: 'Act by',
+    noAction: 'No action',
+    source: 'Source',
+    viewSource: 'View source',
+    scope: 'Scope',
+    pursuitScope: 'Pursuit watch',
+    organizationScope: 'Organization watch',
+    baseline: 'Baseline',
+    baselineNote: 'Reviewed moves the baseline to now. It does not delete This week.',
+    whatCounts: 'What counts',
+    whatCountsNote: 'New, changed, planned, ACAN and awarded chains since your last review. The watch is in-app only in M1.',
+    watch: 'Watch',
+    events: { new: 'New', changed: 'Changed', planned: 'Planned', acan: 'ACAN', awarded: 'Awarded' },
   },
   fr: {
-    title: 'Veille', description: 'Depuis votre dernière visite. L’action du jour d’abord.', needsActionToday: 'À traiter aujourd’hui', thisWeek: 'Cette semaine', alertsTitle: 'Alertes dans l’application', unread: 'non lues', reviewed: 'Examiné',
-    review: 'Marquer comme examiné', since: 'Depuis', empty: 'Aucun changement suivi pour le moment.', alerts: 'Alertes dans l’application',
-    organization: 'Veille de l’organisation', brief: 'Créer une note citée', back: 'Retour à la fiche', watch: 'Suivre',
-    unwatch: 'Cesser de suivre', events: { new: 'Nouveau', changed: 'Modifié', planned: 'Prévu', acan: 'PAC', awarded: 'Attribué' },
-    action: 'Action', citation: 'Source',
+    title: 'Depuis votre dernière visite',
+    alertsTitle: 'Alertes dans l’application',
+    organizationTitle: 'Cette semaine pour le MDN',
+    description: 'Changements depuis votre dernier examen. L’action du jour d’abord.',
+    needsActionToday: 'À traiter aujourd’hui',
+    thisWeek: 'Cette semaine',
+    unread: 'non lus',
+    reviewed: 'Examiné',
+    since: 'Depuis',
+    lastReviewed: 'Dernier examen',
+    reviewedAt: 'Examiné',
+    empty: 'Aucun changement suivi pour le moment.',
+    noChanges: 'Aucun changement depuis votre dernier examen.',
+    alerts: 'Alertes dans l’application',
+    organization: 'Veille de l’organisation',
+    brief: 'Créer une note citée',
+    back: 'Retour à la fiche',
+    unwatch: 'Cesser de suivre',
+    actBy: 'À traiter avant le',
+    noAction: 'Aucune action',
+    source: 'Source',
+    viewSource: 'Voir la source',
+    scope: 'Portée',
+    pursuitScope: 'Veille de poursuite',
+    organizationScope: 'Veille de l’organisation',
+    baseline: 'Base',
+    baselineNote: 'Examiné déplace la base à maintenant. Cela ne supprime pas Cette semaine.',
+    whatCounts: 'Ce qui compte',
+    whatCountsNote: 'Chaînes nouvelles, modifiées, prévues, PAC et attribuées depuis votre dernier examen. La veille est intégrée à l’application dans la M1.',
+    watch: 'Suivre',
+    events: { new: 'Nouveau', changed: 'Modifié', planned: 'Prévu', acan: 'PAC', awarded: 'Attribué' },
   },
 } as const;
 
-export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope }: {
-  view: WatchView; lang: 'en' | 'fr'; workspaceId: string; returnTo: string | null; scope: 'pursuit' | 'alerts' | 'organization';
+type Scope = 'pursuit' | 'alerts' | 'organization';
+
+function fmtDate(value: string | null | undefined, lang: 'en' | 'fr') {
+  if (!value) return '';
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return value;
+  return new Intl.DateTimeFormat(lang === 'fr' ? 'fr-CA' : 'en-CA', {
+    year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
+  }).format(date);
+}
+
+function fmtDateTime(value: string | null | undefined, lang: 'en' | 'fr') {
+  if (!value) return '';
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return value;
+  return new Intl.DateTimeFormat(lang === 'fr' ? 'fr-CA' : 'en-CA', {
+    year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC',
+  }).format(date) + ' UTC';
+}
+
+function isToday(item: WatchViewItem) {
+  return item.action.verdict === 'yes' || item.action.verdict === 'caution';
+}
+
+function WatchRow({ item, lang, t }: {
+  item: WatchViewItem; lang: 'en' | 'fr'; t: typeof copy.en | typeof copy.fr;
 }) {
-  const t = copy[lang];
-  const heading = scope === 'alerts' ? t.alertsTitle : t.title;
-  const group = scope === 'organization' ? t.thisWeek : scope === 'alerts' ? t.alertsTitle : t.needsActionToday;
-  const base = '/workspaces/' + encodeURIComponent(workspaceId) + '/procurement';
-  const query = returnTo ? '?returnTo=' + encodeURIComponent(returnTo) : '';
-  return <section aria-labelledby="procurement-watch-title">
-    <header className="workspace-surface-header"><div>
-      <h1 id="procurement-watch-title">{heading}</h1>
-      <p className="workspace-surface-description">{t.description}</p>
-      <p><strong>{view.unreadCount}</strong> {t.unread} · {t.since} {view.since}{view.reviewedAt ? ' · ' + t.reviewed + ' ' + view.reviewedAt : ''}</p>
-    </div></header>
-    <nav aria-label="Procurement watch views">
-      <Link to={base + '/alerts' + query}>{t.alerts}</Link>{' · '}
-      <Link to={base + '/organization' + query}>{t.organization}</Link>{' · '}
-      <Link to={base + '/briefs/new' + query}>{t.brief}</Link>
-      {returnTo && <>{' · '}<Link to={returnTo}>{t.back}</Link></>}
-    </nav>
-    <Form method="post">
-      <input type="hidden" name="intent" value="review" />
-      <button type="submit">{t.review}</button>
-    </Form>
-    <h2>{group} · {view.items.length}</h2>
-    {view.items.length === 0 ? <p>{t.empty}</p> : <ul>
-      {view.items.map(item => <li key={item.chainId + ':' + item.changedAt}>
-        <p><Link to={item.url}>{item.title[lang] ?? item.title.en}</Link> · <strong>{t.events[item.event]}</strong> · {item.changedAt}</p>
-        <p>{t.action}: {item.action.label[lang]} · {t.citation}: <a href={item.citation.url ?? item.citation.receipt.sourceUrl}>{item.citation.recordId}</a></p>
-        <Form method="post">
-          <input type="hidden" name="intent" value="unwatch" />
-          <input type="hidden" name="chainId" value={item.chainId} />
-          <button type="submit">{t.unwatch}</button>
-        </Form>
-      </li>)}
-    </ul>}
+  const title = item.title[lang] ?? item.title.en;
+  const deadline = item.action.deadline;
+  return <article className={`proc-watch-row ${item.unread ? 'is-unread' : 'is-read'}`}>
+    <span className="proc-watch-unread" aria-hidden="true" />
+    <div className="proc-watch-body">
+      <div className="proc-watch-line">
+        <span className="proc-watch-event">{t.events[item.event]}</span>
+        <a className="proc-watch-titlelink" href={item.url}>{title}</a>
+        {item.unread && <span className="proc-watch-new">New</span>}
+      </div>
+      <p className="proc-watch-action">{item.action.label[lang]}{' '}
+        <a className="proc-watch-source" href={item.citation.url ?? item.citation.receipt.sourceUrl} aria-label={t.viewSource}>{t.source} ↗</a>
+      </p>
+    </div>
+    <div className="proc-watch-side">
+      {deadline
+        ? <span className="proc-watch-act">{t.actBy} {fmtDate(deadline, lang)}</span>
+        : <span className="proc-watch-act">{t.noAction}</span>}
+      {item.action.daysLeft != null && <span className={`proc-watch-days ${item.action.daysLeft <= 7 ? 'is-warn' : ''}`}>{item.action.daysLeft} {lang === 'fr' ? 'jours' : 'days'}</span>}
+    </div>
+  </article>;
+}
+
+function WatchGroup({ id, title, items, lang, t }: {
+  id: string; title: string; items: WatchViewItem[]; lang: 'en' | 'fr'; t: typeof copy.en | typeof copy.fr;
+}) {
+  if (items.length === 0) return null;
+  return <section className="proc-watch-group" aria-labelledby={id}>
+    <div className="proc-watch-group-head"><h2 id={id}>{title}</h2><span>· {items.length}</span></div>
+    {items.map(item => <WatchRow key={item.chainId + ':' + item.changedAt} item={item} lang={lang} t={t} />)}
   </section>;
 }
 
-export function ProcurementWatchRoute({ scope }: { scope: 'pursuit' | 'alerts' | 'organization' }) {
+export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope }: {
+  view: WatchView; lang: 'en' | 'fr'; workspaceId: string; returnTo: string | null; scope: Scope;
+}) {
+  const t = copy[lang];
+  const base = '/workspaces/' + encodeURIComponent(workspaceId) + '/procurement';
+  const query = returnTo ? '?returnTo=' + encodeURIComponent(returnTo) : '';
+  const heading = scope === 'alerts' ? t.alertsTitle : scope === 'organization' ? t.organizationTitle : t.title;
+  const today = scope === 'pursuit' ? view.items.filter(isToday) : [];
+  const week = scope === 'pursuit' ? view.items.filter(item => !isToday(item)) : view.items;
+  const reviewed = view.reviewedAt ? fmtDateTime(view.reviewedAt, lang) : null;
+  return <div className="proc-watch-page">
+    <div className="proc-watch-grid">
+      <div className="proc-watch-main">
+        <header className="proc-watch-head">
+          <div>
+            <h1 className="proc-watch-title">{heading}</h1>
+            <p className="proc-watch-sub">
+              <strong className="proc-watch-count">{view.unreadCount}</strong> {t.unread}
+              <span aria-hidden="true">·</span>
+              <span>{t.since} {fmtDateTime(view.since, lang)}</span>
+              {reviewed && <><span aria-hidden="true">·</span><span>{t.reviewedAt} {reviewed}</span></>}
+            </p>
+          </div>
+          <form method="post">
+            <input type="hidden" name="intent" value="review" />
+            <button className="proc-btn proc-watch-reviewed" type="submit">{t.reviewed}</button>
+          </form>
+        </header>
+        {reviewed && <p className="proc-watch-note"><strong>{t.reviewedAt} {reviewed}.</strong> {t.baselineNote}</p>}
+        {view.items.length === 0
+          ? <p className="proc-watch-empty">{t.empty}</p>
+          : <>
+            <WatchGroup id="proc-watch-today" title={scope === 'pursuit' ? t.needsActionToday : scope === 'alerts' ? t.alertsTitle : t.thisWeek} items={scope === 'pursuit' ? today : week} lang={lang} t={t} />
+            {scope === 'pursuit' && <WatchGroup id="proc-watch-week" title={t.thisWeek} items={week} lang={lang} t={t} />}
+          </>}
+        {scope === 'pursuit' && today.length === 0 && week.length > 0 && <p className="proc-watch-note">{t.noChanges}</p>}
+        <nav className="proc-watch-nav" aria-label="Procurement watch views">
+          <a href={base + '/alerts' + query}>{t.alerts}</a>
+          <a href={base + '/organization' + query}>{t.organization}</a>
+          <a href={base + '/briefs/new' + query}>{t.brief}</a>
+          {returnTo && <a href={returnTo}>{t.back}</a>}
+        </nav>
+      </div>
+
+      <aside className="proc-watch-rail" aria-label="Watch context">
+        <div className="proc-watch-card" style={{ borderTop: 0, paddingTop: 0 }}>
+          <h2>{t.scope}</h2>
+          <div className="proc-watch-item"><span className="proc-name">{scope === 'organization' ? t.organizationScope : t.pursuitScope}</span><span className="proc-state">{view.organizationId ? (view.organizationId === 'org:dnd' ? 'DND' : view.organizationId) : 'DND'}</span></div>
+          <div className="proc-watch-item"><span className="proc-name">{t.since}</span><span className="proc-state">{fmtDateTime(view.since, lang)}</span></div>
+          <div className="proc-watch-item"><span className="proc-name">{t.lastReviewed}</span><span className="proc-state">{reviewed ?? '—'}</span></div>
+        </div>
+        <div className="proc-watch-card">
+          <h2>{t.baseline}</h2>
+          <p className="proc-watch-railnote">{t.baselineNote}</p>
+        </div>
+        <div className="proc-watch-card">
+          <h2>{t.whatCounts}</h2>
+          <p className="proc-watch-railnote">{t.whatCountsNote}</p>
+        </div>
+      </aside>
+    </div>
+  </div>;
+}
+
+export function ProcurementWatchRoute({ scope }: { scope: Scope }) {
   const data = useLoaderData<{
     view: WatchView; lang: 'en' | 'fr'; workspaceId: string; returnTo: string | null; scope: string;
   }>();

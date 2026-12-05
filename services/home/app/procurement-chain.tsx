@@ -1,89 +1,307 @@
-import type { ProcurementRecordView } from '../../../src/procurement/record-view';
+import { useState } from 'react';
+import type { ProcurementRecordView, RecordChangeView } from '../../../src/procurement/record-view';
+import './procurement.css';
 
-type Copy = ProcurementRecordView['copy'];
-
-function CitationLink({ index }: { index: number | null }) {
-  return index ? <a href={`#citation-${index}`} aria-label={`Citation ${index}`}>[{index}]</a> : null;
+function CitationLink({ n, view, label }: { n: number | null; view: ProcurementRecordView; label?: string }) {
+  if (!n) return null;
+  const source = view.citations[n - 1]?.source;
+  return <a
+    className="proc-cite"
+    href={`#citation-${n}`}
+    aria-label={`${label ?? view.copy.citations} ${n}${source ? ': ' + source : ''}`}
+  >[{n}]</a>;
 }
 
-export function ActionWindowView({ action, copy }: { action: ProcurementRecordView['action']; copy: Copy }) {
-  return <section aria-labelledby="procurement-action-heading">
-    <h2 id="procurement-action-heading">{copy.actionHeading}</h2>
-    <p><strong>{action.label}</strong> <CitationLink index={action.citation} /></p>
-    {action.deadline
-      ? <p>{action.deadlineLabel}: <time>{action.deadline}</time> <CitationLink index={action.citation} /></p>
-      : <p>{copy.noDeadline} <CitationLink index={action.citation} /></p>}
-    <p>{action.timeZoneNote}</p>
-  </section>;
+function CopyCitation({ view }: { view: ProcurementRecordView }) {
+  const [copied, setCopied] = useState(false);
+  return <button
+    className="proc-btn proc-btn--text"
+    type="button"
+    onClick={async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        setCopied(true);
+      } catch {
+        setCopied(false);
+      }
+    }}
+  >{copied ? view.copy.copied : view.copy.copyCitation}</button>;
 }
 
-export function WhoBlockView({ who, copy }: { who: ProcurementRecordView['who']; copy: Copy }) {
-  return <section aria-labelledby="procurement-who-heading">
-    <h2 id="procurement-who-heading">{copy.who}</h2>
-    <dl>
-      {who.map(role => <div key={role.role}>
-        <dt>{role.label}</dt>
-        <dd>
-          {role.stated
-            ? role.organizations.map((org, index) => <span key={`${role.role}:${org.name}:${index}`}>
-              {org.name} <CitationLink index={org.citation} />
-            </span>)
-            : <span>{copy.notStated}</span>}
-        </dd>
-      </div>)}
-    </dl>
-    {who.some(role => role.conflict) && <p>{copy.conflict}</p>}
-  </section>;
+function Provenance({ change }: { change: RecordChangeView | undefined }) {
+  if (!change) return null;
+  return <span className="proc-prov" data-provenance={change.provenance}>{change.provenanceLabel}</span>;
 }
 
-export function AwardHistoryView({ history, copy }: {
-  history: Pick<ProcurementRecordView, 'awards' | 'awardValues' | 'awardNote'>; copy: Copy;
-}) {
-  return <section aria-labelledby="procurement-awards-heading">
-    <h2 id="procurement-awards-heading">{copy.awards}</h2>
-    {history.awards.length === 0
-      ? <p>{copy.noAwards}</p>
-      : <ul>
-        {history.awards.map(award => <li key={award.contractNumber + ':' + (award.citation ?? '')}>
-          <strong>{award.contractNumber}</strong>
-          {award.awardedAt && <span> · {award.awardedAt}</span>}
-          {award.amount && <span> · {award.amount}</span>}
-          <CitationLink index={award.citation} />
-          {award.dateAnomaly && <span> · {copy.dateAnomaly}</span>}
-        </li>)}
-      </ul>}
-    {history.awardValues.length > 0 && <p>
-      {history.awardValues.map(value => <span key={value.currency}>{value.currency} {value.amount} <CitationLink index={value.citation} /></span>)}
-    </p>}
-    <p>{history.awardNote}</p>
-    <p>{copy.privateNote}</p>
-  </section>;
+function DiffRow({ change, view }: { change: RecordChangeView; view: ProcurementRecordView }) {
+  const hasBeforeAfter = Boolean(change.before || change.after);
+  return <div className="proc-diff-row">
+    <span className="proc-diff-dot"><span className={`proc-dot ${change.critical ? '' : 'proc-dot--hollow'}`} aria-hidden="true" /></span>
+    <div className="proc-diff-label">
+      <span className="proc-diff-field">
+        {change.fieldLabel}
+        <span className="proc-diff-class">{change.critical ? view.copy.bidCritical : view.copy.otherChange}</span>
+      </span>
+    </div>
+    <div className="proc-diff-values">
+      {hasBeforeAfter
+        ? <>
+          {change.before && <span className="proc-before"><span className="visually-hidden">{view.copy.before} </span>{change.before}</span>}
+          {change.before && change.after && <span className="proc-arrow" aria-hidden="true">→</span>}
+          {change.after && <span className="proc-after"><span className="visually-hidden">{view.copy.after} </span>{change.after}</span>}
+        </>
+        : <span className="proc-diff-summary">{change.summary}</span>}
+    </div>
+    <div className="proc-diff-delta">
+      {change.delta && <span>{change.delta}</span>}
+      <span>{change.deltaLabel}</span>
+    </div>
+    <div className="proc-diff-cite"><CitationLink n={change.citation} view={view} /></div>
+  </div>;
 }
 
-export function CoverageViewBlock({ coverage, copy }: { coverage: ProcurementRecordView['coverage']; copy: Copy }) {
-  return <section aria-labelledby="procurement-coverage-heading">
-    <h2 id="procurement-coverage-heading">{copy.coverage}</h2>
-    <p><strong>{coverage.state}</strong> · {coverage.asOf} · {coverage.age}</p>
-    <p>{coverage.timeZone}</p>
-    {coverage.partialFields.length > 0 && <p>{copy.fields['end-user']}: {coverage.partialFields.join(', ')}.</p>}
-    <details>
-      <summary>{coverage.sourceHeading} ({coverage.sources.length})</summary>
-      <ul>
-        {coverage.sources.map(source => <li key={source.url}>{source.url} · {source.observed} · {source.cadence}</li>)}
-      </ul>
-    </details>
-    <p>{coverage.observation}</p>
-  </section>;
-}
+export function ProcurementRecordPage({ view }: { view: ProcurementRecordView }) {
+  const { copy } = view;
+  const stateTone = view.coverage.stateKey === 'stale' ? 'proc-dot--warning'
+    : view.coverage.stateKey === 'partial' ? 'proc-dot--warning' : '';
+  const verdictTone = view.action.verdict === 'yes' ? ''
+    : view.action.verdict === 'caution' ? 'proc-dot--warning'
+      : view.action.verdict === 'no' ? 'proc-dot--danger' : 'proc-dot--muted';
+  const latestChange = view.changes[0];
 
-export function CitationsView({ citations, copy }: { citations: ProcurementRecordView['citations']; copy: Copy }) {
-  return <section aria-labelledby="procurement-citations-heading">
-    <h2 id="procurement-citations-heading">{copy.citations}</h2>
-    <ol>
-      {citations.map(citation => <li key={citation.index} id={`citation-${citation.index}`}>
-        <span>{citation.source}</span> · <span>{citation.recordId}</span> · <time>{citation.date}</time> · <span>{citation.language.toUpperCase()}</span> ·{' '}
-        <a href={citation.url}>{citation.url}</a>
-      </li>)}
-    </ol>
-  </section>;
+  return <main className="proc-record" id="main-content">
+    <div className="proc-meta">
+      <a className="proc-back" href="/procurement">← {copy.backToAll}</a>
+      <div className="proc-meta-right">
+        <span className="proc-public">{copy.publicRecord}</span>
+        <span aria-hidden="true">·</span>
+        <a className={`proc-state-link ${view.coverage.stateKey === 'current' ? 'is-current' : ''}`} href="#proc-coverage">
+          <span className={`proc-dot ${stateTone}`} aria-hidden="true" />
+          {view.coverage.state}
+        </a>
+        <span>{copy.dataThrough} {view.coverage.asOf}</span>
+      </div>
+    </div>
+
+    <div className="proc-grid">
+      <section className="proc-identity" aria-labelledby="proc-record-title">
+        <p className="proc-kicker">{view.kicker}</p>
+        <h1 className="proc-title" id="proc-record-title">{view.title}</h1>
+        <p className="proc-record-meta">
+          <span>{view.stageLabel}</span>
+          <span className="proc-meta-sep" aria-hidden="true">·</span>
+          {view.publishedAt && <span>{copy.published} <time>{view.publishedAt}</time></span>}
+          <span className="proc-meta-sep" aria-hidden="true">·</span>
+          {view.changedAt && <span>{copy.changed} <time>{view.changedAt}</time></span>}
+          <span className="proc-meta-sep" aria-hidden="true">·</span>
+          <span>{copy.amendmentsCount(view.amendmentCount)}</span>
+        </p>
+      </section>
+
+      <section className="proc-verdict" aria-labelledby="proc-action-heading">
+        <h2 className="proc-eyebrow" id="proc-action-heading">{copy.actionHeading}</h2>
+        <p className="proc-verdict-line">
+          <span className={`proc-dot ${verdictTone}`} aria-hidden="true" />
+          <span className="proc-verdict-text">{view.action.label} <CitationLink n={view.action.citation} view={view} /></span>
+        </p>
+        {view.action.deadlineDisplay
+          ? <p className="proc-deadline">
+            <span className="proc-deadline-label">{view.action.deadlineLabel}</span>
+            <time>{view.action.deadlineDisplay}</time>
+            <CitationLink n={view.action.citation} view={view} />
+          </p>
+          : <p className="proc-deadline">{copy.noDeadline}</p>}
+        <p className="proc-tz"><span className="proc-tz-mark" aria-hidden="true">!</span><span>{view.action.timeZoneNote} <CitationLink n={view.action.citation} view={view} /></span></p>
+        {view.action.caveats.length > 0 && <div className="proc-caveats">
+          {view.action.caveats.map(caveat => <p key={caveat}>{caveat}</p>)}
+        </div>}
+        <div className="proc-actions">
+          <a className="proc-btn proc-btn--primary" href={view.action.watchHref}>{copy.watchThis}</a>
+          {view.action.officialUrl && <a className="proc-btn" href={view.action.officialUrl} target="_blank" rel="noreferrer">{view.action.officialLabel} ↗</a>}
+          <CopyCitation view={view} />
+        </div>
+      </section>
+
+      <section className="proc-change" id="proc-changes" aria-labelledby="proc-change-heading">
+        <div className="proc-change-head">
+          <h2 className="proc-eyebrow" id="proc-change-heading">{copy.whatChanged}</h2>
+          {view.latest && <div className="proc-change-meta">
+            <span><strong>{view.latest.changedAt}</strong></span>
+            <Provenance change={latestChange} />
+            <CitationLink n={view.latest.citation} view={view} />
+          </div>}
+        </div>
+        {view.latest
+          ? <>
+            <p className="proc-action-sentence">{view.latest.consequence}</p>
+            <div className="proc-diff">
+              {view.changes.map(change => <DiffRow key={change.id} change={change} view={view} />)}
+            </div>
+            {view.latest.diffUnavailable && <p className="proc-statebox">{copy.diffUnavailable}</p>}
+            <div className="proc-change-foot">
+              <a href="#proc-amendments">{copy.viewAllChanges(view.amendmentCount)} ↓</a>
+              <details>
+                <summary>{copy.classify}</summary>
+                <p>{copy.classifyBody}</p>
+              </details>
+            </div>
+          </>
+          : <p className="proc-empty">{copy.noChanges}</p>}
+      </section>
+
+      <section className="proc-timeline" id="proc-amendments" aria-labelledby="proc-timeline-heading">
+        <div className="proc-section-head">
+          <h2 id="proc-timeline-heading">{copy.amendments} <span className="proc-section-note">· {view.timeline.length}</span></h2>
+          <span className="proc-section-note">{view.publishedAt ? copy.published + ' ' + view.publishedAt : ''}</span>
+        </div>
+        <ol className="proc-timeline-list">
+          {view.timeline.map(edition => <li className="proc-tl-node" key={edition.amendment + ':' + edition.date}>
+            <time className="proc-tl-date">{edition.date}</time>
+            <span className="proc-tl-marker" aria-hidden="true"><span className="proc-dot proc-dot--big" /></span>
+            <div className="proc-tl-body">
+              <p className="proc-tl-line">
+                <strong>{edition.amendment === '000' ? copy.noticePublished : `${copy.amendment} ${edition.amendment}`}</strong>
+                <span>·</span>
+                <span>{edition.title}</span>
+              </p>
+              {edition.closingAt && <p className="proc-tl-sub">{copy.closing}: {edition.closingAt}</p>}
+            </div>
+            <span className="proc-tl-cite"><CitationLink n={edition.citation} view={view} /></span>
+          </li>)}
+        </ol>
+      </section>
+
+      <aside className="proc-rail" aria-label={copy.publicRecord}>
+      <div className="proc-actby">
+        <div className="proc-rail-head"><h2>{copy.actBy}</h2></div>
+        <div className="proc-actby-list">
+          <div className="proc-actby-row">
+            <span className="proc-actby-label">{view.action.deadlineLabel ?? copy.actBy}</span>
+            <span className="proc-actby-value">
+              {view.action.deadlineDisplay ?? copy.noDeadline}
+            </span>
+          </div>
+        </div>
+        <p className="proc-actby-note"><span className="proc-tz-mark" aria-hidden="true">!</span><span><strong>{copy.timeZone}:</strong> {copy.timeZoneNote}</span></p>
+      </div>
+
+      <section className="proc-who" id="proc-who" aria-labelledby="proc-who-heading">
+        <div className="proc-rail-head"><h2 id="proc-who-heading">{copy.who}</h2><span>{view.who.length}</span></div>
+        <dl className="proc-who-list">
+          {view.who.map(role => <div className="proc-who-row" key={role.role}>
+            <dt>{role.label}</dt>
+            <dd>
+              {role.stated
+                ? role.organizations.map((org, index) => <span key={role.role + ':' + org.name + ':' + index}>{org.name} <CitationLink n={org.citation} view={view} /></span>)
+                : <span className="proc-who-roles">{copy.notStated}</span>}
+            </dd>
+          </div>)}
+        </dl>
+        {view.who.some(role => role.conflict) && <p className="proc-conflict"><strong>{copy.buyer}:</strong> {copy.conflict}</p>}
+      </section>
+
+      <div className="proc-railcov">
+        <div className="proc-rail-head"><h2>{copy.coverage}</h2></div>
+        <p className="proc-railstatus"><span className={`proc-dot ${stateTone}`} aria-hidden="true" /><span><strong>{view.coverage.state}</strong> · {copy.dataThrough} {view.coverage.asOf}</span></p>
+        <p className="proc-railmeta">{view.coverage.age}<br />{view.coverage.partialFields.length ? copy.partialFields + ': ' + view.coverage.partialFields.join(', ') : copy.states.current}</p>
+        <a className="proc-actby-link" href="#proc-citations">{copy.citations} ({view.citations.length}) ↓</a>
+      </div>
+
+      </aside>
+
+      <section className="proc-award" id="proc-award" aria-labelledby="proc-award-heading">
+        <div className="proc-section-head"><h2 id="proc-award-heading">{copy.awards}</h2></div>
+        {view.awards.length === 0
+          ? <p className="proc-award-empty">{copy.noAwards}</p>
+          : <ul className="proc-award-list">
+            {view.awards.map(award => <li className="proc-award-row" key={award.contractNumber + ':' + (award.citation ?? '')}>
+              <div>
+                <strong>{award.contractNumber}</strong>
+                <p className="proc-award-meta">
+                  {award.awardedAt && <span>{award.awardedAt}</span>}
+                  {award.dateAnomaly && <span>{copy.dateAnomaly}</span>}
+                </p>
+              </div>
+              <div className="proc-award-value">
+                {award.amount}
+                <CitationLink n={award.citation} view={view} />
+              </div>
+            </li>)}
+          </ul>}
+        {view.awardValues.length > 0 && <div className="proc-award-meta">
+          {view.awardValues.map(value => <span key={value.currency}>
+            <strong>{value.amount}</strong> · {copy.contracts(value.contractCount)} <CitationLink n={value.citation} view={view} />
+          </span>)}
+        </div>}
+        <p className="proc-money-rule">{view.moneyRule}</p>
+        <div className="proc-contract-state">
+          <span className={`proc-dot ${view.contractState === 'connected' ? '' : 'proc-dot--hollow'}`} aria-hidden="true" />
+          <strong>{view.contractState === 'connected' ? copy.connected : copy.notConnected}</strong>
+          <span>{view.contractState === 'connected' ? '' : copy.noContractHistory}</span>
+        </div>
+        {view.contractRows.length > 0 && <ul className="proc-award-list">
+          {view.contractRows.map(row => <li className="proc-award-row" key={row.contractNumber}>
+            <div><strong>{row.contractNumber}</strong><p className="proc-award-meta">{row.title} · {row.retrievalDate}</p></div>
+            <a className="proc-source-open" href={row.url}>{copy.viewSource} ↗</a>
+          </li>)}
+        </ul>}
+        <p className="proc-money-rule">{view.awardNote}</p>
+      </section>
+
+      <section className="proc-coverage" id="proc-coverage" aria-labelledby="proc-coverage-heading">
+        <div className="proc-section-head"><h2 id="proc-coverage-heading">{copy.coverage}</h2><span className="proc-section-note">{copy.checked} {view.coverage.asOf}</span></div>
+        <div className="proc-freshness">
+          <span className={`proc-state ${view.coverage.stateKey === 'stale' ? 'is-warning' : ''}`}><span className={`proc-dot ${stateTone}`} aria-hidden="true" />{view.coverage.state}</span>
+          <span className="proc-dates">{copy.dataThrough} {view.coverage.asOf}</span>
+          <span className="proc-age">{view.coverage.age}. {view.coverage.stateKey === 'stale' ? copy.timeZoneNote : ''}</span>
+        </div>
+        <div className="proc-data-notes">
+          <div className="proc-data-note">
+            <span className="proc-note-label"><span className="proc-tz-mark" aria-hidden="true">!</span>{copy.timeZone}</span>
+            <p className="proc-note-body">{view.coverage.timeZone}</p>
+          </div>
+          <div className="proc-data-note">
+            <span className="proc-note-label"><span className={`proc-dot ${view.coverage.observationState === 'observed' ? 'proc-dot--muted' : 'proc-dot--warning'}`} aria-hidden="true" />{copy.notObserved}</span>
+            <p className="proc-note-body">{copy.notObservedRule}</p>
+          </div>
+        </div>
+        <p className="proc-observation"><span className="proc-label">{copy.observation}</span>{view.coverage.observation}</p>
+        {view.coverage.partialFields.length > 0 && <p className="proc-partial">{copy.partialFields}: {view.coverage.partialFields.join(', ')}.</p>}
+        <details className="proc-receipts">
+          <summary>{view.coverage.sourceHeading} ({view.coverage.sources.length})</summary>
+          <ul>
+            {view.coverage.sources.map(source => <li key={source.url + source.observed}>
+              <span>{source.url}</span><span>{source.observed} · {source.cadence}</span>
+            </li>)}
+          </ul>
+        </details>
+        {view.coverage.notes.length > 0 && <div className="proc-coverage-notes">
+          {view.coverage.notes.map(note => <p key={note}>{note}</p>)}
+        </div>}
+      </section>
+
+      <section className="proc-sources" id="proc-citations" aria-labelledby="proc-citations-heading">
+        <div className="proc-section-head"><h2 id="proc-citations-heading">{copy.citations}</h2><span className="proc-section-note">{copy.records(view.citations.length)}</span></div>
+        <ol className="proc-source-list">
+          {view.citations.map(citation => <li className="proc-source" id={`citation-${citation.index}`} key={citation.index}>
+            <span className="proc-source-num">[{citation.index}]</span>
+            <div className="proc-source-main">
+              <p className="proc-source-title">{citation.source}<span>{citation.recordId}</span></p>
+              <p className="proc-source-meta">
+                <time>{citation.date}</time> · {citation.language === 'fr' ? 'FR' : 'EN'}
+                {citation.usedFor.length > 0 && <> · <span className="proc-used">{copy.usedFor}: {citation.usedFor.join(', ')}</span></>}
+              </p>
+              <a className="proc-source-url" href={citation.url}>{citation.url}</a>
+            </div>
+            <a className="proc-source-open" href={citation.url}>{copy.viewSource} ↗</a>
+          </li>)}
+        </ol>
+      </section>
+
+      <footer className="proc-foot">
+        <p>{copy.knownGap}</p>
+        <p>{copy.publicRecord}. {view.citations.length} {copy.citations.toLowerCase()}.</p>
+      </footer>
+    </div>
+  </main>;
 }
