@@ -9,7 +9,7 @@ export default defineConfig({
 		name: "civicsignal-home",
 		compatibilityDate: "2026-12-03",
 		compatibilityFlags: ["nodejs_compat"],
-		entrypoint: "app-worker.ts",
+		entrypoint: "./workers/app.ts",
 		workersDev: false,
 		observability: { enabled: true },
 		env: {

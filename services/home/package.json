@@ -9,6 +9,11 @@
     "typecheck": "react-router typegen && tsc -p tsconfig.json"
   },
   "dependencies": {
-    "isbot": "^5"
+    "isbot": "^5",
+    "react-router": "8.5.1"
+  },
+  "devDependencies": {
+    "@react-router/dev": "8.5.1",
+    "vite": "8.4.0"
   }
 }

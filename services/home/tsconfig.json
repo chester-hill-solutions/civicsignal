@@ -6,5 +6,5 @@
     "jsx": "react-jsx",
     "rootDirs": [".", "./.react-router/types"]
   },
-  "include": ["*.ts", "app/**/*.ts", "app/**/*.tsx", "components/**/*.tsx", "lib/**/*.ts", ".react-router/types/**/*"]
+  "include": ["*.ts", "app/**/*.ts", "app/**/*.tsx", "components/**/*.tsx", "lib/**/*.ts", "workers/**/*.ts", ".react-router/types/**/*"]
 }
