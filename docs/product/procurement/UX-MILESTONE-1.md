@@ -25,7 +25,7 @@ This is a build spec for the EM and UI. It reuses the repo's existing dot, row, 
 | Requirement above the change | **Change block and amendment timeline above the requirement** |
 | Why = committee + Hansard + statute + funding | **No reason block in M1.** ACAN challenge deadline stays as an action window; the whole why/context design is the M2 appendix |
 | One organization field | **Buyer, contracting authority, end user are three separate, cited fields** |
-| Closing date is the deadline | **Act-by date across closing, ACAN challenge and recompete window** |
+| Closing date is the deadline | **Act-by date across closing and ACAN challenge** |
 | Record may be workspace-only | **Public read-only record and brief; pursuit/org watch, alerts, saved pursuits and brief creation are gated** |
 | Entry is the list | First contact is the **gated in-app watch view**; no email digest in M1 |
 | One primary user | **Two equal seats — capture/proposal and BD/GR — one page, one watch; capture flow leads** |
@@ -62,9 +62,9 @@ Two equal seats: the capture/proposal lead and the BD/GR lead. One page, one wat
 | **Scan** | Watch view groups, then DND list | “Which of these need action this week?” | `Needs action today` / `This week` / `Coming up`; `Act by` sort; action date on every row. | Watch view + DND list | Every item has a date. No item says “open” without a deadline. |
 | **Orient** | Chain | “Who buys, who runs it, who uses it, and what is it?” | Three-role Who block; one-line description; requirement below the timeline. | Chain page | Roles are distinct and each cited. An issuer conflict is admitted, not silently resolved. |
 | **Dig** | Chain / change panel | “What changed, and does it change my action?” | Amendment timeline + field diff + action consequence; provenance label; diff-unavailable state. | Chain page + `/changes` | Field-level, dated, cited. Our correction is labelled ours. No fake diff. |
-| **Decide** | End of dig | “Bid, no-bid, challenge the ACAN, partner, or position for recompete?” | Action verdict, requirement, prior contract/incumbent, recompete window. Evidence, not a score. | Chain page | The ACAN challenge deadline is clear. No black-box recommendation. |
+| **Decide** | End of dig | “Bid, no-bid, challenge the ACAN, or partner?” | Action verdict, requirement, prior contract/incumbent, contract end if retained. Evidence, not a score. | Chain page | The ACAN challenge deadline is clear. No black-box recommendation. |
 | **Act** | Before the date | “What do I do before the deadline?” | Watch (gated), copy citation (public), add deadline to calendar, open official notice. | Chain page / gate | “Not now” still lets them read. Sign-in returns to the same anchor. Citation includes the exact amendment. |
-| **Return** | Unread badge, `New` item, recompete reminder | “What changed since I last looked?” | `3 new` on `Watchlist`; `Since you were last here`; action date. | Watch view + list | The badge count matches the unread items; “since” is a visible timestamp. |
+| **Return** | Unread badge, `New` item | “What changed since I last looked?” | `3 new` on `Watchlist`; `Since you were last here`; action date. | Watch view + list | The badge count matches the unread items; “since” is a visible timestamp. |
 
 ### 2.1 Decision moments
 
@@ -73,7 +73,7 @@ Two equal seats: the capture/proposal lead and the BD/GR lead. One page, one wat
 - **Bid / no-bid** (dig): decided after the latest change, the requirement, and the prior contract. The product supplies evidence; it must not supply a verdict.
 - **ACAN challenge or partner** (dig, ACAN only): a separate decision branch. M1 shows the challenge deadline; the sole-source justification is M2. This is not a bid decision.
 - **GR scan** (weekly): “What changed for DND this week?” The `Changed this week for DND` view answers on the same list; the same record opens. No separate GR product.
-- **Recompete positioning** (return, awarded chain): decided months later. The chain must keep the recompete window and the incumbent visible, and the watch view must resurface it.
+- **Prior-contract positioning** (return, awarded chain): the chain keeps the prior contract and the incumbent visible. Contract end dates are retained later; M1 does not show a recompete window.
 
 ### 2.2 Trust moments
 
@@ -118,7 +118,7 @@ Two equal seats: the capture/proposal lead and the BD/GR lead. One page, one wat
 2. **Coverage line.** Reuse `.feed-coverage`: `Partial coverage: awards and contract history are not connected.` Expandable per-source list. This sits above the filters, one line, ellipsised on mobile.
 3. **Search + filters.**
    - Search: `Search title or solicitation number`.
-   - Action filter: `Actionable now` (default), `Closing in 7 days`, `ACAN challenge open`, `Recompete window`, `No action`, `All`.
+   - Action filter: `Actionable now` (default), `Closing in 7 days`, `ACAN challenge open`, `No action`, `All`.
    - Changed filter: `Changed in the last 7 days`.
    - Sort: `Act by` (default), `Recently changed`, `Newest`, `Value`.
    - No organization dropdown in M1. Show a fixed scope label: `Buyer: DND`. The 73-option AURION filter is a trap in a one-org release.
@@ -151,15 +151,14 @@ Action labels, not just closing dates:
 | Open RFP ≤7 days | `Act by 12 Dec · 3 days` + warning dot |
 | ACAN | `Challenge by 12 Dec · 8 days` |
 | ACAN past challenge | `No action — challenge closed 12 Dec` |
-| Awarded, recompete known | `Recompete 3 Mar 2027` |
-| Awarded, no recompete | `No action — awarded 12 Jan` |
+| Awarded | `No action — awarded 12 Jan` |
 | Closed | `No action — closed 28 Nov` |
 | Withdrawn | `No action — withdrawn 3 Dec` |
 | Amendment arrived | `Act with caution — verify` |
 | Diff unavailable | `Act with caution — diff unavailable` |
 | Issuer conflict (CA) | `Act by 19 Dec · verify CA` |
 
-`Actionable now` means a deadline open today (closing, ACAN challenge, open RFI). Future recompete windows live in the `Recompete window` filter and the watch view's `Coming up` section; they are not hidden, they are a different mode.
+`Actionable now` means a deadline open today (closing, ACAN challenge, open RFI). Future contract-end reminders are not in M1; they arrive when contract end dates are retained.
 
 ### 3.3 Above the fold
 
@@ -182,9 +181,8 @@ The watch view is the default home after sign-in and the first contact. It is a 
 **Header:** `Since your last visit` / `Depuis votre dernière visite` + `3 unread` + `Reviewed` / `Examiné` + `Last checked 4 Dec, 09:12 ET`.
 
 **Ledger order:**
-1. `Needs action today` — pursuit watch. Closing, ACAN challenge or recompete window in the action window, soonest first.
+1. `Needs action today` — pursuit watch. Closing or ACAN challenge in the action window, soonest first.
 2. `This week` — organization watch. New, changed, planned, ACAN and awarded chains from the last 7 days, sorted by action date.
-3. `Coming up` — future recompete windows and notices that are not yet actionable.
 
 **Item anatomy:**
 
@@ -196,6 +194,7 @@ The watch view is the default home after sign-in and the first contact. It is a 
 - Line 1: unread dot (4px) + buyer · short title + `New` (sr-only `Unread`).
 - Line 2: action, date and citation. The whole item opens the chain; the citation marker is visible and resolves on the chain page.
 - No value, no stage, no excerpt. The user needs the action, not the description.
+- A `No` item (closed, awarded or cancelled) shows `No action — closed 16 Jun 2026.` / `No action — awarded 12 Jan 2027.` and **no action date in the right column**. The row stays in the group; the event label stays.
 - Opening an item marks it read; the unread count decrements. `Reviewed` marks the whole `Since your last visit` ledger reviewed, sets the baseline to now and clears the count. It does not delete the `This week` ledger.
 - `Reviewed` confirmation: `Reviewed at 4 Dec, 09:12 ET.` + `The next change starts a new baseline.` Text action, not a modal. `Undo` for 10 seconds.
 - **First visit, no baseline:** `Your watch starts here.` + `Reviewed` sets the baseline. If the user follows nothing: `You're not watching anything yet.` + `Follow DND` / `Watch a pursuit`.
@@ -211,7 +210,7 @@ The watch view is the default home after sign-in and the first contact. It is a 
 | Closing soon | `DND · CBC2` / `Closes 12 Dec (3 days). Act by 12 Dec. [4]` |
 | ACAN | `DND · ACAN: [title]` / `Challenge by 12 Dec (8 days). [4]` |
 | ACAN passed | `DND · ACAN: [title]` / `Challenge window closed 12 Dec. Award pending. [4]` |
-| Awarded / recompete | `DND · [title]` / `Awarded 12 Jan. Recompete from 3 Mar 2027. [6]` |
+| Awarded | `DND · [title]` / `No action — awarded 12 Jan. [6]` |
 | Withdrawn | `DND · [title]` / `Withdrawn 3 Dec. Do not rely on it for a bid. [4]` |
 | Amendment arrived | `DND · [title]` / `Amendment arrived 4 Dec. Diff pending; check the official notice. [5]` |
 
@@ -274,13 +273,13 @@ The page is a single scroll, no tabs. The change panel has its own URL (`/procur
 | 4 | **Amendment timeline** | What is the edit history? | Main column | After change block |
 | 5 | **Who** | Buyer, contracting authority, end user | Right rail (compact) + full block | Compact line + `Who` disclosure |
 | 6 | What is being bought | The requirement, in the buyer's words | Main column | After timeline |
-| 7 | Award & contract history | Who won, for how much, when is recompete | Main column; moves above timeline when awarded | Above when awarded, otherwise after requirement |
+| 7 | Award & contract history | Who won, for how much, contract end if retained | Main column; moves above timeline when awarded | Above when awarded, otherwise after requirement |
 | 8 | Sources & coverage | Proof, freshness, conflicts, money rule, API | Main column + footer | Sources sheet / bottom |
 
 Adaptive order:
 - **Open RFP:** 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 (no award) → 8.
 - **ACAN:** 0 → 1 → 2 (challenge verdict) → 3 → 4 → 5 → 6 → 7 (no award) → 8.
-- **Awarded:** 0 → 1 → 2 (recompete verdict) → 3 (award is the latest change) → 7 (award + contract history) → 4 → 5 → 6 → 8.
+- **Awarded:** 0 → 1 → 2 (award verdict) → 3 (award is the latest change) → 7 (award + contract history) → 4 → 5 → 6 → 8.
 - **Withdrawn:** 0 → 1 → 2 (no action) → 3 (withdrawal banner) → 4 → 5 → 6 → 7 → 8.
 
 Mapping to the brief: **notice** = header + What is being bought; **amendments** = change block + timeline; **award** = Award card; **contract history** = contract rows; **citations** = Sources & coverage. The brief's context/why item is not on the M1 page; it is the M2 appendix. Nothing else is dropped; the order is inverted.
@@ -294,7 +293,7 @@ Mapping to the brief: **notice** = header + What is being bought; **amendments**
 - One-line description: the buyer's requirement in one sentence, citation at the end.
 - Action verdict: `Yes — closes 19 Dec 2026, 14:00 ET. 15 days left.` + `Watch this pursuit` + `Open official notice ↗`.
 - Latest change: `Amendment 3 · 3 Dec 2026 · DND` + action sentence + 2 diff rows + `View all 3 amendments`.
-- Right rail: `Act by` (closing / challenge / recompete), `Who` (three roles), `Coverage: Partial · 09:12 ET`.
+- Right rail: `Act by` (closing / challenge), `Who` (three roles), `Coverage: Partial · 09:12 ET`.
 - Bottom edge: the start of the amendment timeline.
 
 **Not above the fold at 1440×900:** the requirement body, award/contract history, citations, coverage table. That is intentional.
@@ -327,7 +326,7 @@ Mapping to the brief: **notice** = header + What is being bought; **amendments**
 │ │ ● Yes — closes 19 Dec 2026, 14:00 ET          │  │ Closing   19 Dec     │  │
 │ │   15 days left · Amendment 3 moved it +7 days │  │ 15 days              │  │
 │ │ [Watch this pursuit] [Open official notice ↗] │  │ Challenge  —         │  │
-│ └───────────────────────────────────────────────┘  │ Recompete  —         │  │
+│ └───────────────────────────────────────────────┘  │                      │  │
 │                                                    │ Who  DND · PSPC · RCAF│  │
 │ ┌ WHAT CHANGED ─────────────────────────────────┐  │ Partial ● 09:12 ET   │  │
 │ │ Amendment 3 · 3 Dec 2026 · DND          [4]   │  └──────────────────────┘  │
@@ -422,7 +421,7 @@ End user              RCAF                        [2]
 **What is being bought.** The buyer's official description, quoted, not paraphrased by us. 3-line clamp with `Read the full requirement`. Key facts as a `<dl>`: deliverables, eligibility, security, site visit, submission method. Each with a citation. If we have a summary, label it `CivicSignal summary` and cite both the notice and the summary method. M1 does not auto-summarize.
 
 **Award & contract history.** M1 record evidence, always public.
-- **Awarded:** `Award` card: winner as published, award date, value + basis, contract number, citation. `Contract history` rows: contract number, start/end, value, amendment count, citation. `Recompete window`: `From 3 Mar 2027` + citation.
+- **Awarded:** `Award` card: winner as published, award date, value + basis, contract number, citation. `Contract history` rows: contract number, start/end, value, amendment count, citation. If a retained record carries a contract end date, show `Contract ends {date}` + citation; otherwise omit the line.
 - **Supplier identity unresolved:** `Supplier as published: [name]. Identity not resolved.` Do not guess.
 - **Value conflict:** `2 contract records disagree on the value. We show the award value and link both.` + `How we count money`.
 - **Money rule:** `Value basis: award notice. We do not add award notices, contract history and proactive disclosure together. If records disagree, we show the award value and link the others.` This is visible next to the value and in Sources.
@@ -475,8 +474,7 @@ The verdict is the page's lead because it is the answer the user came for; the c
 | Open, ≤7 days | `Yes — closes 12 Dec 2026, 14:00 ET. 3 days left.` | `Oui — clôture le 12 déc. 2026, 14 h HE. 3 jours restants.` |
 | ACAN challenge open | `Yes — challenge by 12 Dec 2026. 8 days left.` | `Oui — contestation jusqu'au 12 déc. 2026. 8 jours restants.` |
 | ACAN challenge passed | `No — challenge window closed 12 Dec 2026.` | `Non — le délai de contestation a pris fin le 12 déc. 2026.` |
-| Recompete future | `Not yet — recompete window opens 3 Mar 2027.` | `Pas encore — la fenêtre de renouvellement s'ouvre le 3 mars 2027.` |
-| Awarded, no recompete | `No action — awarded 12 Jan 2027.` | `Aucune action — attribué le 12 janv. 2027.` |
+| Awarded | `No action — awarded 12 Jan 2027.` | `Aucune action — attribué le 12 janv. 2027.` |
 | Closed | `No — closed 28 Nov 2026. This notice is no longer accepting bids.` | `Non — fermé le 28 nov. 2026. Cet avis n'accepte plus de soumissions.` |
 | Withdrawn | `No — withdrawn 3 Dec 2026. Don't rely on it for a bid.` | `Non — retiré le 3 déc. 2026. Ne vous en servez pas pour une soumission.` |
 | Amendment arrived | `Act with caution — an amendment arrived 4 Dec 2026. The dates below are from 3 Dec.` | `Agissez avec prudence — une modification est arrivée le 4 déc. 2026. Les dates ci-dessous datent du 3 déc.` |
@@ -489,7 +487,7 @@ The verdict is the page's lead because it is the answer the user came for; the c
 
 - The verdict uses a 6px dot plus the word. Colour is never the only signal: `Yes`, `No`, `Not yet`, `Act with caution`.
 - The date is a `<time datetime>` with the timezone. The relative days are computed at render; no ticking clock, no live countdown.
-- If multiple action dates exist, the soonest is the verdict; the others are rows in the `Act by` rail. Example: an awarded chain with a recompete window 89 days away shows `Not yet — recompete window opens 3 Mar 2027`, not `No action`.
+- If multiple action dates exist, the soonest is the verdict; the others are rows in the `Act by` rail. Do not show a recompete date in M1.
 - If the action path is uncertain (CA conflict, duplicate), keep the affirmative verdict but append the caveat. Do not replace the date with a warning.
 - If the date is stale, append `(as of {observed date})`. Do not hide the date.
 - `Add deadline to calendar` is a secondary text link under the date. The `.ics` event carries the absolute date, timezone, record title, canonical URL and citation. It is public; no login.
@@ -513,12 +511,17 @@ Every change block starts with an **action sentence**, then the field diff. The 
 | Requirement rewritten, deadline also moved | `You have 7 more days, but the requirement changed.` | `Vous avez 7 jours de plus, mais l'exigence a changé.` |
 | Value changed | `Your deadline is unchanged. The value changed.` | `Votre échéance est inchangée. La valeur a changé.` |
 | Withdrawn | `You can no longer act. The notice was withdrawn.` | `Vous ne pouvez plus agir. L'avis a été retiré.` |
-| Award published | `No action — awarded. The recompete window opens 3 Mar 2027.` | `Aucune action — attribué. La fenêtre de renouvellement s'ouvre le 3 mars 2027.` |
+| Award published | `No action — awarded 12 Jan 2027.` | `Aucune action — attribué le 12 janv. 2027.` |
+| Closed, closing moved | `Closing moved to 23 Nov 2026 (+56 days). The notice closed 23 Nov 2026.` | `Clôture reportée au 23 nov. 2026 (+56 jours). L’avis est fermé depuis le 23 nov. 2026.` |
+| Awarded, closing moved | `Closing moved to 12 Jan 2027 (+3 days). The notice was awarded 12 Jan 2027.` | `Clôture reportée au 12 janv. 2027 (+3 jours). L’avis a été attribué le 12 janv. 2027.` |
+| Cancelled, closing moved | `Closing moved to 17 Nov 2026 (+2 days). The notice was cancelled 17 Nov 2026.` | `Clôture reportée au 17 nov. 2026 (+2 jours). L’avis a été annulé le 17 nov. 2026.` |
 | ACAN challenge deadline moved | `You have 3 more days to challenge.` | `Vous avez 3 jours de plus pour contester.` |
 | CivicSignal correction | `Your action is unchanged. We corrected our record.` | `Votre échéance est inchangée. Nous avons corrigé notre fiche.` |
 | Amendment arrived | `An amendment arrived. We can't show what changed yet.` | `Une modification est arrivée. Nous ne pouvons pas encore montrer ce qui a changé.` |
 | Diff unavailable | `We can't show a field-level diff. Read the official amendment before you act.` | `Nous ne pouvons pas afficher une différence par champ. Lisez la modification officielle avant d'agir.` |
 | No amendments | `No amendments recorded. Your action is unchanged.` | `Aucune modification consignée. Votre échéance est inchangée.` |
+
+**Rule:** the present-tense countdown (`You have N more days`, `N days left`) is only for an open action window (`Yes` / `Act with caution`). A closed, awarded or cancelled record uses the past tense (`The notice closed…`, `The notice was awarded…`, `The notice was cancelled…`) and never carries a countdown. The verdict and the action sentence must not contradict.
 
 ### 6.2 Field diff grammar
 
@@ -589,7 +592,7 @@ Record removal vs not observed:
 
 ### 6.3 Grouping and ordering
 
-- **Bid-critical first.** Fixed list: closing date/time, ACAN challenge deadline, submission method, eligibility, security, scope/quantity, mandatory site visit, evaluation criteria, contract term/value, withdrawal. Everything else is `Other changes`.
+- **Bid-critical first.** Fixed list: closing date/time, ACAN challenge deadline, submission method, eligibility, security, scope/quantity, mandatory site visit, evaluation criteria, contract term/value, withdrawal. Everything else is `Other changes`. This list decides the label; do not use the diff's `significance` score to demote a fixed field. A closing-date extension is often medium significance but is always `Bid-critical`.
 - **Provenance second.** Buyer changes first, publisher records second, our corrections last. A user should never see our correction before the buyer's amendment if both are in the same view.
 - **Chronology third.** Newest first within a group.
 - **Max 3 rows visible** in the inline change block. The full panel shows all.
@@ -770,8 +773,7 @@ Email and push are not M1; the in-app watch view is the source of truth. If M2 a
 | **Urgent (≤7 days)** | List / chain | Warning dot + `Act by 12 Dec · 3 days`; `Yes — 3 days left.` | Same, prioritised | `Yes — closes {date}. {n} days left.` / `Oui — clôture le {date}. {n} jours restants.` |
 | **ACAN challenge open** | List / chain | `Challenge by 12 Dec · 8 days`; `Yes — challenge by 12 Dec 2026.` | Open official notice, copy citation, challenge externally, watch | `Yes — challenge by {date}.` / `Oui — contestation jusqu'au {date}.` |
 | **ACAN challenge passed** | List / chain | `No action — challenge closed 12 Dec`; `No — challenge window closed 12 Dec 2026.` | Watch award, open official notice, partner with named supplier | `No — challenge window closed {date}.` / `Non — le délai de contestation a pris fin le {date}.` |
-| **Recompete future** | List / chain | `Recompete 3 Mar 2027`; `Not yet — recompete window opens 3 Mar 2027.` | Watch, read contract history, note date | `Not yet — recompete window opens {date}.` / `Pas encore — la fenêtre de renouvellement s'ouvre le {date}.` |
-| **Awarded, no recompete** | List / chain | `No action — awarded 12 Jan`; `No action — awarded 12 Jan 2027.` | Read award, contract history | `No action — awarded {date}.` / `Aucune action — attribué le {date}.` |
+| **Awarded** | List / chain | `No action — awarded 12 Jan`; `No action — awarded 12 Jan 2027.` | Read award, contract history | `No action — awarded {date}.` / `Aucune action — attribué le {date}.` |
 | **Closed** | List / chain | `No action — closed 28 Nov`; `No — closed 28 Nov 2026. This notice is no longer accepting bids.` | Watch for award, read history | `No — closed {date}. This notice is no longer accepting bids.` / `Non — fermé le {date}. Cet avis n'accepte plus de soumissions.` |
 | **Withdrawn** | List / chain | `No action — withdrawn 3 Dec`; `No — withdrawn 3 Dec 2026. Don't rely on it for a bid.` | Read replacement, watch, report | `No — withdrawn {date}. Don't rely on it for a bid.` / `Non — retiré le {date}. Ne vous en servez pas pour une soumission.` |
 | **Amendment arrived** | List / chain | `Act with caution — verify`; `An amendment arrived 4 Dec 2026. Dates below are from 3 Dec.` | Open official, retry, watch | `Act with caution — an amendment arrived {date}. The dates below are from {last confirmed date}.` / `Agissez avec prudence — une modification est arrivée le {date}. Les dates ci-dessous datent du {date}.` |
@@ -923,11 +925,9 @@ M2-only labels are marked; they do not appear on the M1 page.
 | Can I still act? | Puis-je encore agir ? |
 | Yes — closes … | Oui — clôture le … |
 | No — closed … | Non — fermé le … |
-| Not yet — recompete window opens … | Pas encore — la fenêtre de renouvellement s'ouvre le … |
 | Act with caution | Agissez avec prudence |
 | Act by | Agir d'ici |
 | Challenge by | Contestation jusqu'au |
-| Recompete window | Fenêtre de renouvellement |
 | What changed | Ce qui a changé |
 | Amendments | Modifications |
 | Bid-critical | Déterminant pour la soumission |
@@ -1029,7 +1029,7 @@ M2-only labels are marked; they do not appear on the M1 page.
 - Full at-a-glance facts (value, basis, notice type, published date) → `Details`.
 - Full amendment timeline beyond the latest 3 → `All amendments` (route) or `Show all`.
 - Full requirement → `Read the requirement`.
-- Award/contract history → `Award & contract` disclosure when not awarded; visible when awarded and recompete is the action.
+- Award/contract history → `Award & contract` disclosure when not awarded; visible when awarded and the prior contract is the evidence.
 - Citations/coverage → `Sources (12)` bottom sheet.
 - Money rule, issuer conflict note, duplicate note → inside Sources or Who.
 - Filter panel → `Filters` disclosure; flag menu → bottom sheet.
@@ -1068,14 +1068,14 @@ M2-only labels are marked; they do not appear on the M1 page.
 | Surface | What AURION does well | Copy | Do not copy | Our move |
 | --- | --- | --- | --- | --- |
 | List density | 843 active chains in one scannable table; six columns; no card grid | 72px rows, one change line, max six columns | Card grid, oversized rows, a 73-option org filter in a DND-only release | Dense DND list with an action column and a change line |
-| Closing-soon sort | Matches the operational clock; 219 close in 7 days | Closing-soon as one action type | A bare countdown without timezone or citation | `Act by` sort across closing, ACAN challenge and recompete |
+| Closing-soon sort | Matches the operational clock; 219 close in 7 days | Closing-soon as one action type | A bare countdown without timezone or citation | `Act by` sort across closing and ACAN challenge |
 | Org rollup | Buyer-level view; 5,059 DND chains, $36.97B | Buyer identity block; three-role block | Spend totals before the money spine is chosen | DND scope + buyer/contracting/end user, no spend rollup in M1 |
 | Anomaly card | High-salience strip above the table | Placement, brevity | Unexplained “anomaly” with no reason or citation | `Needs action today` / `Changed` strip with a reason, date and citation |
 | Freshness | `Data through 2026-12-05` visible | Visible freshness | Hiding partial coverage | Freshness + coverage + per-section state |
 | Stage column | At-a-glance lifecycle | Status dot + label | Opaque stage labels | Lifecycle + action date |
 | Gated watchlist | Monetises the habit | Gate the habit, not the record | Gating the core record or the citation | Public record; pursuit watch, organization watch, alerts and brief creation gated; published brief public |
 
-The table-stakes upgrade: AURION's “time left” answers “when does it close?”. Our `Act by` column answers “can I still act?” across closing, ACAN challenge and recompete. That is the difference a capture lead feels in the first scan.
+The table-stakes upgrade: AURION's “time left” answers “when does it close?”. Our `Act by` column answers “can I still act?” across closing and ACAN challenge. That is the difference a capture lead feels in the first scan.
 
 ---
 
@@ -1087,7 +1087,7 @@ The table-stakes upgrade: AURION's “time left” answers “when does it close
 
 **Safeguard:** every action date has a citation and an observed time; `amendment arrived` and `diff unavailable` qualify the verdict; stale dates append `(as of …)`; the CA conflict caveat appears in the verdict; no action verdict without a cited date.
 
-**Test:** an adversarial set of 6 chains: open, urgent, ACAN open, ACAN passed, recompete, amendment-arrived/diff-unavailable, with one stale and one CA conflict. 5 capture leads answer “can you still act, what type, by what date?” Pass: 5/5 correct type and date (±1 day); 0 users say “yes” on a passed challenge or a stale date without the caveat.
+**Test:** an adversarial set of 6 chains: open, urgent, ACAN open, ACAN passed, awarded, amendment-arrived/diff-unavailable, with one stale and one CA conflict. 5 capture leads answer “can you still act, what type, by what date?” Pass: 5/5 correct type and date (±1 day); 0 users say “yes” on a passed challenge or a stale date without the caveat.
 
 **Kill:** any false “yes” on a passed deadline blocks release.
 
@@ -1244,7 +1244,7 @@ Three core checks plus the GR addendum and in-app return checks (Checks 4–5).
 4. **Canonical public URL shape.** Choose one chain URL: `/{lang}/procurement/{buyer}/{chainId}#c{n}` (buyer-scoped) or `/{lang}/p/{chainId}#c{n}` (short). Choose one brief URL: `/{lang}/briefs/{id}`. The chain, changes route, citation, brief artifact and redirects must use the same shapes. The list and GR view share `/procurement/dnd?view=changed&since=…`. Decide before citations are minted; a later change breaks forwarded links.
 5. **ACAN challenge period source.** Use the published deadline, not a computed legal period, unless the data team confirms the rule and cites it. The UI must not invent a 15-day window.
 6. **M2 only — funding identifier confidence.** If the program-code join is not exact, do not ship funding in M2. A missing why section is better than a wrong one. Not an M1 decision.
-7. **Recompete window source.** Contract expiry is not always the recompete date. Label it `Recompete window` only if the record supports it; otherwise `Contract ends 3 Mar 2027` and no `Act by`. Do not imply a solicitation date we don't have.
+7. **Contract end source.** Contract expiry is not a recompete date. If a retained record supports a contract end date, show `Contract ends {date}` and no `Act by`. Do not imply a solicitation date we don't have.
 8. **Organization watch granularity.** M1 says DND or a branch. Define the branch taxonomy (RCAF, ADM(Mat), bases?) and whether a branch follow includes child branches. The feed identity must match the chain's buyer/end-user fields.
 9. **Brief publication model.** Choose frozen snapshot (recommended: dated artifact, `Changed since publication`, `View current chain`) vs living document. Decide unpublish behavior, public URL shape, and whether a workspace-private note can ever be published. Citation integrity requires the artifact to keep its date and coverage line.
 10. **Watch view as default home scope.** Is it default for every workspace after sign-in, or only procurement-enabled workspaces? If every workspace, the existing workspace overview moves behind a nav item. Decide before changing the post-sign-in redirect.

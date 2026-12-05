@@ -1,7 +1,8 @@
 # Procurement product path — brief
 
-**Status:** scope set 2026-12-04. In delivery: Waves 0–3 done; V5 verification in progress, local
-  only. Public serving is the release gate. Ticket queue: `docs/product/procurement/PLAN.md`.
+**Status:** scope set 2026-12-04. Waves 0–3 and V5.1/V5.2/V5.4/V5.6 done. Release prep in
+  progress: production data materializer, UI integration, then a scoped public read-only beta.
+  Ticket queue: `docs/product/procurement/PLAN.md`.
 **Frame:** `docs/AURION-FRAME.md`
 **Working title:** TBD. Do not ship a brand name yet.
 **Path:** distinct product line inside this repository. Shared pipeline, citations, and change
@@ -185,10 +186,13 @@ those pass. Full `typecheck:app` is red on the unrelated `policy-file.tsx`.
 - DND first.
 - Citations and change reasons are mandatory.
 - No black-box scores and no spend totals.
+- Public read-only beta authorized 2026-12-05. Deploy only after the production materializer, UI
+  integration, 89 procurement tests, clean procurement validation, and the public smoke. Migration
+  0011 applies at release.
+- V5.3 design-partner recruitment starts now. The beta is scoped, not validated.
 
 **Open**
 
-- Public deploy and remote migration authorization (`cf`, not wrangler).
 - Working name and brand.
 - French brief artifact: EN first, or both languages in M1.
 
@@ -209,6 +213,18 @@ release. The signed record covers:
 - a named product owner and source owner, the date, the licence version, and the exclusions,
   recorded in `LICENCE-REGISTER.md` and D-08 in `MASTER.md`.
 
+## Release gates
+
+- Production materializer: retained 2026-11-29 archive into `PROCUREMENT_DB`, 4,795 chains, a
+  count receipt, archive sha256, a last-good pointer, and an idempotence check.
+- UI integration: procurement CSS, chain and watch components, EN/FR shell.
+- 89 procurement tests, slice 38/38, and clean-checkout procurement validation at the release head.
+- Migration 0011 and deploy with `cf`; smoke `/en/record/{id}`, `/fr/record/{id}`, citations,
+  FIN-16 absence, 404 and 503.
+- Scoped exception: the protected-state and endpoints full-suite failures are unrelated and
+  recorded. Do not call the full validate green.
+- V5.3 external validation is open. Call the release a public beta, not a validated seat.
+
 ## Team
 
 | Role | Owner | Session |
@@ -218,6 +234,11 @@ release. The signed record covers:
 | Product Manager | subagent, general | `ses_dbbf167bbffeffqarUveKiOVJq` |
 | UX | subagent, general | `ses_dbbf167bbffdVzHdQK8J3FwC10` |
 | UI | subagent, general | `ses_dbb9cc783ffeslx03m1Pp2JCbC` |
+
+**Model routing (2026-12-05):** EM resumed on `opencode/tinsel-alpha-free` after the inherited
+model hit an empty OpenCode balance. UI resumes on `opencode/deepseek-v4.1-flash-free` (free
+variant of the unavailable model). PM and UX completed under inherited models. Spawn no paid
+subagent without asking the user.
 
 The EM owns the queue, assignments, integration, review, and delivery verification. The PM owns
 product taste and user acceptance. UX owns the journey, states, wording, recovery, and

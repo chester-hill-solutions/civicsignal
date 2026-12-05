@@ -58,7 +58,7 @@ function parseArgs(argv: string[]): Args {
     input: DEFAULT_INPUT.pathname, archive: DEFAULT_ARCHIVE.pathname, db: DEFAULT_DB.pathname,
     receipt: DEFAULT_RECEIPT.pathname, asOf: new Date().toISOString(), dryRun: false, twice: false,
     reset: false, remote: false, databaseId: DEFAULT_DATABASE_ID, accountId: DEFAULT_ACCOUNT_ID,
-    chunkBytes: 500_000,
+    chunkBytes: 100_000,
   };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
@@ -170,12 +170,28 @@ function cfRun(args: string[], accountId: string, stdinFile?: string) {
   void stdinFile;
 }
 
+function sleepSync(ms: number) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
 async function cfBatch(databaseId: string, accountId: string, sql: string): Promise<void> {
   const directory = await mkdtemp(join(tmpdir(), 'procurement-materialize-'));
   const file = join(directory, 'batch.json');
   try {
     await writeFile(file, JSON.stringify([{ sql }]));
-    cfRun(['d1', 'query', databaseId, '--batch', '@' + file], accountId);
+    let lastError: unknown = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        cfRun(['d1', 'query', databaseId, '--batch', '@' + file], accountId);
+        return;
+      } catch (error) {
+        lastError = error;
+        const message = error instanceof Error ? error.message : String(error);
+        if (!/fetch failed|Envelope Error|429|5\d\d|timeout/i.test(message) || attempt === 2) break;
+        sleepSync(500 * 2 ** attempt);
+      }
+    }
+    throw lastError;
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -219,8 +235,10 @@ class RemoteDatabase implements ProcurementDatabase {
   async flush(): Promise<void> {
     if (!this.pending.length) return;
     const sql = this.pending.map(statement => inline(statement.sql, statement.values)).join(';\n');
+    const count = this.pending.length;
     this.pending = [];
     this.bytes = 0;
+    console.error(`[materialise] batch ${count} statements, ${sql.length} bytes`);
     await cfBatch(this.databaseId, this.accountId, sql);
   }
 }
@@ -247,7 +265,10 @@ function assertCounts(counts: Counts, expected: { chains: number; tenders: numbe
 }
 
 async function writeAll(db: ProcurementDatabase, chains: ReturnType<typeof buildProcurementChains>) {
-  for (const chain of chains) await writeChain(db, chain);
+  for (const [index, chain] of chains.entries()) {
+    if (index % 500 === 0) console.error(`[materialise] chain ${index}/${chains.length} ${chain.chainId}`);
+    await writeChain(db, chain);
+  }
 }
 
 function pointerFor(args: Args, archiveSha: string, observedAt: string, counts: Counts, generation: number): ProcurementMaterializationPointer {

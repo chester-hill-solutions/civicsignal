@@ -316,6 +316,7 @@ Rules:
 
 #### Field-diff visual grammar
 
+- **Criticality is the fixed list, not the significance score.** Closing date/time, ACAN challenge, submission, eligibility, security, scope/quantity, site visit, evaluation, contract term/value and withdrawal are `Bid-critical` even when the read model calls the diff `medium`. In the current read model, a closing-date extension is medium significance but must render `Bid-critical`; a notice-link change is `Other change`.
 - **No pills.** The criticality is a dot plus the words `Bid-critical` / `Other change`.
 - **No colour-only delta.** `+7 days` is signed text; `Extended` is a word.
 - **No strikethrough-only deletion.** Inline text changes use the gutter glyph and the `Removed

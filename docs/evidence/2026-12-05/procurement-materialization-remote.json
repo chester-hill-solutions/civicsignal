@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "ticket": "P2.7 procurement materialiser",
+  "asOf": "2026-12-05T09:37:07.380Z",
+  "archive": {
+    "path": "/Users/ladmin/WebProjects/civicsignal/data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+    "sha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+    "observedAt": "2026-11-29T08:29:06.355841+00:00"
+  },
+  "input": {
+    "path": "/Users/ladmin/WebProjects/civicsignal/tmp/procurement/dnd-full-input.json",
+    "sha256": "c7bdcff8268880d5b7c07a901d1ed13e152cc69864bd54da2093fa22e567c53e",
+    "bytes": 5391304
+  },
+  "expected": {
+    "chains": 4795,
+    "tenders": 4877,
+    "awards": 1235,
+    "proactive": 925,
+    "attachedProactive": 921
+  },
+  "notes": [
+    "4 proactive row(s) carry a placeholder procurement id (N/A) and cannot be attached to a chain; 921 are stored."
+  ],
+  "runs": [
+    {
+      "pass": 1,
+      "counts": {
+        "procurement_chains": 4795,
+        "procurement_chain_editions": 4877,
+        "procurement_chain_awards": 1235,
+        "procurement_chain_proactive": 921,
+        "procurement_chain_roles": 5551,
+        "procurement_chain_changes": 5690,
+        "procurement_sources": 8,
+        "procurement_materialization": 0
+      },
+      "pointer": {
+        "generation": 1,
+        "asOf": "2026-12-05T09:37:07.380Z",
+        "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+        "archiveObservedAt": "2026-11-29T08:29:06.355841+00:00",
+        "chainCount": 4795,
+        "tenderCount": 4877,
+        "awardCount": 1235,
+        "proactiveCount": 921,
+        "completedAt": "2026-12-05T09:40:30.131Z"
+      },
+      "durationMs": 200953
+    }
+  ],
+  "mode": "remote",
+  "idempotent": null,
+  "lastGood": {
+    "generation": 1,
+    "asOf": "2026-12-05T09:37:07.380Z",
+    "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+    "archiveObservedAt": "2026-11-29T08:29:06.355841+00:00",
+    "chainCount": 4795,
+    "tenderCount": 4877,
+    "awardCount": 1235,
+    "proactiveCount": 921,
+    "completedAt": "2026-12-05T09:40:30.131Z"
+  }
+}
