@@ -182,3 +182,14 @@ with the same Workers AI template.
   `recordKey`, `source`, `language`, `date`.
 - `civicsignal-statutes-gemma`: existing 768-dimension container index,
   254,479 vectors, left untouched and not queried by this action.
+
+## Cosmetics precision — smallest next improvement
+
+The full-index cosmetics query is semantically broad: its top five are health-product briefs and pesticides evidence, not a cosmetics-regulation record. This is recorded as a precision limitation, not a UI bug. The semantic panel stays untrusted and separate.
+
+Two small options, in order:
+
+1. **Hybrid lexical arm (recommended).** After the semantic merge, query the existing committee FTS and Hansard search index for the watch term and the question's distinctive keywords. Merge the top 3 exact-term rows into the semantic response with `method: 'lexical'` and `matchedQuery` naming the term. Reuse the existing D1 indexes; no new index, no model call, no change to the trusted feed. The result remains in the untrusted semantic panel and is labelled 'Term match + semantic', so it does not promote into Likely related.
+2. **Cross-encoder rerank (fallback).** Run `@cf/baai/bge-reranker-base` over the 20 merged semantic candidates using the policy question as the query. One extra Workers AI request, no new index. The directional test produced near-zero, uncalibrated scores and did not beat the cosine order, so this should be tried only if the hybrid arm is insufficient and must be re-measured before wiring.
+
+Do not solve this by raising the cosine floor, merging semantic rows into Likely related, or adding a second semantic model to the same index. The trusted feed remains deterministic.
