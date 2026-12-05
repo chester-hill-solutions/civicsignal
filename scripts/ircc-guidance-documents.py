@@ -592,7 +592,7 @@ def load_report(root, reference=None):
     return json.loads(verified_file(root / "reports" / (reference + ".json"), reference))
 
 
-def refresh(root, guidance, workers, fetch=report_editions.fetch_page, *, retry_failed=False):
+def refresh(root, guidance, workers, fetch=report_editions.fetch_page, *, retry_failed=False, incremental=False):
     root.mkdir(parents=True, exist_ok=True)
     with (root / "refresh.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -604,6 +604,12 @@ def refresh(root, guidance, workers, fetch=report_editions.fetch_page, *, retry_
         if retry_failed and (parent is None or source["sha256"] != parent["sourceInventory"]["sha256"]
                              or candidate.keys() != previous.keys()):
             raise ValueError("Failed-only retry requires the unchanged pinned guidance inventory and a prior report")
+        # Incremental: when the pinned inventory is unchanged, reuse the parent's
+        # verified editions and only retry its failures. Otherwise refresh fully.
+        if (incremental and not retry_failed and parent is not None
+                and source["sha256"] == parent["sourceInventory"]["sha256"]
+                and candidate.keys() == previous.keys()):
+            retry_failed = True
 
         def retrieve(key):
             language, url = key
@@ -808,6 +814,8 @@ def main():
     acquire.add_argument("--guidance", type=Path, default=GUIDANCE)
     acquire.add_argument("--workers", type=int, choices=range(1, 5), default=3)
     acquire.add_argument("--retry-failed", action="store_true", help="Retry failed editions in the unchanged pinned inventory")
+    acquire.add_argument("--incremental", action="store_true",
+                         help="Reuse the latest report when the pinned inventory is unchanged; otherwise refresh fully")
     check = sub.add_parser("replay")
     check.add_argument("--report", help="SHA-256 of the dated report; defaults to latest")
     check.add_argument("--guidance", type=Path, help="Restored guidance archive containing the pinned inventory and originals")
@@ -821,7 +829,8 @@ def main():
     lookup.add_argument("--limit", type=int, choices=range(1, 101), default=5)
     args = parser.parse_args()
     if args.command == "refresh":
-        result = refresh(args.root, args.guidance, args.workers, retry_failed=args.retry_failed)
+        result = refresh(args.root, args.guidance, args.workers, retry_failed=args.retry_failed,
+                         incremental=args.incremental)
         print(json.dumps(result))
         return 2 if result["summary"]["failedEditions"] else 0
     if args.command in {"recover-pdu", "recover-pdu-french"}:
