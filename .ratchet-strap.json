@@ -67,7 +67,6 @@
       "src/eval/v1-target.ts:complexity:Async function 'requestRetrieval' has a complexity of 22. Maximum allowed is 20.#1",
       "src/eval/v1.ts:complexity:Function 'validateV1Dataset' has a complexity of 26. Maximum allowed is 20.#1",
       "src/index.ts:complexity:Async method 'fetch' has a complexity of 28. Maximum allowed is 20.#1",
-      "src/ingest/hansard.ts:complexity:Function 'parseHansardXml' has a complexity of 21. Maximum allowed is 20.#1",
       "src/ingest/snapshot-format.ts:complexity:Function 'parseManifest' has a complexity of 40. Maximum allowed is 20.#1",
       "src/ingest/snapshot-format.ts:complexity:Function 'parseVectorsManifest' has a complexity of 40. Maximum allowed is 20.#1",
       "src/ingest/source-head.ts:complexity:Async function 'work' has a complexity of 26. Maximum allowed is 20.#1",

@@ -42,11 +42,12 @@ falls back to `CIVIC_DB` and keeps Hansard not connected while its table is
 empty.
 
 The preview range is 2026-11-02 to 2026-11-27: 8,844 House rows and 1,974 Senate
-rows, split evenly between EN and FR. Feed records carry the speaker as the
-title, chamber, sitting or issue number, date, language, permitted excerpt and
-official transcript URL. The reader shows the excerpt, metadata and official
-transcript only; it never renders full speech text. Coverage reports
-`Hansard · Partial` for the loaded range. See
+rows, split evenly between EN and FR. A search-only `hansard_search` index holds
+normalized full text so an exact phrase outside the capped excerpt still finds
+its row. Feed records carry the speaker as the title, chamber, sitting or issue
+number, date, language, permitted excerpt and official transcript URL. The
+reader shows the excerpt, metadata and official transcript only; it never renders
+full speech text. Coverage reports `Hansard · Partial` for the loaded range. See
 [preview/hansard/README.md](../preview/hansard/README.md) for counts and load
 notes.
 
