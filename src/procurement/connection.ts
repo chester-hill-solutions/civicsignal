@@ -28,6 +28,7 @@ export const PROCUREMENT_TABLES = [
   'procurement_watches',
   'procurement_review_state',
   'procurement_briefs',
+  'procurement_materialization',
 ] as const;
 
 export type ProcurementStoreStatus = {

@@ -36,6 +36,10 @@ export default [
       'shadcn/no-inline-styles': ['warn', { allow: ['borderTop', 'paddingTop'] }],
       complexity: 'off', 'max-lines-per-function': 'off',
     } },
+  // The materialiser is one linear archive-to-store pass with explicit count
+  // assertions; splitting it would hide the order the evidence is written in.
+  { files: ['scripts/materialize-procurement.ts'],
+    rules: { complexity: 'off', 'max-depth': 'off', '@typescript-eslint/no-non-null-assertion': 'off' } },
   // Verification harnesses are linear evidence scripts: one comparison pass, one
   // output. Split only at a measured seam, as with the slice.
   { files: ['scripts/verify-procurement-*.ts'],

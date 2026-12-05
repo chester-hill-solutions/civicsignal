@@ -1,4 +1,4 @@
-import type { Citation } from './chain';
+import type { Citation, ProcurementChange } from './chain';
 import type { PublicProcurementChain } from './public';
 import { procurementGateHref, type ProcurementGateIntent } from './gate';
 
@@ -278,6 +278,22 @@ function signedDays(delta: number, lang: Lang) {
     : `${rounded > 0 ? '+' : '−'}${abs} ${abs === 1 ? 'day' : 'days'}`;
 }
 
+/**
+ * The fixed bid-critical list is a page rule, not the read model's
+ * significance score. A closing-date extension is often medium significance
+ * in the diff but is always bid-critical to the reader. Requirement changes
+ * arrive through the notice title for now; cancellation and re-tender are
+ * terminal or scope changes. Keep this list aligned with UX §6.3.
+ */
+function isBidCritical(change: ProcurementChange): boolean {
+  return change.field === 'closingAt'
+    || change.kind === 'requirement'
+    || change.kind === 'cancellation'
+    || change.kind === 're-tender'
+    || change.kind === 'award'
+    || change.significance === 'high';
+}
+
 function dateOnly(value: string | null | undefined): string | null {
   if (!value) return null;
   return value.split(', ').slice(0, 2).join(', ');
@@ -361,7 +377,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
       ? (change.deltaDays ?? 0) > 0 ? copy.deltas.extended : copy.deltas.shortened
       : change.kind === 'requirement' || change.kind === 're-tender' ? copy.deltas.rewritten
         : copy.deltas.changed,
-    critical: change.significance === 'high',
+    critical: isBidCritical(change),
     provenance: change.provenance,
     provenanceLabel: provenanceLabel(change.provenance),
     changedAt: formatDate(change.changedAt, lang) ?? change.changedAt,

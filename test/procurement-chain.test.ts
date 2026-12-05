@@ -4,7 +4,10 @@ import {
   buildCitedBrief, buildProcurementChains, canonicalPath, chainPageSchema, citedBriefSchema,
   buildWatchView, procurementChainSchema, selectChains, toAlertLine, toChainPage, toOrganizationWatch, watchActionDisplay,
   type ChainInput, type OrganizationIdentity, type OrganizationResolver, type ProcurementChange, type SourceReceipt,
+  type TenderNoticeInput,
 } from '../src/procurement/chain';
+import { toProcurementRecordView } from '../src/procurement/record-view';
+import { toPublicPageComponents } from '../src/procurement/view';
 import { normalizeForSearch } from '../src/text';
 
 type Crosswalk = { id: string; nameEn: string; nameFr: string | null; names: string[] }[];
@@ -44,11 +47,11 @@ type NoticeOptions = {
   type?: string; authority?: string; endUser?: string[]; title?: string;
 };
 
-function notice(options: NoticeOptions) {
+function notice(options: NoticeOptions): TenderNoticeInput {
   return {
     referenceNumber: options.ref,
     amendmentNumber: '001',
-    solicitationNumber: options.sol,
+    solicitationNumber: options.sol || null,
     titleEn: options.title ?? 'Synthetic test notice',
     titleFr: 'Avis de test synthétique',
     publishedAt: options.published,
@@ -177,6 +180,43 @@ describe('procurement chain read model — milestone 1', () => {
     expect(chain.money?.values.map(value => value.currency).sort()).toEqual(['CAD', 'USD']);
     expect(chain.money?.values.every(value => value.citation.source === 'canadabuys-award')).toBe(true);
     expect(chain.money?.values.some(value => value.currency === 'USD' && value.amount === 137230.36)).toBe(true);
+  });
+
+  it('does not attach a placeholder procurement id to a reference-only chain', () => {
+    const refOnly = {
+      ...notice({ ref: 'REF-ONLY-1', sol: '', published: '2026-11-01', closing: '2026-11-20', status: 'Expired' }),
+      solicitationNumber: null,
+    };
+    const input: ChainInput = {
+      ...synthetic([refOnly]),
+      proactiveContracts: [{
+        referenceNumber: 'C-NA-1', procurementId: 'N/A', vendorName: 'Vendor', contractValue: '1',
+        originalValue: '1', amendmentValue: '0', contractDate: '2026-01-01', reportingPeriod: '2026-Q1',
+        descriptionEn: null, descriptionFr: null, sourceUrl: receipt.sourceUrl,
+      }],
+    };
+    const chain = buildProcurementChains(input, { asOf: AS_OF, resolver })[0]!;
+    expect(chain.solicitationNumber).toBeNull();
+    expect(chain.chainId).toBe('pref:ref-only-1');
+    expect(chain.contractHistory.proactive).toHaveLength(0);
+  });
+
+  it('keeps a closing-date change bid-critical on an awarded chain', () => {
+    const first = notice({ ref: 'AW-1', sol: 'AWARDED-DIFF', published: '2026-10-01', closing: '2026-10-20', status: 'Expired' });
+    const second = {
+      ...notice({ ref: 'AW-2', sol: 'AWARDED-DIFF', published: '2026-10-10', closing: '2026-10-25', status: 'Expired' }),
+      amendmentNumber: '002',
+    };
+    const awarded = buildSynthetic([first, second], [
+      award({ ref: 'AW-A', sol: 'AWARDED-DIFF', contract: 'C-AW', awarded: '2026-10-30', value: '1000' }),
+    ])[0]!;
+    expect(awarded.stage).toBe('awarded');
+    const page = toChainPage(awarded);
+    const view = toProcurementRecordView({
+      page, ...toPublicPageComponents(awarded), access: page.access, lang: 'en',
+    });
+    const closing = view.changes.find(change => change.field === 'closingAt');
+    expect(closing?.critical).toBe(true);
   });
 
   it('keeps proactive disclosure in private validation and out of the public page', () => {

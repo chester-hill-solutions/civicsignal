@@ -118,3 +118,20 @@ CREATE TABLE IF NOT EXISTS procurement_chain_proactive (
   PRIMARY KEY (chain_id, reference_number)
 );
 CREATE INDEX IF NOT EXISTS idx_procurement_chain_proactive_chain ON procurement_chain_proactive (chain_id, reporting_period);
+
+
+-- Last-good pointer for the materialised read model. One row only; the
+-- materialiser writes it after a complete, count-verified run.
+CREATE TABLE IF NOT EXISTS procurement_materialization (
+  id                   INTEGER PRIMARY KEY CHECK (id = 1),
+  generation           INTEGER NOT NULL,
+  as_of                TEXT NOT NULL,
+  archive_sha256       TEXT NOT NULL,
+  archive_observed_at  TEXT NOT NULL,
+  chain_count          INTEGER NOT NULL,
+  tender_count         INTEGER NOT NULL,
+  award_count          INTEGER NOT NULL,
+  proactive_count      INTEGER NOT NULL,
+  completed_at         TEXT NOT NULL
+);
+

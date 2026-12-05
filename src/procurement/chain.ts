@@ -1083,8 +1083,15 @@ function buildOne(group: Group, input: ChainInput, options: BuildOptions): Procu
     if (cite) addOrg(resolveOrg({ en: null, fr: null }, 'contracting-authority', 'unresolved', cite, options.resolver));
   }
 
+  const solicitationKey = normalizeSolicitation(group.solicitationNumber);
   const proactive = input.proactiveContracts
-    .filter(row => row.procurementId && normalizeSolicitation(row.procurementId) === normalizeSolicitation(group.solicitationNumber))
+    .filter(row => {
+      // A placeholder procurement id normalises to null. It must never match a
+      // reference-only chain whose solicitation is also null: that is null === null,
+      // not a published procurement identifier.
+      if (!row.procurementId || !solicitationKey) return false;
+      return normalizeSolicitation(row.procurementId) === solicitationKey;
+    })
     .map(row => {
       const receipt = receiptFor(input.receipts, row.sourceUrl);
       return proactiveContractSchema.parse({

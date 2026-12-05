@@ -151,6 +151,19 @@ CREATE TABLE IF NOT EXISTS procurement_chain_proactive (
   PRIMARY KEY (chain_id, reference_number)
 );
 CREATE INDEX IF NOT EXISTS idx_procurement_chain_proactive_chain ON procurement_chain_proactive (chain_id, reporting_period);
+
+CREATE TABLE IF NOT EXISTS procurement_materialization (
+  id                   INTEGER PRIMARY KEY CHECK (id = 1),
+  generation           INTEGER NOT NULL,
+  as_of                TEXT NOT NULL,
+  archive_sha256       TEXT NOT NULL,
+  archive_observed_at  TEXT NOT NULL,
+  chain_count          INTEGER NOT NULL,
+  tender_count         INTEGER NOT NULL,
+  award_count          INTEGER NOT NULL,
+  proactive_count      INTEGER NOT NULL,
+  completed_at         TEXT NOT NULL
+);
 `;
 
 function json<T>(value: unknown): T {
@@ -181,6 +194,53 @@ export async function migrateProcurementStore(db: ProcurementDatabase): Promise<
   for (const statement of PROCUREMENT_SCHEMA_SQL.split(';').map(item => item.trim()).filter(Boolean)) {
     await db.prepare(statement).run();
   }
+}
+
+
+export type ProcurementMaterializationPointer = {
+  generation: number;
+  asOf: string;
+  archiveSha256: string;
+  archiveObservedAt: string;
+  chainCount: number;
+  tenderCount: number;
+  awardCount: number;
+  proactiveCount: number;
+  completedAt: string;
+};
+
+/** The pointer is written only after a complete run whose counts were verified. */
+export async function writeProcurementMaterialization(
+  db: ProcurementDatabase,
+  pointer: ProcurementMaterializationPointer,
+): Promise<void> {
+  await db.prepare(`INSERT OR REPLACE INTO procurement_materialization
+    (id, generation, as_of, archive_sha256, archive_observed_at, chain_count, tender_count,
+     award_count, proactive_count, completed_at)
+    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(pointer.generation, pointer.asOf, pointer.archiveSha256, pointer.archiveObservedAt,
+      pointer.chainCount, pointer.tenderCount, pointer.awardCount, pointer.proactiveCount, pointer.completedAt)
+    .run();
+}
+
+export async function readProcurementMaterialization(
+  db: ProcurementDatabase,
+): Promise<ProcurementMaterializationPointer | null> {
+  const row = await db.prepare('SELECT * FROM procurement_materialization WHERE id=1')
+    .first<Record<string, unknown>>();
+  if (!row) return null;
+  const number = (value: unknown) => Number(value ?? 0);
+  return {
+    generation: number(row.generation),
+    asOf: String(row.as_of),
+    archiveSha256: String(row.archive_sha256),
+    archiveObservedAt: String(row.archive_observed_at),
+    chainCount: number(row.chain_count),
+    tenderCount: number(row.tender_count),
+    awardCount: number(row.award_count),
+    proactiveCount: number(row.proactive_count),
+    completedAt: String(row.completed_at),
+  };
 }
 
 export async function writeChain(db: ProcurementDatabase, chain: ProcurementChain): Promise<void> {

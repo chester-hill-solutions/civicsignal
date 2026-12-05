@@ -115,6 +115,23 @@ describe('procurement public page components', () => {
     });
     expect(view.latest?.consequence).toBe('Closing moved to Nov 23, 2026 (+56 days). The notice closed Nov 23, 2026.');
     expect(view.latest?.consequence).not.toMatch(/more days|fewer days/);
+    expect(view.changes.find(change => change.field === 'closingAt')?.critical).toBe(true);
+  });
+
+  it('applies the fixed bid-critical list beyond closing date', () => {
+    const requirementChain = byId('pchain:w6369-26-x006');
+    const requirementPage = toChainPage(requirementChain);
+    const requirementView = toProcurementRecordView({
+      page: requirementPage, ...toPublicPageComponents(requirementChain), access: requirementPage.access, lang: 'en',
+    });
+    expect(requirementView.changes.find(change => change.field === 'title')?.critical).toBe(true);
+
+    const nonCriticalChain = byId('pchain:ws5656592668');
+    const nonCriticalPage = toChainPage(nonCriticalChain);
+    const nonCriticalView = toProcurementRecordView({
+      page: nonCriticalPage, ...toPublicPageComponents(nonCriticalChain), access: nonCriticalPage.access, lang: 'en',
+    });
+    expect(nonCriticalView.changes.find(change => change.field === 'noticeUrl')?.critical).toBe(false);
   });
 
   it('returns the three public components together', () => {
