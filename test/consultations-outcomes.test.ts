@@ -9,7 +9,8 @@ import { testD1 } from './helpers/d1';
 import { memoryBucket } from './helpers/snapshot-qualification';
 
 const schema = readFileSync('services/consultations/migrations/0001_consultations.sql', 'utf8') + '\n' +
-  readFileSync('services/consultations/migrations/0002_consultation_outcomes.sql', 'utf8');
+  readFileSync('services/consultations/migrations/0002_consultation_outcomes.sql', 'utf8') + '\n' +
+  readFileSync('services/consultations/migrations/0003_consultation_outcome_challenged.sql', 'utf8');
 const dictionary = JSON.parse(readFileSync('test/fixtures/consultations/schema.json', 'utf8'));
 const header = parseConsultationCsv(readFileSync('test/fixtures/consultations/catalogue.csv', 'utf8')).header;
 const observedAt = '2026-12-02T15:15:00.000Z';
@@ -219,6 +220,31 @@ describe('bounded outcome acquisition', () => {
     expect(acquisition.requests).toBe(3);
   });
 
+  it('records a 202 or AWS WAF challenge as challenged without reading its body or retrying it', async () => {
+    let challengedCalls = 0;
+    const { acquisition } = await acquire(selection(), {
+      [sourceUrls.en]: () => {
+        challengedCalls++;
+        return new Response('<html>challenge</html>', { status: 202,
+          headers: { 'content-type': 'text/html', 'x-amzn-waf-action': 'challenge' } });
+      },
+      [sourceUrls.en2]: () => {
+        challengedCalls++;
+        return new Response('<html>accepted</html>', { status: 202, headers: { 'content-type': 'text/html' } });
+      },
+    });
+    const waf = acquisition.attempts.find(attempt => attempt.sourceUrl === sourceUrls.en);
+    expect(waf).toMatchObject({ status: 'challenged', httpStatus: 202, bytes: 0, sha256: null, objectKey: null });
+    expect(waf?.detail).toContain('AWS WAF challenge');
+    expect(waf?.detail).toContain('not parsed as content');
+    const accepted = acquisition.attempts.find(attempt => attempt.sourceUrl === sourceUrls.en2);
+    expect(accepted).toMatchObject({ status: 'challenged', httpStatus: 202 });
+    expect(accepted?.detail).toContain('HTTP 202');
+    expect(challengedCalls).toBe(2);
+    expect(acquisition.requests).toBe(3);
+    expect(acquisition.coverage).toBe('degraded');
+  });
+
   it('stops at the request budget and marks the rest rather than guessing a URL', async () => {
     const { acquisition } = await acquire(selection(), {}, { maxRequests: 1 });
     expect(acquisition.requests).toBe(1);
@@ -384,5 +410,17 @@ describe('consultation outcome migration', () => {
       "(id,source,registration_number,owner_org,report_hash,editions_verified,catalogue_revision," +
       " catalogue_observed_at,first_observed_at,last_observed_at,last_selected_at) " +
       "VALUES ('hc-sc_C-1','canada','C-1','hc-sc','" + 'z'.repeat(64) + "',3,'r','now','now','now','now')")).toThrow();
+  });
+
+  it('keeps challenged attempt-only so the edition CHECK stays narrow', () => {
+    const { sqlite } = open();
+    sqlite.exec("INSERT INTO consultation_outcome_attempts " +
+      "(run_id,report_id,language,source_url,status,http_status,detail,checked_at) " +
+      "VALUES ('run','hc-sc_C-1','en','https://natural-resources.canada.ca/x','challenged',202,'AWS WAF challenge','now')");
+    expect(sqlite.prepare('SELECT status,http_status FROM consultation_outcome_attempts').get())
+      .toEqual({ status: 'challenged', http_status: 202 });
+    expect(() => sqlite.exec("INSERT INTO consultation_outcome_editions " +
+      "(report_id,language,status,checked_at,catalogue_revision,catalogue_observed_at) " +
+      "VALUES ('hc-sc_C-1','fr','challenged','now','r','now')")).toThrow();
   });
 });

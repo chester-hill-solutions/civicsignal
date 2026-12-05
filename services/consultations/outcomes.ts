@@ -46,7 +46,8 @@ const HEADING = {
 export type OutcomeLanguage = 'en' | 'fr';
 export type OutcomeStatus = typeof VERIFIED | 'not-outcome-report' | 'verification-page' |
   'missing-link' | 'unrecognized-link-kind' | 'unrecognized-host' | 'unrecognized-url' |
-  'insecure-url' | 'redirect-refused' | 'http-error' | 'fetch-error' | 'archive-budget' | 'request-budget';
+  'insecure-url' | 'redirect-refused' | 'http-error' | 'fetch-error' | 'archive-budget' | 'request-budget' |
+  'challenged';
 
 export interface OutcomeEditionCandidate {
   language: OutcomeLanguage;
@@ -219,7 +220,21 @@ async function fetchEdition(url: string, send: typeof fetch, attempts = 3): Prom
   }
 }
 
+/** A 202 or an AWS WAF challenge is the publisher asking for a browser, not a report. */
+function challengeError(response: Response) {
+  const challenge = response.headers.get('x-amzn-waf-action') === 'challenge';
+  if (response.status !== 202 && !challenge) return null;
+  return new OutcomeFetchError('challenged', response.status,
+    `publisher returned HTTP ${response.status}${challenge ? ' (AWS WAF challenge)' : ''}; body not parsed as content`);
+}
+
 async function readEditionResponse(response: Response) {
+  // Never read a challenge body as content and never retry it inside the run.
+  const challenged = challengeError(response);
+  if (challenged) {
+    await response.body?.cancel();
+    throw challenged;
+  }
   if (response.status !== 200 || !response.body || response.headers.has('content-range')) {
     await response.body?.cancel();
     throw new OutcomeFetchError('http-error', response.status, `publisher returned HTTP ${response.status}`);
@@ -446,7 +461,7 @@ export async function acquireConsultationOutcomes(
         ...await inspectEdition(bucket, candidate, result) });
     }
   }
-  const acquisitionErrors = new Set(['fetch-error', 'http-error', 'redirect-refused', 'archive-budget', 'request-budget']);
+  const acquisitionErrors = new Set(['fetch-error', 'http-error', 'redirect-refused', 'archive-budget', 'request-budget', 'challenged']);
   return { attempts, requests: budget.requests, bytes: budget.bytes, reused, checks: attempts.length - reused,
     coverage: attempts.some(attempt => !attempt.reused && acquisitionErrors.has(attempt.status)) ? 'degraded' : 'complete' };
 }

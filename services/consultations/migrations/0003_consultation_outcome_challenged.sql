@@ -1,0 +1,6 @@
+-- REG-05: 'challenged' (HTTP 202 or an AWS WAF challenge) is a transient
+-- per-attempt outcome. consultation_outcome_attempts.status is intentionally
+-- unconstrained, so the new value needs no column change. Editions store only
+-- verified or terminal assessments, so consultation_outcome_editions' CHECK is
+-- intentionally not widened. This migration records the vocabulary decision in
+-- the applied schema ledger.

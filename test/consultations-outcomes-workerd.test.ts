@@ -79,7 +79,8 @@ it.skipIf(process.env.CIVICSIGNAL_WORKERD_TESTS !== '1')(
     try {
       const db = await mf.getD1Database('DB', name);
       const ddl = (await readFile('services/consultations/migrations/0001_consultations.sql', 'utf8')) + '\n' +
-        (await readFile('services/consultations/migrations/0002_consultation_outcomes.sql', 'utf8'));
+        (await readFile('services/consultations/migrations/0002_consultation_outcomes.sql', 'utf8')) + '\n' +
+        (await readFile('services/consultations/migrations/0003_consultation_outcome_challenged.sql', 'utf8'));
       await db.batch(ddl.replace(/^--.*$/gm, '').split(';').map(statement => statement.trim())
         .filter(Boolean).map(statement => db.prepare(statement)));
       const bucket = await mf.getR2Bucket('ARCHIVE', name);
