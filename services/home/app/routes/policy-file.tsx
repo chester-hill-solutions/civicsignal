@@ -6,6 +6,8 @@ import { createPolicyFiles, maxEvidenceProofLength, PolicyFileError, policyNoteF
 import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
 import { createPolicyFileDismissals, createPolicyFileFlags, feedDismissalInput, feedFlagInput, type FeedDismissalReason, type FeedFlag } from '../../../../src/web/policy-file-flags.server';
 import { createPolicyFileStructuralLinks } from '../../../../src/web/policy-file-links.server';
+import { createPolicyFileShares } from '../../../../src/web/policy-file-share.server';
+import { policyFileSharePath, type PolicyFileShare } from '../../../../src/web/policy-file-share';
 import { structuralLinkInput, structuralTargetFor, type PolicyFileStructuralLink, type StructuralLinkSource } from '../../../../src/web/policy-file-links';
 import { readPolicyFileFeed } from '../../../../src/web/policy-file-feed.server';
 import { feedRecordSchema, feedResponseSchema, type FeedRecord } from '../../../../src/web/policy-file-feed';
@@ -86,6 +88,8 @@ type LinkSearchResult = { state: 'ok' | 'invalid' | 'unavailable'; candidates?: 
 type RelatedSearchResult = { state: 'ok'; data: import('../../../../src/routes/workspace-related').WorkspaceRelatedResponse }
   | { state: 'invalid' | 'unavailable' };
 type RelatedSaveResult = { state: 'saved' | 'invalid' | 'unavailable' };
+type ShareResult = { state: 'created'; path: string; expiresAt: number } | { state: 'revoked' }
+  | { state: 'invalid' | 'unavailable' };
 
 function noteFields(errors: Record<string, string[]>, language: Language): NoteFields {
   const fields: NoteFields = {};
@@ -107,17 +111,19 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   const lookupAvailable = record.workspace.canWritePolicy && Boolean(workspaceStatuteLookup(env, params.workspaceId));
   try {
     const actor = { ...params, userId };
-    const [setup, gazette, links] = await Promise.all([
+    const [setup, gazette, links, shares] = await Promise.all([
       createPolicySetups(database).readFileSetup(actor),
       createPolicyGazette(database).read(actor),
       createPolicyFileStructuralLinks(database).list(actor),
+      // Shares are additive; a missing migration must not take the file down.
+      createPolicyFileShares(database).list(actor).catch(() => [] as PolicyFileShare[]),
     ]);
     const briefReady = record.evidence.length > 0 || gazette.savedKeys.length > 0;
     const checksAvailable = Boolean(workspaceGazetteRequest(env, params.workspaceId));
     const committeeRequest = workspaceApiRequest(env, params.workspaceId);
     const feed = await readPolicyFileFeed(database, actor, { committeeRequest: committeeRequest ?? undefined,
       language: languageFromParams(url.searchParams) });
-    return data({ ...record, setup, lanes: gazette.watches, links, lookupAvailable, briefReady, checksAvailable, feed,
+    return data({ ...record, setup, lanes: gazette.watches, links, shares, lookupAvailable, briefReady, checksAvailable, feed,
       feedEnabled: featureState(context, 'workspace.file_feed').allowed,
       readerEnabled: featureState(context, 'workspace.reader').allowed,
       flagsEnabled: featureState(context, 'workspace.flags').allowed,
@@ -363,6 +369,30 @@ async function submitDismissal({ context, actor, form, intent, database, headers
   }
 }
 
+async function submitShareIntent(options: {
+  actor: Actor; form: FormData; intent: string; database: D1Database; headers: Headers;
+}) {
+  const shares = createPolicyFileShares(options.database);
+  try {
+    if (options.intent === 'create-share') {
+      const durationDays = Number(options.form.get('durationDays'));
+      const created = await shares.create(options.actor, { durationDays });
+      return data<ShareResult>({ state: 'created', path: policyFileSharePath(created.token), expiresAt: created.expiresAt },
+        { headers: options.headers });
+    }
+    const shareId = String(options.form.get('shareId') ?? '');
+    if (!shareId) return data<ShareResult>({ state: 'invalid' }, { status: 400, headers: options.headers });
+    await shares.revoke({ ...options.actor, shareId });
+    return data<ShareResult>({ state: 'revoked' }, { headers: options.headers });
+  } catch (error) {
+    if (error instanceof PolicyFileError) {
+      return data<ShareResult>({ state: error.code === 'invalid' ? 'invalid' : 'unavailable' },
+        { status: error.status, headers: options.headers });
+    }
+    return data<ShareResult>({ state: 'unavailable' }, { status: 503, headers: options.headers });
+  }
+}
+
 async function submitFeedIntent(options: {
   context: Route.ActionArgs['context'];
   env: AppEnv;
@@ -381,6 +411,7 @@ async function submitFeedIntent(options: {
   }
   if (options.intent === 'related-search') return searchRelated(options);
   if (options.intent === 'related-save') return saveRelated(options);
+  if (options.intent === 'create-share' || options.intent === 'revoke-share') return submitShareIntent(options);
   if (options.intent === 'link-search') return searchLinkCandidates(options);
   if (options.intent === 'attach-link') return attachStructuralLink(options);
   if (options.intent === 'detach-link') return detachStructuralLink(options);
@@ -585,7 +616,64 @@ function PolicyFileStructuralLinks({ links, language, canWrite, destination }: {
   </section>;
 }
 
-function PolicyFileContent({ workspace, file, notes, evidence, setup, lanes, links, lookupAvailable, briefReady, checksAvailable,
+
+const shareCopy = {
+  en: { title: 'Share a preview', hint: 'Members only: anyone with this link must sign in and already be able to read this file. The preview is read-only and expires at the date shown.',
+    create: 'Create share link', days: (n: number) => `${n} days`, created: 'Share link created. Copy it now — it is shown only once.',
+    views: (n: number) => `${n} ${n === 1 ? 'view' : 'views'}`, revoke: 'Revoke',
+    active: 'Active', expired: 'Expired', revoked: 'Revoked',
+    invalid: 'Choose 7 or 30 days.', unavailable: 'Sharing is unavailable right now.',
+    expiresOn: (d: string) => `Expires ${d}` },
+  fr: { title: 'Partager un aperçu', hint: 'Membres seulement : toute personne ouvrant ce lien doit se connecter et déjà pouvoir lire ce dossier. L’aperçu est en lecture seule et expire à la date affichée.',
+    create: 'Créer un lien de partage', days: (n: number) => `${n} jours`, created: 'Lien de partage créé. Copiez-le dès maintenant — il n’est affiché qu’une fois.',
+    views: (n: number) => `${n} consultation${n === 1 ? '' : 's'}`, revoke: 'Révoquer',
+    active: 'Actif', expired: 'Expiré', revoked: 'Révoqué',
+    invalid: 'Choisissez 7 ou 30 jours.', unavailable: 'Le partage est indisponible pour le moment.',
+    expiresOn: (d: string) => `Expire le ${d}` },
+} as const;
+
+function PolicyFileShares({ shares, canWrite, destination, language }: {
+  shares: PolicyFileShare[]; canWrite: boolean; destination: string; language: Language;
+}) {
+  const t = shareCopy[language];
+  const change = useFetcher<ShareResult>();
+  const created = change.data?.state === 'created' ? change.data : null;
+  const time = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
+    dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto',
+  });
+  const statusLabel = { active: t.active, expired: t.expired, revoked: t.revoked } as const;
+  return <section className="workspace-section" aria-labelledby="policy-file-share-title">
+    <h2 id="policy-file-share-title">{t.title}</h2>
+    <p className="muted">{t.hint}</p>
+    {canWrite && <change.Form method="post" action={destination} className="workspace-form">
+      <input type="hidden" name="intent" value="create-share" />
+      <label htmlFor="share-duration">{t.create}</label>
+      <select id="share-duration" name="durationDays" defaultValue="7">
+        <option value="7">{t.days(7)}</option>
+        <option value="30">{t.days(30)}</option>
+      </select>
+      <Button type="submit" size="touch" pending={change.state !== 'idle'} pendingLabel={t.create}>{t.create}</Button>
+    </change.Form>}
+    {created && <p role="status">{t.created} <input readOnly aria-label={t.title} value={created.path}
+      onFocus={event => event.currentTarget.select()} /></p>}
+    {change.data?.state === 'invalid' && <p role="alert">{t.invalid}</p>}
+    {change.data?.state === 'unavailable' && <p role="alert">{t.unavailable}</p>}
+    {change.data?.state === 'revoked' && <p role="status">{t.revoked}</p>}
+    {shares.length > 0 && <ul className="workspace-list">
+      {shares.map(share => <li key={share.id}>
+        <p><strong>{statusLabel[share.status]}</strong> · {t.expiresOn(time.format(share.expiresAt))}</p>
+        <p className="muted">{share.createdBy} · {time.format(share.createdAt)} · {t.views(share.accessCount)}</p>
+        {canWrite && share.canRevoke && <change.Form method="post" action={destination}>
+          <input type="hidden" name="intent" value="revoke-share" />
+          <input type="hidden" name="shareId" value={share.id} />
+          <Button type="submit" size="touch" pending={change.state !== 'idle'} pendingLabel={t.revoke}>{t.revoke}</Button>
+        </change.Form>}
+      </li>)}
+    </ul>}
+  </section>;
+}
+
+function PolicyFileContent({ workspace, file, notes, evidence, setup, lanes, links, shares, lookupAvailable, briefReady, checksAvailable,
   feed, feedEnabled, readerEnabled, flagsEnabled, operationId }: PolicyFileData) {
   const language = useAppLanguage();
   const { pathname } = useLocation();
@@ -617,6 +705,8 @@ function PolicyFileContent({ workspace, file, notes, evidence, setup, lanes, lin
     </section>}
     {feedEnabled && <PolicyFileStructuralLinks links={links} language={language} canWrite={workspace.canWritePolicy}
       destination={destination} />}
+    {(workspace.canWritePolicy || shares.length > 0) && <PolicyFileShares shares={shares} language={language}
+      canWrite={workspace.canWritePolicy} destination={destination} />}
     {feedEnabled && <PolicyFileFeed feed={feed} language={language} flagsEnabled={flagsEnabled} readerEnabled={readerEnabled}
       criteria={{ question: setup?.draft.question ?? '', termEn: setup?.draft.termEn ?? '', termFr: setup?.draft.termFr ?? '' }} />}
     <div className="policy-file-grid" data-finder={lookupAvailable || undefined}>
