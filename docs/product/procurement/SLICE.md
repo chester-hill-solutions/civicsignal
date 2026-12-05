@@ -171,8 +171,9 @@ Result:
 ✓ test/procurement-route.test.ts (9 tests)
 ✓ test/procurement-workspace.test.ts (5 tests)
 ✓ test/procurement-gate.test.ts (3 tests)
-Test Files  10 passed (10)
-Tests       80 passed (80)
+✓ test/procurement-entry.test.ts (2 tests)
+Test Files  11 passed (11)
+Tests       82 passed (82)
 ```
 
 ### 4. Typecheck
@@ -229,6 +230,7 @@ contracting-authority-conflict and six adversarial cases are constructed in the 
 | `test/procurement-route.test.ts` | 9 route, French content, citations, closing line, JSON, MCP parity and FIN-16 boundary tests |
 | `test/procurement-workspace.test.ts` | 5 watch/review/alert/organization/brief state tests |
 | `test/procurement-gate.test.ts` | 3 signed-out gate/returnTo tests |
+| `test/procurement-entry.test.ts` | 2 gate-entry watch-persistence/returnTo tests |
 | `src/procurement/workspace.ts` | Watch, review and brief state store |
 | `src/procurement/gate.ts` | Gate intent and return-to helpers |
 | `migrations/0012_procurement_workspace.sql` | Watch/review/brief tables, local only |

@@ -1,4 +1,3 @@
-/* eslint-disable max-lines-per-function, complexity, max-params -- one domain pipeline; split only at a measured seam. */
 import { z } from 'zod';
 import { normalizeForSearch } from '../text';
 

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- test fixtures and the local slice use known-shape records. */
 import { readFile, writeFile } from 'node:fs/promises';
 import { normalizeForSearch } from '../src/text';
 import { emitPublicProcurementItem } from '../src/procurement/licensing';
