@@ -183,7 +183,6 @@ export default function PolicyFileShare({ loaderData }: Route.ComponentProps) {
     if (button) { setReturnFocus(button); button.scrollIntoView({ block: 'center' }); }
     setReaderRecord(buildReader(row, language, loaderData.coverage, loaderData.checkedAt));
     // Deep-link open runs once on arrival; later rows use their own buttons.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [readerKey]);
   if (loaderData.view !== 'ok') return <ShareStatePanel loaderData={loaderData} language={language} />;
   const allRows = [...loaderData.groups.likely, ...loaderData.groups.passing, ...loaderData.groups.dismissed];

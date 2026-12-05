@@ -278,18 +278,13 @@ function shownRows(rows: FeedRecord[], filters: ReturnType<typeof readFeedFilter
   return rows.filter(record => matchesScope(record, filters) && inDateRange(record, filters));
 }
 
-export function buildReader(record: FeedRecord, language: Language,
-  coverage?: FeedCoverage[], checkedAt?: string | null): ReaderRecord {
-  const t = copy[language].reader;
+function gazetteReaderMetadata(record: FeedRecord, language: Language,
+  coverageNote?: string, checkedAt?: string | null) {
   const fr = language === 'fr';
-  const isGazette = record.source === 'gazette';
-  const gazetteCoverageNote = coverage?.find(item => item.source === 'gazette')?.note;
+  const t = copy[language].reader;
   const notShown = fr ? 'Non indiqué dans ce document de la Gazette' : 'Not shown in this Gazette record';
-  const registration = (() => {
-    if (!isGazette || !record.meta.body) return undefined;
-    const parts = record.meta.body.split(' · ');
-    return parts.length > 1 ? parts.slice(1).join(' · ') : undefined;
-  })();
+  const parts = record.meta.body?.split(' · ') ?? [];
+  const registration = parts.length > 1 ? parts.slice(1).join(' · ') : undefined;
   const changeKindLabels: Record<string, string> = fr
     ? { added: 'Ajout', corrected: 'Correction', removed: 'Retrait' }
     : { added: 'Added', corrected: 'Corrected', removed: 'Removed' };
@@ -300,16 +295,66 @@ export function buildReader(record: FeedRecord, language: Language,
     saved: 'Saved to this file', term: 'Exact watch-term match', question: 'Policy question',
     'study-link': 'Linked study', 'structural-link': 'Linked to this file', flagged: 'Flagged',
   };
-  const gazetteMetadata = isGazette ? [
-    ...(changeKindLabels[record.kind] ? [{ label: fr ? 'Type de modification' : 'Change kind', value: changeKindLabels[record.kind] }] : []),
-    { label: fr ? 'Langue' : 'Language', value: record.meta.language === 'fr' ? (fr ? 'Français' : 'French') : (fr ? 'Anglais' : 'English') },
-    { label: fr ? 'Raison de la correspondance' : 'Match reason',
-      value: record.matchReasons.map(reason => reasonLabels[reason] ?? reason).join(' · ') || (fr ? 'Aucune' : 'None') },
-    ...(checkedAt ? [{ label: fr ? 'Vérifié le' : 'Checked', value: formatDate(checkedAt, language) }] : []),
-    ...(gazetteCoverageNote ? [{ label: fr ? 'Couverture vérifiée' : 'Checked coverage', value: gazetteCoverageNote }] : []),
-    { label: fr ? 'Numéro d’enregistrement' : 'Registration number', value: registration ?? notShown },
-    { label: t.deadline, value: record.meta.deadline ?? notShown },
-  ] : [];
+  const labels = fr ? {
+    change: 'Type de modification', language: 'Langue', match: 'Raison de la correspondance',
+    checked: 'Vérifié le', coverage: 'Couverture vérifiée', registration: 'Numéro d’enregistrement', none: 'Aucune',
+  } : {
+    change: 'Change kind', language: 'Language', match: 'Match reason',
+    checked: 'Checked', coverage: 'Checked coverage', registration: 'Registration number', none: 'None',
+  };
+  const languageName = { en: fr ? 'Anglais' : 'English', fr: fr ? 'Français' : 'French' };
+  const rows: ReaderRecord['metadata'] = [];
+  const changeLabel = changeKindLabels[record.kind];
+  if (changeLabel) rows.push({ label: labels.change, value: changeLabel });
+  rows.push({ label: labels.language, value: languageName[record.meta.language ?? 'en'] });
+  const reasons = record.matchReasons.map(reason => reasonLabels[reason] ?? reason).join(' · ');
+  rows.push({ label: labels.match, value: reasons || labels.none });
+  if (checkedAt) rows.push({ label: labels.checked, value: formatDate(checkedAt, language) });
+  if (coverageNote) rows.push({ label: labels.coverage, value: coverageNote });
+  rows.push({ label: labels.registration, value: registration ?? notShown });
+  rows.push({ label: t.deadline, value: record.meta.deadline ?? notShown });
+  return rows;
+}
+function readerKindLabel(record: FeedRecord, language: Language) {
+  if (language !== 'fr') return record.kind;
+  const frKinds: Record<string, string> = { 'Gazette watch term': 'Terme de veille',
+    added: 'Ajout', corrected: 'Correction', removed: 'Retrait' };
+  return frKinds[record.kind] ?? record.kind;
+}
+
+function readerMetaLine(record: FeedRecord, language: Language) {
+  const chamber = record.meta.chamber ? copy[language][record.meta.chamber] : undefined;
+  const when = [record.meta.date ? formatDate(record.meta.date, language) : undefined, record.meta.time]
+    .filter(Boolean).join(' ');
+  return [record.meta.type, [record.meta.committeeCode, record.meta.committee].filter(Boolean).join(' '),
+    chamber, record.meta.sitting, record.meta.meeting, when, record.meta.language?.toUpperCase()]
+    .filter(Boolean).join(' · ');
+}
+
+function readerMetadata(record: FeedRecord, language: Language, gazetteMetadata: ReaderRecord['metadata']) {
+  const t = copy[language].reader;
+  const rows: ReaderRecord['metadata'] = [
+    { label: t.type, value: subtypeLabel(record.meta.subtype ?? record.meta.type, language) }];
+  if (record.meta.committee) rows.push({ label: t.committee,
+    value: [record.meta.committeeCode, record.meta.committee].filter(Boolean).join(' ') });
+  if (record.meta.study) rows.push({ label: t.study, value: record.meta.study });
+  if (record.meta.speaker) rows.push({ label: record.source === 'hansard' ? t.speaker : t.witness,
+    value: record.meta.speaker });
+  if (record.meta.chamber) rows.push({ label: t.chamber, value: copy[language][record.meta.chamber] });
+  if (record.meta.sitting) rows.push({ label: t.sitting, value: record.meta.sitting });
+  if (record.meta.date) rows.push({ label: t.date, value: formatDate(record.meta.date, language) });
+  if (record.meta.time) rows.push({ label: t.time, value: record.meta.time });
+  if (record.meta.deadline && record.source !== 'gazette')
+    rows.push({ label: t.deadline, value: record.meta.deadline });
+  rows.push(...gazetteMetadata);
+  return rows;
+}
+export function buildReader(record: FeedRecord, language: Language,
+  coverage?: FeedCoverage[], checkedAt?: string | null): ReaderRecord {
+  const fr = language === 'fr';
+  const isGazette = record.source === 'gazette';
+  const gazetteCoverageNote = coverage?.find(item => item.source === 'gazette')?.note;
+  const gazetteMetadata = isGazette ? gazetteReaderMetadata(record, language, gazetteCoverageNote, checkedAt) : [];
   return {
     language,
     notice: isGazette
@@ -317,27 +362,12 @@ export function buildReader(record: FeedRecord, language: Language,
            : 'Metadata only — CivicSignal has not saved the Gazette text. Read the official notice.')
       : undefined,
     recordKey: record.recordKey,
-    caption: `${sourceLabels[language][record.source]} · ${record.kind === 'Gazette watch term' && fr ? 'Terme de veille'
-      : record.kind === 'added' && fr ? 'Ajout' : record.kind === 'corrected' && fr ? 'Correction'
-      : record.kind === 'removed' && fr ? 'Retrait' : record.kind}`, 
+    caption: `${sourceLabels[language][record.source]} · ${readerKindLabel(record, language)}`,
     title: record.title,
-    meta: [record.meta.type, [record.meta.committeeCode, record.meta.committee].filter(Boolean).join(' '),
-      record.meta.chamber === 'house' ? copy[language].house : record.meta.chamber === 'senate' ? copy[language].senate : undefined,
-      record.meta.sitting, record.meta.meeting,
-      [record.meta.date ? formatDate(record.meta.date, language) : undefined, record.meta.time].filter(Boolean).join(' '),
-      record.meta.language?.toUpperCase()].filter(Boolean).join(' · '),
+    meta: readerMetaLine(record, language),
     contentState: record.reader.contentState,
     body: isGazette ? null : (record.excerpt ?? null),
-    metadata: [{ label: t.type, value: subtypeLabel(record.meta.subtype ?? record.meta.type, language) },
-      ...(record.meta.committee ? [{ label: t.committee, value: [record.meta.committeeCode, record.meta.committee].filter(Boolean).join(' ') }] : []),
-      ...(record.meta.study ? [{ label: t.study, value: record.meta.study }] : []),
-      ...(record.meta.speaker ? [{ label: record.source === 'hansard' ? t.speaker : t.witness, value: record.meta.speaker }] : []),
-      ...(record.meta.chamber ? [{ label: t.chamber, value: record.meta.chamber === 'house' ? copy[language].house : copy[language].senate }] : []),
-      ...(record.meta.sitting ? [{ label: t.sitting, value: record.meta.sitting }] : []),
-      ...(record.meta.date ? [{ label: t.date, value: formatDate(record.meta.date, language) }] : []),
-      ...(record.meta.time ? [{ label: t.time, value: record.meta.time }] : []),
-      ...(record.meta.deadline && !isGazette ? [{ label: t.deadline, value: record.meta.deadline }] : []),
-      ...gazetteMetadata],
+    metadata: readerMetadata(record, language, gazetteMetadata),
     related: [], officialUrl: record.meta.officialUrl ?? null,
     primaryAction: record.source === 'gazette' && record.meta.officialUrl
       ? { label: language === 'fr' ? 'Ouvrir la Gazette officielle' : 'Open official Gazette', href: record.meta.officialUrl }
@@ -688,7 +718,7 @@ function GazetteSaveControl({ record, language }: { record: FeedRecord; language
   const publicationDate = record.meta.date?.slice(0, 10) ?? '';
   if (record.saved || !part || !recordId || !record.meta.officialUrl || !publicationDate) return null;
   const label = language === 'fr' ? 'Enregistrer dans le dossier' : 'Save to file';
-  return <save.Form method="post" className="feed-gazette-save">
+  return <save.Form method="post">
     <input type="hidden" name="intent" value="save-gazette-record" />
     <input type="hidden" name="recordId" value={recordId} />
     <input type="hidden" name="title" value={record.title} />

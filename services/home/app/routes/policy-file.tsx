@@ -661,6 +661,7 @@ function PolicyFileShares({ shares, canWrite, destination, language }: {
 }) {
   const t = shareCopy[language];
   const change = useFetcher<ShareResult>();
+  if (!canWrite && !shares.length) return null;
   const created = change.data?.state === 'created' ? change.data : null;
   const time = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto',
@@ -730,8 +731,8 @@ function PolicyFileContent({ workspace, file, notes, evidence, setup, lanes, lin
     </section>}
     {feedEnabled && <PolicyFileStructuralLinks links={links} language={language} canWrite={workspace.canWritePolicy}
       destination={destination} />}
-    {(workspace.canWritePolicy || shares.length > 0) && <PolicyFileShares shares={shares} language={language}
-      canWrite={workspace.canWritePolicy} destination={destination} />}
+    <PolicyFileShares shares={shares} language={language}
+      canWrite={workspace.canWritePolicy} destination={destination} />
     {feedEnabled && <PolicyFileFeed feed={feed} language={language} flagsEnabled={flagsEnabled} readerEnabled={readerEnabled}
       criteria={{ question: setup?.draft.question ?? '', termEn: setup?.draft.termEn ?? '', termFr: setup?.draft.termFr ?? '' }} />}
     <div className="policy-file-grid" data-finder={lookupAvailable || undefined}>
