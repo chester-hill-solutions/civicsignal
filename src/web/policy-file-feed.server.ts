@@ -1,6 +1,6 @@
 import { truncate } from '@chester-hill-solutions/corpus';
 import { normalizeForSearch } from '../text';
-import { createPolicyFileFlags } from './policy-file-flags.server';
+import { createPolicyFileDismissals, createPolicyFileFlags, type PolicyFileFeedDismissal } from './policy-file-flags.server';
 import { createPolicyFiles } from './policy-files.server';
 import { createPolicyGazette } from './policy-gazette.server';
 import { createPolicySetups } from './policy-setup.server';
@@ -117,12 +117,13 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   language?: 'en' | 'fr';
 } = {}): Promise<{
   rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean;
-  comingUpKeys: string[]; checkedAt: null;
+  comingUpKeys: string[]; dismissals: PolicyFileFeedDismissal[]; checkedAt: null;
 }> {
   const files = createPolicyFiles(database);
   const gazette = createPolicyGazette(database);
   const flags = createPolicyFileFlags(database);
-  const [record, setup, references, gazetteFile, watchResult, flagRows] = await Promise.all([
+  const dismissals = createPolicyFileDismissals(database);
+  const [record, setup, references, gazetteFile, watchResult, flagRows, dismissalRows] = await Promise.all([
     files.read(actor),
     createPolicySetups(database).readFileSetup(actor),
     gazette.references(actor),
@@ -130,6 +131,7 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
     files.readWatches(actor),
     // Flags are additive; a missing migration must not take the feed down.
     flags.list(actor).catch(() => []),
+    dismissals.list(actor).catch(() => []),
   ]);
   const scope: FeedScope = { draft: setup?.draft ?? null };
   const keywords = questionKeywords(scope.draft?.question ?? '');
@@ -187,5 +189,5 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   rows.sort((left, right) => score(right) - score(left) || right.meta.date?.localeCompare(left.meta.date ?? '') || left.title.localeCompare(right.title));
   const hasCriteria = Boolean(scope.draft?.question || scope.draft?.termEn || scope.draft?.termFr);
   const comingUpKeys = upcomingRecordKeys(rows, Date.now());
-  return { rows, coverage, hiddenExclusionCount, hasCriteria, comingUpKeys, checkedAt: null };
+  return { rows, coverage, hiddenExclusionCount, hasCriteria, comingUpKeys, dismissals: dismissalRows, checkedAt: null };
 }

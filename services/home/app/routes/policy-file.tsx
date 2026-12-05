@@ -4,7 +4,7 @@ import { data, Link, useFetcher, useLocation, type FetcherWithComponents, type S
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles, maxEvidenceProofLength, PolicyFileError, policyNoteForm } from '../../../../src/web/policy-files.server';
 import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
-import { createPolicyFileFlags, feedFlagInput, type FeedFlag } from '../../../../src/web/policy-file-flags.server';
+import { createPolicyFileDismissals, createPolicyFileFlags, feedDismissalInput, feedFlagInput, type FeedDismissalReason, type FeedFlag } from '../../../../src/web/policy-file-flags.server';
 import { readPolicyFileFeed } from '../../../../src/web/policy-file-feed.server';
 import { createPolicySetups } from '../../../../src/web/policy-setup.server';
 import { watchFollowForm, watchUnfollowForm } from '../../../../src/web/policy-watch';
@@ -62,6 +62,7 @@ const copy = {
 type Language = keyof typeof copy;
 type NoteFields = { citation?: string; sourceUrl?: string };
 type FlagResult = { state: 'saved' | 'cleared' | 'invalid' | 'unavailable'; flag?: FeedFlag; recordKey?: string };
+type DismissResult = { state: 'saved' | 'cleared' | 'invalid' | 'unavailable'; recordKey?: string; reason?: FeedDismissalReason };
 
 function noteFields(errors: Record<string, string[]>, language: Language): NoteFields {
   const fields: NoteFields = {};
@@ -187,6 +188,51 @@ async function submitFlag({ context, actor, form, intent, database, headers }: F
   }
 }
 
+async function submitDismissal({ context, actor, form, intent, database, headers }: {
+  context: Route.ActionArgs['context'];
+  actor: { userId: string; workspaceId: string; fileId: string };
+  form: FormData;
+  intent: 'dismiss' | 'undismiss';
+  database: D1Database;
+  headers: Headers;
+}) {
+  try {
+    requireFeature(context, 'workspace.flags');
+    const dismissals = createPolicyFileDismissals(database);
+    if (intent === 'undismiss') {
+      const recordKey = String(form.get('recordKey') ?? '');
+      const term = String(form.get('term') ?? '');
+      if (!recordKey || !term) return data<DismissResult>({ state: 'invalid' }, { status: 400, headers });
+      const cleared = await dismissals.clear({ ...actor, recordKey, term });
+      return data<DismissResult>({ state: cleared ? 'cleared' : 'saved', recordKey }, { headers });
+    }
+    const parsed = feedDismissalInput.safeParse(Object.fromEntries(form));
+    if (!parsed.success) return data<DismissResult>({ state: 'invalid' }, { status: 400, headers });
+    await dismissals.set({ ...actor, ...parsed.data });
+    return data<DismissResult>({ state: 'saved', recordKey: parsed.data.recordKey, reason: parsed.data.reason }, { headers });
+  } catch (error) {
+    if (error instanceof Response) throw error;
+    return data<DismissResult>({ state: 'unavailable' }, { status: 503, headers });
+  }
+}
+
+async function submitFeedIntent(options: {
+  context: Route.ActionArgs['context'];
+  actor: { userId: string; workspaceId: string; fileId: string };
+  form: FormData;
+  intent: string;
+  database: D1Database;
+  headers: Headers;
+}) {
+  if (options.intent === 'flag' || options.intent === 'unflag') {
+    return submitFlag({ ...options, intent: options.intent });
+  }
+  if (options.intent === 'dismiss' || options.intent === 'undismiss') {
+    return submitDismissal({ ...options, intent: options.intent });
+  }
+  return null;
+}
+
 export async function action({ context, request, url, params }: Route.ActionArgs) {
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const env = context.get(appEnv);
@@ -200,7 +246,10 @@ export async function action({ context, request, url, params }: Route.ActionArgs
     return data<NoteResult>({ error: 'invalid' }, { status, headers });
   }
   const intent = form.get('intent');
-  if (intent === 'flag' || intent === 'unflag') return submitFlag({ context, actor, form, intent, database, headers });
+  if (typeof intent === 'string') {
+    const feedIntent = await submitFeedIntent({ context, actor, form, intent, database, headers });
+    if (feedIntent) return feedIntent;
+  }
   if (intent === 'lookup') return runLookup(env, files, actor, form, headers);
   if (intent === 'save-evidence') return saveEvidence(files, actor, form, headers);
   if (intent === 'follow' || intent === 'unfollow') {
