@@ -54,3 +54,25 @@ The cosmetics semantic top five remains health-product/regulatory material: pest
 ## Fix found by UAT
 
 The first local render exposed a server-only import in the file route (`structuralTargetFor` came from `policy-file-links.server`). The contract is now split into `src/web/policy-file-links.ts` (client-safe schema/type/helper) and `policy-file-links.server.ts` (D1 implementation). The client bundle no longer references a server module.
+
+## API checks
+
+- `GET /health` on the preview Worker: 200.
+- `GET /api/workspace/related?question=...&termEn=cosmetic&language=en&limit=3`: 200, `mode: semantic-related`, `trusted: false`, three results.
+- `GET /api/workspace/record?recordKey=committee:house-hesa-study-13397598:en`: 200, resolves the HESA study **Bill C-224, An Act to amend the Food and Drugs Act (natural health products)**.
+
+## UI review and fixes
+
+Short design-baseline pass on the rendered panel:
+
+- The semantic panel is visibly separate and uses the calm grammar; the
+  **untrusted** label is adjacent to the heading, not buried.
+- The linked record now carries the explicit **Linked to this file** clause in
+  the feed, so the direct row is not mistaken for a term match.
+- The save action is named **Save as note**, which describes what it actually
+  creates; **Save to file** implied saving the record itself.
+- Semantic action targets now have a 44px minimum block size for the save and
+  flag controls.
+- Remaining limitation: the cosmetics top result is pesticides evidence, not a
+  cosmetics record. This is a semantic-precision issue, not a visual one; it
+  stays outside Likely related.
