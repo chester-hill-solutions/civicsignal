@@ -1238,7 +1238,7 @@ export function toAlertLine(chain: ProcurementChain): AlertLine {
   });
 }
 
-function publicCoverageFor(coverage: ChainCoverage): ChainCoverage {
+export function publicCoverageFor(coverage: ChainCoverage): ChainCoverage {
   return chainCoverageSchema.parse({
     ...coverage,
     sources: coverage.sources.filter(source => source.collection !== 'federal-proactive-contracts'),
@@ -1246,7 +1246,7 @@ function publicCoverageFor(coverage: ChainCoverage): ChainCoverage {
   });
 }
 
-function publicContractHistoryFor(chain: ProcurementChain): ContractHistory {
+export function publicContractHistoryFor(chain: ProcurementChain): ContractHistory {
   return contractHistorySchema.parse({
     ...chain.contractHistory,
     state: chain.contractHistory.consolidatedHistoryState,

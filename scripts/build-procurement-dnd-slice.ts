@@ -1,5 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { normalizeForSearch } from '../src/text';
+import { emitPublicProcurementItem } from '../src/procurement/licensing';
+import { toAwardHistory, toCoverageView, toWhoBlock } from '../src/procurement/view';
 import {
   buildCitedBrief, buildProcurementChains, buildWatchView, canonicalPath, chainPageSchema, moneySummarySchema,
   procurementChainSchema, toAlertLine, toChainPage, toOrganizationWatch,
@@ -200,6 +202,23 @@ const checks = {
   staleIsStated: fullChains.every(chain => chain.coverage.state === 'stale' && chain.coverage.ageHours > 48),
   everyChangeHasCitationAndProvenance: fullChains.every(chain => chain.changes.every(change =>
     Boolean(change.citation.receipt.sha256) && ['buyer', 'publisher', 'our-record'].includes(change.provenance))),
+  publicLicenceBlocksFin16: (() => {
+    try {
+      emitPublicProcurementItem({
+        sourceId: 'fin-16', recordId: 'slice-check', title: 'Slice check',
+        citationUrl: 'https://open.canada.ca/data/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b',
+        retrievalDate: '2026-11-29',
+      });
+      return false;
+    } catch {
+      return true;
+    }
+  })(),
+  whoBlockThreeRoles: toWhoBlock(pspcForDnd).roles.length === 3 && toWhoBlock(roleConflict).conflictCount === 1,
+  awardHistoryOmitsFin16: toAwardHistory(nineAwards).fin16Public === false
+    && toAwardHistory(nineAwards).proactiveOmitted === true,
+  coverageViewStale: toCoverageView(demo).state === 'stale'
+    && toCoverageView(demo).closingTimeZone === 'not-stated',
 };
 
 const failed = Object.entries(checks).filter(([, ok]) => !ok).map(([name]) => name);

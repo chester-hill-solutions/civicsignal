@@ -7,7 +7,7 @@ because it is unscheduled.
 
 | ID | Risk / blocker | Evidence | Impact | Mitigation | Owner | Gate |
 | --- | --- | --- | --- | --- | --- | --- |
-| **R1** | **D-08 signed scope is not yet enforced on the procurement route** | Signed 2026-12-04 for FIN-13/14/15; `LICENCE-REGISTER.md` says the enforcement point is not written | Public route could emit FIN-16 or lose attribution | V5.6 policy entry and test; route emits through the policy boundary | EM / CoS | V5.6 |
+| **R1** | **V5.6 gate exists but is not wired into the public route** | `src/procurement/licensing.ts` and `test/licensing.test.ts` pass; P2.1 route is blocked on P0.2 | Public route could bypass the gate if it does not emit through it | P2.1 must call `emitPublicProcurementItem`; add a route-level emission test | EM | P2.1, V5.6 |
 | **R2** | **FIN-16 must stay out of the public page** | FIN-16 is not signed; public page, coverage, embedded chain and citations now omit proactive rows | A regression could republish private validation data | Public-omission test; V5.6 policy boundary; private validation only | EM | P2.3, V5.6 |
 | **R3** | Public deploy, remote migration, route and key changes are not authorized | Session constraint; `docs/MASTER.md` release authority | Cannot ship public URL | Stop at local build and migration draft; the user authorizes after V5.1–V5.4 and V5.6 | User / CoS | V5.5 |
 | **R4** | Procurement migration exists locally but is not applied remotely | `migrations/0011_procurement.sql`; local SQLite round-trip passes | Production has no store | Remote apply is a release step after V5.6 and user authorization; no local shortcut | EM / CoS | P0.3, V5.5 |

@@ -92,7 +92,11 @@
     "organizationWatchHasAcan": true,
     "briefIsPublicAndCited": true,
     "staleIsStated": true,
-    "everyChangeHasCitationAndProvenance": true
+    "everyChangeHasCitationAndProvenance": true,
+    "publicLicenceBlocksFin16": true,
+    "whoBlockThreeRoles": true,
+    "awardHistoryOmitsFin16": true,
+    "coverageViewStale": true
   },
   "examples": {
     "changeFirst": {

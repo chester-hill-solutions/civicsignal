@@ -43,14 +43,18 @@ Completed locally:
 - **C1.4** action verdict.
 - **C1.5** change-first page contract.
 - **C1.6** not-observed and our-record correction states.
+- **V5.6** procurement-route licence enforcement gate and tests in
+  `src/procurement/licensing.ts` / `test/licensing.test.ts`; route wiring remains P2.1.
+- **P2.2** three-role Who block against the fixture.
+- **P2.3** award history, exact-contract-number contract history and FIN-16 omission.
+- **P2.4** coverage/freshness, stale state and "not observed is not removed".
 
 Blocked:
 
 - **P0.2** needs a `PROCUREMENT_DB` database name/id and authorization to create/bind the D1
   resource. No remote resource was created or guessed.
-
-Not started: Wave 2 onward. The public route still waits on P0.2, V5.6 and the user's deploy
-authorization.
+- **P2.1**, **P2.5** and **W3.5** are not started; they depend on P0.2. The public route also waits
+  on the user's deploy authorization.
 
 ## M1 outcome
 
@@ -100,9 +104,9 @@ C1.5 serializes after C1.2–C1.4.
 | ID | Outcome | Owned scope / files | Depends | Acceptance | Expected evidence |
 | --- | --- | --- | --- | --- | --- |
 | **P2.1** | Public route and canonical citation URL | `services/home/app/routes/procurement.tsx` (new), `services/home/app/routes/procurement.server.ts`, `services/home/app/routes.ts` | C1.5, P0.2 | Signed-out URL opens; `/{lang}/record/{chainId}#c{n}`; no login; 404 state for missing/withheld; merged redirect preserves anchor | Route render at 320/1440 EN/FR; signed-out curl; anchor test |
-| **P2.2** | Three-role Who block | `services/home/app/procurement-chain.tsx` (new) | C1.5 | Buyer, contracting authority and end user are separate labelled rows, each cited; “not stated” when absent; conflict shows both | Layout evidence for PSPC-for-DND and DFO/DND conflict |
-| **P2.3** | Award history per chain; contract history only on exact match | `src/procurement/chain.ts` (`moneyFor`, `contractHistory`), page component | C1.5, P0.1 | Award value with basis; contract history only where an exact contract-number match exists, otherwise "not connected"; proactive rows are private validation only and absent from the public page; no spend total; currencies separate; future award dates flagged | `W8486-270966/A` (9 awards), `W8485-269119/A` (USD/CAD), FIN-16 public-omission check |
-| **P2.4** | Coverage and freshness line | `src/procurement/chain.ts` (`chainCoverageSchema`), page component | C1.5 | Last check, source dates, partial sources, stale state, closing-timezone caveat; no “2h” claim | Stale fixture page; coverage disclosure |
+| **P2.2** | Three-role Who block | `src/procurement/view.ts`, `services/home/app/procurement-chain.tsx` (new) | C1.5 | Buyer, contracting authority and end user are separate labelled rows, each cited; “not stated” when absent; conflict shows both | Layout evidence for PSPC-for-DND and DFO/DND conflict |
+| **P2.3** | Award history per chain; contract history only on exact match | `src/procurement/chain.ts` (`moneyFor`, `contractHistory`), `src/procurement/view.ts`, `services/home/app/procurement-chain.tsx` | C1.5 | Award value with basis; contract history only where an exact contract-number match exists, otherwise "not connected"; proactive rows are private validation only and absent from the public page; no spend total; currencies separate; future award dates flagged | `W8486-270966/A` (9 awards), `W8485-269119/A` (USD/CAD), FIN-16 public-omission check |
+| **P2.4** | Coverage and freshness line | `src/procurement/chain.ts` (`chainCoverageSchema`), `src/procurement/view.ts`, `services/home/app/procurement-chain.tsx` | C1.5 | Last check, source dates, partial sources, stale state, closing-timezone caveat; no “2h” claim | Stale fixture page; coverage disclosure |
 | **P2.5** | Public JSON/MCP parity | `src/routes/procurement.ts` (new), `src/index.ts`, `src/routes/procurement-openapi.ts` (new) | C1.5, P0.2 | HTTP and MCP return the same chain id, action verdict, changes, citations and coverage as the page | Contract test; response diff page vs JSON |
 | **P2.6** | Signed-out gate hand-off | `services/home/app/procurement-chain.tsx`, auth route | P2.1 | “Watch” opens a dialog; “Not now” closes at same scroll; sign-in returns to same anchor; no modal on load | Playwright/workerd flow; returnTo with `?lang=` and `#c4` |
 
@@ -145,7 +149,7 @@ The list is the front door, not the product; do not let it delay C1 or P2.
 | **V5.2** | Six adversarial chains | test suite + verification doc | C1.4 | Zero false “yes”; one false yes blocks release | Six named cases and verdicts |
 | **V5.3** | Both-seat task test | `docs/product/procurement/VERIFICATION.md` | P2.1–P2.6, W3.1–W3.4 | Capture lead completes change task; GR lead completes “what changed for DND this week”; same record; ≥2 users per seat | Task scripts, recordings/notes, completion times |
 | **V5.4** | D-08 signed-record verification | `docs/LICENCE-REGISTER.md`, `docs/MASTER.md` | P0.1 | Signed scope (FIN-13/14/15, 2026-12-04) matches the register and the route; FIN-16 is excluded | Signed record links and scope check |
-| **V5.6** | Procurement route licence enforcement | `src/corpora/policies.ts` or `src/procurement/licensing.ts`; `src/licensing.ts`; `test/licensing.test.ts` | P0.1, P2.1, V5.4 | A policy entry declares FIN-13/14/15 open and FIN-16 private/excluded; the public route cannot emit FIN-16 or a source without attribution/retrieval date; a test fails if it does | Policy diff; licence test run; route emission test |
+| **V5.6** | Procurement route licence enforcement | `src/procurement/licensing.ts`; `test/licensing.test.ts` | P0.1, V5.4; P2.1 consumes it | A policy entry declares FIN-13/14/15 open and FIN-16 private/excluded; the gate blocks FIN-16, missing attribution and missing retrieval date; route emission test is part of P2.1 | Policy diff; 12 licence tests; route wiring in P2.1 |
 | **V5.5** | Public release decision | release ledger | V5.1–V5.4, V5.6 | The user authorizes deploy, remote migration and key/route changes; otherwise private pilot | Release decision record; no deploy before authorization |
 
 **Serialize:** V5.1–V5.3 can run in parallel; V5.4 and V5.6 gate V5.5. No deploy, remote

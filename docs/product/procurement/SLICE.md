@@ -32,6 +32,13 @@ request, no deploy, no remote migration.
 12. **Observation and correction states** are explicit: a not-observed record is not called
     removed and does not change the verdict; our correction is `our-record`, stays out of the
     latest buyer change and does not change the action.
+13. **V5.6 licence enforcement** blocks FIN-16 from public emission, a source without attribution
+    and a row without a retrieval date; private validation keeps a separate `public: false` path.
+14. The **three-role Who block** keeps buyer, contracting authority and end user separate, shows
+    “not stated” when absent and labels a contracting-authority conflict.
+15. **Award history** shows awards and per-chain values, connects contract history only on an
+    exact contract-number match, and omits FIN-16 from the public contract. **Coverage** states
+    stale, source dates, partial fields and “not observed is not removed”.
 
 ## Commands and results
 
@@ -133,7 +140,11 @@ Result (abridged; full receipt at
     "organizationWatchHasAcan": true,
     "briefIsPublicAndCited": true,
     "staleIsStated": true,
-    "everyChangeHasCitationAndProvenance": true
+    "everyChangeHasCitationAndProvenance": true,
+    "publicLicenceBlocksFin16": true,
+    "whoBlockThreeRoles": true,
+    "awardHistoryOmitsFin16": true,
+    "coverageViewStale": true
   }
 }
 ```
@@ -141,26 +152,31 @@ Result (abridged; full receipt at
 ### 3. Focused tests
 
 ```
-bunx bun@1.3.5 x vitest run test/procurement-chain.test.ts test/procurement-store.test.ts
+bunx bun@1.3.5 x vitest run test/licensing.test.ts test/procurement-chain.test.ts test/procurement-store.test.ts test/procurement-migration.test.ts test/procurement-view.test.ts
 ```
 
 Result:
 
 ```
+✓ test/licensing.test.ts (12 tests)
 ✓ test/procurement-chain.test.ts (30 tests)
 ✓ test/procurement-store.test.ts (5 tests)
 ✓ test/procurement-migration.test.ts (2 tests)
-Test Files  3 passed (3)
-Tests       37 passed (37)
+✓ test/procurement-view.test.ts (8 tests)
+Test Files  5 passed (5)
+Tests       57 passed (57)
 ```
 
 ### 4. Typecheck
 
 ```
 bunx tsc -p tsconfig.json --noEmit
+bunx tsc -p tsconfig.bun.json --noEmit
 ```
 
-Result: exit 0, no output.
+Result: both exit 0. The new `services/home/app/procurement-chain.tsx` compiles in isolation.
+Full `typecheck:app` is currently red on the unrelated `services/home/app/routes/policy-file.tsx`,
+which this work did not touch.
 
 ## What is real and what is synthetic
 
@@ -187,6 +203,11 @@ contracting-authority-conflict and six adversarial cases are constructed in the 
 | `test/procurement-chain.test.ts` | 30 contract tests, including six adversarial verdicts, newest-first timeline, observation/correction and the watch view |
 | `test/procurement-migration.test.ts` | Applies `0011_procurement.sql` to local SQLite and round-trips a chain |
 | `migrations/0011_procurement.sql` | Draft procurement read-model migration; not applied remote |
+| `src/procurement/licensing.ts` | V5.6 public-emission gate and FIN-16 private-validation path |
+| `src/procurement/view.ts` | Who, award-history and coverage view models |
+| `services/home/app/procurement-chain.tsx` | Presentational Who, award-history and coverage components |
+| `test/licensing.test.ts` | 12 tests, including the public-response gate for FIN-16, attribution and retrieval date |
+| `test/procurement-view.test.ts` | 8 tests for Who, awards, exact contract match and coverage |
 | `test/procurement-store.test.ts` | 5 SQLite round-trip/list tests |
 | `test/fixtures/procurement/dnd-chain-input.json` | 15 real chains, 22 tender rows, 22 award rows, 6 proactive rows |
 | `docs/evidence/2026-12-04/procurement-dnd-extract.json` | Source counts, hashes and limits |
@@ -200,7 +221,7 @@ contracting-authority-conflict and six adversarial cases are constructed in the 
 - The 20-chain CanadaBuys side-by-side.
 - The PM/UX six real adversarial chains.
 - Both-seat task completion or the week-two habit gate.
-- V5.6 licence enforcement (policy entry and test).
+- V5.6 route wiring (the gate and tests exist; P2.1 is blocked on P0.2).
 - Remote migration, deploy or key issuance.
 - Branch-level organization watch.
 - Recompete windows.

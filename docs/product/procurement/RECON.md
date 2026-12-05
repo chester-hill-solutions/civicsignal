@@ -247,10 +247,10 @@ signed and is private validation only. The signed record is in `docs/LICENCE-REG
    FIN-16 is excluded: no proactive rows, source receipt or field-coverage entry on the public
    page.
 
-**What is still missing:** the enforcement point. `LICENCE-REGISTER.md` says the procurement route
-policy is not written. V5.6 adds the policy entry and test; the public route must emit through it.
-The archive already has the source terms, dictionary, support pages, receipts and bilingual field
-counts.
+**What is still missing:** route wiring. The V5.6 gate and tests are in
+`src/procurement/licensing.ts` and `test/licensing.test.ts`; the public route is blocked on P0.2
+and must emit through the gate. The archive already has the source terms, dictionary, support
+pages, receipts and bilingual field counts.
 
 ## 7. Freshness: what we can honestly claim
 
@@ -273,17 +273,17 @@ Commands and results are in [`SLICE.md`](SLICE.md). The short version:
 
 - `python3 -B scripts/build-procurement-dnd-fixture.py` → 15 fixture chains, 22 tender rows,
   22 award rows, 6 proactive rows; 4,795-chain population.
-- `bunx bun@1.3.5 scripts/build-procurement-dnd-slice.ts` → all 31 checks pass; population
+- `bunx bun@1.3.5 scripts/build-procurement-dnd-slice.ts` → all 35 checks pass; population
   verdicts `yes: 94`, `no: 4,701`; diff states `first-edition: 4,709`, `available: 85`,
   `diff-unavailable: 1`; organization watch `new: 1,176`, `awarded: 613`, `acan: 56`,
   `changed: 34`, `planned: 1`.
 - `bunx bun@1.3.5 x vitest run test/procurement-chain.test.ts test/procurement-store.test.ts test/procurement-migration.test.ts` →
-  37 tests pass.
+  57 tests pass.
 - `bunx tsc -p tsconfig.json --noEmit` and `tsconfig.bun.json` → pass.
 
 The slice proves the read model, the public page contract, the action verdict, the organization
 watch and the brief contract. It does **not** prove the HTTP route, the auth gate, the 20-chain
-side-by-side, the both-seat task test, the watch-view UI or V5.6 licence enforcement.
+side-by-side, the both-seat task test, the watch-view UI, the public route or V5.6 route wiring.
 
 ## 9. Findings that change the brief
 
@@ -320,7 +320,7 @@ side-by-side, the both-seat task test, the watch-view UI or V5.6 licence enforce
 - The auth gate, returnTo and unsubscribe.
 - The 20-chain CanadaBuys side-by-side.
 - The both-seat task test and the weekly-return test.
-- V5.6 licence enforcement, the public route and the user's release decision.
+- V5.6 route wiring, the public route and the user's release decision.
 - A daily materialisation job and last-good pointer.
 - Branch-level organization watch.
 - Recompete windows (no contract end dates).

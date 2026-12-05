@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { emitCorpusItem, emitCorpusItems } from '@chester-hill-solutions/corpus';
 import { CANADA_GAZETTE, CORPUS_POLICIES, STATUTES_CANADA, HANSARD_FEDERAL, NEWS_CANADA, GDELT } from '../src/corpora/policies';
+import { PROCUREMENT_POLICIES, PROCUREMENT_POLICY_BY_ID, ProcurementLicenceViolation, assertPublicProcurementPolicy, emitPrivateValidationItem, emitPublicProcurementItem, emitPublicProcurementItems } from '../src/procurement/licensing';
+
 
 /**
  * The product's licence declarations.
@@ -110,5 +112,67 @@ describe('the corpora this product serves', () => {
     ]);
     expect(items).toHaveLength(1);
     expect(items[0]?.corpusId).toBe(STATUTES_CANADA.id);
+  });
+});
+
+describe('procurement public emission', () => {
+  const valid = {
+    sourceId: 'fin-13' as const,
+    recordId: 'cb-test-1',
+    title: 'A CanadaBuys notice',
+    citationUrl: 'https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv',
+    retrievalDate: '2026-11-29',
+  };
+
+  it('emits a signed source with attribution and a retrieval date', () => {
+    const item = emitPublicProcurementItem(valid);
+    expect(item.public).toBe(true);
+    expect(item.attribution).toContain('CanadaBuys');
+    expect(item.retrievalDate).toBe('2026-11-29');
+    expect(item.licence).toContain('Open Government Licence');
+  });
+
+  it('fails a public response when any row is FIN-16, lacks attribution or lacks a retrieval date', () => {
+    expect(() => emitPublicProcurementItems([valid, { ...valid, sourceId: 'fin-16' }]))
+      .toThrow(expect.objectContaining({ code: 'SOURCE_NOT_PUBLIC' }));
+    expect(() => emitPublicProcurementItems([valid, { ...valid, recordId: 'bad-attribution', attribution: '' }]))
+      .toThrow(expect.objectContaining({ code: 'MISSING_ATTRIBUTION' }));
+    expect(() => emitPublicProcurementItems([valid, { ...valid, recordId: 'bad-date', retrievalDate: '' }]))
+      .toThrow(expect.objectContaining({ code: 'MISSING_RETRIEVAL_DATE' }));
+  });
+
+  it('blocks FIN-16 from public emission and keeps it on the private path', () => {
+    expect(() => emitPublicProcurementItem({ ...valid, sourceId: 'fin-16' }))
+      .toThrow(ProcurementLicenceViolation);
+    expect(() => emitPublicProcurementItem({ ...valid, sourceId: 'fin-16' }))
+      .toThrow(expect.objectContaining({ code: 'SOURCE_NOT_PUBLIC' }));
+    const privateItem = emitPrivateValidationItem({ ...valid, sourceId: 'fin-16' });
+    expect(privateItem.public).toBe(false);
+    expect(privateItem.sourceId).toBe('fin-16');
+  });
+
+  it('fails a public response without attribution', () => {
+    expect(() => emitPublicProcurementItem({ ...valid, attribution: '' }))
+      .toThrow(expect.objectContaining({ code: 'MISSING_ATTRIBUTION' }));
+    const policy = PROCUREMENT_POLICY_BY_ID.get('fin-13')!;
+    expect(() => assertPublicProcurementPolicy({ ...policy, attribution: '' }))
+      .toThrow(expect.objectContaining({ code: 'MISSING_ATTRIBUTION' }));
+  });
+
+  it('fails a public row without a retrieval date', () => {
+    expect(() => emitPublicProcurementItem({ ...valid, retrievalDate: '' }))
+      .toThrow(expect.objectContaining({ code: 'MISSING_RETRIEVAL_DATE' }));
+    expect(() => emitPublicProcurementItem({ ...valid, retrievalDate: 'not-a-date' }))
+      .toThrow(expect.objectContaining({ code: 'MISSING_RETRIEVAL_DATE' }));
+  });
+
+  it('matches the signed D-08 scope: FIN-13/14/15 public, FIN-16 private', () => {
+    expect(PROCUREMENT_POLICIES.filter(policy => policy.publicEmission === 'allowed').map(policy => policy.sourceId))
+      .toEqual(['fin-13', 'fin-14', 'fin-15']);
+    expect(PROCUREMENT_POLICY_BY_ID.get('fin-16')?.signedAt).toBeNull();
+    for (const id of ['fin-13', 'fin-14', 'fin-15'] as const) {
+      expect(PROCUREMENT_POLICY_BY_ID.get(id)?.signedAt).toBe('2026-12-04');
+      expect(PROCUREMENT_POLICY_BY_ID.get(id)?.requireRetrievalDate).toBe(true);
+    }
   });
 });

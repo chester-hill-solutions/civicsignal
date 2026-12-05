@@ -132,7 +132,7 @@ The ACAN **challenge deadline** stays in milestone 1 as an action window. The AC
 ## What the local slice proves
 
 The EM built `src/procurement/chain.ts` and `src/procurement/store.ts` against 15 real chains and a
-31-check contract. The focused tests pass under Bun 1.3.5: 37 tests, 30 chain, 5 store and 2 migration. TypeScript
+35-check contract. The focused tests pass under Bun 1.3.5: 57 tests, 30 chain, 5 store, 2 migration, 8 view and 12 licensing. TypeScript
 passes under both configs.
 
 The population run reports 4,795 chains, 4,877 tender rows, 1,235 award rows, and 925 proactive
@@ -141,7 +141,7 @@ diff and one is `diff-unavailable`; 732 chains have a non-published change and 6
 high-significance change.
 
 It does not prove the HTTP route, the auth gate, the 20-chain side-by-side, both-seat tasks, V5.6
-licence enforcement, a remote migration, or a deploy. Do not call M1 live until those pass.
+route wiring, a remote migration, or a deploy. Do not call M1 live until those pass.
 
 ## Data contracts
 

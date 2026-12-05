@@ -23,6 +23,31 @@ redistribute. If you change one, change the other. The test suite in
 | Bill status and identifiers | Crown copyright | Metadata only (facts are not copyrightable) | Identifiers, sponsor, stage, dates, link |
 | News headlines and metadata | Per-publisher terms | Metadata only | Headline, outlet, timestamp, link |
 | GDELT global press monitor | GDELT terms, attribution required | Metadata only | Headline, timestamp, link, tone |
+| CanadaBuys tender notices and amendments (FIN-13) | Open Government Licence – Canada | **Yes** | Full record and amendments, with attribution and retrieval date |
+| Notices of planned procurement and ACANs (FIN-14) | Open Government Licence – Canada | **Yes** | Full record, with attribution and retrieval date |
+| CanadaBuys award notices and contract history (FIN-15) | Open Government Licence – Canada | **Yes** | Full record, with attribution and retrieval date; no cross-source totals |
+| Proactive contract disclosures (FIN-16) | Open Government Licence – Canada | **No** in public M1 | Not emitted publicly until D-08 extends and PII is removed |
+
+### Procurement — scoped D-08 sign-off
+
+The product owner signed D-08 for three procurement sources on 2026-12-04:
+
+- FIN-13, CanadaBuys tender notices and amendments.
+- FIN-14, notices of planned procurement and ACANs.
+- FIN-15, CanadaBuys award notices and contract history.
+
+FIN-16, proactive contract disclosures, is **not signed**. It stays out of the public page. The
+blocker is personal information: the source carries `buyer_name` and contact fields. Revisit only
+after a row-level PII review and a new sign-off.
+
+Conditions of the sign-off: attribution and a source URL on every page; the retrieval date; no
+claim that the record is the official version; bilingual coverage where the publisher provides it;
+the correction and removal rules in `SOURCE-CHANGE-FEEDS.md`; no totals across award notices,
+contract history, and proactive disclosure.
+
+The enforcement point for the procurement route is `src/procurement/licensing.ts`. It keeps the
+FIN-13/14/15 public scope, blocks FIN-16 from public emission, and requires attribution and a
+retrieval date on every public row. The test is in `test/licensing.test.ts`.
 
 ## The two that decide the product
 
