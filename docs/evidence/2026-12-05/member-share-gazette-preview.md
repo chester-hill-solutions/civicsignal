@@ -128,11 +128,44 @@ Date: 2026-12-05. Preview only. No production deploy.
 
 ## Deferred / gaps
 
-- Google OAuth redirect URI for the preview origin (exact URI above) — the only
-  remaining step to exercise a signed-in session on the deployed Home preview.
+- ~~Google OAuth redirect URI for the preview origin — the only remaining step
+  to exercise a signed-in session on the deployed Home preview.~~ Completed
+  2026-12-05; see the OAuth section below.
 - API coverage note text is English in both UI languages (existing pattern for
   committee/Hansard notes); the coverage summary line itself is localized.
 - Live Gazette range in the file UI is the trailing 92-day checked window;
   arbitrary historical ranges are available on the API (`gazetteSince/Until`).
 - Part III stays behind its existing opt-in service binding; extras/supplements
   remain outside the live feed check by design.
+
+## Google OAuth on the deployed preview (completed 2026-12-05)
+
+- The preview redirect URI is registered on the existing CivicSignal Web
+  client (project chsolutions-applications, production redirect retained) and
+  persisted after console reload:
+  https://preview-home-member-gazette.chester-hill-solutions.workers.dev/api/auth/callback/google
+- Finding: 'cf workers secrets bulk' with {type, value} objects created new
+  versions (64483a5f, 3e037933, 9de2f775) but the serving values stayed at the
+  local-dev placeholders from the original --secrets-file deploy (the sign-in
+  POST still sent client_id=local-dev-client). Single-secret
+  'cf workers secrets update <name> --type secret_text --text ...' is what
+  actually changed the values: client ID in version 62133bed, client secret
+  in version fe8858df, now serving at 100%.
+- Secret handling: an earlier same-day replacement secret (****GfDt) whose
+  value had not been retained was disabled and deleted. The original
+  December 3 production secret (****Csv8) was not touched. A fresh secret was
+  created and transferred page to loopback-only local sink to cf in one local
+  step (0600 temp file, deleted after apply); the value was never printed,
+  committed, or sent anywhere else.
+- Browser end-to-end on the deployed origin: unauthenticated share URL 302s
+  to /sign-in?continue=<exact token URL>; Continue with Google reaches
+  accounts.google.com with the real client ID and the preview redirect_uri;
+  selecting the chsolutions.ca account returns to the exact share URL signed
+  in; an invalid token then renders the distinct 'This link is not valid'
+  panel, and /workspaces shows the signed-in session's workspaces.
+- Known constraint (pre-existing, unchanged): the auth config sets Google hd
+  to the staff domain and only staff-domain accounts may create users, so
+  sign-in currently accepts chsolutions.ca Google accounts only. Non-staff
+  workspace-member sign-in is a later auth-model change, not part of the B1
+  member-only preview.
+
