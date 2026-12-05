@@ -129,7 +129,7 @@ export function selectConsultationOutcomes(input: {
       const report = edition.reportUrl;
       if (!report) continue;
       const sourceUrl = facts.id === GAC_COSTA_RICA_REPORT_ID && language === 'en' &&
-        GAC_COSTA_RICA_DUPLICATE_REPORT_URLS.has(report.published)
+        GAC_COSTA_RICA_DUPLICATE_REPORT_URLS.has(report.published.trim())
         ? GAC_COSTA_RICA_REPORT_URL : report.url;
       if (report.kind !== 'official' || !sourceUrl) { skipped.refusedLink++; continue; }
       if (!outcomeAllowedHost(sourceUrl)) { skipped.refusedLink++; continue; }
