@@ -168,9 +168,9 @@ The list is the front door, not the product; do not let it delay C1 or P2.
 | **V5.6** | Procurement route licence enforcement and shared-D1 restore boundary | `src/procurement/licensing.ts`; `test/licensing.test.ts`; restore path | P0.1, V5.4; P2.1 consumes it | Policy entry declares FIN-13/14/15 open and FIN-16 private/excluded; gate blocks FIN-16/missing attribution/missing retrieval date; restore path never drops `procurement_*` | Policy diff; 12 licence tests; route wiring; restore audit |
 | **V5.5** | Public release decision | release ledger | P0.2, V5.1–V5.4, V5.6 | The user authorizes deploy, remote migration and key/route changes; otherwise private pilot | Release decision record; no deploy before authorization |
 
-**Clean-checkout evidence:** [`VERIFICATION.md`](VERIFICATION.md) records the validated commit,
-tree and full-validation result. V5.4/V5.5 must not use the shared tree. The UI CSS is not yet
-landed in a commit; re-run on the CSS commit before V5.5.
+**Clean-checkout evidence:** [`VERIFICATION.md`](VERIFICATION.md) records the validated commit
+`3be1686`, tree `9cb5e3e` and the full-validation result. The UI CSS is included. V5.4/V5.5 must
+not use the shared tree. If the CSS changes again, re-run before V5.5.
 
 **Serialize:** V5.1–V5.3 can run in parallel; V5.4 and V5.6 gate V5.5. No deploy, remote
 migration, push or merge by the EM. The user's deploy and remote-migration authorization is a

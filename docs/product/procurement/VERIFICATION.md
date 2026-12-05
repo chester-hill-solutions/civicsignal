@@ -122,7 +122,37 @@ The procurement tables share the `civicsignal` D1 (`8056b1a0-f858-4f89-a332-91f7
 
 ## Clean-checkout validation
 
-<!-- CLEAN_CHECKOUT -->
+### Validated commit
+
+| Field | Value |
+| --- | --- |
+| Branch | `product/procurement-m1` |
+| Validated commit | `3be1686a356da27dfc9e8614ca4ceed1260ad452` |
+| Tree | `9cb5e3e9d24e8b31581669ecd33a08e281de2945` |
+| Worktree | `/private/…/T/opencode/procurement-clean` (detached, clean) |
+| Tree state | clean except the `node_modules` symlink and `validate.log` |
+| Command | `bunx bun@1.3.5 run validate` |
+
+The UI visual layer is included: `services/home/app/procurement.css` at `8976772`, the record-copy fix at `a992b71`, the status/conflict copy refinements at `d84d0b0`, and the responsive labels at `3be1686`. No uncommitted designer or other-session file was used.
+
+**Stages that passed:** runtime-version check, vendor check, **lint ratchet (13 rules, 759 files)**, and **all five typecheck configs** (worker, bun, tooling, snapshot, app).
+
+**Test stage:** `4 failed | 212 passed | 2 skipped (218 files)`; `128 failed | 3032 passed | 34 skipped (3194 tests)`. Every failure is outside procurement:
+
+| File | Failures | Cause |
+| --- | ---: | --- |
+| `test/protected-state-d1.test.ts` | 118 | `ProtectedStateError: PROTECTED_SCHEMA_MISMATCH` |
+| `test/protected-state-d1-fixture.test.ts` | 5 | same protected-state schema mismatch |
+| `test/protected-state-d1-owned.test.ts` | 4 | same protected-state schema mismatch |
+| `test/endpoints.test.ts` | 1 | `/api/workspace/feed` is listed during an open publication; the route was added in `d6a8bcf` and the discovery expectation predates it |
+
+These are recorded, not fixed: the protected-state suite is another owner's and the endpoints expectation is a workspace-feed change. **No procurement test failed.**
+
+**Procurement on the same commit:** 89 tests passed (12 files), and the DND slice passed 38/38 checks. The slice's `tmp/procurement/dnd-full-input.json` is generated from the retained archive and is not committed; it was copied in for the run and removed afterwards, leaving the tree clean.
+
+### UI CSS status
+
+The visual layer is landed and validated in `3be1686`. After that commit the shared tree holds one further uncommitted `procurement.css` edit from the designer; it was not staged and is not validated. A later commit that only changes documentation does not change the validated code. If the designer lands the CSS edit, re-run this section on that commit before V5.5.
 
 ## V5.3 — external validation (not started)
 
