@@ -151,7 +151,7 @@ export function defaultFeedCoverage(): FeedCoverage[] {
     { source: 'committee', state: 'not-covered', note: 'Committee corpus is staged, but the preview API is not connected yet.' },
     { source: 'committee-report', state: 'not-covered', note: 'Committee reports are staged, but the preview API is not connected yet.' },
     { source: 'hansard', state: 'not-covered', note: 'The 45-1 House and Senate Hansard corpus is absent from the deployed database.' },
-    { source: 'gazette', state: 'partial', note: 'Saved Gazette references only; the live Gazette feed is not connected.' },
+    { source: 'gazette', state: 'partial', note: 'Saved Gazette references only until the preview API reports a checked regular Parts I–II range. Extras, supplements and Part III are not checked.' },
     { source: 'evidence', state: 'covered' },
     { source: 'note', state: 'covered' },
     { source: 'bill', state: 'not-covered' },

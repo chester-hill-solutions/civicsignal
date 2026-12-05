@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { readerContentLabels, type ReaderRecord } from '../../../src/web/policy-reader';
 
 export function PolicyReaderSheet({ open, record, onClose, returnFocus }: {
@@ -10,10 +10,12 @@ export function PolicyReaderSheet({ open, record, onClose, returnFocus }: {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    if (open) setCopied(false);
     if (open && !dialog.open) {
       dialog.showModal();
       closeRef.current?.focus();
@@ -58,6 +60,12 @@ export function PolicyReaderSheet({ open, record, onClose, returnFocus }: {
         <ul>{record.related.slice(0, 3).map(link => <li key={link.href}><a href={link.href}>{link.label}</a></li>)}</ul>
       </section>}
       <footer className="policy-reader-actions">
+        {record.officialUrl && <button type="button" className="policy-reader-copy" onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(`${record.title}\n${record.officialUrl}`);
+            setCopied(true);
+          } catch { setCopied(false); }
+        }}>{copied ? 'Copied' : 'Copy citation'}</button>}
         {record.primaryAction && <a className="policy-reader-primary" href={record.primaryAction.href}>{record.primaryAction.label}</a>}
         {record.officialUrl && <a className="policy-reader-official" href={record.officialUrl} target="_blank" rel="noopener noreferrer">Official source</a>}
       </footer>

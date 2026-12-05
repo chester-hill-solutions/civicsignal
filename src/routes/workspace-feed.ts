@@ -7,7 +7,12 @@ import { hansardCorpus, senateHansardCorpus } from '../corpora/adapters';
 import { hansardLanguagePrefix, hansardSpeechIdentity } from '../corpora/hansard';
 import type { RawCorpusItem } from '@chester-hill-solutions/corpus';
 import { normalizeForSearch } from '../text';
+import { isGazetteCitationForIssue, isGazetteRecordIdForIssue } from '../corpora/gazette';
 import { defaultFeedCoverage, feedRecordSchema, type FeedCoverage, type FeedRecord } from '../web/policy-file-feed';
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
+/** Live Gazette checking is bounded by an explicit range, never open-ended. */
+export const gazetteRangeMaxDays = 92;
 
 const QuerySchema = z.object({
   question: z.string().trim().max(2000).default(''),
@@ -18,6 +23,29 @@ const QuerySchema = z.object({
   language: z.enum(['en', 'fr']).default('en'),
   limit: z.coerce.number().int().min(1).max(20).default(10),
   session: z.string().regex(/^\d{1,2}-\d{1,2}$/u).default('45-1'),
+  gazetteSince: isoDate.optional(),
+  gazetteUntil: isoDate.optional(),
+}).superRefine((query, context) => {
+  if (Boolean(query.gazetteSince) !== Boolean(query.gazetteUntil)) {
+    context.addIssue({ code: 'custom', path: ['gazetteUntil'],
+      message: 'Supply both gazetteSince and gazetteUntil, or neither.' });
+    return;
+  }
+  if (!query.gazetteSince || !query.gazetteUntil) return;
+  const since = Date.parse(`${query.gazetteSince}T00:00:00Z`);
+  const until = Date.parse(`${query.gazetteUntil}T00:00:00Z`);
+  if (Number.isNaN(since) || Number.isNaN(until)
+    || new Date(since).toISOString().slice(0, 10) !== query.gazetteSince
+    || new Date(until).toISOString().slice(0, 10) !== query.gazetteUntil) {
+    context.addIssue({ code: 'custom', path: ['gazetteSince'], message: 'Gazette dates must be real calendar dates.' });
+    return;
+  }
+  if (until < since) {
+    context.addIssue({ code: 'custom', path: ['gazetteUntil'], message: 'gazetteUntil must be on or after gazetteSince.' });
+  } else if ((until - since) / 86_400_000 + 1 > gazetteRangeMaxDays) {
+    context.addIssue({ code: 'custom', path: ['gazetteUntil'],
+      message: `The Gazette checked range may span at most ${gazetteRangeMaxDays} days.` });
+  }
 });
 
 export const WORKSPACE_FEED_PATH = '/api/workspace/feed';
@@ -31,7 +59,10 @@ function parseQuery(url: URL) {
     input[key] = key === 'limit' && /^\d+$/u.test(values[0] ?? '') ? Number(values[0]) : values[0];
   }
   const parsed = QuerySchema.safeParse(input);
-  if (!parsed.success) throw new RequestInputError('The workspace feed query is invalid.');
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    throw new RequestInputError(issue ? `${issue.path.join('.') || 'query'} ${issue.message}` : 'The workspace feed query is invalid.');
+  }
   return parsed.data;
 }
 
@@ -325,15 +356,103 @@ async function searchHansard(db: D1Database, scope: SearchScope, limit: number, 
   return { records, hidden };
 }
 
-function boundedFeed(supporting: FeedRecord[], committee: FeedRecord[], hansard: FeedRecord[], limit: number) {
+
+type GazetteRow = {
+  id: string; part: 'I' | 'II'; language: 'en' | 'fr'; issue_date: string; volume: number;
+  issue_number: number; kind: string; title: string; citation_url: string;
+  registration_number: string | null; consultation_deadline: string | null;
+};
+
+const gazetteKindLabels = {
+  notice: { en: 'Notice', fr: 'Avis' },
+  proposal: { en: 'Proposal', fr: 'Proposition' },
+  instrument: { en: 'Instrument', fr: 'Instrument' },
+} as const;
+
+function gazetteRecord(row: GazetteRow, scope: SearchScope): FeedRecord | undefined {
+  const key = { part: row.part, language: row.language, issueDate: row.issue_date,
+    volume: row.volume, issueNumber: row.issue_number };
+  if (!row.title?.trim() || !isGazetteRecordIdForIssue(row.id, key)
+    || !isGazetteCitationForIssue(row.citation_url, key)) return undefined;
+  const kindLabel = gazetteKindLabels[row.kind as keyof typeof gazetteKindLabels]?.[scope.language] ?? row.kind;
+  return {
+    recordKey: `gazette:${row.id}`, source: 'gazette', kind: row.kind, title: row.title,
+    meta: {
+      type: scope.language === 'fr' ? 'Gazette du Canada' : 'Canada Gazette',
+      subtype: scope.language === 'fr' ? `Partie ${row.part} · Édition régulière` : `Part ${row.part} · Regular edition`,
+      body: [kindLabel, row.registration_number ?? undefined].filter(Boolean).join(' · '),
+      date: row.issue_date, deadline: row.consultation_deadline ?? undefined,
+      language: row.language, officialUrl: row.citation_url,
+    },
+    // Metadata only: no Gazette excerpt or full text is ever redistributed
+    // in the feed or the reader; the official URL is the canonical text.
+    matchReasons: ['term'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
+    reader: { path: '', contentState: 'metadata-only' },
+  };
+}
+
+async function searchGazette(db: D1Database, scope: SearchScope, since: string, until: string,
+  limit: number, seen: Set<string>) {
+  const { results: editionRows } = await db.prepare(`SELECT part, count(*) AS editionCount
+    FROM gazette_editions WHERE language = ? AND issue_date BETWEEN ? AND ? GROUP BY part`)
+    .bind(scope.language, since, until).all<{ part: 'I' | 'II'; editionCount: number }>();
+  const editions = new Map(editionRows.map(row => [row.part, row.editionCount]));
+  const term = normalizeForSearch(scope.term);
+  if (!term) return { records: [] as FeedRecord[], hidden: 0, editions };
+  const { results } = await db.prepare(`SELECT id, part, language, issue_date, volume, issue_number, kind,
+      title, citation_url, registration_number, consultation_deadline
+    FROM gazette_records
+    WHERE language = ? AND issue_date BETWEEN ? AND ? AND instr(search_text, ?) > 0
+    ORDER BY issue_date DESC, part, volume DESC, issue_number DESC, id LIMIT ?`)
+    .bind(scope.language, since, until, term, String(limit)).all<GazetteRow>();
+  const records: FeedRecord[] = [];
+  let hidden = 0;
+  for (const row of results) {
+    if (scope.exclusions.some(phrase => normalize(row.title).includes(normalize(phrase)))) { hidden += 1; continue; }
+    const record = gazetteRecord(row, scope);
+    if (!record || seen.has(record.recordKey)) continue;
+    seen.add(record.recordKey);
+    records.push(record);
+  }
+  return { records, hidden, editions };
+}
+
+function gazetteCoverage(input: {
+  enabled: boolean; range?: { since: string; until: string };
+  editions?: ReadonlyMap<string, number>; languages?: string[]; failed?: boolean; matches?: number;
+}): FeedCoverage {
+  const notChecked = 'Extras, supplements and Part III are not checked.';
+  if (!input.enabled) return { source: 'gazette', state: 'partial',
+    note: `Live Gazette is not connected on this deployment. Saved Gazette references only; regular Parts I–II editions are not checked. ${notChecked}` };
+  if (!input.range) return { source: 'gazette', state: 'partial',
+    note: `Live Gazette regular Parts I–II not checked: no bounded date range supplied. Saved Gazette references only. ${notChecked}` };
+  const { since, until } = input.range;
+  if (input.failed) return { source: 'gazette', state: 'unavailable',
+    note: `Live Gazette regular Parts I–II unavailable for ${since} to ${until}; saved Gazette references remain. ${notChecked}` };
+  const partI = input.editions?.get('I') ?? 0;
+  const partII = input.editions?.get('II') ?? 0;
+  if (partI + partII === 0) return { source: 'gazette', state: 'unavailable',
+    note: `No regular Gazette Parts I–II editions were published between ${since} and ${until}; nothing was checked. Saved Gazette references remain. ${notChecked}` };
+  const languages = input.languages?.length ? input.languages.join('/') : '';
+  return { source: 'gazette', state: 'partial',
+    note: `Live Gazette regular Parts I–II checked ${since} to ${until} (${languages}, exact term): Part I ${partI} edition(s), Part II ${partII} edition(s)${input.matches === 0 ? '; no exact-term matches in this range' : ''}. Saved Gazette references are shown separately. ${notChecked}` };
+}
+
+function boundedFeed(supporting: FeedRecord[], committee: FeedRecord[], hansard: FeedRecord[],
+  gazette: FeedRecord[], limit: number) {
   const selected = supporting.slice(0, 3);
   const remaining = Math.max(0, limit - selected.length);
+  let gazetteTake = gazette.length ? Math.min(gazette.length, Math.max(3, Math.floor(remaining / 4))) : 0;
   let hansardTake = hansard.length ? Math.min(hansard.length, Math.max(6, Math.floor(remaining / 3))) : 0;
-  let committeeTake = Math.min(committee.length, remaining - hansardTake);
-  let left = remaining - hansardTake - committeeTake;
+  gazetteTake = Math.min(gazetteTake, remaining - Math.min(hansardTake, remaining));
+  hansardTake = Math.min(hansardTake, remaining - gazetteTake);
+  let committeeTake = Math.min(committee.length, remaining - hansardTake - gazetteTake);
+  let left = remaining - hansardTake - committeeTake - gazetteTake;
   if (left > 0) { const extra = Math.min(left, hansard.length - hansardTake); hansardTake += extra; left -= extra; }
+  if (left > 0) { const extra = Math.min(left, gazette.length - gazetteTake); gazetteTake += extra; left -= extra; }
   if (left > 0) committeeTake += Math.min(left, committee.length - committeeTake);
-  return [...selected, ...committee.slice(0, committeeTake), ...hansard.slice(0, hansardTake)];
+  return [...selected, ...committee.slice(0, committeeTake), ...hansard.slice(0, hansardTake),
+    ...gazette.slice(0, gazetteTake)];
 }
 
 async function searchRecords({ db, scope, limit, session, seen, committees }: {
@@ -492,12 +611,17 @@ export function prepareWorkspaceFeed(url: URL) {
   return (env: Env, _workspaceId: string) => async () => {
     const committeeDb = env.COMMITTEE_CORPUS_PREVIEW === 'on' ? env.COMMITTEE_DB : undefined;
     const hansardDb = env.HANSARD_PREVIEW === 'on' ? env.HANSARD_DB ?? env.CIVIC_DB : undefined;
+    const gazetteDb = env.GAZETTE_PREVIEW === 'on' ? env.GAZETTE_DB : undefined;
+    const gazetteRange = query.gazetteSince && query.gazetteUntil
+      ? { since: query.gazetteSince, until: query.gazetteUntil } : undefined;
     const hansard = hansardDb ? await hansardRange(hansardDb) : null;
     let coverage = defaultFeedCoverage().map(item => item.source === 'committee' || item.source === 'committee-report'
       ? { ...item, state: 'not-covered' as const, note: 'Committee preview is not enabled for this request.' } : item);
+    coverage = coverage.map(item => item.source === 'gazette'
+      ? gazetteCoverage({ enabled: Boolean(gazetteDb), range: gazetteRange }) : item);
     if (hansard) coverage = coverage.map(item => item.source === 'hansard'
       ? { ...item, state: 'partial' as const, note: `45-1 preview: ${hansard.count} speeches, ${hansard.min} to ${hansard.max}.` } : item);
-    if (!committeeDb && !hansardDb) return { records: [], coverage, hiddenExclusionCount: 0, checkedAt: null };
+    if (!committeeDb && !hansardDb && !gazetteDb) return { records: [], coverage, hiddenExclusionCount: 0, checkedAt: null };
     const terms: { language: CommitteeLanguage; term: string; exclusions: string[] }[] = [];
     if (query.termEn) terms.push({ language: 'en', term: query.termEn, exclusions: splitExclusions(query.exclusionsEn) });
     if (query.termFr) terms.push({ language: 'fr', term: query.termFr, exclusions: splitExclusions(query.exclusionsFr) });
@@ -507,6 +631,9 @@ export function prepareWorkspaceFeed(url: URL) {
     }
     const committeeRecords: FeedRecord[] = [];
     const hansardRecords: FeedRecord[] = [];
+    const gazetteRecords: FeedRecord[] = [];
+    const gazetteEditions = new Map<string, number>();
+    let gazetteFailed = false;
     const seen = new Set<string>();
     const committeeIds = new Set<string>();
     let hiddenExclusionCount = 0;
@@ -521,9 +648,30 @@ export function prepareWorkspaceFeed(url: URL) {
         hansardRecords.push(...result.records);
         hiddenExclusionCount += result.hidden;
       }
+      if (gazetteDb && gazetteRange) {
+        try {
+          const result = await searchGazette(gazetteDb, scope, gazetteRange.since, gazetteRange.until, query.limit, seen);
+          gazetteRecords.push(...result.records);
+          hiddenExclusionCount += result.hidden;
+          for (const [part, count] of result.editions) {
+            gazetteEditions.set(part, (gazetteEditions.get(part) ?? 0) + count);
+          }
+        } catch {
+          gazetteFailed = true;
+        }
+      }
+    }
+    if (gazetteDb && gazetteRange) {
+      const checkedLanguages = [...new Set(terms.map(scope => scope.language))];
+      coverage = coverage.map(item => item.source === 'gazette'
+        ? (!terms.length
+            ? { source: 'gazette' as const, state: 'partial' as const,
+                note: `Live Gazette regular Parts I–II not checked for ${gazetteRange.since} to ${gazetteRange.until}: no watch term supplied. Saved Gazette references only. Extras, supplements and Part III are not checked.` }
+            : gazetteCoverage({ enabled: true, range: gazetteRange, editions: gazetteEditions,
+                languages: checkedLanguages, failed: gazetteFailed, matches: gazetteRecords.length })) : item);
     }
     const supporting = committeeDb ? await supportingRecords(committeeDb, committeeIds, query.session, query.language) : [];
-    const records = boundedFeed(supporting, committeeRecords, hansardRecords, query.limit);
+    const records = boundedFeed(supporting, committeeRecords, hansardRecords, gazetteRecords, query.limit);
     if (records.some(record => record.source === 'committee')) {
       coverage = coverage.map(item => item.source === 'committee'
         ? { ...item, state: 'partial' as const, note: 'Stage committee preview; not production-complete.' } : item);

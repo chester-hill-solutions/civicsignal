@@ -4,6 +4,7 @@ import { data, Link, useFetcher, useLocation, type FetcherWithComponents, type S
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles, maxEvidenceProofLength, PolicyFileError, policyNoteForm } from '../../../../src/web/policy-files.server';
 import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
+import { gazetteLiveSaveForm } from '../../../../src/web/policy-gazette';
 import { createPolicyFileDismissals, createPolicyFileFlags, feedDismissalInput, feedFlagInput, type FeedDismissalReason, type FeedFlag } from '../../../../src/web/policy-file-flags.server';
 import { createPolicyFileStructuralLinks } from '../../../../src/web/policy-file-links.server';
 import { createPolicyFileShares } from '../../../../src/web/policy-file-share.server';
@@ -88,6 +89,7 @@ type LinkSearchResult = { state: 'ok' | 'invalid' | 'unavailable'; candidates?: 
 type RelatedSearchResult = { state: 'ok'; data: import('../../../../src/routes/workspace-related').WorkspaceRelatedResponse }
   | { state: 'invalid' | 'unavailable' };
 type RelatedSaveResult = { state: 'saved' | 'invalid' | 'unavailable' };
+type GazetteSaveResult = { state: 'saved' | 'already-saved' | 'invalid' | 'unavailable' };
 type ShareResult = { state: 'created'; path: string; expiresAt: number } | { state: 'revoked' }
   | { state: 'invalid' | 'unavailable' };
 
@@ -393,6 +395,23 @@ async function submitShareIntent(options: {
   }
 }
 
+async function submitGazetteSave(options: {
+  actor: Actor; form: FormData; database: D1Database; headers: Headers;
+}) {
+  const parsed = await validateFormData(gazetteLiveSaveForm, options.form);
+  if (!parsed.success) return data<GazetteSaveResult>({ state: 'invalid' }, { status: 400, headers: options.headers });
+  try {
+    const state = await createPolicyGazette(options.database).saveLiveReference(options.actor, parsed.data);
+    return data<GazetteSaveResult>({ state }, { headers: options.headers });
+  } catch (error) {
+    if (error instanceof PolicyFileError) {
+      return data<GazetteSaveResult>({ state: error.code === 'invalid' ? 'invalid' : 'unavailable' },
+        { status: error.status, headers: options.headers });
+    }
+    return data<GazetteSaveResult>({ state: 'unavailable' }, { status: 503, headers: options.headers });
+  }
+}
+
 async function submitFeedIntent(options: {
   context: Route.ActionArgs['context'];
   env: AppEnv;
@@ -411,6 +430,7 @@ async function submitFeedIntent(options: {
   }
   if (options.intent === 'related-search') return searchRelated(options);
   if (options.intent === 'related-save') return saveRelated(options);
+  if (options.intent === 'save-gazette-record') return submitGazetteSave(options);
   if (options.intent === 'create-share' || options.intent === 'revoke-share') return submitShareIntent(options);
   if (options.intent === 'link-search') return searchLinkCandidates(options);
   if (options.intent === 'attach-link') return attachStructuralLink(options);

@@ -285,7 +285,7 @@ function buildReader(record: FeedRecord, language: Language): ReaderRecord {
       record.meta.language?.toUpperCase()].filter(Boolean).join(' · '),
     contentState: record.reader.contentState,
     body: record.excerpt ?? null,
-    metadata: [{ label: t.type, value: subtypeLabel(record.meta.type, language) },
+    metadata: [{ label: t.type, value: subtypeLabel(record.meta.subtype ?? record.meta.type, language) },
       ...(record.meta.committee ? [{ label: t.committee, value: [record.meta.committeeCode, record.meta.committee].filter(Boolean).join(' ') }] : []),
       ...(record.meta.study ? [{ label: t.study, value: record.meta.study }] : []),
       ...(record.meta.speaker ? [{ label: record.source === 'hansard' ? t.speaker : t.witness, value: record.meta.speaker }] : []),
@@ -294,7 +294,10 @@ function buildReader(record: FeedRecord, language: Language): ReaderRecord {
       ...(record.meta.date ? [{ label: t.date, value: formatDate(record.meta.date, language) }] : []),
       ...(record.meta.time ? [{ label: t.time, value: record.meta.time }] : []),
       ...(record.meta.deadline ? [{ label: t.deadline, value: record.meta.deadline }] : [])],
-    related: [], officialUrl: record.meta.officialUrl ?? null, primaryAction: null,
+    related: [], officialUrl: record.meta.officialUrl ?? null,
+    primaryAction: record.source === 'gazette' && record.meta.officialUrl
+      ? { label: language === 'fr' ? 'Ouvrir la Gazette officielle' : 'Open official Gazette', href: record.meta.officialUrl }
+      : null,
   };
 }
 
@@ -532,6 +535,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
       <ul aria-label="Coverage">
         {feed.coverage.map(item => <li key={item.source} data-state={item.state}>
           <span>{sourceLabels[language][item.source]}</span><span>{coverageLabels[language][item.state]}</span>
+          {item.note && <span className="muted">{item.note}</span>}
         </li>)}
       </ul>
     </details>}
@@ -626,6 +630,33 @@ function DismissedRow({ record, dismissal, term, language }: {
   </li>;
 }
 
+type GazetteSaveResult = { state: 'saved' | 'already-saved' | 'invalid' | 'unavailable' };
+
+function gazettePartOf(record: FeedRecord): 'I' | 'II' | null {
+  const match = /Part(?:ie)? (II|I)/u.exec(record.meta.subtype ?? '');
+  return match?.[1] === 'II' || match?.[1] === 'I' ? match[1] : null;
+}
+
+function GazetteSaveControl({ record, language }: { record: FeedRecord; language: Language }) {
+  const t = copy[language];
+  const save = useFetcher<GazetteSaveResult>();
+  const part = gazettePartOf(record);
+  const recordId = record.recordKey.startsWith('gazette:') ? record.recordKey.slice('gazette:'.length) : '';
+  const publicationDate = record.meta.date?.slice(0, 10) ?? '';
+  if (record.saved || !part || !recordId || !record.meta.officialUrl || !publicationDate) return null;
+  const label = language === 'fr' ? 'Enregistrer dans le dossier' : 'Save to file';
+  return <save.Form method="post" className="feed-gazette-save">
+    <input type="hidden" name="intent" value="save-gazette-record" />
+    <input type="hidden" name="recordId" value={recordId} />
+    <input type="hidden" name="title" value={record.title} />
+    <input type="hidden" name="citationUrl" value={record.meta.officialUrl} />
+    <input type="hidden" name="part" value={part} />
+    <input type="hidden" name="publicationDate" value={publicationDate} />
+    <button type="submit" className="feed-flag-option" disabled={save.state !== 'idle'}>{label}</button>
+    {(save.data?.state === 'saved' || save.data?.state === 'already-saved') ? <span role="status">{t.savedToFile}</span> : null}
+  </save.Form>;
+}
+
 function FeedRow({ record, criteria, language, selected, flagsEnabled, term, relevance, onOpen }: {
   record: FeedRecord; criteria: Criteria; language: Language; selected: boolean; flagsEnabled: boolean;
   term: string; relevance?: 'likely' | 'passing'; onOpen: (element: HTMLButtonElement) => void;
@@ -656,6 +687,7 @@ function FeedRow({ record, criteria, language, selected, flagsEnabled, term, rel
     <span className="feed-row-aside">
       {state && <span className="feed-row-state">{state}</span>}
       {marker && <span className="feed-row-lang">{marker}</span>}
+      {record.source === 'gazette' && <GazetteSaveControl record={record} language={language} />}
       <RowFlags record={record} language={language} enabled={flagsEnabled} term={term} />
     </span>
   </li>;
