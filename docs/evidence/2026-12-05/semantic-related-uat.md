@@ -106,3 +106,7 @@ After:
 5. Specialty-products brief (semantic, 0.48)
 
 A cosmetics/health-product-specific record now enters the top five, and the exact-term rows are explicitly labelled. The semantic tail still carries the precision limitation; it remains untrusted and separate.
+
+## Migration decision
+
+Approved 2026-12-05: keep migration 0011 in `civicsignal-app-auth`. The table is additive and empty; it is not reverted. Future production release still records the migration separately.
