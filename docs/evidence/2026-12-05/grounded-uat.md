@@ -123,3 +123,10 @@ The week's 1 row reconciles as 0 likely + 1 passing + 0 dismissed.
 A separate preview Vectorize index is planned in
 [SEARCH-RELATED-PLAN.md](../../SEARCH-RELATED-PLAN.md). It is not wired into the
 feed, is labelled semantic and is never merged into Likely related or Passing.
+
+## Relevance follow-ups
+
+- After Irrelevant, focus moves to the open Dismissed summary and the status region announces the new likely/passing/dismissed counts. Undo is the next tab stop.
+- The Filters disclosure now exposes From/To date inputs, so the complete-week view is reachable without editing the URL.
+- The five GR screenshots were retaken from the relevance UI; the no-relevant week state is a sixth screenshot.
+- Structural links remain unavailable in the current file schema: there is no recorded bill/study/report/response link for the cosmetics file. The no-relevant state says so rather than inferring one from the watch term.

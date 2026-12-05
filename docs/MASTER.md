@@ -46,7 +46,7 @@ The workspace preview is separate from the live public API and the v1 serving
 candidate. It runs a preview API with a stage committee database and a four-week
 Hansard excerpt store. It is not production coverage, not a release, and not
 full-text serving; the full-text index is search-only and responses stay
-excerpt-only. The file feed is deterministic and separated into Likely related and Mentioned in passing; a semantic Search related action is planned but not enabled. The preview is tracked in
+excerpt-only. The file feed is deterministic and separated into Likely related and Mentioned in passing, with a date-range sitting-week view and file/term dismissals; a semantic Search related action is planned but not enabled. Structural links appear only when the file records one. The preview is tracked in
 [PR #47](https://github.com/chester-hill-solutions/civicsignal/pull/47).
 
 The live public API is a working smoke. The November 28 cutover verified workspace

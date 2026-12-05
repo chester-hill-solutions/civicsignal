@@ -2,6 +2,7 @@ import { truncate } from '@chester-hill-solutions/corpus';
 import { normalizeForSearch } from '../text';
 import { createPolicyFileDismissals, createPolicyFileFlags, type PolicyFileFeedDismissal } from './policy-file-flags.server';
 import { createPolicyFiles } from './policy-files.server';
+import { createPolicyFileStructuralLinks, type PolicyFileStructuralLink, type StructuralLinkTargetType } from './policy-file-links.server';
 import { createPolicyGazette } from './policy-gazette.server';
 import { createPolicySetups } from './policy-setup.server';
 import { defaultFeedCoverage, upcomingRecordKeys, feedResponseSchema, type FeedCoverage, type FeedMatchReason, type FeedRecord } from './policy-file-feed';
@@ -112,6 +113,67 @@ async function readPreviewFeed(
   }
 }
 
+function feedScore(item: FeedRecord) {
+  return item.saved || item.tracked || item.matchReasons.includes('structural-link') || item.flags.length > 0 ? 3
+    : item.matchReasons.includes('term') ? 2 : item.matchReasons.includes('question') ? 1 : 0;
+}
+
+type SavedRowInput = Omit<FeedRecord, 'matchReasons' | 'hiddenExclusionCount' | 'flags'>;
+type AddMatched = (input: SavedRowInput, text: string, language: 'en' | 'fr', base: FeedMatchReason[]) => void;
+
+function addSavedRows(references: readonly GazetteReference[], watches: readonly WatchedProvision[],
+  gazetteWatches: readonly { language: 'en' | 'fr'; term: string; page?: { checkedAt?: string } | null }[],
+  evidenceKeys: Set<string>, addMatched: AddMatched) {
+  for (const reference of references) {
+    const key = `gazette:${reference.sourceId}:${reference.language}`;
+    addMatched({ recordKey: key, source: 'gazette', kind: 'Gazette record', title: reference.citation,
+      meta: { type: 'Saved Gazette reference', body: `Part ${reference.gazette.part}`, date: reference.gazette.publicationDate,
+        language: reference.language, saved: true }, saved: true, tracked: false,
+      reader: { path: `?reader=${encodeURIComponent(key)}`, contentState: 'metadata-only' } },
+    reference.citation, reference.language, ['saved']);
+  }
+  for (const watch of watches) {
+    if (evidenceKeys.has(`${watch.sourceId}:${watch.language}`)) continue;
+    const key = `watch:${watch.id}`;
+    addMatched({ recordKey: key, source: 'evidence', kind: 'Followed provision', title: watch.citation,
+      meta: { type: 'Followed provision', body: watch.sourceUrl, date: new Date(watch.followedAt).toISOString(), language: watch.language },
+      saved: false, tracked: true,
+      reader: { path: `?reader=${encodeURIComponent(key)}`, contentState: 'metadata-only' } },
+    watch.citation, watch.language, ['saved']);
+  }
+  for (const watch of gazetteWatches) {
+    const key = `gazette-term:${watch.language}`;
+    addMatched({ recordKey: key, source: 'gazette', kind: 'Gazette watch term', title: watch.term,
+      meta: { type: 'Gazette watch', date: watch.page?.checkedAt, language: watch.language }, saved: false, tracked: true,
+      reader: { path: `?reader=${encodeURIComponent(key)}`, contentState: 'metadata-only' } },
+    watch.term, watch.language, ['saved']);
+  }
+}
+
+function addStructuralLinks(rows: FeedRecord[], links: readonly PolicyFileStructuralLink[],
+  byKey: Map<string, FeedRecord['flags']>, language: 'en' | 'fr') {
+  const labels: Record<StructuralLinkTargetType, { en: string; fr: string }> = {
+    bill: { en: 'Bill', fr: 'Projet de loi' },
+    study: { en: 'Committee study', fr: 'Étude de comité' },
+    report: { en: 'Committee report', fr: 'Rapport du comité' },
+    'government-response': { en: 'Government response', fr: 'Réponse du gouvernement' },
+  };
+  for (const link of links) {
+    const existing = rows.find(item => item.recordKey === link.recordKey);
+    if (existing) {
+      if (!existing.matchReasons.includes('structural-link')) existing.matchReasons.push('structural-link');
+      continue;
+    }
+    rows.push({
+      recordKey: link.recordKey, source: link.source, kind: link.kind, title: link.title,
+      meta: { type: labels[link.targetType][language], subtype: labels[link.targetType][language],
+        date: link.date, language: link.language, officialUrl: link.officialUrl },
+      matchReasons: ['structural-link'], hiddenExclusionCount: 0, flags: byKey.get(link.recordKey) ?? [],
+      saved: false, tracked: false, reader: { path: `?reader=${encodeURIComponent(link.recordKey)}`, contentState: 'metadata-only' },
+    });
+  }
+}
+
 export async function readPolicyFileFeed(database: D1Database, actor: FileActor, options: {
   committeeRequest?: (path: string, query: Record<string, string | number>) => Promise<Response>;
   language?: 'en' | 'fr';
@@ -123,7 +185,8 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   const gazette = createPolicyGazette(database);
   const flags = createPolicyFileFlags(database);
   const dismissals = createPolicyFileDismissals(database);
-  const [record, setup, references, gazetteFile, watchResult, flagRows, dismissalRows] = await Promise.all([
+  const structuralLinks = createPolicyFileStructuralLinks(database);
+  const [record, setup, references, gazetteFile, watchResult, flagRows, dismissalRows, linkRows] = await Promise.all([
     files.read(actor),
     createPolicySetups(database).readFileSetup(actor),
     gazette.references(actor),
@@ -132,6 +195,8 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
     // Flags are additive; a missing migration must not take the feed down.
     flags.list(actor).catch(() => []),
     dismissals.list(actor).catch(() => []),
+    // A missing migration must not take the feed down; the links are additive.
+    structuralLinks.list(actor).catch(() => []),
   ]);
   const scope: FeedScope = { draft: setup?.draft ?? null };
   const keywords = questionKeywords(scope.draft?.question ?? '');
@@ -153,40 +218,20 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   const noteResult = noteRows(record.notes, scope, keywords, byKey);
   rows.push(...noteResult.rows);
   hiddenExclusionCount += noteResult.hidden;
-  for (const reference of references) {
-    const key = `gazette:${reference.sourceId}:${reference.language}`;
-    addMatched({ recordKey: key, source: 'gazette', kind: 'Gazette record', title: reference.citation,
-      meta: { type: 'Saved Gazette reference', body: `Part ${reference.gazette.part}`, date: reference.gazette.publicationDate,
-        language: reference.language, saved: true }, saved: true, tracked: false,
-      reader: { path: `?reader=${encodeURIComponent(key)}`, contentState: 'metadata-only' } },
-    reference.citation, reference.language, ['saved']);
-  }
-  for (const watch of watchResult.watches) {
-    if (evidenceKeys.has(`${watch.sourceId}:${watch.language}`)) continue;
-    const key = `watch:${watch.id}`;
-    addMatched({ recordKey: key, source: 'evidence', kind: 'Followed provision', title: watch.citation,
-      meta: { type: 'Followed provision', body: watch.sourceUrl, date: new Date(watch.followedAt).toISOString(), language: watch.language },
-      saved: false, tracked: true,
-      reader: { path: `?reader=${encodeURIComponent(key)}`, contentState: 'metadata-only' } },
-    watch.citation, watch.language, ['saved']);
-  }
-  for (const watch of gazetteFile.watches) {
-    const key = `gazette-term:${watch.language}`;
-    addMatched({ recordKey: key, source: 'gazette', kind: 'Gazette watch term', title: watch.term,
-      meta: { type: 'Gazette watch', date: watch.page?.checkedAt, language: watch.language }, saved: false, tracked: true,
-      reader: { path: `?reader=${encodeURIComponent(key)}`, contentState: 'metadata-only' } },
-    watch.term, watch.language, ['saved']);
-  }
+  addSavedRows(references, watchResult.watches, gazetteFile.watches, evidenceKeys, addMatched);
 
   let coverage = defaultFeedCoverage();
   const preview = await readPreviewFeed(options.committeeRequest, scope, byKey, options.language ?? 'en');
-  if (preview.coverage) coverage = preview.coverage;
+  coverage = preview.coverage ?? coverage;
   hiddenExclusionCount += preview.hidden;
   rows.push(...preview.records);
 
-  const score = (item: FeedRecord) => item.saved || item.tracked || item.flags.length > 0 ? 3
-    : item.matchReasons.includes('term') ? 2 : item.matchReasons.includes('question') ? 1 : 0;
-  rows.sort((left, right) => score(right) - score(left) || right.meta.date?.localeCompare(left.meta.date ?? '') || left.title.localeCompare(right.title));
+  // A structural link is a direct, analyst-chosen match. It is added to the
+  // row it resolves to, or materialized from its stored snapshot when the feed
+  // did not return that record for the current terms.
+  addStructuralLinks(rows, linkRows, byKey, options.language ?? 'en');
+
+  rows.sort((left, right) => feedScore(right) - feedScore(left) || right.meta.date?.localeCompare(left.meta.date ?? '') || left.title.localeCompare(right.title));
   const hasCriteria = Boolean(scope.draft?.question || scope.draft?.termEn || scope.draft?.termFr);
   const comingUpKeys = upcomingRecordKeys(rows, Date.now());
   return { rows, coverage, hiddenExclusionCount, hasCriteria, comingUpKeys, dismissals: dismissalRows, checkedAt: null };

@@ -11,7 +11,7 @@ type Dismissal = { recordKey: string; term: string; reason: 'off-topic' | 'term-
   createdBy: string; createdAt: number };
 type FeedData = { rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean;
   comingUpKeys: string[]; dismissals: Dismissal[]; checkedAt: null };
-type FlagResult = { state: 'saved' | 'cleared' | 'invalid' | 'unavailable'; flag?: FeedFlag; recordKey?: string };
+type FlagResult = { state: 'saved' | 'cleared' | 'invalid' | 'unavailable'; flag?: FeedFlag; recordKey?: string; reason?: string };
 
 const sourceLabels: Record<Language, Record<FeedSource, string>> = {
   en: {
@@ -59,10 +59,12 @@ const copy = {
     empty: 'No matches in the covered sources.', filtersOnly: 'No matches for these filters.',
     hidden: (count: number) => `${count} excluded ${count === 1 ? 'record' : 'records'}`,
     filters: 'Filters', include: 'Include excluded', allTypes: 'All types', allFlags: 'All flags', allLanguages: 'All languages',
+    from: 'From', to: 'To',
     saved: 'Saved / tracked', flagged: 'Flagged', comingUp: 'Coming up', allMatches: 'All matches',
     flag: 'Flag options', undo: 'Undo', savedMark: 'Saved', trackedMark: 'Tracked',
     likely: 'Likely related', passing: 'Mentioned in passing', dismissed: 'Dismissed', allMatchesAudit: 'All matches',
     showAll: (count: number) => `Show all ${count} likely`, mentions: (total: number, likely: number) => `${total} ${total === 1 ? 'mention' : 'mentions'} · ${likely} directly related`,
+    status: (likely: number, passing: number, dismissed: number) => `${likely} likely, ${passing} passing, ${dismissed} dismissed`,
     passingRule: 'The term appears; the record is not about this file.', tagTermOnly: 'Term only', tagOneMention: 'One mention',
     passingWhy: 'The term appears in the text, but the record is not about this file.',
     noRelevant: (count: number, range: string) => `${count} ${count === 1 ? 'record mentions' : 'records mention'} these terms${range}. None appear to be about this file.`,
@@ -75,20 +77,32 @@ const copy = {
     partialLower: 'partial', notConnected: (count: number) => `${count} ${count === 1 ? 'source' : 'sources'} not connected`,
     partialCount: (count: number) => `${count} partial`, shortNotConnected: (count: number) => `${count} not connected`,
     matchedTerm: (term: string) => `Matched “${term}”`, matchedQuestion: 'Matched the policy question',
-    linkedToStudy: 'Linked to study', savedToFile: 'Saved to this file', due: 'Due',
+    linkedToStudy: 'Linked to study', linkedToFile: 'Linked to this file', savedToFile: 'Saved to this file', due: 'Due',
     house: 'House of Commons', senate: 'Senate', sitting: 'Sitting', issue: 'Issue',
     reader: { type: 'Type', committee: 'Committee', study: 'Study', witness: 'Witness', speaker: 'Speaker', chamber: 'Chamber', sitting: 'Sitting',
       date: 'Date', time: 'Time', deadline: 'Deadline' },
+    relatedTitle: 'Search related', relatedHint: 'Semantic preview · untrusted · never merged into Likely related',
+    relatedButton: 'Search related', relatedSearching: 'Searching…',
+    relatedEmpty: 'No semantic matches above the floor.',
+    relatedUnavailable: 'Semantic search is unavailable right now.',
+    relatedNote: 'Semantic candidates, not structural links or trusted feed matches.',
+    relatedScore: (score: number) => `Similarity ${score.toFixed(2)}`,
+    termMatch: 'Term match + semantic',
+    relatedMatched: (query: string) => `Matched “${query}”`,
+    saveRelated: 'Save as note', relatedSaved: 'Saved to shared notes.',
+    relatedSaveInvalid: 'This result has no official HTTPS source to save.',
   },
   fr: {
     heading: 'Fil', scope: 'Portée du dossier', noCriteria: 'Ajoutez une question ou un terme de veille pour construire ce fil.',
     empty: 'Aucun résultat dans les sources couvertes.', filtersOnly: 'Aucun résultat pour ces filtres.',
     hidden: (count: number) => `${count} ${count === 1 ? 'document exclu' : 'documents exclus'}`,
     filters: 'Filtres', include: 'Inclure les exclus', allTypes: 'Tous les types', allFlags: 'Tous les drapeaux', allLanguages: 'Toutes les langues',
+    from: 'Du', to: 'Au',
     saved: 'Enregistré / suivi', flagged: 'Drapeaux', comingUp: 'À venir', allMatches: 'Tous les résultats',
     flag: 'Options de drapeau', undo: 'Annuler', savedMark: 'Enregistré', trackedMark: 'Suivi',
     likely: 'Probablement liés', passing: 'Mentionnés en passant', dismissed: 'Écartés', allMatchesAudit: 'Tous les résultats',
     showAll: (count: number) => `Afficher les ${count} résultats probables`, mentions: (total: number, likely: number) => `${total} ${total === 1 ? 'mention' : 'mentions'} · ${likely} directement liés`,
+    status: (likely: number, passing: number, dismissed: number) => `${likely} probables, ${passing} en passant, ${dismissed} écartés`,
     passingRule: 'Le terme apparaît; le document ne porte pas sur ce dossier.', tagTermOnly: 'Terme seulement', tagOneMention: 'Une mention',
     passingWhy: 'Le terme apparaît dans le texte, mais le document ne porte pas sur ce dossier.',
     noRelevant: (count: number, range: string) => `${count} ${count === 1 ? 'document mentionne' : 'documents mentionnent'} ces termes${range}. Aucun ne semble porter sur ce dossier.`,
@@ -101,10 +115,20 @@ const copy = {
     partialLower: 'partiels', notConnected: (count: number) => `${count} source${count === 1 ? '' : 's'} non connectée${count === 1 ? '' : 's'}`,
     partialCount: (count: number) => `${count} partiel${count === 1 ? '' : 's'}`, shortNotConnected: (count: number) => `${count} non connectée${count === 1 ? '' : 's'}`,
     matchedTerm: (term: string) => `Correspond à « ${term} »`, matchedQuestion: 'Correspond à la question du dossier',
-    linkedToStudy: 'Lié à une étude', savedToFile: 'Enregistré dans ce dossier', due: 'Échéance',
+    linkedToStudy: 'Lié à une étude', linkedToFile: 'Lié à ce dossier', savedToFile: 'Enregistré dans ce dossier', due: 'Échéance',
     house: 'Chambre des communes', senate: 'Sénat', sitting: 'Séance', issue: 'Numéro',
     reader: { type: 'Type', committee: 'Comité', study: 'Étude', witness: 'Témoin', speaker: 'Orateur', chamber: 'Chambre', sitting: 'Séance',
       date: 'Date', time: 'Heure', deadline: 'Échéance' },
+    relatedTitle: 'Recherche connexe', relatedHint: 'Aperçu sémantique · non fiable · jamais fusionné avec les résultats probables',
+    relatedButton: 'Rechercher des liens', relatedSearching: 'Recherche…',
+    relatedEmpty: 'Aucun résultat sémantique au-dessus du seuil.',
+    relatedUnavailable: 'La recherche sémantique est indisponible pour le moment.',
+    relatedNote: 'Candidats sémantiques, et non des liens structurels ou des résultats fiables.',
+    relatedScore: (score: number) => `Similarité ${score.toFixed(2)}`,
+    termMatch: 'Correspondance de terme + sémantique',
+    relatedMatched: (query: string) => `Correspond à « ${query} »`,
+    saveRelated: 'Enregistrer en note', relatedSaved: 'Enregistré dans les notes partagées.',
+    relatedSaveInvalid: 'Ce résultat n’a pas de source HTTPS officielle à enregistrer.',
   },
 };
 
@@ -200,6 +224,7 @@ function whyClause(record: FeedRecord, criteria: Criteria, language: Language, s
     return visible.includes(normalize(term)) ? null : t.matchedTerm(term);
   }
   if (record.matchReasons.includes('question')) return t.matchedQuestion;
+  if (record.matchReasons.includes('structural-link')) return t.linkedToFile;
   if (record.kind === 'report' && record.matchReasons.includes('study-link')) return t.linkedToStudy;
   if (record.saved) return t.savedToFile;
   return null;
@@ -318,13 +343,94 @@ function RowFlags({ record, language, enabled, term }: { record: FeedRecord; lan
           <option value="term-ambiguity">{t.dismissTermAmbiguity}</option>
           <option value="wrong-subject">{t.dismissWrongSubject}</option>
         </select>
-        <button type="submit" className="feed-flag-option">{t.dismiss}</button>
+        <button type="submit" className="feed-flag-option" onClick={() => sessionStorage.setItem('civicsignal.feed.focus', 'dismissed')}>{t.dismiss}</button>
       </fetcher.Form>}
       {last && <button type="button" className="feed-flag-option" onClick={() => {
         void fetcher.submit({ intent: 'unflag', recordKey: last.recordKey, flag: last.flag }, { method: 'post' });
       }}>{t.undo}</button>}
     </div>
   </details>;
+}
+
+type SemanticResult = {
+  recordKey: string; source: FeedSource; kind: string; title: string; language?: 'en' | 'fr'; date?: string;
+  citationUrl?: string; excerpt: string; chunkIndex?: number; score: number | null;
+  method: 'semantic' | 'lexical'; label: string; matchedQuery?: string; contentState: 'excerpt';
+};
+type SemanticResponse = { state: 'ok'; data: { results: SemanticResult[]; queries: string[]; note?: string } }
+  | { state: 'invalid' | 'unavailable' };
+type RelatedSave = { state: 'saved' | 'invalid' | 'unavailable' };
+
+function SemanticRelated({ criteria, language, flagsEnabled, readerEnabled }: {
+  criteria: Criteria; language: Language; flagsEnabled: boolean; readerEnabled: boolean;
+}) {
+  const t = copy[language];
+  const search = useFetcher<SemanticResponse>();
+  const save = useFetcher<RelatedSave>();
+  const [readerRecord, setReaderRecord] = useState<ReaderRecord | null>(null);
+  const [returnFocus, setReturnFocus] = useState<HTMLElement | null>(null);
+  const results = search.data?.state === 'ok' ? search.data.data.results : [];
+  const term = language === 'fr' ? criteria.termFr : criteria.termEn;
+  const open = (record: FeedRecord, element: HTMLButtonElement) => {
+    if (!readerEnabled) return;
+    setReturnFocus(element);
+    setReaderRecord(buildReader(record, language));
+  };
+  const recordFor = (result: SemanticResult): FeedRecord => ({
+    recordKey: result.recordKey, source: result.source, kind: result.kind, title: result.title,
+    meta: { type: result.kind, date: result.date, language: result.language, officialUrl: result.citationUrl },
+    matchReasons: [], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
+    excerpt: result.excerpt, reader: { path: '?reader=' + encodeURIComponent(result.recordKey), contentState: 'excerpt' },
+  });
+  return <section className="workspace-section semantic-related" aria-labelledby="semantic-related-title">
+    <header className="semantic-related-head">
+      <div>
+        <h3 id="semantic-related-title">{t.relatedTitle}</h3>
+        <p className="muted">{t.relatedHint}</p>
+      </div>
+      <search.Form method="post">
+        <input type="hidden" name="intent" value="related-search" />
+        <input type="hidden" name="question" value={criteria.question} />
+        <input type="hidden" name="termEn" value={criteria.termEn} />
+        <input type="hidden" name="termFr" value={criteria.termFr} />
+        <input type="hidden" name="language" value={language} />
+        <button type="submit" className="feed-show-all" disabled={search.state !== 'idle' || (!criteria.question && !term)}>
+          {search.state === 'idle' ? t.relatedButton : t.relatedSearching}
+        </button>
+      </search.Form>
+    </header>
+    {search.data?.state === 'unavailable' && <p className="muted" role="alert">{t.relatedUnavailable}</p>}
+    {search.data?.state === 'ok' && results.length === 0 && <p className="workspace-surface-empty">{t.relatedEmpty}</p>}
+    {results.length > 0 && <ul className="workspace-list semantic-related-list">
+      {results.map(result => {
+        const record = recordFor(result);
+        return <li key={result.recordKey}>
+          <button type="button" className="feed-row-open" onClick={event => open(record, event.currentTarget)}>
+            <strong>{result.title}</strong>
+          </button>
+          <p className="muted">{sourceLabels[language][result.source]} · {result.kind}
+            {result.date ? ' · ' + result.date : ''} · {result.method === 'lexical' ? t.termMatch
+              : result.score === null ? result.label : t.relatedScore(result.score)}</p>
+          {result.matchedQuery && <p className="muted">{t.relatedMatched(result.matchedQuery)}</p>}
+          <p>{result.excerpt}</p>
+          <div className="semantic-related-actions">
+            {result.citationUrl && <save.Form method="post">
+              <input type="hidden" name="intent" value="related-save" />
+              <input type="hidden" name="title" value={result.title} />
+              <input type="hidden" name="citationUrl" value={result.citationUrl} />
+              <input type="hidden" name="excerpt" value={result.excerpt} />
+              <button type="submit" className="feed-show-all" disabled={save.state !== 'idle'}>{t.saveRelated}</button>
+            </save.Form>}
+            <RowFlags record={record} language={language} enabled={flagsEnabled} term={term} />
+          </div>
+        </li>;
+      })}
+    </ul>}
+    {search.data?.state === 'ok' && <p className="muted">{search.data.data.note ?? t.relatedNote}</p>}
+    {save.data?.state === 'saved' && <p role="status">{t.relatedSaved}</p>}
+    {save.data?.state === 'invalid' && <p role="alert">{t.relatedSaveInvalid}</p>}
+    <PolicyReaderSheet open={Boolean(readerRecord)} record={readerRecord} onClose={() => setReaderRecord(null)} returnFocus={returnFocus} />
+  </section>;
 }
 
 export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled }: {
@@ -335,6 +441,16 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
   const filters = readFeedFilters(params);
   const readerKey = params.get('reader');
   const [returnFocus, setReturnFocus] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (sessionStorage.getItem('civicsignal.feed.focus') !== 'dismissed') return;
+    requestAnimationFrame(() => {
+      const dismissed = document.querySelector<HTMLDetailsElement>('.feed-dismissed');
+      if (!dismissed) return;
+      dismissed.open = true;
+      dismissed.querySelector('summary')?.focus();
+      sessionStorage.removeItem('civicsignal.feed.focus');
+    });
+  }, [feed.dismissals.length]);
 
   const [showAllLikely, setShowAllLikely] = useState(false);
   const visible = shownRows(feed.rows, filters);
@@ -360,7 +476,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
     const next = new URLSearchParams(params);
     if (key === 'includeExcluded') {
       if (value) next.set('excluded', '1'); else next.delete('excluded');
-    } else if (key === 'type' || key === 'language' || key === 'flag' || key === 'saved') {
+    } else if (key === 'type' || key === 'language' || key === 'flag' || key === 'saved' || key === 'from' || key === 'to') {
       if (value === 'all' || value === '') next.delete(key); else next.set(key, String(value));
     }
     setParams(next, { replace: true });
@@ -384,7 +500,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
     <header className="policy-file-feed-head">
       <div><h2 id="policy-file-feed-title">{t.heading}</h2><p className="muted">{t.scope}</p></div>
       <span className="policy-file-feed-count">{visible.length}</span>
-      <p className="sr-only" role="status" aria-live="polite">{t.mentions(visible.length, likelyAll.length)}</p>
+      <p className="sr-only" role="status" aria-live="polite">{t.status(likelyAll.length, passing.length, dismissed.length)}</p>
     </header>
     <div className="feed-filter-bar">
       <label className="sr-only" htmlFor="feed-type">{t.allTypes}</label>
@@ -402,6 +518,10 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
           <select aria-label={t.allLanguages} value={filters.language} onChange={event => setFilter('language', event.currentTarget.value)}>
             <option value="all">{t.allLanguages}</option><option value="en">English</option><option value="fr">Français</option>
           </select>
+          <label className="feed-date-field"><span>{t.from}</span><input type="date" value={filters.from}
+            onChange={event => setFilter('from', event.currentTarget.value)} /></label>
+          <label className="feed-date-field"><span>{t.to}</span><input type="date" value={filters.to}
+            onChange={event => setFilter('to', event.currentTarget.value)} /></label>
           <label className="feed-inline-check"><input type="checkbox" checked={filters.includeExcluded} onChange={event => setFilter('includeExcluded', event.currentTarget.checked)} />{t.include}</label>
           {feed.hiddenExclusionCount > 0 && <span className="muted">{t.hidden(feed.hiddenExclusionCount)}</span>}
         </div>
@@ -425,6 +545,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
         : <FeedResults likely={likely} likelyAll={likelyAll} passing={passing} dismissed={dismissed} visible={visible}
           showAllLikely={showAllLikely} onShowAll={() => setShowAllLikely(true)} criteria={criteria} language={language}
           readerKey={readerKey} flagsEnabled={flagsEnabled} range={range} onOpen={openReader} />}
+    <SemanticRelated criteria={criteria} language={language} flagsEnabled={flagsEnabled} readerEnabled={readerEnabled} />
     <PolicyReaderSheet open={Boolean(reader)} record={reader} onClose={closeReader} returnFocus={returnFocus} />
   </section>;
 }

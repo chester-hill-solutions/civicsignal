@@ -26,7 +26,8 @@ import type { RetrievalObservation } from './corpora/retrieval-observation';
 import { createR2ProvisionTextStore, parseCorpusTextMode } from './corpora/text-store';
 import { GenerationFailureError } from './byok';
 import { hansardDatabase, matchHansardRoute, parseHansardRequest, runHansardRequest } from './routes/hansard';
-import { prepareWorkspaceFeed } from './routes/workspace-feed';
+import { prepareWorkspaceFeed, prepareWorkspaceRecord } from './routes/workspace-feed';
+import { prepareWorkspaceRelated } from './routes/workspace-related';
 import { HANSARD_OPENAPI_PATH } from './routes/hansard-contract';
 import { hansardOpenApi } from './routes/hansard-openapi';
 import { gazetteDatabase, matchGazetteRoute, parseGazetteRequest, runGazetteRequest } from './routes/gazette';
@@ -184,7 +185,7 @@ function parseRetrievalQuery(url: URL, authenticatedWorkspaceId: string) {
 }
 
 function matchPreview(url: URL): ((env: Env, workspaceId: string) => () => Promise<unknown>) | undefined {
-  const brief = prepareFunding(url) ?? prepareConsultations(url) ?? prepareDepartmentalPublications(url) ?? prepareGeds(url) ?? prepareParliamentCatalogue(url) ?? prepareBillBrief(url) ?? prepareCommitteeStudyBrief(url) ?? prepareWorkspaceFeed(url) ?? prepareCommitteeCorpus(url);
+  const brief = prepareFunding(url) ?? prepareConsultations(url) ?? prepareDepartmentalPublications(url) ?? prepareGeds(url) ?? prepareParliamentCatalogue(url) ?? prepareBillBrief(url) ?? prepareCommitteeStudyBrief(url) ?? prepareWorkspaceFeed(url) ?? prepareWorkspaceRecord(url) ?? prepareWorkspaceRelated(url) ?? prepareCommitteeCorpus(url);
   if (brief) return brief;
   const source = matchSourceFeed(url.pathname);
   if (source) return (env, workspaceId) => {
