@@ -87,6 +87,7 @@ const copy = {
     relatedUnavailable: 'Semantic search is unavailable right now.',
     relatedNote: 'Semantic candidates, not structural links or trusted feed matches.',
     relatedScore: (score: number) => `Similarity ${score.toFixed(2)}`,
+    termMatch: 'Term match + semantic',
     relatedMatched: (query: string) => `Matched “${query}”`,
     saveRelated: 'Save as note', relatedSaved: 'Saved to shared notes.',
     relatedSaveInvalid: 'This result has no official HTTPS source to save.',
@@ -124,6 +125,7 @@ const copy = {
     relatedUnavailable: 'La recherche sémantique est indisponible pour le moment.',
     relatedNote: 'Candidats sémantiques, et non des liens structurels ou des résultats fiables.',
     relatedScore: (score: number) => `Similarité ${score.toFixed(2)}`,
+    termMatch: 'Correspondance de terme + sémantique',
     relatedMatched: (query: string) => `Correspond à « ${query} »`,
     saveRelated: 'Enregistrer en note', relatedSaved: 'Enregistré dans les notes partagées.',
     relatedSaveInvalid: 'Ce résultat n’a pas de source HTTPS officielle à enregistrer.',
@@ -352,7 +354,8 @@ function RowFlags({ record, language, enabled, term }: { record: FeedRecord; lan
 
 type SemanticResult = {
   recordKey: string; source: FeedSource; kind: string; title: string; language?: 'en' | 'fr'; date?: string;
-  citationUrl?: string; excerpt: string; chunkIndex?: number; score: number; matchedQuery?: string; contentState: 'excerpt';
+  citationUrl?: string; excerpt: string; chunkIndex?: number; score: number | null;
+  method: 'semantic' | 'lexical'; label: string; matchedQuery?: string; contentState: 'excerpt';
 };
 type SemanticResponse = { state: 'ok'; data: { results: SemanticResult[]; queries: string[]; note?: string } }
   | { state: 'invalid' | 'unavailable' };
@@ -406,7 +409,8 @@ function SemanticRelated({ criteria, language, flagsEnabled, readerEnabled }: {
             <strong>{result.title}</strong>
           </button>
           <p className="muted">{sourceLabels[language][result.source]} · {result.kind}
-            {result.date ? ' · ' + result.date : ''} · {t.relatedScore(result.score)}</p>
+            {result.date ? ' · ' + result.date : ''} · {result.method === 'lexical' ? t.termMatch
+              : result.score === null ? result.label : t.relatedScore(result.score)}</p>
           {result.matchedQuery && <p className="muted">{t.relatedMatched(result.matchedQuery)}</p>}
           <p>{result.excerpt}</p>
           <div className="semantic-related-actions">
