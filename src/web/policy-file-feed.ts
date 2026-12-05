@@ -91,6 +91,9 @@ export function containsTermStem(text: string, term: string) {
 }
 
 export function relevanceFor(record: FeedRecord, term: string): FeedRelevanceGroup {
+  // A Gazette watch term is the file's own search criterion, not a found
+  // record: it never counts as likely-related merely because its title is the term.
+  if (record.source === 'gazette' && record.recordKey.startsWith('gazette-term:')) return 'passing';
   if (record.saved || record.tracked || record.matchReasons.includes('structural-link') || record.flags.some(flag => flag !== 'irrelevant')) return 'likely';
   if (term && [record.title, record.meta.study ?? ''].some(value => containsTermStem(value, term))) return 'likely';
   return 'passing';

@@ -393,10 +393,10 @@ function gazetteRecord(row: GazetteRow, scope: SearchScope): FeedRecord | undefi
 
 async function searchGazette(db: D1Database, scope: SearchScope, since: string, until: string,
   limit: number, seen: Set<string>) {
-  const { results: editionRows } = await db.prepare(`SELECT part, count(*) AS editionCount
+  const { results: editionRows } = await db.prepare(`SELECT part, count(*) AS editionCount, max(issue_date) AS latest
     FROM gazette_editions WHERE language = ? AND issue_date BETWEEN ? AND ? GROUP BY part`)
-    .bind(scope.language, since, until).all<{ part: 'I' | 'II'; editionCount: number }>();
-  const editions = new Map(editionRows.map(row => [row.part, row.editionCount]));
+    .bind(scope.language, since, until).all<{ part: 'I' | 'II'; editionCount: number; latest: string }>();
+  const editions = new Map(editionRows.map(row => [row.part, { count: row.editionCount, latest: row.latest }]));
   const term = normalizeForSearch(scope.term);
   if (!term) return { records: [] as FeedRecord[], hidden: 0, editions };
   const { results } = await db.prepare(`SELECT id, part, language, issue_date, volume, issue_number, kind,
@@ -419,7 +419,7 @@ async function searchGazette(db: D1Database, scope: SearchScope, since: string, 
 
 function gazetteCoverage(input: {
   enabled: boolean; range?: { since: string; until: string };
-  editions?: ReadonlyMap<string, number>; languages?: string[]; failed?: boolean; matches?: number;
+  editions?: ReadonlyMap<string, { count: number; latest: string }>; languages?: string[]; failed?: boolean; matches?: number;
 }): FeedCoverage {
   const notChecked = 'Extras, supplements and Part III are not checked.';
   if (!input.enabled) return { source: 'gazette', state: 'partial',
@@ -429,13 +429,15 @@ function gazetteCoverage(input: {
   const { since, until } = input.range;
   if (input.failed) return { source: 'gazette', state: 'unavailable',
     note: `Live Gazette regular Parts I–II unavailable for ${since} to ${until}; saved Gazette references remain. ${notChecked}` };
-  const partI = input.editions?.get('I') ?? 0;
-  const partII = input.editions?.get('II') ?? 0;
+  const partI = input.editions?.get('I')?.count ?? 0;
+  const partII = input.editions?.get('II')?.count ?? 0;
+  const latestI = input.editions?.get('I')?.latest;
+  const latestII = input.editions?.get('II')?.latest;
   if (partI + partII === 0) return { source: 'gazette', state: 'unavailable',
     note: `No regular Gazette Parts I–II editions were published between ${since} and ${until}; nothing was checked. Saved Gazette references remain. ${notChecked}` };
   const languages = input.languages?.length ? input.languages.join('/') : '';
   return { source: 'gazette', state: 'partial',
-    note: `Live Gazette regular Parts I–II checked ${since} to ${until} (${languages}, exact term): Part I ${partI} edition(s), Part II ${partII} edition(s)${input.matches === 0 ? '; no exact-term matches in this range' : ''}. Saved Gazette references are shown separately. ${notChecked}` };
+    note: `Live Gazette regular Parts I–II checked ${since} to ${until} (${languages}, exact term): Part I ${partI} edition(s)${latestI ? `, latest ${latestI}` : ''}, Part II ${partII} edition(s)${latestII ? `, latest ${latestII}` : ''}${input.matches === 0 ? '; no exact-term matches in this range' : ''}. Saved Gazette references are shown separately. ${notChecked}` };
 }
 
 function boundedFeed(supporting: FeedRecord[], committee: FeedRecord[], hansard: FeedRecord[],
@@ -632,7 +634,7 @@ export function prepareWorkspaceFeed(url: URL) {
     const committeeRecords: FeedRecord[] = [];
     const hansardRecords: FeedRecord[] = [];
     const gazetteRecords: FeedRecord[] = [];
-    const gazetteEditions = new Map<string, number>();
+    const gazetteEditions = new Map<string, { count: number; latest: string }>();
     let gazetteFailed = false;
     const seen = new Set<string>();
     const committeeIds = new Set<string>();
@@ -653,8 +655,11 @@ export function prepareWorkspaceFeed(url: URL) {
           const result = await searchGazette(gazetteDb, scope, gazetteRange.since, gazetteRange.until, query.limit, seen);
           gazetteRecords.push(...result.records);
           hiddenExclusionCount += result.hidden;
-          for (const [part, count] of result.editions) {
-            gazetteEditions.set(part, (gazetteEditions.get(part) ?? 0) + count);
+          for (const [part, info] of result.editions) {
+            const prior = gazetteEditions.get(part);
+            gazetteEditions.set(part, prior
+              ? { count: prior.count + info.count, latest: info.latest > prior.latest ? info.latest : prior.latest }
+              : info);
           }
         } catch {
           gazetteFailed = true;

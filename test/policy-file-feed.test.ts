@@ -79,6 +79,9 @@ describe('policy file feed contract', () => {
       .toBe('likely');
     expect(relevanceFor({ ...base, title: 'Foreign affairs', meta: { type: 'Evidence' }, matchReasons: ['structural-link'] }, 'cosmetic'))
       .toBe('likely');
+    // A Gazette watch term is the criterion itself, never a likely-related record.
+    expect(relevanceFor({ ...base, recordKey: 'gazette-term:en', source: 'gazette', kind: 'Gazette watch term',
+      title: 'cosmetic', saved: true, matchReasons: ['saved'] }, 'cosmetic')).toBe('passing');
   });
 
   it('accepts Hansard excerpt records with chamber and sitting meta', () => {

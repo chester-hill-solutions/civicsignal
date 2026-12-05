@@ -151,7 +151,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
     const feedResult = await readPolicyFileFeed(db, { ...owner, fileId }, {
       language: 'en',
       committeeRequest: async (path, query) => {
-        seenQuery = path + '?' + new URLSearchParams(query).toString();
+        seenQuery = path + '?' + new URLSearchParams(Object.fromEntries(Object.entries(query).map(([k, v]) => [k, String(v)]))).toString();
         return Response.json({ records: [live], coverage: [{ source: 'gazette', state: 'partial',
           note: 'Live Gazette regular Parts I–II checked 2026-11-16 to 2026-11-20' }],
           hiddenExclusionCount: 0, checkedAt: null });

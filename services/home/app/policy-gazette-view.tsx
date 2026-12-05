@@ -28,7 +28,9 @@ const copy = {
     blocked: 'This term includes an exclusion. Gazette checks cannot apply exclusions, so checking is blocked until the terms change.',
     baselineRequired: 'This feed cursor needs a new archive baseline.', resetAction: 'Start a new baseline', reset: 'Ready for a new baseline check.',
     baseline: 'Archive baseline. Older entries may appear as first observations.', partial: 'More pages are available.',
-    quiet: 'No matching changes in the covered editions.', baselineEmpty: 'No matching records in the archive baseline.',
+    quiet: 'Checked — no matches in the covered editions.', baselineEmpty: 'No matching records in the archive baseline.',
+    notCheckedYet: 'Not checked yet — saved terms are not being watched.',
+    partialCheck: 'Partial check — one part could not be fully confirmed. Saved references are unaffected. Try again.',
     checkedAt: 'Checked', part: 'Part', edition: 'stored edition', editions: 'stored editions', latest: 'latest published', coverage: 'Edition coverage',
     added: 'Added', firstObserved: 'First observed', corrected: 'Corrected', removed: 'Removed', published: 'Published',
     observed: 'Observed', matched: 'Updated metadata matches', previous: 'Previously matched', both: 'Earlier and updated metadata match',
@@ -57,7 +59,9 @@ const copy = {
     blocked: 'Ce terme contient une exclusion. Les vérifications de la Gazette ne peuvent pas appliquer d’exclusions; la vérification est bloquée jusqu’à la modification des termes.',
     baselineRequired: 'Le curseur du fil nécessite un nouveau relevé de référence.', resetAction: 'Repartir des archives', reset: 'Le nouveau relevé peut être vérifié.',
     baseline: 'Relevé des archives. Des entrées anciennes peuvent être observées pour la première fois.', partial: 'D’autres pages sont disponibles.',
-    quiet: 'Aucun changement correspondant dans les éditions couvertes.', baselineEmpty: 'Aucun résultat correspondant dans le relevé des archives.',
+    quiet: 'Vérifié — aucun résultat dans les éditions couvertes.', baselineEmpty: 'Aucun résultat correspondant dans le relevé des archives.',
+    notCheckedYet: 'Pas encore vérifié — les termes enregistrés ne sont pas en veille.',
+    partialCheck: 'Vérification partielle — une partie n’a pas pu être entièrement confirmée. Les références enregistrées ne sont pas touchées. Réessayez.',
     checkedAt: 'Vérifié', part: 'Partie', edition: 'édition conservée', editions: 'éditions conservées', latest: 'dernière publication', coverage: 'Éditions couvertes',
     added: 'Ajout', firstObserved: 'Première observation', corrected: 'Correction', removed: 'Retrait', published: 'Publié',
     observed: 'Observé', matched: 'Les métadonnées mises à jour correspondent à', previous: 'Correspondait à', both: 'Les deux versions des métadonnées correspondent à',
@@ -146,7 +150,7 @@ function CheckLane({ language, watch, destination }: { language: Language; watch
       <LaneInputs watch={watch} intent="check" />
       <Button type="submit" size="touch" aria-disabled={busy || undefined}>{busy ? t.checking : watch.page?.hasMore ? t.next : t.check}</Button>
     </fetcher.Form>
-    <p role="status">{result && t[result.state]}{result?.state === 'uncertain' && <>
+    <p role="status">{result && t[result.state]}{result && ['uncertain', 'unavailable', 'quota'].includes(result.state) && <> {t.partialCheck}</>}{result?.state === 'uncertain' && <>
       {result.operationId && <> {t.operation} <code>{result.operationId}</code></>}
       {result.month && <> · {t.month} <code>{result.month}</code></>}
     </>}</p>
@@ -215,6 +219,8 @@ export function GazetteLanes({ watches, states, savedKeys, language, destination
     return <article className="watch-card" key={`${state.language}:${state.laneVersion ?? 'saved'}`}>
       <div><h3>{t[state.language]}</h3><p lang={state.language}><q>{state.term}</q></p>
         <span className="watch-state" data-state={effective}>{t.states[effective]}</span></div>
+      {effective === 'watching' && canCheck && watch && !watch.page && <p className="muted">{t.notCheckedYet}</p>}
+      {effective === 'saved-not-watching' && <p className="muted">{t.notCheckedYet}</p>}
       {effective === 'watching' && canCheck && watch && <CheckLane language={language} watch={watch} destination={destination} />}
       {watch?.page && <GazetteResults watch={watch} page={watch.page} language={language} canSave={canSave}
         savedKeys={savedKeys} destination={destination} />}

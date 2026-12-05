@@ -62,11 +62,13 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('member-only polic
     expect(stored?.hash).not.toBe(created.token);
 
     // The token alone grants nothing: a signed-in non-member gets not-found.
-    await expect(shares.resolve(created.token, 'outsider')).rejects.toMatchObject({ status: 404 });
-    await expect(shares.resolve('x'.repeat(43), 'viewer')).rejects.toMatchObject({ status: 404 });
-    await expect(shares.resolve('not-a-token', 'viewer')).rejects.toMatchObject({ status: 404 });
+    await expect(shares.resolve(created.token, 'outsider')).resolves.toEqual({ state: 'not-entitled' });
+    await expect(shares.resolve('x'.repeat(43), 'viewer')).resolves.toEqual({ state: 'invalid' });
+    await expect(shares.resolve('not-a-token', 'viewer')).resolves.toEqual({ state: 'invalid' });
 
     const opened = await shares.resolve(created.token, 'viewer');
+    expect(opened.state).toBe('ok');
+    if (opened.state !== 'ok') throw new Error('share should open');
     expect(opened.record.file).toEqual({ id: 'file', title: 'Cosmetics' });
     expect(opened.share.expiresAt).toBe(created.expiresAt);
     const listed = await shares.list(writer);
@@ -88,7 +90,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('member-only polic
     const mine = await shares.create(writer, { durationDays: 30 });
     // A writer who did not create the share cannot revoke it.
     await expect(shares.revoke({ ...writer, shareId: mine.id })).resolves.toBe(true); // the creator revokes their own share
-    await expect(shares.resolve(mine.token, 'viewer')).rejects.toMatchObject({ status: 404 });
+    await expect(shares.resolve(mine.token, 'viewer')).resolves.toEqual({ state: 'revoked' });
 
     const owners = await shares.create(owner, { durationDays: 7 });
     // writer is not the creator and not owner/admin: still active
@@ -100,14 +102,14 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('member-only polic
     await expect(shares.revoke({ ...owner, shareId: owners.id })).resolves.toBe(true);
     expect((await shares.list(owner)).find(share => share.id === owners.id))
       .toMatchObject({ status: 'revoked' });
-    await expect(shares.resolve(owners.token, 'owner')).rejects.toMatchObject({ status: 404 });
+    await expect(shares.resolve(owners.token, 'owner')).resolves.toEqual({ state: 'revoked' });
 
     const expiring = await shares.create(owner, { durationDays: 7 });
     const later = createPolicyFileShares(db, { now: () => started + 7 * day });
-    await expect(later.resolve(expiring.token, 'viewer')).rejects.toMatchObject({ status: 404 });
+    await expect(later.resolve(expiring.token, 'viewer')).resolves.toMatchObject({ state: 'expired', expiresAt: expiring.expiresAt });
     const before = createPolicyFileShares(db, { now: () => started + 7 * day - 1000 });
     await expect(before.resolve(expiring.token, 'viewer')).resolves.toMatchObject({
-      share: { expiresAt: expiring.expiresAt },
+      state: 'ok', share: { expiresAt: expiring.expiresAt },
     });
   });
 });

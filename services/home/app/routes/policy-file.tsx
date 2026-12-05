@@ -643,13 +643,17 @@ const shareCopy = {
     views: (n: number) => `${n} ${n === 1 ? 'view' : 'views'}`, revoke: 'Revoke',
     active: 'Active', expired: 'Expired', revoked: 'Revoked',
     invalid: 'Choose 7 or 30 days.', unavailable: 'Sharing is unavailable right now.',
-    expiresOn: (d: string) => `Expires ${d}` },
+    expiresOn: (d: string) => `Expires ${d}`,
+    revokeConfirm: (d: string) => 'Revoke this share link? It expires on ' + d + '. Anyone using it will lose access right away.',
+    shareRevoked: 'Share revoked.' },
   fr: { title: 'Partager un aperçu', hint: 'Membres seulement : toute personne ouvrant ce lien doit se connecter et déjà pouvoir lire ce dossier. L’aperçu est en lecture seule et expire à la date affichée.',
     create: 'Créer un lien de partage', days: (n: number) => `${n} jours`, created: 'Lien de partage créé. Copiez-le dès maintenant — il n’est affiché qu’une fois.',
     views: (n: number) => `${n} consultation${n === 1 ? '' : 's'}`, revoke: 'Révoquer',
     active: 'Actif', expired: 'Expiré', revoked: 'Révoqué',
     invalid: 'Choisissez 7 ou 30 jours.', unavailable: 'Le partage est indisponible pour le moment.',
-    expiresOn: (d: string) => `Expire le ${d}` },
+    expiresOn: (d: string) => `Expire le ${d}`,
+    revokeConfirm: (d: string) => 'Révoquer ce lien de partage? Il expire le ' + d + '. Toute personne l’utilisant perdra l’accès immédiatement.',
+    shareRevoked: 'Partage révoqué.' },
 } as const;
 
 function PolicyFileShares({ shares, canWrite, destination, language }: {
@@ -678,12 +682,13 @@ function PolicyFileShares({ shares, canWrite, destination, language }: {
       onFocus={event => event.currentTarget.select()} /></p>}
     {change.data?.state === 'invalid' && <p role="alert">{t.invalid}</p>}
     {change.data?.state === 'unavailable' && <p role="alert">{t.unavailable}</p>}
-    {change.data?.state === 'revoked' && <p role="status">{t.revoked}</p>}
+    {change.data?.state === 'revoked' && <p role="status">{t.shareRevoked}</p>}
     {shares.length > 0 && <ul className="workspace-list">
       {shares.map(share => <li key={share.id}>
         <p><strong>{statusLabel[share.status]}</strong> · {t.expiresOn(time.format(share.expiresAt))}</p>
         <p className="muted">{share.createdBy} · {time.format(share.createdAt)} · {t.views(share.accessCount)}</p>
-        {canWrite && share.canRevoke && <change.Form method="post" action={destination}>
+        {canWrite && share.canRevoke && <change.Form method="post" action={destination}
+          onSubmit={event => { if (!window.confirm(t.revokeConfirm(time.format(share.expiresAt)))) event.preventDefault(); }}>
           <input type="hidden" name="intent" value="revoke-share" />
           <input type="hidden" name="shareId" value={share.id} />
           <Button type="submit" size="touch" pending={change.state !== 'idle'} pendingLabel={t.revoke}>{t.revoke}</Button>

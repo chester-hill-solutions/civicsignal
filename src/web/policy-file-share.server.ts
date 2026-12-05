@@ -1,5 +1,6 @@
 import { textSha256 } from '../corpora/text-store';
 import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { WorkspaceAccessError } from './workspace-access.server';
 import {
   createPolicyFileShareInput, policyFileShareStatus, policyFileShareTokenSchema,
   type CreatedPolicyFileShare, type PolicyFileShare,
@@ -10,6 +11,14 @@ export type { CreatedPolicyFileShare, PolicyFileShare } from './policy-file-shar
 
 type FileActor = { workspaceId: string; userId: string; fileId: string };
 type ShareOptions = { now?: () => number };
+export type ShareResolution =
+  | { state: 'ok'; share: { id: string; expiresAt: number }; workspaceId: string; fileId: string;
+      record: Awaited<ReturnType<ReturnType<typeof createPolicyFiles>['read']>> }
+  | { state: 'expired'; expiresAt: number }
+  | { state: 'revoked' }
+  | { state: 'invalid' }
+  | { state: 'not-entitled' };
+
 type ShareRow = {
   id: string; createdBy: string | null; createdById: string | null; createdAt: number; expiresAt: number;
   revokedAt: number | null; accessCount: number;
@@ -115,16 +124,27 @@ export function createPolicyFileShares(database: D1Database, options: ShareOptio
     throw new PolicyFileError('not-found');
   }
 
-  async function resolve(token: string, userId: string) {
-    if (!policyFileShareTokenSchema.safeParse(token).success) throw new PolicyFileError('not-found');
+  async function resolve(token: string, userId: string): Promise<ShareResolution> {
+    if (!policyFileShareTokenSchema.safeParse(token).success) return { state: 'invalid' };
     const at = now();
     const share = await database.prepare(`SELECT workspace_id AS workspaceId, file_id AS fileId, id,
         expires_at AS expiresAt, revoked_at AS revokedAt FROM policy_file_share WHERE token_hash = ?`)
       .bind(await tokenHash(token)).first<{ workspaceId: string; fileId: string; id: string; expiresAt: number; revokedAt: number | null }>();
-    if (!share || share.revokedAt !== null || share.expiresAt <= at) throw new PolicyFileError('not-found');
-    // Entitlement is re-checked against the exact file: a signed-in
-    // non-member gets the same not-found as an unknown token.
-    const record = await files.read({ workspaceId: share.workspaceId, fileId: share.fileId, userId });
+    if (!share) return { state: 'invalid' };
+    if (share.revokedAt !== null) return { state: 'revoked' };
+    if (share.expiresAt <= at) return { state: 'expired', expiresAt: share.expiresAt };
+    // Entitlement is re-checked against the exact file. A signed-in
+    // non-member is told plainly they are not entitled (no content leaks);
+    // unknown, expired, and revoked shares stay distinct states.
+    let record: Awaited<ReturnType<typeof files.read>>;
+    try {
+      record = await files.read({ workspaceId: share.workspaceId, fileId: share.fileId, userId });
+    } catch (error) {
+      if (error instanceof PolicyFileError || error instanceof WorkspaceAccessError) {
+        return { state: 'not-entitled' };
+      }
+      throw error;
+    }
     try {
       await database.prepare(`INSERT INTO policy_file_share_access(
           workspace_id, file_id, share_id, accessed_by, accessed_at) VALUES (?, ?, ?, ?, ?)`)
@@ -134,6 +154,7 @@ export function createPolicyFileShares(database: D1Database, options: ShareOptio
       // table has not been migrated yet; authorization above already passed.
     }
     return {
+      state: 'ok',
       share: { id: share.id, expiresAt: share.expiresAt },
       workspaceId: share.workspaceId, fileId: share.fileId, record,
     };

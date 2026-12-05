@@ -102,15 +102,16 @@ function previewQuery(scope: FeedScope, language: 'en' | 'fr') {
 async function readPreviewFeed(
   request: ((path: string, query: Record<string, string | number>) => Promise<Response>) | undefined,
   scope: FeedScope, byKey: Map<string, FeedRecord['flags']>, language: 'en' | 'fr',
-): Promise<{ records: FeedRecord[]; coverage?: FeedCoverage[]; hidden: number }> {
+): Promise<{ records: FeedRecord[]; coverage?: FeedCoverage[]; hidden: number; checkedAt: string | null }> {
   const query = previewQuery(scope, language);
-  if (!request || !query) return { records: [], hidden: 0 };
+  if (!request || !query) return { records: [], hidden: 0, checkedAt: null };
   try {
     const response = await request('/api/workspace/feed', query);
-    if (response.status !== 200) { await response.body?.cancel(); return { records: [], hidden: 0 }; }
+    if (response.status !== 200) { await response.body?.cancel(); return { records: [], hidden: 0, checkedAt: null }; }
     const parsed = feedResponseSchema.safeParse(await response.json());
-    if (!parsed.success) return { records: [], hidden: 0 };
+    if (!parsed.success) return { records: [], hidden: 0, checkedAt: null };
     return {
+      checkedAt: parsed.data.checkedAt,
       coverage: parsed.data.coverage,
       hidden: parsed.data.hiddenExclusionCount,
       records: parsed.data.records.map(record => ({ ...record, hiddenExclusionCount: 0,
@@ -118,7 +119,7 @@ async function readPreviewFeed(
         reader: { ...record.reader, path: `?reader=${encodeURIComponent(record.recordKey)}` } })),
     };
   } catch {
-    return { records: [], hidden: 0 };
+    return { records: [], hidden: 0, checkedAt: null };
   }
 }
 
@@ -135,8 +136,10 @@ function addSavedRows(references: readonly GazetteReference[], watches: readonly
   evidenceKeys: Set<string>, addMatched: AddMatched) {
   for (const reference of references) {
     const key = `gazette:${reference.sourceId}:${reference.language}`;
-    addMatched({ recordKey: key, source: 'gazette', kind: 'Gazette record', title: reference.citation,
-      meta: { type: 'Saved Gazette reference', body: `Part ${reference.gazette.part}`, date: reference.gazette.publicationDate,
+    addMatched({ recordKey: key, source: 'gazette', kind: reference.gazette.kind, title: reference.citation,
+      meta: { type: reference.language === 'fr' ? 'Référence enregistrée' : 'Saved Gazette reference',
+        subtype: reference.language === 'fr' ? `Partie ${reference.gazette.part}` : `Part ${reference.gazette.part}`,
+        body: `Part ${reference.gazette.part}`, date: reference.gazette.publicationDate,
         language: reference.language, saved: true, officialUrl: reference.sourceUrl }, saved: true, tracked: false,
       reader: { path: `?reader=${encodeURIComponent(key)}`, contentState: 'metadata-only' } },
     reference.citation, reference.language, ['saved']);
@@ -153,7 +156,9 @@ function addSavedRows(references: readonly GazetteReference[], watches: readonly
   for (const watch of gazetteWatches) {
     const key = `gazette-term:${watch.language}`;
     addMatched({ recordKey: key, source: 'gazette', kind: 'Gazette watch term', title: watch.term,
-      meta: { type: 'Gazette watch', date: watch.page?.checkedAt, language: watch.language }, saved: false, tracked: true,
+      meta: { type: watch.language === 'fr' ? 'Terme de veille' : 'Gazette watch term',
+        subtype: watch.language === 'fr' ? 'Terme de veille' : 'Gazette watch term',
+        date: watch.page?.checkedAt, language: watch.language }, saved: false, tracked: false,
       reader: { path: `?reader=${encodeURIComponent(key)}`, contentState: 'metadata-only' } },
     watch.term, watch.language, ['saved']);
   }
@@ -213,7 +218,7 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   language?: 'en' | 'fr';
 } = {}): Promise<{
   rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean;
-  comingUpKeys: string[]; dismissals: PolicyFileFeedDismissal[]; checkedAt: null;
+  comingUpKeys: string[]; dismissals: PolicyFileFeedDismissal[]; checkedAt: string | null;
 }> {
   const files = createPolicyFiles(database);
   const gazette = createPolicyGazette(database);
@@ -269,5 +274,5 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   rows.sort((left, right) => feedScore(right) - feedScore(left) || right.meta.date?.localeCompare(left.meta.date ?? '') || left.title.localeCompare(right.title));
   const hasCriteria = Boolean(scope.draft?.question || scope.draft?.termEn || scope.draft?.termFr);
   const comingUpKeys = upcomingRecordKeys(rows, Date.now());
-  return { rows, coverage, hiddenExclusionCount, hasCriteria, comingUpKeys, dismissals: dismissalRows, checkedAt: null };
+  return { rows, coverage, hiddenExclusionCount, hasCriteria, comingUpKeys, dismissals: dismissalRows, checkedAt: preview.checkedAt };
 }

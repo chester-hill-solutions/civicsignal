@@ -1,0 +1,26 @@
+import { bindings, defineConfig } from "cf/config";
+
+// Dedicated cf project for the Home worker. This mirrors wrangler.jsonc;
+// preview deployments use a temporary worker name/binding and secrets
+// supplied separately, never committed here.
+export default defineConfig({
+	accountId: "ad5ec479b9a421faa2ed06c3d1c2b23a",
+	worker: {
+		name: "civicsignal-home",
+		compatibilityDate: "2026-12-03",
+		compatibilityFlags: ["nodejs_compat"],
+		entrypoint: "app-worker.ts",
+		workersDev: false,
+		observability: { enabled: true },
+		env: {
+			APP_ORIGIN: bindings.text("https://civicsignal.chesterhillsolutions.ca"),
+			APP_STAFF_DOMAIN: bindings.text("chsolutions.ca"),
+			STAGING_PUBLICATIONS_ACCOUNT_ID: bindings.text("ad5ec479b9a421faa2ed06c3d1c2b23a"),
+			APP_AUTH_DB: bindings.d1({ name: "civicsignal-app-auth", id: "64bb6d62-550c-476d-a9d8-001ff806b8e0" }),
+			STAGING_PUBLICATIONS: bindings.r2({ name: "civicsignal-stage-weekly" }),
+			STAGING_DAILY_REPORTS: bindings.r2({ name: "civicsignal-stage-funding" }),
+			STAGING_CONSULTATION_REPORTS: bindings.r2({ name: "civicsignal-stage-consultations" }),
+			CIVICSIGNAL_API: bindings.worker({ worker: "civicsignal" }),
+		},
+	},
+});
