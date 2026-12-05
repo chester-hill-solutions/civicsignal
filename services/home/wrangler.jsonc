@@ -24,6 +24,11 @@
     "database_name": "civicsignal-app-auth",
     "database_id": "64bb6d62-550c-476d-a9d8-001ff806b8e0",
     "migrations_dir": "auth-migrations"
+  }, {
+    "binding": "PROCUREMENT_DB",
+    "database_name": "civicsignal",
+    "database_id": "8056b1a0-f858-4f89-a332-91f7f350eb7b",
+    "migrations_dir": "../../migrations"
   }],
   "observability": { "enabled": true },
   "routes": [{ "pattern": "civicsignal.chesterhillsolutions.ca", "custom_domain": true }]

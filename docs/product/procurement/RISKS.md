@@ -7,12 +7,13 @@ because it is unscheduled.
 
 | ID | Risk / blocker | Evidence | Impact | Mitigation | Owner | Gate |
 | --- | --- | --- | --- | --- | --- | --- |
-| **R1** | **V5.6 gate exists but is not wired into the public route** | `src/procurement/licensing.ts` and `test/licensing.test.ts` pass; P2.1 route is blocked on P0.2 | Public route could bypass the gate if it does not emit through it | P2.1 must call `emitPublicProcurementItem`; add a route-level emission test | EM | P2.1, V5.6 |
+| **R1** | **New public paths could bypass the V5.6 gate** | The current public route and MCP tool call `readPublicProcurementChain`; route tests pass | A future route could emit directly | Any new public procurement route must call `emitPublicChainPage` / `emitPublicProcurementItems`; keep the route test in CI | EM | V5.6 |
 | **R2** | **FIN-16 must stay out of the public page** | FIN-16 is not signed; public page, coverage, embedded chain and citations now omit proactive rows | A regression could republish private validation data | Public-omission test; V5.6 policy boundary; private validation only | EM | P2.3, V5.6 |
 | **R3** | Public deploy, remote migration, route and key changes are not authorized | Session constraint; `docs/MASTER.md` release authority | Cannot ship public URL | Stop at local build and migration draft; the user authorizes after V5.1–V5.4 and V5.6 | User / CoS | V5.5 |
 | **R4** | Procurement migration exists locally but is not applied remotely | `migrations/0011_procurement.sql`; local SQLite round-trip passes | Production has no store | Remote apply is a release step after V5.6 and user authorization; no local shortcut | EM / CoS | P0.3, V5.5 |
-| **R40** | **`PROCUREMENT_DB` binding is blocked** | P0.2 needs a D1 database name/id and authorization to create/bind; no remote resource was created | Public route cannot read the store | Stop and ask for the database name/id and resource authorization; do not guess or reuse the auth DB | User / CoS | P0.2, P2.1 |
-| **R5** | No public route or auth gate exists | Only the contract and tests exist | Acceptance 1, 5, 6, 7 are unproven | P2.1, P2.6, W3.5 | EM | V5.3 |
+| **R40** | **Procurement shares the corpus D1 lifecycle** | `PROCUREMENT_DB` points at the existing `civicsignal` D1 `8056…`; migration 0011 is not applied remotely | A corpus restore or blanket truncate could drop procurement tables; a corpus migration could collide | Namespace guard test (`test/procurement-connection.test.ts`); restore/truncate must use an explicit corpus table allowlist; no blanket database drop | EM / data | Release |
+| **R41** | Corpus restore scripts are not audited against the shared database | The guard test covers the migration namespace, not every restore/truncate script | A future restore could still use a blanket drop | Audit the restore path before release; fail on non-allowlisted table drops | EM / data | V5.5 |
+| **R5** | Public route exists; watch/auth gate UI and P2.6 hand-off do not | Public route and W3.5 entitlement matrix pass; no watch route/sign-in returnTo yet | Acceptance 5, 6, 9 are unproven | P2.6, W3.1–W3.4 | EM | V5.3 |
 
 ## Data and identity risks
 

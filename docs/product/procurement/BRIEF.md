@@ -132,7 +132,7 @@ The ACAN **challenge deadline** stays in milestone 1 as an action window. The AC
 ## What the local slice proves
 
 The EM built `src/procurement/chain.ts` and `src/procurement/store.ts` against 15 real chains and a
-35-check contract. The focused tests pass under Bun 1.3.5: 57 tests, 30 chain, 5 store, 2 migration, 8 view and 12 licensing. TypeScript
+38-check contract. The focused tests pass under Bun 1.3.5: 69 tests — 30 chain, 5 store, 2 migration, 8 view, 12 licensing, 3 connection, 3 access and 6 route. TypeScript
 passes under both configs.
 
 The population run reports 4,795 chains, 4,877 tender rows, 1,235 award rows, and 925 proactive
@@ -140,8 +140,9 @@ rows. At 2026-12-04 it classifies 94 chains `yes` and 4,701 `no`; 85 chains have
 diff and one is `diff-unavailable`; 732 chains have a non-published change and 693 a
 high-significance change.
 
-It does not prove the HTTP route, the auth gate, the 20-chain side-by-side, both-seat tasks, V5.6
-route wiring, a remote migration, or a deploy. Do not call M1 live until those pass.
+It does not prove full `typecheck:app` (red on the unrelated `policy-file.tsx`), the 20-chain
+side-by-side, both-seat tasks, the watch UI, a remote migration, or a deploy. Do not call M1 live
+until those pass.
 
 ## Data contracts
 
@@ -165,8 +166,10 @@ route wiring, a remote migration, or a deploy. Do not call M1 live until those p
   FIN-14, and FIN-15. Public M1 omits FIN-16 proactive rows; FIN-16 is not signed.
 - In-app alerts only in milestone 1. No email digest.
 - Award notices are the money spine. No totals.
-- Surface: a route set inside `services/home` plus JSON/MCP in the existing API Worker, with one
-  `PROCUREMENT_DB` D1 binding. No new Worker.
+- Surface: a route set inside `services/home` plus JSON/MCP in the existing API Worker. No new
+  Worker. `PROCUREMENT_DB` binds to the existing `civicsignal` D1 (`8056b1a0-f858-4f89-a332-91f7f350eb7b`);
+  no new database. The procurement tables stay in `procurement_*` and a corpus restore must not
+  drop them. Migration 0011 applies at release, not before.
 - Canonical URL: neutral `/record/{chainId}`. Do not route by buyer segment; role conflicts would
   put a DND award under `/dfo/`.
 - Organization watch at department level. Branch scope is provisional.

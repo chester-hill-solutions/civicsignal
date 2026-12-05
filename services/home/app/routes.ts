@@ -1,6 +1,7 @@
 import { index, route, type RouteConfig } from '@react-router/dev/routes';
 
 export default [
+  route(':lang/record/:chainId', 'routes/procurement-record.tsx'),
   route('admin', 'routes/admin-layout.tsx', [
     index('routes/admin.tsx'),
     route('pipelines', 'routes/admin-pipelines.tsx'),

@@ -14,10 +14,11 @@ export default {
     context.set(appEnv, env);
     const response = await render(request, context);
     const headers = new Headers(response.headers);
-    headers.set('Cache-Control', 'private, no-store');
+    const publicRecord = /^\/(en|fr)\/record\//.test(pathname) || /^\/(en|fr)\/brief\//.test(pathname);
+    if (!publicRecord) headers.set('Cache-Control', 'private, no-store');
     const docsDocument = (pathname === '/docs' || pathname === '/docs/') && response.ok
       && (request.method === 'GET' || request.method === 'HEAD');
-    if (!docsDocument) headers.set('X-Robots-Tag', 'noindex, nofollow');
+    if (!docsDocument && !publicRecord) headers.set('X-Robots-Tag', 'noindex, nofollow');
     headers.set('X-Content-Type-Options', 'nosniff');
     headers.set('X-Frame-Options', 'DENY');
     // Preserve Origin on same-origin form submissions so Router and auth can verify it.

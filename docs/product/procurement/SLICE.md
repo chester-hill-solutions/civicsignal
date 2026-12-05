@@ -144,7 +144,10 @@ Result (abridged; full receipt at
     "publicLicenceBlocksFin16": true,
     "whoBlockThreeRoles": true,
     "awardHistoryOmitsFin16": true,
-    "coverageViewStale": true
+    "coverageViewStale": true,
+    "publicBoundaryBlocksFin16": true,
+    "publicRecordFree": true,
+    "watchGated": true
   }
 }
 ```
@@ -152,7 +155,7 @@ Result (abridged; full receipt at
 ### 3. Focused tests
 
 ```
-bunx bun@1.3.5 x vitest run test/licensing.test.ts test/procurement-chain.test.ts test/procurement-store.test.ts test/procurement-migration.test.ts test/procurement-view.test.ts
+bunx bun@1.3.5 x vitest run test/licensing.test.ts test/procurement-chain.test.ts test/procurement-store.test.ts test/procurement-migration.test.ts test/procurement-view.test.ts test/procurement-connection.test.ts test/procurement-access.test.ts test/procurement-route.test.ts
 ```
 
 Result:
@@ -163,8 +166,11 @@ Result:
 ✓ test/procurement-store.test.ts (5 tests)
 ✓ test/procurement-migration.test.ts (2 tests)
 ✓ test/procurement-view.test.ts (8 tests)
-Test Files  5 passed (5)
-Tests       57 passed (57)
+✓ test/procurement-connection.test.ts (3 tests)
+✓ test/procurement-access.test.ts (3 tests)
+✓ test/procurement-route.test.ts (6 tests)
+Test Files  8 passed (8)
+Tests       69 passed (69)
 ```
 
 ### 4. Typecheck
@@ -208,6 +214,15 @@ contracting-authority-conflict and six adversarial cases are constructed in the 
 | `services/home/app/procurement-chain.tsx` | Presentational Who, award-history and coverage components |
 | `test/licensing.test.ts` | 12 tests, including the public-response gate for FIN-16, attribution and retrieval date |
 | `test/procurement-view.test.ts` | 8 tests for Who, awards, exact contract match and coverage |
+| `src/procurement/connection.ts` | Local store status and migration namespace boundary guard |
+| `src/procurement/public.ts` | Public read boundary; gates every citation and omits FIN-16 |
+| `src/procurement/access.ts` | W3.5 entitlement matrix |
+| `services/home/app/routes/procurement-record.tsx` | Public `/{lang}/record/{chainId}` route |
+| `services/home/app/routes/procurement-record.server.ts` | Public loader and JSON response |
+| `src/mcp/procurement.ts` | MCP `procurement_chain` tool |
+| `test/procurement-connection.test.ts` | 3 tests for binding, local store and namespace guard |
+| `test/procurement-access.test.ts` | 3 entitlement tests |
+| `test/procurement-route.test.ts` | 6 route, JSON, MCP parity and FIN-16 boundary tests |
 | `test/procurement-store.test.ts` | 5 SQLite round-trip/list tests |
 | `test/fixtures/procurement/dnd-chain-input.json` | 15 real chains, 22 tender rows, 22 award rows, 6 proactive rows |
 | `docs/evidence/2026-12-04/procurement-dnd-extract.json` | Source counts, hashes and limits |
@@ -215,16 +230,15 @@ contracting-authority-conflict and six adversarial cases are constructed in the 
 
 ## What this slice does not prove
 
-- A public HTTP route, signed-out 200, language toggle or accessibility.
+- Full `typecheck:app` (red on the unrelated `services/home/app/routes/policy-file.tsx`).
 - The watch dialog, returnTo or the auth gate; watch view UI/default-home shell.
 - In-app alert delivery; no email path exists in the slice.
 - The 20-chain CanadaBuys side-by-side.
 - The PM/UX six real adversarial chains.
 - Both-seat task completion or the week-two habit gate.
-- V5.6 route wiring (the gate and tests exist; P2.1 is blocked on P0.2).
+- W3.1–W3.4 watch/organization-watch/brief UI.
 - Remote migration, deploy or key issuance.
 - Branch-level organization watch.
 - Recompete windows.
-- The `PROCUREMENT_DB` D1 binding (P0.2 blocked on a database name/id and authorization).
 
 Those are tickets in [`PLAN.md`](PLAN.md), not claims in this file.

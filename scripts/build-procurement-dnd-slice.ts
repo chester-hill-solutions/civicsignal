@@ -1,6 +1,8 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { normalizeForSearch } from '../src/text';
 import { emitPublicProcurementItem } from '../src/procurement/licensing';
+import { emitPublicChainPage } from '../src/procurement/public';
+import { procurementDecision } from '../src/procurement/access';
 import { toAwardHistory, toCoverageView, toWhoBlock } from '../src/procurement/view';
 import {
   buildCitedBrief, buildProcurementChains, buildWatchView, canonicalPath, chainPageSchema, moneySummarySchema,
@@ -219,6 +221,19 @@ const checks = {
     && toAwardHistory(nineAwards).proactiveOmitted === true,
   coverageViewStale: toCoverageView(demo).state === 'stale'
     && toCoverageView(demo).closingTimeZone === 'not-stated',
+  publicBoundaryBlocksFin16: (() => {
+    const chain = find('pchain:s5463484');
+    const proactive = chain.contractHistory.proactive[0];
+    if (!proactive) return false;
+    try {
+      emitPublicChainPage({ ...toChainPage(chain), citations: [...toChainPage(chain).citations, proactive.citation] });
+      return false;
+    } catch {
+      return true;
+    }
+  })(),
+  publicRecordFree: procurementDecision('record', { authenticated: false }).allowed,
+  watchGated: procurementDecision('watch', { authenticated: false }).allowed === false,
 };
 
 const failed = Object.entries(checks).filter(([, ok]) => !ok).map(([name]) => name);

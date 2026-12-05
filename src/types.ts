@@ -17,6 +17,8 @@ export interface Env {
   DEMO_BROWSER_API_KEY?: string;
   /** Corpus store. */
   CIVIC_DB?: D1Database;
+  /** Procurement read model; shares the civicsignal D1 and lifecycle. */
+  PROCUREMENT_DB?: D1Database;
   /** Enables the Hansard HTTP preview when set to on. */
   HANSARD_PREVIEW?: string;
   /** Bounded Hansard preview store; falls back to CIVIC_DB. */

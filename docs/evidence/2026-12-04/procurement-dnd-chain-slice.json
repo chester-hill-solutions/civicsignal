@@ -96,7 +96,10 @@
     "publicLicenceBlocksFin16": true,
     "whoBlockThreeRoles": true,
     "awardHistoryOmitsFin16": true,
-    "coverageViewStale": true
+    "coverageViewStale": true,
+    "publicBoundaryBlocksFin16": true,
+    "publicRecordFree": true,
+    "watchGated": true
   },
   "examples": {
     "changeFirst": {

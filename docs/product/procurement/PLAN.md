@@ -43,18 +43,21 @@ Completed locally:
 - **C1.4** action verdict.
 - **C1.5** change-first page contract.
 - **C1.6** not-observed and our-record correction states.
+- **P0.2** `PROCUREMENT_DB` bound to the existing civicsignal D1; local connection and namespace
+  guard tests pass.
 - **V5.6** procurement-route licence enforcement gate and tests in
-  `src/procurement/licensing.ts` / `test/licensing.test.ts`; route wiring remains P2.1.
+  `src/procurement/licensing.ts` / `test/licensing.test.ts`; the public route calls the gate.
+- **P2.1** public route `/{lang}/record/{chainId}` with a route-level FIN-16 test.
 - **P2.2** three-role Who block against the fixture.
 - **P2.3** award history, exact-contract-number contract history and FIN-16 omission.
 - **P2.4** coverage/freshness, stale state and "not observed is not removed".
+- **P2.5** HTTP JSON and MCP `procurement_chain` parity from one read function.
+- **W3.5** entitlement matrix: record/citations/brief artifact public; watch, in-app alerts,
+  organization watch and brief creation gated.
 
-Blocked:
-
-- **P0.2** needs a `PROCUREMENT_DB` database name/id and authorization to create/bind the D1
-  resource. No remote resource was created or guessed.
-- **P2.1**, **P2.5** and **W3.5** are not started; they depend on P0.2. The public route also waits
-  on the user's deploy authorization.
+Remaining: W3.1–W3.4 (watch/digest UI, organization watch UI, brief artifact), P2.6 signed-out gate
+handoff, and the release verification. Deploy and remote migration still require the user's
+explicit authorization.
 
 ## M1 outcome
 
@@ -69,21 +72,20 @@ and forward it. Both see the same chain identity, citations and diff.
 | ID | Outcome | Owned scope / files | Depends | Acceptance | Expected evidence |
 | --- | --- | --- | --- | --- | --- |
 | **P0.1** | Record the signed D-08 scope (FIN-13/14/15, 2026-12-04); confirm FIN-16 is excluded | `docs/product/procurement/RECON.md` §D-08; `docs/LICENCE-REGISTER.md`; `docs/MASTER.md` D-08 | — | Signed scope is reflected, not requested; FIN-16 is excluded from the public route; no stale "to be signed" copy remains | Links to the signed record; scope table; FIN-16 exclusion check |
-| **P0.2** | Serving surface and data binding decision — **blocked** | `services/home/wrangler.jsonc` (new `PROCUREMENT_DB` binding, not deployed), `src/procurement/` | P0.1 direction | Surface is locked (home route set + existing API Worker), but the D1 binding needs a database name/id and authorization to create/bind it. No remote resource was created or guessed | Blocked: database name/id and resource authorization |
+| **P0.2** | Serving surface and data binding — complete | `services/home/wrangler.jsonc`, `wrangler.jsonc`, `src/types.ts`, `services/home/app/env.server.ts`, `src/procurement/connection.ts` | P0.1 | `PROCUREMENT_DB` is bound to the existing civicsignal D1 `8056b1a0-f858-4f89-a332-91f7f350eb7b`; local status test passes; no remote migration | `test/procurement-connection.test.ts`; binding diff |
 | **P0.3** | Procurement read-model schema | `src/procurement/store.ts`, `migrations/0011_procurement.sql` (draft, not applied remote) | P0.1 | Tables, keys, checks and indices match the contract; migration applies to local SQLite and round-trips a chain | Schema SQL, `test/procurement-migration.test.ts`, no remote apply |
 | **P0.4** | Replay fixture and extract receipt | `scripts/build-procurement-dnd-fixture.py`, `test/fixtures/procurement/dnd-chain-input.json`, `docs/evidence/2026-12-04/procurement-dnd-extract.json` | — | Fixture derived from retained 2026-11-29 archive; every row traceable to a receipt hash; no publisher request | Extract receipt with counts and hashes |
 
-**Serialize:** P0.1 → P0.2 (blocked) and P0.1 → P0.3. P0.4 is independent and can run in parallel.
+**Serialize:** P0.1 → P0.2 (complete) and P0.1 → P0.3. P0.4 is independent and can run in parallel.
 **Do not deploy or apply a remote migration in M1 engineering.**
 
 **D-08 is signed.** FIN-13/14/15 are signed on 2026-12-04. FIN-16 is not signed and is
 private validation only: no proactive rows, source receipt or field-coverage entry on the public
-page. The public route must enforce the signed scope through the policy entry and test in V5.6
-before it ships.
+page. The public route enforces the signed scope through V5.6.
 
-**Wave 0 blocker.** P0.2 cannot be completed locally: `PROCUREMENT_DB` needs a database name/id and
-authorization to create/bind the D1 resource. The migration and store are landed without the
-binding; P2.1, P2.5 and W3.5 depend on P0.2.
+**P0.2 resolved.** `PROCUREMENT_DB` reuses the existing civicsignal D1. Migration 0011 is not
+applied remotely; it applies at release after the release checks and explicit authorization. The
+procurement tables share the corpus database lifecycle; see RISKS R41.
 
 ### Wave 1 — change layer (first; parallel after P0.3/P0.4)
 
@@ -150,7 +152,7 @@ The list is the front door, not the product; do not let it delay C1 or P2.
 | **V5.3** | Both-seat task test | `docs/product/procurement/VERIFICATION.md` | P2.1–P2.6, W3.1–W3.4 | Capture lead completes change task; GR lead completes “what changed for DND this week”; same record; ≥2 users per seat | Task scripts, recordings/notes, completion times |
 | **V5.4** | D-08 signed-record verification | `docs/LICENCE-REGISTER.md`, `docs/MASTER.md` | P0.1 | Signed scope (FIN-13/14/15, 2026-12-04) matches the register and the route; FIN-16 is excluded | Signed record links and scope check |
 | **V5.6** | Procurement route licence enforcement | `src/procurement/licensing.ts`; `test/licensing.test.ts` | P0.1, V5.4; P2.1 consumes it | A policy entry declares FIN-13/14/15 open and FIN-16 private/excluded; the gate blocks FIN-16, missing attribution and missing retrieval date; route emission test is part of P2.1 | Policy diff; 12 licence tests; route wiring in P2.1 |
-| **V5.5** | Public release decision | release ledger | V5.1–V5.4, V5.6 | The user authorizes deploy, remote migration and key/route changes; otherwise private pilot | Release decision record; no deploy before authorization |
+| **V5.5** | Public release decision | release ledger | P0.2, V5.1–V5.4, V5.6 | The user authorizes deploy, remote migration and key/route changes; otherwise private pilot | Release decision record; no deploy before authorization |
 
 **Serialize:** V5.1–V5.3 can run in parallel; V5.4 and V5.6 gate V5.5. No deploy, remote
 migration, push or merge by the EM. The user's deploy and remote-migration authorization is a

@@ -186,8 +186,9 @@ edition, contract) and no statute citation.
   `/{lang}/record/{chainId}` and `/{lang}/brief/{briefId}`.
 - Add a gated route for watch, in-app alerts, organization watch and brief creation behind the
   existing `services/home` auth and membership.
-- Add one new D1 binding, `PROCUREMENT_DB`, to `services/home/wrangler.jsonc`. Do not reuse the
-  auth database.
+- Bind the existing `civicsignal` D1 (`8056b1a0…`) as `PROCUREMENT_DB` in
+  `services/home/wrangler.jsonc` and the API Worker. Do not create a new database and do not reuse
+  the auth database.
 - Put the public JSON/MCP read in the existing `civicsignal` API Worker (`src/routes/procurement.ts`),
   so agents get the same contract without a new Worker.
 - Why: one deploy surface, existing auth and sign-in returnTo, existing UI shell and accessibility,
@@ -273,17 +274,17 @@ Commands and results are in [`SLICE.md`](SLICE.md). The short version:
 
 - `python3 -B scripts/build-procurement-dnd-fixture.py` → 15 fixture chains, 22 tender rows,
   22 award rows, 6 proactive rows; 4,795-chain population.
-- `bunx bun@1.3.5 scripts/build-procurement-dnd-slice.ts` → all 35 checks pass; population
+- `bunx bun@1.3.5 scripts/build-procurement-dnd-slice.ts` → all 38 checks pass; population
   verdicts `yes: 94`, `no: 4,701`; diff states `first-edition: 4,709`, `available: 85`,
   `diff-unavailable: 1`; organization watch `new: 1,176`, `awarded: 613`, `acan: 56`,
   `changed: 34`, `planned: 1`.
 - `bunx bun@1.3.5 x vitest run test/procurement-chain.test.ts test/procurement-store.test.ts test/procurement-migration.test.ts` →
-  57 tests pass.
+  69 tests pass.
 - `bunx tsc -p tsconfig.json --noEmit` and `tsconfig.bun.json` → pass.
 
 The slice proves the read model, the public page contract, the action verdict, the organization
 watch and the brief contract. It does **not** prove the HTTP route, the auth gate, the 20-chain
-side-by-side, the both-seat task test, the watch-view UI, the public route or V5.6 route wiring.
+side-by-side, the both-seat task test, the watch-view UI or the full app typecheck.
 
 ## 9. Findings that change the brief
 
