@@ -12,7 +12,6 @@ export default defineConfig({
 		entrypoint: "../../src/index.ts",
 		workersDev: true,
 		observability: { enabled: true },
-		routes: [{ pattern: "api.civicsignal.chesterhillsolutions.ca", custom_domain: true }],
 		env: {
 			PRODUCT_NAME: bindings.text("CivicSignal"),
 			FREE_MONTHLY_ALLOWANCE: bindings.text("1000"),

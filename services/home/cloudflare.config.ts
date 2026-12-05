@@ -12,7 +12,6 @@ export default defineConfig({
 		entrypoint: "app-worker.ts",
 		workersDev: false,
 		observability: { enabled: true },
-		routes: [{ pattern: "civicsignal.chesterhillsolutions.ca", custom_domain: true }],
 		env: {
 			APP_ORIGIN: bindings.text("https://civicsignal.chesterhillsolutions.ca"),
 			APP_STAFF_DOMAIN: bindings.text("chsolutions.ca"),
