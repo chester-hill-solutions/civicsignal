@@ -73,12 +73,15 @@ def replay_inventory(output, collection, collect, byte_limit):
         raise ValueError('Manifest differs from archived inventory')
     packet = json.loads(raw)
     sources = packet.pop('sources')
-    remaining = iter(sources)
+    remaining = list(sources)
+    position = 0
 
     def replay(url):
-        ref = next(remaining, None)
+        nonlocal position
+        ref = remaining[position] if position < len(remaining) else None
         if not ref or ref['url'] != url:
             raise ValueError(f'Missing or out-of-order source receipt: {url}')
+        position += 1
         digest = ref['sha256']
         size = ref['bytes']
         if not re.fullmatch(r'[0-9a-f]{64}', digest) or not 0 < size <= byte_limit(url):
@@ -93,7 +96,7 @@ def replay_inventory(output, collection, collect, byte_limit):
 
     expected = collect(None, replay)
     expected['observedAt'] = packet['observedAt']
-    if expected != packet or next(remaining, None) is not None:
+    if expected != packet or position != len(remaining):
         raise ValueError('Manifest differs from replayed publisher evidence')
     result = {'collection': collection, 'manifestSha256': checksum}
     if 'coverage' in packet:

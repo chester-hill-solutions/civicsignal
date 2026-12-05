@@ -17,7 +17,7 @@ COPY --from=dependencies /app/ /app/
 COPY src/ ./src/
 COPY scripts/ ./scripts/
 RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils && rm -rf /var/lib/apt/lists/*
-COPY services/committee-replay/run.py services/committee-replay/carry_forward.py ./services/committee-replay/
+COPY services/committee-replay/run.py services/committee-replay/carry_forward.py services/committee-replay/notices.py ./services/committee-replay/
 COPY services/weekly-archive/runtime.py ./services/weekly-archive/runtime.py
 COPY services/institution-coverage/container/snapshot.py ./services/institution-coverage/container/snapshot.py
 COPY services/funding/esdc-collector/html_tree.py ./services/funding/esdc-collector/html_tree.py

@@ -342,8 +342,35 @@ def pair_editions(editions, session):
 
 
 # --- collection ------------------------------------------------------------
-def collect_notices(_session, acquire, *, max_committees=None, max_notices=None):
-    """Deterministic, replay-stable collection from retained official bytes."""
+def failure_outcome(error):
+    """Classify one failed edition into the stable PAR-14 outcome taxonomy."""
+    text = str(error)
+    match = re.search(r"HTTP (\d{3})", text)
+    status = int(match.group(1)) if match else None
+    if status == 403:
+        outcome = "refused"
+    elif status == 202:
+        outcome = "challenged"
+    elif status == 304:
+        outcome = "not-modified"
+    elif status is not None:
+        outcome = "partial"
+    elif "TimeoutError" in text or "timed out" in text.lower() or "URLError" in text:
+        outcome = "timeout"
+    else:
+        outcome = "partial"
+    return {"outcome": outcome, "httpStatus": status, "detail": text[-300:]}
+
+
+def collect_notices(_session, acquire, *, max_committees=None, max_notices=None, failures=None):
+    """Deterministic, replay-stable collection from retained official bytes.
+
+    failures pins the disposition of a source that has no retained bytes, so a
+    replay from R2 reproduces the same manifest. Per-edition failures are
+    recorded and never fail the run; index discovery still fails closed.
+    """
+    pinned = failures or {}
+    recorded = []
     # 1. discover current session (read, not hard-coded)
     session_page = acquire(SESSION_URL)
     parliament, session_number, session = discover_session(session_page)
@@ -383,8 +410,26 @@ def collect_notices(_session, acquire, *, max_committees=None, max_notices=None)
     notice_refs_discovered = len(ordered_refs)
     if max_notices is not None:
         ordered_refs = ordered_refs[:max_notices]
-    # 4. retain + parse every paired notice edition (no linked originals)
-    editions = [parse_notice(acquire(ref["noticeUrl"]), ref, session) for ref in ordered_refs]
+    # 4. retain + parse every paired notice edition (no linked originals).
+    # A failed edition is recorded and skipped; the next occurrence retries it.
+    editions = []
+    for ref in ordered_refs:
+        try:
+            body = acquire(ref["noticeUrl"])
+        except Exception as error:
+            if "source receipt" in str(error):
+                raise
+            pinned_entry = pinned.get(ref["noticeUrl"])
+            if pinned_entry is not None:
+                entry = {key: pinned_entry.get(key) for key in ("outcome", "httpStatus", "detail")}
+            else:
+                entry = failure_outcome(error)
+            recorded.append({"url": ref["noticeUrl"], **entry})
+            continue
+        try:
+            editions.append(parse_notice(body, ref, session))
+        except Exception as error:
+            recorded.append({"url": ref["noticeUrl"], **failure_outcome(error)})
     records, paired = pair_editions(editions, session)
     languages = {lang: sum(1 for r in records if r["language"] == lang) for lang in LANGUAGES}
     # honest completeness
@@ -392,7 +437,7 @@ def collect_notices(_session, acquire, *, max_committees=None, max_notices=None)
     scanned_all = len(scanned) == committees_total
     notices_all = len(ordered_refs) == notice_refs_discovered
     coverage = {
-        "complete": (not bounded) and scanned_all and notices_all,
+        "complete": (not bounded) and scanned_all and notices_all and not recorded,
         "scope": SCOPE,
         "session": session,
         "parliament": parliament,
@@ -428,7 +473,7 @@ def collect_notices(_session, acquire, *, max_committees=None, max_notices=None)
             "projectedNoticeEditionsFull": projected_paired * 2,
             "note": "Linear projection from a bounded slice; NOT measured on the full scope.",
         }
-    return {
+    packet = {
         "schemaVersion": SCHEMA_VERSION,
         "collection": COLLECTION,
         "observedAt": now(),
@@ -437,6 +482,17 @@ def collect_notices(_session, acquire, *, max_committees=None, max_notices=None)
         "records": records,
         "coverage": coverage,
     }
+    if recorded:
+        packet["failures"] = recorded
+        coverage["outcomes"] = {
+            "verified": len(records),
+            "partial": sum(1 for entry in recorded if entry["outcome"] == "partial"),
+            "refused": sum(1 for entry in recorded if entry["outcome"] == "refused"),
+            "challenged": sum(1 for entry in recorded if entry["outcome"] == "challenged"),
+            "timeout": sum(1 for entry in recorded if entry["outcome"] == "timeout"),
+            "not-modified": sum(1 for entry in recorded if entry["outcome"] == "not-modified"),
+        }
+    return packet
 
 
 def main():
@@ -459,10 +515,12 @@ def main():
     else:
         packet = json.loads(args.verify_archive.read_bytes())
         slice_config = (packet.get("coverage") or {}).get("slice") or {}
+        pinned = {entry["url"]: entry for entry in packet.get("failures", [])}
         verifier = lambda scope, read: collect_notices(  # noqa: E731
             scope, read,
             max_committees=slice_config.get("maxCommittees"),
             max_notices=slice_config.get("maxNotices"),
+            failures=pinned,
         )
         print(json.dumps(replay_inventory(args.verify_archive, COLLECTION, verifier, byte_limit)))
 

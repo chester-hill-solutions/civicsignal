@@ -12,8 +12,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "weekly-archive"))
 from runtime import ROOT, Archive, command, serve  # noqa: E402
 sys.path.insert(0, str(ROOT / "scripts"))
 from lib.committee_files import read_object  # noqa: E402
+from notices import retain_and_verify  # noqa: E402
 
 PREFIX = "weekly/committee-replay"
+NOTICES_PREFIX = "weekly/committee-notices"
 GATEWAY = "http://archive.committee-replay.internal/"
 WORKSPACE = Path("/committee-replay")
 SOURCE_DIR = Path("archive/committees")
@@ -142,38 +144,30 @@ def replay(corpus, output, report):
     report["servingBytes"] = serving.stat().st_size
 
 
-def acquire_notices(workspace, occurrence, max_committees=None):
-    """PAR-14 first hosted step (notices-only): acquire + independently replay a
-    bounded House + joint 45-1 meeting-notice slice.
+def acquire_notices(request):
+    """PAR-14 notices-only lane: retain to R2, replay from R2, then publish the head.
 
-    Runs scripts/committee-notices.py into a separate occurrence directory. Does
-    NOT touch the pinned 8.9 GB linked-original corpus, the committee.sqlite
-    replay inputs, R2, or any shared control-plane file. No linked originals,
-    minutes, evidence, briefs, reports, responses or Senate scope; no serving.
-    Bounded URLs, per-URL byte cap, exact-URL handler, shared UA, timeout,
-    one request per host, retry_http; total <= 1 GB, <= 600 s; fail closed.
+    Does NOT restore or replay the pinned 8.9 GB linked-original corpus. Bounded
+    URLs, per-URL byte cap, exact-URL handler, shared UA, timeout, one request per
+    host; per-edition failures are recorded, never served as content.
     """
-    out = workspace / "notices" / occurrence
-    args = ["python3", "-B", str(ROOT / "scripts/committee-notices.py"), "--output", str(out / "latest.json")]
-    if max_committees is not None:
-        args += ["--max-committees", str(max_committees)]
-    command(*args, timeout=600)
-    receipt = command("python3", "-B", str(ROOT / "scripts/committee-notices.py"),
-                      "--verify-archive", str(out / "latest.json"), timeout=600)
-    verified = json.loads(receipt.strip().splitlines()[-1])
-    if verified.get("collection") != "committee-notices":
-        raise ValueError("PAR-14 notices acquisition did not produce a verified committee-notices manifest.")
-    return {"noticesOccurrence": occurrence, "noticesVerification": verified,
-            "noticesScope": verified.get("coverage", {}).get("scope"),
-            "noticesPaired": verified.get("coverage", {}).get("paired"),
-            "noticesPerLanguage": verified.get("coverage", {}).get("noticesPerLanguage")}
+    occurrence = f"committee-notices-{request['scheduledTime']}"
+    archive = Archive(GATEWAY, WORKSPACE / "notices-r2", NOTICES_PREFIX)
+    return retain_and_verify(archive, occurrence, request.get("noticesMaxCommittees"))
 
 
 def refresh(request):
     storage = Archive(GATEWAY, WORKSPACE, PREFIX)
-    report = {"scheduledTime": request["scheduledTime"], "scope": "offline-replay", "phase": "restore"}
+    mode = request.get("mode", "replay")
+    report = {"scheduledTime": request["scheduledTime"],
+              "scope": "notices" if mode == "notices" else "offline-replay",
+              "phase": "acquire-notices" if mode == "notices" else "restore"}
     try:
         WORKSPACE.mkdir(exist_ok=True)
+        if mode == "notices":
+            report["notices"] = acquire_notices(request)
+            report.update(complete=True, phase="complete")
+            return {"report": storage.document("reports", report)}
         for path in (WORKSPACE / "archive", WORKSPACE / "result"):
             if path.exists():
                 shutil.rmtree(path)
@@ -181,11 +175,6 @@ def refresh(request):
         if report["freeBeforeRestore"] < 15 * GIB:
             raise ValueError("The committee replay requires at least 15 GiB free before restore.")
         storage.restore(request["inputState"])
-        if request.get("acquireNotices"):
-            # optional PAR-14 notices-only acquire phase; independent of pinned linked-original replay
-            report["phase"] = "acquire-notices"
-            report["notices"] = acquire_notices(WORKSPACE, f"committee-notices-{request['scheduledTime']}",
-                                                request.get("noticesMaxCommittees"))
         replay(WORKSPACE / SOURCE_DIR, WORKSPACE / RESULT_DIR, report)
         report["phase"] = "archive-preview"
         report["servingState"] = Archive(GATEWAY, WORKSPACE / "result", PREFIX).snapshot()
