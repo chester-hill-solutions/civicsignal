@@ -1,38 +1,46 @@
+import { derivePolicyWatchStates, type PolicyWatchLane } from '../../../src/web/policy-watch-state';
 import type { PolicySetupDraft } from '../../../src/web/policy-setup';
 import { setupCopy, type SetupLanguage } from './policy-setup-copy';
 
 const languages = ['en', 'fr'] as const;
 
-type SummaryState = { stage: 'review'; gazetteAvailable: boolean } | { stage: 'confirmed'; createdLocales: SetupLanguage[] };
+type SummaryState = { stage: 'review'; gazetteAvailable: boolean }
+  | { stage: 'confirmed'; createdLocales: SetupLanguage[]; lanes?: readonly PolicyWatchLane[]; checksAvailable?: boolean };
 
-function watchHandoff(state: SummaryState, locale: SetupLanguage, exclusions: string[], copy: typeof setupCopy[SetupLanguage]) {
-  if (state.stage === 'confirmed') return state.createdLocales.includes(locale) ? copy.addedGazette : copy.retainedGazette;
-  if (exclusions.length) return copy.exclusionsGazette;
-  return state.gazetteAvailable ? copy.willAddGazette : copy.proposedGazette;
+function eligibleLocales(draft: PolicySetupDraft, gazetteAvailable: boolean): SetupLanguage[] {
+  if (!gazetteAvailable) return [];
+  return languages.filter(language => {
+    const term = language === 'en' ? draft.termEn : draft.termFr;
+    const exclusions = language === 'en' ? draft.exclusionsEn : draft.exclusionsFr;
+    return Boolean(term) && exclusions.length === 0;
+  });
 }
 
 export function PolicySetupSummary({ draft, language, state }: { draft: PolicySetupDraft; language: SetupLanguage; state: SummaryState }) {
   const t = setupCopy[language];
-  const lanes = {
-    en: { term: draft.termEn, exclusions: draft.exclusionsEn },
-    fr: { term: draft.termFr, exclusions: draft.exclusionsFr },
-  };
+  const lanes = state.stage === 'confirmed' ? state.lanes ?? [] : [];
+  const created = state.stage === 'confirmed' ? state.createdLocales : eligibleLocales(draft, state.gazetteAvailable);
+  const watchStates = derivePolicyWatchStates(draft, created, lanes).map(watch =>
+    state.stage === 'confirmed' && state.checksAvailable === false && watch.kind === 'watching'
+      ? { ...watch, kind: 'saved-not-watching' as const } : watch);
+  const byLanguage = new Map(watchStates.map(watch => [watch.language, watch]));
   return <dl className="policy-setup-summary">
     {state.stage === 'review' && <div><dt>{t.title}</dt><dd>{draft.title}</dd></div>}
     <div><dt>{t.question}</dt><dd>{draft.question}</dd></div>
     {languages.map(locale => {
-      const { term, exclusions } = lanes[locale];
+      const term = locale === 'en' ? draft.termEn : draft.termFr;
+      const exclusions = locale === 'en' ? draft.exclusionsEn : draft.exclusionsFr;
+      const watch = byLanguage.get(locale);
       return term && <div key={locale}>
         <dt>{t[locale]}</dt>
         <dd>
-          <span lang={locale}>{term}</span>
-          {exclusions.length > 0 && <>
-            <p className="muted">{t.exclusions}</p>
-            <ul className="policy-setup-exclusions" aria-label={t.exclusions}>
-              {exclusions.map((phrase, index) => <li lang={locale} key={index}>{phrase}</li>)}
-            </ul>
-          </>}
-          <p className="muted">{watchHandoff(state, locale, exclusions, t)}</p>
+          <div className="policy-setup-watch-line">
+            <span className="policy-setup-term" lang={locale}>{term}</span>
+            {watch && <span className="watch-state" data-state={watch.kind}>{t.watchStates[watch.kind]}</span>}
+          </div>
+          {exclusions.length > 0 && <p className="policy-setup-exclusions-line muted">
+            {t.exclusions}: <span lang={locale}>{exclusions.join(', ')}</span>
+          </p>}
         </dd>
       </div>;
     })}

@@ -105,7 +105,7 @@ export function WorkspaceStatuteLookup({ destination, language, onCite, isSaved 
         <Button type="button" variant="outline" size="touch" onPress={() => onCite({
           citation: citationLabel(result.provision), sourceUrl: result.provision.sourceUrl,
         })}>{t.use}</Button>
-        <a href={result.provision.sourceUrl}>{t.official}</a>
+        <a href={result.provision.sourceUrl} target="_blank" rel="noopener noreferrer">{t.official}</a>
       </div>
     </article>}
   </section>;

@@ -3,6 +3,8 @@ import { createSearchParams } from '@chester-hill-solutions/search-params';
 import { Form, Link, useLocation, useNavigation } from 'react-router';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
+import { FeatureDenied } from '../feature-denial';
+import { featureMiddleware } from '../middleware.server';
 import { Textarea } from '../../components/ui/textarea';
 import { setupCopy, type SetupLanguage } from '../policy-setup-copy';
 import { PolicySetupEvidence } from '../policy-setup-evidence';
@@ -14,6 +16,7 @@ import type { Route } from './+types/workspace-policy-setup';
 
 export const loader = loadPolicySetup;
 export const action = submitPolicySetup;
+export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.setup')];
 
 export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
   return actionHeaders.has('Cache-Control') ? actionHeaders : loaderHeaders;
@@ -25,7 +28,7 @@ export function meta({ location }: Route.MetaArgs) {
   return [{ title: `${params.get('step') === 'review' ? t.reviewTitle : t.editTitle} · CivicSignal` }];
 }
 
-type SetupData = Route.ComponentProps['loaderData'];
+type SetupData = Extract<Route.ComponentProps['loaderData'], { denied: null }>;
 type SetupError = Route.ComponentProps['actionData'];
 type EditProps = { language: SetupLanguage; setup: SetupData; result: SetupError; destination: string; busy: boolean };
 const locales = ['en', 'fr'] as const;
@@ -122,8 +125,10 @@ function ReviewSetup({ language, setup, result, destination, draftHref, busy }: 
   </div>;
 }
 
-export default function WorkspacePolicySetup({ loaderData: setup, actionData: result }: Route.ComponentProps) {
+export default function WorkspacePolicySetup({ loaderData, actionData: result }: Route.ComponentProps) {
   const language = useAppLanguage();
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={setupCopy[language].editTitle} language={language} />;
+  const setup = loaderData;
   const t = setupCopy[language];
   const { pathname, search } = useLocation();
   const busy = useNavigation().formData?.has('intent') ?? false;
@@ -134,6 +139,7 @@ export default function WorkspacePolicySetup({ loaderData: setup, actionData: re
   const setupHref = policySetupHref(setup.workspaceId);
   const draftHref = `${setupHref}?${createSearchParams({ lang: language === 'fr' ? language : null, draft: setup.draftId })}`;
   const resumeHref = localeHref(setupHref, language);
+  const newHref = `${setupHref}?${createSearchParams({ lang: language === 'fr' ? language : null, new: '1' })}`;
 
   useEffect(() => {
     if (lastStage.current !== setup.stage) heading.current?.focus();
@@ -158,6 +164,7 @@ export default function WorkspacePolicySetup({ loaderData: setup, actionData: re
       {result.error === 'conflict' && <Link to={resumeHref}>{t.openCurrent}</Link>}
       {result.error === 'availabilityChanged' && <Link to={pathname + search} reloadDocument>{t.refreshReview}</Link>}
     </div> : !reviewing && <p className="policy-setup-status" role="status">{setup.showSaved ? t.saved : setup.saved && t.resume}</p>}
+    {!reviewing && setup.saved && <p className="policy-setup-status"><Link to={newHref}>{t.startNew}</Link></p>}
     {reviewing
       ? <ReviewSetup {...{ language, setup, result, draftHref, busy }} destination={pathname + search} />
       : <EditSetup key={`${setup.draftId}:${setup.saved?.version}`} {...{ language, setup, result, busy }} destination={pathname + search} />}

@@ -33,7 +33,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('guided policy-fil
       const ddl = await readFile(`${directory}/${file}`, 'utf8');
       await database.batch(ddl.split(';').filter(statement => statement.trim()).map(statement => database.prepare(statement)));
     }
-    const workspaces = ['setup', 'other', 'confirm', 'gated', 'review', 'rollback', 'revocation'];
+    const workspaces = ['setup', 'other', 'confirm', 'gated', 'review', 'rollback', 'revocation', 'drafts'];
     await database.batch([
       ...workspaces.map(id => database.prepare('INSERT INTO workspace(id,name) VALUES (?,?)').bind(id, id)),
       database.prepare(`INSERT INTO user(id,name,email,email_verified) VALUES
@@ -43,7 +43,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('guided policy-fil
         .bind(`owner-${id}`, id)),
       database.prepare(`INSERT INTO workspace_member(id,workspace_id,user_id,role_id) VALUES
         ('writer-setup','setup','writer','member'),('viewer-setup','setup','viewer','viewer'),
-        ('viewer-confirm','confirm','viewer','viewer')`),
+        ('viewer-confirm','confirm','viewer','viewer'),('writer-drafts','drafts','writer','member')`),
     ]);
   });
 
@@ -108,6 +108,49 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('guided policy-fil
     ]);
     const next = await setups.save({ ...actor, draftId: crypto.randomUUID(), expectedVersion: null, draft });
     expect(await setups.read(actor)).toEqual(next);
+  });
+
+  it('lists only the caller’s unconfirmed draft with the current step', async () => {
+    const actor = { ...owner, workspaceId: 'drafts' };
+    const saved = await setups.save({ ...actor, draftId: crypto.randomUUID(), expectedVersion: null, draft: { ...draft, title: 'Older draft' } });
+    const ready = { ...saved.draft, title: 'Ready draft', termEn: '', termFr: '' };
+    const updated = await setups.save({ ...actor, draftId: saved.id, expectedVersion: saved.version, draft: ready });
+    expect(await setups.listDrafts(actor)).toEqual([
+      { id: saved.id, title: 'Ready draft', updatedAt: expect.any(Number), stage: 'review' },
+    ]);
+    expect(await setups.listDrafts({ ...actor, userId: 'writer' })).toEqual([]);
+    await expect(setups.listDrafts(viewer)).rejects.toMatchObject({ status: 403 });
+    expect(updated.version).toBe(2);
+    expect(await setups.discard({ ...actor, draftId: saved.id })).toBe(true);
+  });
+
+  it('discards only the caller’s own unconfirmed draft and is idempotent', async () => {
+    const actor = { ...owner, workspaceId: 'drafts' };
+    const saved = await setups.save({ ...actor, draftId: crypto.randomUUID(), expectedVersion: null, draft });
+    expect(await setups.discard({ ...actor, userId: 'writer', draftId: saved.id })).toBe(false);
+    expect(await setups.discard({ ...actor, draftId: saved.id })).toBe(true);
+    expect(await setups.discard({ ...actor, draftId: saved.id })).toBe(false);
+    await expect(setups.read(actor, saved.id)).rejects.toMatchObject({ status: 404 });
+
+    const confirmed = await setups.save({ ...actor, draftId: crypto.randomUUID(), expectedVersion: null, draft });
+    await setups.confirm({ ...actor, draftId: confirmed.id, expectedVersion: confirmed.version,
+      gazetteAvailable: false, reviewedGazetteAvailable: false });
+    expect(await setups.discard({ ...actor, draftId: confirmed.id })).toBe(false);
+  });
+
+  it('saves only the supplied Gazette languages and leaves the other lane untouched', async () => {
+    const fileId = crypto.randomUUID();
+    await database.prepare("INSERT INTO policy_file(workspace_id,id,title,created_by) VALUES ('setup',?, 'Gazette terms','owner')")
+      .bind(fileId).run();
+    const gazette = createPolicyGazette(database);
+    const actor = { workspaceId: 'setup', userId: 'owner', fileId };
+    await gazette.saveTerms(actor, { en: 'cosmetic' });
+    expect(await lanes('setup', fileId)).toEqual([{ language: 'en', term: 'cosmetic' }]);
+    await gazette.saveTerms(actor, { fr: 'cosmétique' });
+    expect(await lanes('setup', fileId)).toEqual([{ language: 'en', term: 'cosmetic' }, { language: 'fr', term: 'cosmétique' }]);
+    await gazette.saveTerms(actor, { en: 'cosmetics' });
+    expect(await lanes('setup', fileId)).toEqual([{ language: 'en', term: 'cosmetics' }, { language: 'fr', term: 'cosmétique' }]);
+    await expect(gazette.saveTerms(actor, {})).rejects.toMatchObject({ status: 400 });
   });
 
   it('records proposed terms without creating lanes when the workspace API is unavailable', async () => {

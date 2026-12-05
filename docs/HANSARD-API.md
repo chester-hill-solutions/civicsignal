@@ -33,6 +33,23 @@ To export the OpenAPI document directly from a checkout, run the following comma
 bun --no-env-file -e 'import { hansardOpenApi } from "./src/routes/hansard-openapi"; console.log(JSON.stringify(hansardOpenApi(), null, 2))' > hansard.openapi.json
 ```
 
+## Unified workspace feed
+
+`GET /api/workspace/feed` also returns Hansard when `HANSARD_PREVIEW=on` and a
+Hansard store is bound. In the preview project the feed uses the bounded
+`civicsignal-preview-hansard-45-1` database through `HANSARD_DB`; production
+falls back to `CIVIC_DB` and keeps Hansard not connected while its table is
+empty.
+
+The preview range is 2026-11-02 to 2026-11-27: 8,844 House rows and 1,974 Senate
+rows, split evenly between EN and FR. Feed records carry the speaker as the
+title, chamber, sitting or issue number, date, language, permitted excerpt and
+official transcript URL. The reader shows the excerpt, metadata and official
+transcript only; it never renders full speech text. Coverage reports
+`Hansard · Partial` for the loaded range. See
+[preview/hansard/README.md](../preview/hansard/README.md) for counts and load
+notes.
+
 ## Current-session local intake
 
 For November 16–22, 2026, the local store contains all ten House editions and six Senate editions listed for that week. Each language has 1,409 House interventions and 343 Senate speaker turns. House results cite the intervention. Senate results cite the transcript section and expose an excerpt from the opening paragraph.

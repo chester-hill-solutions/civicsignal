@@ -9,6 +9,7 @@ import { policySetupDraftSchema, readyPolicySetupDraftSchema, type PolicySetupDr
 import { WorkspaceAccessError } from '../../../src/web/workspace-access.server';
 import { readWorkspaceSetupSources } from '../../../src/web/workspace-library.server';
 import { appEnv } from './env.server';
+import { featureDenial, requireFeature } from './middleware.server';
 import { languageFromParams, localeHref } from './root';
 import { policyFileHref, policySetupHref } from './workspace-copy';
 import { workspaceGazetteRequest } from './workspace-gazette.server';
@@ -50,14 +51,17 @@ export async function loadPolicySetup({ context, params, request, url }: LoaderF
   const actor = { workspaceId, userId: user.id };
   const language = languageFromParams(url.searchParams);
   try {
-    const saved = await createPolicySetups(database).read(actor, draftId ?? undefined);
+    const startNew = url.searchParams.get('new') === '1';
+    const saved = startNew ? null : await createPolicySetups(database).read(actor, draftId ?? undefined);
     if (saved?.confirmation) return redirect(localeHref(policyFileHref(workspaceId, saved.confirmation.fileId), language), { headers });
     const wantsReview = url.searchParams.get('step') === 'review';
     const stage: SetupStage = wantsReview && readyPolicySetupDraftSchema.safeParse(saved?.draft).success ? 'review' : 'edit';
     const gazetteAvailable = Boolean(workspaceGazetteRequest(env, workspaceId));
     const preview = stage === 'review' && saved ? await reviewPolicySetup(database, actor, saved.draft) : null;
-    return data({ workspaceId, stage, draftId: saved?.id ?? crypto.randomUUID(), saved, preview, gazetteAvailable,
-      showSaved: Boolean(saved && stage === 'edit' && url.searchParams.get('saved') === '1') }, { headers });
+    const denied = featureDenial(context, 'workspace.setup');
+    if (denied) return data({ denied, workspaceId }, { headers });
+    return data({ workspaceId, stage, draftId: saved?.id ?? crypto.randomUUID(), saved, preview, gazetteAvailable, startNew,
+      denied: null, showSaved: Boolean(saved && stage === 'edit' && url.searchParams.get('saved') === '1') }, { headers });
   } catch (error) {
     if (error instanceof PolicyFileError) throw new Response(null, { status: error.status, headers });
     return workspaceReadError(error, headers);
@@ -82,6 +86,7 @@ function draftError(error: z.ZodError, fields: EditFields, headers: Headers) {
 }
 
 function submitError(error: unknown, fields: EditFields | undefined, headers: Headers) {
+  if (error instanceof Response) throw error;
   if (error instanceof PolicySetupAvailabilityError) return data<SetupResponse>({ error: 'availabilityChanged' }, { status: error.status, headers });
   const status = error instanceof RequestInputError || error instanceof PolicyFileError || error instanceof WorkspaceAccessError ? error.status : 503;
   if (status === 403 || status === 404) throw new Response(null, { status, headers });
@@ -90,6 +95,7 @@ function submitError(error: unknown, fields: EditFields | undefined, headers: He
 }
 
 export async function submitPolicySetup({ context, params, request, url }: ActionFunctionArgs) {
+  requireFeature(context, 'workspace.setup');
   const env = context.get(appEnv);
   const { user, headers, database, access } = await workspaceRequest(env, request, url);
   if (request.method !== 'POST') {
@@ -104,6 +110,7 @@ export async function submitPolicySetup({ context, params, request, url }: Actio
   try {
     await access.requireWorkspace(actor, 'write-policy');
     const form = await readWorkspaceForm(request);
+    if (form.get('intent') === 'save') requireFeature(context, 'workspace.drafts');
     const entries = Array.from(form.entries());
     if (new Set(entries.map(([key]) => key)).size !== entries.length) throw new RequestInputError('Use each field once.');
     const object = Object.fromEntries(entries);

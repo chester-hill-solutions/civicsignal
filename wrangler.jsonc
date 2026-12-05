@@ -12,7 +12,9 @@
     "PRODUCT_NAME": "CivicSignal",
     "FREE_MONTHLY_ALLOWANCE": "1000",
     "CORPUS_TEXT_MODE": "d1",
-    "PUBLIC_API_BASE_URL": "https://api.civicsignal.chesterhillsolutions.ca"
+    "PUBLIC_API_BASE_URL": "https://api.civicsignal.chesterhillsolutions.ca",
+    "COMMITTEE_CORPUS_PREVIEW": "on",
+    "HANSARD_PREVIEW": "on"
   },
   "kv_namespaces": [{ "binding": "CIVIC_CACHE", "id": "45d4754592494e87aa7e2a62e42abbaa" }],
   "d1_databases": [
@@ -22,7 +24,12 @@
       "database_id": "8056b1a0-f858-4f89-a332-91f7f350eb7b",
       "migrations_dir": "migrations"
     },
-    { "binding": "AUTH_DB", "database_name": "civicsignal-api-auth", "database_id": "e86875e3-77cb-473f-b4a1-8d37c77edafd" }
+    { "binding": "AUTH_DB", "database_name": "civicsignal-api-auth", "database_id": "e86875e3-77cb-473f-b4a1-8d37c77edafd" },
+    {
+      "binding": "COMMITTEE_DB",
+      "database_name": "civicsignal-stage-committees-45-1",
+      "database_id": "fb9b6314-4b06-4690-a893-7277a8ea00bb"
+    }
   ],
   "r2_buckets": [{ "binding": "CORPORA", "bucket_name": "civicsignal-corpus" }],
   "durable_objects": {

@@ -178,7 +178,7 @@ function SourceRecord({ found: { provision, attribution }, file, proof, destinat
     {provision.excerpt && <p className="workspace-record-excerpt" lang={provision.language}>{provision.excerpt}</p>}
     <p className="workspace-record-meta" lang="en">{attribution}</p>
     <div className="workspace-record-actions">
-      <a href={provision.sourceUrl}>{t.official}<ExternalLink aria-hidden="true" size={14} /></a>
+      <a href={provision.sourceUrl} target="_blank" rel="noopener noreferrer">{t.official}<ExternalLink aria-hidden="true" size={14} /></a>
       <CopyCitation key={clipboard} value={clipboard} language={language} sourceLanguage={provision.language} />
       {file && (proof ? <SaveRecord key={proof} destination={destination} language={language} workspaceId={workspaceId} proof={proof} file={file} />
         : <p>{t.saveUnavailable}</p>)}

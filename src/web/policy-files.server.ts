@@ -41,6 +41,18 @@ const allowedMember = allowedPolicyFileMember;
 export const createPolicyFileForm = z.object({ operationId: z.uuid(), title: z.string().trim().min(1).max(160) });
 export const policyNoteForm = z.object({ operationId: z.uuid(), body: z.string().trim().min(1).max(4000),
   citation: z.string().trim().max(240).default(''), sourceUrl: z.string().trim().max(1500).default(''),
+}).superRefine((note, context) => {
+  if (!note.sourceUrl) {
+    if (note.citation) context.addIssue({ code: 'custom', path: ['sourceUrl'], message: 'source-required' });
+    return;
+  }
+  let source: URL;
+  try { source = new URL(note.sourceUrl); }
+  catch { context.addIssue({ code: 'custom', path: ['sourceUrl'], message: 'https-required' }); return; }
+  if (source.protocol !== 'https:' || source.username || source.password) {
+    context.addIssue({ code: 'custom', path: ['sourceUrl'], message: 'https-required' });
+  }
+  if (!note.citation) context.addIssue({ code: 'custom', path: ['citation'], message: 'citation-required' });
 });
 
 function noteSource(citation: string, url: string) {

@@ -1,5 +1,9 @@
 import { isRouteErrorResponse, Link, Outlet } from 'react-router';
+import { workspaceAuthMiddleware } from '../middleware.server';
 import { CivicSignalShell, localeHref, useAppLanguage } from '../root';
+import type { Route } from './+types/workspace-layout';
+
+export const middleware: Route.MiddlewareFunction[] = [workspaceAuthMiddleware];
 
 export default function WorkspaceLayout() {
   return <CivicSignalShell section="workspaces" signOut><Outlet /></CivicSignalShell>;

@@ -67,8 +67,9 @@ export function hansardDatabase(env: Env): D1Database {
   if (env.HANSARD_PREVIEW !== 'on') {
     throw new AccessError('UNSUPPORTED_COVERAGE', 'Hansard preview is disabled on this deployment.', 501);
   }
-  if (!env.CIVIC_DB) throw new AccessError('RETRIEVAL_UNAVAILABLE', 'The Hansard database is unavailable.', 503);
-  return env.CIVIC_DB;
+  const db = env.HANSARD_DB ?? env.CIVIC_DB;
+  if (!db) throw new AccessError('RETRIEVAL_UNAVAILABLE', 'The Hansard database is unavailable.', 503);
+  return db;
 }
 
 async function assertEditionAvailable(db: D1Database, chamber: HansardChamber, language: HansardLanguage) {

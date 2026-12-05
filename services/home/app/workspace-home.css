@@ -54,8 +54,10 @@
 }
 
 .workspace-home-rail .workspace-editorial-title {
-  font-size: 1rem;
+  font-size: 15px;
+  font-weight: 600;
 }
+.workspace-home-rail .workspace-editorial-meta { font-size: 12px; }
 
 .workspace-home-watch-meta {
   display: flex;

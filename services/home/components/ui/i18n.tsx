@@ -13,6 +13,7 @@ export const defaultUiMessages = {
   commandTitle: "Command Palette",
   commandDescription: "Search for a command to run...",
   primaryNavigation: "Primary",
+  skipToContent: "Skip to content",
   breadcrumb: "breadcrumb",
   more: "More",
   pagination: "pagination",

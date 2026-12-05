@@ -104,7 +104,7 @@ function CalendarDays({ week, language }: { week: CalendarWeek; language: Langua
         </h2>
         <ul className="workspace-calendar-sittings">
           <li className="workspace-calendar-sitting" data-chamber="commons" data-status={day.house === 'scheduled' ? 'sitting' : day.house}>
-            {event && source ? <a href={source.url} aria-label={`${label} · ${fullDate.format(date)} · ${t.houseCalendar}`}>{label}</a> : <span>{label}</span>}
+            {event && source ? <a href={source.url} target="_blank" rel="noopener noreferrer" aria-label={`${label} · ${fullDate.format(date)} · ${t.houseCalendar}`}>{label}</a> : <span>{label}</span>}
             {event && <p>{t.commons}</p>}
           </li>
         </ul>
@@ -125,14 +125,14 @@ function CalendarCoverage({ week, language }: { week: CalendarWeek; language: La
         <h3>{t.commons}</h3>
         <p>{covered ? (partial ? `${t.commonsPartial} ${t.datesMayChange}` : t.datesMayChange) : t.commonsUnavailable}</p>
         {covered ? week.houseSources.map(source => <div key={source.year}>
-          <a href={source.url}>{t.houseCalendar} {source.year}<ExternalLink aria-hidden="true" size={13} /></a>
+          <a href={source.url} target="_blank" rel="noopener noreferrer">{t.houseCalendar} {source.year}<ExternalLink aria-hidden="true" size={13} /></a>
           <p>{t.checked} <time dateTime={source.verifiedAt.slice(0, 10)}>{formatter.format(utcDate(source.verifiedAt.slice(0, 10)))}</time></p>
-        </div>) : <a href={week.houseIndexUrl}>{t.houseCalendar}<ExternalLink aria-hidden="true" size={13} /></a>}
+        </div>) : <a href={week.houseIndexUrl} target="_blank" rel="noopener noreferrer">{t.houseCalendar}<ExternalLink aria-hidden="true" size={13} /></a>}
       </li>
       <li>
         <h3>{t.senate}</h3>
         <p>{t.senateCoverage}</p>
-        <a href={week.senateSource.url}>{t.senateCalendar}<ExternalLink aria-hidden="true" size={13} /></a>
+        <a href={week.senateSource.url} target="_blank" rel="noopener noreferrer">{t.senateCalendar}<ExternalLink aria-hidden="true" size={13} /></a>
       </li>
     </ul>
   </section>;

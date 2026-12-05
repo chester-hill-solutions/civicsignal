@@ -164,6 +164,12 @@ function validateCallParameters(p: Record<string, string>) {
   }
 }
 
+export function searchCommitteeCorpus(db: D1Database, query: string, language: CommitteeLanguage, limit = 8,
+  session = '45-1'): Promise<unknown> {
+  return runCommitteeCorpusOperation({ db, route: { op: 'search' }, parameters: { query, session, limit: String(limit) },
+    language, offset: 0, limit });
+}
+
 export function prepareCommitteeCorpus(url: URL): ((env: Env) => () => Promise<unknown>) | undefined {
   const route = matchCommitteeCorpusRoute(url.pathname);
   if (!route) return undefined;

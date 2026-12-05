@@ -1,10 +1,9 @@
-import { createSearchParams } from '@chester-hill-solutions/search-params';
 import { truncate } from '@chester-hill-solutions/corpus';
 import { z } from 'zod';
 import { normalizeProvisionSection } from '../../../src/corpora/citation-resolution';
 import { readJsonBody } from '../../../src/http';
 import { isOfficialStatutesUrl } from '../../../src/web/policy-evidence.server';
-import { apiOrigin } from './api-docs-content';
+import { workspaceApiRequest } from './workspace-api.server';
 
 export const statuteLookupForm = z.object({ act: z.string().trim().min(1).max(200), section: z.string().trim().min(1).max(60),
   language: z.enum(['en', 'fr']),
@@ -34,17 +33,9 @@ type LookupEnv = {
 };
 
 export function workspaceStatuteRequest(env: LookupEnv, workspaceId: string) {
-  const api = env.CIVICSIGNAL_API;
-  const key = env.WORKSPACE_STATUTE_LOOKUP_KEY?.trim();
-  if (!api || !key || /\s/u.test(key) || !workspaceId || env.WORKSPACE_STATUTE_LOOKUP_ID !== workspaceId) return null;
-  return (path: '/api/statutes' | '/api/changes' | '/api/gazette/changes', query: Record<string, string | number>) => {
-    const url = new URL(path, apiOrigin);
-    url.search = createSearchParams({ ...query, workspace: workspaceId }).toString();
-    return api.fetch(new Request(url, {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${key}` },
-      redirect: 'manual', signal: AbortSignal.timeout(8000),
-    }));
-  };
+  const request = workspaceApiRequest(env, workspaceId);
+  return request ? (path: '/api/statutes' | '/api/changes' | '/api/gazette/changes', query: Record<string, string | number>) =>
+    request(path, query) : null;
 }
 
 export async function workspaceRetrievalFailure(response: Response): Promise<WorkspaceRetrievalFailure> {

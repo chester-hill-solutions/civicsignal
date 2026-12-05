@@ -94,6 +94,9 @@ function retrievalEndpoints(env: Env, sources: DiscoverySource[], retrieval: Cap
   if (retrieval.exactCitations && env.VECTORIZE) {
     endpoints.push({ path: '/api/match', description: 'Nearest vector matches using the published 768-dimension encoder contract; matches do not assert answerability.' });
   }
+  if (authReady) {
+    endpoints.push({ path: '/api/workspace/feed', description: 'One normalized workspace feed across connected sources, with deterministic matches, coverage, hidden-exclusion counts and reader content state.' });
+  }
   const listed = new Set(endpoints.map(endpoint => endpoint.path));
   for (const source of sources) {
     for (const edition of source.editions) {
