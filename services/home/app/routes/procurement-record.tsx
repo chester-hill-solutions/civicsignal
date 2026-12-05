@@ -25,7 +25,7 @@ export default function ProcurementRecord() {
   const data = useLoaderData<typeof loader>();
   if (data instanceof Response) return null;
   const view = toProcurementRecordView(data);
-  return <main className="procurement-record" id="main-content">
+  return <main className="proc-record" id="main-content">
     <p className="procurement-breadcrumb">{view.copy.publicRecord} · {view.chainId}</p>
     <h1>{view.title}</h1>
     <p className="procurement-kicker">{view.kicker}</p>

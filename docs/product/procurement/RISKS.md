@@ -13,8 +13,9 @@ because it is unscheduled.
 | **R4** | Procurement migration exists locally but is not applied remotely | `migrations/0011_procurement.sql`; local SQLite round-trip passes | Production has no store | Remote apply is a release step after V5.6 and user authorization; no local shortcut | EM / CoS | P0.3, V5.5 |
 | **R40** | **Procurement shares the corpus D1 lifecycle** | `PROCUREMENT_DB` points at the existing `civicsignal` D1 `8056…`; migration 0011 is not applied remotely | A corpus restore or blanket truncate could drop procurement tables; a corpus migration could collide | Namespace guard test (`test/procurement-connection.test.ts`); restore/truncate must use an explicit corpus table allowlist; no blanket database drop | EM / data | V5.4, V5.6 |
 | **R41** | Corpus restore scripts are not audited against the shared database | The guard test covers the migration namespace, not every restore/truncate script | A future restore could still use a blanket drop | Audit the restore path before release; fail on non-allowlisted table drops | EM / data | V5.4, V5.6 |
-| **R42** | Route localisation/citation drift | Review found English labels on `/fr/record`, no citations block and no explicit closing line | A French reader or auditor cannot trust the record | P2.1a tests assert French title, roles, award/coverage notes, timeline, citations and closing line | EM / UX | P2.1a |
-| **R5** | Public route exists; watch/auth gate UI and P2.6 hand-off do not | Public route and W3.5 entitlement matrix pass; no watch route/sign-in returnTo yet | Acceptance 5, 6, 9 are unproven | P2.6, W3.1–W3.4 | EM | V5.3 |
+| **R42** | Route localisation/citation drift | P2.1a fixed and tests now cover French title, roles, award/coverage notes, timeline, citations and closing line | A regression could still reintroduce English output | Keep `test/procurement-route.test.ts` in CI; UI spec must not hardcode `.en` | EM / UX | P2.1a |
+| **R43** | Shared working tree can hide a clean-checkout failure | `src/routes/workspace-related.ts` is untracked from another session and reddens full typecheck | A release check could pass or fail for the wrong reason | Run V5.4/V5.5 validation on a clean worktree of the committed branch; record commit and tree state | EM | V5.4/V5.5 |
+| **R5** | Public route, watch structure and gate entry exist; visual treatment and real-user evidence do not | P2.1/P2.6/W3.1–W3.4 structures pass; UI spec pending; no external users | Acceptance 5, 6, 9 are unproven | Apply UI spec; V5.3 external cohort | EM / UX | V5.3 |
 
 ## Data and identity risks
 
@@ -58,7 +59,7 @@ because it is unscheduled.
 | **R36** | Brief artifact is EN-only and mutable | `buildCitedBrief` emits `/en/brief/…`; creation copies citations; French brief is an open decision | FR readers and stale forwarded briefs | Decide FR in M1 or defer; keep an immutable version; re-publish, do not mutate | EM / UX |
 | **R37** | Observation/correction state is not in the slice | The archive is a complete replay; no partial-import or correction row exists | A future partial import could be misread as a buyer removal | C1.6 adds `not observed in this import` and `our-record` correction states; action unchanged | EM / data |
 | **R38** | Out of sight, out of deadline | In-app only, no external trigger; the product depends on the user remembering to open it | A quiet week looks like no change; deadlines pass unseen | Watch view default home; week-two gate: visits below three/week, unread growth, or "can you email me?" stops the in-app-only bet | PM |
-| **R39** | Watch view default-home UI is not built | Contract exists; no route or shell | Acceptance 9 unproven | W3.1/W3.2 build the ledger, unread and Reviewed states | EM / UI |
+| **R39** | Watch view structure is built but the visual spec is pending | Routes and state exist; no final visual system | Acceptance 9 polish and usability unproven | Apply the UI designer’s watch/chain spec without inventing a competing system | EM / UI | V5.3 |
 
 ## What would make me stop
 

@@ -169,8 +169,10 @@ Result:
 ✓ test/procurement-connection.test.ts (3 tests)
 ✓ test/procurement-access.test.ts (3 tests)
 ✓ test/procurement-route.test.ts (9 tests)
-Test Files  8 passed (8)
-Tests       72 passed (72)
+✓ test/procurement-workspace.test.ts (5 tests)
+✓ test/procurement-gate.test.ts (3 tests)
+Test Files  10 passed (10)
+Tests       80 passed (80)
 ```
 
 ### 4. Typecheck
@@ -225,6 +227,11 @@ contracting-authority-conflict and six adversarial cases are constructed in the 
 | `test/procurement-connection.test.ts` | 3 tests for binding, local store and namespace guard |
 | `test/procurement-access.test.ts` | 3 entitlement tests |
 | `test/procurement-route.test.ts` | 9 route, French content, citations, closing line, JSON, MCP parity and FIN-16 boundary tests |
+| `test/procurement-workspace.test.ts` | 5 watch/review/alert/organization/brief state tests |
+| `test/procurement-gate.test.ts` | 3 signed-out gate/returnTo tests |
+| `src/procurement/workspace.ts` | Watch, review and brief state store |
+| `src/procurement/gate.ts` | Gate intent and return-to helpers |
+| `migrations/0012_procurement_workspace.sql` | Watch/review/brief tables, local only |
 | `test/procurement-store.test.ts` | 5 SQLite round-trip/list tests |
 | `test/fixtures/procurement/dnd-chain-input.json` | 15 real chains, 22 tender rows, 22 award rows, 6 proactive rows |
 | `docs/evidence/2026-12-04/procurement-dnd-extract.json` | Source counts, hashes and limits |
@@ -233,12 +240,12 @@ contracting-authority-conflict and six adversarial cases are constructed in the 
 ## What this slice does not prove
 
 - Full `typecheck:app` (red on the unrelated `services/home/app/routes/policy-file.tsx`).
-- The watch dialog, returnTo or the auth gate; watch view UI/default-home shell.
+- The watch dialog/auth gate visual treatment; the watch view structure exists, the UI spec is pending.
 - In-app alert delivery; no email path exists in the slice.
 - The 20-chain CanadaBuys side-by-side.
 - The PM/UX six real adversarial chains.
 - Both-seat task completion or the week-two habit gate.
-- W3.1–W3.4 watch/organization-watch/brief UI.
+- W3.1–W3.4 visual polish and real-user validation; structure and state exist.
 - Remote migration, deploy or key issuance.
 - Branch-level organization watch.
 - Recompete windows.

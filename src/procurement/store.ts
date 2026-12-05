@@ -393,6 +393,27 @@ export async function listChains(db: ProcurementDatabase, criteria: StoredChainC
   };
 }
 
+
+export async function readChainsByIds(db: ProcurementDatabase, chainIds: readonly string[]): Promise<ProcurementChain[]> {
+  const chains = await Promise.all(chainIds.map(chainId => readChain(db, chainId)));
+  return chains.filter((chain): chain is ProcurementChain => chain !== null);
+}
+
+export async function listChainIdsForOrganization(db: ProcurementDatabase, options: {
+  organizationId: string;
+  since: string;
+  limit?: number;
+}): Promise<string[]> {
+  const limit = Math.min(Math.max(options.limit ?? 100, 1), 500);
+  const result = await db.prepare(`SELECT DISTINCT c.chain_id, json_extract(c.latest_change_json, '$.changedAt') AS changed_at
+    FROM procurement_chains AS c
+    JOIN procurement_chain_roles AS r ON r.chain_id = c.chain_id
+    WHERE r.org_id = ? AND json_extract(c.latest_change_json, '$.changedAt') >= ?
+    ORDER BY changed_at DESC, c.chain_id
+    LIMIT ?`).bind(options.organizationId, options.since, limit).all<{ chain_id: string }>();
+  return result.results.map(row => String(row.chain_id));
+}
+
 export const procurementStoreSchema = z.object({
   tables: z.array(z.string()).nonempty(),
 });

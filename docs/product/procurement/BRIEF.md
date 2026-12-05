@@ -132,7 +132,7 @@ The ACAN **challenge deadline** stays in milestone 1 as an action window. The AC
 ## What the local slice proves
 
 The EM built `src/procurement/chain.ts` and `src/procurement/store.ts` against 15 real chains and a
-38-check contract. The focused tests pass under Bun 1.3.5: 72 tests — 30 chain, 5 store, 2 migration, 8 view, 12 licensing, 3 connection, 3 access and 9 route. TypeScript
+38-check contract. The focused tests pass under Bun 1.3.5: 80 tests — 30 chain, 5 store, 2 migration, 8 view, 12 licensing, 3 connection, 3 access, 9 route, 5 workspace and 3 gate. TypeScript
 passes under both configs.
 
 The population run reports 4,795 chains, 4,877 tender rows, 1,235 award rows, and 925 proactive
@@ -230,6 +230,7 @@ accessibility. The Chief of Staff owns the brief, the locked decisions, and esca
 - `scripts/canadabuys-procurement-links.py` — chain link statuses and version reconciliation.
 - `src/web/policy-file-feed.ts` — match reasons and dismissal reasons, for M2 context.
 - `docs/SOURCE-CHANGE-FEEDS.md` — correction and removal rules.
+- `docs/product/procurement/VALIDATION.md` — design-partner plan and V5.3 thresholds.
 - `docs/MASTER.md` — live serving state and D-08.
 - `migrations/` — no procurement tables yet.
 

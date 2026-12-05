@@ -1469,6 +1469,7 @@ export type WatchViewOptions = {
   reviewedAt?: string | null;
   now?: string;
   limit?: number;
+  unreadOnly?: boolean;
 };
 
 /**
@@ -1480,7 +1481,7 @@ export type WatchViewOptions = {
 export function buildWatchView(chains: ProcurementChain[], options: WatchViewOptions): WatchView {
   const now = options.now ?? chains[0]?.coverage.asOf ?? new Date().toISOString();
   const reviewedAt = options.reviewedAt ?? null;
-  const since = options.since ?? reviewedAt ?? addDays(now, -7);
+  const since = options.since ?? reviewedAt ?? (options.scope === 'pursuit' ? '0000-01-01' : addDays(now, -7));
   const matching = chains.filter(chain => {
     if (options.organizationId && !chain.organizations.some(org => org.id === options.organizationId)) return false;
     return Boolean(chain.latestChange && chain.latestChange.changedAt >= since);
@@ -1498,11 +1499,12 @@ export function buildWatchView(chains: ProcurementChain[], options: WatchViewOpt
   const urgency = (item: WatchViewItem) => item.action.verdict === 'yes' ? 0
     : item.action.verdict === 'caution' ? 1
       : item.action.verdict === 'not-yet' ? 2 : 3;
+  const visible = options.unreadOnly ? items.filter(item => item.unread) : items;
   const ordered = options.scope === 'pursuit'
-    ? [...items].sort((a, b) => urgency(a) - urgency(b)
+    ? [...visible].sort((a, b) => urgency(a) - urgency(b)
       || (a.action.deadline ?? '9999').localeCompare(b.action.deadline ?? '9999')
       || b.changedAt.localeCompare(a.changedAt))
-    : [...items].sort((a, b) => b.changedAt.localeCompare(a.changedAt) || a.chainId.localeCompare(b.chainId));
+    : [...visible].sort((a, b) => b.changedAt.localeCompare(a.changedAt) || a.chainId.localeCompare(b.chainId));
   const limited = options.limit ? ordered.slice(0, options.limit) : ordered;
   const counts: Record<string, number> = {};
   for (const item of items) counts[item.event] = (counts[item.event] ?? 0) + 1;

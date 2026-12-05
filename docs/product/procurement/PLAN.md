@@ -55,6 +55,11 @@ Completed locally:
 - **P2.5** HTTP JSON and MCP `procurement_chain` parity from one read function.
 - **W3.5** entitlement matrix: record/citations/brief artifact public; watch, in-app alerts,
   organization watch and brief creation gated.
+- **P2.6** signed-out gate entry and exact return-to-anchor handoff.
+- **W3.1** watch view as the default procurement home: since-last-visit ledger, unread count and Reviewed.
+- **W3.2** in-app alert state; no email.
+- **W3.3** organization watch, this-week default; pursuit watch needs-action-today.
+- **W3.4** dated cited brief, created behind the gate and public at an unguessable id.
 
 Remaining: W3.1–W3.4 (watch/digest UI, organization watch UI, brief artifact), P2.6 signed-out gate
 handoff, and the release verification. Deploy and remote migration still require the user's
@@ -149,9 +154,9 @@ The list is the front door, not the product; do not let it delay C1 or P2.
 
 | ID | Outcome | Owned scope / files | Depends | Acceptance | Expected evidence |
 | --- | --- | --- | --- | --- | --- |
-| **V5.1** | 20-chain CanadaBuys side-by-side | `docs/product/procurement/VERIFICATION.md` (new) | P2.2–P2.4 | Zero unexplained discrepancies; each difference labelled (award issuer disagrees, outside tender inventory, etc.) | 20-row table with CanadaBuys URLs and our records |
+| **V5.1** | 20-chain side-by-side against the **retained 2026-11-29 CanadaBuys edition** | `docs/product/procurement/VERIFICATION.md` (new) | P2.2–P2.4 | Zero unexplained discrepancies; each difference labelled and carries a snapshot label and a receipt. Never compare to the live site | 20-row table with snapshot label, archive URL/hash, our record and a receipt per difference |
 | **V5.2** | Six adversarial chains | test suite + verification doc | C1.4 | Zero false “yes”; one false yes blocks release | Six named cases and verdicts |
-| **V5.3** | Both-seat task test | `docs/product/procurement/VERIFICATION.md` | P2.1–P2.6, W3.1–W3.4 | Capture lead completes change task; GR lead completes “what changed for DND this week”; same record; ≥2 users per seat | Task scripts, recordings/notes, completion times |
+| **V5.3** | Both-seat task test per `VALIDATION.md` | `docs/product/procurement/VERIFICATION.md` | P2.1–P2.6, W3.1–W3.4 | ≥5 completed users per seat across ≥4 firms, both seats where possible; review latency ≥80% within one business day; brief used in a real meeting; thresholds in `VALIDATION.md` | Task scripts, recordings/notes, completion times, counters, watch-event logs |
 | **V5.4** | D-08 signed-record verification and shared-D1 restore audit | `docs/LICENCE-REGISTER.md`, `docs/MASTER.md`, restore path | P0.1 | Signed scope matches the register and the route; FIN-16 excluded; the restore path uses an explicit corpus table allowlist and never drops `procurement_*` | Signed record; restore audit receipt; namespace guard test |
 | **V5.6** | Procurement route licence enforcement and shared-D1 restore boundary | `src/procurement/licensing.ts`; `test/licensing.test.ts`; restore path | P0.1, V5.4; P2.1 consumes it | Policy entry declares FIN-13/14/15 open and FIN-16 private/excluded; gate blocks FIN-16/missing attribution/missing retrieval date; restore path never drops `procurement_*` | Policy diff; 12 licence tests; route wiring; restore audit |
 | **V5.5** | Public release decision | release ledger | P0.2, V5.1–V5.4, V5.6 | The user authorizes deploy, remote migration and key/route changes; otherwise private pilot | Release decision record; no deploy before authorization |

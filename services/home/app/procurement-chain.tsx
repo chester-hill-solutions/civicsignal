@@ -3,11 +3,11 @@ import type { ProcurementRecordView } from '../../../src/procurement/record-view
 type Copy = ProcurementRecordView['copy'];
 
 function CitationLink({ index }: { index: number | null }) {
-  return index ? <a className="procurement-citation" href={`#citation-${index}`} aria-label={`Citation ${index}`}>[{index}]</a> : null;
+  return index ? <a className="proc-cite" href={`#citation-${index}`} aria-label={`Citation ${index}`}>[{index}]</a> : null;
 }
 
 export function ActionWindowView({ action, copy }: { action: ProcurementRecordView['action']; copy: Copy }) {
-  return <section className="procurement-action" aria-labelledby="procurement-action-heading">
+  return <section className="proc-verdict" aria-labelledby="procurement-action-heading">
     <h2 id="procurement-action-heading">{copy.actionHeading}</h2>
     <p className="procurement-action-verdict"><strong>{action.label}</strong> <CitationLink index={action.citation} /></p>
     {action.deadline
@@ -18,7 +18,7 @@ export function ActionWindowView({ action, copy }: { action: ProcurementRecordVi
 }
 
 export function WhoBlockView({ who, copy }: { who: ProcurementRecordView['who']; copy: Copy }) {
-  return <section className="procurement-who" aria-labelledby="procurement-who-heading">
+  return <section className="proc-who" aria-labelledby="procurement-who-heading">
     <h2 id="procurement-who-heading">{copy.who}</h2>
     <dl>
       {who.map(role => <div key={role.role} className="procurement-who-row">
@@ -39,7 +39,7 @@ export function WhoBlockView({ who, copy }: { who: ProcurementRecordView['who'];
 export function AwardHistoryView({ history, copy }: {
   history: Pick<ProcurementRecordView, 'awards' | 'awardValues' | 'awardNote'>; copy: Copy;
 }) {
-  return <section className="procurement-awards" aria-labelledby="procurement-awards-heading">
+  return <section className="proc-award" aria-labelledby="procurement-awards-heading">
     <h2 id="procurement-awards-heading">{copy.awards}</h2>
     {history.awards.length === 0
       ? <p>{copy.noAwards}</p>
@@ -49,7 +49,7 @@ export function AwardHistoryView({ history, copy }: {
           {award.awardedAt && <span> · {award.awardedAt}</span>}
           {award.amount && <span> · {award.amount}</span>}
           <CitationLink index={award.citation} />
-          {award.dateAnomaly && <span> · {copy.diffUnavailable}</span>}
+          {award.dateAnomaly && <span> · {copy.dateAnomaly}</span>}
         </li>)}
       </ul>}
     {history.awardValues.length > 0 && <p className="procurement-award-basis">
@@ -61,7 +61,7 @@ export function AwardHistoryView({ history, copy }: {
 }
 
 export function CoverageViewBlock({ coverage, copy }: { coverage: ProcurementRecordView['coverage']; copy: Copy }) {
-  return <section className="procurement-coverage" aria-labelledby="procurement-coverage-heading">
+  return <section className="proc-coverage" aria-labelledby="procurement-coverage-heading">
     <h2 id="procurement-coverage-heading">{copy.coverage}</h2>
     <p><strong>{coverage.state}</strong> · {coverage.asOf} · {coverage.age}</p>
     <p>{coverage.timeZone}</p>
@@ -77,7 +77,7 @@ export function CoverageViewBlock({ coverage, copy }: { coverage: ProcurementRec
 }
 
 export function CitationsView({ citations, copy }: { citations: ProcurementRecordView['citations']; copy: Copy }) {
-  return <section className="procurement-citations" aria-labelledby="procurement-citations-heading">
+  return <section className="proc-sources" aria-labelledby="procurement-citations-heading">
     <h2 id="procurement-citations-heading">{copy.citations}</h2>
     <ol>
       {citations.map(citation => <li key={citation.index} id={`citation-${citation.index}`}>

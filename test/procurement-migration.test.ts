@@ -52,7 +52,10 @@ describe('procurement migration 0011', () => {
     sqlite = new DatabaseSync(':memory:');
     db = new SqliteAdapter(sqlite);
     sql = await readFile(MIGRATION, 'utf8');
+    const workspace = await readFile(new URL('../migrations/0012_procurement_workspace.sql', import.meta.url), 'utf8');
     sqlite.exec(sql);
+    sqlite.exec(workspace);
+    sql += workspace;
   });
   afterEach(() => sqlite.close());
 
