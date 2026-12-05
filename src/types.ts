@@ -73,6 +73,8 @@ export interface Env {
   STRIPE_METER_EVENT_NAME?: string;
   /** The similarity index over the corpus. */
   VECTORIZE?: VectorizeBinding;
+  /** The semantic-related preview index (EmbeddingGemma 2, 768 dimensions). */
+  VECTORIZE_RELATED?: VectorizeBinding;
   /** Workers AI, for embedding a question in the corpus's own vector space. */
   AI?: AiBinding;
   /** The encoder service: EmbeddingGemma 2, served from the artefact. */

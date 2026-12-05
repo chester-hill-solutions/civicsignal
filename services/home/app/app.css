@@ -148,6 +148,16 @@
 .feed-relevance-empty { display: grid; gap: .4rem; margin-block: .5rem; }
 .feed-empty-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: 12px; }
 .feed-show-all { margin-block-start: .25rem; padding: 0; border: 0; background: none; color: var(--primary); font-size: 12px; cursor: pointer; }
+
+.semantic-related { border-top: 1px solid var(--border); padding-block-start: .85rem; }
+.semantic-related-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .75rem; }
+.semantic-related-head h3 { margin: 0; font-size: 14px; }
+.semantic-related-list li { display: grid; gap: .35rem; padding-block: .65rem; border-top: 1px solid var(--border); }
+.semantic-related-list li:first-child { border-top: 0; }
+.semantic-related-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.semantic-related-actions .feed-show-all { margin: 0; min-block-size: 44px; padding-inline: .5rem; }
+.semantic-related-actions .feed-flags > summary { min-block-size: 44px; min-inline-size: 44px; }
+
 .feed-passing, .feed-dismissed, .feed-all { margin-block-start: .6rem; border-block-start: 1px solid var(--border); padding-block-start: .3rem; }
 .feed-passing > summary, .feed-dismissed > summary, .feed-all > summary { display: flex; align-items: center; min-block-size: 32px; color: var(--muted-foreground); cursor: pointer; font-size: 12px; list-style: none; }
 .feed-passing > summary::-webkit-details-marker, .feed-dismissed > summary::-webkit-details-marker, .feed-all > summary::-webkit-details-marker { display: none; }
