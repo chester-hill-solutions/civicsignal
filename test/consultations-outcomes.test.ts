@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  OUTCOME_EDITION_BYTES, acquireConsultationOutcomes, outcomeObjectKey, publishConsultationOutcomes,
+  OUTCOME_EDITION_BYTES, acquireConsultationOutcomes, outcomeAllowedHost, outcomeObjectKey, publishConsultationOutcomes,
   readConsultationOutcomeState, selectConsultationOutcomes, validateOutcomeReport, verifyConsultationOutcomes,
 } from '../services/consultations/outcomes';
 import { parseConsultationCsv } from '../src/corpora/consultations';
@@ -117,6 +117,14 @@ describe('standing consultation outcome selector', () => {
     expect(selected.skipped.refusedLink).toBe(7);
     expect(selected.reports.every(report => report.editions.every(edition =>
       new URL(edition.sourceUrl).protocol === 'https:'))).toBe(true);
+  });
+
+  it('accepts the OTC CTA portal host and still refuses a host the publisher does not name', () => {
+    expect(outcomeAllowedHost('https://portail-portal.otc-cta.gc.ca/en/what-we-heard')).toBe('portail-portal.otc-cta.gc.ca');
+    expect(outcomeAllowedHost('https://otc-cta.gc.ca/en/what-we-heard')).toBe('otc-cta.gc.ca');
+    expect(outcomeAllowedHost('https://example.com/en/what-we-heard')).toBeNull();
+    expect(outcomeAllowedHost('https://portail.otc-cta.gc.ca/en/what-we-heard')).toBeNull();
+    expect(outcomeAllowedHost('http://portail-portal.otc-cta.gc.ca/en/what-we-heard')).toBeNull();
   });
 
   it('moves the standing window with the observation and rejects an invalid one', () => {

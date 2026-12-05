@@ -13,7 +13,7 @@ export const OUTCOME_ORIGINS = [
   'canada.ca', 'www.canada.ca', 'canadagazette.gc.ca', 'gazette.gc.ca',
   'international.canada.ca', 'inspection.canada.ca', 'ised-isde.canada.ca',
   'natural-resources.canada.ca', 'ressources-naturelles.canada.ca',
-  'open.canada.ca', 'ouvert.canada.ca', 'otc-cta.gc.ca',
+  'open.canada.ca', 'ouvert.canada.ca', 'otc-cta.gc.ca', 'portail-portal.otc-cta.gc.ca',
   'species-registry.canada.ca', 'registre-especes.canada.ca',
   'tc.canada.ca', 'wwwapps.tc.gc.ca', 'www.cbsa-asfc.gc.ca',
   'www.cer-rec.gc.ca', 'www.cerdialogue.ca', 'dialogueregie.ca',
