@@ -45,6 +45,7 @@ export const recordCopy = {
     dateAnomaly: 'Award date is after the snapshot; verify the record.',
     privateNote: 'Proactive disclosure is private validation only and is not shown here.',
     conflict: 'The published records disagree on a role. Both claims are shown; verify the contracting authority before you submit.',
+    conflictTag: 'Issuer conflict',
     notStated: 'Not stated in the notice',
     diffUnavailable: 'An amendment arrived; a field-level diff is unavailable. Check the official amendment.',
     noCitation: 'No citation',
@@ -76,6 +77,8 @@ export const recordCopy = {
     amendmentsCount: (n: number) => n === 1 ? '1 amendment' : `${n} amendments`,
     stale: 'Stale',
     age: (hours: number) => `${hours} hours old`,
+    staleReason: 'More than 24 hours old. Closing dates may have moved.',
+    staleCaveat: (date: string) => `The date below is from the ${date} snapshot; check the official notice before acting.`,
     observation: 'Observation',
     timeZone: 'Time zone',
     notObserved: 'Not observed is not removed',
@@ -124,6 +127,7 @@ export const recordCopy = {
     dateAnomaly: 'La date d’attribution est postérieure à l’instantané; vérifiez le dossier.',
     privateNote: 'La divulgation proactive sert uniquement à la validation privée et n’est pas affichée ici.',
     conflict: 'Les documents publiés ne s’accordent pas sur un rôle. Les deux mentions sont affichées; vérifiez l’autorité contractante avant de soumettre.',
+    conflictTag: 'Conflit d’émetteur',
     notStated: 'Non indiqué dans l’avis',
     diffUnavailable: 'Une modification est arrivée; aucune différence par champ n’est disponible. Consultez la modification officielle.',
     noCitation: 'Aucune référence',
@@ -155,6 +159,8 @@ export const recordCopy = {
     amendmentsCount: (n: number) => n === 1 ? '1 modification' : `${n} modifications`,
     stale: 'Périmé',
     age: (hours: number) => `${hours} heures`,
+    staleReason: 'Plus de 24 heures. Les dates de clôture peuvent avoir changé.',
+    staleCaveat: (date: string) => `La date ci-dessous provient de l’instantané du ${date}; vérifiez l’avis officiel avant d’agir.`,
     observation: 'Observation',
     timeZone: 'Fuseau horaire',
     notObserved: 'Non observé ne signifie pas retiré',
@@ -193,7 +199,7 @@ export type RecordAward = {
 export type RecordAwardValue = { currency: string; amount: string; contractCount: number; citation: number | null };
 export type RecordContractRow = { contractNumber: string; title: string; url: string; retrievalDate: string; citation: number | null };
 export type RecordCoverage = {
-  state: string; stateKey: 'current' | 'stale' | 'partial'; asOf: string; age: string; ageHours: number;
+  state: string; stateKey: 'current' | 'stale' | 'partial'; asOf: string; checked: string; age: string; ageHours: number;
   partialFields: string[]; notes: string[]; observation: string; observationState: 'observed' | 'not-observed-in-import';
   timeZone: string; sourceHeading: string; sources: { url: string; observed: string; cadence: string }[];
 };
@@ -350,6 +356,12 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
   for (const award of data.awardHistory.awards) addUsedFor(award.citation, copy.awards);
 
   const observation = data.coverage.observation.note[lang];
+  const observedAt = [...data.coverage.sourceDates].map(source => source.observedAt).sort().at(-1) ?? null;
+  const dataThrough = formatObserved(observedAt ?? data.coverage.asOf, lang);
+  const checked = formatObserved(data.coverage.asOf, lang);
+  const staleCaveat = data.coverage.state === 'stale' && observedAt
+    ? copy.staleCaveat(formatDate(observedAt.slice(0, 10), lang) ?? observedAt.slice(0, 10))
+    : null;
 
   return {
     lang, copy, chainId: page.chain.chainId,
@@ -365,7 +377,10 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
       deadline: showDeadline ? action.deadline!.replace('T', ' ') : null,
       deadlineDisplay: showDeadline ? formatDateTime(action.deadline, lang) : null,
       timeZoneNote: copy.timeZoneNote,
-      caveats: action.caveats.map(caveat => caveat[lang]),
+      caveats: [
+        ...(staleCaveat ? [staleCaveat] : []),
+        ...action.caveats.map(caveat => caveat[lang]).filter(caveat => !/snapshot|instantané/i.test(caveat)),
+      ],
       citation: citationIndex(action.citation),
       officialUrl, officialLabel,
       watchHref: procurementGateHref('watch', returnTo),
@@ -412,7 +427,8 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
     coverage: {
       state: copy.states[data.coverage.state],
       stateKey: data.coverage.state,
-      asOf: formatObserved(data.coverage.asOf, lang),
+      asOf: dataThrough,
+      checked,
       age: copy.age(data.coverage.ageHours),
       ageHours: data.coverage.ageHours,
       partialFields: data.coverage.partialFields.map(field => copy.fields[field as keyof typeof copy.fields] ?? field),

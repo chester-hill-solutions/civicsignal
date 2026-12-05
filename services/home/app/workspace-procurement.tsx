@@ -106,7 +106,7 @@ function WatchRow({ item, lang, t }: {
       <div className="proc-watch-line">
         <span className="proc-watch-event">{t.events[item.event]}</span>
         <a className="proc-watch-titlelink" href={item.url}>{title}</a>
-        {item.unread && <span className="proc-watch-new">New</span>}
+        {item.unread && <span className="proc-watch-new">{t.events.new}</span>}
       </div>
       <p className="proc-watch-action">{item.action.label[lang]}{' '}
         <a className="proc-watch-source" href={item.citation.url ?? item.citation.receipt.sourceUrl} aria-label={t.viewSource}>{t.source} ↗</a>
@@ -159,14 +159,12 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
             <button className="proc-btn proc-watch-reviewed" type="submit">{t.reviewed}</button>
           </form>
         </header>
-        {reviewed && <p className="proc-watch-note"><strong>{t.reviewedAt} {reviewed}.</strong> {t.baselineNote}</p>}
         {view.items.length === 0
           ? <p className="proc-watch-empty">{t.empty}</p>
           : <>
             <WatchGroup id="proc-watch-today" title={scope === 'pursuit' ? t.needsActionToday : scope === 'alerts' ? t.alertsTitle : t.thisWeek} items={scope === 'pursuit' ? today : week} lang={lang} t={t} />
             {scope === 'pursuit' && <WatchGroup id="proc-watch-week" title={t.thisWeek} items={week} lang={lang} t={t} />}
           </>}
-        {scope === 'pursuit' && today.length === 0 && week.length > 0 && <p className="proc-watch-note">{t.noChanges}</p>}
         <nav className="proc-watch-nav" aria-label="Procurement watch views">
           <a href={base + '/alerts' + query}>{t.alerts}</a>
           <a href={base + '/organization' + query}>{t.organization}</a>

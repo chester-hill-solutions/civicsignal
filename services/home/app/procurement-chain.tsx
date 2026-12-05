@@ -79,7 +79,7 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
           <span className={`proc-dot ${stateTone}`} aria-hidden="true" />
           {view.coverage.state}
         </a>
-        <span>{copy.dataThrough} {view.coverage.asOf}</span>
+        <span>{copy.dataThrough} {view.coverage.asOf} · {copy.checked} {view.coverage.checked}</span>
       </div>
     </div>
 
@@ -197,13 +197,13 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
             </dd>
           </div>)}
         </dl>
-        {view.who.some(role => role.conflict) && <p className="proc-conflict"><strong>{copy.buyer}:</strong> {copy.conflict}</p>}
+        {view.who.some(role => role.conflict) && <p className="proc-conflict"><strong>{copy.conflictTag}:</strong> {copy.conflict}</p>}
       </section>
 
       <div className="proc-railcov">
         <div className="proc-rail-head"><h2>{copy.coverage}</h2></div>
         <p className="proc-railstatus"><span className={`proc-dot ${stateTone}`} aria-hidden="true" /><span><strong>{view.coverage.state}</strong> · {copy.dataThrough} {view.coverage.asOf}</span></p>
-        <p className="proc-railmeta">{view.coverage.age}<br />{view.coverage.partialFields.length ? copy.partialFields + ': ' + view.coverage.partialFields.join(', ') : copy.states.current}</p>
+        <p className="proc-railmeta">{view.coverage.age}<br />{copy.checked} {view.coverage.checked}<br />{view.coverage.partialFields.length ? copy.partialFields + ': ' + view.coverage.partialFields.join(', ') : copy.states.current}</p>
         <a className="proc-actby-link" href="#proc-citations">{copy.citations} ({view.citations.length}) ↓</a>
       </div>
 
@@ -249,11 +249,11 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
       </section>
 
       <section className="proc-coverage" id="proc-coverage" aria-labelledby="proc-coverage-heading">
-        <div className="proc-section-head"><h2 id="proc-coverage-heading">{copy.coverage}</h2><span className="proc-section-note">{copy.checked} {view.coverage.asOf}</span></div>
+        <div className="proc-section-head"><h2 id="proc-coverage-heading">{copy.coverage}</h2><span className="proc-section-note">{copy.checked} {view.coverage.checked}</span></div>
         <div className="proc-freshness">
           <span className={`proc-state ${view.coverage.stateKey === 'stale' ? 'is-warning' : ''}`}><span className={`proc-dot ${stateTone}`} aria-hidden="true" />{view.coverage.state}</span>
-          <span className="proc-dates">{copy.dataThrough} {view.coverage.asOf}</span>
-          <span className="proc-age">{view.coverage.age}. {view.coverage.stateKey === 'stale' ? copy.timeZoneNote : ''}</span>
+          <span className="proc-dates">{copy.dataThrough} {view.coverage.asOf} · {copy.checked} {view.coverage.checked}</span>
+          <span className="proc-age">{view.coverage.age}. {view.coverage.stateKey === 'stale' ? copy.staleReason : ''}</span>
         </div>
         <div className="proc-data-notes">
           <div className="proc-data-note">
