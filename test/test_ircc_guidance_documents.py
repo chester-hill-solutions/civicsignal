@@ -93,6 +93,37 @@ class IrccManualTests(unittest.TestCase):
             original = manuals.load_report(root, prior["reportSha256"])
             self.assertEqual(report["editions"][0], original["editions"][0])
 
+    def test_incremental_reuses_verified_editions_and_retries_only_failures(self):
+        en = "https://www.canada.ca/example-en.pdf"
+        fr = "https://www.canada.ca/example-fr.pdf"
+        source = {"sha256": "a" * 64}
+        entries = {(lang, url): {"language": lang, "url": url, "scope": "ircc-document", "listings": []}
+                   for lang, url in (("en", en), ("fr", fr))}
+        calls = []
+
+        def first_fetch(url, _limit):
+            if url == fr:
+                raise manuals.report_editions.FetchError("HTTP 503", 503)
+            return b"%PDF-fixture", "application/pdf", url, 12
+
+        def later_fetch(url, _limit):
+            calls.append(url)
+            return b"%PDF-fixture", "application/pdf", url, 12
+
+        extracted = [{"page": 1, "citation_url": en + "#page=1", "text": "manual"}]
+        with TemporaryDirectory() as workspace, patch.object(manuals, "inventory", return_value=(source, entries)), \
+                patch.object(manuals, "pdf_passages", return_value=extracted), \
+                patch.object(manuals, "recover_pdu_fallbacks", side_effect=lambda _root, report, _fetch: report):
+            root = Path(workspace)
+            manuals.refresh(root, root, 1, first_fetch)
+            result = manuals.refresh(root, root, 1, later_fetch, incremental=True)
+            self.assertEqual(calls, [fr])
+            self.assertEqual(result["summary"]["availableEditions"], 2)
+            calls.clear()
+            with patch.object(manuals, "inventory", return_value=({"sha256": "b" * 64}, entries)):
+                manuals.refresh(root, root, 1, later_fetch, incremental=True)
+            self.assertEqual(sorted(calls), sorted([en, fr]))
+
     def test_failed_refresh_retains_the_original_archival_proof_and_records_the_new_error(self):
         url = "https://www.canada.ca/archived-guide.html"
         key = ("fr", url)
