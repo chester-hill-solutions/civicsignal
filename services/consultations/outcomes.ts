@@ -256,7 +256,8 @@ async function fetchOnce(url: string, send: typeof fetch): Promise<FetchedEditio
       await response.body?.cancel();
       if (!location) throw new OutcomeFetchError('redirect-refused', response.status, 'redirect without a location');
       current = new URL(location, current).toString();
-      if (!outcomeAllowedHost(current)) throw new OutcomeFetchError('redirect-refused', response.status, 'redirect outside the allow-list');
+      if (!outcomeAllowedHost(current)) throw new OutcomeFetchError('redirect-refused', response.status,
+        `redirect outside the allow-list: ${new URL(current).hostname}`);
       continue;
     }
     return { ...await readEditionResponse(response), finalUrl: current };
