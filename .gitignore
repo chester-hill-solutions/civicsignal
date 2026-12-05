@@ -5,6 +5,7 @@ dist/
 .dev.vars.*
 /services/home/.react-router/
 /services/home/build/
+/services/home/.cloudflare/
 *.local
 data/corpus/
 dist/

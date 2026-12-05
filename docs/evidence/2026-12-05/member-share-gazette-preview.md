@@ -86,16 +86,28 @@ Date: 2026-12-05. Preview only. No production deploy.
   above; `/api/gazette` regular search returns the 2026-11-18 Part II edition.
   Production `civicsignal` was not deployed (an undeployed version upload from
   tooling exploration exists but serves no traffic).
-- Home: a dedicated cf project was created (`services/home/cloudflare.config.ts`
-  + `package.json`, mirroring `wrangler.jsonc`). `cf build` currently refuses
-  this repo layout with cf's framework auto-detection error (multiple frameworks
-  Hydrogen/React Router) even though `vite build` succeeds, so no deployed Home
-  preview worker was published. Rendered verification used the established local
-  Home (127.0.0.1:5176, .dev.vars) against the preview API with the seeded local
-  cosmetics file, plus headless-Chromium screenshots at exact 1440/320 widths.
-  Prerequisite for a deployed Home preview: resolve cf framework detection for
-  this RR7 + Cloudflare-plugin layout (or an approved alternative), and add the
-  preview origin to the Google OAuth client if sign-in is exercised there.
+- Home (deployed preview, follow-up): https://preview-home-member-gazette.chester-hill-solutions.workers.dev
+  version ef1a480f-3e01-4312-8a24-453ac136534b, deployed with cf deploy
+  (temporary preview name/APP_ORIGIN/service binding to
+  preview-policy-feed-semantic; secrets via --secrets-file from local dev vars,
+  never committed or sent to the browser). cf discovery that unblocked the build:
+  1. Framework detection tied at Config accuracy between React Router, Hydrogen
+     (matches any vite.config.*), and Vite. Declaring the actually used deps
+     (react-router, @react-router/dev, vite) in services/home/package.json raises
+     React Router to NPM accuracy and it wins uniquely — the supported fix.
+  2. cf then expects BOS output. Pointing the cf config entrypoint at
+     services/home/workers/app.ts (re-export of the real app-worker handler) makes
+     @cloudflare/vite-plugin emit .cloudflare/output/v1 BOS; cf build and
+     cf deploy --dry-run then pass. (cf autoconfig generates this shape but with a
+     generic handler losing appEnv logic; we kept ours behind workers/app.ts.)
+  Remaining authorization step: Google OAuth cannot complete for the preview
+  origin until this exact redirect URI is added to the Google client in use:
+  https://preview-home-member-gazette.chester-hill-solutions.workers.dev/api/auth/callback/google
+  Verified on the deployed preview without a session: / serves the landing page
+  (200) and an unauthenticated share URL 302s to /sign-in?continue=<exact token
+  URL>. Screenshot 06-deployed-home-sign-in.png shows the live sign-in page.
+  Signed-in behavior on the deployed origin awaits that one console setting; the
+  same build was verified signed-in locally against the same preview API.
   Server-side preview key handling is already the pattern (key only in Home
   env/secrets, never in the browser; service binding in prod).
 
@@ -107,6 +119,7 @@ Date: 2026-12-05. Preview only. No production deploy.
 - 04-file-feed-en-1440.png — file feed with clean coverage summary accessible name.
 - 05-watch-term-reader-fr-320.png — FR reader: banner, Terme de veille, Langue Anglais,
   match reason, checked coverage, registration/deadline Not shown strings.
+- 06-deployed-home-sign-in.png — deployed preview sign-in page (live).
 - Browser-verified in-session: share create, preview open, watch-term and live
   Gazette readers, invalid-token panel, revoke confirm (names expiry) → revoked
   panel, FR dialog chrome. Not-entitled rendering was not exercised with a second
@@ -115,7 +128,8 @@ Date: 2026-12-05. Preview only. No production deploy.
 
 ## Deferred / gaps
 
-- Deployed Home preview URL (see cf framework-detection prerequisite above).
+- Google OAuth redirect URI for the preview origin (exact URI above) — the only
+  remaining step to exercise a signed-in session on the deployed Home preview.
 - API coverage note text is English in both UI languages (existing pattern for
   committee/Hansard notes); the coverage summary line itself is localized.
 - Live Gazette range in the file UI is the trailing 92-day checked window;
