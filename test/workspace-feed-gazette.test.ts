@@ -12,6 +12,7 @@ import { testD1 } from './helpers/d1';
 const gazetteSchema = [
   readFileSync('preview/gazette/migrations/0001_gazette.sql', 'utf8'),
   readFileSync('preview/gazette/migrations/0002_gazette_extras.sql', 'utf8'),
+  readFileSync('preview/gazette/migrations/0003_gazette_supplements.sql', 'utf8'),
 ].join('\n');
 
 const fixtureSql = [
@@ -28,6 +29,7 @@ const fixtureSql = [
   "INSERT INTO gazette_instruments VALUES ('gazette:pii:en:2026-11-18:v160:n23:other','II','en','2026-11-18',160,23,'instrument','Fisheries notice','https://gazette.gc.ca/rp-pr/p2/2026/2026-11-18/html/other-eng.html',NULL,NULL,NULL,NULL,'fisheries');",
   "INSERT INTO gazette_extra_editions VALUES ('I','en','2026-11-19',160,3,1,'h','p1','2026-11-01');",
   "INSERT INTO gazette_extra_records VALUES ('gazette:extra:pi:en:2026-11-19:v160:x3:extra','extra','I','en','2026-11-19',160,3,'notice','Cosmetic extra','https://gazette.gc.ca/rp-pr/p1/2026/2026-11-19-x3/html/extra-eng.html',NULL,NULL,NULL,NULL,'cosmetic extra');",
+  "INSERT INTO gazette_supplement_records VALUES ('gazette:supplement:pii:en:2026-11-18:v160:s1:sor-2026-9','en','2026-11-18',160,1,'{\"part\":\"II\",\"language\":\"en\",\"issueDate\":\"2026-11-18\",\"volume\":160,\"supplementNumber\":1,\"id\":\"gazette:supplement:pii:en:2026-11-18:v160:s1:sor-2026-9\",\"editionType\":\"supplement\",\"kind\":\"instrument\",\"parentIssueNumber\":23,\"title\":\"Cosmetics supplement regulations\",\"registrationNumber\":\"SOR/2026-9\",\"registrationDate\":\"2026-11-17\",\"citationUrl\":\"https://gazette.gc.ca/rp-pr/p2/2026/2026-11-18/html/sor-dors9-eng.html\",\"pdfUrl\":\"https://gazette.gc.ca/rp-pr/p2/2026/2026-11-18/pdf/g2-16023sup.pdf\",\"regularIssueReferences\":[{\"issueDate\":\"2026-11-25\",\"issueNumber\":24,\"citationUrl\":\"https://gazette.gc.ca/rp-pr/p2/2026/2026-11-25/html/sor-dors9-eng.html\"}]}','cosmetics supplement regulations');",
 ].join('\n');
 
 function gazetteDb() {
@@ -49,11 +51,12 @@ const windowQuery = 'termEn=cosmetic&termFr=cosm%C3%A9tique&language=en&limit=20
   + '&gazetteSince=2026-11-16&gazetteUntil=2026-11-20';
 
 describe('workspace feed live Gazette adapter', () => {
-  it('checks regular Parts I-II in the exact bounded range, metadata-only, excluding boundaries and extras', async () => {
+  it('checks regular, extra and supplement editions in the exact bounded range, metadata-only, excluding boundaries', async () => {
     const result = await feed(gazetteDb(), windowQuery);
     const gazette = result.coverage.find(item => item.source === 'gazette');
     expect(result.records.map(record => record.title).sort()).toEqual([
-      'Cosmetics guidance update', 'Mise a jour des cosmetiques',
+      'Cosmetic extra', 'Cosmetics guidance update', 'Cosmetics supplement regulations',
+      'Mise a jour des cosmetiques',
     ]);
     for (const record of result.records) {
       expect(record.reader.contentState).toBe('metadata-only');
@@ -63,20 +66,28 @@ describe('workspace feed live Gazette adapter', () => {
     const english = result.records.find(record => record.title === 'Cosmetics guidance update');
     expect(english?.meta.subtype).toBe('Part II · Regular edition');
     expect(english?.meta.deadline).toBe('2026-12-05');
+    const extra = result.records.find(record => record.title === 'Cosmetic extra');
+    expect(extra?.meta.subtype).toBe('Part I · Extra edition');
+    const supplement = result.records.find(record => record.title === 'Cosmetics supplement regulations');
+    expect(supplement?.meta.subtype).toBe('Part II · Supplement');
     expect(gazette?.state).toBe('partial');
     expect(gazette?.note).toContain('2026-11-16 to 2026-11-20');
     expect(gazette?.note).toContain('Part I 0 edition(s), Part II 2 edition(s)');
-    expect(gazette?.note).toContain('Extras, supplements and Part III are not checked');
+    expect(gazette?.note).toContain('Extras checked: 1 edition(s), latest 2026-11-19');
+    expect(gazette?.note).toContain('Supplements checked: 1 edition(s), latest 2026-11-18');
+    expect(gazette?.note).toContain('Part III is not term-checked here');
   });
 
   it('says no matches honestly and distinguishes an empty range and a missing range', async () => {
     const none = await feed(gazetteDb(), 'termEn=zztopic&gazetteSince=2026-11-16&gazetteUntil=2026-11-20');
     expect(none.records).toEqual([]);
-    expect(none.coverage.find(item => item.source === 'gazette')?.note).toContain('no exact-term matches');
+    expect(none.coverage.find(item => item.source === 'gazette')?.note).toContain('No exact-term matches');
     const empty = await feed(gazetteDb(), 'termEn=cosmetic&gazetteSince=2026-01-01&gazetteUntil=2026-01-07');
     const emptyCoverage = empty.coverage.find(item => item.source === 'gazette');
     expect(emptyCoverage?.state).toBe('unavailable');
     expect(emptyCoverage?.note).toContain('No regular Gazette Parts I–II editions were published');
+    expect(emptyCoverage?.note).toContain('No extra editions were published between 2026-01-01 and 2026-01-07');
+    expect(emptyCoverage?.note).toContain('No supplement editions in persisted coverage between 2026-01-01 and 2026-01-07');
     const unbounded = await feed(gazetteDb(), 'termEn=cosmetic');
     expect(unbounded.records).toEqual([]);
     expect(unbounded.coverage.find(item => item.source === 'gazette')?.note)

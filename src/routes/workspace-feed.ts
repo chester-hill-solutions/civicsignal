@@ -8,6 +8,9 @@ import { hansardLanguagePrefix, hansardSpeechIdentity } from '../corpora/hansard
 import type { RawCorpusItem } from '@chester-hill-solutions/corpus';
 import { normalizeForSearch } from '../text';
 import { isGazetteCitationForIssue, isGazetteRecordIdForIssue } from '../corpora/gazette';
+import { gazetteExtraRecordBelongsToIssue } from '../corpora/gazette-extra';
+import { GazetteSupplementRecordSchema, isVerifiedGazetteSupplementRecord,
+  type GazetteSupplementRecord } from '../corpora/gazette-supplement';
 import { defaultFeedCoverage, feedRecordSchema, type FeedCoverage, type FeedRecord } from '../web/policy-file-feed';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
@@ -369,6 +372,49 @@ const gazetteKindLabels = {
   instrument: { en: 'Instrument', fr: 'Instrument' },
 } as const;
 
+type GazetteExtraRow = {
+  id: string; part: 'I' | 'II'; language: 'en' | 'fr'; issue_date: string; volume: number;
+  extra_number: number; kind: string; title: string; citation_url: string;
+  registration_number: string | null; consultation_deadline: string | null;
+};
+
+function gazetteExtraRecord(row: GazetteExtraRow, scope: SearchScope): FeedRecord | undefined {
+  const key = { part: row.part, language: row.language, issueDate: row.issue_date,
+    volume: row.volume, extraNumber: row.extra_number };
+  if (!row.title?.trim() || !gazetteExtraRecordBelongsToIssue({ id: row.id, citationUrl: row.citation_url }, key)) return undefined;
+  const kindLabel = gazetteKindLabels[row.kind as keyof typeof gazetteKindLabels]?.[scope.language] ?? row.kind;
+  return {
+    recordKey: `gazette:${row.id}`, source: 'gazette', kind: row.kind, title: row.title,
+    meta: {
+      type: scope.language === 'fr' ? 'Gazette du Canada' : 'Canada Gazette',
+      subtype: scope.language === 'fr' ? `Partie ${row.part} · Édition spéciale` : `Part ${row.part} · Extra edition`,
+      body: [kindLabel, row.registration_number ?? undefined].filter(Boolean).join(' · '),
+      date: row.issue_date, deadline: row.consultation_deadline ?? undefined,
+      language: row.language, officialUrl: row.citation_url,
+    },
+    // Metadata only, exactly like regular Gazette records: the official URL is
+    // the canonical text and no excerpt or full text is redistributed.
+    matchReasons: ['term'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
+    reader: { path: '', contentState: 'metadata-only' },
+  };
+}
+
+function gazetteSupplementRecord(record: GazetteSupplementRecord, scope: SearchScope): FeedRecord {
+  const kindLabel = gazetteKindLabels[record.kind]?.[scope.language] ?? record.kind;
+  return {
+    recordKey: `gazette:${record.id}`, source: 'gazette', kind: record.kind, title: record.title,
+    meta: {
+      type: scope.language === 'fr' ? 'Gazette du Canada' : 'Canada Gazette',
+      subtype: scope.language === 'fr' ? 'Partie II · Supplément' : 'Part II · Supplement',
+      body: [kindLabel, record.registrationNumber].filter(Boolean).join(' · '),
+      date: record.issueDate,
+      language: record.language, officialUrl: record.citationUrl,
+    },
+    matchReasons: ['term'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
+    reader: { path: '', contentState: 'metadata-only' },
+  };
+}
+
 function gazetteRecord(row: GazetteRow, scope: SearchScope): FeedRecord | undefined {
   const key = { part: row.part, language: row.language, issueDate: row.issue_date,
     volume: row.volume, issueNumber: row.issue_number };
@@ -418,27 +464,138 @@ async function searchGazette(db: D1Database, scope: SearchScope, range: { since:
   return { records, hidden, editions };
 }
 
-function gazetteCoverage(input: {
+async function searchGazetteExtras(db: D1Database, scope: SearchScope, range: { since: string; until: string },
+  limit: number, seen: Set<string>) {
+  const { since, until } = range;
+  const { results: editionRows } = await db.prepare(`SELECT part, count(*) AS editionCount, max(issue_date) AS latest
+    FROM gazette_extra_editions WHERE language = ? AND issue_date BETWEEN ? AND ? GROUP BY part`)
+    .bind(scope.language, since, until).all<{ part: 'I' | 'II'; editionCount: number; latest: string }>();
+  const editions = new Map(editionRows.map(row => [row.part, { count: row.editionCount, latest: row.latest }]));
+  const term = normalizeForSearch(scope.term);
+  if (!term) return { records: [] as FeedRecord[], hidden: 0, editions };
+  const { results } = await db.prepare(`SELECT id, part, language, issue_date, volume, extra_number, kind,
+      title, citation_url, registration_number, consultation_deadline
+    FROM gazette_extra_records
+    WHERE language = ? AND issue_date BETWEEN ? AND ? AND instr(search_text, ?) > 0
+    ORDER BY issue_date DESC, part, volume DESC, extra_number DESC, id LIMIT ?`)
+    .bind(scope.language, since, until, term, String(limit)).all<GazetteExtraRow>();
+  const records: FeedRecord[] = [];
+  let hidden = 0;
+  for (const row of results) {
+    if (scope.exclusions.some(phrase => normalize(row.title).includes(normalize(phrase)))) { hidden += 1; continue; }
+    const record = gazetteExtraRecord(row, scope);
+    if (!record || seen.has(record.recordKey)) continue;
+    seen.add(record.recordKey);
+    records.push(record);
+  }
+  return { records, hidden, editions };
+}
+
+async function searchGazetteSupplements(db: D1Database, scope: SearchScope, range: { since: string; until: string },
+  limit: number, seen: Set<string>) {
+  const { since, until } = range;
+  const { results: persistedRows } = await db.prepare(
+    'SELECT count(*) AS n FROM gazette_supplement_records WHERE language = ?')
+    .bind(scope.language).all<{ n: number }>();
+  const persisted = persistedRows[0]?.n ?? 0;
+  const { results: editionRows } = await db.prepare(`SELECT issue_date FROM gazette_supplement_records
+    WHERE language = ? AND issue_date BETWEEN ? AND ? GROUP BY issue_date, volume, supplement_number`)
+    .bind(scope.language, since, until).all<{ issue_date: string }>();
+  const latest = editionRows.reduce<string | undefined>((max, row) => (!max || row.issue_date > max ? row.issue_date : max), undefined);
+  const term = normalizeForSearch(scope.term);
+  if (!term) return { records: [] as FeedRecord[], hidden: 0, editions: editionRows.length, latest, persisted };
+  const { results } = await db.prepare(`SELECT id, payload FROM gazette_supplement_records
+    WHERE language = ? AND issue_date BETWEEN ? AND ? AND instr(search_text, ?) > 0
+    ORDER BY issue_date DESC, volume DESC, supplement_number DESC, id LIMIT ?`)
+    .bind(scope.language, since, until, term, String(limit)).all<{ id: string; payload: string }>();
+  const records: FeedRecord[] = [];
+  let hidden = 0;
+  for (const row of results) {
+    let parsed: ReturnType<typeof GazetteSupplementRecordSchema.safeParse>;
+    try { parsed = GazetteSupplementRecordSchema.safeParse(JSON.parse(row.payload)); } catch { continue; }
+    if (!parsed.success || parsed.data.id !== row.id || !isVerifiedGazetteSupplementRecord(parsed.data)) continue;
+    if (scope.exclusions.some(phrase => normalize(parsed.data.title).includes(normalize(phrase)))) { hidden += 1; continue; }
+    const record = gazetteSupplementRecord(parsed.data, scope);
+    if (seen.has(record.recordKey)) continue;
+    seen.add(record.recordKey);
+    records.push(record);
+  }
+  return { records, hidden, editions: editionRows.length, latest, persisted };
+}
+
+const gazettePartThreeNote = 'Part III is not term-checked here (it is looked up separately by statute year and chapter).';
+
+function editionPartText(editions: ReadonlyMap<string, { count: number; latest: string }> | undefined): string {
+  const part = (key: string) => {
+    const entry = editions?.get(key);
+    return 'Part ' + key + ' ' + (entry?.count ?? 0) + ' edition(s)' + (entry?.latest ? ', latest ' + entry.latest : '');
+  };
+  return part('I') + ', ' + part('II');
+}
+
+function editionTotal(editions: ReadonlyMap<string, { count: number; latest: string }> | undefined): number {
+  return (editions?.get('I')?.count ?? 0) + (editions?.get('II')?.count ?? 0);
+}
+
+function editionLatest(editions: ReadonlyMap<string, { count: number; latest: string }> | undefined): string | undefined {
+  return [editions?.get('I')?.latest, editions?.get('II')?.latest]
+    .filter((value): value is string => Boolean(value)).sort().at(-1);
+}
+
+interface GazetteCoverageInput {
   enabled: boolean; range?: { since: string; until: string };
-  editions?: ReadonlyMap<string, { count: number; latest: string }>; languages?: string[]; failed?: boolean; matches?: number;
-}): FeedCoverage {
-  const notChecked = 'Extras, supplements and Part III are not checked.';
+  editions?: ReadonlyMap<string, { count: number; latest: string }>;
+  extraEditions?: ReadonlyMap<string, { count: number; latest: string }>;
+  supplementEditions?: number; supplementLatest?: string; supplementPersisted?: number;
+  languages?: string[];
+  failed?: boolean; extrasFailed?: boolean; supplementsFailed?: boolean; matches?: number;
+}
+
+function gazetteRegularSegment(input: GazetteCoverageInput, since: string, until: string): string {
+  if (input.failed) return 'Regular Parts I–II check unavailable.';
+  if (editionTotal(input.editions) === 0) {
+    return 'No regular Gazette Parts I–II editions were published between ' + since + ' and ' + until + '.';
+  }
+  return 'Regular Parts I–II: ' + editionPartText(input.editions) + '.';
+}
+
+function gazetteExtrasSegment(input: GazetteCoverageInput, since: string, until: string): string {
+  if (input.extrasFailed) return 'Extras check unavailable.';
+  const total = editionTotal(input.extraEditions);
+  if (total === 0) return 'No extra editions were published between ' + since + ' and ' + until + '.';
+  const latest = editionLatest(input.extraEditions);
+  return 'Extras checked: ' + total + ' edition(s)' + (latest ? ', latest ' + latest : '') + '.';
+}
+
+function gazetteSupplementsSegment(input: GazetteCoverageInput, since: string, until: string): string {
+  if (input.supplementsFailed) return 'Supplement check unavailable.';
+  if ((input.supplementPersisted ?? 0) === 0) return 'Supplements are not covered on this deployment (none persisted).';
+  const total = input.supplementEditions ?? 0;
+  if (total === 0) return 'No supplement editions in persisted coverage between ' + since + ' and ' + until + '.';
+  return 'Supplements checked: ' + total + ' edition(s)' + (input.supplementLatest ? ', latest ' + input.supplementLatest : '') + '.';
+}
+
+function gazetteCoverage(input: GazetteCoverageInput): FeedCoverage {
   if (!input.enabled) return { source: 'gazette', state: 'partial',
-    note: `Live Gazette is not connected on this deployment. Saved Gazette references only; regular Parts I–II editions are not checked. ${notChecked}` };
+    note: 'Live Gazette is not connected on this deployment. Saved Gazette references only; nothing is checked live. ' + gazettePartThreeNote };
   if (!input.range) return { source: 'gazette', state: 'partial',
-    note: `Live Gazette regular Parts I–II not checked: no bounded date range supplied. Saved Gazette references only. ${notChecked}` };
+    note: 'Live Gazette regular Parts I–II not checked: no bounded date range supplied. Saved Gazette references only. ' + gazettePartThreeNote };
   const { since, until } = input.range;
-  if (input.failed) return { source: 'gazette', state: 'unavailable',
-    note: `Live Gazette regular Parts I–II unavailable for ${since} to ${until}; saved Gazette references remain. ${notChecked}` };
-  const partI = input.editions?.get('I')?.count ?? 0;
-  const partII = input.editions?.get('II')?.count ?? 0;
-  const latestI = input.editions?.get('I')?.latest;
-  const latestII = input.editions?.get('II')?.latest;
-  if (partI + partII === 0) return { source: 'gazette', state: 'unavailable',
-    note: `No regular Gazette Parts I–II editions were published between ${since} and ${until}; nothing was checked. Saved Gazette references remain. ${notChecked}` };
   const languages = input.languages?.length ? input.languages.join('/') : '';
-  return { source: 'gazette', state: 'partial',
-    note: `Live Gazette regular Parts I–II checked ${since} to ${until} (${languages}, exact term): Part I ${partI} edition(s)${latestI ? `, latest ${latestI}` : ''}, Part II ${partII} edition(s)${latestII ? `, latest ${latestII}` : ''}${input.matches === 0 ? '; no exact-term matches in this range' : ''}. Saved Gazette references are shown separately. ${notChecked}` };
+  const checkedAny = editionTotal(input.editions) + editionTotal(input.extraEditions) + (input.supplementEditions ?? 0) > 0;
+  const anyFailed = Boolean(input.failed || input.extrasFailed || input.supplementsFailed);
+  const lead = checkedAny || anyFailed
+    ? 'Live Gazette checked ' + since + ' to ' + until + ' (' + languages + ', exact term).'
+    : 'Live Gazette check for ' + since + ' to ' + until + ' (' + languages + ', exact term) found no editions to check.';
+  const segments = [
+    gazetteRegularSegment(input, since, until),
+    gazetteExtrasSegment(input, since, until),
+    gazetteSupplementsSegment(input, since, until),
+  ];
+  const matchesNote = input.matches === 0 ? ' No exact-term matches in this range.' : '';
+  return { source: 'gazette', state: checkedAny ? 'partial' : 'unavailable',
+    note: lead + ' ' + segments.join(' ') + matchesNote
+      + ' Saved Gazette references are shown separately. ' + gazettePartThreeNote };
 }
 
 function boundedFeed(supporting: FeedRecord[], committee: FeedRecord[], hansard: FeedRecord[],
@@ -612,24 +769,56 @@ async function collectGazette(db: D1Database, terms: SearchScope[], range: { sin
   limit: number, seen: Set<string>) {
   const records: FeedRecord[] = [];
   const editions = new Map<string, { count: number; latest: string }>();
+  const extraEditions = new Map<string, { count: number; latest: string }>();
   let hidden = 0;
   let failed = false;
+  let extrasFailed = false;
+  let supplementsFailed = false;
+  let supplementEditions = 0;
+  let supplementLatest: string | undefined;
+  let supplementPersisted = 0;
   for (const scope of terms) {
     try {
       const result = await searchGazette(db, scope, range, limit, seen);
       records.push(...result.records);
       hidden += result.hidden;
-      for (const [part, info] of result.editions) {
-        const prior = editions.get(part);
-        editions.set(part, prior
-          ? { count: prior.count + info.count, latest: info.latest > prior.latest ? info.latest : prior.latest }
-          : info);
-      }
+      mergeEditionCounts(editions, result.editions);
     } catch {
       failed = true;
     }
+    try {
+      const result = await searchGazetteExtras(db, scope, range, limit, seen);
+      records.push(...result.records);
+      hidden += result.hidden;
+      mergeEditionCounts(extraEditions, result.editions);
+    } catch {
+      extrasFailed = true;
+    }
+    try {
+      const result = await searchGazetteSupplements(db, scope, range, limit, seen);
+      records.push(...result.records);
+      hidden += result.hidden;
+      supplementEditions += result.editions;
+      supplementPersisted += result.persisted;
+      if (result.latest && (!supplementLatest || result.latest > supplementLatest)) {
+        supplementLatest = result.latest;
+      }
+    } catch {
+      supplementsFailed = true;
+    }
   }
-  return { records, editions, hidden, failed };
+  return { records, editions, hidden, failed, extraEditions, extrasFailed,
+    supplementEditions, supplementLatest, supplementPersisted, supplementsFailed };
+}
+
+function mergeEditionCounts(target: Map<string, { count: number; latest: string }>,
+  source: ReadonlyMap<string, { count: number; latest: string }>) {
+  for (const [part, info] of source) {
+    const prior = target.get(part);
+    target.set(part, prior
+      ? { count: prior.count + info.count, latest: info.latest > prior.latest ? info.latest : prior.latest }
+      : info);
+  }
 }
 
 function feedTerms(query: ReturnType<typeof parseQuery>) {
@@ -649,13 +838,20 @@ function withGazetteCheckedCoverage(coverage: FeedCoverage[], input: {
 }) {
   if (!input.terms.length) return coverage.map(item => item.source === 'gazette'
     ? { source: 'gazette' as const, state: 'partial' as const,
-        note: 'Live Gazette regular Parts I–II not checked for ' + input.range.since + ' to ' + input.range.until
-          + ': no watch term supplied. Saved Gazette references only. Extras, supplements and Part III are not checked.' }
+        note: 'Live Gazette regular Parts I–II and extras not checked for ' + input.range.since + ' to ' + input.range.until
+          + ': no watch term supplied. Saved Gazette references only. ' + gazettePartThreeNote }
     : item);
   const languages = [...new Set(input.terms.map(scope => scope.language))];
   return coverage.map(item => item.source === 'gazette'
     ? gazetteCoverage({ enabled: true, range: input.range, editions: input.result?.editions,
-        languages, failed: input.result?.failed ?? false, matches: input.result?.records.length ?? 0 })
+        extraEditions: input.result?.extraEditions,
+        supplementEditions: input.result?.supplementEditions,
+        supplementLatest: input.result?.supplementLatest,
+        supplementPersisted: input.result?.supplementPersisted,
+        languages, failed: input.result?.failed ?? false,
+        extrasFailed: input.result?.extrasFailed ?? false,
+        supplementsFailed: input.result?.supplementsFailed ?? false,
+        matches: input.result?.records.length ?? 0 })
     : item);
 }
 
