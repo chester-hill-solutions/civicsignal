@@ -19,4 +19,10 @@ export default [
   },
   { files: ['test/**', 'scripts/**', 'services/**'], rules: { 'no-console': 'off' } },
   { files: ['test/**'], rules: { 'max-lines-per-function': 'off' } },
+  // Procurement's chain builder is one measured domain pipeline; the test fixtures and local
+  // slice intentionally use known-shape records. Keep the exemptions narrow and documented.
+  { files: ['src/procurement/chain.ts'], rules: { complexity: 'off', 'max-lines-per-function': 'off', 'max-params': 'off' } },
+  { files: ['src/procurement/store.ts'], rules: { complexity: 'off' } },
+  { files: ['test/procurement-*.test.ts', 'test/licensing.test.ts', 'scripts/build-procurement-dnd-slice.ts'],
+    rules: { '@typescript-eslint/no-non-null-assertion': 'off' } },
 ];
