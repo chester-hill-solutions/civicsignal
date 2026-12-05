@@ -49,7 +49,8 @@ const flagLabels: Record<Language, Record<FeedFlag, string>> = {
 const subtypeLabelsFr: Record<string, string> = {
   Evidence: 'Preuve', Meeting: 'Réunion', Study: 'Étude', 'Committee report': 'Rapport du comité',
   'Government response': 'Réponse du gouvernement', 'Order paper': 'Feuilleton', 'Call for briefs': 'Appel de mémoires',
-  'Gazette watch': 'Veille de la Gazette', 'Saved Gazette reference': 'Référence de la Gazette',
+  'Gazette watch': 'Veille de la Gazette', 'Gazette watch term': 'Terme de veille',
+  'Saved Gazette reference': 'Référence enregistrée', 'Canada Gazette': 'Gazette du Canada',
   'Saved source': 'Source enregistrée', 'Followed provision': 'Disposition suivie', 'Shared note': 'Note partagée',
 };
 
@@ -254,13 +255,6 @@ function coverageLine(coverage: FeedCoverage[], language: Language) {
     .filter(Boolean).join(' · ');
 }
 
-function coverageShortLine(coverage: FeedCoverage[], language: Language) {
-  const t = copy[language];
-  const partial = coverage.filter(item => item.state === 'partial' && !(gazetteSavedOnly(coverage) && item.source === 'gazette')).length;
-  const disconnected = coverage.filter(item => item.state === 'not-covered' || item.state === 'unavailable').length;
-  const gazetteShort = gazetteSavedOnly(coverage) ? (language === 'fr' ? 'Gazette enregistrée seulement' : 'Gazette saved only') : '';
-  return [gazetteShort, partial ? t.partialCount(partial) : '', disconnected ? t.shortNotConnected(disconnected) : ''].filter(Boolean).join(' · ');
-}
 
 function inDateRange(record: FeedRecord, filters: ReturnType<typeof readFeedFilters>) {
   const date = record.meta.date?.slice(0, 10);
@@ -308,7 +302,7 @@ export function buildReader(record: FeedRecord, language: Language,
   };
   const gazetteMetadata = isGazette ? [
     ...(changeKindLabels[record.kind] ? [{ label: fr ? 'Type de modification' : 'Change kind', value: changeKindLabels[record.kind] }] : []),
-    { label: fr ? 'Langue' : 'Language', value: record.meta.language === 'fr' ? (fr ? 'Français' : 'French') : 'English' },
+    { label: fr ? 'Langue' : 'Language', value: record.meta.language === 'fr' ? (fr ? 'Français' : 'French') : (fr ? 'Anglais' : 'English') },
     { label: fr ? 'Raison de la correspondance' : 'Match reason',
       value: record.matchReasons.map(reason => reasonLabels[reason] ?? reason).join(' · ') || (fr ? 'Aucune' : 'None') },
     ...(checkedAt ? [{ label: fr ? 'Vérifié le' : 'Checked', value: formatDate(checkedAt, language) }] : []),
@@ -323,7 +317,9 @@ export function buildReader(record: FeedRecord, language: Language,
            : 'Metadata only — CivicSignal has not saved the Gazette text. Read the official notice.')
       : undefined,
     recordKey: record.recordKey,
-    caption: `${sourceLabels[language][record.source]} · ${record.kind}`,
+    caption: `${sourceLabels[language][record.source]} · ${record.kind === 'Gazette watch term' && fr ? 'Terme de veille'
+      : record.kind === 'added' && fr ? 'Ajout' : record.kind === 'corrected' && fr ? 'Correction'
+      : record.kind === 'removed' && fr ? 'Retrait' : record.kind}`, 
     title: record.title,
     meta: [record.meta.type, [record.meta.committeeCode, record.meta.committee].filter(Boolean).join(' '),
       record.meta.chamber === 'house' ? copy[language].house : record.meta.chamber === 'senate' ? copy[language].senate : undefined,
@@ -508,7 +504,6 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
   const readerRecord = readerKey ? visible.find(record => record.recordKey === readerKey) : undefined;
   const activeFilters = [filters.flag !== 'all', filters.language !== 'all', filters.includeExcluded].filter(Boolean).length;
   const coverageSummary = coverageLine(feed.coverage, language);
-  const coverageShort = coverageShortLine(feed.coverage, language);
   const range = rangeLabel(filters, language);
   const dismissedByKey = new Map(feed.dismissals.map(item => [`${item.recordKey}|${item.term}`, item]));
   const classified = visible.map(record => {
@@ -579,7 +574,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
       </details>
     </div>
     {coverageSummary && <details className="feed-coverage">
-      <summary aria-label={`${language === 'fr' ? 'Résumé de la couverture' : 'Coverage summary'}: ${coverageSummary}`}><span aria-hidden="true" className="feed-coverage-full">{coverageSummary}</span><span aria-hidden="true" className="feed-coverage-short">{coverageShort}</span></summary>
+      <summary aria-label={`${language === 'fr' ? 'Résumé de la couverture' : 'Coverage summary'}: ${coverageSummary}`}><span className="feed-coverage-full">{coverageSummary}</span></summary>
       <ul aria-label="Coverage">
         {feed.coverage.map(item => <li key={item.source} data-state={item.state}>
           <span>{sourceLabels[language][item.source]}</span><span>{coverageLabels[language][item.state]}</span>

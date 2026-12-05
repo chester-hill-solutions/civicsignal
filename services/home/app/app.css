@@ -384,8 +384,7 @@
   .feed-meta-short { display: flex; }
   .feed-row-why { font-size: 10.5px; line-height: 1.2; }
   .feed-row-aside { padding-block-start: .1rem; gap: .3rem; }
-  .feed-coverage-full { display: none; }
-  .feed-coverage-short { display: inline; }
+  .feed-coverage-full { display: inline; }
   .feed-flags summary { min-inline-size: 44px; min-block-size: 44px; }
 }
 

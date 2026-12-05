@@ -61,7 +61,7 @@ export function PolicyReaderSheet({ open, record, onClose, returnFocus }: {
       <p className="policy-reader-state">{record.notice ?? (fr ? readerContentLabelsFr[record.contentState] : readerContentLabels[record.contentState])}</p>
       {record.body ? <p className="policy-reader-body">{record.body}</p> : null}
       {record.metadata.length > 0 && <dl className="policy-reader-metadata">
-        {record.metadata.slice(0, 5).map(row => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
+        {record.metadata.slice(0, 12).map(row => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
       </dl>}
       {record.related.length > 0 && <section className="policy-reader-related" aria-labelledby="policy-reader-related">
         <h3 id="policy-reader-related">{labels.related}</h3>
