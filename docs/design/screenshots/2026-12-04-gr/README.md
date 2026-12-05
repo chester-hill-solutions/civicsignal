@@ -56,3 +56,30 @@ With the date range set to 2026-11-16 to 2026-11-20, the feed says **“1 record
 - Excerpts are shown within source-policy limits; full text is not exposed.
 - The week view is reached through the From/To date range in Filters.
 - Search related is planned and not wired into the feed.
+
+## 7. Linked records — an explicit structural link
+
+![Linked records](07-linked-records.png)
+
+The cosmetics file now carries one structural link, chosen by the analyst: **Bill C-224, An Act to amend the Food and Drugs Act (natural health products)**, a HESA committee study. The link is stored on the file and is shown with its type, author and an Unlink action. It is not inferred from the semantic index or the watch term.
+
+## 8. Structural link in Likely related
+
+![Structural row](08-structural-row.png)
+
+The linked study appears in **Likely related** as a direct row. The count is **28 mentions · 8 directly related** (the seven saved/Gazette rows plus the structural link). The row has no term-match “why” clause because it is a direct link, not a body mention.
+
+## 9. Search related — separate, untrusted
+
+![Search related](09-search-related.png)
+
+**Search related** sits below the deterministic feed and is clearly labelled **Semantic preview · untrusted · never merged into Likely related**. It calls the preview API, shows the similarity score and the query that produced each result, and offers Save to file and flags. The cosmetics top five are adjacent health-product briefs, not a cosmetics-regulation record; that is the recorded precision limitation, not a UI promotion. Results never enter the trusted groups.
+
+## Caveats to say out loud
+
+- Preview/staging data, not production.
+- Committee feed coverage is partial; the semantic index covers the full committee corpus and the full retained 45-1 Hansard, excerpt-only.
+- Hansard feed coverage remains the four-week preview; its semantic vectors are broader.
+- Excerpts are shown within source-policy limits; full text is not exposed.
+- The week view is reached through the From/To date range in Filters.
+- Search related is wired in preview and remains untrusted. The cosmetics semantic top five is a precision limitation; structural links are the precision complement.

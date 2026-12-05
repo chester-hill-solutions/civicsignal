@@ -1,0 +1,56 @@
+# Semantic related and structural links — preview UAT
+
+Date: 2026-12-05
+Preview only. No production deploy.
+
+## Isolation
+
+- Feed worktree: `/Users/ladmin/WebProjects/civicsignal-feed`
+- Branch: `feature/semantic-related-preview`
+- PR: #51
+- Base: `main` at `7fe58b0`
+- The active procurement worktree (`product/procurement-m1`) was not stashed, reverted or committed.
+
+## Preview API
+
+- Worker: `preview-policy-feed-semantic`
+- URL: `https://preview-policy-feed-semantic.chester-hill-solutions.workers.dev`
+- Version: `f821687e-ad97-4329-8cfb-9fc93eea0993`
+- Bindings include `VECTORIZE_RELATED` -> `civicsignal-preview-related-gemma`.
+- Routes: `/api/workspace/related`, `/api/workspace/record`; existing feed routes unchanged.
+- `GET /health` returns 200.
+
+## Migration
+
+- `services/home/auth-migrations/0011_policy_file_structural_link.sql`
+- Applied to local Home D1 and to the Home D1 `civicsignal-app-auth` (`64bb6d62-550c-476d-a9d8-001ff806b8e0`), the only Home D1 visible in the account.
+- Table presence verified remotely: `policy_file_structural_link`.
+
+## Local UAT
+
+- Local Home on `http://127.0.0.1:5176`, pointed at the preview API.
+- Cosmetics file `b7c9c410-8f4c-4c39-9c2e-7f6a5d1e2a10`.
+- Search related rendered below the deterministic feed with the label **Semantic preview · untrusted · never merged into Likely related**.
+- Result rows showed title, source, kind, date, similarity, the matched query, excerpt, Save to file and flags.
+
+### Structural link
+
+- Linked **Bill C-224, An Act to amend the Food and Drugs Act (natural health products)** — a HESA committee study — through **Link a record**.
+- The Linked records section shows the title, `Committee study`, author and Unlink.
+- The feed row appears in **Likely related** as a direct match.
+- Feed count changed from **27 mentions · 7 directly related** to **28 mentions · 8 directly related**.
+- No fabricated link: the target was resolved through `/api/workspace/record` and stored with its source snapshot.
+
+### Screenshots
+
+- `docs/design/screenshots/2026-12-04-gr/07-linked-records.png`
+- `docs/design/screenshots/2026-12-04-gr/08-structural-row.png`
+- `docs/design/screenshots/2026-12-04-gr/09-search-related.png`
+
+## Precision limitation
+
+The cosmetics semantic top five remains health-product/regulatory material: pesticides evidence and specialty-products, homeopath and natural-health briefs. No cosmetics-specific record is in the top five. This is recorded as a semantic precision limitation, not a UI bug. Structural links are the precision complement and are never mixed into Likely related.
+
+## Fix found by UAT
+
+The first local render exposed a server-only import in the file route (`structuralTargetFor` came from `policy-file-links.server`). The contract is now split into `src/web/policy-file-links.ts` (client-safe schema/type/helper) and `policy-file-links.server.ts` (D1 implementation). The client bundle no longer references a server module.
