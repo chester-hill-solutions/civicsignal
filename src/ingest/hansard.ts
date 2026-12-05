@@ -39,6 +39,10 @@ function text(nodes: XmlNodes): string {
   }).join('')).join('');
 }
 
+function optionalText(text: string, enabled: boolean | undefined) {
+  return enabled ? { text } : {};
+}
+
 function normalizeWhitespace(value: string): string {
   return value.replace(/\s+/gu, ' ').trim();
 }
@@ -64,8 +68,29 @@ function* interventions(nodes: XmlNodes): Generator<XmlNode> {
   }
 }
 
+type HansardSpeechText = { interventionId: string; language: HansardLanguage; speaker: string; excerpt: string;
+  citationUrl: string; text?: string };
+
+function parseHansardIntervention(node: XmlNode, language: HansardLanguage, transcript: string, seen: Set<string>,
+  withText: boolean | undefined): HansardSpeechText | undefined {
+  const interventionId = attribute(node, 'id');
+  if (!interventionId || !sourceNumber.test(interventionId) || seen.has(interventionId)) {
+    throw new Error('Missing, invalid, or duplicate Hansard intervention ID.');
+  }
+  seen.add(interventionId);
+  const intervention = children(node, 'Intervention');
+  const paragraphs = child(intervention, 'Content').filter((part) => Object.hasOwn(part, 'ParaText'));
+  const fullText = normalizeWhitespace(paragraphs.map((part) => text(children(part, 'ParaText'))).join(' '));
+  const excerpt = fullText.slice(0, HANSARD_FEDERAL.excerptMaxChars).replace(/[\uD800-\uDBFF]$/u, '').trimEnd();
+  if (!excerpt) return undefined;
+  const speaker = normalizeWhitespace(text(child(child(intervention, 'PersonSpeaking'), 'Affiliation')));
+  if (!speaker) throw new Error(`Missing speaker attribution for Hansard intervention ${interventionId}.`);
+  return { interventionId, language, speaker, excerpt, citationUrl: `${transcript}#Int-${interventionId}`,
+    ...optionalText(fullText, withText) };
+}
+
 /** Normalize one House-published XML edition for the existing short-excerpt importer. */
-export function parseHansardXml(xml: string) {
+export function parseHansardXml(xml: string, options: { withText?: boolean } = {}) {
   if (xml.length > MAX_HANSARD_XML_BYTES || new TextEncoder().encode(xml).byteLength > MAX_HANSARD_XML_BYTES) {
     throw new Error('Hansard XML exceeds the local file limit.');
   }
@@ -100,23 +125,14 @@ export function parseHansardXml(xml: string) {
   const transcript = `https://www.ourcommons.ca/DocumentViewer/${language}/${parliamentSession}/` +
     (language === 'en' ? `house/sitting-${number}/hansard` : `chambre/seance-${number}/debats`);
 
-  const speeches: { interventionId: string; language: HansardLanguage; speaker: string; excerpt: string; citationUrl: string }[] = [];
+  const speeches: { interventionId: string; language: HansardLanguage; speaker: string; excerpt: string; citationUrl: string;
+    text?: string }[] = [];
   const seen = new Set<string>();
   for (const node of interventions(child(document, 'HansardBody'))) {
-    const interventionId = attribute(node, 'id');
-    if (!interventionId || !sourceNumber.test(interventionId) || seen.has(interventionId)) {
-      throw new Error('Missing, invalid, or duplicate Hansard intervention ID.');
-    }
-    seen.add(interventionId);
-    const intervention = children(node, 'Intervention');
-    const paragraphs = child(intervention, 'Content').filter((part) => Object.hasOwn(part, 'ParaText'));
-    const excerpt = normalizeWhitespace(paragraphs.map((part) => text(children(part, 'ParaText'))).join(' '))
-      .slice(0, HANSARD_FEDERAL.excerptMaxChars).replace(/[\uD800-\uDBFF]$/u, '').trimEnd();
-    if (!excerpt) continue;
-    const speaker = normalizeWhitespace(text(child(child(intervention, 'PersonSpeaking'), 'Affiliation')));
-    if (!speaker) throw new Error(`Missing speaker attribution for Hansard intervention ${interventionId}.`);
-    speeches.push({ interventionId, language, speaker, excerpt, citationUrl: `${transcript}#Int-${interventionId}` });
+    const speech = parseHansardIntervention(node, language, transcript, seen, options.withText);
+    if (speech) speeches.push(speech);
   }
+
   if (speeches.length === 0) throw new Error('No spoken interventions found in the Hansard edition.');
   return { publicationId, edition: language, sitting: { sittingId: `${parliamentSession}-${number}`, sittingDate: date, speeches } };
 }

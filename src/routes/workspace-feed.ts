@@ -4,8 +4,9 @@ import type { Env } from '../types';
 import { CommitteeCorpusSearchResponseSchema, type CommitteeLanguage } from '../corpora/committee-corpus';
 import { searchCommitteeCorpus } from './committee-corpus';
 import { hansardCorpus, senateHansardCorpus } from '../corpora/adapters';
-import { hansardSpeechIdentity } from '../corpora/hansard';
+import { hansardLanguagePrefix, hansardSpeechIdentity } from '../corpora/hansard';
 import type { RawCorpusItem } from '@chester-hill-solutions/corpus';
+import { normalizeForSearch } from '../text';
 import { defaultFeedCoverage, type FeedCoverage, type FeedRecord } from '../web/policy-file-feed';
 
 const QuerySchema = z.object({
@@ -249,9 +250,61 @@ function hansardRecord(hit: RawCorpusItem, scope: SearchScope): FeedRecord | und
   };
 }
 
+type HansardSearchRow = { id: string; speaker: string; sitting_date: string; excerpt: string; source_url: string;
+  search_text_full: string };
+
+function hansardRowRecord(row: HansardSearchRow, scope: SearchScope): FeedRecord | undefined {
+  const identity = hansardSpeechIdentity(row.id);
+  if (!identity || !row.speaker?.trim() || !row.excerpt?.trim()) return undefined;
+  return {
+    recordKey: `hansard:${row.id}`, source: 'hansard', kind: scope.language === 'fr' ? 'Intervention' : 'Speech',
+    title: row.speaker,
+    meta: { type: scope.language === 'fr' ? 'Intervention' : 'Hansard speech',
+      subtype: scope.language === 'fr' ? 'Intervention' : 'Hansard speech',
+      chamber: identity.chamber, speaker: row.speaker, sitting: sittingNumber(identity.sittingId),
+      date: row.sitting_date, language: scope.language, officialUrl: row.source_url },
+    matchReasons: ['term'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
+    excerpt: row.excerpt, reader: { path: '', contentState: 'excerpt' },
+  };
+}
+
+async function hansardFullTextChamber(db: D1Database, chamber: 'house' | 'senate', scope: SearchScope, limit: number) {
+  try {
+    const prefix = `${hansardLanguagePrefix(scope.language, chamber)}%`;
+    const token = `%${normalizeForSearch(scope.term)}%`;
+    const { results } = await db.prepare(`SELECT h.id, h.speaker, h.sitting_date, h.excerpt, h.source_url, s.search_text_full
+      FROM hansard_search s JOIN hansard_speeches h ON h.id = s.id
+      WHERE h.id LIKE ? AND s.search_text_full LIKE ?
+      ORDER BY h.sitting_date DESC, h.id DESC LIMIT ?`)
+      .bind(prefix, token, String(limit)).all<HansardSearchRow>();
+    return results;
+  } catch {
+    return null;
+  }
+}
+
+function fullTextHansard(house: HansardSearchRow[], senate: HansardSearchRow[], scope: SearchScope) {
+  const records: FeedRecord[] = [];
+  let hidden = 0;
+  for (let index = 0; index < Math.max(house.length, senate.length); index += 1) {
+    for (const row of [house[index], senate[index]]) {
+      if (!row) continue;
+      if (scope.exclusions.some(phrase => row.search_text_full.includes(normalize(phrase)))) { hidden += 1; continue; }
+      const record = hansardRowRecord(row, scope);
+      if (record) records.push(record);
+    }
+  }
+  return { records, hidden };
+}
+
 async function searchHansard(db: D1Database, scope: SearchScope, limit: number, seen: Set<string>) {
-  const ctx = { db, fetch, now: () => new Date() };
   const perChamber = Math.max(3, Math.ceil(limit / 2));
+  const [fullHouse, fullSenate] = await Promise.all([
+    hansardFullTextChamber(db, 'house', scope, perChamber),
+    hansardFullTextChamber(db, 'senate', scope, perChamber),
+  ]);
+  if (fullHouse && fullSenate) return fullTextHansard(fullHouse, fullSenate, scope);
+  const ctx = { db, fetch, now: () => new Date() };
   const [house, senate] = await Promise.all([
     hansardCorpus.retrieve({ topic: scope.term, language: scope.language, limit: perChamber }, ctx),
     senateHansardCorpus.retrieve({ topic: scope.term, language: scope.language, limit: perChamber }, ctx),

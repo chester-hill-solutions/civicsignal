@@ -33,13 +33,22 @@ of the evidence, the correction is recorded here and in the release ledger.
 
 The [current blocker register](BLOCKERS.md) tracks outstanding acquisition, engineering and release work.
 
-CivicSignal has three distinct states. Do not treat one as another.
+CivicSignal has four distinct states. Do not treat one as another.
 
 | State | What it is | Corpus | Retrieval | Status |
 | --- | --- | --- | --- | --- |
 | Live public API | Pre-alpha smoke for agents | `855cdfc6`, 2026-11-16, parser `statutes-v2`, 277,666 rows | Vector search, BYOK chat, MCP; policy not publicly reported | Available; pre-alpha, not a release |
 | v1 serving candidate | Isolated staging | `855cdfc6`, 2026-11-16, parser `statutes-v2` | Hybrid scope/evidence candidate, `vectorize:hybrid-scope-evidence-v2` | Retained candidate; D-01 failed on record and is not sequenced first |
 | Phase 4 previews | Local and private staging | Source-specific | Source-specific HTTP APIs | **Disabled in the live manifest** |
+| Workspace preview | Local and preview API | Committee stage corpus; four weeks of 45-1 Hansard excerpts with a search-only full-text index; saved evidence and Gazette references | Deterministic file feed, flags, excerpt reader | Preview; not production, not a release |
+
+The workspace preview is separate from the live public API and the v1 serving
+candidate. It runs a preview API with a stage committee database and a four-week
+Hansard excerpt store. It is not production coverage, not a release, and not
+full-text serving; the full-text index is search-only and responses stay
+excerpt-only. The file feed is deterministic; semantic expansion is not enabled
+in this preview. The preview is tracked in
+[PR #47](https://github.com/chester-hill-solutions/civicsignal/pull/47).
 
 The live public API is a working smoke. The November 28 cutover verified workspace
 authentication, bilingual exact citations, one semantic search, the change feed,

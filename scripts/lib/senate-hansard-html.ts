@@ -16,6 +16,10 @@ const entities: Record<string, string> = {
   ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', hellip: '…',
 };
 
+function optionalText(text: string, enabled: boolean | undefined) {
+  return enabled ? { text } : {};
+}
+
 function renderText(value: string): string {
   return value.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/giu, (raw, key: string) => {
     if (key.startsWith('#')) {
@@ -36,12 +40,15 @@ export function senateEditionUrl(ref: SenateEditionRef): URL {
   return new URL(`https://sencanada.ca/${ref.edition}/content/sen/chamber/${id[1]}${id[2]}/debates/${issue}db_${ref.sittingDate}-${suffix}`);
 }
 
-export function parseSenateHansard(html: string, expected: SenateEditionRef) {
+export function parseSenateHansard(html: string, expected: SenateEditionRef, options: { withText?: boolean } = {}) {
   const citation = senateEditionUrl(expected);
   const sectionIds = new Set<string>();
-  const speeches: { interventionId: string; language: HansardLanguage; speaker: string; excerpt: string; citationUrl: string }[] = [];
+  const speeches: { interventionId: string; language: HansardLanguage; speaker: string; excerpt: string; citationUrl: string;
+    text?: string }[] = [];
   let edition = '', title = '', sessionHeading = '', section = '', turn = 0;
   let paragraph: { full: string; label: string } | undefined;
+  let lastSpeech: { interventionId: string; language: HansardLanguage; speaker: string; excerpt: string;
+    citationUrl: string; text?: string } | undefined;
 
   function finishParagraph() {
     const current = paragraph;
@@ -49,14 +56,20 @@ export function parseSenateHansard(html: string, expected: SenateEditionRef) {
     if (!section || !current) return;
     const label = renderText(current.label);
     const full = renderText(current.full);
-    if (!label.endsWith(':') || !full.startsWith(label)) return;
+    if (!label.endsWith(':') || !full.startsWith(label)) {
+      if (options.withText && lastSpeech && full) lastSpeech.text = `${lastSpeech.text ?? ''} ${full}`.trim();
+      return;
+    }
     turn++;
     const speaker = label.slice(0, -1).trim();
-    const excerpt = full.slice(label.length).trimStart().slice(0, HANSARD_SENATE.excerptMaxChars)
+    const fullText = full.slice(label.length).trimStart();
+    const excerpt = fullText.slice(0, HANSARD_SENATE.excerptMaxChars)
       .replace(/[\uD800-\uDBFF]$/u, '').trimEnd();
     if (!speaker || !excerpt) return;
-    speeches.push({ interventionId: `${section}-${turn}`, language: expected.edition, speaker, excerpt,
-      citationUrl: `${citation.href}#${section}` });
+    const speech = { interventionId: `${section}-${turn}`, language: expected.edition, speaker, excerpt,
+      citationUrl: `${citation.href}#${section}`, ...optionalText(fullText, options.withText) };
+    speeches.push(speech);
+    lastSpeech = speech;
   }
 
   // Bun's synchronous string overload drives the streaming callbacks without
