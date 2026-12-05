@@ -77,6 +77,8 @@ describe('policy file feed contract', () => {
       .toBe('passing');
     expect(relevanceFor({ ...base, title: 'Foreign affairs', meta: { type: 'Evidence' }, saved: true }, 'cosmetic'))
       .toBe('likely');
+    expect(relevanceFor({ ...base, title: 'Foreign affairs', meta: { type: 'Evidence' }, matchReasons: ['structural-link'] }, 'cosmetic'))
+      .toBe('likely');
   });
 
   it('accepts Hansard excerpt records with chamber and sitting meta', () => {

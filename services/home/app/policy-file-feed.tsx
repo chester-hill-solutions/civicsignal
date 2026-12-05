@@ -81,6 +81,15 @@ const copy = {
     house: 'House of Commons', senate: 'Senate', sitting: 'Sitting', issue: 'Issue',
     reader: { type: 'Type', committee: 'Committee', study: 'Study', witness: 'Witness', speaker: 'Speaker', chamber: 'Chamber', sitting: 'Sitting',
       date: 'Date', time: 'Time', deadline: 'Deadline' },
+    relatedTitle: 'Search related', relatedHint: 'Semantic preview · untrusted · never merged into Likely related',
+    relatedButton: 'Search related', relatedSearching: 'Searching…',
+    relatedEmpty: 'No semantic matches above the floor.',
+    relatedUnavailable: 'Semantic search is unavailable right now.',
+    relatedNote: 'Semantic candidates, not structural links or trusted feed matches.',
+    relatedScore: (score: number) => `Similarity ${score.toFixed(2)}`,
+    relatedMatched: (query: string) => `Matched “${query}”`,
+    saveRelated: 'Save to file', relatedSaved: 'Saved to shared notes.',
+    relatedSaveInvalid: 'This result has no official HTTPS source to save.',
   },
   fr: {
     heading: 'Fil', scope: 'Portée du dossier', noCriteria: 'Ajoutez une question ou un terme de veille pour construire ce fil.',
@@ -109,6 +118,15 @@ const copy = {
     house: 'Chambre des communes', senate: 'Sénat', sitting: 'Séance', issue: 'Numéro',
     reader: { type: 'Type', committee: 'Comité', study: 'Étude', witness: 'Témoin', speaker: 'Orateur', chamber: 'Chambre', sitting: 'Séance',
       date: 'Date', time: 'Heure', deadline: 'Échéance' },
+    relatedTitle: 'Recherche connexe', relatedHint: 'Aperçu sémantique · non fiable · jamais fusionné avec les résultats probables',
+    relatedButton: 'Rechercher des liens', relatedSearching: 'Recherche…',
+    relatedEmpty: 'Aucun résultat sémantique au-dessus du seuil.',
+    relatedUnavailable: 'La recherche sémantique est indisponible pour le moment.',
+    relatedNote: 'Candidats sémantiques, et non des liens structurels ou des résultats fiables.',
+    relatedScore: (score: number) => `Similarité ${score.toFixed(2)}`,
+    relatedMatched: (query: string) => `Correspond à « ${query} »`,
+    saveRelated: 'Enregistrer au dossier', relatedSaved: 'Enregistré dans les notes partagées.',
+    relatedSaveInvalid: 'Ce résultat n’a pas de source HTTPS officielle à enregistrer.',
   },
 };
 
@@ -331,6 +349,85 @@ function RowFlags({ record, language, enabled, term }: { record: FeedRecord; lan
   </details>;
 }
 
+type SemanticResult = {
+  recordKey: string; source: FeedSource; kind: string; title: string; language?: 'en' | 'fr'; date?: string;
+  citationUrl?: string; excerpt: string; chunkIndex?: number; score: number; matchedQuery?: string; contentState: 'excerpt';
+};
+type SemanticResponse = { state: 'ok'; data: { results: SemanticResult[]; queries: string[]; note?: string } }
+  | { state: 'invalid' | 'unavailable' };
+type RelatedSave = { state: 'saved' | 'invalid' | 'unavailable' };
+
+function SemanticRelated({ criteria, language, flagsEnabled, readerEnabled }: {
+  criteria: Criteria; language: Language; flagsEnabled: boolean; readerEnabled: boolean;
+}) {
+  const t = copy[language];
+  const search = useFetcher<SemanticResponse>();
+  const save = useFetcher<RelatedSave>();
+  const [readerRecord, setReaderRecord] = useState<ReaderRecord | null>(null);
+  const [returnFocus, setReturnFocus] = useState<HTMLElement | null>(null);
+  const results = search.data?.state === 'ok' ? search.data.data.results : [];
+  const term = language === 'fr' ? criteria.termFr : criteria.termEn;
+  const open = (record: FeedRecord, element: HTMLButtonElement) => {
+    if (!readerEnabled) return;
+    setReturnFocus(element);
+    setReaderRecord(buildReader(record, language));
+  };
+  const recordFor = (result: SemanticResult): FeedRecord => ({
+    recordKey: result.recordKey, source: result.source, kind: result.kind, title: result.title,
+    meta: { type: result.kind, date: result.date, language: result.language, officialUrl: result.citationUrl },
+    matchReasons: [], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
+    excerpt: result.excerpt, reader: { path: '?reader=' + encodeURIComponent(result.recordKey), contentState: 'excerpt' },
+  });
+  return <section className="workspace-section semantic-related" aria-labelledby="semantic-related-title">
+    <header className="semantic-related-head">
+      <div>
+        <h3 id="semantic-related-title">{t.relatedTitle}</h3>
+        <p className="muted">{t.relatedHint}</p>
+      </div>
+      <search.Form method="post">
+        <input type="hidden" name="intent" value="related-search" />
+        <input type="hidden" name="question" value={criteria.question} />
+        <input type="hidden" name="termEn" value={criteria.termEn} />
+        <input type="hidden" name="termFr" value={criteria.termFr} />
+        <input type="hidden" name="language" value={language} />
+        <button type="submit" className="feed-show-all" disabled={search.state !== 'idle' || (!criteria.question && !term)}>
+          {search.state === 'idle' ? t.relatedButton : t.relatedSearching}
+        </button>
+      </search.Form>
+    </header>
+    {search.data?.state === 'unavailable' && <p className="muted" role="alert">{t.relatedUnavailable}</p>}
+    {search.data?.state === 'ok' && results.length === 0 && <p className="workspace-surface-empty">{t.relatedEmpty}</p>}
+    {results.length > 0 && <ul className="workspace-list semantic-related-list">
+      {results.map(result => {
+        const record = recordFor(result);
+        return <li key={result.recordKey}>
+          <button type="button" className="feed-row-open" onClick={event => open(record, event.currentTarget)}>
+            <strong>{result.title}</strong>
+          </button>
+          <p className="muted">{sourceLabels[language][result.source]} · {result.kind}
+            {result.date ? ' · ' + result.date : ''} · {t.relatedScore(result.score)}</p>
+          {result.matchedQuery && <p className="muted">{t.relatedMatched(result.matchedQuery)}</p>}
+          <p>{result.excerpt}</p>
+          <div className="semantic-related-actions">
+            {result.citationUrl && <save.Form method="post">
+              <input type="hidden" name="intent" value="related-save" />
+              <input type="hidden" name="title" value={result.title} />
+              <input type="hidden" name="citationUrl" value={result.citationUrl} />
+              <input type="hidden" name="excerpt" value={result.excerpt} />
+              <button type="submit" className="feed-show-all" disabled={save.state !== 'idle'}>{t.saveRelated}</button>
+            </save.Form>}
+            <RowFlags record={record} language={language} enabled={flagsEnabled} term={term} />
+          </div>
+        </li>;
+      })}
+    </ul>}
+    {search.data?.state === 'ok' && <p className="muted">{search.data.data.note ?? t.relatedNote}</p>}
+    {save.data?.state === 'saved' && <p role="status">{t.relatedSaved}</p>}
+    {save.data?.state === 'invalid' && <p role="alert">{t.relatedSaveInvalid}</p>}
+    <PolicyReaderSheet open={Boolean(readerRecord)} record={readerRecord} onClose={() => setReaderRecord(null)} returnFocus={returnFocus} />
+  </section>;
+}
+
 export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled }: {
   feed: FeedData; criteria: Criteria; language: Language; flagsEnabled: boolean; readerEnabled: boolean;
 }) {
@@ -443,6 +540,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
         : <FeedResults likely={likely} likelyAll={likelyAll} passing={passing} dismissed={dismissed} visible={visible}
           showAllLikely={showAllLikely} onShowAll={() => setShowAllLikely(true)} criteria={criteria} language={language}
           readerKey={readerKey} flagsEnabled={flagsEnabled} range={range} onOpen={openReader} />}
+    <SemanticRelated criteria={criteria} language={language} flagsEnabled={flagsEnabled} readerEnabled={readerEnabled} />
     <PolicyReaderSheet open={Boolean(reader)} record={reader} onClose={closeReader} returnFocus={returnFocus} />
   </section>;
 }

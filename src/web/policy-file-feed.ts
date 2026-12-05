@@ -14,7 +14,7 @@ export type FeedCoverage = { source: FeedSource; state: FeedCoverageState; note?
 export const readerContentStates = ['excerpt', 'full', 'metadata-only', 'unavailable'] as const;
 export type ReaderContentState = typeof readerContentStates[number];
 
-export const feedMatchReasons = ['saved', 'term', 'question', 'study-link', 'flagged', 'excluded'] as const;
+export const feedMatchReasons = ['saved', 'term', 'question', 'study-link', 'structural-link', 'flagged', 'excluded'] as const;
 export type FeedMatchReason = typeof feedMatchReasons[number];
 
 export const feedGroups = ['changed', 'flagged', 'coming-up', 'all'] as const;
@@ -45,20 +45,22 @@ export type FeedRecord = {
   reader: { path: string; contentState: ReaderContentState };
 };
 
+export const feedRecordSchema = z.object({
+  recordKey: z.string().min(1).max(300), source: z.enum(feedSourceKeys), kind: z.string().min(1).max(80),
+  title: z.string().min(1), meta: z.object({ type: z.string().min(1), subtype: z.string().optional(), body: z.string().optional(),
+    date: z.string().optional(), language: z.enum(['en', 'fr']).optional(), saved: z.boolean().optional(),
+    chamber: z.enum(['house', 'senate']).optional(), speaker: z.string().optional(), sitting: z.string().optional(),
+    committee: z.string().optional(), committeeCode: z.string().optional(), study: z.string().optional(),
+    meeting: z.string().optional(), time: z.string().optional(), reportNumber: z.string().optional(),
+    deadline: z.string().optional(), deadlineAt: z.iso.datetime().optional(),
+    officialUrl: z.string().optional() }),
+  matchReasons: z.array(z.enum(feedMatchReasons)), excludedBy: z.string().optional(),
+  flags: z.array(z.enum(feedFlagKeys)).default([]), saved: z.boolean(), tracked: z.boolean(), excerpt: z.string().optional(),
+  reader: z.object({ path: z.string(), contentState: z.enum(readerContentStates) }),
+});
+
 export const feedResponseSchema = z.object({
-  records: z.array(z.object({
-    recordKey: z.string().min(1).max(300), source: z.enum(feedSourceKeys), kind: z.string().min(1).max(80),
-    title: z.string().min(1), meta: z.object({ type: z.string().min(1), subtype: z.string().optional(), body: z.string().optional(),
-      date: z.string().optional(), language: z.enum(['en', 'fr']).optional(), saved: z.boolean().optional(),
-      chamber: z.enum(['house', 'senate']).optional(), speaker: z.string().optional(), sitting: z.string().optional(),
-      committee: z.string().optional(), committeeCode: z.string().optional(), study: z.string().optional(),
-      meeting: z.string().optional(), time: z.string().optional(), reportNumber: z.string().optional(),
-      deadline: z.string().optional(), deadlineAt: z.iso.datetime().optional(),
-      officialUrl: z.string().optional() }),
-    matchReasons: z.array(z.enum(feedMatchReasons)), excludedBy: z.string().optional(),
-    flags: z.array(z.enum(feedFlagKeys)).default([]), saved: z.boolean(), tracked: z.boolean(), excerpt: z.string().optional(),
-    reader: z.object({ path: z.string(), contentState: z.enum(readerContentStates) }),
-  })).max(50),
+  records: z.array(feedRecordSchema).max(50),
   coverage: z.array(z.object({ source: z.enum(feedSourceKeys), state: z.enum(feedCoverageStates), note: z.string().optional() })),
   hiddenExclusionCount: z.number().int().nonnegative(),
   checkedAt: z.iso.datetime().nullable(),
@@ -89,7 +91,7 @@ export function containsTermStem(text: string, term: string) {
 }
 
 export function relevanceFor(record: FeedRecord, term: string): FeedRelevanceGroup {
-  if (record.saved || record.tracked || record.flags.some(flag => flag !== 'irrelevant')) return 'likely';
+  if (record.saved || record.tracked || record.matchReasons.includes('structural-link') || record.flags.some(flag => flag !== 'irrelevant')) return 'likely';
   if (term && [record.title, record.meta.study ?? ''].some(value => containsTermStem(value, term))) return 'likely';
   return 'passing';
 }

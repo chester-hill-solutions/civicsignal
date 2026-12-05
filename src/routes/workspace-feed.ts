@@ -7,7 +7,7 @@ import { hansardCorpus, senateHansardCorpus } from '../corpora/adapters';
 import { hansardLanguagePrefix, hansardSpeechIdentity } from '../corpora/hansard';
 import type { RawCorpusItem } from '@chester-hill-solutions/corpus';
 import { normalizeForSearch } from '../text';
-import { defaultFeedCoverage, type FeedCoverage, type FeedRecord } from '../web/policy-file-feed';
+import { defaultFeedCoverage, feedRecordSchema, type FeedCoverage, type FeedRecord } from '../web/policy-file-feed';
 
 const QuerySchema = z.object({
   question: z.string().trim().max(2000).default(''),
@@ -429,6 +429,62 @@ async function supportingRecords(db: D1Database, committees: Set<string>, sessio
   return records;
 }
 
+
+export const WORKSPACE_RECORD_PATH = '/api/workspace/record';
+
+const RecordQuerySchema = z.object({
+  recordKey: z.string().trim().min(1).max(300),
+  session: z.string().regex(/^\d{1,2}-\d{1,2}$/u).default('45-1'),
+});
+
+function parseRecordQuery(url: URL) {
+  const input: Record<string, unknown> = {};
+  for (const key of url.searchParams.keys()) {
+    if (!Object.hasOwn(RecordQuerySchema.shape, key)) throw new RequestInputError('Unsupported workspace record parameter.');
+    const values = url.searchParams.getAll(key);
+    if (values.length !== 1) throw new RequestInputError('Supply each workspace record parameter once.');
+    input[key] = values[0];
+  }
+  const parsed = RecordQuerySchema.safeParse(input);
+  if (!parsed.success) throw new RequestInputError('The workspace record query is invalid.');
+  return parsed.data;
+}
+
+/**
+ * Resolve one record by the same key the feed returns.
+ *
+ * Structural links need an authoritative target. The analyst chooses a row from
+ * the feed, but the file action asks this route for the record again and stores
+ * what the source says, so a crafted form cannot attach a record that does not
+ * exist. Reader navigation can use the same shape.
+ */
+export function prepareWorkspaceRecord(url: URL) {
+  if (url.pathname !== WORKSPACE_RECORD_PATH) return undefined;
+  const query = parseRecordQuery(url);
+  return (env: Env) => async () => {
+    const db = env.COMMITTEE_CORPUS_PREVIEW === 'on' ? env.COMMITTEE_DB : undefined;
+    if (!db) return { record: null };
+    const match = /^committee:(.+):(en|fr)$/u.exec(query.recordKey);
+    if (!match) return { record: null };
+    const [, id, language] = match;
+    const row = await db.prepare(`SELECT id,kind,title,committee_id AS committeeId,metadata_json AS metadataJson
+      FROM cc_records WHERE session=? AND language=? AND id=?`)
+      .bind(query.session, language, id).first<ContextRecord>();
+    if (!row || !['study', 'report', 'government-response'].includes(row.kind)) return { record: null };
+    const contexts = await loadContexts(db, row.committeeId ? [row.committeeId] : [], query.session, language as CommitteeLanguage);
+    const studies = await loadStudyTitles(db, [row.id], query.session, language as CommitteeLanguage);
+    const record = supportingRow(row, contexts, language as CommitteeLanguage, studies.get(row.id));
+    record.recordKey = query.recordKey;
+    record.source = row.kind === 'study' ? 'committee' : 'committee-report';
+    record.matchReasons = [];
+    record.flags = [];
+    record.saved = false;
+    record.tracked = false;
+    record.reader = { path: '', contentState: 'metadata-only' };
+    const parsed = feedRecordSchema.safeParse(record);
+    return { record: parsed.success ? parsed.data : null };
+  };
+}
 
 export function prepareWorkspaceFeed(url: URL) {
   if (url.pathname !== WORKSPACE_FEED_PATH) return undefined;

@@ -26,6 +26,7 @@ export default defineConfig({
 			CIVIC_CACHE: bindings.kv({ id: "45d4754592494e87aa7e2a62e42abbaa" }),
 			CORPORA: bindings.r2({ name: "civicsignal-corpus" }),
 			VECTORIZE: bindings.vectorize({ name: "civicsignal-statutes-gemma" }),
+			VECTORIZE_RELATED: bindings.vectorize({ name: "civicsignal-preview-related-gemma" }),
 			ENCODER_SERVICE: bindings.worker({ worker: "civicsignal-encoder" }),
 			API_KEY_USAGE: bindings.durableObject({ worker: "civicsignal", exportName: "ApiKeyUsageDO" }),
 			AI: bindings.ai({}),

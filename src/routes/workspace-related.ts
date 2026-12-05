@@ -1,0 +1,155 @@
+import { z } from 'zod';
+import { RequestInputError } from '../http';
+import type { Env } from '../types';
+import { feedCoverageStates, feedSourceKeys } from '../web/policy-file-feed';
+
+export const WORKSPACE_RELATED_PATH = '/api/workspace/related';
+const RELATED_MODEL = '@cf/google/embeddinggemma-2';
+const RELATED_INDEX = 'civicsignal-preview-related-gemma';
+const QUERY_TEMPLATE = (query: string) => `task: search result | query: ${query}`;
+const FLOOR = 0.2;
+
+const QuerySchema = z.object({
+  question: z.string().trim().max(2000).default(''),
+  termEn: z.string().trim().max(300).default(''),
+  termFr: z.string().trim().max(300).default(''),
+  language: z.enum(['en', 'fr']).default('en'),
+  limit: z.coerce.number().int().min(1).max(20).default(10),
+});
+type Query = z.infer<typeof QuerySchema>;
+
+const relatedResultSchema = z.object({
+  recordKey: z.string().min(1).max(300),
+  source: z.enum(feedSourceKeys),
+  kind: z.string().min(1).max(80),
+  title: z.string().min(1).max(500),
+  language: z.enum(['en', 'fr']).optional(),
+  date: z.string().optional(),
+  citationUrl: z.string().optional(),
+  excerpt: z.string().min(1).max(400),
+  chunkIndex: z.number().int().nonnegative().optional(),
+  score: z.number(),
+  matchedQuery: z.string().optional(),
+  contentState: z.literal('excerpt'),
+});
+
+export const workspaceRelatedResponseSchema = z.object({
+  mode: z.literal('semantic-related'),
+  trusted: z.literal(false),
+  index: z.object({ name: z.string(), model: z.string(), dimensions: z.literal(768) }),
+  checkedAt: z.iso.datetime(),
+  queries: z.array(z.string().min(1)).max(6),
+  coverage: z.array(z.object({ source: z.enum(feedSourceKeys), state: z.enum(feedCoverageStates), note: z.string().optional() })),
+  results: z.array(relatedResultSchema).max(20),
+  note: z.string().optional(),
+});
+export type WorkspaceRelatedResponse = z.infer<typeof workspaceRelatedResponseSchema>;
+
+/**
+ * The synonym seeds are deliberately small and explicit. They widen recall for
+ * the policy-file vocabulary the preview was built around; they are not a
+ * general thesaurus, and a match always says which query produced it.
+ */
+const synonyms: { match: RegExp; en: string; fr: string }[] = [
+  { match: /cosmetic|cosmétique/i, en: 'personal care products ingredient labelling safety testing', fr: 'produits de soins personnels étiquetage des ingrédients innocuité' },
+  { match: /privacy|private|personnel|personnelle/i, en: 'privacy data protection personal information', fr: 'protection des données renseignements personnels vie privée' },
+  { match: /housing|logement|loyer|rent/i, en: 'housing affordability rent cost of living', fr: 'abordabilité du logement loyers coût de la vie' },
+  { match: /artificial intelligence|intelligence artificielle|\bai\b/i, en: 'automated decision making algorithms artificial intelligence', fr: 'décision automatisée algorithmes intelligence artificielle' },
+  { match: /fisher|pêche|quota/i, en: 'fishing quotas fish stocks conservation', fr: 'quotas de pêche stocks de poissons conservation' },
+  { match: /veteran|combattant/i, en: 'veterans benefits supports families', fr: 'anciens combattants prestations soutiens familles' },
+  { match: /pharmacare|médicament|prescription/i, en: 'pharmacare prescription drug coverage', fr: 'assurance-médicaments couverture des médicaments' },
+  { match: /carbon|carbone|emission|émission/i, en: 'carbon pricing greenhouse gas emissions', fr: 'tarification du carbone gaz à effet de serre' },
+];
+
+function queriesFor(input: Query) {
+  const term = input.language === 'fr' ? input.termFr : input.termEn;
+  const candidates = [input.question, term, [input.question, term].filter(Boolean).join(' ')]
+    .map(value => value.trim()).filter(Boolean);
+  const source = [input.question, input.termEn, input.termFr].join(' ');
+  for (const synonym of synonyms) {
+    if (synonym.match.test(source)) candidates.push(input.language === 'fr' ? synonym.fr : synonym.en);
+  }
+  return [...new Set(candidates)].slice(0, 4);
+}
+
+function parseQuery(url: URL) {
+  const input: Record<string, unknown> = {};
+  for (const key of url.searchParams.keys()) {
+    if (!Object.hasOwn(QuerySchema.shape, key)) throw new RequestInputError('Unsupported semantic-related parameter.');
+    const values = url.searchParams.getAll(key);
+    if (values.length !== 1) throw new RequestInputError('Supply each semantic-related parameter once.');
+    input[key] = key === 'limit' && /^\d+$/u.test(values[0] ?? '') ? Number(values[0]) : values[0];
+  }
+  const parsed = QuerySchema.safeParse(input);
+  if (!parsed.success) throw new RequestInputError('The semantic-related query is invalid.');
+  return parsed.data;
+}
+
+async function embedQuery(env: Env, query: string): Promise<number[]> {
+  if (!env.AI) throw new RequestInputError('Semantic search is not configured.');
+  const result = await env.AI.run(RELATED_MODEL, { input: [QUERY_TEMPLATE(query)] }) as
+    { data?: { embedding?: number[] }[] };
+  const vector = result.data?.[0]?.embedding;
+  if (!vector || vector.length !== 768) throw new RequestInputError('The semantic model returned no vector.');
+  return vector;
+}
+
+function sourceOf(value: unknown): typeof feedSourceKeys[number] {
+  return typeof value === 'string' && (feedSourceKeys as readonly string[]).includes(value)
+    ? value as typeof feedSourceKeys[number] : 'committee';
+}
+
+export function prepareWorkspaceRelated(url: URL) {
+  if (url.pathname !== WORKSPACE_RELATED_PATH) return undefined;
+  const query = parseQuery(url);
+  return (env: Env) => async () => {
+    const checkedAt = new Date().toISOString();
+    const queries = queriesFor(query);
+    const coverage = [
+      { source: 'committee' as const, state: 'partial' as const, note: 'Committee preview: full 45-1 chunk index; excerpt-only results.' },
+      { source: 'committee-report' as const, state: 'partial' as const, note: 'Committee reports and government responses are in the same chunk index.' },
+      { source: 'hansard' as const, state: 'partial' as const, note: 'Full retained 45-1 Hansard index; excerpt-only results. Statutes are not mixed into this query space.' },
+    ];
+    if (!env.VECTORIZE_RELATED) {
+      return { mode: 'semantic-related', trusted: false, checkedAt, queries, coverage, results: [],
+        index: { name: RELATED_INDEX, model: RELATED_MODEL, dimensions: 768 },
+        note: 'The semantic-related preview index is not bound in this environment.' };
+    }
+    const best = new Map<string, { match: { id: string; score: number; metadata?: Record<string, string | number> }; query: string }>();
+    for (const text of queries) {
+      const vector = await embedQuery(env, text);
+      const result = await env.VECTORIZE_RELATED.query(vector, { topK: 20, returnMetadata: 'all' });
+      for (const match of result.matches) {
+        if (match.score < FLOOR) continue;
+        const recordKey = String(match.metadata?.['recordKey'] ?? '');
+        if (!recordKey) continue;
+        const existing = best.get(recordKey);
+        if (!existing || match.score > existing.match.score) best.set(recordKey, { match, query: text });
+      }
+    }
+    const results = [...best.values()]
+      .sort((left, right) => right.match.score - left.match.score)
+      .slice(0, query.limit)
+      .map(({ match, query: matchedQuery }) => {
+        const meta = match.metadata ?? {};
+        return {
+          recordKey: String(meta['recordKey'] ?? ''),
+          source: sourceOf(meta['source']),
+          kind: String(meta['kind'] ?? 'record'),
+          title: String(meta['title'] ?? 'Related record').slice(0, 500),
+          language: meta['language'] === 'fr' ? 'fr' as const : meta['language'] === 'en' ? 'en' as const : undefined,
+          date: typeof meta['date'] === 'string' ? meta['date'] : undefined,
+          citationUrl: typeof meta['citationUrl'] === 'string' ? meta['citationUrl'] : undefined,
+          excerpt: String(meta['excerpt'] ?? '').slice(0, 400),
+          chunkIndex: typeof meta['chunkIndex'] === 'number' ? meta['chunkIndex'] : undefined,
+          score: Number(match.score.toFixed(4)),
+          matchedQuery,
+          contentState: 'excerpt' as const,
+        };
+      })
+      .filter(result => result.recordKey && result.excerpt);
+    return { mode: 'semantic-related', trusted: false, checkedAt, queries, coverage,
+      index: { name: RELATED_INDEX, model: RELATED_MODEL, dimensions: 768 },
+      results, note: 'Semantic matches are untrusted candidates over a preview index; they are not structural or saved links.' };
+  };
+}
