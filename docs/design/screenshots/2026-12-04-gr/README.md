@@ -67,13 +67,13 @@ The cosmetics file now carries one structural link, chosen by the analyst: **Bil
 
 ![Structural row](08-structural-row.png)
 
-The linked study appears in **Likely related** as a direct row. The count is **28 mentions · 8 directly related** (the seven saved/Gazette rows plus the structural link). The row has no term-match “why” clause because it is a direct link, not a body mention.
+The linked study appears in **Likely related** as a direct row. The count is **28 mentions · 8 directly related** (the seven saved/Gazette rows plus the structural link). The row carries the explicit **Linked to this file** clause because it is a direct link, not a body mention.
 
 ## 9. Search related — separate, untrusted
 
 ![Search related](09-search-related.png)
 
-**Search related** sits below the deterministic feed and is clearly labelled **Semantic preview · untrusted · never merged into Likely related**. It calls the preview API, shows the similarity score and the query that produced each result, and offers Save to file and flags. The cosmetics top five are adjacent health-product briefs, not a cosmetics-regulation record; that is the recorded precision limitation, not a UI promotion. Results never enter the trusted groups.
+**Search related** sits below the deterministic feed and is clearly labelled **Semantic preview · untrusted · never merged into Likely related**. It calls the preview API, shows the similarity score and the query that produced each result, and offers Save as note and flags. The cosmetics top five are adjacent health-product briefs, not a cosmetics-regulation record; that is the recorded precision limitation, not a UI promotion. Results never enter the trusted groups.
 
 ## Caveats to say out loud
 

@@ -77,7 +77,7 @@ const copy = {
     partialLower: 'partial', notConnected: (count: number) => `${count} ${count === 1 ? 'source' : 'sources'} not connected`,
     partialCount: (count: number) => `${count} partial`, shortNotConnected: (count: number) => `${count} not connected`,
     matchedTerm: (term: string) => `Matched “${term}”`, matchedQuestion: 'Matched the policy question',
-    linkedToStudy: 'Linked to study', savedToFile: 'Saved to this file', due: 'Due',
+    linkedToStudy: 'Linked to study', linkedToFile: 'Linked to this file', savedToFile: 'Saved to this file', due: 'Due',
     house: 'House of Commons', senate: 'Senate', sitting: 'Sitting', issue: 'Issue',
     reader: { type: 'Type', committee: 'Committee', study: 'Study', witness: 'Witness', speaker: 'Speaker', chamber: 'Chamber', sitting: 'Sitting',
       date: 'Date', time: 'Time', deadline: 'Deadline' },
@@ -88,7 +88,7 @@ const copy = {
     relatedNote: 'Semantic candidates, not structural links or trusted feed matches.',
     relatedScore: (score: number) => `Similarity ${score.toFixed(2)}`,
     relatedMatched: (query: string) => `Matched “${query}”`,
-    saveRelated: 'Save to file', relatedSaved: 'Saved to shared notes.',
+    saveRelated: 'Save as note', relatedSaved: 'Saved to shared notes.',
     relatedSaveInvalid: 'This result has no official HTTPS source to save.',
   },
   fr: {
@@ -114,7 +114,7 @@ const copy = {
     partialLower: 'partiels', notConnected: (count: number) => `${count} source${count === 1 ? '' : 's'} non connectée${count === 1 ? '' : 's'}`,
     partialCount: (count: number) => `${count} partiel${count === 1 ? '' : 's'}`, shortNotConnected: (count: number) => `${count} non connectée${count === 1 ? '' : 's'}`,
     matchedTerm: (term: string) => `Correspond à « ${term} »`, matchedQuestion: 'Correspond à la question du dossier',
-    linkedToStudy: 'Lié à une étude', savedToFile: 'Enregistré dans ce dossier', due: 'Échéance',
+    linkedToStudy: 'Lié à une étude', linkedToFile: 'Lié à ce dossier', savedToFile: 'Enregistré dans ce dossier', due: 'Échéance',
     house: 'Chambre des communes', senate: 'Sénat', sitting: 'Séance', issue: 'Numéro',
     reader: { type: 'Type', committee: 'Comité', study: 'Étude', witness: 'Témoin', speaker: 'Orateur', chamber: 'Chambre', sitting: 'Séance',
       date: 'Date', time: 'Heure', deadline: 'Échéance' },
@@ -125,7 +125,7 @@ const copy = {
     relatedNote: 'Candidats sémantiques, et non des liens structurels ou des résultats fiables.',
     relatedScore: (score: number) => `Similarité ${score.toFixed(2)}`,
     relatedMatched: (query: string) => `Correspond à « ${query} »`,
-    saveRelated: 'Enregistrer au dossier', relatedSaved: 'Enregistré dans les notes partagées.',
+    saveRelated: 'Enregistrer en note', relatedSaved: 'Enregistré dans les notes partagées.',
     relatedSaveInvalid: 'Ce résultat n’a pas de source HTTPS officielle à enregistrer.',
   },
 };
@@ -222,6 +222,7 @@ function whyClause(record: FeedRecord, criteria: Criteria, language: Language, s
     return visible.includes(normalize(term)) ? null : t.matchedTerm(term);
   }
   if (record.matchReasons.includes('question')) return t.matchedQuestion;
+  if (record.matchReasons.includes('structural-link')) return t.linkedToFile;
   if (record.kind === 'report' && record.matchReasons.includes('study-link')) return t.linkedToStudy;
   if (record.saved) return t.savedToFile;
   return null;
