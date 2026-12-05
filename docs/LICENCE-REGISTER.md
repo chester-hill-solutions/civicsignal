@@ -49,6 +49,14 @@ The enforcement point for the procurement route is `src/procurement/licensing.ts
 FIN-13/14/15 public scope, blocks FIN-16 from public emission, and requires attribution and a
 retrieval date on every public row. The test is in `test/licensing.test.ts`.
 
+**Scoped public beta (2026-12-05):** the procurement record is live read-only at
+`civicsignal.chesterhillsolutions.ca/en/record/{chainId}` (and `/fr/...`) from the retained
+2026-11-29 edition under D-08 as above. FIN-16 proactive rows are stored privately and are
+never emitted (live JSON carries `proactive: []`, `proactiveOmitted: true`,
+`fin16Public: false`). This beta is not a validated release: V5.3 external validation and
+the unrelated full-suite failures remain open. Receipt:
+[`VERIFICATION.md`](product/procurement/VERIFICATION.md).
+
 ## The two that decide the product
 
 ### Statutes — clean, and the reason the product is sellable

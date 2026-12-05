@@ -1,6 +1,6 @@
 # Procurement verification ledger
 
-**Status:** 2026-12-04. Local only. No deploy, push or remote migration.
+**Status:** 2026-12-05. Public read-only beta deployed (scoped, not validated). No push or merge.
 **Branch:** `product/procurement-m1`.
 
 The shared working tree is contaminated by another session. Every release-grade run below uses a
@@ -160,7 +160,81 @@ Use [`VALIDATION.md`](VALIDATION.md): ≥5 completed users per seat across ≥4 
 ≥80% within one business day, 4 of 5 weekday visits for three weeks, and the brief used in a real
 meeting. Internal testers do not count. W3 is complete and must not block on recruitment.
 
-## V5.5 — release decision (not started)
+## Public read-only beta — deployed 2026-12-05 (scoped, not validated)
 
-The release decision waits on the user, the unrelated protected-state failure, and V5.3. No deploy,
-push, remote migration or key issuance has occurred.
+**This is a scoped public beta, not a validated release.** V5.3 external both-seat validation is
+open, the in-app-only habit bet is unproven, and the full validate remains a scoped exception
+(protected-state and endpoints failures from the other workstream; see Clean-checkout validation).
+
+| Field | Value |
+| --- | --- |
+| Branch | `product/procurement-m1` |
+| Deployed head (home) | `4ed79a1` (JSON document-request fix) on top of `407f244` cf configs, `44db947` materializer evidence, `c823cd0` materializer + terminal-label fixes |
+| Home worker | `civicsignal-home`, version `ba7b61ab-823f-486a-b446-b7d4d290a7aa`, deployment `7125c7d3-ed2c-4290-885b-1e17ebf3c7a0` (cf_cli, 100%) |
+| API worker | `civicsignal`, version `57a27e6a-433f-4ef8-b112-34e75afd1d01`, deployment `0a590395-394a-492d-ad30-6377211666cf` (cf_cli, 100%) |
+| Public URL | https://civicsignal.chesterhillsolutions.ca/en/record/pchain%3Aw0107-275641 |
+| Deploy tool | `cf` v1.0.0-beta.10 (no wrangler commands added) |
+
+Commands run from a clean detached worktree at the deployed head:
+
+```bash
+# API worker (services/api-worker)
+CLOUDFLARE_ACCOUNT_ID=<account> cf deploy --tag procurement-beta-407f244 --message "Procurement public beta 407f244"
+
+# Home app (services/home): cf framework detection mis-fires Hydrogen+React Router
+# without a build, so the build output was produced first and deployed prebuilt.
+bunx vite build   # via @cloudflare/vite-plugin beta in services/api-worker/node_modules (symlink in the throwaway worktree only)
+CLOUDFLARE_ACCOUNT_ID=<account> cf deploy --prebuilt --tag procurement-beta-4ed79a1 --message "Procurement public beta 4ed79a1 JSON fix"
+```
+
+Notes: `cf deploy` reported "No targets deployed" for home because the cf config carries no
+`routes` key (the vite plugin rejects it); the pre-existing custom-domain route on the worker
+serves the latest deployment, confirmed by the smoke below and the deployments list. Migration
+0011 and the materialized data were already remote (generation 1 pointer); nothing was re-applied.
+
+### Production data (remote D1, read-only verified)
+
+| Table | Rows |
+| --- | ---: |
+| `procurement_chains` | 4,795 |
+| `procurement_chain_editions` | 4,877 |
+| `procurement_chain_awards` | 1,235 |
+| `procurement_chain_proactive` | 921 stored (925 retained; 4 placeholder `N/A` procurement ids cannot attach) |
+| `procurement_sources` | 8 |
+| `procurement_materialization` | generation 1, archive sha256 `ba268a0f…`, observed `2026-11-29T08:29:06Z` |
+
+Evidence: [`docs/evidence/2026-12-05/procurement-materialization-remote.json`](../../evidence/2026-12-05/procurement-materialization-remote.json). Local materializer run verified idempotence (second pass, same counts, no duplicates) before the remote run.
+
+### Live smoke (2026-12-05)
+
+Chain `pchain:w0107-275641` (Commercial-grade Equipment Sanitizer Cabinet, cancelled):
+
+| Check | Result |
+| --- | --- |
+| `GET /en/record/pchain%3Aw0107-275641` | 200, HTML, title + "No — cancelled", "Closing moved … The notice closed …", Bid-critical diff label, 16 citation links, Stale coverage |
+| `GET /fr/record/pchain%3Aw0107-275641` | 200, HTML, French verdict ("Non — annulée"), "Déterminant" bid-critical label |
+| `GET /en/record/…?format=json` | 200, `application/json`, chainId + verdict `no` |
+| `GET /fr/record/…?format=json` | 200, `application/json` |
+| FIN-16 / proactive in HTML | absent (no `proactive-disclosure`, no `contracts.csv`) |
+| FIN-16 / proactive in JSON | absent as data: `proactive: []`, `proactiveOmitted: true`, `fin16Public: false`; only the explanatory note mentions proactive disclosure |
+| Unknown chain | 404 |
+| 503 state | not triggered live (requires an unbound/unmigrated store, which would break the beta); the 503 paths are in `procurement-record.server.ts` (`Procurement store is not connected/migrated`) |
+
+The JSON check initially failed live (`?format=json` returned HTML because document requests
+render even when a loader returns a Response). Fixed in `4ed79a1` by serving the JSON form in
+`services/home/app-worker.ts` before rendering, then redeployed home only.
+
+### Validation at the deployed head (clean worktree, detached `4ed79a1`)
+
+- Procurement suite: **13 files, 97 tests passed** (includes home EN/FR shell, terminal-action, bid-critical, and placeholder-proactive tests).
+- TypeScript: worker, bun, tooling, snapshot, and home configs pass (home after `react-router typegen`; an earlier clean run with the API worker's `node_modules` symlinked produced unrelated deep-type errors in `policy-file.tsx`/`workspace-members.tsx` and is not used as evidence).
+- Slice: **38/38 checks**.
+- Local materializer at this head: counts 4,795 / 4,877 / 1,235 / 921, idempotent second pass.
+- Full `validate` remains a **scoped exception**: lint ratchet and typecheck pass; the test stage fails only on the unrelated protected-state suite (`PROTECTED_SCHEMA_MISMATCH`) and one endpoints discovery expectation (`/api/workspace/feed`). Not fixed here; do not claim full validate green.
+
+### Scoped exceptions
+
+- V5.3 external both-seat validation is open; recruitment kit: [`OUTREACH.md`](OUTREACH.md). Internal testers do not count.
+- In-app-only habit bet is unproven (no email digest in M1; week-two gate W3.6 after launch).
+- Full-suite protected-state + endpoints failures belong to the other workstream.
+- FIN-16 stays private: stored rows are never emitted publicly (licence gate + `proactive: []`).
