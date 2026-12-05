@@ -10,18 +10,18 @@ untracked, plus external changes). Full validation was therefore run on a clean 
 | Field | Value |
 | --- | --- |
 | Branch | `product/procurement-m1` |
-| Commit | `a9cf585d793e8b477e097cfa8d8a20133d1aed81` |
-| Tree | `3c3a3ca2e9c9088b8be6cecce86f71a76dbb2e60` |
+| Commit | `a1fc60e012310757f0f66ded4acaad5691657bf5` |
+| Tree | `dea1b46db2bc702f86ed38471c1d1886e25f6e23` |
 | Worktree | `/private/…/T/opencode/procurement-clean` |
 | Tree state | clean except the `node_modules` symlink and `validate.log` |
 | Command | `bunx bun@1.3.5 run validate` |
 
 Result: **lint ratchet and typecheck passed; the test stage failed on unrelated
 `test/protected-state-d1.test.ts`** with `ProtectedStateError: PROTECTED_SCHEMA_MISMATCH`.
-`128 failed | 3023 passed | 34 skipped` across 216 files. The failing files are the protected-state
+`128 failed | 3025 passed | 34 skipped` across 217 files. The failing files are the protected-state
 suite; no procurement test failed.
 
-Procurement-focused result on the same commit: **80 tests passed**, typecheck passed, slice
+Procurement-focused result on the same commit: **82 tests passed**, typecheck passed, slice
 **38/38 checks**.
 
 ## V5.1 — snapshot rule
