@@ -76,3 +76,9 @@ Short design-baseline pass on the rendered panel:
 - Remaining limitation: the cosmetics top result is pesticides evidence, not a
   cosmetics record. This is a semantic-precision issue, not a visual one; it
   stays outside Likely related.
+
+## Isolation note
+
+- The deployed preview Worker is a new, explicit Worker (`preview-policy-feed-semantic`). The existing `civicsignal` Worker and the old `preview-policy-feed-civicsignal` URL were not redeployed or modified.
+- The active procurement worktree remains on `product/procurement-m1` with its changes intact.
+- No production deploy and no key in git.
