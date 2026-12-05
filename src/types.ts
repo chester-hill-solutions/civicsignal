@@ -19,6 +19,8 @@ export interface Env {
   CIVIC_DB?: D1Database;
   /** Enables the Hansard HTTP preview when set to on. */
   HANSARD_PREVIEW?: string;
+  /** Bounded Hansard preview store; falls back to CIVIC_DB. */
+  HANSARD_DB?: D1Database;
   /** Local Gazette metadata preview, backed by its own edition store. */
   GAZETTE_PREVIEW?: string;
   GAZETTE_DB?: D1Database;

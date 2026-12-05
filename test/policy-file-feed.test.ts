@@ -62,6 +62,23 @@ describe('policy file feed contract', () => {
     expect(keys).toEqual(['soon', 'call']);
   });
 
+  it('accepts Hansard excerpt records with chamber and sitting meta', () => {
+    const parsed = feedResponseSchema.safeParse({
+      records: [{
+        recordKey: 'hansard:hansard:en:45-1-174:13741495', source: 'hansard', kind: 'Speech',
+        title: 'The Deputy Speaker',
+        meta: { type: 'Hansard speech', subtype: 'Hansard speech', chamber: 'house', speaker: 'The Deputy Speaker',
+          sitting: '174', date: '2026-11-27', language: 'en',
+          officialUrl: 'https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-174/hansard#Int-13741495' },
+        matchReasons: ['term'], flags: [], saved: false, tracked: false, excerpt: 'A short cited excerpt.',
+        reader: { path: '', contentState: 'excerpt' },
+      }],
+      coverage: [{ source: 'hansard', state: 'partial' }],
+      hiddenExclusionCount: 0, checkedAt: null,
+    });
+    expect(parsed.success).toBe(true);
+  });
+
   it('keeps the reader key in the URL', () => {
     expect(readerSearchParams('committee:meeting:14').get('reader')).toBe('committee:meeting:14');
     expect(readerRecordKey(readerSearchParams('committee:meeting:14'))).toBe('committee:meeting:14');

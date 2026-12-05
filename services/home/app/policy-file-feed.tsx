@@ -61,7 +61,9 @@ const copy = {
     partialCount: (count: number) => `${count} partial`, shortNotConnected: (count: number) => `${count} not connected`,
     matchedTerm: (term: string) => `Matched “${term}”`, matchedQuestion: 'Matched the policy question',
     linkedToStudy: 'Linked to study', savedToFile: 'Saved to this file', due: 'Due',
-    reader: { type: 'Type', committee: 'Committee', study: 'Study', witness: 'Witness', date: 'Date', time: 'Time', deadline: 'Deadline' },
+    house: 'House of Commons', senate: 'Senate', sitting: 'Sitting', issue: 'Issue',
+    reader: { type: 'Type', committee: 'Committee', study: 'Study', witness: 'Witness', speaker: 'Speaker', chamber: 'Chamber', sitting: 'Sitting',
+      date: 'Date', time: 'Time', deadline: 'Deadline' },
   },
   fr: {
     heading: 'Fil', scope: 'Portée du dossier', noCriteria: 'Ajoutez une question ou un terme de veille pour construire ce fil.',
@@ -74,7 +76,9 @@ const copy = {
     partialCount: (count: number) => `${count} partiel${count === 1 ? '' : 's'}`, shortNotConnected: (count: number) => `${count} non connectée${count === 1 ? '' : 's'}`,
     matchedTerm: (term: string) => `Correspond à « ${term} »`, matchedQuestion: 'Correspond à la question du dossier',
     linkedToStudy: 'Lié à une étude', savedToFile: 'Enregistré dans ce dossier', due: 'Échéance',
-    reader: { type: 'Type', committee: 'Comité', study: 'Étude', witness: 'Témoin', date: 'Date', time: 'Heure', deadline: 'Échéance' },
+    house: 'Chambre des communes', senate: 'Sénat', sitting: 'Séance', issue: 'Numéro',
+    reader: { type: 'Type', committee: 'Comité', study: 'Étude', witness: 'Témoin', speaker: 'Orateur', chamber: 'Chambre', sitting: 'Séance',
+      date: 'Date', time: 'Heure', deadline: 'Échéance' },
   },
 };
 
@@ -112,31 +116,48 @@ function normalize(value: string) {
   return value.normalize('NFKD').replace(/[\u0300-\u036f]/gu, '').toLowerCase();
 }
 
-function metaSegments(record: FeedRecord, language: Language) {
+function hansardMeta(record: FeedRecord, language: Language) {
   const t = copy[language];
-  const subtype = subtypeLabel(record.meta.subtype ?? record.meta.type, language);
-  const code = record.meta.committeeCode;
   const date = record.meta.date ? formatDate(record.meta.date, language) : undefined;
-  const time = record.meta.time;
+  const chamber = record.meta.chamber === 'house' ? t.house : record.meta.chamber === 'senate' ? t.senate : undefined;
+  const sitting = record.meta.sitting ? `${record.meta.chamber === 'house' ? t.sitting : t.issue} ${record.meta.sitting}` : undefined;
+  return [chamber, sitting, date].filter(Boolean);
+}
+
+function committeeMeta(record: FeedRecord, language: Language, subtype: string, code: string | undefined) {
+  const t = copy[language];
+  const date = record.meta.date ? formatDate(record.meta.date, language) : undefined;
   const due = record.meta.deadlineAt ? `${t.due} ${formatDate(record.meta.deadlineAt, language)}`
     : record.meta.deadline;
-  const committeeRecord = record.source === 'committee' || record.source === 'committee-report';
-  if (!committeeRecord) return [subtype, record.meta.speaker, date].filter(Boolean);
   switch (record.kind) {
     case 'evidence': return [subtype, code, date].filter(Boolean);
-    case 'meeting': return [record.meta.study, date, time].filter(Boolean);
+    case 'meeting': return [record.meta.study, date, record.meta.time].filter(Boolean);
     case 'study': return [subtype, code].filter(Boolean);
-    case 'report': return record.meta.study && record.title === record.meta.study ? [subtype, date].filter(Boolean) : [date].filter(Boolean);
-    case 'government-response': return record.meta.study && record.title === record.meta.study ? [subtype, date].filter(Boolean) : [date].filter(Boolean);
+    case 'report': return record.meta.study && record.title === record.meta.study
+      ? [subtype, code, date].filter(Boolean) : [date].filter(Boolean);
+    case 'government-response': return record.meta.study && record.title !== record.meta.study
+      ? [record.meta.study].filter(Boolean) : [date].filter(Boolean);
     case 'order-of-reference': return [date].filter(Boolean);
     case 'call': return [due].filter(Boolean);
     default: return [subtype, code].filter(Boolean);
   }
 }
 
+function metaSegments(record: FeedRecord, language: Language) {
+  const subtype = subtypeLabel(record.meta.subtype ?? record.meta.type, language);
+  if (record.source === 'hansard') return hansardMeta(record, language);
+  if (record.source === 'committee' || record.source === 'committee-report') {
+    return committeeMeta(record, language, subtype, record.meta.committeeCode);
+  }
+  const date = record.meta.date ? formatDate(record.meta.date, language) : undefined;
+  return [subtype, record.meta.speaker, date].filter(Boolean);
+}
+
 function mobileMetaSegments(record: FeedRecord, language: Language) {
   const segments = metaSegments(record, language);
+  if (record.source === 'hansard') return segments.length >= 3 ? [segments[0], segments[2]] : segments.slice(0, 2);
   if (record.kind === 'evidence' || record.kind === 'meeting') return segments.slice(-2);
+  if (record.kind === 'report' && record.meta.study) return segments.slice(-2);
   return segments.slice(0, 2);
 }
 
@@ -198,14 +219,19 @@ function buildReader(record: FeedRecord, language: Language): ReaderRecord {
     caption: `${sourceLabels[language][record.source]} · ${record.kind}`,
     title: record.title,
     meta: [record.meta.type, [record.meta.committeeCode, record.meta.committee].filter(Boolean).join(' '),
-      record.meta.meeting, [record.meta.date, record.meta.time].filter(Boolean).join(' '), record.meta.language?.toUpperCase()].filter(Boolean).join(' · '),
+      record.meta.chamber === 'house' ? copy[language].house : record.meta.chamber === 'senate' ? copy[language].senate : undefined,
+      record.meta.sitting, record.meta.meeting,
+      [record.meta.date ? formatDate(record.meta.date, language) : undefined, record.meta.time].filter(Boolean).join(' '),
+      record.meta.language?.toUpperCase()].filter(Boolean).join(' · '),
     contentState: record.reader.contentState,
     body: record.excerpt ?? null,
     metadata: [{ label: t.type, value: subtypeLabel(record.meta.type, language) },
       ...(record.meta.committee ? [{ label: t.committee, value: [record.meta.committeeCode, record.meta.committee].filter(Boolean).join(' ') }] : []),
       ...(record.meta.study ? [{ label: t.study, value: record.meta.study }] : []),
-      ...(record.meta.speaker ? [{ label: t.witness, value: record.meta.speaker }] : []),
-      ...(record.meta.date ? [{ label: t.date, value: record.meta.date }] : []),
+      ...(record.meta.speaker ? [{ label: record.source === 'hansard' ? t.speaker : t.witness, value: record.meta.speaker }] : []),
+      ...(record.meta.chamber ? [{ label: t.chamber, value: record.meta.chamber === 'house' ? copy[language].house : copy[language].senate }] : []),
+      ...(record.meta.sitting ? [{ label: t.sitting, value: record.meta.sitting }] : []),
+      ...(record.meta.date ? [{ label: t.date, value: formatDate(record.meta.date, language) }] : []),
       ...(record.meta.time ? [{ label: t.time, value: record.meta.time }] : []),
       ...(record.meta.deadline ? [{ label: t.deadline, value: record.meta.deadline }] : [])],
     related: [], officialUrl: record.meta.officialUrl ?? null, primaryAction: null,
