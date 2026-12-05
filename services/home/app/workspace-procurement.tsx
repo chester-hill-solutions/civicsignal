@@ -174,7 +174,7 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
       </div>
 
       <aside className="proc-watch-rail" aria-label="Watch context">
-        <div className="proc-watch-card" style={{ borderTop: 0, paddingTop: 0 }}>
+        <div className="proc-watch-card proc-watch-card--first">
           <h2>{t.scope}</h2>
           <div className="proc-watch-item"><span className="proc-name">{scope === 'organization' ? t.organizationScope : t.pursuitScope}</span><span className="proc-state">{view.organizationId ? (view.organizationId === 'org:dnd' ? 'DND' : view.organizationId) : 'DND'}</span></div>
           <div className="proc-watch-item"><span className="proc-name">{t.since}</span><span className="proc-state">{fmtDateTime(view.since, lang)}</span></div>

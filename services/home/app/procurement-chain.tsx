@@ -116,8 +116,8 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
           {view.action.caveats.map(caveat => <p key={caveat}>{caveat}</p>)}
         </div>}
         <div className="proc-actions">
-          <a className="proc-btn proc-btn--primary" href={view.action.watchHref}>{copy.watchThis}</a>
-          {view.action.officialUrl && <a className="proc-btn" href={view.action.officialUrl} target="_blank" rel="noreferrer">{view.action.officialLabel} ↗</a>}
+          <a className="proc-btn proc-btn--primary" href={view.action.watchHref}><span className="proc-btn-full">{copy.watchThis}</span><span className="proc-btn-short">{copy.watchShort}</span></a>
+          {view.action.officialUrl && <a className="proc-btn" href={view.action.officialUrl} target="_blank" rel="noreferrer"><span className="proc-btn-full">{view.action.officialLabel} ↗</span><span className="proc-btn-short">{copy.source} ↗</span></a>}
           <CopyCitation view={view} />
         </div>
       </section>
