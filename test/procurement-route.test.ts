@@ -4,6 +4,7 @@ import type { DatabaseSync as SqliteDatabase, StatementSync } from 'node:sqlite'
 import { beforeEach, afterEach, describe, expect, it } from 'vitest';
 import { buildProcurementChains, toChainPage, type ChainInput, type OrganizationIdentity, type OrganizationResolver } from '../src/procurement/chain';
 import { emitPublicChainPage, readPublicProcurementChain } from '../src/procurement/public';
+import { toProcurementRecordView } from '../src/procurement/record-view';
 import { readProcurementChainTool } from '../src/mcp/procurement';
 import { writeChain, type ProcurementDatabase, type ProcurementSqlValue, type ProcurementStatement } from '../src/procurement/store';
 import { loadProcurementRecord, procurementRecordResponse } from '../services/home/app/routes/procurement-record.server';
@@ -91,6 +92,45 @@ describe('public procurement route', () => {
     expect(http.awardHistory).toEqual(mcp.awardHistory);
     expect(http.coverage).toEqual(mcp.coverage);
     expect(http.page.citations).toEqual(mcp.page.citations);
+  });
+
+  it('localizes the French route title, roles, award note, coverage note and timeline title', async () => {
+    const chainId = 'pchain:w0107-275641';
+    const data = await loadProcurementRecord({ context: context(db), params: { lang: 'fr', chainId: encodeURIComponent(chainId) } });
+    const view = toProcurementRecordView(data);
+    const chain = chains.find(item => item.chainId === chainId)!;
+    expect(view.title).toBe(chain.title.fr);
+    expect(view.copy.whatChanged).toBe('Ce qui a changé');
+    expect(view.who.find(role => role.role === 'contracting-authority')?.label).toBe('Autorité contractante');
+    expect(view.who.find(role => role.role === 'contracting-authority')?.organizations[0]?.name).toBe('Ministère de la Défense nationale');
+    expect(view.awardNote).toContain('L’historique du contrat');
+    expect(view.coverage.observation).toContain('Observé');
+    expect(view.timeline[0]?.title).toBe(chain.editions[0]?.titleFr);
+  });
+
+  it('renders a citation block and attaches citations to timeline and awards', async () => {
+    const chainId = 'pchain:w8486-270966-a';
+    const data = await loadProcurementRecord({ context: context(db), params: { lang: 'en', chainId: encodeURIComponent(chainId) } });
+    const view = toProcurementRecordView(data);
+    expect(view.citations.length).toBeGreaterThan(0);
+    expect(view.citations.every(citation => citation.url.startsWith('https://'))).toBe(true);
+    expect(view.timeline[0]?.citation).not.toBeNull();
+    expect(view.awards[0]?.citation).not.toBeNull();
+    expect(view.awards[0]?.amount).toContain('$');
+  });
+
+  it('shows the closing date, its citation and the unstated timezone', async () => {
+    const chainId = 'pchain:w8486-270882a';
+    const data = await loadProcurementRecord({ context: context(db), params: { lang: 'en', chainId: encodeURIComponent(chainId) } });
+    const view = toProcurementRecordView(data);
+    expect(view.action.deadline).toBe('2026-11-23 14:00:00');
+    expect(view.action.deadlineLabel).toBe('Closing');
+    expect(view.action.timeZoneNote).toContain('Time zone not stated');
+    expect(view.action.citation).not.toBeNull();
+
+    const french = toProcurementRecordView(await loadProcurementRecord({ context: context(db), params: { lang: 'fr', chainId: encodeURIComponent(chainId) } }));
+    expect(french.action.deadlineLabel).toBe('Clôture');
+    expect(french.action.timeZoneNote).toContain('fuseau horaire');
   });
 
   it('returns 404 for an unknown chain and 404 for an unknown language', async () => {

@@ -1,7 +1,7 @@
 # Procurement product path — brief
 
-**Status:** scope set 2026-12-04. In delivery: Wave 0 and Wave 1, local only. Public serving is
-  the release gate. Ticket queue: `docs/product/procurement/PLAN.md`.
+**Status:** scope set 2026-12-04. In delivery: Waves 0–2 done; Wave 3 in progress, local only.
+  Public serving is the release gate. Ticket queue: `docs/product/procurement/PLAN.md`.
 **Frame:** `docs/AURION-FRAME.md`
 **Working title:** TBD. Do not ship a brand name yet.
 **Path:** distinct product line inside this repository. Shared pipeline, citations, and change
@@ -132,7 +132,7 @@ The ACAN **challenge deadline** stays in milestone 1 as an action window. The AC
 ## What the local slice proves
 
 The EM built `src/procurement/chain.ts` and `src/procurement/store.ts` against 15 real chains and a
-38-check contract. The focused tests pass under Bun 1.3.5: 69 tests — 30 chain, 5 store, 2 migration, 8 view, 12 licensing, 3 connection, 3 access and 6 route. TypeScript
+38-check contract. The focused tests pass under Bun 1.3.5: 72 tests — 30 chain, 5 store, 2 migration, 8 view, 12 licensing, 3 connection, 3 access and 9 route. TypeScript
 passes under both configs.
 
 The population run reports 4,795 chains, 4,877 tender rows, 1,235 award rows, and 925 proactive
@@ -140,9 +140,11 @@ rows. At 2026-12-04 it classifies 94 chains `yes` and 4,701 `no`; 85 chains have
 diff and one is `diff-unavailable`; 732 chains have a non-published change and 693 a
 high-significance change.
 
-It does not prove full `typecheck:app` (red on the unrelated `policy-file.tsx`), the 20-chain
-side-by-side, both-seat tasks, the watch UI, a remote migration, or a deploy. Do not call M1 live
-until those pass.
+The public route `/{lang}/record/{chainId}` loads with no auth, serves HTML and `?format=json`,
+and passes every response through the licence gate. MCP parity returns the same chain. It does
+not yet prove the signed-out handoff, the watch UI, the 20-chain side-by-side, both-seat tasks,
+the shared-D1 restore audit (R41), a remote migration, or a deploy. Do not call M1 live until
+those pass. Full `typecheck:app` is red on the unrelated `policy-file.tsx`.
 
 ## Data contracts
 
@@ -215,7 +217,7 @@ release. The signed record covers:
 | Engineering Manager | subagent, general | `ses_dbbf167bcffeY8bCwYt8Fh4tjV` |
 | Product Manager | subagent, general | `ses_dbbf167bbffeffqarUveKiOVJq` |
 | UX | subagent, general | `ses_dbbf167bbffdVzHdQK8J3FwC10` |
-| UI | joins when the page anatomy is set | — |
+| UI | subagent, general | `ses_dbb9cc783ffeslx03m1Pp2JCbC` |
 
 The EM owns the queue, assignments, integration, review, and delivery verification. The PM owns
 product taste and user acceptance. UX owns the journey, states, wording, recovery, and

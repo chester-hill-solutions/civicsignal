@@ -168,9 +168,9 @@ Result:
 ✓ test/procurement-view.test.ts (8 tests)
 ✓ test/procurement-connection.test.ts (3 tests)
 ✓ test/procurement-access.test.ts (3 tests)
-✓ test/procurement-route.test.ts (6 tests)
+✓ test/procurement-route.test.ts (9 tests)
 Test Files  8 passed (8)
-Tests       69 passed (69)
+Tests       72 passed (72)
 ```
 
 ### 4. Typecheck
@@ -217,12 +217,14 @@ contracting-authority-conflict and six adversarial cases are constructed in the 
 | `src/procurement/connection.ts` | Local store status and migration namespace boundary guard |
 | `src/procurement/public.ts` | Public read boundary; gates every citation and omits FIN-16 |
 | `src/procurement/access.ts` | W3.5 entitlement matrix |
+| `src/procurement/record-view.ts` | Localized record view: French content, citations and closing line |
+| `src/procurement/gate.ts` | Gate intent and return-to helpers |
 | `services/home/app/routes/procurement-record.tsx` | Public `/{lang}/record/{chainId}` route |
 | `services/home/app/routes/procurement-record.server.ts` | Public loader and JSON response |
 | `src/mcp/procurement.ts` | MCP `procurement_chain` tool |
 | `test/procurement-connection.test.ts` | 3 tests for binding, local store and namespace guard |
 | `test/procurement-access.test.ts` | 3 entitlement tests |
-| `test/procurement-route.test.ts` | 6 route, JSON, MCP parity and FIN-16 boundary tests |
+| `test/procurement-route.test.ts` | 9 route, French content, citations, closing line, JSON, MCP parity and FIN-16 boundary tests |
 | `test/procurement-store.test.ts` | 5 SQLite round-trip/list tests |
 | `test/fixtures/procurement/dnd-chain-input.json` | 15 real chains, 22 tender rows, 22 award rows, 6 proactive rows |
 | `docs/evidence/2026-12-04/procurement-dnd-extract.json` | Source counts, hashes and limits |

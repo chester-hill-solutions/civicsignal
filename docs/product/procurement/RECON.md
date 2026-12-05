@@ -279,7 +279,7 @@ Commands and results are in [`SLICE.md`](SLICE.md). The short version:
   `diff-unavailable: 1`; organization watch `new: 1,176`, `awarded: 613`, `acan: 56`,
   `changed: 34`, `planned: 1`.
 - `bunx bun@1.3.5 x vitest run test/procurement-chain.test.ts test/procurement-store.test.ts test/procurement-migration.test.ts` →
-  69 tests pass.
+  72 tests pass.
 - `bunx tsc -p tsconfig.json --noEmit` and `tsconfig.bun.json` → pass.
 
 The slice proves the read model, the public page contract, the action verdict, the organization
