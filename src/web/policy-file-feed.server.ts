@@ -82,26 +82,36 @@ function evidenceRows(evidence: readonly EvidenceRow[], scope: FeedScope, keywor
 
 
 
+/** The bounded explicit range checked live on every file-feed load (92 days). */
+export function gazetteCheckedRange(now = new Date()) {
+  const until = now.toISOString().slice(0, 10);
+  const sinceDate = new Date(now.getTime() - 91 * 86_400_000);
+  return { since: sinceDate.toISOString().slice(0, 10), until };
+}
+
 function previewQuery(scope: FeedScope, language: 'en' | 'fr') {
   const draft = scope.draft;
   if (!draft || (!draft.termEn && !draft.termFr && !draft.question)) return null;
   const term = language === 'fr' ? draft.termFr : draft.termEn;
+  const range = gazetteCheckedRange();
   return { question: draft.question, termEn: language === 'en' ? term : '', termFr: language === 'fr' ? term : '',
-    exclusionsEn: draft.exclusionsEn.join('\n'), exclusionsFr: draft.exclusionsFr.join('\n'), language, limit: 20 };
+    exclusionsEn: draft.exclusionsEn.join('\n'), exclusionsFr: draft.exclusionsFr.join('\n'), language, limit: 20,
+    gazetteSince: range.since, gazetteUntil: range.until };
 }
 
 async function readPreviewFeed(
   request: ((path: string, query: Record<string, string | number>) => Promise<Response>) | undefined,
   scope: FeedScope, byKey: Map<string, FeedRecord['flags']>, language: 'en' | 'fr',
-): Promise<{ records: FeedRecord[]; coverage?: FeedCoverage[]; hidden: number }> {
+): Promise<{ records: FeedRecord[]; coverage?: FeedCoverage[]; hidden: number; checkedAt: string | null }> {
   const query = previewQuery(scope, language);
-  if (!request || !query) return { records: [], hidden: 0 };
+  if (!request || !query) return { records: [], hidden: 0, checkedAt: null };
   try {
     const response = await request('/api/workspace/feed', query);
-    if (response.status !== 200) { await response.body?.cancel(); return { records: [], hidden: 0 }; }
+    if (response.status !== 200) { await response.body?.cancel(); return { records: [], hidden: 0, checkedAt: null }; }
     const parsed = feedResponseSchema.safeParse(await response.json());
-    if (!parsed.success) return { records: [], hidden: 0 };
+    if (!parsed.success) return { records: [], hidden: 0, checkedAt: null };
     return {
+      checkedAt: parsed.data.checkedAt,
       coverage: parsed.data.coverage,
       hidden: parsed.data.hiddenExclusionCount,
       records: parsed.data.records.map(record => ({ ...record, hiddenExclusionCount: 0,
@@ -109,7 +119,7 @@ async function readPreviewFeed(
         reader: { ...record.reader, path: `?reader=${encodeURIComponent(record.recordKey)}` } })),
     };
   } catch {
-    return { records: [], hidden: 0 };
+    return { records: [], hidden: 0, checkedAt: null };
   }
 }
 
@@ -126,9 +136,11 @@ function addSavedRows(references: readonly GazetteReference[], watches: readonly
   evidenceKeys: Set<string>, addMatched: AddMatched) {
   for (const reference of references) {
     const key = `gazette:${reference.sourceId}:${reference.language}`;
-    addMatched({ recordKey: key, source: 'gazette', kind: 'Gazette record', title: reference.citation,
-      meta: { type: 'Saved Gazette reference', body: `Part ${reference.gazette.part}`, date: reference.gazette.publicationDate,
-        language: reference.language, saved: true }, saved: true, tracked: false,
+    addMatched({ recordKey: key, source: 'gazette', kind: reference.gazette.kind, title: reference.citation,
+      meta: { type: reference.language === 'fr' ? 'Référence enregistrée' : 'Saved Gazette reference',
+        subtype: reference.language === 'fr' ? `Partie ${reference.gazette.part}` : `Part ${reference.gazette.part}`,
+        body: `Part ${reference.gazette.part}`, date: reference.gazette.publicationDate,
+        language: reference.language, saved: true, officialUrl: reference.sourceUrl }, saved: true, tracked: false,
       reader: { path: `?reader=${encodeURIComponent(key)}`, contentState: 'metadata-only' } },
     reference.citation, reference.language, ['saved']);
   }
@@ -144,7 +156,9 @@ function addSavedRows(references: readonly GazetteReference[], watches: readonly
   for (const watch of gazetteWatches) {
     const key = `gazette-term:${watch.language}`;
     addMatched({ recordKey: key, source: 'gazette', kind: 'Gazette watch term', title: watch.term,
-      meta: { type: 'Gazette watch', date: watch.page?.checkedAt, language: watch.language }, saved: false, tracked: true,
+      meta: { type: watch.language === 'fr' ? 'Terme de veille' : 'Gazette watch term',
+        subtype: watch.language === 'fr' ? 'Terme de veille' : 'Gazette watch term',
+        date: watch.page?.checkedAt, language: watch.language }, saved: false, tracked: false,
       reader: { path: `?reader=${encodeURIComponent(key)}`, contentState: 'metadata-only' } },
     watch.term, watch.language, ['saved']);
   }
@@ -174,12 +188,37 @@ function addStructuralLinks(rows: FeedRecord[], links: readonly PolicyFileStruct
   }
 }
 
+/**
+ * A live Gazette row and an explicitly saved reference to the same record
+ * (same official citation URL) are one record: keep the saved row, enrich
+ * it with the live term match and metadata, and drop the duplicate. Saved
+ * references remain even when the live check is unavailable, because the
+ * saved rows are built before any preview call.
+ */
+function mergeSavedGazetteReferences(rows: FeedRecord[]) {
+  const savedByUrl = new Map<string, FeedRecord>();
+  for (const row of rows) {
+    if (row.source === 'gazette' && row.saved && row.meta.officialUrl) savedByUrl.set(row.meta.officialUrl, row);
+  }
+  if (!savedByUrl.size) return;
+  for (let index = rows.length - 1; index >= 0; index -= 1) {
+    const row = rows[index];
+    if (!row || row.source !== 'gazette' || row.saved || !row.meta.officialUrl) continue;
+    const saved = savedByUrl.get(row.meta.officialUrl);
+    if (!saved || saved === row) continue;
+    if (row.matchReasons.includes('term') && !saved.matchReasons.includes('term')) saved.matchReasons.push('term');
+    saved.meta = { ...saved.meta, subtype: saved.meta.subtype ?? row.meta.subtype,
+      deadline: saved.meta.deadline ?? row.meta.deadline, body: row.meta.body ?? saved.meta.body };
+    rows.splice(index, 1);
+  }
+}
+
 export async function readPolicyFileFeed(database: D1Database, actor: FileActor, options: {
   committeeRequest?: (path: string, query: Record<string, string | number>) => Promise<Response>;
   language?: 'en' | 'fr';
 } = {}): Promise<{
   rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean;
-  comingUpKeys: string[]; dismissals: PolicyFileFeedDismissal[]; checkedAt: null;
+  comingUpKeys: string[]; dismissals: PolicyFileFeedDismissal[]; checkedAt: string | null;
 }> {
   const files = createPolicyFiles(database);
   const gazette = createPolicyGazette(database);
@@ -225,6 +264,7 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   coverage = preview.coverage ?? coverage;
   hiddenExclusionCount += preview.hidden;
   rows.push(...preview.records);
+  mergeSavedGazetteReferences(rows);
 
   // A structural link is a direct, analyst-chosen match. It is added to the
   // row it resolves to, or materialized from its stored snapshot when the feed
@@ -234,5 +274,5 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   rows.sort((left, right) => feedScore(right) - feedScore(left) || right.meta.date?.localeCompare(left.meta.date ?? '') || left.title.localeCompare(right.title));
   const hasCriteria = Boolean(scope.draft?.question || scope.draft?.termEn || scope.draft?.termFr);
   const comingUpKeys = upcomingRecordKeys(rows, Date.now());
-  return { rows, coverage, hiddenExclusionCount, hasCriteria, comingUpKeys, dismissals: dismissalRows, checkedAt: null };
+  return { rows, coverage, hiddenExclusionCount, hasCriteria, comingUpKeys, dismissals: dismissalRows, checkedAt: preview.checkedAt };
 }

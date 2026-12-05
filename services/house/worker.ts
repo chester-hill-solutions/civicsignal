@@ -30,9 +30,7 @@ export class HouseRefresh extends WorkflowEntrypoint<Env, Params> {
   async run(event: WorkflowEvent<Params>, step: WorkflowStep) {
     const { instanceId, payload: { scheduledTime } } = event;
     if (!Number.isSafeInteger(scheduledTime) || scheduledTime <= 0 || instanceId !== `house-calls-${scheduledTime}`) throw new Error('Invalid House occurrence.');
-    const acquired = await step.do('checkpoint and acquire committee originals', {
-      retries: {limit:3,delay:'15 seconds',backoff:'exponential'}, timeout:'15 minutes',
-    }, async () => {
+    const acquire = async () => {
       const { session, prior } = await baseForInstance(this.env, instanceId);
       const response = await this.env.COLLECTOR.fetch('https://collector.internal/collect', {method:'POST',
         headers:{'content-type':'application/json'}, body:JSON.stringify({instanceId,scheduledTime,session,prior})});
@@ -42,7 +40,18 @@ export class HouseRefresh extends WorkflowEntrypoint<Env, Params> {
         throw new Error(`House collector returned HTTP ${response.status}.`);
       }
       return inventoryReference(await response.json());
-    });
+    };
+    let acquired = await step.do('checkpoint and acquire committee originals', {
+      retries: {limit:3,delay:'15 seconds',backoff:'exponential'}, timeout:'15 minutes',
+    }, acquire);
+    // A returned publisher refusal is a successful step, so the step's own retries
+    // never see it. Retry it here with durable waits, then keep the refusal receipt.
+    for (let attempt = 1; 'code' in acquired && attempt <= 2; attempt++) {
+      await step.sleep(`wait after House publisher refusal ${attempt}`, attempt === 1 ? '60 seconds' : '5 minutes');
+      acquired = await step.do(`checkpoint and acquire committee originals after refusal ${attempt}`, {
+        retries: {limit:3,delay:'15 seconds',backoff:'exponential'}, timeout:'15 minutes',
+      }, acquire);
+    }
     if ('code' in acquired) {
       await step.do('retain required House publisher refusal', () =>
         retainHouseFailure(this.env.ARCHIVE,instanceId,scheduledTime,acquired));

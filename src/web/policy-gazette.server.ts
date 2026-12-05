@@ -1,5 +1,7 @@
 import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
-import { gazetteLanguages, gazettePage, type GazetteLanguage, type GazettePage, type GazetteReference, type GazetteWatch } from './policy-gazette';
+import { textSha256 } from '../corpora/text-store';
+import { parseGazetteRecordId } from '../corpora/gazette';
+import { gazetteLanguages, gazetteLiveSaveForm, gazettePage, isOfficialGazetteUrl, type GazetteLanguage, type GazettePage, type GazetteReference, type GazetteWatch } from './policy-gazette';
 
 type FileActor = { userId: string; workspaceId: string; fileId: string };
 type LaneActor = FileActor & { language: GazetteLanguage; version: string };
@@ -125,5 +127,38 @@ export function createPolicyGazette(database: D1Database) {
     if (!saved) throw new PolicyFileError('already-submitted');
   }
 
-  return { read, references, saveTerms, acquire, finish, release, reset, saveReference };
+  /**
+   * Save a live regular Parts I–II feed record as a saved reference.
+   * The event key is derived deterministically from the record identity,
+   * so saving twice (or saving a record already saved through the Gazette
+   * lane under the same identity) cannot create a duplicate reference.
+   */
+  async function saveLiveReference(actor: FileActor, input: unknown) {
+    await files.requireLookupAccess(actor);
+    const parsed = gazetteLiveSaveForm.safeParse(input);
+    if (!parsed.success) throw new PolicyFileError('invalid');
+    const { recordId, title, citationUrl, part, publicationDate } = parsed.data;
+    const key = parseGazetteRecordId(recordId);
+    if (!key || key.part !== part || key.issueDate !== publicationDate || !isOfficialGazetteUrl(citationUrl)) {
+      throw new PolicyFileError('invalid');
+    }
+    const eventKey = await textSha256(Uint8Array.from(new TextEncoder().encode(
+      JSON.stringify([key.language, recordId, citationUrl, title]))));
+    const inserted = await database.prepare(`INSERT INTO policy_file_gazette_reference(
+        workspace_id, file_id, event_key, language, label, source_url, part, kind, publication_date, observed_at)
+      SELECT ?1, ?3, ?4, ?5, ?6, ?7, ?8, 'added', ?9, ?10 FROM policy_file
+      WHERE workspace_id = ?1 AND id = ?3 AND ${writable}
+      ON CONFLICT(workspace_id, file_id, event_key) DO NOTHING RETURNING event_key`)
+      .bind(actor.workspaceId, actor.userId, actor.fileId, eventKey, key.language, title, citationUrl, part,
+        publicationDate, new Date().toISOString()).first<{ event_key: string }>();
+    if (inserted) return 'saved' as const;
+    await files.requireLookupAccess(actor);
+    const prior = await database.prepare(`SELECT event_key FROM policy_file_gazette_reference
+      WHERE workspace_id = ?1 AND file_id = ?3 AND event_key = ?4 AND ${writable}`)
+      .bind(actor.workspaceId, actor.userId, actor.fileId, eventKey).first<{ event_key: string }>();
+    if (!prior) throw new PolicyFileError('not-found');
+    return 'already-saved' as const;
+  }
+
+  return { read, references, saveTerms, acquire, finish, release, reset, saveReference, saveLiveReference };
 }

@@ -14,6 +14,15 @@ export const gazetteWatchForm = z.object({ language: z.enum(gazetteLanguages), v
 const eventKey = z.string().regex(/^[a-f0-9]{64}$/u);
 export const gazetteSaveForm = gazetteWatchForm.extend({ pageId: z.uuid(), eventKey });
 
+/** A live regular Parts I–II record discovered in the feed, saved by reference. */
+export const gazetteLiveSaveForm = z.object({
+  recordId: z.string().trim().min(1).max(500),
+  title: z.string().trim().min(1).max(600),
+  citationUrl: z.string().max(1500).refine(isOfficialGazetteUrl),
+  part: z.enum(['I', 'II']),
+  publicationDate: z.iso.date(),
+});
+
 export const gazetteMetadataKind = z.enum(['added', 'corrected', 'removed']);
 export const gazettePart = z.enum(['I', 'II']);
 

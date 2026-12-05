@@ -7,6 +7,7 @@ export default [
   ]),
   route('workspaces', 'routes/workspace-layout.tsx', [
     index('routes/workspaces.tsx'),
+    route('share/:token', 'routes/policy-file-share.tsx'),
     route(':workspaceId', 'routes/workspace-scope.tsx', [
       index('routes/workspace-home.tsx'),
       route('calendar', 'routes/workspace-calendar.tsx'),
