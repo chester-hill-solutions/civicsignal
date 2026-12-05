@@ -32,7 +32,6 @@ PROACTIVE = ROOT / "data/corpus/federal-proactive-contracts/objects/09e6e578e9af
 FIXTURE = ROOT / "test/fixtures/procurement/dnd-chain-input.json"
 FULL = ROOT / "tmp/procurement/dnd-full-input.json"
 RECEIPT = ROOT / "docs/evidence/2026-12-04/procurement-dnd-extract.json"
-
 SELECTED = [
     "W0107-275641",      # closing date extended, then cancelled
     "W8486-270882A",     # re-tender, title and closing date changed
@@ -49,6 +48,19 @@ SELECTED = [
     "S5463484",          # proactive disclosure rows match by procurement id
     "W6369-26-A015",     # proactive disclosure rows plus a USD award
     "W6570-25007",       # expired notice later cancelled
+]
+
+# V5.1 reuses this extraction path for a 20-chain sample. The five additions cover
+# a three-edition RFI/RFP without an award, a three-edition cancellation, a
+# nine-award standing offer with a published end user, a mixed CAD/USD award
+# chain, and an end-user-only cancelled RFP with no DND contracting authority.
+V51_FIXTURE = ROOT / "tmp/procurement/v51-input.json"
+V51_SELECTED = SELECTED + [
+    "W6369-25-A005",
+    "S5194089",
+    "WS5853743341",
+    "W8485-268806/A",
+    "WS5581788616",
 ]
 
 PROACTIVE_URL = ("https://open.canada.ca/data/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b/"
@@ -96,7 +108,9 @@ def split_names(value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--selected-only", action="store_true", help="Write only the committed fixture, not the full input")
+    parser.add_argument("--v51", action="store_true", help="Write the 20-chain V5.1 input instead of the committed fixture")
     args = parser.parse_args()
+    selection = V51_SELECTED if args.v51 else SELECTED
 
     archive = json.loads(LINKS.read_text())
     observed_at = archive["observedAt"]
@@ -127,8 +141,8 @@ def main():
         return is_dnd(row.get("issuingOrganizationEn"))
 
     # Selected chains: every tender and award row whose solicitation matches.
-    selected_tenders = [row for row in tender if row.get("solicitationNumber") in SELECTED]
-    selected_awards = [row for row in awards if row.get("solicitationNumber") in SELECTED]
+    selected_tenders = [row for row in tender if row.get("solicitationNumber") in selection]
+    selected_awards = [row for row in awards if row.get("solicitationNumber") in selection]
 
     # Full population: DND as contracting authority or published end user.
     dnd_award_solicitations = {row.get("solicitationNumber") for row in awards if is_dnd_involved_award(row)}
@@ -136,7 +150,7 @@ def main():
                     or row.get("solicitationNumber") in dnd_award_solicitations]
     full_solicitations = {row.get("solicitationNumber") for row in full_tenders if row.get("solicitationNumber")}
     full_awards = [row for row in awards if is_dnd_involved_award(row) or row.get("solicitationNumber") in full_solicitations
-                   or row.get("solicitationNumber") in SELECTED]
+                   or row.get("solicitationNumber") in selection]
 
     def proactive_ids(rows):
         return {row.get("solicitationNumber") for row in rows if row.get("solicitationNumber")}
@@ -243,6 +257,24 @@ def main():
             "contractHistoryState": "outside-inventory",
             "organizations": CROSSWALK,
         }
+
+    if args.v51:
+        v51 = convert(selected_tenders, selected_awards, proactive)
+        v51["label"] = ("V5.1 20-chain verification input derived only from the retained CanadaBuys "
+                        "2026-11-29 archive and the FIN-16 proactive-contracts archive. Not a live acquisition.")
+        V51_FIXTURE.parent.mkdir(parents=True, exist_ok=True)
+        V51_FIXTURE.write_text(json.dumps(v51, ensure_ascii=False, indent=2) + "\n")
+        print(json.dumps({
+            "v51": {
+                "path": str(V51_FIXTURE.relative_to(ROOT)),
+                "chains": len(selection),
+                "tenderRows": len(selected_tenders),
+                "awardRows": len(selected_awards),
+                "proactiveRows": len(proactive),
+            },
+            "observedAt": observed_at,
+        }, indent=2))
+        return
 
     fixture = convert(selected_tenders, selected_awards, proactive)
     FIXTURE.parent.mkdir(parents=True, exist_ok=True)

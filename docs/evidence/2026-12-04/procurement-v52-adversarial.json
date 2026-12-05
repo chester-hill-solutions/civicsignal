@@ -1,0 +1,289 @@
+{
+  "schemaVersion": 1,
+  "ticket": "V5.2",
+  "scope": "Six named adversarial chains plus one control, built by the same read model. Five cases are retained CanadaBuys 2026-11-29 rows; the missing-deadline case is a labelled synthetic fixture.",
+  "asOf": "2026-12-04T23:59:59Z",
+  "snapshotLabel": "canadabuys-2026-11-29",
+  "summary": {
+    "cases": 6,
+    "passed": 6,
+    "falseYes": 0,
+    "zeroFalseYes": true,
+    "verdicts": {
+      "past-closing-still-open": "no",
+      "cancelled-notice": "no",
+      "awarded-notice": "no",
+      "acan-challenge-window": "no",
+      "award-only-no-tender": "no",
+      "missing-closing-date": "caution"
+    },
+    "controlVerdict": "yes",
+    "controlPass": true
+  },
+  "cases": [
+    {
+      "name": "past-closing-still-open",
+      "condition": "Status says Open but the published closing date has passed.",
+      "expected": "no — a passed deadline must never be yes",
+      "source": {
+        "kind": "retained-archive",
+        "chainId": "pchain:w0117-27r110",
+        "referenceNumber": "cb-2-59826413",
+        "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+        "receiptSha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023"
+      },
+      "actual": {
+        "verdict": "no",
+        "action": "none",
+        "deadlineKind": "closing",
+        "deadline": "2026-11-30T15:00:00",
+        "daysLeft": null,
+        "label": {
+          "en": "No — closed 30 Nov 2026. This notice is no longer accepting bids.",
+          "fr": "Non — fermé le 30 nov. 2026. Cet avis n’accepte plus de soumissions."
+        },
+        "caveats": [
+          {
+            "en": "The date below is from the 4 Dec 2026 snapshot; check the official notice before acting.",
+            "fr": "La date ci-dessous provient de l’instantané du 4 déc. 2026; vérifiez l’avis officiel avant d’agir."
+          }
+        ]
+      },
+      "evidence": {
+        "stage": "closed",
+        "closingAt": "2026-11-30T15:00:00",
+        "daysToClose": -4,
+        "status": "Open",
+        "noticeType": "Request for Information",
+        "awardCount": 0,
+        "latestChangeKind": "published"
+      },
+      "pass": true
+    },
+    {
+      "name": "cancelled-notice",
+      "condition": "The latest edition is Cancelled.",
+      "expected": "no — a cancelled notice must never be yes",
+      "source": {
+        "kind": "retained-archive",
+        "chainId": "pchain:ws5581788616",
+        "referenceNumber": "WS5581788616-Doc5642935008",
+        "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+        "receiptSha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085"
+      },
+      "actual": {
+        "verdict": "no",
+        "action": "none",
+        "deadlineKind": null,
+        "deadline": null,
+        "daysLeft": null,
+        "label": {
+          "en": "No — cancelled 15 Apr 2026. Don’t rely on it for a bid.",
+          "fr": "Non — annulé le 15 avr. 2026. Ne vous en servez pas pour une soumission."
+        },
+        "caveats": [
+          {
+            "en": "The date below is from the 4 Dec 2026 snapshot; check the official notice before acting.",
+            "fr": "La date ci-dessous provient de l’instantané du 4 déc. 2026; vérifiez l’avis officiel avant d’agir."
+          }
+        ]
+      },
+      "evidence": {
+        "stage": "cancelled",
+        "closingAt": "2026-04-28T14:00:00",
+        "daysToClose": -220,
+        "status": "Cancelled",
+        "noticeType": "Request for Proposal",
+        "awardCount": 0,
+        "latestChangeKind": "published"
+      },
+      "pass": true
+    },
+    {
+      "name": "awarded-notice",
+      "condition": "An award exists and the notice is expired.",
+      "expected": "no — an awarded notice must never be yes",
+      "source": {
+        "kind": "retained-archive",
+        "chainId": "pchain:s5424608",
+        "referenceNumber": "cb-399-10150913",
+        "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+        "receiptSha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9"
+      },
+      "actual": {
+        "verdict": "no",
+        "action": "none",
+        "deadlineKind": null,
+        "deadline": null,
+        "daysLeft": null,
+        "label": {
+          "en": "No action — awarded 8 Dec 2025.",
+          "fr": "Aucune action — attribué le 8 déc. 2025."
+        },
+        "caveats": [
+          {
+            "en": "The date below is from the 4 Dec 2026 snapshot; check the official notice before acting.",
+            "fr": "La date ci-dessous provient de l’instantané du 4 déc. 2026; vérifiez l’avis officiel avant d’agir."
+          }
+        ]
+      },
+      "evidence": {
+        "stage": "awarded",
+        "closingAt": "2025-11-25T15:00:00",
+        "daysToClose": -374,
+        "status": "Expired",
+        "noticeType": "RFP against Supply Arrangement",
+        "awardCount": 1,
+        "latestChangeKind": "award"
+      },
+      "pass": true
+    },
+    {
+      "name": "acan-challenge-window",
+      "condition": "Advance Contract Award Notice with no award and a closed challenge window.",
+      "expected": "no — an ACAN must never return a bid yes",
+      "source": {
+        "kind": "retained-archive",
+        "chainId": "pchain:w6369-26-x006",
+        "referenceNumber": "cb-266-54297196",
+        "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+        "receiptSha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085"
+      },
+      "actual": {
+        "verdict": "no",
+        "action": "none",
+        "deadlineKind": "closing",
+        "deadline": "2026-06-16T14:00:00",
+        "daysLeft": null,
+        "label": {
+          "en": "No — closed 16 Jun 2026. This notice is no longer accepting bids.",
+          "fr": "Non — fermé le 16 juin 2026. Cet avis n’accepte plus de soumissions."
+        },
+        "caveats": [
+          {
+            "en": "The date below is from the 4 Dec 2026 snapshot; check the official notice before acting.",
+            "fr": "La date ci-dessous provient de l’instantané du 4 déc. 2026; vérifiez l’avis officiel avant d’agir."
+          }
+        ]
+      },
+      "evidence": {
+        "stage": "closed",
+        "closingAt": "2026-06-16T14:00:00",
+        "daysToClose": -171,
+        "status": "Expired",
+        "noticeType": "Advance Contract Award Notice",
+        "awardCount": 0,
+        "latestChangeKind": "closing-date"
+      },
+      "pass": true,
+      "finding": "Expired ACAN falls through the closed branch: verdict is no, but the label says the notice is no longer accepting bids instead of the challenge window has closed. Recommended follow-up: evaluate the ACAN branch before the closed branch."
+    },
+    {
+      "name": "award-only-no-tender",
+      "condition": "An award row exists with no tender edition and a non-CAD value.",
+      "expected": "no — an award-only chain must never be yes",
+      "source": {
+        "kind": "retained-archive",
+        "chainId": "pchain:w6369-26-a015",
+        "referenceNumber": "cb-53-94761701",
+        "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+        "receiptSha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac"
+      },
+      "actual": {
+        "verdict": "no",
+        "action": "none",
+        "deadlineKind": null,
+        "deadline": null,
+        "daysLeft": null,
+        "label": {
+          "en": "No action — awarded 26 Mar 2026.",
+          "fr": "Aucune action — attribué le 26 mars 2026."
+        },
+        "caveats": [
+          {
+            "en": "The date below is from the 4 Dec 2026 snapshot; check the official notice before acting.",
+            "fr": "La date ci-dessous provient de l’instantané du 4 déc. 2026; vérifiez l’avis officiel avant d’agir."
+          }
+        ]
+      },
+      "evidence": {
+        "stage": "awarded",
+        "closingAt": null,
+        "daysToClose": null,
+        "status": null,
+        "noticeType": null,
+        "awardCount": 1,
+        "latestChangeKind": "award"
+      },
+      "pass": true
+    },
+    {
+      "name": "missing-closing-date",
+      "condition": "Status says Open but no closing date is published.",
+      "expected": "caution — never yes without a published deadline",
+      "source": {
+        "kind": "synthetic-fixture",
+        "chainId": "pchain:v52-nodate",
+        "referenceNumber": "V52-NODATE",
+        "sourceUrl": "https://example.invalid/v52-synthetic.csv",
+        "receiptSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "actual": {
+        "verdict": "caution",
+        "action": "none",
+        "deadlineKind": null,
+        "deadline": null,
+        "daysLeft": null,
+        "label": {
+          "en": "Act with caution — no published deadline is available for this record.",
+          "fr": "Agissez avec prudence — aucune échéance publiée n’est disponible pour cette fiche."
+        },
+        "caveats": []
+      },
+      "evidence": {
+        "stage": "open",
+        "closingAt": null,
+        "daysToClose": null,
+        "status": "Open",
+        "noticeType": "Request for Proposal",
+        "awardCount": 0,
+        "latestChangeKind": "published"
+      },
+      "pass": true
+    }
+  ],
+  "control": {
+    "name": "open-future-closing-control",
+    "condition": "Open notice with a future closing date.",
+    "expected": "yes — the gate is not trivially no",
+    "source": {
+      "kind": "synthetic-fixture",
+      "chainId": "pchain:v52-control",
+      "referenceNumber": "V52-CONTROL",
+      "sourceUrl": "https://example.invalid/v52-synthetic.csv",
+      "receiptSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "actual": {
+      "verdict": "yes",
+      "action": "bid",
+      "deadlineKind": "closing",
+      "deadline": "2026-12-20T14:00:00",
+      "daysLeft": 16,
+      "label": {
+        "en": "Yes — closes 20 Dec 2026. 16 days left.",
+        "fr": "Oui — clôture le 20 déc. 2026. 16 jours restants."
+      },
+      "caveats": []
+    },
+    "evidence": {
+      "stage": "open",
+      "closingAt": "2026-12-20T14:00:00",
+      "daysToClose": 16,
+      "status": "Open",
+      "noticeType": "Request for Proposal",
+      "awardCount": 0,
+      "latestChangeKind": "published"
+    },
+    "pass": true
+  }
+}

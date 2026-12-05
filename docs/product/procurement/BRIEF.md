@@ -1,7 +1,7 @@
 # Procurement product path — brief
 
-**Status:** scope set 2026-12-04. In delivery: Waves 0–2 done; Wave 3 in progress, local only.
-  Public serving is the release gate. Ticket queue: `docs/product/procurement/PLAN.md`.
+**Status:** scope set 2026-12-04. In delivery: Waves 0–3 done; V5 verification in progress, local
+  only. Public serving is the release gate. Ticket queue: `docs/product/procurement/PLAN.md`.
 **Frame:** `docs/AURION-FRAME.md`
 **Working title:** TBD. Do not ship a brand name yet.
 **Path:** distinct product line inside this repository. Shared pipeline, citations, and change
@@ -132,7 +132,7 @@ The ACAN **challenge deadline** stays in milestone 1 as an action window. The AC
 ## What the local slice proves
 
 The EM built `src/procurement/chain.ts` and `src/procurement/store.ts` against 15 real chains and a
-38-check contract. The focused tests pass under Bun 1.3.5: 82 tests — 30 chain, 5 store, 2 migration, 8 view, 12 licensing, 3 connection, 3 access, 9 route, 5 workspace, 3 gate and 2 entry. TypeScript
+38-check contract. The focused tests pass under Bun 1.3.5: 89 tests — 30 chain, 5 store, 2 migration, 8 view, 12 licensing, 3 connection, 3 access, 9 route, 5 workspace, 3 gate, 2 entry and 7 restore boundary. TypeScript
 passes under both configs.
 
 The population run reports 4,795 chains, 4,877 tender rows, 1,235 award rows, and 925 proactive

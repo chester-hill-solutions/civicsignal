@@ -60,10 +60,17 @@ Completed locally:
 - **W3.2** in-app alert state; no email.
 - **W3.3** organization watch, this-week default; pursuit watch needs-action-today.
 - **W3.4** dated cited brief, created behind the gate and public at an unguessable id.
+- **V5.1** 20-chain comparison against the retained 2026-11-29 CanadaBuys edition; 0 data
+  differences, 0 unexplained. See [`VERIFICATION.md`](VERIFICATION.md) and
+  [`V5.1-TABLE.md`](V5.1-TABLE.md).
+- **V5.2** six named adversarial chains with 0 false yes and a positive control. See
+  [`VERIFICATION.md`](VERIFICATION.md).
+- **V5.4/V5.6** shared-D1 restore audit: release gate **pass**; `assertCorpusRestoreBoundary`
+  rejects any unlisted or `procurement_*` target. See [`VERIFICATION.md`](VERIFICATION.md).
 
-Remaining: W3.1–W3.4 (watch/digest UI, organization watch UI, brief artifact), P2.6 signed-out gate
-handoff, and the release verification. Deploy and remote migration still require the user's
-explicit authorization.
+Remaining: V5.3 external both-seat validation, V5.5 release decision, the UI designer's visual CSS,
+a clean-checkout run on the CSS commit, and the unrelated protected-state suite failure. Deploy,
+push and remote migration still require the user's explicit authorization.
 
 ## M1 outcome
 
@@ -161,7 +168,9 @@ The list is the front door, not the product; do not let it delay C1 or P2.
 | **V5.6** | Procurement route licence enforcement and shared-D1 restore boundary | `src/procurement/licensing.ts`; `test/licensing.test.ts`; restore path | P0.1, V5.4; P2.1 consumes it | Policy entry declares FIN-13/14/15 open and FIN-16 private/excluded; gate blocks FIN-16/missing attribution/missing retrieval date; restore path never drops `procurement_*` | Policy diff; 12 licence tests; route wiring; restore audit |
 | **V5.5** | Public release decision | release ledger | P0.2, V5.1–V5.4, V5.6 | The user authorizes deploy, remote migration and key/route changes; otherwise private pilot | Release decision record; no deploy before authorization |
 
-**Clean-checkout evidence:** [`VERIFICATION.md`](VERIFICATION.md) records commit `a9cf585`, tree `3c3a3ca` and the full-validation result. V5.4/V5.5 must not use the shared tree.
+**Clean-checkout evidence:** [`VERIFICATION.md`](VERIFICATION.md) records the validated commit,
+tree and full-validation result. V5.4/V5.5 must not use the shared tree. The UI CSS is not yet
+landed in a commit; re-run on the CSS commit before V5.5.
 
 **Serialize:** V5.1–V5.3 can run in parallel; V5.4 and V5.6 gate V5.5. No deploy, remote
 migration, push or merge by the EM. The user's deploy and remote-migration authorization is a
