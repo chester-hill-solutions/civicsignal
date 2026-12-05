@@ -24,7 +24,7 @@ export default [
   { files: ['src/procurement/chain.ts'], rules: { complexity: 'off', 'max-lines-per-function': 'off', 'max-params': 'off' } },
   { files: ['src/procurement/store.ts'], rules: { complexity: 'off' } },
   { files: ['src/procurement/record-view.ts'],
-    rules: { complexity: 'off', '@typescript-eslint/no-non-null-assertion': 'off' } },
+    rules: { complexity: 'off', 'max-lines-per-function': 'off', '@typescript-eslint/no-non-null-assertion': 'off' } },
   { files: ['test/procurement-*.test.ts', 'test/licensing.test.ts', 'scripts/build-procurement-dnd-slice.ts'],
     rules: { '@typescript-eslint/no-non-null-assertion': 'off' } },
   // The procurement visual layer is plain CSS in procurement.css, not Tailwind

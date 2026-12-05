@@ -1,21 +1,17 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { getStringParam, updateSearchParams } from '@chester-hill-solutions/search-params';
+import { updateSearchParams } from '@chester-hill-solutions/search-params';
 import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
+import { languageFromPath, localeHref, type AppLanguage } from './language-path';
 import { AppShell } from '../components/ui/app-shell';
 import { Button } from '../components/ui/button';
 import { UiI18nProvider } from '../components/ui/i18n';
 import './app.css';
 
-export function languageFromParams(params: URLSearchParams) {
-  return getStringParam(params, 'lang', { trim: false }) === 'fr' ? 'fr' : 'en';
-}
+export { languageFromParams, localeHref } from './language-path';
 
-export function useAppLanguage() {
-  return languageFromParams(new URLSearchParams(useLocation().search));
-}
-
-export function localeHref(pathname: string, language: ReturnType<typeof useAppLanguage>) {
-  return language === 'fr' ? `${pathname}?lang=fr` : pathname;
+export function useAppLanguage(): AppLanguage {
+  const location = useLocation();
+  return languageFromPath(location.pathname, new URLSearchParams(location.search));
 }
 
 function subscribeToHash(listener: () => void) {

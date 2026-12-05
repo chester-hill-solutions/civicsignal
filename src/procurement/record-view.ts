@@ -40,6 +40,7 @@ export const recordCopy = {
     awards: 'Award & contract history',
     coverage: 'Sources & coverage',
     citations: 'Citations',
+    citation: 'Citation',
     sourceReceipts: 'Source receipts',
     noAwards: 'No award notice is published for this chain.',
     dateAnomaly: 'Award date is after the snapshot; verify the record.',
@@ -86,6 +87,11 @@ export const recordCopy = {
     partialFields: 'Partial fields',
     contractHistory: 'Contract history',
     contractEnds: 'Contract ends',
+    closingMoved: (date: string, delta: string) => `Closing moved to ${date} (${delta}).`,
+    noticeClosed: (date: string) => `The notice closed ${date}.`,
+    noticeAwarded: (date: string) => `The notice was awarded ${date}.`,
+    noticeCancelled: (date: string) => `The notice was cancelled ${date}.`,
+    noticeNoLonger: 'The notice is no longer actionable.',
     daysMore: (n: number) => `You have ${n} more days to act.`,
     daysFewer: (n: number) => `You have ${n} fewer days to act.`,
     deadlineUnchanged: 'Your deadline is unchanged.',
@@ -123,6 +129,7 @@ export const recordCopy = {
     awards: 'Attribution et historique du contrat',
     coverage: 'Sources et couverture',
     citations: 'Références',
+    citation: 'Référence',
     sourceReceipts: 'Reçus de source',
     noAwards: 'Aucun avis d’attribution n’est publié pour cette chaîne.',
     dateAnomaly: 'La date d’attribution est postérieure à l’instantané; vérifiez le dossier.',
@@ -169,6 +176,11 @@ export const recordCopy = {
     partialFields: 'Champs partiels',
     contractHistory: 'Historique du contrat',
     contractEnds: 'Fin du contrat',
+    closingMoved: (date: string, delta: string) => `Clôture reportée au ${date} (${delta}).`,
+    noticeClosed: (date: string) => `L’avis est fermé depuis le ${date}.`,
+    noticeAwarded: (date: string) => `L’avis a été attribué le ${date}.`,
+    noticeCancelled: (date: string) => `L’avis a été annulé le ${date}.`,
+    noticeNoLonger: 'Aucune action n’est possible sur cet avis.',
     daysMore: (n: number) => `Vous avez ${n} jours de plus pour agir.`,
     daysFewer: (n: number) => `Vous avez ${n} jours de moins pour agir.`,
     deadlineUnchanged: 'Votre échéance est inchangée.',
@@ -203,7 +215,7 @@ export type RecordContractRow = { contractNumber: string; title: string; url: st
 export type RecordCoverage = {
   state: string; stateKey: 'current' | 'stale' | 'partial'; asOf: string; checked: string; age: string; ageHours: number;
   partialFields: string[]; notes: string[]; observation: string; observationState: 'observed' | 'not-observed-in-import';
-  timeZone: string; sourceHeading: string; sources: { url: string; observed: string; cadence: string }[];
+  timeZone: string; sourceHeading: string; sources: { url: string; observed: string; cadence: string; citation: number | null }[];
 };
 export type ProcurementRecordView = {
   lang: Lang; copy: typeof recordCopy[Lang]; chainId: string; title: string; kicker: string; stageLabel: string;
@@ -266,6 +278,11 @@ function signedDays(delta: number, lang: Lang) {
     : `${rounded > 0 ? '+' : '−'}${abs} ${abs === 1 ? 'day' : 'days'}`;
 }
 
+function dateOnly(value: string | null | undefined): string | null {
+  if (!value) return null;
+  return value.split(', ').slice(0, 2).join(', ');
+}
+
 function formatChangeValue(value: string | null | undefined, field: string, lang: Lang): string | null {
   if (!value) return null;
   return field === 'closingAt' ? formatDateTime(value, lang) : value;
@@ -275,11 +292,6 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
   const { page, lang } = data;
   const copy = recordCopy[lang];
   const key = (citation: Citation) => `${citation.source}|${citation.recordId}|${citation.publishedAt ?? ''}|${citation.language}`;
-  const citationIndex = (citation: Citation | null | undefined) => {
-    if (!citation) return null;
-    const index = page.citations.findIndex(item => key(item) === key(citation));
-    return index >= 0 ? index + 1 : null;
-  };
   const action = page.actionVerdict;
   const latest = page.changePanel.latest;
   const latestEdition = page.chain.editions[0] ?? null;
@@ -290,7 +302,33 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
         : copy.actBy
     : null;
 
-  const citations: RecordCitationView[] = page.citations.map((citation, index) => ({
+  // Number sources by first visible use, not by read-model array order, so #c1
+  // is the citation a reader meets first and forwarded anchors stay stable.
+  const ordered: Citation[] = [];
+  const seen = new Set<string>();
+  const register = (citation: Citation | null | undefined) => {
+    if (!citation) return;
+    const citationKey = key(citation);
+    if (seen.has(citationKey)) return;
+    seen.add(citationKey);
+    ordered.push(citation);
+  };
+  register(action.citation);
+  if (latest) register(latest.citation);
+  for (const change of page.changePanel.changes) register(change.citation);
+  for (const edition of page.timeline) register(edition.citation);
+  for (const role of data.who.roles) for (const org of role.organizations) register(org.citation);
+  for (const award of data.awardHistory.awards) register(award.citation);
+  for (const value of data.awardHistory.values) register(value.citation);
+  for (const citation of page.citations) register(citation);
+
+  const citationIndex = (citation: Citation | null | undefined) => {
+    if (!citation) return null;
+    const index = ordered.findIndex(item => key(item) === key(citation));
+    return index >= 0 ? index + 1 : null;
+  };
+
+  const citations: RecordCitationView[] = ordered.map((citation, index) => ({
     index: index + 1,
     source: copy.sources[citation.source],
     recordId: citation.recordId,
@@ -334,7 +372,24 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
     if (!latest) return copy.noChanges;
     if (page.changePanel.state === 'amendment-arrived-diff-unavailable') return copy.diffUnavailable;
     if (latest.kind === 'closing-date' && latest.deltaDays != null) {
-      return latest.deltaDays > 0 ? copy.daysMore(latest.deltaDays) : latest.deltaDays < 0 ? copy.daysFewer(Math.abs(latest.deltaDays)) : copy.deadlineUnchanged;
+      const openWindow = action.verdict === 'yes' || action.verdict === 'caution';
+      if (openWindow) {
+        return latest.deltaDays > 0 ? copy.daysMore(latest.deltaDays) : latest.deltaDays < 0 ? copy.daysFewer(Math.abs(latest.deltaDays)) : copy.deadlineUnchanged;
+      }
+      const changedDate = dateOnly(formatChangeValue(latest.after?.[lang], latest.field, lang)) ?? formatDate(latest.changedAt, lang) ?? '';
+      const latestAwardDate = [...data.awardHistory.awards]
+        .map(award => award.awardedAt)
+        .filter((value): value is string => Boolean(value))
+        .sort()
+        .at(-1) ?? null;
+      const actionDate = page.chain.stage === 'awarded' && latestAwardDate
+        ? formatDate(latestAwardDate, lang) ?? changedDate
+        : dateOnly(formatDateTime(showDeadline ? action.deadline : latest.changedAt, lang)) ?? changedDate;
+      const past = page.chain.stage === 'closed' ? copy.noticeClosed(actionDate)
+        : page.chain.stage === 'awarded' ? copy.noticeAwarded(actionDate)
+          : page.chain.stage === 'cancelled' ? copy.noticeCancelled(actionDate)
+            : copy.noticeNoLonger;
+      return `${copy.closingMoved(changedDate, signedDays(latest.deltaDays, lang))} ${past}`;
     }
     return latest.summary[lang];
   })();
@@ -441,6 +496,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
       sourceHeading: copy.sourceReceipts,
       sources: data.coverage.sourceDates.map(source => ({
         url: source.sourceUrl, observed: formatObserved(source.observedAt, lang), cadence: copy.cadences[source.cadence],
+        citation: citationIndex(page.citations.find(citation => citation.receipt.sourceUrl === source.sourceUrl)),
       })),
     },
     citations: citationsView,

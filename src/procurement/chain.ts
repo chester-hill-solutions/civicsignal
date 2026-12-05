@@ -1451,6 +1451,22 @@ export const watchViewItemSchema = z.strictObject({
 });
 export type WatchViewItem = z.infer<typeof watchViewItemSchema>;
 
+/**
+ * The watch row's display action.
+ *
+ * A terminal row stays in the ledger so the reader can see what changed, but it
+ * must not carry an Act-by date or a countdown next to a "no" verdict. The label
+ * is normalised to "No action — ..." so the row and the verdict agree.
+ */
+export function watchActionDisplay(action: ActionVerdict, lang: 'en' | 'fr', noAction: string) {
+  if (action.verdict !== 'no') {
+    return { label: action.label[lang], deadline: action.deadline, daysLeft: action.daysLeft };
+  }
+  const first = action.label[lang].split('. ')[0].replace(/\.$/u, '');
+  const prefix = lang === 'fr' ? /^Non — /u : /^No — /u;
+  return { label: first.replace(prefix, noAction + ' — ') + '.', deadline: null, daysLeft: null };
+}
+
 export const watchViewSchema = z.strictObject({
   contract: z.literal('civicsignal.procurement.watch.v1'),
   access: z.literal('gated'),

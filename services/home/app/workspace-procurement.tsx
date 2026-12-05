@@ -1,5 +1,5 @@
 import { useLoaderData } from 'react-router';
-import type { WatchView, WatchViewItem } from '../../../src/procurement/chain';
+import { watchActionDisplay, type WatchView, type WatchViewItem } from '../../../src/procurement/chain';
 import './procurement.css';
 
 const copy = {
@@ -99,7 +99,7 @@ function WatchRow({ item, lang, t }: {
   item: WatchViewItem; lang: 'en' | 'fr'; t: typeof copy.en | typeof copy.fr;
 }) {
   const title = item.title[lang] ?? item.title.en;
-  const deadline = item.action.deadline;
+  const display = watchActionDisplay(item.action, lang, t.noAction);
   return <article className={`proc-watch-row ${item.unread ? 'is-unread' : 'is-read'}`}>
     <span className="proc-watch-unread" aria-hidden="true" />
     <div className="proc-watch-body">
@@ -108,16 +108,14 @@ function WatchRow({ item, lang, t }: {
         <a className="proc-watch-titlelink" href={item.url}>{title}</a>
         {item.unread && <span className="proc-watch-new">{t.events.new}</span>}
       </div>
-      <p className="proc-watch-action">{item.action.label[lang]}{' '}
+      <p className="proc-watch-action">{display.label}{' '}
         <a className="proc-watch-source" href={item.citation.url ?? item.citation.receipt.sourceUrl} aria-label={t.viewSource}>{t.source} ↗</a>
       </p>
     </div>
-    <div className="proc-watch-side">
-      {deadline
-        ? <span className="proc-watch-act">{t.actBy} {fmtDate(deadline, lang)}</span>
-        : <span className="proc-watch-act">{t.noAction}</span>}
-      {item.action.daysLeft != null && <span className={`proc-watch-days ${item.action.daysLeft <= 7 ? 'is-warn' : ''}`}>{item.action.daysLeft} {lang === 'fr' ? 'jours' : 'days'}</span>}
-    </div>
+    {display.deadline && <div className="proc-watch-side">
+      <span className="proc-watch-act">{t.actBy} {fmtDate(display.deadline, lang)}</span>
+      {display.daysLeft != null && <span className={'proc-watch-days ' + (display.daysLeft <= 7 ? 'is-warn' : '')}>{display.daysLeft} {lang === 'fr' ? 'jours' : 'days'}</span>}
+    </div>}
   </article>;
 }
 
@@ -141,7 +139,7 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
   const today = scope === 'pursuit' ? view.items.filter(isToday) : [];
   const week = scope === 'pursuit' ? view.items.filter(item => !isToday(item)) : view.items;
   const reviewed = view.reviewedAt ? fmtDateTime(view.reviewedAt, lang) : null;
-  return <div className="proc-watch-page">
+  return <div className="proc-watch-page" lang={lang}>
     <div className="proc-watch-grid">
       <div className="proc-watch-main">
         <header className="proc-watch-head">

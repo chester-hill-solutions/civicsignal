@@ -8,7 +8,7 @@ function CitationLink({ n, view, label }: { n: number | null; view: ProcurementR
   return <a
     className="proc-cite"
     href={`#citation-${n}`}
-    aria-label={`${label ?? view.copy.citations} ${n}${source ? ': ' + source : ''}`}
+    aria-label={`${label ?? view.copy.citation} ${n}${source ? ': ' + source : ''}`}
   >[{n}]</a>;
 }
 
@@ -35,6 +35,7 @@ function Provenance({ change }: { change: RecordChangeView | undefined }) {
 
 function DiffRow({ change, view }: { change: RecordChangeView; view: ProcurementRecordView }) {
   const hasBeforeAfter = Boolean(change.before || change.after);
+  const stacked = hasBeforeAfter && (change.field === 'title' || change.field === 'requirement');
   return <div className="proc-diff-row">
     <span className="proc-diff-dot"><span className={`proc-dot ${change.critical ? '' : 'proc-dot--hollow'}`} aria-hidden="true" /></span>
     <div className="proc-diff-label">
@@ -44,13 +45,18 @@ function DiffRow({ change, view }: { change: RecordChangeView; view: Procurement
       </span>
     </div>
     <div className="proc-diff-values">
-      {hasBeforeAfter
-        ? <>
-          {change.before && <span className="proc-before"><span className="visually-hidden">{view.copy.before} </span>{change.before}</span>}
-          {change.before && change.after && <span className="proc-arrow" aria-hidden="true">→</span>}
-          {change.after && <span className="proc-after"><span className="visually-hidden">{view.copy.after} </span>{change.after}</span>}
-        </>
-        : <span className="proc-diff-summary">{change.summary}</span>}
+      {stacked
+        ? <div className="proc-diff-text">
+          {change.before && <span className="proc-diff-before"><span className="visually-hidden">{view.copy.before} </span>{change.before}</span>}
+          {change.after && <span className="proc-diff-after"><span className="visually-hidden">{view.copy.after} </span>{change.after}</span>}
+        </div>
+        : hasBeforeAfter
+          ? <>
+            {change.before && <span className="proc-before"><span className="visually-hidden">{view.copy.before} </span>{change.before}</span>}
+            {change.before && change.after && <span className="proc-arrow" aria-hidden="true">→</span>}
+            {change.after && <span className="proc-after"><span className="visually-hidden">{view.copy.after} </span>{change.after}</span>}
+          </>
+          : <span className="proc-diff-summary">{change.summary}</span>}
     </div>
     <div className="proc-diff-delta">
       {change.delta && <span>{change.delta}</span>}
@@ -68,8 +74,9 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
     : view.action.verdict === 'caution' ? 'proc-dot--warning'
       : view.action.verdict === 'no' ? 'proc-dot--danger' : 'proc-dot--muted';
   const latestChange = view.changes[0];
+  const coverageCite = view.coverage.sources.find(source => source.citation)?.citation ?? null;
 
-  return <main className="proc-record" id="main-content">
+  return <main className="proc-record" id="main-content" lang={view.lang}>
     <div className="proc-meta">
       <a className="proc-back" href="/procurement">← {copy.backToAll}</a>
       <div className="proc-meta-right">
@@ -149,6 +156,15 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
           : <p className="proc-empty">{copy.noChanges}</p>}
       </section>
 
+        <p className="proc-compact-who">
+          {view.who.map((role, index) => <span key={role.role}>
+            {index > 0 && <span aria-hidden="true"> · </span>}
+            {role.stated
+              ? <><strong>{role.organizations.map(org => org.name).join(', ')}</strong> ({role.label.toLowerCase()})</>
+              : <>{role.label}: {copy.notStated}</>}
+          </span>)}
+          <CitationLink n={view.who.flatMap(role => role.organizations).find(org => org.citation)?.citation ?? null} view={view} />
+        </p>
       <section className="proc-timeline" id="proc-amendments" aria-labelledby="proc-timeline-heading">
         <div className="proc-section-head">
           <h2 id="proc-timeline-heading">{copy.amendments} <span className="proc-section-note">· {view.timeline.length}</span></h2>
@@ -193,7 +209,7 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
             <dd>
               {role.stated
                 ? role.organizations.map((org, index) => <span key={role.role + ':' + org.name + ':' + index}>{org.name} <CitationLink n={org.citation} view={view} /></span>)
-                : <span className="proc-who-roles">{copy.notStated}</span>}
+                : <span className="proc-who-roles">{copy.notStated} <CitationLink n={view.action.citation} view={view} /></span>}
             </dd>
           </div>)}
         </dl>
@@ -212,7 +228,7 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
       <section className="proc-award" id="proc-award" aria-labelledby="proc-award-heading">
         <div className="proc-section-head"><h2 id="proc-award-heading">{copy.awards}</h2></div>
         {view.awards.length === 0
-          ? <p className="proc-award-empty">{copy.noAwards}</p>
+          ? <p className="proc-award-empty">{copy.noAwards} <CitationLink n={view.action.citation} view={view} /></p>
           : <ul className="proc-award-list">
             {view.awards.map(award => <li className="proc-award-row" key={award.contractNumber + ':' + (award.citation ?? '')}>
               <div>
@@ -252,26 +268,26 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
         <div className="proc-section-head"><h2 id="proc-coverage-heading">{copy.coverage}</h2><span className="proc-section-note">{copy.checked} {view.coverage.checked}</span></div>
         <div className="proc-freshness">
           <span className={`proc-state ${view.coverage.stateKey === 'stale' ? 'is-warning' : ''}`}><span className={`proc-dot ${stateTone}`} aria-hidden="true" />{view.coverage.state}</span>
-          <span className="proc-dates">{copy.dataThrough} {view.coverage.asOf} · {copy.checked} {view.coverage.checked}</span>
+          <span className="proc-dates">{copy.dataThrough} {view.coverage.asOf} · {copy.checked} {view.coverage.checked} <CitationLink n={coverageCite} view={view} /></span>
           <span className="proc-age">{view.coverage.age}. {view.coverage.stateKey === 'stale' ? copy.staleReason : ''}</span>
         </div>
         <div className="proc-data-notes">
           <div className="proc-data-note">
             <span className="proc-note-label"><span className="proc-tz-mark" aria-hidden="true">!</span>{copy.timeZone}</span>
-            <p className="proc-note-body">{view.coverage.timeZone}</p>
+            <p className="proc-note-body">{view.coverage.timeZone} <CitationLink n={coverageCite} view={view} /></p>
           </div>
           <div className="proc-data-note">
             <span className="proc-note-label"><span className={`proc-dot ${view.coverage.observationState === 'observed' ? 'proc-dot--muted' : 'proc-dot--warning'}`} aria-hidden="true" />{copy.notObserved}</span>
-            <p className="proc-note-body">{copy.notObservedRule}</p>
+            <p className="proc-note-body">{copy.notObservedRule} <CitationLink n={coverageCite} view={view} /></p>
           </div>
         </div>
-        <p className="proc-observation"><span className="proc-label">{copy.observation}</span>{view.coverage.observation}</p>
+        <p className="proc-observation"><span className="proc-label">{copy.observation}</span>{view.coverage.observation} <CitationLink n={coverageCite} view={view} /></p>
         {view.coverage.partialFields.length > 0 && <p className="proc-partial">{copy.partialFields}: {view.coverage.partialFields.join(', ')}.</p>}
         <details className="proc-receipts">
           <summary>{view.coverage.sourceHeading} ({view.coverage.sources.length})</summary>
           <ul>
             {view.coverage.sources.map(source => <li key={source.url + source.observed}>
-              <span>{source.url}</span><span>{source.observed} · {source.cadence}</span>
+              <span>{source.url}</span><span>{source.observed} · {source.cadence} <CitationLink n={source.citation} view={view} /></span>
             </li>)}
           </ul>
         </details>

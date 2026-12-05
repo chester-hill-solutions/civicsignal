@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import {
   buildCitedBrief, buildProcurementChains, canonicalPath, chainPageSchema, citedBriefSchema,
-  buildWatchView, procurementChainSchema, selectChains, toAlertLine, toChainPage, toOrganizationWatch,
+  buildWatchView, procurementChainSchema, selectChains, toAlertLine, toChainPage, toOrganizationWatch, watchActionDisplay,
   type ChainInput, type OrganizationIdentity, type OrganizationResolver, type ProcurementChange, type SourceReceipt,
 } from '../src/procurement/chain';
 import { normalizeForSearch } from '../src/text';
@@ -386,6 +386,19 @@ describe('procurement chain read model — milestone 1', () => {
     expect(organization.scope).toBe('organization');
     expect(organization.since).toBe('2026-11-27');
     expect(organization.items.every(item => item.url.startsWith('/en/record/'))).toBe(true);
+  });
+
+  it('shows a closed watch row as no action without an act-by date', () => {
+    const closed = buildSynthetic([
+      notice({ ref: 'P-3', sol: 'WATCH-CLOSED-ROW', published: '2026-11-01', closing: '2026-11-20', status: 'Expired' }),
+    ])[0]!;
+    const view = buildWatchView([closed], { scope: 'pursuit', since: '2026-01-01', limit: 10 });
+    expect(view.items).toHaveLength(1);
+    expect(view.items[0]?.action.verdict).toBe('no');
+    const display = watchActionDisplay(view.items[0]!.action, 'en', 'No action');
+    expect(display.label).toBe('No action — closed 20 Nov 2026.');
+    expect(display.deadline).toBeNull();
+    expect(display.daysLeft).toBeNull();
   });
 
   it('builds a dated cited brief of three chains at a public URL', () => {

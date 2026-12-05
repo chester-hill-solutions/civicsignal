@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { buildProcurementChains, type ChainInput, type OrganizationIdentity, type OrganizationResolver } from '../src/procurement/chain';
+import { buildProcurementChains, toChainPage, type ChainInput, type OrganizationIdentity, type OrganizationResolver } from '../src/procurement/chain';
+import { toProcurementRecordView } from '../src/procurement/record-view';
 import { toAwardHistory, toCoverageView, toPublicPageComponents, toWhoBlock, type ContractHistoryRow } from '../src/procurement/view';
 import { normalizeForSearch } from '../src/text';
 
@@ -104,6 +105,16 @@ describe('procurement public page components', () => {
     expect(coverage.observation.removedByBuyer).toBe(false);
     expect(coverage.observation.note.en).toContain('not observed');
     expect(coverage.observation.note.en).toContain('does not mean the buyer removed it');
+  });
+
+  it('uses past tense and no countdown for a closed closing-date change', () => {
+    const chain = byId('pchain:w8486-270882a');
+    const page = toChainPage(chain);
+    const view = toProcurementRecordView({
+      page, ...toPublicPageComponents(chain), access: page.access, lang: 'en',
+    });
+    expect(view.latest?.consequence).toBe('Closing moved to Nov 23, 2026 (+56 days). The notice closed Nov 23, 2026.');
+    expect(view.latest?.consequence).not.toMatch(/more days|fewer days/);
   });
 
   it('returns the three public components together', () => {

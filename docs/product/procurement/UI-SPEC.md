@@ -165,7 +165,7 @@ coverage table, older amendment bodies. They are not removed; they are below.
 4. Change panel: eyebrow + amendment meta + citation, action sentence, **one** diff row.
 5. `All 3 amendments ↓`.
 
-The one-line description moves **below** the change panel at < 768px. The title and kicker carry
+A compact who line follows the change panel on mobile: `DND (buyer) · PSPC (contracting authority) · RCAF (end user) [1]`. It is a summary, not a disclosure; the full cited rows are after the timeline. Putting it after the change panel keeps the diff above it. The one-line description moves **below** the change panel at < 768px. The title and kicker carry
 "what is this" until then. This is the only reorder between widths and it is required to keep the
 verdict and a diff row inside 568px.
 
@@ -193,8 +193,8 @@ this spec replaces it because a citation you have to open is a footnote.
 
 The DOM is the reading order: verdict → change → timeline → Who → requirement → award → sources.
 At >= 1024px, Who is visually placed in the rail via CSS grid, not by moving it in the DOM, so a
-screen reader still hears the change evidence before the roles. Do not use `order` to put Who
-before the change block.
+screen reader still hears the change evidence before the roles. On mobile the compact who line follows the change block; the full cited block stays after the
+timeline. Do not use `order` to put the full Who block before the change block.
 
 ---
 
@@ -287,6 +287,33 @@ View all 3 amendments ↓                                      How we classify c
 | Diff unavailable | A 1-row state inside the panel: warning dot, `We can't show a field-level diff for this amendment.`, `Read the official amendment before you act. [4]`, `Open official notice ↗`. No invented rows |
 | Amendment arrived | `An amendment arrived 4 Dec 2026. The dates below are from 28 Nov.` + `Retry` (if signed in) + official link. The verdict gains `Act with caution` |
 
+#### Action sentence grammar
+
+The change panel's action sentence must agree with the verdict at render time. A closed record must
+never carry a present-tense countdown from its earlier open state. The sentence is about the
+current action, not about what the amendment once offered.
+
+| Situation | EN | FR |
+| --- | --- | --- |
+| Open, closing extended | `You have 7 more days to act.` | `Vous avez 7 jours de plus pour agir.` |
+| Open, closing shortened | `You have 2 fewer days to act.` | `Vous avez 2 jours de moins pour agir.` |
+| Open, requirement changed | `Your deadline is unchanged. The requirement changed.` | `Votre échéance est inchangée. L’exigence a changé.` |
+| **Closed, closing moved** | `Closing moved to 23 Nov 2026 (+56 days). The notice closed 23 Nov 2026.` | `Clôture reportée au 23 nov. 2026 (+56 jours). L’avis est fermé depuis le 23 nov. 2026.` |
+| **Awarded, closing moved** | `Closing moved to 12 Jan 2027 (+3 days). The notice was awarded 12 Jan 2027.` | `Clôture reportée au 12 janv. 2027 (+3 jours). L’avis a été attribué le 12 janv. 2027.` |
+| **Cancelled, closing moved** | `Closing moved to 17 Nov 2026 (+2 days). The notice was cancelled 17 Nov 2026.` | `Clôture reportée au 17 nov. 2026 (+2 jours). L’avis a été annulé le 17 nov. 2026.` |
+| Closed/awarded, other field | Use the change summary; do not add a countdown. | Use the change summary; do not add a countdown. |
+
+Rules:
+
+- The present tense (`You have N more days`, `N days left`) is allowed only when the verdict is
+  `Yes` or `Act with caution` and the action window is open. It is never shown on `No`,
+  `Not yet`, `No action`, a closed notice or an awarded notice.
+- A closed or awarded record uses the past tense: `The notice closed {date}.`,
+  `The notice was awarded {date}.`, `The notice was cancelled {date}.`.
+- The delta stays in the sentence (`+56 days`) but the follow-up is the current state.
+- A non-closing change on a closed/awarded record keeps its factual summary and no countdown.
+- The verdict and the action sentence must be read together and must not contradict.
+
 #### Field-diff visual grammar
 
 - **No pills.** The criticality is a dot plus the words `Bid-critical` / `Other change`.
@@ -346,7 +373,7 @@ End user               RCAF                                     [1]
 
 | Property | Spec |
 | --- | --- |
-| Placement | Desktop: right rail, first after Act by. Tablet/mobile: directly below the verdict, before the change panel (visual), with DOM order after the timeline. It is never behind a `Who` disclosure |
+| Placement | Desktop: right rail, after Act by. Tablet/mobile: the full block stays in the main flow after the timeline; a compact line after the change panel carries the three labelled roles and one citation so the contracting authority is never hidden. The full block is never behind a `Who` disclosure |
 | Grid | `minmax(104px, 0.9fr) minmax(0, 1.4fr) auto`; label 10.5px uppercase muted; value 13px/650; citation right |
 | Unstated | `Not stated in the notice` in 13px normal (not muted-only, not blank) with citation |
 | Conflict | Both organizations on separate lines, each cited, plus a 10.5px `Issuer conflict` tag (text, no pill) and the caveat sentence 12px: `The published records disagree. Verify the contracting authority before you submit.` |
@@ -373,7 +400,6 @@ AWARD & CONTRACT HISTORY
   Winner            As published: General Dynamics Mission Systems
   Value             $4.8M            Basis: award notice [6]
   Contract no.      W8476-123456/001
-  Recompete         From 3 Mar 2027                              [7]
 
   Contract history   Connected · 2 contract records                [6]
   Money rule         We never add award notices, contract history and proactive disclosure. ▸
@@ -391,6 +417,10 @@ AWARD & CONTRACT HISTORY
   a spend total.
 - On an awarded chain this block moves above the timeline (order in UX §4.2); on an open RFP it
   stays after the requirement.
+- **No recompete window in M1.** Do not render a recompete date, a recompete countdown or a
+  `Recompete` rail row. If a retained record carries a contract end date, show
+  `Contract ends {date}` with its citation; otherwise omit the line. A contract end date is not a
+  recompete window.
 
 ### 3.8 Sources, coverage and citations
 
@@ -456,7 +486,7 @@ Closing date   19 Dec 2026, 14:00 [4]
 | Every timeline edition | node end | that edition |
 | Every diff row | row end | the amendment that made the change |
 | Every Who role | role row end | the notice field/organization record |
-| Award date, value, contract number, recompete | value/row end | award notice or contract record |
+| Award date, value, contract number, contract end | value/row end | award notice or contract record |
 | Coverage state, observed date, partial note | line end | acquisition receipt / dataset |
 | Observation note | note end | dataset + import receipt |
 | Time-zone note | note end | the edition that should have carried it |
@@ -588,9 +618,10 @@ Since 1 Dec 2026, 09:12 ET · 3 unread · Last checked 4 Dec 2026, 09:12 ET
 
 | Group | Contents | Order | Count |
 | --- | --- | --- | --- |
-| `NEEDS ACTION TODAY` | pursuit watch: closing, ACAN challenge, recompete in the window | soonest deadline first | `· 2` |
+| `NEEDS ACTION TODAY` | pursuit watch: closing or ACAN challenge open today | soonest deadline first | `· 2` |
 | `THIS WEEK` | organization watch: new, changed, planned, ACAN, awarded from the last 7 days | action date, then changed date | `· 4` |
-| `COMING UP` | future recompete windows, not yet actionable | soonest first | `· 1` |
+
+There is no recompete group in M1. Recompete windows are deferred until contract end dates are retained; a contract end date, when present, is a row in the award block, not a watch date.
 
 Group head is the existing `.feed-group-head`: 11px uppercase muted label, count right, 1px rule
 under. Gap between groups 24px.
@@ -611,17 +642,23 @@ under. Gap between groups 24px.
 | Title | 15px/650, 1 line | 2 lines |
 | `New` | 10.5px uppercase, 600, letterspacing .08em, muted; +dot redundant | same |
 | Line 2 | action sentence 12px, citation at end | 12px, wraps, citation stays at the end |
-| Right | `Act by 19 Dec` 13px/700 + `15 days` 11px; urgent word in warning text | line 3: `Act by 19 Dec · 15 days` |
+| Right | `Act by 19 Dec` 13px/700 + `15 days` 11px; urgent word in warning text. **Empty for `No`** | line 3: `Act by 19 Dec · 15 days`; **empty for `No`** |
 | Hover | background `--aqua-pale` only | n/a |
 | Watched flag | 4px primary dot between unread and title; only for watched | same |
 | No value | Never show value, stage or excerpt | same |
 
-Action variants are the UX table: `Act by`, `Challenge by`, `Recompete`, `No action — awarded`,
-`No action — closed`, `Act with caution — verify`. The action date is the boldest text after the
-title.
+Action variants are `Act by`, `Challenge by`, `No action — awarded`, `No action — closed`,
+`Act with caution — verify`. Do not add a `Recompete` variant in M1.
+
+For a `No` item (closed, awarded or cancelled), the row line is
+`No action — closed 16 Jun 2026.` / `No action — awarded 12 Jan 2027.` / `No action — cancelled
+17 Nov 2026.` The **right column is empty**: no `Act by`, no relative days, no date. The event
+label (`Changed`, `Awarded`) and the row stay in the group. Only `Yes`, `Act with caution` and
+`Not yet` rows may show an action date. The action date is the boldest text after the title only
+when it exists.
 
 Row link: title is the link; whole row is clickable via a stretched pseudo-element, but the `⋯`
-menu (if any) sits above it. Accessible name includes buyer, title, action and date.
+menu (if any) sits above it. Accessible name includes the title, the action sentence and, when one exists, the action date. A `No` row has no action date.
 
 ### 6.5 Reviewed behaviour
 
@@ -672,7 +709,6 @@ never from a concatenated English sentence. **No component may read `.en` direct
 | `noAction` | No action | Aucune action |
 | `closing` | Closing | Clôture |
 | `challenge` | Challenge | Contestation |
-| `recompete` | Recompete | Renouvellement |
 | `actBy` | Act by | À traiter avant le |
 | `daysLeft` | {n} days left | {n} jours restants |
 | `whatChanged` | What changed | Ce qui a changé |
@@ -735,7 +771,6 @@ never from a concatenated English sentence. **No component may read `.en` direct
 | `reviewed` | Reviewed | Examiné |
 | `needsActionToday` | Needs action today | À traiter aujourd'hui |
 | `thisWeek` | This week | Cette semaine |
-| `comingUp` | Coming up | À venir |
 | `new` | New | Nouveau |
 | `unread` | {n} unread | {n} non lus |
 | `noChangesSince` | No changes since you reviewed at {time}. | Aucun changement depuis votre examen du {time}. |
@@ -938,7 +973,7 @@ Do not add a second button style, a second dot, a second card, or a second statu
    placement for the rail; do not use `order`.
 8. **Do not add** a reason block, a spend total, a FIN-16 row, a status pill, a second status dot,
    a dark theme, or a mobile citation sheet.
-9. **Fixture states to render:** open with diff, ACAN challenge, awarded + recompete, withdrawn,
+9. **Fixture states to render:** open with diff, ACAN challenge, awarded, withdrawn,
    amendment arrived, diff unavailable, stale, ingest failed, not observed, no citation, conflict,
    partial coverage, FR for each of the first three.
 10. **Screenshot gate:** 1440 × 900 and 320 × 568, EN and FR, for the chain and the watch.
@@ -1045,8 +1080,12 @@ do.
 
 - `chain.html` — open-RFP chain page, stale snapshot, EN and `?lang=fr`.
 - `watch.html` — watch view default home, 3 unread, EN and `?lang=fr`.
-- `chain-1440.png`, `chain-320.png`, `watch-1440.png`, `watch-320.png`.
+- `chain-1440.png`, `chain-320.png`, `watch-1440.png`, `watch-320.png` — the design mockup.
 - `chain-1440-fr.png`, `chain-320-fr.png` — expansion evidence.
+- `chain-implemented-1440.png`, `chain-implemented-320.png` — the production
+  `ProcurementRecordPage` rendered from the retained fixture, EN and FR, plus fold variants.
+- `watch-implemented-1440.png`, `watch-implemented-320.png` — the production
+  `ProcurementWatchPage` rendered from a design `WatchView`, EN and FR.
 - `README.md` — what is real, what is illustrative, how the screenshots were taken.
 
 The mockup uses the house tokens and component shapes, not production code. It is a design target,
