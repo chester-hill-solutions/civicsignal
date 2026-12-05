@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-non-null-assertion -- test fixtures and the local slice use known-shape records. */
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import type { DatabaseSync as SqliteDatabase, StatementSync } from 'node:sqlite';

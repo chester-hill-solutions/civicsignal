@@ -47,23 +47,27 @@ export async function procurementStoreStatus(db: ProcurementDatabase): Promise<P
 export function assertProcurementMigrationBoundary(sql: string): void {
   const body = sql.replace(/--.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const match of body.matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([a-z0-9_]+)/gi)) {
-    if (!match[1]!.startsWith(PROCUREMENT_TABLE_PREFIX)) {
-      throw new Error(`Procurement migration may not create non-procurement table ${match[1]}.`);
+    const name = match[1];
+    if (!name || !name.startsWith(PROCUREMENT_TABLE_PREFIX)) {
+      throw new Error(`Procurement migration may not create non-procurement table ${name}.`);
     }
   }
   for (const match of body.matchAll(/CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:IF\s+NOT\s+EXISTS\s+)?([a-z0-9_]+)/gi)) {
-    if (!match[1]!.startsWith(PROCUREMENT_INDEX_PREFIX)) {
-      throw new Error(`Procurement migration may not create non-procurement index ${match[1]}.`);
+    const name = match[1];
+    if (!name || !name.startsWith(PROCUREMENT_INDEX_PREFIX)) {
+      throw new Error(`Procurement migration may not create non-procurement index ${name}.`);
     }
   }
   for (const match of body.matchAll(/(?:DROP|ALTER)\s+TABLE\s+(?:IF\s+EXISTS\s+)?([a-z0-9_]+)/gi)) {
-    if (!match[1]!.startsWith(PROCUREMENT_TABLE_PREFIX)) {
-      throw new Error(`Procurement migration may not alter or drop corpus table ${match[1]}.`);
+    const name = match[1];
+    if (!name || !name.startsWith(PROCUREMENT_TABLE_PREFIX)) {
+      throw new Error(`Procurement migration may not alter or drop corpus table ${name}.`);
     }
   }
   for (const match of body.matchAll(/DELETE\s+FROM\s+([a-z0-9_]+)/gi)) {
-    if (!match[1]!.startsWith(PROCUREMENT_TABLE_PREFIX)) {
-      throw new Error(`Procurement migration may not delete from corpus table ${match[1]}.`);
+    const name = match[1];
+    if (!name || !name.startsWith(PROCUREMENT_TABLE_PREFIX)) {
+      throw new Error(`Procurement migration may not delete from corpus table ${name}.`);
     }
   }
 }

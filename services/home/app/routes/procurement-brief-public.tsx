@@ -25,7 +25,7 @@ export function meta() { return [{ title: 'Cited procurement brief · CivicSigna
 export default function PublicBrief() {
   const { brief, lang } = useLoaderData<typeof loader>();
   const t = copy[lang];
-  return <main className="procurement-brief" id="main-content">
+  return <main id="main-content">
     <h1>{brief.title}</h1>
     <p>{t.prepared} {brief.preparedAt} · {t.by} {brief.preparedBy.name} ({brief.preparedBy.seat === 'capture' ? 'Capture' : 'BD / GR'})</p>
     <h2>{t.chains}</h2>

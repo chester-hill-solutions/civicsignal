@@ -340,6 +340,7 @@ export type StoredChainCriteria = {
   offset?: number;
 };
 
+// eslint-disable-next-line complexity
 export async function listChains(db: ProcurementDatabase, criteria: StoredChainCriteria = {}): Promise<ChainListResult> {
   const limit = Math.min(Math.max(criteria.limit ?? 25, 1), 100);
   const offset = Math.max(criteria.offset ?? 0, 0);

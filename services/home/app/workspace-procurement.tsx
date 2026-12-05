@@ -26,7 +26,7 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
   const group = scope === 'organization' ? t.thisWeek : scope === 'alerts' ? t.alertsTitle : t.needsActionToday;
   const base = '/workspaces/' + encodeURIComponent(workspaceId) + '/procurement';
   const query = returnTo ? '?returnTo=' + encodeURIComponent(returnTo) : '';
-  return <section className="proc-watch" aria-labelledby="procurement-watch-title">
+  return <section aria-labelledby="procurement-watch-title">
     <header className="workspace-surface-header"><div>
       <h1 id="procurement-watch-title">{heading}</h1>
       <p className="workspace-surface-description">{t.description}</p>

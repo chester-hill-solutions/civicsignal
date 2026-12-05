@@ -22,7 +22,8 @@ export async function loader({ context, request, url }: Route.LoaderArgs) {
   const workspaces = await access.listWorkspaces(user.id);
   if (!workspaces.length) throw new Response(null, { status: 404, headers });
   const requested = url.searchParams.get('workspaceId');
-  const workspace = workspaces.find(item => item.id === requested) ?? workspaces[0]!;
+  const workspace = workspaces.find(item => item.id === requested) ?? workspaces[0];
+  if (!workspace) throw new Response(null, { status: 404, headers });
   const intent = intentFrom(url.searchParams.get('intent'));
   const returnTo = safeProcurementReturnTo(url.searchParams.get('returnTo')) ?? '/';
   const now = new Date().toISOString();

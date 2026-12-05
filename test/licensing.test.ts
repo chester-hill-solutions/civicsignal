@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-non-null-assertion -- test fixtures and the local slice use known-shape records. */
 import { describe, expect, it } from 'vitest';
 import { emitCorpusItem, emitCorpusItems } from '@chester-hill-solutions/corpus';
 import { CANADA_GAZETTE, CORPUS_POLICIES, STATUTES_CANADA, HANSARD_FEDERAL, NEWS_CANADA, GDELT } from '../src/corpora/policies';

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function, complexity, max-params -- one domain pipeline; split only at a measured seam. */
 import { z } from 'zod';
 import { normalizeForSearch } from '../text';
 
@@ -997,7 +998,7 @@ function buildOne(group: Group, input: ChainInput, options: BuildOptions): Procu
       referenceNumber: row.referenceNumber,
       amendmentNumber: row.amendmentNumber,
       awardedAt: dateOnly(row.awardedAt),
-      dateAnomaly: Boolean(dateOnly(row.awardedAt) && dateOnly(row.awardedAt)! > options.asOf.slice(0, 10)),
+      dateAnomaly: Boolean(dateOnly(row.awardedAt) && (dateOnly(row.awardedAt) ?? '') > options.asOf.slice(0, 10)),
       amount: numberOrNull(row.totalValue) ?? numberOrNull(row.amount),
       currency: normalizeCurrency(row.currency),
       citation: citation('canadabuys-award', row.referenceNumber + '~' + row.amendmentNumber,
@@ -1197,9 +1198,11 @@ export function buildProcurementChains(input: ChainInput, options: BuildOptions)
 /* -------------------------------------------------------------------------- */
 
 function buyerFor(chain: ProcurementChain): OrganizationRef {
-  return chain.organizations.find(org => org.role === 'buyer')
+  const buyer = chain.organizations.find(org => org.role === 'buyer')
     ?? chain.organizations.find(org => org.role === 'contracting-authority')
-    ?? chain.organizations[0]!;
+    ?? chain.organizations[0];
+  if (!buyer) throw new Error('A procurement chain must have at least one organization.');
+  return buyer;
 }
 
 function slugFor(value: string) {
@@ -1385,8 +1388,9 @@ export function toOrganizationWatch(chains: ProcurementChain[], options: Organiz
   const since = options.since ?? addDays(chains[0]?.coverage.asOf ?? new Date().toISOString(), -7);
   const matching = chains.filter(chain => {
     if (!chain.organizations.some(org => org.id === options.organizationId)) return false;
-    if (kind === 'branch' && options.branchName) {
-      return chain.organizations.some(org => org.role === 'end-user' && normalizeForSearch(org.nameEn).includes(normalizeForSearch(options.branchName!)));
+    const branchName = options.branchName;
+    if (kind === 'branch' && branchName) {
+      return chain.organizations.some(org => org.role === 'end-user' && normalizeForSearch(org.nameEn).includes(normalizeForSearch(branchName)));
     }
     return true;
   });
@@ -1486,16 +1490,20 @@ export function buildWatchView(chains: ProcurementChain[], options: WatchViewOpt
     if (options.organizationId && !chain.organizations.some(org => org.id === options.organizationId)) return false;
     return Boolean(chain.latestChange && chain.latestChange.changedAt >= since);
   });
-  const items: WatchViewItem[] = matching.map(chain => ({
-    chainId: chain.chainId,
-    title: chain.title,
-    event: watchEventFor(chain),
-    changedAt: chain.latestChange!.changedAt,
-    unread: reviewedAt ? chain.latestChange!.changedAt > reviewedAt : true,
-    action: chain.actionVerdict,
-    citation: chain.latestChange!.citation,
-    url: canonicalPath(chain, 'en'),
-  }));
+  const items: WatchViewItem[] = matching.flatMap(chain => {
+    const latest = chain.latestChange;
+    if (!latest) return [];
+    return [{
+      chainId: chain.chainId,
+      title: chain.title,
+      event: watchEventFor(chain),
+      changedAt: latest.changedAt,
+      unread: reviewedAt ? latest.changedAt > reviewedAt : true,
+      action: chain.actionVerdict,
+      citation: latest.citation,
+      url: canonicalPath(chain, 'en'),
+    }];
+  });
   const urgency = (item: WatchViewItem) => item.action.verdict === 'yes' ? 0
     : item.action.verdict === 'caution' ? 1
       : item.action.verdict === 'not-yet' ? 2 : 3;

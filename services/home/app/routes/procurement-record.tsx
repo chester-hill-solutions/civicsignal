@@ -25,18 +25,18 @@ export default function ProcurementRecord() {
   const data = useLoaderData<typeof loader>();
   if (data instanceof Response) return null;
   const view = toProcurementRecordView(data);
-  return <main className="proc-record" id="main-content">
-    <p className="procurement-breadcrumb">{view.copy.publicRecord} · {view.chainId}</p>
+  return <main id="main-content">
+    <p>{view.copy.publicRecord} · {view.chainId}</p>
     <h1>{view.title}</h1>
-    <p className="procurement-kicker">{view.kicker}</p>
+    <p>{view.kicker}</p>
     <ActionWindowView action={view.action} copy={view.copy} />
-    <nav className="procurement-gate" aria-label="Gated procurement actions">
+    <nav aria-label="Gated procurement actions">
       <a href={view.gate.watch}>Watch this pursuit</a>{' · '}
       <a href={view.gate.alerts}>In-app alerts</a>{' · '}
       <a href={view.gate['organization-watch']}>Organization watch</a>{' · '}
       <a href={view.gate['brief-create']}>Create a cited brief</a>
     </nav>
-    <section className="procurement-change" aria-labelledby="procurement-change-heading">
+    <section aria-labelledby="procurement-change-heading">
       <h2 id="procurement-change-heading">{view.copy.whatChanged}</h2>
       {view.latest
         ? <>
@@ -47,7 +47,7 @@ export default function ProcurementRecord() {
       {view.latest?.diffUnavailable && <p>{view.copy.diffUnavailable}</p>}
     </section>
     <WhoBlockView who={view.who} copy={view.copy} />
-    <section className="procurement-timeline" aria-labelledby="procurement-timeline-heading">
+    <section aria-labelledby="procurement-timeline-heading">
       <h2 id="procurement-timeline-heading">{view.copy.amendments}</h2>
       <ol>
         {view.timeline.map((edition, index) => <li key={`${edition.amendment}-${index}`}>
@@ -58,6 +58,6 @@ export default function ProcurementRecord() {
     <AwardHistoryView history={view} copy={view.copy} />
     <CoverageViewBlock coverage={view.coverage} copy={view.copy} />
     <CitationsView citations={view.citations} copy={view.copy} />
-    <p className="procurement-source-line">{view.copy.sourceReceipts}: {view.coverage.sources.map(source => source.url).join(' · ')}</p>
+    <p>{view.copy.sourceReceipts}: {view.coverage.sources.map(source => source.url).join(' · ')}</p>
   </main>;
 }
