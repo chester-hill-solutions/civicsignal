@@ -11,7 +11,7 @@ type Dismissal = { recordKey: string; term: string; reason: 'off-topic' | 'term-
   createdBy: string; createdAt: number };
 type FeedData = { rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean;
   comingUpKeys: string[]; dismissals: Dismissal[]; checkedAt: null };
-type FlagResult = { state: 'saved' | 'cleared' | 'invalid' | 'unavailable'; flag?: FeedFlag; recordKey?: string };
+type FlagResult = { state: 'saved' | 'cleared' | 'invalid' | 'unavailable'; flag?: FeedFlag; recordKey?: string; reason?: string };
 
 const sourceLabels: Record<Language, Record<FeedSource, string>> = {
   en: {
@@ -59,10 +59,12 @@ const copy = {
     empty: 'No matches in the covered sources.', filtersOnly: 'No matches for these filters.',
     hidden: (count: number) => `${count} excluded ${count === 1 ? 'record' : 'records'}`,
     filters: 'Filters', include: 'Include excluded', allTypes: 'All types', allFlags: 'All flags', allLanguages: 'All languages',
+    from: 'From', to: 'To',
     saved: 'Saved / tracked', flagged: 'Flagged', comingUp: 'Coming up', allMatches: 'All matches',
     flag: 'Flag options', undo: 'Undo', savedMark: 'Saved', trackedMark: 'Tracked',
     likely: 'Likely related', passing: 'Mentioned in passing', dismissed: 'Dismissed', allMatchesAudit: 'All matches',
     showAll: (count: number) => `Show all ${count} likely`, mentions: (total: number, likely: number) => `${total} ${total === 1 ? 'mention' : 'mentions'} · ${likely} directly related`,
+    status: (likely: number, passing: number, dismissed: number) => `${likely} likely, ${passing} passing, ${dismissed} dismissed`,
     passingRule: 'The term appears; the record is not about this file.', tagTermOnly: 'Term only', tagOneMention: 'One mention',
     passingWhy: 'The term appears in the text, but the record is not about this file.',
     noRelevant: (count: number, range: string) => `${count} ${count === 1 ? 'record mentions' : 'records mention'} these terms${range}. None appear to be about this file.`,
@@ -85,10 +87,12 @@ const copy = {
     empty: 'Aucun résultat dans les sources couvertes.', filtersOnly: 'Aucun résultat pour ces filtres.',
     hidden: (count: number) => `${count} ${count === 1 ? 'document exclu' : 'documents exclus'}`,
     filters: 'Filtres', include: 'Inclure les exclus', allTypes: 'Tous les types', allFlags: 'Tous les drapeaux', allLanguages: 'Toutes les langues',
+    from: 'Du', to: 'Au',
     saved: 'Enregistré / suivi', flagged: 'Drapeaux', comingUp: 'À venir', allMatches: 'Tous les résultats',
     flag: 'Options de drapeau', undo: 'Annuler', savedMark: 'Enregistré', trackedMark: 'Suivi',
     likely: 'Probablement liés', passing: 'Mentionnés en passant', dismissed: 'Écartés', allMatchesAudit: 'Tous les résultats',
     showAll: (count: number) => `Afficher les ${count} résultats probables`, mentions: (total: number, likely: number) => `${total} ${total === 1 ? 'mention' : 'mentions'} · ${likely} directement liés`,
+    status: (likely: number, passing: number, dismissed: number) => `${likely} probables, ${passing} en passant, ${dismissed} écartés`,
     passingRule: 'Le terme apparaît; le document ne porte pas sur ce dossier.', tagTermOnly: 'Terme seulement', tagOneMention: 'Une mention',
     passingWhy: 'Le terme apparaît dans le texte, mais le document ne porte pas sur ce dossier.',
     noRelevant: (count: number, range: string) => `${count} ${count === 1 ? 'document mentionne' : 'documents mentionnent'} ces termes${range}. Aucun ne semble porter sur ce dossier.`,
@@ -318,7 +322,7 @@ function RowFlags({ record, language, enabled, term }: { record: FeedRecord; lan
           <option value="term-ambiguity">{t.dismissTermAmbiguity}</option>
           <option value="wrong-subject">{t.dismissWrongSubject}</option>
         </select>
-        <button type="submit" className="feed-flag-option">{t.dismiss}</button>
+        <button type="submit" className="feed-flag-option" onClick={() => sessionStorage.setItem('civicsignal.feed.focus', 'dismissed')}>{t.dismiss}</button>
       </fetcher.Form>}
       {last && <button type="button" className="feed-flag-option" onClick={() => {
         void fetcher.submit({ intent: 'unflag', recordKey: last.recordKey, flag: last.flag }, { method: 'post' });
@@ -335,6 +339,16 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
   const filters = readFeedFilters(params);
   const readerKey = params.get('reader');
   const [returnFocus, setReturnFocus] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (sessionStorage.getItem('civicsignal.feed.focus') !== 'dismissed') return;
+    requestAnimationFrame(() => {
+      const dismissed = document.querySelector<HTMLDetailsElement>('.feed-dismissed');
+      if (!dismissed) return;
+      dismissed.open = true;
+      dismissed.querySelector('summary')?.focus();
+      sessionStorage.removeItem('civicsignal.feed.focus');
+    });
+  }, [feed.dismissals.length]);
 
   const [showAllLikely, setShowAllLikely] = useState(false);
   const visible = shownRows(feed.rows, filters);
@@ -360,7 +374,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
     const next = new URLSearchParams(params);
     if (key === 'includeExcluded') {
       if (value) next.set('excluded', '1'); else next.delete('excluded');
-    } else if (key === 'type' || key === 'language' || key === 'flag' || key === 'saved') {
+    } else if (key === 'type' || key === 'language' || key === 'flag' || key === 'saved' || key === 'from' || key === 'to') {
       if (value === 'all' || value === '') next.delete(key); else next.set(key, String(value));
     }
     setParams(next, { replace: true });
@@ -384,7 +398,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
     <header className="policy-file-feed-head">
       <div><h2 id="policy-file-feed-title">{t.heading}</h2><p className="muted">{t.scope}</p></div>
       <span className="policy-file-feed-count">{visible.length}</span>
-      <p className="sr-only" role="status" aria-live="polite">{t.mentions(visible.length, likelyAll.length)}</p>
+      <p className="sr-only" role="status" aria-live="polite">{t.status(likelyAll.length, passing.length, dismissed.length)}</p>
     </header>
     <div className="feed-filter-bar">
       <label className="sr-only" htmlFor="feed-type">{t.allTypes}</label>
@@ -402,6 +416,10 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
           <select aria-label={t.allLanguages} value={filters.language} onChange={event => setFilter('language', event.currentTarget.value)}>
             <option value="all">{t.allLanguages}</option><option value="en">English</option><option value="fr">Français</option>
           </select>
+          <label className="feed-date-field"><span>{t.from}</span><input type="date" value={filters.from}
+            onChange={event => setFilter('from', event.currentTarget.value)} /></label>
+          <label className="feed-date-field"><span>{t.to}</span><input type="date" value={filters.to}
+            onChange={event => setFilter('to', event.currentTarget.value)} /></label>
           <label className="feed-inline-check"><input type="checkbox" checked={filters.includeExcluded} onChange={event => setFilter('includeExcluded', event.currentTarget.checked)} />{t.include}</label>
           {feed.hiddenExclusionCount > 0 && <span className="muted">{t.hidden(feed.hiddenExclusionCount)}</span>}
         </div>

@@ -308,6 +308,8 @@
   background: var(--card);
   box-shadow: 0 4px 12px color-mix(in oklab, var(--foreground) 10%, transparent);
 }
+.feed-date-field { display: inline-flex; align-items: center; gap: .25rem; color: var(--muted-foreground); font-size: 11px; }
+.feed-date-field input { min-block-size: 32px; max-inline-size: 9.5rem; border: 1px solid var(--border); border-radius: .3rem; background: var(--background); color: var(--foreground); font-size: 11px; }
 .feed-inline-check { display: inline-flex; align-items: center; gap: .35rem; min-block-size: 32px; color: var(--muted-foreground); font-size: 12px; }
 .feed-inline-check input { inline-size: 1rem; block-size: 1rem; }
 .feed-coverage { margin: .15rem 0 .5rem; }
