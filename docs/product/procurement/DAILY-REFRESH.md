@@ -5,23 +5,32 @@ freshness receipt. This refresh is the **precondition for V5.3 session one**:
 no validation session is scheduled against a snapshot older than 36h.
 Never claim AURION's ~2h freshness; only the receipt's measured age counts.
 
-## Lane today: operator recorded exception
+## Lanes: hosted worker (primary) + operator fallback
 
-Attended execution on the operator machine until the hosted lane ships.
-Exit criteria for the exception (all required to retire it):
+Hosted: `civicsignal-stage-procurement-refresh` (services/procurement-refresh),
+cron `0 11 * * *` UTC = 06:00 EST / 07:00 EDT daily. It streams publisher
+CSV sources (CanadaBuys tender fiscal years + new/open, current-fiscal
+awards, DND proactive contracts), SHA-256-receipts every source over the
+exact bytes parsed, rebuilds chains with the shared builder, rewrites the
+procurement store, and writes the freshness receipt to R2
+`procurement/freshness/<ET-date>.json` in civicsignal-stage-weekly
+(`lane: hosted-worker`). Registry job `procurement.dnd-refresh` is a real
+cron job on this worker (parity-checked).
 
-1. CanadaBuys acquisition consolidated from hosted R2 bytes (publications
-   pipeline already retains tender notices hosted; the links-modern
-   consolidation is still a local/operator artefact today).
-2. Fixture extraction + materialisation ported to a Cloudflare Workflow
-   (or container) with a real cron trigger at 06:00 America/Toronto
-   (10:00/11:00 UTC DST-aware), writing the same receipt shape.
-3. Registry job `procurement.dnd-refresh` switched from `manual` to `cron`
-   with parity validation green.
+Deviation recorded: tender/award CSVs are fetched directly from the
+publisher in v1 (publications retains tender bytes in R2 chunks whose
+format is not yet documented for outside consumers); per-source SHA-256
+receipts preserve the evidence chain either way. Remaining follow-up:
+consume publications-retained bytes as primary when their chunk format is
+documented, and retire the operator lane.
 
-Remaining build after this slice: est. 2–3 days (consolidation-from-R2 +
-Workflow port + trigger). Until then the operator lane is the system of
-record, and receipts say so (`lane: operator-recorded-exception`).
+Operator lane (scripts/refresh-procurement-daily.ts) remains the fallback
+and wrote the demo stale receipt that proved the gate; hosted receipts
+supersede it (`lane: hosted-worker`). A missing receipt for a date is
+itself the alarm in both lanes.
+
+First hosted receipt: see the gate artifact note appended after the first
+cron/manual run (R2 key + SHA recorded in the delivery report).
 
 ## Daily procedure (06:00 America/Toronto)
 
