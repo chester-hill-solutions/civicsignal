@@ -19,7 +19,7 @@
     "cadence": "daily",
     "timezone": "America/Toronto",
     "hourLocal": 6,
-    "staleAfterHours": 36,
+    "staleAfterHours": 24,
     "receipt": "procurement/freshness/<ET-date>.json in civicsignal-stage-weekly (R2); operator lane mirrors to docs/evidence on fallback runs"
   },
   "maxConcurrency": 1,

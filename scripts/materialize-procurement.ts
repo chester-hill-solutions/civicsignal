@@ -20,6 +20,7 @@ import { Database, type Statement } from 'bun:sqlite';
 import {
   buildProcurementChains, type ChainInput, type OrganizationIdentity, type OrganizationResolver,
 } from '../src/procurement/chain';
+import { PROCUREMENT_STALE_AFTER_HOURS } from '../src/procurement/stale';
 import {
   migrateProcurementStore, readProcurementMaterialization, writeChain, writeProcurementMaterialization,
   type ProcurementDatabase, type ProcurementMaterializationPointer, type ProcurementSqlValue, type ProcurementStatement,
@@ -292,7 +293,7 @@ async function main() {
   const archiveBytes = await readFile(args.archive);
   const archiveSha = sha256(archiveBytes);
   const resolver = resolverFrom(input.organizations);
-  const chains = buildProcurementChains(input, { asOf: args.asOf, resolver });
+  const chains = buildProcurementChains(input, { asOf: args.asOf, resolver, staleAfterHours: PROCUREMENT_STALE_AFTER_HOURS });
   const attachedProactive = chains.reduce((sum, chain) => sum + chain.contractHistory.proactive.length, 0);
   const expected = {
     chains: chains.length,

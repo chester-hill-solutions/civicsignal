@@ -1,5 +1,8 @@
 import { z } from 'zod';
 import { normalizeForSearch } from '../text';
+import { PROCUREMENT_STALE_AFTER_HOURS, isProcurementStale, procurementAgeHours } from './stale';
+
+export { PROCUREMENT_STALE_AFTER_HOURS };
 
 /**
  * The procurement chain read model — milestone 1.
@@ -522,11 +525,6 @@ function signedNumberOrNull(value: string | null): number | null {
 function normalizeCurrency(value: string | null): string | null {
   const currency = value?.trim().toUpperCase();
   return currency && /^[A-Z]{3}$/.test(currency) ? currency : null;
-}
-
-function ageHours(asOf: string, observedAt: string): number {
-  const delta = Date.parse(asOf) - Date.parse(observedAt);
-  return Number.isFinite(delta) && delta > 0 ? Math.round((delta / 3_600_000) * 10) / 10 : 0;
 }
 
 function calendarDays(from: string, to: string): number | null {
@@ -1112,9 +1110,16 @@ function buildOne(group: Group, input: ChainInput, options: BuildOptions): Procu
   const endUserTotal = group.tenders.length;
   const endUserCovered = group.tenders.filter(row => row.endUserNamesEn.some(Boolean) || row.endUserNamesFr.some(Boolean)).length;
   const observedAt = input.observedAt;
-  const staleAfterHours = options.staleAfterHours ?? 48;
-  const age = ageHours(options.asOf, observedAt);
-  const state: ChainCoverage['state'] = age > staleAfterHours ? 'stale'
+  // One threshold, one source (./stale). A divergent override is refused
+  // rather than stored, so materialized coverage cannot drift from the
+  // refresh receipt or the record copy.
+  if (options.staleAfterHours !== undefined && options.staleAfterHours !== PROCUREMENT_STALE_AFTER_HOURS) {
+    throw new Error('Procurement stale threshold must be the shared PROCUREMENT_STALE_AFTER_HOURS (' + PROCUREMENT_STALE_AFTER_HOURS + '), not ' + options.staleAfterHours + '.');
+  }
+  const staleAfterHours = PROCUREMENT_STALE_AFTER_HOURS;
+  const age = procurementAgeHours(observedAt, options.asOf);
+  // Stale iff age > 24h on the unrounded delta; exactly 24h is fresh.
+  const state: ChainCoverage['state'] = isProcurementStale(observedAt, options.asOf) ? 'stale'
     : endUserCovered < endUserTotal || proactive.length < awards.length ? 'partial' : 'current';
 
   const coverage = chainCoverageSchema.parse({
@@ -1247,11 +1252,44 @@ export function toAlertLine(chain: ProcurementChain): AlertLine {
   });
 }
 
-export function publicCoverageFor(coverage: ChainCoverage): ChainCoverage {
+/**
+ * Serve-time public coverage.
+ *
+ * Age and stale state are recomputed here from the stored source timestamps
+ * (data-through = the latest public source observedAt, falling back to the
+ * latest stored source, then the stored asOf) against serve-time `now`
+ * (defaults to the current time). The stored ageHours/state/staleAfterHours
+ * in coverage_json never override the recomputation, so a snapshot that was
+ * fresh at materialization correctly turns stale as it ages, and an old
+ * stored 36h/48h threshold cannot stick. Partial coverage is kept as a
+ * separate signal: it is derived from the stored fields/state exactly as
+ * recorded, so stale masks the *state* word but never the partial fields
+ * (callers still list them), and a freshly-recomputed-fresh chain that was
+ * partially covered at build surfaces as 'partial', not 'current'.
+ */
+export function publicCoverageFor(coverage: ChainCoverage, now: string | Date = new Date()): ChainCoverage {
+  const sources = coverage.sources.filter(source => source.collection !== 'federal-proactive-contracts');
+  const fields = coverage.fields.filter(field => field.field !== 'proactive-disclosure');
+  const latestObservedAt = (candidates: ChainCoverage['sources']): string | null => {
+    let latest: string | null = null;
+    let latestMs = -Infinity;
+    for (const source of candidates) {
+      const ms = Date.parse(source.observedAt);
+      if (Number.isFinite(ms) && ms > latestMs) { latestMs = ms; latest = source.observedAt; }
+    }
+    return latest;
+  };
+  const dataThrough = latestObservedAt(sources) ?? latestObservedAt(coverage.sources) ?? coverage.asOf;
+  const partiallyCovered = coverage.state === 'partial' || coverage.fields.some(field => field.covered < field.total);
+  const state: ChainCoverage['state'] = isProcurementStale(dataThrough, now) ? 'stale'
+    : partiallyCovered ? 'partial' : 'current';
   return chainCoverageSchema.parse({
     ...coverage,
-    sources: coverage.sources.filter(source => source.collection !== 'federal-proactive-contracts'),
-    fields: coverage.fields.filter(field => field.field !== 'proactive-disclosure'),
+    sources,
+    fields,
+    staleAfterHours: PROCUREMENT_STALE_AFTER_HOURS,
+    ageHours: procurementAgeHours(dataThrough, now),
+    state,
   });
 }
 
@@ -1329,7 +1367,7 @@ export function toChainListItem(chain: ProcurementChain, matchedRoles?: Procurem
     latestChange: chain.latestChange,
     actionVerdict: chain.actionVerdict,
     money: chain.money,
-    coverageState: chain.coverage.state,
+    coverageState: publicCoverageFor(chain.coverage).state,
   });
 }
 
@@ -1559,7 +1597,7 @@ export function buildCitedBrief(chains: ProcurementChain[], selection: BriefSele
     return chain;
   });
   const sources = new Map<string, SourceReceipt>();
-  for (const chain of chosen) for (const source of publicCoverageFor(chain.coverage).sources) sources.set(source.sourceUrl, source);
+  for (const chain of chosen) for (const source of publicCoverageFor(chain.coverage, preparedAt).sources) sources.set(source.sourceUrl, source);
   const brief = citedBriefSchema.parse({
     contract: 'civicsignal.procurement.brief.v1',
     briefId: selection.briefId,
@@ -1576,7 +1614,7 @@ export function buildCitedBrief(chains: ProcurementChain[], selection: BriefSele
       latestChange: chain.latestChange,
       citations: chain.editions.map(edition => edition.citation).concat(chain.awards.map(award => award.citation)),
       url: canonicalPath(chain, 'en'),
-      coverage: publicCoverageFor(chain.coverage),
+      coverage: publicCoverageFor(chain.coverage, preparedAt),
     })),
     sources: [...sources.values()],
   });

@@ -3,7 +3,7 @@
  * retained CanadaBuys archive, materialise it (local gate first; --remote
  * only on explicit request), and write a dated freshness receipt.
  *
- * Exit codes: 0 fresh (snapshot at most 36h old), 3 stale, 2 step failure.
+ * Exit codes: 0 fresh (snapshot within the shared stale threshold), 3 stale, 2 step failure.
  * Lane: operator recorded exception until the hosted lane lands
  * (docs/product/procurement/DAILY-REFRESH.md).
  *
@@ -13,9 +13,9 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { PROCUREMENT_STALE_AFTER_HOURS, isProcurementStale, procurementAgeHours } from '../src/procurement/stale';
 
 const ROOT = join(import.meta.dir, '..');
-const STALE_AFTER_HOURS = 36;
 const ARCHIVE_ROOT = join(ROOT, 'data/corpus/canadabuys-procurement-links');
 
 function etStamp(now: Date): { date: string; label: string } {
@@ -86,8 +86,9 @@ function main(): number {
     observedAt = consolidated.observedAt ?? null;
   }
   if (!steps.at(-1)?.ok || !observedAt) return finish({ exitCode: 2, steps, archiveDate, observedAt, materialize, et, remote });
-  const ageHours = Math.round(((now.getTime() - Date.parse(observedAt)) / 3_600_000) * 10) / 10;
-  return finish({ exitCode: ageHours > STALE_AFTER_HOURS ? 3 : 0, steps, archiveDate, observedAt, materialize, et, remote, ageHours });
+  const ageHours = procurementAgeHours(observedAt, now);
+  // Boundary on the unrounded delta: stale iff age > the shared threshold.
+  return finish({ exitCode: isProcurementStale(observedAt, now) ? 3 : 0, steps, archiveDate, observedAt, materialize, et, remote, ageHours });
 }
 
 interface RefreshOutcome {
@@ -100,7 +101,7 @@ function receiptState(exitCode: number): string {
 }
 
 function gateText(state: string): string {
-  return state === 'stale' ? 'V5.3 session one BLOCKED: snapshot older than ' + STALE_AFTER_HOURS + 'h'
+  return state === 'stale' ? 'V5.3 session one BLOCKED: snapshot older than ' + PROCUREMENT_STALE_AFTER_HOURS + 'h'
     : state === 'failed' ? 'refresh failed; see steps' : 'V5.3 freshness gate satisfied';
 }
 
@@ -125,7 +126,7 @@ function freshnessRecord(outcome: RefreshOutcome) {
     state,
     snapshot: snapshotOf(outcome),
     ageHours: ageHours ?? null,
-    staleAfterHours: STALE_AFTER_HOURS,
+    staleAfterHours: PROCUREMENT_STALE_AFTER_HOURS,
     gate: gateText(state),
     expected: materialize?.expected ?? null,
     counts: countsOf(materialize),

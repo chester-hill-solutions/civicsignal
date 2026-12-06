@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import {
   buildCitedBrief, buildProcurementChains, canonicalPath, chainPageSchema, citedBriefSchema,
-  buildWatchView, procurementChainSchema, selectChains, toAlertLine, toChainPage, toOrganizationWatch, watchActionDisplay,
+  buildWatchView, PROCUREMENT_STALE_AFTER_HOURS, procurementChainSchema, selectChains, toAlertLine, toChainPage, toOrganizationWatch, watchActionDisplay,
   type ChainInput, type OrganizationIdentity, type OrganizationResolver, type ProcurementChange, type SourceReceipt,
   type TenderNoticeInput,
 } from '../src/procurement/chain';
@@ -350,6 +350,31 @@ describe('procurement chain read model — milestone 1', () => {
       expect(chain.coverage.notes[2].en).toContain('does not state a time zone');
       expect(chain.coverage.notes[0].en).not.toMatch(/2\s*h(our)?/i);
     }
+  });
+
+  it('builds coverage with the shared 24h stale threshold, fresh at exactly 24h', () => {
+    const input = {
+      ...synthetic([notice({
+        ref: 'T-STALE', sol: 'SOL-STALE', published: '2026-12-01', closing: '2026-12-20',
+        endUser: ['Department of National Defence (DND)'],
+      })]),
+      observedAt: '2026-12-04T00:00:00Z',
+    };
+    const at23h59 = buildProcurementChains(input, { asOf: '2026-12-04T23:59:00Z', resolver })[0]!;
+    expect(at23h59.coverage.staleAfterHours).toBe(PROCUREMENT_STALE_AFTER_HOURS);
+    expect(at23h59.coverage.state).toBe('current');
+    const at24 = buildProcurementChains(input, { asOf: '2026-12-05T00:00:00Z', resolver })[0]!;
+    expect(at24.coverage.state).toBe('current');
+    const at24h01 = buildProcurementChains(input, { asOf: '2026-12-05T00:01:00Z', resolver })[0]!;
+    expect(at24h01.coverage.state).toBe('stale');
+  });
+
+  it('refuses a divergent stale threshold override in the coverage builder', () => {
+    const input = synthetic([notice({ ref: 'T-STALE-2', sol: 'SOL-STALE-2', published: '2026-12-01', closing: '2026-12-20' })]);
+    expect(() => buildProcurementChains(input, { asOf: AS_OF, resolver, staleAfterHours: 48 }))
+      .toThrow(/shared PROCUREMENT_STALE_AFTER_HOURS/);
+    expect(() => buildProcurementChains(input, { asOf: AS_OF, resolver, staleAfterHours: PROCUREMENT_STALE_AFTER_HOURS }))
+      .not.toThrow();
   });
 
   it('supports an award-only chain with no tender edition', () => {
