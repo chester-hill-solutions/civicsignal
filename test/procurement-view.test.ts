@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { buildProcurementChains, toChainPage, type ChainInput, type OrganizationIdentity, type OrganizationResolver } from '../src/procurement/chain';
-import { toProcurementRecordView } from '../src/procurement/record-view';
+import { buildProcurementChains, publicCoverageFor, toChainPage, type ChainInput, type OrganizationIdentity, type OrganizationResolver, type ProcurementChain } from '../src/procurement/chain';
+import { recordCopy, toProcurementRecordView } from '../src/procurement/record-view';
+import { PROCUREMENT_STALE_AFTER_HOURS } from '../src/procurement/stale';
 import { toAwardHistory, toCoverageView, toPublicPageComponents, toWhoBlock, type ContractHistoryRow } from '../src/procurement/view';
 import { normalizeForSearch } from '../src/text';
 
@@ -139,5 +140,97 @@ describe('procurement public page components', () => {
     expect(components.who.roles).toHaveLength(3);
     expect(components.awardHistory.fin16Public).toBe(false);
     expect(components.coverage.state).toBe('stale');
+  });
+});
+
+describe('procurement serve-time stale threshold (shared 24h, recomputed at serve)', () => {
+  const DATA_THROUGH = '2026-12-04T00:00:00Z';
+
+  // A stored chain whose frozen coverage_json deliberately disagrees with
+  // the serve-time recomputation: stored age/state/threshold are the old
+  // divergent values, the stored source timestamps are the control.
+  function servedChain(storedState: ProcurementChain['coverage']['state'], storedAgeHours: number, partial: boolean): ProcurementChain {
+    const base = byId('pchain:w0107-275641');
+    return {
+      ...base,
+      coverage: {
+        ...base.coverage,
+        asOf: '2026-12-01T00:00:00Z',
+        ageHours: storedAgeHours,
+        staleAfterHours: 48,
+        state: storedState,
+        sources: base.coverage.sources.map(source => ({ ...source, observedAt: DATA_THROUGH })),
+        fields: base.coverage.fields.map(field => ({
+          ...field,
+          covered: partial ? Math.max(0, field.total - 1) : field.total,
+        })),
+      },
+    };
+  }
+
+  it('uses the single shared 24h threshold in built and served coverage', () => {
+    expect(PROCUREMENT_STALE_AFTER_HOURS).toBe(24);
+    expect(byId('pchain:w0107-275641').coverage.staleAfterHours).toBe(PROCUREMENT_STALE_AFTER_HOURS);
+    expect(toCoverageView(servedChain('current', 1, false), '2026-12-04T01:00:00Z').staleAfterHours)
+      .toBe(PROCUREMENT_STALE_AFTER_HOURS);
+  });
+
+  it('renders fresh just under the boundary (23h59m) at serve time', () => {
+    const coverage = toCoverageView(servedChain('stale', 999, false), '2026-12-04T23:59:00Z');
+    expect(coverage.state).toBe('current');
+    expect(coverage.ageHours).toBeLessThanOrEqual(PROCUREMENT_STALE_AFTER_HOURS);
+  });
+
+  it('renders fresh at exactly 24h (stale iff age > 24h)', () => {
+    const coverage = toCoverageView(servedChain('stale', 999, false), '2026-12-05T00:00:00Z');
+    expect(coverage.state).toBe('current');
+    expect(coverage.ageHours).toBe(24);
+  });
+
+  it('renders stale just over the boundary (24h01m) even when stored coverage says fresh', () => {
+    const coverage = toCoverageView(servedChain('current', 1, false), '2026-12-05T00:01:00Z');
+    expect(coverage.state).toBe('stale');
+    expect(coverage.staleAfterHours).toBe(PROCUREMENT_STALE_AFTER_HOURS);
+  });
+
+  it('renders stale at 25h with the recomputed age, overriding a young frozen age', () => {
+    const coverage = toCoverageView(servedChain('current', 1, false), '2026-12-05T01:00:00Z');
+    expect(coverage.state).toBe('stale');
+    expect(coverage.ageHours).toBe(25);
+  });
+
+  it('does not let a stored stale state stick when the recomputed age is fresh', () => {
+    const coverage = toCoverageView(servedChain('stale', 500, false), '2026-12-04T01:00:00Z');
+    expect(coverage.state).toBe('current');
+    expect(coverage.ageHours).toBe(1);
+  });
+
+  it('keeps partial as a separate flag, independent of the stale recomputation', () => {
+    const freshPartial = toCoverageView(servedChain('stale', 500, true), '2026-12-04T01:00:00Z');
+    expect(freshPartial.state).toBe('partial');
+    expect(freshPartial.partialFields).toContain('end-user');
+
+    const stalePartial = toCoverageView(servedChain('current', 1, true), '2026-12-05T01:00:00Z');
+    expect(stalePartial.state).toBe('stale');
+    expect(stalePartial.partialFields).toContain('end-user');
+  });
+
+  it('sources the record stale copy from the same constant', () => {
+    expect(recordCopy.en.staleReason).toBe(`More than ${PROCUREMENT_STALE_AFTER_HOURS} hours old. Closing dates may have moved.`);
+    expect(recordCopy.fr.staleReason).toBe(`Plus de ${PROCUREMENT_STALE_AFTER_HOURS} heures. Les dates de clôture peuvent avoir changé.`);
+  });
+
+  it('serves the recomputed state through the chain page and record view', () => {
+    const chain = servedChain('current', 1, false);
+    const now = '2026-12-05T01:00:00Z';
+    expect(publicCoverageFor(chain.coverage, now).state).toBe('stale');
+    const page = toChainPage(chain);
+    expect(page.chain.coverage.state).toBe('stale');
+    expect(page.chain.coverage.staleAfterHours).toBe(PROCUREMENT_STALE_AFTER_HOURS);
+    const view = toProcurementRecordView({
+      page, ...toPublicPageComponents(chain, [], now), access: page.access, lang: 'en',
+    });
+    expect(view.coverage.stateKey).toBe('stale');
+    expect(view.copy.staleReason).toContain('24 hours');
   });
 });

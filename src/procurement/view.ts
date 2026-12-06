@@ -140,8 +140,11 @@ export const coverageViewSchema = z.strictObject({
 });
 export type CoverageView = z.infer<typeof coverageViewSchema>;
 
-export function toCoverageView(chain: ProcurementChain): CoverageView {
-  const coverage = publicCoverageFor(chain.coverage);
+export function toCoverageView(chain: ProcurementChain, now?: string | Date): CoverageView {
+  // Serve-time: publicCoverageFor recomputes age/state from the stored
+  // source timestamps against `now` (default: current time); the stored
+  // frozen age/state in coverage_json do not override it.
+  const coverage = publicCoverageFor(chain.coverage, now);
   const noted = chain.observationNote ?? (chain.observationState === 'not-observed-in-import' ? {
     en: 'This record was not observed in the latest import. That does not mean the buyer removed it.',
     fr: 'Ce document n’a pas été observé dans la dernière importation. Cela ne signifie pas que l’acheteur l’a retiré.',
@@ -167,10 +170,10 @@ export type PublicPageComponents = {
   coverage: CoverageView;
 };
 
-export function toPublicPageComponents(chain: ProcurementChain, contractHistoryRows: ContractHistoryRow[] = []): PublicPageComponents {
+export function toPublicPageComponents(chain: ProcurementChain, contractHistoryRows: ContractHistoryRow[] = [], now?: string | Date): PublicPageComponents {
   return {
     who: toWhoBlock(chain),
     awardHistory: toAwardHistory(chain, contractHistoryRows),
-    coverage: toCoverageView(chain),
+    coverage: toCoverageView(chain, now),
   };
 }

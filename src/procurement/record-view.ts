@@ -1,4 +1,5 @@
 import type { Citation, ProcurementChange } from './chain';
+import { PROCUREMENT_STALE_AFTER_HOURS } from './stale';
 import type { PublicProcurementChain } from './public';
 import { procurementGateHref, type ProcurementGateIntent } from './gate';
 
@@ -79,7 +80,7 @@ export const recordCopy = {
     amendmentsCount: (n: number) => n === 1 ? '1 amendment' : `${n} amendments`,
     stale: 'Stale',
     age: (hours: number) => `${hours} hours old`,
-    staleReason: 'More than 24 hours old. Closing dates may have moved.',
+    staleReason: `More than ${PROCUREMENT_STALE_AFTER_HOURS} hours old. Closing dates may have moved.`,
     staleCaveat: (date: string) => `The date below is from the ${date} snapshot; check the official notice before acting.`,
     observation: 'Observation',
     timeZone: 'Time zone',
@@ -168,7 +169,7 @@ export const recordCopy = {
     amendmentsCount: (n: number) => n === 1 ? '1 modification' : `${n} modifications`,
     stale: 'Périmé',
     age: (hours: number) => `${hours} heures`,
-    staleReason: 'Plus de 24 heures. Les dates de clôture peuvent avoir changé.',
+    staleReason: `Plus de ${PROCUREMENT_STALE_AFTER_HOURS} heures. Les dates de clôture peuvent avoir changé.`,
     staleCaveat: (date: string) => `La date ci-dessous provient de l’instantané du ${date}; vérifiez l’avis officiel avant d’agir.`,
     observation: 'Observation',
     timeZone: 'Fuseau horaire',
