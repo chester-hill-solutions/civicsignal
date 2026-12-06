@@ -6,9 +6,32 @@ import { loadProcurementRecord, procurementRecordResponse } from './app/routes/p
 const render = createRequestHandler(() => import('virtual:react-router/server-build'), import.meta.env.MODE);
 const publicPaths = new Set(['/', '/llms.txt', '/.well-known/civicsignal.json']);
 
+// Preview Home deployments are served on this workers.dev host with
+// APP_ORIGIN set to the same origin; production sets APP_ORIGIN to the
+// custom domain below and is not served from workers.dev. The report-only
+// CSP is preview-only, so it requires a positive preview signal and fails
+// closed whenever either signal identifies production.
+const previewHomeHost = 'preview-home-member-gazette.chester-hill-solutions.workers.dev';
+const productionHomeHost = 'civicsignal.chesterhillsolutions.ca';
+
+function appOriginHost(env: AppEnv): string | null {
+  if (!env.APP_ORIGIN) return null;
+  try {
+    return new URL(env.APP_ORIGIN).hostname;
+  } catch {
+    return null;
+  }
+}
+
+function isPreviewHome(url: URL, env: AppEnv): boolean {
+  const hosts = [url.hostname, appOriginHost(env)];
+  return !hosts.includes(productionHomeHost) && hosts.includes(previewHomeHost);
+}
+
 export default {
   async fetch(request: Request, env: AppEnv): Promise<Response> {
-    const { pathname, searchParams } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname, searchParams } = url;
     if (publicPaths.has(pathname)) return publicHome.fetch(request);
 
     const context = new RouterContextProvider();
@@ -42,6 +65,10 @@ export default {
     headers.set('X-Frame-Options', 'DENY');
     // Preserve Origin on same-origin form submissions so Router and auth can verify it.
     headers.set('Referrer-Policy', 'same-origin');
+    headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
+    if (isPreviewHome(url, env)) {
+      headers.set('Content-Security-Policy-Report-Only', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+    }
     return new Response(response.body, { status: response.status, headers });
   },
 } satisfies ExportedHandler<AppEnv>;
