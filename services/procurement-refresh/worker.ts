@@ -202,6 +202,9 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
 }
 
 export default {
+  async fetch(): Promise<Response> {
+    return new Response('Not found', { status: 404 });
+  },
   async scheduled(_event: ScheduledController, env: RefreshEnv): Promise<void> {
     const now = new Date();
     try {
