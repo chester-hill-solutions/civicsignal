@@ -1,0 +1,223 @@
+/**
+ * Hosted daily procurement refresh (W2-1 exit criteria): consolidate
+ * CanadaBuys tender/award CSVs + DND proactive contracts from publisher
+ * sources (streaming, SHA-256 receipted per source), rebuild chains with
+ * the shared read-model builder, rewrite the procurement store, and write
+ * the dated freshness receipt to R2. Cron 11:00 UTC (06:00 EST / 07:00 EDT).
+ * Operator lane (scripts/refresh-procurement-daily.ts) remains the fallback.
+ */
+import { buildProcurementChains, type ChainInput, type SourceReceipt } from '../../src/procurement/chain';
+import {
+  migrateProcurementStore, readProcurementMaterialization, writeChain, writeProcurementMaterialization,
+  type ProcurementDatabase, type ProcurementMaterializationPointer, type ProcurementStatement,
+} from '../../src/procurement/store';
+import {
+  assertIdentity, awardSourceUrl, csvRows, endUsersOf, keepAward, keepProactive, keepTender,
+  CROSSWALK, mapAwardRow, mapProactiveRow, mapTenderRow, PROACTIVE_URL, resolverFrom, tenderSourceUrls,
+  type SourceMeta,
+} from './consolidate';
+import { Sha256 } from './sha256';
+
+export interface RefreshEnv {
+  PROCUREMENT_DB: D1Database;
+  RECEIPTS: R2Bucket;
+}
+
+export interface RefreshDeps {
+  db: D1Database;
+  receipts: R2Bucket;
+  fetchFn: typeof fetch;
+  now: Date;
+}
+
+const RESET_ORDER = [
+  'procurement_chain_roles', 'procurement_chain_editions', 'procurement_chain_changes',
+  'procurement_chain_awards', 'procurement_chain_proactive', 'procurement_chains',
+  'procurement_sources', 'procurement_materialization',
+] as const;
+
+const MAX_BYTES = 1024 * 1024 * 1024;
+
+function etStamp(now: Date): { date: string; label: string } {
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  const time = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
+  return { date, label: time + ' ' + date + ' America/Toronto' };
+}
+
+function adapter(db: D1Database): ProcurementDatabase {
+  return {
+    prepare: (sql: string) => db.prepare(sql) as unknown as ProcurementStatement,
+    batch: (statements: ProcurementStatement[]) => db.batch(statements as unknown as D1PreparedStatement[]),
+  };
+}
+
+async function tappedBody(fetchFn: typeof fetch, url: string): Promise<{ stream: ReadableStream<Uint8Array>; done: Promise<{ sha256: string; bytes: number }> }> {
+  const response = await fetchFn(url, { redirect: 'error' });
+  if (!response.ok || !response.body) throw new Error('Source fetch failed for ' + url + ': HTTP ' + response.status);
+  const [hashBranch, parseBranch] = response.body.tee();
+  const sha = new Sha256();
+  const done = (async () => {
+    const reader = hashBranch.getReader();
+    for (;;) {
+      const { done: end, value } = await reader.read();
+      if (end) break;
+      if (value) sha.update(value);
+      if (sha.totalBytes > MAX_BYTES) throw new Error('Source exceeds size cap: ' + url);
+    }
+    return { sha256: sha.digestHex(), bytes: sha.totalBytes };
+  })();
+  return { stream: parseBranch, done };
+}
+
+export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unknown>> {
+  const runStart = deps.now;
+  const observedAt = runStart.toISOString();
+  const receipts: SourceReceipt[] = [];
+  const metas: SourceMeta[] = [];
+  const recordSource = (entry: { sourceUrl: string; collection: string; cadence: SourceReceipt['cadence']; sha256: string; bytes: number; rowsKept: number }) => {
+    receipts.push({ collection: entry.collection, sourceUrl: entry.sourceUrl, sha256: entry.sha256, bytes: entry.bytes, observedAt, cadence: entry.cadence });
+    metas.push({ sourceUrl: entry.sourceUrl, sha256: entry.sha256, bytes: entry.bytes, rowsKept: entry.rowsKept });
+  };
+
+  // Awards first: their solicitation numbers pull matching tenders in.
+  const awardRows: ReturnType<typeof mapAwardRow>[] = [];
+  const awardSolicitations = new Set<string>();
+  {
+    const url = awardSourceUrl(runStart);
+    const { stream, done } = await tappedBody(deps.fetchFn, url);
+    const seen = new Set<string>();
+    for await (const row of csvRows(stream)) {
+      if (!keepAward(row)) continue;
+      const mapped = mapAwardRow(row, url);
+      assertIdentity(mapped.referenceNumber, mapped.amendmentNumber, seen, url);
+      awardRows.push(mapped);
+      if (mapped.solicitationNumber) awardSolicitations.add(mapped.solicitationNumber);
+    }
+    const hashed = await done;
+    recordSource({ sourceUrl: url, collection: 'canadabuys-tender-notices', cadence: 'daily', sha256: hashed.sha256, bytes: hashed.bytes, rowsKept: awardRows.length });
+  }
+
+  // Tenders: annual (current fiscal) first to build the end-user map, then
+  // remaining fiscal years, new, and open. Identity is unique per file
+  // (asserted) and de-duplicated across files (first source wins).
+  const tenderRows: ReturnType<typeof mapTenderRow>[] = [];
+  const tenderSeen = new Set<string>();
+  const urls = tenderSourceUrls(runStart);
+  for (const url of urls) {
+    const { stream, done } = await tappedBody(deps.fetchFn, url);
+    const fileSeen = new Set<string>();
+    let kept = 0;
+    for await (const row of csvRows(stream)) {
+      const endUsers = endUsersOf(row);
+      if (!keepTender(row, endUsers, awardSolicitations)) continue;
+      const mapped = mapTenderRow(row, url, endUsers);
+      assertIdentity(mapped.referenceNumber, mapped.amendmentNumber, fileSeen, url);
+      const globalKey = mapped.referenceNumber + '\n' + mapped.amendmentNumber;
+      if (tenderSeen.has(globalKey)) continue;
+      tenderSeen.add(globalKey);
+      tenderRows.push(mapped);
+      kept += 1;
+    }
+    const hashed = await done;
+    recordSource({ sourceUrl: url, collection: 'canadabuys-tender-notices', cadence: 'daily', sha256: hashed.sha256, bytes: hashed.bytes, rowsKept: kept });
+  }
+
+  // Proactive contracts: streamed decompress + DND-owner/procurement filter.
+  const wanted = new Set<string>([...tenderRows.map(r => r.solicitationNumber), ...awardRows.map(r => r.solicitationNumber)]
+    .filter((v): v is string => Boolean(v)));
+  const proactiveRows: ReturnType<typeof mapProactiveRow>[] = [];
+  {
+    const { stream, done } = await tappedBody(deps.fetchFn, PROACTIVE_URL);
+    const decompressed = stream.pipeThrough(new DecompressionStream('gzip'));
+    for await (const row of csvRows(decompressed)) {
+      if (keepProactive(row, wanted)) proactiveRows.push(mapProactiveRow(row));
+    }
+    const hashed = await done;
+    recordSource({ sourceUrl: PROACTIVE_URL, collection: 'federal-proactive-contracts', cadence: 'quarterly', sha256: hashed.sha256, bytes: hashed.bytes, rowsKept: proactiveRows.length });
+  }
+
+  const input: ChainInput = {
+    observedAt,
+    receipts,
+    tenderNotices: tenderRows,
+    awardNotices: awardRows,
+    proactiveContracts: proactiveRows,
+    contractHistoryState: 'outside-inventory',
+  };
+  const chains = buildProcurementChains(input, { asOf: observedAt, resolver: resolverFrom(CROSSWALK) });
+  const attachedProactive = chains.reduce((sum, chain) => sum + chain.contractHistory.proactive.length, 0);
+
+  const store = adapter(deps.db);
+  await migrateProcurementStore(store);
+  const previous = await readProcurementMaterialization(store);
+  for (const table of RESET_ORDER) await deps.db.prepare('DELETE FROM ' + table).run();
+  for (const chain of chains) await writeChain(store, chain);
+
+  const countOf = async (table: string): Promise<number> => {
+    const row = await deps.db.prepare('SELECT COUNT(*) AS n FROM ' + table).first<{ n: number }>();
+    return row?.n ?? 0;
+  };
+  const counts = {
+    chains: await countOf('procurement_chains'),
+    editions: await countOf('procurement_chain_editions'),
+    awards: await countOf('procurement_chain_awards'),
+    proactive: await countOf('procurement_chain_proactive'),
+  };
+  if (counts.chains !== chains.length || counts.editions !== tenderRows.length || counts.awards !== awardRows.length || counts.proactive !== attachedProactive) {
+    throw new Error('Materialization counts mismatch: ' + JSON.stringify({ counts, expectedChains: chains.length, tenders: tenderRows.length, awards: awardRows.length, attachedProactive }));
+  }
+
+  const combined = new Sha256();
+  combined.update(new TextEncoder().encode(receipts.map(r => r.sha256).join('')));
+  const pointer: ProcurementMaterializationPointer = {
+    generation: (previous?.generation ?? 0) + 1,
+    asOf: observedAt,
+    archiveSha256: combined.digestHex(),
+    archiveObservedAt: observedAt,
+    chainCount: counts.chains,
+    tenderCount: counts.editions,
+    awardCount: counts.awards,
+    proactiveCount: counts.proactive,
+    completedAt: new Date().toISOString(),
+  };
+  await writeProcurementMaterialization(store, pointer);
+
+  const et = etStamp(runStart);
+  const receipt = {
+    schemaVersion: 1,
+    kind: 'procurement-freshness',
+    generatedAt: new Date().toISOString(),
+    generatedAtEt: et.label,
+    lane: 'hosted-worker',
+    state: 'fresh',
+    snapshot: { observedAt, sources: metas },
+    counts,
+    expected: { chains: chains.length, tenders: tenderRows.length, awards: awardRows.length, proactiveKept: proactiveRows.length, proactiveAttached: attachedProactive },
+    generation: pointer.generation,
+    gate: 'V5.3 freshness gate satisfied (hosted lane)',
+  };
+  const receiptKey = 'procurement/freshness/' + et.date + '.json';
+  await deps.receipts.put(receiptKey, JSON.stringify(receipt, null, 2) + '\n', { httpMetadata: { contentType: 'application/json' } });
+  return { ...receipt, receiptKey };
+}
+
+export default {
+  async scheduled(_event: ScheduledController, env: RefreshEnv): Promise<void> {
+    const now = new Date();
+    try {
+      const summary = await runRefresh({ db: env.PROCUREMENT_DB, receipts: env.RECEIPTS, fetchFn: fetch, now });
+      console.log(JSON.stringify({ event: 'procurement-refresh-complete', ...summary }));
+    } catch (error) {
+      const et = etStamp(now);
+      const message = error instanceof Error ? error.message : String(error);
+      try {
+        await env.RECEIPTS.put('procurement/freshness/' + et.date + '.json', JSON.stringify({
+          schemaVersion: 1, kind: 'procurement-freshness', generatedAt: new Date().toISOString(), generatedAtEt: et.label,
+          lane: 'hosted-worker', state: 'failed', gate: 'refresh failed; see error', error: message.slice(0, 500),
+        }, null, 2) + '\n', { httpMetadata: { contentType: 'application/json' } });
+      } catch { /* receipt write is best-effort on failure */ }
+      console.error(JSON.stringify({ event: 'procurement-refresh-failed', error: message }));
+      throw error;
+    }
+  },
+} satisfies ExportedHandler<RefreshEnv>;

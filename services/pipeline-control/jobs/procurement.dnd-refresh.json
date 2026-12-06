@@ -2,28 +2,29 @@
   "id": "procurement.dnd-refresh",
   "family": "PROCUREMENT",
   "collection": "dnd-refresh",
-  "title": "Procurement: DND daily refresh (operator lane)",
+  "title": "Procurement: DND daily refresh (hosted lane)",
   "owner": "procurement",
   "target": {
-    "service": "civicsignal",
+    "service": "civicsignal-stage-procurement-refresh",
     "binding": "PROCUREMENT_DB",
     "workflow": "procurement-daily-refresh",
     "class": "DailyRefresh"
   },
   "starts": {
-    "kind": "manual",
-    "note": "Daily operator lane 06:00 America/Toronto via scripts/refresh-procurement-daily.ts; hosted cron lane pending (docs/product/procurement/DAILY-REFRESH.md). Shadow registry only — starts_enabled=0."
+    "kind": "cron",
+    "crons": ["0 11 * * *"],
+    "timezone": "UTC"
   },
   "params": {
     "cadence": "daily",
     "timezone": "America/Toronto",
     "hourLocal": 6,
     "staleAfterHours": 36,
-    "receipt": "docs/evidence/<ET-date>/procurement-freshness.json"
+    "receipt": "procurement/freshness/<ET-date>.json in civicsignal-stage-weekly (R2); operator lane mirrors to docs/evidence on fallback runs"
   },
   "maxConcurrency": 1,
   "expectedWindow": { "graceMinutes": 180 },
   "instance": "procurement-daily-{scheduledTime}",
   "receiptKey": "procurement/freshness/{instanceId}.json",
-  "retention": "git evidence receipts; D1 materialization pointer per generation"
+  "retention": "R2 receipts; D1 materialization pointer per generation"
 }

@@ -2,11 +2,16 @@ import { readFile } from 'node:fs/promises';
 import { auth, AUTH_DDL } from '@chester-hill-solutions/auth-d1';
 import { drizzleAdapter } from '@chester-hill-solutions/auth-d1/drizzle-adapter';
 import { authSchema } from '@chester-hill-solutions/auth-d1/schema';
+import { hashPassword } from 'better-auth/crypto';
 import { testUtils } from 'better-auth/plugins';
 import { drizzle } from 'drizzle-orm/d1';
 import { Miniflare } from 'miniflare';
 import { describe, expect, it } from 'vitest';
 import { createAppAuth, requireStaffSession, requireVerifiedBrowserSession } from '../src/web/auth.server';
+
+const setCookies = (headers: Headers): string[] =>
+  (headers as Headers & { getSetCookie?: () => string[] }).getSetCookie?.()
+  ?? (headers.get('set-cookie') ? [headers.get('set-cookie') as string] : []);
 
 const origin = 'https://civic.example';
 const domain = 'staff.example';
@@ -26,6 +31,7 @@ describe('CivicSignal staff authorization', () => {
       async () => ({ user: null, headers: new Headers() }),
       domain,
       new URL(continuePath, origin),
+      async () => true,
     );
     await expect(result).rejects.toMatchObject({ status: 302 });
     const response = await result.catch(error => error as Response);
@@ -43,11 +49,11 @@ describe('CivicSignal staff authorization', () => {
   ])('rejects a session for %s with emailVerified=%s', async (email, emailVerified) => {
     await expect(requireStaffSession(new Request(protectedUrl), async () => ({
       user: { id: 'operator', email, emailVerified }, headers: new Headers(),
-    }), domain)).rejects.toMatchObject({ status: 403 });
+    }), domain, undefined, async () => true)).rejects.toMatchObject({ status: 403 });
   });
 
   it('reports a failed session read without exposing the storage error', async () => {
-    await expect(requireStaffSession(new Request(protectedUrl), async () => { throw new Error('D1 read failed'); }, domain))
+    await expect(requireStaffSession(new Request(protectedUrl), async () => { throw new Error('D1 read failed'); }, domain, undefined, async () => true))
       .rejects.toMatchObject({ status: 503 });
   });
 
@@ -56,10 +62,21 @@ describe('CivicSignal staff authorization', () => {
     const user = { id: 'pilot', email: 'pilot@example.org', emailVerified: true };
     const session = async () => ({ user, headers: new Headers() });
     await expect(requireVerifiedBrowserSession(workspaceRequest, session)).resolves.toMatchObject({ user });
-    await expect(requireStaffSession(new Request(protectedUrl), session, domain)).rejects.toMatchObject({ status: 403 });
+    await expect(requireStaffSession(new Request(protectedUrl), session, domain, undefined, async () => true)).rejects.toMatchObject({ status: 403 });
     await expect(requireVerifiedBrowserSession(workspaceRequest, async () => ({
       user: { ...user, emailVerified: false }, headers: new Headers(),
     }))).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('denies staff to a verified staff-domain user without a Google account', async () => {
+    const user = { id: 'boss', email: `boss@${domain}`, emailVerified: true };
+    const session = async () => ({ user, headers: new Headers() });
+    await expect(requireStaffSession(new Request(protectedUrl), session, domain, undefined, async () => false))
+      .rejects.toMatchObject({ status: 403 });
+    await expect(requireStaffSession(new Request(protectedUrl), session, domain, undefined, async () => true))
+      .resolves.toMatchObject({ user });
+    await expect(requireStaffSession(new Request(protectedUrl), session, domain, undefined, async () => { throw new Error('db down'); }))
+      .rejects.toMatchObject({ status: 403 });
   });
 });
 
@@ -123,6 +140,8 @@ it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('starts Google sign-in a
     });
     const { test } = await testAuth.$context;
     const operator = await test.saveUser(test.createUser({ email: `operator@${domain}`, emailVerified: true }));
+    await database.prepare("INSERT INTO account (id, account_id, provider_id, user_id, created_at, updated_at) VALUES (?, ?, 'google', ?, ?, ?)")
+      .bind(crypto.randomUUID(), operator.email, operator.id, Date.now(), Date.now()).run();
     const { headers } = await test.login({ userId: operator.id });
     const access = await app.requireStaff(new Request(protectedUrl, { headers }));
     expect(access.user.id).toBe(operator.id);
@@ -142,6 +161,73 @@ it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('starts Google sign-in a
 
     const signup = await app.handler(new Request(`${origin}/api/auth/sign-up/email`, { method: 'POST' }));
     expect(signup.status).toBe(404);
+  } finally {
+    await mf.dispose();
+  }
+}, 20_000);
+
+it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('password sign-in works for workspace users and never satisfies staff', async () => {
+  const name = 'civicsignal-web-auth-password-local';
+  const mf = new Miniflare({ telemetry: { enabled: false }, workers: [{ config: {
+    name,
+    compatibilityDate: '2026-10-22',
+    env: { APP_AUTH_DB: { type: 'd1', id: name, dev: { remote: false } } },
+    manifest: { mainModule: 'worker.js', modules: { 'worker.js': {
+      type: 'esm', contents: 'export default { fetch() { return new Response(null); } };',
+    } } },
+  } }] });
+
+  try {
+    const database = await mf.getD1Database('APP_AUTH_DB', name);
+    await database.batch(AUTH_DDL.split(';').filter(statement => statement.trim()).map(statement => database.prepare(statement)));
+    const baseEnv = {
+      APP_AUTH_DB: database,
+      APP_ORIGIN: origin,
+      APP_AUTH_SECRET: 'only-for-local-civicsignal-auth-test-01234',
+      APP_GOOGLE_CLIENT_ID: 'test-client.apps.googleusercontent.com',
+      APP_GOOGLE_CLIENT_SECRET: 'local-test-client-secret',
+      APP_STAFF_DOMAIN: domain,
+    };
+    const form = (email: string, password: string) => new Request(`${origin}/sign-in`, {
+      method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ intent: 'password', email, password }).toString(),
+    });
+    const appOff = createAppAuth(baseEnv);
+    await expect(appOff.beginEmailSignIn(form('a@example.org', 'whatever-12345'))).rejects.toMatchObject({ status: 404 });
+
+    const app = createAppAuth({ ...baseEnv, APP_PASSWORD_AUTH: 'on' });
+    const db = drizzle(database, { schema: authSchema });
+    const seedPasswordUser = async (email: string) => {
+      const id = crypto.randomUUID();
+      await db.insert(authSchema.user).values({ id, name: 'Seeded', email, emailVerified: true });
+      await db.insert(authSchema.account).values({ accountId: id, providerId: 'credential', userId: id, password: await hashPassword('correct-horse-test-1') });
+      return id;
+    };
+    const previewId = await seedPasswordUser('preview@example.org');
+    const bossId = await seedPasswordUser(`boss@${domain}`);
+
+    const wrong = await app.beginEmailSignIn(form('preview@example.org', 'wrong-password-1'));
+    expect(wrong.status).toBe(303);
+    expect(wrong.headers.get('Location')).toContain('error=1');
+    expect(setCookies(wrong.headers).join(' ')).not.toContain('session_token');
+
+    const signup = await app.handler(new Request(`${origin}/api/auth/sign-up/email`, { method: 'POST' }));
+    expect(signup.status).toBe(404);
+
+    const login = async (email: string) => {
+      const res = await app.beginEmailSignIn(form(email, 'correct-horse-test-1'), '/workspaces');
+      expect(res.status).toBe(303);
+      const pair = setCookies(res.headers).find(cookie => cookie.includes('session_token='))?.split(';')[0];
+      if (!pair) throw new Error('no session cookie issued');
+      return new Headers([['Cookie', pair]]);
+    };
+    const previewHeaders = await login('preview@example.org');
+    expect((await app.requireWorkspaceUser(new Request(`${origin}/workspaces`, { headers: previewHeaders }))).user.id).toBe(previewId);
+    await expect(app.requireStaff(new Request(protectedUrl, { headers: previewHeaders }))).rejects.toMatchObject({ status: 403 });
+
+    const bossHeaders = await login(`boss@${domain}`);
+    await expect(app.requireStaff(new Request(protectedUrl, { headers: bossHeaders }))).rejects.toMatchObject({ status: 403 });
+    expect(bossId).toBeTruthy();
   } finally {
     await mf.dispose();
   }

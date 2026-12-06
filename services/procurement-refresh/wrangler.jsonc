@@ -1,0 +1,22 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "civicsignal-stage-procurement-refresh",
+  "main": "worker.ts",
+  "account_id": "ad5ec479b9a421faa2ed06c3d1c2b23a",
+  "compatibility_date": "2026-11-26",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "limits": { "cpu_ms": 300000, "subrequests": 10000 },
+  "triggers": { "crons": ["0 11 * * *"] },
+  "d1_databases": [{
+    "binding": "PROCUREMENT_DB",
+    "database_name": "civicsignal",
+    "database_id": "8056b1a0-f858-4f89-a332-91f7f350eb7b"
+  }],
+  "r2_buckets": [{
+    "binding": "RECEIPTS",
+    "bucket_name": "civicsignal-stage-weekly"
+  }]
+}
