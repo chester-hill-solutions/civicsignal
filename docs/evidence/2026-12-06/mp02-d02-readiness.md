@@ -4,43 +4,48 @@ Status: readiness assessment only. No hosted run, credential, or secret
 was created by this document. D-04 names remain pending from the user;
 MP-04/MP-05 stay blocked regardless of anything below.
 
-## MP-02 (scheduled first publication) — blocked on operator credential
+## MP-02 (scheduled first publication) — config-as-schedule design (round 5)
 
-Done (PLAN Sec. MP-02 checklist): qualification code and offline
-verifier, November 16 pinned reference, isolated staging Worker created
-and verified in November (zero instances, no schedules at bootstrap),
-calendar runner wired to admission + both cleanup guards locally,
-three-role credential preflight exists in code
-(`scripts/prepare-snapshot-qualification.ts` checks a pinned proposal;
-it has no execution mode).
+No new API tokens exist for MP-02. The dashboard legacy token form was
+abandoned at review stage. No token issuance step remains.
 
-Remaining, verbatim from the plan checklist:
+Design: the staging snapshot Worker config carries the qualification
+cron. A cf deploy arms the schedule. A redeploy without the cron
+disarms it. The deployed version identifier is the arming receipt.
 
-1. Prepare a new version for a fresh UTC event; bind schedule authority
-   through both cleanup guards and final observation; check the new
-   arming window.
-2. Bind the fresh deployed configuration, exact namespace/instance,
-   backup, and event budget to the live operator; repeat admission;
-   verify the actual scheduled publication and artifacts.
-3. Qualify exact Worker calendar arming and cleanup, including an
-   independent empty readback, before selecting the executable event.
-4. Execute the separately reviewed event and complete all checks.
+Queue jobs in pipeline-control record ledger state only:
+`snapshot.qualification-operator` records the arm request.
+`snapshot.qualification-cleanup-primary` and `-cleanup-backup` record
+disarm requests independently. `snapshot.qualification-final-read`
+verifies both disarm receipts and empty deployed triggers. The
+operator executes arm/disarm redeploys outside the queue. The
+operator records each receipt by new version identifier. The final
+read uses existing cf read access from the operator host.
 
-All four steps require the three-role schedule credential (staging
-operator + two cleanup guards). The November 24/25 handoffs stopped
-exactly there: the default cf profile lacked the Worker role; a token
-provisioner with Editor access must issue the Worker-scoped credential
-on the operator host. That issuance is a human/operator action outside
-EM authority (and secret provisioning beyond the preview-seed pattern
-is a Wave 3 stop condition). The snapshot cron (`13 10 * * *` on
-`civicsignal-snapshot`) is the production snapshot schedule, not the
-isolated qualification host; observing it does not satisfy MP-02.
+Acceptance rule is unchanged. A scheduled event must produce a first
+publication that matches the frozen reference. Both cleanup stages
+must leave the calendar empty. In this design the calendar is the
+deployed trigger list.
 
-Local evidence I could still gather tonight: `cf workers versions list`
-for `civicsignal-snapshot` currently errors API 10007 with a doubled
-`/workers/workers/` path segment (cf CLI path construction), so deployed
-version confirmation needs the schema-correct call or console — flagged
-for CoS, not worked around with wrangler writes.
+Fail-closed rules: no disarm receipt means final read fails. Non-empty
+deployed triggers mean final read fails. Missing trigger state never
+reports success. Token-role gating is removed. No detached guard
+programs remain in the design.
+
+Operator steps for the qualification run:
+
+1. Deploy staging config with the qualification cron. Record the
+   version identifier through `recordArmReceipt`.
+2. Observe the scheduled event. Verify the first publication against
+   the frozen reference with the offline verifier.
+3. Run both cleanup request jobs.
+4. Redeploy staging config without the cron. Record each disarm
+   receipt by new version identifier.
+5. Run the final read job. It requires both receipts and empty
+   deployed triggers.
+
+Freeze has no signature step. The MP-01 packet records exact version
+only. D-04 writer names remain pending from the user.
 
 ### Queue-job design (round 5, supersedes detached guard programs)
 

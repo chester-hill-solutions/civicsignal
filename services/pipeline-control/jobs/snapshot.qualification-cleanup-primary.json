@@ -2,7 +2,7 @@
   "id": "snapshot.qualification-cleanup-primary",
   "family": "snapshot",
   "collection": "qualification-cleanup-primary",
-  "title": "MP-02 qualification: cleanup schedules primary (cleanup token)",
+  "title": "MP-02 qualification: disarm request primary",
   "owner": "snapshot",
   "target": {
     "service": "civicsignal-v1-stage-snapshot-20261022",
@@ -12,10 +12,10 @@
   },
   "starts": {
     "kind": "manual",
-    "note": "Guard A. Deletes test schedules with cleanup token only; shadow observed without it."
+    "note": "Guard A. Records disarm request. Operator redeploys without cron, then records receipt."
   },
   "params": {
-    "tokenEnv": "CIVICSIGNAL_MP02_CLEANUP_TOKEN"
+    "action": "disarm"
   },
   "maxConcurrency": 1,
   "expectedWindow": {

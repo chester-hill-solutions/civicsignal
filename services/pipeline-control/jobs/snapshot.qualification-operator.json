@@ -2,7 +2,7 @@
   "id": "snapshot.qualification-operator",
   "family": "snapshot",
   "collection": "qualification-operator",
-  "title": "MP-02 qualification: arm test schedule (operator token)",
+  "title": "MP-02 qualification: arm by deploy (operator)",
   "owner": "snapshot",
   "target": {
     "service": "civicsignal-v1-stage-snapshot-20261022",
@@ -12,10 +12,10 @@
   },
   "starts": {
     "kind": "manual",
-    "note": "Runs only via runOperatorArm with operator token present; shadow observed without it."
+    "note": "Records arm request. Operator deploys staging config with cron outside queue, then records receipt."
   },
   "params": {
-    "tokenEnv": "CIVICSIGNAL_MP02_OPERATOR_TOKEN"
+    "action": "arm"
   },
   "maxConcurrency": 1,
   "expectedWindow": {
