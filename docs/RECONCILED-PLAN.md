@@ -522,3 +522,26 @@ screenshot ownership + retire feature/pipeline-control branch; W2-2 vs MP-02 ord
 - Wave 2 order: **W2-2 reconcile wiring first** (before MP-02 staging).
 - D-03/D-04: **EM to propose finite D-03 budget/window packet for user approval**; D-04 writer names still to be provided by user. No hosted spend until packet approved.
 - Earlier same-day decisions stand: cold-start D-06 cohort, daily procurement refresh, retrieval-only pilot, D-07 as-is, one CivicSignal product.
+
+### Wave 2 result (EM, 2026-12-06; CoS-verified on origin/main 322b141)
+
+PRs #61-65 merged. W2-0 procurement-m1 landed (3 conflicts resolved,
+no main regression; validate 3231 passed/1 flake/34 skipped).
+Dirty A/B reverted/deleted; plan doc + AURION-FRAME landed on main
+(**disclosure:** dirty AURION copy was deleted by EM cleanup before
+diffing; main copy is verbatim from docs commit — any post-copy edits
+by user would need re-supply). Ratchet slice: 5 shadcn identities
+fixed in code, zero baseline growth, check:lint-ratchet exits 0.
+W2-2: reconcile wired (exact-instance GET, 404-only missing, tokenless
+= unreachable), migration 0003 (reason_code/policy_version), shadow
+deployed (starts_enabled=0 read-back verified, 0 stuck rows).
+W2-1: daily refresh lane landed (receipt states fresh/stale/failure;
+demo on Nov-29 archive correctly exits stale) — hosted consolidation
++ real cron remain, est. 2-3d, runbook DAILY-REFRESH.md.
+W2-3 MP-01 packet draft + D-03 budget packet draft landed (PR #65;
+no spend authorized/performed). feature/pipeline-control retired.
+Pending user: D-03 approval (D-01 ≤128 holdout + ≤4,000 benchmark
+requests/48h; D-02 8 cases ≤32 calls/24h), D-04 writer names,
+hosted-lane build go, CF_API_TOKEN secret (optional), UI visual
+confirm + screenshot re-shoot (candidate now stable at 322b141,
+assets pending from EM).
