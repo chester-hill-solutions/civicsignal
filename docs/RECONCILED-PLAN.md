@@ -553,3 +553,31 @@ assets pending from EM).
 - AURION-FRAME: **no post-copy edits lost** (user confirmed); main copy complete.
 - D-04 writer names + maintenance interval: still pending from user.
 - CF_API_TOKEN secret provisioning: optional operator follow-up (shadow settles correctly without it).
+
+### Decision 2026-12-06 (user, round 3): password auth for non-admin
+
+User authorized email/password sign-in **for non-admin workspace users**
+(preview seed unblock + general non-admin path). Admin/staff remains
+Google Workspace (staff domain, verified) gated — password accounts can
+never satisfy requireStaffSession. Public sign-up stays disabled;
+accounts are operator/seed-created only. Rollout gated by env flag
+(password auth off in production until CoS/user enables), on for preview.
+Credentials never in git, board, or chat logs: EM seeds via env secret
+and delivers UI an authenticated session (storage state) instead.
+
+### Swarm expansion 2026-12-06 (user-directed, overnight)
+
+- EM-A ses_db6c681ddffeiIxUGGcX1Iau6s: Wave 3 (B6, password auth, hosted
+  daily lane, D-01/D-02 evidence under approved D-03 caps, MP-02 staging).
+- EM-B ses_db6660edcffeoVAysm66O376uU (worktree swarm-g11-registries):
+  G-11 remainder — Gazette/Parliament/Hansard collections.json registries,
+  container base-image plan, single deploy entrypoint (dry-run), ledger
+  completeness read-only check. starts_enabled stays 0.
+- EM-C ses_db6660edbffeeP70UatqfrjhaL (worktree swarm-phase5-contracts):
+  Phase-5 backend contracts (i) deadline-or-not-stated generalization,
+  (ii) deterministic week-change aggregation, contract tests. No digest/
+  onboarding/AI modes.
+- UI ses_db6c681dcffebEEw4ACSqoi5xJ: screenshot re-shoot queued on
+  B6/auth candidate; Phase-5 frontend design spec in prep.
+Coordination: board claims per file; EM-A claims take precedence on
+overlap; CoS relays cross-team signals (new-SHA to UI).
