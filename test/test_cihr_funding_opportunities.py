@@ -1,9 +1,12 @@
+from hashlib import sha256
 import importlib.util
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
@@ -53,5 +56,97 @@ class CihrFundingTest(unittest.TestCase):
     def test_researchnet_ids_must_be_native_and_explicit(self):
         rows=MODULE.parse_rn(b'<html><table><tr><td><a href="/rnr16/vwOpprtntyDtls.do?prog=4563">Opportunity</a></td><td>N/A</td><td>2027-02-02</td></tr><tr><td><a href="https://evil.example/?prog=9">bad</a></td><td>N/A</td><td>2027-01-01</td></tr></table></html>',"en",MODULE.RN["en"])
         self.assertEqual(set(rows),{"4563"})
+
+def _openssl(*args, cwd):
+    subprocess.run(("openssl", *args), cwd=cwd, check=True, capture_output=True)
+
+
+class PublisherChainTest(unittest.TestCase):
+    """An incomplete chain is completed only by the verified pinned issuer."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.directory = tempfile.TemporaryDirectory()
+        d = Path(cls.directory.name)
+        _openssl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", "root.key", "-out", "root.pem",
+                 "-days", "2", "-subj", "/CN=Test Root", cwd=d)
+        (d / "ca.cnf").write_text("[ v3_ca ]\nbasicConstraints = critical, CA:TRUE\nkeyUsage = critical, keyCertSign, cRLSign\n")
+        for name, subject, parent, parent_key in (("inter", "/CN=Test Intermediate", "root", "root"),
+                                                 ("other", "/CN=Other Intermediate", "root", "root")):
+            _openssl("req", "-newkey", "rsa:2048", "-nodes", "-keyout", name + ".key", "-out", name + ".csr",
+                     "-subj", subject, cwd=d)
+            _openssl("x509", "-req", "-in", name + ".csr", "-CA", parent + ".pem", "-CAkey", parent_key + ".key",
+                     "-CAcreateserial", "-out", name + ".pem", "-days", "2", "-extfile", "ca.cnf", "-extensions", "v3_ca", cwd=d)
+        _openssl("req", "-newkey", "rsa:2048", "-nodes", "-keyout", "leaf.key", "-out", "leaf.csr",
+                 "-subj", "/CN=example.test", cwd=d)
+        _openssl("x509", "-req", "-in", "leaf.csr", "-CA", "inter.pem", "-CAkey", "inter.key",
+                 "-CAcreateserial", "-out", "leaf.pem", "-days", "2", cwd=d)
+        cls.root = (d / "root.pem").read_bytes()
+        cls.inter = (d / "inter.pem").read_bytes()
+        cls.other = (d / "other.pem").read_bytes()
+        cls.leaf = (d / "leaf.pem").read_bytes()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.directory.cleanup()
+
+    def test_pinned_issuer_verifies_the_leaf(self):
+        self.assertTrue(MODULE.verify_intermediate(self.leaf, self.inter))
+
+    def test_unrelated_intermediate_is_rejected_by_name_and_signature(self):
+        with self.assertRaises(OSError):
+            MODULE.verify_intermediate(self.leaf, self.other)
+        with self.assertRaises(OSError):
+            MODULE.verify_intermediate(self.leaf, self.root)
+
+    def test_completed_bundle_adds_only_the_verified_issuer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pinned = Path(directory) / "pinned.crt"
+            pinned.write_bytes(self.inter)
+            with mock.patch.object(MODULE, "PINNED_INTERMEDIATE", pinned), \
+                    mock.patch.object(MODULE, "PINNED_INTERMEDIATE_SHA256", sha256(self.inter).hexdigest()), \
+                    mock.patch.object(MODULE, "publisher_leaf", lambda url: self.leaf), \
+                    mock.patch.object(MODULE, "system_ca_bundle", lambda: self.root), \
+                    mock.patch.object(MODULE, "_BUNDLE", None):
+                bundle = MODULE.completed_bundle(MODULE.RN["en"]).read_bytes()
+        self.assertTrue(bundle.startswith(self.root.rstrip(b"\n")))
+        self.assertIn(self.inter.rstrip(b"\n"), bundle)
+        self.assertNotIn(self.other.rstrip(b"\n"), bundle)
+
+    def test_completed_bundle_fails_closed_on_a_wrong_pin(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pinned = Path(directory) / "pinned.crt"
+            pinned.write_bytes(self.other)
+            with mock.patch.object(MODULE, "PINNED_INTERMEDIATE", pinned), \
+                    mock.patch.object(MODULE, "PINNED_INTERMEDIATE_SHA256", sha256(self.other).hexdigest()), \
+                    mock.patch.object(MODULE, "publisher_leaf", lambda url: self.leaf), \
+                    mock.patch.object(MODULE, "system_ca_bundle", lambda: self.root), \
+                    mock.patch.object(MODULE, "_BUNDLE", None):
+                with self.assertRaises(OSError):
+                    MODULE.completed_bundle(MODULE.RN["en"])
+
+    def test_completed_bundle_fails_closed_when_the_pin_digest_changed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pinned = Path(directory) / "pinned.crt"
+            pinned.write_bytes(self.inter)
+            with mock.patch.object(MODULE, "PINNED_INTERMEDIATE", pinned), \
+                    mock.patch.object(MODULE, "PINNED_INTERMEDIATE_SHA256", "0" * 64):
+                with self.assertRaises(OSError):
+                    MODULE.completed_bundle(MODULE.RN["en"])
+
+    def test_completed_bundle_fails_closed_when_the_leaf_is_unreadable(self):
+        def unavailable(url):
+            raise OSError("publisher chain unreadable")
+
+        with mock.patch.object(MODULE, "publisher_leaf", unavailable), mock.patch.object(MODULE, "_BUNDLE", None):
+            with self.assertRaises(OSError):
+                MODULE.completed_bundle(MODULE.RN["en"])
+
+    def test_intermediate_source_must_be_https_and_the_pinned_host(self):
+        with self.assertRaises(ValueError):
+            MODULE.fetch_intermediate("http://crt.sectigo.com/EntrustOVTLSIssuingRSACA2.crt")
+        with self.assertRaises(ValueError):
+            MODULE.fetch_intermediate("https://example.com/EntrustOVTLSIssuingRSACA2.crt")
+
 
 if __name__=="__main__": unittest.main()

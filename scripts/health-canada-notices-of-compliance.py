@@ -150,9 +150,11 @@ def parse_zip(body, schema, edition):
 
 
 def parse_api(body, kind):
+    """Parse one nightly API inventory. An empty list is an honest gap, not a
+    crash: the caller records it and marks coverage incomplete."""
     items = json.loads(body)
-    if not isinstance(items, list) or not items:
-        raise ValueError(f"Expected a populated notice API inventory: {kind}")
+    if not isinstance(items, list):
+        raise ValueError(f"Expected a notice API inventory list: {kind}")
     records = {}
     for item in items:
         key = notice_id(item["noc_number"])
@@ -172,6 +174,30 @@ def parse_api(body, kind):
     return records
 
 
+def degraded_fields(empty):
+    """Coverage fields for an honest degraded inventory: the gap is named and
+    the packet is never marked complete."""
+    if not empty:
+        return {}
+    return {"reason": "empty nightly API inventory: " + ", ".join(empty), "emptyApiInventories": empty}
+
+
+def cross_check_inventories(api_records):
+    """Compare the four nightly inventories. Empty inventories are a recorded
+    gap, never a silent completion; disagreement between populated editions is
+    still an error."""
+    en = api_records["noticeofcompliancemain"]["en"]
+    fr = api_records["noticeofcompliancemain"]["fr"]
+    products = api_records["drugproduct"]["en"]
+    empty = sorted(f"{kind}/{lang}" for kind, by_language in api_records.items()
+                   for lang, records in by_language.items() if not records)
+    if en and fr and (en.keys() != fr.keys() or any(status_fields(en[k]) != status_fields(fr[k]) for k in en)):
+        raise ValueError("Bilingual nightly inventories or product links disagree")
+    if en and fr and products and (products != api_records["drugproduct"]["fr"] or any(k[0] not in en for k in products)):
+        raise ValueError("Bilingual nightly inventories or product links disagree")
+    return en, fr, products, empty
+
+
 def status_fields(row):
     return row["noc_date"], row["noc_status_with_conditions"], row["noc_active_status"]
 
@@ -184,15 +210,11 @@ def collect(_scope, get):
     old, old_products, weekly = parse_zip(get(BUNDLE), schemas["en"], editions["en"])
     api_records = {kind: {lang: parse_api(get(api_url(kind, lang)), kind) for lang in INDEX}
                    for kind in ("noticeofcompliancemain", "drugproduct")}
-    en = api_records["noticeofcompliancemain"]["en"]
-    fr = api_records["noticeofcompliancemain"]["fr"]
-    products = api_records["drugproduct"]["en"]
-    if (en.keys() != fr.keys() or any(status_fields(en[k]) != status_fields(fr[k]) for k in en)
-            or products != api_records["drugproduct"]["fr"] or any(k[0] not in en for k in products)):
-        raise ValueError("Bilingual nightly inventories or product links disagree")
-    newest = max(en, key=lambda k: (en[k]["noc_date"], k))
+    en, fr, products, empty = cross_check_inventories(api_records)
+    degraded = bool(empty)
+    newest = max(en, key=lambda k: (en[k]["noc_date"], k)) if en else None
     lookup_sources = []
-    for ident in sorted({min(en), newest}):
+    for ident in (sorted({min(en), newest}) if en and fr else []):
         for lang, records in (("en", en), ("fr", fr)):
             url = api_url("noticeofcompliancemain", lang, ident)
             if json.loads(get(url)) != records[ident]:
@@ -213,7 +235,7 @@ def collect(_scope, get):
             "noticeInventory": [{"noticeNumber": key, "authorizationDate": en[key]["noc_date"],
                                  "active": en[key]["noc_active_status"] == "1",
                                  "withConditions": en[key]["noc_status_with_conditions"] == "Y"}
-                                for key in sorted(en)],
+                                for key in sorted(en)] if en else [],
             "crossEditionDifferences": {"nightlyOnlyNotices": sorted(en.keys() - old.keys()),
                                         "weeklyOnlyNotices": sorted(old.keys() - en.keys()),
                                         "changedNoticeDatesOrFlags": [k for k in sorted(shared_notices)
@@ -221,13 +243,15 @@ def collect(_scope, get):
                                         "nightlyOnlyProducts": sorted([*key] for key in products.keys() - old_products.keys()),
                                         "weeklyOnlyProducts": sorted([*key] for key in old_products.keys() - products.keys()),
                                         "sharedProductFieldDifferences": changed_products},
-            "coverage": {"complete": True, "scope": "Health Canada weekly extract and nightly public notice and drug-product API inventories",
+            "coverage": {"complete": not degraded,
+                         "scope": "Health Canada weekly extract and nightly public notice and drug-product API inventories",
                          "weeklyNotices": len(old), "weeklyProducts": len(old_products),
                          "nightlyNoticesPerLanguage": len(en), "nightlyProductsPerLanguage": len(products),
-                         "nightlyNoticeDateRange": [min(r["noc_date"] for r in en.values()), en[newest]["noc_date"]],
+                         "nightlyNoticeDateRange": [min(r["noc_date"] for r in en.values()), en[newest]["noc_date"]] if en else None,
                          "nightlyNoticesByActiveStatus": dict(Counter(row["noc_active_status"] for row in en.values())),
                          "nightlyPlaceholderUpdateDates": sum(r["noc_last_update_date"] == LAST_UPDATE_PLACEHOLDER
-                                                               for r in en.values())}}
+                                                               for r in en.values()),
+                         **degraded_fields(empty)}}
 
 
 def main():
