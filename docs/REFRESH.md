@@ -1458,3 +1458,8 @@ The validator fails when a registry entry drifts from a wrangler cron, when a cr
 npx wrangler d1 execute civicsignal-stage-pipeline-control --remote \
   --command "SELECT job, expected_at, status, started, workflow_state, backfill FROM pipeline_runs ORDER BY expected_at DESC LIMIT 20"
 ```
+
+## Degraded publisher sources
+
+- **Health Canada notices of compliance.** An empty nightly API inventory is retained as an honest gap, not a crash: `coverage.complete` is false and `coverage.reason`/`emptyApiInventories` name the empty kinds and languages. A populated inventory is never replaced by an incomplete one (`retain_complete`): the incomplete packet is kept at its snapshot key and the complete publication stays at the output.
+- **CIHR funding opportunities.** ResearchNet serves its leaf certificate without the issuer, so the chain must be completed by the pinned intermediate in `scripts/lib/publisher-ca/` (sha256 recorded). It is fetched over HTTPS only and verified against the live leaf before use as an extra trust anchor; verification is never disabled and the publisher's misconfiguration should be reported upstream.
