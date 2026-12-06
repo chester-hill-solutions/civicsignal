@@ -1,0 +1,27 @@
+{
+  "id": "snapshot.qualification-cleanup-backup",
+  "family": "snapshot",
+  "collection": "qualification-cleanup-backup",
+  "title": "MP-02 qualification: cleanup schedules backup (cleanup token)",
+  "owner": "snapshot",
+  "target": {
+    "service": "civicsignal-v1-stage-snapshot-20261022",
+    "binding": "SNAPSHOT",
+    "workflow": "civicsignal-v1-stage-snapshot-20261022",
+    "class": "CorpusSnapshot"
+  },
+  "starts": {
+    "kind": "manual",
+    "note": "Guard B. Independently deletes test schedules with cleanup token only."
+  },
+  "params": {
+    "tokenEnv": "CIVICSIGNAL_MP02_CLEANUP_TOKEN"
+  },
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "qualification-qualification-cleanup-backup-{scheduledTime}",
+  "receiptKey": "qualification/{instanceId}.json",
+  "retention": "run ledger rows; qualification receipts in private journal"
+}

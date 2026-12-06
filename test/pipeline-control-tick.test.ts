@@ -1,13 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { tick } from '../services/pipeline-control/tick';
+import { transition } from '../services/pipeline-control/ledger';
 import { labels, type LedgerDb } from '../services/pipeline-control/ledger';
 import type { JobFile } from '../services/pipeline-control/registry';
 import { testD1 } from './helpers/d1';
 
 const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0002_shadow_observation.sql', 'utf8') + '\n' +
-  readFileSync('services/pipeline-control/migrations/0003_occurrence_dispositions.sql', 'utf8');
+  readFileSync('services/pipeline-control/migrations/0003_occurrence_dispositions.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0004_jobqueue_claims.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });
@@ -139,6 +141,44 @@ describe('shadow tick', () => {
     await tick(db as unknown as LedgerDb, [job()], { now: at('2027-01-06T15:20:00Z'), maxLagMinutes: 10 });
     expect(sqlite.prepare('SELECT status, reason_code, verdict FROM pipeline_runs WHERE expected_at = ?').get(stuck.expected_at))
       .toMatchObject({ status: 'observed', reason_code: 'observed-not-started-by-policy', verdict: 'observed-not-started' });
+  });
+
+  it('reclaims an expired lease on the next tick and bumps attempts', async () => {
+    const { db, sqlite } = open();
+    sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
+    const first = at('2026-12-06T15:20:00Z');
+    await tick(db as unknown as LedgerDb, [job()], { now: first, maxLagMinutes: 10 });
+    const claimed = sqlite.prepare('SELECT worker_id, claimed_at, attempts FROM pipeline_runs').get() as { worker_id: string; claimed_at: number; attempts: number };
+    expect(claimed).toMatchObject({ worker_id: 'tick-' + first, claimed_at: first, attempts: 0 });
+    await tick(db as unknown as LedgerDb, [job()], { now: first + 301_000, maxLagMinutes: 10 });
+    expect(sqlite.prepare('SELECT worker_id, claimed_at, attempts, reason_code FROM pipeline_runs').get())
+      .toMatchObject({ worker_id: 'tick-' + (first + 301_000), claimed_at: first + 301_000, attempts: 1, reason_code: 'lease-reclaimed' });
+  });
+
+  it('refuses settle by a wrong claim holder (CAS)', async () => {
+    const { db, sqlite } = open();
+    sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
+    await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
+    const held = sqlite.prepare('SELECT worker_id, claimed_at FROM pipeline_runs').get() as { worker_id: string; claimed_at: number };
+    const key = { job: 'publications.statcan-daily', expected_at: at('2026-12-06T15:15:00Z') };
+    await expect(transition(db as unknown as LedgerDb, { ...key, lease: { workerId: 'wrong-worker', claimedAt: held.claimed_at } }, 'starting', 'started', { workflow_state: 'complete' })).resolves.toBe(false);
+    await expect(transition(db as unknown as LedgerDb, { ...key, lease: { workerId: held.worker_id, claimedAt: held.claimed_at } }, 'starting', 'started', { workflow_state: 'complete' })).resolves.toBe(true);
+  });
+
+  it('retries with backoff then fails at max attempts', async () => {
+    const { db, sqlite } = open();
+    sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
+    const t0 = at('2026-12-06T15:20:00Z');
+    const fail = () => tick(db as unknown as LedgerDb, [job()], { now: t0, maxLagMinutes: 10, reconcile: async () => 'errored' });
+    const row = () => sqlite.prepare('SELECT status, attempts, next_attempt_at, reason_code FROM pipeline_runs').get() as { status: string; attempts: number; next_attempt_at: number | null; reason_code: string | null };
+    await fail();
+    expect(row()).toMatchObject({ status: 'expected', attempts: 1, next_attempt_at: t0 + 1000, reason_code: 'retry-scheduled' });
+    await tick(db as unknown as LedgerDb, [job()], { now: t0 + 500, maxLagMinutes: 10, reconcile: async () => 'errored' });
+    expect(row().status).toBe('expected');
+    await tick(db as unknown as LedgerDb, [job()], { now: t0 + 1000, maxLagMinutes: 10, reconcile: async () => 'errored' });
+    expect(row()).toMatchObject({ status: 'expected', attempts: 2, next_attempt_at: t0 + 1000 + 2000 });
+    await tick(db as unknown as LedgerDb, [job()], { now: t0 + 3000, maxLagMinutes: 10, reconcile: async () => 'errored' });
+    expect(row()).toMatchObject({ status: 'failed', attempts: 3, reason_code: 'instance-errored' });
   });
 
   it('isolates a malformed job instead of breaking the tick', async () => {

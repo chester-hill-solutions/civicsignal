@@ -1,0 +1,27 @@
+{
+  "id": "snapshot.qualification-operator",
+  "family": "snapshot",
+  "collection": "qualification-operator",
+  "title": "MP-02 qualification: arm test schedule (operator token)",
+  "owner": "snapshot",
+  "target": {
+    "service": "civicsignal-v1-stage-snapshot-20261022",
+    "binding": "SNAPSHOT",
+    "workflow": "civicsignal-v1-stage-snapshot-20261022",
+    "class": "CorpusSnapshot"
+  },
+  "starts": {
+    "kind": "manual",
+    "note": "Runs only via runOperatorArm with operator token present; shadow observed without it."
+  },
+  "params": {
+    "tokenEnv": "CIVICSIGNAL_MP02_OPERATOR_TOKEN"
+  },
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "qualification-qualification-operator-{scheduledTime}",
+  "receiptKey": "qualification/{instanceId}.json",
+  "retention": "run ledger rows; qualification receipts in private journal"
+}

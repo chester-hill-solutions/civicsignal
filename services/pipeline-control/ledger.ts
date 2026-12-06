@@ -8,7 +8,7 @@ export type Status = typeof STATUSES[number];
  * because starts are disabled in shadow mode. It is not a stuck 'starting'. */
 export const TRANSITIONS: Record<Status, Status[]> = {
   expected: ['starting', 'skipped'],
-  starting: ['started', 'observed', 'failed'],
+  starting: ['started', 'observed', 'failed', 'starting', 'expected'],
   started: ['complete', 'degraded', 'failed'],
   observed: [],
   complete: [],
@@ -46,6 +46,11 @@ export interface LedgerRow {
   next_action: string | null;
   reason_code: string | null;
   policy_version: string | null;
+  worker_id: string | null;
+  claimed_at: number | null;
+  attempts: number;
+  max_attempts: number;
+  next_attempt_at: number | null;
   receipt_key: string | null;
   backfill: number;
   admitted_at: string;
@@ -93,8 +98,8 @@ export async function admit(db: LedgerDb, row: Pick<LedgerRow, 'job' | 'service'
   await db.prepare(`INSERT INTO pipeline_runs
     (job,service,cron,expected_at,family,collection,scheduler_id,instance_id,status,reason,tick_id,seen_at,
      start_result,workflow_state,receipt_state,coverage,serving,
-     receipt_key,backfill,admitted_at,updated_at,policy_version)
-    VALUES (?,?,?,?,?,?,?,?,'expected',?,?,?,'none','unknown','unknown','unknown','unknown',?,?,?,?,?)
+     receipt_key,backfill,admitted_at,updated_at,policy_version,attempts,max_attempts)
+    VALUES (?,?,?,?,?,?,?,?,'expected',?,?,?,'none','unknown','unknown','unknown','unknown',?,?,?,?,?,0,3)
     ON CONFLICT(job,expected_at) DO NOTHING`)
     .bind(row.job, row.service, row.cron, row.expected_at, row.family, row.job.slice(row.job.indexOf('.') + 1),
       row.scheduler_id, row.instance_id, row.reason, row.tick_id, row.admitted_at, row.receipt_key,
@@ -103,22 +108,37 @@ export async function admit(db: LedgerDb, row: Pick<LedgerRow, 'job' | 'service'
 
 /** Guarded transition: the write only lands while the row is still in the
  * expected state, so two ticks cannot both claim the same occurrence. */
-export async function transition(db: LedgerDb, key: { job: string; expected_at: number },
+export const DEFAULT_CLAIM_LEASE_MS = 300_000;
+
+export function retryBackoffMs(attempt: number): number {
+  return Math.min(1000 * 2 ** (attempt - 1), 60_000);
+}
+
+export function isClaimExpired(claimedAt: number | null, now: number, leaseMs: number = DEFAULT_CLAIM_LEASE_MS): boolean {
+  return claimedAt !== null && now - claimedAt > leaseMs;
+}
+
+export async function transition(db: LedgerDb, key: { job: string; expected_at: number; lease?: { workerId: string; claimedAt: number } },
   from: Status, to: Status, patch: Partial<Omit<LedgerRow, 'job' | 'expected_at' | 'status'>> = {}) {
+  const { lease } = key;
   assertTransition(from, to);
   const fields = Object.keys(patch);
   const assignments = ['status = ?', ...fields.map(name => `${name} = ?`)].join(', ');
-  const values = [to, ...fields.map(name => patch[name as keyof typeof patch])];
-  const result = await db.prepare(`UPDATE pipeline_runs SET ${assignments} WHERE job = ? AND expected_at = ? AND status = ?`)
-    .bind(...values, key.job, key.expected_at, from).run() as { meta?: { changes?: number } };
+  const values: unknown[] = [to, ...fields.map(name => patch[name as keyof typeof patch])];
+  let where = 'job = ? AND expected_at = ? AND status = ?';
+  const binds: unknown[] = [...values, key.job, key.expected_at, from];
+  if (lease) { where += ' AND worker_id = ? AND claimed_at = ?'; binds.push(lease.workerId, lease.claimedAt); }
+  const result = await db.prepare(`UPDATE pipeline_runs SET ${assignments} WHERE ${where}`)
+    .bind(...binds).run() as { meta?: { changes?: number } };
   const changes = result?.meta?.changes;
   return changes === undefined ? true : changes > 0;
 }
 
-export async function singleFlight(db: LedgerDb, family: string) {
+export async function singleFlight(db: LedgerDb, family: string, now: number = Date.now(), leaseMs: number = DEFAULT_CLAIM_LEASE_MS) {
   const row = await db.prepare(`SELECT COUNT(*) AS n FROM pipeline_runs
-    WHERE family = ? AND status IN ('starting','started')`)
-    .bind(family).first<{ n: number }>();
+    WHERE family = ? AND (status = 'started'
+      OR (status = 'starting' AND (claimed_at IS NULL OR claimed_at >= ?)))`)
+    .bind(family, now - leaseMs).first<{ n: number }>();
   return Number(row?.n ?? 0) > 0;
 }
 

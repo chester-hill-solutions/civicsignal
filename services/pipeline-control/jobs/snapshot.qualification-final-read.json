@@ -1,0 +1,27 @@
+{
+  "id": "snapshot.qualification-final-read",
+  "family": "snapshot",
+  "collection": "qualification-final-read",
+  "title": "MP-02 qualification: final calendar read (cleanup token)",
+  "owner": "snapshot",
+  "target": {
+    "service": "civicsignal-v1-stage-snapshot-20261022",
+    "binding": "SNAPSHOT",
+    "workflow": "civicsignal-v1-stage-snapshot-20261022",
+    "class": "CorpusSnapshot"
+  },
+  "starts": {
+    "kind": "manual",
+    "note": "Proves calendar empty after cleanup; cleanup token only."
+  },
+  "params": {
+    "tokenEnv": "CIVICSIGNAL_MP02_CLEANUP_TOKEN"
+  },
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "qualification-qualification-final-read-{scheduledTime}",
+  "receiptKey": "qualification/{instanceId}.json",
+  "retention": "run ledger rows; qualification receipts in private journal"
+}
