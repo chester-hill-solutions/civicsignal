@@ -289,7 +289,9 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   // checkedAt honesty: the preview check time when the live check ran,
   // otherwise the latest record date on the file (never a fabricated now).
   const latestDate = latestFeedDateISO(finalRows);
-  const checkedAt = preview.checkedAt ?? (latestDate ? latestDate + 'T00:00:00.000Z' : null);
+  // Fallback is a date, not a fabricated check instant: formatDate renders
+  // date-only values on their stated calendar day in every timezone.
+  const checkedAt = preview.checkedAt ?? latestDate ?? null;
   const language = options.language ?? 'en';
   // Mirror the UI's per-record term choice (recordTerm by record language)
   // for both classification and dismissal matching.

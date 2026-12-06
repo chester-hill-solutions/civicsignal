@@ -358,7 +358,8 @@ export const feedWeekChangeSchema = z.object({
   usingBaseline: z.boolean(),
   baseline: z.iso.date().nullable(), reviewedAt: z.iso.date().nullable(),
   since: z.iso.date().nullable(), until: z.iso.date().nullable(),
-  checkedAt: z.iso.datetime().nullable(),
+  // A real check instant, or a date-only latest-record fallback.
+  checkedAt: z.iso.datetime().or(z.iso.date()).nullable(),
   undatedCount: z.number().int().nonnegative(),
   dismissedCount: z.number().int().nonnegative(),
   unavailableSources: z.array(z.enum(feedSourceKeys)),

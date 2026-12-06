@@ -124,7 +124,7 @@ describe('workspace feed live Gazette adapter', () => {
 function expectPhase5Feed(feedResult: Awaited<ReturnType<typeof readPolicyFileFeed>>, firstRow: FeedRecord | undefined) {
   // Phase-5: checkedAt falls back to the latest record date when the
   // preview check time is absent, and the week-change contract is present.
-  expect(feedResult.checkedAt).toMatch(/^2026-11-18T00:00:00\.000Z$/u);
+  expect(feedResult.checkedAt).toBe('2026-11-18');
   expect(feedResult.reviewedAt).toBeNull();
   expect(feedResult.weekChange.contract).toBe('civicsignal.policy-file.week-change.v1');
   expect(feedResult.weekChange.coverage).toEqual(feedResult.coverage);
