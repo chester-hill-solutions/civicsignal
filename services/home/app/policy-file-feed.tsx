@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Form, useFetcher, useSearchParams } from 'react-router';
-import { readFeedFilters, relevanceFor, type FeedCoverage, type FeedRecord, type FeedSource, type FeedFlag } from '../../../src/web/policy-file-feed';
+import { readFeedFilters, relevanceFor, type FeedCoverage, type FeedRecord, type FeedSource, type FeedFlag, type FeedWeekChange } from '../../../src/web/policy-file-feed';
+import { Button } from '../components/ui/button';
+import { copy, formatDate, deadlineLineFor, readerDeadlineFor, weekChangeCopyFor, weekChangeStatusSegment, type WeekChangeStripView } from './policy-file-feed-copy';
 import { normalizeForSearch } from '../../../src/text';
 import type { ReaderRecord } from '../../../src/web/policy-reader';
 import { PolicyReaderSheet } from './policy-reader-sheet';
@@ -10,7 +12,8 @@ type Criteria = { question: string; termEn: string; termFr: string };
 type Dismissal = { recordKey: string; term: string; reason: 'off-topic' | 'term-ambiguity' | 'wrong-subject';
   createdBy: string; createdAt: number };
 type FeedData = { rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean;
-  comingUpKeys: string[]; dismissals: Dismissal[]; checkedAt: string | null };
+  comingUpKeys: string[]; dismissals: Dismissal[]; checkedAt: string | null; weekChange: FeedWeekChange };
+type ReviewFileResult = { state: 'reviewed'; reviewedAt: string } | { state: 'unavailable' };
 type FlagResult = { state: 'saved' | 'cleared' | 'invalid' | 'unavailable'; flag?: FeedFlag; recordKey?: string; reason?: string };
 
 const sourceLabels: Record<Language, Record<FeedSource, string>> = {
@@ -54,121 +57,6 @@ const subtypeLabelsFr: Record<string, string> = {
   'Saved source': 'Source enregistrée', 'Followed provision': 'Disposition suivie', 'Shared note': 'Note partagée',
 };
 
-const copy = {
-  en: {
-    heading: 'Feed', scope: 'File scope', noCriteria: 'Add a question or watch term to build this feed.',
-    empty: 'No matches in the covered sources.', filtersOnly: 'No matches for these filters.',
-    hidden: (count: number) => `${count} excluded ${count === 1 ? 'record' : 'records'}`,
-    filters: 'Filters', include: 'Include excluded', allTypes: 'All types', allFlags: 'All flags', allLanguages: 'All languages',
-    from: 'From', to: 'To',
-    saved: 'Saved / tracked', flagged: 'Flagged', comingUp: 'Coming up', allMatches: 'All matches',
-    flag: 'Flag options', undo: 'Undo', savedMark: 'Saved', trackedMark: 'Tracked',
-    likely: 'Likely related', passing: 'Mentioned in passing', dismissed: 'Dismissed', allMatchesAudit: 'All matches',
-    showAll: (count: number) => `Show all ${count} likely`, mentions: (total: number, likely: number) => `${total} ${total === 1 ? 'mention' : 'mentions'} · ${likely} directly related`,
-    status: (likely: number, passing: number, dismissed: number) => `${likely} likely, ${passing} passing, ${dismissed} dismissed`,
-    passingRule: 'The term appears; the record is not about this file.', tagTermOnly: 'Term only', tagOneMention: 'One mention',
-    passingWhy: 'The term appears in the text, but the record is not about this file.',
-    noRelevant: (count: number, range: string) => `${count} ${count === 1 ? 'record mentions' : 'records mention'} these terms${range}. None appear to be about this file.`,
-    noStructural: 'No structural link to a bill, study, report or response is recorded for this file.',
-    noStructuralPrompt: 'No structural link is recorded for this file.',
-    linkPromptHint: 'Choose a committee study, report or government response to connect directly to this file. Links are never inferred from watch terms.',
-    noStructuralFiltered: 'No structural link appears in this view.',
-    linkRecord: 'Link a record',
-    noMatches: (range: string) => `No records mention these terms${range}.`,
-    notChecked: 'Not checked — no covered source returned these terms.',
-    reviewPassing: 'Review passing mentions', adjustTerms: 'Adjust terms',
-    dismiss: 'Irrelevant', dismissReason: 'Reason', dismissOffTopic: 'Off topic', dismissTermAmbiguity: 'Term ambiguity',
-    dismissWrongSubject: 'Wrong subject', dismissedBy: (name: string) => `Dismissed by ${name}`,
-    partialLower: 'partial', notConnected: (count: number) => `${count} ${count === 1 ? 'source' : 'sources'} not connected`,
-    partialCount: (count: number) => `${count} partial`, shortNotConnected: (count: number) => `${count} not connected`,
-    matchedTerm: (term: string) => `Matched “${term}”`, matchedQuestion: 'Matched the policy question',
-    linkedToStudy: 'Linked to study', linkedToFile: 'Linked to this file', savedToFile: 'Saved to this file', due: 'Due',
-    house: 'House of Commons', senate: 'Senate', sitting: 'Sitting', issue: 'Issue',
-    reader: { type: 'Type', committee: 'Committee', study: 'Study', witness: 'Witness', speaker: 'Speaker', chamber: 'Chamber', sitting: 'Sitting',
-      date: 'Date', time: 'Time', deadline: 'Deadline' },
-    relatedTitle: 'Search related', relatedHint: 'Semantic preview · untrusted · never merged into Likely related',
-    relatedButton: 'Search related', relatedSearching: 'Searching…',
-    relatedEmpty: 'No semantic matches found.',
-    relatedUnavailable: 'Semantic search is unavailable right now.',
-    relatedNote: 'Semantic candidates, not structural links or trusted feed matches.',
-    relatedSaveHint: 'Saving adds this to shared notes and the trusted feed.',
-    relatedScore: (score: number) => `Similarity ${score.toFixed(2)}`,
-    termMatch: 'Term match + semantic',
-    relatedMatched: (query: string) => `Matched “${query}”`,
-    saveRelated: 'Save as note', relatedSaved: 'Saved to shared notes.',
-    relatedSaveInvalid: 'This result has no official HTTPS source to save.',
-  },
-  fr: {
-    heading: 'Fil', scope: 'Portée du dossier', noCriteria: 'Ajoutez une question ou un terme de veille pour construire ce fil.',
-    empty: 'Aucun résultat dans les sources couvertes.', filtersOnly: 'Aucun résultat pour ces filtres.',
-    hidden: (count: number) => `${count} ${count === 1 ? 'document exclu' : 'documents exclus'}`,
-    filters: 'Filtres', include: 'Inclure les exclus', allTypes: 'Tous les types', allFlags: 'Tous les drapeaux', allLanguages: 'Toutes les langues',
-    from: 'Du', to: 'Au',
-    saved: 'Enregistré / suivi', flagged: 'Drapeaux', comingUp: 'À venir', allMatches: 'Tous les résultats',
-    flag: 'Options de drapeau', undo: 'Annuler', savedMark: 'Enregistré', trackedMark: 'Suivi',
-    likely: 'Probablement liés', passing: 'Mentionnés en passant', dismissed: 'Écartés', allMatchesAudit: 'Tous les résultats',
-    showAll: (count: number) => `Afficher les ${count} résultats probables`, mentions: (total: number, likely: number) => `${total} ${total === 1 ? 'mention' : 'mentions'} · ${likely} directement liés`,
-    status: (likely: number, passing: number, dismissed: number) => `${likely} probables, ${passing} en passant, ${dismissed} écartés`,
-    passingRule: 'Le terme apparaît; le document ne porte pas sur ce dossier.', tagTermOnly: 'Terme seulement', tagOneMention: 'Une mention',
-    passingWhy: 'Le terme apparaît dans le texte, mais le document ne porte pas sur ce dossier.',
-    noRelevant: (count: number, range: string) => `${count} ${count === 1 ? 'document mentionne' : 'documents mentionnent'} ces termes${range}. Aucun ne semble porter sur ce dossier.`,
-    noStructural: 'Aucun lien structurel à un projet de loi, une étude, un rapport ou une réponse n’est consigné pour ce dossier.',
-    noStructuralPrompt: 'Aucun lien structurel n’est consigné pour ce dossier.',
-    linkPromptHint: 'Choisissez une étude de comité, un rapport ou une réponse du gouvernement à relier directement à ce dossier. Les liens ne sont jamais déduits des termes de veille.',
-    noStructuralFiltered: 'Aucun lien structurel n’apparaît dans cette vue.',
-    linkRecord: 'Lier un document',
-    noMatches: (range: string) => `Aucun document ne mentionne ces termes${range}.`,
-    notChecked: 'Non vérifié — aucune source couverte ne fournit ces termes.',
-    reviewPassing: 'Examiner les mentions', adjustTerms: 'Ajuster les termes',
-    dismiss: 'Non pertinent', dismissReason: 'Raison', dismissOffTopic: 'Hors sujet', dismissTermAmbiguity: 'Terme ambigu',
-    dismissWrongSubject: 'Mauvais sujet', dismissedBy: (name: string) => `Écarté par ${name}`,
-    partialLower: 'partiels', notConnected: (count: number) => `${count} source${count === 1 ? '' : 's'} non connectée${count === 1 ? '' : 's'}`,
-    partialCount: (count: number) => `${count} partiel${count === 1 ? '' : 's'}`, shortNotConnected: (count: number) => `${count} non connectée${count === 1 ? '' : 's'}`,
-    matchedTerm: (term: string) => `Correspond à « ${term} »`, matchedQuestion: 'Correspond à la question du dossier',
-    linkedToStudy: 'Lié à une étude', linkedToFile: 'Lié à ce dossier', savedToFile: 'Enregistré dans ce dossier', due: 'Échéance',
-    house: 'Chambre des communes', senate: 'Sénat', sitting: 'Séance', issue: 'Numéro',
-    reader: { type: 'Type', committee: 'Comité', study: 'Étude', witness: 'Témoin', speaker: 'Orateur', chamber: 'Chambre', sitting: 'Séance',
-      date: 'Date', time: 'Heure', deadline: 'Échéance' },
-    relatedTitle: 'Recherche connexe', relatedHint: 'Aperçu sémantique · non fiable · jamais fusionné avec les résultats probables',
-    relatedButton: 'Lancer la recherche connexe', relatedSearching: 'Recherche…',
-    relatedEmpty: 'Aucun résultat sémantique trouvé.',
-    relatedUnavailable: 'La recherche sémantique est indisponible pour le moment.',
-    relatedNote: 'Candidats sémantiques, et non des liens structurels ou des résultats fiables.',
-    relatedSaveHint: 'L’enregistrement ajoute ce résultat aux notes partagées et aux résultats fiables.',
-    relatedScore: (score: number) => `Similarité ${score.toFixed(2)}`,
-    termMatch: 'Correspondance de terme + sémantique',
-    relatedMatched: (query: string) => `Correspond à « ${query} »`,
-    saveRelated: 'Enregistrer en note', relatedSaved: 'Enregistré dans les notes partagées.',
-    relatedSaveInvalid: 'Ce résultat n’a pas de source HTTPS officielle à enregistrer.',
-  },
-};
-
-const frenchMonths: Record<string, number> = {
-  janvier: 0, février: 1, mars: 2, avril: 3, mai: 4, juin: 5, juillet: 6, août: 7,
-  septembre: 8, octobre: 9, novembre: 10, décembre: 11,
-};
-
-function parseFrenchDate(value: string) {
-  const match = value.match(/(\d{1,2})\s+(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\s+(\d{4})/iu);
-  if (!match) return Number.NaN;
-  return Date.UTC(Number(match[3]), frenchMonths[match[2].toLowerCase()], Number(match[1]));
-}
-
-function formatDate(value: string, language: Language) {
-  const locale = language === 'fr' ? 'fr-CA' : 'en-CA';
-  if (/T\d{2}:\d{2}/u.test(value)) {
-    return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'America/Toronto' }).format(new Date(value));
-  }
-  const plain = value.replace(/^[A-Za-z]+,\s*/u, '');
-  const parsed = Date.parse(`${plain} UTC`);
-  if (!Number.isFinite(parsed)) {
-    const french = parseFrenchDate(value);
-    if (!Number.isFinite(french)) return value;
-    return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(french);
-  }
-  return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(parsed);
-}
-
 function subtypeLabel(value: string, language: Language) {
   return language === 'fr' ? subtypeLabelsFr[value] ?? value : value;
 }
@@ -188,8 +76,7 @@ function hansardMeta(record: FeedRecord, language: Language) {
 function committeeMeta(record: FeedRecord, language: Language, subtype: string, code: string | undefined) {
   const t = copy[language];
   const date = record.meta.date ? formatDate(record.meta.date, language) : undefined;
-  const due = record.meta.deadlineAt ? `${t.due} ${formatDate(record.meta.deadlineAt, language)}`
-    : record.meta.deadline;
+  const due = deadlineLineFor(record, language) ?? undefined;
   switch (record.kind) {
     case 'evidence': return [subtype, code, date].filter(Boolean);
     case 'meeting': return [record.meta.study, date, record.meta.time].filter(Boolean);
@@ -229,6 +116,12 @@ function metaParts(segments: Array<string | undefined>) {
 function whyClause(record: FeedRecord, criteria: Criteria, language: Language, segments: Array<string | undefined>) {
   const t = copy[language];
   if (record.matchReasons.includes('structural-link')) return t.linkedToFile;
+  // Deadline line outranks the matched-term clause below; structural wins
+  // above. Committee calls already carry the line in their meta segment.
+  if (!(record.kind === 'call' && (record.source === 'committee' || record.source === 'committee-report'))) {
+    const deadline = deadlineLineFor(record, language);
+    if (deadline) return deadline;
+  }
   if (record.matchReasons.includes('term')) {
     const term = record.meta.language === 'fr' ? criteria.termFr : criteria.termEn;
     if (!term) return t.matchedQuestion;
@@ -322,7 +215,8 @@ function gazetteReaderMetadata(record: FeedRecord, language: Language,
   if (checkedAt) rows.push({ label: labels.checked, value: formatDate(checkedAt, language) });
   if (coverageNote) rows.push({ label: labels.coverage, value: coverageNote });
   rows.push({ label: labels.registration, value: registration ?? notShown });
-  rows.push({ label: t.deadline, value: record.meta.deadline ?? notShown });
+  const readerDeadline = readerDeadlineFor(record, language);
+  if (readerDeadline) rows.push(readerDeadline);
   return rows;
 }
 function readerKindLabel(record: FeedRecord, language: Language) {
@@ -354,8 +248,8 @@ function readerMetadata(record: FeedRecord, language: Language, gazetteMetadata:
   if (record.meta.sitting) rows.push({ label: t.sitting, value: record.meta.sitting });
   if (record.meta.date) rows.push({ label: t.date, value: formatDate(record.meta.date, language) });
   if (record.meta.time) rows.push({ label: t.time, value: record.meta.time });
-  if (record.meta.deadline && record.source !== 'gazette')
-    rows.push({ label: t.deadline, value: record.meta.deadline });
+  const readerDeadline = readerDeadlineFor(record, language);
+  if (readerDeadline && record.source !== 'gazette') rows.push(readerDeadline);
   rows.push(...gazetteMetadata);
   return rows;
 }
@@ -536,6 +430,38 @@ function SemanticRelated({ criteria, language, readerEnabled }: {
   </section>;
 }
 
+function weekChangeStripVisible(feed: FeedData) {
+  return feed.hasCriteria && feed.rows.length > 0;
+}
+
+export function WeekChangeStripView({ view, language, reviewFailed, children }: {
+  view: WeekChangeStripView; language: Language; reviewFailed: boolean;
+  children?: ReactNode;
+}) {
+  const t = copy[language];
+  return <div className="feed-week-change">
+    <p className="feed-week-change-text">{view.text}</p>
+    {view.showReviewed && children}
+    {reviewFailed && <p role="alert" className="workspace-field-error">{t.reviewError}</p>}
+    {view.note && <p className="muted feed-week-change-note">{view.note}</p>}
+    {view.undated && <p className="muted feed-week-change-note">{view.undated}</p>}
+  </div>;
+}
+
+export function WeekChangeStrip({ change, language }: { change: FeedWeekChange; language: Language }) {
+  const t = copy[language];
+  const review = useFetcher<ReviewFileResult>();
+  const view = weekChangeCopyFor(change, language);
+  if (!view) return null;
+  return <WeekChangeStripView view={view} language={language}
+    reviewFailed={review.data?.state === 'unavailable'}>
+    <review.Form method="post">
+      <input type="hidden" name="intent" value="review-file" />
+      <Button type="submit" size="touch" pending={review.state !== 'idle'} pendingLabel={t.reviewed}>{t.reviewed}</Button>
+    </review.Form>
+  </WeekChangeStripView>;
+}
+
 export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled, canLink = false,
   linksUnavailable = false }: {
   feed: FeedData; criteria: Criteria; language: Language; flagsEnabled: boolean; readerEnabled: boolean;
@@ -607,7 +533,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
     <header className="policy-file-feed-head">
       <div><h2 id="policy-file-feed-title">{t.heading}</h2><p className="muted">{t.scope}</p></div>
       <span className="policy-file-feed-count">{visible.length}</span>
-      <p className="sr-only" role="status" aria-live="polite">{t.status(likelyAll.length, passing.length, dismissed.length)}</p>
+      <p className="sr-only" role="status" aria-live="polite">{t.status(likelyAll.length, passing.length, dismissed.length)}{weekChangeStatusSegment(feed.weekChange, language)}</p>
     </header>
     <div className="feed-filter-bar">
       <label className="sr-only" htmlFor="feed-type">{t.allTypes}</label>
@@ -643,6 +569,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
         </li>)}
       </ul>
     </details>}
+    {weekChangeStripVisible(feed) && <WeekChangeStrip change={feed.weekChange} language={language} />}
     {!feed.hasCriteria ? <p className="workspace-surface-empty">{t.noCriteria}</p>
       : visible.length === 0 ? <div className="feed-relevance-empty">
         <p className="workspace-surface-empty">{filters.type !== 'all' || filters.flag !== 'all' || filters.language !== 'all'
