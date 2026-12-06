@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { RequestInputError } from '../http';
 import type { Env } from '../types';
 import { feedCoverageStates, feedSourceKeys } from '../web/policy-file-feed';
+import { policyFor } from '../corpora/policies';
 
 export const WORKSPACE_RELATED_PATH = '/api/workspace/related';
 const RELATED_MODEL = '@cf/google/embeddinggemma-2';
@@ -191,6 +192,81 @@ function sourceOf(value: unknown): typeof feedSourceKeys[number] {
     ? value as typeof feedSourceKeys[number] : 'committee';
 }
 
+// The existing excerpt bound for this route: relatedResultSchema caps excerpt
+// at 400 and both lexical paths slice excerpts to 400.
+const EXISTING_EXCERPT_BOUND = 400;
+
+function metadataJsonObject(value: string | null) {
+  try {
+    const parsed: unknown = JSON.parse(value ?? '');
+    return parsed && typeof parsed === 'object' ? parsed as Record<string, unknown> : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Serve-time licence/existence recheck for semantic candidates (G-15).
+ * Vectorize metadata is a possibly stale copy, so a candidate is served only
+ * when the authoritative D1 row the lexical paths in this file read still
+ * exists, and its current policy record caps the excerpt:
+ * - committee: COMMITTEE_DB cc_records (session 45-1). delivery === 'excerpt'
+ *   caps at 400; any other delivery caps at 0. This mirrors
+ *   src/routes/committee-corpus.ts, where searchItem/passageFromRow return
+ *   `delivery === 'excerpt' ? text.slice(0, 400) : null`.
+ * - hansard: HANSARD_DB ?? CIVIC_DB hansard_speeches. The cap is the row's
+ *   corpus policy excerptMaxChars via policyFor (src/corpora/policies.ts;
+ *   hansard-federal/senate/provincial are cite-only at 400), never above this
+ *   route's existing 400 bound. An unknown corpus has no declared cap.
+ * Returns undefined for a missing row, an unrecognised record key, a missing
+ * binding, or a failed check: the candidate is excluded, never served. A cap
+ * of 0 (metadata-only) yields an empty excerpt, which the existing filter
+ * excludes below, preserving the excerpt-only response schema.
+ */
+async function committeeExcerptCap(db: D1Database, recordKey: string) {
+  const match = /^committee:(.+):(en|fr)$/u.exec(recordKey);
+  if (!match) return undefined;
+  const row = await db.prepare(`SELECT metadata_json FROM cc_records
+    WHERE session = '45-1' AND id = ? AND language = ? LIMIT 1`)
+    .bind(match[1], match[2]).first<{ metadata_json: string | null }>();
+  if (!row) return undefined;
+  return metadataJsonObject(row.metadata_json)['delivery'] === 'excerpt' ? EXISTING_EXCERPT_BOUND : 0;
+}
+
+async function hansardExcerptCap(db: D1Database, recordKey: string) {
+  const candidates = [...new Set([recordKey.slice('hansard:'.length), recordKey].filter(Boolean))];
+  for (const id of candidates) {
+    const row = await db.prepare('SELECT corpus_id FROM hansard_speeches WHERE id = ? LIMIT 1')
+      .bind(id).first<{ corpus_id: string | null }>();
+    if (!row) continue;
+    const policy = policyFor(String(row.corpus_id ?? ''));
+    return policy ? Math.min(policy.excerptMaxChars, EXISTING_EXCERPT_BOUND) : undefined;
+  }
+  return undefined;
+}
+
+async function semanticExcerptCap(env: Env, recordKey: string) {
+  try {
+    if (recordKey.startsWith('committee:')) {
+      return env.COMMITTEE_DB ? await committeeExcerptCap(env.COMMITTEE_DB, recordKey) : undefined;
+    }
+    if (recordKey.startsWith('hansard:')) {
+      const db = env.HANSARD_DB ?? env.CIVIC_DB;
+      return db ? await hansardExcerptCap(db, recordKey) : undefined;
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+type SemanticResult = {
+  recordKey: string; source: typeof feedSourceKeys[number]; kind: string; title: string;
+  language: 'en' | 'fr' | undefined; date: string | undefined; citationUrl: string | undefined;
+  excerpt: string; chunkIndex: number | undefined; score: number; method: 'semantic';
+  label: string; matchedQuery: string; contentState: 'excerpt';
+};
+
 export function prepareWorkspaceRelated(url: URL) {
   if (url.pathname !== WORKSPACE_RELATED_PATH) return undefined;
   const query = parseQuery(url);
@@ -226,28 +302,33 @@ export function prepareWorkspaceRelated(url: URL) {
       hansardLexical(env.HANSARD_DB ?? env.CIVIC_DB, terms, query.language),
     ]);
     const lexical = [...committeeLexicalRows, ...hansardLexicalRows].slice(0, 3);
-    const semantic = [...best.values()]
-      .sort((left, right) => right.match.score - left.match.score)
-      .map(({ match, query: matchedQuery }) => {
-        const meta = match.metadata ?? {};
-        return {
-          recordKey: String(meta['recordKey'] ?? ''),
-          source: sourceOf(meta['source']),
-          kind: String(meta['kind'] ?? 'record'),
-          title: String(meta['title'] ?? 'Related record').slice(0, 500),
-          language: meta['language'] === 'fr' ? 'fr' as const : meta['language'] === 'en' ? 'en' as const : undefined,
-          date: typeof meta['date'] === 'string' ? meta['date'] : undefined,
-          citationUrl: typeof meta['citationUrl'] === 'string' ? meta['citationUrl'] : undefined,
-          excerpt: String(meta['excerpt'] ?? '').slice(0, 400),
-          chunkIndex: typeof meta['chunkIndex'] === 'number' ? meta['chunkIndex'] : undefined,
-          score: Number(match.score.toFixed(4)),
-          method: 'semantic' as const,
-          label: 'Semantic match',
-          matchedQuery,
-          contentState: 'excerpt' as const,
-        };
-      })
-      .filter(result => result.recordKey && result.excerpt);
+    const semanticCandidates = [...best.values()]
+      .sort((left, right) => right.match.score - left.match.score);
+    const semanticChecked = await Promise.all(semanticCandidates.map(async ({ match, query: matchedQuery }) => {
+      const meta = match.metadata ?? {};
+      const recordKey = String(meta['recordKey'] ?? '');
+      if (!recordKey) return null;
+      const cap = await semanticExcerptCap(env, recordKey);
+      if (cap === undefined) return null;
+      const result: SemanticResult = {
+        recordKey,
+        source: sourceOf(meta['source']),
+        kind: String(meta['kind'] ?? 'record'),
+        title: String(meta['title'] ?? 'Related record').slice(0, 500),
+        language: meta['language'] === 'fr' ? 'fr' as const : meta['language'] === 'en' ? 'en' as const : undefined,
+        date: typeof meta['date'] === 'string' ? meta['date'] : undefined,
+        citationUrl: typeof meta['citationUrl'] === 'string' ? meta['citationUrl'] : undefined,
+        excerpt: String(meta['excerpt'] ?? '').slice(0, cap),
+        chunkIndex: typeof meta['chunkIndex'] === 'number' ? meta['chunkIndex'] : undefined,
+        score: Number(match.score.toFixed(4)),
+        method: 'semantic' as const,
+        label: 'Semantic match',
+        matchedQuery,
+        contentState: 'excerpt' as const,
+      };
+      return result;
+    }));
+    const semantic = semanticChecked.filter((result): result is SemanticResult => Boolean(result?.recordKey && result.excerpt));
     const lexicalKeys = new Set(lexical.map(row => String(row['recordKey'])));
     const results = [...lexical, ...semantic.filter(row => !lexicalKeys.has(row.recordKey))].slice(0, query.limit);
     return { mode: 'semantic-related', trusted: false, checkedAt, queries, coverage,
