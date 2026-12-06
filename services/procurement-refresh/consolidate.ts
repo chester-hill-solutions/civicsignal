@@ -278,4 +278,61 @@ export function awardSourceUrl(now: Date): string {
   return ORIGIN + '/' + fiscalYearLabel(now) + '-awardNotice-avisAttribution.csv';
 }
 
-export type SourceMeta = { sourceUrl: string; sha256: string; bytes: number; rowsKept: number };
+export type SourceMeta = { sourceUrl: string; sha256: string; bytes: number; rowsKept: number; origin?: string };
+
+export interface InventoryRecordLike {
+  referenceNumber?: string | null;
+  amendmentNumber?: string | null;
+  solicitationNumber?: string | null;
+  titleEn?: string | null;
+  titleFr?: string | null;
+  publishedAt?: string | null;
+  closingAt?: string | null;
+  amendedAt?: string | null;
+  statusEn?: string | null;
+  statusFr?: string | null;
+  issuingOrganizationEn?: string | null;
+  issuingOrganizationFr?: string | null;
+  noticeTypeEn?: string | null;
+  noticeTypeFr?: string | null;
+  noticeUrlEn?: string | null;
+  noticeUrlFr?: string | null;
+  sourceUrl?: string | null;
+}
+
+function textOrNull(value: string | null | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+}
+
+export function keepInventoryRecord(record: InventoryRecordLike, endUsers: EndUsers, awardSolicitations: ReadonlySet<string>): boolean {
+  if (isDnd(textOrNull(record.issuingOrganizationEn))) return true;
+  if (endUsers.en.some(isDnd) || endUsers.fr.some(isDnd)) return true;
+  const solicitation = textOrNull(record.solicitationNumber);
+  return solicitation !== null && awardSolicitations.has(solicitation);
+}
+
+export function mapInventoryRecord(record: InventoryRecordLike, endUsers: EndUsers): TenderNoticeInput {
+  if (!record.sourceUrl) throw new Error('Inventory record missing sourceUrl');
+  return {
+    referenceNumber: textOrNull(record.referenceNumber) ?? '',
+    amendmentNumber: textOrNull(record.amendmentNumber) ?? '',
+    solicitationNumber: textOrNull(record.solicitationNumber),
+    titleEn: textOrNull(record.titleEn),
+    titleFr: textOrNull(record.titleFr),
+    publishedAt: validateTime(textOrNull(record.publishedAt), 'publishedAt'),
+    closingAt: validateTime(textOrNull(record.closingAt), 'closingAt'),
+    amendedAt: validateTime(textOrNull(record.amendedAt), 'amendedAt'),
+    statusEn: textOrNull(record.statusEn),
+    statusFr: textOrNull(record.statusFr),
+    authorityNameEn: textOrNull(record.issuingOrganizationEn),
+    authorityNameFr: textOrNull(record.issuingOrganizationFr),
+    noticeTypeEn: textOrNull(record.noticeTypeEn),
+    noticeTypeFr: textOrNull(record.noticeTypeFr),
+    noticeUrlEn: textOrNull(record.noticeUrlEn),
+    noticeUrlFr: textOrNull(record.noticeUrlFr),
+    sourceUrl: record.sourceUrl,
+    endUserNamesEn: endUsers.en,
+    endUserNamesFr: endUsers.fr,
+  };
+}
