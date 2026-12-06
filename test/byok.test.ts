@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { chatByok, isByokProvider, OPENCODE_ZEN_MODEL, OPENCODE_ZEN_LIMITS, PROVIDERS } from '../src/byok';
+import { chatByok, GENERATION_VALIDATION_CODES, GenerationValidationError, isByokProvider, isGenerationValidationCode, OPENCODE_ZEN_MODEL, OPENCODE_ZEN_LIMITS, PROVIDERS } from '../src/byok';
+import { errorResponse } from '../src/http';
+import type { Env } from '../src/types';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); vi.restoreAllMocks(); });
 
@@ -176,5 +178,111 @@ describe('answer validation inside the one provider exchange', () => {
       validateAnswer() { clock = OPENCODE_ZEN_LIMITS.timeoutMs + 1; },
     })).rejects.toMatchObject({ phase: 'timeout', upstreamStatus: 200 });
     expect(send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('closed diagnostic validation codes', () => {
+  async function failureOf(promise: Promise<unknown>) {
+    try { await promise; } catch (error) { return error; }
+    throw new Error('expected the generation call to fail');
+  }
+  it('exposes only the closed code list, with key echo folded into prohibited-content', () => {
+    expect(GENERATION_VALIDATION_CODES).toEqual([
+      'provider-shape', 'empty-answer', 'prohibited-content', 'no-links',
+      'destination-mismatch', 'malformed-markdown', 'unsupported-destination', 'citation-invalid',
+    ]);
+    expect(isGenerationValidationCode('provider-shape')).toBe(true);
+    expect(isGenerationValidationCode('key-echo')).toBe(false);
+    expect(isGenerationValidationCode('https://private.invalid/act/1')).toBe(false);
+    expect(isGenerationValidationCode(undefined)).toBe(false);
+  });
+  it('maps a bad provider choices shape and non-string content to provider-shape with no leak', async () => {
+    const key = 'fixture-provider-shape-key', secret = 'fixture-private-provider-detail';
+    for (const reply of [{ choices: [{ message: { content: { private: secret } } }] }, {}, { choices: 'nope' }]) {
+      vi.stubGlobal('fetch', vi.fn(async () => Response.json(reply)));
+      const error = await failureOf(chatByok({ provider: 'openai', apiKey: key, system: '',
+        messages: [{ role: 'user', content: 'Question' }] }));
+      expect(error).toMatchObject({ name: 'GenerationFailureError', provider: 'openai',
+        phase: 'response-validation', upstreamStatus: 200, validationCode: 'provider-shape' });
+      expect((error as Error).message).toBe('The generation call failed.');
+      expect(JSON.stringify(error)).not.toContain(secret);
+      expect(JSON.stringify(error)).not.toContain(key);
+      expect((error as { cause?: unknown }).cause).toBeUndefined();
+      vi.unstubAllGlobals();
+    }
+  });
+  it('maps whitespace-only content to empty-answer before the callback, with no code on success', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ content: [{ type: 'text', text: ' \n\t ' }] })));
+    const validateAnswer = vi.fn();
+    const error = await failureOf(chatByok({ provider: 'anthropic', apiKey: 'fixture-only-key', system: '',
+      messages: [{ role: 'user', content: 'Question' }], validateAnswer }));
+    expect(error).toMatchObject({ phase: 'response-validation', upstreamStatus: 200, validationCode: 'empty-answer' });
+    expect(validateAnswer).not.toHaveBeenCalled();
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ content: [{ type: 'text', text: 'A cited answer.' }] })));
+    const result = await chatByok({ provider: 'anthropic', apiKey: 'fixture-only-key', system: '',
+      messages: [{ role: 'user', content: 'Question' }] });
+    expect(result).toEqual({ answer: 'A cited answer.', provider: 'anthropic', model: 'claude-sonnet-4-5', cited: 0 });
+    expect(result).not.toHaveProperty('validationCode');
+  });
+  it('maps content containing the caller key to prohibited-content and never serializes the key', async () => {
+    const key = 'fixture-prohibited-key-must-not-leak';
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ candidates: [{ content: { parts: [{ text: 'echo ' + key }] } }] })));
+    const validateAnswer = vi.fn();
+    const error = await failureOf(chatByok({ provider: 'google', apiKey: key, system: '',
+      messages: [{ role: 'user', content: 'Question' }], validateAnswer }));
+    expect(error).toMatchObject({ name: 'GenerationFailureError', provider: 'google',
+      phase: 'response-validation', upstreamStatus: 200, validationCode: 'prohibited-content' });
+    expect(JSON.stringify(error)).not.toContain(key);
+    expect((error as Error).message).not.toContain(key);
+    expect(validateAnswer).not.toHaveBeenCalled();
+  });
+  it('preserves a branch-selected citation code and falls back to citation-invalid for unknown validation errors', async () => {
+    const secret = 'fixture-validation-secret-detail', url = 'https://unretrieved.invalid/private';
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ content: [{ type: 'text', text: 'A cited answer ' + url }] })));
+    const coded = await failureOf(chatByok({ provider: 'anthropic', apiKey: 'fixture-only-key', system: '',
+      messages: [{ role: 'user', content: 'Question' }],
+      validateAnswer() { throw new GenerationValidationError('destination-mismatch'); } }));
+    expect(coded).toMatchObject({ phase: 'response-validation', upstreamStatus: 200, validationCode: 'destination-mismatch' });
+    expect(JSON.stringify(coded)).not.toContain(url);
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ content: [{ type: 'text', text: 'A cited answer ' + url }] })));
+    const generic = await failureOf(chatByok({ provider: 'anthropic', apiKey: 'fixture-only-key', system: '',
+      messages: [{ role: 'user', content: 'Question' }],
+      validateAnswer() { throw new Error(secret + ' ' + url); } }));
+    expect(generic).toMatchObject({ phase: 'response-validation', upstreamStatus: 200, validationCode: 'citation-invalid' });
+    expect(JSON.stringify(generic)).not.toContain(secret);
+    expect(JSON.stringify(generic)).not.toContain(url);
+    expect((generic as { cause?: unknown }).cause).toBeUndefined();
+  });
+  it('carries no validation code on a non-validation failure', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('fixture-private-detail', { status: 401 })));
+    const error = await failureOf(chatByok({ provider: 'openai', apiKey: 'fixture-only-key', system: '',
+      messages: [{ role: 'user', content: 'Question' }] }));
+    expect(error).toMatchObject({ phase: 'upstream-http', upstreamStatus: 401 });
+    expect((error as { validationCode?: unknown }).validationCode).toBeUndefined();
+    expect(JSON.stringify(error)).not.toContain('validationCode');
+  });
+});
+
+describe('generation failure envelope allowlist for validationCode', () => {
+  it('keeps only existing fields plus a closed validationCode on validation failures', async () => {
+    const generation = { provider: 'google' as const, phase: 'response-validation' as const, upstreamStatus: 200,
+      validationCode: 'empty-answer' as const, cause: 'private-cause', answer: 'private-answer', url: 'https://private.invalid/x' };
+    const response = errorResponse('UPSTREAM_UNAVAILABLE', 'The request could not complete. Retry later.', {} as Env, null, 'request-1', 502, [], generation);
+    const body = await response.json() as Record<string, unknown>;
+    expect(response.status).toBe(502);
+    expect(body).toMatchObject({ code: 'UPSTREAM_UNAVAILABLE', error: 'The request could not complete. Retry later.' });
+    expect(body.generation).toEqual({ provider: 'google', phase: 'response-validation', upstreamStatus: 200, validationCode: 'empty-answer' });
+    expect(JSON.stringify(body)).not.toContain('private-');
+  });
+  it.each(['key-echo', 'private-reason', 'https://private.invalid/x'])('drops the non-enum validationCode %s', async (validationCode) => {
+    const generation = JSON.parse(JSON.stringify({ provider: 'google', phase: 'response-validation', upstreamStatus: 200, validationCode }));
+    const response = errorResponse('UPSTREAM_UNAVAILABLE', 'safe', {} as Env, null, 'request-1', 502, [], generation);
+    expect((await response.json() as Record<string, unknown>).generation)
+      .toEqual({ provider: 'google', phase: 'response-validation', upstreamStatus: 200 });
+  });
+  it('drops a validationCode carried on a non-validation phase', async () => {
+    const generation = JSON.parse(JSON.stringify({ provider: 'anthropic', phase: 'transport', validationCode: 'empty-answer' }));
+    const response = errorResponse('UPSTREAM_UNAVAILABLE', 'safe', {} as Env, null, 'request-1', 502, [], generation);
+    expect((await response.json() as Record<string, unknown>).generation).toEqual({ provider: 'anthropic', phase: 'transport' });
   });
 });

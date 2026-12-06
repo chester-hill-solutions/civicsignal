@@ -1,12 +1,14 @@
 import {
   buildContextBlock,
   chatByok,
+  GenerationValidationError,
   isByokProvider,
   supportsByokModel,
   OPENCODE_ZEN_MODEL_ERROR,
   PROVIDERS,
   type ByokProvider,
   type CitedItem,
+  type GenerationValidationCode,
 } from '../byok';
 import { type BriefRequest, type BriefResponse } from './brief';
 import { ENCODER_CONTRACT } from '../encoder';
@@ -197,7 +199,11 @@ function gluedToWord(text: string, at: number): boolean {
 
 /** Check link destinations only. This does not check whether the text supports a claim. */
 export function validateAnswerCitationLinks(answer: string, citationUrls: readonly string[]): void {
-  const invalid = () => { throw new Error('Invalid generation response.'); };
+  // Branch-selected closed diagnostic codes only. The acceptance conditions
+  // below are unchanged; a code annotates the branch that already rejected.
+  const invalid = (code: GenerationValidationCode = 'citation-invalid') => {
+    throw new GenerationValidationError(code);
+  };
   const urls = new Set(citationUrls.filter((url) => {
     try {
       const parsed = new URL(url);
@@ -208,40 +214,42 @@ export function validateAnswerCitationLinks(answer: string, citationUrls: readon
   let links = 0;
   const destination = (value: string) => {
     // Compare the original spelling. URL parsing must not normalize any destination.
-    if (!/^https?:\/\//i.test(value) || /[\s\\<>()[\]"'`]/u.test(value) || /[\x00-\x1f\x7f]/u.test(value) || /&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]+);/i.test(value) || !urls.has(value)) invalid();
+    if (!/^https?:\/\//i.test(value)) invalid('unsupported-destination');
+    if (/[\s\\<>()[\]"'`]/u.test(value) || /[\x00-\x1f\x7f]/u.test(value) || /&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]+);/i.test(value)) invalid('malformed-markdown');
+    if (!urls.has(value)) invalid('destination-mismatch');
     links++;
   };
   // Reference definitions can sit inside list or quote containers.
   // Each line prefix permits only horizontal whitespace and container marks.
-  if (/^[ \t>+*().\d-]*\[[^\]\r\n]+\]:/m.test(answer)) invalid();
+  if (/^[ \t>+*().\d-]*\[[^\]\r\n]+\]:/m.test(answer)) invalid('unsupported-destination');
   for (let at = 0; at < answer.length;) {
     const char = answer[at]!;
     if (char === '`') {
       const end = answer.indexOf('`', at + 1);
-      if (end <= at + 1 || answer[end + 1] === '`' || /[\r\n]/u.test(answer.slice(at + 1, end))) invalid();
+      if (end <= at + 1 || answer[end + 1] === '`' || /[\r\n]/u.test(answer.slice(at + 1, end))) invalid('malformed-markdown');
       // Code text supplies no link destination, even when it spells a URL.
       at = end + 1;
       continue;
     }
     if (char === '\\') {
       if (answer[at + 1] === '[' || answer[at + 1] === ']' ||
-        /^<?https?:\/\//i.test(answer.slice(at + 1, at + 10))) invalid();
+        /^<?https?:\/\//i.test(answer.slice(at + 1, at + 10))) invalid('malformed-markdown');
       // Ordinary escaped notation needs no search for a closing bracket.
       at += 2;
       continue;
     }
     if (char === '[') {
       const end = answer.indexOf(']', at + 1);
-      if (end < 0) invalid();
+      if (end < 0) invalid('malformed-markdown');
       const label = answer.slice(at + 1, end);
-      if (/[\[\\\r\n<>`]|https?:\/\//iu.test(label) || /:\S/u.test(label)) invalid();
+      if (/[\[\\\r\n<>`]|https?:\/\//iu.test(label) || /:\S/u.test(label)) invalid('malformed-markdown');
       let following = end + 1;
       while (following < answer.length && /\s/u.test(answer[following]!)) following++;
-      if (answer[following] === '[') invalid();
+      if (answer[following] === '[') invalid('unsupported-destination');
       if (answer[end + 1] === '(') {
-        if (answer[at - 1] === '!') invalid();
+        if (answer[at - 1] === '!') invalid('unsupported-destination');
         const close = answer.indexOf(')', end + 2);
-        if (close < 0) invalid();
+        if (close < 0) invalid('malformed-markdown');
         destination(answer.slice(end + 2, close));
         at = close + 1;
         continue;
@@ -251,10 +259,10 @@ export function validateAnswerCitationLinks(answer: string, citationUrls: readon
       at = end + 1;
       continue;
     }
-    if (char === ']' && (answer[at + 1] === '(' || answer[at + 1] === '[')) invalid();
+    if (char === ']' && (answer[at + 1] === '(' || answer[at + 1] === '[')) invalid('malformed-markdown');
     if (char === '<') {
       const end = answer.indexOf('>', at + 1);
-      if (end < 0) invalid();
+      if (end < 0) invalid('malformed-markdown');
       destination(answer.slice(at + 1, end));
       at = end + 1;
       continue;
@@ -264,11 +272,11 @@ export function validateAnswerCitationLinks(answer: string, citationUrls: readon
       while (end < answer.length && /[a-z\d+.-]/i.test(answer[end]!)) end++;
       const scheme = answer.slice(at, end);
       if (answer[end] === ':' && (answer.slice(end + 1, end + 3) === '//' || /^(?:mailto|javascript|data)$/i.test(scheme) && /\S/u.test(answer[end + 1] ?? ''))) {
-        if (!/^https?$/i.test(scheme) || gluedToWord(answer, at)) invalid();
+        if (!/^https?$/i.test(scheme) || gluedToWord(answer, at)) invalid('unsupported-destination');
         const rest = answer.slice(at);
         const boundary = rest.search(/[\s<>()[\]\\"'`]/u);
         const length = boundary < 0 ? rest.length : boundary;
-        if (rest[length] === '(') invalid();
+        if (rest[length] === '(') invalid('malformed-markdown');
         let value = rest.slice(0, length);
         // One sentence mark can follow an already exact retrieved URL.
         if (!urls.has(value) && /[.,;!]$/u.test(value) && urls.has(value.slice(0, -1))) value = value.slice(0, -1);
@@ -281,7 +289,7 @@ export function validateAnswerCitationLinks(answer: string, citationUrls: readon
     }
     at++;
   }
-  if (links === 0) invalid();
+  if (links === 0) invalid('no-links');
 }
 
 export interface ChatResult {

@@ -1899,7 +1899,7 @@ describe('HTTP and MCP access and metering', () => {
       const response=await pending,body=await response.json() as Record<string,unknown>;
       expect(response.status).toBe(502);expect(body).toMatchObject({code:'UPSTREAM_UNAVAILABLE',error:'The request could not complete. Retry later.',retrieval:[expect.objectContaining({mode:'exact'})]});
       const phase=kind.startsWith('http')?'upstream-http':kind==='transport'?'transport':kind==='json'?'response-parse':kind==='shape'?'response-validation':timeout?'timeout':'response-body';
-      const generation={provider,phase,...(kind.startsWith('http')?{upstreamStatus:Number(kind.slice(4))}:kind==='transport'||kind==='fetch-timeout'?{}:{upstreamStatus:200})};
+      const generation={provider,phase,...(kind.startsWith('http')?{upstreamStatus:Number(kind.slice(4))}:kind==='transport'||kind==='fetch-timeout'?{}:{upstreamStatus:200}),...(kind==='shape'?{validationCode:'provider-shape'}:{})};
       expect(body.generation).toEqual(generation);expect(body).not.toHaveProperty('upstreamStatus');
       expect(send).toHaveBeenCalledTimes(1);expect(await fixture.count()).toBe(0);
       for(const privateValue of [key,prompt,detail]){expect(JSON.stringify(body)).not.toContain(privateValue);expect(JSON.stringify(logs.mock.calls)).not.toContain(privateValue);}
@@ -1913,7 +1913,9 @@ describe('HTTP and MCP access and metering', () => {
       body:JSON.stringify({provider,topic:'Test Act section 1',maxTokens:128,messages:[{role:'user',content:'fixture-private-prompt'}]})});
     const body=await response.json() as Record<string,unknown>;
     expect({status:response.status,usage:await fixture.count()}).toEqual({status:502,usage:0});
-    expect(body).toMatchObject({code:'UPSTREAM_UNAVAILABLE',generation:{provider,phase:'response-validation',upstreamStatus:200}});
+    const validationCode=kind==='missing'?'provider-shape':kind==='key-echo'?'prohibited-content':'empty-answer';
+    expect(body).toMatchObject({code:'UPSTREAM_UNAVAILABLE',error:'The request could not complete. Retry later.',generation:{provider,phase:'response-validation',upstreamStatus:200,validationCode}});
+    expect(body.generation).toEqual({provider,phase:'response-validation',upstreamStatus:200,validationCode});
     expect(send).toHaveBeenCalledTimes(1);expect(JSON.stringify(body)).not.toContain(key);expect(JSON.stringify(logs.mock.calls)).not.toContain(key);
   });
   it.each([
@@ -1927,7 +1929,7 @@ describe('HTTP and MCP access and metering', () => {
     const response=await fixture.send('/api/chat',{method:'POST',headers:{'content-type':'application/json','x-civicsignal-byok-provider':provider,'x-civicsignal-byok-key':'fixture-private-key'},
       body:JSON.stringify({provider,topic:'Test Act section 1',maxTokens:128,messages:[{role:'user',content:'Give the citation.'}]})});
     expect({status:response.status,usage:await fixture.count()}).toEqual({status:502,usage:0});
-    expect(await response.json()).toMatchObject({generation:{provider,phase:'response-validation',upstreamStatus:200}});expect(send).toHaveBeenCalledTimes(1);
+    expect(await response.json()).toMatchObject({code:'UPSTREAM_UNAVAILABLE',generation:{provider,phase:'response-validation',upstreamStatus:200,validationCode:'provider-shape'}});expect(send).toHaveBeenCalledTimes(1);
   });
   it.each(['google','anthropic','opencode-zen'] as const)('preserves legitimate nontext %s parts beside valid text',async provider=>{
     const fixture=await setup(),answer='A verified cited answer: https://example.test/act/1';
@@ -1969,10 +1971,16 @@ describe('HTTP and MCP access and metering', () => {
       'x-civicsignal-byok-provider': provider, 'x-civicsignal-byok-key': key }, body: JSON.stringify({ provider,
         topic: 'Test Act section 1', maxTokens: 128, messages: [{ role: 'user', content: 'fixture-private-prompt' }] }) });
     const body = await response.json() as Record<string, unknown>;
+    const validationCodes: Record<string, string> = { missing: 'no-links', unretrieved: 'destination-mismatch',
+      query: 'destination-mismatch', fragment: 'destination-mismatch', reference: 'unsupported-destination',
+      html: 'unsupported-destination', nested: 'malformed-markdown', escaped: 'malformed-markdown',
+      prefix: 'unsupported-destination', 'unicode-prefix': 'unsupported-destination', 'numeric-prefix': 'unsupported-destination',
+      userinfo: 'destination-mismatch', 'url-label': 'malformed-markdown', 'wrong-path': 'destination-mismatch', suffix: 'destination-mismatch' };
     expect({ status: response.status, usage: await fixture.count() }).toEqual({ status: 502, usage: 0 });
-    expect(body).toMatchObject({ code: 'UPSTREAM_UNAVAILABLE', generation: { provider, phase: 'response-validation', upstreamStatus: 200 } });
+    expect(body).toMatchObject({ code: 'UPSTREAM_UNAVAILABLE', error: 'The request could not complete. Retry later.' });
+    expect(body.generation).toEqual({ provider, phase: 'response-validation', upstreamStatus: 200, validationCode: validationCodes[kind] });
     expect(send).toHaveBeenCalledTimes(1); expect(send.mock.calls[0]![1]?.redirect).toBe('manual');
-    for (const value of [answer, key, 'fixture-private-prompt']) {
+    for (const value of [answer, key, 'fixture-private-prompt', 'unretrieved.invalid']) {
       expect(JSON.stringify(body)).not.toContain(value); expect(JSON.stringify(logs.mock.calls)).not.toContain(value);
     }
   });
@@ -1987,7 +1995,8 @@ describe('HTTP and MCP access and metering', () => {
         topic: 'Test Act section 1', maxTokens: 128, messages: [{ role: 'user', content: 'fixture-private-prompt' }] }) });
     const body = await response.json() as Record<string, unknown>;
     expect({ status: response.status, usage: await fixture.count() }).toEqual({ status: 502, usage: 0 });
-    expect(body).toMatchObject({ code: 'UPSTREAM_UNAVAILABLE', generation: { provider, phase: 'response-validation', upstreamStatus: 200 } });
+    expect(body).toMatchObject({ code: 'UPSTREAM_UNAVAILABLE', generation: { provider, phase: 'response-validation', upstreamStatus: 200, validationCode: 'unsupported-destination' } });
+    expect(body.generation).toEqual({ provider, phase: 'response-validation', upstreamStatus: 200, validationCode: 'unsupported-destination' });
     expect(send).toHaveBeenCalledTimes(1); expect(send.mock.calls[0]![1]?.redirect).toBe('manual');
     for (const value of [answer, target, key, 'fixture-private-prompt']) {
       expect(JSON.stringify(body)).not.toContain(value); expect(JSON.stringify(logs.mock.calls)).not.toContain(value);
@@ -2000,7 +2009,10 @@ describe('HTTP and MCP access and metering', () => {
     const response = await fixture.send('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json',
       'x-civicsignal-byok-provider': provider, 'x-civicsignal-byok-key': 'fixture-private-key' }, body: JSON.stringify({ provider,
         topic: 'Test Act section 1', maxTokens: 128, messages: [{ role: 'user', content: 'Give the citation.' }] }) });
-    expect(response.status).toBe(200); expect(await response.json()).toMatchObject({ provider, answer, cited: [expect.objectContaining({ citationUrl: url })] });
+    expect(response.status).toBe(200);
+    const body = await response.json() as Record<string, unknown>;
+    expect(body).toMatchObject({ provider, answer, cited: [expect.objectContaining({ citationUrl: url })] });
+    expect(body).not.toHaveProperty('generation'); expect(JSON.stringify(body)).not.toContain('validationCode');
     expect(await fixture.count()).toBe(1); expect(send).toHaveBeenCalledTimes(1);
   });
   it('keeps a failed retrieval distinct from generation and never calls or bills a model',async()=>{

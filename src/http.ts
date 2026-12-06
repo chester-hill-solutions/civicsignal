@@ -1,6 +1,6 @@
 import type { Env } from './types';
 import type { RetrievalObservation } from './corpora/retrieval-observation';
-import { isByokProvider, type GenerationFailure } from './byok';
+import { isByokProvider, isGenerationValidationCode, type GenerationFailure } from './byok';
 import { securityHeaders } from './security-headers';
 
 export { securityHeaders } from './security-headers';
@@ -124,7 +124,11 @@ export function errorResponse(
   const safeGeneration = generation && isByokProvider(generation.provider) && phases.includes(generation.phase)
     ? { generation: { provider: generation.provider, phase: generation.phase,
       ...(typeof generation.upstreamStatus === 'number' && Number.isInteger(generation.upstreamStatus) &&
-        generation.upstreamStatus >= 100 && generation.upstreamStatus <= 599 ? { upstreamStatus: generation.upstreamStatus } : {}) } }
+        generation.upstreamStatus >= 100 && generation.upstreamStatus <= 599 ? { upstreamStatus: generation.upstreamStatus } : {}),
+      // Closed-enum diagnostic code, validation failures only. Unknown or
+      // non-enum values are dropped, never passed through.
+      ...(generation.phase === 'response-validation' && isGenerationValidationCode(generation.validationCode)
+        ? { validationCode: generation.validationCode } : {}) } }
     : {};
   return jsonResponse(
     { error: message, code, correlationId, timestamp: Date.now(), ...(retrieval ? { retrieval } : {}), ...safeGeneration },
