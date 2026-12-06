@@ -27,8 +27,8 @@
     },
     {
       "path": "services/snapshot/qualification.ts",
-      "bytes": 10305,
-      "sha256": "ac87e4f923713c04d74ee5bb629779c8a591a1775c3197e24da2947a86515faa"
+      "bytes": 10999,
+      "sha256": "9f12f9ed20ba21d1df5752362a87a7eac66f4831e587931f9d615c642269cf57"
     },
     {
       "path": "services/snapshot/qualification-worker.ts",
