@@ -62,13 +62,17 @@ async function readAll(stream: ReadableStream<Uint8Array>): Promise<Uint8Array> 
 
 interface TarEntry { name: string; size: number; body: Uint8Array }
 
+interface ByteReader {
+  read: () => Promise<{ done: boolean; value?: Uint8Array }>;
+}
+
 class TarReader {
   private buffer: Uint8Array = new Uint8Array(0);
-  private reader: ReadableStreamDefaultReader<Uint8Array>;
+  private reader: ByteReader;
   private eof = false;
 
   constructor(stream: ReadableStream<Uint8Array>) {
-    this.reader = stream.getReader();
+    this.reader = stream.getReader() as unknown as ByteReader;
   }
 
   private async fill(min: number): Promise<boolean> {
