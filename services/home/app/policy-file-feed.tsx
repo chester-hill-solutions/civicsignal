@@ -84,9 +84,10 @@ const copy = {
       date: 'Date', time: 'Time', deadline: 'Deadline' },
     relatedTitle: 'Search related', relatedHint: 'Semantic preview · untrusted · never merged into Likely related',
     relatedButton: 'Search related', relatedSearching: 'Searching…',
-    relatedEmpty: 'No semantic matches above the floor.',
+    relatedEmpty: 'No semantic matches found.',
     relatedUnavailable: 'Semantic search is unavailable right now.',
     relatedNote: 'Semantic candidates, not structural links or trusted feed matches.',
+    relatedSaveHint: 'Saving adds this to shared notes and the trusted feed.',
     relatedScore: (score: number) => `Similarity ${score.toFixed(2)}`,
     termMatch: 'Term match + semantic',
     relatedMatched: (query: string) => `Matched “${query}”`,
@@ -121,10 +122,11 @@ const copy = {
     reader: { type: 'Type', committee: 'Comité', study: 'Étude', witness: 'Témoin', speaker: 'Orateur', chamber: 'Chambre', sitting: 'Séance',
       date: 'Date', time: 'Heure', deadline: 'Échéance' },
     relatedTitle: 'Recherche connexe', relatedHint: 'Aperçu sémantique · non fiable · jamais fusionné avec les résultats probables',
-    relatedButton: 'Rechercher des liens', relatedSearching: 'Recherche…',
-    relatedEmpty: 'Aucun résultat sémantique au-dessus du seuil.',
+    relatedButton: 'Lancer la recherche connexe', relatedSearching: 'Recherche…',
+    relatedEmpty: 'Aucun résultat sémantique trouvé.',
     relatedUnavailable: 'La recherche sémantique est indisponible pour le moment.',
     relatedNote: 'Candidats sémantiques, et non des liens structurels ou des résultats fiables.',
+    relatedSaveHint: 'L’enregistrement ajoute ce résultat aux notes partagées et aux résultats fiables.',
     relatedScore: (score: number) => `Similarité ${score.toFixed(2)}`,
     termMatch: 'Correspondance de terme + sémantique',
     relatedMatched: (query: string) => `Correspond à « ${query} »`,
@@ -218,6 +220,7 @@ function metaParts(segments: Array<string | undefined>) {
 
 function whyClause(record: FeedRecord, criteria: Criteria, language: Language, segments: Array<string | undefined>) {
   const t = copy[language];
+  if (record.matchReasons.includes('structural-link')) return t.linkedToFile;
   if (record.matchReasons.includes('term')) {
     const term = record.meta.language === 'fr' ? criteria.termFr : criteria.termEn;
     if (!term) return t.matchedQuestion;
@@ -225,7 +228,6 @@ function whyClause(record: FeedRecord, criteria: Criteria, language: Language, s
     return visible.includes(normalize(term)) ? null : t.matchedTerm(term);
   }
   if (record.matchReasons.includes('question')) return t.matchedQuestion;
-  if (record.matchReasons.includes('structural-link')) return t.linkedToFile;
   if (record.kind === 'report' && record.matchReasons.includes('study-link')) return t.linkedToStudy;
   if (record.saved) return t.savedToFile;
   return null;
@@ -434,12 +436,30 @@ type SemanticResult = {
   citationUrl?: string; excerpt: string; chunkIndex?: number; score: number | null;
   method: 'semantic' | 'lexical'; label: string; matchedQuery?: string; contentState: 'excerpt';
 };
-type SemanticResponse = { state: 'ok'; data: { results: SemanticResult[]; queries: string[]; note?: string } }
+type SemanticResponse = { state: 'ok'; data: { results: SemanticResult[]; queries: string[]; coverage?: FeedCoverage[]; note?: string } }
   | { state: 'invalid' | 'unavailable' };
 type RelatedSave = { state: 'saved' | 'invalid' | 'unavailable' };
 
-function SemanticRelated({ criteria, language, flagsEnabled, readerEnabled }: {
-  criteria: Criteria; language: Language; flagsEnabled: boolean; readerEnabled: boolean;
+function SemanticStatus({ response, language, empty, unavailable, saveHint }: {
+  response: SemanticResponse | undefined; language: Language; empty: string; unavailable: string; saveHint: string;
+}) {
+  const coverage = response?.state === 'ok' ? response.data.coverage : undefined;
+  const coverageUnavailable = Boolean(coverage?.length && coverage.every(item => item.state === 'unavailable'));
+  const coverageSummary = coverage ? coverageLine(coverage, language) : '';
+  const resultsEmpty = response?.state === 'ok' && response.data.results.length === 0;
+  const hasResults = response?.state === 'ok' && response.data.results.length > 0;
+  return <>
+    {response?.state === 'unavailable' && <p className="muted" role="alert">{unavailable}</p>}
+    {resultsEmpty && (coverageUnavailable
+      ? <p className="muted" role="alert">{unavailable}</p>
+      : <p className="workspace-surface-empty">{empty}</p>)}
+    {coverageSummary && <p className="muted">{coverageSummary}</p>}
+    {hasResults && <p className="muted">{saveHint}</p>}
+  </>;
+}
+
+function SemanticRelated({ criteria, language, readerEnabled }: {
+  criteria: Criteria; language: Language; readerEnabled: boolean;
 }) {
   const t = copy[language];
   const search = useFetcher<SemanticResponse>();
@@ -476,8 +496,7 @@ function SemanticRelated({ criteria, language, flagsEnabled, readerEnabled }: {
         </button>
       </search.Form>
     </header>
-    {search.data?.state === 'unavailable' && <p className="muted" role="alert">{t.relatedUnavailable}</p>}
-    {search.data?.state === 'ok' && results.length === 0 && <p className="workspace-surface-empty">{t.relatedEmpty}</p>}
+    <SemanticStatus response={search.data} language={language} empty={t.relatedEmpty} unavailable={t.relatedUnavailable} saveHint={t.relatedSaveHint} />
     {results.length > 0 && <ul className="workspace-list semantic-related-list">
       {results.map(result => {
         const record = recordFor(result);
@@ -498,7 +517,6 @@ function SemanticRelated({ criteria, language, flagsEnabled, readerEnabled }: {
               <input type="hidden" name="excerpt" value={result.excerpt} />
               <button type="submit" className="feed-show-all" disabled={save.state !== 'idle'}>{t.saveRelated}</button>
             </save.Form>}
-            <RowFlags record={record} language={language} enabled={flagsEnabled} term={term} />
           </div>
         </li>;
       })}
@@ -622,7 +640,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
         : <FeedResults likely={likely} likelyAll={likelyAll} passing={passing} dismissed={dismissed} visible={visible}
           showAllLikely={showAllLikely} onShowAll={() => setShowAllLikely(true)} criteria={criteria} language={language}
           readerKey={readerKey} flagsEnabled={flagsEnabled} range={range} onOpen={openReader} />}
-    <SemanticRelated criteria={criteria} language={language} flagsEnabled={flagsEnabled} readerEnabled={readerEnabled} />
+    <SemanticRelated criteria={criteria} language={language} readerEnabled={readerEnabled} />
     <PolicyReaderSheet open={Boolean(reader)} record={reader} onClose={closeReader} returnFocus={returnFocus} />
   </section>;
 }

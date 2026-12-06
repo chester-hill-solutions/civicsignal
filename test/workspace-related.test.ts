@@ -63,6 +63,7 @@ describe('semantic-related API', () => {
     const response = await prepare({} as Env)();
     expect(response.results).toEqual([]);
     expect(response.note).toContain('not bound');
+    expect(response.coverage.every(item => item.state === 'unavailable')).toBe(true);
   });
 
   it('rejects unknown or repeated parameters before embedding', () => {

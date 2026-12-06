@@ -94,7 +94,7 @@ function retrievalEndpoints(env: Env, sources: DiscoverySource[], retrieval: Cap
   if (retrieval.exactCitations && env.VECTORIZE) {
     endpoints.push({ path: '/api/match', description: 'Nearest vector matches using the published 768-dimension encoder contract; matches do not assert answerability.' });
   }
-  if (authReady) {
+  if (authReady && retrieval.exactCitations) {
     endpoints.push({ path: '/api/workspace/feed', description: 'One normalized workspace feed across connected sources, with deterministic matches, coverage, hidden-exclusion counts and reader content state.' });
     endpoints.push({ path: '/api/workspace/related', description: 'Semantic-related preview over the 768-dimension EmbeddingGemma 2 chunk index; explicitly untrusted and separate from the deterministic feed.' });
     endpoints.push({ path: '/api/workspace/record', description: 'Resolve one committee study, report or government response by record key for structural links and the reader.' });
