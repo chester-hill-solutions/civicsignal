@@ -68,6 +68,20 @@ describe('pipeline-control registry', () => {
     expect(renderReceipt(job, instance)).toBe('weekly/publication-statcan-daily/runs/' + instance + '.json');
   });
 
+  it('fills revision tokens from job params for frozen runs only', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const base = parsed.find(entry => entry.id === 'snapshot.corpus') as JobFile;
+    const frozen: JobFile = {
+      ...base,
+      instance: '{parserVersion}-{revision}',
+      params: { parserVersion: 'statutes-v2', revision: '855cdfc65207a6906c414e09a77d7f93267c5356' },
+    };
+    expect(renderInstance(frozen, 1796517960079)).toBe('statutes-v2-855cdfc65207a6906c414e09a77d7f93267c5356');
+    const unfilled: JobFile = { ...base, instance: '{parserVersion}-{revision}', params: {} };
+    expect(renderInstance(unfilled, 1796517960079)).toBe('{parserVersion}-{revision}');
+    expect(loadRegistry({ 'jobs/snapshot.corpus.json': frozen }).errors).toEqual([]);
+  });
+
   it('keeps the rest of the registry when one job file is malformed', () => {
     const { jobs: parsed, errors } = loadRegistry({ ...files, 'jobs/broken.json': { id: 'broken', family: 7 } });
     expect(errors).toHaveLength(1);
