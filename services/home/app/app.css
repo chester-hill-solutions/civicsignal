@@ -148,6 +148,9 @@
 .feed-relevance-empty { display: grid; gap: .4rem; margin-block: .5rem; }
 .feed-empty-actions { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-size: 12px; }
 .feed-link-prompt { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--primary); }
+.feed-week-change { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-block-start: .6rem; }
+.feed-week-change-text { margin: 0; font-size: 12px; font-weight: 600; }
+.feed-week-change-note { flex-basis: 100%; margin: 0; font-size: 12px; }
 .feed-show-all { margin-block-start: .25rem; padding: 0; border: 0; background: none; color: var(--primary); font-size: 12px; cursor: pointer; }
 
 .semantic-related { border-top: 1px solid var(--border); padding-block-start: .85rem; }
