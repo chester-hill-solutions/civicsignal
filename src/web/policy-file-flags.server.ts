@@ -113,3 +113,41 @@ export function createPolicyFileFlags(database: D1Database) {
 
   return { list, set, clear };
 }
+
+/**
+ * Per-user-per-file Reviewed baseline for the Phase-5 week-change strip,
+ * mirroring procurement_review_state (src/procurement/workspace.ts
+ * readReviewState/markReviewed) at file scope. Personal state: any member
+ * who can read the file may move only their own baseline; it writes no
+ * shared state and deletes nothing. Stored date-only, like procurement.
+ */
+export function createPolicyFileReviewState(database: D1Database) {
+  const files = createPolicyFiles(database);
+
+  async function read(actor: FileActor): Promise<string | null> {
+    await files.readFile(actor);
+    const row = await database.prepare(`SELECT reviewed_at AS reviewedAt FROM policy_file_review_state
+      WHERE workspace_id = ?1 AND user_id = ?2 AND file_id = ?3`)
+      .bind(...actorArgs(actor)).first<{ reviewedAt: string }>();
+    return row?.reviewedAt ?? null;
+  }
+
+  async function markReviewed(actor: FileActor, now: string): Promise<string> {
+    await files.readFile(actor);
+    const reviewedAt = now.slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/u.test(reviewedAt) || Number.isNaN(Date.parse(reviewedAt + 'T00:00:00Z'))) {
+      throw new PolicyFileError('invalid');
+    }
+    const inserted = await database.prepare(`INSERT INTO policy_file_review_state(
+        workspace_id, user_id, file_id, reviewed_at)
+      SELECT ?1, ?2, ?3, ?4 FROM policy_file
+      WHERE workspace_id = ?1 AND id = ?3 AND ${readable}
+      ON CONFLICT(workspace_id, user_id, file_id) DO UPDATE SET reviewed_at = excluded.reviewed_at
+      RETURNING reviewed_at AS reviewedAt`)
+      .bind(...actorArgs(actor), reviewedAt).first<{ reviewedAt: string }>();
+    if (!inserted) throw new PolicyFileError('not-found');
+    return inserted.reviewedAt;
+  }
+
+  return { read, markReviewed };
+}

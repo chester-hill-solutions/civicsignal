@@ -1,11 +1,11 @@
 import { truncate } from '@chester-hill-solutions/corpus';
 import { normalizeForSearch } from '../text';
-import { createPolicyFileDismissals, createPolicyFileFlags, type PolicyFileFeedDismissal } from './policy-file-flags.server';
+import { createPolicyFileDismissals, createPolicyFileFlags, createPolicyFileReviewState, type PolicyFileFeedDismissal } from './policy-file-flags.server';
 import { createPolicyFiles } from './policy-files.server';
 import { createPolicyFileStructuralLinks, type PolicyFileStructuralLink, type StructuralLinkTargetType } from './policy-file-links.server';
 import { createPolicyGazette } from './policy-gazette.server';
 import { createPolicySetups } from './policy-setup.server';
-import { defaultFeedCoverage, upcomingRecordKeys, feedResponseSchema, type FeedCoverage, type FeedMatchReason, type FeedRecord } from './policy-file-feed';
+import { buildFeedWeekChange, defaultFeedCoverage, latestFeedDateISO, normalizeFeedRecordDates, relevanceFor, upcomingRecordKeys, feedResponseSchema, type FeedCoverage, type FeedMatchReason, type FeedMeta, type FeedRecord, type FeedWeekChange } from './policy-file-feed';
 import type { GazetteReference } from './policy-gazette';
 import type { WatchedProvision } from './policy-watch';
 
@@ -195,6 +195,14 @@ function addStructuralLinks(rows: FeedRecord[], links: readonly PolicyFileStruct
  * references remain even when the live check is unavailable, because the
  * saved rows are built before any preview call.
  */
+function mergeLiveGazetteMeta(saved: FeedMeta, live: FeedMeta): FeedMeta {
+  return { ...saved, subtype: saved.subtype ?? live.subtype,
+    deadline: saved.deadline ?? live.deadline, deadlineAt: saved.deadlineAt ?? live.deadlineAt,
+    deadlineState: saved.deadlineState ?? live.deadlineState,
+    deadlineDateISO: saved.deadlineDateISO ?? live.deadlineDateISO,
+    body: live.body ?? saved.body };
+}
+
 function mergeSavedGazetteReferences(rows: FeedRecord[]) {
   const savedByUrl = new Map<string, FeedRecord>();
   for (const row of rows) {
@@ -207,8 +215,7 @@ function mergeSavedGazetteReferences(rows: FeedRecord[]) {
     const saved = savedByUrl.get(row.meta.officialUrl);
     if (!saved || saved === row) continue;
     if (row.matchReasons.includes('term') && !saved.matchReasons.includes('term')) saved.matchReasons.push('term');
-    saved.meta = { ...saved.meta, subtype: saved.meta.subtype ?? row.meta.subtype,
-      deadline: saved.meta.deadline ?? row.meta.deadline, body: row.meta.body ?? saved.meta.body };
+    saved.meta = mergeLiveGazetteMeta(saved.meta, row.meta);
     rows.splice(index, 1);
   }
 }
@@ -219,13 +226,14 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
 } = {}): Promise<{
   rows: FeedRecord[]; coverage: FeedCoverage[]; hiddenExclusionCount: number; hasCriteria: boolean;
   comingUpKeys: string[]; dismissals: PolicyFileFeedDismissal[]; checkedAt: string | null;
+  weekChange: FeedWeekChange; reviewedAt: string | null;
 }> {
   const files = createPolicyFiles(database);
   const gazette = createPolicyGazette(database);
   const flags = createPolicyFileFlags(database);
   const dismissals = createPolicyFileDismissals(database);
   const structuralLinks = createPolicyFileStructuralLinks(database);
-  const [record, setup, references, gazetteFile, watchResult, flagRows, dismissalRows, linkRows] = await Promise.all([
+  const [record, setup, references, gazetteFile, watchResult, flagRows, dismissalRows, linkRows, reviewedAt] = await Promise.all([
     files.read(actor),
     createPolicySetups(database).readFileSetup(actor),
     gazette.references(actor),
@@ -236,6 +244,8 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
     dismissals.list(actor).catch(() => []),
     // A missing migration must not take the feed down; the links are additive.
     structuralLinks.list(actor).catch(() => []),
+    // Per-user-per-file Reviewed baseline; additive like flags above.
+    createPolicyFileReviewState(database).read(actor).catch(() => null),
   ]);
   const scope: FeedScope = { draft: setup?.draft ?? null };
   const keywords = questionKeywords(scope.draft?.question ?? '');
@@ -271,8 +281,27 @@ export async function readPolicyFileFeed(database: D1Database, actor: FileActor,
   // did not return that record for the current terms.
   addStructuralLinks(rows, linkRows, byKey, options.language ?? 'en');
 
-  rows.sort((left, right) => feedScore(right) - feedScore(left) || right.meta.date?.localeCompare(left.meta.date ?? '') || left.title.localeCompare(right.title));
+  // Emission boundary: normalize every row's date/deadline to ISO dates.
+  const finalRows = rows.map(normalizeFeedRecordDates);
+  finalRows.sort((left, right) => feedScore(right) - feedScore(left) || right.meta.date?.localeCompare(left.meta.date ?? '') || left.title.localeCompare(right.title));
   const hasCriteria = Boolean(scope.draft?.question || scope.draft?.termEn || scope.draft?.termFr);
-  const comingUpKeys = upcomingRecordKeys(rows, Date.now());
-  return { rows, coverage, hiddenExclusionCount, hasCriteria, comingUpKeys, dismissals: dismissalRows, checkedAt: preview.checkedAt };
+  const comingUpKeys = upcomingRecordKeys(finalRows, Date.now());
+  // checkedAt honesty: the preview check time when the live check ran,
+  // otherwise the latest record date on the file (never a fabricated now).
+  const latestDate = latestFeedDateISO(finalRows);
+  const checkedAt = preview.checkedAt ?? (latestDate ? latestDate + 'T00:00:00.000Z' : null);
+  const language = options.language ?? 'en';
+  // Mirror the UI's per-record term choice (recordTerm by record language)
+  // for both classification and dismissal matching.
+  const termByLanguage = { en: termFor('en', scope), fr: termFor('fr', scope) };
+  const dismissedTerms = new Set(Object.values(termByLanguage).map(term => normalizeForSearch(term)).filter(Boolean));
+  const dismissedRecordKeys = dismissalRows
+    .filter(dismissal => dismissedTerms.size === 0 || dismissedTerms.has(dismissal.term))
+    .map(dismissal => dismissal.recordKey);
+  const classified = finalRows.filter(row => relevanceFor(row, termByLanguage[row.meta.language ?? language]) === 'likely'
+    || relevanceFor(row, termByLanguage[row.meta.language ?? language]) === 'passing');
+  const weekChange = buildFeedWeekChange(classified, coverage, {
+    reviewedAt, checkedAt, dismissedRecordKeys, hasCriteria });
+  return { rows: finalRows, coverage, hiddenExclusionCount, hasCriteria, comingUpKeys,
+    dismissals: dismissalRows, checkedAt, weekChange, reviewedAt };
 }
