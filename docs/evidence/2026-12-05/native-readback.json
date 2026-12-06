@@ -1,0 +1,183 @@
+{
+  "scope": "Automated native readback sweep for CivicSignal (pre-alpha); CivicSignal staging only; last 48 hours; new binding occurrences; no inventory or deployment changes.",
+  "date": "2026-12-05",
+  "method": "cf workflows instances list (trigger_source=binding, created_on<=48h) + verify-publication-occurrence.py / verify-parliament-occurrence.py / verify-institution-coverage-source.py, shell timeout 600000ms, one retry on failure/empty; receipts in docs/evidence/<UTC occurrence date>/.",
+  "summary": {
+    "verifiedFamilies": 12,
+    "degradedFamilies": 0,
+    "verifiedIds": [
+      "canadabuys-tender-notices",
+      "house-business-status",
+      "cihr-funding-opportunities",
+      "crtc-proceedings",
+      "parliament-business-status",
+      "health-canada-recalls",
+      "federal-announcements",
+      "health-canada-notices-of-compliance",
+      "parliament",
+      "proactive-travel",
+      "proactive-hospitality",
+      "proactive-contracts"
+    ],
+    "pendingIds": []
+  },
+  "verified": [
+    {
+      "id": "publication-canadabuys-tender-notices-1796481000000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2026-12-05/publication-canadabuys-tender-notices-1796481000000.json"
+    },
+    {
+      "id": "publication-house-business-status-1796481000000",
+      "kind": "publications",
+      "collection": "house-business-status",
+      "receipt": "docs/evidence/2026-12-05/publication-house-business-status-1796481000000.json"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1796481000000",
+      "kind": "publications",
+      "collection": "cihr-funding-opportunities",
+      "receipt": "docs/evidence/2026-12-05/publication-cihr-funding-opportunities-1796481000000.json"
+    },
+    {
+      "id": "publication-crtc-proceedings-1796481000000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2026-12-05/publication-crtc-proceedings-1796481000000.json"
+    },
+    {
+      "id": "publication-parliament-business-status-1796481000000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2026-12-05/publication-parliament-business-status-1796481000000.json"
+    },
+    {
+      "id": "publication-health-canada-recalls-1796481000000",
+      "kind": "publications",
+      "collection": "health-canada-recalls",
+      "receipt": "docs/evidence/2026-12-05/publication-health-canada-recalls-1796481000000.json"
+    },
+    {
+      "id": "publication-federal-announcements-1796481000000",
+      "kind": "publications",
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2026-12-05/publication-federal-announcements-1796481000000.json"
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1796481000000",
+      "kind": "publications",
+      "collection": "health-canada-notices-of-compliance",
+      "receipt": "docs/evidence/2026-12-05/publication-health-canada-notices-of-compliance-1796481000000.json"
+    },
+    {
+      "id": "parliament-1796475600000",
+      "kind": "parliament",
+      "collection": "parliament",
+      "receipt": "docs/evidence/2026-12-05/parliament-native-readback.json",
+      "verifiedCollections": 7
+    },
+    {
+      "id": "institution-coverage-proactive-travel-1796486438000",
+      "kind": "institution-coverage",
+      "collection": "proactive-travel",
+      "receipt": "docs/evidence/2026-12-05/institution-coverage-proactive-travel-1796486438000.json",
+      "refreshStatus": "degraded",
+      "replayInstanceId": "institution-coverage-1796522808530"
+    },
+    {
+      "id": "institution-coverage-proactive-hospitality-1796486438000",
+      "kind": "institution-coverage",
+      "collection": "proactive-hospitality",
+      "receipt": "docs/evidence/2026-12-05/institution-coverage-proactive-hospitality-1796486438000.json",
+      "refreshStatus": "degraded",
+      "replayInstanceId": "institution-coverage-1796522433916"
+    },
+    {
+      "id": "institution-coverage-proactive-contracts-1796486438000",
+      "kind": "institution-coverage",
+      "collection": "proactive-contracts",
+      "receipt": "docs/evidence/2026-12-05/institution-coverage-proactive-contracts-1796486438000.json",
+      "refreshStatus": "degraded",
+      "replayInstanceId": "institution-coverage-1796522433671"
+    }
+  ],
+  "pending": [],
+  "degraded": [],
+  "skipped": [
+    {
+      "id": "publication-canadabuys-tender-notices-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-house-business-status-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-crtc-proceedings-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-parliament-business-status-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-health-canada-recalls-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-federal-announcements-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-statcan-daily-1796406300000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1796394600000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-health-canada-recalls-1796394600000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1796394600000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-crtc-proceedings-1796394600000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-federal-announcements-1796394600000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-parliament-business-status-1796394600000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-house-business-status-1796394600000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-canadabuys-tender-notices-1796394600000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-statcan-daily-1796319900000",
+      "reason": "receipt exists"
+    }
+  ],
+  "emptyFiles": [],
+  "note": "Merged with the earlier 2026-12-05 sweep. The three institution-coverage sources replayed from the Saturday refresh state with matching report digests; the parent refresh receipt is degraded, but each source attempt succeeded. No empty files."
+}
