@@ -1,8 +1,9 @@
 # Procurement product path — brief
 
-**Status:** scope set 2026-12-04. Waves 0–3 and V5.1/V5.2/V5.4/V5.6 done. Release prep in
-  progress: production data materializer, UI integration, then a scoped public read-only beta.
-  Ticket queue: `docs/product/procurement/PLAN.md`.
+**Status:** scoped public read-only beta live 2026-12-05 (deployed `4ed79a1`, receipt `7d9704c`).
+  Waves 0–3 and V5.1/V5.2/V5.4/V5.6 done. Live at `/en/record/{chainId}` (FR: `/fr/record/{chainId}`).
+  V5.3 external validation open. This is a beta, not a validated release. Ticket queue:
+  `docs/product/procurement/PLAN.md`.
 **Frame:** `docs/AURION-FRAME.md`
 **Working title:** TBD. Do not ship a brand name yet.
 **Path:** distinct product line inside this repository. Shared pipeline, citations, and change
