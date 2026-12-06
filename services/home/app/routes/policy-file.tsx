@@ -611,6 +611,7 @@ function PolicyFileStructuralLinks({ links, language, canWrite, destination }: {
         <Input id="structural-link-query" name="linkQuery" value={query} onChange={event => setQuery(event.currentTarget.value)}
           minLength={2} maxLength={120} required size="touch" />
         <p className="muted">{t.searchRecordsHint}</p>
+        <p className="muted">{t.linkNotConnected}</p>
         <Button type="submit" size="touch" pending={search.state !== 'idle'} pendingLabel={t.searching}>{t.search}</Button>
       </search.Form>
       {search.data?.state === 'invalid' && <p className="workspace-field-error" role="alert">{t.linkInvalid}</p>}

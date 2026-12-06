@@ -545,3 +545,11 @@ requests/48h; D-02 8 cases ≤32 calls/24h), D-04 writer names,
 hosted-lane build go, CF_API_TOKEN secret (optional), UI visual
 confirm + screenshot re-shoot (candidate now stable at 322b141,
 assets pending from EM).
+
+### Decisions 2026-12-06 (user, round 2)
+
+- **D-03 APPROVED as drafted** (PR #65 packet): D-01 rerun ≤128 holdout + ≤4,000 benchmark requests / 48h hard stops; D-02 8 cases ≤32 calls / 24h. Hosted evidence runs authorized within those caps only.
+- **Hosted procurement-refresh lane: BUILD NOW** (consolidate from hosted R2 bytes + Workflow port + real cron; est. 2-3d). Gates V5.3 session one.
+- AURION-FRAME: **no post-copy edits lost** (user confirmed); main copy complete.
+- D-04 writer names + maintenance interval: still pending from user.
+- CF_API_TOKEN secret provisioning: optional operator follow-up (shadow settles correctly without it).
