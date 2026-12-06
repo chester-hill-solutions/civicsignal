@@ -25,11 +25,13 @@ scripts/deploy-cf.sh --execute --migrate   # also: cf d1 migrations apply (pipel
 - The account is named on every `cf` call (`CLOUDFLARE_ACCOUNT_ID`, defaulting
   to the account in the committed cf configs; override with `--account`).
 - Each target runs `bun install --frozen-lockfile` in its own directory
-  first. Verified 2026-12-06: without per-service installs, `cf build`
-  delegates to a mismatched vite and fails its BOS check
-  (`.cloudflare/output/v0/config.json` missing); with them it emits
-  `.cloudflare/output/v1` and passes. Root installs do not cover these
-  nested projects.
+  first, with the bun picked per target by lockfileVersion (repo pin
+  1.3.5; `~/.bun/bin/bun` only for the lockfileVersion-2 lockfile in
+  services/api-worker, which the pin cannot parse — verified 2026-12-06).
+  Without per-service installs, `cf build` delegates to a mismatched
+  vite and fails its BOS check (`.cloudflare/output/v0/config.json`
+  missing); with them it emits `.cloudflare/output/v1` and passes.
+  Root installs do not cover these nested projects.
 - `--tag <tag>` is forwarded to `cf deploy --tag`.
 
 ## The starts_enabled guard
@@ -46,15 +48,31 @@ CLOUDFLARE_ACCOUNT_ID=<account> cf d1 query 5e5fc4d7-2e83-4059-b163-69698e2b5af4
   --sql "SELECT name, value FROM pipeline_flags"
 ```
 
-## Verification status
+## Verification status (updated 2026-12-06 follow-up)
 
 - Plan mode, `--only`, `--migrate` printing, and the starts_enabled guard:
-  exercised locally 2026-12-06.
-- `--dry-run --only pipeline-control` through the script: **passes**
-  (install + `cf build` BOS v1 + `cf deploy --dry-run`, no upload).
-- `--dry-run` for `api-worker` and `home`: **not run** in this change —
-  unverified; run them (still upload-free) before the first `--execute`.
-- No `--execute` was run for this change; no hosted deploy happened.
+  exercised locally.
+- `--dry-run --only pipeline-control`: **passes** (install + build + dry deploy).
+- `--dry-run --only api-worker`: **passes** after the lockfileVersion bun
+  selection above (bindings enumerated, `--dry-run: exiting now`).
+- `--dry-run --only home`: **blocked by BOS skew, not by this script** —
+  `cf build`/`cf deploy --dry-run` fail with `no root config found at
+  services/home/.cloudflare/output/v0/config.json` after the react-router
+  vite build succeeds. Home resolves the root `@cloudflare/vite-plugin`
+  1.72.0 (emits `build/`, no BOS output) while cf beta.10 looks for a v0
+  BOS config; pipeline-control works via its local plugin 2.0.0-rc.9 (BOS
+  v1). Home needs its plugin pinned/aligned (project-level fix, deferred
+  with EM-A's home work) before its dry-run can pass. Do not improvise
+  temp-config deploys for production home.
+- `--execute --only pipeline-control` (2026-12-06, CoS-authorized shadow
+  redeploy): **deployed, Version ID
+  `58f0d1e9-2956-4821-9589-e8c7818a58e0`**, schedule `*/5 * * * *`
+  preserved. Post-deploy read-backs: `starts_enabled` still `"0"`;
+  heartbeat tick_count 47→48 (at 2026-12-06T05:20Z) on the new version;
+  ledger 27 rows all `observed` (newest: EM-A's hosted
+  `procurement.dnd-refresh` occurrence, admitted by the new tick with
+  reason_code `observed-not-started-by-policy`); zero rows with literal
+  `{scheduledTime}` placeholders. No `--migrate` (schema unchanged).
 
 ## Remaining wrangler→cf migration
 

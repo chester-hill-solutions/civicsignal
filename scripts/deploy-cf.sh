@@ -12,6 +12,11 @@
 #   scripts/deploy-cf.sh                 print the plan, exit 0
 #   scripts/deploy-cf.sh --dry-run       per-service bun install + cf build +
 #                                        cf deploy --dry-run per target
+#
+# Install bun is picked per target by lockfileVersion: the repo pin (1.3.5)
+# everywhere it can parse the lockfile, and the newer ~/.bun/bin/bun only
+# where a lockfileVersion 2 lockfile (services/api-worker, verified
+# 2026-12-06) is otherwise unparseable. Install is --frozen-lockfile either way.
 #   scripts/deploy-cf.sh --execute       cf build + cf deploy per target
 #   scripts/deploy-cf.sh --execute --only home
 #   scripts/deploy-cf.sh --execute --migrate   also apply pipeline-control
@@ -73,11 +78,27 @@ steps=(
   "pipeline-control services/pipeline-control civicsignal-stage-pipeline-control"
 )
 
+pick_install_bun() {
+  lock_version=""
+  if [ -f "$1/bun.lock" ]; then
+    lock_version=$(sed -n 's/.*"lockfileVersion":[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$1/bun.lock" | head -1)
+  fi
+  if [ "$lock_version" = "2" ] && [ -x "$HOME/.bun/bin/bun" ]; then
+    echo "$HOME/.bun/bin/bun"
+    return 0
+  fi
+  if [ -x "$HOME/opencode/bun135/bin/bun" ]; then
+    echo "$HOME/opencode/bun135/bin/bun"
+    return 0
+  fi
+  command -v bun
+}
+
 run_target() {
   name="$1"; dir="$2"; worker="$3"
   echo "== $name ($worker) in $dir =="
   if [ "$MODE" = "plan" ]; then
-    echo "   (cd $dir && bun install --frozen-lockfile && bun run build)"
+    echo "   (cd $dir && <install-bun by lockfileVersion> install --frozen-lockfile && bun run build)"
     if [ "$name" = "pipeline-control" ] && [ "$MIGRATE" = "1" ]; then
       echo "   cf d1 migrations apply $PIPELINE_CONTROL_DB --dir services/pipeline-control/migrations"
     fi
@@ -88,7 +109,10 @@ run_target() {
     CLOUDFLARE_ACCOUNT_ID="$ACCOUNT_ID" cf d1 migrations apply "$PIPELINE_CONTROL_DB" \
       --dir services/pipeline-control/migrations || return 1
   fi
-  (cd "$dir" && bun install --frozen-lockfile && bun run build) || return 1
+  install_bun="$(pick_install_bun "$dir")"
+  echo "   install bun: $install_bun ($("$install_bun" --version 2>/dev/null))"
+  (cd "$dir" && "$install_bun" install --frozen-lockfile) || return 1
+  (cd "$dir" && PATH="$(dirname "$install_bun"):$PATH" bun run build) || return 1
   if [ "$MODE" = "dry-run" ]; then
     (cd "$dir" && CLOUDFLARE_ACCOUNT_ID="$ACCOUNT_ID" cf deploy --dry-run ${TAG:+--tag "$TAG"}) || return 1
   else
