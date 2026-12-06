@@ -60,13 +60,61 @@ services/pipeline-control/qualification.ts functions unchanged.
 
 Trigger readback after arm (schedules GET): exactly one schedule, 47 17 6 12 *.
 
-### Pending at this writing
+### Event outcome (steps 4-5): REJECTED, no publication
 
-- Step 4: scheduled event 17:47Z -> first publication observation.
-- Step 5: offline verifier (verify-staged-snapshot.ts --staging --packet ...) vs frozen reference.
-- Steps 6-9: cleanup-primary + cleanup-backup requests, redeploy without
-  cron per stage, disarm receipts, final read (both receipts + empty triggers).
-- Step 10: canonical backup hash after run vs before (above).
+- 2026-12-06T17:47:56Z the scheduled handler fired and was
+  rejected before any source claim. Durable receipt
+  diagnostics/rejected.json (656 bytes, sole object in the prefix):
+  observed cron "47 17 6 12 *" (match), window "open", but
+  observed scheduledTime 1796579276000 vs pinned 1796579220000
+  (+56,000 ms). Admission requires exact scheduledTime equality
+  (services/snapshot/qualification.ts runQualificationScheduled,
+  identical in the frozen November bundle and current source).
+- No Workflow instance was created (instance GET 404/10400 after
+  the event). No source attempts were spent (no attempts/ objects;
+  discovery/authoritative/archive claims all untouched).
+- Step 5 verifier ran 2026-12-06T17:50:31Z:
+  verify-staged-snapshot.ts --staging --packet <prepared-stage.json>
+  failed SNAPSHOT_ARTIFACT_READ_OR_FORMAT (publication manifest
+  absent under the prefix, as expected with no publication).
+- MP-02 acceptance therefore FAILS on first publication: there is
+  no artifact set to match the frozen reference. Cause split:
+  environmental = Cloudflare cron delivery skew (+56 s observed;
+  documented jitter, scheduledTime is not guaranteed minute-exact);
+  product = exact-millisecond tuple admission in the qualification
+  handler, which rejects any skewed hosted delivery. A fresh-event
+  retry without an admission fix has low success probability per
+  attempt; the fix (bucket/tolerance on scheduledTime) plus a new
+  bundle/packet is an EM/CoS decision outside this run's owned files.
+
+### Cleanup (steps 6-10): complete
+
+| Step | Function / action | UTC | Receipt |
+|---|---|---|---|
+| 6 cleanup-primary request | runCleanupPrimary | 2026-12-06T17:50:37Z | row started, expected_at 1796579437831 |
+| 7-8 disarm primary | redeploy no-cron config (restored prepared config, SHA 6730a08c...), versions+deployments+triggers deploy | 17:50:41-53Z | version 0daa3283-6967-4bf6-97e9-605f16f42b9a, deployment 8c85304e-5043-4351-9c46-bd52fa6abda3; recordDisarmReceipt 17:50:56Z complete/disarmed |
+| 6 cleanup-backup request | runCleanupBackup | 2026-12-06T17:50:57Z | row started, expected_at 1796579457347 |
+| 7-8 disarm backup | redeploy no-cron config again | 17:51:08-18Z | version a626612a-a20b-4f60-9fed-9df4c38395e6, deployment 897d7243-c686-441e-a716-3da3e1bf8350; recordDisarmReceipt 17:51:21Z complete/disarmed |
+| 9 final read attempt 1 | runFinalRead | 2026-12-06T17:51:28Z | FAILED QUALIFICATION_calendar-not-empty (see below); row retained failed |
+| calendar clear | schedules API PUT [] with operator cf OAuth credential, then GET verify empty | 2026-12-06T17:51:46Z | PUT success schedules [], GET [] |
+| 9 final read attempt 2 | runFinalRead | 2026-12-06T17:51:50Z | PASS empty:true; row complete, verdict calendar-empty, triggers [] before and after |
+| 10 canonical after | R2 GET canonical manifest | 2026-12-06T17:51:30Z | 44,627 bytes, SHA-256 78c979e9...e3e1e, byte-identical to before (cmp clean) |
+
+Finding on step 7 mechanics: cf BOS "triggers deploy --prebuilt"
+with triggers: [] reported success but did NOT clear the schedule
+(GET still showed cron 47 17 6 12 * with original created_on
+15:55:27Z, modified_on unchanged). The calendar was cleared with
+an explicit schedules PUT [] using the operator host cf OAuth
+credential (no MP-02 API tokens exist or were used), verified by
+immediate GET []. EM-A should note cf BOS empty-trigger deploy is
+not by itself a disarm on this path; a full cf project deploy may
+behave differently (untested here).
+
+starts_enabled read back "0" after all ledger writes (17:51:30Z).
+Final prefix state: exactly 1 object (diagnostics/rejected.json).
+Final deployments readback: a626612a (897d7243, 17:51:17Z) >
+
+0daa3283 (8c85304e, 17:50:50Z) > 248476e2 (533727a7, 15:55:24Z).
 
 ## D-01 — staging hybrid measurement (complete)
 
@@ -155,7 +203,10 @@ test/verify-staged-snapshot-cli.test.ts
 
 Product: none in D-01 (0 errors/missing; EN 1 false rejection +
 1 accepted-without-gold are scored accuracy outcomes above).
-MP-02 publication outcome pending at this writing.
+MP-02: exact-millisecond scheduledTime admission rejects skewed
+hosted cron delivery (+56 s observed) - see Event outcome.
+cf BOS empty-trigger deploy did not clear the schedule (design
+assumption gap); explicit schedules PUT [] was required.
 
 Environmental / operator:
 1. verify-staged-snapshot --staging-admission STAGING_R2_ADMISSION_LIST_ENVELOPE:

@@ -87,6 +87,10 @@ only, per round-5 decision):
   `533727a7-09da-4685-9ca3-78646745242c`, cron `47 17 6 12 *`
   for the 2026-12-06T17:47:00Z event. Full MP-02 ledger and
   receipt evidence: `mp02-qualification-run.md` (same folder).
+- MP-02 outcome 2026-12-06: event rejected on +56 s CF
+  scheduledTime skew vs exact-ms admission; no publication, no
+  source spend. Cleanup complete: both disarm receipts, final
+  read calendar-empty, canonical unchanged. See evidence doc.
 - D-01 results recorded in `mp02-qualification-run.md` Sec. D-01
   (holdout EN 22/24, FR 23/24 top-5) and
   `dist/evaluation/mp02-d01-2026-12-06/`.
