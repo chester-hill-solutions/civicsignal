@@ -1,0 +1,27 @@
+{
+  "id": "publications.lobbying-disclosures",
+  "family": "REG-09",
+  "collection": "lobbying-disclosures",
+  "title": "Publications: lobbying-disclosures",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "manual",
+    "note": "No cron batch in collections.json; runs only on request."
+  },
+  "params": {
+    "collection": "lobbying-disclosures"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-lobbying-disclosures-{scheduledTime}",
+  "receiptKey": "weekly/publication-lobbying-disclosures/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

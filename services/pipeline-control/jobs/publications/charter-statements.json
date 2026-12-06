@@ -1,0 +1,30 @@
+{
+  "id": "publications.charter-statements",
+  "family": "PAR-15",
+  "collection": "charter-statements",
+  "title": "Publications: charter-statements",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 17 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "charter-statements"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-charter-statements-{scheduledTime}",
+  "receiptKey": "weekly/publication-charter-statements/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

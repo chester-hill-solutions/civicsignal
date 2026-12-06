@@ -1,0 +1,30 @@
+{
+  "id": "institution-coverage.coverage",
+  "family": "institution-coverage",
+  "collection": "coverage",
+  "title": "Institution coverage refresh",
+  "owner": "institution-coverage",
+  "target": {
+    "service": "civicsignal-stage-institution-coverage",
+    "binding": "COVERAGE",
+    "workflow": "civicsignal-stage-institution-coverage",
+    "class": "InstitutionCoverage"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 16 * * SAT"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "mode": "refresh"
+  },
+  "maxConcurrency": 2,
+  "expectedWindow": {
+    "graceMinutes": 240
+  },
+  "instance": "institution-coverage-{scheduledTime}",
+  "receiptKey": "weekly/institution-coverage/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; per-issuer receipt kept with the occurrence"
+}

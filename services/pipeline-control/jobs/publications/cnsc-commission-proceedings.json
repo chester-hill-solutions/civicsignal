@@ -1,0 +1,30 @@
+{
+  "id": "publications.cnsc-commission-proceedings",
+  "family": "REG-13",
+  "collection": "cnsc-commission-proceedings",
+  "title": "Publications: cnsc-commission-proceedings",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 18 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "cnsc-commission-proceedings"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-cnsc-commission-proceedings-{scheduledTime}",
+  "receiptKey": "weekly/publication-cnsc-commission-proceedings/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

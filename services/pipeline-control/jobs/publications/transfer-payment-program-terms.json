@@ -1,0 +1,30 @@
+{
+  "id": "publications.transfer-payment-program-terms",
+  "family": "FIN-12",
+  "collection": "transfer-payment-program-terms",
+  "title": "Publications: transfer-payment-program-terms",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 20 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "transfer-payment-program-terms"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-transfer-payment-program-terms-{scheduledTime}",
+  "receiptKey": "weekly/publication-transfer-payment-program-terms/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

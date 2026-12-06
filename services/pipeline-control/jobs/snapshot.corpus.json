@@ -1,0 +1,28 @@
+{
+  "id": "snapshot.corpus",
+  "family": "snapshot",
+  "collection": "corpus",
+  "title": "Corpus snapshot and publication",
+  "owner": "snapshot",
+  "target": {
+    "service": "civicsignal-snapshot",
+    "binding": "SNAPSHOT",
+    "workflow": "civicsignal-snapshot",
+    "class": "CorpusSnapshot"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "13 10 * * *"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 240
+  },
+  "instance": "snapshot-{scheduledTime}",
+  "receiptKey": "snapshot/runs/{instanceId}.json",
+  "retention": "R2 snapshot manifests and chunks; content-addressed"
+}

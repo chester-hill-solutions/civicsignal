@@ -1,0 +1,30 @@
+{
+  "id": "publications.fcac-commissioner-decisions",
+  "family": "REG-19",
+  "collection": "fcac-commissioner-decisions",
+  "title": "Publications: fcac-commissioner-decisions",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 22 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "fcac-commissioner-decisions"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-fcac-commissioner-decisions-{scheduledTime}",
+  "receiptKey": "weekly/publication-fcac-commissioner-decisions/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

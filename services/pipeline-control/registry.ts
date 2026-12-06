@@ -1,0 +1,73 @@
+import { z } from 'zod';
+
+/** One job per family+collection. Identity, schedule and caps live here; the
+ * acquisition, parsing, retries, receipt schema and secrets stay in code. */
+export const jobSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+\.[a-z0-9-]+$/u),
+  family: z.string().regex(/^[A-Za-z0-9-]+$/u),
+  collection: z.string().regex(/^[a-z0-9-]+$/u),
+  title: z.string().min(1),
+  owner: z.string().min(1),
+  target: z.object({
+    service: z.string().min(1),
+    binding: z.string().min(1),
+    workflow: z.string().min(1),
+    class: z.string().min(1),
+  }),
+  starts: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('cron'), crons: z.array(z.string().min(1)).min(1), timezone: z.literal('UTC') }),
+    z.object({ kind: z.literal('coordinator'), coordinator: z.string().min(1), parent: z.string().min(1),
+      cron: z.string().min(1) }),
+    z.object({ kind: z.literal('manual'), note: z.string().min(1) }),
+  ]),
+  params: z.record(z.string(), z.unknown()).default({}),
+  maxConcurrency: z.number().int().positive().max(8),
+  expectedWindow: z.object({ graceMinutes: z.number().int().nonnegative().max(24 * 60) }),
+  instance: z.string().regex(/\{scheduledTime\}/u),
+  receiptKey: z.string().regex(/\{instanceId\}/u),
+  retention: z.string().min(1),
+});
+export type JobFile = z.infer<typeof jobSchema>;
+
+export interface RegistryLoad {
+  jobs: JobFile[];
+  errors: { file: string; message: string }[];
+}
+
+/** Parse a batch of named job objects. One malformed file never breaks the
+ * registry: it is reported and the rest keep running. */
+export function loadRegistry(files: Record<string, unknown>): RegistryLoad {
+  const jobs: JobFile[] = [];
+  const errors: { file: string; message: string }[] = [];
+  const seen = new Set<string>();
+  for (const [file, value] of Object.entries(files)) {
+    const parsed = jobSchema.safeParse(value);
+    if (!parsed.success) {
+      errors.push({ file, message: parsed.error.issues.map(issue => issue.path.join('.') + ': ' + issue.message).join('; ') });
+      continue;
+    }
+    if (seen.has(parsed.data.id)) {
+      errors.push({ file, message: 'duplicate job id ' + parsed.data.id });
+      continue;
+    }
+    seen.add(parsed.data.id);
+    jobs.push(parsed.data);
+  }
+  return { jobs: jobs.sort((a, b) => a.id.localeCompare(b.id)), errors };
+}
+
+export function renderInstance(job: JobFile, scheduledTime: number) {
+  return job.instance.replaceAll('{scheduledTime}', String(scheduledTime));
+}
+
+export function renderReceipt(job: JobFile, instanceId: string) {
+  return job.receiptKey.replaceAll('{instanceId}', instanceId);
+}
+
+/** Crons a job is expected to fire on, including the parent occurrence for a
+ * coordinator-started child. */
+export function jobCrons(job: JobFile): string[] {
+  if (job.starts.kind === 'cron') return job.starts.crons;
+  if (job.starts.kind === 'coordinator') return [job.starts.cron];
+  return [];
+}

@@ -1,0 +1,30 @@
+{
+  "id": "publications.finance-draft-legislation",
+  "family": "REG-07",
+  "collection": "finance-draft-legislation",
+  "title": "Publications: finance-draft-legislation",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 18 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "finance-draft-legislation"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-finance-draft-legislation-{scheduledTime}",
+  "receiptKey": "weekly/publication-finance-draft-legislation/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "publications.fiscal-monitor",
+  "family": "FIN-05",
+  "collection": "fiscal-monitor",
+  "title": "Publications: fiscal-monitor",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 20 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "fiscal-monitor"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-fiscal-monitor-{scheduledTime}",
+  "receiptKey": "weekly/publication-fiscal-monitor/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

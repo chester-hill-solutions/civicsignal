@@ -1,0 +1,30 @@
+{
+  "id": "publications.species-at-risk-listings",
+  "family": "REG-18",
+  "collection": "species-at-risk-listings",
+  "title": "Publications: species-at-risk-listings",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 21 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "species-at-risk-listings"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-species-at-risk-listings-{scheduledTime}",
+  "receiptKey": "weekly/publication-species-at-risk-listings/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

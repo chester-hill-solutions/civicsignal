@@ -1,0 +1,28 @@
+{
+  "id": "library-summaries.refresh",
+  "family": "library-summaries",
+  "collection": "refresh",
+  "title": "Library of Parliament summaries",
+  "owner": "library-summaries",
+  "target": {
+    "service": "civicsignal-stage-library-summaries",
+    "binding": "LIBRARY_SUMMARIES",
+    "workflow": "civicsignal-stage-library-summaries",
+    "class": "LibrarySummariesRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "30 13 * * SAT"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 240
+  },
+  "instance": "library-summaries-{scheduledTime}",
+  "receiptKey": "weekly/library-summaries/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; dated receipt kept with the occurrence"
+}

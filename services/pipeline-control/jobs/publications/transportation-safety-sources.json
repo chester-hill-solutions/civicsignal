@@ -1,0 +1,30 @@
+{
+  "id": "publications.transportation-safety-sources",
+  "family": "REG-21",
+  "collection": "transportation-safety-sources",
+  "title": "Publications: transportation-safety-sources",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 23 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "transportation-safety-sources"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-transportation-safety-sources-{scheduledTime}",
+  "receiptKey": "weekly/publication-transportation-safety-sources/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

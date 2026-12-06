@@ -1,0 +1,30 @@
+{
+  "id": "publications.cib-investment-disclosures",
+  "family": "FIN-19",
+  "collection": "cib-investment-disclosures",
+  "title": "Publications: cib-investment-disclosures",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 20 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "cib-investment-disclosures"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-cib-investment-disclosures-{scheduledTime}",
+  "receiptKey": "weekly/publication-cib-investment-disclosures/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

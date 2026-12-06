@@ -1,0 +1,28 @@
+{
+  "id": "federal-register.discovery",
+  "family": "federal-register",
+  "collection": "discovery",
+  "title": "Federal register discovery",
+  "owner": "federal-register",
+  "target": {
+    "service": "civicsignal-stage-federal-register",
+    "binding": "REFRESH",
+    "workflow": "civicsignal-stage-federal-register",
+    "class": "FederalDiscoveryRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 14 * * SAT"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 240
+  },
+  "instance": "federal-discovery-{scheduledTime}",
+  "receiptKey": "weekly/federal-discovery/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; publication pointer kept per occurrence"
+}

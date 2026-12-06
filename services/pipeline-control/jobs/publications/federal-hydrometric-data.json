@@ -1,0 +1,30 @@
+{
+  "id": "publications.federal-hydrometric-data",
+  "family": "DAT-05",
+  "collection": "federal-hydrometric-data",
+  "title": "Publications: federal-hydrometric-data",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 21 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "federal-hydrometric-data"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-federal-hydrometric-data-{scheduledTime}",
+  "receiptKey": "weekly/publication-federal-hydrometric-data/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

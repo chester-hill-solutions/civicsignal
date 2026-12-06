@@ -1,0 +1,28 @@
+{
+  "id": "statutes-export.export",
+  "family": "statutes-export",
+  "collection": "export",
+  "title": "Statutes export",
+  "owner": "statutes-export",
+  "target": {
+    "service": "civicsignal-stage-statutes-export",
+    "binding": "EXPORT",
+    "workflow": "civicsignal-stage-statutes-export",
+    "class": "StatutesExportRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 12 * * SAT"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 240
+  },
+  "instance": "statutes-export-{scheduledTime}",
+  "receiptKey": "weekly/statutes-export/runs/{instanceId}.json",
+  "retention": "R2 exported editions; dated receipt kept with the occurrence"
+}

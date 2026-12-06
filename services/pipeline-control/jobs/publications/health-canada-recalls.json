@@ -1,0 +1,30 @@
+{
+  "id": "publications.health-canada-recalls",
+  "family": "REG-17",
+  "collection": "health-canada-recalls",
+  "title": "Publications: health-canada-recalls",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "30 14 * * *"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "health-canada-recalls"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-health-canada-recalls-{scheduledTime}",
+  "receiptKey": "weekly/publication-health-canada-recalls/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

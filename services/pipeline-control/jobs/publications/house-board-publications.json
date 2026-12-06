@@ -1,0 +1,30 @@
+{
+  "id": "publications.house-board-publications",
+  "family": "PAR-19",
+  "collection": "house-board-publications",
+  "title": "Publications: house-board-publications",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 23 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "house-board-publications"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-house-board-publications-{scheduledTime}",
+  "receiptKey": "weekly/publication-house-board-publications/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

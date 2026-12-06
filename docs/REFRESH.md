@@ -1432,3 +1432,29 @@ Use `--status` to see each configured source’s most recent result and dated re
 - Re-run the same command after fixing the cause. Identical input adds no records and no change events.
 - A publisher defect that the intake cannot resolve is reported, not hidden: committee calls expose `pendingChange` and `contentConflict`, and consultations expose `stale` and `removed` counts.
 - Keep the receipts. They are the dated evidence that a quiet day was quiet, rather than a failed fetch.
+
+## Pipeline control (shadow scheduler)
+
+`services/pipeline-control` is the pipeline-control registry and shadow scheduler. It runs on one cron (`*/5 * * * *`) and starts nothing: each tick admits due occurrences into the D1 run ledger, claims them, and stops. A persisted `starts_enabled` flag in `pipeline_flags` gates real starts later; it stays `0`.
+
+**Registry.** One job file per family+collection under `services/pipeline-control/jobs/`. A job keeps identity and schedule metadata only: family, collection, target service/binding/workflow/class, cron or coordinator, params, `maxConcurrency`, expected window and grace, instance and receipt key patterns, owner and retention. Parsing, retries, receipt schemas and secrets stay in the owning service. Publications jobs are generated from `services/publications/collections.json`.
+
+```sh
+bun services/pipeline-control/scripts/generate.ts          # rewrite generated job files and jobs/index.generated.ts
+bun services/pipeline-control/scripts/generate.ts --check  # fail on drift (CI)
+bun services/pipeline-control/scripts/validate.ts          # every wrangler cron has a job, and every job's cron exists
+```
+
+The validator fails when a registry entry drifts from a wrangler cron, when a cron in any wrangler config has no job file, or when a job file is malformed. The tick itself isolates a malformed file: it is logged and the rest of the registry still runs.
+
+**Ledger.** `pipeline_runs` has one row per job occurrence, keyed by `(job, expected_at)`. Status is a lifecycle (`expected` → `starting` → `started` → `complete`/`degraded`/`failed`, or `skipped`), guarded by an optimistic transition so two ticks cannot both claim an occurrence. Alongside it the row keeps separate fields for `started` (yes/no/unknown), `workflow_state`, `receipt_state`, `coverage` and `serving` - there is no single badge. **Absence of a row means unknown, not missing**: `workflow_state = 'missing'` is only written after an exact instance GET returns not-found; an unreachable GET records `unreachable` and leaves the row in `starting`.
+
+**Catch-up and backfill.** Each tick recomputes occurrences from the registry over the last 26 hours, never from the previous tick, so a missed tick is caught up on the next one. Occurrences older than the job's grace window are admitted with `backfill = 1`: they keep their original `scheduledTime` as identity, are single-flighted per family, and never count as an on-time receipt. A bounded catch-up run cannot flip a pending schedule to "Scheduled".
+
+**Liveness.** Each tick updates `pipeline_heartbeats` (`id = 'tick'`, `at`, `tick_count`). The external dead-man's check is a monitor on `SELECT max(at) FROM pipeline_heartbeats`: alert when the newest heartbeat is older than 15 minutes (three missed ticks). That alerting is not built in this slice.
+
+**Reading a tick.**
+```sh
+npx wrangler d1 execute civicsignal-stage-pipeline-control --remote \
+  --command "SELECT job, expected_at, status, started, workflow_state, backfill FROM pipeline_runs ORDER BY expected_at DESC LIMIT 20"
+```

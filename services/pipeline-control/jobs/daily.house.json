@@ -1,0 +1,29 @@
+{
+  "id": "daily.house",
+  "family": "house",
+  "collection": "refresh",
+  "title": "House calls and publications started by the daily coordinator",
+  "owner": "house",
+  "target": {
+    "service": "civicsignal-stage-house",
+    "binding": "HOUSE",
+    "workflow": "civicsignal-stage-house",
+    "class": "HouseRefresh"
+  },
+  "starts": {
+    "kind": "coordinator",
+    "coordinator": "civicsignal-stage-daily",
+    "parent": "DailyRefresh",
+    "cron": "15 15 * * *"
+  },
+  "params": {
+    "scheduledTime": "inherited-from-parent"
+  },
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 90
+  },
+  "instance": "house-{scheduledTime}",
+  "receiptKey": "house/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; failure receipts kept for refusals"
+}

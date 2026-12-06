@@ -1,0 +1,30 @@
+{
+  "id": "publications.justice-public-statutes-table",
+  "family": "LAW-04",
+  "collection": "justice-public-statutes-table",
+  "title": "Publications: justice-public-statutes-table",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 17 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "justice-public-statutes-table"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-justice-public-statutes-table-{scheduledTime}",
+  "receiptKey": "weekly/publication-justice-public-statutes-table/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

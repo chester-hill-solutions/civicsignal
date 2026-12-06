@@ -1,0 +1,28 @@
+{
+  "id": "gazette.refresh",
+  "family": "gazette",
+  "collection": "refresh",
+  "title": "Canada Gazette refresh",
+  "owner": "gazette",
+  "target": {
+    "service": "civicsignal-stage-gazette",
+    "binding": "GAZETTE",
+    "workflow": "civicsignal-stage-gazette",
+    "class": "GazetteRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 15 * * SAT"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 240
+  },
+  "instance": "gazette-{scheduledTime}",
+  "receiptKey": "weekly/gazette/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer"
+}

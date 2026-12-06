@@ -1,0 +1,30 @@
+{
+  "id": "publications.parliamentarian-directories",
+  "family": "GOV-06",
+  "collection": "parliamentarian-directories",
+  "title": "Publications: parliamentarian-directories",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 19 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "parliamentarian-directories"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-parliamentarian-directories-{scheduledTime}",
+  "receiptKey": "weekly/publication-parliamentarian-directories/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

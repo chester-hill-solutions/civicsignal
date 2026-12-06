@@ -1,0 +1,28 @@
+{
+  "id": "hansard.refresh",
+  "family": "hansard",
+  "collection": "refresh",
+  "title": "Hansard refresh",
+  "owner": "hansard",
+  "target": {
+    "service": "civicsignal-stage-hansard",
+    "binding": "HANSARD",
+    "workflow": "civicsignal-stage-hansard",
+    "class": "HansardRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 14 * * MON"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 240
+  },
+  "instance": "hansard-{scheduledTime}",
+  "receiptKey": "house/hansard/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; dated receipt kept with the occurrence"
+}

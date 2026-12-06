@@ -53,6 +53,8 @@
     "build:esdc": "wrangler deploy --config services/funding/esdc/wrangler.jsonc --dry-run --outdir dist/build/esdc && wrangler deploy --config services/funding/esdc-collector/wrangler.jsonc --dry-run --outdir dist/build/esdc-collector",
     "build:funding": "wrangler deploy --config services/funding/wrangler.jsonc --dry-run --outdir dist/build/funding && wrangler deploy --config services/funding/collector/wrangler.jsonc --dry-run --outdir dist/build/collector",
     "build:consultations": "wrangler deploy --config services/consultations/wrangler.jsonc --dry-run --outdir dist/build/consultations",
+    "build:pipeline-control": "wrangler deploy --config services/pipeline-control/wrangler.jsonc --dry-run --outdir dist/build/pipeline-control",
+    "check:pipeline-control": "bun services/pipeline-control/scripts/generate.ts --check && bun services/pipeline-control/scripts/validate.ts",
     "build:api": "wrangler deploy --dry-run --outdir dist/build/api",
     "build:pipeline": "wrangler deploy --config services/pipeline/wrangler.jsonc --dry-run --outdir dist/build/pipeline",
     "build:encoder": "wrangler deploy --config services/encoder/wrangler.jsonc --dry-run --containers-rollout=none --outdir dist/build/encoder",

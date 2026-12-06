@@ -1,0 +1,30 @@
+{
+  "id": "publications.finance-fiscal-releases",
+  "family": "FIN-01",
+  "collection": "finance-fiscal-releases",
+  "title": "Publications: finance-fiscal-releases",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 17 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "finance-fiscal-releases"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-finance-fiscal-releases-{scheduledTime}",
+  "receiptKey": "weekly/publication-finance-fiscal-releases/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

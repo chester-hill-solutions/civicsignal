@@ -1,0 +1,30 @@
+{
+  "id": "publications.tfwp-employer-compliance",
+  "family": "REG-23",
+  "collection": "tfwp-employer-compliance",
+  "title": "Publications: tfwp-employer-compliance",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 21 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "tfwp-employer-compliance"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-tfwp-employer-compliance-{scheduledTime}",
+  "receiptKey": "weekly/publication-tfwp-employer-compliance/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

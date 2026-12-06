@@ -1,0 +1,28 @@
+{
+  "id": "pipeline.ingestion",
+  "family": "pipeline",
+  "collection": "ingestion",
+  "title": "Controlled corpus ingestion",
+  "owner": "pipeline",
+  "target": {
+    "service": "civicsignal-pipeline",
+    "binding": "PIPELINE_COORDINATOR",
+    "workflow": "PipelineCoordinator",
+    "class": "PipelineCoordinator"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "23 11 * * *"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 240
+  },
+  "instance": "pipeline-{scheduledTime}",
+  "receiptKey": "pipeline/runs/{instanceId}.json",
+  "retention": "Corpus snapshots and vector parts in R2; receipts per part"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "daily.consultations",
+  "family": "REG-05",
+  "collection": "refresh",
+  "title": "Consultations refresh started by the daily coordinator",
+  "owner": "consultations",
+  "target": {
+    "service": "civicsignal-stage-consultations",
+    "binding": "CONSULTATIONS",
+    "workflow": "civicsignal-stage-consultations",
+    "class": "ConsultationsRefresh"
+  },
+  "starts": {
+    "kind": "coordinator",
+    "coordinator": "civicsignal-stage-daily",
+    "parent": "DailyRefresh",
+    "cron": "15 15 * * *"
+  },
+  "params": {
+    "scheduledTime": "inherited-from-parent"
+  },
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 90
+  },
+  "instance": "consultations-{scheduledTime}",
+  "receiptKey": "consultations/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; outcome editions append-only"
+}

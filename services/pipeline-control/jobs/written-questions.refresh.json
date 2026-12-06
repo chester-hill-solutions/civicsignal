@@ -1,0 +1,28 @@
+{
+  "id": "written-questions.refresh",
+  "family": "written-questions",
+  "collection": "refresh",
+  "title": "Written questions refresh",
+  "owner": "written-questions",
+  "target": {
+    "service": "civicsignal-stage-written-questions",
+    "binding": "WRITTEN_QUESTIONS",
+    "workflow": "civicsignal-stage-written-questions",
+    "class": "WrittenQuestionsRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 17 * * SAT"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 240
+  },
+  "instance": "written-questions-{scheduledTime}",
+  "receiptKey": "weekly/written-questions/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; dated receipt kept with the occurrence"
+}

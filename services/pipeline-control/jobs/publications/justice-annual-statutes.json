@@ -1,0 +1,30 @@
+{
+  "id": "publications.justice-annual-statutes",
+  "family": "LAW-02",
+  "collection": "justice-annual-statutes",
+  "title": "Publications: justice-annual-statutes",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 17 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "justice-annual-statutes"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-justice-annual-statutes-{scheduledTime}",
+  "receiptKey": "weekly/publication-justice-annual-statutes/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

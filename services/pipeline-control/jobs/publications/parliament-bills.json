@@ -1,0 +1,30 @@
+{
+  "id": "publications.parliament-bills",
+  "family": "PAR-04",
+  "collection": "parliament-bills",
+  "title": "Publications: parliament-bills",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 21 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "parliament-bills"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-parliament-bills-{scheduledTime}",
+  "receiptKey": "weekly/publication-parliament-bills/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

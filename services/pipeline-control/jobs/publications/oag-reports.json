@@ -1,0 +1,30 @@
+{
+  "id": "publications.oag-reports",
+  "family": "GOV-16",
+  "collection": "oag-reports",
+  "title": "Publications: oag-reports",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 17 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "oag-reports"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-oag-reports-{scheduledTime}",
+  "receiptKey": "weekly/publication-oag-reports/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

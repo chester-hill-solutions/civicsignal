@@ -1,0 +1,27 @@
+{
+  "id": "committee-replay.replay",
+  "family": "PAR-14",
+  "collection": "replay",
+  "title": "Committee preview replay and notices",
+  "owner": "committee-replay",
+  "target": {
+    "service": "civicsignal-stage-committee-replay",
+    "binding": "COMMITTEE_REPLAY",
+    "workflow": "civicsignal-stage-committee-replay",
+    "class": "CommitteeReplay"
+  },
+  "starts": {
+    "kind": "manual",
+    "note": "Triggered by the operator or an upstream coordinator; no cron of its own."
+  },
+  "params": {
+    "mode": "replay"
+  },
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 1440
+  },
+  "instance": "committee-replay-{scheduledTime}",
+  "receiptKey": "weekly/committee-replay/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; serving manifest per verified preview"
+}

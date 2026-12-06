@@ -1,0 +1,28 @@
+{
+  "id": "consultation-notices.notices",
+  "family": "REG-02",
+  "collection": "notices",
+  "title": "Consultation notices, deadlines and channels",
+  "owner": "consultation-notices",
+  "target": {
+    "service": "civicsignal-stage-consultation-notices",
+    "binding": "NOTICES",
+    "workflow": "civicsignal-stage-consultation-notices",
+    "class": "ConsultationNoticesRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 17 * * SAT"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "consultation-notices-{scheduledTime}",
+  "receiptKey": "weekly/consultation-notices/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; per-slot gap ledger kept with the receipt"
+}

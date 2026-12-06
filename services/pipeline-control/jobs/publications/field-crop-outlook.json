@@ -1,0 +1,30 @@
+{
+  "id": "publications.field-crop-outlook",
+  "family": "DAT-06",
+  "collection": "field-crop-outlook",
+  "title": "Publications: field-crop-outlook",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 23 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "field-crop-outlook"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-field-crop-outlook-{scheduledTime}",
+  "receiptKey": "weekly/publication-field-crop-outlook/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

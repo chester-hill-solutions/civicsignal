@@ -1,0 +1,30 @@
+{
+  "id": "publications.gc-infobase-spending",
+  "family": "FIN-22",
+  "collection": "gc-infobase-spending",
+  "title": "Publications: gc-infobase-spending",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 19 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "gc-infobase-spending"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-gc-infobase-spending-{scheduledTime}",
+  "receiptKey": "weekly/publication-gc-infobase-spending/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

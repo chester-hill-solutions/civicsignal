@@ -1,0 +1,30 @@
+{
+  "id": "publications.orders-in-council",
+  "family": "LAW-07",
+  "collection": "orders-in-council",
+  "title": "Publications: orders-in-council",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 17 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "orders-in-council"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-orders-in-council-{scheduledTime}",
+  "receiptKey": "weekly/publication-orders-in-council/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

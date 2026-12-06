@@ -1,0 +1,30 @@
+{
+  "id": "publications.treasury-estimates",
+  "family": "FIN-02",
+  "collection": "treasury-estimates",
+  "title": "Publications: treasury-estimates",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 17 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "treasury-estimates"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-treasury-estimates-{scheduledTime}",
+  "receiptKey": "weekly/publication-treasury-estimates/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

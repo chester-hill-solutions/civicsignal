@@ -1,0 +1,27 @@
+{
+  "id": "publications.intergovernmental-conferences",
+  "family": "GOV-27",
+  "collection": "intergovernmental-conferences",
+  "title": "Publications: intergovernmental-conferences",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "manual",
+    "note": "No cron batch in collections.json; runs only on request."
+  },
+  "params": {
+    "collection": "intergovernmental-conferences"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-intergovernmental-conferences-{scheduledTime}",
+  "receiptKey": "weekly/publication-intergovernmental-conferences/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

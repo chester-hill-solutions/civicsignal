@@ -1,0 +1,29 @@
+{
+  "id": "chamber-agenda.agenda",
+  "family": "chamber-agenda",
+  "collection": "agenda",
+  "title": "House and Senate chamber agendas",
+  "owner": "chamber-agenda",
+  "target": {
+    "service": "civicsignal-stage-chamber-agenda",
+    "binding": "AGENDA",
+    "workflow": "civicsignal-stage-chamber-agenda",
+    "class": "ChamberAgendaRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 1 * * MON-SAT",
+      "15 12 * * MON-FRI"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 120
+  },
+  "instance": "chamber-agenda-{scheduledTime}",
+  "receiptKey": "house/agenda/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; dated receipt kept with the occurrence"
+}

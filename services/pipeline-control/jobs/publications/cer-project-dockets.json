@@ -1,0 +1,30 @@
+{
+  "id": "publications.cer-project-dockets",
+  "family": "REG-12",
+  "collection": "cer-project-dockets",
+  "title": "Publications: cer-project-dockets",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 18 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "cer-project-dockets"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-cer-project-dockets-{scheduledTime}",
+  "receiptKey": "weekly/publication-cer-project-dockets/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

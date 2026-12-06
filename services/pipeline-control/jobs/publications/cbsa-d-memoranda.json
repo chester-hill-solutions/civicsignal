@@ -1,0 +1,30 @@
+{
+  "id": "publications.cbsa-d-memoranda",
+  "family": "REG-20",
+  "collection": "cbsa-d-memoranda",
+  "title": "Publications: cbsa-d-memoranda",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 20 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "cbsa-d-memoranda"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-cbsa-d-memoranda-{scheduledTime}",
+  "receiptKey": "weekly/publication-cbsa-d-memoranda/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

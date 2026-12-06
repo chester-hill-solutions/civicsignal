@@ -1,0 +1,28 @@
+{
+  "id": "parliament.refresh",
+  "family": "parliament",
+  "collection": "refresh",
+  "title": "Parliament publications refresh",
+  "owner": "parliament",
+  "target": {
+    "service": "civicsignal-stage-parliament",
+    "binding": "PARLIAMENT",
+    "workflow": "civicsignal-stage-parliament",
+    "class": "ParliamentRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 13 * * SAT"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 240
+  },
+  "instance": "parliament-{scheduledTime}",
+  "receiptKey": "weekly/parliament/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; dated receipt kept with the occurrence"
+}

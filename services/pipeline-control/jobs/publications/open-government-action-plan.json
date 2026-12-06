@@ -1,0 +1,30 @@
+{
+  "id": "publications.open-government-action-plan",
+  "family": "GOV-21",
+  "collection": "open-government-action-plan",
+  "title": "Publications: open-government-action-plan",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 20 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "open-government-action-plan"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-open-government-action-plan-{scheduledTime}",
+  "receiptKey": "weekly/publication-open-government-action-plan/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

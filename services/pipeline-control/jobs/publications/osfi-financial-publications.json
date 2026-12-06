@@ -1,0 +1,30 @@
+{
+  "id": "publications.osfi-financial-publications",
+  "family": "REG-24",
+  "collection": "osfi-financial-publications",
+  "title": "Publications: osfi-financial-publications",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 21 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "osfi-financial-publications"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-osfi-financial-publications-{scheduledTime}",
+  "receiptKey": "weekly/publication-osfi-financial-publications/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

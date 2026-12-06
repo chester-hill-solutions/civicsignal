@@ -1,0 +1,28 @@
+{
+  "id": "committee-senate.discovery",
+  "family": "committee-senate",
+  "collection": "discovery",
+  "title": "Senate committee discovery",
+  "owner": "committee-senate",
+  "target": {
+    "service": "civicsignal-stage-committee-senate",
+    "binding": "DISCOVERY",
+    "workflow": "civicsignal-stage-committee-senate",
+    "class": "SenateCommitteeDiscovery"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "30 17 * * SAT"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "committee-senate-{scheduledTime}",
+  "receiptKey": "weekly/committee-senate/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; dated receipt kept with the occurrence"
+}

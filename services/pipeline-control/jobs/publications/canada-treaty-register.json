@@ -1,0 +1,30 @@
+{
+  "id": "publications.canada-treaty-register",
+  "family": "LAW-08",
+  "collection": "canada-treaty-register",
+  "title": "Publications: canada-treaty-register",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 23 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "canada-treaty-register"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-canada-treaty-register-{scheduledTime}",
+  "receiptKey": "weekly/publication-canada-treaty-register/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

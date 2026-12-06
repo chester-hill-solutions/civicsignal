@@ -1,0 +1,30 @@
+{
+  "id": "publications.federal-public-inquiries",
+  "family": "GOV-25",
+  "collection": "federal-public-inquiries",
+  "title": "Publications: federal-public-inquiries",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 21 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "federal-public-inquiries"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-federal-public-inquiries-{scheduledTime}",
+  "receiptKey": "weekly/publication-federal-public-inquiries/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

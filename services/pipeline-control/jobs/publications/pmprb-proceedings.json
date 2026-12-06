@@ -1,0 +1,30 @@
+{
+  "id": "publications.pmprb-proceedings",
+  "family": "REG-19",
+  "collection": "pmprb-proceedings",
+  "title": "Publications: pmprb-proceedings",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 22 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "pmprb-proceedings"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-pmprb-proceedings-{scheduledTime}",
+  "receiptKey": "weekly/publication-pmprb-proceedings/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

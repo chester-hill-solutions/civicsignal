@@ -1,0 +1,29 @@
+{
+  "id": "daily.nserc",
+  "family": "funding-nserc",
+  "collection": "refresh",
+  "title": "NSERC funding refresh started by the daily coordinator",
+  "owner": "funding",
+  "target": {
+    "service": "civicsignal-stage-funding",
+    "binding": "NSERC",
+    "workflow": "civicsignal-stage-funding",
+    "class": "FundingRefresh"
+  },
+  "starts": {
+    "kind": "coordinator",
+    "coordinator": "civicsignal-stage-daily",
+    "parent": "DailyRefresh",
+    "cron": "15 15 * * *"
+  },
+  "params": {
+    "scheduledTime": "inherited-from-parent"
+  },
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 90
+  },
+  "instance": "funding-{scheduledTime}",
+  "receiptKey": "funding/nserc/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; dated receipt kept with the occurrence"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "daily.esdc",
+  "family": "funding-esdc",
+  "collection": "refresh",
+  "title": "ESDC funding refresh started by the daily coordinator",
+  "owner": "funding",
+  "target": {
+    "service": "civicsignal-stage-esdc",
+    "binding": "ESDC",
+    "workflow": "civicsignal-stage-esdc",
+    "class": "EsdcRefresh"
+  },
+  "starts": {
+    "kind": "coordinator",
+    "coordinator": "civicsignal-stage-daily",
+    "parent": "DailyRefresh",
+    "cron": "15 15 * * *"
+  },
+  "params": {
+    "scheduledTime": "inherited-from-parent"
+  },
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 90
+  },
+  "instance": "esdc-{scheduledTime}",
+  "receiptKey": "funding/esdc/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; dated receipt kept with the occurrence"
+}

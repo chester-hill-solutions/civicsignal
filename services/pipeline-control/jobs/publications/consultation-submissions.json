@@ -1,0 +1,30 @@
+{
+  "id": "publications.consultation-submissions",
+  "family": "REG-04",
+  "collection": "consultation-submissions",
+  "title": "Publications: consultation-submissions",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 18 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "consultation-submissions"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-consultation-submissions-{scheduledTime}",
+  "receiptKey": "weekly/publication-consultation-submissions/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

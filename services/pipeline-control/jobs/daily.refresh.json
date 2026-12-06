@@ -1,0 +1,28 @@
+{
+  "id": "daily.refresh",
+  "family": "daily",
+  "collection": "refresh",
+  "title": "Combined daily refresh coordinator",
+  "owner": "daily",
+  "target": {
+    "service": "civicsignal-stage-daily",
+    "binding": "DAILY",
+    "workflow": "civicsignal-stage-daily",
+    "class": "DailyRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "15 15 * * *"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 90
+  },
+  "instance": "daily-refresh-{scheduledTime}",
+  "receiptKey": "daily/runs/{instanceId}.json",
+  "retention": "R2 dated combined report; source receipts remain with their own services"
+}

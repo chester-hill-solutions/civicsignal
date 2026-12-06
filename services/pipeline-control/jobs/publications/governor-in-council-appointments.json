@@ -1,0 +1,30 @@
+{
+  "id": "publications.governor-in-council-appointments",
+  "family": "GOV-05",
+  "collection": "governor-in-council-appointments",
+  "title": "Publications: governor-in-council-appointments",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 19 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "governor-in-council-appointments"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-governor-in-council-appointments-{scheduledTime}",
+  "receiptKey": "weekly/publication-governor-in-council-appointments/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

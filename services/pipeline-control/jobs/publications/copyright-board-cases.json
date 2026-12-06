@@ -1,0 +1,30 @@
+{
+  "id": "publications.copyright-board-cases",
+  "family": "REG-26",
+  "collection": "copyright-board-cases",
+  "title": "Publications: copyright-board-cases",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 19 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "copyright-board-cases"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-copyright-board-cases-{scheduledTime}",
+  "receiptKey": "weekly/publication-copyright-board-cases/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

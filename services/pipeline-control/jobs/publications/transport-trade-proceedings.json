@@ -1,0 +1,30 @@
+{
+  "id": "publications.transport-trade-proceedings",
+  "family": "REG-15",
+  "collection": "transport-trade-proceedings",
+  "title": "Publications: transport-trade-proceedings",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 18 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "transport-trade-proceedings"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-transport-trade-proceedings-{scheduledTime}",
+  "receiptKey": "weekly/publication-transport-trade-proceedings/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

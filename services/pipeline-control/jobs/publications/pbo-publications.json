@@ -1,0 +1,30 @@
+{
+  "id": "publications.pbo-publications",
+  "family": "FIN-21",
+  "collection": "pbo-publications",
+  "title": "Publications: pbo-publications",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 17 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "pbo-publications"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-pbo-publications-{scheduledTime}",
+  "receiptKey": "weekly/publication-pbo-publications/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "publications.competition-bureau-proceedings",
+  "family": "REG-14",
+  "collection": "competition-bureau-proceedings",
+  "title": "Publications: competition-bureau-proceedings",
+  "owner": "publications",
+  "target": {
+    "service": "civicsignal-stage-publications",
+    "binding": "PUBLICATIONS",
+    "workflow": "civicsignal-stage-publications",
+    "class": "PublicationRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 18 * * SUN"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "collection": "competition-bureau-proceedings"
+  },
+  "maxConcurrency": 4,
+  "expectedWindow": {
+    "graceMinutes": 180
+  },
+  "instance": "publication-competition-bureau-proceedings-{scheduledTime}",
+  "receiptKey": "weekly/publication-competition-bureau-proceedings/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; latest-complete pointer per collection"
+}

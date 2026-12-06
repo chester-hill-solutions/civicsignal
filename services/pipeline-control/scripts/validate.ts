@@ -1,0 +1,110 @@
+/** Validate the pipeline-control registry against every wrangler config.
+ * Fails when a registry entry drifts from a wrangler cron, or when any cron in
+ * any wrangler config has no job file. */
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { jobCrons, jobSchema, type JobFile } from '../registry';
+
+const service = join(dirname(fileURLToPath(import.meta.url)), '..');
+const repo = join(service, '..', '..');
+
+/** Strip // and /* *\/ comments and trailing commas from JSONC. */
+export function parseJsonc(text: string): unknown {
+  let out = '';
+  let index = 0;
+  let inString = false;
+  while (index < text.length) {
+    const char = text[index] ?? '';
+    const next = text[index + 1] ?? '';
+    if (inString) {
+      out += char;
+      if (char === '\\') { out += next; index += 2; continue; }
+      if (char === '"') inString = false;
+      index++;
+      continue;
+    }
+    if (char === '"') { inString = true; out += char; index++; continue; }
+    if (char === '/' && next === '/') { while (index < text.length && text[index] !== '\n') index++; continue; }
+    if (char === '/' && next === '*') {
+      index += 2;
+      while (index < text.length && !(text[index] === '*' && text[index + 1] === '/')) index++;
+      index += 2;
+      continue;
+    }
+    out += char;
+    index++;
+  }
+  return JSON.parse(out.replace(/,(\s*[}\]])/gu, '$1'));
+}
+
+interface Config { path: string; name: string; crons: string[] }
+
+function configs(directory: string): Config[] {
+  const found: Config[] = [];
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) { found.push(...configs(path)); continue; }
+    if (entry.name !== 'wrangler.jsonc' && entry.name !== 'wrangler.json') continue;
+    const value = parseJsonc(readFileSync(path, 'utf8')) as { name?: string; triggers?: { crons?: string[] } };
+    if (!value.name) continue;
+    found.push({ path: relative(repo, path), name: value.name, crons: value.triggers?.crons ?? [] });
+  }
+  return found.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+function* jobPaths(directory: string): Generator<string> {
+  if (!existsSync(directory)) return;
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) yield* jobPaths(path);
+    else if (entry.name.endsWith('.json')) yield path;
+  }
+}
+
+const all = configs(join(repo, 'services'));
+const byName = new Map(all.map(config => [config.name, config]));
+const problems: string[] = [];
+const jobs: JobFile[] = [];
+const ids = new Set<string>();
+
+for (const path of jobPaths(join(service, 'jobs'))) {
+  const raw = JSON.parse(readFileSync(path, 'utf8'));
+  const parsed = jobSchema.safeParse(raw);
+  if (!parsed.success) { problems.push(relative(repo, path) + ': ' + parsed.error.issues.map(issue => issue.path.join('.') + ' ' + issue.message).join('; ')); continue; }
+  if (ids.has(parsed.data.id)) problems.push('duplicate job id ' + parsed.data.id);
+  ids.add(parsed.data.id);
+  jobs.push(parsed.data);
+}
+
+// Every job's schedule must exist on the service (or coordinator) it names.
+for (const job of jobs) {
+  for (const cron of jobCrons(job)) {
+    const owner = job.starts.kind === 'coordinator' ? job.starts.coordinator : job.target.service;
+    const config = byName.get(owner);
+    if (!config) { problems.push(`${job.id}: unknown schedule owner ${owner}`); continue; }
+    if (!config.crons.includes(cron)) problems.push(`${job.id}: cron "${cron}" is not configured on ${owner} (${config.path})`);
+  }
+}
+
+// Every configured cron must be represented by at least one job. The
+// scheduler's own tick is not a pipeline, so it is not a registry job.
+for (const config of all) {
+  if (config.name === 'civicsignal-stage-pipeline-control') continue;
+  for (const cron of config.crons) {
+    const covered = jobs.some(job => job.target.service === config.name && jobCrons(job).includes(cron)) ||
+      jobs.some(job => job.starts.kind === 'coordinator' && job.starts.coordinator === config.name && job.starts.cron === cron);
+    if (!covered) problems.push(`unrepresented cron "${cron}" on ${config.name} (${config.path})`);
+  }
+}
+
+const triggers = all.filter(config => config.name !== 'civicsignal-stage-pipeline-control')
+  .reduce((sum, config) => sum + config.crons.length, 0);
+if (problems.length) {
+  for (const problem of problems) console.error(problem);
+  console.error(`${problems.length} registry problem(s)`);
+  process.exit(1);
+}
+console.log(JSON.stringify({ configs: all.length, triggers, jobs: jobs.length,
+  coordinatorChildren: jobs.filter(job => job.starts.kind === 'coordinator').length,
+  manual: jobs.filter(job => job.starts.kind === 'manual').length }));

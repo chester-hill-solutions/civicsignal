@@ -1,0 +1,77 @@
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { jobCrons, loadRegistry, renderInstance, renderReceipt, type JobFile } from '../services/pipeline-control/registry';
+import { parseJsonc } from '../services/pipeline-control/scripts/validate';
+
+const jobs = 'services/pipeline-control/jobs';
+function walk(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => entry.isDirectory()
+    ? walk(join(directory, entry.name)) : entry.name.endsWith('.json') ? [join(directory, entry.name)] : []);
+}
+const files: Record<string, unknown> = Object.fromEntries(walk(jobs).map(path => [path, JSON.parse(readFileSync(path, 'utf8'))]));
+
+interface Config { name: string; crons: string[] }
+const configs: Config[] = [];
+for (const service of readdirSync('services')) {
+  const path = join('services', service, 'wrangler.jsonc');
+  if (!existsSync(path)) continue;
+  const value = parseJsonc(readFileSync(path, 'utf8')) as { name?: string; triggers?: { crons?: string[] } };
+  if (value.name) configs.push({ name: value.name, crons: value.triggers?.crons ?? [] });
+}
+
+describe('pipeline-control registry', () => {
+  it('parses every job file and keeps ids unique', () => {
+    const { jobs: parsed, errors } = loadRegistry(files);
+    expect(errors).toEqual([]);
+    expect(parsed).toHaveLength(Object.keys(files).length);
+    expect(new Set(parsed.map(job => job.id)).size).toBe(parsed.length);
+  });
+
+  it('covers every wrangler cron, all 24 triggers across the services', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    // The scheduler's own tick is not a pipeline job.
+    const triggers = configs.filter(config => config.name !== 'civicsignal-stage-pipeline-control')
+      .flatMap(config => config.crons.map(cron => ({ service: config.name, cron })));
+    expect(triggers).toHaveLength(24);
+    const missing = triggers.filter(({ service, cron }) => !parsed.some(job =>
+      (job.target.service === service && jobCrons(job).includes(cron)) ||
+      (job.starts.kind === 'coordinator' && job.starts.coordinator === service && job.starts.cron === cron)));
+    expect(missing).toEqual([]);
+  });
+
+  it('accounts for children started by coordinators and services without their own cron', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const children = parsed.filter(job => job.starts.kind === 'coordinator');
+    expect(children.map(job => job.id).sort()).toEqual(['daily.consultations', 'daily.esdc', 'daily.house', 'daily.nserc', 'daily.serving-check']);
+    expect(children.every(job => job.starts.kind === 'coordinator' && job.starts.coordinator === 'civicsignal-stage-daily')).toBe(true);
+    for (const name of ['civicsignal-stage-consultations', 'civicsignal-stage-funding', 'civicsignal-stage-esdc', 'civicsignal-stage-house', 'civicsignal-stage-daily-checks']) {
+      expect(configs.find(config => config.name === name)?.crons ?? []).toEqual([]);
+      expect(parsed.some(job => job.target.service === name)).toBe(true);
+    }
+  });
+
+  it('represents all nine publications crons and every collection', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const publications = parsed.filter(job => job.target.service === 'civicsignal-stage-publications');
+    const source = JSON.parse(readFileSync('services/publications/collections.json', 'utf8')) as { collections: Record<string, unknown> };
+    expect(publications).toHaveLength(Object.keys(source.collections).length);
+    const crons = new Set(publications.flatMap(jobCrons));
+    expect(crons.size).toBe(9);
+  });
+
+  it('renders instance and receipt identity from one occurrence', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const job = parsed.find(entry => entry.id === 'publications.statcan-daily') as JobFile;
+    const instance = renderInstance(job, 1796517960079);
+    expect(instance).toBe('publication-statcan-daily-1796517960079');
+    expect(renderReceipt(job, instance)).toBe('weekly/publication-statcan-daily/runs/' + instance + '.json');
+  });
+
+  it('keeps the rest of the registry when one job file is malformed', () => {
+    const { jobs: parsed, errors } = loadRegistry({ ...files, 'jobs/broken.json': { id: 'broken', family: 7 } });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]?.file).toBe('jobs/broken.json');
+    expect(parsed).toHaveLength(Object.keys(files).length);
+  });
+});

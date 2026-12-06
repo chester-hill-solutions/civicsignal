@@ -1,0 +1,29 @@
+{
+  "id": "daily.serving-check",
+  "family": "daily-checks",
+  "collection": "serving",
+  "title": "Combined authenticated serving check",
+  "owner": "daily-checks",
+  "target": {
+    "service": "civicsignal-stage-daily-checks",
+    "binding": "VERIFY",
+    "workflow": "civicsignal-stage-daily-checks",
+    "class": "CombinedServingCheck"
+  },
+  "starts": {
+    "kind": "coordinator",
+    "coordinator": "civicsignal-stage-daily",
+    "parent": "DailyRefresh",
+    "cron": "15 15 * * *"
+  },
+  "params": {
+    "entrypoint": "CombinedServingCheck"
+  },
+  "maxConcurrency": 2,
+  "expectedWindow": {
+    "graceMinutes": 30
+  },
+  "instance": "daily-checks-{scheduledTime}",
+  "receiptKey": "daily-checks/runs/{instanceId}.json",
+  "retention": "Verification receipt returned to the caller; no publisher bytes retained"
+}
