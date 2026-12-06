@@ -42,6 +42,22 @@ for `civicsignal-snapshot` currently errors API 10007 with a doubled
 version confirmation needs the schema-correct call or console — flagged
 for CoS, not worked around with wrangler writes.
 
+### Queue-job design (round 5, supersedes detached guard programs)
+
+Cleanup is now pipeline-control queue jobs, not detached guard processes:
+`snapshot.qualification-operator` (arms the test schedule),
+`snapshot.qualification-cleanup-primary` and `-cleanup-backup`
+(independent delete jobs), and `snapshot.qualification-final-read`
+(proves the calendar empty). All four write run-ledger rows.
+Token separation is structural in `services/pipeline-control/qualification.ts`:
+operator functions read only `CIVICSIGNAL_MP02_OPERATOR_TOKEN`; cleanup
+and final-read functions read only `CIVICSIGNAL_MP02_CLEANUP_TOKEN`.
+An absent token settles the row as shadow observed and makes zero API
+calls. Each guard job verifies its token is active with expiry beyond
+the cleanup deadline before acting (existing guard expiry check,
+preserved). The final read runs after cleanup and ends the sequence.
+No MP-02 execution has run; starts remain disabled.
+
 ## snapshot.corpus instance identity — proposal for CoS (no unilateral change)
 
 Problem (EM-B finding, PR #70 registries): the job file renders

@@ -19,7 +19,7 @@ import { BYOK_KEY_HEADER, BYOK_PROVIDER_HEADER, parseChatRequest, parseMatchRequ
 import { VectorizeIndex } from './vector-index';
 import { loadActTitles } from './corpora/act-titles';
 import { resolveCitationFromText } from './corpora/citation-resolution';
-import { ENCODER_CONTRACT } from './encoder';
+import { ENCODER_CONTRACT, queryText } from './encoder';
 import type { CorpusContext, CorpusQuery } from './corpora/types';
 import { parseChangesQuery, readStatuteChanges } from './routes/changes';
 import type { RetrievalObservation } from './corpora/retrieval-observation';
@@ -283,10 +283,15 @@ function corpusContext(env: Env, publication: D1CorpusPublication, onRetrieval?:
   };
 }
 
-function queryEmbedderFor(env: Env): ((text: string) => Promise<number[]>) | undefined {
+export function queryEmbedderFor(env: Env): ((text: string) => Promise<number[]>) | undefined {
   const encoderUrl = env.ENCODER_URL;
   const encoderToken = env.ENCODER_TOKEN;
-  if (!encoderToken || (!env.ENCODER_SERVICE && !encoderUrl)) return undefined;
+  if (encoderToken && (env.ENCODER_SERVICE || encoderUrl)) return queryEmbedderContainer(env, encoderUrl, encoderToken);
+  if (env.AI) return queryEmbedderWorkersAi(env);
+  return undefined;
+}
+
+function queryEmbedderContainer(env: Env, encoderUrl: string | undefined, encoderToken: string): (text: string) => Promise<number[]> {
   return async (text: string) => {
     const request = new Request(encoderUrl ? `${encoderUrl.replace(/\/$/, '')}/embed-query` : 'https://encoder/embed-query', {
       method: 'POST',
@@ -303,6 +308,25 @@ function queryEmbedderFor(env: Env): ((text: string) => Promise<number[]>) | und
       throw new Error('The encoder returned an invalid vector.');
     }
     return vector as number[];
+  };
+}
+
+// Staging fallback, selected only when no container config exists (no
+// ENCODER_SERVICE binding and no ENCODER_URL with token). Production
+// configures both, so production keeps the container path. Workers AI
+// serves the same EmbeddingGemma 2 contract; the query template is
+// applied exactly once here, mirroring the container /embed-query path.
+function queryEmbedderWorkersAi(env: Env): (text: string) => Promise<number[]> {
+  return async (text: string) => {
+    const ai = env.AI;
+    if (!ai) throw new Error('The encoder returned an invalid vector.');
+    const result = await ai.run('@cf/google/embeddinggemma-2', { input: [queryText(text)] }) as { data?: Array<{ embedding?: number[] }> };
+    const vector = result.data?.[0]?.embedding;
+    if (!Array.isArray(vector) || vector.length !== ENCODER_CONTRACT.dimensions ||
+      !vector.every((value) => typeof value === 'number' && Number.isFinite(value))) {
+      throw new Error('The encoder returned an invalid vector.');
+    }
+    return vector;
   };
 }
 

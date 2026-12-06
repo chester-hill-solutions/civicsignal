@@ -40,6 +40,9 @@ qualification starts. Nothing here authorizes a deploy or a hosted run.
 - Pipeline-control shadow deployed 1ff435ba (starts_enabled=0 verified
   post-deploy; heartbeat advancing; dispositions written).
 
+No signature step exists in this packet. The packet records the exact
+version only (round-5 user decision).
+
 ## Freeze checklist (MP-01 acceptance)
 
 1. Name release engineer + deployment identity (which staging Worker,
