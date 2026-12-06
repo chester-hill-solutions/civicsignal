@@ -54,6 +54,7 @@ describe('AI brief skeleton output', () => {
   it('builds a bounded bilingual prompt from the selection only', () => {
     const prompt = buildBriefSkeletonPrompt({ language: 'fr', title: 'Dossier', references, notes });
     expect(prompt.system).toContain('français');
+    expect(prompt.system).toContain('\"sections\"');
     expect(prompt.user).toContain('[1] Canada Health Act, s. 8');
     expect(prompt.user).toContain('Check the publication dates.');
   });

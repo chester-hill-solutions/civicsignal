@@ -92,7 +92,7 @@ export function buildBriefSkeletonPrompt({ language, title, references, notes }:
   language: Language; title: string; references: BriefSkeletonReference[]; notes: BriefSkeletonNote[];
 }): { system: string; user: string } {
   const system = language === 'fr'
-    ? "Vous organisez la structure d'une note de breffage. Répondez uniquement avec du JSON contenant une liste sections; chaque section a un heading et des bullets avec text et source. Utilisez au plus 8 sections et 6 points par section. Chaque point doit citer un numéro de source de la liste. Utilisez uniquement les sources et notes fournies. N'inventez aucun fait, aucune citation ni aucune URL. Rédigez les titres et les points en français."
+    ? "Vous organisez la structure d'une note de breffage. Répondez uniquement avec du JSON: {\"sections\":[{\"heading\":\"...\",\"bullets\":[{\"text\":\"...\",\"source\":1}]}]}. Utilisez au plus 8 sections et 6 points par section. Chaque point doit citer un numéro de source de la liste. Utilisez uniquement les sources et notes fournies. N'inventez aucun fait, aucune citation ni aucune URL. Rédigez les titres et les points en français."
     : 'You organize a policy brief skeleton. Reply with JSON only: {"sections":[{"heading":"...","bullets":[{"text":"...","source":1}]}]}. Use at most 8 sections and 6 bullets per section. Every bullet must cite a source number from the list. Use only the provided sources and notes. Do not invent facts, citations or URLs. Write headings and bullets in English.';
   const sourceLines = references.map(reference =>
     '[' + reference.number + '] ' + reference.citation.slice(0, 240) + ' — ' + reference.sourceUrl);
