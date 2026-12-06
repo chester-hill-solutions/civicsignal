@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  chainListItemSchema, chainPageSchema, procurementChainSchema, toChainPage,
+  chainCoverageSchema, chainListItemSchema, chainPageSchema, procurementChainSchema, publicCoverageFor, toChainPage,
   type ChainListItem, type ChainListResult, type ProcurementChain, type ProcurementRole,
 } from './chain';
 
@@ -443,7 +443,11 @@ export async function listChains(db: ProcurementDatabase, criteria: StoredChainC
     latestChange: row.latest_change_json ? json(row.latest_change_json) : null,
     actionVerdict: json(row.action_verdict_json),
     money: row.money_json ? json(row.money_json) : null,
-    coverageState: json<{ state: string }>(row.coverage_json).state,
+    // Serve-time: recompute from the stored coverage (parsed as
+    // ChainCoverage, as in readChain) against current time. A malformed
+    // coverage_json throws here exactly like the other json()/schema parses
+    // in this module — fail closed, never serve the stored frozen state.
+    coverageState: publicCoverageFor(chainCoverageSchema.parse(json(row.coverage_json))).state,
   }));
   return {
     items,

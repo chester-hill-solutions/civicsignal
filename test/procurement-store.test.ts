@@ -110,6 +110,44 @@ describe('procurement read-model store', () => {
     expect(first.nextOffset).toBe(2);
   });
 
+  it('recomputes listed coverageState at serve time: old sources list stale even when stored state says current', async () => {
+    const original = chains.find(chain => chain.chainId === 'pchain:w0107-275641');
+    if (!original) throw new Error('Missing demo chain');
+    const stored = {
+      ...original,
+      coverage: {
+        ...original.coverage,
+        state: 'current' as const,
+        ageHours: 0.5,
+        staleAfterHours: 48,
+        sources: original.coverage.sources.map(source => ({ ...source, observedAt: '2026-11-01T00:00:00Z' })),
+      },
+    };
+    await writeChain(db, stored);
+    const listed = await listChains(db, { limit: 100 });
+    expect(listed.items.find(item => item.chainId === original.chainId)?.coverageState).toBe('stale');
+  });
+
+  it('recomputes listed coverageState at serve time: fresh sources list current even when stored state says stale', async () => {
+    const original = chains.find(chain => chain.chainId === 'pchain:w0107-275641');
+    if (!original) throw new Error('Missing demo chain');
+    const freshAt = new Date(Date.now() - 3_600_000).toISOString();
+    const stored = {
+      ...original,
+      coverage: {
+        ...original.coverage,
+        state: 'stale' as const,
+        ageHours: 999,
+        staleAfterHours: 48,
+        sources: original.coverage.sources.map(source => ({ ...source, observedAt: freshAt })),
+        fields: original.coverage.fields.map(field => ({ ...field, covered: field.total })),
+      },
+    };
+    await writeChain(db, stored);
+    const listed = await listChains(db, { limit: 100 });
+    expect(listed.items.find(item => item.chainId === original.chainId)?.coverageState).toBe('current');
+  });
+
   it('returns null for a chain that is not in the read model', async () => {
     expect(await readChain(db, 'pchain:not-there')).toBeNull();
     expect(await readChainPage(db, 'pchain:not-there')).toBeNull();
