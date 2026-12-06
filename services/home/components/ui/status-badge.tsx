@@ -1,25 +1,8 @@
-import { cva, type VariantProps } from "class-variance-authority"
-
-import { cn } from "../../lib/utils"
 import { Badge } from "./badge"
 
-const statusToneVariants = cva("", {
-  variants: {
-    tone: {
-      muted: "border-transparent bg-muted text-muted-foreground",
-      ok: "border-transparent bg-success/15 text-success",
-      warn: "border-transparent bg-warning/15 text-warning",
-      danger: "border-transparent bg-destructive/15 text-destructive",
-      action: "border-transparent bg-info/15 text-info",
-      accent: "border-transparent bg-primary/15 text-primary",
-    },
-  },
-  defaultVariants: {
-    tone: "muted",
-  },
-})
+type StatusTone = "muted" | "ok" | "warn" | "danger" | "action" | "accent"
 
-type StatusTone = NonNullable<VariantProps<typeof statusToneVariants>["tone"]>
+
 
 const DEFAULT_STATUS_TONES: Record<string, StatusTone> = {
   draft: "muted",
@@ -77,8 +60,8 @@ function StatusBadge({
       data-slot="status-badge"
       data-tone={resolved}
       data-status={status}
-      variant="outline"
-      className={cn(statusToneVariants({ tone: resolved }), className)}
+      variant={resolved}
+      className={className}
       {...props}
     >
       {label}
@@ -86,4 +69,4 @@ function StatusBadge({
   )
 }
 
-export { StatusBadge, statusToneVariants, DEFAULT_STATUS_TONES, type StatusTone }
+export { StatusBadge, DEFAULT_STATUS_TONES, type StatusTone }

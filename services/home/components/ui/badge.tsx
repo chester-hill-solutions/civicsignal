@@ -17,6 +17,14 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // Semantic status tones (StatusBadge): each is a treatment none of
+        // the stock variants provides (tinted success/warn/danger/info).
+        muted: "border-transparent bg-muted text-muted-foreground",
+        ok: "border-transparent bg-success/15 text-success",
+        warn: "border-transparent bg-warning/15 text-warning",
+        danger: "border-transparent bg-destructive/15 text-destructive",
+        action: "border-transparent bg-info/15 text-info",
+        accent: "border-transparent bg-primary/15 text-primary",
       },
     },
     defaultVariants: {

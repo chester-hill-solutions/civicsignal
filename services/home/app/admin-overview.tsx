@@ -255,7 +255,7 @@ export function AdminOverviewScreen({ overview, serving, daily }: {
         <InventoryCard language={language} overview={overview} serving={serving} daily={daily} />
         <section className="summary-card">
           <h2><ShieldCheck aria-hidden="true" />{t.attention}</h2>
-          <MetricCard className="attention-count" value={f.number(attention)} label={`${f.number(overview.pipelines.length)} ${t.watched}`} />
+          <MetricCard tone="plain" value={f.number(attention)} label={`${f.number(overview.pipelines.length)} ${t.watched}`} />
         </section>
       </div>
       {daily && <AdminDailyRefreshPanel run={daily} language={language} time={f.time} />}
@@ -268,7 +268,7 @@ export function AdminOverviewScreen({ overview, serving, daily }: {
               <NativeSelect aria-label={t.environment} value={environment} onChange={event => setEnvironment(event.currentTarget.value)}><option value="">{t.all}</option><option value="production">{t.production}</option><option value="staging">{t.staging}</option></NativeSelect>
               <NativeSelect aria-label={t.status} value={health} onChange={event => setHealth(event.currentTarget.value)}><option value="">{t.anyStatus}</option>{Object.keys(healthTones).map(state => <option key={state} value={state}>{t[state as AdminPipeline['health']]}</option>)}</NativeSelect>
             </div>
-            {rows.length ? <Table className="runs-table" aria-labelledby="runs-title">
+            {rows.length ? <Table aria-labelledby="runs-title">
               <TableHeader><TableRow><TableHead scope="col">{t.pipeline}</TableHead><TableHead scope="col">{t.status}</TableHead><TableHead scope="col">{t.attempt}</TableHead><TableHead scope="col">{t.verified}</TableHead></TableRow></TableHeader>
               <TableBody>{rows.map(row => <TableRow key={row.id} data-selected={row.id === current?.id || undefined}>
                 <TableHead scope="row"><button className="pipeline-link" type="button" aria-pressed={row.id === current?.id} aria-controls="run-details" onClick={() => setSelected(row.id)}>{pipelineName(row, language)}</button><small>{row.id} · {t[row.environment]}</small></TableHead>

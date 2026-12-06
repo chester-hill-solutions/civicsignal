@@ -12,6 +12,7 @@ const metricCardVariants = cva(
         warn: "border-t-3 border-t-warning",
         danger: "border-t-3 border-t-destructive",
         action: "border-t-3 border-t-info",
+        plain: "rounded-none border-0 bg-transparent p-0 pt-1.5 shadow-none",
       },
     },
     defaultVariants: {

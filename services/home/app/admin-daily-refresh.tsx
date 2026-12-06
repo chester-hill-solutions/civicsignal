@@ -53,7 +53,7 @@ export function AdminDailyRefreshPanel({ run, language, time }: {
           <p>{t.report} {time(run.occurredAt)} <code>{run.instanceId}</code></p>
           <p>{run.verification ? <>{t.verification} · {run.verification.passed} {t.passed} · {run.verification.failed} {t.checksFailed} · {run.verification.skipped} {t.skipped}</> : t.noVerification}</p>
         </div>
-        <Table className="runs-table" aria-labelledby="daily-refresh-title">
+        <Table aria-labelledby="daily-refresh-title">
           <TableHeader><TableRow><TableHead scope="col">{t.source}</TableHead><TableHead scope="col">{t.outcome}</TableHead><TableHead scope="col">{t.data}</TableHead><TableHead scope="col">{t.notes}</TableHead></TableRow></TableHeader>
           <TableBody>{run.sources.map(row => <TableRow key={row.source}>
             <TableHead scope="row">{t[row.source]}</TableHead>
