@@ -49,15 +49,17 @@ class NoticesRetentionTests(unittest.TestCase):
         self.assertTrue(result["replayed"])
         self.assertEqual(result["outcomes"]["verified"], 2)
         self.assertEqual(result["failures"], [])
-        self.assertTrue(result["manifest"]["key"].startswith(OCCURRENCE + "/sources/inventories/committee-notices/"))
-        self.assertEqual(result["lastGood"]["key"], OCCURRENCE + "/latest.json")
+        self.assertTrue(result["manifest"]["key"].startswith(notices.occurrence_key(OCCURRENCE, "sources/inventories/committee-notices/")))
+        self.assertEqual(result["lastGood"]["key"], notices.occurrence_key(OCCURRENCE, "latest.json"))
         keys = self.archive.objects
-        self.assertIn(OCCURRENCE + "/latest.json", keys)
-        self.assertIn(OCCURRENCE + "/state.json", keys)
+        self.assertIn(notices.occurrence_key(OCCURRENCE, "latest.json"), keys)
+        self.assertIn(notices.occurrence_key(OCCURRENCE, "state.json"), keys)
         self.assertTrue(any("/sources/objects/" in key for key in keys))
         self.assertTrue(any("/sources/inventories/committee-notices/" in key for key in keys))
+        # every key is under the gateway prefix the worker serves
+        self.assertTrue(all(key.startswith("weekly/committee-notices/") for key in keys))
         # every retained source was written before the head was published
-        head = self.archive.order.index(OCCURRENCE + "/latest.json")
+        head = self.archive.order.index(notices.occurrence_key(OCCURRENCE, "latest.json"))
         for key in keys:
             if key.endswith("/state.json") or "/sources/" in key:
                 self.assertLess(self.archive.order.index(key), head)
@@ -104,12 +106,12 @@ class NoticesRetentionTests(unittest.TestCase):
 
     def test_replay_mismatch_does_not_replace_the_head(self):
         result = self.run_with(self.fetch)
-        head = self.archive.objects[OCCURRENCE + "/latest.json"]
+        head = self.archive.objects[notices.occurrence_key(OCCURRENCE, "latest.json")]
         packet = json.loads(self.archive.objects[result["manifest"]["key"]])
         packet["records"] = []
         with self.assertRaises(ValueError):
             notices._replay(self.archive, OCCURRENCE, notices.canonical(packet), 1)
-        self.assertEqual(self.archive.objects[OCCURRENCE + "/latest.json"], head)
+        self.assertEqual(self.archive.objects[notices.occurrence_key(OCCURRENCE, "latest.json")], head)
 
 
 if __name__ == "__main__":

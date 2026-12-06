@@ -37,7 +37,8 @@ def canonical(value):
 
 
 def occurrence_key(occurrence, suffix):
-    return f"{occurrence}/{suffix}"
+    # Archive.read/put use the raw key: the gateway prefix is part of it.
+    return f"weekly/committee-notices/{occurrence}/{suffix}"
 
 
 def read_json(archive, key):
