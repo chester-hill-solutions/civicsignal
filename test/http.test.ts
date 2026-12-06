@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { corsHeaders, errorResponse, readJsonBody, RequestInputError } from '../src/http';
+import { corsHeaders, errorResponse, readJsonBody, RequestInputError, securityHeaders } from '../src/http';
 import { BYOK_KEY_HEADER, BYOK_PROVIDER_HEADER } from '../src/routes/chat';
 import type { Env } from '../src/types';
+
+describe('securityHeaders', () => {
+  it('serves the exact HSTS and API CSP alongside the existing headers', () => {
+    expect(securityHeaders()).toEqual({
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'X-Frame-Options': 'DENY',
+      'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
+      'Content-Security-Policy': "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'",
+    });
+  });
+});
 
 describe('browser BYOK requests', () => {
   it('permits both generation headers in a preflight', () => {

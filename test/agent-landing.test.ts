@@ -3,8 +3,28 @@ import worker from '../src/index';
 import { agentLandingResponse } from '../src/routes/agent-landing';
 import { deploymentCapabilities } from '../src/routes/capabilities';
 import homepage from '../services/home/worker';
+import homeAppWorker from '../services/home/app-worker';
 import apiGuides from '../services/api-guides/worker';
 import type { Env } from '../src/types';
+import type { AppEnv } from '../services/home/app/env.server';
+
+// The Home app worker renders through a virtual server build that only
+// exists in its Vite build; stub the render handler and keep the real
+// module for every other export so the non-public header block, which runs
+// after rendering, can be exercised here.
+vi.mock('react-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-router')>();
+  return {
+    ...actual,
+    createRequestHandler: (() => async () => new Response('home app stub', {
+      status: 200,
+      headers: { 'Content-Type': 'text/html; charset=UTF-8' },
+    })) as unknown as typeof actual.createRequestHandler,
+    RouterContextProvider: (class {
+      set(): void {}
+    }) as unknown as typeof actual.RouterContextProvider,
+  };
+});
 
 function request(path: string, method = 'GET', env: Env = {}) {
   return worker.fetch(new Request(`https://civicsignal.test${path}`, { method }), env, {
@@ -126,6 +146,23 @@ describe('public agent landing page', () => {
     const resource = await request(path);
     expect(resource.status).toBe(200);
     expect(resource.headers.get('content-type')).toContain('application/json');
+  });
+
+  it('serves HSTS and the exact generic API CSP on JSON responses', async () => {
+    const response = await request('/health');
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+    expect(response.headers.get('Content-Security-Policy'))
+      .toBe("default-src 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
+  });
+
+  it('serves HSTS with the unchanged landing CSP override on landing roots', async () => {
+    const landingCsp = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'";
+    for (const response of [await request('/'), homepage.fetch(new Request('https://civicsignal.test/'))]) {
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+      expect(response.headers.get('Content-Security-Policy')).toBe(landingCsp);
+    }
   });
 
   it('rejects a write to the landing page', async () => {
@@ -262,5 +299,41 @@ describe('dedicated CivicSignal homepage', () => {
     const post = homepage.fetch(new Request(origin, { method: 'POST' }));
     expect(post.status).toBe(405);
     expect(post.headers.get('allow')).toBe('GET, HEAD');
+  });
+});
+
+describe('home app worker security headers', () => {
+  const previewOrigin = 'https://preview-home-member-gazette.chester-hill-solutions.workers.dev';
+  const productionOrigin = 'https://civicsignal.chesterhillsolutions.ca';
+  const reportOnlyCsp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
+
+  function fetchHome(url: string, env: AppEnv) {
+    return homeAppWorker.fetch(new Request(url), env);
+  }
+
+  it('adds HSTS and the exact report-only CSP on non-public preview paths', async () => {
+    const response = await fetchHome(`${previewOrigin}/sign-in`, { APP_ORIGIN: previewOrigin } as AppEnv);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+    expect(response.headers.get('Content-Security-Policy-Report-Only')).toBe(reportOnlyCsp);
+    expect(response.headers.get('Content-Security-Policy')).toBeNull();
+    expect(response.headers.get('Referrer-Policy')).toBe('same-origin');
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(response.headers.get('X-Frame-Options')).toBe('DENY');
+  });
+
+  it('adds HSTS without the report-only CSP on non-public production paths', async () => {
+    const response = await fetchHome(`${productionOrigin}/sign-in`, { APP_ORIGIN: productionOrigin } as AppEnv);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+    expect(response.headers.get('Content-Security-Policy-Report-Only')).toBeNull();
+    expect(response.headers.get('Content-Security-Policy')).toBeNull();
+    expect(response.headers.get('Referrer-Policy')).toBe('same-origin');
+  });
+
+  it('fails closed when a preview host is configured with the production origin', async () => {
+    const response = await fetchHome(`${previewOrigin}/sign-in`, { APP_ORIGIN: productionOrigin } as AppEnv);
+    expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+    expect(response.headers.get('Content-Security-Policy-Report-Only')).toBeNull();
   });
 });
