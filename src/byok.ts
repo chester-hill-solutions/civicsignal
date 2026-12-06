@@ -39,21 +39,67 @@ export const OPENCODE_ZEN_LIMITS = BYOK_LIMITS;
 const OPENCODE_ZEN_ENDPOINT = "https://opencode.ai/inference/anthropic/v1/messages";
 const OPENCODE_ZEN_COMPLETIONS_ENDPOINT = "https://opencode.ai/inference/openai/v1/chat/completions";
 
+/**
+ * Closed diagnostic codes for chat response-validation rejections.
+ *
+ * Every code is a branch-selected constant assigned by our own validation
+ * branches. Codes must never be derived from answer text, destination URLs,
+ * provider payloads or key material, and no caught cause is retained when a
+ * code is propagated. Successful responses carry no code.
+ */
+export const GENERATION_VALIDATION_CODES = [
+  'provider-shape',
+  'empty-answer',
+  'prohibited-content',
+  'no-links',
+  'destination-mismatch',
+  'malformed-markdown',
+  'unsupported-destination',
+  'citation-invalid',
+] as const;
+
+export type GenerationValidationCode = (typeof GENERATION_VALIDATION_CODES)[number];
+
+export function isGenerationValidationCode(value: unknown): value is GenerationValidationCode {
+  return typeof value === 'string' && (GENERATION_VALIDATION_CODES as readonly string[]).includes(value);
+}
+
+/**
+ * Internal validation rejection carrying only a closed diagnostic code.
+ * The public message is unchanged, and provider-json discards this error;
+ * chatByok captures the code in its own closure before rethrowing generically.
+ */
+export class GenerationValidationError extends Error {
+  readonly validationCode: GenerationValidationCode;
+  constructor(validationCode: GenerationValidationCode) {
+    super('Invalid generation response.');
+    this.name = 'GenerationValidationError';
+    this.validationCode = isGenerationValidationCode(validationCode) ? validationCode : 'citation-invalid';
+  }
+}
+
 export interface GenerationFailure {
   provider: ByokProvider;
   phase: ProviderJsonPhase;
   upstreamStatus?: number;
+  validationCode?: GenerationValidationCode;
 }
 
 /** Domain tag: a retrieval provider failure must never become generation metadata. */
 export class GenerationFailureError extends Error implements GenerationFailure {
   readonly phase: ProviderJsonPhase;
   readonly upstreamStatus?: number;
-  constructor(readonly provider: ByokProvider, failure: ProviderJsonError) {
+  readonly validationCode?: GenerationValidationCode;
+  constructor(readonly provider: ByokProvider, failure: ProviderJsonError, validationCode?: GenerationValidationCode) {
     super('The generation call failed.');
     this.name = 'GenerationFailureError';
     this.phase = failure.phase;
     this.upstreamStatus = failure.httpStatus;
+    // Only response-validation failures carry a code. A code captured before
+    // a deadline overrun must not leak onto a timeout or other phase.
+    if (failure.phase === 'response-validation' && isGenerationValidationCode(validationCode)) {
+      this.validationCode = validationCode;
+    }
   }
 }
 
@@ -66,7 +112,7 @@ const anthropicBody: ProviderSpec["body"] = ({ system, messages, model, maxToken
 function providerRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-const invalidGenerationResponse = () => new Error('Invalid generation response.');
+const invalidGenerationResponse = () => new GenerationValidationError('provider-shape');
 const anthropicText: ProviderSpec["parse"] = (body) => {
   if (!providerRecord(body) || !Array.isArray(body['content'])) throw invalidGenerationResponse();
   const text: string[] = [];
@@ -271,22 +317,59 @@ export async function chatByok(options: {
     parse: PROVIDERS.openai.parse,
   } : providerSpec;
   const requestBody = spec.body({ system: options.system, messages: options.messages, model, maxTokens: options.maxTokens ?? 1200 });
+  // providerJsonOnce discards parse causes by design, so branch-selected
+  // constant codes are captured here, in our own closure, before the generic
+  // throw. No caught cause, answer text, provider payload or key material is
+  // retained in the captured value: it is only ever a closed-enum constant
+  // assigned at the branches below.
+  let capturedValidationCode: GenerationValidationCode | undefined;
   try {
     const answer = await providerJsonOnce({
       url: spec.endpoint(model), headers: spec.headers(apiKey), body: requestBody,
       timeoutMs: BYOK_LIMITS.timeoutMs, responseBytes: BYOK_LIMITS.responseBytes, signal: options.signal,
       parse(value) {
-        const answer = spec.parse(value);
-        if (typeof answer !== 'string' || !answer.trim() || apiKey && answer.includes(apiKey)) {
-          throw invalidGenerationResponse();
+        let parsedAnswer: string;
+        try {
+          parsedAnswer = spec.parse(value);
+        } catch (error) {
+          capturedValidationCode = error instanceof GenerationValidationError && isGenerationValidationCode(error.validationCode)
+            ? error.validationCode
+            : 'provider-shape';
+          throw new GenerationValidationError(capturedValidationCode);
         }
-        options.validateAnswer?.(answer);
-        return answer;
+        if (typeof parsedAnswer !== 'string') {
+          capturedValidationCode = 'provider-shape';
+          throw new GenerationValidationError(capturedValidationCode);
+        }
+        if (!parsedAnswer.trim()) {
+          capturedValidationCode = 'empty-answer';
+          throw new GenerationValidationError(capturedValidationCode);
+        }
+        if (apiKey && parsedAnswer.includes(apiKey)) {
+          // Key echo folds into the generic prohibited-content code. No
+          // distinct key-echo signal is exposed, and the key is never copied.
+          capturedValidationCode = 'prohibited-content';
+          throw new GenerationValidationError(capturedValidationCode);
+        }
+        if (options.validateAnswer) {
+          try {
+            options.validateAnswer(parsedAnswer);
+          } catch (error) {
+            // The production callback is the citation validator, which throws
+            // coded errors. Any other validation throw uses the generic
+            // citation-invalid fallback; its cause is never retained.
+            capturedValidationCode = error instanceof GenerationValidationError && isGenerationValidationCode(error.validationCode)
+              ? error.validationCode
+              : 'citation-invalid';
+            throw new GenerationValidationError(capturedValidationCode);
+          }
+        }
+        return parsedAnswer;
       },
     });
     return { answer, provider, model, cited: 0 };
   } catch (error) {
-    if (error instanceof ProviderJsonError) throw new GenerationFailureError(provider, error);
+    if (error instanceof ProviderJsonError) throw new GenerationFailureError(provider, error, capturedValidationCode);
     throw error;
   }
 }

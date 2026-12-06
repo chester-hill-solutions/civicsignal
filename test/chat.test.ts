@@ -12,6 +12,7 @@ import {
   validateAnswerCitationLinks,
   type CitedItem,
 } from '../src/routes/chat';
+import { GenerationValidationError } from '../src/byok';
 import { ENCODER_CONTRACT } from '../src/encoder';
 import type { Env } from '../src/types';
 import type { BriefResponse } from '../src/routes/brief';
@@ -456,6 +457,54 @@ describe('exact citation destination binding', () => {
     for (const url of ['javascript:alert(1)', 'https://user:pass@fixture.invalid/source', 'not a URL', 'https://fixture.invalid/' + String.fromCharCode(0), 'https://fixture.invalid/?a=1&amp;b=2']) {
       expect(() => validateAnswerCitationLinks(url, [url])).toThrow('Invalid generation response.');
     }
+  });
+  function citationCode(answer: string, material: readonly string[] = [url]) {
+    try {
+      validateAnswerCitationLinks(answer, material);
+    } catch (error) {
+      expect(error).toBeInstanceOf(GenerationValidationError);
+      expect((error as Error).message).toBe('Invalid generation response.');
+      return (error as GenerationValidationError).validationCode;
+    }
+    return undefined;
+  }
+  it('passes an exact-link valid answer with no validation code', () => {
+    expect(citationCode(`See [${'the provision'}](${url}).`)).toBeUndefined();
+    expect(() => validateAnswerCitationLinks(`See [${'the provision'}](${url}).`, [url])).not.toThrow();
+  });
+  it.each([
+    ['An answer with no link.', 'no-links'],
+    ['`' + url + '`', 'no-links'],
+  ] as const)('assigns no-links to %s', (answer, code) => {
+    expect(citationCode(answer)).toBe(code);
+  });
+  it.each([
+    [url + '?other=1', 'destination-mismatch'],
+    ['[Unretrieved](https://unretrieved.invalid/not-a-source)', 'destination-mismatch'],
+    [`${url} https://unretrieved.invalid/not-a-source`, 'destination-mismatch'],
+    [url + '/other', 'destination-mismatch'],
+  ] as const)('assigns destination-mismatch to altered or extra destinations: %s', (answer, code) => {
+    expect(citationCode(answer)).toBe(code);
+  });
+  it.each([
+    ['[source ' + url, 'malformed-markdown'],
+    ['[label](' + url, 'malformed-markdown'],
+    ['`unclosed code', 'malformed-markdown'],
+    ['\\[label](' + url + ')', 'malformed-markdown'],
+    ['[label](' + url + '(altered))', 'malformed-markdown'],
+  ] as const)('assigns malformed-markdown to malformed bracket, backtick and escape forms: %s', (answer, code) => {
+    expect(citationCode(answer)).toBe(code);
+  });
+  it.each([
+    ['prefix' + url, 'unsupported-destination'],
+    ['é' + url, 'unsupported-destination'],
+    ['1' + url, 'unsupported-destination'],
+    ['ftp://unretrieved.invalid/path', 'unsupported-destination'],
+    ['[label](javascript:alert(1)) ' + url, 'unsupported-destination'],
+    ['[ref]: ' + url, 'unsupported-destination'],
+    ['![image](' + url + ')', 'unsupported-destination'],
+  ] as const)('assigns unsupported-destination to unsupported or glued bare destinations: %s', (answer, code) => {
+    expect(citationCode(answer)).toBe(code);
   });
   it.each(['anthropic', 'openai', 'google', 'opencode-zen'] as const)('returns the fixed no-material answer without calling %s', async (provider) => {
     const empty = brief(); empty.legislation = []; empty.debate = []; empty.news = [];
