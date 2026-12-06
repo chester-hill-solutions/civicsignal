@@ -6,11 +6,13 @@ qualification starts. Nothing here authorizes a deploy or a hosted run.
 
 ## Candidate binding (draft)
 
-- Source: `origin/main` @ `00e9713` (Merge PR #64), lineage:
+- Source: `origin/main` @ `531b75b` (Merge PR #66) + B6 fix `c6efb83`
+  (this PR), lineage:
   PR #60 Wave 1 (G-01/G-02/G-21, ec66761) → PR #61 W2-0 procurement
   landing (dae6d17) → PR #62 ratchet fix (d6a0a5c) → PR #63 W2-2
   pipeline-control reconcile + cf conversion (8ae9fcd) → PR #64 W2-1
-  procurement daily-refresh lane (00e9713).
+  procurement daily-refresh lane (00e9713) → PR #65 packets (322b141)
+  → PR #66 plan sync (531b75b) → B6 bill-note fix (c6efb83).
 - Corpus source (v1 statutes): revision `855cdfc6`, parser `statutes-v2`,
   277,666 rows (live manifest revision; unchanged by Wave 2).
 - Operator: Engineering Manager session (this team); release engineer
