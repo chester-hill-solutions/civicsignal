@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
 import creation from '../docs/evidence/2026-11-22/november-workflow-creation.json';
 import { QUALIFICATION_STAGE_ID, qualificationIdentity } from '../services/snapshot/qualification';
+import { QUALIFICATION_REFERENCE } from '../services/snapshot/qualification-reference-data';
 import { FRESH_SNAPSHOT_STAGE_ID as target, snapshotEventCron } from './lib/snapshot-calendar';
 import { readSnapshotProposalPinnedFile } from './lib/snapshot-qualification-proposal';
 import { stagingNames } from './lib/staging-config';
@@ -11,7 +12,7 @@ import { stagingNames } from './lib/staging-config';
 const novemberBundle = { bytes: creation.bootstrap.bundleBytes, sha256: creation.bootstrap.bundleSha256 };
 const sha256 = (content: Uint8Array | string) => createHash('sha256').update(content).digest('hex');
 
-async function publication(scheduledAt: string) {
+export async function publication(scheduledAt: string) {
   const cron = snapshotEventCron(scheduledAt);
   const time = Date.parse(scheduledAt);
   if (time - Date.now() <= 16 * 60_000) throw new Error('SNAPSHOT_CF_STAGE_PUBLICATION_WINDOW');
@@ -20,8 +21,8 @@ async function publication(scheduledAt: string) {
   const bucket = stagingNames('20261022').corpus;
   const vars = {
     SNAPSHOT_STAGE_ID: QUALIFICATION_STAGE_ID,
-    SNAPSHOT_PINNED_COMMIT: '855cdfc65207a6906c414e09a77d7f93267c5356',
-    SNAPSHOT_PINNED_DATE: '2026-11-16',
+    SNAPSHOT_PINNED_COMMIT: QUALIFICATION_REFERENCE.revision.commit,
+    SNAPSHOT_PINNED_DATE: QUALIFICATION_REFERENCE.revision.date,
     SNAPSHOT_QUALIFICATION_ID: `nov16-${scheduledAt.slice(0, 10).replaceAll('-', '')}-${scheduledAt.slice(11, 16).replace(':', '')}`,
     SNAPSHOT_QUALIFICATION_CRON: cron,
     SNAPSHOT_QUALIFICATION_TIME: String(time),
@@ -70,8 +71,10 @@ async function main(args: string[]) {
   return receipt;
 }
 
-main(process.argv.slice(2)).then(receipt => console.log(JSON.stringify(receipt))).catch(error => {
-  const code = error instanceof Error && /^[A-Z_]+$/.test(error.message) ? error.message : 'SNAPSHOT_CF_STAGE_PREPARATION_FAILED';
-  console.error(JSON.stringify({ error: code }));
-  process.exitCode = 1;
-});
+if (import.meta.main) {
+  main(process.argv.slice(2)).then(receipt => console.log(JSON.stringify(receipt))).catch(error => {
+    const code = error instanceof Error && /^[A-Z_]+$/.test(error.message) ? error.message : 'SNAPSHOT_CF_STAGE_PREPARATION_FAILED';
+    console.error(JSON.stringify({ error: code }));
+    process.exitCode = 1;
+  });
+}

@@ -5,6 +5,7 @@ import { delimiter, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import creation from '../docs/evidence/2026-11-22/november-workflow-creation.json';
 import { QUALIFICATION_STAGE_ID, qualificationIdentity, qualificationRecord } from '../services/snapshot/qualification';
+import { QUALIFICATION_REFERENCE } from '../services/snapshot/qualification-reference-data';
 import { FRESH_SNAPSHOT_STAGE_ID as worker } from '../scripts/lib/snapshot-calendar';
 import { writeSnapshotWindowReceipt } from '../scripts/lib/snapshot-calendar-window';
 import { MissingSnapshotDiagnostic, MissingSnapshotWorkflowInstance, readSnapshotCfBytes } from '../scripts/lib/snapshot-hosted-admission';
@@ -194,6 +195,35 @@ describe('reviewed staging publication CLI', () => {
     if (bindings[5]) bindings[5].text = '0';
     await expect(verifyPublicationVersion(f.spec, pinned, read, signal)).rejects.toThrow('SNAPSHOT_PUBLICATION_RUN_BINDINGS');
     await expect(verifyPublicationVersion(f.spec, packet, read, signal)).rejects.toThrow('SNAPSHOT_PUBLICATION_RUN_MODULE');
+  });
+
+  it('refuses packet and deployed revisions that differ from QUALIFICATION_REFERENCE', async () => {
+    const f = await fixture();
+    const packet = await verifier.loadStagedPublication(f.spec.packet.path);
+    const module = Buffer.from('fixture module');
+    const pinned = { ...packet, bundle: { bytes: module.length, sha256: sha256(module) } };
+    const stale = { commit: '0507465393c224c0491fc8c17c88340217acc656', date: '2026-10-15' };
+    const staleQualification = await qualificationIdentity({ SNAPSHOT_STAGE_ID: QUALIFICATION_STAGE_ID,
+      SNAPSHOT_PINNED_COMMIT: stale.commit, SNAPSHOT_PINNED_DATE: stale.date,
+      SNAPSHOT_QUALIFICATION_ID: f.qualification.identity.id, SNAPSHOT_QUALIFICATION_CRON: cron,
+      SNAPSHOT_QUALIFICATION_TIME: String(Date.parse(scheduledAt)),
+      SNAPSHOT_QUALIFICATION_DEADLINE: String(Date.parse(runtimeDeadline)) });
+    expect(staleQualification.identity.revision).not.toEqual(QUALIFICATION_REFERENCE.revision);
+    const stalePacket = { ...pinned, publication: { ...pinned.publication, qualification: staleQualification } };
+    const texts = [QUALIFICATION_STAGE_ID, stale.commit, stale.date, staleQualification.identity.id, cron,
+      String(Date.parse(scheduledAt)), String(Date.parse(runtimeDeadline))];
+    const bindings = ['STAGE_ID', 'PINNED_COMMIT', 'PINNED_DATE', 'QUALIFICATION_ID', 'QUALIFICATION_CRON', 'QUALIFICATION_TIME',
+      'QUALIFICATION_DEADLINE'].map((name, i) => ({ name: 'SNAPSHOT_' + name, text: texts[i], type: 'plain_text' }));
+    const data = { id: f.spec.deployment.versionId, urls: [], main_module: 'candidate.mjs',
+      compatibility_date: '2026-10-22', compatibility_flags: ['nodejs_compat'], limits: { cpu_ms: 300_000, subrequests: 100_000 },
+      modules: [{ name: 'candidate.mjs', content_type: 'application/javascript+module', content_base64: module.toString('base64') }],
+      bindings: [...bindings, { name: 'CORPUS', type: 'r2_bucket', bucket_name: packet.publication.bucket },
+        { name: 'SNAPSHOT', type: 'workflow', workflow_name: worker, script_name: worker, class_name: 'CorpusSnapshot' }] };
+    const read = vi.fn<Dependencies['read']>().mockImplementation(async () => Buffer.from(JSON.stringify({ success: true, result: data })));
+    const { signal } = new AbortController();
+    await expect(verifyPublicationVersion(f.spec, stalePacket, read, signal)).rejects.toThrow('SNAPSHOT_PUBLICATION_RUN_REFERENCE_REVISION');
+    if (bindings[1]) bindings[1].text = stale.commit;
+    await expect(verifyPublicationVersion(f.spec, pinned, read, signal)).rejects.toThrow('SNAPSHOT_PUBLICATION_RUN_BINDINGS');
   });
 
   it('isolates subprocess tokens and refuses a diagnostic request outside the qualification namespace', async () => {

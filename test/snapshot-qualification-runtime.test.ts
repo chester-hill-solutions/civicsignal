@@ -27,11 +27,11 @@ const manifestBytes = () => readFile(REFERENCE_INPUTS[0].path);
 const immutableOptions = () => ({ onlyIf: { etagDoesNotMatch: '*' }, customMetadata: { sha256: manifestEntry[2] } });
 
 describe('fixed qualification runtime policy', () => {
-  it('reproduces all483 payload entries from the exact retained immutable inputs', async () => {
+  it('reproduces all481 payload entries from the exact retained immutable inputs', async () => {
     const [manifest, staging, actual] = await Promise.all([readFile(REFERENCE_INPUTS[0].path), readFile(REFERENCE_INPUTS[1].path), readFile(REFERENCE_OUTPUT, 'utf8')]);
     expect(generateQualificationReference(manifest, staging)).toBe(actual);
-    expect(QUALIFICATION_PAYLOADS).toHaveLength(483);
-    expect(QUALIFICATION_PAYLOADS.reduce((sum, [, bytes]) => sum + bytes, 0)).toBe(1152718942);
+    expect(QUALIFICATION_PAYLOADS).toHaveLength(481);
+    expect(QUALIFICATION_PAYLOADS.reduce((sum, [, bytes]) => sum + bytes, 0)).toBe(1150334152);
     const bad = Buffer.from(staging); bad[0] ^= 1;
     expect(() => generateQualificationReference(manifest, bad)).toThrow('differs');
   });
@@ -53,7 +53,7 @@ describe('fixed qualification runtime policy', () => {
     await expect(qualificationIdentity({ ...controls, SNAPSHOT_QUALIFICATION_DEADLINE: deadline })).rejects.toThrow('deadline');
   });
   it('declares fixed persistent state and residual platform uncertainty separately', async () => {
-    const f = await fixture(); expect(f.runtime.evidence).toMatchObject({ payloadObjects: 483, payloadBytes: 1152718942,
+    const f = await fixture(); expect(f.runtime.evidence).toMatchObject({ payloadObjects: 481, payloadBytes: 1150334152,
       receiptObjects: 10, receiptBytes: 20480, maximumCleanupLists: 244, maximumCleanupDeletes: 243,
       globalRawR2AggregateEnforced: false, residualPlatformDeliveryReconstructionAndInflightUncertainty: true });
   });
