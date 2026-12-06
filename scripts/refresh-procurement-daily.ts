@@ -71,7 +71,7 @@ function main(): number {
   if (!existsSync(archivePath)) return fail('archive not found: ' + archivePath);
 
   steps.push(runStep('fixture-build', 'python3', ['scripts/build-procurement-dnd-fixture.py', '--archive-date', archiveDate]));
-  if (!steps.at(-1)?.ok) return finish(2, steps, archiveDate, observedAt, materialize, et, remote);
+  if (!steps.at(-1)?.ok) return finish({ exitCode: 2, steps, archiveDate, observedAt, materialize, et, remote });
 
   mkdirSync(join(ROOT, 'tmp/procurement'), { recursive: true });
   const tmpReceipt = join(ROOT, 'tmp/procurement/refresh-receipt-' + archiveDate + '.json');
@@ -85,38 +85,63 @@ function main(): number {
     const consolidated = JSON.parse(readFileSync(archivePath, 'utf8')) as { observedAt?: string };
     observedAt = consolidated.observedAt ?? null;
   }
-  if (!steps.at(-1)?.ok || !observedAt) return finish(2, steps, archiveDate, observedAt, materialize, et, remote);
+  if (!steps.at(-1)?.ok || !observedAt) return finish({ exitCode: 2, steps, archiveDate, observedAt, materialize, et, remote });
   const ageHours = Math.round(((now.getTime() - Date.parse(observedAt)) / 3_600_000) * 10) / 10;
-  return finish(ageHours > STALE_AFTER_HOURS ? 3 : 0, steps, archiveDate, observedAt, materialize, et, remote, ageHours);
+  return finish({ exitCode: ageHours > STALE_AFTER_HOURS ? 3 : 0, steps, archiveDate, observedAt, materialize, et, remote, ageHours });
 }
 
-function finish(exitCode: number, steps: StepRecord[], archiveDate: string, observedAt: string | null,
-  materialize: MaterializeReceipt | null, et: { date: string; label: string }, remote: boolean, ageHours?: number): number {
-  const stale = exitCode === 3;
-  const record = {
+interface RefreshOutcome {
+  exitCode: number; steps: StepRecord[]; archiveDate: string; observedAt: string | null;
+  materialize: MaterializeReceipt | null; et: { date: string; label: string }; remote: boolean; ageHours?: number;
+}
+
+function receiptState(exitCode: number): string {
+  return exitCode === 2 ? 'failed' : exitCode === 3 ? 'stale' : 'fresh';
+}
+
+function gateText(state: string): string {
+  return state === 'stale' ? 'V5.3 session one BLOCKED: snapshot older than ' + STALE_AFTER_HOURS + 'h'
+    : state === 'failed' ? 'refresh failed; see steps' : 'V5.3 freshness gate satisfied';
+}
+
+function snapshotOf(outcome: RefreshOutcome) {
+  return { archiveDate: outcome.archiveDate, observedAt: outcome.observedAt, archiveSha256: outcome.materialize?.archive?.sha256 ?? null };
+}
+
+function countsOf(materialize: MaterializeReceipt | null): Record<string, number> | null {
+  return materialize?.runs?.at(-1)?.counts ?? null;
+}
+
+function freshnessRecord(outcome: RefreshOutcome) {
+  const { steps, materialize, et, remote, ageHours } = outcome;
+  const state = receiptState(outcome.exitCode);
+  return {
     schemaVersion: 1,
     kind: 'procurement-freshness',
     generatedAt: new Date().toISOString(),
     generatedAtEt: et.label,
     lane: 'operator-recorded-exception',
     mode: materialize?.mode ?? (remote ? 'remote' : 'local'),
-    state: exitCode === 2 ? 'failed' : stale ? 'stale' : 'fresh',
-    snapshot: { archiveDate, observedAt, archiveSha256: materialize?.archive?.sha256 ?? null },
+    state,
+    snapshot: snapshotOf(outcome),
     ageHours: ageHours ?? null,
     staleAfterHours: STALE_AFTER_HOURS,
-    gate: stale ? 'V5.3 session one BLOCKED: snapshot older than ' + STALE_AFTER_HOURS + 'h' : exitCode === 2 ? 'refresh failed; see steps' : 'V5.3 freshness gate satisfied',
+    gate: gateText(state),
     expected: materialize?.expected ?? null,
-    counts: materialize?.runs?.at(-1)?.counts ?? null,
+    counts: countsOf(materialize),
     idempotent: materialize?.idempotent ?? null,
     lastGoodGeneration: materialize?.lastGood?.generation ?? null,
     steps,
   };
-  const dir = join(ROOT, 'docs/evidence', et.date);
+}
+
+function finish(outcome: RefreshOutcome): number {
+  const record = freshnessRecord(outcome);
+  const dir = join(ROOT, 'docs/evidence', outcome.et.date);
   mkdirSync(dir, { recursive: true });
-  const receiptPath = join(dir, 'procurement-freshness.json');
-  writeFileSync(receiptPath, JSON.stringify(record, null, 2) + '\n');
-  console.log(JSON.stringify({ ok: exitCode === 0, state: record.state, ageHours: record.ageHours, receipt: 'docs/evidence/' + et.date + '/procurement-freshness.json' }));
-  return exitCode;
+  writeFileSync(join(dir, 'procurement-freshness.json'), JSON.stringify(record, null, 2) + '\n');
+  console.log(JSON.stringify({ ok: outcome.exitCode === 0, state: record.state, ageHours: record.ageHours, receipt: 'docs/evidence/' + outcome.et.date + '/procurement-freshness.json' }));
+  return outcome.exitCode;
 }
 
 process.exit(main());
