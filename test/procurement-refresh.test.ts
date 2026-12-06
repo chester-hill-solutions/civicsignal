@@ -133,7 +133,9 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('hosted refresh ru
       const proactiveCsv = 'reference_number,procurement_id,vendor_name,contract_value,original_value,amendment_value,contract_date,reporting_period,description_en,description_fr,owner_org\n'
         + 'R1,SOL-1,Acme,100,100,,2026-01-03,2026-01,Widget,Article,dnd-mdn\n'
         + 'R1,SOL-OTHER,Acme,100,100,,2026-01-03,2026-01,Widget,Article,dnd-mdn\n';
-      const fetchFn = (async (input: string | URL | Request) => {
+      const seenRedirects: Array<string | undefined> = [];
+      const fetchFn = (async (input: string | URL | Request, init?: RequestInit) => {
+        seenRedirects.push(init?.redirect);
         const url = String(input);
         if (url.includes('contracts.csv')) {
           return new Response(new Uint8Array(gzipSync(proactiveCsv)), { headers: { 'content-type': 'application/gzip' } });
@@ -154,6 +156,8 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('hosted refresh ru
         db: fixture.db as unknown as D1Database, receipts, fetchFn, now: new Date('2026-12-06T11:00:00Z'),
       });
       expect(summary).toMatchObject({ state: 'fresh', generation: 1 });
+      expect(seenRedirects.length).toBeGreaterThan(0);
+      expect(new Set(seenRedirects)).toEqual(new Set(['manual']));
       expect(summary.counts).toMatchObject({ chains: 4, editions: 4, awards: 1, proactive: 1 });
       const receiptKey = String(summary.receiptKey);
       expect(stored.has(receiptKey)).toBe(true);
