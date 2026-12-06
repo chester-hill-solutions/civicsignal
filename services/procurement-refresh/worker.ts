@@ -13,9 +13,10 @@ import {
 } from '../../src/procurement/store';
 import {
   assertIdentity, awardSourceUrl, csvRows, endUsersOf, keepAward, keepProactive, keepTender,
-  CROSSWALK, mapAwardRow, mapProactiveRow, mapTenderRow, PROACTIVE_URL, resolverFrom, tenderSourceUrls,
+  CROSSWALK, keepInventoryRecord, mapAwardRow, mapInventoryRecord, mapProactiveRow, mapTenderRow, PROACTIVE_URL, resolverFrom, tenderSourceUrls,
   type SourceMeta,
 } from './consolidate';
+import { readLatestInventory } from './r2-inventory';
 import { Sha256 } from './sha256';
 
 export interface RefreshEnv {
@@ -74,9 +75,9 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
   const observedAt = runStart.toISOString();
   const receipts: SourceReceipt[] = [];
   const metas: SourceMeta[] = [];
-  const recordSource = (entry: { sourceUrl: string; collection: string; cadence: SourceReceipt['cadence']; sha256: string; bytes: number; rowsKept: number }) => {
+  const recordSource = (entry: { sourceUrl: string; collection: string; cadence: SourceReceipt['cadence']; sha256: string; bytes: number; rowsKept: number; origin?: string }) => {
     receipts.push({ collection: entry.collection, sourceUrl: entry.sourceUrl, sha256: entry.sha256, bytes: entry.bytes, observedAt, cadence: entry.cadence });
-    metas.push({ sourceUrl: entry.sourceUrl, sha256: entry.sha256, bytes: entry.bytes, rowsKept: entry.rowsKept });
+    metas.push({ sourceUrl: entry.sourceUrl, sha256: entry.sha256, bytes: entry.bytes, rowsKept: entry.rowsKept, origin: entry.origin });
   };
 
   // Awards first: their solicitation numbers pull matching tenders in.
@@ -97,18 +98,21 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
     recordSource({ sourceUrl: url, collection: 'canadabuys-tender-notices', cadence: 'daily', sha256: hashed.sha256, bytes: hashed.bytes, rowsKept: awardRows.length });
   }
 
-  // Tenders: annual (current fiscal) first to build the end-user map, then
-  // remaining fiscal years, new, and open. Identity is unique per file
-  // (asserted) and de-duplicated across files (first source wins).
+  // Tenders: fiscal years direct (annual builds the end-user map), then
+  // new/open from the publications R2 inventory when readable, else direct
+  // fetch. Identity is unique per file (asserted) and de-duplicated across
+  // sources (first source wins).
   const tenderRows: ReturnType<typeof mapTenderRow>[] = [];
   const tenderSeen = new Set<string>();
-  const urls = tenderSourceUrls(runStart);
-  for (const url of urls) {
+  const endUserByReference = new Map<string, { en: string[]; fr: string[] }>();
+  const processTenderUrl = async (url: string): Promise<void> => {
     const { stream, done } = await tappedBody(deps.fetchFn, url);
     const fileSeen = new Set<string>();
     let kept = 0;
     for await (const row of csvRows(stream)) {
       const endUsers = endUsersOf(row);
+      const ref = row['referenceNumber-numeroReference']?.trim();
+      if (ref && !endUserByReference.has(ref)) endUserByReference.set(ref, endUsers);
       if (!keepTender(row, endUsers, awardSolicitations)) continue;
       const mapped = mapTenderRow(row, url, endUsers);
       assertIdentity(mapped.referenceNumber, mapped.amendmentNumber, fileSeen, url);
@@ -119,8 +123,34 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
       kept += 1;
     }
     const hashed = await done;
-    recordSource({ sourceUrl: url, collection: 'canadabuys-tender-notices', cadence: 'daily', sha256: hashed.sha256, bytes: hashed.bytes, rowsKept: kept });
-  }
+    recordSource({ sourceUrl: url, collection: 'canadabuys-tender-notices', cadence: 'daily', sha256: hashed.sha256, bytes: hashed.bytes, rowsKept: kept, origin: 'direct' });
+  };
+  const urls = tenderSourceUrls(runStart);
+  const fiscalUrls = urls.slice(0, -2);
+  const liveUrls = urls.slice(-2);
+  for (const url of fiscalUrls) await processTenderUrl(url);
+  let r2Done = false;
+  try {
+    const inv = await readLatestInventory(deps.receipts);
+    const invSeen = new Set<string>();
+    const keptByUrl = new Map<string, number>();
+    for (const record of inv.records) {
+      const endUsers = endUserByReference.get(record.referenceNumber ?? '') ?? { en: [] as string[], fr: [] as string[] };
+      if (!keepInventoryRecord(record, endUsers, awardSolicitations)) continue;
+      const mapped = mapInventoryRecord(record, endUsers);
+      assertIdentity(mapped.referenceNumber, mapped.amendmentNumber, invSeen, 'r2-inventory');
+      const globalKey = mapped.referenceNumber + '\n' + mapped.amendmentNumber;
+      if (tenderSeen.has(globalKey)) continue;
+      tenderSeen.add(globalKey);
+      tenderRows.push(mapped);
+      keptByUrl.set(mapped.sourceUrl, (keptByUrl.get(mapped.sourceUrl) ?? 0) + 1);
+    }
+    for (const [sourceUrl, rowsKept] of keptByUrl) {
+      recordSource({ sourceUrl, collection: 'canadabuys-tender-notices', cadence: 'daily', sha256: inv.inventorySha256, bytes: inv.inventoryBytes, rowsKept, origin: 'r2-publications' });
+    }
+    r2Done = true;
+  } catch { r2Done = false; }
+  if (!r2Done) for (const url of liveUrls) await processTenderUrl(url);
 
   // Proactive contracts: streamed decompress + DND-owner/procurement filter.
   const wanted = new Set<string>([...tenderRows.map(r => r.solicitationNumber), ...awardRows.map(r => r.solicitationNumber)]

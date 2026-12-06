@@ -166,3 +166,124 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('hosted refresh ru
     }
   }, 60_000);
 });
+import { readLatestInventory } from '../services/procurement-refresh/r2-inventory';
+import { createHash } from 'node:crypto';
+
+function tarBytes(entries: Array<{ name: string; body: string }>): Buffer {
+  const blocks: Buffer[] = [];
+  for (const entry of entries) {
+    const data = Buffer.from(entry.body);
+    const header = Buffer.alloc(512);
+    header.write(entry.name, 0, 100);
+    header.write('0000644\0', 100, 8);
+    header.write(data.length.toString(8).padStart(11, '0') + '\0', 124, 12);
+    header.write('ustar\0', 257, 6);
+    header.write('00', 263, 2);
+    let sum = 0;
+    for (let i = 0; i < 512; i += 1) sum += i >= 148 && i < 156 ? 32 : (header[i] as number);
+    header.write(sum.toString(8).padStart(6, '0') + '\0 ', 148, 8);
+    blocks.push(header, data);
+    const pad = (512 - (data.length % 512)) % 512;
+    if (pad > 0) blocks.push(Buffer.alloc(pad));
+  }
+  blocks.push(Buffer.alloc(1024));
+  return Buffer.concat(blocks);
+}
+
+describe('R2 inventory reader', () => {
+  it('resolves latest receipt -> manifest -> chunk -> archive/latest.json', async () => {
+    const inventory = JSON.stringify({ records: [{ referenceNumber: 'R1', sourceUrl: 'https://example.test/t.csv' }] });
+    const tar = tarBytes([{ name: 'archive/latest.json', body: inventory }, { name: 'archive/other.bin', body: 'ignored' }]);
+    const chunkGz = gzipSync(tar);
+    const chunkSha = createHash('sha256').update(chunkGz).digest('hex');
+    const chunkKey = 'weekly/publication-canadabuys-tender-notices/chunks/' + chunkSha;
+    const manifestKey = 'weekly/publication-canadabuys-tender-notices/manifests/' + 'a'.repeat(64) + '.json';
+    const receiptKey = 'weekly/publication-canadabuys-tender-notices/runs/publication-canadabuys-tender-notices-1796481000000.json';
+    const objects = new Map<string, Uint8Array>([
+      [receiptKey, new TextEncoder().encode(JSON.stringify({ state: { key: manifestKey, sha256: 'a'.repeat(64) } }))],
+      [manifestKey, new TextEncoder().encode(JSON.stringify({ chunks: [{ key: chunkKey, sha256: chunkSha, bytes: chunkGz.length }] }))],
+      [chunkKey, new Uint8Array(chunkGz)],
+    ]);
+    const bucket = {
+      list: async () => ({ objects: [...objects.keys()].filter(k => k.includes('/runs/')).map(key => ({ key })) }),
+      get: async (key: string) => {
+        const bytes = objects.get(key);
+        if (!bytes) return null;
+        return { body: new Response(bytes).body, text: async () => new TextDecoder().decode(bytes) };
+      },
+    } as unknown as R2Bucket;
+    const out = await readLatestInventory(bucket);
+    expect(out.records).toEqual([{ referenceNumber: 'R1', sourceUrl: 'https://example.test/t.csv' }]);
+    expect(out.inventorySha256).toBe(createHash('sha256').update(inventory).digest('hex'));
+    expect(out.chunkSha256).toBe(chunkSha);
+  });
+});
+
+
+describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('hosted refresh R2 tender lane', () => {
+  it('consumes new/open tenders from the publications inventory, never direct fetch', async () => {
+    const fixture = testD1({ schema: PROCUREMENT_SCHEMA_SQL });
+    try {
+      const annual = HEADER + ',endUserEntitiesName-nomEntitesUtilisateurFinal-eng,endUserEntitiesName-nomEntitesUtilisateurFinal-fra\n'
+        + tenderCsvRow('R1', 'SOL-1', 'Public Works and Government Services Canada', 'National Defence').join(',') + ',National Defence,\n';
+      const oldFiscal = csvOf([tenderCsvRow('R3', 'SOL-3', 'Department of National Defence')]);
+      const headerOnly = HEADER + '\n';
+      const awardHeader = HEADER.replaceAll('tenderStatus-appelOffresStatut-eng', 'awardStatus-attributionStatut-eng')
+        .replaceAll('tenderStatus-appelOffresStatut-fra', 'awardStatus-attributionStatut-fra')
+        + ',contractNumber-numeroContrat,contractAwardDate-dateAttributionContrat,contractAmount-montantContrat,totalContractValue-valeurTotaleContrat,contractCurrency-contratMonnaie';
+      const awardRow = [...tenderCsvRow('A1', 'SOL-9', 'Department of National Defence'), '', '', '', '', ''].slice(0, 18);
+      awardRow[16] = 'C-9'; awardRow[17] = '2026-03-01';
+      const awards = awardHeader + '\n' + awardRow.join(',') + '\n';
+      const proactiveCsv = 'reference_number,procurement_id,vendor_name,contract_value,original_value,amendment_value,contract_date,reporting_period,description_en,description_fr,owner_org\n'
+        + 'R1,SOL-1,Acme,100,100,,2026-01-03,2026-01,Widget,Article,dnd-mdn\n';
+      const inventoryRecord = (ref: string, sol: string, issuing: string, sourceUrl: string) => ({
+        referenceNumber: ref, amendmentNumber: '1', solicitationNumber: sol, titleEn: 'Title ' + sol, titleFr: 'Titre ' + sol,
+        publishedAt: '2026-01-02', closingAt: '2026-02-01', amendedAt: null, statusEn: 'Open', statusFr: 'Ouvert',
+        issuingOrganizationEn: issuing, issuingOrganizationFr: issuing, noticeTypeEn: 'Tender', noticeTypeFr: 'Appel',
+        noticeUrlEn: 'https://example.test/a', noticeUrlFr: 'https://example.test/b', sourceUrl,
+      });
+      const inventoryJson = JSON.stringify({ records: [
+        inventoryRecord('R5', 'SOL-5', 'Department of National Defence', 'https://canadabuys.canada.ca/opendata/pub/newTenderNotice-nouvelAvisAppelOffres.csv'),
+        inventoryRecord('R6', 'SOL-9', 'Health Canada', 'https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv'),
+      ] });
+      const chunkGz = gzipSync(tarBytes([{ name: 'archive/latest.json', body: inventoryJson }]));
+      const chunkSha = createHash('sha256').update(chunkGz).digest('hex');
+      const chunkKey = 'weekly/publication-canadabuys-tender-notices/chunks/' + chunkSha;
+      const manifestKey = 'weekly/publication-canadabuys-tender-notices/manifests/' + 'b'.repeat(64) + '.json';
+      const receiptKey = 'weekly/publication-canadabuys-tender-notices/runs/publication-canadabuys-tender-notices-1796481000000.json';
+      const objects = new Map<string, Uint8Array>([
+        [receiptKey, new TextEncoder().encode(JSON.stringify({ state: { key: manifestKey, sha256: 'b'.repeat(64) } }))],
+        [manifestKey, new TextEncoder().encode(JSON.stringify({ chunks: [{ key: chunkKey, sha256: chunkSha, bytes: chunkGz.length }] }))],
+        [chunkKey, new Uint8Array(chunkGz)],
+      ]);
+      const stored = new Map<string, string>();
+      const bucket = {
+        list: async () => ({ objects: [...objects.keys()].filter(k => k.includes('/runs/')).map(key => ({ key })) }),
+        get: async (key: string) => {
+          const bytes = objects.get(key);
+          if (!bytes) return null;
+          return { body: new Response(bytes).body, text: async () => new TextDecoder().decode(bytes) };
+        },
+        put: async (key: string, value: string) => { stored.set(key, value); },
+      } as unknown as R2Bucket;
+      const fetchFn = (async (input: string | URL | Request) => {
+        const url = String(input);
+        if (url.includes('newTenderNotice') || url.includes('openTenderNotice')) throw new Error('direct fetch must not run for live tenders');
+        if (url.includes('contracts.csv')) return new Response(new Uint8Array(gzipSync(proactiveCsv)), { headers: { 'content-type': 'application/gzip' } });
+        if (url.includes('awardNotice')) return new Response(awards);
+        if (url.includes('2026-2027-TenderNotice')) return new Response(annual);
+        if (url.includes('2025-2026-TenderNotice')) return new Response(oldFiscal);
+        return new Response(headerOnly);
+      }) as typeof fetch;
+      const summary = await runRefresh({
+        db: fixture.db as unknown as D1Database, receipts: bucket, fetchFn, now: new Date('2026-12-06T11:00:00Z'),
+      });
+      expect(summary).toMatchObject({ state: 'fresh' });
+      expect(summary.counts).toMatchObject({ chains: 4, editions: 4, awards: 1, proactive: 1 });
+      const snap = (summary.snapshot as { sources: Array<{ origin?: string }> }).sources;
+      expect(snap.filter(s => s.origin === 'r2-publications')).toHaveLength(2);
+    } finally {
+      fixture.close();
+    }
+  }, 60_000);
+});

@@ -17,12 +17,16 @@ procurement store, and writes the freshness receipt to R2
 (`lane: hosted-worker`). Registry job `procurement.dnd-refresh` is a real
 cron job on this worker (parity-checked).
 
-Deviation recorded: tender/award CSVs are fetched directly from the
-publisher in v1 (publications retains tender bytes in R2 chunks whose
-format is not yet documented for outside consumers); per-source SHA-256
-receipts preserve the evidence chain either way. Remaining follow-up:
-consume publications-retained bytes as primary when their chunk format is
-documented, and retire the operator lane.
+Tender new/open notices are consumed R2-primary from publications
+retained bytes (latest run receipt -> manifest -> gz-tar chunk ->
+archive/latest.json inventory records, chunk SHA verified; reader in
+services/procurement-refresh/r2-inventory.ts). Fiscal-year tenders,
+current-fiscal awards, and proactive contracts are fetched directly
+from the publisher (no retained equivalents exist); per-source
+SHA-256 receipts record origin (r2-publications vs direct) either
+way, and direct fetch remains the automatic fallback if the R2
+inventory is unreadable. Retiring the operator lane remains
+follow-up once hosted receipts are routine.
 
 Operator lane (scripts/refresh-procurement-daily.ts) remains the fallback
 and wrote the demo stale receipt that proved the gate; hosted receipts
