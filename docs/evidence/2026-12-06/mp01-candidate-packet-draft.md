@@ -57,3 +57,36 @@ version only (round-5 user decision).
 
 Production deployment identity, writer authorities (D-04), hosted
 D-01/D-02 results (D-03 pending), MP-02 scheduled-publication proof.
+
+## Freeze record — 2026-12-06 (MP-02/D-01 worker run)
+
+Frozen for the MP-02 qualification run and the D-01 staging
+measurement (no signature step; this packet records exact version
+only, per round-5 decision):
+
+- Candidate source: `5857a9cbfd7a0ccf3e7a375818de3e5ec51fcea6`
+  (`origin/main`, includes PR #85 MP-02 config-as-schedule at
+  `8702ad7`). Worker branch
+  `worker/mp02-d01-qualification` starts at this commit; evidence
+  commits only, no product code changes in this run.
+- D-01 staging API deployment:
+  `civicsignal-v1-stage-api-20261022` version
+  `2379ed98-8089-491d-90e9-d660147a8a14`, deployment
+  `e74de544-5db6-4e33-923c-f17061cdfb1a` at 100%, deployed
+  2026-12-06T16:00:18Z. `HYBRID_SEARCH=on`; Workers AI query
+  embedder fallback active (no `ENCODER_SERVICE` binding);
+  `JEV_KEY`/`SEARCH_ZEN_KEY` provisioned from operator temp
+  secrets (deleted after deploy). Production worker
+  `civicsignal` was not touched.
+- Corpus: revision `855cdfc65207a6906c414e09a77d7f93267c5356`,
+  parser `statutes-v2`, 277,666 rows, last run
+  2026-11-23T13:48:58.917Z (stage D1 `corpus_state` + discovery).
+- MP-02 staging snapshot worker:
+  `civicsignal-v1-stage-nov16-snapshot` armed version
+  `248476e2-91d6-46cc-b291-7467889d9da2`, deployment
+  `533727a7-09da-4685-9ca3-78646745242c`, cron `47 17 6 12 *`
+  for the 2026-12-06T17:47:00Z event. Full MP-02 ledger and
+  receipt evidence: `mp02-qualification-run.md` (same folder).
+- D-01 results recorded in `mp02-qualification-run.md` Sec. D-01
+  (holdout EN 22/24, FR 23/24 top-5) and
+  `dist/evaluation/mp02-d01-2026-12-06/`.
