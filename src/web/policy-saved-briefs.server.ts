@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { assemblePolicyBrief, policyBriefCheckKey, policyBriefFingerprint, policyBriefSourceKey } from './policy-brief';
+import { assemblePolicyBrief, briefSkeletonMaxBulletLength, briefSkeletonMaxBullets, briefSkeletonMaxHeadingLength, briefSkeletonMaxSections, policyBriefCheckKey, policyBriefFingerprint, policyBriefSourceKey, type BriefSkeleton } from './policy-brief';
+import { generateBriefSkeleton, type BriefAiRunner, type BriefSkeletonNote, type BriefSkeletonReference } from './policy-brief-skeleton.server';
 import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
 import { createPolicyGazette } from './policy-gazette.server';
 
@@ -17,8 +18,26 @@ export const savePolicyBriefInput = z.object({
   sourceKeys: z.array(z.string().min(1).max(1500)).min(1).max(24).refine(unique),
   noteIds: z.array(uuid).max(20).refine(unique),
   checkKeys: z.array(z.string().min(1).max(100)).max(10).refine(unique),
+  skeleton: z.object({ sections: z.array(z.object({
+    heading: z.string().trim().min(1).max(briefSkeletonMaxHeadingLength),
+    bullets: z.array(z.object({
+      text: z.string().trim().min(1).max(briefSkeletonMaxBulletLength),
+      sourceKey: z.string().min(1).max(1500).optional(),
+    })).max(briefSkeletonMaxBullets),
+  })).max(briefSkeletonMaxSections) }).optional(),
   expectedFingerprint: z.string().regex(/^[a-f0-9]{64}$/u),
 });
+
+export const briefSkeletonRequestInput = z.object({
+  language,
+  sourceKeys: z.array(z.string().min(1).max(1500)).min(1).max(24).refine(unique),
+  noteIds: z.array(uuid).max(20).refine(unique),
+});
+
+function skeletonKeysInSelection(skeleton: BriefSkeleton, sourceKeys: readonly string[]): boolean {
+  const allowed = new Set(sourceKeys);
+  return skeleton.sections.every(section => section.bullets.every(bullet => !bullet.sourceKey || allowed.has(bullet.sourceKey)));
+}
 
 type FileActor = { workspaceId: string; userId: string; fileId: string };
 export type SavePolicyBriefInput = z.infer<typeof savePolicyBriefInput>;
@@ -57,7 +76,8 @@ function selectedRows<T>(keys: readonly string[], rows: readonly T[], keyFor: (r
   return result;
 }
 
-export function createSavedPolicyBriefs(database: D1Database) {
+export function createSavedPolicyBriefs(database: D1Database, options?: { ai?: { run: BriefAiRunner } }) {
+  const ai = options?.ai;
   const files = createPolicyFiles(database);
   const gazette = createPolicyGazette(database);
 
@@ -111,7 +131,7 @@ export function createSavedPolicyBriefs(database: D1Database) {
         ({ sourceId, language: sourceLanguage, citation, sourceUrl })), ...observations], policyBriefSourceKey),
       notes: selectedRows(selection.noteIds, notes.map(({ id, author, body, sourceUrl, citation }) =>
         ({ id, author, body, sourceUrl, citation })), note => note.id),
-      checks: checks.map(({ watch }) => watch) });
+      checks: checks.map(({ watch }) => watch), skeleton: selection.skeleton });
     return { title: file.title, checkResults: checks.map(({ watch, storedResult }) => [watch.id, storedResult]), ...brief };
   }
 
@@ -122,8 +142,11 @@ export function createSavedPolicyBriefs(database: D1Database) {
     const selection = input.data;
     const keys = parseKeys(selection.sourceKeys, sourceKey);
     const checks = parseKeys(selection.checkKeys, checkKey);
+    if (selection.skeleton && !skeletonKeysInSelection(selection.skeleton, selection.sourceKeys)) {
+      throw new PolicyFileError('invalid');
+    }
     const fingerprint = await policyBriefFingerprint(JSON.stringify([1, selection.language, selection.expectedFingerprint,
-      [...selection.sourceKeys].sort(), [...selection.noteIds].sort(), [...selection.checkKeys].sort()]));
+      [...selection.sourceKeys].sort(), [...selection.noteIds].sort(), [...selection.checkKeys].sort(), selection.skeleton ?? null]));
     const existing = await replay(actor, selection.operationId, fingerprint);
     if (existing) return existing;
 
@@ -166,5 +189,22 @@ export function createSavedPolicyBriefs(database: D1Database) {
     throw new PolicyFileError('already-submitted');
   }
 
-  return { list, read, save };
+  async function skeleton(actor: FileActor, input: unknown) {
+    await files.requireLookupAccess(actor);
+    const parsed = briefSkeletonRequestInput.safeParse(input);
+    if (!parsed.success) throw new PolicyFileError('invalid');
+    const { language, sourceKeys, noteIds } = parsed.data;
+    const keys = parseKeys(sourceKeys, sourceKey);
+    const stub = { operationId: crypto.randomUUID(), language, sourceKeys, noteIds,
+      checkKeys: [] as string[], expectedFingerprint: '0'.repeat(64) };
+    const loaded = await assembleSelection(actor, stub, keys, []);
+    const references: BriefSkeletonReference[] = loaded.references.map(({ number, source }) => ({
+      number, sourceKey: policyBriefSourceKey(source), citation: source.citation,
+      sourceUrl: source.sourceUrl, gazette: Boolean(source.gazette),
+    }));
+    const skeletonNotes: BriefSkeletonNote[] = loaded.notes.map(({ note }) => ({ id: note.id, body: note.body, author: note.author }));
+    return generateBriefSkeleton({ ai, language, title: loaded.title, references, notes: skeletonNotes });
+  }
+
+  return { list, read, save, skeleton };
 }

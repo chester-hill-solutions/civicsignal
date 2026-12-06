@@ -15,6 +15,7 @@ export default defineConfig({
 		env: {
 			APP_ORIGIN: bindings.text("https://civicsignal.chesterhillsolutions.ca"),
 			APP_STAFF_DOMAIN: bindings.text("chsolutions.ca"),
+			AI: bindings.ai({}),
 			STAGING_PUBLICATIONS_ACCOUNT_ID: bindings.text("ad5ec479b9a421faa2ed06c3d1c2b23a"),
 			APP_AUTH_DB: bindings.d1({ name: "civicsignal-app-auth", id: "64bb6d62-550c-476d-a9d8-001ff806b8e0" }),
 			STAGING_PUBLICATIONS: bindings.r2({ name: "civicsignal-stage-weekly" }),

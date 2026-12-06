@@ -4,6 +4,15 @@ import { publicationPredatesWatchWindow, type CompletedProvisionCheck } from './
 
 export type BriefNote = { id: string; author: string | null; body: string; sourceUrl: string | null; citation: string | null };
 export type BriefReferenceSource = Pick<SavedPolicyEvidence, 'sourceId' | 'language' | 'citation' | 'sourceUrl'> & { gazette?: GazetteReference['gazette'] };
+
+export const briefSkeletonMaxSections = 8;
+export const briefSkeletonMaxBullets = 6;
+export const briefSkeletonMaxHeadingLength = 200;
+export const briefSkeletonMaxBulletLength = 500;
+
+export type BriefSkeletonBullet = { text: string; sourceKey?: string; reference?: number };
+export type BriefSkeletonSection = { heading: string; bullets: BriefSkeletonBullet[] };
+export type BriefSkeleton = { sections: BriefSkeletonSection[] };
 type Language = 'en' | 'fr';
 
 export function policyBriefSourceKey(source: BriefReferenceSource) {
@@ -75,12 +84,13 @@ export function gazetteBriefMetadata(gazette: GazetteReference['gazette'], langu
   return `${t.gazette} · ${t.part} ${gazette.part} · ${t[gazette.kind]} · ${t.published} ${gazette.publicationDate} · ${t.observed} ${gazette.observedAt}`;
 }
 
-export function assemblePolicyBrief({ title, language, sources, notes, checks = [] }: {
+export function assemblePolicyBrief({ title, language, sources, notes, checks = [], skeleton }: {
   title: string;
   language: Language;
   sources: readonly BriefReferenceSource[];
   notes: readonly BriefNote[];
-  checks?: readonly CompletedProvisionCheck[];
+  checks?: readonly CompletedProvisionCheck[]
+  skeleton?: BriefSkeleton;
 }) {
   const labels = copy[language];
   const referenceByUrl = new Map<string, number>();
@@ -93,7 +103,22 @@ export function assemblePolicyBrief({ title, language, sources, notes, checks = 
     note, reference: note.sourceUrl === null ? null : referenceByUrl.get(note.sourceUrl) ?? null,
   }));
 
+  const sourceNumberByKey = new Map(references.map(({ number, source }) => [policyBriefSourceKey(source), number]));
+  const normalizedSkeleton: BriefSkeleton = { sections: (skeleton?.sections ?? []).slice(0, briefSkeletonMaxSections)
+    .map(section => ({
+      heading: section.heading.trim().slice(0, briefSkeletonMaxHeadingLength),
+      bullets: section.bullets.slice(0, briefSkeletonMaxBullets)
+        .map(bullet => ({ text: bullet.text.trim().slice(0, briefSkeletonMaxBulletLength), sourceKey: bullet.sourceKey,
+          reference: bullet.sourceKey ? sourceNumberByKey.get(bullet.sourceKey) : undefined }))
+        .filter(bullet => bullet.text),
+    })).filter(section => section.heading) };
+
   const sections = [title];
+  for (const section of normalizedSkeleton.sections) {
+    const lineBreak = String.fromCharCode(10);
+    const lines = section.bullets.map(bullet => '- ' + bullet.text + (bullet.reference ? ' [' + bullet.reference + ']' : ''));
+    sections.push(section.heading + (lines.length ? lineBreak + lineBreak + lines.join(lineBreak) : ''));
+  }
   if (linkedNotes.length) {
     const entries = linkedNotes.map(({ note, reference }) => {
       const label = reference === null ? labels.analysis : `[${reference}]`;
@@ -119,5 +144,5 @@ export function assemblePolicyBrief({ title, language, sources, notes, checks = 
     ].join('\n'));
     sections.push([t.heading, ...entries, t.coverage].join('\n\n'));
   }
-  return { references, notes: linkedNotes, provisionChecks, text: sections.join('\n\n') };
+  return { references, notes: linkedNotes, provisionChecks, skeleton: normalizedSkeleton, text: sections.join('\n\n') };
 }

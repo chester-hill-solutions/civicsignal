@@ -1,5 +1,6 @@
 import { createContext } from 'react-router';
 import type { createAppAuth } from '../../../src/web/auth.server';
+import type { BriefAiRunner } from '../../../src/web/policy-brief-skeleton.server';
 
 export type AppEnv = Parameters<typeof createAppAuth>[0] & {
   STAGING_PUBLICATIONS?: R2Bucket;
@@ -8,6 +9,7 @@ export type AppEnv = Parameters<typeof createAppAuth>[0] & {
   STAGING_PUBLICATIONS_ACCOUNT_ID?: string;
   STAGING_PUBLICATIONS_METADATA_TOKEN?: string;
   CIVICSIGNAL_API?: Fetcher;
+  AI?: { run: BriefAiRunner };
   /** Local/preview API origin. When set, bypasses the production service binding. */
   CIVICSIGNAL_API_URL?: string;
   WORKSPACE_STATUTE_LOOKUP_ID?: string;
