@@ -12,6 +12,7 @@ import { PARTITIONS, stagingPrefix } from '../../services/snapshot/builder';
 import { parseManifest, SNAPSHOT_PARSER_VERSION } from '../../src/ingest/snapshot-format';
 import { STAGING_ACCOUNT, STAGING_SOURCE, stagingNames } from './staging-config';
 import { qualificationRuntimePolicyDescriptor, qualificationRuntimePolicyDefinition } from '../../services/snapshot/qualification-reference-policy';
+import { QUALIFICATION_REFERENCE } from '../../services/snapshot/qualification-reference-data';
 
 /** Required source provenance for successor accounting; never pins itself. */
 export const RUNTIME_POLICY_ACCOUNTING_SOURCES = [
@@ -27,7 +28,8 @@ const canonical = (value: unknown): string => JSON.stringify(value, (_key, part)
 const integer = z.number().int().nonnegative().safe(), positive = integer.min(1), digest = z.string().regex(/^[a-f0-9]{64}$/);
 const pinSchema = z.object({ path: z.string().min(1), bytes: positive.max(16 * 1024 * 1024), sha256: digest }).strict();
 type FilePin = z.infer<typeof pinSchema>;
-const revisionSchema = z.object({ commit: z.literal(STAGING_SOURCE.commit), date: z.literal(STAGING_SOURCE.date) }).strict();
+const revisionSchema = z.object({ commit: z.union([z.literal(STAGING_SOURCE.commit), z.literal(QUALIFICATION_REFERENCE.revision.commit)]),
+  date: z.union([z.literal(STAGING_SOURCE.date), z.literal(QUALIFICATION_REFERENCE.revision.date)]) }).strict();
 /** maxResponseBytes is an aggregate response-body allowance for the entire
  * named class, never a per-response cap. A later operator still needs its own
  * per-exchange bounds and enforcement. wallMs is that class's proposed window. */
@@ -116,7 +118,7 @@ function json(bytes: Uint8Array): unknown { return JSON.parse(new TextDecoder('u
 
 async function referenceAccounting(root: string, input: z.infer<typeof inputSchema>) {
   const predecessor = join(root, 'docs/evidence/2026-10-31/snapshot-reference-accounting.json');
-  const successor = join(root, 'docs/evidence/2026-10-31/snapshot-reference-accounting-runtime-v2.json');
+  const successor = join(root, 'docs/evidence/2026-11-30/snapshot-reference-accounting-runtime-v3.json');
   requireProposal(input.accounting.path === successor || input.runtimeDeadlineAt === undefined && input.accounting.path === predecessor, 'ACCOUNTING_REFERENCE');
   const accountingBytes = await pinned(input.accounting, 'public');
   const accounting = accountingSchema.parse(json(accountingBytes));

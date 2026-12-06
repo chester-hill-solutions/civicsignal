@@ -5,7 +5,8 @@ import { chmod, link, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile 
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { qualificationIdentity, QUALIFICATION_STAGE_ID } from '../services/snapshot/qualification';
-import { STAGING_ACCOUNT, STAGING_SOURCE, stagingNames } from '../scripts/lib/staging-config';
+import { STAGING_ACCOUNT, stagingNames } from '../scripts/lib/staging-config';
+import { QUALIFICATION_REFERENCE } from '../services/snapshot/qualification-reference-data';
 import { SNAPSHOT_PARSER_VERSION } from '../src/ingest/snapshot-format';
 import { prepareSnapshotQualificationProposal, inspectSnapshotQualificationProposal, readSnapshotProposalPinnedFile } from '../scripts/lib/snapshot-qualification-proposal';
 import { snapshotQualificationProposalMain } from '../scripts/prepare-snapshot-qualification';
@@ -40,7 +41,7 @@ async function fixture() {
     external: ['cloudflare:*', 'node:*'], legalComments: 'none', logLevel: 'silent', tsconfigRaw: {} });
   const bundleFile = join(directory, 'candidate.mjs'); await writeFile(bundleFile, bundled.outputFiles[0]!.contents, { mode: 0o600 });
   const sourceFiles = await Promise.all(Object.keys(bundled.metafile!.inputs).sort().map(path => pin(resolve(ROOT, path))));
-  const accountingFile = join(ROOT, 'docs/evidence/2026-10-31/snapshot-reference-accounting-runtime-v2.json');
+  const accountingFile = join(ROOT, 'docs/evidence/2026-11-30/snapshot-reference-accounting-runtime-v3.json');
   const accounting = JSON.parse(await readFile(accountingFile, 'utf8'));
   const manifestFile = join(ROOT, accounting.evidencePins[1].path), stagingReceiptFile = join(ROOT, accounting.evidencePins[0].path);
   const resourceFile = join(directory, 'resources.json');
@@ -48,8 +49,8 @@ async function fixture() {
     accountId: STAGING_ACCOUNT, worker: QUALIFICATION_STAGE_ID, workflow: QUALIFICATION_STAGE_ID,
     r2Bucket: stagingNames('20261022').corpus, versionId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' };
   await writeFile(resourceFile, JSON.stringify(resources), { mode: 0o600 });
-  const vars = { SNAPSHOT_STAGE_ID: QUALIFICATION_STAGE_ID, SNAPSHOT_PINNED_COMMIT: STAGING_SOURCE.commit,
-    SNAPSHOT_PINNED_DATE: STAGING_SOURCE.date, SNAPSHOT_QUALIFICATION_ID: 'synthetic-proposal',
+  const vars = { SNAPSHOT_STAGE_ID: QUALIFICATION_STAGE_ID, SNAPSHOT_PINNED_COMMIT: QUALIFICATION_REFERENCE.revision.commit,
+    SNAPSHOT_PINNED_DATE: QUALIFICATION_REFERENCE.revision.date, SNAPSHOT_QUALIFICATION_ID: 'synthetic-proposal',
     SNAPSHOT_QUALIFICATION_TIME: String(Date.parse(EVENT)), SNAPSHOT_QUALIFICATION_CRON: '0 1 1 1 *', SNAPSHOT_QUALIFICATION_DEADLINE: String(Date.parse(DEADLINE)) };
   const q = await qualificationIdentity(vars);
   const configFile = join(directory, 'candidate.json');
@@ -63,16 +64,16 @@ async function fixture() {
   const budget = { format: 1, sourceSends: { discovery: 1, authoritative: 1, archive: 1 },
     operator: Object.fromEntries(['managementPreflight', 'deployment', 'postDeployVerification', 'arming', 'workflowPolling',
       'canonicalPreservation', 'artifactVerification', 'cleanupPrimary', 'cleanupBackup', 'cleanupFinalObservation'].map(name => [name, { ...row }])),
-    r2: { successfulPass: { put: 490, get: 254, head: 239, list: 2, batchDelete: 1, total: 986 },
+    r2: { successfulPass: { put: 488, get: 254, head: 237, list: 2, batchDelete: 1, total: 982 },
       additional: Object.fromEntries(['retries', 'collisions', 'duplicates', 'failureBranches', 'extraCleanup'].map(name => [name, { ...row }])) },
-    verification: { artifacts: 240, artifactBytes: 390423509, rows: 277857 },
-    storage: { intermediateObjects: 243, intermediateBytes: 762295433, finalObjects: 240, finalBytes: 390423509,
-      combinedObjects: 483, combinedBytes: 1152718942, diagnosticObjects: 10, diagnosticBytes: 20480,
-      metadataAccountingBytes: 100000, localDownloadBytes: 390423509 },
+    verification: { artifacts: 238, artifactBytes: 389760843, rows: 277666 },
+    storage: { intermediateObjects: 243, intermediateBytes: 760573309, finalObjects: 238, finalBytes: 389760843,
+      combinedObjects: 481, combinedBytes: 1150334152, diagnosticObjects: 10, diagnosticBytes: 20480,
+      metadataAccountingBytes: 100000, localDownloadBytes: 389760843 },
     time: { operationMs: 7_200_000, requestMs: 15000, cleanupMs: 60000, observationMs: 7_200_000 } };
   const budgetFile = join(directory, 'budget.json'); await writeFile(budgetFile, JSON.stringify(budget), { mode: 0o600 });
   const input = { format: 1, qualificationId: 'synthetic-proposal', scheduledAt: EVENT, runtimeDeadlineAt: DEADLINE,
-    expectedNamespace: q.prefix, expectedInstanceId: q.instanceId, source: STAGING_SOURCE, parser: SNAPSHOT_PARSER_VERSION,
+    expectedNamespace: q.prefix, expectedInstanceId: q.instanceId, source: QUALIFICATION_REFERENCE.revision, parser: SNAPSHOT_PARSER_VERSION,
     candidate: { entrypoint: 'services/snapshot/qualification-worker.ts', sourceFiles, bundle: await pin(bundleFile), config: await pin(configFile) },
     resourceEvidence: await pin(resourceFile), accounting: await pin(accountingFile), referenceManifest: await pin(manifestFile),
     stagingReceipt: await pin(stagingReceiptFile), budget: await pin(budgetFile) };
@@ -129,13 +130,13 @@ describe('offline scheduled snapshot qualification proposal', () => {
     expect(result).toMatchObject({ preparedOnly: true, executionApproved: false, executionReady: false,
       networkRequests: 0, credentialBytesRead: 0, resourceEvidenceClass: 'synthetic-fixture',
       qualification: { prefix: f.input.expectedNamespace, instanceId: f.input.expectedInstanceId },
-      reference: { intermediateObjects: 243, intermediateBytes: 762295433, localMetadataFiles: 243, localMetadataBytes: 18711,
-        finalObjects: 240, finalBytes: 390423509, successfulPassOperations: 986 } });
+      reference: { intermediateObjects: 243, intermediateBytes: 760573309, localMetadataFiles: 243, localMetadataBytes: 18711,
+        finalObjects: 238, finalBytes: 389760843, successfulPassOperations: 982 } });
     const config = JSON.parse(await readFile(join(f.outputDirectory, 'prepared-config.json'), 'utf8'));
     expect(config.triggers).toEqual({ crons: [] }); expect(config.vars).toEqual(f.config.vars);
     expect((await readdir(f.outputDirectory)).sort()).toEqual(['candidate.mjs', 'prepared-config.json', 'proposal.json']);
     expect(result.remainingDependencies).toContain('owned-operator-and-enforced-total-budgets');
-    expect(result.runtimePolicy).toMatchObject({ globalRawR2AggregateEnforced: false, payloadObjects: 483, receiptObjects: 10, runtimeDeadline: Date.parse(DEADLINE) });
+    expect(result.runtimePolicy).toMatchObject({ globalRawR2AggregateEnforced: false, payloadObjects: 481, receiptObjects: 10, runtimeDeadline: Date.parse(DEADLINE) });
     expect(network).not.toHaveBeenCalled();
   });
   it.each([
@@ -149,7 +150,7 @@ describe('offline scheduled snapshot qualification proposal', () => {
     ['namespace', { expectedNamespace: 'snapshots/statutes-v2/' }],
     ['instance', { expectedInstanceId: 'qual-' + '0'.repeat(64) }],
     ['qualification ID', { qualificationId: '../unsafe' }],
-    ['source revision', { source: { ...STAGING_SOURCE, commit: 'f'.repeat(40) } }],
+    ['source revision', { source: { ...QUALIFICATION_REFERENCE.revision, commit: 'f'.repeat(40) } }],
     ['parser', { parser: 'statutes-v3' }],
   ])('refuses %s drift before output', async (_name, changed) => {
     const f = await fixture();
@@ -203,10 +204,10 @@ describe('offline scheduled snapshot qualification proposal', () => {
     await expect(inspectSnapshotQualificationProposal({ root: ROOT, input: f.input, nowMs: NOW })).rejects.toThrow(/UNDERCOUNT/);
   });
   it('rejects an under-counted successful pass and missing source phase without inventing retry caps', async () => {
-    const f = await fixture(); f.budget.r2.successfulPass.total = 985;
+    const f = await fixture(); f.budget.r2.successfulPass.total = 981;
     await writeFile(f.budgetFile, JSON.stringify(f.budget)); f.input.budget = await pin(f.budgetFile);
     await expect(inspectSnapshotQualificationProposal({ root: ROOT, input: f.input, nowMs: NOW })).rejects.toThrow('R2_BASELINE_UNDERCOUNT');
-    f.budget.r2.successfulPass.total = 986;
+    f.budget.r2.successfulPass.total = 982;
     await writeFile(f.budgetFile, JSON.stringify({ ...f.budget, sourceSends: { discovery: 1, archive: 1 } })); f.input.budget = await pin(f.budgetFile);
     await expect(inspectSnapshotQualificationProposal({ root: ROOT, input: f.input, nowMs: NOW })).rejects.toThrow();
   });
@@ -217,17 +218,17 @@ describe('offline scheduled snapshot qualification proposal', () => {
     await writeFile(f.budgetFile, JSON.stringify(f.budget)); f.input.budget = await pin(f.budgetFile);
     await expect(inspectSnapshotQualificationProposal({ root: ROOT, input: f.input, nowMs: NOW })).rejects.toThrow('STORAGE_COMPONENT_UNDERCOUNT');
   });
-  it.each([1, 33809])('rejects metadata allowance %i below the known custom-metadata key/value bytes', async bytes => {
+  it.each([1, 33669])('rejects metadata allowance %i below the known custom-metadata key/value bytes', async bytes => {
     const f = await fixture(); f.budget.storage.metadataAccountingBytes = bytes;
     await writeFile(f.budgetFile, JSON.stringify(f.budget)); f.input.budget = await pin(f.budgetFile);
     await expect(inspectSnapshotQualificationProposal({ root: ROOT, input: f.input, nowMs: NOW })).rejects.toThrow('STORAGE_UNDERCOUNT');
   });
   it('accepts the known custom-metadata floor while keeping local sidecars and provider overhead distinct', async () => {
-    const f = await fixture(); f.budget.storage.metadataAccountingBytes = 33810;
+    const f = await fixture(); f.budget.storage.metadataAccountingBytes = 33670;
     await writeFile(f.budgetFile, JSON.stringify(f.budget)); f.input.budget = await pin(f.budgetFile);
     const result = await inspectSnapshotQualificationProposal({ root: ROOT, input: f.input, nowMs: NOW });
     expect(result.proposal.reference).toMatchObject({ localMetadataFiles: 243, localMetadataBytes: 18711,
-      knownCustomMetadataObjects: 483, knownCustomMetadataKeyValueBytes: 33810 });
+      knownCustomMetadataObjects: 481, knownCustomMetadataKeyValueBytes: 33670 });
     expect(result.proposal).toMatchObject({ providerMetadataAccountingQualified: false, capacityQualified: false,
       declaredBudgetsRuntimeEnforced: false, executionReady: false });
     expect(result.proposal.budgetUnits.metadataAccountingBytes).toContain('provider-overhead-unqualified');

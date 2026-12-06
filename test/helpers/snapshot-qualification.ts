@@ -3,7 +3,7 @@ import type { BuildBucket } from '../../services/snapshot/builder';
 import { stageCorpus, buildGroup, sortIndexPartition, publishSnapshot, PARTITIONS } from '../../services/snapshot/builder';
 import { QUALIFICATION_STAGE_ID, type QualificationControls } from '../../services/snapshot/qualification';
 
-export const revision = { commit: '0507465393c224c0491fc8c17c88340217acc656', date: '2026-10-15' };
+export const revision = { commit: '855cdfc65207a6906c414e09a77d7f93267c5356', date: '2026-11-16' };
 export function calendarAt(scheduledTime: number) {
   const at = new Date(scheduledTime);
   return { cron: `${at.getUTCMinutes()} ${at.getUTCHours()} ${at.getUTCDate()} ${at.getUTCMonth() + 1} *`, scheduledTime };

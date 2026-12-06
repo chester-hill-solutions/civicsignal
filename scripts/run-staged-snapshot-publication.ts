@@ -6,6 +6,7 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import type { SourceHeadSend } from '../src/ingest/source-head';
+import { QUALIFICATION_REFERENCE } from '../services/snapshot/qualification-reference-data';
 import { FRESH_SNAPSHOT_STAGE_ID, SNAPSHOT_CALENDAR_REQUEST_MS, snapshotCalendar } from './lib/snapshot-calendar';
 import { writeSnapshotWindowReceipt } from './lib/snapshot-calendar-window';
 import { readSnapshotCfBytes } from './lib/snapshot-hosted-admission';
@@ -106,10 +107,12 @@ export async function verifyPublicationVersion(spec: RunSpec, packet: Packet, re
 
   const { qualification: { identity }, bucket } = packet.publication;
   const { revision, event, id, runtimeDeadline } = identity;
+  requireRun(revision.commit === QUALIFICATION_REFERENCE.revision.commit &&
+    revision.date === QUALIFICATION_REFERENCE.revision.date, 'REFERENCE_REVISION');
   const expected = {
     SNAPSHOT_STAGE_ID: identity.stageId,
-    SNAPSHOT_PINNED_COMMIT: revision.commit,
-    SNAPSHOT_PINNED_DATE: revision.date,
+    SNAPSHOT_PINNED_COMMIT: QUALIFICATION_REFERENCE.revision.commit,
+    SNAPSHOT_PINNED_DATE: QUALIFICATION_REFERENCE.revision.date,
     SNAPSHOT_QUALIFICATION_ID: id,
     SNAPSHOT_QUALIFICATION_CRON: event.cron,
     SNAPSHOT_QUALIFICATION_TIME: String(event.scheduledTime),
