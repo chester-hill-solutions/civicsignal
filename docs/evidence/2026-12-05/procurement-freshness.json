@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "kind": "procurement-freshness",
+  "generatedAt": "2026-12-06T03:45:16.545Z",
+  "generatedAtEt": "22:44 2026-12-05 America/Toronto",
+  "lane": "operator-recorded-exception",
+  "mode": "local",
+  "state": "stale",
+  "snapshot": {
+    "archiveDate": "2026-11-29",
+    "observedAt": "2026-11-29T08:29:06.355841+00:00",
+    "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98"
+  },
+  "ageHours": 163.3,
+  "staleAfterHours": 36,
+  "gate": "V5.3 session one BLOCKED: snapshot older than 36h",
+  "expected": {
+    "chains": 4795,
+    "tenders": 4877,
+    "awards": 1235,
+    "proactive": 925,
+    "attachedProactive": 921
+  },
+  "counts": {
+    "procurement_chains": 4795,
+    "procurement_chain_editions": 4877,
+    "procurement_chain_awards": 1235,
+    "procurement_chain_proactive": 921,
+    "procurement_chain_roles": 5551,
+    "procurement_chain_changes": 5690,
+    "procurement_sources": 8,
+    "procurement_materialization": 1
+  },
+  "idempotent": true,
+  "lastGoodGeneration": 2,
+  "steps": [
+    {
+      "name": "fixture-build",
+      "ok": true,
+      "durationMs": 20271
+    },
+    {
+      "name": "materialize",
+      "ok": true,
+      "durationMs": 4128
+    }
+  ]
+}

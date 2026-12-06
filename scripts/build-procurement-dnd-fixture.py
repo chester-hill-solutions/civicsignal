@@ -3,8 +3,10 @@
 
 This is not an acquisition script. It reads only local archives:
 
-  data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json
-  data/corpus/canadabuys-procurement-links/2026-11-29/official/annual-tender.csv
+  data/corpus/canadabuys-procurement-links/<archive-date>/links-modern/consolidated.json
+  data/corpus/canadabuys-procurement-links/<archive-date>/official/annual-tender.csv
+
+(--archive-date selects the snapshot directory; default 2026-11-29.)
   data/corpus/federal-proactive-contracts/objects/09e6e...csv.gz
 
 It writes:
@@ -109,15 +111,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--selected-only", action="store_true", help="Write only the committed fixture, not the full input")
     parser.add_argument("--v51", action="store_true", help="Write the 20-chain V5.1 input instead of the committed fixture")
+    parser.add_argument("--archive-date", default="2026-11-29", help="Snapshot directory under data/corpus/canadabuys-procurement-links")
     args = parser.parse_args()
     selection = V51_SELECTED if args.v51 else SELECTED
+    links = ROOT / f"data/corpus/canadabuys-procurement-links/{args.archive_date}/links-modern/consolidated.json"
+    annual = ROOT / f"data/corpus/canadabuys-procurement-links/{args.archive_date}/official/annual-tender.csv"
 
-    archive = json.loads(LINKS.read_text())
+    archive = json.loads(links.read_text())
     observed_at = archive["observedAt"]
     sources = {item["url"]: item for item in archive["sources"]}
 
     raw = {}
-    with ANNUAL.open(encoding="utf-8-sig", newline="") as handle:
+    with annual.open(encoding="utf-8-sig", newline="") as handle:
         for row in csv.DictReader(handle):
             raw[row["referenceNumber-numeroReference"]] = row
 
@@ -307,9 +312,9 @@ def main():
         "schemaVersion": 1,
         "scope": "DND as contracting authority or published end user, from retained local archives. No publisher request.",
         "derivedFrom": {
-            "linksArchive": str(LINKS.relative_to(ROOT)),
+            "linksArchive": str(links.relative_to(ROOT)),
             "linksObservedAt": observed_at,
-            "annualTender": str(ANNUAL.relative_to(ROOT)),
+            "annualTender": str(annual.relative_to(ROOT)),
             "annualTenderSha256": sha256_file(ANNUAL),
             "proactiveArchive": str(PROACTIVE.relative_to(ROOT)),
             "proactiveSha256": PROACTIVE_SHA,
