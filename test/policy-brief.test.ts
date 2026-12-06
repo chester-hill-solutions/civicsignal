@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assemblePolicyBrief, type BriefNote } from '../src/web/policy-brief';
+import { assemblePolicyBrief, policyBriefSourceKey, type BriefNote } from '../src/web/policy-brief';
 import type { SavedPolicyEvidence } from '../src/web/policy-evidence.server';
 import type { GazetteReference } from '../src/web/policy-gazette';
 import type { CompletedProvisionCheck } from '../src/web/policy-watch';
@@ -49,7 +49,7 @@ describe('policy brief text', () => {
     const french = { ...source, language: 'fr' as const, citation: 'Loi canadienne sur la santé, art. 8',
       sourceUrl: 'https://laws-lois.justice.gc.ca/fra/lois/C-6/article-8.html' };
     expect(brief('fr', [french], []).text).toBe(`Policy file\n\nRéférences\n\n[1] ${french.citation}\n${french.sourceUrl}`);
-    expect(brief('en', [], [])).toEqual({ references: [], notes: [], provisionChecks: [], text: 'Policy file' });
+    expect(brief('en', [], [])).toEqual({ references: [], notes: [], provisionChecks: [], skeleton: { sections: [] }, text: 'Policy file' });
     expect(brief('en', [source], [{ ...note, sourceUrl: null }]).notes[0].reference).toBeNull();
   });
 
@@ -92,5 +92,20 @@ describe('policy brief text', () => {
     expect(changed.text).toContain('Changed\nSource revision date');
     expect(changed.text).toContain('Recorded in feed');
     expect(changed.text).not.toContain('No matching changes');
+  });
+
+  it('renders skeleton sections with resolved citation numbers and leaves unresolved bullets unreferenced', () => {
+    const key = policyBriefSourceKey(source);
+    const result = assemblePolicyBrief({ title: 'Policy file', language: 'en', sources: [source], notes: [],
+      skeleton: { sections: [{ heading: 'Overview', bullets: [
+        { text: 'First point', sourceKey: key },
+        { text: 'Unresolved point', sourceKey: '[true,"missing","en"]' },
+        { text: 'Plain point' },
+      ] }] } });
+    expect(result.skeleton.sections[0].bullets.map(bullet => bullet.reference)).toEqual([1, undefined, undefined]);
+    expect(result.text).toContain('Overview');
+    expect(result.text).toContain('- First point [1]');
+    expect(result.text).toContain('- Unresolved point');
+    expect(result.text).not.toContain('Unresolved point [');
   });
 });

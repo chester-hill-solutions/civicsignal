@@ -121,6 +121,22 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('immutable saved p
     }
   });
 
+  it('saves a brief with an author-edited skeleton and rejects skeleton bullets citing unselected sources', async () => {
+    const skeleton = { sections: [{ heading: 'Overview', bullets: [{ text: 'Review this section applies', sourceKey: policyBriefSourceKey(source) }] }] };
+    const content = assemblePolicyBrief({ title, language: 'en', sources: [source], notes: [note], skeleton });
+    const request = { operationId: crypto.randomUUID(), language: 'en' as const,
+      sourceKeys: [policyBriefSourceKey(source)], noteIds: [note.id], checkKeys: [],
+      expectedFingerprint: await policyBriefFingerprint(content.text), skeleton };
+    expect(await briefs.save({ ...writer, ...request })).toEqual({ id: request.operationId, outcome: 'saved' });
+    const saved = await briefs.read({ ...viewer, briefId: request.operationId });
+    expect(saved.text).toContain('Overview');
+    expect(saved.text).toContain('- Review this section applies [1]');
+    expect(saved.snapshot.skeleton.sections[0]).toMatchObject({ heading: 'Overview' });
+    await expect(briefs.save({ ...writer, ...request, operationId: crypto.randomUUID(),
+      skeleton: { sections: [{ heading: 'Bad', bullets: [{ text: 'Nope', sourceKey: '[true,"missing","en"]' }] }] } }))
+      .rejects.toMatchObject({ status: 400 });
+  });
+
   it('deduplicates simultaneous saves and rejects conflicting replays, missing source choices, and a forged preview', async () => {
     const { request } = await preview();
     expect((await Promise.all([briefs.save({ ...writer, ...request }), briefs.save({ ...writer, ...request })]))

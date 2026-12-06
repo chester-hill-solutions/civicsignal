@@ -18,6 +18,11 @@ export function PolicyBriefBody({ brief, title, language, heading = 'h3' }: {
   const CheckTitle = heading === 'h2' ? 'h4' : 'h5';
   return <>
     <Title>{title}</Title>
+    {brief.skeleton.sections.map((section, sectionIndex) => <div key={section.heading + sectionIndex} className="policy-brief-skeleton-section">
+      <SectionTitle>{section.heading}</SectionTitle>
+      {section.bullets.length > 0 && <ul>{section.bullets.map((bullet, bulletIndex) => <li key={bulletIndex}>{bullet.text}
+        {bullet.reference && <> <a href={'#brief-source-' + bullet.reference} aria-label={t.reference + ' ' + bullet.reference}>[{bullet.reference}]</a></>}</li>)}</ul>}
+    </div>)}
     {brief.notes.map(({ note, reference }) => <article key={note.id} className="policy-brief-note">
       <p className="muted">{note.author ?? t.former} · {reference === null ? t.analysis
         : <a href={`#brief-source-${reference}`} aria-label={`${t.reference} ${reference}`}>[{reference}]</a>}</p>

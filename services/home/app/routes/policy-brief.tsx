@@ -1,9 +1,9 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { data, Link, useFetcher, type ShouldRevalidateFunctionArgs } from 'react-router';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { data, Link, useFetcher, type FetcherWithComponents, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { truncate } from '@chester-hill-solutions/corpus';
 import { RequestInputError } from '../../../../src/http';
 import { assemblePolicyBrief, briefChecksCopy, briefCheckTime, policyBriefCheckKey, policyBriefFingerprint,
-  policyBriefSourceKey } from '../../../../src/web/policy-brief';
+  policyBriefSourceKey, briefSkeletonMaxSections, type BriefSkeleton } from '../../../../src/web/policy-brief';
 import { createPolicyFiles, PolicyFileError } from '../../../../src/web/policy-files.server';
 import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
 import { createSavedPolicyBriefs, savePolicyBriefInput, type SavePolicyBriefInput } from '../../../../src/web/policy-saved-briefs.server';
@@ -11,9 +11,9 @@ import { isCompletedProvisionCheck } from '../../../../src/web/policy-watch';
 import { WorkspaceAccessError } from '../../../../src/web/workspace-access.server';
 import { Button } from '../../components/ui/button';
 import { Textarea } from '../../components/ui/textarea';
-import { appEnv } from '../env.server';
+import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
+import { featureDenial, featureMiddleware, featureState, requireFeature, workspaceGate } from '../middleware.server';
 import { briefContentCopy, PolicyBriefBody } from '../policy-brief-body';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyBriefHref, policyFileHref, savedBriefHref } from '../workspace-copy';
@@ -41,7 +41,16 @@ const copy = {
     audience: 'People with access to this policy file can read saved briefs.',
     stale: 'The brief inputs changed. Review the preview, then save again.',
     invalid: 'Can’t save this brief yet. Review the selected sources and try again.', forbidden: 'Your role can read saved briefs.',
-    unavailable: 'Couldn’t save the brief. Your selections are still here. Try again.' },
+    unavailable: 'Couldn’t save the brief. Your selections are still here. Try again.',
+    skeletonTitle: 'Brief skeleton',
+    skeletonHint: 'AI proposes headings and cited evidence bullets from your selection. Edit or remove anything; nothing is saved until you save the brief.',
+    draftSkeleton: 'Draft skeleton', drafting: 'Drafting…',
+    skeletonAi: 'AI-proposed skeleton — check every bullet against its source.',
+    skeletonGrouped: 'Grouped skeleton — AI was unavailable, so sources and notes are grouped without generated text.',
+    skeletonLocked: 'AI skeleton is available on paid plans.',
+    addSection: 'Add section', clearSkeleton: 'Clear skeleton', removeSection: 'Remove section', removeBullet: 'Remove bullet',
+    sectionHeading: 'Heading',
+    skeletonFailed: 'Couldn’t draft a skeleton. Your selection is unchanged — try again.' },
   fr: { heading: 'Préparer une note de breffage', metaTitle: 'Préparer une note de breffage', description: 'Sources et notes pour ce dossier',
     notes: 'Notes partagées', preview: 'Aperçu de la note de breffage',
     notReady: 'Impossible d’enregistrer cette note de breffage pour le moment.',
@@ -58,11 +67,23 @@ const copy = {
     stale: 'Le contenu de la note de breffage a changé. Vérifiez l’aperçu, puis enregistrez de nouveau.',
     invalid: 'Impossible d’enregistrer cette note de breffage pour le moment. Vérifiez les sources choisies et réessayez.',
     forbidden: 'Votre rôle permet de consulter les notes de breffage enregistrées.',
-    unavailable: 'Impossible d’enregistrer la note de breffage. Votre sélection est conservée. Réessayez.' },
+    unavailable: 'Impossible d’enregistrer la note de breffage. Votre sélection est conservée. Réessayez.',
+    skeletonTitle: 'Structure de la note',
+    skeletonHint: 'L’IA propose des titres et des points appuyés sur des sources à partir de votre sélection. Modifiez ou retirez tout élément; rien n’est enregistré avant l’enregistrement de la note.',
+    draftSkeleton: 'Générer la structure', drafting: 'Génération…',
+    skeletonAi: 'Structure proposée par l’IA — vérifiez chaque point par rapport à sa source.',
+    skeletonGrouped: 'Structure regroupée — l’IA était indisponible, alors les sources et notes sont regroupées sans texte généré.',
+    skeletonLocked: 'La structure IA est offerte dans les forfaits payants.',
+    addSection: 'Ajouter une section', clearSkeleton: 'Effacer la structure', removeSection: 'Retirer la section', removeBullet: 'Retirer le point',
+    sectionHeading: 'Titre',
+    skeletonFailed: 'Impossible de générer la structure. Votre sélection est inchangée — réessayez.' },
 };
 
 type SaveBriefResult = { state: 'saved'; operationId: string; briefId: string }
   | { state: 'invalid' | 'stale' | 'forbidden' | 'unavailable'; operationId?: string };
+
+type SkeletonActionResult = { state: 'skeleton'; skeleton: BriefSkeleton; mode: 'ai' | 'deterministic' }
+  | { state: 'invalid' | 'forbidden' | 'unavailable' };
 
 function parseSelection(form: FormData): unknown {
   const [selection, ...otherSelections] = form.getAll('selection');
@@ -92,21 +113,57 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
     return data({ workspaceId: actor.workspaceId, file: record.file, sources: record.evidence, notes: record.notes,
       gazette, checks: watches.filter(isCompletedProvisionCheck),
       operationIds: { en: crypto.randomUUID(), fr: crypto.randomUUID() }, initialFingerprint: await policyBriefFingerprint(initial.text),
-      lookupAvailable: Boolean(workspaceStatuteLookup(env, actor.workspaceId)), denied: null }, { headers });
+      lookupAvailable: Boolean(workspaceStatuteLookup(env, actor.workspaceId)),
+      briefAiAllowed: featureState(context, 'workspace.brief_ai').allowed, denied: null }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
+  }
+}
+
+async function skeletonAction({ context, env, database, actor, form, headers }: {
+  context: Route.ActionArgs['context']; env: AppEnv; database: D1Database;
+  actor: { workspaceId: string; fileId: string; userId: string }; form: FormData; headers: Headers;
+}) {
+  requireFeature(context, 'workspace.brief_ai');
+  try {
+    const languageValue = form.get('language');
+    const sourceKeysValue = form.get('sourceKeys');
+    const noteIdsValue = form.get('noteIds');
+    if ((languageValue !== 'en' && languageValue !== 'fr') || typeof sourceKeysValue !== 'string' || typeof noteIdsValue !== 'string') {
+      return data<SkeletonActionResult>({ state: 'invalid' }, { status: 400, headers });
+    }
+    let sourceKeys: unknown;
+    let noteIds: unknown;
+    try { sourceKeys = JSON.parse(sourceKeysValue); noteIds = JSON.parse(noteIdsValue); }
+    catch { return data<SkeletonActionResult>({ state: 'invalid' }, { status: 400, headers }); }
+    const result = await createSavedPolicyBriefs(database, { ai: env.AI }).skeleton(actor, { language: languageValue, sourceKeys, noteIds });
+    return data<SkeletonActionResult>({ state: 'skeleton', skeleton: result.skeleton, mode: result.mode }, { headers });
+  } catch (error) {
+    if ((error instanceof PolicyFileError || error instanceof WorkspaceAccessError) && error.status === 404) {
+      throw new Response(null, { status: 404, headers });
+    }
+    if (error instanceof WorkspaceAccessError && error.status === 403) {
+      return data<SkeletonActionResult>({ state: 'forbidden' }, { status: 403, headers });
+    }
+    if (error instanceof PolicyFileError || error instanceof RequestInputError) {
+      return data<SkeletonActionResult>({ state: 'invalid' }, { status: 400, headers });
+    }
+    return data<SkeletonActionResult>({ state: 'unavailable' }, { status: 503, headers });
   }
 }
 
 export async function action({ context, request, url, params }: Route.ActionArgs) {
   requireFeature(context, 'workspace.brief');
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
-  const { user, database, headers } = await workspaceRequest(context.get(appEnv), request, url);
+  const env = context.get(appEnv);
+  const { user, database, headers } = await workspaceRequest(env, request, url);
   const actor = { ...params, userId: user.id };
+  const form = await readWorkspaceForm(request);
+  if (form.get('intent') === 'skeleton') return skeletonAction({ context, env, database, actor, form, headers });
   let operationId: string | undefined;
   try {
     await createPolicyFiles(database).requireLookupAccess(actor);
-    const parsed = savePolicyBriefInput.safeParse(parseSelection(await readWorkspaceForm(request)));
+    const parsed = savePolicyBriefInput.safeParse(parseSelection(form));
     if (!parsed.success) return data<SaveBriefResult>({ state: 'invalid' }, { status: 400, headers });
     operationId = parsed.data.operationId;
     const { id } = await createSavedPolicyBriefs(database).save({ ...actor, ...parsed.data });
@@ -223,7 +280,60 @@ function BriefPreview({ brief, title, language, fileHref, sourceKind, lookupAvai
   </section>;
 }
 
-function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, lookupAvailable, initialFingerprint,
+function pruneSkeleton(skeleton: BriefSkeleton, sourceKeys: ReadonlySet<string>): BriefSkeleton {
+  return { sections: skeleton.sections.map(section => ({ heading: section.heading,
+    bullets: section.bullets.filter(bullet => !bullet.sourceKey || sourceKeys.has(bullet.sourceKey)) }))
+    .filter(section => section.heading.trim()) };
+}
+
+function SkeletonPanel({ t, language, allowed, sourceKeys, noteIds, referenceNumbers, sections, activeCount, mode, drafting, failed, fetcher, onDraftSubmit, onUpdateSection, onUpdateSkeleton, workspaceId, fileId }: {
+  t: typeof copy.en; language: 'en' | 'fr'; allowed: boolean; sourceKeys: string[]; noteIds: string[];
+  referenceNumbers: ReadonlyMap<string, number>; sections: BriefSkeleton['sections']; activeCount: number;
+  mode: 'ai' | 'deterministic' | null; drafting: boolean; failed: boolean;
+  fetcher: FetcherWithComponents<SkeletonActionResult>;
+  onDraftSubmit: () => void;
+  onUpdateSection: (index: number, patch: Partial<BriefSkeleton['sections'][number]>) => void;
+  onUpdateSkeleton: (updater: (current: BriefSkeleton) => BriefSkeleton) => void;
+  workspaceId: string; fileId: string;
+}) {
+  return <fieldset className="workspace-section">
+    <legend>{t.skeletonTitle}</legend>
+    {allowed ? <>
+      <p className="muted">{t.skeletonHint}</p>
+      <fetcher.Form method="post" action={localeHref(policyBriefHref(workspaceId, fileId), language)} onSubmit={onDraftSubmit}>
+        <input type="hidden" name="intent" value="skeleton" />
+        <input type="hidden" name="language" value={language} />
+        <input type="hidden" name="sourceKeys" value={JSON.stringify(sourceKeys)} />
+        <input type="hidden" name="noteIds" value={JSON.stringify(noteIds)} />
+        <Button type="submit" size="sm" variant="outline" isDisabled={sourceKeys.length === 0 || drafting}>
+          {drafting ? t.drafting : t.draftSkeleton}</Button>
+      </fetcher.Form>
+      {failed && <p className="muted" role="status">{t.skeletonFailed}</p>}
+      {activeCount > 0 && <p className="muted">{mode === 'ai' ? t.skeletonAi : t.skeletonGrouped}</p>}
+      {sections.map((section, sectionIndex) => <div key={sectionIndex} className="policy-brief-skeleton-section">
+        <label>{t.sectionHeading}{' '}
+          <input value={section.heading} onChange={event => onUpdateSection(sectionIndex, { heading: event.currentTarget.value })} />
+        </label>
+        {section.bullets.length > 0 && <ul>{section.bullets.map((bullet, bulletIndex) => <li key={bulletIndex}>
+          <span>{bullet.text}{bullet.sourceKey && referenceNumbers.get(bullet.sourceKey)
+            ? <span className="muted"> [{referenceNumbers.get(bullet.sourceKey)}]</span> : null}</span>{' '}
+          <Button type="button" size="xs" variant="outline" aria-label={t.removeBullet}
+            onPress={() => onUpdateSection(sectionIndex, { bullets: section.bullets.filter((_, i) => i !== bulletIndex) })}>×</Button>
+        </li>)}</ul>}
+        <Button type="button" size="xs" variant="outline"
+          onPress={() => onUpdateSkeleton(current => ({ sections: current.sections.filter((_, i) => i !== sectionIndex) }))}>{t.removeSection}</Button>
+      </div>)}
+      <div className="policy-file-actions">
+        <Button type="button" size="sm" variant="outline" isDisabled={sections.length >= briefSkeletonMaxSections}
+          onPress={() => onUpdateSkeleton(current => ({ sections: [...current.sections, { heading: '', bullets: [] }] }))}>{t.addSection}</Button>
+        {sections.length > 0 && <Button type="button" size="sm" variant="outline"
+          onPress={() => onUpdateSkeleton(() => ({ sections: [] }))}>{t.clearSkeleton}</Button>}
+      </div>
+    </> : <p className="muted">{t.skeletonLocked}</p>}
+  </fieldset>;
+}
+
+function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, lookupAvailable, briefAiAllowed, initialFingerprint,
   operationIds: initialOperationIds, fallbackResult }: BriefData & { fallbackResult: SaveBriefResult | undefined }) {
   const language = useAppLanguage();
   const t = copy[language];
@@ -234,12 +344,25 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, looku
   const [selectedSources, setSelectedSources] = useState(() => new Set(sources.map(policyBriefSourceKey)));
   const [selectedNotes, setSelectedNotes] = useState<Set<string>>(() => new Set());
   const [selectedChecks, setSelectedChecks] = useState<Set<string>>(() => new Set());
+  const [skeletons, setSkeletons] = useState<Record<'en' | 'fr', BriefSkeleton>>({ en: { sections: [] }, fr: { sections: [] } });
+  const [skeletonModes, setSkeletonModes] = useState<Record<'en' | 'fr', 'ai' | 'deterministic' | null>>({ en: null, fr: null });
+  const [skeletonLanguage, setSkeletonLanguage] = useState<'en' | 'fr'>(language);
+  const skeletonFetcher = useFetcher<SkeletonActionResult>();
+  useEffect(() => {
+    const result = skeletonFetcher.data;
+    if (result?.state === 'skeleton') {
+      setSkeletons(current => ({ ...current, [skeletonLanguage]: result.skeleton }));
+      setSkeletonModes(current => ({ ...current, [skeletonLanguage]: result.mode }));
+    }
+  }, [skeletonFetcher.data, skeletonLanguage]);
   const [copyResult, setCopyResult] = useState<{ text: string; ok: boolean } | null>(null);
-  const brief = assemblePolicyBrief({ title: file.title, language,
+  const activeSkeleton = pruneSkeleton(skeletons[language], selectedSources);
+  const brief = assemblePolicyBrief({ title: file.title, language, skeleton: activeSkeleton,
     sources: [...sources, ...gazette].filter(source => selectedSources.has(policyBriefSourceKey(source))),
     notes: notes.filter(note => selectedNotes.has(note.id)), checks: checks.filter(check => selectedChecks.has(policyBriefCheckKey(check))) });
+  const referenceNumbers = new Map(brief.references.map(({ number, source }) => [policyBriefSourceKey(source), number]));
   const selection: SaveSelection = { operationId: operationIds[language], language, sourceKeys: brief.references.map(({ source }) => policyBriefSourceKey(source)),
-    noteIds: brief.notes.map(({ note }) => note.id), checkKeys: brief.provisionChecks.map(({ watch }) => policyBriefCheckKey(watch)) };
+    noteIds: brief.notes.map(({ note }) => note.id), checkKeys: brief.provisionChecks.map(({ watch }) => policyBriefCheckKey(watch)), skeleton: activeSkeleton.sections.length ? activeSkeleton : undefined };
   const copyState = copyResult?.text === brief.text ? copyResult.ok : undefined;
   const fileHref = localeHref(policyFileHref(workspaceId, file.id), language);
   const sourceKind = sources.length > 0 ? 'statute' : gazette.length > 0 ? 'gazette' : 'empty';
@@ -254,6 +377,16 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, looku
     });
     setOperationIds({ en: crypto.randomUUID(), fr: crypto.randomUUID() });
     setCopyResult(null);
+  }
+
+  function updateSkeleton(updater: (current: BriefSkeleton) => BriefSkeleton) {
+    setSkeletons(current => ({ ...current, [language]: updater(current[language]) }));
+    setOperationIds({ en: crypto.randomUUID(), fr: crypto.randomUUID() });
+    setCopyResult(null);
+  }
+
+  function updateSection(index: number, patch: Partial<BriefSkeleton['sections'][number]>) {
+    updateSkeleton(current => ({ sections: current.sections.map((section, i) => i === index ? { ...section, ...patch } : section) }));
   }
 
   async function copyBrief() {
@@ -300,6 +433,12 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, looku
           {notes.map(note => <Selection key={note.id} label={note.author ?? bodyCopy.former} checked={selectedNotes.has(note.id)}
             onChange={checked => choose(setSelectedNotes, note.id, checked)}><small>{truncate(note.body, 220)}</small></Selection>)}
         </fieldset>}
+        <SkeletonPanel t={t} language={language} allowed={briefAiAllowed} sourceKeys={selection.sourceKeys} noteIds={selection.noteIds}
+          referenceNumbers={referenceNumbers} sections={skeletons[language].sections} activeCount={activeSkeleton.sections.length}
+          mode={skeletonModes[language]} drafting={skeletonFetcher.state !== 'idle'}
+          failed={Boolean(skeletonFetcher.data && skeletonFetcher.data.state !== 'skeleton')} fetcher={skeletonFetcher}
+          onDraftSubmit={() => setSkeletonLanguage(language)} onUpdateSection={updateSection} onUpdateSkeleton={updateSkeleton}
+          workspaceId={workspaceId} fileId={file.id} />
       </div>}
       <BriefPreview brief={brief} title={file.title} language={language} fileHref={fileHref} sourceKind={sourceKind}
         lookupAvailable={lookupAvailable} copyState={copyState} controls={
@@ -313,5 +452,5 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, looku
 export default function PolicyBrief({ loaderData, actionData }: Route.ComponentProps) {
   const language = useAppLanguage();
   if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].metaTitle} language={language} />;
-  return <BriefEditor key={JSON.stringify([loaderData.workspaceId, loaderData.file.id])} {...loaderData} fallbackResult={actionData} />;
+  return <BriefEditor key={JSON.stringify([loaderData.workspaceId, loaderData.file.id])} {...loaderData} fallbackResult={actionData?.state === 'skeleton' ? undefined : actionData} />;
 }

@@ -618,3 +618,7 @@ time { white-space: nowrap; }
   .policy-file .policy-add-evidence { display: none; }
   .watch-grid[data-checker] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); }
 }
+
+.policy-brief-skeleton-section { margin-top: 1rem; }
+.policy-brief-skeleton-section ul { margin: 0.5rem 0; padding-inline-start: 1.25rem; }
+.policy-brief-skeleton-section input { max-width: 100%; }
