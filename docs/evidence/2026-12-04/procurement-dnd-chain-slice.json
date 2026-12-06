@@ -1,0 +1,1134 @@
+{
+  "schemaVersion": 2,
+  "scope": "DND chain read model, public page contract, organization watch and cited brief. Built from the retained 2026-11-29 replay. Not a live acquisition and not a serving deployment.",
+  "asOf": "2026-12-04T23:59:59Z",
+  "fixture": {
+    "path": "test/fixtures/procurement/dnd-chain-input.json",
+    "label": "Derived from the retained CanadaBuys 2026-11-29 replay and the FIN-16 proactive-contracts archive. Not a live acquisition.",
+    "chains": 15,
+    "tenderRows": 22,
+    "awardRows": 22,
+    "proactiveRows": 6
+  },
+  "population": {
+    "chains": 4795,
+    "tenderRows": 4877,
+    "awardRows": 1235,
+    "proactiveRows": 925,
+    "stages": {
+      "closing-soon": 53,
+      "open": 42,
+      "awarded": 667,
+      "cancelled": 240,
+      "closed": 3792,
+      "planned": 1
+    },
+    "verdicts": {
+      "yes": 94,
+      "no": 4701
+    },
+    "actions": {
+      "bid": 93,
+      "none": 4701,
+      "respond": 1
+    },
+    "diffStates": {
+      "first-edition": 4709,
+      "available": 85,
+      "amendment-arrived-diff-unavailable": 1
+    },
+    "changesByKind": {
+      "published": 4774,
+      "award": 669,
+      "closing-date": 83,
+      "requirement": 81,
+      "status": 66,
+      "notice-type": 12,
+      "cancellation": 4,
+      "re-tender": 1
+    },
+    "chainsWithChange": 732,
+    "chainsWithHighChange": 693,
+    "chainsClosingSoon": 53,
+    "chainsWithAwardValue": 501,
+    "chainsWithProactive": 576,
+    "coverageStale": 4795,
+    "organizationWatchEvents": {
+      "new": 1176,
+      "awarded": 613,
+      "acan": 56,
+      "changed": 34,
+      "planned": 1
+    }
+  },
+  "checks": {
+    "demoHasFieldDiff": true,
+    "demoOpensOnChange": true,
+    "demoHasActionVerdict": true,
+    "cancellationIsAFieldDiff": true,
+    "publicReadOnly": true,
+    "watchAndBriefGated": true,
+    "canonicalPath": true,
+    "alertCarriesActionAndDate": true,
+    "watchViewDefaultHome": true,
+    "reviewedResetsBaseline": true,
+    "organizationWatchThisWeek": true,
+    "noReasonBlock": true,
+    "publicPageOmitsFin16": true,
+    "privateValidationKeepsFin16": true,
+    "noSpendTotal": true,
+    "rolesAreSeparateOnPspcChain": true,
+    "roleConflictKeepsBothClaims": true,
+    "nineAwardContractsDedupe": true,
+    "currenciesStaySeparate": true,
+    "amendmentOrderAnomaly": true,
+    "openSyntheticIsYes": true,
+    "acanSyntheticIsChallenge": true,
+    "diffUnavailableIsCaution": true,
+    "roleConflictIsYesWithCaveat": true,
+    "sixAdversarialZeroFalseYes": true,
+    "terminalStagesAreNeverYes": true,
+    "organizationWatchSameChain": true,
+    "organizationWatchHasAcan": true,
+    "briefIsPublicAndCited": true,
+    "staleIsStated": true,
+    "everyChangeHasCitationAndProvenance": true,
+    "publicLicenceBlocksFin16": true,
+    "whoBlockThreeRoles": true,
+    "awardHistoryOmitsFin16": true,
+    "coverageViewStale": true,
+    "publicBoundaryBlocksFin16": true,
+    "publicRecordFree": true,
+    "watchGated": true
+  },
+  "examples": {
+    "changeFirst": {
+      "chainId": "pchain:w0107-275641",
+      "headline": {
+        "en": "Closing date extended by 32 days",
+        "fr": "Date de clôture reportée de 32 jours"
+      },
+      "actionVerdict": {
+        "verdict": "no",
+        "action": "none",
+        "deadlineKind": null,
+        "deadline": null,
+        "daysLeft": null,
+        "label": {
+          "en": "No — cancelled 17 Nov 2026. Don’t rely on it for a bid.",
+          "fr": "Non — annulé le 17 nov. 2026. Ne vous en servez pas pour une soumission."
+        },
+        "caveats": [
+          {
+            "en": "The date below is from the 4 Dec 2026 snapshot; check the official notice before acting.",
+            "fr": "La date ci-dessous provient de l’instantané du 4 déc. 2026; vérifiez l’avis officiel avant d’agir."
+          }
+        ],
+        "citation": {
+          "source": "canadabuys-tender",
+          "recordId": "cb-249-17542922~001",
+          "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+          "publishedAt": "2026-11-17",
+          "language": "en",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        "basedOn": {
+          "referenceNumber": "cb-249-17542922",
+          "amendmentNumber": "001"
+        }
+      },
+      "changes": [
+        {
+          "changeId": "pchain:w0107-275641:closing-date:cb-249-17542922:001:closingAt",
+          "kind": "closing-date",
+          "field": "closingAt",
+          "before": {
+            "en": "2026-10-26T16:00:00",
+            "fr": "2026-10-26T16:00:00"
+          },
+          "after": {
+            "en": "2026-11-27T16:00:00",
+            "fr": "2026-11-27T16:00:00"
+          },
+          "changedAt": "2026-11-17",
+          "from": {
+            "referenceNumber": "cb-326-90386313",
+            "amendmentNumber": "004"
+          },
+          "to": {
+            "referenceNumber": "cb-249-17542922",
+            "amendmentNumber": "001"
+          },
+          "significance": "medium",
+          "deltaDays": 32,
+          "provenance": "publisher",
+          "summary": {
+            "en": "Closing date extended by 32 days",
+            "fr": "Date de clôture reportée de 32 jours"
+          },
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "cb-249-17542922~001",
+            "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "publishedAt": "2026-11-17",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+              "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          }
+        }
+      ],
+      "organizations": [
+        {
+          "id": "org:dnd",
+          "nameEn": "Department of National Defence",
+          "nameFr": "Ministère de la Défense nationale",
+          "role": "contracting-authority",
+          "resolved": true,
+          "basis": "published-contracting-entity",
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "cb-249-17542922~001",
+            "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "publishedAt": "2026-11-17",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+              "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          }
+        }
+      ],
+      "coverage": {
+        "asOf": "2026-12-04T23:59:59Z",
+        "ageHours": 135.5,
+        "staleAfterHours": 48,
+        "state": "stale",
+        "cadence": "daily",
+        "sources": [
+          {
+            "collection": "canadabuys-procurement-links",
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2022-2023-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "d0125face79700e861f7eccaecf6136b78ea4f4244411ebde8411837667eca9a",
+            "bytes": 48048528,
+            "observedAt": "2026-11-29T08:29:06.355841+00:00",
+            "cadence": "daily"
+          },
+          {
+            "collection": "canadabuys-procurement-links",
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2023-2024-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "4b7d9145aa0628973afdfe615f60e7f486b825514120e2b898c40433c58343fa",
+            "bytes": 45333704,
+            "observedAt": "2026-11-29T08:29:06.355841+00:00",
+            "cadence": "daily"
+          },
+          {
+            "collection": "canadabuys-procurement-links",
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "d91140c673dbaf1152f037a7677eb6a93d13e7a5d043fd855bdb480750e0d641",
+            "bytes": 40237914,
+            "observedAt": "2026-11-29T08:29:06.355841+00:00",
+            "cadence": "daily"
+          },
+          {
+            "collection": "canadabuys-procurement-links",
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "bytes": 41468431,
+            "observedAt": "2026-11-29T08:29:06.355841+00:00",
+            "cadence": "daily"
+          },
+          {
+            "collection": "canadabuys-procurement-links",
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "bytes": 26760112,
+            "observedAt": "2026-11-29T08:29:06.355841+00:00",
+            "cadence": "daily"
+          },
+          {
+            "collection": "canadabuys-procurement-links",
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+            "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+            "bytes": 19023166,
+            "observedAt": "2026-11-29T08:29:06.355841+00:00",
+            "cadence": "daily"
+          },
+          {
+            "collection": "canadabuys-procurement-links",
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+            "sha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+            "bytes": 6142638,
+            "observedAt": "2026-11-29T08:29:06.355841+00:00",
+            "cadence": "daily"
+          }
+        ],
+        "fields": [
+          {
+            "field": "end-user",
+            "covered": 0,
+            "total": 2,
+            "note": {
+              "en": "Published end-user organization is present on 0 of 2 tender editions in this chain.",
+              "fr": "L’entité utilisatrice finale est publiée pour 0 des 2 éditions de cette chaîne."
+            }
+          }
+        ],
+        "notes": [
+          {
+            "en": "Chain observed 2026-11-29T08:29:06.355841+00:00. CanadaBuys publishes tender notices daily; the age shown is the age of this snapshot, not a live refresh.",
+            "fr": "Chaîne observée le 2026-11-29T08:29:06.355841+00:00. AchatsCanada publie les avis d’appel d’offres quotidiennement; l’âge indiqué est celui de cet instantané, et non d’une actualisation en direct."
+          },
+          {
+            "en": "Contract history from the consolidated CanadaBuys export is outside-inventory for this chain. Award notices are the chain’s award record.",
+            "fr": "L’historique des contrats de l’export consolidé d’AchatsCanada est « outside-inventory » pour cette chaîne. Les avis d’attribution constituent le dossier d’attribution de la chaîne."
+          },
+          {
+            "en": "Closing times are shown exactly as published. The CanadaBuys export does not state a time zone, so the page does not convert them.",
+            "fr": "Les heures de clôture sont affichées telles que publiées. L’export d’AchatsCanada n’indique pas de fuseau horaire; la page ne les convertit pas."
+          }
+        ]
+      },
+      "canonical": {
+        "path": "/en/record/pchain%3Aw0107-275641",
+        "citationAnchors": [
+          {
+            "anchor": "#c1",
+            "referenceNumber": "cb-249-17542922",
+            "amendmentNumber": "001",
+            "publishedAt": "2026-11-17"
+          },
+          {
+            "anchor": "#c2",
+            "referenceNumber": "cb-326-90386313",
+            "amendmentNumber": "004",
+            "publishedAt": "2026-10-02"
+          }
+        ]
+      },
+      "alert": {
+        "access": "gated",
+        "chainId": "pchain:w0107-275641",
+        "title": {
+          "en": "Commercial-grade Equipment Sanitizer Cabinet for Personnel Support Programs (PSP) at Garrison Petawawa.",
+          "fr": "Armoire de désinfection d'équipement de qualité commerciale destinée aux programmes de soutien du personnel (PSP) à la garnison de Petawawa."
+        },
+        "buyer": {
+          "en": "Department of National Defence",
+          "fr": "Ministère de la Défense nationale"
+        },
+        "line": {
+          "en": "Department of National Defence · Commercial-grade Equipment Sanitizer Cabinet for Personnel Support Programs (PSP) at Garrison Petawawa. — No — cancelled 17 Nov 2026. Don’t rely on it for a bid.",
+          "fr": "Ministère de la Défense nationale · Armoire de désinfection d'équipement de qualité commerciale destinée aux programmes de soutien du personnel (PSP) à la garnison de Petawawa. — Non — annulé le 17 nov. 2026. Ne vous en servez pas pour une soumission."
+        },
+        "action": {
+          "verdict": "no",
+          "action": "none",
+          "deadlineKind": null,
+          "deadline": null,
+          "daysLeft": null,
+          "label": {
+            "en": "No — cancelled 17 Nov 2026. Don’t rely on it for a bid.",
+            "fr": "Non — annulé le 17 nov. 2026. Ne vous en servez pas pour une soumission."
+          },
+          "caveats": [
+            {
+              "en": "The date below is from the 4 Dec 2026 snapshot; check the official notice before acting.",
+              "fr": "La date ci-dessous provient de l’instantané du 4 déc. 2026; vérifiez l’avis officiel avant d’agir."
+            }
+          ],
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "cb-249-17542922~001",
+            "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "publishedAt": "2026-11-17",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+              "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          },
+          "basedOn": {
+            "referenceNumber": "cb-249-17542922",
+            "amendmentNumber": "001"
+          }
+        },
+        "url": "/en/record/pchain%3Aw0107-275641"
+      }
+    },
+    "cancellation": {
+      "chainId": "pchain:w6570-25007",
+      "actionVerdict": {
+        "verdict": "no",
+        "action": "none",
+        "deadlineKind": null,
+        "deadline": null,
+        "daysLeft": null,
+        "label": {
+          "en": "No — cancelled 11 Feb 2025. Don’t rely on it for a bid.",
+          "fr": "Non — annulé le 11 févr. 2025. Ne vous en servez pas pour une soumission."
+        },
+        "caveats": [
+          {
+            "en": "The date below is from the 4 Dec 2026 snapshot; check the official notice before acting.",
+            "fr": "La date ci-dessous provient de l’instantané du 4 déc. 2026; vérifiez l’avis officiel avant d’agir."
+          }
+        ],
+        "citation": {
+          "source": "canadabuys-tender",
+          "recordId": "cb-866-47609414~003",
+          "url": "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+          "publishedAt": "2025-01-09",
+          "language": "en",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "d91140c673dbaf1152f037a7677eb6a93d13e7a5d043fd855bdb480750e0d641",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        "basedOn": {
+          "referenceNumber": "cb-866-47609414",
+          "amendmentNumber": "003"
+        }
+      },
+      "changes": [
+        {
+          "changeId": "pchain:w6570-25007:cancellation:cb-866-47609414:003:status",
+          "kind": "cancellation",
+          "field": "status",
+          "before": {
+            "en": "Expired",
+            "fr": null
+          },
+          "after": {
+            "en": "Cancelled",
+            "fr": null
+          },
+          "changedAt": "2025-01-09",
+          "from": {
+            "referenceNumber": "cb-153-28438612",
+            "amendmentNumber": "004"
+          },
+          "to": {
+            "referenceNumber": "cb-866-47609414",
+            "amendmentNumber": "003"
+          },
+          "significance": "high",
+          "deltaDays": null,
+          "provenance": "publisher",
+          "summary": {
+            "en": "Notice cancelled",
+            "fr": "Avis annulé"
+          },
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "cb-866-47609414~003",
+            "url": "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+            "publishedAt": "2025-01-09",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+              "sha256": "d91140c673dbaf1152f037a7677eb6a93d13e7a5d043fd855bdb480750e0d641",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          }
+        },
+        {
+          "changeId": "pchain:w6570-25007:closing-date:cb-866-47609414:003:closingAt",
+          "kind": "closing-date",
+          "field": "closingAt",
+          "before": {
+            "en": "2024-11-12T15:00:00",
+            "fr": "2024-11-12T15:00:00"
+          },
+          "after": {
+            "en": "2025-01-27T16:00:00",
+            "fr": "2025-01-27T16:00:00"
+          },
+          "changedAt": "2025-01-09",
+          "from": {
+            "referenceNumber": "cb-153-28438612",
+            "amendmentNumber": "004"
+          },
+          "to": {
+            "referenceNumber": "cb-866-47609414",
+            "amendmentNumber": "003"
+          },
+          "significance": "medium",
+          "deltaDays": 76,
+          "provenance": "publisher",
+          "summary": {
+            "en": "Closing date extended by 76 days",
+            "fr": "Date de clôture reportée de 76 jours"
+          },
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "cb-866-47609414~003",
+            "url": "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+            "publishedAt": "2025-01-09",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+              "sha256": "d91140c673dbaf1152f037a7677eb6a93d13e7a5d043fd855bdb480750e0d641",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          }
+        },
+        {
+          "changeId": "pchain:w6570-25007:requirement:cb-866-47609414:003:title",
+          "kind": "requirement",
+          "field": "title",
+          "before": {
+            "en": "PROJECT LEADER/EXECUTIVE (SENIOR)]  FOR DEPARMENT OF NATIONAL DEFENCE",
+            "fr": "[CHEF/DIRECTEUR (PRINCIPAL) DE PROJET] POUR LE MINISTÈRE DE LA DÉFENSE NATIONALE"
+          },
+          "after": {
+            "en": "PROJECT LEADER/EXECUTIVE (SENIOR) FOR DEPARTMENT OF NATIONAL DEFENCE",
+            "fr": "CHEF/DIRECTEUR (PRINCIPAL) DE PROJET POUR LE MINISTERE DE LA DEFENCE NATIONALE"
+          },
+          "changedAt": "2025-01-09",
+          "from": {
+            "referenceNumber": "cb-153-28438612",
+            "amendmentNumber": "004"
+          },
+          "to": {
+            "referenceNumber": "cb-866-47609414",
+            "amendmentNumber": "003"
+          },
+          "significance": "medium",
+          "deltaDays": null,
+          "provenance": "publisher",
+          "summary": {
+            "en": "Requirement title changed",
+            "fr": "Titre de l’exigence modifié"
+          },
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "cb-866-47609414~003",
+            "url": "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+            "publishedAt": "2025-01-09",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+              "sha256": "d91140c673dbaf1152f037a7677eb6a93d13e7a5d043fd855bdb480750e0d641",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          }
+        }
+      ]
+    },
+    "roleSplit": {
+      "chainId": "pchain:ws5656592668",
+      "organizations": [
+        {
+          "id": "org:pspc",
+          "nameEn": "Department of Public Works and Government Services",
+          "nameFr": "Ministère des Travaux publics et des Services gouvernementaux",
+          "role": "contracting-authority",
+          "resolved": true,
+          "basis": "published-contracting-entity",
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "WS5656592668-Doc5802760184~002",
+            "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "publishedAt": "2026-07-22",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+              "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          }
+        },
+        {
+          "id": "org:dnd",
+          "nameEn": "Department of National Defence",
+          "nameFr": "Ministère de la Défense nationale",
+          "role": "end-user",
+          "resolved": true,
+          "basis": "published-end-user",
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "WS5656592668-Doc5802760184~002",
+            "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "publishedAt": "2026-07-22",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+              "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          }
+        },
+        {
+          "id": "org:dnd",
+          "nameEn": "Department of National Defence",
+          "nameFr": "Ministère de la Défense nationale",
+          "role": "buyer",
+          "resolved": true,
+          "basis": "derived-buyer",
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "WS5656592668-Doc5802760184~002",
+            "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "publishedAt": "2026-07-22",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+              "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          }
+        }
+      ]
+    },
+    "roleConflict": {
+      "chainId": "pchain:30007432",
+      "organizations": [
+        {
+          "id": "org:dfo",
+          "nameEn": "Department of Fisheries and Oceans",
+          "nameFr": "Ministère des Pêches et des Océans",
+          "role": "contracting-authority",
+          "resolved": true,
+          "basis": "published-contracting-entity",
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "cb-34-37146087~001",
+            "url": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "publishedAt": "2025-12-11",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+              "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          }
+        },
+        {
+          "id": "org:dnd",
+          "nameEn": "Department of National Defence",
+          "nameFr": "Ministère de la Défense nationale",
+          "role": "contracting-authority",
+          "resolved": true,
+          "basis": "published-contracting-entity",
+          "citation": {
+            "source": "canadabuys-award",
+            "recordId": "cb-57-26056500~000",
+            "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+            "publishedAt": "2026-06-05",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+              "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          }
+        }
+      ],
+      "note": "The tender names DFO; the award names DND. The read model keeps both role claims and does not collapse them."
+    },
+    "nineAwards": {
+      "chainId": "pchain:w8486-270966-a",
+      "awards": 9,
+      "money": {
+        "rule": "award-notice-total-contract-value-per-contract-max",
+        "values": [
+          {
+            "currency": "CAD",
+            "amount": 32588.02,
+            "contractCount": 9,
+            "sharedContractRows": 0,
+            "citation": {
+              "source": "canadabuys-award",
+              "recordId": "cb-131-44412092~000",
+              "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+              "publishedAt": "2026-11-18",
+              "language": "en",
+              "receipt": {
+                "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+                "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+                "observedAt": "2026-11-29T08:29:06.355841+00:00"
+              }
+            }
+          }
+        ],
+        "unpricedContractCount": 0,
+        "note": {
+          "en": "Award-notice value: the highest cumulative total published for each contract number, added across distinct contracts in this chain. Contract history and proactive disclosure are shown separately and are never added to this figure. Non-CAD values are not converted.",
+          "fr": "Valeur des avis d’attribution : le total cumulatif le plus élevé publié pour chaque numéro de contrat, additionné pour les contrats distincts de cette chaîne. L’historique des contrats et la divulgation proactive sont présentés séparément et ne sont jamais additionnés à ce montant. Les valeurs en devises autres que le dollar canadien ne sont pas converties."
+        }
+      }
+    },
+    "currencies": {
+      "chainId": "pchain:w8485-269119-a",
+      "money": {
+        "rule": "award-notice-total-contract-value-per-contract-max",
+        "values": [
+          {
+            "currency": "CAD",
+            "amount": 5708.28,
+            "contractCount": 2,
+            "sharedContractRows": 0,
+            "citation": {
+              "source": "canadabuys-award",
+              "recordId": "cb-917-93914891~001",
+              "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+              "publishedAt": "2026-04-12",
+              "language": "en",
+              "receipt": {
+                "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+                "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+                "observedAt": "2026-11-29T08:29:06.355841+00:00"
+              }
+            }
+          },
+          {
+            "currency": "USD",
+            "amount": 137230.36,
+            "contractCount": 2,
+            "sharedContractRows": 0,
+            "citation": {
+              "source": "canadabuys-award",
+              "recordId": "cb-499-47382029~001",
+              "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+              "publishedAt": "2026-04-12",
+              "language": "en",
+              "receipt": {
+                "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+                "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+                "observedAt": "2026-11-29T08:29:06.355841+00:00"
+              }
+            }
+          }
+        ],
+        "unpricedContractCount": 0,
+        "note": {
+          "en": "Award-notice value: the highest cumulative total published for each contract number, added across distinct contracts in this chain. Contract history and proactive disclosure are shown separately and are never added to this figure. Non-CAD values are not converted.",
+          "fr": "Valeur des avis d’attribution : le total cumulatif le plus élevé publié pour chaque numéro de contrat, additionné pour les contrats distincts de cette chaîne. L’historique des contrats et la divulgation proactive sont présentés séparément et ne sont jamais additionnés à ce montant. Les valeurs en devises autres que le dollar canadien ne sont pas converties."
+        }
+      }
+    },
+    "diffUnavailable": {
+      "chainId": "pchain:synth-diff",
+      "diffState": "amendment-arrived-diff-unavailable",
+      "actionVerdict": {
+        "verdict": "caution",
+        "action": "bid",
+        "deadlineKind": "closing",
+        "deadline": "2026-12-20T14:00:00",
+        "daysLeft": 16,
+        "label": {
+          "en": "Act with caution — closes 20 Dec 2026. 16 days left; diff unavailable.",
+          "fr": "Agissez avec prudence — clôture le 20 déc. 2026. 16 jours restants; différence indisponible."
+        },
+        "caveats": [
+          {
+            "en": "An amendment arrived but a field-level diff is unavailable. Read the official amendment before you act.",
+            "fr": "Une modification est arrivée, mais aucune différence par champ n’est disponible. Lisez la modification officielle avant d’agir."
+          }
+        ],
+        "citation": {
+          "source": "canadabuys-tender",
+          "recordId": "S-4~001",
+          "url": "https://example.invalid/fixture.csv",
+          "publishedAt": "2026-12-03",
+          "language": "en",
+          "receipt": {
+            "sourceUrl": "https://example.invalid/fixture.csv",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "observedAt": "2026-12-04T00:00:00Z"
+          }
+        },
+        "basedOn": {
+          "referenceNumber": "S-4",
+          "amendmentNumber": "001"
+        }
+      }
+    },
+    "organizationWatch": {
+      "access": "gated",
+      "scope": {
+        "kind": "organization",
+        "organizationId": "org:dnd",
+        "label": {
+          "en": "DND",
+          "fr": null
+        },
+        "branchName": null
+      },
+      "counts": {
+        "new": 1176,
+        "awarded": 613,
+        "acan": 56,
+        "changed": 34,
+        "planned": 1
+      },
+      "sample": [
+        {
+          "eventId": "pchain:t8493-26-0017-1:new:2026-11-27",
+          "chainId": "pchain:t8493-26-0017-1",
+          "event": "new",
+          "changedAt": "2026-11-27",
+          "title": {
+            "en": "Braking Assemblies –Advance Exchange",
+            "fr": "Ensembles de freinage – Échange Anticipé"
+          },
+          "action": {
+            "verdict": "yes",
+            "action": "bid",
+            "deadlineKind": "closing",
+            "deadline": "2026-12-10T14:00:00",
+            "daysLeft": 6,
+            "label": {
+              "en": "Yes — closes 10 Dec 2026. 6 days left.",
+              "fr": "Oui — clôture le 10 déc. 2026. 6 jours restants."
+            },
+            "caveats": [
+              {
+                "en": "The date below is from the 4 Dec 2026 snapshot; check the official notice before acting.",
+                "fr": "La date ci-dessous provient de l’instantané du 4 déc. 2026; vérifiez l’avis officiel avant d’agir."
+              }
+            ],
+            "citation": {
+              "source": "canadabuys-tender",
+              "recordId": "cb-99-90458012~000",
+              "url": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+              "publishedAt": "2026-11-27",
+              "language": "en",
+              "receipt": {
+                "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+                "sha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+                "observedAt": "2026-11-29T08:29:06.355841+00:00"
+              }
+            },
+            "basedOn": {
+              "referenceNumber": "cb-99-90458012",
+              "amendmentNumber": "000"
+            }
+          },
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "cb-99-90458012~000",
+            "url": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+            "publishedAt": "2026-11-27",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+              "sha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          },
+          "url": "/en/record/pchain%3At8493-26-0017-1"
+        },
+        {
+          "eventId": "pchain:w0046-26-0028-b:new:2026-11-27",
+          "chainId": "pchain:w0046-26-0028-b",
+          "event": "new",
+          "changedAt": "2026-11-27",
+          "title": {
+            "en": "Security Control Centre IT Modernization Project",
+            "fr": "Projet de modernisation des TI du Centre de contrôle de sécurité"
+          },
+          "action": {
+            "verdict": "yes",
+            "action": "bid",
+            "deadlineKind": "closing",
+            "deadline": "2026-12-22T14:00:00",
+            "daysLeft": 18,
+            "label": {
+              "en": "Yes — closes 22 Dec 2026. 18 days left.",
+              "fr": "Oui — clôture le 22 déc. 2026. 18 jours restants."
+            },
+            "caveats": [
+              {
+                "en": "The date below is from the 4 Dec 2026 snapshot; check the official notice before acting.",
+                "fr": "La date ci-dessous provient de l’instantané du 4 déc. 2026; vérifiez l’avis officiel avant d’agir."
+              }
+            ],
+            "citation": {
+              "source": "canadabuys-tender",
+              "recordId": "cb-538-93302552~000",
+              "url": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+              "publishedAt": "2026-11-27",
+              "language": "en",
+              "receipt": {
+                "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+                "sha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+                "observedAt": "2026-11-29T08:29:06.355841+00:00"
+              }
+            },
+            "basedOn": {
+              "referenceNumber": "cb-538-93302552",
+              "amendmentNumber": "000"
+            }
+          },
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "cb-538-93302552~000",
+            "url": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+            "publishedAt": "2026-11-27",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+              "sha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          },
+          "url": "/en/record/pchain%3Aw0046-26-0028-b"
+        },
+        {
+          "eventId": "pchain:w1568tk-27-0069:new:2026-11-27",
+          "chainId": "pchain:w1568tk-27-0069",
+          "event": "new",
+          "changedAt": "2026-11-27",
+          "title": {
+            "en": "OP NATK 27.01 TMST LOSV Jan-Feb",
+            "fr": "OP NATK 27.01 Motoneige IATM janvier-février"
+          },
+          "action": {
+            "verdict": "yes",
+            "action": "bid",
+            "deadlineKind": "closing",
+            "deadline": "2026-12-28T13:00:00",
+            "daysLeft": 24,
+            "label": {
+              "en": "Yes — closes 28 Dec 2026. 24 days left.",
+              "fr": "Oui — clôture le 28 déc. 2026. 24 jours restants."
+            },
+            "caveats": [
+              {
+                "en": "The date below is from the 4 Dec 2026 snapshot; check the official notice before acting.",
+                "fr": "La date ci-dessous provient de l’instantané du 4 déc. 2026; vérifiez l’avis officiel avant d’agir."
+              }
+            ],
+            "citation": {
+              "source": "canadabuys-tender",
+              "recordId": "cb-879-68591199~000",
+              "url": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+              "publishedAt": "2026-11-27",
+              "language": "en",
+              "receipt": {
+                "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+                "sha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+                "observedAt": "2026-11-29T08:29:06.355841+00:00"
+              }
+            },
+            "basedOn": {
+              "referenceNumber": "cb-879-68591199",
+              "amendmentNumber": "000"
+            }
+          },
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "cb-879-68591199~000",
+            "url": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+            "publishedAt": "2026-11-27",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+              "sha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          },
+          "url": "/en/record/pchain%3Aw1568tk-27-0069"
+        },
+        {
+          "eventId": "pchain:w1568tk-27-0071:new:2026-11-27",
+          "chainId": "pchain:w1568tk-27-0071",
+          "event": "new",
+          "changedAt": "2026-11-27",
+          "title": {
+            "en": "OP NATK 27.01 Accommodations Mar-Apr",
+            "fr": "OP NATK 27.01 Hébergement Mars-Avril"
+          },
+          "action": {
+            "verdict": "yes",
+            "action": "bid",
+            "deadlineKind": "closing",
+            "deadline": "2026-12-28T13:00:00",
+            "daysLeft": 24,
+            "label": {
+              "en": "Yes — closes 28 Dec 2026. 24 days left.",
+              "fr": "Oui — clôture le 28 déc. 2026. 24 jours restants."
+            },
+            "caveats": [
+              {
+                "en": "The date below is from the 4 Dec 2026 snapshot; check the official notice before acting.",
+                "fr": "La date ci-dessous provient de l’instantané du 4 déc. 2026; vérifiez l’avis officiel avant d’agir."
+              }
+            ],
+            "citation": {
+              "source": "canadabuys-tender",
+              "recordId": "cb-488-48678041~000",
+              "url": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+              "publishedAt": "2026-11-27",
+              "language": "en",
+              "receipt": {
+                "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+                "sha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+                "observedAt": "2026-11-29T08:29:06.355841+00:00"
+              }
+            },
+            "basedOn": {
+              "referenceNumber": "cb-488-48678041",
+              "amendmentNumber": "000"
+            }
+          },
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "cb-488-48678041~000",
+            "url": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+            "publishedAt": "2026-11-27",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+              "sha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          },
+          "url": "/en/record/pchain%3Aw1568tk-27-0071"
+        },
+        {
+          "eventId": "pchain:w3915-270052-b:new:2026-11-27",
+          "chainId": "pchain:w3915-270052-b",
+          "event": "new",
+          "changedAt": "2026-11-27",
+          "title": {
+            "en": "NPP- W3915-270052/B -First Aid Manikins",
+            "fr": "APM- W3915-270096/B-Mannequins de secourisme"
+          },
+          "action": {
+            "verdict": "yes",
+            "action": "bid",
+            "deadlineKind": "closing",
+            "deadline": "2026-12-21T14:00:00",
+            "daysLeft": 17,
+            "label": {
+              "en": "Yes — closes 21 Dec 2026. 17 days left.",
+              "fr": "Oui — clôture le 21 déc. 2026. 17 jours restants."
+            },
+            "caveats": [
+              {
+                "en": "The date below is from the 4 Dec 2026 snapshot; check the official notice before acting.",
+                "fr": "La date ci-dessous provient de l’instantané du 4 déc. 2026; vérifiez l’avis officiel avant d’agir."
+              }
+            ],
+            "citation": {
+              "source": "canadabuys-tender",
+              "recordId": "cb-54-97724436~000",
+              "url": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+              "publishedAt": "2026-11-27",
+              "language": "en",
+              "receipt": {
+                "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+                "sha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+                "observedAt": "2026-11-29T08:29:06.355841+00:00"
+              }
+            },
+            "basedOn": {
+              "referenceNumber": "cb-54-97724436",
+              "amendmentNumber": "000"
+            }
+          },
+          "citation": {
+            "source": "canadabuys-tender",
+            "recordId": "cb-54-97724436~000",
+            "url": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+            "publishedAt": "2026-11-27",
+            "language": "en",
+            "receipt": {
+              "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+              "sha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+              "observedAt": "2026-11-29T08:29:06.355841+00:00"
+            }
+          },
+          "url": "/en/record/pchain%3Aw3915-270052-b"
+        }
+      ]
+    },
+    "brief": {
+      "access": "public",
+      "url": "/en/brief/dnd-changes-1-dec-2026",
+      "preparedAt": "2026-12-04T23:59:59Z",
+      "chains": [
+        {
+          "chainId": "pchain:w0107-275641",
+          "title": "Commercial-grade Equipment Sanitizer Cabinet for Personnel Support Programs (PSP) at Garrison Petawawa.",
+          "action": "No — cancelled 17 Nov 2026. Don’t rely on it for a bid.",
+          "citations": 2
+        },
+        {
+          "chainId": "pchain:w6570-25007",
+          "title": "PROJECT LEADER/EXECUTIVE (SENIOR) FOR DEPARTMENT OF NATIONAL DEFENCE",
+          "action": "No — cancelled 11 Feb 2025. Don’t rely on it for a bid.",
+          "citations": 2
+        },
+        {
+          "chainId": "pchain:ws5656592668",
+          "title": "Inspection, Maintenance and Service of Petroleum, Oil and Lubricant (POL) Facilities (W6854-260398B)",
+          "action": "No — closed 30 Jul 2026. This notice is no longer accepting bids.",
+          "citations": 2
+        }
+      ]
+    }
+  },
+  "citations": {
+    "note": "Every change, edition, award and action verdict carries the source URL, record id and acquisition receipt hash.",
+    "sample": [
+      {
+        "source": "canadabuys-tender",
+        "recordId": "cb-249-17542922~001",
+        "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+        "publishedAt": "2026-11-17",
+        "language": "en",
+        "receipt": {
+          "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+          "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+          "observedAt": "2026-11-29T08:29:06.355841+00:00"
+        }
+      },
+      {
+        "source": "canadabuys-tender",
+        "recordId": "cb-866-47609414~003",
+        "url": "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+        "publishedAt": "2025-01-09",
+        "language": "en",
+        "receipt": {
+          "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+          "sha256": "d91140c673dbaf1152f037a7677eb6a93d13e7a5d043fd855bdb480750e0d641",
+          "observedAt": "2026-11-29T08:29:06.355841+00:00"
+        }
+      },
+      {
+        "source": "canadabuys-tender",
+        "recordId": "cb-249-17542922~001",
+        "url": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+        "publishedAt": "2026-11-17",
+        "language": "en",
+        "receipt": {
+          "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+          "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+          "observedAt": "2026-11-29T08:29:06.355841+00:00"
+        }
+      }
+    ]
+  },
+  "limits": [
+    "The archive is 2026-11-29. The chain page reports stale coverage; it does not claim the competitor’s two-hour freshness.",
+    "End-user organization is present only on the current-fiscal annual tender CSV (399 of 4,877 DND tender rows).",
+    "The consolidated contract-history export contains no DND contract for these award notices. Proactive disclosure is a partial separate view (925 rows across the DND population).",
+    "The provisional crosswalk in the fixture is not a production identity source. Production must use the shared GEDS organization id.",
+    "No spend total is produced. Money is per chain, per source, and per currency.",
+    "The ACAN challenge deadline is derived as seven calendar days after publication. The notice does not publish a separate challenge date in the export.",
+    "Recompete windows are not produced in M1 because contract end dates are not retained in the chain input."
+  ]
+}

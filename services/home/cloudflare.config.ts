@@ -18,6 +18,7 @@ export default defineConfig({
 			AI: bindings.ai({}),
 			STAGING_PUBLICATIONS_ACCOUNT_ID: bindings.text("ad5ec479b9a421faa2ed06c3d1c2b23a"),
 			APP_AUTH_DB: bindings.d1({ name: "civicsignal-app-auth", id: "64bb6d62-550c-476d-a9d8-001ff806b8e0" }),
+			PROCUREMENT_DB: bindings.d1({ name: "civicsignal", id: "8056b1a0-f858-4f89-a332-91f7f350eb7b" }),
 			STAGING_PUBLICATIONS: bindings.r2({ name: "civicsignal-stage-weekly" }),
 			STAGING_DAILY_REPORTS: bindings.r2({ name: "civicsignal-stage-funding" }),
 			STAGING_CONSULTATION_REPORTS: bindings.r2({ name: "civicsignal-stage-consultations" }),

@@ -10,6 +10,8 @@ export type AppEnv = Parameters<typeof createAppAuth>[0] & {
   STAGING_PUBLICATIONS_METADATA_TOKEN?: string;
   CIVICSIGNAL_API?: Fetcher;
   AI?: { run: BriefAiRunner };
+  /** Procurement read model; shares the civicsignal D1 and lifecycle. */
+  PROCUREMENT_DB?: D1Database;
   /** Local/preview API origin. When set, bypasses the production service binding. */
   CIVICSIGNAL_API_URL?: string;
   WORKSPACE_STATUTE_LOOKUP_ID?: string;

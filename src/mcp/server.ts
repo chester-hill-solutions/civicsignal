@@ -10,6 +10,7 @@ import { CIVICSIGNAL_VERSION } from '../product-version';
 import { citeProvision } from './cite';
 import { MCP_TOOL_DESCRIPTIONS } from './tool-descriptions';
 import { listPublicationPipelines, publicationPipelineInput, publicationPipelineOutput } from './publication-pipelines';
+import { procurementChainInput, readProcurementChainTool } from './procurement';
 import type { CorpusContext } from '../corpora/types';
 import type { Env } from '../types';
 import { observeRetrievalContext, type RetrievalObservation } from '../corpora/retrieval-observation';
@@ -88,6 +89,19 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
       const payload = listPublicationPipelines(args, options.request.url);
       return { structuredContent: payload, content: [{ type: 'text' as const, text: JSON.stringify(payload) }] };
     });
+
+    if (options.env.PROCUREMENT_DB) {
+      server.registerTool('procurement_chain', {
+        title: 'Read a procurement chain',
+        description: 'Read one cited Canadian federal procurement chain: action verdict, latest change, amendments, three-role Who block, award history and coverage. The record is public; FIN-16 proactive disclosure is never returned.',
+        inputSchema: procurementChainInput,
+        outputSchema,
+        annotations,
+      }, async (args) => runTool(options, async () => {
+        const chain = await readProcurementChainTool(options.env, args);
+        return result(chain, chain.page.chain.chainId + ' procurement chain.');
+      }));
+    }
 
     if (semantic) {
       server.registerTool('brief_topic', {
