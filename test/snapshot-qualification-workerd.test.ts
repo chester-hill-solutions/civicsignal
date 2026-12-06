@@ -136,9 +136,9 @@ describe.skipIf(process.env['CIVICSIGNAL_WORKERD_TESTS'] !== '1')('scheduled fir
     await expect(f.workflow.get(`${SNAPSHOT_PARSER_VERSION}-${revision.commit}`)).rejects.toThrow('instance.not_found');
   }, 30000);
   it('retains bounded preclaim rejection evidence for a nonexact native controller and spends no source attempt', async () => {
-    const f = await fixture(); expect((await f.scheduled({ ...event, scheduledTime: event.scheduledTime + 1 })).outcome).toBe('exception');
+    const f = await fixture(); expect((await f.scheduled({ ...event, scheduledTime: event.scheduledTime + 60000 })).outcome).toBe('exception');
     const rejection = await f.bucket.get(f.q.prefix + 'diagnostics/rejected.json');
-    expect(rejection).not.toBeNull(); expect(JSON.parse(await rejection!.text())).toMatchObject({ observed: { cron: event.cron, scheduledTime: event.scheduledTime + 1 } });
+    expect(rejection).not.toBeNull(); expect(JSON.parse(await rejection!.text())).toMatchObject({ observed: { cron: event.cron, scheduledTime: event.scheduledTime + 60000 } });
     expect(f.outbound).toEqual([]); expect((await f.bucket.list({ prefix: f.q.prefix + 'attempts/' })).objects).toEqual([]);
     await expect(f.workflow.get(f.q.instanceId)).rejects.toThrow('instance.not_found');
   }, 30000);

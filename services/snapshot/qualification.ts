@@ -88,6 +88,11 @@ export async function reserveSourceAttempt(bucket: QualificationBucket, q: Quali
   if (!await qualificationReceipt(bucket, q.prefix + `attempts/${phase}.json`, qualificationRecord(q, phase))) throw new Error('Qualification source attempt is already reserved.');
 }
 
+/** Epoch milliseconds truncated to the minute boundary (60000 ms). */
+export function qualificationMinuteBucket(scheduledTime: number): number {
+  return Math.floor(scheduledTime / 60000) * 60000;
+}
+
 function observedEvent(event: QualificationEvent) {
   // Never persist untrusted strings, paths, headers or raw exception messages.
   const cron = typeof event?.cron === 'string' && /^[\d* /,-]{1,128}$/.test(event.cron) ? event.cron : null;
@@ -105,7 +110,14 @@ export async function runQualificationScheduled(env: QualificationControls & { C
   catch { console.log(JSON.stringify({ marker: QUALIFICATION_MARKER, phase: 'configuration-rejected' })); throw new Error('Qualification configuration was rejected.'); }
   const observed = observedEvent(event);
   const window = qualificationSourceWindow(q, now);
-  const admitted = observed.cron === q.identity.event.cron && observed.scheduledTime === q.identity.event.scheduledTime && window === 'open';
+  // Cron triggers fire at minute granularity and scheduler delivery can land
+  // tens of seconds after the scheduled minute opens; exact-millisecond
+  // equality therefore rejects valid scheduled events (observed +56000 ms).
+  // Bucketing scheduledTime to its minute matches cron granularity while
+  // every other pinned field remains exact.
+  const scheduledTimeMatches = observed.scheduledTime !== null &&
+    qualificationMinuteBucket(observed.scheduledTime) === qualificationMinuteBucket(q.identity.event.scheduledTime);
+  const admitted = observed.cron === q.identity.event.cron && scheduledTimeMatches && window === 'open';
   console.log(JSON.stringify({ marker: QUALIFICATION_MARKER, phase: 'ingress', qualification: q.digest, admitted, observed, window }));
   if (!admitted) {
     await qualificationReceipt(env.CORPUS, q.prefix + 'diagnostics/rejected.json', { ...qualificationRecord(q, 'rejected'), observed, window });

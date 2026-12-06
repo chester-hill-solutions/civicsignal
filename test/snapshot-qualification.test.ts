@@ -5,7 +5,7 @@ import { rowsForFile } from '../src/ingest/corpus-rows';
 import { fingerprint } from '../src/ingest/reconcile';
 import { SnapshotReader } from '../src/ingest/snapshot-source';
 import { PARTITIONS, stageCorpus, buildGroup, sortIndexPartition, publishSnapshot, cleanupStaging } from '../services/snapshot/builder';
-import { qualificationIdentity, runQualificationScheduled, reserveSourceAttempt, qualificationRecord, SOURCE_PHASES, QUALIFICATION_SOURCE_START_WINDOW_MS } from '../services/snapshot/qualification';
+import { qualificationIdentity, qualificationMinuteBucket, runQualificationScheduled, reserveSourceAttempt, qualificationRecord, SOURCE_PHASES, QUALIFICATION_SOURCE_START_WINDOW_MS } from '../services/snapshot/qualification';
 import { qualificationBucket, qualificationReceipt, QUALIFICATION_RECEIPT_BYTES } from '../services/snapshot/qualification-store';
 import { qualificationSource } from '../services/snapshot/qualification-source';
 import { runSnapshotWorkflow } from '../services/snapshot/snapshot-workflow';
@@ -52,13 +52,58 @@ describe('stage-only scheduled first-publication qualification', () => {
   it('records safe rejected ingress before admission without unbounded tuple-dependent keys or source work', async () => {
     const h = memoryBucket(), workflow = binding(), head = vi.fn(), q = await qualificationIdentity(controls);
     const env = { ...controls, CORPUS: h.bucket, SNAPSHOT: workflow };
-    await expect(runQualificationScheduled(env, { ...event, scheduledTime: event.scheduledTime + 1 }, head)).rejects.toThrow('rejected');
+    await expect(runQualificationScheduled(env, { ...event, scheduledTime: event.scheduledTime + 60000 }, head)).rejects.toThrow('rejected');
     expect(h.objects.has(q.prefix + 'diagnostics/rejected.json')).toBe(true);
     await expect(runQualificationScheduled(env, { cron: 'Bearer private-secret://example', scheduledTime: NaN }, head)).rejects.toThrow();
     expect(h.objects.size).toBe(1); expect(head).not.toHaveBeenCalled(); expect(workflow.create).not.toHaveBeenCalled();
     expect(new TextDecoder().decode(h.objects.values().next().value!.bytes)).not.toContain('private-secret');
     // A rejected slot does not consume the separately reviewed exact event.
     await runQualificationScheduled(env, event, async () => revision); expect(workflow.create).toHaveBeenCalledOnce();
+  });
+  it('buckets scheduledTime to the minute for admission while every other field stays exact', async () => {
+    // Pinned tuple shape from the MP-02 evidence: 2026-12-06T17:47:00.000Z
+    // (1796579220000); the hosted event was observed at +56000 ms.
+    const pinned = Date.parse('2026-12-06T17:47:00.000Z');
+    expect(pinned).toBe(1796579220000);
+    expect(qualificationMinuteBucket(pinned)).toBe(pinned);
+    expect(qualificationMinuteBucket(pinned + 56000)).toBe(pinned);
+    expect(qualificationMinuteBucket(pinned + 59999)).toBe(pinned);
+    expect(qualificationMinuteBucket(pinned + 60000)).toBe(pinned + 60000);
+    expect(qualificationMinuteBucket(pinned - 1)).toBe(pinned - 60000); // 17:46:59.999
+    const skewed = async (observedEvent: typeof event, now: number) => {
+      const h = memoryBucket(), workflow = binding(), head = vi.fn(async () => revision);
+      const q = await qualificationIdentity(controls);
+      await runQualificationScheduled({ ...controls, CORPUS: h.bucket, SNAPSHOT: workflow }, observedEvent, head, () => now);
+      return { h, workflow, head, q };
+    };
+    // Exact time passes (already covered suite-wide; asserted here in shape).
+    const exact = await skewed(event, event.scheduledTime);
+    expect(exact.workflow.create).toHaveBeenCalledOnce();
+    expect(exact.h.objects.has(exact.q.prefix + 'diagnostics/admitted.json')).toBe(true);
+    // Skewed time within the same minute bucket passes: pinned minute open,
+    // event at +56000 ms and at +59999 ms.
+    for (const offset of [56000, 59999]) {
+      const within = await skewed({ ...event, scheduledTime: event.scheduledTime + offset }, event.scheduledTime + offset);
+      expect(within.workflow.create).toHaveBeenCalledOnce();
+      expect(within.h.objects.has(within.q.prefix + 'diagnostics/admitted.json')).toBe(true);
+      expect(within.h.objects.has(within.q.prefix + 'diagnostics/rejected.json')).toBe(false);
+    }
+    // Time outside the bucket fails: next minute, and the last millisecond
+    // of the previous minute (pinned - 1).
+    for (const offset of [60000, -1]) {
+      const h = memoryBucket(), workflow = binding(), head = vi.fn(async () => revision), q = await qualificationIdentity(controls);
+      await expect(runQualificationScheduled({ ...controls, CORPUS: h.bucket, SNAPSHOT: workflow },
+        { ...event, scheduledTime: event.scheduledTime + offset }, head, () => event.scheduledTime + 56000)).rejects.toThrow('rejected');
+      expect(h.objects.has(q.prefix + 'diagnostics/rejected.json')).toBe(true);
+      expect(head).not.toHaveBeenCalled(); expect(workflow.create).not.toHaveBeenCalled();
+    }
+    // Other fields remain exact: a cron mismatch inside the same minute
+    // bucket still rejects before any source work.
+    const h = memoryBucket(), workflow = binding(), head = vi.fn(async () => revision), q = await qualificationIdentity(controls);
+    await expect(runQualificationScheduled({ ...controls, CORPUS: h.bucket, SNAPSHOT: workflow },
+      { cron: event.cron === '0 0 1 1 *' ? '1 0 1 1 *' : '0 0 1 1 *', scheduledTime: event.scheduledTime + 56000 }, head, () => event.scheduledTime + 56000)).rejects.toThrow('rejected');
+    expect(h.objects.has(q.prefix + 'diagnostics/rejected.json')).toBe(true);
+    expect(head).not.toHaveBeenCalled(); expect(workflow.create).not.toHaveBeenCalled();
   });
   it('allows one discovery/create across concurrent events and later replays', async () => {
     const h = memoryBucket(), workflow = binding(), head = vi.fn(async () => revision), q = await qualificationIdentity(controls);
