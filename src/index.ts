@@ -318,7 +318,9 @@ function queryEmbedderContainer(env: Env, encoderUrl: string | undefined, encode
 // applied exactly once here, mirroring the container /embed-query path.
 function queryEmbedderWorkersAi(env: Env): (text: string) => Promise<number[]> {
   return async (text: string) => {
-    const result = await env.AI!.run('@cf/google/embeddinggemma-2', { input: [queryText(text)] }) as { data?: Array<{ embedding?: number[] }> };
+    const ai = env.AI;
+    if (!ai) throw new Error('The encoder returned an invalid vector.');
+    const result = await ai.run('@cf/google/embeddinggemma-2', { input: [queryText(text)] }) as { data?: Array<{ embedding?: number[] }> };
     const vector = result.data?.[0]?.embedding;
     if (!Array.isArray(vector) || vector.length !== ENCODER_CONTRACT.dimensions ||
       !vector.every((value) => typeof value === 'number' && Number.isFinite(value))) {

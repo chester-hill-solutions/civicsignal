@@ -5,6 +5,12 @@ import type { Env } from '../src/types';
 
 const validVector = Array.from({ length: ENCODER_CONTRACT.dimensions }, (_, i) => i / ENCODER_CONTRACT.dimensions);
 
+function mustEmbed(env: Env) {
+  const fn = queryEmbedderFor(env);
+  if (!fn) throw new Error('no embedder configured');
+  return fn;
+}
+
 describe('query embedder selection', () => {
   it('keeps the container path when service and token are configured', async () => {
     const fetchSpy = vi.fn(async () => Response.json({ vectors: [validVector] }));
@@ -16,7 +22,7 @@ describe('query embedder selection', () => {
     } as unknown as Env;
     const embedQuery = queryEmbedderFor(env);
     expect(embedQuery).toBeTypeOf('function');
-    await expect(embedQuery!('cosmetic labelling')).resolves.toEqual(validVector);
+    await expect(mustEmbed(env)('cosmetic labelling')).resolves.toEqual(validVector);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(runSpy).not.toHaveBeenCalled();
   });
@@ -32,17 +38,17 @@ describe('query embedder selection', () => {
       },
     } as unknown as Env;
     const embedQuery = queryEmbedderFor(env);
-    await expect(embedQuery!('cosmetic labelling')).resolves.toEqual(validVector);
+    await expect(mustEmbed(env)('cosmetic labelling')).resolves.toEqual(validVector);
     expect(calls).toEqual([{ model: '@cf/google/embeddinggemma-2', input: [queryText('cosmetic labelling')] }]);
   });
 
   it('fails closed on invalid Workers AI vectors', async () => {
     const short = { AI: { run: async () => ({ data: [{ embedding: [0.1, 0.2] }] }) } } as unknown as Env;
-    await expect(queryEmbedderFor(short)!('q')).rejects.toThrow('invalid vector');
+    await expect(mustEmbed(short)('q')).rejects.toThrow('invalid vector');
     const nan = { AI: { run: async () => ({ data: [{ embedding: [...validVector.slice(0, 767), Number.NaN] }] }) } } as unknown as Env;
-    await expect(queryEmbedderFor(nan)!('q')).rejects.toThrow('invalid vector');
+    await expect(mustEmbed(nan)('q')).rejects.toThrow('invalid vector');
     const boom = { AI: { run: async () => { throw new Error('ai down'); } } } as unknown as Env;
-    await expect(queryEmbedderFor(boom)!('q')).rejects.toThrow('ai down');
+    await expect(mustEmbed(boom)('q')).rejects.toThrow('ai down');
   });
 
   it('stays undefined without container config or AI binding', () => {
