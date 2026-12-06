@@ -57,3 +57,33 @@ version only (round-5 user decision).
 
 Production deployment identity, writer authorities (D-04), hosted
 D-01/D-02 results (D-03 pending), MP-02 scheduled-publication proof.
+## Freeze record — 2026-12-06 (D-01 worker run)
+
+Frozen for the D-01 staging hybrid measurement (no signature step; this
+packet records exact version only, per round-5 decision):
+
+- Candidate source: `5857a9cbfd7a0ccf3e7a375818de3e5ec51fcea6`
+  (`5857a9c`, fetched `origin/main` at D-01 start). D-01 worker
+  branch `worker/d01-qualification` starts at this commit; evidence
+  commits only, no product code changes in this run.
+- D-01 staging API deployment:
+  `civicsignal-v1-stage-api-20261022` version
+  `bd9ee84a-ec3a-41d7-9ca5-164f7eb866f5` (version 13, tag
+  `d01-5857a9c-run2`), deployment
+  `d321d5e3-604e-4cc7-99e8-8fc35d4ec0f3` at 100%, created
+  2026-12-06T16:50:10.416407Z. `HYBRID_SEARCH=on`; Workers AI query
+  embedder fallback active (no `ENCODER_SERVICE` binding, `AI`
+  binding present); `JEV_KEY`/`SEARCH_ZEN_KEY` provisioned from the
+  funded oc_api token via temp secrets file (deleted after deploy).
+  Production worker `civicsignal` was not touched.
+- Corpus: revision `855cdfc65207a6906c414e09a77d7f93267c5356`, parser
+  `statutes-v2`, 277,666 rows, as of 2026-11-16, last run
+  2026-11-23T13:48:58.917Z (stage D1 `corpus_state` + discovery +
+  upstream head read, 2026-12-06).
+- Note on the separate MP-02 worker run (branch
+  `worker/mp02-d01-qualification`, unmerged at this writing): the
+  same candidate was deployed there as staging version
+  `2379ed98-8089-491d-90e9-d660147a8a14` with its own measurements.
+  This D-01 binding is to the D-01 worker deployment above. Full
+  evidence: `d01-staging-run.md` (same folder) and
+  `dist/evaluation/d01-2026-12-06/`.
