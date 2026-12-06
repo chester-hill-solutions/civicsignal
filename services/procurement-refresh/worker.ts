@@ -70,6 +70,30 @@ async function tappedBody(fetchFn: typeof fetch, url: string): Promise<{ stream:
   return { stream: parseBranch, done };
 }
 
+async function collectR2Tenders(
+  bucket: R2Bucket,
+  awardSolicitations: ReadonlySet<string>,
+  endUserByReference: ReadonlyMap<string, { en: string[]; fr: string[] }>,
+  tenderSeen: Set<string>,
+): Promise<{ rows: ReturnType<typeof mapInventoryRecord>[]; keptByUrl: Map<string, number>; inventorySha256: string; inventoryBytes: number }> {
+  const inv = await readLatestInventory(bucket);
+  const invSeen = new Set<string>();
+  const rows: ReturnType<typeof mapInventoryRecord>[] = [];
+  const keptByUrl = new Map<string, number>();
+  for (const record of inv.records) {
+    const endUsers = endUserByReference.get(record.referenceNumber ?? '') ?? { en: [] as string[], fr: [] as string[] };
+    if (!keepInventoryRecord(record, endUsers, awardSolicitations)) continue;
+    const mapped = mapInventoryRecord(record, endUsers);
+    assertIdentity(mapped.referenceNumber, mapped.amendmentNumber, invSeen, 'r2-inventory');
+    const globalKey = mapped.referenceNumber + '\n' + mapped.amendmentNumber;
+    if (tenderSeen.has(globalKey)) continue;
+    tenderSeen.add(globalKey);
+    rows.push(mapped);
+    keptByUrl.set(mapped.sourceUrl, (keptByUrl.get(mapped.sourceUrl) ?? 0) + 1);
+  }
+  return { rows, keptByUrl, inventorySha256: inv.inventorySha256, inventoryBytes: inv.inventoryBytes };
+}
+
 export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unknown>> {
   const runStart = deps.now;
   const observedAt = runStart.toISOString();
@@ -131,22 +155,10 @@ export async function runRefresh(deps: RefreshDeps): Promise<Record<string, unkn
   for (const url of fiscalUrls) await processTenderUrl(url);
   let r2Done = false;
   try {
-    const inv = await readLatestInventory(deps.receipts);
-    const invSeen = new Set<string>();
-    const keptByUrl = new Map<string, number>();
-    for (const record of inv.records) {
-      const endUsers = endUserByReference.get(record.referenceNumber ?? '') ?? { en: [] as string[], fr: [] as string[] };
-      if (!keepInventoryRecord(record, endUsers, awardSolicitations)) continue;
-      const mapped = mapInventoryRecord(record, endUsers);
-      assertIdentity(mapped.referenceNumber, mapped.amendmentNumber, invSeen, 'r2-inventory');
-      const globalKey = mapped.referenceNumber + '\n' + mapped.amendmentNumber;
-      if (tenderSeen.has(globalKey)) continue;
-      tenderSeen.add(globalKey);
-      tenderRows.push(mapped);
-      keptByUrl.set(mapped.sourceUrl, (keptByUrl.get(mapped.sourceUrl) ?? 0) + 1);
-    }
-    for (const [sourceUrl, rowsKept] of keptByUrl) {
-      recordSource({ sourceUrl, collection: 'canadabuys-tender-notices', cadence: 'daily', sha256: inv.inventorySha256, bytes: inv.inventoryBytes, rowsKept, origin: 'r2-publications' });
+    const collected = await collectR2Tenders(deps.receipts, awardSolicitations, endUserByReference, tenderSeen);
+    for (const row of collected.rows) tenderRows.push(row);
+    for (const [sourceUrl, rowsKept] of collected.keptByUrl) {
+      recordSource({ sourceUrl, collection: 'canadabuys-tender-notices', cadence: 'daily', sha256: collected.inventorySha256, bytes: collected.inventoryBytes, rowsKept, origin: 'r2-publications' });
     }
     r2Done = true;
   } catch { r2Done = false; }
