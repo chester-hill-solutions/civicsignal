@@ -14,9 +14,7 @@
     "kind": "manual",
     "note": "Triggered by the operator or an upstream coordinator; no cron of its own."
   },
-  "params": {
-    "mode": "replay"
-  },
+  "params": {},
   "maxConcurrency": 1,
   "expectedWindow": {
     "graceMinutes": 1440

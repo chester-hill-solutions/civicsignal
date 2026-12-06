@@ -23,7 +23,7 @@
   "expectedWindow": {
     "graceMinutes": 90
   },
-  "instance": "funding-{scheduledTime}",
+  "instance": "nserc-{scheduledTime}",
   "receiptKey": "funding/nserc/runs/{instanceId}.json",
   "retention": "R2 content-addressed originals; dated receipt kept with the occurrence"
 }

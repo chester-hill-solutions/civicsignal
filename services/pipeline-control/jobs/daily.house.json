@@ -23,7 +23,7 @@
   "expectedWindow": {
     "graceMinutes": 90
   },
-  "instance": "house-{scheduledTime}",
-  "receiptKey": "house/runs/{instanceId}.json",
+  "instance": "house-calls-{scheduledTime}",
+  "receiptKey": "committee/house-calls/runs/{instanceId}.json",
   "retention": "R2 content-addressed originals; failure receipts kept for refusals"
 }

@@ -24,7 +24,9 @@ export const jobSchema = z.object({
   maxConcurrency: z.number().int().positive().max(8),
   expectedWindow: z.object({ graceMinutes: z.number().int().nonnegative().max(24 * 60) }),
   instance: z.string().regex(/\{scheduledTime\}/u),
-  receiptKey: z.string().regex(/\{instanceId\}/u),
+  // A workflow receipt is keyed by its instance; a Service call is recorded in
+  // the coordinator's report, keyed by the occurrence.
+  receiptKey: z.string().regex(/\{(instanceId|scheduledTime)\}/u),
   retention: z.string().min(1),
 });
 export type JobFile = z.infer<typeof jobSchema>;
@@ -60,8 +62,10 @@ export function renderInstance(job: JobFile, scheduledTime: number) {
   return job.instance.replaceAll('{scheduledTime}', String(scheduledTime));
 }
 
-export function renderReceipt(job: JobFile, instanceId: string) {
-  return job.receiptKey.replaceAll('{instanceId}', instanceId);
+export function renderReceipt(job: JobFile, instanceId: string, scheduledTime?: number) {
+  const key = scheduledTime === undefined ? job.receiptKey
+    : job.receiptKey.replaceAll('{scheduledTime}', String(scheduledTime));
+  return key.replaceAll('{instanceId}', instanceId);
 }
 
 /** Crons a job is expected to fire on, including the parent occurrence for a

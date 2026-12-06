@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { admit, assertTransition, singleFlight, transition, type LedgerDb } from '../services/pipeline-control/ledger';
+import { admit, assertTransition, expectedTimes, labels, readFlag, renderRow, singleFlight, transition, type LedgerDb } from '../services/pipeline-control/ledger';
 import { testD1 } from './helpers/d1';
 
-const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8');
+const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0002_shadow_observation.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });
@@ -17,7 +18,8 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   service: 'civicsignal-stage-publications', cron: '0 17 * * SUN', expected_at: 1796517960000,
   family: 'DAT-01', scheduler_id: 'DAT-01-1796517960000',
   instance_id: 'publication-statcan-daily-1796517960000', receipt_key: 'weekly/publication-statcan-daily/runs/x.json',
-  backfill: 0, admitted_at: '2026-12-06T00:00:00.000Z', ...overrides,
+  backfill: 0, admitted_at: '2026-12-06T00:00:00.000Z',
+  reason: 'cron 0 17 * * SUN (UTC)', tick_id: 'tick-1796517960000', ...overrides,
 });
 
 describe('run ledger', () => {
@@ -25,9 +27,10 @@ describe('run ledger', () => {
     const { db, sqlite } = open();
     await admit(db as unknown as LedgerDb, row());
     await admit(db as unknown as LedgerDb, row({ instance_id: 'different-instance' }));
-    const rows = sqlite.prepare('SELECT instance_id, status, started, workflow_state FROM pipeline_runs').all();
+    const rows = sqlite.prepare('SELECT instance_id, status, start_result, workflow_state, reason FROM pipeline_runs').all();
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ instance_id: 'publication-statcan-daily-1796517960000', status: 'expected', started: 'unknown', workflow_state: 'unknown' });
+    expect(rows[0]).toMatchObject({ instance_id: 'publication-statcan-daily-1796517960000', status: 'expected',
+      start_result: 'none', workflow_state: 'unknown', reason: 'cron 0 17 * * SUN (UTC)' });
   });
 
   it('guards transitions so two ticks cannot both claim an occurrence', async () => {
@@ -39,11 +42,13 @@ describe('run ledger', () => {
     expect(await transition(ledger, key, 'expected', 'starting', { updated_at: 'b' })).toBe(false);
   });
 
-  it('rejects illegal moves', async () => {
+  it('rejects illegal moves, including a shadow observation becoming a start', async () => {
     expect(() => assertTransition('complete', 'starting')).toThrow('Illegal');
     expect(() => assertTransition('failed', 'complete')).toThrow('Illegal');
-    expect(() => assertTransition('skipped', 'started')).toThrow('Illegal');
-    expect(() => assertTransition('expected', 'complete')).toThrow('Illegal');
+    expect(() => assertTransition('expected', 'observed')).toThrow('Illegal');
+    expect(() => assertTransition('observed', 'started')).toThrow('Illegal');
+    expect(() => assertTransition('observed', 'complete')).toThrow('Illegal');
+    expect(() => assertTransition('starting', 'observed')).not.toThrow();
     expect(() => assertTransition('degraded', 'complete')).not.toThrow();
   });
 
@@ -52,7 +57,36 @@ describe('run ledger', () => {
     const ledger = db as unknown as LedgerDb;
     await admit(ledger, row());
     expect(await singleFlight(ledger, 'DAT-01')).toBe(false);
-    await transition(ledger, { job: row().job, expected_at: row().expected_at }, 'expected', 'starting', { started: 'no' });
+    await transition(ledger, { job: row().job, expected_at: row().expected_at }, 'expected', 'starting', { start_result: 'none' });
     expect(await singleFlight(ledger, 'DAT-01')).toBe(true);
+  });
+
+  it('renders the shadow line in text with the policy version', async () => {
+    const line = renderRow({ status: 'observed', seen_at: '2026-12-06T01:10:00.000Z', policy: 'shadow-v1',
+      reason: 'shadow: starts disabled', backfill: 0, expected_at: 1796517960000 });
+    const times = expectedTimes(1796517960000);
+    expect(line).toBe('Observed 2026-12-06T01:10:00.000Z UTC · not started · shadow mode (starts disabled) · policy shadow-v1 · expected ' + times.utc + ' (' + times.local + ')');
+    expect(line).not.toContain('starting');
+  });
+
+  it('keeps observed, stuck-starting, missing and backfill distinguishable', async () => {
+    const now = 1796519400000;
+    expect(labels({ status: 'observed', expected_at: now - 7 * 3600_000, workflow_state: 'unknown', backfill: 0 }, now))
+      .toEqual(['observed-not-started']);
+    expect(labels({ status: 'starting', expected_at: now - 2 * 3600_000, workflow_state: 'unknown', backfill: 0 }, now))
+      .toEqual(['stuck-starting']);
+    expect(labels({ status: 'failed', expected_at: now, workflow_state: 'missing', backfill: 0 }, now))
+      .toEqual(['missing']);
+    expect(labels({ status: 'observed', expected_at: now - 7 * 3600_000, workflow_state: 'unknown', backfill: 1 }, now))
+      .toEqual(['observed-not-started', 'backfill']);
+    expect(expectedTimes(1796517960000).utc).toBe('2026-12-06T00:46:00Z');
+    expect(expectedTimes(1796517960000).local).toContain('America/Toronto');
+  });
+
+  it('reads the persisted starts flag, defaulting to off', async () => {
+    const { db, sqlite } = open();
+    expect(await readFlag(db as unknown as LedgerDb, 'starts_enabled')).toBe(false);
+    sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
+    expect(await readFlag(db as unknown as LedgerDb, 'starts_enabled')).toBe(true);
   });
 });

@@ -1,10 +1,11 @@
 import { dueOccurrences } from './scheduler';
-import { admit, singleFlight, transition, type LedgerDb } from './ledger';
+import { admit, labels, readFlag, singleFlight, transition, type LedgerDb } from './ledger';
 import { jobCrons, renderInstance, renderReceipt, type JobFile } from './registry';
 
 /** A backfill is an occurrence the scheduler found late: keep its original
  * scheduledTime as identity, label it, and never let it count as on-time. */
 export const MAX_LAG_MINUTES = 26 * 60;
+export const SHADOW_POLICY = 'shadow-v1';
 const MINUTE = 60_000;
 
 export interface TickOptions {
@@ -20,6 +21,7 @@ export interface TickSummary {
   due: number;
   admitted: number;
   claimed: number;
+  observed: number;
   backfill: number;
   skipped: number;
   reconciled: Record<string, number>;
@@ -30,6 +32,7 @@ const iso = (ms: number) => new Date(ms).toISOString();
 
 async function admitDue(db: LedgerDb, jobs: JobFile[], now: number, lag: number, summary: TickSummary) {
   const from = now - lag;
+  const tickId = `tick-${now}`;
   for (const job of jobs) {
     try {
       const occurrences = new Set<number>();
@@ -38,10 +41,12 @@ async function admitDue(db: LedgerDb, jobs: JobFile[], now: number, lag: number,
         summary.due++;
         const instanceId = renderInstance(job, at);
         const backfill = at < now - job.expectedWindow.graceMinutes * MINUTE ? 1 : 0;
+        const cron = jobCrons(job)[0] ?? 'manual';
         await admit(db, {
-          job: job.id, service: job.target.service, cron: jobCrons(job)[0] ?? 'manual', expected_at: at,
+          job: job.id, service: job.target.service, cron, expected_at: at,
           family: job.family, scheduler_id: `${job.family}-${at}`, instance_id: instanceId,
           receipt_key: renderReceipt(job, instanceId), backfill, admitted_at: iso(now),
+          reason: `cron ${cron} (UTC)` + (backfill ? ' · late occurrence' : ''), tick_id: tickId,
         });
         summary.admitted++;
         if (backfill) summary.backfill++;
@@ -60,7 +65,7 @@ async function claimDue(db: LedgerDb, now: number, lag: number, summary: TickSum
   for (const row of waiting.results) {
     if (claimedFamilies.has(row.family) || await singleFlight(db, row.family)) { summary.skipped++; continue; }
     const claimed = await transition(db, row, 'expected', 'starting',
-      { started: 'no', workflow_state: 'unknown', updated_at: iso(now) });
+      { start_result: 'none', workflow_state: 'unknown', tick_id: `tick-${now}`, seen_at: iso(now), updated_at: iso(now) });
     if (!claimed) { summary.skipped++; continue; }
     claimedFamilies.add(row.family);
     summary.claimed++;
@@ -73,7 +78,7 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number, lag: num
   context: { reconcile: NonNullable<TickOptions['reconcile']>; summary: TickSummary }) {
   const { reconcile, summary } = context;
   const starting = await db.prepare(`SELECT job, expected_at, instance_id FROM pipeline_runs
-    WHERE status = 'starting' AND started = 'no' AND expected_at >= ? ORDER BY expected_at`)
+    WHERE status = 'starting' AND start_result = 'none' AND expected_at >= ? ORDER BY expected_at`)
     .bind(now - lag).all<{ job: string; expected_at: number; instance_id: string }>();
   const byId = new Map(jobs.map(job => [job.id, job]));
   for (const row of starting.results) {
@@ -83,31 +88,42 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number, lag: num
     try { state = await reconcile(job, row.instance_id); }
     catch { state = 'unreachable'; }
     summary.reconciled[state] = (summary.reconciled[state] ?? 0) + 1;
-    if (state === 'unreachable' || state === 'unknown') {
-      await db.prepare('UPDATE pipeline_runs SET workflow_state = ?, updated_at = ? WHERE job = ? AND expected_at = ?')
-        .bind(state, iso(now), row.job, row.expected_at).run();
+    if (state === 'complete') {
+      await transition(db, row, 'starting', 'started', { start_result: 'created', workflow_state: 'complete', updated_at: iso(now) });
+    } else if (state === 'errored' || state === 'terminated') {
+      await transition(db, row, 'starting', 'failed', { start_result: 'failed', workflow_state: state, updated_at: iso(now) });
     } else if (state === 'missing') {
       // Only a confirmed absence may be classified; it is never assumed.
       await transition(db, row, 'starting', 'failed', { workflow_state: 'missing', updated_at: iso(now) });
-    } else if (state === 'complete') {
-      await transition(db, row, 'starting', 'started', { started: 'yes', workflow_state: 'complete', updated_at: iso(now) });
-    } else if (state === 'errored' || state === 'terminated') {
-      await transition(db, row, 'starting', 'failed', { started: 'yes', workflow_state: state, updated_at: iso(now) });
     } else {
-      await transition(db, row, 'starting', 'started', { started: 'yes', workflow_state: state, updated_at: iso(now) });
+      await db.prepare('UPDATE pipeline_runs SET workflow_state = ?, updated_at = ? WHERE job = ? AND expected_at = ?')
+        .bind(state, iso(now), row.job, row.expected_at).run();
     }
   }
+}
+
+/** With starts disabled, a claim settles as 'observed' in the same tick. */
+async function settleShadow(db: LedgerDb, now: number, lag: number, summary: TickSummary) {
+  const settled = await db.prepare(`UPDATE pipeline_runs SET status = 'observed',
+      reason = 'shadow: starts disabled', policy = ?, verdict = CASE WHEN backfill = 1 THEN 'backfill' ELSE 'observed-not-started' END,
+      next_action = 'none; starts are disabled in shadow mode', updated_at = ?
+    WHERE status = 'starting' AND start_result = 'none' AND expected_at >= ?`)
+    .bind(SHADOW_POLICY, iso(now), now - lag).run() as { meta?: { changes?: number } };
+  summary.observed += settled?.meta?.changes ?? 0;
 }
 
 export async function tick(db: LedgerDb, jobs: JobFile[], options: TickOptions): Promise<TickSummary> {
   const { now } = options;
   const lag = (options.maxLagMinutes ?? MAX_LAG_MINUTES) * MINUTE;
-  const summary: TickSummary = { now, due: 0, admitted: 0, claimed: 0, backfill: 0, skipped: 0,
-    reconciled: {}, errors: [] };
+  const summary: TickSummary = { now, due: 0, admitted: 0, claimed: 0, observed: 0, backfill: 0,
+    skipped: 0, reconciled: {}, errors: [] };
   await db.prepare(`INSERT INTO pipeline_heartbeats (id, at, tick_count) VALUES ('tick', ?, 1)
     ON CONFLICT(id) DO UPDATE SET at = excluded.at, tick_count = pipeline_heartbeats.tick_count + 1`).bind(now).run();
   await admitDue(db, jobs, now, lag, summary);
   await claimDue(db, now, lag, summary);
   if (options.reconcile) await reconcileDue(db, jobs, now, lag, { reconcile: options.reconcile, summary });
+  if (!await readFlag(db, 'starts_enabled')) await settleShadow(db, now, lag, summary);
   return summary;
 }
+
+export { labels };

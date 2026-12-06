@@ -1,0 +1,5329 @@
+{
+  "hours": 72,
+  "since": "2026-12-03T01:56:19.488Z",
+  "checkedAt": "2026-12-06T01:58:02.693Z",
+  "counts": {
+    "jobsChecked": 97,
+    "matched": 22,
+    "mismatched": 0,
+    "incomplete": 0,
+    "unverified": 75
+  },
+  "verdicts": {
+    "unverified": 75,
+    "match": 22
+  },
+  "jobs": [
+    {
+      "job": "chamber-agenda.agenda",
+      "family": "chamber-agenda",
+      "collection": "agenda",
+      "declared": {
+        "instance": "chamber-agenda-{scheduledTime}",
+        "receipt": "house/agenda/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 1 * * MON-SAT",
+            "15 12 * * MON-FRI"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {},
+        "graceMinutes": 120,
+        "cron": [
+          "0 1 * * MON-SAT",
+          "15 12 * * MON-FRI"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:56:21.496Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-chamber-agenda (one page, 22 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/house/agenda/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [
+        "chamber-agenda-senate-1796432400000",
+        "chamber-agenda-house-1796432400000",
+        "chamber-agenda-house-1796386500000",
+        "chamber-agenda-senate-1796386500000",
+        "chamber-agenda-senate-1796346000000"
+      ],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "committee-replay.replay",
+      "family": "PAR-14",
+      "collection": "replay",
+      "declared": {
+        "instance": "committee-replay-{scheduledTime}",
+        "receipt": "weekly/committee-replay/runs/{instanceId}.json",
+        "starts": {
+          "kind": "manual",
+          "note": "Triggered by the operator or an upstream coordinator; no cron of its own."
+        },
+        "params": {},
+        "graceMinutes": 1440,
+        "cron": null
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:56:26.985Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-committee-replay (one page, 4 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/committee-replay/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 3,
+        "first": "weekly/committee-replay/runs/committee-replay-1796517734052.json",
+        "last": "weekly/committee-replay/runs/committee-replay-1796518098424.json"
+      },
+      "matchingIds": [
+        "committee-replay-1796518098424",
+        "committee-replay-1796517960079",
+        "committee-replay-1796517734052",
+        "committee-replay-1796517046277"
+      ],
+      "instanceStatuses": {
+        "complete": 3,
+        "errored": 1
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 4,
+        "mismatched": [],
+        "note": "compared 4 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.0419,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "committee-senate.discovery",
+      "family": "committee-senate",
+      "collection": "discovery",
+      "declared": {
+        "instance": "committee-senate-{scheduledTime}",
+        "receipt": "weekly/committee-senate/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "30 17 * * SAT"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {},
+        "graceMinutes": 180,
+        "cron": [
+          "30 17 * * SAT"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:56:29.646Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-committee-senate (one page, 1 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/committee-senate/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 1,
+        "first": "weekly/committee-senate/runs/committee-senate-1796491800000.json",
+        "last": "weekly/committee-senate/runs/committee-senate-1796491800000.json"
+      },
+      "matchingIds": [
+        "committee-senate-1796491800000"
+      ],
+      "instanceStatuses": {
+        "complete": 1
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 1,
+        "mismatched": [],
+        "note": "compared 1 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.45138333333333336,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "consultation-notices.notices",
+      "family": "REG-02",
+      "collection": "notices",
+      "declared": {
+        "instance": "consultation-notices-{scheduledTime}",
+        "receipt": "weekly/consultation-notices/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 17 * * SAT"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {},
+        "graceMinutes": 180,
+        "cron": [
+          "0 17 * * SAT"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:56:31.988Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-consultation-notices (one page, 1 rows)"
+        },
+        "receipts": {
+          "bucket": null,
+          "pages": 0,
+          "truncated": false,
+          "source": "receipts unverified: ambiguous: consultation-notices binds ARCHIVE=civicsignal-stage-weekly, CONSULTATIONS_ARCHIVE=civicsignal-stage-consultations"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [
+        "consultation-notices-1796490000000"
+      ],
+      "instanceStatuses": {
+        "complete": 1
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [
+        "consultation-notices-1796490000000"
+      ],
+      "params": {
+        "checked": 1,
+        "mismatched": [],
+        "note": "compared 1 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.9133166666666667,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "daily.consultations",
+      "family": "REG-05",
+      "collection": "refresh",
+      "declared": {
+        "instance": "consultations-{scheduledTime}",
+        "receipt": "consultations/runs/{instanceId}.json",
+        "starts": {
+          "kind": "coordinator",
+          "coordinator": "civicsignal-stage-daily",
+          "parent": "DailyRefresh",
+          "cron": "15 15 * * *"
+        },
+        "params": {
+          "scheduledTime": "inherited-from-parent"
+        },
+        "graceMinutes": 90,
+        "cron": "15 15 * * *"
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:56:37.607Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-consultations (one page, 11 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-consultations",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-consultations/consultations/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 4,
+        "first": "consultations/runs/consultations-1796274137339.json",
+        "last": "consultations/runs/consultations-1796483726000.json"
+      },
+      "matchingIds": [
+        "consultations-1796483726000",
+        "consultations-1796397326000",
+        "consultations-1796310926000",
+        "consultations-1796274137339"
+      ],
+      "instanceStatuses": {
+        "complete": 4
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 4,
+        "mismatched": [],
+        "note": "compared 4 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.5609333333333333,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "daily.esdc",
+      "family": "funding-esdc",
+      "collection": "refresh",
+      "declared": {
+        "instance": "esdc-{scheduledTime}",
+        "receipt": "funding/esdc/runs/{instanceId}.json",
+        "starts": {
+          "kind": "coordinator",
+          "coordinator": "civicsignal-stage-daily",
+          "parent": "DailyRefresh",
+          "cron": "15 15 * * *"
+        },
+        "params": {
+          "scheduledTime": "inherited-from-parent"
+        },
+        "graceMinutes": 90,
+        "cron": "15 15 * * *"
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:56:42.421Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-esdc (one page, 7 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-funding",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-funding/funding/esdc/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 3,
+        "first": "funding/esdc/runs/esdc-1796310926000.json",
+        "last": "funding/esdc/runs/esdc-1796483726000.json"
+      },
+      "matchingIds": [
+        "esdc-1796483726000",
+        "esdc-1796397326000",
+        "esdc-1796310926000"
+      ],
+      "instanceStatuses": {
+        "complete": 3
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 3,
+        "mismatched": [],
+        "note": "compared 3 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.12713333333333332,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "daily.house",
+      "family": "house",
+      "collection": "refresh",
+      "declared": {
+        "instance": "house-calls-{scheduledTime}",
+        "receipt": "committee/house-calls/runs/{instanceId}.json",
+        "starts": {
+          "kind": "coordinator",
+          "coordinator": "civicsignal-stage-daily",
+          "parent": "DailyRefresh",
+          "cron": "15 15 * * *"
+        },
+        "params": {
+          "scheduledTime": "inherited-from-parent"
+        },
+        "graceMinutes": 90,
+        "cron": "15 15 * * *"
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:56:46.872Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-house (one page, 7 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-funding",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-funding/committee/house-calls/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 2,
+        "first": "committee/house-calls/runs/house-calls-1796397326000.json",
+        "last": "committee/house-calls/runs/house-calls-1796483726000.json"
+      },
+      "matchingIds": [
+        "house-calls-1796483726000",
+        "house-calls-1796397326000",
+        "house-calls-1796310926000"
+      ],
+      "instanceStatuses": {
+        "complete": 2,
+        "errored": 1
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 3,
+        "mismatched": [],
+        "note": "compared 3 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.12923333333333334,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "daily.nserc",
+      "family": "funding-nserc",
+      "collection": "refresh",
+      "declared": {
+        "instance": "nserc-{scheduledTime}",
+        "receipt": "funding/nserc/runs/{instanceId}.json",
+        "starts": {
+          "kind": "coordinator",
+          "coordinator": "civicsignal-stage-daily",
+          "parent": "DailyRefresh",
+          "cron": "15 15 * * *"
+        },
+        "params": {
+          "scheduledTime": "inherited-from-parent"
+        },
+        "graceMinutes": 90,
+        "cron": "15 15 * * *"
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:56:51.889Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-funding (one page, 7 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-funding",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-funding/funding/nserc/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 3,
+        "first": "funding/nserc/runs/nserc-1796310926000.json",
+        "last": "funding/nserc/runs/nserc-1796483726000.json"
+      },
+      "matchingIds": [
+        "nserc-1796483726000",
+        "nserc-1796397326000",
+        "nserc-1796310926000"
+      ],
+      "instanceStatuses": {
+        "complete": 3
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 3,
+        "mismatched": [],
+        "note": "compared 3 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.13391666666666666,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "daily.refresh",
+      "family": "daily",
+      "collection": "refresh",
+      "declared": {
+        "instance": "daily-refresh-{scheduledTime}",
+        "receipt": "daily/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "15 15 * * *"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {},
+        "graceMinutes": 90,
+        "cron": [
+          "15 15 * * *"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:56:56.877Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-daily (one page, 7 rows)"
+        },
+        "receipts": {
+          "bucket": null,
+          "pages": 0,
+          "truncated": false,
+          "source": "receipts unverified: ambiguous: daily binds ARCHIVE=civicsignal-stage-funding, CONSULTATION_ARCHIVE=civicsignal-stage-consultations"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [
+        "daily-refresh-1796483726000",
+        "daily-refresh-1796397326000",
+        "daily-refresh-1796310926000"
+      ],
+      "instanceStatuses": {
+        "complete": 3
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [
+        "daily-refresh-1796483726000",
+        "daily-refresh-1796397326000",
+        "daily-refresh-1796310926000"
+      ],
+      "params": {
+        "checked": 3,
+        "mismatched": [],
+        "note": "compared 3 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.05755,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "daily.serving-check",
+      "family": "daily-checks",
+      "collection": "serving",
+      "declared": {
+        "instance": "daily-checks-{scheduledTime}",
+        "receipt": "daily/runs/daily-refresh-{scheduledTime}.json",
+        "starts": {
+          "kind": "coordinator",
+          "coordinator": "civicsignal-stage-daily",
+          "parent": "DailyRefresh",
+          "cron": "15 15 * * *"
+        },
+        "params": {
+          "entrypoint": "CombinedServingCheck"
+        },
+        "graceMinutes": 30,
+        "cron": "15 15 * * *"
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:56:58.281Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-daily-checks (one page, 0 rows)"
+        },
+        "receipts": {
+          "bucket": null,
+          "pages": 0,
+          "truncated": false,
+          "source": "receipts unverified: ambiguous: daily-checks binds ARCHIVE=civicsignal-stage-funding, CONSULTATION_ARCHIVE=civicsignal-stage-consultations"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "federal-register.discovery",
+      "family": "federal-register",
+      "collection": "discovery",
+      "declared": {
+        "instance": "federal-discovery-{scheduledTime}",
+        "receipt": "weekly/federal-discovery/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 14 * * SAT"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {},
+        "graceMinutes": 240,
+        "cron": [
+          "0 14 * * SAT"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:00.902Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-federal-register (one page, 1 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/federal-discovery/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 1,
+        "first": "weekly/federal-discovery/runs/federal-discovery-1796479211000.json",
+        "last": "weekly/federal-discovery/runs/federal-discovery-1796479211000.json"
+      },
+      "matchingIds": [
+        "federal-discovery-1796479211000"
+      ],
+      "instanceStatuses": {
+        "complete": 1
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 1,
+        "mismatched": [],
+        "note": "compared 1 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.0308,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "gazette.refresh",
+      "family": "gazette",
+      "collection": "refresh",
+      "declared": {
+        "instance": "gazette-{scheduledTime}",
+        "receipt": "weekly/gazette/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 15 * * SAT"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {},
+        "graceMinutes": 240,
+        "cron": [
+          "0 15 * * SAT"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:03.424Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-gazette (one page, 2 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/gazette/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 1,
+        "first": "weekly/gazette/runs/gazette-1796482800000.json",
+        "last": "weekly/gazette/runs/gazette-1796482800000.json"
+      },
+      "matchingIds": [
+        "gazette-1796482800000"
+      ],
+      "instanceStatuses": {
+        "complete": 1
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 1,
+        "mismatched": [],
+        "note": "compared 1 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.93715,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "hansard.refresh",
+      "family": "hansard",
+      "collection": "refresh",
+      "declared": {
+        "instance": "hansard-{scheduledTime}",
+        "receipt": "house/hansard/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 14 * * MON"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {},
+        "graceMinutes": 240,
+        "cron": [
+          "0 14 * * MON"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:05.014Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-hansard (one page, 2 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/house/hansard/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "institution-coverage.coverage",
+      "family": "institution-coverage",
+      "collection": "coverage",
+      "declared": {
+        "instance": "institution-coverage-{scheduledTime}",
+        "receipt": "weekly/institution-coverage/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 16 * * SAT"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "mode": "refresh"
+        },
+        "graceMinutes": 240,
+        "cron": [
+          "0 16 * * SAT"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:07.801Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-institution-coverage (one page, 11 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/institution-coverage/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 1,
+        "first": "weekly/institution-coverage/runs/institution-coverage-1796486438000.json",
+        "last": "weekly/institution-coverage/runs/institution-coverage-1796486438000.json"
+      },
+      "matchingIds": [
+        "institution-coverage-1796486438000"
+      ],
+      "instanceStatuses": {
+        "complete": 1
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 1,
+        "mismatched": [],
+        "note": "compared 1 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.03231666666666667,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "library-summaries.refresh",
+      "family": "library-summaries",
+      "collection": "refresh",
+      "declared": {
+        "instance": "library-summaries-{scheduledTime}",
+        "receipt": "weekly/library-summaries/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "30 13 * * SAT"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {},
+        "graceMinutes": 240,
+        "cron": [
+          "30 13 * * SAT"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:10.498Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-library-summaries (one page, 1 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/library-summaries/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 1,
+        "first": "weekly/library-summaries/runs/library-summaries-1796477400000.json",
+        "last": "weekly/library-summaries/runs/library-summaries-1796477400000.json"
+      },
+      "matchingIds": [
+        "library-summaries-1796477400000"
+      ],
+      "instanceStatuses": {
+        "complete": 1
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 1,
+        "mismatched": [],
+        "note": "compared 1 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.8198833333333333,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "parliament.refresh",
+      "family": "parliament",
+      "collection": "refresh",
+      "declared": {
+        "instance": "parliament-{scheduledTime}",
+        "receipt": "weekly/parliament/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 13 * * SAT"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {},
+        "graceMinutes": 240,
+        "cron": [
+          "0 13 * * SAT"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:12.964Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-parliament (one page, 4 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/parliament/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 1,
+        "first": "weekly/parliament/runs/parliament-1796475600000.json",
+        "last": "weekly/parliament/runs/parliament-1796475600000.json"
+      },
+      "matchingIds": [
+        "parliament-1796475600000"
+      ],
+      "instanceStatuses": {
+        "complete": 1
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 1,
+        "mismatched": [],
+        "note": "compared 1 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.07335,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "pipeline.ingestion",
+      "family": "pipeline",
+      "collection": "ingestion",
+      "declared": {
+        "instance": "pipeline-{scheduledTime}",
+        "receipt": "pipeline/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "23 11 * * *"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {},
+        "graceMinutes": 240,
+        "cron": [
+          "23 11 * * *"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:14.391Z"
+      },
+      "read": {
+        "instances": {
+          "complete": false,
+          "source": "instances unreadable for PipelineCoordinator: Command failed: bunx wrangler workflows instances list PipelineCoordinator --json\n\u001b[31m✘ \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mA request to the Cloudflare API"
+        },
+        "receipts": {
+          "bucket": "civicsignal-corpus",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-corpus/pipeline/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.accessibility-standards-reviews",
+      "family": "REG-25",
+      "collection": "accessibility-standards-reviews",
+      "declared": {
+        "instance": "publication-accessibility-standards-reviews-{scheduledTime}",
+        "receipt": "weekly/publication-accessibility-standards-reviews/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 19 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "accessibility-standards-reviews"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 19 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:15.781Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-accessibility-standards-reviews/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.canada-treaty-register",
+      "family": "LAW-08",
+      "collection": "canada-treaty-register",
+      "declared": {
+        "instance": "publication-canada-treaty-register-{scheduledTime}",
+        "receipt": "weekly/publication-canada-treaty-register/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 23 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "canada-treaty-register"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 23 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:16.072Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-canada-treaty-register/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.canadabuys-tender-notices",
+      "family": "FIN-13",
+      "collection": "canadabuys-tender-notices",
+      "declared": {
+        "instance": "publication-canadabuys-tender-notices-{scheduledTime}",
+        "receipt": "weekly/publication-canadabuys-tender-notices/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "30 14 * * *"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "canadabuys-tender-notices"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "30 14 * * *"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:20.334Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-canadabuys-tender-notices/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 3,
+        "first": "weekly/publication-canadabuys-tender-notices/runs/publication-canadabuys-tender-notices-1796308200000.json",
+        "last": "weekly/publication-canadabuys-tender-notices/runs/publication-canadabuys-tender-notices-1796481000000.json"
+      },
+      "matchingIds": [
+        "publication-canadabuys-tender-notices-1796481000000",
+        "publication-canadabuys-tender-notices-1796394600000",
+        "publication-canadabuys-tender-notices-1796308200000"
+      ],
+      "instanceStatuses": {
+        "complete": 3
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 3,
+        "mismatched": [],
+        "note": "compared 3 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.0451,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "publications.cbsa-d-memoranda",
+      "family": "REG-20",
+      "collection": "cbsa-d-memoranda",
+      "declared": {
+        "instance": "publication-cbsa-d-memoranda-{scheduledTime}",
+        "receipt": "weekly/publication-cbsa-d-memoranda/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 20 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "cbsa-d-memoranda"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 20 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:20.696Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-cbsa-d-memoranda/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.cer-project-dockets",
+      "family": "REG-12",
+      "collection": "cer-project-dockets",
+      "declared": {
+        "instance": "publication-cer-project-dockets-{scheduledTime}",
+        "receipt": "weekly/publication-cer-project-dockets/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 18 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "cer-project-dockets"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 18 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:20.990Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-cer-project-dockets/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.charter-statements",
+      "family": "PAR-15",
+      "collection": "charter-statements",
+      "declared": {
+        "instance": "publication-charter-statements-{scheduledTime}",
+        "receipt": "weekly/publication-charter-statements/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 17 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "charter-statements"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 17 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:21.331Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-charter-statements/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.chronic-ccdss",
+      "family": "DAT-04",
+      "collection": "chronic-ccdss",
+      "declared": {
+        "instance": "publication-chronic-ccdss-{scheduledTime}",
+        "receipt": "weekly/publication-chronic-ccdss/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 22 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "chronic-ccdss"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 22 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:21.735Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-chronic-ccdss/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.cib-investment-disclosures",
+      "family": "FIN-19",
+      "collection": "cib-investment-disclosures",
+      "declared": {
+        "instance": "publication-cib-investment-disclosures-{scheduledTime}",
+        "receipt": "weekly/publication-cib-investment-disclosures/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 20 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "cib-investment-disclosures"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 20 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:22.071Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-cib-investment-disclosures/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.cihr-funding-opportunities",
+      "family": "FIN-07",
+      "collection": "cihr-funding-opportunities",
+      "declared": {
+        "instance": "publication-cihr-funding-opportunities-{scheduledTime}",
+        "receipt": "weekly/publication-cihr-funding-opportunities/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "30 14 * * *"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "cihr-funding-opportunities"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "30 14 * * *"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:25.513Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-cihr-funding-opportunities/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 3,
+        "first": "weekly/publication-cihr-funding-opportunities/runs/publication-cihr-funding-opportunities-1796308200000.json",
+        "last": "weekly/publication-cihr-funding-opportunities/runs/publication-cihr-funding-opportunities-1796481000000.json"
+      },
+      "matchingIds": [
+        "publication-cihr-funding-opportunities-1796481000000",
+        "publication-cihr-funding-opportunities-1796394600000",
+        "publication-cihr-funding-opportunities-1796308200000"
+      ],
+      "instanceStatuses": {
+        "complete": 3
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 3,
+        "mismatched": [],
+        "note": "compared 3 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.05676666666666667,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "publications.cnsc-commission-proceedings",
+      "family": "REG-13",
+      "collection": "cnsc-commission-proceedings",
+      "declared": {
+        "instance": "publication-cnsc-commission-proceedings-{scheduledTime}",
+        "receipt": "weekly/publication-cnsc-commission-proceedings/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 18 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "cnsc-commission-proceedings"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 18 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:25.801Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-cnsc-commission-proceedings/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.competition-bureau-proceedings",
+      "family": "REG-14",
+      "collection": "competition-bureau-proceedings",
+      "declared": {
+        "instance": "publication-competition-bureau-proceedings-{scheduledTime}",
+        "receipt": "weekly/publication-competition-bureau-proceedings/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 18 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "competition-bureau-proceedings"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 18 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:26.070Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-competition-bureau-proceedings/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.consultation-submissions",
+      "family": "REG-04",
+      "collection": "consultation-submissions",
+      "declared": {
+        "instance": "publication-consultation-submissions-{scheduledTime}",
+        "receipt": "weekly/publication-consultation-submissions/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 18 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "consultation-submissions"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 18 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:26.518Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-consultation-submissions/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.copyright-board-cases",
+      "family": "REG-26",
+      "collection": "copyright-board-cases",
+      "declared": {
+        "instance": "publication-copyright-board-cases-{scheduledTime}",
+        "receipt": "weekly/publication-copyright-board-cases/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 19 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "copyright-board-cases"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 19 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:27.133Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-copyright-board-cases/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.cra-tax-technical-publications",
+      "family": "GOV-28",
+      "collection": "cra-tax-technical-publications",
+      "declared": {
+        "instance": "publication-cra-tax-technical-publications-{scheduledTime}",
+        "receipt": "weekly/publication-cra-tax-technical-publications/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 18 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "cra-tax-technical-publications"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 18 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:27.497Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-cra-tax-technical-publications/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.crown-corporation-reports",
+      "family": "FIN-18",
+      "collection": "crown-corporation-reports",
+      "declared": {
+        "instance": "publication-crown-corporation-reports-{scheduledTime}",
+        "receipt": "weekly/publication-crown-corporation-reports/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 20 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "crown-corporation-reports"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 20 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:28.097Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-crown-corporation-reports/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.crtc-proceedings",
+      "family": "REG-10",
+      "collection": "crtc-proceedings",
+      "declared": {
+        "instance": "publication-crtc-proceedings-{scheduledTime}",
+        "receipt": "weekly/publication-crtc-proceedings/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "30 14 * * *"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "crtc-proceedings"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "30 14 * * *"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:32.263Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-crtc-proceedings/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 3,
+        "first": "weekly/publication-crtc-proceedings/runs/publication-crtc-proceedings-1796308200000.json",
+        "last": "weekly/publication-crtc-proceedings/runs/publication-crtc-proceedings-1796481000000.json"
+      },
+      "matchingIds": [
+        "publication-crtc-proceedings-1796481000000",
+        "publication-crtc-proceedings-1796394600000",
+        "publication-crtc-proceedings-1796308200000"
+      ],
+      "instanceStatuses": {
+        "complete": 3
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 3,
+        "mismatched": [],
+        "note": "compared 3 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.05055,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "publications.elections-canada-byelections",
+      "family": "GOV-19",
+      "collection": "elections-canada-byelections",
+      "declared": {
+        "instance": "publication-elections-canada-byelections-{scheduledTime}",
+        "receipt": "weekly/publication-elections-canada-byelections/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 22 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "elections-canada-byelections"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 22 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:32.560Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-elections-canada-byelections/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.elections-canada-byelections-detailed",
+      "family": "GOV-19",
+      "collection": "elections-canada-byelections-detailed",
+      "declared": {
+        "instance": "publication-elections-canada-byelections-detailed-{scheduledTime}",
+        "receipt": "weekly/publication-elections-canada-byelections-detailed/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 22 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "elections-canada-byelections-detailed"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 22 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:33.072Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-elections-canada-byelections-detailed/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.elections-canada-results",
+      "family": "GOV-19",
+      "collection": "elections-canada-results",
+      "declared": {
+        "instance": "publication-elections-canada-results-{scheduledTime}",
+        "receipt": "weekly/publication-elections-canada-results/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 22 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "elections-canada-results"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 22 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:33.451Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-elections-canada-results/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.fcac-commissioner-decisions",
+      "family": "REG-19",
+      "collection": "fcac-commissioner-decisions",
+      "declared": {
+        "instance": "publication-fcac-commissioner-decisions-{scheduledTime}",
+        "receipt": "weekly/publication-fcac-commissioner-decisions/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 22 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "fcac-commissioner-decisions"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 22 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:33.791Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-fcac-commissioner-decisions/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.federal-allotments",
+      "family": "FIN-20",
+      "collection": "federal-allotments",
+      "declared": {
+        "instance": "publication-federal-allotments-{scheduledTime}",
+        "receipt": "weekly/publication-federal-allotments/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 20 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "federal-allotments"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 20 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:34.199Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-federal-allotments/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.federal-announcements",
+      "family": "GOV-20",
+      "collection": "federal-announcements",
+      "declared": {
+        "instance": "publication-federal-announcements-{scheduledTime}",
+        "receipt": "weekly/publication-federal-announcements/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "30 14 * * *"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "federal-announcements"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "30 14 * * *"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:38.087Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-federal-announcements/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 3,
+        "first": "weekly/publication-federal-announcements/runs/publication-federal-announcements-1796308200000.json",
+        "last": "weekly/publication-federal-announcements/runs/publication-federal-announcements-1796481000000.json"
+      },
+      "matchingIds": [
+        "publication-federal-announcements-1796481000000",
+        "publication-federal-announcements-1796394600000",
+        "publication-federal-announcements-1796308200000"
+      ],
+      "instanceStatuses": {
+        "complete": 3
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 3,
+        "mismatched": [],
+        "note": "compared 3 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.04961666666666667,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "publications.federal-cabinet",
+      "family": "GOV-04",
+      "collection": "federal-cabinet",
+      "declared": {
+        "instance": "publication-federal-cabinet-{scheduledTime}",
+        "receipt": "weekly/publication-federal-cabinet/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 19 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "federal-cabinet"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 19 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:38.413Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-federal-cabinet/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.federal-corporations",
+      "family": "GOV-23",
+      "collection": "federal-corporations",
+      "declared": {
+        "instance": "publication-federal-corporations-{scheduledTime}",
+        "receipt": "weekly/publication-federal-corporations/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 21 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "federal-corporations"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 21 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:38.682Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-federal-corporations/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.federal-court-judgments",
+      "family": "LAW-09",
+      "collection": "federal-court-judgments",
+      "declared": {
+        "instance": "publication-federal-court-judgments-{scheduledTime}",
+        "receipt": "weekly/publication-federal-court-judgments/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 19 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "federal-court-judgments"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 19 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:39.114Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-federal-court-judgments/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.federal-hydrometric-data",
+      "family": "DAT-05",
+      "collection": "federal-hydrometric-data",
+      "declared": {
+        "instance": "publication-federal-hydrometric-data-{scheduledTime}",
+        "receipt": "weekly/publication-federal-hydrometric-data/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 21 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "federal-hydrometric-data"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 21 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:39.420Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-federal-hydrometric-data/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.federal-open-data-catalogue",
+      "family": "DAT-08",
+      "collection": "federal-open-data-catalogue",
+      "declared": {
+        "instance": "publication-federal-open-data-catalogue-{scheduledTime}",
+        "receipt": "weekly/publication-federal-open-data-catalogue/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 21 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "federal-open-data-catalogue"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 21 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:39.684Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-federal-open-data-catalogue/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.federal-public-inquiries",
+      "family": "GOV-25",
+      "collection": "federal-public-inquiries",
+      "declared": {
+        "instance": "publication-federal-public-inquiries-{scheduledTime}",
+        "receipt": "weekly/publication-federal-public-inquiries/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 21 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "federal-public-inquiries"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 21 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:40.137Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-federal-public-inquiries/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.federal-tax-expenditures",
+      "family": "FIN-17",
+      "collection": "federal-tax-expenditures",
+      "declared": {
+        "instance": "publication-federal-tax-expenditures-{scheduledTime}",
+        "receipt": "weekly/publication-federal-tax-expenditures/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 20 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "federal-tax-expenditures"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 20 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:40.605Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-federal-tax-expenditures/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.federal-web-archive",
+      "family": "GOV-24",
+      "collection": "federal-web-archive",
+      "declared": {
+        "instance": "publication-federal-web-archive-{scheduledTime}",
+        "receipt": "weekly/publication-federal-web-archive/runs/{instanceId}.json",
+        "starts": {
+          "kind": "manual",
+          "note": "No cron batch in collections.json; runs only on request."
+        },
+        "params": {
+          "collection": "federal-web-archive"
+        },
+        "graceMinutes": 180,
+        "cron": null
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:40.958Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-federal-web-archive/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.federal-workforce-statistics",
+      "family": "GOV-22",
+      "collection": "federal-workforce-statistics",
+      "declared": {
+        "instance": "publication-federal-workforce-statistics-{scheduledTime}",
+        "receipt": "weekly/publication-federal-workforce-statistics/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 21 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "federal-workforce-statistics"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 21 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:41.222Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-federal-workforce-statistics/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.field-crop-outlook",
+      "family": "DAT-06",
+      "collection": "field-crop-outlook",
+      "declared": {
+        "instance": "publication-field-crop-outlook-{scheduledTime}",
+        "receipt": "weekly/publication-field-crop-outlook/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 23 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "field-crop-outlook"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 23 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:41.654Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-field-crop-outlook/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.finance-draft-legislation",
+      "family": "REG-07",
+      "collection": "finance-draft-legislation",
+      "declared": {
+        "instance": "publication-finance-draft-legislation-{scheduledTime}",
+        "receipt": "weekly/publication-finance-draft-legislation/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 18 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "finance-draft-legislation"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 18 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:42.030Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-finance-draft-legislation/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.finance-fiscal-releases",
+      "family": "FIN-01",
+      "collection": "finance-fiscal-releases",
+      "declared": {
+        "instance": "publication-finance-fiscal-releases-{scheduledTime}",
+        "receipt": "weekly/publication-finance-fiscal-releases/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 17 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "finance-fiscal-releases"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 17 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:42.493Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-finance-fiscal-releases/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.first-ministers-publications",
+      "family": "GOV-27",
+      "collection": "first-ministers-publications",
+      "declared": {
+        "instance": "publication-first-ministers-publications-{scheduledTime}",
+        "receipt": "weekly/publication-first-ministers-publications/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 18 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "first-ministers-publications"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 18 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:42.913Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-first-ministers-publications/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.fiscal-monitor",
+      "family": "FIN-05",
+      "collection": "fiscal-monitor",
+      "declared": {
+        "instance": "publication-fiscal-monitor-{scheduledTime}",
+        "receipt": "weekly/publication-fiscal-monitor/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 20 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "fiscal-monitor"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 20 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:43.414Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-fiscal-monitor/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.gazette-consultation-comments",
+      "family": "REG-03",
+      "collection": "gazette-consultation-comments",
+      "declared": {
+        "instance": "publication-gazette-consultation-comments-{scheduledTime}",
+        "receipt": "weekly/publication-gazette-consultation-comments/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 18 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "gazette-consultation-comments"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 18 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:43.749Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-gazette-consultation-comments/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.gc-infobase-spending",
+      "family": "FIN-22",
+      "collection": "gc-infobase-spending",
+      "declared": {
+        "instance": "publication-gc-infobase-spending-{scheduledTime}",
+        "receipt": "weekly/publication-gc-infobase-spending/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 19 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "gc-infobase-spending"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 19 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:44.131Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-gc-infobase-spending/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.governor-in-council-appointments",
+      "family": "GOV-05",
+      "collection": "governor-in-council-appointments",
+      "declared": {
+        "instance": "publication-governor-in-council-appointments-{scheduledTime}",
+        "receipt": "weekly/publication-governor-in-council-appointments/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 19 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "governor-in-council-appointments"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 19 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:44.436Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-governor-in-council-appointments/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.health-canada-notices-of-compliance",
+      "family": "REG-16",
+      "collection": "health-canada-notices-of-compliance",
+      "declared": {
+        "instance": "publication-health-canada-notices-of-compliance-{scheduledTime}",
+        "receipt": "weekly/publication-health-canada-notices-of-compliance/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "30 14 * * *"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "health-canada-notices-of-compliance"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "30 14 * * *"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:46.158Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-health-canada-notices-of-compliance/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 3,
+        "first": "weekly/publication-health-canada-notices-of-compliance/runs/publication-health-canada-notices-of-compliance-1796308200000.json",
+        "last": "weekly/publication-health-canada-notices-of-compliance/runs/publication-health-canada-notices-of-compliance-1796481000000.json"
+      },
+      "matchingIds": [
+        "publication-health-canada-notices-of-compliance-1796481000000",
+        "publication-health-canada-notices-of-compliance-1796394600000",
+        "publication-health-canada-notices-of-compliance-1796308200000"
+      ],
+      "instanceStatuses": {
+        "complete": 3
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 1,
+        "mismatched": [],
+        "note": "compared 1 described instance(s)"
+      },
+      "windowMaxDelayMinutes": 0.05085,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "publications.health-canada-recalls",
+      "family": "REG-17",
+      "collection": "health-canada-recalls",
+      "declared": {
+        "instance": "publication-health-canada-recalls-{scheduledTime}",
+        "receipt": "weekly/publication-health-canada-recalls/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "30 14 * * *"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "health-canada-recalls"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "30 14 * * *"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:46.422Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-health-canada-recalls/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 3,
+        "first": "weekly/publication-health-canada-recalls/runs/publication-health-canada-recalls-1796308200000.json",
+        "last": "weekly/publication-health-canada-recalls/runs/publication-health-canada-recalls-1796481000000.json"
+      },
+      "matchingIds": [
+        "publication-health-canada-recalls-1796481000000",
+        "publication-health-canada-recalls-1796394600000",
+        "publication-health-canada-recalls-1796308200000"
+      ],
+      "instanceStatuses": {
+        "complete": 3
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": 0.04708333333333333,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "publications.health-surveillance-exports",
+      "family": "DAT-04",
+      "collection": "health-surveillance-exports",
+      "declared": {
+        "instance": "publication-health-surveillance-exports-{scheduledTime}",
+        "receipt": "weekly/publication-health-surveillance-exports/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 22 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "health-surveillance-exports"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 22 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:46.755Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-health-surveillance-exports/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.house-board-publications",
+      "family": "PAR-19",
+      "collection": "house-board-publications",
+      "declared": {
+        "instance": "publication-house-board-publications-{scheduledTime}",
+        "receipt": "weekly/publication-house-board-publications/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 23 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "house-board-publications"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 23 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:47.080Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-house-board-publications/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.house-business-status",
+      "family": "PAR-06",
+      "collection": "house-business-status",
+      "declared": {
+        "instance": "publication-house-business-status-{scheduledTime}",
+        "receipt": "weekly/publication-house-business-status/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "30 14 * * *"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "house-business-status"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "30 14 * * *"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:47.420Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-house-business-status/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 3,
+        "first": "weekly/publication-house-business-status/runs/publication-house-business-status-1796308200000.json",
+        "last": "weekly/publication-house-business-status/runs/publication-house-business-status-1796481000000.json"
+      },
+      "matchingIds": [
+        "publication-house-business-status-1796481000000",
+        "publication-house-business-status-1796394600000",
+        "publication-house-business-status-1796308200000"
+      ],
+      "instanceStatuses": {
+        "complete": 3
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": 0.044833333333333336,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "publications.iaac-assessment-registry",
+      "family": "REG-11",
+      "collection": "iaac-assessment-registry",
+      "declared": {
+        "instance": "publication-iaac-assessment-registry-{scheduledTime}",
+        "receipt": "weekly/publication-iaac-assessment-registry/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 18 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "iaac-assessment-registry"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 18 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:47.944Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-iaac-assessment-registry/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.insolvency-decisions",
+      "family": "REG-22",
+      "collection": "insolvency-decisions",
+      "declared": {
+        "instance": "publication-insolvency-decisions-{scheduledTime}",
+        "receipt": "weekly/publication-insolvency-decisions/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 20 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "insolvency-decisions"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 20 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:48.330Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-insolvency-decisions/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.intergovernmental-conferences",
+      "family": "GOV-27",
+      "collection": "intergovernmental-conferences",
+      "declared": {
+        "instance": "publication-intergovernmental-conferences-{scheduledTime}",
+        "receipt": "weekly/publication-intergovernmental-conferences/runs/{instanceId}.json",
+        "starts": {
+          "kind": "manual",
+          "note": "No cron batch in collections.json; runs only on request."
+        },
+        "params": {
+          "collection": "intergovernmental-conferences"
+        },
+        "graceMinutes": 180,
+        "cron": null
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:48.637Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-intergovernmental-conferences/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.justice-annual-statutes",
+      "family": "LAW-02",
+      "collection": "justice-annual-statutes",
+      "declared": {
+        "instance": "publication-justice-annual-statutes-{scheduledTime}",
+        "receipt": "weekly/publication-justice-annual-statutes/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 17 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "justice-annual-statutes"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 17 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:48.994Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-justice-annual-statutes/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.justice-point-in-time",
+      "family": "LAW-03",
+      "collection": "justice-point-in-time",
+      "declared": {
+        "instance": "publication-justice-point-in-time-{scheduledTime}",
+        "receipt": "weekly/publication-justice-point-in-time/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 19 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "justice-point-in-time"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 19 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:49.258Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-justice-point-in-time/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.justice-public-statutes-table",
+      "family": "LAW-04",
+      "collection": "justice-public-statutes-table",
+      "declared": {
+        "instance": "publication-justice-public-statutes-table-{scheduledTime}",
+        "receipt": "weekly/publication-justice-public-statutes-table/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 17 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "justice-public-statutes-table"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 17 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:49.563Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-justice-public-statutes-table/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.library-hillnotes",
+      "family": "PAR-17",
+      "collection": "library-hillnotes",
+      "declared": {
+        "instance": "publication-library-hillnotes-{scheduledTime}",
+        "receipt": "weekly/publication-library-hillnotes/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 17 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "library-hillnotes"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 17 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:49.865Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-library-hillnotes/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.lobbying-disclosures",
+      "family": "REG-09",
+      "collection": "lobbying-disclosures",
+      "declared": {
+        "instance": "publication-lobbying-disclosures-{scheduledTime}",
+        "receipt": "weekly/publication-lobbying-disclosures/runs/{instanceId}.json",
+        "starts": {
+          "kind": "manual",
+          "note": "No cron batch in collections.json; runs only on request."
+        },
+        "params": {
+          "collection": "lobbying-disclosures"
+        },
+        "graceMinutes": 180,
+        "cron": null
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:50.378Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-lobbying-disclosures/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.nrc-publication-metadata",
+      "family": "DAT-03",
+      "collection": "nrc-publication-metadata",
+      "declared": {
+        "instance": "publication-nrc-publication-metadata-{scheduledTime}",
+        "receipt": "weekly/publication-nrc-publication-metadata/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 23 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "nrc-publication-metadata"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 23 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:50.788Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-nrc-publication-metadata/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.nserc-arti-award-trace",
+      "family": "FIN-11",
+      "collection": "nserc-arti-award-trace",
+      "declared": {
+        "instance": "publication-nserc-arti-award-trace-{scheduledTime}",
+        "receipt": "weekly/publication-nserc-arti-award-trace/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 19 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "nserc-arti-award-trace"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 19 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:51.091Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-nserc-arti-award-trace/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.nserc-review-committees",
+      "family": "FIN-09",
+      "collection": "nserc-review-committees",
+      "declared": {
+        "instance": "publication-nserc-review-committees-{scheduledTime}",
+        "receipt": "weekly/publication-nserc-review-committees/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 18 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "nserc-review-committees"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 18 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:51.507Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-nserc-review-committees/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.oag-reports",
+      "family": "GOV-16",
+      "collection": "oag-reports",
+      "declared": {
+        "instance": "publication-oag-reports-{scheduledTime}",
+        "receipt": "weekly/publication-oag-reports/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 17 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "oag-reports"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 17 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:51.858Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-oag-reports/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.open-government-action-plan",
+      "family": "GOV-21",
+      "collection": "open-government-action-plan",
+      "declared": {
+        "instance": "publication-open-government-action-plan-{scheduledTime}",
+        "receipt": "weekly/publication-open-government-action-plan/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 20 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "open-government-action-plan"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 20 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:52.278Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-open-government-action-plan/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.orders-in-council",
+      "family": "LAW-07",
+      "collection": "orders-in-council",
+      "declared": {
+        "instance": "publication-orders-in-council-{scheduledTime}",
+        "receipt": "weekly/publication-orders-in-council/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 17 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "orders-in-council"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 17 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:52.563Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-orders-in-council/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.osfi-financial-publications",
+      "family": "REG-24",
+      "collection": "osfi-financial-publications",
+      "declared": {
+        "instance": "publication-osfi-financial-publications-{scheduledTime}",
+        "receipt": "weekly/publication-osfi-financial-publications/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 21 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "osfi-financial-publications"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 21 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:52.812Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-osfi-financial-publications/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.parliament-bills",
+      "family": "PAR-04",
+      "collection": "parliament-bills",
+      "declared": {
+        "instance": "publication-parliament-bills-{scheduledTime}",
+        "receipt": "weekly/publication-parliament-bills/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 21 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "parliament-bills"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 21 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:53.188Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-parliament-bills/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.parliament-business-status",
+      "family": "PAR-05",
+      "collection": "parliament-business-status",
+      "declared": {
+        "instance": "publication-parliament-business-status-{scheduledTime}",
+        "receipt": "weekly/publication-parliament-business-status/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "30 14 * * *"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "parliament-business-status"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "30 14 * * *"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:53.547Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-parliament-business-status/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 3,
+        "first": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1796308200000.json",
+        "last": "weekly/publication-parliament-business-status/runs/publication-parliament-business-status-1796481000000.json"
+      },
+      "matchingIds": [
+        "publication-parliament-business-status-1796481000000",
+        "publication-parliament-business-status-1796394600000",
+        "publication-parliament-business-status-1796308200000"
+      ],
+      "instanceStatuses": {
+        "complete": 3
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": 0.04646666666666667,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "publications.parliamentarian-directories",
+      "family": "GOV-06",
+      "collection": "parliamentarian-directories",
+      "declared": {
+        "instance": "publication-parliamentarian-directories-{scheduledTime}",
+        "receipt": "weekly/publication-parliamentarian-directories/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 19 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "parliamentarian-directories"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 19 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:53.818Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-parliamentarian-directories/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.pbo-publications",
+      "family": "FIN-21",
+      "collection": "pbo-publications",
+      "declared": {
+        "instance": "publication-pbo-publications-{scheduledTime}",
+        "receipt": "weekly/publication-pbo-publications/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 17 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "pbo-publications"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 17 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:54.236Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-pbo-publications/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.pmprb-proceedings",
+      "family": "REG-19",
+      "collection": "pmprb-proceedings",
+      "declared": {
+        "instance": "publication-pmprb-proceedings-{scheduledTime}",
+        "receipt": "weekly/publication-pmprb-proceedings/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 22 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "pmprb-proceedings"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 22 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:54.508Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-pmprb-proceedings/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.procurement-ombud-reports",
+      "family": "GOV-18",
+      "collection": "procurement-ombud-reports",
+      "declared": {
+        "instance": "publication-procurement-ombud-reports-{scheduledTime}",
+        "receipt": "weekly/publication-procurement-ombud-reports/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 23 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "procurement-ombud-reports"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 23 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:54.841Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-procurement-ombud-reports/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.public-accounts",
+      "family": "FIN-04",
+      "collection": "public-accounts",
+      "declared": {
+        "instance": "publication-public-accounts-{scheduledTime}",
+        "receipt": "weekly/publication-public-accounts/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 17 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "public-accounts"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 17 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:55.195Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-public-accounts/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.public-ethics-declarations",
+      "family": "GOV-26",
+      "collection": "public-ethics-declarations",
+      "declared": {
+        "instance": "publication-public-ethics-declarations-{scheduledTime}",
+        "receipt": "weekly/publication-public-ethics-declarations/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 19 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "public-ethics-declarations"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 19 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:55.604Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-public-ethics-declarations/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.special-warrants",
+      "family": "FIN-03",
+      "collection": "special-warrants",
+      "declared": {
+        "instance": "publication-special-warrants-{scheduledTime}",
+        "receipt": "weekly/publication-special-warrants/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 23 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "special-warrants"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 23 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:56.010Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-special-warrants/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.species-at-risk-listings",
+      "family": "REG-18",
+      "collection": "species-at-risk-listings",
+      "declared": {
+        "instance": "publication-species-at-risk-listings-{scheduledTime}",
+        "receipt": "weekly/publication-species-at-risk-listings/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 21 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "species-at-risk-listings"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 21 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:56.332Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-species-at-risk-listings/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.sshrc-funding-opportunities",
+      "family": "FIN-08",
+      "collection": "sshrc-funding-opportunities",
+      "declared": {
+        "instance": "publication-sshrc-funding-opportunities-{scheduledTime}",
+        "receipt": "weekly/publication-sshrc-funding-opportunities/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 19 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "sshrc-funding-opportunities"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 19 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:56.596Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-sshrc-funding-opportunities/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.statcan-daily",
+      "family": "DAT-01",
+      "collection": "statcan-daily",
+      "declared": {
+        "instance": "publication-statcan-daily-{scheduledTime}",
+        "receipt": "weekly/publication-statcan-daily/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 17 * * SUN",
+            "45 17 * * MON-FRI"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "statcan-daily"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 17 * * SUN",
+          "45 17 * * MON-FRI"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:56.856Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-statcan-daily/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 2,
+        "first": "weekly/publication-statcan-daily/runs/publication-statcan-daily-1796319900000.json",
+        "last": "weekly/publication-statcan-daily/runs/publication-statcan-daily-1796406300000.json"
+      },
+      "matchingIds": [
+        "publication-statcan-daily-1796406300000",
+        "publication-statcan-daily-1796319900000"
+      ],
+      "instanceStatuses": {
+        "complete": 2
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": 0.2337,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "publications.statcan-wds-catalogue",
+      "family": "DAT-02",
+      "collection": "statcan-wds-catalogue",
+      "declared": {
+        "instance": "publication-statcan-wds-catalogue-{scheduledTime}",
+        "receipt": "weekly/publication-statcan-wds-catalogue/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 23 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "statcan-wds-catalogue"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 23 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:57.143Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-statcan-wds-catalogue/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.tfwp-employer-compliance",
+      "family": "REG-23",
+      "collection": "tfwp-employer-compliance",
+      "declared": {
+        "instance": "publication-tfwp-employer-compliance-{scheduledTime}",
+        "receipt": "weekly/publication-tfwp-employer-compliance/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 21 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "tfwp-employer-compliance"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 21 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:57.470Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-tfwp-employer-compliance/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.transfer-payment-program-terms",
+      "family": "FIN-12",
+      "collection": "transfer-payment-program-terms",
+      "declared": {
+        "instance": "publication-transfer-payment-program-terms-{scheduledTime}",
+        "receipt": "weekly/publication-transfer-payment-program-terms/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 20 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "transfer-payment-program-terms"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 20 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:57.774Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-transfer-payment-program-terms/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.transport-trade-proceedings",
+      "family": "REG-15",
+      "collection": "transport-trade-proceedings",
+      "declared": {
+        "instance": "publication-transport-trade-proceedings-{scheduledTime}",
+        "receipt": "weekly/publication-transport-trade-proceedings/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 18 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "transport-trade-proceedings"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 18 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:58.037Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-transport-trade-proceedings/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.transportation-safety-sources",
+      "family": "REG-21",
+      "collection": "transportation-safety-sources",
+      "declared": {
+        "instance": "publication-transportation-safety-sources-{scheduledTime}",
+        "receipt": "weekly/publication-transportation-safety-sources/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 23 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "transportation-safety-sources"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 23 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:58.311Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-transportation-safety-sources/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "publications.treasury-estimates",
+      "family": "FIN-02",
+      "collection": "treasury-estimates",
+      "declared": {
+        "instance": "publication-treasury-estimates-{scheduledTime}",
+        "receipt": "weekly/publication-treasury-estimates/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 17 * * SUN"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {
+          "collection": "treasury-estimates"
+        },
+        "graceMinutes": 180,
+        "cron": [
+          "0 17 * * SUN"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:58.582Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-publications (one page, 50 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/publication-treasury-estimates/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "snapshot.corpus",
+      "family": "snapshot",
+      "collection": "corpus",
+      "declared": {
+        "instance": "snapshot-{scheduledTime}",
+        "receipt": "snapshot/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "13 10 * * *"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {},
+        "graceMinutes": 240,
+        "cron": [
+          "13 10 * * *"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:57:59.901Z"
+      },
+      "read": {
+        "instances": {
+          "complete": false,
+          "source": "instances unreadable for civicsignal-snapshot: Command failed: bunx wrangler workflows instances list civicsignal-snapshot --json\n\u001b[31m✘ \u001b[41;31m[\u001b[41;97mERROR\u001b[41;31m]\u001b[0m \u001b[1mA request to the Cloudflare AP"
+        },
+        "receipts": {
+          "bucket": "civicsignal-corpus",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-corpus/snapshot/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": null,
+      "matchingIds": [],
+      "instanceStatuses": {},
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": null,
+      "graceExceeded": false,
+      "verdict": "unverified"
+    },
+    {
+      "job": "statutes-export.export",
+      "family": "statutes-export",
+      "collection": "export",
+      "declared": {
+        "instance": "statutes-export-{scheduledTime}",
+        "receipt": "weekly/statutes-export/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 12 * * SAT"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {},
+        "graceMinutes": 240,
+        "cron": [
+          "0 12 * * SAT"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:58:01.335Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-statutes-export (one page, 1 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/statutes-export/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 1,
+        "first": "weekly/statutes-export/runs/statutes-export-1796472000000.json",
+        "last": "weekly/statutes-export/runs/statutes-export-1796472000000.json"
+      },
+      "matchingIds": [
+        "statutes-export-1796472000000"
+      ],
+      "instanceStatuses": {
+        "complete": 1
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": 0.1761,
+      "graceExceeded": false,
+      "verdict": "match"
+    },
+    {
+      "job": "written-questions.refresh",
+      "family": "written-questions",
+      "collection": "refresh",
+      "declared": {
+        "instance": "written-questions-{scheduledTime}",
+        "receipt": "weekly/written-questions/runs/{instanceId}.json",
+        "starts": {
+          "kind": "cron",
+          "crons": [
+            "0 17 * * SAT"
+          ],
+          "timezone": "UTC"
+        },
+        "params": {},
+        "graceMinutes": 240,
+        "cron": [
+          "0 17 * * SAT"
+        ]
+      },
+      "window": {
+        "hours": 72,
+        "since": "2026-12-03T01:56:19.488Z",
+        "checkedAt": "2026-12-06T01:58:02.692Z"
+      },
+      "read": {
+        "instances": {
+          "complete": true,
+          "source": "wrangler workflows instances list civicsignal-stage-written-questions (one page, 1 rows)"
+        },
+        "receipts": {
+          "bucket": "civicsignal-stage-weekly",
+          "pages": 1,
+          "truncated": false,
+          "source": "R2 list civicsignal-stage-weekly/weekly/written-questions/runs/ (1 page(s))"
+        }
+      },
+      "receiptsFound": {
+        "count": 1,
+        "first": "weekly/written-questions/runs/written-questions-1796490000000.json",
+        "last": "weekly/written-questions/runs/written-questions-1796490000000.json"
+      },
+      "matchingIds": [
+        "written-questions-1796490000000"
+      ],
+      "instanceStatuses": {
+        "complete": 1
+      },
+      "nonmatchingIds": [],
+      "expectedButAbsent": [],
+      "params": {
+        "checked": 0,
+        "mismatched": [],
+        "note": "no matching instance to describe"
+      },
+      "windowMaxDelayMinutes": 0.40603333333333336,
+      "graceExceeded": false,
+      "verdict": "match"
+    }
+  ]
+}

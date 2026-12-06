@@ -24,6 +24,6 @@
     "graceMinutes": 30
   },
   "instance": "daily-checks-{scheduledTime}",
-  "receiptKey": "daily-checks/runs/{instanceId}.json",
+  "receiptKey": "daily/runs/daily-refresh-{scheduledTime}.json",
   "retention": "Verification receipt returned to the caller; no publisher bytes retained"
 }

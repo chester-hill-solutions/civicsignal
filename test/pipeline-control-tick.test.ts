@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { tick } from '../services/pipeline-control/tick';
-import type { LedgerDb } from '../services/pipeline-control/ledger';
+import { labels, type LedgerDb } from '../services/pipeline-control/ledger';
 import type { JobFile } from '../services/pipeline-control/registry';
 import { testD1 } from './helpers/d1';
 
-const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8');
+const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0002_shadow_observation.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });
@@ -29,32 +30,38 @@ const job = (overrides: Partial<JobFile> = {}): JobFile => ({
 const at = (iso: string) => Date.parse(iso);
 
 describe('shadow tick', () => {
-  it('admits and claims due occurrences but starts nothing', async () => {
+  it('settles a claim as observed, never as a stuck starting row', async () => {
     const { db, sqlite } = open();
-    const summary = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z') });
-    expect(summary.errors).toEqual([]);
-    expect(summary.claimed).toBe(1);
-    // The 26h lag window holds yesterday's occurrence too; single-flight claims only one.
-    const rows = sqlite.prepare('SELECT status, started, workflow_state FROM pipeline_runs ORDER BY expected_at').all();
-    expect(rows).toEqual([{ status: 'starting', started: 'no', workflow_state: 'unknown' },
-      { status: 'expected', started: 'unknown', workflow_state: 'unknown' }]);
-    expect(sqlite.prepare('SELECT tick_count FROM pipeline_heartbeats').get()).toEqual({ tick_count: 1 });
+    const summary = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
+    expect(summary).toMatchObject({ claimed: 1, observed: 1, skipped: 0, errors: [] });
+    const rows = sqlite.prepare('SELECT status, start_result, reason, policy, verdict, next_action, backfill FROM pipeline_runs').all();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ status: 'observed', start_result: 'none', reason: 'shadow: starts disabled',
+      policy: 'shadow-v1', verdict: 'observed-not-started', next_action: 'none; starts are disabled in shadow mode', backfill: 0 });
+    expect(sqlite.prepare("SELECT COUNT(*) AS n FROM pipeline_runs WHERE status = 'starting'").get()).toEqual({ n: 0 });
   });
 
-  it('is idempotent: a double tick writes no second row', async () => {
+  it('labels a late occurrence as backfill and never as on-time', async () => {
     const { db, sqlite } = open();
     await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z') });
-    const second = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:10Z') });
-    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_runs').get()).toEqual({ n: 2 });
+    const late = sqlite.prepare('SELECT expected_at, backfill, status, verdict FROM pipeline_runs ORDER BY expected_at LIMIT 1').get();
+    expect(late).toMatchObject({ expected_at: at('2026-12-05T15:15:00Z'), backfill: 1, status: 'observed', verdict: 'backfill' });
+  });
+
+  it('is idempotent: a double tick writes no second row and no new transition', async () => {
+    const { db, sqlite } = open();
+    await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
+    const before = sqlite.prepare('SELECT job, expected_at, status, updated_at FROM pipeline_runs ORDER BY expected_at').all();
+    const second = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:10Z'), maxLagMinutes: 10 });
+    expect(second.observed).toBe(0);
     expect(second.claimed).toBe(0);
-    expect(second.skipped).toBe(1);
+    expect(sqlite.prepare('SELECT job, expected_at, status, updated_at FROM pipeline_runs ORDER BY expected_at').all()).toEqual(before);
     expect(sqlite.prepare('SELECT tick_count FROM pipeline_heartbeats').get()).toEqual({ tick_count: 2 });
   });
 
   it('catches up on a missed tick by recomputing the registry window', async () => {
     const { db, sqlite } = open();
     await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-01T15:20:00Z') });
-    // No tick for two days; the next tick sees the two missed daily occurrences.
     const summary = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-03T15:20:00Z') });
     expect(summary.due).toBe(2);
     const rows = sqlite.prepare('SELECT expected_at, backfill FROM pipeline_runs ORDER BY expected_at').all() as Array<{ expected_at: number; backfill: number }>;
@@ -67,36 +74,47 @@ describe('shadow tick', () => {
   it('bounds catch-up to the maximum lag', async () => {
     const { db } = open();
     const summary = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-10T15:20:00Z') });
-    expect(summary.due).toBe(2); // only occurrences inside the 26h lag window
+    expect(summary.due).toBe(2);
   });
 
   it('keeps one in-flight occurrence per family and skips the rest', async () => {
-    const { db } = open();
-    const first = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z') });
+    const { db, sqlite } = open();
+    sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
+    const first = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
     expect(first.claimed).toBe(1);
-    const second = await tick(db as unknown as LedgerDb, [job({ id: 'publications.statcan-wds', collection: 'statcan-wds-catalogue' })], { now: at('2026-12-06T15:20:30Z') });
+    const second = await tick(db as unknown as LedgerDb, [job({ id: 'publications.statcan-wds', collection: 'statcan-wds-catalogue' })],
+      { now: at('2026-12-06T15:20:30Z'), maxLagMinutes: 10 });
     expect(second.claimed).toBe(0);
-    expect(second.skipped).toBe(3); // both jobs' waiting occurrences stay unclaimed
+    expect(second.skipped).toBe(1);
   });
 
   it('does not mark an occurrence missing when the instance cannot be read', async () => {
     const { db, sqlite } = open();
-    await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'),
+    await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10,
       reconcile: async () => { throw new Error('unreachable'); } });
-    const row = sqlite.prepare('SELECT status, workflow_state FROM pipeline_runs').get();
-    expect(row).toEqual({ status: 'starting', workflow_state: 'unreachable' });
+    const row = sqlite.prepare("SELECT status, workflow_state, verdict FROM pipeline_runs WHERE status <> 'expected'").get();
+    expect(row).toEqual({ status: 'observed', workflow_state: 'unreachable', verdict: 'observed-not-started' });
   });
 
   it('reconciles an exact instance GET before classifying anything', async () => {
     const { db, sqlite } = open();
-    await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), reconcile: async () => 'complete' });
-    expect(sqlite.prepare('SELECT status, started, workflow_state FROM pipeline_runs').get())
-      .toEqual({ status: 'started', started: 'yes', workflow_state: 'complete' });
+    await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, reconcile: async () => 'complete' });
+    expect(sqlite.prepare("SELECT status, start_result, workflow_state FROM pipeline_runs WHERE status <> 'expected'").get())
+      .toEqual({ status: 'started', start_result: 'created', workflow_state: 'complete' });
 
     const absent = open();
-    await tick(absent.db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), reconcile: async () => 'missing' });
-    expect(absent.sqlite.prepare('SELECT status, workflow_state FROM pipeline_runs').get())
-      .toEqual({ status: 'failed', workflow_state: 'missing' });
+    await tick(absent.db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, reconcile: async () => 'missing' });
+    const row = absent.sqlite.prepare("SELECT status, workflow_state, backfill FROM pipeline_runs WHERE status <> 'expected'").get() as { status: string; workflow_state: string; backfill: number };
+    expect(row).toMatchObject({ status: 'failed', workflow_state: 'missing' });
+    expect(labels(row as never, at('2026-12-06T15:20:00Z'))).toContain('missing');
+  });
+
+  it('leaves a claim starting when starts are enabled, since no start path exists yet', async () => {
+    const { db, sqlite } = open();
+    sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
+    const summary = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
+    expect(summary.observed).toBe(0);
+    expect(sqlite.prepare('SELECT status FROM pipeline_runs').all()).toEqual([{ status: 'starting' }]);
   });
 
   it('isolates a malformed job instead of breaking the tick', async () => {
