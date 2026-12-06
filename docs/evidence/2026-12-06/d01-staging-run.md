@@ -78,7 +78,7 @@ production deploy. `starts_enabled` remained "0" throughout
 (encoder and corpus as above); one hybrid topic search 200 in
 3,945 ms, scoring mode `hybrid`, policy
 `vectorize:hybrid-scope-evidence-v2`, 0 provider errors.
-Temporary eval key `wak_ce98927f-fdd3-4607-b259-8f320b97a3f0`
+Temporary eval key `redacted-revoked`
 (workspace `stage-20261022-main`, capability `civicsignal.retrieve`)
 was minted into stage AUTH D1 for these runs and **revoked after the
 runs (status verified `revoked`)**; the raw key lived only in a 0600
@@ -145,7 +145,7 @@ uncontrolled with explicit warmups (runner-reported).
 
 - Deployed version `bd9ee84a-ec3a-41d7-9ca5-164f7eb866f5`;
   deployment `d321d5e3-604e-4cc7-99e8-8fc35d4ec0f3`.
-- Eval key id `wak_ce98927f-fdd3-4607-b259-8f320b97a3f0` (revoked).
+- Eval key id `redacted-revoked` (revoked).
 - `eval-holdout.json` SHA-256
   `6bd2d211d14354c35eb924aaf3547c4bcd6bc362068242ee5b80c824ec5eba22`.
 - `benchmark.json` SHA-256
@@ -189,3 +189,15 @@ Environmental / operator:
 Run-to-run note: the MP-02 worker run on the same candidate scored
 EN 22/24, FR 23/24; this run scored EN 22/24, FR 24/24. The hybrid
 interpretation step is nondeterministic; both runs pass the bars.
+
+
+## Redaction follow-up — revoked temporary eval key identifier
+
+The temporary eval key identifier recorded in the Smokes and Receipts
+sections above appeared twice in prior commit 79f5c54 on this branch.
+That key was already revoked (its status was verified revoked at the
+time of the original run, before this redaction), so the history
+exposure in that prior commit is inert. This follow-up commit redacts
+the identifier at the branch head and states revoked status at both
+former locations; it does not rewrite history, and the prior commit
+remains unchanged.
