@@ -6,7 +6,8 @@ import type { JobFile } from '../services/pipeline-control/registry';
 import { testD1 } from './helpers/d1';
 
 const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8') + '\n' +
-  readFileSync('services/pipeline-control/migrations/0002_shadow_observation.sql', 'utf8');
+  readFileSync('services/pipeline-control/migrations/0002_shadow_observation.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0003_occurrence_dispositions.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });
@@ -34,10 +35,11 @@ describe('shadow tick', () => {
     const { db, sqlite } = open();
     const summary = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
     expect(summary).toMatchObject({ claimed: 1, observed: 1, skipped: 0, errors: [] });
-    const rows = sqlite.prepare('SELECT status, start_result, reason, policy, verdict, next_action, backfill FROM pipeline_runs').all();
+    const rows = sqlite.prepare('SELECT status, start_result, reason, policy, verdict, next_action, backfill, reason_code, policy_version FROM pipeline_runs').all();
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ status: 'observed', start_result: 'none', reason: 'shadow: starts disabled',
-      policy: 'shadow-v1', verdict: 'observed-not-started', next_action: 'none; starts are disabled in shadow mode', backfill: 0 });
+      policy: 'shadow-v1', verdict: 'observed-not-started', next_action: 'none; starts are disabled in shadow mode', backfill: 0,
+      reason_code: 'observed-not-started-by-policy', policy_version: 'shadow-v1' });
     expect(sqlite.prepare("SELECT COUNT(*) AS n FROM pipeline_runs WHERE status = 'starting'").get()).toEqual({ n: 0 });
   });
 
@@ -104,8 +106,9 @@ describe('shadow tick', () => {
 
     const absent = open();
     await tick(absent.db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, reconcile: async () => 'missing' });
-    const row = absent.sqlite.prepare("SELECT status, workflow_state, backfill FROM pipeline_runs WHERE status <> 'expected'").get() as { status: string; workflow_state: string; backfill: number };
-    expect(row).toMatchObject({ status: 'failed', workflow_state: 'missing' });
+    const row = absent.sqlite.prepare("SELECT status, workflow_state, backfill, reason_code, verdict, next_action FROM pipeline_runs WHERE status <> 'expected'").get() as { status: string; workflow_state: string; backfill: number; reason_code: string; verdict: string; next_action: string };
+    expect(row).toMatchObject({ status: 'failed', workflow_state: 'missing', reason_code: 'missing-confirmed-by-exact-get', verdict: 'missing-confirmed-by-exact-get' });
+    expect(row.next_action).toContain('escalate owner');
     expect(labels(row as never, at('2026-12-06T15:20:00Z'))).toContain('missing');
   });
 
@@ -115,6 +118,17 @@ describe('shadow tick', () => {
     const summary = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
     expect(summary.observed).toBe(0);
     expect(sqlite.prepare('SELECT status FROM pipeline_runs').all()).toEqual([{ status: 'starting' }]);
+  });
+
+  it('settles a starting row older than the lag window instead of stranding it', async () => {
+    const { db, sqlite } = open();
+    sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
+    await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
+    const stuck = sqlite.prepare('SELECT expected_at FROM pipeline_runs').get() as { expected_at: number };
+    sqlite.exec("UPDATE pipeline_flags SET value='0' WHERE name='starts_enabled'");
+    await tick(db as unknown as LedgerDb, [job()], { now: at('2027-01-06T15:20:00Z'), maxLagMinutes: 10 });
+    expect(sqlite.prepare('SELECT status, reason_code, verdict FROM pipeline_runs WHERE expected_at = ?').get(stuck.expected_at))
+      .toMatchObject({ status: 'observed', reason_code: 'observed-not-started-by-policy', verdict: 'observed-not-started' });
   });
 
   it('isolates a malformed job instead of breaking the tick', async () => {

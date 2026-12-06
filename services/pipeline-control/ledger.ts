@@ -44,6 +44,8 @@ export interface LedgerRow {
   serving: string;
   verdict: string | null;
   next_action: string | null;
+  reason_code: string | null;
+  policy_version: string | null;
   receipt_key: string | null;
   backfill: number;
   admitted_at: string;
@@ -87,16 +89,16 @@ export function labels(row: Pick<LedgerRow, 'status' | 'expected_at' | 'workflow
 /** Idempotent admission: the first tick that sees an occurrence writes the row;
  * later ticks keep it (and keep its original identity). */
 export async function admit(db: LedgerDb, row: Pick<LedgerRow, 'job' | 'service' | 'cron' | 'expected_at' | 'family' |
-  'scheduler_id' | 'instance_id' | 'receipt_key' | 'backfill' | 'admitted_at' | 'reason' | 'tick_id'>) {
+  'scheduler_id' | 'instance_id' | 'receipt_key' | 'backfill' | 'admitted_at' | 'reason' | 'tick_id'> & { policy_version?: string | null }) {
   await db.prepare(`INSERT INTO pipeline_runs
     (job,service,cron,expected_at,family,collection,scheduler_id,instance_id,status,reason,tick_id,seen_at,
      start_result,workflow_state,receipt_state,coverage,serving,
-     receipt_key,backfill,admitted_at,updated_at)
-    VALUES (?,?,?,?,?,?,?,?,'expected',?,?,?,'none','unknown','unknown','unknown','unknown',?,?,?,?)
+     receipt_key,backfill,admitted_at,updated_at,policy_version)
+    VALUES (?,?,?,?,?,?,?,?,'expected',?,?,?,'none','unknown','unknown','unknown','unknown',?,?,?,?,?)
     ON CONFLICT(job,expected_at) DO NOTHING`)
     .bind(row.job, row.service, row.cron, row.expected_at, row.family, row.job.slice(row.job.indexOf('.') + 1),
       row.scheduler_id, row.instance_id, row.reason, row.tick_id, row.admitted_at, row.receipt_key,
-      row.backfill, row.admitted_at, row.admitted_at).run();
+      row.backfill, row.admitted_at, row.admitted_at, row.policy_version ?? null).run();
 }
 
 /** Guarded transition: the write only lands while the row is still in the

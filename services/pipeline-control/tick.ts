@@ -46,7 +46,7 @@ async function admitDue(db: LedgerDb, jobs: JobFile[], now: number, lag: number,
           job: job.id, service: job.target.service, cron, expected_at: at,
           family: job.family, scheduler_id: `${job.family}-${at}`, instance_id: instanceId,
           receipt_key: renderReceipt(job, instanceId), backfill, admitted_at: iso(now),
-          reason: `cron ${cron} (UTC)` + (backfill ? ' · late occurrence' : ''), tick_id: tickId,
+          reason: `cron ${cron} (UTC)` + (backfill ? ' · late occurrence' : ''), tick_id: tickId, policy_version: SHADOW_POLICY,
         });
         summary.admitted++;
         if (backfill) summary.backfill++;
@@ -74,12 +74,12 @@ async function claimDue(db: LedgerDb, now: number, lag: number, summary: TickSum
 
 /** Reconcile claimed occurrences with an exact instance GET. A classification
  * is only written from a confirmed answer; an unreachable GET stays unknown. */
-async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number, lag: number,
+async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
   context: { reconcile: NonNullable<TickOptions['reconcile']>; summary: TickSummary }) {
   const { reconcile, summary } = context;
   const starting = await db.prepare(`SELECT job, expected_at, instance_id FROM pipeline_runs
-    WHERE status = 'starting' AND start_result = 'none' AND expected_at >= ? ORDER BY expected_at`)
-    .bind(now - lag).all<{ job: string; expected_at: number; instance_id: string }>();
+    WHERE status = 'starting' AND start_result = 'none' ORDER BY expected_at`)
+    .bind().all<{ job: string; expected_at: number; instance_id: string }>();
   const byId = new Map(jobs.map(job => [job.id, job]));
   for (const row of starting.results) {
     const job = byId.get(row.job);
@@ -89,26 +89,33 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number, lag: num
     catch { state = 'unreachable'; }
     summary.reconciled[state] = (summary.reconciled[state] ?? 0) + 1;
     if (state === 'complete') {
-      await transition(db, row, 'starting', 'started', { start_result: 'created', workflow_state: 'complete', updated_at: iso(now) });
+      await transition(db, row, 'starting', 'started', { start_result: 'created', workflow_state: 'complete',
+        reason_code: 'instance-complete', next_action: 'await receipt and serving checks by owner service', updated_at: iso(now) });
     } else if (state === 'errored' || state === 'terminated') {
-      await transition(db, row, 'starting', 'failed', { start_result: 'failed', workflow_state: state, updated_at: iso(now) });
+      await transition(db, row, 'starting', 'failed', { start_result: 'failed', workflow_state: state,
+        reason_code: 'instance-' + state, verdict: 'failed-instance',
+        next_action: 'check owner service logs; backfill allowed', updated_at: iso(now) });
     } else if (state === 'missing') {
       // Only a confirmed absence may be classified; it is never assumed.
-      await transition(db, row, 'starting', 'failed', { workflow_state: 'missing', updated_at: iso(now) });
+      await transition(db, row, 'starting', 'failed', { workflow_state: 'missing',
+        reason_code: 'missing-confirmed-by-exact-get', verdict: 'missing-confirmed-by-exact-get',
+        next_action: 'escalate owner; verify schedule and script binding; backfill permitted', updated_at: iso(now) });
     } else {
-      await db.prepare('UPDATE pipeline_runs SET workflow_state = ?, updated_at = ? WHERE job = ? AND expected_at = ?')
-        .bind(state, iso(now), row.job, row.expected_at).run();
+      await db.prepare('UPDATE pipeline_runs SET workflow_state = ?, reason_code = ?, updated_at = ? WHERE job = ? AND expected_at = ?')
+        .bind(state, state === 'unreachable' ? 'unreachable-unknown' : 'instance-' + state, iso(now), row.job, row.expected_at).run();
     }
   }
 }
 
 /** With starts disabled, a claim settles as 'observed' in the same tick. */
-async function settleShadow(db: LedgerDb, now: number, lag: number, summary: TickSummary) {
+async function settleShadow(db: LedgerDb, now: number, summary: TickSummary) {
   const settled = await db.prepare(`UPDATE pipeline_runs SET status = 'observed',
-      reason = 'shadow: starts disabled', policy = ?, verdict = CASE WHEN backfill = 1 THEN 'backfill' ELSE 'observed-not-started' END,
+      reason = 'shadow: starts disabled', policy = ?, policy_version = ?,
+      reason_code = 'observed-not-started-by-policy',
+      verdict = CASE WHEN backfill = 1 THEN 'backfill' ELSE 'observed-not-started' END,
       next_action = 'none; starts are disabled in shadow mode', updated_at = ?
-    WHERE status = 'starting' AND start_result = 'none' AND expected_at >= ?`)
-    .bind(SHADOW_POLICY, iso(now), now - lag).run() as { meta?: { changes?: number } };
+    WHERE status = 'starting' AND start_result = 'none'`)
+    .bind(SHADOW_POLICY, SHADOW_POLICY, iso(now)).run() as { meta?: { changes?: number } };
   summary.observed += settled?.meta?.changes ?? 0;
 }
 
@@ -121,8 +128,8 @@ export async function tick(db: LedgerDb, jobs: JobFile[], options: TickOptions):
     ON CONFLICT(id) DO UPDATE SET at = excluded.at, tick_count = pipeline_heartbeats.tick_count + 1`).bind(now).run();
   await admitDue(db, jobs, now, lag, summary);
   await claimDue(db, now, lag, summary);
-  if (options.reconcile) await reconcileDue(db, jobs, now, lag, { reconcile: options.reconcile, summary });
-  if (!await readFlag(db, 'starts_enabled')) await settleShadow(db, now, lag, summary);
+  if (options.reconcile) await reconcileDue(db, jobs, now, { reconcile: options.reconcile, summary });
+  if (!await readFlag(db, 'starts_enabled')) await settleShadow(db, now, summary);
   return summary;
 }
 
