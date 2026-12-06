@@ -9,11 +9,13 @@ import {ProtectedStateError} from '../../src/corpora/protected-state-format';
 import migrationAssets from './protected-state-schema-assets.json';
 
 export const PROTECTED_SOURCE_SCHEMA_CONTRACT='protected-source-schema-v1';
-const profiles=['migrations-through-0003','migrations-through-0004','migrations-through-0005','migrations-through-0006','migrations-through-0007','migrations-through-0008','migrations-through-0009'] as const;
+const profiles=['migrations-through-0003','migrations-through-0004','migrations-through-0005','migrations-through-0006','migrations-through-0007','migrations-through-0008','migrations-through-0009','migrations-through-0011','migrations-through-0012'] as const;
 // Reference DDL stays in its authoritative files. The fixed pins also protect
 // bundled local clients, whose executable lives outside the source directory.
 const migrations=Object.entries(migrationAssets);
-const maximumObjects=64,maximumBytes=256*1024;
+// Through 0012 the schema has 75 objects (11 procurement tables). The cap is a
+// sanity bound only; admission still requires an exact digest-pinned profile.
+const maximumObjects=128,maximumBytes=256*1024;
 type Facts=Record<string,unknown>[];
 interface SchemaObject {
  type:string;name:string;tbl_name:string;sql:string|null;
@@ -24,7 +26,7 @@ const sha=(value:string)=>createHash('sha256').update(value).digest('hex');
 function demand(value:unknown):asserts value{if(!value)throw new ProtectedStateError('PROTECTED_SCHEMA_MISMATCH');}
 
 function inventory(db:DatabaseSync):ProtectedSourceSchemaInventory{
- const rows=db.prepare('SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name LIMIT 65').all();
+ const rows=db.prepare('SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name LIMIT 129').all();
  demand(rows.length<=maximumObjects);
  const objects:SchemaObject[]=rows.map(row=>{
   demand(typeof row['type']==='string'&&typeof row['name']==='string'&&typeof row['tbl_name']==='string'&&
