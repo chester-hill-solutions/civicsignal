@@ -11,7 +11,7 @@ import { isGazetteCitationForIssue, isGazetteRecordIdForIssue } from '../corpora
 import { gazetteExtraRecordBelongsToIssue } from '../corpora/gazette-extra';
 import { GazetteSupplementRecordSchema, isVerifiedGazetteSupplementRecord,
   type GazetteSupplementRecord } from '../corpora/gazette-supplement';
-import { defaultFeedCoverage, feedRecordSchema, type FeedCoverage, type FeedRecord } from '../web/policy-file-feed';
+import { defaultFeedCoverage, feedDeadlineMeta, feedRecordSchema, normalizeFeedRecordDates, type FeedCoverage, type FeedRecord } from '../web/policy-file-feed';
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/u);
 /** Live Gazette checking is bounded by an explicit range, never open-ended. */
@@ -77,7 +77,7 @@ function normalize(text: string) {
   return text.normalize('NFKD').replace(/[\u0300-\u036f]/gu, '').toLowerCase();
 }
 
-type ContextRecord = { id: string; kind: string; title: string; committeeId: string | null; metadataJson: string };
+type ContextRecord = { id: string; kind: string; title: string; committeeId: string | null; metadataJson: string; url: string | null };
 
 function committeeCode(id: string | undefined) {
   return id?.split('-').at(-1)?.toUpperCase();
@@ -108,7 +108,7 @@ function metadataDate(kind: string, metadata: Record<string, unknown> | null): s
 async function loadContexts(db: D1Database, ids: string[], session: string, language: CommitteeLanguage) {
   const unique = [...new Set(ids)].slice(0, 80);
   if (!unique.length) return new Map<string, ContextRecord>();
-  const { results } = await db.prepare(`SELECT id,kind,title,committee_id AS committeeId,metadata_json AS metadataJson
+  const { results } = await db.prepare(`SELECT id,kind,title,committee_id AS committeeId,metadata_json AS metadataJson,url
     FROM cc_records WHERE session=? AND language=? AND id IN (${unique.map(() => '?').join(',')})`)
     .bind(session, language, ...unique).all<ContextRecord>();
   return new Map(results.map(row => [row.id, row]));
@@ -193,6 +193,7 @@ function primaryRow(item: CommitteeSearchItem, key: string, contexts: Map<string
   const code = committeeCode(committeeId);
   const study = studyId ? contexts.get(studyId)?.title : undefined;
   const kind = item.citation.kind;
+  const callMetadata = kind === 'call' ? parseJson(contexts.get(item.citation.id)?.metadataJson ?? '') : null;
   const reportId = reportNumber(item.citation.id);
   const title = primaryTitle(item, code, meetingId, study, scope.language);
   return {
@@ -203,7 +204,9 @@ function primaryRow(item: CommitteeSearchItem, key: string, contexts: Map<string
       speaker: item.speaker ?? undefined,
       date: meeting ? metadataDate('meeting', meetingMetadata) : undefined,
       time: meeting ? meetingTime(meetingMetadata) : undefined,
-      reportNumber: reportId, language: scope.language, officialUrl: item.citation.url },
+      reportNumber: reportId, language: scope.language, officialUrl: item.citation.url,
+      ...(kind === 'call' ? feedDeadlineMeta({ text: callMetadata ? metadataDate('call', callMetadata) : undefined,
+        at: callMetadata ? callDeadline(callMetadata) : undefined, examined: Boolean(callMetadata) }) : {}) },
     matchReasons: ['term'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
     excerpt: item.text ?? undefined, reader: { path: '', contentState: item.text ? 'excerpt' : 'metadata-only' },
   };
@@ -389,7 +392,7 @@ function gazetteExtraRecord(row: GazetteExtraRow, scope: SearchScope): FeedRecor
       type: scope.language === 'fr' ? 'Gazette du Canada' : 'Canada Gazette',
       subtype: scope.language === 'fr' ? `Partie ${row.part} · Édition spéciale` : `Part ${row.part} · Extra edition`,
       body: [kindLabel, row.registration_number ?? undefined].filter(Boolean).join(' · '),
-      date: row.issue_date, deadline: row.consultation_deadline ?? undefined,
+      date: row.issue_date, ...feedDeadlineMeta({ text: row.consultation_deadline, examined: true }),
       language: row.language, officialUrl: row.citation_url,
     },
     // Metadata only, exactly like regular Gazette records: the official URL is
@@ -427,7 +430,7 @@ function gazetteRecord(row: GazetteRow, scope: SearchScope): FeedRecord | undefi
       type: scope.language === 'fr' ? 'Gazette du Canada' : 'Canada Gazette',
       subtype: scope.language === 'fr' ? `Partie ${row.part} · Édition régulière` : `Part ${row.part} · Regular edition`,
       body: [kindLabel, row.registration_number ?? undefined].filter(Boolean).join(' · '),
-      date: row.issue_date, deadline: row.consultation_deadline ?? undefined,
+      date: row.issue_date, ...feedDeadlineMeta({ text: row.consultation_deadline, examined: true }),
       language: row.language, officialUrl: row.citation_url,
     },
     // Metadata only: no Gazette excerpt or full text is ever redistributed
@@ -620,7 +623,8 @@ async function searchRecords({ db, scope, limit, session, seen, committees }: {
 }) {
   const parsed = CommitteeCorpusSearchResponseSchema.safeParse(await searchCommitteeCorpus(db, scope.term, scope.language, limit, session));
   if (!parsed.success) return { records: [] as FeedRecord[], hidden: 0 };
-  const ids = parsed.data.items.flatMap(item => item.parents.map(parent => parent.id));
+  const ids = parsed.data.items.flatMap(item => [...item.parents.map(parent => parent.id),
+    ...(item.citation.kind === 'call' ? [item.citation.id] : [])]);
   const contexts = await loadContexts(db, ids, session, scope.language);
   const records: FeedRecord[] = [];
   let hidden = 0;
@@ -681,9 +685,10 @@ function supportingRow(row: ContextRecord, contexts: Map<string, ContextRecord>,
     meta: { type: typeLabel(row.kind, language), subtype: typeLabel(row.kind, language),
       committee: row.committeeId ? contexts.get(row.committeeId)?.title : undefined, committeeCode: code, study,
       date: row.kind === 'call' ? undefined : row.kind === 'order-of-reference' ? row.title.match(/\d{4}-\d{2}-\d{2}/u)?.[0] : metadata ? metadataDate(row.kind, metadata) : undefined,
-      deadline: row.kind === 'call' && metadata ? metadataDate('call', metadata) : undefined,
-      deadlineAt: row.kind === 'call' && metadata ? callDeadline(metadata) : undefined,
-      reportNumber: reportId ?? undefined, language },
+      ...(row.kind === 'call' ? feedDeadlineMeta({ text: metadata ? metadataDate('call', metadata) : undefined,
+        at: metadata ? callDeadline(metadata) : undefined, examined: Boolean(metadata) }) : {}),
+      reportNumber: reportId ?? undefined, language,
+      ...(row.kind === 'call' && row.url ? { officialUrl: row.url } : {}) },
     matchReasons: ['study-link'], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
     reader: { path: '', contentState: 'metadata-only' },
   };
@@ -693,7 +698,7 @@ async function supportingRecords(db: D1Database, committees: Set<string>, sessio
   if (!committees.size) return [] as FeedRecord[];
   const ids = [...committees].slice(0, 40);
   const contexts = await loadContexts(db, ids, session, language);
-  const { results } = await db.prepare(`SELECT id,kind,title,committee_id AS committeeId,metadata_json AS metadataJson
+  const { results } = await db.prepare(`SELECT id,kind,title,committee_id AS committeeId,metadata_json AS metadataJson,url
     FROM cc_records WHERE session=? AND language=? AND committee_id IN (${ids.map(() => '?').join(',')})
       AND kind IN ('report','government-response','order-of-reference','call') ORDER BY kind,id`)
     .bind(session, language, ...ids).all<ContextRecord>();
@@ -746,7 +751,7 @@ export function prepareWorkspaceRecord(url: URL) {
     const match = /^committee:(.+):(en|fr)$/u.exec(query.recordKey);
     if (!match) return { record: null };
     const [, id, language] = match;
-    const row = await db.prepare(`SELECT id,kind,title,committee_id AS committeeId,metadata_json AS metadataJson
+    const row = await db.prepare(`SELECT id,kind,title,committee_id AS committeeId,metadata_json AS metadataJson,url
       FROM cc_records WHERE session=? AND language=? AND id=?`)
       .bind(query.session, language, id).first<ContextRecord>();
     if (!row || !['study', 'report', 'government-response'].includes(row.kind)) return { record: null };
@@ -925,7 +930,8 @@ export function prepareWorkspaceFeed(url: URL) {
       coverage = withGazetteCheckedCoverage(coverage, { range: gazetteRange, terms, result: gazetteResult });
     }
     const supporting = committeeDb ? await supportingRecords(committeeDb, committeeIds, query.session, query.language) : [];
-    const records = boundedFeed(supporting, committeeRecords, hansardRecords, gazetteResult?.records ?? [], query.limit);
+    const records = boundedFeed(supporting, committeeRecords, hansardRecords, gazetteResult?.records ?? [], query.limit)
+      .map(normalizeFeedRecordDates);
     coverage = withCommitteeCoverage(coverage, records);
     return { records, coverage, hiddenExclusionCount, checkedAt: new Date().toISOString() };
   };

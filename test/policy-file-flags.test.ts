@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createPolicyFileDismissals, createPolicyFileFlags } from '../src/web/policy-file-flags.server';
+import { createPolicyFileDismissals, createPolicyFileFlags, createPolicyFileReviewState } from '../src/web/policy-file-flags.server';
 
 const owner = { workspaceId: 'flags', userId: 'owner', fileId: 'file' };
 const writer = { ...owner, userId: 'writer' };
@@ -13,6 +13,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('file-scoped feed 
   let db: D1Database;
   let flags: ReturnType<typeof createPolicyFileFlags>;
   let dismissals: ReturnType<typeof createPolicyFileDismissals>;
+  let reviewState: ReturnType<typeof createPolicyFileReviewState>;
 
   beforeAll(async () => {
     const name = 'policy-file-flags-test';
@@ -40,6 +41,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('file-scoped feed 
     ]);
     flags = createPolicyFileFlags(db);
     dismissals = createPolicyFileDismissals(db);
+    reviewState = createPolicyFileReviewState(db);
   });
   afterAll(async () => { await worker?.dispose(); });
 
@@ -73,6 +75,21 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('file-scoped feed 
     expect(await dismissals.list(owner)).toEqual([]);
     await expect(dismissals.set({ ...viewer, recordKey: 'committee:meeting:15', term: 'cosmetic', reason: 'off-topic' }))
       .rejects.toMatchObject({ status: 403 });
+  });
+
+  it('keeps a per-user-per-file Reviewed baseline, writable by any file reader', async () => {
+    expect(await reviewState.read(owner)).toBeNull();
+    expect(await reviewState.markReviewed(owner, '2026-12-06T15:04:00.000Z')).toBe('2026-12-06');
+    expect(await reviewState.read(owner)).toBe('2026-12-06');
+    // Personal state: another member's baseline is untouched, and a viewer
+    // (file-read membership) may move only their own baseline.
+    expect(await reviewState.read(writer)).toBeNull();
+    expect(await reviewState.markReviewed(viewer, '2026-12-05T00:00:00.000Z')).toBe('2026-12-05');
+    expect(await reviewState.read(viewer)).toBe('2026-12-05');
+    expect(await reviewState.read(owner)).toBe('2026-12-06');
+    await expect(reviewState.markReviewed(owner, 'not-a-date')).rejects.toMatchObject({ status: 400 });
+    await expect(reviewState.read(other)).rejects.toMatchObject({ status: 404 });
+    await expect(reviewState.markReviewed(other, '2026-12-06T00:00:00.000Z')).rejects.toMatchObject({ status: 404 });
   });
 
   it('rejects invalid flags and record keys without writing', async () => {

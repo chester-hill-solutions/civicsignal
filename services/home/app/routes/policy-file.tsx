@@ -1,11 +1,11 @@
-import { useId, useRef, useState, type Ref } from 'react';
+import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import { validateFormData, validateFormDataWithFieldErrors } from '@chester-hill-solutions/validation';
 import { data, Link, useFetcher, useLocation, type FetcherWithComponents, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles, maxEvidenceProofLength, PolicyFileError, policyNoteForm } from '../../../../src/web/policy-files.server';
 import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
 import { gazetteLiveSaveForm } from '../../../../src/web/policy-gazette';
-import { createPolicyFileDismissals, createPolicyFileFlags, feedDismissalInput, feedFlagInput, type FeedDismissalReason, type FeedFlag } from '../../../../src/web/policy-file-flags.server';
+import { createPolicyFileDismissals, createPolicyFileFlags, createPolicyFileReviewState, feedDismissalInput, feedFlagInput, type FeedDismissalReason, type FeedFlag } from '../../../../src/web/policy-file-flags.server';
 import { createPolicyFileStructuralLinks } from '../../../../src/web/policy-file-links.server';
 import { createPolicyFileShares } from '../../../../src/web/policy-file-share.server';
 import { policyFileSharePath, type PolicyFileShare } from '../../../../src/web/policy-file-share';
@@ -54,6 +54,8 @@ const copy = {
     fileSections: 'File sections', briefUnavailable: 'Add a source before preparing a brief.',
     linkedRecords: 'Linked records', linkedRecordsHint: 'A structural link connects this file to a bill, committee study, report or government response you choose. It is a direct match, not an inferred one.',
     noStructuralLinks: 'No structural link is recorded for this file.', addStructuralLink: 'Link a record',
+    linkPromptHint: 'Choose a committee study, report or government response to connect directly to this file. Links are never inferred from watch terms.',
+    linksUnavailable: 'Linked records are unavailable right now.',
     searchRecords: 'Find a study, report or response', searchRecordsHint: 'Search the covered committee sources by title or term.',
     search: 'Search', searching: 'Searching…', attach: 'Link to file', detach: 'Unlink',
     attached: 'Record linked.', detached: 'Record unlinked.', linkInvalid: 'Enter at least two characters.',
@@ -72,6 +74,8 @@ const copy = {
     fileSections: 'Sections du dossier', briefUnavailable: 'Ajoutez une source avant de préparer une note de breffage.',
     linkedRecords: 'Documents liés', linkedRecordsHint: 'Un lien structurel relie ce dossier à un projet de loi, une étude de comité, un rapport ou une réponse que vous choisissez. Il s’agit d’une correspondance directe, non déduite.',
     noStructuralLinks: 'Aucun lien structurel n’est consigné pour ce dossier.', addStructuralLink: 'Lier un document',
+    linkPromptHint: 'Choisissez une étude de comité, un rapport ou une réponse du gouvernement à relier directement à ce dossier. Les liens ne sont jamais déduits des termes de veille.',
+    linksUnavailable: 'Les documents liés sont indisponibles pour le moment.',
     searchRecords: 'Trouver une étude, un rapport ou une réponse', searchRecordsHint: 'Recherchez dans les sources de comité couvertes par titre ou par terme.',
     search: 'Rechercher', searching: 'Recherche…', attach: 'Lier au dossier', detach: 'Délier',
     attached: 'Document lié.', detached: 'Document délié.', linkInvalid: 'Saisissez au moins deux caractères.',
@@ -84,6 +88,7 @@ type Language = keyof typeof copy;
 type NoteFields = { citation?: string; sourceUrl?: string };
 type FlagResult = { state: 'saved' | 'cleared' | 'invalid' | 'unavailable'; flag?: FeedFlag; recordKey?: string };
 type DismissResult = { state: 'saved' | 'cleared' | 'invalid' | 'unavailable'; recordKey?: string; reason?: FeedDismissalReason };
+type ReviewFileResult = { state: 'reviewed'; reviewedAt: string } | { state: 'unavailable' };
 type LinkResult = { state: 'attached' | 'detached' | 'invalid' | 'not-found' | 'unavailable'; recordKey?: string };
 type LinkSearchResult = { state: 'ok' | 'invalid' | 'unavailable'; candidates?: FeedRecord[] };
 type RelatedSearchResult = { state: 'ok'; data: import('../../../../src/routes/workspace-related').WorkspaceRelatedResponse }
@@ -113,19 +118,24 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   const lookupAvailable = record.workspace.canWritePolicy && Boolean(workspaceStatuteLookup(env, params.workspaceId));
   try {
     const actor = { ...params, userId };
-    const [setup, gazette, links, shares] = await Promise.all([
+    const [setup, gazette, linkResult, shares] = await Promise.all([
       createPolicySetups(database).readFileSetup(actor),
       createPolicyGazette(database).read(actor),
-      createPolicyFileStructuralLinks(database).list(actor),
+      // Links are additive: a load failure surfaces as linksUnavailable in
+      // the section below instead of taking the whole file down.
+      createPolicyFileStructuralLinks(database).list(actor)
+        .then(links => ({ links, linksUnavailable: false }))
+        .catch(() => ({ links: [] as PolicyFileStructuralLink[], linksUnavailable: true })),
       // Shares are additive; a missing migration must not take the file down.
       createPolicyFileShares(database).list(actor).catch(() => [] as PolicyFileShare[]),
     ]);
+    const { links, linksUnavailable } = linkResult;
     const briefReady = record.evidence.length > 0 || gazette.savedKeys.length > 0;
     const checksAvailable = Boolean(workspaceGazetteRequest(env, params.workspaceId));
     const committeeRequest = workspaceApiRequest(env, params.workspaceId);
     const feed = await readPolicyFileFeed(database, actor, { committeeRequest: committeeRequest ?? undefined,
       language: languageFromParams(url.searchParams) });
-    return data({ ...record, setup, lanes: gazette.watches, links, shares, lookupAvailable, briefReady, checksAvailable, feed,
+    return data({ ...record, setup, lanes: gazette.watches, links, linksUnavailable, shares, lookupAvailable, briefReady, checksAvailable, feed,
       feedEnabled: featureState(context, 'workspace.file_feed').allowed,
       readerEnabled: featureState(context, 'workspace.reader').allowed,
       flagsEnabled: featureState(context, 'workspace.flags').allowed,
@@ -371,6 +381,23 @@ async function submitDismissal({ context, actor, form, intent, database, headers
   }
 }
 
+async function submitReviewFile(options: {
+  context: Route.ActionArgs['context'];
+  actor: { userId: string; workspaceId: string; fileId: string };
+  database: D1Database;
+  headers: Headers;
+}) {
+  try {
+    requireFeature(options.context, 'workspace.file_feed');
+    const reviewedAt = await createPolicyFileReviewState(options.database)
+      .markReviewed(options.actor, new Date().toISOString());
+    return data<ReviewFileResult>({ state: 'reviewed', reviewedAt }, { headers: options.headers });
+  } catch (error) {
+    if (error instanceof Response) throw error;
+    return data<ReviewFileResult>({ state: 'unavailable' }, { status: 503, headers: options.headers });
+  }
+}
+
 async function submitShareIntent(options: {
   actor: Actor; form: FormData; intent: string; database: D1Database; headers: Headers;
 }) {
@@ -435,6 +462,7 @@ async function submitFeedIntent(options: {
   if (options.intent === 'link-search') return searchLinkCandidates(options);
   if (options.intent === 'attach-link') return attachStructuralLink(options);
   if (options.intent === 'detach-link') return detachStructuralLink(options);
+  if (options.intent === 'review-file') return submitReviewFile(options);
   return null;
 }
 
@@ -572,18 +600,74 @@ const linkTypeLabels: Record<Language, Record<'bill' | 'study' | 'report' | 'gov
   fr: { bill: 'Projet de loi', study: 'Étude de comité', report: 'Rapport du comité', 'government-response': 'Réponse du gouvernement' },
 };
 
-function PolicyFileStructuralLinks({ links, language, canWrite, destination }: {
-  links: PolicyFileStructuralLink[]; language: Language; canWrite: boolean; destination: string;
+function focusStructuralLinkQuery() {
+  requestAnimationFrame(() => requestAnimationFrame(() =>
+    document.getElementById('structural-link-query')?.focus()));
+}
+
+function useStructuralLinkFocus(canWrite: boolean, linksUnavailable: boolean,
+  setLinkOpen: (open: boolean) => void) {
+  useEffect(() => {
+    if (!canWrite || linksUnavailable) return;
+    const openAndFocus = () => {
+      if (sessionStorage.getItem('civicsignal.link.focus') !== '1') return;
+      sessionStorage.removeItem('civicsignal.link.focus');
+      setLinkOpen(true);
+      focusStructuralLinkQuery();
+    };
+    openAndFocus();
+    window.addEventListener('civicsignal:link-focus', openAndFocus);
+    return () => window.removeEventListener('civicsignal:link-focus', openAndFocus);
+  }, [canWrite, linksUnavailable, setLinkOpen]);
+}
+
+function structuralLinkInputKeyDown(setLinkOpen: (open: boolean) => void) {
+  return (event: { key: string; currentTarget: HTMLInputElement }) => {
+    if (event.key !== 'Escape') return;
+    setLinkOpen(false);
+    const prompt = document.getElementById('link-record-prompt');
+    if (prompt) prompt.focus();
+    else event.currentTarget.closest('details')?.querySelector('summary')?.focus();
+  };
+}
+
+function StructuralLinkEmptyState({ linksUnavailable, canWrite, language, onOpen }: {
+  linksUnavailable: boolean; canWrite: boolean; language: Language; onOpen: () => void;
+}) {
+  const t = copy[language];
+  if (linksUnavailable) return <p className="muted">{t.linksUnavailable}</p>;
+  if (!canWrite) return <p className="muted">{t.noStructuralLinks}</p>;
+  return <div>
+    <p className="muted">{t.noStructuralLinks}</p>
+    <p className="muted">{t.linkPromptHint}</p>
+    <Button type="button" id="link-record-prompt" size="touch" onClick={onOpen}>{t.addStructuralLink}</Button>
+  </div>;
+}
+
+function structuralLinkNotice(state: LinkResult['state'] | undefined, t: typeof copy.en): string | null {
+  if (!state) return null;
+  if (state === 'attached') return t.attached;
+  if (state === 'detached') return t.detached;
+  if (state === 'not-found') return t.linkNotFound;
+  if (state === 'invalid') return t.linkInvalid;
+  return t.linkUnavailable;
+}
+
+function PolicyFileStructuralLinks({ links, linksUnavailable = false, language, canWrite, destination }: {
+  links: PolicyFileStructuralLink[]; linksUnavailable?: boolean; language: Language; canWrite: boolean; destination: string;
 }) {
   const t = copy[language];
   const search = useFetcher<LinkSearchResult>();
   const change = useFetcher<LinkResult>();
   const [query, setQuery] = useState('');
+  const [linkOpen, setLinkOpen] = useState(false);
+  // The feed prompt sets civicsignal.link.focus and announces it; open the
+  // disclosure and land focus on the search input. Also consumed on mount
+  // for a direct landing on #structural-links-title.
+  useStructuralLinkFocus(canWrite, linksUnavailable, setLinkOpen);
+  const openLinkSearch = () => { setLinkOpen(true); focusStructuralLinkQuery(); };
   const candidates = search.data?.state === 'ok' ? search.data.candidates ?? [] : [];
-  const notice = change.data
-    ? change.data.state === 'attached' ? t.attached : change.data.state === 'detached' ? t.detached
-      : change.data.state === 'not-found' ? t.linkNotFound : change.data.state === 'invalid' ? t.linkInvalid : t.linkUnavailable
-    : null;
+  const notice = structuralLinkNotice(change.data?.state, t);
   return <section className="workspace-section" aria-labelledby="structural-links-title">
     <h2 id="structural-links-title">{t.linkedRecords}</h2>
     <p className="muted">{t.linkedRecordsHint}</p>
@@ -601,14 +685,17 @@ function PolicyFileStructuralLinks({ links, language, canWrite, destination }: {
           <Button type="submit" size="touch" pending={change.state !== 'idle'} pendingLabel={t.detach}>{t.detach}</Button>
         </change.Form>}
       </li>)}
-    </ul> : <p className="muted">{t.noStructuralLinks}</p>}
-    {canWrite && <details className="feed-filters">
+    </ul> : <StructuralLinkEmptyState linksUnavailable={linksUnavailable} canWrite={canWrite}
+        language={language} onOpen={openLinkSearch} />}
+    {canWrite && !linksUnavailable && <details className="feed-filters" open={linkOpen}
+      onToggle={event => setLinkOpen(event.currentTarget.open)}>
       <summary>{t.addStructuralLink}</summary>
       <search.Form method="post" action={destination} className="workspace-form">
         <input type="hidden" name="intent" value="link-search" />
         <input type="hidden" name="language" value={language} />
         <label htmlFor="structural-link-query">{t.searchRecords}</label>
         <Input id="structural-link-query" name="linkQuery" value={query} onChange={event => setQuery(event.currentTarget.value)}
+          onKeyDown={structuralLinkInputKeyDown(setLinkOpen)}
           minLength={2} maxLength={120} required size="touch" />
         <p className="muted">{t.searchRecordsHint}</p>
         <p className="muted">{t.linkNotConnected}</p>
@@ -700,7 +787,7 @@ function PolicyFileShares({ shares, canWrite, destination, language }: {
   </section>;
 }
 
-function PolicyFileContent({ workspace, file, notes, evidence, setup, lanes, links, shares, lookupAvailable, briefReady, checksAvailable,
+function PolicyFileContent({ workspace, file, notes, evidence, setup, lanes, links, linksUnavailable, shares, lookupAvailable, briefReady, checksAvailable,
   feed, feedEnabled, readerEnabled, flagsEnabled, operationId }: PolicyFileData) {
   const language = useAppLanguage();
   const { pathname } = useLocation();
@@ -730,11 +817,12 @@ function PolicyFileContent({ workspace, file, notes, evidence, setup, lanes, lin
       <PolicySetupSummary draft={setup.draft} language={language}
         state={{ stage: 'confirmed', createdLocales: setup.confirmation.createdLocales, lanes, checksAvailable }} />
     </section>}
-    {feedEnabled && <PolicyFileStructuralLinks links={links} language={language} canWrite={workspace.canWritePolicy}
+    {feedEnabled && <PolicyFileStructuralLinks links={links} linksUnavailable={linksUnavailable} language={language} canWrite={workspace.canWritePolicy}
       destination={destination} />}
     <PolicyFileShares shares={shares} language={language}
       canWrite={workspace.canWritePolicy} destination={destination} />
     {feedEnabled && <PolicyFileFeed feed={feed} language={language} flagsEnabled={flagsEnabled} readerEnabled={readerEnabled}
+      canLink={workspace.canWritePolicy} linksUnavailable={linksUnavailable}
       criteria={{ question: setup?.draft.question ?? '', termEn: setup?.draft.termEn ?? '', termFr: setup?.draft.termFr ?? '' }} />}
     <div className="policy-file-grid" data-finder={lookupAvailable || undefined}>
       <div>

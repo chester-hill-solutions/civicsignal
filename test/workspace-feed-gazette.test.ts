@@ -7,6 +7,7 @@ import { prepareWorkspaceFeed, WORKSPACE_FEED_PATH } from '../src/routes/workspa
 import { createPolicyGazette } from '../src/web/policy-gazette.server';
 import { createPolicySetups } from '../src/web/policy-setup.server';
 import { readPolicyFileFeed } from '../src/web/policy-file-feed.server';
+import type { FeedRecord } from '../src/web/policy-file-feed';
 import { testD1 } from './helpers/d1';
 
 const gazetteSchema = [
@@ -50,6 +51,19 @@ async function feed(db: D1Database, query: string) {
 const windowQuery = 'termEn=cosmetic&termFr=cosm%C3%A9tique&language=en&limit=20'
   + '&gazetteSince=2026-11-16&gazetteUntil=2026-11-20';
 
+function expectGazetteDeadlineStates(records: Array<{ title: string; meta: Record<string, unknown> }>) {
+  const metaOf = (title: string) => records.find(record => record.title === title)?.meta;
+  expect(metaOf('Cosmetics guidance update')?.['deadlineState']).toBe('stated');
+  expect(metaOf('Cosmetics guidance update')?.['deadlineDateISO']).toBe('2026-12-05');
+  expect(metaOf('Cosmetics guidance update')?.['dateISO']).toBe('2026-11-18');
+  expect(metaOf('Mise a jour des cosmetiques')?.['deadlineState']).toBe('not-stated');
+  expect(metaOf('Mise a jour des cosmetiques')?.['deadline']).toBeUndefined();
+  expect(metaOf('Mise a jour des cosmetiques')?.['dateISO']).toBe('2026-11-18');
+  expect(metaOf('Cosmetic extra')?.['deadlineState']).toBe('not-stated');
+  expect(metaOf('Cosmetics supplement regulations')?.['deadlineState']).toBeUndefined();
+  expect(metaOf('Cosmetics supplement regulations')?.['dateISO']).toBe('2026-11-18');
+}
+
 describe('workspace feed live Gazette adapter', () => {
   it('checks regular, extra and supplement editions in the exact bounded range, metadata-only, excluding boundaries', async () => {
     const result = await feed(gazetteDb(), windowQuery);
@@ -66,6 +80,7 @@ describe('workspace feed live Gazette adapter', () => {
     const english = result.records.find(record => record.title === 'Cosmetics guidance update');
     expect(english?.meta.subtype).toBe('Part II · Regular edition');
     expect(english?.meta.deadline).toBe('2026-12-05');
+    expectGazetteDeadlineStates(result.records);
     const extra = result.records.find(record => record.title === 'Cosmetic extra');
     expect(extra?.meta.subtype).toBe('Part I · Extra edition');
     const supplement = result.records.find(record => record.title === 'Cosmetics supplement regulations');
@@ -105,6 +120,16 @@ describe('workspace feed live Gazette adapter', () => {
       .toThrow(/at most 92 days/);
   });
 });
+
+function expectPhase5Feed(feedResult: Awaited<ReturnType<typeof readPolicyFileFeed>>, firstRow: FeedRecord | undefined) {
+  // Phase-5: checkedAt falls back to the latest record date when the
+  // preview check time is absent, and the week-change contract is present.
+  expect(feedResult.checkedAt).toMatch(/^2026-11-18T00:00:00\.000Z$/u);
+  expect(feedResult.reviewedAt).toBeNull();
+  expect(feedResult.weekChange.contract).toBe('civicsignal.policy-file.week-change.v1');
+  expect(feedResult.weekChange.coverage).toEqual(feedResult.coverage);
+  expect(firstRow?.meta.dateISO).toBe('2026-11-18');
+}
 
 describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette references merge with the live feed without duplicates', () => {
   let worker: Miniflare;
@@ -176,6 +201,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('saved Gazette ref
     expect(rows[0]?.matchReasons).toContain('term');
     expect(rows[0]?.matchReasons).toContain('saved');
     expect(feedResult.coverage.find(item => item.source === 'gazette')?.note).toContain('checked 2026-11-16');
+    expectPhase5Feed(feedResult, rows[0]);
   });
 
   it('saves a live record once by deterministic reference identity', async () => {

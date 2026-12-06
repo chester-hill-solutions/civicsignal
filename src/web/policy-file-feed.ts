@@ -25,9 +25,24 @@ export type FeedGroup = typeof feedGroups[number];
 export const feedFlagKeys = ['priority', 'review', 'follow-up', 'irrelevant'] as const;
 export type FeedFlag = typeof feedFlagKeys[number];
 
+export const feedDeadlineStates = ['stated', 'not-stated'] as const;
+export type FeedDeadlineState = typeof feedDeadlineStates[number];
+
 export type FeedMeta = { type: string; subtype?: string; body?: string; date?: string; language?: 'en' | 'fr'; saved?: boolean;
   chamber?: 'house' | 'senate'; speaker?: string; sitting?: string; committee?: string; committeeCode?: string;
   study?: string; meeting?: string; time?: string; reportNumber?: string; deadline?: string; deadlineAt?: string;
+  // Phase-5 emission-boundary normalization (see normalizeFeedRecordDates):
+  // dateISO is meta.date reduced to an ISO calendar date; deadlineDateISO is
+  // the ISO calendar date of a stated deadline. Both are derived only from
+  // source-stated values — never inferred from titles or neighbouring rows.
+  dateISO?: string; deadlineDateISO?: string;
+  // Present only on action-bearing kinds whose source deadline field was
+  // actually examined (committee calls; live Gazette records with a
+  // consultation-deadline column). Absent on every other kind AND when the
+  // source deadline was not checked: unavailable is absence, never
+  // "not-stated". Gazette supplements carry no consultation-deadline field
+  // in their schema, so they stay absent until source evidence exists.
+  deadlineState?: FeedDeadlineState;
   officialUrl?: string };
 export type FeedRecord = {
   recordKey: string;
@@ -53,7 +68,18 @@ export const feedRecordSchema = z.object({
     committee: z.string().optional(), committeeCode: z.string().optional(), study: z.string().optional(),
     meeting: z.string().optional(), time: z.string().optional(), reportNumber: z.string().optional(),
     deadline: z.string().optional(), deadlineAt: z.iso.datetime().optional(),
-    officialUrl: z.string().optional() }),
+    dateISO: z.iso.date().optional(), deadlineDateISO: z.iso.date().optional(),
+    deadlineState: z.enum(feedDeadlineStates).optional(),
+    officialUrl: z.string().optional() }).superRefine((meta, ctx) => {
+      if (meta.deadlineState === 'stated' && !meta.deadline && !meta.deadlineAt) {
+        ctx.addIssue({ code: 'custom', path: ['deadlineState'],
+          message: 'A stated deadline requires a source deadline or deadlineAt value.' });
+      }
+      if (meta.deadlineState === 'not-stated' && (meta.deadline || meta.deadlineAt || meta.deadlineDateISO)) {
+        ctx.addIssue({ code: 'custom', path: ['deadlineState'],
+          message: 'A not-stated deadline must not carry deadline values.' });
+      }
+    }),
   matchReasons: z.array(z.enum(feedMatchReasons)), excludedBy: z.string().optional(),
   flags: z.array(z.enum(feedFlagKeys)).default([]), saved: z.boolean(), tracked: z.boolean(), excerpt: z.string().optional(),
   reader: z.object({ path: z.string(), contentState: z.enum(readerContentStates) }),
@@ -186,4 +212,213 @@ export function feedState(coverage: readonly FeedCoverage[], recordCount: number
   if (recordCount > 0) return coverage.some(item => item.state !== 'covered') ? 'partial' as const : 'covered' as const;
   if (coverage.some(item => item.state === 'not-covered' || item.state === 'unavailable')) return 'partial' as const;
   return 'empty' as const;
+}
+
+// --- Phase-5 emission-boundary date normalization -------------------------
+// meta.date is emitted by many producers in several shapes (ISO date,
+// ISO datetime, a YYYY-MM-DD extracted from a title, English/French
+// long-form). isoDateOnly reduces the recognized shapes to an ISO calendar
+// date; anything else stays uncounted rather than guessed. Timezone-aware
+// datetimes take their UTC calendar date; naive datetimes take their stated
+// date prefix. This is deterministic in every runtime (no local-TZ drift).
+
+const frenchMonthNumbers: Record<string, number> = {
+  janvier: 0, fevrier: 1, mars: 2, avril: 3, mai: 4, juin: 5, juillet: 6,
+  aout: 7, septembre: 8, octobre: 9, novembre: 10, decembre: 11,
+};
+const englishMonthNumbers: Record<string, number> = {
+  january: 0, february: 1, march: 2, april: 3, may: 4, june: 5, july: 6,
+  august: 7, september: 8, october: 9, november: 10, december: 11,
+};
+
+function validISODate(year: number, month: number, day: number): string | undefined {
+  if (!Number.isInteger(year) || month < 0 || month > 11 || day < 1 || day > 31) return undefined;
+  const date = new Date(Date.UTC(year, month, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month || date.getUTCDate() !== day) return undefined;
+  return date.toISOString().slice(0, 10);
+}
+
+export function isoDateOnly(value: string | undefined | null): string | undefined {
+  if (!value) return undefined;
+  const text = value.trim();
+  if (!text) return undefined;
+  const iso = /^(\d{4})-(\d{2})-(\d{2})(.*)$/u.exec(text);
+  if (iso) {
+    const plain = validISODate(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+    if (!plain) return undefined;
+    const rest = iso[4] ?? '';
+    if (!/^T\d{2}:\d{2}/u.test(rest)) return plain;
+    if (/(?:Z|[+-]\d{2}:?\d{2})$/u.test(rest.trim())) {
+      const at = Date.parse(text);
+      return Number.isFinite(at) ? new Date(at).toISOString().slice(0, 10) : undefined;
+    }
+    return plain;
+  }
+  const french = /(\d{1,2})\s+([\p{L}']+)\s+(\d{4})/iu.exec(text);
+  if (french) {
+    const monthName = (french[2] ?? '').normalize('NFD').replace(/[\u0300-\u036f]/gu, '').toLowerCase();
+    const month = frenchMonthNumbers[monthName];
+    if (month !== undefined) return validISODate(Number(french[3]), month, Number(french[1]));
+  }
+  const english = /(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})/iu.exec(text);
+  if (english) {
+    const month = englishMonthNumbers[(english[1] ?? '').toLowerCase()];
+    if (month !== undefined) return validISODate(Number(english[3]), month, Number(english[2]));
+  }
+  return undefined;
+}
+
+export function addISODateDays(isoDate: string, days: number): string | undefined {
+  const plain = isoDateOnly(isoDate);
+  if (!plain || !Number.isInteger(days)) return undefined;
+  const at = Date.parse(plain + 'T00:00:00Z');
+  return Number.isFinite(at) ? new Date(at + days * 86_400_000).toISOString().slice(0, 10) : undefined;
+}
+
+function torontoISODate(instant: string): string | undefined {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto',
+      year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(instant));
+    const part = (type: string) => parts.find(item => item.type === type)?.value;
+    const year = part('year'), month = part('month'), day = part('day');
+    return year && month && day ? validISODate(Number(year), Number(month) - 1, Number(day)) : undefined;
+  } catch { return undefined; }
+}
+
+/** ISO calendar date of a stated deadline, from its source text or instant. */
+export function deadlineDateISOFor(meta: Pick<FeedMeta, 'deadline' | 'deadlineAt'>): string | undefined {
+  return isoDateOnly(meta.deadline) ?? (meta.deadlineAt
+    ? torontoISODate(meta.deadlineAt) ?? isoDateOnly(meta.deadlineAt) : undefined);
+}
+
+/**
+ * Deadline fields for a producer that examined a source deadline field.
+ * examined=false means the deadline was not checked (source unavailable or
+ * not extracted): emit no deadlineState at all, never "not-stated".
+ */
+export function feedDeadlineMeta(input: { text?: string | null; at?: string | null; examined: boolean }):
+  Pick<FeedMeta, 'deadline' | 'deadlineAt' | 'deadlineState' | 'deadlineDateISO'> {
+  const deadline = input.text?.trim() ? input.text : undefined;
+  const at = input.at?.trim() && Number.isFinite(Date.parse(input.at)) ? input.at : undefined;
+  if (deadline || at) return { deadline, deadlineAt: at, deadlineState: 'stated',
+    deadlineDateISO: deadlineDateISOFor({ deadline, deadlineAt: at }) };
+  if (!input.examined) return {};
+  return { deadlineState: 'not-stated' };
+}
+
+/**
+ * The single emission boundary for record dates: fill dateISO, and derive
+ * deadlineState/deadlineDateISO from source-stated deadline values already
+ * on the row. Idempotent; never invents a deadline or a date.
+ */
+export function normalizeFeedRecordDates(record: FeedRecord): FeedRecord {
+  const meta = { ...record.meta };
+  meta.dateISO = isoDateOnly(meta.date) ?? meta.dateISO;
+  if (!meta.deadlineState && (meta.deadline || meta.deadlineAt)) meta.deadlineState = 'stated';
+  if (meta.deadlineState === 'stated') {
+    meta.deadlineDateISO = meta.deadlineDateISO ?? deadlineDateISOFor(meta);
+  } else if (meta.deadlineState === 'not-stated') {
+    meta.deadline = undefined; meta.deadlineAt = undefined; meta.deadlineDateISO = undefined;
+  }
+  return { ...record, meta };
+}
+
+export function latestFeedDateISO(rows: readonly FeedRecord[]): string | undefined {
+  let latest: string | undefined;
+  for (const row of rows) {
+    const dateISO = row.meta.dateISO ?? isoDateOnly(row.meta.date);
+    if (dateISO && (!latest || dateISO > latest)) latest = dateISO;
+  }
+  return latest;
+}
+
+// --- Phase-5 deterministic week-change ------------------------------------
+// Publication-date novelty only, mirroring procurement watch semantics
+// (src/procurement/chain.ts buildWatchView): a per-user Reviewed baseline,
+// window membership/strict-after asymmetry at day granularity, date-string
+// comparison. Feed records are immutable publications with no per-record
+// changedAt, so v1 emits "new" only — never "changed". No change journal:
+// this is a pure aggregation over the rows the feed already returns.
+// Input rows are the caller's classified scope (Likely + Passing, matching
+// the UI); dismissals are excluded here by record key.
+
+export const feedWeekChangeStates = ['new', 'quiet', 'partial-coverage', 'unavailable', 'no-criteria'] as const;
+export type FeedWeekChangeState = typeof feedWeekChangeStates[number];
+
+export const feedWeekChangeRecordSchema = z.object({
+  recordKey: z.string().min(1).max(300), source: z.enum(feedSourceKeys), kind: z.string().min(1).max(80),
+  title: z.string().min(1), dateISO: z.iso.date(), unread: z.boolean(),
+});
+export type FeedWeekChangeRecord = z.infer<typeof feedWeekChangeRecordSchema>;
+
+export const feedWeekChangeSchema = z.object({
+  contract: z.literal('civicsignal.policy-file.week-change.v1'),
+  state: z.enum(feedWeekChangeStates),
+  count: z.number().int().nonnegative(),
+  usingBaseline: z.boolean(),
+  baseline: z.iso.date().nullable(), reviewedAt: z.iso.date().nullable(),
+  since: z.iso.date().nullable(), until: z.iso.date().nullable(),
+  checkedAt: z.iso.datetime().nullable(),
+  undatedCount: z.number().int().nonnegative(),
+  dismissedCount: z.number().int().nonnegative(),
+  unavailableSources: z.array(z.enum(feedSourceKeys)),
+  coverage: z.array(z.object({ source: z.enum(feedSourceKeys), state: z.enum(feedCoverageStates), note: z.string().optional() })),
+  records: z.array(feedWeekChangeRecordSchema),
+});
+export type FeedWeekChange = z.infer<typeof feedWeekChangeSchema>;
+
+export type FeedWeekChangeOptions = {
+  /** Per-user-per-file Reviewed baseline (ISO date or datetime). */
+  reviewedAt?: string | null;
+  /** Alias for reviewedAt, for callers that already speak of a baseline. */
+  baseline?: string | null;
+  checkedAt?: string | null;
+  /** Record keys dismissed for the current term; excluded from the count. */
+  dismissedRecordKeys?: readonly string[];
+  hasCriteria?: boolean;
+  /** Clock injection for tests; defaults to checkedAt, then latest record date. */
+  now?: string;
+};
+
+export function buildFeedWeekChange(rows: readonly FeedRecord[], coverage: readonly FeedCoverage[],
+  options: FeedWeekChangeOptions = {}): FeedWeekChange {
+  const dismissed = new Set(options.dismissedRecordKeys ?? []);
+  const baseline = isoDateOnly(options.baseline ?? options.reviewedAt) ?? null;
+  const dated = (record: FeedRecord) => record.meta.dateISO ?? isoDateOnly(record.meta.date);
+  const visible = rows.filter(record => !dismissed.has(record.recordKey));
+  const latest = latestFeedDateISO(visible);
+  const until = isoDateOnly(options.now) ?? isoDateOnly(options.checkedAt) ?? latest
+    ?? isoDateOnly(new Date().toISOString()) ?? null;
+  const since = baseline ?? (until ? addISODateDays(until, -6) ?? until : null);
+  const inWindow = (dateISO: string) => since === null || until === null ? false
+    : baseline !== null ? dateISO > baseline && dateISO <= until
+    : dateISO >= since && dateISO <= until;
+  const undatedCount = visible.filter(record => !dated(record)).length;
+  const dismissedCount = rows.filter(record => {
+    if (!dismissed.has(record.recordKey)) return false;
+    const dateISO = dated(record);
+    return dateISO ? inWindow(dateISO) : false;
+  }).length;
+  const unavailableSources = coverage
+    .filter(item => item.state === 'not-covered' || item.state === 'unavailable').map(item => item.source);
+  const checked = coverage.some(item => item.state === 'covered' || item.state === 'partial');
+  if (options.hasCriteria === false) {
+    return feedWeekChangeSchema.parse({ contract: 'civicsignal.policy-file.week-change.v1',
+      state: 'no-criteria', count: 0, usingBaseline: baseline !== null, baseline, reviewedAt: baseline,
+      since, until, checkedAt: options.checkedAt ?? null, undatedCount: 0, dismissedCount: 0,
+      unavailableSources, coverage, records: [] });
+  }
+  const records = visible.flatMap(record => {
+    const dateISO = dated(record);
+    if (!dateISO || !inWindow(dateISO)) return [];
+    return [{ recordKey: record.recordKey, source: record.source, kind: record.kind,
+      title: record.title, dateISO, unread: true }];
+  }).sort((a, b) => b.dateISO.localeCompare(a.dateISO) || a.recordKey.localeCompare(b.recordKey));
+  const state: FeedWeekChangeState = !checked ? 'unavailable'
+    : unavailableSources.length ? 'partial-coverage'
+    : records.length ? 'new' : 'quiet';
+  return feedWeekChangeSchema.parse({ contract: 'civicsignal.policy-file.week-change.v1',
+    state, count: records.length, usingBaseline: baseline !== null, baseline, reviewedAt: baseline,
+    since, until, checkedAt: options.checkedAt ?? null, undatedCount, dismissedCount,
+    unavailableSources, coverage, records });
 }

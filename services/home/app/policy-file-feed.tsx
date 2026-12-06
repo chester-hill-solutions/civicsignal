@@ -70,6 +70,10 @@ const copy = {
     passingWhy: 'The term appears in the text, but the record is not about this file.',
     noRelevant: (count: number, range: string) => `${count} ${count === 1 ? 'record mentions' : 'records mention'} these terms${range}. None appear to be about this file.`,
     noStructural: 'No structural link to a bill, study, report or response is recorded for this file.',
+    noStructuralPrompt: 'No structural link is recorded for this file.',
+    linkPromptHint: 'Choose a committee study, report or government response to connect directly to this file. Links are never inferred from watch terms.',
+    noStructuralFiltered: 'No structural link appears in this view.',
+    linkRecord: 'Link a record',
     noMatches: (range: string) => `No records mention these terms${range}.`,
     notChecked: 'Not checked — no covered source returned these terms.',
     reviewPassing: 'Review passing mentions', adjustTerms: 'Adjust terms',
@@ -109,6 +113,10 @@ const copy = {
     passingWhy: 'Le terme apparaît dans le texte, mais le document ne porte pas sur ce dossier.',
     noRelevant: (count: number, range: string) => `${count} ${count === 1 ? 'document mentionne' : 'documents mentionnent'} ces termes${range}. Aucun ne semble porter sur ce dossier.`,
     noStructural: 'Aucun lien structurel à un projet de loi, une étude, un rapport ou une réponse n’est consigné pour ce dossier.',
+    noStructuralPrompt: 'Aucun lien structurel n’est consigné pour ce dossier.',
+    linkPromptHint: 'Choisissez une étude de comité, un rapport ou une réponse du gouvernement à relier directement à ce dossier. Les liens ne sont jamais déduits des termes de veille.',
+    noStructuralFiltered: 'Aucun lien structurel n’apparaît dans cette vue.',
+    linkRecord: 'Lier un document',
     noMatches: (range: string) => `Aucun document ne mentionne ces termes${range}.`,
     notChecked: 'Non vérifié — aucune source couverte ne fournit ces termes.',
     reviewPassing: 'Examiner les mentions', adjustTerms: 'Ajuster les termes',
@@ -528,8 +536,10 @@ function SemanticRelated({ criteria, language, readerEnabled }: {
   </section>;
 }
 
-export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled }: {
+export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled, canLink = false,
+  linksUnavailable = false }: {
   feed: FeedData; criteria: Criteria; language: Language; flagsEnabled: boolean; readerEnabled: boolean;
+  canLink?: boolean; linksUnavailable?: boolean;
 }) {
   const t = copy[language];
   const [params, setParams] = useSearchParams();
@@ -564,6 +574,9 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
   const passing = classified.filter(item => !item.dismissal && item.relevance === 'passing');
   const dismissed = classified.filter((item): item is typeof item & { dismissal: Dismissal } => Boolean(item.dismissal));
   const covered = feed.coverage.some(item => item.state === 'covered' || item.state === 'partial');
+  // Diagnosis over the unfiltered feed: a recorded link counts even when
+  // current filters hide it (then the filtered-view sentence applies).
+  const hasStructuralLink = feed.rows.some(record => record.matchReasons.includes('structural-link'));
   const unavailableNote = feed.coverage.find(item => item.state === 'not-covered' || item.state === 'unavailable')?.note;
 
   const setFilter = (key: keyof typeof filters, value: string | boolean) => {
@@ -639,26 +652,38 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
       </div>
         : <FeedResults likely={likely} likelyAll={likelyAll} passing={passing} dismissed={dismissed} visible={visible}
           showAllLikely={showAllLikely} onShowAll={() => setShowAllLikely(true)} criteria={criteria} language={language}
-          readerKey={readerKey} flagsEnabled={flagsEnabled} range={range} onOpen={openReader} />}
+          readerKey={readerKey} flagsEnabled={flagsEnabled} range={range} onOpen={openReader}
+          hasStructuralLink={hasStructuralLink} canLink={canLink} linksUnavailable={linksUnavailable} />}
     <SemanticRelated criteria={criteria} language={language} readerEnabled={readerEnabled} />
     <PolicyReaderSheet open={Boolean(reader)} record={reader} onClose={closeReader} returnFocus={returnFocus} />
   </section>;
 }
 
 function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLikely, onShowAll, criteria, language,
-  readerKey, flagsEnabled, range, onOpen }: {
+  readerKey, flagsEnabled, range, onOpen, hasStructuralLink, canLink = false, linksUnavailable = false }: {
   likely: FeedRecord[]; likelyAll: FeedRecord[];
   passing: Array<{ record: FeedRecord; term: string; dismissal?: Dismissal; relevance: 'likely' | 'passing' }>;
   dismissed: Array<{ record: FeedRecord; term: string; dismissal: Dismissal; relevance: 'likely' | 'passing' }>;
   visible: FeedRecord[]; showAllLikely: boolean; onShowAll: () => void; criteria: Criteria; language: Language;
   readerKey: string | null; flagsEnabled: boolean; range: string; onOpen: (record: FeedRecord, element: HTMLButtonElement) => void;
+  hasStructuralLink: boolean; canLink?: boolean; linksUnavailable?: boolean;
 }) {
   const t = copy[language];
   return <>
     {likelyAll.length === 0 && <div className="feed-relevance-empty">
       <p className="workspace-surface-empty">{t.noRelevant(visible.length, range)}</p>
-      <p className="muted">{t.noStructural}</p>
+      {linksUnavailable ? null : hasStructuralLink ? <p className="muted">{t.noStructuralFiltered}</p>
+        : canLink ? <>
+          <p className="muted">{t.noStructuralPrompt}</p>
+          <p className="muted">{t.linkPromptHint}</p>
+        </> : <p className="muted">{t.noStructural}</p>}
       <div className="feed-empty-actions">
+        {!linksUnavailable && !hasStructuralLink && canLink && <a className="feed-link-prompt"
+          href="#structural-links-title"
+          onClick={() => {
+            sessionStorage.setItem('civicsignal.link.focus', '1');
+            window.dispatchEvent(new Event('civicsignal:link-focus'));
+          }}>{t.linkRecord}</a>}
         {passing.length > 0 && <a href="#feed-passing" onClick={() => {
           const details = document.getElementById('feed-passing');
           if (details instanceof HTMLDetailsElement) details.open = true;
