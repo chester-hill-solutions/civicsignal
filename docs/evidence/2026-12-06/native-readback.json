@@ -1,0 +1,143 @@
+{
+  "scope": "Automated native readback sweep for CivicSignal (pre-alpha); CivicSignal staging only; last 48 hours; new binding occurrences; no inventory or deployment changes.",
+  "date": "2026-12-06",
+  "method": "cf workflows instances list (trigger_source=binding, created_on<=48h) + verify-publication-occurrence.py / verify-parliament-occurrence.py / verify-institution-coverage-source.py, shell timeout 600000ms, one retry on failure/empty; receipts in docs/evidence/<UTC occurrence date>/.",
+  "summary": {
+    "verifiedFamilies": 6,
+    "degradedFamilies": 2,
+    "verifiedIds": [
+      "health-canada-recalls",
+      "parliament-business-status",
+      "canadabuys-tender-notices",
+      "federal-announcements",
+      "crtc-proceedings",
+      "house-business-status"
+    ],
+    "pendingIds": []
+  },
+  "verified": [
+    {
+      "id": "publication-health-canada-recalls-1796567400000",
+      "kind": "publications",
+      "collection": "health-canada-recalls",
+      "receipt": "docs/evidence/2026-12-06/publication-health-canada-recalls-1796567400000.json"
+    },
+    {
+      "id": "publication-parliament-business-status-1796567400000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2026-12-06/publication-parliament-business-status-1796567400000.json"
+    },
+    {
+      "id": "publication-canadabuys-tender-notices-1796567400000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2026-12-06/publication-canadabuys-tender-notices-1796567400000.json"
+    },
+    {
+      "id": "publication-federal-announcements-1796567400000",
+      "kind": "publications",
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2026-12-06/publication-federal-announcements-1796567400000.json"
+    },
+    {
+      "id": "publication-crtc-proceedings-1796567400000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2026-12-06/publication-crtc-proceedings-1796567400000.json"
+    },
+    {
+      "id": "publication-house-business-status-1796567400000",
+      "kind": "publications",
+      "collection": "house-business-status",
+      "receipt": "docs/evidence/2026-12-06/publication-house-business-status-1796567400000.json"
+    }
+  ],
+  "pending": [],
+  "degraded": [
+    {
+      "id": "publication-health-canada-notices-of-compliance-1796567400000",
+      "kind": "publications",
+      "collection": "health-canada-notices-of-compliance",
+      "receipt": "docs/evidence/2026-12-06/publication-health-canada-notices-of-compliance-1796567400000.json",
+      "reason": "acquire: -B exited 1:     return _publish(output, root, collect(session, archive_fetch), sources, retain_complete=retain_complete)\n                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/health-canada-notices-of-compliance.py\", line 185, in collect\n    api_records = {kind: {lang: parse_api(get(api_url(kind, lang)), kind) for lang in INDEX}\n                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/app/scripts/health-canada-notices-of-compliance.py\", line 155, in parse_api\n    raise ValueError(f\"Expected a populated notice API inventory: {kind}\")\nValueError: Expected a populated notice API inventory: drugproduct",
+      "lastGood": {
+        "collection": "health-canada-notices-of-compliance",
+        "scheduledTime": 1796481000000,
+        "instanceId": "publication-health-canada-notices-of-compliance-1796481000000",
+        "receiptKey": "weekly/publication-health-canada-notices-of-compliance/runs/publication-health-canada-notices-of-compliance-1796481000000.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-health-canada-notices-of-compliance/manifests/c88772e65b531e3ef63e63ed3622454ada3739bd4e907b372d5ac8302d5d8cf6.json",
+          "sha256": "c88772e65b531e3ef63e63ed3622454ada3739bd4e907b372d5ac8302d5d8cf6",
+          "bytes": 613
+        }
+      },
+      "status": "degraded"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1796567400000",
+      "kind": "publications",
+      "collection": "cihr-funding-opportunities",
+      "receipt": "docs/evidence/2026-12-06/publication-cihr-funding-opportunities-1796567400000.json",
+      "reason": "acquire: -B exited 2: usage: cihr-funding-opportunities.py [-h]\n                                     (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\n                                     [--historical]\ncihr-funding-opportunities.py: error: CIHR source unavailable or invalid: https://www.researchnet-recherchenet.ca/rnr16/srch.do?all=1&language=E&masterList=true&org=CIHR&search=true&sort=program&view=currentOpps (HTTP 000, curl: (60) SSL certificate problem: unable to get local issuer certificate)",
+      "lastGood": {
+        "collection": "cihr-funding-opportunities",
+        "scheduledTime": 1796481000000,
+        "instanceId": "publication-cihr-funding-opportunities-1796481000000",
+        "receiptKey": "weekly/publication-cihr-funding-opportunities/runs/publication-cihr-funding-opportunities-1796481000000.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-cihr-funding-opportunities/manifests/0bc4760e9f7052b4a9d2e1e3accac15a44362cd08f86afd66a539d7a7b933684.json",
+          "sha256": "0bc4760e9f7052b4a9d2e1e3accac15a44362cd08f86afd66a539d7a7b933684",
+          "bytes": 370
+        }
+      },
+      "status": "degraded"
+    }
+  ],
+  "skipped": [
+    {
+      "id": "publication-canadabuys-tender-notices-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-house-business-status-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-crtc-proceedings-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-parliament-business-status-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-health-canada-recalls-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-federal-announcements-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1796481000000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "publication-statcan-daily-1796406300000",
+      "reason": "receipt exists"
+    },
+    {
+      "id": "institution-coverage-1796486438000",
+      "reason": "receipt exists on main (17bd819)"
+    }
+  ],
+  "emptyFiles": [],
+  "note": "Degraded reasons and last-good pointers are verbatim from the receipts. No empty files. The institution-coverage occurrence was already receipted on main and was not re-run."
+}
