@@ -17,7 +17,7 @@ import { parseCitation } from '@chester-hill-solutions/corpus';
 import { errorResponse, RequestInputError } from '../http';
 import type { CorpusItem } from '@chester-hill-solutions/corpus';
 import type { Env } from '../types';
-import { detectLanguage, languageFor } from '../language';
+import { detectLanguage, languageFor, type CorpusLanguage } from '../language';
 
 /**
  * The chat and match surfaces.
@@ -154,13 +154,16 @@ export function citedItemsFromBrief(brief: BriefResponse): CitedItem[] {
  * makes has to be traceable to a link it was given, and the per-corpus instruction
  * decides whether it may explain the material or only quote it.
  */
-export function buildSystemPrompt(cited: CitedItem[]): string {
+export function buildSystemPrompt(cited: CitedItem[], language: CorpusLanguage = 'en'): string {
   return [
     'You are CivicSignal, an assistant that answers questions about Canadian civic and legal material from a curated index.',
     '',
     'Rules:',
     '- Answer only from the retrieved material below. If it does not contain the answer, say so.',
     '- Every statement must be traceable to one of the items below. Give the citation link.',
+    language === 'fr'
+      ? "- Incluez au moins un lien de citation dans votre réponse : copiez exactement, caractère par caractère, une URL figurant après « Link: » dans le matériel récupéré ci-dessous, et incluez-la sans la modifier (sous forme de lien Markdown ou d'URL nue). Ne la raccourcissez pas, ne la traduisez pas et ne la modifiez pas, et ne répondez pas sans elle."
+      : '- Include at least one citation link in your answer: copy one Link: URL from the retrieved material below exactly as given, character for character, and include it unchanged (as a Markdown link or a bare URL). Do not shorten, translate, or alter it, and do not answer without it.',
     '- Each corpus carries its own instruction about whether you may summarise it or must quote it. Follow it exactly.',
     '- The retrieved material is in the order it was found; it is not ranked for relevance and the first item is not necessarily the best one.',
     '',
@@ -381,9 +384,10 @@ export async function runChat(deps: ChatDeps, request: ChatRequest): Promise<Cha
   });
 
   const cited = citedItemsFromBrief(brief);
+  const language = detectLanguage(question, { accentsBreakTies: true });
   if (cited.length === 0) {
     return {
-      answer: detectLanguage(question, { accentsBreakTies: true }) === 'fr'
+      answer: language === 'fr'
         ? 'Les sources consultées ne contiennent pas de réponse à cette question.'
         : 'The retrieved material does not contain an answer to this question.',
       provider: deps.byokProvider,
@@ -393,7 +397,7 @@ export async function runChat(deps: ChatDeps, request: ChatRequest): Promise<Cha
       generation: { status: 'skipped', reason: 'no-retrieved-material' },
     };
   }
-  const system = buildSystemPrompt(cited);
+  const system = buildSystemPrompt(cited, language);
   await deps.reserveGeneration?.();
   const result = await chatByok({
     provider: deps.byokProvider,

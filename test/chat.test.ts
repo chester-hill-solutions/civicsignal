@@ -138,6 +138,22 @@ describe('the system prompt', () => {
     expect(prompt).toContain('Every statement must be traceable');
     expect(prompt).toContain('not ranked for relevance');
   });
+
+  it('includes the exact English citation-link requirement for an English answer', () => {
+    const prompt = buildSystemPrompt(citedItemsFromBrief(brief()), 'en');
+    const enLine = '- Include at least one citation link in your answer: copy one Link: URL from the retrieved material below exactly as given, character for character, and include it unchanged (as a Markdown link or a bare URL). Do not shorten, translate, or alter it, and do not answer without it.';
+    const frLine = "- Incluez au moins un lien de citation dans votre réponse : copiez exactement, caractère par caractère, une URL figurant après « Link: » dans le matériel récupéré ci-dessous, et incluez-la sans la modifier (sous forme de lien Markdown ou d'URL nue). Ne la raccourcissez pas, ne la traduisez pas et ne la modifiez pas, et ne répondez pas sans elle.";
+    expect(prompt).toContain(`- Every statement must be traceable to one of the items below. Give the citation link.\n${enLine}`);
+    expect(prompt).not.toContain(frLine);
+  });
+
+  it('includes the exact French citation-link requirement for a French answer', () => {
+    const prompt = buildSystemPrompt(citedItemsFromBrief(brief()), 'fr');
+    const enLine = '- Include at least one citation link in your answer: copy one Link: URL from the retrieved material below exactly as given, character for character, and include it unchanged (as a Markdown link or a bare URL). Do not shorten, translate, or alter it, and do not answer without it.';
+    const frLine = "- Incluez au moins un lien de citation dans votre réponse : copiez exactement, caractère par caractère, une URL figurant après « Link: » dans le matériel récupéré ci-dessous, et incluez-la sans la modifier (sous forme de lien Markdown ou d'URL nue). Ne la raccourcissez pas, ne la traduisez pas et ne la modifiez pas, et ne répondez pas sans elle.";
+    expect(prompt).toContain(`- Every statement must be traceable to one of the items below. Give the citation link.\n${frLine}`);
+    expect(prompt).not.toContain(enLine);
+  });
 });
 
 describe('request parsing', () => {
