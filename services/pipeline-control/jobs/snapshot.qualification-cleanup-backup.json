@@ -2,7 +2,7 @@
   "id": "snapshot.qualification-cleanup-backup",
   "family": "snapshot",
   "collection": "qualification-cleanup-backup",
-  "title": "MP-02 qualification: cleanup schedules backup (cleanup token)",
+  "title": "MP-02 qualification: disarm request backup",
   "owner": "snapshot",
   "target": {
     "service": "civicsignal-v1-stage-snapshot-20261022",
@@ -12,10 +12,10 @@
   },
   "starts": {
     "kind": "manual",
-    "note": "Guard B. Independently deletes test schedules with cleanup token only."
+    "note": "Guard B. Independently records disarm request; receipt required before final read."
   },
   "params": {
-    "tokenEnv": "CIVICSIGNAL_MP02_CLEANUP_TOKEN"
+    "action": "disarm"
   },
   "maxConcurrency": 1,
   "expectedWindow": {

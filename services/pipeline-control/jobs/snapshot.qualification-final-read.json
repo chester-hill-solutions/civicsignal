@@ -2,7 +2,7 @@
   "id": "snapshot.qualification-final-read",
   "family": "snapshot",
   "collection": "qualification-final-read",
-  "title": "MP-02 qualification: final calendar read (cleanup token)",
+  "title": "MP-02 qualification: final calendar read",
   "owner": "snapshot",
   "target": {
     "service": "civicsignal-v1-stage-snapshot-20261022",
@@ -12,10 +12,10 @@
   },
   "starts": {
     "kind": "manual",
-    "note": "Proves calendar empty after cleanup; cleanup token only."
+    "note": "Verifies both disarm receipts and empty deployed triggers. Fails closed otherwise."
   },
   "params": {
-    "tokenEnv": "CIVICSIGNAL_MP02_CLEANUP_TOKEN"
+    "action": "final-read"
   },
   "maxConcurrency": 1,
   "expectedWindow": {
