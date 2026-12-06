@@ -2,10 +2,15 @@ import { Container, getContainer } from '@cloudflare/containers';
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
 import { z } from 'zod';
 import { archiveGateway, occurrence, runArchiveRefresh } from '../weekly-archive/refresh';
+import {
+  billDetailsLimit, billDetailsScope, houseSpeakerRulingsScope, librarySessionalPapersScope,
+  librarySessionalPapersSeries, parliamentPrefix, senateResponsesScope, session, sessionalPapersScope,
+  verifiedCollections,
+} from './collections.generated';
 
 export { ContainerProxy } from '@cloudflare/containers';
 
-const base = 'weekly/parliament';
+const base = parliamentPrefix;
 const schema = z.object({ scheduledTime: occurrence });
 type Params = z.infer<typeof schema>;
 interface Env {
@@ -49,7 +54,7 @@ export class ParliamentRefresh extends WorkflowEntrypoint<Env, Params> {
     const coverage = z.object({ discovered: count.min(1), verified: count, pending: count, failed: count, retained: count })
       .refine(value => value.discovered === value.verified + value.pending + value.failed &&
         value.verified <= value.retained && value.retained <= value.discovered);
-    const billDetails = z.object({ scope: z.literal('current-session-catalogue'), limit: z.literal(8),
+    const billDetails = z.object({ scope: z.literal(billDetailsScope), limit: z.literal(billDetailsLimit),
       complete: z.boolean(), status: z.enum(['verified', 'degraded']), catalogueSha256: sha256.nullable(),
       selected: z.array(attempt).max(8), coverage: coverage.nullable(), stateSha256: sha256.optional(),
       reason: z.string().min(1).optional(),
@@ -72,7 +77,7 @@ export class ParliamentRefresh extends WorkflowEntrypoint<Env, Params> {
       coverage: z.object({ house: chamberCoverage, senate: chamberCoverage }),
     }).refine(value => value.manifest === `sessional-papers/manifests/${value.manifestSha256}.json` &&
       value.metadataRecords === value.coverage.house.papers + value.coverage.senate.papers);
-    const paperScope = z.literal('journal-tabling-metadata');
+    const paperScope = z.literal(sessionalPapersScope);
     const sessionalPapers = z.discriminatedUnion('complete', [
       z.object({ scope: paperScope, complete: z.literal(true), status: z.enum(['verified', 'unchanged']), publication: paperPublication }),
       z.object({ scope: paperScope, complete: z.literal(false), status: z.literal('degraded'), reason: z.string().min(1),
@@ -85,7 +90,7 @@ export class ParliamentRefresh extends WorkflowEntrypoint<Env, Params> {
     }).refine(value => value.manifest === `senate-responses/manifests/${value.manifestSha256}.json` &&
       value.questionNumbers <= value.records && value.pairedTablings <= value.records &&
       value.responseEditions.en <= value.records && value.responseEditions.fr <= value.records);
-    const responseScope = z.literal('senate-response-tablings');
+    const responseScope = z.literal(senateResponsesScope);
     const senateResponses = z.discriminatedUnion('complete', [
       z.object({ scope: responseScope, complete: z.literal(true), status: z.enum(['verified', 'unchanged']),
         publication: responsePublication }),
@@ -93,7 +98,7 @@ export class ParliamentRefresh extends WorkflowEntrypoint<Env, Params> {
         lastVerified: responsePublication.nullable() }),
     ]);
     const libraryPublication = z.object({
-      manifest: z.string(), manifestSha256: sha256, series: z.literal('8560-451-1411'),
+      manifest: z.string(), manifestSha256: sha256, series: z.literal(librarySessionalPapersSeries),
       papers: count, originals: count,
       originalsByDocumentLanguage: z.object({ en: count, fr: count }),
       houseTablings: z.object({ en: count, fr: count }),
@@ -108,14 +113,14 @@ export class ParliamentRefresh extends WorkflowEntrypoint<Env, Params> {
       value.senateTablings.en === value.papers && value.senateTablings.fr === value.papers &&
       value.sourceReceipts > 0 && value.sourceObjects > 0 &&
       value.sourceObjects <= value.sourceReceipts && value.sourceBytes > 0);
-    const libraryScope = z.literal('ircc-exact-number-originals');
+    const libraryScope = z.literal(librarySessionalPapersScope);
     const librarySessionalPapers = z.discriminatedUnion('complete', [
       z.object({ scope: libraryScope, complete: z.literal(true), status: z.enum(['verified', 'unchanged']),
         publication: libraryPublication }),
       z.object({ scope: libraryScope, complete: z.literal(false), status: z.literal('degraded'),
         reason: z.string().min(1), lastVerified: libraryPublication.nullable() }),
     ]);
-    const houseRulingsScope = z.literal('publisher-45-1-catalogue-and-retained-citation-originals');
+    const houseRulingsScope = z.literal(houseSpeakerRulingsScope);
     const houseRulingsPublication = z.object({
       manifest: z.string(), manifestSha256: sha256,
       rulingsByLanguage: z.object({ en: count.min(1), fr: count.min(1) }),
@@ -136,8 +141,8 @@ export class ParliamentRefresh extends WorkflowEntrypoint<Env, Params> {
     ]);
     return runArchiveRefresh(step, this.env.ARCHIVE, getContainer(this.env.RUNTIME, id), params, {
       id: instance, base, label: 'Parliament', schema,
-      report: z.object({ complete: z.literal(true), session: z.literal('45-1'),
-        servingTestsPassed: z.literal(2), verifiedCollections: z.literal(7),
+      report: z.object({ complete: z.literal(true), session: z.literal(session),
+        servingTestsPassed: z.literal(2), verifiedCollections: z.literal(verifiedCollections),
         sourceObjectsVerified: z.number().int().positive(), billDetails, sessionalPapers, senateResponses,
         librarySessionalPapers, houseSpeakerRulings }),
     });

@@ -1,0 +1,30 @@
+{
+  "id": "hansard.house",
+  "family": "hansard",
+  "collection": "house",
+  "title": "Hansard refresh (house)",
+  "owner": "hansard",
+  "target": {
+    "service": "civicsignal-stage-hansard",
+    "binding": "HANSARD",
+    "workflow": "civicsignal-stage-hansard",
+    "class": "HansardRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 14 * * MON"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "chamber": "house"
+  },
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 240
+  },
+  "instance": "hansard-house-{scheduledTime}",
+  "receiptKey": "weekly/hansard/house/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; dated receipt kept with the occurrence"
+}

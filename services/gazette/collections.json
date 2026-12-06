@@ -1,0 +1,44 @@
+{
+  "$comment": "Source of truth for the Gazette runner. Run scripts/generate-service-collections.ts --write after editing; validate with --check (bun run check:service-collections).",
+  "crons": [
+    "0 15 * * SAT"
+  ],
+  "prefix": "weekly/gazette",
+  "phases": [
+    {
+      "id": "current",
+      "kind": "bun",
+      "script": "scripts/gazette-local.ts",
+      "command": "sync-current"
+    },
+    {
+      "id": "annual",
+      "kind": "bun",
+      "script": "scripts/gazette-local.ts",
+      "command": "sync-year-catchup"
+    },
+    {
+      "id": "lifecycle",
+      "kind": "runner",
+      "script": "services/gazette/lifecycle.py",
+      "collector": "scripts/gazette-regulatory-lifecycle.py",
+      "collection": "gazette-regulatory-lifecycle-incremental",
+      "root": "lifecycle",
+      "lookbackDays": 90,
+      "maxIssues": 6
+    },
+    {
+      "id": "partThree",
+      "kind": "python",
+      "script": "scripts/gazette-part-three.py",
+      "manifest": "part-three/latest.json"
+    },
+    {
+      "id": "commencementReferences",
+      "kind": "derived",
+      "script": "scripts/gazette-part-three.py",
+      "scope": "gazette-part-three-commencement-references",
+      "checkpoint": "part-three/commencement-references.json"
+    }
+  ]
+}

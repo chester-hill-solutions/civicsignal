@@ -1,0 +1,91 @@
+{
+  "$comment": "Source of truth for the Parliament runner. Run scripts/generate-service-collections.ts --write after editing; validate with --check (bun run check:service-collections).",
+  "session": "45-1",
+  "prefix": "weekly/parliament",
+  "crons": [
+    "0 13 * * SAT"
+  ],
+  "chambers": [
+    "house",
+    "senate"
+  ],
+  "inventories": [
+    {
+      "script": "parliament-bills.py",
+      "output": "bills.json",
+      "collection": "bills"
+    },
+    {
+      "script": "parliament-votes.py",
+      "output": "votes.json",
+      "collection": "house-votes"
+    },
+    {
+      "script": "parliament-senate-votes.py",
+      "output": "senate-votes.json",
+      "collection": "senate-votes"
+    },
+    {
+      "script": "parliament-house-journals.py",
+      "output": "house-journals.json",
+      "collection": "house-journals"
+    },
+    {
+      "script": "parliament-senate-journals.py",
+      "output": "senate-journals.json",
+      "collection": "senate-journals"
+    }
+  ],
+  "derivedCollections": [
+    {
+      "output": "house-roll-calls.json",
+      "collection": "house-roll-calls",
+      "producer": "parliament-roll-calls.py"
+    },
+    {
+      "output": "senate-roll-calls-complete.json",
+      "collection": "senate-roll-calls",
+      "producer": "parliament-journal-roll-calls.py"
+    }
+  ],
+  "packetCollections": [
+    {
+      "output": "senate-roll-calls.json",
+      "collection": "senate-roll-calls"
+    }
+  ],
+  "phases": [
+    {
+      "id": "billDetails",
+      "script": "parliament-bill-details.py",
+      "root": "bill-details",
+      "scope": "current-session-catalogue",
+      "limit": 8
+    },
+    {
+      "id": "sessionalPapers",
+      "script": "parliament-sessional-papers.py",
+      "root": "sessional-papers",
+      "scope": "journal-tabling-metadata"
+    },
+    {
+      "id": "senateResponses",
+      "script": "parliament-sessional-papers.py",
+      "root": "senate-responses",
+      "scope": "senate-response-tablings"
+    },
+    {
+      "id": "librarySessionalPapers",
+      "script": "library-sessional-papers.py",
+      "root": "library-sessional-papers",
+      "scope": "ircc-exact-number-originals",
+      "series": "8560-451-1411"
+    },
+    {
+      "id": "houseSpeakerRulings",
+      "script": "house-speaker-rulings.py",
+      "root": "house-speaker-rulings",
+      "scope": "publisher-45-1-catalogue-and-retained-citation-originals"
+    }
+  ]
+}

@@ -19,7 +19,7 @@ COPY --from=dependencies /app/ /app/
 COPY src/ ./src/
 COPY scripts/ ./scripts/
 COPY services/funding/esdc-collector/html_tree.py ./services/funding/esdc-collector/html_tree.py
-COPY services/parliament/run.py ./services/parliament/run.py
+COPY services/parliament/run.py services/parliament/collections.json ./services/parliament/
 COPY services/weekly-archive/runtime.py ./services/weekly-archive/runtime.py
 COPY services/institution-coverage/container/snapshot.py ./services/institution-coverage/container/snapshot.py
 COPY services/daily-checks/*.ts ./services/daily-checks/
@@ -28,7 +28,20 @@ COPY test/ ./test/
 COPY migrations/ ./migrations/
 COPY preview/ ./preview/
 COPY docs/evidence/ ./docs/evidence/
-RUN python3 -B scripts/parliament-bill-details.py --help >/dev/null
+# BEGIN GENERATED COLLECTOR CHECKS
+RUN python3 -B scripts/parliament-bills.py --help >/dev/null \
+    && python3 -B scripts/parliament-votes.py --help >/dev/null \
+    && python3 -B scripts/parliament-senate-votes.py --help >/dev/null \
+    && python3 -B scripts/parliament-house-journals.py --help >/dev/null \
+    && python3 -B scripts/parliament-senate-journals.py --help >/dev/null \
+    && python3 -B scripts/parliament-roll-calls.py --help >/dev/null \
+    && python3 -B scripts/parliament-journal-roll-calls.py --help >/dev/null \
+    && python3 -B scripts/parliament-bill-details.py --help >/dev/null \
+    && python3 -B scripts/parliament-sessional-papers.py --help >/dev/null \
+    && python3 -B scripts/library-sessional-papers.py --help >/dev/null \
+    && python3 -B scripts/house-speaker-rulings.py --help >/dev/null \
+    && true
+# END GENERATED COLLECTOR CHECKS
 
 ENV TZ=America/Toronto
 EXPOSE 8080

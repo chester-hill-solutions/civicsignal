@@ -16,20 +16,22 @@ from runtime import ROOT, Archive, canonical, command, run, serve  # noqa: E402
 sys.path.insert(0, str(ROOT / "scripts"))
 from lib.parliament_intake import atomic_write  # noqa: E402
 
-PREFIX = "weekly/gazette"
+REGISTRY = json.loads(Path(__file__).with_name("collections.json").read_text())
+PHASES = {phase["id"]: phase for phase in REGISTRY["phases"]}
+PREFIX = REGISTRY["prefix"]
 WORKSPACE = Path("/gazette")
-INTAKE = str(ROOT / "scripts/gazette-local.ts")
-PART_THREE = str(ROOT / "scripts/gazette-part-three.py")
-PART_THREE_MANIFEST = "part-three/latest.json"
-COMMENCEMENT_SCOPE = "gazette-part-three-commencement-references"
-COMMENCEMENT_CHECKPOINT = "part-three/commencement-references.json"
+INTAKE = str(ROOT / PHASES["current"]["script"])
+PART_THREE = str(ROOT / PHASES["partThree"]["script"])
+PART_THREE_MANIFEST = PHASES["partThree"]["manifest"]
+COMMENCEMENT_SCOPE = PHASES["commencementReferences"]["scope"]
+COMMENCEMENT_CHECKPOINT = PHASES["commencementReferences"]["checkpoint"]
 MAX_COMMENCEMENT_DOCUMENT_BYTES = 1024 * 1024
-LIFECYCLE = "lifecycle"
-LIFECYCLE_SCRIPT = str(ROOT / "services/gazette/lifecycle.py")
-LIFECYCLE_COLLECTOR = str(ROOT / "scripts/gazette-regulatory-lifecycle.py")
-LIFECYCLE_COLLECTION = "gazette-regulatory-lifecycle-incremental"
-LIFECYCLE_LOOKBACK_DAYS = 90
-LIFECYCLE_MAX_ISSUES = 6
+LIFECYCLE = PHASES["lifecycle"]["root"]
+LIFECYCLE_SCRIPT = str(ROOT / PHASES["lifecycle"]["script"])
+LIFECYCLE_COLLECTOR = str(ROOT / PHASES["lifecycle"]["collector"])
+LIFECYCLE_COLLECTION = PHASES["lifecycle"]["collection"]
+LIFECYCLE_LOOKBACK_DAYS = PHASES["lifecycle"]["lookbackDays"]
+LIFECYCLE_MAX_ISSUES = PHASES["lifecycle"]["maxIssues"]
 MAX_LIFECYCLE_REPORT_BYTES = 12 * 1024 * 1024
 
 

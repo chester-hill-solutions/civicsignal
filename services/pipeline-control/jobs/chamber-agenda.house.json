@@ -1,0 +1,31 @@
+{
+  "id": "chamber-agenda.house",
+  "family": "chamber-agenda",
+  "collection": "house",
+  "title": "House chamber agenda",
+  "owner": "chamber-agenda",
+  "target": {
+    "service": "civicsignal-stage-chamber-agenda",
+    "binding": "AGENDA",
+    "workflow": "civicsignal-stage-chamber-agenda",
+    "class": "ChamberAgendaRefresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 1 * * MON-SAT",
+      "15 12 * * MON-FRI"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {
+    "chamber": "house"
+  },
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 120
+  },
+  "instance": "chamber-agenda-house-{scheduledTime}",
+  "receiptKey": "weekly/chamber-agenda-house/runs/{instanceId}.json",
+  "retention": "R2 content-addressed originals; dated receipt kept with the occurrence"
+}

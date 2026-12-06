@@ -13,7 +13,10 @@ from runtime import Archive, command, serve  # noqa: E402
 
 GATEWAY = "http://archive.hansard.internal/"
 WORKSPACE = Path("/hansard")
-SESSION = "45-1"
+REGISTRY = json.loads(Path(__file__).with_name("collections.json").read_text())
+COLLECTIONS = REGISTRY["collections"]
+SCRIPTS = REGISTRY["scripts"]
+SESSION = REGISTRY["session"]
 
 
 def last_completed_week(milliseconds):
@@ -37,20 +40,20 @@ def store_status(database):
 
 def refresh(request):
     chamber = request["chamber"]
-    prefix = f"weekly/hansard/{chamber}"
+    prefix = COLLECTIONS[chamber]["prefix"]
     storage = Archive(GATEWAY, WORKSPACE, prefix)
     storage.restore(request["inputState"])
     archive = WORKSPACE / "archive"
     database = archive / f"session-{SESSION}.sqlite"
     weekly = archive / "weekly"
     monday, sunday = last_completed_week(request["scheduledTime"])
-    capture_out = json.loads(command("bun", "scripts/capture-hansard-week.ts", chamber, SESSION,
+    capture_out = json.loads(command("bun", SCRIPTS["capture"], chamber, SESSION,
                                      str(monday), str(weekly / str(monday))))
     before = store_status(database)
-    replay = "replay-week" if chamber == "house" else "replay-senate-week"
-    observed = json.loads(command("bun", "scripts/hansard-local.ts", replay, str(database),
+    replay = COLLECTIONS[chamber]["replayMode"]
+    observed = json.loads(command("bun", SCRIPTS["local"], replay, str(database),
                                   str(weekly / str(monday) / "current/week.json")))
-    reconciliation = json.loads(command("bun", "scripts/hansard-session-reconcile.ts", chamber, SESSION,
+    reconciliation = json.loads(command("bun", SCRIPTS["reconcile"], chamber, SESSION,
                                         str(database), str(weekly), str(sunday), str(archive / "reconciliation")))
     if not reconciliation["complete"] or not reconciliation["workerChecks"] or observed.get("complete") is False:
         raise ValueError("The restored Hansard session or its authenticated serving checks are incomplete.")
@@ -80,9 +83,9 @@ def refresh(request):
 
 def identity(request):
     chamber = request["chamber"]
-    if chamber not in ("house", "senate"):
+    if chamber not in COLLECTIONS:
         raise ValueError("invalid chamber")
-    return f"hansard-{chamber}-{request['scheduledTime']}", f"weekly/hansard/{chamber}"
+    return f"hansard-{chamber}-{request['scheduledTime']}", COLLECTIONS[chamber]["prefix"]
 
 
 if __name__ == "__main__":
