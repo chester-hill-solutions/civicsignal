@@ -1,0 +1,479 @@
+import { z } from 'zod';
+import {
+  chainListItemSchema, chainPageSchema, procurementChainSchema, toChainPage,
+  type ChainListItem, type ChainListResult, type ProcurementChain, type ProcurementRole,
+} from './chain';
+
+/**
+ * The procurement read-model store.
+ *
+ * This is a materialised read model, not the acquisition archive. The chain
+ * tables are rebuilt from the retained replay and are safe to truncate. The
+ * source receipts are kept so every displayed number can name the bytes it
+ * came from.
+ *
+ * The shape follows the corpus tables: SQLite/D1, scalar columns for filtering,
+ * JSON for nested record detail, and the change log as its own table. It is
+ * deliberately not a normalised procurement system of record. The publisher's
+ * export is the record; this is the index the product reads.
+ */
+
+export type ProcurementSqlValue = string | number | null;
+
+export interface ProcurementStatement {
+  bind(...values: ProcurementSqlValue[]): ProcurementStatement;
+  first<T = Record<string, unknown>>(): Promise<T | null>;
+  all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
+  run(): Promise<{ meta?: { changes?: number } }>;
+}
+
+export interface ProcurementDatabase {
+  prepare(sql: string): ProcurementStatement;
+  batch?(statements: ProcurementStatement[]): Promise<unknown[]>;
+  exec?(sql: string): void;
+}
+
+const stageSql = "('open','closing-soon','closed','awarded','cancelled','planned','unknown')";
+const roleSql = "('buyer','contracting-authority','end-user')";
+const changeSql = "('published','closing-date','requirement','notice-type','status','cancellation','re-tender','award')";
+
+export const PROCUREMENT_SCHEMA_SQL = `
+CREATE TABLE IF NOT EXISTS procurement_sources (
+  source_url   TEXT PRIMARY KEY,
+  collection   TEXT NOT NULL,
+  sha256       TEXT NOT NULL,
+  bytes        INTEGER NOT NULL,
+  observed_at  TEXT NOT NULL,
+  cadence      TEXT NOT NULL CHECK (cadence IN ('daily','weekly','quarterly','unknown'))
+);
+
+CREATE TABLE IF NOT EXISTS procurement_chains (
+  chain_id              TEXT PRIMARY KEY,
+  solicitation_number   TEXT,
+  title_json            TEXT NOT NULL,
+  stage                 TEXT NOT NULL CHECK (stage IN ${stageSql}),
+  closing_at            TEXT,
+  days_to_close         INTEGER,
+  edition_order_anomaly INTEGER NOT NULL DEFAULT 0,
+  edition_count         INTEGER NOT NULL,
+  change_count          INTEGER NOT NULL,
+  diff_state            TEXT NOT NULL,
+  observation_state     TEXT NOT NULL,
+  observation_note_json TEXT,
+  latest_change_json    TEXT,
+  action_verdict_json   TEXT NOT NULL,
+  money_json            TEXT,
+  organizations_json    TEXT NOT NULL,
+  contract_history_json TEXT NOT NULL,
+  coverage_json         TEXT NOT NULL,
+  updated_at            TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_procurement_chains_stage ON procurement_chains (stage, closing_at);
+CREATE INDEX IF NOT EXISTS idx_procurement_chains_changed ON procurement_chains (updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS procurement_chain_roles (
+  chain_id      TEXT NOT NULL,
+  role          TEXT NOT NULL CHECK (role IN ${roleSql}),
+  org_id        TEXT NOT NULL,
+  name_en       TEXT NOT NULL,
+  name_fr       TEXT,
+  resolved      INTEGER NOT NULL,
+  basis         TEXT NOT NULL,
+  citation_json TEXT NOT NULL,
+  PRIMARY KEY (chain_id, role, org_id)
+);
+CREATE INDEX IF NOT EXISTS idx_procurement_chain_roles_org ON procurement_chain_roles (org_id, role);
+
+CREATE TABLE IF NOT EXISTS procurement_chain_editions (
+  chain_id         TEXT NOT NULL,
+  reference_number TEXT NOT NULL,
+  amendment_number TEXT NOT NULL,
+  published_at     TEXT NOT NULL,
+  amended_at       TEXT,
+  title_en         TEXT NOT NULL,
+  title_fr         TEXT,
+  closing_at       TEXT,
+  status_en        TEXT,
+  notice_type_en   TEXT,
+  notice_type_fr   TEXT,
+  notice_url       TEXT,
+  citation_json    TEXT NOT NULL,
+  PRIMARY KEY (chain_id, reference_number, amendment_number)
+);
+CREATE INDEX IF NOT EXISTS idx_procurement_chain_editions_chain ON procurement_chain_editions (chain_id, published_at);
+
+CREATE TABLE IF NOT EXISTS procurement_chain_changes (
+  change_id     TEXT PRIMARY KEY,
+  chain_id      TEXT NOT NULL,
+  kind          TEXT NOT NULL CHECK (kind IN ${changeSql}),
+  field         TEXT NOT NULL,
+  before_json   TEXT,
+  after_json    TEXT,
+  changed_at    TEXT NOT NULL,
+  from_json     TEXT,
+  to_json       TEXT NOT NULL,
+  significance  TEXT NOT NULL CHECK (significance IN ('high','medium','low')),
+  delta_days    INTEGER,
+  provenance    TEXT NOT NULL CHECK (provenance IN ('buyer','publisher','our-record')),
+  summary_json  TEXT NOT NULL,
+  citation_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_procurement_chain_changes_chain ON procurement_chain_changes (chain_id, changed_at DESC);
+
+CREATE TABLE IF NOT EXISTS procurement_chain_awards (
+  award_id         TEXT PRIMARY KEY,
+  chain_id         TEXT NOT NULL,
+  contract_number  TEXT NOT NULL,
+  reference_number TEXT NOT NULL,
+  amendment_number TEXT NOT NULL,
+  awarded_at       TEXT,
+  date_anomaly     INTEGER NOT NULL DEFAULT 0,
+  amount           REAL,
+  currency         TEXT,
+  citation_json    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_procurement_chain_awards_chain ON procurement_chain_awards (chain_id, contract_number);
+
+CREATE TABLE IF NOT EXISTS procurement_chain_proactive (
+  chain_id         TEXT NOT NULL,
+  reference_number TEXT NOT NULL,
+  procurement_id   TEXT NOT NULL,
+  vendor_name      TEXT NOT NULL,
+  contract_value   REAL,
+  original_value   REAL,
+  amendment_value  REAL,
+  contract_date    TEXT,
+  reporting_period TEXT NOT NULL,
+  description_en   TEXT,
+  description_fr   TEXT,
+  citation_json    TEXT NOT NULL,
+  PRIMARY KEY (chain_id, reference_number)
+);
+CREATE INDEX IF NOT EXISTS idx_procurement_chain_proactive_chain ON procurement_chain_proactive (chain_id, reporting_period);
+
+CREATE TABLE IF NOT EXISTS procurement_materialization (
+  id                   INTEGER PRIMARY KEY CHECK (id = 1),
+  generation           INTEGER NOT NULL,
+  as_of                TEXT NOT NULL,
+  archive_sha256       TEXT NOT NULL,
+  archive_observed_at  TEXT NOT NULL,
+  chain_count          INTEGER NOT NULL,
+  tender_count         INTEGER NOT NULL,
+  award_count          INTEGER NOT NULL,
+  proactive_count      INTEGER NOT NULL,
+  completed_at         TEXT NOT NULL
+);
+`;
+
+function json<T>(value: unknown): T {
+  return (typeof value === 'string' ? JSON.parse(value) : value) as T;
+}
+
+function bool(value: unknown): boolean {
+  return value === 1 || value === true;
+}
+
+function flag(value: boolean): number {
+  return value ? 1 : 0;
+}
+
+async function runAll(db: ProcurementDatabase, statements: ProcurementStatement[]): Promise<void> {
+  if (db.batch) {
+    await db.batch(statements);
+    return;
+  }
+  for (const statement of statements) await statement.run();
+}
+
+export async function migrateProcurementStore(db: ProcurementDatabase): Promise<void> {
+  if (db.exec) {
+    db.exec(PROCUREMENT_SCHEMA_SQL);
+    return;
+  }
+  for (const statement of PROCUREMENT_SCHEMA_SQL.split(';').map(item => item.trim()).filter(Boolean)) {
+    await db.prepare(statement).run();
+  }
+}
+
+
+export type ProcurementMaterializationPointer = {
+  generation: number;
+  asOf: string;
+  archiveSha256: string;
+  archiveObservedAt: string;
+  chainCount: number;
+  tenderCount: number;
+  awardCount: number;
+  proactiveCount: number;
+  completedAt: string;
+};
+
+/** The pointer is written only after a complete run whose counts were verified. */
+export async function writeProcurementMaterialization(
+  db: ProcurementDatabase,
+  pointer: ProcurementMaterializationPointer,
+): Promise<void> {
+  await db.prepare(`INSERT OR REPLACE INTO procurement_materialization
+    (id, generation, as_of, archive_sha256, archive_observed_at, chain_count, tender_count,
+     award_count, proactive_count, completed_at)
+    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(pointer.generation, pointer.asOf, pointer.archiveSha256, pointer.archiveObservedAt,
+      pointer.chainCount, pointer.tenderCount, pointer.awardCount, pointer.proactiveCount, pointer.completedAt)
+    .run();
+}
+
+export async function readProcurementMaterialization(
+  db: ProcurementDatabase,
+): Promise<ProcurementMaterializationPointer | null> {
+  const row = await db.prepare('SELECT * FROM procurement_materialization WHERE id=1')
+    .first<Record<string, unknown>>();
+  if (!row) return null;
+  const number = (value: unknown) => Number(value ?? 0);
+  return {
+    generation: number(row.generation),
+    asOf: String(row.as_of),
+    archiveSha256: String(row.archive_sha256),
+    archiveObservedAt: String(row.archive_observed_at),
+    chainCount: number(row.chain_count),
+    tenderCount: number(row.tender_count),
+    awardCount: number(row.award_count),
+    proactiveCount: number(row.proactive_count),
+    completedAt: String(row.completed_at),
+  };
+}
+
+export async function writeChain(db: ProcurementDatabase, chain: ProcurementChain): Promise<void> {
+  const updatedAt = chain.coverage.asOf;
+  const statements: ProcurementStatement[] = [];
+
+  for (const source of chain.coverage.sources) {
+    statements.push(db.prepare(`INSERT OR REPLACE INTO procurement_sources
+      (source_url, collection, sha256, bytes, observed_at, cadence) VALUES (?, ?, ?, ?, ?, ?)`)
+      .bind(source.sourceUrl, source.collection, source.sha256, source.bytes, source.observedAt, source.cadence));
+  }
+
+  statements.push(db.prepare(`INSERT OR REPLACE INTO procurement_chains
+    (chain_id, solicitation_number, title_json, stage, closing_at, days_to_close, edition_order_anomaly,
+     edition_count, change_count, diff_state, observation_state, observation_note_json, latest_change_json, action_verdict_json, money_json,
+     organizations_json, contract_history_json, coverage_json, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).bind(
+    chain.chainId, chain.solicitationNumber, JSON.stringify(chain.title), chain.stage, chain.closingAt,
+    chain.daysToClose, flag(chain.editionOrderAnomaly), chain.editions.length,
+    chain.changes.filter(change => change.kind !== 'published').length, chain.diffState,
+    chain.observationState, chain.observationNote ? JSON.stringify(chain.observationNote) : null,
+    chain.latestChange ? JSON.stringify(chain.latestChange) : null,
+    JSON.stringify(chain.actionVerdict),
+    chain.money ? JSON.stringify(chain.money) : null,
+    JSON.stringify(chain.organizations), JSON.stringify(chain.contractHistory), JSON.stringify(chain.coverage), updatedAt));
+
+  statements.push(db.prepare('DELETE FROM procurement_chain_roles WHERE chain_id=?').bind(chain.chainId));
+  statements.push(db.prepare('DELETE FROM procurement_chain_editions WHERE chain_id=?').bind(chain.chainId));
+  statements.push(db.prepare('DELETE FROM procurement_chain_changes WHERE chain_id=?').bind(chain.chainId));
+  statements.push(db.prepare('DELETE FROM procurement_chain_awards WHERE chain_id=?').bind(chain.chainId));
+  statements.push(db.prepare('DELETE FROM procurement_chain_proactive WHERE chain_id=?').bind(chain.chainId));
+
+
+  for (const org of chain.organizations) {
+    statements.push(db.prepare(`INSERT INTO procurement_chain_roles
+      (chain_id, role, org_id, name_en, name_fr, resolved, basis, citation_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(chain.chainId, org.role, org.id, org.nameEn, org.nameFr, flag(org.resolved), org.basis, JSON.stringify(org.citation)));
+  }
+  for (const edition of chain.editions) {
+    statements.push(db.prepare(`INSERT INTO procurement_chain_editions
+      (chain_id, reference_number, amendment_number, published_at, amended_at, title_en, title_fr, closing_at,
+       status_en, notice_type_en, notice_type_fr, notice_url, citation_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(chain.chainId, edition.referenceNumber, edition.amendmentNumber, edition.publishedAt, edition.amendedAt,
+        edition.titleEn, edition.titleFr, edition.closingAt, edition.statusEn, edition.noticeTypeEn,
+        edition.noticeTypeFr, edition.noticeUrl, JSON.stringify(edition.citation)));
+  }
+  for (const change of chain.changes) {
+    statements.push(db.prepare(`INSERT INTO procurement_chain_changes
+      (change_id, chain_id, kind, field, before_json, after_json, changed_at, from_json, to_json, significance,
+       delta_days, provenance, summary_json, citation_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(change.changeId, chain.chainId, change.kind, change.field,
+        change.before ? JSON.stringify(change.before) : null, change.after ? JSON.stringify(change.after) : null,
+        change.changedAt, change.from ? JSON.stringify(change.from) : null, JSON.stringify(change.to),
+        change.significance, change.deltaDays, change.provenance, JSON.stringify(change.summary), JSON.stringify(change.citation)));
+  }
+  for (const award of chain.awards) {
+    statements.push(db.prepare(`INSERT INTO procurement_chain_awards
+      (award_id, chain_id, contract_number, reference_number, amendment_number, awarded_at, date_anomaly, amount, currency, citation_json)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(chain.chainId + ':' + award.contractNumber + ':' + award.referenceNumber + ':' + award.amendmentNumber,
+        chain.chainId, award.contractNumber, award.referenceNumber, award.amendmentNumber, award.awardedAt,
+        flag(award.dateAnomaly), award.amount, award.currency, JSON.stringify(award.citation)));
+  }
+  for (const row of chain.contractHistory.proactive) {
+    statements.push(db.prepare(`INSERT INTO procurement_chain_proactive
+      (chain_id, reference_number, procurement_id, vendor_name, contract_value, original_value, amendment_value,
+       contract_date, reporting_period, description_en, description_fr, citation_json)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(chain.chainId, row.referenceNumber, row.procurementId, row.vendorName, row.contractValue,
+        row.originalValue, row.amendmentValue, row.contractDate, row.reportingPeriod, row.descriptionEn,
+        row.descriptionFr, JSON.stringify(row.citation)));
+  }
+  await runAll(db, statements);
+}
+
+type ChainRow = {
+  chain_id: string; solicitation_number: string | null; title_json: string; stage: string;
+  closing_at: string | null; days_to_close: number | null; edition_order_anomaly: number;
+  edition_count: number; change_count: number; diff_state: string; observation_state: string;
+  observation_note_json: string | null; latest_change_json: string | null;
+  action_verdict_json: string; money_json: string | null;
+  organizations_json: string; contract_history_json: string; coverage_json: string; updated_at: string;
+};
+
+export async function readChain(db: ProcurementDatabase, chainId: string): Promise<ProcurementChain | null> {
+  const row = await db.prepare('SELECT * FROM procurement_chains WHERE chain_id=?').bind(chainId).first<ChainRow>();
+  if (!row) return null;
+  const [roles, editions, changes, awards, proactive] = await Promise.all([
+    db.prepare('SELECT * FROM procurement_chain_roles WHERE chain_id=? ORDER BY role, org_id').bind(chainId).all<Record<string, unknown>>(),
+    db.prepare('SELECT * FROM procurement_chain_editions WHERE chain_id=? ORDER BY published_at DESC, amendment_number DESC').bind(chainId).all<Record<string, unknown>>(),
+    db.prepare('SELECT * FROM procurement_chain_changes WHERE chain_id=? ORDER BY changed_at DESC, change_id').bind(chainId).all<Record<string, unknown>>(),
+    db.prepare('SELECT * FROM procurement_chain_awards WHERE chain_id=? ORDER BY awarded_at, contract_number').bind(chainId).all<Record<string, unknown>>(),
+    db.prepare('SELECT * FROM procurement_chain_proactive WHERE chain_id=? ORDER BY reporting_period, reference_number').bind(chainId).all<Record<string, unknown>>(),
+  ]);
+  const chain = {
+    chainId: row.chain_id,
+    solicitationNumber: row.solicitation_number,
+    title: json(row.title_json),
+    stage: row.stage,
+    closingAt: row.closing_at,
+    daysToClose: row.days_to_close,
+    organizations: roles.results.map(role => ({
+      id: role.org_id, nameEn: role.name_en, nameFr: role.name_fr, role: role.role,
+      resolved: bool(role.resolved), basis: role.basis, citation: json(role.citation_json),
+    })),
+    editions: editions.results.map(edition => ({
+      referenceNumber: edition.reference_number, amendmentNumber: edition.amendment_number,
+      publishedAt: edition.published_at, amendedAt: edition.amended_at, titleEn: edition.title_en,
+      titleFr: edition.title_fr, closingAt: edition.closing_at, statusEn: edition.status_en,
+      noticeTypeEn: edition.notice_type_en, noticeTypeFr: edition.notice_type_fr, noticeUrl: edition.notice_url,
+      citation: json(edition.citation_json),
+    })),
+    changes: changes.results.map(change => ({
+      changeId: change.change_id, kind: change.kind, field: change.field,
+      before: change.before_json ? json(change.before_json) : null,
+      after: change.after_json ? json(change.after_json) : null,
+      changedAt: change.changed_at, from: change.from_json ? json(change.from_json) : null,
+      to: json(change.to_json), significance: change.significance, deltaDays: change.delta_days,
+      provenance: change.provenance, summary: json(change.summary_json), citation: json(change.citation_json),
+    })),
+    latestChange: row.latest_change_json ? json(row.latest_change_json) : null,
+    diffState: row.diff_state,
+    editionOrderAnomaly: bool(row.edition_order_anomaly),
+    observationState: row.observation_state,
+    observationNote: row.observation_note_json ? json(row.observation_note_json) : null,
+    actionVerdict: json(row.action_verdict_json),
+    awards: awards.results.map(award => ({
+      contractNumber: award.contract_number, referenceNumber: award.reference_number,
+      amendmentNumber: award.amendment_number, awardedAt: award.awarded_at,
+      dateAnomaly: bool(award.date_anomaly), amount: award.amount,
+      currency: award.currency, citation: json(award.citation_json),
+    })),
+    money: row.money_json ? json(row.money_json) : null,
+    contractHistory: {
+      ...json<Record<string, unknown>>(row.contract_history_json),
+      proactive: proactive.results.map(item => ({
+        referenceNumber: item.reference_number, procurementId: item.procurement_id, vendorName: item.vendor_name,
+        contractValue: item.contract_value, originalValue: item.original_value, amendmentValue: item.amendment_value,
+        contractDate: item.contract_date, reportingPeriod: item.reporting_period, descriptionEn: item.description_en,
+        descriptionFr: item.description_fr, citation: json(item.citation_json),
+      })),
+    },
+    coverage: json(row.coverage_json),
+  };
+  return procurementChainSchema.parse(chain);
+}
+
+export async function readChainPage(db: ProcurementDatabase, chainId: string) {
+  const chain = await readChain(db, chainId);
+  return chain ? chainPageSchema.parse(toChainPage(chain)) : null;
+}
+
+export type StoredChainCriteria = {
+  organizationId?: string;
+  stage?: string;
+  limit?: number;
+  offset?: number;
+};
+
+export async function listChains(db: ProcurementDatabase, criteria: StoredChainCriteria = {}): Promise<ChainListResult> {
+  const limit = Math.min(Math.max(criteria.limit ?? 25, 1), 100);
+  const offset = Math.max(criteria.offset ?? 0, 0);
+  const where = ['(? IS NULL OR c.stage = ?)'];
+  const bind: ProcurementSqlValue[] = [criteria.stage ?? null, criteria.stage ?? null];
+  if (criteria.organizationId) {
+    where.push('EXISTS (SELECT 1 FROM procurement_chain_roles r WHERE r.chain_id=c.chain_id AND r.org_id=?)');
+    bind.push(criteria.organizationId);
+  }
+  const rows = await db.prepare(`SELECT c.* FROM procurement_chains c WHERE ${where.join(' AND ')}
+    ORDER BY CASE c.stage WHEN 'closing-soon' THEN 0 WHEN 'open' THEN 1 WHEN 'planned' THEN 2 ELSE 3 END,
+      c.closing_at IS NULL, c.closing_at, c.updated_at DESC, c.chain_id
+    LIMIT ? OFFSET ?`).bind(...bind, limit, offset).all<ChainRow>();
+  const total = await db.prepare(`SELECT COUNT(*) AS count FROM procurement_chains c WHERE ${where.join(' AND ')}`)
+    .bind(...bind).first<{ count: number }>();
+  const roles = rows.results.length
+    ? await db.prepare(`SELECT chain_id, role FROM procurement_chain_roles
+        WHERE chain_id IN (${rows.results.map(() => '?').join(',')})
+        ${criteria.organizationId ? 'AND org_id=?' : ''}`)
+      .bind(...rows.results.map(row => row.chain_id), ...(criteria.organizationId ? [criteria.organizationId] : []))
+      .all<{ chain_id: string; role: ProcurementRole }>()
+    : { results: [] };
+  const rolesByChain = new Map<string, ProcurementRole[]>();
+  for (const role of roles.results) {
+    if (role.role === 'buyer') continue;
+    const list = rolesByChain.get(role.chain_id) ?? [];
+    list.push(role.role);
+    rolesByChain.set(role.chain_id, list);
+  }
+  const items: ChainListItem[] = rows.results.map(row => chainListItemSchema.parse({
+    chainId: row.chain_id,
+    title: json(row.title_json),
+    stage: row.stage,
+    closingAt: row.closing_at,
+    daysToClose: row.days_to_close,
+    matchedRoles: rolesByChain.get(row.chain_id) ?? ['contracting-authority'],
+    organizations: json(row.organizations_json),
+    editionCount: row.edition_count,
+    changeCount: row.change_count,
+    diffState: row.diff_state,
+    latestChange: row.latest_change_json ? json(row.latest_change_json) : null,
+    actionVerdict: json(row.action_verdict_json),
+    money: row.money_json ? json(row.money_json) : null,
+    coverageState: json<{ state: string }>(row.coverage_json).state,
+  }));
+  return {
+    items,
+    total: Number(total?.count ?? 0),
+    nextOffset: offset + items.length < Number(total?.count ?? 0) ? offset + items.length : null,
+    asOf: items[0]?.latestChange?.changedAt ?? '',
+  };
+}
+
+
+export async function readChainsByIds(db: ProcurementDatabase, chainIds: readonly string[]): Promise<ProcurementChain[]> {
+  const chains = await Promise.all(chainIds.map(chainId => readChain(db, chainId)));
+  return chains.filter((chain): chain is ProcurementChain => chain !== null);
+}
+
+export async function listChainIdsForOrganization(db: ProcurementDatabase, options: {
+  organizationId: string;
+  since: string;
+  limit?: number;
+}): Promise<string[]> {
+  const limit = Math.min(Math.max(options.limit ?? 100, 1), 500);
+  const result = await db.prepare(`SELECT DISTINCT c.chain_id, json_extract(c.latest_change_json, '$.changedAt') AS changed_at
+    FROM procurement_chains AS c
+    JOIN procurement_chain_roles AS r ON r.chain_id = c.chain_id
+    WHERE r.org_id = ? AND json_extract(c.latest_change_json, '$.changedAt') >= ?
+    ORDER BY changed_at DESC, c.chain_id
+    LIMIT ?`).bind(options.organizationId, options.since, limit).all<{ chain_id: string }>();
+  return result.results.map(row => String(row.chain_id));
+}
+
+export const procurementStoreSchema = z.object({
+  tables: z.array(z.string()).nonempty(),
+});

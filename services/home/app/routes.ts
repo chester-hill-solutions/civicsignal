@@ -1,6 +1,9 @@
 import { index, route, type RouteConfig } from '@react-router/dev/routes';
 
 export default [
+  route(':lang/record/:chainId', 'routes/procurement-record.tsx'),
+  route(':lang/brief/:briefId', 'routes/procurement-brief-public.tsx'),
+  route('procurement', 'routes/procurement-entry.tsx'),
   route('admin', 'routes/admin-layout.tsx', [
     index('routes/admin.tsx'),
     route('pipelines', 'routes/admin-pipelines.tsx'),
@@ -24,6 +27,10 @@ export default [
       route('files/:fileId/briefs/:briefId', 'routes/policy-saved-brief.tsx'),
       route('files/:fileId/watch', 'routes/policy-watch.tsx'),
       route('files/:fileId/gazette', 'routes/policy-gazette.tsx'),
+      route('procurement', 'routes/workspace-procurement.tsx'),
+      route('procurement/alerts', 'routes/workspace-procurement-alerts.tsx'),
+      route('procurement/organization', 'routes/workspace-procurement-organization.tsx'),
+      route('procurement/briefs/new', 'routes/workspace-procurement-brief.tsx'),
     ]),
   ]),
   route('sign-in', 'routes/sign-in.tsx'),

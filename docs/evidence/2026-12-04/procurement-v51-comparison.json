@@ -1,0 +1,3392 @@
+{
+  "schemaVersion": 1,
+  "ticket": "V5.1",
+  "scope": "20 chains compared field by field against the retained CanadaBuys 2026-11-29 edition. No live-site request was made.",
+  "comparedAt": "2026-12-05T04:44:46.903Z",
+  "asOf": "2026-12-04T23:59:59Z",
+  "snapshot": {
+    "label": "canadabuys-2026-11-29",
+    "observedAt": "2026-11-29T08:29:06.355841+00:00",
+    "liveSiteUsed": false,
+    "archives": [
+      {
+        "path": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+        "sha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+        "bytes": 83890121,
+        "role": "tender and award rows for the selected chains"
+      },
+      {
+        "path": "data/corpus/canadabuys-procurement-links/2026-11-29/official/annual-tender.csv",
+        "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+        "bytes": 26760112,
+        "role": "published end-user enrichment for the current fiscal year"
+      },
+      {
+        "path": "data/corpus/federal-proactive-contracts/objects/09e6e578e9af862782ffdc5116d6fb18a043f7b92eee2aa4f1531514e17bde25.csv.gz",
+        "sha256": "f511f1fa812ec911df86a0e53259cfe274947d0ebfe9066910d26c0ff943abb2",
+        "bytes": 103537479,
+        "sourceUrl": "https://open.canada.ca/data/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b/resource/fac950c0-00d5-4ec1-a4d3-9cbebf98a305/download/contracts.csv",
+        "sourceContentSha256": "09e6e578e9af862782ffdc5116d6fb18a043f7b92eee2aa4f1531514e17bde25",
+        "sourceContentBytes": 654913949,
+        "role": "proactive-disclosure rows, shown separately and never added to award value"
+      }
+    ]
+  },
+  "selection": {
+    "chains": 20,
+    "tenderRows": 32,
+    "awardRows": 34,
+    "proactiveRows": 8,
+    "solicitations": [
+      "ws5581788616",
+      "s5767070",
+      "ws5658494076",
+      "ws5656592668",
+      "w6369-26-x006",
+      "ws5853743341",
+      "w8486-270882a",
+      "w8486-270966-a",
+      "w0107-275641",
+      "w6369-25-a005",
+      "w6570-25007",
+      "s5424608",
+      "w8485-268806-a",
+      "s5463484",
+      "w8485-269119-a",
+      "w8486-259804-b",
+      "30007432",
+      "s5194089",
+      "w0117-27r110",
+      "w6369-26-a015"
+    ]
+  },
+  "sourceVerification": {
+    "tenderRows": 32,
+    "awardRows": 34,
+    "annualRows": 13,
+    "mismatches": []
+  },
+  "summary": {
+    "rows": 20,
+    "fieldsChecked": 355,
+    "exact": 280,
+    "derived": 75,
+    "mismatches": 0,
+    "unexplained": 0
+  },
+  "rows": [
+    {
+      "chainId": "pchain:ws5581788616",
+      "solicitationNumber": "ws5581788616",
+      "ourRecordUrlEn": "/en/record/pchain%3Aws5581788616",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aws5581788616",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "W3915-260126 - Modular Mechatronic Training Stations",
+          "source": "W3915-260126 - Modular Mechatronic Training Stations",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "W3915-260126 - Postes modulaires de formation en mécatronique",
+          "source": "W3915-260126 - Postes modulaires de formation en mécatronique",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2026-04-28T14:00:00",
+          "source": "2026-04-28T14:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Cancelled",
+          "source": "Cancelled",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "Request for Proposal",
+          "source": "Request for Proposal",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of Public Works and Government Services",
+          "source": "Department of Public Works and Government Services",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "buyer",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "derived",
+          "reason": "derived-buyer-from-published-end-user"
+        },
+        {
+          "field": "awardCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "stage",
+          "record": "cancelled",
+          "source": "cancelled",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 1,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "buyer",
+          "reason": "derived-buyer-from-published-end-user",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:s5767070",
+      "solicitationNumber": "s5767070",
+      "ourRecordUrlEn": "/en/record/pchain%3As5767070",
+      "ourRecordUrlFr": "/fr/record/pchain%3As5767070",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "NPP – S5767070 - THS SA – One (1) Special Advisor. Temporary Help Services against the Supply Arrangement for the National Capital Region (NCR).",
+          "source": "NPP – S5767070 - THS SA – One (1) Special Advisor. Temporary Help Services against the Supply Arrangement for the National Capital Region (NCR).",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "APM – S5767070 - AMA SAT – Un (1) Conseiller spécial. Les services d'aide temporaire dans le cadre de l’arrangement en matière d'approvisionnement pour la région de la capitale nationale(RCN).",
+          "source": "APM – S5767070 - AMA SAT – Un (1) Conseiller spécial. Les services d'aide temporaire dans le cadre de l’arrangement en matière d'approvisionnement pour la région de la capitale nationale(RCN).",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2026-04-27T13:00:00",
+          "source": "2026-04-27T13:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "RFP against Supply Arrangement",
+          "source": "RFP against Supply Arrangement",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 2,
+          "source": 2,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "S5767070",
+          "source": "S5767070",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "S5767070|CAD|241180.7",
+          "source": "S5767070|CAD|241180.7",
+          "status": "exact"
+        },
+        {
+          "field": "money",
+          "record": "CAD:241180.7",
+          "source": "CAD:241180.7",
+          "status": "derived",
+          "reason": "award-total-per-contract-max-not-cross-source-sum"
+        },
+        {
+          "field": "stage",
+          "record": "awarded",
+          "source": "awarded",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 3,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "money",
+          "reason": "award-total-per-contract-max-not-cross-source-sum",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+            "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:ws5658494076",
+      "solicitationNumber": "ws5658494076",
+      "ourRecordUrlEn": "/en/record/pchain%3Aws5658494076",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aws5658494076",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "W6399-25LV05 ACAN High-Speed X-Ray System",
+          "source": "W6399-25LV05 ACAN High-Speed X-Ray System",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "W6399-25LV05 PAC Systeme de Rayon-X haute vitesse",
+          "source": "W6399-25LV05 PAC Systeme de Rayon-X haute vitesse",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2026-05-08T14:00:00",
+          "source": "2026-05-08T14:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "Advance Contract Award Notice",
+          "source": "Advance Contract Award Notice",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of Public Works and Government Services",
+          "source": "Department of Public Works and Government Services",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "buyer",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "derived",
+          "reason": "derived-buyer-from-published-end-user"
+        },
+        {
+          "field": "awardCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "CW2450545",
+          "source": "CW2450545",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "CW2450545|CAD|735840",
+          "source": "CW2450545|CAD|735840",
+          "status": "exact"
+        },
+        {
+          "field": "money",
+          "record": "CAD:735840",
+          "source": "CAD:735840",
+          "status": "derived",
+          "reason": "award-total-per-contract-max-not-cross-source-sum"
+        },
+        {
+          "field": "stage",
+          "record": "awarded",
+          "source": "awarded",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 2,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "buyer",
+          "reason": "derived-buyer-from-published-end-user",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "money",
+          "reason": "award-total-per-contract-max-not-cross-source-sum",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+            "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:ws5656592668",
+      "solicitationNumber": "ws5656592668",
+      "ourRecordUrlEn": "/en/record/pchain%3Aws5656592668",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aws5656592668",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "Inspection, Maintenance and Service of Petroleum, Oil and Lubricant (POL) Facilities (W6854-260398B)",
+          "source": "Inspection, Maintenance and Service of Petroleum, Oil and Lubricant (POL) Facilities (W6854-260398B)",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "Inspection, entretien et révision des installations de produits pétroliers (W6854-260398B)",
+          "source": "Inspection, entretien et révision des installations de produits pétroliers (W6854-260398B)",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2026-07-30T14:00:00",
+          "source": "2026-07-30T14:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "Request for Proposal",
+          "source": "Request for Proposal",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 2,
+          "source": 2,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of Public Works and Government Services",
+          "source": "Department of Public Works and Government Services",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "buyer",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "derived",
+          "reason": "derived-buyer-from-published-end-user"
+        },
+        {
+          "field": "awardCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "stage",
+          "record": "closed",
+          "source": "closed",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 1,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "buyer",
+          "reason": "derived-buyer-from-published-end-user",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:w6369-26-x006",
+      "solicitationNumber": "w6369-26-x006",
+      "ourRecordUrlEn": "/en/record/pchain%3Aw6369-26-x006",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aw6369-26-x006",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+        "https://open.canada.ca/data/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b/resource/fac950c0-00d5-4ec1-a4d3-9cbebf98a305/download/contracts.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "Photographic Printer",
+          "source": "Photographic Printer",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "L’imprimante de photos numériques",
+          "source": "L’imprimante de photos numériques",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2026-06-16T14:00:00",
+          "source": "2026-06-16T14:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "Advance Contract Award Notice",
+          "source": "Advance Contract Award Notice",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 2,
+          "source": 2,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "stage",
+          "record": "closed",
+          "source": "closed",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 3,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:ws5853743341",
+      "solicitationNumber": "ws5853743341",
+      "ourRecordUrlEn": "/en/record/pchain%3Aws5853743341",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aws5853743341",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "W8703-270094 Low-Cost Uncrewed Aircraft Systems (UAS) RFP-B",
+          "source": "W8703-270094 Low-Cost Uncrewed Aircraft Systems (UAS) RFP-B",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "W8703-270094 des systèmes d’aéronefs sans équipage (SASE) DP-B",
+          "source": "W8703-270094 des systèmes d’aéronefs sans équipage (SASE) DP-B",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2026-09-03T14:00:00",
+          "source": "2026-09-03T14:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "RFP against Supply Arrangement",
+          "source": "RFP against Supply Arrangement",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 2,
+          "source": 2,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of Public Works and Government Services",
+          "source": "Department of Public Works and Government Services",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "buyer",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "derived",
+          "reason": "derived-buyer-from-published-end-user"
+        },
+        {
+          "field": "awardCount",
+          "record": 9,
+          "source": 9,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "CW2465717 | CW2467497 | CW2467499 | CW2467501 | CW2467503 | CW2467923 | CW2467949 | CW2471094 | CW2471097",
+          "source": "CW2465717 | CW2467497 | CW2467499 | CW2467501 | CW2467503 | CW2467923 | CW2467949 | CW2471094 | CW2471097",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "CW2465717|CAD|299500 | CW2467497|CAD|427000 | CW2467499|CAD|466295.25 | CW2467501|CAD|604200 | CW2467503|CAD|496001 | CW2467923|CAD|612400 | CW2467949|CAD|439851.55 | CW2471094|CAD|439198 | CW2471097|CAD|489000",
+          "source": "CW2465717|CAD|299500 | CW2467497|CAD|427000 | CW2467499|CAD|466295.25 | CW2467501|CAD|604200 | CW2467503|CAD|496001 | CW2467923|CAD|612400 | CW2467949|CAD|439851.55 | CW2471094|CAD|439198 | CW2471097|CAD|489000",
+          "status": "exact"
+        },
+        {
+          "field": "money",
+          "record": "CAD:4273445.8",
+          "source": "CAD:4273445.8",
+          "status": "derived",
+          "reason": "award-total-per-contract-max-not-cross-source-sum"
+        },
+        {
+          "field": "stage",
+          "record": "awarded",
+          "source": "awarded",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 2,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "buyer",
+          "reason": "derived-buyer-from-published-end-user",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "money",
+          "reason": "award-total-per-contract-max-not-cross-source-sum",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+            "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:w8486-270882a",
+      "solicitationNumber": "w8486-270882a",
+      "ourRecordUrlEn": "/en/record/pchain%3Aw8486-270882a",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aw8486-270882a",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "Cloth, Coated, Nylon/Polyurethane, 235 g/m², CADPAT™ Multi-Terrain (MT) – Re-Tender",
+          "source": "Cloth, Coated, Nylon/Polyurethane, 235 g/m², CADPAT™ Multi-Terrain (MT) – Re-Tender",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "Tissu de nylon enduit de polyuréthane, 235 g/m², DCamCMC multiterrain (MT) – Nouvelle sollicitation",
+          "source": "Tissu de nylon enduit de polyuréthane, 235 g/m², DCamCMC multiterrain (MT) – Nouvelle sollicitation",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2026-11-23T14:00:00",
+          "source": "2026-11-23T14:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "Request for Standing Offer",
+          "source": "Request for Standing Offer",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 2,
+          "source": 2,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "stage",
+          "record": "closed",
+          "source": "closed",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 1,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:w8486-270966-a",
+      "solicitationNumber": "w8486-270966-a",
+      "ourRecordUrlEn": "/en/record/pchain%3Aw8486-270966-a",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aw8486-270966-a",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "Vehicular Equipment Components",
+          "source": "Vehicular Equipment Components",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "Composants et accessoires de véhicules",
+          "source": "Composants et accessoires de véhicules",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2026-10-14T14:00:00",
+          "source": "2026-10-14T14:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "Request for Proposal",
+          "source": "Request for Proposal",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 9,
+          "source": 9,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "W8486-270966/001/SV | W8486-270966/002/SV | W8486-270966/003/SV | W8486-270966/004/SV | W8486-270966/005/SV | W8486-270966/006/SV | W8486-270966/007/SV | W8486-270966/008/SV | W8486-270966/009/SV",
+          "source": "W8486-270966/001/SV | W8486-270966/002/SV | W8486-270966/003/SV | W8486-270966/004/SV | W8486-270966/005/SV | W8486-270966/006/SV | W8486-270966/007/SV | W8486-270966/008/SV | W8486-270966/009/SV",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "W8486-270966/001/SV|CAD|4562.19 | W8486-270966/002/SV|CAD|9776.76 | W8486-270966/003/SV|CAD|3464.87 | W8486-270966/004/SV|CAD|2408.8 | W8486-270966/005/SV|CAD|4866.06 | W8486-270966/006/SV|CAD|956.03 | W8486-270966/007/SV|CAD|4719.38 | W8486-270966/008/SV|CAD|811.36 | W8486-270966/009/SV|CAD|1022.57",
+          "source": "W8486-270966/001/SV|CAD|4562.19 | W8486-270966/002/SV|CAD|9776.76 | W8486-270966/003/SV|CAD|3464.87 | W8486-270966/004/SV|CAD|2408.8 | W8486-270966/005/SV|CAD|4866.06 | W8486-270966/006/SV|CAD|956.03 | W8486-270966/007/SV|CAD|4719.38 | W8486-270966/008/SV|CAD|811.36 | W8486-270966/009/SV|CAD|1022.57",
+          "status": "exact"
+        },
+        {
+          "field": "money",
+          "record": "CAD:32588.02",
+          "source": "CAD:32588.02",
+          "status": "derived",
+          "reason": "award-total-per-contract-max-not-cross-source-sum"
+        },
+        {
+          "field": "stage",
+          "record": "awarded",
+          "source": "awarded",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 2,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "money",
+          "reason": "award-total-per-contract-max-not-cross-source-sum",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+            "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:w0107-275641",
+      "solicitationNumber": "w0107-275641",
+      "ourRecordUrlEn": "/en/record/pchain%3Aw0107-275641",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aw0107-275641",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "Commercial-grade Equipment Sanitizer Cabinet for Personnel Support Programs (PSP) at Garrison Petawawa.",
+          "source": "Commercial-grade Equipment Sanitizer Cabinet for Personnel Support Programs (PSP) at Garrison Petawawa.",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "Armoire de désinfection d'équipement de qualité commerciale destinée aux programmes de soutien du personnel (PSP) à la garnison de Petawawa.",
+          "source": "Armoire de désinfection d'équipement de qualité commerciale destinée aux programmes de soutien du personnel (PSP) à la garnison de Petawawa.",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2026-11-27T16:00:00",
+          "source": "2026-11-27T16:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Cancelled",
+          "source": "Cancelled",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "Request for Proposal",
+          "source": "Request for Proposal",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 2,
+          "source": 2,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "stage",
+          "record": "cancelled",
+          "source": "cancelled",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 1,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:w6369-25-a005",
+      "solicitationNumber": "w6369-25-a005",
+      "ourRecordUrlEn": "/en/record/pchain%3Aw6369-25-a005",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aw6369-25-a005",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+        "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+        "https://open.canada.ca/data/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b/resource/fac950c0-00d5-4ec1-a4d3-9cbebf98a305/download/contracts.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "Request for Information: Executive Secretary for Military Judge Compensation Committee (MJCC) – 2023-2027",
+          "source": "Request for Information: Executive Secretary for Military Judge Compensation Committee (MJCC) – 2023-2027",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "Demande de renseignments: secrétaire exécutif pour le Comité de rémunération des juges militaires (CRJM) – 2023-2027",
+          "source": "Demande de renseignments: secrétaire exécutif pour le Comité de rémunération des juges militaires (CRJM) – 2023-2027",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2025-05-28T14:00:00",
+          "source": "2025-05-28T14:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "Request for Information",
+          "source": "Request for Information",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 3,
+          "source": 3,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "stage",
+          "record": "closed",
+          "source": "closed",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 2,
+          "source": 2,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 3,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:w6570-25007",
+      "solicitationNumber": "w6570-25007",
+      "ourRecordUrlEn": "/en/record/pchain%3Aw6570-25007",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aw6570-25007",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "PROJECT LEADER/EXECUTIVE (SENIOR) FOR DEPARTMENT OF NATIONAL DEFENCE",
+          "source": "PROJECT LEADER/EXECUTIVE (SENIOR) FOR DEPARTMENT OF NATIONAL DEFENCE",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "CHEF/DIRECTEUR (PRINCIPAL) DE PROJET POUR LE MINISTERE DE LA DEFENCE NATIONALE",
+          "source": "CHEF/DIRECTEUR (PRINCIPAL) DE PROJET POUR LE MINISTERE DE LA DEFENCE NATIONALE",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2025-01-27T16:00:00",
+          "source": "2025-01-27T16:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Cancelled",
+          "source": "Cancelled",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "RFP against Supply Arrangement",
+          "source": "RFP against Supply Arrangement",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 2,
+          "source": 2,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "stage",
+          "record": "cancelled",
+          "source": "cancelled",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 1,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "d91140c673dbaf1152f037a7677eb6a93d13e7a5d043fd855bdb480750e0d641",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "d91140c673dbaf1152f037a7677eb6a93d13e7a5d043fd855bdb480750e0d641",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "d91140c673dbaf1152f037a7677eb6a93d13e7a5d043fd855bdb480750e0d641",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:s5424608",
+      "solicitationNumber": "s5424608",
+      "ourRecordUrlEn": "/en/record/pchain%3As5424608",
+      "ourRecordUrlFr": "/fr/record/pchain%3As5424608",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+        "https://open.canada.ca/data/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b/resource/fac950c0-00d5-4ec1-a4d3-9cbebf98a305/download/contracts.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "NPP – S5424608 - THS SA – One (1) Program administration Temporary Help Services against the Supply Arrangement for the National Capital Region (NCR).",
+          "source": "NPP – S5424608 - THS SA – One (1) Program administration Temporary Help Services against the Supply Arrangement for the National Capital Region (NCR).",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "APM – S5424608 - AMA SAT – Un (1) Administration de programme. Les services d'aide temporaire dans le cadre de l’arrangement en matière d'approvisionnement pour la région de la capitale nationale(RCN).",
+          "source": "APM – S5424608 - AMA SAT – Un (1) Administration de programme. Les services d'aide temporaire dans le cadre de l’arrangement en matière d'approvisionnement pour la région de la capitale nationale(RCN).",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2025-11-25T15:00:00",
+          "source": "2025-11-25T15:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "RFP against Supply Arrangement",
+          "source": "RFP against Supply Arrangement",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 3,
+          "source": 3,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "S5424608",
+          "source": "S5424608",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "S5424608|CAD|232858.1",
+          "source": "S5424608|CAD|232858.1",
+          "status": "exact"
+        },
+        {
+          "field": "money",
+          "record": "CAD:232858.1",
+          "source": "CAD:232858.1",
+          "status": "derived",
+          "reason": "award-total-per-contract-max-not-cross-source-sum"
+        },
+        {
+          "field": "stage",
+          "record": "awarded",
+          "source": "awarded",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 2,
+          "source": 2,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 3,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "money",
+          "reason": "award-total-per-contract-max-not-cross-source-sum",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+            "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:w8485-268806-a",
+      "solicitationNumber": "w8485-268806-a",
+      "ourRecordUrlEn": "/en/record/pchain%3Aw8485-268806-a",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aw8485-268806-a",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "WHEEL, CASTER",
+          "source": "WHEEL, CASTER",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "ROUE, ROULETTE",
+          "source": "ROUE, ROULETTE",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2025-07-09T14:00:00",
+          "source": "2025-07-09T14:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "Request for Proposal",
+          "source": "Request for Proposal",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 3,
+          "source": 3,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "W8485-268806.001 | W8485-268806.002 | W8485-268806.003",
+          "source": "W8485-268806.001 | W8485-268806.002 | W8485-268806.003",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "W8485-268806.001|USD|15684.25 | W8485-268806.002|CAD|3037.44 | W8485-268806.003|CAD|13555.55",
+          "source": "W8485-268806.001|USD|15684.25 | W8485-268806.002|CAD|3037.44 | W8485-268806.003|CAD|13555.55",
+          "status": "exact"
+        },
+        {
+          "field": "money",
+          "record": "CAD:16592.99 | USD:15684.25",
+          "source": "CAD:16592.99 | USD:15684.25",
+          "status": "derived",
+          "reason": "award-total-per-contract-max-not-cross-source-sum"
+        },
+        {
+          "field": "stage",
+          "record": "awarded",
+          "source": "awarded",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 2,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "money",
+          "reason": "award-total-per-contract-max-not-cross-source-sum",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+            "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:s5463484",
+      "solicitationNumber": "s5463484",
+      "ourRecordUrlEn": "/en/record/pchain%3As5463484",
+      "ourRecordUrlFr": "/fr/record/pchain%3As5463484",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+        "https://open.canada.ca/data/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b/resource/fac950c0-00d5-4ec1-a4d3-9cbebf98a305/download/contracts.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "NPP – S5463484 - THS SA – Two (2) Program Administration & One (1) Economics. Temporary Help Services against the Supply Arrangement for the National Capital Region (NCR).",
+          "source": "NPP – S5463484 - THS SA – Two (2) Program Administration & One (1) Economics. Temporary Help Services against the Supply Arrangement for the National Capital Region (NCR).",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "APM – S5463484 - AMA SAT – Deux (2) Administration de programme et Un (1) Économie. Les services d'aide temporaire dans le cadre de l’arrangement en matière d'approvisionnement pour la région de la capitale nationale(RCN).",
+          "source": "APM – S5463484 - AMA SAT – Deux (2) Administration de programme et Un (1) Économie. Les services d'aide temporaire dans le cadre de l’arrangement en matière d'approvisionnement pour la région de la capitale nationale(RCN).",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2025-08-22T12:00:00",
+          "source": "2025-08-22T12:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "RFP against Supply Arrangement",
+          "source": "RFP against Supply Arrangement",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "S5463484",
+          "source": "S5463484",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "S5463484|CAD|87027.4",
+          "source": "S5463484|CAD|87027.4",
+          "status": "exact"
+        },
+        {
+          "field": "money",
+          "record": "CAD:87027.4",
+          "source": "CAD:87027.4",
+          "status": "derived",
+          "reason": "award-total-per-contract-max-not-cross-source-sum"
+        },
+        {
+          "field": "stage",
+          "record": "awarded",
+          "source": "awarded",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 2,
+          "source": 2,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 3,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "money",
+          "reason": "award-total-per-contract-max-not-cross-source-sum",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+            "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:w8485-269119-a",
+      "solicitationNumber": "w8485-269119-a",
+      "ourRecordUrlEn": "/en/record/pchain%3Aw8485-269119-a",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aw8485-269119-a",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "Stock Class 2530 Items",
+          "source": "Stock Class 2530 Items",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "Articles de la classe 2530",
+          "source": "Articles de la classe 2530",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2025-10-14T14:00:00",
+          "source": "2025-10-14T14:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "Request for Proposal",
+          "source": "Request for Proposal",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 4,
+          "source": 4,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "W8485-269119.001 | W8485-269119.003 | W8485-269119.004 | W8485-269119.005",
+          "source": "W8485-269119.001 | W8485-269119.003 | W8485-269119.004 | W8485-269119.005",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "W8485-269119.001|CAD|4594.4 | W8485-269119.003|USD|132905 | W8485-269119.004|USD|4325.36 | W8485-269119.005|CAD|1113.88",
+          "source": "W8485-269119.001|CAD|4594.4 | W8485-269119.003|USD|132905 | W8485-269119.004|USD|4325.36 | W8485-269119.005|CAD|1113.88",
+          "status": "exact"
+        },
+        {
+          "field": "money",
+          "record": "CAD:5708.28 | USD:137230.36",
+          "source": "CAD:5708.28 | USD:137230.36",
+          "status": "derived",
+          "reason": "award-total-per-contract-max-not-cross-source-sum"
+        },
+        {
+          "field": "stage",
+          "record": "awarded",
+          "source": "awarded",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 2,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "money",
+          "reason": "award-total-per-contract-max-not-cross-source-sum",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+            "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:w8486-259804-b",
+      "solicitationNumber": "w8486-259804-b",
+      "ourRecordUrlEn": "/en/record/pchain%3Aw8486-259804-b",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aw8486-259804-b",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "Assorted Webbings",
+          "source": "Assorted Webbings",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "Sangles assorties",
+          "source": "Sangles assorties",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2025-12-23T14:00:00",
+          "source": "2025-12-23T14:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "Request for Proposal",
+          "source": "Request for Proposal",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 3,
+          "source": 3,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "W8486-259804/B | W8486-259804/B | W8486-259804/B",
+          "source": "W8486-259804/B | W8486-259804/B | W8486-259804/B",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "W8486-259804/B|CAD|1560 | W8486-259804/B|CAD|232798 | W8486-259804/B|CAD|79500",
+          "source": "W8486-259804/B|CAD|1560 | W8486-259804/B|CAD|232798 | W8486-259804/B|CAD|79500",
+          "status": "exact"
+        },
+        {
+          "field": "money",
+          "record": "CAD:232798",
+          "source": "CAD:232798",
+          "status": "derived",
+          "reason": "award-total-per-contract-max-not-cross-source-sum"
+        },
+        {
+          "field": "stage",
+          "record": "awarded",
+          "source": "awarded",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 2,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "money",
+          "reason": "award-total-per-contract-max-not-cross-source-sum",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+            "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:30007432",
+      "solicitationNumber": "30007432",
+      "ourRecordUrlEn": "/en/record/pchain%3A30007432",
+      "ourRecordUrlFr": "/fr/record/pchain%3A30007432",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "Anritsu S820E Site Master Handheld Antenna and Cable Analyzer",
+          "source": "Anritsu S820E Site Master Handheld Antenna and Cable Analyzer",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "Analyseur d'antennes et de câbles portable Site Master S820E d'Anritsu",
+          "source": "Analyseur d'antennes et de câbles portable Site Master S820E d'Anritsu",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2025-12-29T13:00:00",
+          "source": "2025-12-29T13:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "Not Applicable",
+          "source": "Not Applicable",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of Fisheries and Oceans | Department of National Defence",
+          "source": "Department of Fisheries and Oceans | Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "4500101604",
+          "source": "4500101604",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "4500101604|CAD|88515.72",
+          "source": "4500101604|CAD|88515.72",
+          "status": "exact"
+        },
+        {
+          "field": "money",
+          "record": "CAD:88515.72",
+          "source": "CAD:88515.72",
+          "status": "derived",
+          "reason": "award-total-per-contract-max-not-cross-source-sum"
+        },
+        {
+          "field": "stage",
+          "record": "awarded",
+          "source": "awarded",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 2,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "money",
+          "reason": "award-total-per-contract-max-not-cross-source-sum",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+            "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:s5194089",
+      "solicitationNumber": "s5194089",
+      "ourRecordUrlEn": "/en/record/pchain%3As5194089",
+      "ourRecordUrlFr": "/fr/record/pchain%3As5194089",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "NPP – S5194089 - THS SA – One (1) 13.6 Risk management. Temporary Help Services against the Supply Arrangement for the National Capital Region (NCR).",
+          "source": "NPP – S5194089 - THS SA – One (1) 13.6 Risk management. Temporary Help Services against the Supply Arrangement for the National Capital Region (NCR).",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "APM – S5194089 - AMA SAT – Un (1) 13.6 Gestion du risque. Les services d'aide temporaire contre arrangement en matière d'approvisionnement pour la région de la capitale nationale (RCN).",
+          "source": "APM – S5194089 - AMA SAT – Un (1) 13.6 Gestion du risque. Les services d'aide temporaire contre arrangement en matière d'approvisionnement pour la région de la capitale nationale (RCN).",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2026-03-12T16:00:00",
+          "source": "2026-03-12T16:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Expired",
+          "source": "Expired",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "RFP against Supply Arrangement",
+          "source": "RFP against Supply Arrangement",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 3,
+          "source": 3,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "stage",
+          "record": "closed",
+          "source": "closed",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 1,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv",
+            "sha256": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:w0117-27r110",
+      "solicitationNumber": "w0117-27r110",
+      "ourRecordUrlEn": "/en/record/pchain%3Aw0117-27r110",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aw0117-27r110",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "Request for Information (RFI) Live Television News Feed Service Delivery",
+          "source": "Request for Information (RFI) Live Television News Feed Service Delivery",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "Demande d’information (DI) Prestation d’un service de diffusion en direct de nouvelles télévisées",
+          "source": "Demande d’information (DI) Prestation d’un service de diffusion en direct de nouvelles télévisées",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": "2026-11-30T15:00:00",
+          "source": "2026-11-30T15:00:00",
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": "Open",
+          "source": "Open",
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": "Request for Information",
+          "source": "Request for Information",
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "stage",
+          "record": "closed",
+          "source": "closed",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 1,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+            "sha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+            "sha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv",
+            "sha256": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        }
+      ]
+    },
+    {
+      "chainId": "pchain:w6369-26-a015",
+      "solicitationNumber": "w6369-26-a015",
+      "ourRecordUrlEn": "/en/record/pchain%3Aw6369-26-a015",
+      "ourRecordUrlFr": "/fr/record/pchain%3Aw6369-26-a015",
+      "sourceUrls": [
+        "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+        "https://open.canada.ca/data/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b/resource/fac950c0-00d5-4ec1-a4d3-9cbebf98a305/download/contracts.csv"
+      ],
+      "snapshotLabel": "canadabuys-2026-11-29",
+      "archivePath": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+      "archiveSha256": "ba268a0f3c265277b0de01dcede45ac89c2da7fccce49639d179c59b8a7bbb98",
+      "fieldChecks": [
+        {
+          "field": "title.en",
+          "record": "Stata Sotfware Upgrade",
+          "source": "Stata Sotfware Upgrade",
+          "status": "exact"
+        },
+        {
+          "field": "title.fr",
+          "record": "Stata mise à niveau logicielle",
+          "source": "Stata mise à niveau logicielle",
+          "status": "exact"
+        },
+        {
+          "field": "closingAt",
+          "record": null,
+          "source": null,
+          "status": "exact"
+        },
+        {
+          "field": "status",
+          "record": null,
+          "source": null,
+          "status": "exact"
+        },
+        {
+          "field": "noticeType",
+          "record": null,
+          "source": null,
+          "status": "exact"
+        },
+        {
+          "field": "editionCount",
+          "record": 0,
+          "source": 0,
+          "status": "exact"
+        },
+        {
+          "field": "contractingAuthority",
+          "record": "Department of National Defence",
+          "source": "Department of National Defence",
+          "status": "exact"
+        },
+        {
+          "field": "endUser",
+          "record": "",
+          "source": "",
+          "status": "exact"
+        },
+        {
+          "field": "awardCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "awardContracts",
+          "record": "W6369-26-A015",
+          "source": "W6369-26-A015",
+          "status": "exact"
+        },
+        {
+          "field": "awardAmounts",
+          "record": "W6369-26-A015|USD|71590",
+          "source": "W6369-26-A015|USD|71590",
+          "status": "exact"
+        },
+        {
+          "field": "money",
+          "record": "USD:71590",
+          "source": "USD:71590",
+          "status": "derived",
+          "reason": "award-total-per-contract-max-not-cross-source-sum"
+        },
+        {
+          "field": "stage",
+          "record": "awarded",
+          "source": "awarded",
+          "status": "derived",
+          "reason": "stage-derived-from-published-status-and-date"
+        },
+        {
+          "field": "proactiveCount",
+          "record": 1,
+          "source": 1,
+          "status": "exact"
+        },
+        {
+          "field": "coverageAsOf",
+          "record": "2026-12-04T23:59:59Z",
+          "source": "2026-12-04T23:59:59Z",
+          "status": "exact"
+        },
+        {
+          "field": "coverageSources",
+          "record": 6,
+          "source": 2,
+          "status": "derived",
+          "reason": "snapshot-receipt-set-not-per-chain-subset"
+        },
+        {
+          "field": "citationReceipts",
+          "record": "match",
+          "source": "match",
+          "status": "exact"
+        },
+        {
+          "field": "actionVerdict",
+          "record": "no",
+          "source": null,
+          "status": "derived",
+          "reason": "verdict-derived-from-stage-and-deadline"
+        }
+      ],
+      "differences": [],
+      "derivations": [
+        {
+          "field": "money",
+          "reason": "award-total-per-contract-max-not-cross-source-sum",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv",
+            "sha256": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+            "observedAt": "2026-11-29T08:29:06.355841+00:00"
+          }
+        },
+        {
+          "field": "stage",
+          "reason": "stage-derived-from-published-status-and-date",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "",
+            "sha256": "",
+            "observedAt": ""
+          }
+        },
+        {
+          "field": "coverageSources",
+          "reason": "snapshot-receipt-set-not-per-chain-subset",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "",
+            "sha256": "",
+            "observedAt": ""
+          }
+        },
+        {
+          "field": "actionVerdict",
+          "reason": "verdict-derived-from-stage-and-deadline",
+          "snapshotLabel": "canadabuys-2026-11-29",
+          "receipt": {
+            "sourceUrl": "",
+            "sha256": "",
+            "observedAt": ""
+          }
+        }
+      ]
+    }
+  ]
+}

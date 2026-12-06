@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "ticket": "V5.4/V5.6",
+  "scope": "Shared-D1 restore and truncate audit. Repository state only; no network, no remote migration and no deploy.",
+  "releaseGate": "pass",
+  "auditedAt": "2026-12-05T04:44:47.097Z",
+  "sharedDatabase": {
+    "binding": "PROCUREMENT_DB",
+    "databaseName": "civicsignal",
+    "databaseId": "8056b1a0-f858-4f89-a332-91f7f350eb7b",
+    "procurementTables": "procurement_*",
+    "rule": "A restore or truncate must name an explicit corpus table allowlist and may never target procurement_*."
+  },
+  "paths": [
+    {
+      "path": "services/restore/protocol.ts",
+      "control": "checkedTarget rejects the shared civicsignal D1",
+      "result": "pass",
+      "detail": "d1Id 8056b1a0-f858-4f89-a332-91f7f350eb7b is refused."
+    },
+    {
+      "path": "services/restore/protocol.ts",
+      "control": "checkedTarget rejects the production corpus bucket",
+      "result": "pass",
+      "detail": "r2Bucket civicsignal-corpus is refused."
+    },
+    {
+      "path": "services/restore/protocol.ts",
+      "control": "checkedTarget requires stageOnly=true",
+      "result": "pass",
+      "detail": "Only an explicit staging identity is accepted."
+    },
+    {
+      "path": "migrations/0001_init.sql",
+      "control": "corpus migration never touches procurement objects",
+      "result": "pass",
+      "detail": "corpus-direction guard applied."
+    },
+    {
+      "path": "migrations/0002_statute_citation_columns.sql",
+      "control": "corpus migration never touches procurement objects",
+      "result": "pass",
+      "detail": "corpus-direction guard applied."
+    },
+    {
+      "path": "migrations/0003_pipeline.sql",
+      "control": "corpus migration never touches procurement objects",
+      "result": "pass",
+      "detail": "corpus-direction guard applied."
+    },
+    {
+      "path": "migrations/0004_drop_search_text.sql",
+      "control": "corpus migration never touches procurement objects",
+      "result": "pass",
+      "detail": "corpus-direction guard applied."
+    },
+    {
+      "path": "migrations/0005_workspace_auth.sql",
+      "control": "corpus migration never touches procurement objects",
+      "result": "pass",
+      "detail": "corpus-direction guard applied."
+    },
+    {
+      "path": "migrations/0006_corpus_mutations.sql",
+      "control": "corpus migration never touches procurement objects",
+      "result": "pass",
+      "detail": "corpus-direction guard applied."
+    },
+    {
+      "path": "migrations/0007_provision_text_refs.sql",
+      "control": "corpus migration never touches procurement objects",
+      "result": "pass",
+      "detail": "corpus-direction guard applied."
+    },
+    {
+      "path": "migrations/0008_corpus_parser.sql",
+      "control": "corpus migration never touches procurement objects",
+      "result": "pass",
+      "detail": "corpus-direction guard applied."
+    },
+    {
+      "path": "migrations/0009_corpus_publication_guard.sql",
+      "control": "corpus migration never touches procurement objects",
+      "result": "pass",
+      "detail": "corpus-direction guard applied."
+    },
+    {
+      "path": "migrations/0011_procurement.sql",
+      "control": "procurement migration touches only procurement objects",
+      "result": "pass",
+      "detail": "procurement guard applied."
+    },
+    {
+      "path": "migrations/0012_procurement_workspace.sql",
+      "control": "procurement migration touches only procurement objects",
+      "result": "pass",
+      "detail": "procurement guard applied."
+    },
+    {
+      "path": "migrations/",
+      "control": "no migration drops a procurement table",
+      "result": "pass",
+      "detail": "10 destructive table statement(s), none in the procurement namespace."
+    },
+    {
+      "path": "scripts/load-corpus.ts",
+      "control": "corpus load is insert-only",
+      "result": "pass",
+      "detail": "No DROP or TRUNCATE outside comments."
+    },
+    {
+      "path": "scripts/lib/d1-load.ts",
+      "control": "corpus rows are written with INSERT OR REPLACE",
+      "result": "pass",
+      "detail": "Uses INSERT OR REPLACE with bound parameters."
+    },
+    {
+      "path": "scripts/lib/protected-sql-import.mjs",
+      "control": "local materializer refuses DROP, ALTER and TRUNCATE",
+      "result": "pass",
+      "detail": "Only CREATE TABLE/INDEX, INSERT, sequence DELETE and PRAGMA are admitted."
+    },
+    {
+      "path": "services/home/wrangler.jsonc",
+      "control": "PROCUREMENT_DB is bound to the shared civicsignal D1",
+      "result": "pass",
+      "detail": "database_id 8056b1a0-f858-4f89-a332-91f7f350eb7b."
+    }
+  ],
+  "migrations": {
+    "total": 11,
+    "procurement": [
+      "0011_procurement.sql",
+      "0012_procurement_workspace.sql"
+    ],
+    "corpus": [
+      "0001_init.sql",
+      "0002_statute_citation_columns.sql",
+      "0003_pipeline.sql",
+      "0004_drop_search_text.sql",
+      "0005_workspace_auth.sql",
+      "0006_corpus_mutations.sql",
+      "0007_provision_text_refs.sql",
+      "0008_corpus_parser.sql",
+      "0009_corpus_publication_guard.sql"
+    ],
+    "destructiveTableStatements": [
+      {
+        "file": "0002_statute_citation_columns.sql",
+        "operation": "ALTER",
+        "table": "statute_sections"
+      },
+      {
+        "file": "0002_statute_citation_columns.sql",
+        "operation": "ALTER",
+        "table": "statute_sections"
+      },
+      {
+        "file": "0002_statute_citation_columns.sql",
+        "operation": "ALTER",
+        "table": "statute_sections"
+      },
+      {
+        "file": "0002_statute_citation_columns.sql",
+        "operation": "ALTER",
+        "table": "statute_sections"
+      },
+      {
+        "file": "0002_statute_citation_columns.sql",
+        "operation": "ALTER",
+        "table": "statute_sections"
+      },
+      {
+        "file": "0003_pipeline.sql",
+        "operation": "ALTER",
+        "table": "statute_sections"
+      },
+      {
+        "file": "0003_pipeline.sql",
+        "operation": "ALTER",
+        "table": "statute_sections"
+      },
+      {
+        "file": "0004_drop_search_text.sql",
+        "operation": "ALTER",
+        "table": "statute_sections"
+      },
+      {
+        "file": "0008_corpus_parser.sql",
+        "operation": "ALTER",
+        "table": "corpus_state"
+      },
+      {
+        "file": "0008_corpus_parser.sql",
+        "operation": "ALTER",
+        "table": "corpus_runs"
+      }
+    ]
+  },
+  "allowlistGuard": {
+    "module": "src/procurement/restore-boundary.ts",
+    "test": "test/procurement-restore-boundary.test.ts",
+    "rule": "assertCorpusRestoreBoundary({ allowlist, sql }) refuses an empty allowlist, an unlisted table, a procurement_* target, an unqualified DROP and database-wide operations."
+  },
+  "failures": []
+}

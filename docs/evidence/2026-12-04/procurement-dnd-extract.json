@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "scope": "DND as contracting authority or published end user, from retained local archives. No publisher request.",
+  "derivedFrom": {
+    "linksArchive": "data/corpus/canadabuys-procurement-links/2026-11-29/links-modern/consolidated.json",
+    "linksObservedAt": "2026-11-29T08:29:06.355841+00:00",
+    "annualTender": "data/corpus/canadabuys-procurement-links/2026-11-29/official/annual-tender.csv",
+    "annualTenderSha256": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+    "proactiveArchive": "data/corpus/federal-proactive-contracts/objects/09e6e578e9af862782ffdc5116d6fb18a043f7b92eee2aa4f1531514e17bde25.csv.gz",
+    "proactiveSha256": "09e6e578e9af862782ffdc5116d6fb18a043f7b92eee2aa4f1531514e17bde25"
+  },
+  "fixture": {
+    "path": "test/fixtures/procurement/dnd-chain-input.json",
+    "chains": 15,
+    "tenderRows": 22,
+    "awardRows": 22,
+    "proactiveRows": 6
+  },
+  "population": {
+    "dndTenderRows": 4877,
+    "dndAwardRows": 1235,
+    "dndProactiveRows": 925,
+    "distinctSolicitations": 4769,
+    "tenderRowsWithEndUser": 399,
+    "tenderRowsWithAcanReason": 15
+  },
+  "sourceHashes": {
+    "https://open.canada.ca/data/api/action/package_show?id=6abd20d4-7a1c-4b38-baa2-9525d0bb2fd2": "ce7a5ec40b8ce1564941b79892404a8c730c293b64c83185dd387ca26637f4a8",
+    "https://open.canada.ca/data/api/action/package_show?id=a1acb126-9ce8-40a9-b889-5da2b1dd20cb": "954c67f2c55127c542ad38bc988026c2f71a307d2206125e6e6217b7c2c10c9a",
+    "https://open.canada.ca/data/api/action/package_show?id=4fe645a1-ffcd-40c1-9385-2c771be956a4": "395ed0540921978a5637d225c7716349cbeb4cfbeb5e00d5712a7a0eb97550a2",
+    "https://donnees-data.tpsgc-pwgsc.gc.ca/ba2/ac-cb/achatscanada-canadabuys-dd.xml": "092071569300e3c58ddfd300a821dddfc8a73e9c519bf3a611d6de0deacba0fe",
+    "https://donnees-data.tpsgc-pwgsc.gc.ca/ba2/ac-cb/soutien-support-eng.html": "d97cc3b3d2f86aac166d1e8b0da21260ab7d16bb98d2283330b27614b775846a",
+    "https://donnees-data.tpsgc-pwgsc.gc.ca/ba2/ac-cb/soutien-support-fra.html": "4631a217176ed62e86aa89919bd8cc4fd47b1c57afd81f0425ac2650b01c376b",
+    "https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv": "2de6e66d2770c1d2a6d00a911779b45bf3738c7f55e2a27f9a0163a9a6aa5085",
+    "https://canadabuys.canada.ca/opendata/pub/2022-2023-TenderNotice-AvisAppelOffres.csv": "d0125face79700e861f7eccaecf6136b78ea4f4244411ebde8411837667eca9a",
+    "https://canadabuys.canada.ca/opendata/pub/2023-2024-TenderNotice-AvisAppelOffres.csv": "4b7d9145aa0628973afdfe615f60e7f486b825514120e2b898c40433c58343fa",
+    "https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv": "d91140c673dbaf1152f037a7677eb6a93d13e7a5d043fd855bdb480750e0d641",
+    "https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv": "1e2eedaf2e1964ba47391da99757b849ebf88e2daf34493f5f280ac3c4d9a5b9",
+    "https://canadabuys.canada.ca/opendata/pub/newTenderNotice-nouvelAvisAppelOffres.csv": "4d8843524197f69fd926ee987e5cf6e1db7d6433522951faed5b2d5f3144c948",
+    "https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv": "6aad6fce51b7196420251a4cbc2651906bf502b491fff65d42ad2feb550e2023",
+    "https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv": "7be4df1738538cf1762ed8f372aac83d7e2715c79c8024b9135dea4c2d69d0ac",
+    "https://canadabuys.canada.ca/opendata/pub/2026-2027-contractHistory-contratsOctroyes.csv": "510cfc57016dea71bce89a14a58080b0ae78a270b6e96f4b266befd55b0dd0be",
+    "https://canadabuys.canada.ca/opendata/pub/contractHistoryComplete-contratsOctroyesComplet.csv": "094160dd171309908bbd67e91d20cebe29c6e474bf47db20fb4a327eedd3eef4"
+  },
+  "notes": [
+    "The 2026-11-29 links archive retains 33,802 tender rows across five fiscal years. Only the current-fiscal annual CSV retains end-user organization fields. ACAN justification is out of M1.",
+    "The consolidated contract-history export contains no DND contract for the 688 DND award notices; proactive disclosure is a separate, partial view.",
+    "The provisional crosswalk in the fixture is not a production identity source. Production must use the shared GEDS organization id."
+  ]
+}
