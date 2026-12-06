@@ -1,8 +1,8 @@
 {
-  "id": "hansard.refresh",
+  "id": "hansard.senate",
   "family": "hansard",
-  "collection": "refresh",
-  "title": "Hansard refresh",
+  "collection": "senate",
+  "title": "Hansard refresh (senate)",
   "owner": "hansard",
   "target": {
     "service": "civicsignal-stage-hansard",
@@ -17,12 +17,14 @@
     ],
     "timezone": "UTC"
   },
-  "params": {},
+  "params": {
+    "chamber": "senate"
+  },
   "maxConcurrency": 1,
   "expectedWindow": {
     "graceMinutes": 240
   },
-  "instance": "hansard-{scheduledTime}",
-  "receiptKey": "house/hansard/runs/{instanceId}.json",
+  "instance": "hansard-senate-{scheduledTime}",
+  "receiptKey": "weekly/hansard/senate/runs/{instanceId}.json",
   "retention": "R2 content-addressed originals; dated receipt kept with the occurrence"
 }

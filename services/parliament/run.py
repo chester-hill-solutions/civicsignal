@@ -17,27 +17,30 @@ from runtime import ROOT, Archive, command, serve  # noqa: E402
 sys.path.insert(0, str(ROOT / "scripts"))
 from lib.parliament_intake import atomic_write  # noqa: E402
 
-PREFIX = "weekly/parliament"
+REGISTRY = json.loads(Path(__file__).with_name("collections.json").read_text())
+PHASES = {phase["id"]: phase for phase in REGISTRY["phases"]}
+PREFIX = REGISTRY["prefix"]
 WORKSPACE = Path("/parliament")
-SESSION = "45-1"
+SESSION = REGISTRY["session"]
 DATABASE = "catalogues.sqlite"
-BILL_DETAILS_LIMIT = 8
-BILL_DETAILS_SCRIPT = ROOT / "scripts/parliament-bill-details.py"
-BILL_DETAILS_ROOT = "bill-details"
-SESSIONAL_PAPERS_SCRIPT = ROOT / "scripts/parliament-sessional-papers.py"
-SESSIONAL_PAPERS_ROOT = "sessional-papers"
-SESSIONAL_PAPERS_SCOPE = "journal-tabling-metadata"
-LIBRARY_SESSIONAL_PAPERS_SCRIPT = ROOT / "scripts/library-sessional-papers.py"
-LIBRARY_SESSIONAL_PAPERS_ROOT = "library-sessional-papers"
-LIBRARY_SESSIONAL_PAPERS_SCOPE = "ircc-exact-number-originals"
-LIBRARY_SESSIONAL_PAPERS_SERIES = "8560-451-1411"
+BILL_DETAILS_LIMIT = PHASES["billDetails"]["limit"]
+BILL_DETAILS_SCRIPT = ROOT / "scripts" / PHASES["billDetails"]["script"]
+BILL_DETAILS_ROOT = PHASES["billDetails"]["root"]
+BILL_DETAILS_SCOPE = PHASES["billDetails"]["scope"]
+SESSIONAL_PAPERS_SCRIPT = ROOT / "scripts" / PHASES["sessionalPapers"]["script"]
+SESSIONAL_PAPERS_ROOT = PHASES["sessionalPapers"]["root"]
+SESSIONAL_PAPERS_SCOPE = PHASES["sessionalPapers"]["scope"]
+LIBRARY_SESSIONAL_PAPERS_SCRIPT = ROOT / "scripts" / PHASES["librarySessionalPapers"]["script"]
+LIBRARY_SESSIONAL_PAPERS_ROOT = PHASES["librarySessionalPapers"]["root"]
+LIBRARY_SESSIONAL_PAPERS_SCOPE = PHASES["librarySessionalPapers"]["scope"]
+LIBRARY_SESSIONAL_PAPERS_SERIES = PHASES["librarySessionalPapers"]["series"]
 LIBRARY_SESSIONAL_PAPERS_NUMBERS = tuple(
     f"{LIBRARY_SESSIONAL_PAPERS_SERIES}-0{index}" for index in range(1, 5))
 LIBRARY_SESSIONAL_PAPERS_COVERAGE_SCOPE = (
     "Four identified 45-1 IRCC House sessional papers and related Senate citations")
-HOUSE_SPEAKER_RULINGS_SCRIPT = ROOT / "scripts/house-speaker-rulings.py"
-HOUSE_SPEAKER_RULINGS_ROOT = "house-speaker-rulings"
-HOUSE_SPEAKER_RULINGS_SCOPE = "publisher-45-1-catalogue-and-retained-citation-originals"
+HOUSE_SPEAKER_RULINGS_SCRIPT = ROOT / "scripts" / PHASES["houseSpeakerRulings"]["script"]
+HOUSE_SPEAKER_RULINGS_ROOT = PHASES["houseSpeakerRulings"]["root"]
+HOUSE_SPEAKER_RULINGS_SCOPE = PHASES["houseSpeakerRulings"]["scope"]
 HOUSE_SPEAKER_RULINGS_CONTROLS = "house-speaker-rulings/citation-controls"
 HOUSE_SPEAKER_RULINGS_LEDGER = f"{HOUSE_SPEAKER_RULINGS_CONTROLS}/full-citation-coverage.json"
 HOUSE_SPEAKER_RULINGS_SEED_ROOT = f"archive/{HOUSE_SPEAKER_RULINGS_CONTROLS}"
@@ -46,21 +49,16 @@ HOUSE_SPEAKER_RULINGS_SEED = {
     "sha256": "ce8f1446b8424581e7a020c9aa97393547159009c381e66a79d66dc772fc22bb",
     "bytes": 386,
 }
-SENATE_RESPONSES_ROOT = "senate-responses"
-SENATE_RESPONSES_SCOPE = "senate-response-tablings"
-CHAMBERS = ("house", "senate")
-INVENTORIES = (
-    ("parliament-bills.py", "bills.json", "bills"),
-    ("parliament-votes.py", "votes.json", "house-votes"),
-    ("parliament-senate-votes.py", "senate-votes.json", "senate-votes"),
-    ("parliament-house-journals.py", "house-journals.json", "house-journals"),
-    ("parliament-senate-journals.py", "senate-journals.json", "senate-journals"),
-)
+SENATE_RESPONSES_ROOT = PHASES["senateResponses"]["root"]
+SENATE_RESPONSES_SCOPE = PHASES["senateResponses"]["scope"]
+CHAMBERS = tuple(REGISTRY["chambers"])
+INVENTORIES = tuple(
+    (entry["script"], entry["output"], entry["collection"]) for entry in REGISTRY["inventories"])
 COLLECTIONS = {name: collection for _, name, collection in INVENTORIES} | {
-    "house-roll-calls.json": "house-roll-calls",
-    "senate-roll-calls-complete.json": "senate-roll-calls",
-}
-PACKETS = COLLECTIONS | {"senate-roll-calls.json": "senate-roll-calls"}
+    entry["output"]: entry["collection"] for entry in REGISTRY["derivedCollections"]}
+DERIVED_PRODUCERS = {entry["collection"]: entry["producer"] for entry in REGISTRY["derivedCollections"]}
+PACKETS = COLLECTIONS | {
+    entry["output"]: entry["collection"] for entry in REGISTRY["packetCollections"]}
 SERVING_TESTS = (
     "serves the materialized official inventories in both languages|"
     "retrieves a cited decision and an individual vote from each official chamber edition"
@@ -117,9 +115,9 @@ def acquire(archive):
     for script, name, _ in INVENTORIES:
         command("python3", "-B", f"scripts/{script}", "--session", SESSION, "--output", str(archive / name))
     for chamber, name in (("house", "votes.json"), ("senate", "senate-votes.json")):
-        command("python3", "-B", "scripts/parliament-roll-calls.py", "--votes", str(archive / name),
+        command("python3", "-B", f"scripts/{DERIVED_PRODUCERS['house-roll-calls']}", "--votes", str(archive / name),
                 "--output", str(archive / f"{chamber}-roll-calls.json"))
-    command("python3", "-B", "scripts/parliament-journal-roll-calls.py",
+    command("python3", "-B", f"scripts/{DERIVED_PRODUCERS['senate-roll-calls']}",
             "--journals", str(archive / "senate-journals.json"), "--votes", str(archive / "senate-votes.json"),
             "--roll-calls", str(archive / "senate-roll-calls.json"), "--output", str(archive / "senate-roll-calls-complete.json"))
     command("bun", "scripts/materialize-parliament.ts", str(archive / DATABASE),
@@ -303,7 +301,7 @@ def refresh_bill(archive, target, key, identity, catalogue_hash, previous, colle
 
 def bill_details(archive, scheduled_time):
     target = archive / BILL_DETAILS_ROOT
-    report = {"scope": "current-session-catalogue", "limit": BILL_DETAILS_LIMIT, "catalogueSha256": None,
+    report = {"scope": BILL_DETAILS_SCOPE, "limit": BILL_DETAILS_LIMIT, "catalogueSha256": None,
               "coverage": None, "selected": []}
     try:
         collector = runpy.run_path(str(BILL_DETAILS_SCRIPT))

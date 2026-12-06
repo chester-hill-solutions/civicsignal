@@ -1,0 +1,22 @@
+{
+  "$comment": "Source of truth for the Hansard runner. Run scripts/generate-service-collections.ts --write after editing; validate with --check (bun run check:service-collections).",
+  "session": "45-1",
+  "crons": [
+    "0 14 * * MON"
+  ],
+  "scripts": {
+    "capture": "scripts/capture-hansard-week.ts",
+    "local": "scripts/hansard-local.ts",
+    "reconcile": "scripts/hansard-session-reconcile.ts"
+  },
+  "collections": {
+    "house": {
+      "prefix": "weekly/hansard/house",
+      "replayMode": "replay-week"
+    },
+    "senate": {
+      "prefix": "weekly/hansard/senate",
+      "replayMode": "replay-senate-week"
+    }
+  }
+}

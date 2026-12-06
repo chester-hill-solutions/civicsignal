@@ -45,7 +45,7 @@ async function admitDue(db: LedgerDb, jobs: JobFile[], now: number, lag: number,
         await admit(db, {
           job: job.id, service: job.target.service, cron, expected_at: at,
           family: job.family, scheduler_id: `${job.family}-${at}`, instance_id: instanceId,
-          receipt_key: renderReceipt(job, instanceId), backfill, admitted_at: iso(now),
+          receipt_key: renderReceipt(job, instanceId, at), backfill, admitted_at: iso(now),
           reason: `cron ${cron} (UTC)` + (backfill ? ' · late occurrence' : ''), tick_id: tickId, policy_version: SHADOW_POLICY,
         });
         summary.admitted++;

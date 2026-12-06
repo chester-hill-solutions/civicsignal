@@ -3,11 +3,12 @@ import { GAZETTE_PART_THREE_INTERNAL_PATH, GazettePartThreeCitationQuery, Gazett
   GazettePartThreeLookup, GazettePartThreeRecord } from '../../src/corpora/gazette-part-three';
 import { bytesFor, refSchema } from '../federal-register/inventory';
 import { occurrence } from '../weekly-archive/refresh';
+import { gazettePrefix, partThreeManifest } from './collections.generated';
 
-const base = 'weekly/gazette';
+const base = gazettePrefix;
 const hash = z.string().regex(/^[a-f0-9]{64}$/u);
 const publication = z.object({
-  manifest: z.literal('part-three/latest.json'), manifestSha256: hash, issue: GazettePartThreeIssue,
+  manifest: z.literal(partThreeManifest), manifestSha256: hash, issue: GazettePartThreeIssue,
   chapters: z.number().int().positive().max(500), sources: z.number().int().positive(),
   records: z.array(GazettePartThreeRecord).min(1).max(500).optional(),
 }).refine(({ records, chapters }) => records === undefined || (records.length === chapters &&

@@ -1,8 +1,8 @@
 {
-  "id": "chamber-agenda.agenda",
+  "id": "chamber-agenda.senate",
   "family": "chamber-agenda",
-  "collection": "agenda",
-  "title": "House and Senate chamber agendas",
+  "collection": "senate",
+  "title": "Senate chamber agenda",
   "owner": "chamber-agenda",
   "target": {
     "service": "civicsignal-stage-chamber-agenda",
@@ -18,12 +18,14 @@
     ],
     "timezone": "UTC"
   },
-  "params": {},
+  "params": {
+    "chamber": "senate"
+  },
   "maxConcurrency": 1,
   "expectedWindow": {
     "graceMinutes": 120
   },
-  "instance": "chamber-agenda-{scheduledTime}",
-  "receiptKey": "house/agenda/runs/{instanceId}.json",
+  "instance": "chamber-agenda-senate-{scheduledTime}",
+  "receiptKey": "weekly/chamber-agenda-senate/runs/{instanceId}.json",
   "retention": "R2 content-addressed originals; dated receipt kept with the occurrence"
 }

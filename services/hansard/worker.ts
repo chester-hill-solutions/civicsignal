@@ -2,10 +2,10 @@ import { Container, getContainer } from '@cloudflare/containers';
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
 import { z } from 'zod';
 import { archiveGateway, occurrence, runArchiveRefresh } from '../weekly-archive/refresh';
+import { chamberPrefixes, chambers, session } from './collections.generated';
 
 export { ContainerProxy } from '@cloudflare/containers';
 
-const chambers = ['house', 'senate'] as const;
 const paramsSchema = z.object({ chamber: z.enum(chambers), scheduledTime: occurrence });
 type Params = z.infer<typeof paramsSchema>;
 interface Env {
@@ -15,7 +15,7 @@ interface Env {
 }
 
 function prefix({ chamber }: Params) {
-  return `weekly/hansard/${chamber}`;
+  return chamberPrefixes[chamber];
 }
 
 function instance({ chamber, scheduledTime }: Params) {
@@ -28,7 +28,7 @@ export class HansardRuntime extends Container<Env> {
   sleepAfter = '10m';
   enableInternet = true;
 }
-HansardRuntime.outboundByHost = { 'archive.hansard.internal': archiveGateway(chambers.map(chamber => `weekly/hansard/${chamber}`)) };
+HansardRuntime.outboundByHost = { 'archive.hansard.internal': archiveGateway(chambers.map(chamber => chamberPrefixes[chamber])) };
 
 export class HansardRefresh extends WorkflowEntrypoint<Env, Params> {
   async run(event: WorkflowEvent<Params>, step: WorkflowStep) {
@@ -37,7 +37,7 @@ export class HansardRefresh extends WorkflowEntrypoint<Env, Params> {
     if (event.instanceId !== instanceId) throw new Error('Unexpected Hansard occurrence.');
     return runArchiveRefresh(step, this.env.ARCHIVE, getContainer(this.env.RUNTIME, instanceId), params, {
       id: instance, base: prefix(params), label: 'Hansard', schema: paramsSchema,
-      report: z.object({ chamber: z.literal(params.chamber), session: z.literal('45-1'), verifiedByServingCheck: z.literal(true) }),
+      report: z.object({ chamber: z.literal(params.chamber), session: z.literal(session), verifiedByServingCheck: z.literal(true) }),
     });
   }
 }

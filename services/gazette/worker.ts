@@ -3,17 +3,20 @@ import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloud
 import { z } from 'zod';
 import { GazettePartThreeIssue } from '../../src/corpora/gazette-part-three';
 import { archiveGateway, occurrence, runArchiveRefresh } from '../weekly-archive/refresh';
+import {
+  commencementCheckpoint, commencementScope as commencementScopeValue, gazettePrefix,
+} from './collections.generated';
 import { lifecycleOutcome } from './lifecycle';
 import { partThreeCitation, partThreeReport } from './part-three';
 
 export { ContainerProxy } from '@cloudflare/containers';
 
-const base = 'weekly/gazette';
+const base = gazettePrefix;
 const schema = z.object({ scheduledTime: occurrence });
-const commencementScope = z.literal('gazette-part-three-commencement-references');
+const commencementScope = z.literal(commencementScopeValue);
 const checksum = z.string().regex(/^[a-f0-9]{64}$/u);
 const commencementPublication = z.object({
-  checkpoint: z.literal('part-three/commencement-references.json'), checkpointSha256: checksum,
+  checkpoint: z.literal(commencementCheckpoint), checkpointSha256: checksum,
   sourceManifestSha256: checksum, issue: GazettePartThreeIssue,
   referenceCount: z.number().int().positive(), occurrencesPerLanguage: z.number().int().positive(),
 }).refine(row => row.referenceCount <= row.occurrencesPerLanguage);

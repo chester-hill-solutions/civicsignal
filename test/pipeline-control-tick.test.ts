@@ -43,6 +43,16 @@ describe('shadow tick', () => {
     expect(sqlite.prepare("SELECT COUNT(*) AS n FROM pipeline_runs WHERE status = 'starting'").get()).toEqual({ n: 0 });
   });
 
+  it('substitutes {scheduledTime} in receipt keys that name a parent occurrence', async () => {
+    const { db, sqlite } = open();
+    const servingCheck = job({ id: 'daily.serving-check', family: 'daily-checks', collection: 'serving',
+      instance: 'daily-checks-{scheduledTime}', receiptKey: 'daily/runs/daily-refresh-{scheduledTime}.json' });
+    await tick(db as unknown as LedgerDb, [servingCheck], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
+    const expected = at('2026-12-06T15:15:00Z');
+    expect(sqlite.prepare('SELECT instance_id, receipt_key FROM pipeline_runs').get()).toEqual({
+      instance_id: `daily-checks-${expected}`, receipt_key: `daily/runs/daily-refresh-${expected}.json` });
+  });
+
   it('labels a late occurrence as backfill and never as on-time', async () => {
     const { db, sqlite } = open();
     await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z') });

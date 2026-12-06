@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { gazettePrefix } from './collections.generated';
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/u);
 const isoDate = z.iso.date();
 const officialUrl = z.url({ protocol: /^https$/u });
 const localized = <T extends z.ZodType>(value: T) => z.object({ en: value, fr: value });
-const scope = 'weekly/gazette';
+const scope = gazettePrefix;
 
 const counts = z.object({
   officialFinals: z.number().int().nonnegative(), impactStatements: z.number().int().nonnegative(),
