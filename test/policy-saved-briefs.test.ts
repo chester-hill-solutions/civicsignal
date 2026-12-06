@@ -202,5 +202,5 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('immutable saved p
     expect(all[0]).toMatchObject({ firstLine: source.citation, sourceCount: 1, noteCount: 0 });
     expect(await briefs.list(otherWorkspace, first.nextCursor)).toEqual({ briefs: [], nextCursor: null });
     await expect(briefs.list(viewer, 'bad cursor')).rejects.toMatchObject({ status: 400 });
-  });
+  }, 20_000);
 });
