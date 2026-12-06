@@ -440,6 +440,24 @@ type SemanticResponse = { state: 'ok'; data: { results: SemanticResult[]; querie
   | { state: 'invalid' | 'unavailable' };
 type RelatedSave = { state: 'saved' | 'invalid' | 'unavailable' };
 
+function SemanticStatus({ response, language, empty, unavailable, saveHint }: {
+  response: SemanticResponse | undefined; language: Language; empty: string; unavailable: string; saveHint: string;
+}) {
+  const coverage = response?.state === 'ok' ? response.data.coverage : undefined;
+  const coverageUnavailable = Boolean(coverage?.length && coverage.every(item => item.state === 'unavailable'));
+  const coverageSummary = coverage ? coverageLine(coverage, language) : '';
+  const resultsEmpty = response?.state === 'ok' && response.data.results.length === 0;
+  const hasResults = response?.state === 'ok' && response.data.results.length > 0;
+  return <>
+    {response?.state === 'unavailable' && <p className="muted" role="alert">{unavailable}</p>}
+    {resultsEmpty && (coverageUnavailable
+      ? <p className="muted" role="alert">{unavailable}</p>
+      : <p className="workspace-surface-empty">{empty}</p>)}
+    {coverageSummary && <p className="muted">{coverageSummary}</p>}
+    {hasResults && <p className="muted">{saveHint}</p>}
+  </>;
+}
+
 function SemanticRelated({ criteria, language, readerEnabled }: {
   criteria: Criteria; language: Language; readerEnabled: boolean;
 }) {
@@ -449,8 +467,6 @@ function SemanticRelated({ criteria, language, readerEnabled }: {
   const [readerRecord, setReaderRecord] = useState<ReaderRecord | null>(null);
   const [returnFocus, setReturnFocus] = useState<HTMLElement | null>(null);
   const results = search.data?.state === 'ok' ? search.data.data.results : [];
-  const coverage = search.data?.state === 'ok' ? search.data.data.coverage : undefined;
-  const coverageUnavailable = Boolean(coverage?.length && coverage.every(item => item.state === 'unavailable'));
   const term = language === 'fr' ? criteria.termFr : criteria.termEn;
   const open = (record: FeedRecord, element: HTMLButtonElement) => {
     if (!readerEnabled) return;
@@ -480,12 +496,7 @@ function SemanticRelated({ criteria, language, readerEnabled }: {
         </button>
       </search.Form>
     </header>
-    {search.data?.state === 'unavailable' && <p className="muted" role="alert">{t.relatedUnavailable}</p>}
-    {search.data?.state === 'ok' && results.length === 0 && (coverageUnavailable
-      ? <p className="muted" role="alert">{t.relatedUnavailable}</p>
-      : <p className="workspace-surface-empty">{t.relatedEmpty}</p>)}
-    {search.data?.state === 'ok' && coverage && coverageLine(coverage, language) && <p className="muted">{coverageLine(coverage, language)}</p>}
-    {results.length > 0 && <p className="muted">{t.relatedSaveHint}</p>}
+    <SemanticStatus response={search.data} language={language} empty={t.relatedEmpty} unavailable={t.relatedUnavailable} saveHint={t.relatedSaveHint} />
     {results.length > 0 && <ul className="workspace-list semantic-related-list">
       {results.map(result => {
         const record = recordFor(result);
