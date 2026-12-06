@@ -3,6 +3,7 @@ import { loginUrlWithContinue, safePostLoginRedirectPath } from '@chester-hill-s
 import { auth, createSessionReader, mergeAuthSetCookieHeaders } from '@chester-hill-solutions/auth-d1';
 import { drizzleAdapter } from '@chester-hill-solutions/auth-d1/drizzle-adapter';
 import { authSchema } from '@chester-hill-solutions/auth-d1/schema';
+import { and, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 
 const signInPath = '/sign-in';
@@ -17,6 +18,7 @@ export interface AppAuthBindings {
   APP_GOOGLE_CLIENT_SECRET?: string;
   APP_ORIGIN?: string;
   APP_STAFF_DOMAIN?: string;
+  APP_PASSWORD_AUTH?: string;
 }
 
 function failure(status: number, message: string): Response {
@@ -62,10 +64,17 @@ export async function requireStaffSession(
   request: Request,
   getSession: SessionReader['getSessionUser'],
   staffDomain: string,
-  url?: URL,
+  url: URL | undefined,
+  hasGoogleAccount: (userId: string) => Promise<boolean>,
 ) {
   const session = await requireSignedIn(request, getSession, url);
   if (!isStaff(session.user, staffDomain)) throw failure(403, 'This page is restricted to CivicSignal staff.');
+  // Staff means a verified Google identity at the staff domain. A
+  // password user can carry a staff-domain email; the provider
+  // account row is the hard gate. Lookup failure denies (fail closed).
+  let google = false;
+  try { google = await hasGoogleAccount(session.user.id); } catch { google = false; }
+  if (!google) throw failure(403, 'This page is restricted to CivicSignal staff.');
   return session;
 }
 
@@ -100,6 +109,7 @@ export function createAppAuth(env: AppAuthBindings) {
   const clientId = env.APP_GOOGLE_CLIENT_ID?.trim();
   const clientSecret = env.APP_GOOGLE_CLIENT_SECRET?.trim();
   const staffDomain = env.APP_STAFF_DOMAIN?.trim().toLowerCase();
+  const passwordAuth = env.APP_PASSWORD_AUTH?.trim().toLowerCase() === 'on';
   if (!origin || !secret || secret.length < 32 || !clientId || !clientSecret || !env.APP_AUTH_DB ||
     !staffDomain || !/^(?:[a-z0-9-]+\.)+[a-z0-9-]+$/u.test(staffDomain)) {
     throw unavailable();
@@ -120,13 +130,19 @@ export function createAppAuth(env: AppAuthBindings) {
       prompt: 'select_account',
       mapProfileToUser: profile => ({ emailVerified: profile.email_verified === true }),
     } },
-    databaseHooks: { user: { create: { before: async user => isStaff(user, staffDomain) } } },
+    emailAndPassword: { enabled: passwordAuth, disableSignUp: true },
+    databaseHooks: { user: { create: { before: async user => isStaff(user, staffDomain) || passwordAuth } } },
     account: { accountLinking: { enabled: false }, encryptOAuthTokens: true },
     session: { expiresIn: 8 * 60 * 60, disableSessionRefresh: true },
     advanced: { cookiePrefix: 'civicsignal', ipAddress: { ipAddressHeaders: ['cf-connecting-ip'] } },
     onAPIError: { errorURL: `${origin}${signInPath}` },
   });
   const { getSessionUser } = createSessionReader(instance);
+  const hasGoogleAccount = async (userId: string): Promise<boolean> => {
+    const rows = await db.select({ providerId: authSchema.account.providerId }).from(authSchema.account)
+      .where(and(eq(authSchema.account.userId, userId), eq(authSchema.account.providerId, 'google'))).limit(1);
+    return rows.length > 0;
+  };
 
   function checkOrigin(request: Request, mustBeSameOrigin: boolean): void {
     if (new URL(request.url).origin !== origin || (mustBeSameOrigin && request.headers.get('Origin') !== origin)) {
@@ -137,7 +153,7 @@ export function createAppAuth(env: AppAuthBindings) {
   return {
     async requireStaff(request: Request, url?: URL) {
       checkOrigin(request, false);
-      return requireStaffSession(request, getSessionUser, staffDomain, url);
+      return requireStaffSession(request, getSessionUser, staffDomain, url, hasGoogleAccount);
     },
     async requireWorkspaceUser(request: Request, url?: URL) {
       checkOrigin(request, request.method !== 'GET' && request.method !== 'HEAD');
@@ -159,6 +175,32 @@ export function createAppAuth(env: AppAuthBindings) {
       if (!response.ok || !location) throw unavailable();
       await response.body?.cancel();
       return redirect(location, response.headers, 303);
+    },
+    async beginEmailSignIn(request: Request, redirectTo?: string | null): Promise<Response> {
+      if (!passwordAuth) throw failure(404, 'Auth route not found.');
+      if (request.method !== 'POST') throw failure(405, 'Use POST to sign in.');
+      checkOrigin(request, true);
+      const errorRedirect = (): Response => {
+        const target = new URL(`${origin}${signInPath}`);
+        target.searchParams.set('error', '1');
+        const safe = safePostLoginRedirectPath(request, redirectTo);
+        if (safe) target.searchParams.set('continue', safe);
+        return redirect(target.pathname + target.search, new Headers(), 303);
+      };
+      const form = await request.formData().catch(() => null);
+      const email = String(form?.get('email') ?? '').trim();
+      const password = String(form?.get('password') ?? '');
+      if (!form || !email || !password) return errorRedirect();
+      const headers = new Headers({ 'Content-Type': 'application/json', Origin: origin });
+      const clientIp = request.headers.get('CF-Connecting-IP');
+      if (clientIp) headers.set('CF-Connecting-IP', clientIp);
+      const response = await instance.handler(new Request(`${origin}${authPath}/sign-in/email`, {
+        method: 'POST', headers, body: JSON.stringify({ email, password }),
+      }));
+      if (response.status === 429) return response;
+      if (!response.ok) { await response.body?.cancel().catch(() => undefined); return errorRedirect(); }
+      await response.body?.cancel();
+      return redirect(postLoginPath(request, redirectTo), response.headers, 303);
     },
     async handler(request: Request): Promise<Response> {
       checkOrigin(request, false);
