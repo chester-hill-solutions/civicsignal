@@ -23,7 +23,7 @@ export const jobSchema = z.object({
   params: z.record(z.string(), z.unknown()).default({}),
   maxConcurrency: z.number().int().positive().max(8),
   expectedWindow: z.object({ graceMinutes: z.number().int().nonnegative().max(24 * 60) }),
-  instance: z.string().regex(/\{scheduledTime\}/u),
+  instance: z.string().regex(/\{(scheduledTime|revision|parserVersion)\}/u),
   // A workflow receipt is keyed by its instance; a Service call is recorded in
   // the coordinator's report, keyed by the occurrence.
   receiptKey: z.string().regex(/\{(instanceId|scheduledTime)\}/u),
@@ -59,7 +59,12 @@ export function loadRegistry(files: Record<string, unknown>): RegistryLoad {
 }
 
 export function renderInstance(job: JobFile, scheduledTime: number) {
-  return job.instance.replaceAll('{scheduledTime}', String(scheduledTime));
+  let rendered = job.instance.replaceAll('{scheduledTime}', String(scheduledTime));
+  const revision = job.params['revision'];
+  if (typeof revision === 'string') rendered = rendered.replaceAll('{revision}', revision);
+  const parserVersion = job.params['parserVersion'];
+  if (typeof parserVersion === 'string') rendered = rendered.replaceAll('{parserVersion}', parserVersion);
+  return rendered;
 }
 
 export function renderReceipt(job: JobFile, instanceId: string, scheduledTime?: number) {
