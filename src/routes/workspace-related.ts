@@ -203,7 +203,8 @@ export function prepareWorkspaceRelated(url: URL) {
       { source: 'hansard' as const, state: 'partial' as const, note: 'Full retained 45-1 Hansard index; excerpt-only results. Statutes are not mixed into this query space.' },
     ];
     if (!env.VECTORIZE_RELATED) {
-      return { mode: 'semantic-related', trusted: false, checkedAt, queries, coverage, results: [],
+      return { mode: 'semantic-related', trusted: false, checkedAt, queries,
+        coverage: coverage.map(item => ({...item, state: 'unavailable' as const})), results: [],
         index: { name: RELATED_INDEX, model: RELATED_MODEL, dimensions: 768 },
         note: 'The semantic-related preview index is not bound in this environment.' };
     }

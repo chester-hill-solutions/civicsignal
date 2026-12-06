@@ -1705,7 +1705,10 @@ describe('HTTP and MCP access and metering', () => {
     });
     expect(match.status).toBe(503);
     const capabilities = await fixture.send('/.well-known/civicsignal.json', {}, false);
-    expect(await capabilities.json()).toMatchObject({ endpoints: [], mcp: { tools: [{ name: 'list_publication_pipelines' }] } });
+    const capabilityBody = await capabilities.text();
+    expect(JSON.parse(capabilityBody)).toMatchObject({ endpoints: [], mcp: { tools: [{ name: 'list_publication_pipelines' }] } });
+    for (const path of ['/api/workspace/feed', '/api/workspace/related', '/api/workspace/record'])
+      expect(capabilityBody).not.toContain(path);
     expect(await (await fixture.rpc('tools/list')).text()).not.toContain('cite_provision');
     expect(vector).not.toHaveBeenCalled();
     expect(await fixture.count()).toBe(0);
