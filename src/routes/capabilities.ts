@@ -178,6 +178,12 @@ function buildCapabilities(env: Env, origin: string, availability: CorpusAvailab
       { code: 'UNSUPPORTED_COVERAGE', meaning: 'This corpus, date filter or geography is unavailable; no retrieval is billed.' },
       { code: 'NOT_FOUND', meaning: 'The requested record does not exist.' },
       { code: 'RETRIEVAL_UNAVAILABLE', meaning: 'The required retrieval backend is unavailable.' },
+      { code: 'WRONG_KEY_KIND', meaning: 'A public browser key was supplied; use a workspace API key.' },
+      { code: 'WORKSPACE_MISMATCH', meaning: 'The key does not belong to the requested workspace.' },
+      { code: 'WORKSPACE_DISABLED', meaning: 'The workspace is disabled or suspended.' },
+      { code: 'METHOD_NOT_ALLOWED', meaning: 'The route does not support this HTTP method.' },
+      { code: 'UPSTREAM_UNAVAILABLE', meaning: 'An upstream service failed; retry later.' },
+      { code: 'AUTH_UNAVAILABLE', meaning: 'The authentication backend is unavailable; retry.' },
     ],
   };
 }
