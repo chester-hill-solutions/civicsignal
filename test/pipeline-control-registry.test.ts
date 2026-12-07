@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cronBindings, cronOwner, jobCrons, loadRegistry, renderInstance, renderReceipt, type JobFile } from '../services/pipeline-control/registry';
-import { parseJsonc, receiptPrefixProblems } from '../services/pipeline-control/scripts/validate';
+import { identityProblems, parseJsonc, receiptPrefixProblems } from '../services/pipeline-control/scripts/validate';
 
 const jobs = 'services/pipeline-control/jobs';
 function walk(directory: string): string[] {
@@ -90,9 +90,39 @@ describe('pipeline-control registry', () => {
       params: { parserVersion: 'statutes-v2', revision: '855cdfc65207a6906c414e09a77d7f93267c5356' },
     };
     expect(renderInstance(frozen, 1796517960079)).toBe('statutes-v2-855cdfc65207a6906c414e09a77d7f93267c5356');
-    const unfilled: JobFile = { ...base, instance: '{parserVersion}-{revision}', params: {} };
-    expect(renderInstance(unfilled, 1796517960079)).toBe('{parserVersion}-{revision}');
     expect(loadRegistry({ 'jobs/snapshot.corpus.json': frozen }).errors).toEqual([]);
+  });
+
+  it('throws instead of returning a literal placeholder for an unfilled token', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const base = parsed.find(entry => entry.id === 'snapshot.corpus') as JobFile;
+    const unfilled: JobFile = { ...base, instance: '{parserVersion}-{revision}', params: {} };
+    expect(() => renderInstance(unfilled, 1796517960079))
+      .toThrow('unresolved placeholder {parserVersion} in instance pattern {parserVersion}-{revision}');
+    const receipt: JobFile = { ...base, receiptKey: 'runs/{scheduledTime}/{instanceId}.json' };
+    expect(() => renderReceipt(receipt, 'instance-1'))
+      .toThrow('unresolved placeholder {scheduledTime} in receipt key pattern runs/{scheduledTime}/instance-1.json');
+  });
+
+  it('reports a synthetic job whose identity needs a param it does not carry', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const base = parsed.find(entry => entry.id === 'snapshot.corpus') as JobFile;
+    expect(identityProblems({ ...base, instance: 'snapshot-{parserVersion}', params: {} }))
+      .toEqual(['unresolved placeholder {parserVersion} in instance pattern snapshot-{parserVersion}']);
+    expect(identityProblems({ ...base, receiptKey: 'runs/{revision}.json', params: {} }))
+      .toEqual(['unresolved placeholder {revision} in receipt key pattern runs/{revision}.json']);
+  });
+
+  it('renders every real job instance and receipt with no leftover braces', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const leftover = /\{[^}]*\}/u;
+    const unrenderable: string[] = [];
+    for (const job of parsed) {
+      const instance = renderInstance(job, 0);
+      const receipt = renderReceipt(job, instance, 0);
+      if (leftover.test(instance) || leftover.test(receipt)) unrenderable.push(job.id);
+    }
+    expect(unrenderable).toEqual([]);
   });
 
   it('rejects two jobs whose receipt keys share a prefix', () => {
