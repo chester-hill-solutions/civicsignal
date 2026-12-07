@@ -3,11 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import creation from '../docs/evidence/2026-11-22/november-workflow-creation.json';
 import { QUALIFICATION_STAGE_ID, qualificationIdentity } from '../services/snapshot/qualification';
 import { FRESH_SNAPSHOT_STAGE_ID as worker } from '../scripts/lib/snapshot-calendar';
 import { MissingSnapshotWorkflowInstance, missingSnapshotWorkflowInstanceId, requireSnapshotWorkflowInstanceAbsent } from '../scripts/lib/snapshot-hosted-admission';
 import { STAGING_ACCOUNT, stagingNames } from '../scripts/lib/staging-config';
+import { STAGING_SNAPSHOT_BUNDLE } from '../scripts/lib/staging-bundle-pin';
 import { stagedPublicationPins } from '../scripts/verify-staged-snapshot';
 
 const instanceId = 'qual-b2b763a9599803fe0ed7aa1c8dd2575cbf78590ed666f755a48f2308e6a55b54';
@@ -72,7 +72,7 @@ describe('exact staging Workflow instance absence', () => {
       expect(qualification.instanceId).toBe(instanceId);
       const packet = join(directory, 'prepared-stage.json');
       await writeFile(packet, JSON.stringify({ target: worker,
-        bundle: { bytes: creation.bootstrap.bundleBytes, sha256: creation.bootstrap.bundleSha256 },
+        bundle: { ...STAGING_SNAPSHOT_BUNDLE },
         publication: { bucket: stagingNames('20261022').corpus, referenceManifestSha256: reference.manifest.sha256,
           window: { scheduledAt }, runtimeDeadline, qualification } }));
       await writeFile(join(directory, 'cf'), `#!/bin/sh

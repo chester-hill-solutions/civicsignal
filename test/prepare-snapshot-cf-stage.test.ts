@@ -1,5 +1,8 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { publication, SNAPSHOT_STAGE_REQUIRED_SECRETS } from '../scripts/prepare-snapshot-cf-stage';
+import { publication, readStagedBundle, SNAPSHOT_STAGE_REQUIRED_SECRETS } from '../scripts/prepare-snapshot-cf-stage';
 import { QUALIFICATION_REFERENCE } from '../services/snapshot/qualification-reference-data';
 
 describe('prepare-snapshot-cf-stage publication pins', () => {
@@ -18,5 +21,16 @@ describe('prepare-snapshot-cf-stage publication pins', () => {
     const env = prepared.env as Record<string, { type: string; value?: string }>;
     expect(env.GITHUB_TOKEN).toBeUndefined();
     expect(Object.values(env).some(binding => binding.type === 'text' && binding.value === 'GITHUB_TOKEN')).toBe(false);
+  });
+
+  it('refuses an operator bundle that is not the reviewed staging module', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'staged-bundle-pin-'));
+    try {
+      const path = join(directory, 'candidate.mjs');
+      await writeFile(path, '// not the staging module\n', { mode: 0o600 });
+      await expect(readStagedBundle(path)).rejects.toThrow();
+    } finally {
+      await rm(directory, { force: true, recursive: true });
+    }
   });
 });

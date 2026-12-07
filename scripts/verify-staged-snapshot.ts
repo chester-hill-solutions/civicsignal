@@ -5,12 +5,12 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
-import creation from '../docs/evidence/2026-11-22/november-workflow-creation.json';
 import { QUALIFICATION_STAGE_ID, qualificationIdentity } from '../services/snapshot/qualification';
 import { manifestKey } from '../src/ingest/snapshot-format';
 import type { SourceHeadSend } from '../src/ingest/source-head';
 import { FileSnapshotBucket } from './lib/file-snapshot';
 import { FRESH_SNAPSHOT_STAGE_ID, snapshotEventCron } from './lib/snapshot-calendar';
+import { STAGING_SNAPSHOT_BUNDLE } from './lib/staging-bundle-pin';
 import { STAGING_ACCOUNT, stagingNames } from './lib/staging-config';
 import { verifySnapshotArtifacts, type OpenSnapshotArtifact, type SnapshotArtifactReference } from './lib/verify-snapshot-artifacts';
 
@@ -37,7 +37,7 @@ const missingObject = z.object({ success: z.literal(false), errors: z.tuple([z.o
   result: z.null().optional() });
 const packetSchema = z.object({ target: z.literal(FRESH_SNAPSHOT_STAGE_ID),
   configSha256: z.string().regex(/^[a-f0-9]{64}$/).optional(),
-  bundle: z.object({ bytes: z.literal(creation.bootstrap.bundleBytes), sha256: z.literal(creation.bootstrap.bundleSha256) }),
+  bundle: z.object({ bytes: z.literal(STAGING_SNAPSHOT_BUNDLE.bytes), sha256: z.literal(STAGING_SNAPSHOT_BUNDLE.sha256) }),
   publication: z.object({ bucket: z.literal(bucketName), referenceManifestSha256: z.literal(reference.manifest.sha256),
     window: z.object({ scheduledAt: z.iso.datetime(), clearAt: z.iso.datetime().optional(),
       cleanupDeadline: z.iso.datetime().optional() }), runtimeDeadline: z.iso.datetime(),
