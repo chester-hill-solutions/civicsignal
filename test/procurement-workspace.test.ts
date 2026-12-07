@@ -50,10 +50,19 @@ describe('procurement workspace state', () => {
     sqlite = new DatabaseSync(':memory:');
     sqlite.exec(await readFile(new URL('../migrations/0011_procurement.sql', import.meta.url), 'utf8'));
     sqlite.exec(await readFile(new URL('../migrations/0012_procurement_workspace.sql', import.meta.url), 'utf8'));
+    sqlite.exec(await readFile(new URL('../migrations/0013_procurement_events.sql', import.meta.url), 'utf8'));
     db = new SqliteAdapter(sqlite);
     for (const chain of chains) await writeChain(db, chain);
   });
   afterEach(() => sqlite.close());
+
+  async function events() {
+    const result = await db.prepare(`SELECT workspace_id, user_id, action, entity_id, occurred_at
+      FROM procurement_events ORDER BY event_id`).all<{
+        workspace_id: string; user_id: string; action: string; entity_id: string; occurred_at: string;
+      }>();
+    return result.results;
+  }
 
   it('watches and unwatches a chain and builds the pursuit ledger', async () => {
     await watchChain(db, actor, 'pchain:w0107-275641', now);
@@ -63,7 +72,7 @@ describe('procurement workspace state', () => {
     expect(view.defaultHome).toBe(true);
     expect(view.items.length).toBeGreaterThan(0);
     expect(view.unreadCount).toBeGreaterThan(0);
-    await unwatchChain(db, actor, 'pchain:w8486-270966-a');
+    expect(await unwatchChain(db, actor, 'pchain:w8486-270966-a', now)).toBe(true);
     expect(await listWatchedChainIds(db, actor)).toEqual(['pchain:w0107-275641']);
   });
 
@@ -73,10 +82,45 @@ describe('procurement workspace state', () => {
     const before = await readProcurementWatchHome(db, actor, { scope: 'pursuit', now });
     expect(before.unreadCount).toBeGreaterThan(0);
     await markReviewed(db, actor, now);
-    expect(await readReviewState(db, actor)).toBe('2026-12-05');
+    expect(await readReviewState(db, actor)).toBe('2026-12-05T00:00:00Z');
     const after = await readProcurementWatchHome(db, actor, { scope: 'pursuit', now });
+    expect(after.reviewedAt).toBe('2026-12-05T00:00:00Z');
     expect(after.unreadCount).toBe(0);
     expect(after.items).toHaveLength(0);
+  });
+
+  it('records watch and unwatch events with the user, entity and second-resolution time', async () => {
+    await watchChain(db, actor, 'pchain:w0107-275641', '2026-12-05T10:11:12.345Z');
+    expect(await events()).toEqual([{
+      workspace_id: 'ws-test', user_id: 'user-test', action: 'watch',
+      entity_id: 'pchain:w0107-275641', occurred_at: '2026-12-05T10:11:12Z',
+    }]);
+    await watchChain(db, actor, 'pchain:w0107-275641', '2026-12-05T10:12:13.999Z');
+    expect(await unwatchChain(db, actor, 'pchain:w0107-275641', '2026-12-05T10:13:14.500Z')).toBe(true);
+    expect((await events()).map(event => [event.action, event.entity_id, event.occurred_at])).toEqual([
+      ['watch', 'pchain:w0107-275641', '2026-12-05T10:11:12Z'],
+      ['watch', 'pchain:w0107-275641', '2026-12-05T10:12:13Z'],
+      ['unwatch', 'pchain:w0107-275641', '2026-12-05T10:13:14Z'],
+    ]);
+  });
+
+  it('does not log an unwatch when nothing was watched', async () => {
+    expect(await unwatchChain(db, actor, 'pchain:w0107-275641', now)).toBe(false);
+    expect(await events()).toEqual([]);
+  });
+
+  it('derives the Reviewed baseline from the latest review event, not the legacy date row', async () => {
+    expect(await readReviewState(db, actor)).toBeNull();
+    await markReviewed(db, actor, '2026-12-05T10:11:12.345Z');
+    expect(await readReviewState(db, actor)).toBe('2026-12-05T10:11:12Z');
+    await markReviewed(db, actor, '2026-12-05T11:12:13.999Z');
+    expect(await readReviewState(db, actor)).toBe('2026-12-05T11:12:13Z');
+    expect((await events()).map(event => [event.action, event.entity_id, event.occurred_at])).toEqual([
+      ['review', 'ws-test', '2026-12-05T10:11:12Z'],
+      ['review', 'ws-test', '2026-12-05T11:12:13Z'],
+    ]);
+    const legacy = await db.prepare('SELECT COUNT(*) AS count FROM procurement_review_state').first<{ count: number }>();
+    expect(Number(legacy?.count)).toBe(0);
   });
 
   it('returns only unread items for the in-app alert state', async () => {

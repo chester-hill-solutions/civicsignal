@@ -1539,7 +1539,7 @@ export const watchViewSchema = z.strictObject({
   scope: z.enum(watchScopes),
   organizationId: text.nullable(),
   since: isoDate,
-  reviewedAt: isoDate.nullable(),
+  reviewedAt: z.union([isoDate, isoDateTime]).nullable(),
   unreadCount: z.number().int().nonnegative(),
   items: z.array(watchViewItemSchema),
   counts: z.record(z.string(), z.number().int().nonnegative()),
@@ -1565,7 +1565,7 @@ export type WatchViewOptions = {
 export function buildWatchView(chains: ProcurementChain[], options: WatchViewOptions): WatchView {
   const now = options.now ?? chains[0]?.coverage.asOf ?? new Date().toISOString();
   const reviewedAt = options.reviewedAt ?? null;
-  const since = options.since ?? reviewedAt ?? (options.scope === 'pursuit' ? '0000-01-01' : addDays(now, -7));
+  const since = options.since ?? (reviewedAt ? reviewedAt.slice(0, 10) : (options.scope === 'pursuit' ? '0000-01-01' : addDays(now, -7)));
   const matching = chains.filter(chain => {
     if (options.organizationId && !chain.organizations.some(org => org.id === options.organizationId)) return false;
     return Boolean(chain.latestChange && chain.latestChange.changedAt >= since);

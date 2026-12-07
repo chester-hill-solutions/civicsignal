@@ -50,7 +50,7 @@ describe('shared-D1 restore boundary', () => {
 
   it('keeps every corpus migration out of the procurement namespace', async () => {
     const files = await migrationFiles();
-    const procurement = new Set(['0011_procurement.sql', '0012_procurement_workspace.sql']);
+    const procurement = new Set(['0011_procurement.sql', '0012_procurement_workspace.sql', '0013_procurement_events.sql']);
     for (const file of files.filter(name => !procurement.has(name))) {
       const sql = await readFile(new URL(file, MIGRATIONS), 'utf8');
       expect(() => assertCorpusMigrationBoundary(sql), file).not.toThrow();
