@@ -132,12 +132,24 @@ describe('policy-file settings intent dispatcher', () => {
     }
   });
 
-  // detach-link cannot reach its invalid-input branch: structuralLinkInput
-  // carries a superRefine, and zod 4 throws from .pick() on a refined object
-  // schema before safeParse runs. The fix belongs in policy-file-intents.server.ts
-  // (parse a small source/recordKey schema instead of .pick()), which is outside
-  // this follow-up's owned files.
-  it.todo('dispatches detach-link validation before any D1 access (blocked by zod .pick() on a refined schema)');
+  it('dispatches detach-link validation before any D1 access', async () => {
+    const detachForm = (fields: Record<string, string>) => {
+      const form = new FormData();
+      for (const [key, value] of Object.entries(fields)) form.set(key, value);
+      return form;
+    };
+    for (const form of [
+      detachForm({}),
+      detachForm({ source: 'hansard', recordKey: 'committee:house-envi-study-1:en' }),
+      detachForm({ source: 'committee' }),
+      detachForm({ source: 'committee', recordKey: 'r'.repeat(301) }),
+    ]) {
+      const result = await runPolicyFileSettingsIntent({ context, env: {} as never, actor, form,
+        intent: 'detach-link', database: {} as never, headers });
+      expect(result).not.toBeNull();
+      expect(result).toMatchObject({ data: { state: 'invalid' }, init: { status: 400 } });
+    }
+  });
 
   it('dispatches revoke-share validation before any D1 access', async () => {
     const result = await runPolicyFileSettingsIntent({ context, env: {} as never, actor, form: new FormData(),

@@ -1,7 +1,8 @@
 import { data, type RouterContextProvider } from 'react-router';
+import { z } from 'zod';
 import { PolicyFileError } from '../../../src/web/policy-files.server';
 import { feedRecordSchema, feedResponseSchema, type FeedRecord } from '../../../src/web/policy-file-feed';
-import { structuralLinkInput, structuralTargetFor, type StructuralLinkSource } from '../../../src/web/policy-file-links';
+import { structuralLinkSources, structuralTargetFor, type StructuralLinkSource } from '../../../src/web/policy-file-links';
 import { createPolicyFileStructuralLinks } from '../../../src/web/policy-file-links.server';
 import { policyFileSharePath } from '../../../src/web/policy-file-share';
 import { createPolicyFileShares } from '../../../src/web/policy-file-share.server';
@@ -18,6 +19,14 @@ export type ShareResult = { state: 'created'; path: string; expiresAt: number } 
   | { state: 'invalid' | 'unavailable' };
 
 type IntentContext = Readonly<RouterContextProvider>;
+
+// structuralLinkInput carries a superRefine, and Zod 4 refuses pick/omit on a
+// refined object schema. Detach only needs the identity fields, so parse them
+// with an explicit schema instead of deriving one.
+const detachInput = z.object({
+  source: z.enum(structuralLinkSources),
+  recordKey: z.string().trim().min(1).max(300),
+});
 
 async function searchLinkCandidates({ context, env, actor, form, headers }: {
   context: IntentContext; env: AppEnv; actor: PolicyFileActor; form: FormData; headers: Headers;
@@ -83,9 +92,7 @@ async function detachStructuralLink({ context, actor, form, database, headers }:
   context: IntentContext; actor: PolicyFileActor; form: FormData; database: D1Database; headers: Headers;
 }) {
   requireFeature(context, 'workspace.file_feed');
-  const parsed = structuralLinkInput.pick({ source: true, recordKey: true }).safeParse({
-    source: form.get('source'), recordKey: form.get('recordKey'),
-  });
+  const parsed = detachInput.safeParse({ source: form.get('source'), recordKey: form.get('recordKey') });
   if (!parsed.success) return data<LinkResult>({ state: 'invalid' }, { status: 400, headers });
   try {
     await createPolicyFileStructuralLinks(database).detach({ ...actor, ...parsed.data });
