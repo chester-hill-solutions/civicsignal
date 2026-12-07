@@ -11,6 +11,7 @@ import { citeProvision } from './cite';
 import { MCP_TOOL_DESCRIPTIONS } from './tool-descriptions';
 import { listPublicationPipelines, publicationPipelineInput, publicationPipelineOutput } from './publication-pipelines';
 import { procurementChainInput, readProcurementChainTool } from './procurement';
+import { retrievalCapabilities } from '../routes/capabilities';
 import type { CorpusContext } from '../corpora/types';
 import type { Env } from '../types';
 import { observeRetrievalContext, type RetrievalObservation } from '../corpora/retrieval-observation';
@@ -39,22 +40,39 @@ const searchLanguage = z.enum(['en', 'fr']).optional().describe('Language of the
 const citationLanguage = z.enum(['en', 'fr']).optional().describe('Language of the provision. Inferred from the instrument title when omitted.');
 const federalJurisdiction = z.literal('CA').optional().describe('Federal jurisdiction. Omit for the same federal scope.');
 
+/**
+ * The one error mapping for every MCP tool.
+ *
+ * Provider and database exceptions may contain request details, so only
+ * deliberate client messages and the bounded retrieval observations reach the
+ * MCP SDK. Anything unrecognized becomes a generic upstream failure.
+ */
+export function toolErrorResult(error: unknown, retrieval: RetrievalObservation[]): ReturnType<typeof result> & { isError: true } {
+  let code: string;
+  let status: number | undefined;
+  let message: string;
+  let denial: Record<string, unknown> | undefined;
+  if (error instanceof RequestInputError) {
+    code = 'INVALID_ARGUMENT'; status = error.status; message = error.message;
+  } else if (error instanceof UnsupportedCoverageError) {
+    code = 'UNSUPPORTED_COVERAGE'; status = error.status; message = error.message;
+  } else if (error instanceof AccessError) {
+    code = error.code; status = error.status; message = error.message;
+  } else if (error instanceof BillableDenied) {
+    denial = error.outcome.body; status = error.outcome.status;
+    code = String(denial?.['code'] ?? 'USAGE_UNAVAILABLE'); message = error.message;
+  } else {
+    code = 'UPSTREAM_UNAVAILABLE'; status = 503; message = 'The retrieval could not complete. Retry later.';
+  }
+  return { ...result({ ...denial, code, message, ...(status ? { status } : {}), retrieval }, message), isError: true };
+}
+
 async function runTool(options: CivicSignalMcpOptions, work: (context: CorpusContext, retrieval: RetrievalObservation[]) => Promise<ReturnType<typeof result>>): Promise<ReturnType<typeof result> & { isError?: boolean }> {
   const observed = observeRetrievalContext(options.ctx);
   try {
     return await options.runRetrieval(() => work(observed.ctx, observed.retrieval));
   } catch (error) {
-    // Provider and database exceptions may contain request details. The MCP SDK
-    // receives only deliberate client messages and the bounded observations.
-    const denied = error instanceof BillableDenied ? error.outcome : undefined;
-    const unavailable = error instanceof AccessError && error.code === 'RETRIEVAL_UNAVAILABLE' ? error : undefined;
-    const code = unavailable?.code ?? (denied ? String(denied.body?.['code'] ?? 'USAGE_UNAVAILABLE') : error instanceof UnsupportedCoverageError
-      ? error.code : error instanceof RequestInputError ? 'INVALID_ARGUMENT' : 'UPSTREAM_UNAVAILABLE');
-    const message = error instanceof RequestInputError || error instanceof UnsupportedCoverageError ? error.message
-      : error instanceof BillableDenied ? error.message : unavailable?.message ?? 'The retrieval could not complete. Retry later.';
-    const status = unavailable?.status ?? denied?.status;
-    return { ...result({ ...denied?.body, code, message, ...(status ? { status } : {}),
-      retrieval: observed.retrieval }, message), isError: true };
+    return toolErrorResult(error, observed.retrieval);
   }
 }
 
@@ -63,7 +81,7 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
   return createMcpHandler(async () => {
     const availability = await loadCorpusAvailability(options.ctx);
     const populated = Boolean(options.ctx.db && availability['statutes-canada']?.available);
-    const semantic = populated && Boolean(options.ctx.vector && options.ctx.embedQuery);
+    const semantic = retrievalCapabilities(options.env, populated).semantic;
     const server = new McpServer({ name: 'CivicSignal', version: CIVICSIGNAL_VERSION }, {
       capabilities: { tools: {} },
       maxToolInputElements: 128,

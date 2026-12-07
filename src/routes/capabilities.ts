@@ -56,7 +56,7 @@ function policyAvailable(id: string, sources: DiscoverySource[]) {
     (source.id === 'bill-trace' || (source.id === 'parliament' && source.editions.some(row => row.scope.startsWith('bills/')))))));
 }
 
-function retrievalCapabilities(env: Env, populated: boolean): Capabilities['retrieval'] {
+export function retrievalCapabilities(env: Env, populated: boolean): Capabilities['retrieval'] {
   const semantic = populated && Boolean(env.VECTORIZE && env.ENCODER_TOKEN && (env.ENCODER_SERVICE || env.ENCODER_URL));
   const hybrid = semantic && env.HYBRID_SEARCH === 'on' && Boolean(env.SEARCH_ZEN_KEY && env.CORPORA);
   let mode: Capabilities['retrieval']['mode'];
@@ -156,6 +156,7 @@ function buildCapabilities(env: Env, origin: string, availability: CorpusAvailab
       { code: 'USAGE_UNAVAILABLE', meaning: 'Usage could not be confirmed. When uncertain:true, a unit may already be committed; retain operationId and month for reconciliation.' },
       { code: 'INVALID_ARGUMENT', meaning: 'Fix the request and retry.' },
       { code: 'UNSUPPORTED_COVERAGE', meaning: 'This corpus, date filter or geography is unavailable; no retrieval is billed.' },
+      { code: 'NOT_FOUND', meaning: 'The requested record does not exist.' },
       { code: 'RETRIEVAL_UNAVAILABLE', meaning: 'The required retrieval backend is unavailable.' },
     ],
   };
