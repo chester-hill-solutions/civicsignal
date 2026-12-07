@@ -146,16 +146,20 @@ describe('procurement public page components', () => {
     expect(components.coverage.state).toBe('stale');
   });
 
-  it('labels the record back link as the gated procurement watch, not a public list', () => {
+  it('labels the record back link Procurement and points it at the public lookup, not sign-in', () => {
     const chain = byId('pchain:ws5656592668');
     const page = toChainPage(chain);
     const view = toProcurementRecordView({
       page, ...toPublicPageComponents(chain), access: page.access, lang: 'en',
     });
-    expect(view.copy.backToWatch).toBe('Procurement watch');
-    expect(view.copy.backToWatch).not.toMatch(/all|tous/i);
-    expect(recordCopy.fr.backToWatch).toBe('Veille des approvisionnements');
-    expect(view.backHref).toBe('/procurement?intent=ledger&returnTo=' + encodeURIComponent(page.canonical.path));
+    const french = toProcurementRecordView({
+      page, ...toPublicPageComponents(chain), access: page.access, lang: 'fr',
+    });
+    expect(view.copy.backToProcurement).toBe('Procurement');
+    expect(recordCopy.fr.backToProcurement).toBe('Approvisionnement');
+    expect(view.backHref).toBe('/procurement');
+    expect(french.backHref).toBe('/procurement?lang=fr');
+    expect(view.backHref).not.toContain('intent=');
     expect(view.backHref).not.toContain('#watch');
   });
 });

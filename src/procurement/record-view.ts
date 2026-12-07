@@ -20,7 +20,7 @@ type Lang = 'en' | 'fr';
 export const recordCopy = {
   en: {
     publicRecord: 'Public record',
-    backToWatch: 'Procurement watch',
+    backToProcurement: 'Procurement',
     dataThrough: procurementLabels.en.dataThrough,
     checked: 'Checked',
     noticePublished: 'Notice published',
@@ -110,7 +110,7 @@ export const recordCopy = {
   },
   fr: {
     publicRecord: 'Fiche publique',
-    backToWatch: 'Veille des approvisionnements',
+    backToProcurement: 'Approvisionnement',
     dataThrough: procurementLabels.fr.dataThrough,
     checked: 'Vérifié',
     noticePublished: 'Avis publié',
@@ -427,7 +427,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
     : null;
 
   return {
-    lang, copy, chainId: page.chain.chainId, backHref: procurementGateHref('ledger', page.canonical.path),
+    lang, copy, chainId: page.chain.chainId, backHref: lang === 'fr' ? '/procurement?lang=fr' : '/procurement',
     title: lang === 'fr' ? page.chain.title.fr ?? page.chain.title.en : page.chain.title.en,
     kicker, stageLabel: copy.stages[page.chain.stage] ?? copy.stages.unknown,
     publishedAt: formatProcurementDate(latestEdition?.publishedAt, lang),
@@ -520,7 +520,6 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
       alerts: procurementGateHref('alerts', returnTo),
       'organization-watch': procurementGateHref('organization-watch', returnTo),
       'brief-create': procurementGateHref('brief-create', returnTo),
-      ledger: procurementGateHref('ledger', returnTo),
     },
   };
 }
