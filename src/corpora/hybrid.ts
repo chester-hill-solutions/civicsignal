@@ -164,7 +164,9 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
         stages.evidence = true;
         if (initial.status !== 'supported' || matchesEvidence(initial.candidate, initial.quote)) return initial;
         const remaining = DECISION_TIMEOUT_MS - Math.ceil(performance.now() - started);
-        if (remaining <= 0) return initial;
+        // The decision window is spent: an unmatched quote takes the same bounded
+        // fallback as a timeout instead of surfacing as a provider failure.
+        if (remaining <= 0) throw new ProviderJsonError('timeout');
         stages.evidenceRetry = true;
         return ask(ctx, hybridKey, { prompt: EVIDENCE_RETRY, input, parse: evidenceSchema.parse, timeoutMs: remaining });
       }),

@@ -1655,6 +1655,49 @@ describe('HTTP and MCP access and metering', () => {
     expect(vector).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    { name: 'a spent decision budget', arrival: 4999.5, status: 200, evidenceCalls: 1,
+      retrieval: { mode: 'vector-floor', fallback: true, decision: 'answer', hybrid: { evidence: true } } },
+    { name: 'an unmatched quote with retry budget', arrival: 0, status: 502, evidenceCalls: 2,
+      retrieval: { mode: 'hybrid', decision: 'error', hybrid: { evidence: true, evidenceRetry: true } } },
+  ] as const)('separates evidence budget exhaustion from provider failure ($name)', async (scenario) => {
+    const fixture = await setup();
+    const revision = 'f'.repeat(40);
+    const text = 'Le Conseil peut convoquer des témoins et leur ordonner de témoigner aux audiences.';
+    fixture.sqlite.prepare('UPDATE corpus_state SET commit_sha = ?, parser_version = ?').run(revision, 'statutes-v2');
+    fixture.sqlite.prepare(`INSERT INTO statute_sections(id,corpus_id,act,citation,section,status,text,source_url,jurisdiction,in_force,language,heading)
+      VALUES('acts-fr-board','statutes-canada','Code canadien du travail','L-2','16','in-force',?,'https://laws-lois.justice.gc.ca/fr/lois/L-2/section-16.html','CA',1,'fr','Pouvoirs du Conseil')`).run(text);
+    const bytes = new TextEncoder().encode(JSON.stringify([{ id: 'acts-fr-board', heading: 'Pouvoirs du Conseil', lead: text }])).buffer;
+    const range = { offset: 0, length: bytes.byteLength };
+    const catalog = { revision: `${revision}:statutes-v2`, labourParts: { 'fr:16': 'PARTIE I Relations du travail' },
+      instruments: [{ title: 'Code canadien du travail', citation: 'L-2', language: 'fr', ...range }] };
+    fixture.env.CORPORA = { get: vi.fn(async (path: string) => path.endsWith('catalog.json') ? { size: 150, json: async () => catalog }
+      : { size: bytes.byteLength, range, arrayBuffer: async () => bytes }) } as unknown as R2Bucket;
+    fixture.env.HYBRID_SEARCH = 'on';
+    fixture.env.SEARCH_ZEN_KEY = 'fixture-search-key';
+    fixture.env.ENCODER_TOKEN = 'fixture-encoder-key';
+    fixture.env.ENCODER_SERVICE = { async fetch() { return Response.json({ vectors: [Array(768).fill(0.1)] }); } };
+    fixture.env.VECTORIZE = { query: vi.fn(async () => ({ matches: [{ id: 'acts-fr-board', score: 0.9 }] })) };
+    let clock = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
+    let evidenceCalls = 0;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_input, init) => {
+      const user = JSON.parse(JSON.parse(String(init?.body)).messages[1].content);
+      const decision = user.passages
+        ? { status: 'supported', candidate: 1, quote: 'Un extrait inventé ne passe pas la vérification.' }
+        : { action: 'search', act: 'Code canadien du travail', phrase: 'pouvoirs du Conseil' };
+      if (user.passages) { evidenceCalls++; clock = scenario.arrival; }
+      return Response.json(providerText('openai', JSON.stringify(decision)));
+    });
+    const topic = 'Quels sont les pouvoirs du Conseil canadien des relations industrielles selon le Code canadien du travail?';
+    const response = await fixture.send('/api/statutes?language=fr&topic=' + encodeURIComponent(topic));
+    const body = await response.json() as { retrieval: unknown[]; items?: { id: string }[] };
+    expect(response.status).toBe(scenario.status);
+    expect(body.retrieval).toMatchObject([scenario.retrieval]);
+    expect(evidenceCalls).toBe(scenario.evidenceCalls);
+    if (scenario.status === 200) expect(body.items?.map(({ id }) => id)).toEqual(['acts-fr-board']);
+  });
+
   it('holds the last workspace unit before the caller-paid provider starts', async () => {
     const fixture = await setup(1);
     let providerStarted!: () => void;
