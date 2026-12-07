@@ -165,6 +165,37 @@ describe('stage-only scheduled first-publication qualification', () => {
     await runQualificationScheduled(env, event, () => source.head('discovery'));
     expect(send).toHaveBeenCalledOnce(); expect(workflow.create).not.toHaveBeenCalled();
   });
+  it('sends the configured bearer token on the authoritative head request', async () => {
+    const h = memoryBucket(), q = await qualificationIdentity(controls), sentinel = 'sentinel-token-for-test';
+    let headersSeen: Record<string, string> | undefined;
+    const send = vi.fn(async (_url: string, init: RequestInit) => { headersSeen = init.headers as Record<string, string>; return headResponse(); });
+    await expect(qualificationSource(h.bucket, q, send, { token: sentinel }).head('authoritative')).resolves.toEqual(revision);
+    expect(send).toHaveBeenCalledOnce();
+    expect(headersSeen?.authorization).toBe(`Bearer ${sentinel}`);
+    expect(headersSeen?.accept).toBe('application/vnd.github+json');
+  });
+  it('sends no authorization header when no token is configured', async () => {
+    for (const limits of [{}, { token: '' }] as const) {
+      const h = memoryBucket(), q = await qualificationIdentity(controls);
+      let headersSeen: Record<string, string> | undefined;
+      const send = vi.fn(async (_url: string, init: RequestInit) => { headersSeen = init.headers as Record<string, string>; return headResponse(); });
+      await expect(qualificationSource(h.bucket, q, send, limits).head('authoritative')).resolves.toEqual(revision);
+      expect(send).toHaveBeenCalledOnce();
+      expect(headersSeen).not.toHaveProperty('authorization');
+      expect(headersSeen?.accept).toBe('application/vnd.github+json');
+      expect(headersSeen?.['user-agent']).toBe('civicsignal-scheduled-qualification');
+    }
+  });
+  it('never surfaces the configured token in a failed head read', async () => {
+    const h = memoryBucket(), q = await qualificationIdentity(controls), sentinel = 'sentinel-token-for-test';
+    const send = vi.fn(async (): Promise<Response> => { throw new Error(`transport failed with Bearer ${sentinel}`); });
+    const failure: unknown = await qualificationSource(h.bucket, q, send, { token: sentinel }).head('authoritative')
+      .then(() => undefined, (error: unknown) => error);
+    expect(failure).toBeInstanceOf(Error);
+    expect((failure as { code?: unknown }).code).toBe('transport');
+    expect(String(failure)).not.toContain(sentinel);
+    expect((failure as Error).message).not.toContain(sentinel);
+  });
   it('retains the observed successful HTTP status when discovery rejects the returned metadata', async () => {
     const h = memoryBucket(), q = await qualificationIdentity(controls), workflow = binding();
     const send = vi.fn(async () => new Response('private malformed source body', { headers: { 'x-ratelimit-remaining': '42' } }));
