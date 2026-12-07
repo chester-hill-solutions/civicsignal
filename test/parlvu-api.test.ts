@@ -32,13 +32,13 @@ function memoryKv(): KVNamespaceLike {
   };
 }
 
-function harness(options: { pages?: Record<string, string | (() => Promise<string>)>; cache?: KVNamespaceLike } = {}) {
+function harness(options: { pages?: Record<string, string | (() => Promise<string>)>; cache?: KVNamespaceLike; list?: string } = {}) {
   const state = testD1();
   const calls: string[] = [];
   const pages = options.pages ?? { [PAGE_URL]: livePage };
   const fetchText = async (url: string): Promise<string> => {
     calls.push(url);
-    if (url === LIST_URL) return listJson;
+    if (url === LIST_URL) return options.list ?? listJson;
     const page = pages[url];
     if (page === undefined) throw new Error(`Unexpected ParlVu fetch: ${url}`);
     return typeof page === 'function' ? page() : page;
@@ -104,6 +104,9 @@ describe('ParlVu live discovery', () => {
         stale: false,
         mediaStartAt: '2026-12-07T11:00:56',
         mediaEndAt: null,
+        scheduledStartAt: '2026-12-07T11:00:00',
+        actualStartAt: '2026-12-07T11:00:56',
+        actualEndAt: null,
         lastSeenAt: NOW,
       });
       expect(session.playerUrl).toBe('https://parlvu.parl.gc.ca/Harmony/en/PowerBrowser/PowerBrowserV2?fk=13721525');
@@ -121,6 +124,9 @@ describe('ParlVu live discovery', () => {
         status: 'live',
         channel_kind: 'chamber',
         player_url: session.playerUrl,
+        scheduled_start_at: '2026-12-07T11:00:00',
+        actual_start_at: '2026-12-07T11:00:56',
+        actual_end_at: null,
         clock_anchor_ms: null,
         clock_anchor_wall_ms: null,
         clock_source: null,
@@ -131,6 +137,26 @@ describe('ParlVu live discovery', () => {
       });
       // Playlist URLs are stored as data but never fetched.
       expect(String(row.streams_json)).toContain('Playlist.m3u8');
+    } finally {
+      h.close();
+    }
+  });
+
+  it('stores and returns the list event scheduled and actual times, including an actual end', async () => {
+    const endedList = listJson.replace('"ActualEnd": null', '"ActualEnd": "2026-12-07T13:05:00"');
+    const h = harness({ list: endedList });
+    try {
+      const result = await get(h.env, { fetchText: h.fetchText, now: () => NOW });
+      expect(result.sessions[0]).toMatchObject({
+        scheduledStartAt: '2026-12-07T11:00:00',
+        actualStartAt: '2026-12-07T11:00:56',
+        actualEndAt: '2026-12-07T13:05:00',
+      });
+      expect(h.sqlite.prepare('SELECT scheduled_start_at, actual_start_at, actual_end_at FROM parlvu_live_session').get()).toEqual({
+        scheduled_start_at: '2026-12-07T11:00:00',
+        actual_start_at: '2026-12-07T11:00:56',
+        actual_end_at: '2026-12-07T13:05:00',
+      });
     } finally {
       h.close();
     }
@@ -209,6 +235,7 @@ describe('migration 0014', () => {
         'id', 'content_entity_id', 'event_date', 'title', 'category_id', 'venue', 'channel_kind',
         'player_url', 'status', 'media_start_at', 'media_end_at', 'streams_json', 'clock_anchor_ms',
         'clock_anchor_wall_ms', 'clock_source', 'asr_offset_ms', 'discovered_at', 'last_seen_at', 'updated_at',
+        'scheduled_start_at', 'actual_start_at', 'actual_end_at',
       ]);
       const insert = (id: string, status: string) => h.sqlite.prepare(`INSERT INTO parlvu_live_session
         (id, content_entity_id, event_date, title, player_url, status, discovered_at, last_seen_at, updated_at)

@@ -37,6 +37,9 @@ export interface DiscoveredSession {
   status: ParlvuStatus;
   mediaStartAt: string | null;
   mediaEndAt: string | null;
+  scheduledStartAt: string | null;
+  actualStartAt: string | null;
+  actualEndAt: string | null;
   streams: ParlvuStream[];
 }
 
@@ -212,6 +215,9 @@ export async function discoverLiveSessions(deps: DiscoveryDeps = {}, cache?: KVN
       status: page.status,
       mediaStartAt: page.mediaStartTime,
       mediaEndAt: page.mediaEndTime,
+      scheduledStartAt: event.scheduledStart,
+      actualStartAt: event.actualStart,
+      actualEndAt: event.actualEnd,
       streams: page.availableStreams,
     });
   }
