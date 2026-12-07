@@ -11,7 +11,7 @@
     "typecheck": "bun run typecheck:worker && bun run typecheck:bun && bun run typecheck:tooling && bun run typecheck:snapshot && bun run typecheck:app",
     "test": "vitest run",
     "test:workerd": "CIVICSIGNAL_WORKERD_TESTS=1 vitest run $(grep -rl --include='*.test.ts' CIVICSIGNAL_WORKERD_TESTS test | sort)",
-    "validate": "bun run check:runtime-version && bun run check:vendor && bun run check:lint-ratchet && bun run typecheck && CIVICSIGNAL_WORKERD_TESTS=1 bun run test && bun run check:runtime && bun run check:billing-invariants && bun run check:corpus-invariants && bun run check:pipeline-inventory && bun run check:publications-collections && bun run check:service-collections",
+    "validate": "bun run check:runtime-version && bun run check:vendor && bun run check:lint-ratchet && bun run typecheck && CIVICSIGNAL_WORKERD_TESTS=1 bun run test && bun run check:runtime && bun run check:billing-invariants && bun run check:corpus-invariants && bun run check:pipeline-inventory && bun run check:pipeline-control && bun run check:publications-collections && bun run check:service-collections",
     "lint": "eslint .",
     "check:runtime-version": "bun scripts/check-runtime-version.ts",
     "check:lint-ratchet": "node scripts/check-lint-ratchet.mjs",
