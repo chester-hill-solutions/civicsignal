@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import type { RawCorpusItem } from '@chester-hill-solutions/corpus';
 import { citeProvision } from '../src/mcp/cite';
+import { statutesCorpus } from '../src/corpora/adapters';
+import { STATUTES_CANADA } from '../src/corpora/policies';
 import type { CorpusContext } from '../src/corpora/types';
+import { buildBrief, resolveCitedProvision } from '../src/routes/brief';
+import { sqliteCorpus } from './helpers/sqlite-corpus';
 
 /**
  * A citation, resolved.
@@ -184,3 +189,81 @@ describe('a citation, resolved', () => {
     expect(sql[0]).toContain('language = ?');
   });
 });
+
+/**
+ * One resolution, two surfaces.
+ *
+ * The MCP cite tool and the brief's citation block answer the same question, so
+ * they must select the same row from the same corpus response: in force over
+ * repealed, matched on the normalized section label, mapped through the corpus
+ * policy exactly once.
+ */
+describe('a citation resolves through the canonical path', () => {
+  function insertProvision(
+    sqlite: ReturnType<typeof sqliteCorpus>['sqlite'],
+    row: { id: string; act: string; language: 'en' | 'fr'; inForce: boolean; status: string; text: string },
+  ): void {
+    sqlite.prepare(`INSERT INTO statute_sections
+      (id, corpus_id, act, section, heading, text, source_url, jurisdiction, in_force, topics, search_text, citation, language, status)
+      VALUES (?, 'statutes-canada', ?, '5', ?, ?, ?, 'CA', ?, NULL, ?, 'S-1', ?, ?)`)
+      .run(
+        row.id, row.act, `${row.act} s. 5`, row.text,
+        `https://laws-lois.justice.gc.ca/${row.language}/acts/S-1/section-5.html`,
+        row.inForce ? 1 : 0, row.text, row.language, row.status,
+      );
+  }
+
+  it.each([
+    { language: 'en' as const, act: 'Shared Act', live: 'acts-en-shared-5', repealed: 'acts-en-shared-5-repealed' },
+    { language: 'fr' as const, act: 'Loi partagée', live: 'acts-fr-partagee-5', repealed: 'acts-fr-partagee-5-repealed' },
+  ])('selects the same $language provision as the brief citation', async ({ language, act, live, repealed }) => {
+    const fixture = sqliteCorpus();
+    try {
+      insertProvision(fixture.sqlite, { id: repealed, act, language, inForce: false, status: 'repealed', text: '[Repealed]' });
+      insertProvision(fixture.sqlite, { id: live, act, language, inForce: true, status: 'in-force', text: 'Live provision' });
+      const context: CorpusContext = { db: fixture.db, fetch: globalThis.fetch, now: () => new Date('2026-10-20T00:00:00Z') };
+      const cited = await citeProvision({ act, section: '5', language }, context);
+      const brief = await buildBrief(
+        { topic: 'shared provision', citation: { act, section: '5' }, include: ['statutes-canada'], language },
+        context,
+        [statutesCorpus],
+      );
+      const item = brief.citation?.item;
+      expect(item?.id).toBe(live);
+      expect(cited.items[0]).toMatchObject({
+        id: item?.id,
+        title: item?.title,
+        language: item?.language,
+        status: item?.extra?.['status'],
+        inForce: item?.extra?.['inForce'],
+        citation: item?.extra?.['citation'],
+        citationUrl: item?.citationUrl,
+        text: item?.body,
+      });
+      expect(cited.items.map(({ id }) => id)).toContain(repealed);
+    } finally {
+      fixture.close();
+    }
+  });
+
+  it('prefers the in-force copy regardless of the order the corpus returns rows', () => {
+    const raw = (inForce: boolean, id: string): RawCorpusItem => ({
+      corpusId: 'statutes-canada',
+      kind: 'statute',
+      id,
+      title: `Shared Act s. 5 ${id}`,
+      body: inForce ? 'Live provision' : '[Repealed]',
+      citationUrl: `https://example.test/${id}`,
+      source: 'Government of Canada',
+      extra: { act: 'Shared Act', section: '5', inForce, status: inForce ? 'in-force' : 'repealed' },
+    });
+    const resolved = resolveCitedProvision(
+      [raw(false, 'acts-en-shared-5-repealed'), raw(true, 'acts-en-shared-5')],
+      STATUTES_CANADA,
+      '5(2)',
+    );
+    expect(resolved.selected?.id).toBe('acts-en-shared-5');
+    expect(resolved.items.map(({ id }) => id)).toEqual(['acts-en-shared-5', 'acts-en-shared-5-repealed']);
+  });
+});
+

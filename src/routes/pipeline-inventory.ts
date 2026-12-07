@@ -13,12 +13,17 @@ const descriptions = {
   discovery: 'A publisher or publication series has been identified and its acquisition route is still being verified.',
 };
 
-const payload = JSON.stringify({ schemaVersion: 1, ...inventory, links: {
+/** The one parsed snapshot both the HTTP route and the MCP tool read. */
+export const pipelineInventory = inventory;
+
+/** The exact JSON body served by the HTTP inventory route. */
+export const pipelineInventoryPayload = JSON.stringify({ schemaVersion: 1, ...inventory, links: {
   documentation: PIPELINE_INVENTORY_DOC,
   liveCapabilities: '/.well-known/civicsignal.json',
 } });
 
-const documentation = [
+/** The developer documentation rendered from the same snapshot. */
+export const pipelineInventoryDocumentation = [
   '# CivicSignal federal publication pipelines',
   '',
   `The **${inventory.asOf}** snapshot lists **${inventory.total}** federal publication families tracked by CivicSignal. Each ID identifies a publication family. Several families may share a collector.`,
@@ -57,5 +62,5 @@ export function pipelineInventoryResponse(path: string, method: string): Respons
   headers.set('Content-Type', json ? 'application/json; charset=UTF-8' : 'text/markdown; charset=UTF-8');
   headers.set('Cache-Control', 'public, max-age=300');
   headers.set('Link', json ? `<${PIPELINE_INVENTORY_DOC}>; rel="describedby"` : `<${PIPELINE_INVENTORY_PATH}>; rel="alternate"; type="application/json"`);
-  return new Response(method === 'HEAD' ? null : json ? payload : documentation, { headers });
+  return new Response(method === 'HEAD' ? null : json ? pipelineInventoryPayload : pipelineInventoryDocumentation, { headers });
 }
