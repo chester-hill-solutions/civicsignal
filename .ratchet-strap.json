@@ -74,7 +74,6 @@
       "src/ingest/statutes.ts:complexity:Function 'parseStatuteXml' has a complexity of 38. Maximum allowed is 20.#1",
       "src/mcp/server.ts:complexity:Async function 'runTool' has a complexity of 22. Maximum allowed is 20.#1",
       "src/provider-json.ts:complexity:Async function 'providerJsonOnce' has a complexity of 50. Maximum allowed is 20.#1",
-      "src/routes/brief.ts:complexity:Async function 'buildBrief' has a complexity of 65. Maximum allowed is 20.#1",
       "src/routes/chat.ts:complexity:Function 'validateAnswerCitationLinks' has a complexity of 42. Maximum allowed is 20.#1",
       "src/routes/query.ts:complexity:Function 'parseQuery' has a complexity of 21. Maximum allowed is 20.#1"
     ],
@@ -115,9 +114,7 @@
       "src/spine/kv-cache.ts:no-console:Unexpected console statement.#5",
       "src/spine/usage-ledger.ts:no-console:Unexpected console statement.#1"
     ],
-    "no-return-await": [
-      "src/corpora/registry.ts:no-return-await:Redundant use of `await` on a return value.#1"
-    ],
+    "no-return-await": [],
     "@typescript-eslint/no-non-null-assertion": [
       "scripts/backfill-fingerprints.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#1",
       "scripts/bench-v1.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#1",
@@ -683,8 +680,6 @@
       "src/jev.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#5",
       "src/provider-json.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#1",
       "src/provider-json.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#2",
-      "src/routes/brief.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#1",
-      "src/routes/brief.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#2",
       "src/routes/chat.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#1",
       "src/routes/chat.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#2",
       "src/routes/chat.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#3",
