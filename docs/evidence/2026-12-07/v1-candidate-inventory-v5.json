@@ -1,0 +1,253 @@
+{
+  "format": 1,
+  "kind": "v1-candidate-inventory-successor",
+  "recordedAt": "2026-12-07T16:19:35Z",
+  "previousGoalTurnClassification": "progress",
+  "plan": "docs/PLAN.md",
+  "baseHead": "565e283c0f26a00d48b59e6ba984b6ed30b334e7",
+  "tree": "baf970e81a586b91ec147995ba346cf5586734cc",
+  "branch": "docs/mp01-mp03-readiness",
+  "status": "staging bundle pin equals the module rebuilt from this source; in-tree install, 29 dry-run builds and full validate are green at 565e283 (Run 2); seven hosted release requirements remain open; clean-Linux CI receipt not read",
+  "qualification": {
+    "path": "docs/evidence/2026-12-07/mp01-exact-candidate-packet.md",
+    "section": "10",
+    "sha256": "f35b7b8df04ea85641721c4e9f5cfb6dedc8eb6ea3c0e44f5b5d6f41d8c586aa"
+  },
+  "sourceBinding": {
+    "commit": "565e283c0f26a00d48b59e6ba984b6ed30b334e7",
+    "tree": "baf970e81a586b91ec147995ba346cf5586734cc",
+    "bunLock": {
+      "sha256": "15cf14def0314dccd18f6c8b1c1b69105d42793160316145192af110a2cf7703",
+      "frozenInstallPackages": 1251,
+      "frozenInstallSource": "bun install --frozen-lockfile at 565e283 (2026-12-07): 1251 packages, exit 0, bun.lock byte-identical at 15cf14de (packet section 10.4)"
+    },
+    "packageJson": {
+      "sha256": "0fbee984493d7a3f69a95a3674441e5487a98886a63a5a8edca31217710590d1"
+    },
+    "vendorManifest": {
+      "sha256": "b3060fa31434801237b2f5722d4ff8e377bf7673b63ca2da5aa7fc2a528a4189",
+      "revision": "592aa6cbe4d1f84d6fa57db14e022d1c9681a1f4",
+      "packages": 7,
+      "files": 141
+    },
+    "vendorTree": "2cbf46b1b22a83208157aef82c4906a54b588d36",
+    "stagingBundlePin": {
+      "path": "scripts/lib/staging-bundle-pin.ts",
+      "fileSha256": "4758fb63ebc3a8b4fdb496a8ab19df6207efbb45f42bd7990ad18437c3d53f55",
+      "bytes": 262020,
+      "sha256": "4d9fed5c2cce4af73ae71b2b4e7de779c51fd4f6e9011dde49ed3344dbebe7fe"
+    },
+    "bundleRebuild": [
+      {
+        "commit": "3ad4037c95b2235be2636592ce916bd11d142e03",
+        "bytes": 262020,
+        "sha256": "4d9fed5c2cce4af73ae71b2b4e7de779c51fd4f6e9011dde49ed3344dbebe7fe",
+        "matchesPin": true,
+        "layout": "self-contained bun-layout node_modules (packages copied, no install)"
+      },
+      {
+        "commit": "565e283c0f26a00d48b59e6ba984b6ed30b334e7",
+        "bytes": 262020,
+        "sha256": "4d9fed5c2cce4af73ae71b2b4e7de779c51fd4f6e9011dde49ed3344dbebe7fe",
+        "matchesPin": true,
+        "layout": "self-contained bun-layout node_modules (packages copied, no install)"
+      },
+      {
+        "commit": "565e283c0f26a00d48b59e6ba984b6ed30b334e7",
+        "bytes": 263606,
+        "sha256": "29bd3e8ad50f07b0285ba9fb67f5b66bb78fe6dcbb7d887afa19ee46b4fad719",
+        "matchesPin": false,
+        "layout": "worktree with the mandated out-of-tree node_modules symlink",
+        "explanation": "26 embedded module-path prefixes (73 chars vs 12); 26 x 61 = 1586 bytes; normalizing the prefix reproduces 262020 / 4d9fed5c exactly"
+      }
+    ],
+    "bundleInputDiff": {
+      "pinSource": "3ad4037c95b2235be2636592ce916bd11d142e03",
+      "trackedInputs": 16,
+      "dependencyInputs": 13,
+      "trackedInputsChanged": [],
+      "packageJsonOrLockfileChanged": false,
+      "esbuild": "0.28.2",
+      "fastXmlParser": "4.5.7",
+      "strnum": "1.1.2",
+      "command": "git diff --stat 3ad4037..565e283 -- <16 tracked input files> -> empty"
+    },
+    "note": "The working-tree input list of v3 is replaced by the commit/tree binding: at a clean commit the complete input set is `git ls-tree -r <commit>`. The pin holds at this source; section 8.2's mismatch was against the earlier 261869 / 7f008014 pin and is historical."
+  },
+  "deploymentProvenance": {
+    "freshRemoteStateVerified": false,
+    "lastRecordedReadbackAt": "2026-12-07T12:47:55Z",
+    "lastRecordedVersion": "fbf61fcf-f894-4dd7-8b2b-c7818f167da9",
+    "lastRecordedDeployment": "177c8ec0-b9c2-4978-a0b8-6cbcba9d50f9",
+    "activeVersion": "UNKNOWN",
+    "note": "No hosted call was made in this pass. Packet section 9 is the last recorded staging readback; read it back with cf workers deployments list and cf workers versions get <version-id> --include modules (2 read-only calls)."
+  },
+  "requirements": [
+    {
+      "id": "V1-01",
+      "status": "unmet",
+      "local": "auth, key, quota and receipt mechanisms pass in the 565e283 validate run (3509 passed / 5 failed / 34 skipped; no failure in these suites).",
+      "open": "actual production auth authority and hosted identity/history preservation.",
+      "missingEvidence": "Hosted readback of the active auth store/namespace and of preserved key hashes, customer IDs and counters after migration (docs/PROTECTED-PRODUCTION-ACQUISITION-REVIEW.md).",
+      "owner": "release engineer + store administrators (EM/operator; user-owned authorities).",
+      "cost": "2-4 read-only cf/d1 reads, no spend; any migration write needs a D-03 operation budget and a maintenance window."
+    },
+    {
+      "id": "V1-02",
+      "status": "met",
+      "local": "At 565e283: bun install --frozen-lockfile exit 0 (1251 packages, bun.lock unchanged at 15cf14de); check:vendor exit 0 (141 files at 592aa6cb); bun run build exit 0 (29 dry-run Worker bundles under dist/build) - packet section 10.4.",
+      "open": "clean-Linux receipt for this source.",
+      "missingEvidence": "Basic CI on this PR (ubuntu-latest, Bun 1.3.5) readback.",
+      "owner": "release engineer; EM reads the PR checks.",
+      "cost": "1 read-only gh pr checks <n>, no spend."
+    },
+    {
+      "id": "V1-03",
+      "status": "unmet",
+      "local": "Search, cache and BYOK admission regressions pass in the 565e283 validate run.",
+      "open": "positive authenticated hosted Zen acceptance on this candidate.",
+      "missingEvidence": "One sealed provider request and its hosted receipt (docs/V1-RELEASE.md:251).",
+      "owner": "product owner (approval) + release engineer (execution).",
+      "cost": "1 provider generation + staging API calls under a D-03 budget."
+    },
+    {
+      "id": "V1-04",
+      "status": "unmet",
+      "local": "Recovery/outbox fault-injection tests pass in the 565e283 validate run.",
+      "open": "hosted vector visibility and coherent serving on this candidate.",
+      "missingEvidence": "Bounded hosted readback of vector index visibility and a coherent revision during a transition (docs/V1-RELEASE.md:175).",
+      "owner": "release engineer/operator.",
+      "cost": "Bounded staging D1/R2/Vectorize reads + a few serving calls under D-03."
+    },
+    {
+      "id": "V1-05",
+      "status": "met",
+      "local": "MP-02 gate PASS/closed 2026-12-07: 238/238 artifacts, manifest 43fdb996 exactly (docs/RECONCILED-PLAN.md:228 and :234; docs/evidence/2026-12-06/mp02-auth-fresh-attempt.md). The tracked pin equals the module rebuilt from 565e283 (packet section 10.2) and the staging readback is 262020 / 4d9fed5c (packet section 9).",
+      "open": "",
+      "missingEvidence": "",
+      "owner": "",
+      "cost": ""
+    },
+    {
+      "id": "V1-06",
+      "status": "unmet",
+      "local": "Restore/text/protected-copy mechanisms pass in the 565e283 validate run.",
+      "open": "consistent production acquisition, isolated hosted protected copy, production adapter and migration/rollback.",
+      "missingEvidence": "MP-04 capture and MP-05 copy/rollback rehearsal receipts (docs/PROTECTED-PRODUCTION-ACQUISITION-REVIEW.md).",
+      "owner": "release engineer + store administrators (D-04).",
+      "cost": "D-03-budgeted production read + protected copy + rollback window; D-04 maintenance interval."
+    },
+    {
+      "id": "V1-07",
+      "status": "unmet",
+      "local": "D-01 measured Fail: capped rerun 2026-12-07 on 3ad4037, EN 20/24 (bar 22/24), FR 24/24, unsupported 0/8 both, p95 8.81 s, benchmark not run, calibration 20/20 after offline revalidation (docs/evidence/2026-12-07/d01-capped-rerun.md; docs/RECONCILED-PLAN.md:251).",
+      "open": "accepted bilingual quality/performance evidence with calibration and benchmark.",
+      "missingEvidence": "A budgeted hosted rerun on the exact candidate with complete holdout + benchmark + calibration after a named cause is addressed and a fresh ceiling is approved.",
+      "owner": "release engineer; budget product owner (D-03); ceiling user-approved.",
+      "cost": "One hosted rerun; D-03 approval required."
+    },
+    {
+      "id": "V1-08",
+      "status": "unmet",
+      "local": "Local HTTP/MCP and shared brief-emission tests pass in the 565e283 validate run.",
+      "open": "D-02 closed incomplete 7/8 (FR election 502); candidate-specific route checks.",
+      "missingEvidence": "Full 8-case capture + independent claim review, and the issue-4 runtime evidence contract decision.",
+      "owner": "product owner (verdicts/contract) + release engineer (capture).",
+      "cost": "8 hosted chat captures + review under D-03."
+    },
+    {
+      "id": "V1-09",
+      "status": "met",
+      "local": "At 565e283 with an in-tree install: CIVICSIGNAL_WORKERD_TESTS=1 bun run validate exit 0 (Run 2), 245 files passed / 2 skipped, 3514 tests passed / 34 skipped, Bun 1.3.5, Node v26.3.1, wall 198 s. Run 1 exited 1 on two 5 s timeouts in test/policy-setup.test.ts that pass isolated (packet section 10.4).",
+      "open": "clean-Linux CI receipt.",
+      "missingEvidence": "Basic CI on this PR (ubuntu-latest, Bun 1.3.5) readback.",
+      "owner": "release engineer; EM reads the PR checks.",
+      "cost": "1 read-only gh pr checks <n>, no spend."
+    },
+    {
+      "id": "V1-10",
+      "status": "unmet",
+      "local": "Packet source-bound and re-assessed at 565e283; this inventory is the regenerated ten-requirement disposition.",
+      "open": "final source/binding audit and item-by-item completion audit; D-05 approval.",
+      "missingEvidence": "D-05 review of the complete evidence with a concrete switch/rollback candidate (docs/RECONCILED-PLAN.md section 6.2).",
+      "owner": "product/release owners via D-05.",
+      "cost": "Review time only; no hosted calls."
+    }
+  ],
+  "gaps": [
+    {
+      "id": 1,
+      "title": "Current deployment identity",
+      "state": "open",
+      "evidence": "Last recorded readback (packet section 9): version fbf61fcf-f894-4dd7-8b2b-c7818f167da9, deployment 177c8ec0-b9c2-4978-a0b8-6cbcba9d50f9 (100%, created 2026-12-07T12:47:55Z); not re-read.",
+      "owner": "EM/operator",
+      "cost": "2 read-only calls (cf workers deployments list, cf workers versions get <id> --include modules)"
+    },
+    {
+      "id": 2,
+      "title": "Bundle-to-source equality",
+      "state": "closed-locally",
+      "evidence": "Rebuild at 565e283 equals the pin 262020 / 4d9fed5c; 16 tracked inputs unchanged from pin source 3ad4037 (packet section 10.2).",
+      "owner": "release engineer",
+      "cost": "None; no hosted call."
+    },
+    {
+      "id": 3,
+      "title": "Full validate on the exact source",
+      "state": "closed-locally",
+      "evidence": "Validate exit 0 at 565e283 with an in-tree install (Run 2; Run 1's two timeouts pass isolated) - packet section 10.4. Clean-Linux CI receipt remains.",
+      "owner": "release engineer",
+      "cost": "1 read-only gh pr checks for the CI receipt."
+    },
+    {
+      "id": 4,
+      "title": "Operator and credentials",
+      "state": "open",
+      "evidence": "Release engineer/staging operator, credential source and expiry, and approved window are not named in committed evidence.",
+      "owner": "EM/operator + user-owned authorities",
+      "cost": "Organizational; D-03/D-04 decisions."
+    },
+    {
+      "id": 5,
+      "title": "Committed staging config",
+      "state": "open",
+      "evidence": "services/snapshot/wrangler.jsonc:3 names civicsignal-snapshot while the qualified staging Worker is civicsignal-v1-stage-nov16-snapshot.",
+      "owner": "release engineer",
+      "cost": "Local change + review (not this pass's files)."
+    },
+    {
+      "id": 6,
+      "title": "Calendar and Workflow identity",
+      "state": "open",
+      "evidence": "Packet section 9 recorded schedules [] after the 12:47Z deployment; current trigger/calendar state and Workflow id are unread.",
+      "owner": "EM/operator",
+      "cost": "2 read-only calls (schedules GET, Workflow read)."
+    },
+    {
+      "id": 7,
+      "title": "Requirement dispositions",
+      "state": "regenerated",
+      "evidence": "v5 inventory at 565e283: 1 met / 7 unmet / 2 unknown (packet section 10.3).",
+      "owner": "release engineer",
+      "cost": "None."
+    },
+    {
+      "id": 8,
+      "title": "Downstream gates",
+      "state": "unchanged",
+      "evidence": "D-01 Fail and D-02 7/8 block MP-03/MP-06, not MP-01 (docs/RECONCILED-PLAN.md:229).",
+      "owner": "MP-03/MP-06 owners",
+      "cost": "Covered by V1-07/V1-08."
+    }
+  ],
+  "claims": {
+    "v1Complete": false,
+    "hostedAcceptanceQualified": false,
+    "productionMigrationQualified": false,
+    "cleanLinuxQualifiedForThisSource": false,
+    "localCandidateGatesPassed": true,
+    "bundlePinMatchesSource": true,
+    "fullValidateGreenAtThisSource": true,
+    "checkVendorPassed": true
+  }
+}
