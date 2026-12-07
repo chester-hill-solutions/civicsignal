@@ -9,12 +9,12 @@ import {ProtectedStateError} from '../../src/corpora/protected-state-format';
 import migrationAssets from './protected-state-schema-assets.json';
 
 export const PROTECTED_SOURCE_SCHEMA_CONTRACT='protected-source-schema-v1';
-const profiles=['migrations-through-0003','migrations-through-0004','migrations-through-0005','migrations-through-0006','migrations-through-0007','migrations-through-0008','migrations-through-0009','migrations-through-0011','migrations-through-0012'] as const;
+const profiles=['migrations-through-0003','migrations-through-0004','migrations-through-0005','migrations-through-0006','migrations-through-0007','migrations-through-0008','migrations-through-0009','migrations-through-0011','migrations-through-0012','migrations-through-0013'] as const;
 // Reference DDL stays in its authoritative files. The fixed pins also protect
 // bundled local clients, whose executable lives outside the source directory.
 const migrations=Object.entries(migrationAssets);
-// Through 0012 the schema has 75 objects (11 procurement tables). The cap is a
-// sanity bound only; admission still requires an exact digest-pinned profile.
+// Each profile pins the exact inventory after the named migration. The cap is
+// a sanity bound only; admission still requires an exact digest-pinned profile.
 const maximumObjects=128,maximumBytes=256*1024;
 type Facts=Record<string,unknown>[];
 interface SchemaObject {
