@@ -42,6 +42,15 @@ export function corsHeaders(
   };
 }
 
+/** Fill any missing shared security headers without replacing route-specific ones. */
+export function withSecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(securityHeaders())) {
+    if (!headers.has(name)) headers.set(name, value);
+  }
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 /** A malformed or oversized caller body, safe to expose without logging input. */
 export class RequestInputError extends Error {
   constructor(message: string, readonly status: 400 | 413 = 400) {
