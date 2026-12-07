@@ -1,4 +1,4 @@
-import { dueOccurrences } from './scheduler';
+import { dueOccurrences, matchesCron } from './scheduler';
 import { admit, DEFAULT_CLAIM_LEASE_MS, labels, readFlag, retryBackoffMs, singleFlight, transition, type LedgerDb } from './ledger';
 import { jobCrons, renderInstance, renderReceipt, type JobFile } from './registry';
 
@@ -31,23 +31,37 @@ export interface TickSummary {
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
+/** The cron that scheduled one occurrence. Every configured cron matching the
+ * minute is a candidate; the first in registry order is the deterministic
+ * label and the rest are recorded as ambiguity. An occurrence no cron matches
+ * keeps the first cron as a safe fallback instead of inventing a label. */
+export function occurrenceCron(crons: string[], at: number): { cron: string; ambiguous: string[]; unmatched: boolean } {
+  const matched = [...new Set(crons)].filter(cron => matchesCron(cron, new Date(at)));
+  return { cron: matched[0] ?? crons[0] ?? 'manual', ambiguous: matched.slice(1), unmatched: matched.length === 0 };
+}
+
 async function admitDue(db: LedgerDb, jobs: JobFile[], now: number, lag: number, summary: TickSummary) {
   const from = now - lag;
   const tickId = `tick-${now}`;
   for (const job of jobs) {
     try {
+      const crons = jobCrons(job);
       const occurrences = new Set<number>();
-      for (const cron of jobCrons(job)) for (const at of dueOccurrences(cron, from, now + 1)) occurrences.add(at);
+      for (const cron of crons) for (const at of dueOccurrences(cron, from, now + 1)) occurrences.add(at);
       for (const at of [...occurrences].sort((a, b) => a - b)) {
         summary.due++;
         const instanceId = renderInstance(job, at);
         const backfill = at < now - job.expectedWindow.graceMinutes * MINUTE ? 1 : 0;
-        const cron = jobCrons(job)[0] ?? 'manual';
+        const label = occurrenceCron(crons, at);
+        const reason = `cron ${label.cron} (UTC)`
+          + (label.ambiguous.length ? ` · ambiguous: also matches ${label.ambiguous.join(', ')}` : '')
+          + (label.unmatched ? ' · unmatched: no configured cron matches this occurrence' : '')
+          + (backfill ? ' · late occurrence' : '');
         await admit(db, {
-          job: job.id, service: job.target.service, cron, expected_at: at,
+          job: job.id, service: job.target.service, cron: label.cron, expected_at: at,
           family: job.family, scheduler_id: `${job.family}-${at}`, instance_id: instanceId,
           receipt_key: renderReceipt(job, instanceId, at), backfill, admitted_at: iso(now),
-          reason: `cron ${cron} (UTC)` + (backfill ? ' · late occurrence' : ''), tick_id: tickId, policy_version: SHADOW_POLICY,
+          reason, tick_id: tickId, policy_version: SHADOW_POLICY,
         });
         summary.admitted++;
         if (backfill) summary.backfill++;
@@ -141,7 +155,9 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
 /** With starts disabled, a claim settles as 'observed' in the same tick. */
 async function settleShadow(db: LedgerDb, now: number, summary: TickSummary) {
   const settled = await db.prepare(`UPDATE pipeline_runs SET status = 'observed',
-      reason = 'shadow: starts disabled', policy = ?, policy_version = ?,
+      reason = CASE WHEN reason IS NULL OR reason = '' THEN 'shadow: starts disabled'
+        ELSE reason || ' · shadow: starts disabled' END,
+      policy = ?, policy_version = ?,
       reason_code = 'observed-not-started-by-policy',
       verdict = CASE WHEN backfill = 1 THEN 'backfill' ELSE 'observed-not-started' END,
       next_action = 'none; starts are disabled in shadow mode', updated_at = ?
