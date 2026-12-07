@@ -360,7 +360,6 @@ export const briefSelectionSchema = z.strictObject({
   title: text,
   chainIds: z.array(text).min(3).max(10),
   preparedBy: z.strictObject({ seat: z.enum(['capture', 'bd-gr']), name: text }),
-  asOf: isoDateTime,
 });
 export type BriefSelection = z.infer<typeof briefSelectionSchema>;
 
@@ -1252,6 +1251,36 @@ export function toAlertLine(chain: ProcurementChain): AlertLine {
   });
 }
 
+function latestObservedAt(candidates: ChainCoverage['sources']): string | null {
+  let latest: string | null = null;
+  let latestMs = -Infinity;
+  for (const source of candidates) {
+    const ms = Date.parse(source.observedAt);
+    if (Number.isFinite(ms) && ms > latestMs) { latestMs = ms; latest = source.observedAt; }
+  }
+  return latest;
+}
+
+/**
+ * The newest source observation behind a coverage block: what the data is
+ * actually current through. Falls back to the stored asOf when no source
+ * timestamp is usable, so the result is always a date the page can show.
+ */
+export function coverageDataThrough(coverage: Pick<ChainCoverage, 'sources' | 'asOf'>): string {
+  return latestObservedAt(coverage.sources) ?? coverage.asOf;
+}
+
+/** The oldest of several data-through dates: a set is only as current as its stalest member. */
+export function oldestDataThrough(values: readonly string[]): string | null {
+  let oldest: string | null = null;
+  let oldestMs = Infinity;
+  for (const value of values) {
+    const ms = Date.parse(value);
+    if (Number.isFinite(ms) && ms < oldestMs) { oldestMs = ms; oldest = value; }
+  }
+  return oldest;
+}
+
 /**
  * Serve-time public coverage.
  *
@@ -1270,16 +1299,7 @@ export function toAlertLine(chain: ProcurementChain): AlertLine {
 export function publicCoverageFor(coverage: ChainCoverage, now: string | Date = new Date()): ChainCoverage {
   const sources = coverage.sources.filter(source => source.collection !== 'federal-proactive-contracts');
   const fields = coverage.fields.filter(field => field.field !== 'proactive-disclosure');
-  const latestObservedAt = (candidates: ChainCoverage['sources']): string | null => {
-    let latest: string | null = null;
-    let latestMs = -Infinity;
-    for (const source of candidates) {
-      const ms = Date.parse(source.observedAt);
-      if (Number.isFinite(ms) && ms > latestMs) { latestMs = ms; latest = source.observedAt; }
-    }
-    return latest;
-  };
-  const dataThrough = latestObservedAt(sources) ?? latestObservedAt(coverage.sources) ?? coverage.asOf;
+  const dataThrough = latestObservedAt(sources) ?? coverageDataThrough(coverage);
   const partiallyCovered = coverage.state === 'partial' || coverage.fields.some(field => field.covered < field.total);
   const state: ChainCoverage['state'] = isProcurementStale(dataThrough, now) ? 'stale'
     : partiallyCovered ? 'partial' : 'current';
@@ -1596,25 +1616,30 @@ export function buildCitedBrief(chains: ProcurementChain[], selection: BriefSele
     if (!chain) throw new Error('Brief chain not found: ' + id);
     return chain;
   });
+  const entries = chosen.map(chain => ({ chain, coverage: publicCoverageFor(chain.coverage, preparedAt) }));
   const sources = new Map<string, SourceReceipt>();
-  for (const chain of chosen) for (const source of publicCoverageFor(chain.coverage, preparedAt).sources) sources.set(source.sourceUrl, source);
+  for (const { coverage } of entries) for (const source of coverage.sources) sources.set(source.sourceUrl, source);
+  // asOf is data-through, never the preparation clock: a brief about a stale
+  // chain must say how old its evidence is, not imply it was checked now. The
+  // oldest chain wins because the brief is only as current as its stalest part.
+  const asOf = oldestDataThrough(entries.map(({ coverage }) => coverageDataThrough(coverage))) ?? preparedAt;
   const brief = citedBriefSchema.parse({
     contract: 'civicsignal.procurement.brief.v1',
     briefId: selection.briefId,
     title: selection.title,
     preparedBy: selection.preparedBy,
     preparedAt,
-    asOf: selection.asOf,
+    asOf,
     access: 'public',
     url: '/en/brief/' + selection.briefId,
-    chains: chosen.map(chain => ({
+    chains: entries.map(({ chain, coverage }) => ({
       chainId: chain.chainId,
       title: chain.title,
       action: chain.actionVerdict,
       latestChange: chain.latestChange,
       citations: chain.editions.map(edition => edition.citation).concat(chain.awards.map(award => award.citation)),
       url: canonicalPath(chain, 'en'),
-      coverage: publicCoverageFor(chain.coverage, preparedAt),
+      coverage,
     })),
     sources: [...sources.values()],
   });

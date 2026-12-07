@@ -145,7 +145,6 @@ const brief = buildCitedBrief(fullChains, {
   title: 'DND procurement changes, week of 1 December 2026',
   chainIds: [demo.chainId, cancellation.chainId, pspcForDnd.chainId],
   preparedBy: { seat: 'bd-gr', name: 'Local verification fixture' },
-  asOf: AS_OF,
 }, AS_OF);
 const demoPage = toChainPage(demo);
 const demoEvent = organizationWatch.events.find(event => event.chainId === demo.chainId);

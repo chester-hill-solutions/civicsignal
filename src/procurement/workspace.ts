@@ -68,7 +68,6 @@ export type BriefCreation = {
   chainIds: string[];
   seat: 'capture' | 'bd-gr';
   name: string;
-  asOf: string;
 };
 
 export async function createCitedBrief(db: ProcurementDatabase, actor: ProcurementWorkspaceActor, input: BriefCreation): Promise<CitedBrief> {
@@ -80,7 +79,6 @@ export async function createCitedBrief(db: ProcurementDatabase, actor: Procureme
   const brief = buildCitedBrief(chains, {
     briefId, title: input.title, chainIds: input.chainIds,
     preparedBy: { seat: input.seat, name: input.name },
-    asOf: input.asOf,
   }, preparedAt);
   await db.prepare(`INSERT INTO procurement_briefs
     (brief_id, workspace_id, user_id, title, prepared_at, as_of, brief_json) VALUES (?, ?, ?, ?, ?, ?, ?)`)

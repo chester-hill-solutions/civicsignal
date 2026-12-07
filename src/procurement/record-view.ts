@@ -2,6 +2,8 @@ import type { Citation, ProcurementChange } from './chain';
 import { PROCUREMENT_STALE_AFTER_HOURS } from './stale';
 import type { PublicProcurementChain } from './public';
 import { procurementGateHref, type ProcurementGateIntent } from './gate';
+import { formatProcurementDate, formatProcurementDateTime, formatProcurementObserved } from './format';
+import { procurementLabels } from './labels';
 
 type Lang = 'en' | 'fr';
 
@@ -19,7 +21,7 @@ export const recordCopy = {
   en: {
     publicRecord: 'Public record',
     backToAll: 'All DND notices',
-    dataThrough: 'Data through',
+    dataThrough: procurementLabels.en.dataThrough,
     checked: 'Checked',
     noticePublished: 'Notice published',
     copied: 'Copied',
@@ -79,7 +81,7 @@ export const recordCopy = {
     changed: 'Changed',
     amendmentsCount: (n: number) => n === 1 ? '1 amendment' : `${n} amendments`,
     stale: 'Stale',
-    age: (hours: number) => `${hours} hours old`,
+    age: procurementLabels.en.age,
     staleReason: `More than ${PROCUREMENT_STALE_AFTER_HOURS} hours old. Closing dates may have moved.`,
     staleCaveat: (date: string) => `The date below is from the ${date} snapshot; check the official notice before acting.`,
     observation: 'Observation',
@@ -98,18 +100,18 @@ export const recordCopy = {
     daysFewer: (n: number) => `You have ${n} fewer days to act.`,
     deadlineUnchanged: 'Your deadline is unchanged.',
     noChanges: 'No amendments recorded. Your action is unchanged.',
-    states: { current: 'Current', stale: 'Stale', partial: 'Partial' },
-    fields: { 'end-user': 'End user', 'proactive-disclosure': 'Proactive disclosure' },
-    cadences: { daily: 'Daily', weekly: 'Weekly', quarterly: 'Quarterly', unknown: 'Unknown' },
+    states: procurementLabels.en.states,
+    fields: procurementLabels.en.fields,
+    cadences: procurementLabels.en.cadences,
     stages: { open: 'Open', 'closing-soon': 'Closing soon', closed: 'Closed', awarded: 'Awarded', cancelled: 'Cancelled', planned: 'Planned', unknown: 'Unknown' },
     changeFields: { edition: 'Edition', closingAt: 'Closing date', title: 'Title', status: 'Status', noticeType: 'Notice type', noticeUrl: 'Notice link', requirement: 'Requirement', award: 'Award' },
     deltas: { extended: 'Extended', shortened: 'Shortened', changed: 'Changed', rewritten: 'Rewritten' },
-    sources: { 'canadabuys-tender': 'CanadaBuys tender', 'canadabuys-award': 'CanadaBuys award', 'canadabuys-contract-history': 'CanadaBuys contract history', 'proactive-disclosure': 'Proactive disclosure', fixture: 'Fixture' } as Record<Citation['source'], string>,
+    sources: procurementLabels.en.sources,
   },
   fr: {
     publicRecord: 'Fiche publique',
     backToAll: 'Tous les avis du MDN',
-    dataThrough: 'Données au',
+    dataThrough: procurementLabels.fr.dataThrough,
     checked: 'Vérifié',
     noticePublished: 'Avis publié',
     copied: 'Copié',
@@ -169,7 +171,7 @@ export const recordCopy = {
     changed: 'Modifié',
     amendmentsCount: (n: number) => n === 1 ? '1 modification' : `${n} modifications`,
     stale: 'Périmé',
-    age: (hours: number) => `${hours} heures`,
+    age: procurementLabels.fr.age,
     staleReason: `Plus de ${PROCUREMENT_STALE_AFTER_HOURS} heures. Les dates de clôture peuvent avoir changé.`,
     staleCaveat: (date: string) => `La date ci-dessous provient de l’instantané du ${date}; vérifiez l’avis officiel avant d’agir.`,
     observation: 'Observation',
@@ -188,13 +190,13 @@ export const recordCopy = {
     daysFewer: (n: number) => `Vous avez ${n} jours de moins pour agir.`,
     deadlineUnchanged: 'Votre échéance est inchangée.',
     noChanges: 'Aucune modification consignée. Votre échéance est inchangée.',
-    states: { current: 'À jour', stale: 'Périmé', partial: 'Partiel' },
-    fields: { 'end-user': 'Utilisateur final', 'proactive-disclosure': 'Divulgation proactive' },
-    cadences: { daily: 'Quotidien', weekly: 'Hebdomadaire', quarterly: 'Trimestriel', unknown: 'Inconnu' },
+    states: procurementLabels.fr.states,
+    fields: procurementLabels.fr.fields,
+    cadences: procurementLabels.fr.cadences,
     stages: { open: 'Ouvert', 'closing-soon': 'Clôture imminente', closed: 'Fermé', awarded: 'Attribué', cancelled: 'Annulé', planned: 'Prévu', unknown: 'Inconnu' },
     changeFields: { edition: 'Édition', closingAt: 'Date de clôture', title: 'Titre', status: 'État', noticeType: 'Type d’avis', noticeUrl: 'Lien de l’avis', requirement: 'Exigence', award: 'Attribution' },
     deltas: { extended: 'Prolongée', shortened: 'Devancée', changed: 'Modifiée', rewritten: 'Réécrite' },
-    sources: { 'canadabuys-tender': 'Avis d’appel d’offres CanadaBuys', 'canadabuys-award': 'Avis d’attribution CanadaBuys', 'canadabuys-contract-history': 'Historique des contrats CanadaBuys', 'proactive-disclosure': 'Divulgation proactive', fixture: 'Données de test' } as Record<Citation['source'], string>,
+    sources: procurementLabels.fr.sources,
   },
 } as const;
 
@@ -244,29 +246,6 @@ export type ProcurementRecordView = {
 
 function locale(lang: Lang) { return lang === 'fr' ? 'fr-CA' : 'en-CA'; }
 
-function formatDate(value: string | null | undefined, lang: Lang): string | null {
-  if (!value) return null;
-  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
-  if (!year || !month || !day) return value;
-  return new Intl.DateTimeFormat(locale(lang), { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
-    .format(new Date(Date.UTC(year, month - 1, day)));
-}
-
-function formatDateTime(value: string | null | undefined, lang: Lang): string | null {
-  if (!value) return null;
-  const [dayPart, timePart] = value.split(/[T ]/);
-  const date = formatDate(dayPart, lang);
-  if (!date || !timePart) return date;
-  return `${date}, ${timePart.slice(0, 5)}`;
-}
-
-function formatObserved(value: string, lang: Lang) {
-  const at = new Date(value);
-  return Number.isFinite(at.getTime())
-    ? new Intl.DateTimeFormat(locale(lang), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(at) + ' UTC'
-    : value;
-}
-
 function formatAmount(amount: number | null, currency: string | null, lang: Lang) {
   if (amount == null) return null;
   if (!currency) return new Intl.NumberFormat(locale(lang)).format(amount);
@@ -306,7 +285,7 @@ function dateOnly(value: string | null | undefined): string | null {
 
 function formatChangeValue(value: string | null | undefined, field: string, lang: Lang): string | null {
   if (!value) return null;
-  return field === 'closingAt' ? formatDateTime(value, lang) : value;
+  return field === 'closingAt' ? formatProcurementDateTime(value, lang) : value;
 }
 
 export function toProcurementRecordView(data: PublicProcurementChain & { lang: Lang }): ProcurementRecordView {
@@ -354,7 +333,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
     index: index + 1,
     source: copy.sources[citation.source],
     recordId: citation.recordId,
-    date: formatDate(citation.publishedAt ?? citation.receipt.observedAt.slice(0, 10), lang) ?? '',
+    date: formatProcurementDate(citation.publishedAt ?? citation.receipt.observedAt.slice(0, 10), lang) ?? '',
     language: citation.language,
     url: citation.url ?? citation.receipt.sourceUrl,
     usedFor: [],
@@ -386,7 +365,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
     critical: isBidCritical(change),
     provenance: change.provenance,
     provenanceLabel: provenanceLabel(change.provenance),
-    changedAt: formatDate(change.changedAt, lang) ?? change.changedAt,
+    changedAt: formatProcurementDate(change.changedAt, lang) ?? change.changedAt,
     citation: citationIndex(change.citation),
   }));
 
@@ -398,15 +377,15 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
       if (openWindow) {
         return latest.deltaDays > 0 ? copy.daysMore(latest.deltaDays) : latest.deltaDays < 0 ? copy.daysFewer(Math.abs(latest.deltaDays)) : copy.deadlineUnchanged;
       }
-      const changedDate = dateOnly(formatChangeValue(latest.after?.[lang], latest.field, lang)) ?? formatDate(latest.changedAt, lang) ?? '';
+      const changedDate = dateOnly(formatChangeValue(latest.after?.[lang], latest.field, lang)) ?? formatProcurementDate(latest.changedAt, lang) ?? '';
       const latestAwardDate = [...data.awardHistory.awards]
         .map(award => award.awardedAt)
         .filter((value): value is string => Boolean(value))
         .sort()
         .at(-1) ?? null;
       const actionDate = page.chain.stage === 'awarded' && latestAwardDate
-        ? formatDate(latestAwardDate, lang) ?? changedDate
-        : dateOnly(formatDateTime(showDeadline ? action.deadline : latest.changedAt, lang)) ?? changedDate;
+        ? formatProcurementDate(latestAwardDate, lang) ?? changedDate
+        : dateOnly(formatProcurementDateTime(showDeadline ? action.deadline : latest.changedAt, lang)) ?? changedDate;
       const past = page.chain.stage === 'closed' ? copy.noticeClosed(actionDate)
         : page.chain.stage === 'awarded' ? copy.noticeAwarded(actionDate)
           : page.chain.stage === 'cancelled' ? copy.noticeCancelled(actionDate)
@@ -436,30 +415,30 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
 
   const observation = data.coverage.observation.note[lang];
   const observedAt = [...data.coverage.sourceDates].map(source => source.observedAt).sort().at(-1) ?? null;
-  const dataThrough = formatObserved(observedAt ?? data.coverage.asOf, lang);
-  const checked = formatObserved(data.coverage.asOf, lang);
+  const dataThrough = formatProcurementObserved(observedAt ?? data.coverage.asOf, lang);
+  const checked = formatProcurementObserved(data.coverage.asOf, lang);
   const distinctSourceDates = [...new Set(data.coverage.sourceDates.map(source => source.observedAt.slice(0, 10)))].sort();
   const sourceDates = distinctSourceDates.length === 0 ? ''
     : distinctSourceDates.length === 1
-      ? formatDate(distinctSourceDates[0], lang) ?? distinctSourceDates[0]
-      : `${formatDate(distinctSourceDates[0], lang) ?? distinctSourceDates[0]} – ${formatDate(distinctSourceDates.at(-1), lang) ?? distinctSourceDates.at(-1)}`;
+      ? formatProcurementDate(distinctSourceDates[0], lang) ?? distinctSourceDates[0]
+      : `${formatProcurementDate(distinctSourceDates[0], lang) ?? distinctSourceDates[0]} – ${formatProcurementDate(distinctSourceDates.at(-1), lang) ?? distinctSourceDates.at(-1)}`;
   const staleCaveat = data.coverage.state === 'stale' && observedAt
-    ? copy.staleCaveat(formatDate(observedAt.slice(0, 10), lang) ?? observedAt.slice(0, 10))
+    ? copy.staleCaveat(formatProcurementDate(observedAt.slice(0, 10), lang) ?? observedAt.slice(0, 10))
     : null;
 
   return {
     lang, copy, chainId: page.chain.chainId,
     title: lang === 'fr' ? page.chain.title.fr ?? page.chain.title.en : page.chain.title.en,
     kicker, stageLabel: copy.stages[page.chain.stage] ?? copy.stages.unknown,
-    publishedAt: formatDate(latestEdition?.publishedAt, lang),
-    changedAt: formatDate(latest?.changedAt, lang),
+    publishedAt: formatProcurementDate(latestEdition?.publishedAt, lang),
+    changedAt: formatProcurementDate(latest?.changedAt, lang),
     amendmentCount: Math.max(0, page.timeline.length - 1),
     action: {
       verdict: action.verdict,
       label: action.label[lang],
       deadlineLabel,
       deadline: showDeadline ? action.deadline!.replace('T', ' ') : null,
-      deadlineDisplay: showDeadline ? formatDateTime(action.deadline, lang) : null,
+      deadlineDisplay: showDeadline ? formatProcurementDateTime(action.deadline, lang) : null,
       timeZoneNote: copy.timeZoneNote,
       caveats: [
         ...(staleCaveat ? [staleCaveat] : []),
@@ -472,7 +451,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
     },
     latest: latest ? {
       summary: latest.summary[lang], consequence,
-      changedAt: formatDate(latest.changedAt, lang) ?? latest.changedAt,
+      changedAt: formatProcurementDate(latest.changedAt, lang) ?? latest.changedAt,
       // No field-level diff exists in this state: showing an orphan "after"
       // value beside a missing "before" would read as an invented diff.
       before: diffUnavailable ? null : latest.before?.[lang] ?? null,
@@ -482,10 +461,10 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
     } : null,
     changes,
     timeline: page.timeline.map(edition => ({
-      date: formatDate(edition.publishedAt, lang) ?? edition.publishedAt,
+      date: formatProcurementDate(edition.publishedAt, lang) ?? edition.publishedAt,
       amendment: edition.amendmentNumber,
       title: lang === 'fr' ? edition.titleFr ?? edition.titleEn : edition.titleEn,
-      closingAt: formatDateTime(edition.closingAt, lang),
+      closingAt: formatProcurementDateTime(edition.closingAt, lang),
       citation: citationIndex(edition.citation),
     })),
     who: data.who.roles.map(role => ({
@@ -496,7 +475,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
       })),
     })),
     awards: data.awardHistory.awards.map(award => ({
-      contractNumber: award.contractNumber, awardedAt: formatDate(award.awardedAt, lang),
+      contractNumber: award.contractNumber, awardedAt: formatProcurementDate(award.awardedAt, lang),
       amount: formatAmount(award.amount, award.currency, lang), dateAnomaly: award.dateAnomaly,
       citation: citationIndex(award.citation),
     })),
@@ -531,7 +510,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
       timeZone: copy.timeZoneLong,
       sourceHeading: copy.sourceReceipts,
       sources: data.coverage.sourceDates.map(source => ({
-        url: source.sourceUrl, observed: formatObserved(source.observedAt, lang), cadence: copy.cadences[source.cadence],
+        url: source.sourceUrl, observed: formatProcurementObserved(source.observedAt, lang), cadence: copy.cadences[source.cadence],
         citation: citationIndex(page.citations.find(citation => citation.receipt.sourceUrl === source.sourceUrl)),
       })),
     },

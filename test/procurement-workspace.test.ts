@@ -121,8 +121,11 @@ describe('procurement workspace state', () => {
   it('creates a dated cited brief behind the workspace and reads it by unguessable id', async () => {
     const selected = ['pchain:w0107-275641', 'pchain:w8486-270966-a', 'pchain:ws5656592668'];
     const brief = await createCitedBrief(db, actor, {
-      title: 'DND changes, week of 1 December', chainIds: selected, seat: 'bd-gr', name: 'Test GR', asOf: now,
+      title: 'DND changes, week of 1 December', chainIds: selected, seat: 'bd-gr', name: 'Test GR',
     });
+    // The artifact is dated by what was observed, never by the preparation clock.
+    expect(brief.asOf).toBe('2026-11-29T08:29:06.355841+00:00');
+    expect(brief.asOf).not.toBe(now);
     expect(brief.access).toBe('public');
     expect(brief.chains).toHaveLength(3);
     expect(brief.briefId).toMatch(/^[a-z0-9][a-z0-9-]{1,80}$/);
@@ -136,7 +139,7 @@ describe('procurement workspace state', () => {
     const brief = await createCitedBrief(db, actor, {
       title: 'DND changes, week of 1 December',
       chainIds: ['pchain:w0107-275641', 'pchain:w8486-270966-a', 'pchain:ws5656592668'],
-      seat: 'bd-gr', name: 'Test GR', asOf: now,
+      seat: 'bd-gr', name: 'Test GR',
     });
     const context = { get: () => ({ PROCUREMENT_DB: db }) as never };
     const served = await loadProcurementBrief({ context, params: { lang: 'en', briefId: brief.briefId } });
