@@ -126,19 +126,6 @@ export const GAZETTE_ERROR_CODES = {
   503: ['AUTH_UNAVAILABLE', 'RETRIEVAL_UNAVAILABLE', 'USAGE_UNAVAILABLE'],
 } as const;
 
-export const GazetteErrorSchema = z.strictObject({
-  code: z.enum(Object.values(GAZETTE_ERROR_CODES).flat()),
-  error: z.string(),
-  correlationId: z.string(),
-  timestamp: z.number().int().optional(),
-  retrieval: z.array(z.unknown()).max(0).optional(),
-  count: z.number().int().optional(),
-  limit: z.number().int().optional(),
-  month: z.string().optional(),
-  operationId: z.string().optional(),
-  uncertain: z.boolean().optional(),
-});
-
 export type GazetteSearchRequest = z.output<typeof GazetteSearchSchema>;
 export type GazetteRecordResponse = z.output<typeof GazetteRecordSchema>;
 export type GazetteCoverage = z.output<typeof GazetteCoverageSchema>;

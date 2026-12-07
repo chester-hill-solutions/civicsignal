@@ -9,7 +9,8 @@ import {
   CommitteeDetailResponseSchema,
   CommitteePassagesResponseSchema,
 } from '../corpora/committee-corpus';
-import { SOURCE_FEED_ERROR_CODES, SourceFeedErrorSchema } from './source-feed-contract';
+import { ErrorEnvelopeSchema } from '../http';
+import { SOURCE_FEED_ERROR_CODES } from './source-feed-contract';
 import { COMMITTEE_STUDY_BRIEF_PATH } from './committee-study';
 import { COMMITTEE_CORPUS_PATH } from './committee-corpus';
 
@@ -36,10 +37,10 @@ const paginationParameters = [
 const detailResponses = {
   200: response('The cited record and its paged parent and child relationships.', CommitteeDetailResponseSchema),
   ...Object.fromEntries(Object.entries(SOURCE_FEED_ERROR_CODES).map(([status, codes]) => [status,
-    response(`The request failed with HTTP ${status}.`, SourceFeedErrorSchema.extend({ code: z.enum(codes) }))])),
+    response(`The request failed with HTTP ${status}.`, ErrorEnvelopeSchema.extend({ code: z.enum(codes) }))])),
 };
 const corpusErrors = Object.fromEntries(Object.entries(SOURCE_FEED_ERROR_CODES).map(([status, codes]) => [status,
-  response(`The request failed with HTTP ${status}.`, SourceFeedErrorSchema.extend({ code: z.enum(codes) }))]));
+  response(`The request failed with HTTP ${status}.`, ErrorEnvelopeSchema.extend({ code: z.enum(codes) }))]));
 
 export function committeeStudyOpenApi() {
   return {
@@ -205,7 +206,7 @@ export function committeeStudyOpenApi() {
           responses: {
             200: response('Localized study events, citations, and time-sensitive government response status.', CommitteeStudyBriefSchema),
             ...Object.fromEntries(Object.entries(SOURCE_FEED_ERROR_CODES).map(([status, codes]) => [status,
-              response(`The request failed with HTTP ${status}.`, SourceFeedErrorSchema.extend({ code: z.enum(codes) }))])),
+              response(`The request failed with HTTP ${status}.`, ErrorEnvelopeSchema.extend({ code: z.enum(codes) }))])),
           },
         },
       },
