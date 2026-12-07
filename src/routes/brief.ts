@@ -251,6 +251,39 @@ export async function buildBrief(
   };
 }
 
+/** A citation resolved against the rows the corpus returned for its section. */
+export interface CitedProvision {
+  /** Every row matching the requested section, the resolved row first. */
+  items: CorpusItem[];
+  /** The row the citation resolves to, or null when nothing matches. */
+  selected: CorpusItem | null;
+}
+
+/**
+ * Resolve the provision a citation names, preferring the in-force copy.
+ *
+ * A citation is a key, not a similarity, so the section label is matched after
+ * normalization rather than by search rank. An amending instrument can hold
+ * several provisions with the same label, so the live one wins over a repealed
+ * one when both are present.
+ *
+ * This is the one place the selection and the policy mapping happen: the brief's
+ * citation block and the MCP cite_provision tool both resolve through it.
+ */
+export function resolveCitedProvision(
+  raw: readonly RawCorpusItem[],
+  policy: CorpusPolicy,
+  section: string,
+): CitedProvision {
+  const requestedSection = normalizeProvisionSection(section);
+  const candidates = raw.filter((r) =>
+    normalizeProvisionSection(String(r.extra?.['section'] ?? '')) === requestedSection);
+  const match = candidates.find((r) => r.extra?.['inForce'] === true) ?? candidates[0];
+  const ordered = match ? [match, ...candidates.filter((r) => r !== match)] : candidates;
+  const items = ordered.map((r) => emitCorpusItem(policy, r));
+  return { items, selected: items[0] ?? null };
+}
+
 /**
  * Resolve the provision a citation names, preferring the in-force copy, and put it
  * first in the legislation section.
@@ -271,16 +304,9 @@ function placeCitedProvision(
   const statutePolicy = data.policies.get(statutesCorpusId);
   const statuteCorpus = data.corpora.get(statutesCorpusId);
   const raw = data.rawByCorpus.get(statutesCorpusId);
-  let item: CorpusItem | null = null;
-  if (statuteCorpus && statutePolicy && raw) {
-    const requestedSection = normalizeProvisionSection(request.citation.section);
-    const candidates = raw.filter((r) =>
-      normalizeProvisionSection(String(r.extra?.['section'] ?? '')) === requestedSection);
-    // An amending instrument can hold several provisions with the same label, so
-    // the live one wins over a repealed one when both are present.
-    const match = candidates.find((r) => r.extra?.['inForce'] === true) ?? candidates[0];
-    if (match) item = emitCorpusItem(statutePolicy, match);
-  }
+  const item = statuteCorpus && statutePolicy && raw
+    ? resolveCitedProvision(raw, statutePolicy, request.citation.section).selected
+    : null;
   if (item) {
     const cited = item;
     data.sectionItems['legislation'] = [
