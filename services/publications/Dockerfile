@@ -34,6 +34,8 @@ COPY scripts/chronic-ccdss.py ./scripts/
 # Runtime-loaded by a registry collector (not a batch member itself).
 COPY scripts/c5-amendments.py ./scripts/
 COPY scripts/lib/html_tree.py scripts/lib/parliament_intake.py scripts/lib/entrust-ov-tls-issuing-rsa-ca-2.pem ./scripts/lib/
+# Runtime-loaded data, not an import: the pinned intermediate for the ResearchNet chain.
+COPY scripts/lib/publisher-ca/ ./scripts/lib/publisher-ca/
 COPY scripts/lib/http_retry.py ./scripts/lib/
 COPY scripts/lib/parliament_pdf.py ./scripts/lib/
 COPY scripts/lib/geospatial_receipt.py ./scripts/lib/
@@ -122,6 +124,11 @@ RUN python3 -B scripts/justice-annual-statutes.py --help >/dev/null \
     && python3 -B scripts/chronic-ccdss.py --help >/dev/null \
     && python3 -B services/publications/run.py --help >/dev/null
 # END GENERATED COLLECTOR CHECKS
+
+# The pinned intermediate is data read at acquisition time, so --help cannot
+# catch its absence. Fail the build instead of the run if it is missing or changed.
+RUN test -f scripts/lib/publisher-ca/EntrustOVTLSIssuingRSACA2.crt \
+    && python3 -c "from hashlib import sha256; from pathlib import Path; p = Path('scripts/lib/publisher-ca/EntrustOVTLSIssuingRSACA2.crt'); assert p.is_file(), p; assert sha256(p.read_bytes()).hexdigest() == 'f4c06e249e484bb5916da3914674bee41ce139595954f68700bead86fba51822', 'pinned publisher intermediate changed'"
 
 USER 65534:65534
 EXPOSE 8080
