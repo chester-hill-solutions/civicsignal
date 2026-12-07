@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watchlist — CivicSignal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link visually-hidden" href="#main">Skip to content</a>
+
+<header class="shell">
+  <div class="shell-inner">
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>CivicSignal</a>
+    <nav class="shell-nav" aria-label="Sections">
+      <a href="#" data-fr="Approvisionnement">Procurement</a>
+      <a href="#" aria-current="page" data-fr="Liste de suivi">Watchlist</a>
+      <a href="#" data-fr="Documentation API">API docs</a>
+    </nav>
+    <div class="shell-actions">
+      <a class="locale" href="?lang=fr" aria-label="Français"><span data-fr="EN">EN</span><span aria-hidden="true">|</span><span data-fr="FR" lang="fr">FR</span></a>
+      <a class="signin" href="#" data-fr="Compte">Account</a>
+    </div>
+  </div>
+</header>
+
+<main class="watch-page" id="main">
+  <div class="watch-grid">
+    <div class="watch-main">
+      <div class="watch-head">
+        <div>
+          <h1 data-fr="Depuis votre dernière visite">Since your last visit</h1>
+          <p class="watch-sub">
+            <span data-fr="Depuis le 1 déc. 2026, 9 h 12 HE">Since 1 Dec 2026, 09:12 ET</span>
+            <span aria-hidden="true">·</span>
+            <span class="count" data-fr="3 non lus">3 unread</span>
+            <span aria-hidden="true">·</span>
+            <span data-fr="Dernière vérification le 4 déc. 2026, 9 h 12 HE">Last checked 4 Dec 2026, 09:12 ET</span>
+          </p>
+        </div>
+        <button class="btn reviewed-btn" type="button" data-fr="Examiné">Reviewed</button>
+      </div>
+
+      <div class="stale-strip">
+        <span class="dot warning" aria-hidden="true"></span>
+        <span><b data-fr="Données au 29 nov. 2026.">Data through 29 Nov 2026.</b> <span data-fr="La veille peut être périmée.">The watch may be out of date.</span></span>
+        <a class="why" href="#" data-fr="Pourquoi ?">Why?</a>
+      </div>
+
+      <section class="group" aria-labelledby="today">
+        <div class="group-head"><h2 id="today" data-fr="À traiter aujourd’hui">Needs action today</h2><span class="count">· 2</span></div>
+
+        <article class="watch-row" data-unread>
+          <span class="unread" aria-hidden="true"></span>
+          <div class="watch-body">
+            <div class="watch-line">
+              <span class="watch-buyer">DND</span><span aria-hidden="true">·</span>
+              <a class="watch-title" href="#" data-fr="Commandement et contrôle basé dans le nuage (C2NC)">Cloud Based Command and Control (CBC2)</a>
+              <span class="watch-new" data-fr="Nouveau">New</span>
+            </div>
+            <p class="watch-action"><span data-fr="Clôture reportée au 19 déc. 2026 (+7 jours). À traiter avant le 19 déc.">Closing moved to 19 Dec 2026 (+7 days). Act by 19 Dec.</span> <a class="cite" href="#" aria-label="Citation 4">[4]</a></p>
+          </div>
+          <div class="watch-side"><span class="watch-act" data-fr="À traiter avant le 19 déc.">Act by 19 Dec</span><span class="watch-days" data-fr="15 jours">15 days</span></div>
+        </article>
+
+        <article class="watch-row" data-unread>
+          <span class="unread" aria-hidden="true"></span>
+          <div class="watch-body">
+            <div class="watch-line">
+              <span class="watch-buyer">DND</span><span aria-hidden="true">·</span>
+              <a class="watch-title" href="#" data-fr="Modernisation de la liaison de données tactiques">Tactical data link refresh</a>
+              <span class="watch-new" data-fr="Nouveau">New</span>
+            </div>
+            <p class="watch-action"><span data-fr="Exigence réécrite. À traiter avant le 12 déc.">Requirement rewritten. Act by 12 Dec.</span> <a class="cite" href="#" aria-label="Citation 7">[7]</a></p>
+          </div>
+          <div class="watch-side"><span class="watch-act" data-fr="À traiter avant le 12 déc.">Act by 12 Dec</span><span class="watch-days warn" data-fr="3 jours">3 days</span></div>
+        </article>
+      </section>
+
+      <section class="group" aria-labelledby="week">
+        <div class="group-head"><h2 id="week" data-fr="Cette semaine">This week</h2><span class="count">· 4</span></div>
+
+        <article class="watch-row" data-unread>
+          <span class="unread" aria-hidden="true"></span>
+          <div class="watch-body">
+            <div class="watch-line">
+              <span class="watch-buyer">DND</span><span aria-hidden="true">·</span>
+              <a class="watch-title" href="#" data-fr="Capteurs de surveillance arctique">Arctic surveillance sensors</a>
+              <span class="watch-new" data-fr="Nouveau">New</span>
+            </div>
+            <p class="watch-action"><span data-fr="Aucune action — attribué le 2 déc.">No action — awarded 2 Dec.</span> <a class="cite" href="#" aria-label="Citation 9">[9]</a></p>
+          </div>
+        </article>
+
+        <article class="watch-row read">
+          <span class="unread" aria-hidden="true"></span>
+          <div class="watch-body">
+            <div class="watch-line">
+              <span class="watch-buyer">DND</span><span aria-hidden="true">·</span>
+              <a class="watch-title" href="#" data-fr="Maintien en service du CF-18">CF-18 sustainment</a>
+            </div>
+            <p class="watch-action"><span data-fr="Aucune action — attribué le 12 janv.">No action — awarded 12 Jan.</span> <a class="cite" href="#" aria-label="Citation 11">[11]</a></p>
+          </div>
+        </article>
+
+        <article class="watch-row read">
+          <span class="unread" aria-hidden="true"></span>
+          <div class="watch-body">
+            <div class="watch-line">
+              <span class="watch-buyer">DND</span><span aria-hidden="true">·</span>
+              <a class="watch-title" href="#" data-fr="Segment terrestre du satellite">Satellite ground segment</a>
+            </div>
+            <p class="watch-action"><span data-fr="Clôture devancée de 2 jours. À traiter avant le 8 déc.">Closing shortened by 2 days. Act by 8 Dec.</span> <a class="cite" href="#" aria-label="Citation 12">[12]</a></p>
+          </div>
+          <div class="watch-side"><span class="watch-act" data-fr="À traiter avant le 8 déc.">Act by 8 Dec</span><span class="watch-days warn" data-fr="4 jours">4 days</span></div>
+        </article>
+
+        <article class="watch-row read">
+          <span class="unread" aria-hidden="true"></span>
+          <div class="watch-body">
+            <div class="watch-line">
+              <span class="watch-buyer">DND</span><span aria-hidden="true">·</span>
+              <a class="watch-title" href="#" data-fr="Chaîne d’approvisionnement médicale">Medical supply chain</a>
+            </div>
+            <p class="watch-action"><span data-fr="Publié le 1 déc. À traiter avant le 4 févr. 2027.">Published 1 Dec. Act by 4 Feb 2027.</span> <a class="cite" href="#" aria-label="Citation 13">[13]</a></p>
+          </div>
+          <div class="watch-side"><span class="watch-act" data-fr="À traiter avant le 4 févr.">Act by 4 Feb</span><span class="watch-days" data-fr="62 jours">62 days</span></div>
+        </article>
+      </section>
+
+
+      <p class="rail-note" style="margin-top:14px" data-fr="Ouvrir une ligne la marque comme lue. Examiné déplace la base et efface le compteur, sans supprimer Cette semaine.">Opening a row marks it read. Reviewed moves the baseline and clears the count, without deleting This week.</p>
+    </div>
+
+    <aside class="watch-rail" aria-label="Watch context">
+      <div class="rail-card" style="border-top:0;padding-top:0">
+        <h2 data-fr="Votre veille">Your watch</h2>
+        <div class="rail-item"><span class="name" data-fr="MDN — organisation">DND — organization</span><span class="state" data-fr="Suivi">Following</span></div>
+        <div class="rail-item"><span class="name" data-fr="C2NC — poursuite">CBC2 — pursuit</span><span class="state" data-fr="5 modifications">5 changes</span></div>
+        <div class="rail-item"><span class="name" data-fr="Liaison de données — poursuite">Data link — pursuit</span><span class="state" data-fr="2 modifications">2 changes</span></div>
+        <div class="rail-item"><span class="name" data-fr="Capteurs arctiques — poursuite">Arctic sensors — pursuit</span><span class="state" data-fr="1 modification">1 change</span></div>
+        <div class="rail-item"><span class="name" data-fr="CF-18 — poursuite">CF-18 — pursuit</span><span class="state" data-fr="Aucune">None</span></div>
+      </div>
+      <div class="rail-card">
+        <h2 data-fr="Couverture">Coverage</h2>
+        <p class="railstatus"><span class="dot warning" aria-hidden="true"></span><span><strong data-fr="Périmé">Stale</strong> · <span data-fr="Données au 29 nov. 2026">Data through 29 Nov 2026</span></span></p>
+        <p class="railmeta"><span data-fr="Vérifié le 4 déc. 2026, 9 h 12 HE">Checked 4 Dec 2026, 09:12 ET</span><br><span data-fr="Couverture partielle — les attributions ne sont pas reliées.">Partial coverage — awards are not connected.</span></p>
+      </div>
+      <div class="rail-card">
+        <h2 data-fr="Base">Baseline</h2>
+        <p class="railmeta"><span data-fr="Dernier examen le 1 déc. 2026, 9 h 12 HE">Last reviewed 1 Dec 2026, 09:12 ET</span><br><span data-fr="Examiné déplace la base à maintenant.">Reviewed moves the baseline to now.</span></p>
+      </div>
+      <div class="rail-card">
+        <h2 data-fr="Ce qui compte">What counts</h2>
+        <p class="railmeta" data-fr="Nouveaux, modifiés, planifiés, PAC et attribués depuis le 1 déc. 2026. Rien n’est ajouté depuis un fil de courriel : la veille est intégrée à l’application.">New, changed, planned, ACAN and awarded since 1 Dec 2026. Nothing arrives by email in M1; the watch is in-app only.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+(function () {
+  var lang = new URLSearchParams(location.search).get('lang') === 'fr' ? 'fr' : 'en';
+  document.documentElement.lang = lang === 'fr' ? 'fr' : 'en';
+  if (lang !== 'fr') return;
+  document.querySelectorAll('[data-fr]').forEach(function (el) {
+    var fr = el.getAttribute('data-fr');
+    if (!fr) return;
+    if (/<[a-z][\s\S]*>/i.test(fr)) el.innerHTML = fr;
+    else el.textContent = fr;
+  });
+})();
+</script>
+</body>
+</html>
