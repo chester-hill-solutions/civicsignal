@@ -128,7 +128,7 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
       }, async (args) => runTool(options, async (context, retrieval) => {
         const brief = await options.retrieveBrief({ ...args, include: ['statutes-canada'] }, context);
         const data = { items: brief.legislation, coverage: brief.coverage.filter((entry) => entry.corpusId === 'statutes-canada'), attribution: brief.attribution, retrieval };
-        return result(data, `${brief.legislation.length} accepted federal statute section(s).`);
+        return result(data, `${brief.legislation.length} accepted federal statute section(s)${statusTally(brief.legislation)}.`);
       }));
     }
 
@@ -168,7 +168,30 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
   }, { maxRequestBodySize: 128 * 1024 });
 }
 
+/**
+ * Count the returned rows that are not ordinary law, so a summary alone warns
+ * against citing a placeholder or a repealed provision. Nothing is filtered:
+ * the rows are still returned with their status and inForce fields.
+ */
+export function statusTally(items: BriefResponse['legislation']): string {
+  let placeholder = 0;
+  let repealed = 0;
+  let notInForce = 0;
+  for (const item of items) {
+    const status = item.extra?.['status'];
+    if (status === 'placeholder') placeholder++;
+    else if (status === 'repealed') repealed++;
+    else if (item.extra?.['inForce'] === false) notInForce++;
+  }
+  const parts = [
+    placeholder ? `${placeholder} placeholder` : '',
+    repealed ? `${repealed} repealed` : '',
+    notInForce ? `${notInForce} not in force` : '',
+  ].filter(Boolean);
+  return parts.length ? ` (${parts.join(', ')})` : '';
+}
+
 function summarise(brief: BriefResponse): string {
   const unavailable = brief.coverage.filter((entry) => entry.status === 'unavailable').map((entry) => entry.corpusId);
-  return `${brief.legislation.length} accepted federal statute section(s).${unavailable.length ? ` Unavailable: ${unavailable.join(', ')}.` : ''}`;
+  return `${brief.legislation.length} accepted federal statute section(s)${statusTally(brief.legislation)}.${unavailable.length ? ` Unavailable: ${unavailable.join(', ')}.` : ''}`;
 }

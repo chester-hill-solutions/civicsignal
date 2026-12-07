@@ -2338,7 +2338,7 @@ describe('HTTP and MCP access and metering', () => {
     expect(generate).toHaveBeenCalledTimes(1);
   });
 
-  it('reports placeholder and repealed status for exact citations in a brief', async () => {
+  it('reports placeholder and repealed status for exact citations in a brief and MCP citation', async () => {
     const fixture = await setup();
     const insert = fixture.sqlite.prepare(`INSERT INTO statute_sections
       (id,corpus_id,act,citation,section,status,text,source_url,jurisdiction,in_force,language)
@@ -2374,9 +2374,28 @@ describe('HTTP and MCP access and metering', () => {
           section: expected.section,
           resolved: true,
           status: expected.status,
+          inForce: expected.inForce,
           item: { extra: { status: expected.status, inForce: expected.inForce } },
         },
       });
+
+      const mcp = await fixture.rpc('tools/call', {
+        name: 'cite_provision',
+        arguments: { act: 'Privacy Act', section: expected.section },
+      });
+      const text = await mcp.text();
+      const data = mcp.headers.get('content-type')?.includes('text/event-stream')
+        ? text.split('\n').find((line) => line.startsWith('data: '))?.slice(6)
+        : text;
+      const body = JSON.parse(data ?? '') as {
+        result?: { structuredContent?: { summary?: string; result?: { items?: Record<string, unknown>[] } } };
+      };
+      expect(body.result?.structuredContent?.result?.items).toMatchObject([
+        { status: expected.status, inForce: expected.inForce },
+      ]);
+      expect(body.result?.structuredContent?.summary).toContain(expected.status);
+      if (expected.inForce) expect(body.result?.structuredContent?.summary).not.toContain('not in force');
+      else expect(body.result?.structuredContent?.summary).toContain('not in force');
     }
   });
 

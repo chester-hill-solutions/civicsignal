@@ -75,6 +75,8 @@ export interface BriefResponse {
      * thrown away the answer.
      */
     status?: string;
+    /** Whether the resolved provision is in force; placeholders are, repealed rows are not. */
+    inForce?: boolean;
   } | null;
   sentiment: {
     series: SentimentPoint[];
@@ -232,6 +234,7 @@ export async function buildBrief(
       resolved: item !== null,
       item,
       status: item?.extra?.['status'] as string | undefined,
+      inForce: item?.extra?.['inForce'] as boolean | undefined,
     };
     if (item) {
       sectionItems['legislation'] = [item, ...(sectionItems['legislation'] ?? []).filter((i) => i.id !== item!.id)];
