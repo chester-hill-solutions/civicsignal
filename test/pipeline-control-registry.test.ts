@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cronBindings, cronOwner, jobCrons, loadRegistry, registryVersion, renderInstance, renderReceipt, type JobFile } from '../services/pipeline-control/registry';
-import { identityProblems, parseJsonc, receiptPrefixProblems } from '../services/pipeline-control/scripts/validate';
+import { identityProblems, mergeConfigs, parseCfConfig, parseJsonc, receiptPrefixProblems, scheduleProblems, type Config as ServiceConfig } from '../services/pipeline-control/scripts/validate';
 
 const jobs = 'services/pipeline-control/jobs';
 function walk(directory: string): string[] {
@@ -182,5 +182,74 @@ describe('pipeline-control registry', () => {
     for (const mutation of changed) expect(registryVersion([mutation])).not.toBe(version);
     // Fields outside the identity tuple do not version the registry.
     expect(registryVersion([{ ...base, title: base.title + ' (renamed)' }])).toBe(version);
+  });
+});
+
+describe('cf config validation', () => {
+  const { jobs: parsed } = loadRegistry(files);
+  const base = parsed.find(entry => entry.id === 'publications.statcan-daily') as JobFile;
+  const wrangler = (crons: string[]): ServiceConfig => ({ path: 'services/test/wrangler.jsonc', name: 'civicsignal-test', crons });
+  const cf = (crons: string[]): ServiceConfig => ({ path: 'services/test/cloudflare.config.ts', name: 'civicsignal-test', crons });
+  const cronJob = (service: string, cron: string): JobFile => ({
+    ...base, id: 'test.job', target: { ...base.target, service }, starts: { kind: 'cron', crons: [cron], timezone: 'UTC' },
+  });
+
+  it('parses worker.name and every scheduled trigger from cf config text', () => {
+    const config = parseCfConfig(`import { bindings, defineConfig, triggers } from "cf/config";
+export default defineConfig({
+  worker: {
+    name: "civicsignal-test",
+    env: { DB: bindings.d1({ name: "not-the-worker" }) },
+    // triggers.scheduled({ schedule: "0 0 * * *" }),
+    triggers: [
+      triggers.scheduled({ schedule: "*/5 * * * *" }),
+      triggers.scheduled({ schedule: "0 11 * * *" }),
+    ],
+  },
+});`, 'services/test/cloudflare.config.ts');
+    expect(config).toEqual({
+      path: 'services/test/cloudflare.config.ts', name: 'civicsignal-test', crons: ['*/5 * * * *', '0 11 * * *'],
+    });
+  });
+
+  it('reads a cf config without triggers as zero crons', () => {
+    expect(parseCfConfig('export default defineConfig({ worker: { name: "civicsignal-home", env: {} } });', 'services/home/cloudflare.config.ts'))
+      .toEqual({ path: 'services/home/cloudflare.config.ts', name: 'civicsignal-home', crons: [] });
+  });
+
+  it('fails loudly when a cf config has no readable worker name', () => {
+    expect(() => parseCfConfig('export default defineConfig({ worker: { triggers: [] } });', 'services/broken/cloudflare.config.ts'))
+      .toThrow('services/broken/cloudflare.config.ts: cloudflare.config.ts has no worker.name');
+  });
+
+  it('prefers the cf config over wrangler for the same worker name', () => {
+    expect(mergeConfigs([wrangler(['0 1 * * *'])], [cf(['0 2 * * *'])])).toEqual([cf(['0 2 * * *'])]);
+  });
+
+  it('keeps wrangler-only services when merging', () => {
+    const only: ServiceConfig = { path: 'services/only/wrangler.jsonc', name: 'civicsignal-only', crons: ['0 3 * * *'] };
+    expect(mergeConfigs([only], [])).toEqual([only]);
+  });
+
+  it('accepts a job whose cron exists only in the cf config', () => {
+    const merged = mergeConfigs([wrangler(['0 1 * * *'])], [cf(['0 2 * * *'])]);
+    expect(scheduleProblems(merged, [cronJob('civicsignal-test', '0 2 * * *')])).toEqual([]);
+  });
+
+  it('ignores the wrangler crons of a cf-owned service and reports the cf cron', () => {
+    const merged = mergeConfigs([wrangler(['0 1 * * *'])], [cf(['0 2 * * *'])]);
+    const problems = scheduleProblems(merged, [cronJob('civicsignal-test', '0 1 * * *')]);
+    expect(problems).toEqual([
+      'test.job: cron "0 1 * * *" is not configured on civicsignal-test (services/test/cloudflare.config.ts)',
+      'unrepresented cron "0 2 * * *" on civicsignal-test (services/test/cloudflare.config.ts)',
+    ]);
+    expect(problems.join('\n')).not.toContain('wrangler');
+  });
+
+  it('still validates a service that only has a wrangler config', () => {
+    const only: ServiceConfig[] = [{ path: 'services/only/wrangler.jsonc', name: 'civicsignal-only', crons: ['0 3 * * *'] }];
+    expect(scheduleProblems(only, [cronJob('civicsignal-only', '0 3 * * *')])).toEqual([]);
+    expect(scheduleProblems(only, []))
+      .toEqual(['unrepresented cron "0 3 * * *" on civicsignal-only (services/only/wrangler.jsonc)']);
   });
 });
