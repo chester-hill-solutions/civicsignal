@@ -226,7 +226,7 @@ scheduled batch, so serving is deployed but not yet receipted.
 |---|---|---|---|
 | MP-01 Exact candidate | Open | No packet binds one exact source to operator, bundle, dependencies, deployment identity, requirement evidence | Assemble packet on the post-G-01 tree |
 | MP-02 Scheduled first publication | **PASS/Closed (2026-12-07)** | None for the gate. Evidence: board note 2026-12-07T04:26:44Z and gate-closure note 2026-12-07T04:26:50Z (detail below). Separate product finding, not MP-02 status: tracked verifier CLI refuses the new packet on November bundle pin drift, 0 operations (board 04:26:44Z). | Merge the docs-only evidence branch (worker/mp02-auth-fresh-attempt, commit 5979d67, base c754678) on green checks (board 2026-12-07T04:36:12Z); fix pin drift separately |
-| MP-03 Serving acceptance | Open | D-01 fail, D-02 closed incomplete (7/8), 3× 502 (local fallback done; hosted rerun open), benchmark missing | Budgeted hosted rerun on exact candidate |
+| MP-03 Serving acceptance | Open | D-01 fail (capped rerun 2026-12-07 on 3ad4037: EN 20/24, p95 8.81 s; PR 129), D-02 closed incomplete (7/8), 3× 502 (local fallback done; hosted rerun open), benchmark missing | No further hosted D-01 rerun until a named cause is addressed (CoS 2026-12-07, notes.md:255) |
 | MP-04 Production acquisition | Open | Writer authorities (D-04), common maintenance interval, authenticated capture, exact schema/sequence facts | Name writers; agree interval; capture consistently |
 | MP-05 Protected copy & rollback | Open | No production-derived hosted copy/switch/rollback proof; local mechanism now broken by G-01 | Fix G-01, then MP-04 capture → hosted copy → rollback rehearsal |
 | MP-06 Final release | Open | Requires MP-02/03/05 acceptance + D-05 review of the exact packet | — |
@@ -248,7 +248,7 @@ Snapshot auth fix PR 95 merged at c75467821ae9a701646c852a1ece26b7ac9549a2 on
 
 | ID | Decision | State |
 |---|---|---|
-| D-01 Retrieval quality | **Fail.** Bar: ≥22/24 correct-in-top-5 **per language**, ≤1 false refusal and ≤1 accepted-without-gold per language, 0/8 unsupported accepted per language, all requests complete, completed-client p95 ≤8s at concurrency 1 and 4, freshness ≤24h observed head / ≤7d approved ancestor. Latest measured run on candidate 5857a9c @ commit 79f5c54 (artifacts under civicsignal-d01/dist/evaluation/d01-2026-12-06 hashes match the evidence doc; board note 2026-12-07 D-01 denominator resolution, notes.md:222): **EN 22/24 (exactly at bar), FR 24/24**, unsupported 0/8 both, errors 0, missing 0, p95 3.665s @ c1 / 3.495s @ c4, freshness same-revision observed 0.07h; holdout 64/64 cases complete (cumulative 128/128 cap), benchmark 92 attempts complete (2 levels × [2 warm-up + 44 measured], cap 4000), calibration **0/20 not run**, relay 159/160 reserved vs the 131-attempt reviewed packet → overall **Fail** on completeness: docs/V1-EVALUATION.md:392 requires calibration with valid evidence and no calibration report exists. Redaction follow-up f0f54a054eb3d64ce679bd5ef6f3a08f11e4aa20 on parent 79f5c54 cleared the merge hold (coordination_state 17:04:53Z; board 17:04:53Z); no rerun. Earlier hybrid run: EN 20/24, FR 23/24, unsupported 0/8 both, accepted-without-gold 1 EN / 0 FR, errors 3/64, holdout p95 6.14s completed (within bar), benchmark not run. Vector-floor fallback alone: EN 17/24, FR 15/24 (fail). Overall 43/48 is **not** a pass. Live revision unmeasured. The live deployment is a smoke surface, not the MP candidate: pilot agents must not be qualified against live quality (Sec. 12). | Budgeted hosted rerun on the exact candidate with complete holdout + benchmark + calibration (decision packet; board 2026-12-07T04:36:12Z). **CoS brief 2026-12-07:** hosted rerun NOT run (held behind MP-01 closure); gate remains Fail |
+| D-01 Retrieval quality | **Fail.** Bar: ≥22/24 correct-in-top-5 **per language**, ≤1 false refusal and ≤1 accepted-without-gold per language, 0/8 unsupported accepted per language, all requests complete, completed-client p95 ≤8s at concurrency 1 and 4, freshness ≤24h observed head / ≤7d approved ancestor. 2026-12-07 capped rerun on candidate 3ad4037 (PR 129 merged c1e1b08; serving API v16 6ef66daa; evidence docs/evidence/2026-12-07/d01-capped-rerun.md; board note 2026-12-07T14:15:00Z, notes.md:255): **EN Top-5 20/24 FAIL (bar 22/24), FR 24/24**, unsupported 0/8 both, false refusals 3 EN / 0 FR, accepted-without-gold 1 EN / 0 FR, errors 0, missing 0, holdout 64/64, completed p95 **8.81 s** (over the 8 s reference; formal c1/c4 p95 unmeasured), benchmark **not run** (stop rule), calibration 20/20 valid after offline revalidation (candidate 0.61857 not applied), spend 90/135 relay attempts / 84 billable units, no 429, $5 cap not exceeded (dollar figure not exposed; unitPriceUsd null), temp eval key revoked. **Verdict FAIL.** Analysis (board 2026-12-07T14:15:00Z): the calibration provenance fix is eval-harness correctness and changes ZERO holdout decisions (0.61857 vs deployed 0.62 = identical confusion matrix); the EN misses are 3 scope/evidence false refusals + 1 accepted-without-gold from an evidence timeout; latency is systemic (interpretation ~53%, evidence ~40%, both LLM stages ~2x Dec-6, 4 requests at the 5 s cap); the Dec-6 22/24 was exactly at bar and is not a stable baseline. Earlier run on candidate 5857a9c @ commit 79f5c54 (artifacts under civicsignal-d01/dist/evaluation/d01-2026-12-06 hashes match the evidence doc; board note 2026-12-07 D-01 denominator resolution, notes.md:222): **EN 22/24 (exactly at bar), FR 24/24**, unsupported 0/8 both, errors 0, missing 0, p95 3.665s @ c1 / 3.495s @ c4, freshness same-revision observed 0.07h; holdout 64/64 cases complete (cumulative 128/128 cap), benchmark 92 attempts complete (2 levels × [2 warm-up + 44 measured], cap 4000), calibration **0/20 not run**, relay 159/160 reserved vs the 131-attempt reviewed packet → overall **Fail** on completeness: docs/V1-EVALUATION.md:392 requires calibration with valid evidence and no calibration report exists. Redaction follow-up f0f54a054eb3d64ce679bd5ef6f3a08f11e4aa20 on parent 79f5c54 cleared the merge hold (coordination_state 17:04:53Z; board 17:04:53Z); no rerun. Earlier hybrid run: EN 20/24, FR 23/24, unsupported 0/8 both, accepted-without-gold 1 EN / 0 FR, errors 3/64, holdout p95 6.14s completed (within bar), benchmark not run. Vector-floor fallback alone: EN 17/24, FR 15/24 (fail). Overall 43/48 is **not** a pass. Live revision unmeasured. The live deployment is a smoke surface, not the MP candidate: pilot agents must not be qualified against live quality (Sec. 12). | **CoS decision 2026-12-07 (board 2026-12-07T14:15:00Z, notes.md:255): no further hosted D-01 rerun until a named cause is addressed; a future rerun proposal must name the addressed cause and a fresh ceiling.** MP-03 stays OPEN. |
 | D-02 Chat claims | **Closed incomplete (7 of 8 reviewed).** 8 bilingual cases preregistered (src/eval/data/v1-chat-claim-cases.json); 7 captured/reviewed with product-owner verdicts (federal EN/FR, territorial EN/FR, ferry EN/FR, recaptured election EN); FR election remains a product failure (HTTP 502, upstream 200, validationCode no-links on two authorized attempts; coordination_state 2026-12-06T17:51:20Z). Prompt fix PR 90 merged 8f329f64 at 2026-12-06T18:18:29Z with no recapture in that slice (board 18:18:42Z). Checker ready=false (reviewedCases 0). Full rerun packet deferred to a fresh budget decision (board 18:10:55Z). Runtime evidence contract is issue #4 (owner decision pending). | Full rerun decision packet + independent review; issue #4 contract. **CoS working decision 2026-12-07 (CoS brief, notes.md:247; Q5 measurements notes.md:233):** Option B is the working direction — MIN 40 exact-excerpt binding; typed HTTP 200 refusal for claim-support failures; 502 kept for URL/markdown/provider failures; internal telemetry first; cite-only first (B) with D advisory for open/metadata-only answers. Implemented **flag-gated; refusal is NOT the default**. Independent review and the full 8-case capture remain open |
 | D-03 Operation budgets | Open — finite windows/budgets per hosted operation not yet approved | Approve per operation before execution |
 | D-04 Writer authorities | Open — blocks MP-04/MP-05 | Name production writers + maintenance interval. **CoS working decision 2026-12-07:** monthly fixed UTC window, 4 h cap, after one timed rehearsal; role table kept; naming people is user-owned |
@@ -282,7 +282,7 @@ the hosted holdout/benchmark rerun is the open item.
 | **G-02** (new) | **DONE on main 2026-12-06 (4a996f4, PR #60).** Original: | Discovery advertises workspace endpoints during an open publication (feed at HEAD; related/record in dirty tree) while corpus reads 503. retrievalEndpoints gates workspace endpoints on authReady only (src/routes/capabilities.ts). test/endpoints.test.ts:1708 fails | Gate workspace endpoints on publication state like statute endpoints; add related/record to the same test. Blocks Phase-3 discovery trust |
 | **G-03** | **Partly resolved 2026-12-06: full validate recorded on PR head (3140 passed/1 failed/34 skipped, Bun 1.3.5); policy-saved-briefs flake CONFIRMED (5s timeout under load, isolated passes); check:lint-ratchet red on 5 pre-existing shadcn identities, identical on clean main — disposition is EM decision 1 in Sec. 14.** Original: | CI runs 51 smoke tests by design; full validate ( incl. CIVICSIGNAL_WORKERD_TESTS=1 ) runs only in Workers Builds / locally, with no recorded run on the current tree — so G-01/G-02 are CI-invisible. Also flaky-under-load: policy-saved-briefs failed once in full workerd run, passes isolated (hypothesis: load/timing; unconfirmed) | Record a full validate run on the exact candidate (and consider running the workerd suite in CI); rerun policy-saved-briefs under validate config to confirm/refute flake |
 | **G-04** | MP-02 PASSED 2026-12-07 (authenticated fresh attempt; evidence in 6.1, board 2026-12-07T04:26:44Z). Tracked verifier November bundle pin drift remains a separate open finding (0 operations; same note) | Merge evidence branch 5979d67 on green checks; fix pin drift separately |
-| **G-05** | D-01 fail + benchmark missing + live revision unmeasured (see 6.2) | Hosted rerun per V1-EVALUATION packet |
+| **G-05** | D-01 fail + benchmark missing + live revision unmeasured (see 6.2) | Capped staging rerun done 2026-12-07 on 3ad4037 (EN 20/24, p95 8.81 s; PR 129). No further hosted rerun until a named cause is addressed (CoS 2026-12-07, notes.md:255) |
 | **G-06** | D-02 open; chat factual-support contract undecided (issue #4) | 8-case capture + independent review; decide runtime validator scope inside successful-usage boundary |
 | **G-07** | MP-04/MP-05 production proof absent (D-04 writers/interval unnamed) | Consistent capture → protected copy → authorization-preserving rollback rehearsal |
 | **G-08** | D-06/Phase 2 demand untested; no cohort, price, name, stop criteria | D-06 decision + pilot with measured task success/repeat use |
@@ -419,11 +419,13 @@ record the receipt date here by reference.
 
 **Decision packets (docs only, no execution; board 2026-12-07T04:36:12Z):**
 
-- **D-01 (G-05):** measured Fail on completeness (calibration 0/20 not run;
-  holdout and benchmark completed within caps at 79f5c54; board note
-  2026-12-07 D-01 denominator resolution, notes.md:222). Packet: budgeted
-  hosted holdout + benchmark + calibration protocol on the exact candidate;
-  no rerun until the budget is approved.
+- **D-01 (G-05):** capped staging rerun on candidate 3ad4037 completed
+  2026-12-07 (PR 129; EN 20/24 FAIL, FR 24/24, p95 8.81 s, benchmark not
+  run; spend 90/135 attempts, 84 units; evidence
+  docs/evidence/2026-12-07/d01-capped-rerun.md). **CoS decision
+  2026-12-07 (notes.md:255): no further hosted rerun until a named cause is
+  addressed; a future proposal must name the addressed cause and a fresh
+  ceiling.** MP-03 stays open.
 - **D-02 (G-06):** closed incomplete 7/8 (FR election product failure; prompt
   fix merged with no recapture). Packet: full rerun plan + issue #4 runtime
   evidence contract.
@@ -877,6 +879,22 @@ calibration with valid evidence and no calibration report exists. Redaction
 follow-up f0f54a05 cleared the merge hold (17:04:53Z); no rerun. A budgeted
 rerun decision packet is in the P0 queue.
 
+**D-01 capped rerun 2026-12-07 (PR 129 merged c1e1b08; board 2026-12-07T14:15:00Z, notes.md:255):**
+serving API v16 `6ef66daa`; holdout 64/64; EN Top-5 **20/24 FAIL** (bar
+22), FR 24/24; unsupported 0/8 both; false refusals 3 EN; accepted-without-gold
+1 EN; completed p95 **8.81 s** (bar 8); benchmark not run (stop rule); 90/135
+relay attempts, 84 billable units, no 429, $5 cap not exceeded (dollar figure
+not exposed; `unitPriceUsd` null); temp eval key revoked. Evidence
+docs/evidence/2026-12-07/d01-capped-rerun.md. **Verdict remains FAIL.** CoS
+analysis: the calibration provenance fix is eval-harness correctness and
+changes ZERO holdout decisions (0.61857 vs 0.62 = identical confusion matrix);
+the EN misses are 3 scope/evidence false refusals + 1 accepted-without-gold from
+an evidence timeout; latency is systemic (interpretation ~53%, evidence ~40%,
+both LLM stages ~2x Dec-6, 4 requests at the 5 s cap); the Dec-6 22/24 was
+exactly at bar and is not a stable baseline. **Decision: no further hosted D-01
+rerun until a named cause is addressed; a future proposal must name the cause
+and a fresh ceiling. MP-03 stays OPEN.**
+
 ### MP-02 first qualification attempt (2026-12-06; worker evidence, EM review pending)
 
 MP-02 executed end to end (PR #88 evidence, CI green, merge held
@@ -940,7 +958,9 @@ decisions without closing the underlying gates:
 - **D-06** — working direction A/T1/W2/S1 (adapted V5.3 stop template); pilot
   materials prepared; recruitment and cohort are user-owned.
 - **V5.3** — stays BLOCKED; item-9 drafts only; legal sign-off is user-owned.
-- **D-01** — hosted rerun NOT run (MP-01 precondition); D-01 remains Fail.
+- **D-01** — capped staging rerun ran 2026-12-07 on 3ad4037 (PR 129): EN
+  20/24 FAIL, FR 24/24, p95 8.81 s; D-01 remains Fail and no further hosted
+  rerun is authorised until a named cause is addressed (notes.md:255).
 
 These are working decisions, not user decisions: they commit no hosted spend,
 no production release and no cohort. The remaining user-owned items are listed
