@@ -16,7 +16,7 @@ export class ProviderJsonError extends Error {
     super('The provider JSON exchange did not complete.');
     this.name = 'ProviderJsonError';
     this.phase = phases.includes(phase) ? phase : 'transport';
-    if (Number.isInteger(httpStatus) && httpStatus! >= 100 && httpStatus! <= 599) this.httpStatus = httpStatus;
+    if (httpStatus !== undefined && Number.isInteger(httpStatus) && httpStatus >= 100 && httpStatus <= 599) this.httpStatus = httpStatus;
   }
 }
 

@@ -226,7 +226,7 @@ export function validateAnswerCitationLinks(answer: string, citationUrls: readon
   // Each line prefix permits only horizontal whitespace and container marks.
   if (/^[ \t>+*().\d-]*\[[^\]\r\n]+\]:/m.test(answer)) invalid('unsupported-destination');
   for (let at = 0; at < answer.length;) {
-    const char = answer[at]!;
+    const char = answer[at];
     if (char === '`') {
       const end = answer.indexOf('`', at + 1);
       if (end <= at + 1 || answer[end + 1] === '`' || /[\r\n]/u.test(answer.slice(at + 1, end))) invalid('malformed-markdown');
@@ -247,7 +247,7 @@ export function validateAnswerCitationLinks(answer: string, citationUrls: readon
       const label = answer.slice(at + 1, end);
       if (/[\[\\\r\n<>`]|https?:\/\//iu.test(label) || /:\S/u.test(label)) invalid('malformed-markdown');
       let following = end + 1;
-      while (following < answer.length && /\s/u.test(answer[following]!)) following++;
+      while (following < answer.length && /\s/u.test(answer[following])) following++;
       if (answer[following] === '[') invalid('unsupported-destination');
       if (answer[end + 1] === '(') {
         if (answer[at - 1] === '!') invalid('unsupported-destination');
@@ -272,7 +272,7 @@ export function validateAnswerCitationLinks(answer: string, citationUrls: readon
     }
     if (/[a-z]/i.test(char)) {
       let end = at + 1;
-      while (end < answer.length && /[a-z\d+.-]/i.test(answer[end]!)) end++;
+      while (end < answer.length && /[a-z\d+.-]/i.test(answer[end])) end++;
       const scheme = answer.slice(at, end);
       if (answer[end] === ':' && (answer.slice(end + 1, end + 3) === '//' || /^(?:mailto|javascript|data)$/i.test(scheme) && /\S/u.test(answer[end + 1] ?? ''))) {
         if (!/^https?$/i.test(scheme) || gluedToWord(answer, at)) invalid('unsupported-destination');
@@ -370,7 +370,7 @@ export async function runChat(deps: ChatDeps, request: ChatRequest): Promise<Cha
   if (!deps.byokKey.trim() || deps.byokKey.length > 4096) {
     throw new ChatInputError('A generation key is required. Send it in the ' + BYOK_KEY_HEADER + ' header.');
   }
-  const question = request.messages.at(-1)!.content;
+  const question = request.messages[request.messages.length - 1].content;
   const topic = request.topic ?? question;
   if (topic.length > CHAT_LIMITS.topicChars) {
     throw new ChatInputError(`The retrieval question must not exceed ${CHAT_LIMITS.topicChars} characters. Supply a shorter topic.`);

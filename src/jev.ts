@@ -196,11 +196,11 @@ export async function rankWithJev(
           throw new Error('Invalid Jev response.');
         }
         const flags = {} as AuthorityFlags;
-        for (const name of Object.keys(ATOMIC_QUESTIONS) as AtomicQuestion[]) flags[name] = scores[name]!;
+        for (const name of Object.keys(ATOMIC_QUESTIONS) as AtomicQuestion[]) flags[name] = scores[name];
         return {
-          relevance: Array.from({ length: candidateCount }, (_, at) => scores[`c${at}`]!),
+          relevance: Array.from({ length: candidateCount }, (_, at) => scores[`c${at}`]),
           flags,
-          anyRelevant: scores.any_relevant!,
+          anyRelevant: scores.any_relevant,
         };
       },
     });
@@ -229,7 +229,7 @@ function record(value: unknown): value is Record<string, unknown> {
 export function reorder<T>(candidates: T[], relevance: number[]): T[] {
   return candidates
     .map((candidate, at) => ({ candidate, at }))
-    .sort((left, right) => relevance[right.at]! - relevance[left.at]! || left.at - right.at)
+    .sort((left, right) => relevance[right.at] - relevance[left.at] || left.at - right.at)
     .map((entry) => entry.candidate);
 }
 

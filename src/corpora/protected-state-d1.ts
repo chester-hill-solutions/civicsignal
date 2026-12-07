@@ -39,7 +39,7 @@ function expectedCounts(s:State):Counts {const c={...s.load.counts};if(c.corpus_
 const noPublicationGuard='NOT EXISTS (SELECT 1 FROM corpus_publication_guard)';
 async function publicationGuardEmpty(db:D1Database){return (await db.prepare(`SELECT ${noPublicationGuard} AS empty`).first<{empty:number}>())?.empty===1;}
 const publicationSelect=`SELECT ${columns.corpus_state.join(',')} FROM corpus_state ORDER BY corpus_id LIMIT 2`;
-async function currentPublication(db:D1Database){const r=(await db.prepare(publicationSelect).all<Record<string,unknown>>()).results;demand(r.length===1,'PROTECTED_D1_PUBLICATION');return protectedRowValues('corpus_state',r[0]!);}
+async function currentPublication(db:D1Database){const r=(await db.prepare(publicationSelect).all<Record<string,unknown>>()).results;demand(r.length===1,'PROTECTED_D1_PUBLICATION');return protectedRowValues('corpus_state',r[0]);}
 async function currentCounts(db:D1Database){const sql=tables.map(t=>`(SELECT count(*) FROM ${t}${t==='sqlite_sequence'?" WHERE name IN ('corpus_runs','corpus_changes')":''}) AS ${t}`).join(',');const row=await db.prepare(`SELECT ${sql}`).first<Counts>();demand(row,'PROTECTED_D1_COUNTS');return row;}
 async function sequences(db:D1Database):Promise<Sequences>{const rows=(await db.prepare("SELECT name,seq FROM sqlite_sequence WHERE name IN ('corpus_runs','corpus_changes') ORDER BY name").all<{name:typeof history[number];seq:number}>()).results;demand(rows.length<=2&&new Set(rows.map(r=>r.name)).size===rows.length&&rows.every(r=>Number.isSafeInteger(r.seq)&&r.seq>=0),'PROTECTED_D1_SEQUENCE');return {corpus_runs:rows.find(r=>r.name==='corpus_runs')?.seq??null,corpus_changes:rows.find(r=>r.name==='corpus_changes')?.seq??null};}
 function stageProof(l:Loaded):ProtectedScalar[]{const a=l.admission,p=a.compactPlan,t=l.identity.target;return [a.compactPlanSha256,JSON.stringify(p),t.stageId,t.accountId,t.d1Id,t.r2Bucket,'complete',p.pageCount,p.pagesChainSha256];}
@@ -60,9 +60,9 @@ function guard(db:D1Database,l:Loaded,s:State,version:number,complete=0):D1Prepa
  '(SELECT manifest_sha256 FROM protected_state_restore WHERE id=1)=?','(SELECT complete FROM protected_state_restore WHERE id=1)=?','(SELECT count(*) FROM protected_state_pages)=?',
  '(SELECT bundle_sha256 FROM corpus_compact_restore WHERE id=1)=?','(SELECT revision FROM corpus_compact_restore WHERE id=1)=?',noPublicationGuard];
  const values:ProtectedScalar[]=[l.identity.admissionSha256,version,JSON.stringify(s),l.identity.manifestSha256,complete,s.load.page,l.admission.compactPlan.pagesSha256,l.admission.compactPlan.revision];
- for(const [n,name]of stageColumns.entries()){predicates.push(`(SELECT ${name} FROM stage_restore_session WHERE id=1) IS ?`);values.push(stageProof(l)[n]!);}
+ for(const [n,name]of stageColumns.entries()){predicates.push(`(SELECT ${name} FROM stage_restore_session WHERE id=1) IS ?`);values.push(stageProof(l)[n]);}
  predicates.push('(SELECT manifest_sha256 FROM protected_state_d1_session WHERE id=1)=?','(SELECT target_sha256 FROM protected_state_d1_session WHERE id=1)=?');values.push(l.identity.manifestSha256,l.admission.targetSha256);
- for(const [n,name]of columns.corpus_state.entries()){predicates.push(`(SELECT ${name} FROM corpus_state WHERE corpus_id='statutes-canada') IS ?`);values.push(s.publication[n]!);}
+ for(const [n,name]of columns.corpus_state.entries()){predicates.push(`(SELECT ${name} FROM corpus_state WHERE corpus_id='statutes-canada') IS ?`);values.push(s.publication[n]);}
  predicates.push('(SELECT count(*) FROM corpus_state)=1');
  for(const t of tables){predicates.push(`(SELECT count(*) FROM ${t}${t==='sqlite_sequence'?" WHERE name IN ('corpus_runs','corpus_changes')":''})=?`);values.push(expectedCounts(s)[t]);}
  for(const name of history){predicates.push(`(SELECT count(*) FROM sqlite_sequence WHERE name='${name}')=?`,`(SELECT seq FROM sqlite_sequence WHERE name='${name}') IS ?`);values.push(s.sequences[name]===null?0:1,s.sequences[name]);}
@@ -105,7 +105,7 @@ export async function checkProtectedD1CorpusPage(db:D1Database,page:CompactResto
  const actual=(await db.prepare(`SELECT ${COMPACT_STATUTE_COLUMNS.join(',')} FROM statute_sections WHERE id>? ORDER BY id LIMIT ?`).bind(c.after,page.rows+1).all<Record<string,unknown>>()).results;
  demand(actual.length>=page.rows&&(page.page!==p.pageCount||actual.length===page.rows),'PROTECTED_D1_COMPACT_ROWS');
  for(let at=0;at<page.rows;at++){
-  const metadata=page.statements[at*2]!.params,reference=page.statements[at*2+1]!.params,row=actual[at]!;
+  const metadata=page.statements[at*2].params,reference=page.statements[at*2+1].params,row=actual[at];
   demand(same(COMPACT_STATUTE_COLUMNS.map(k=>row[k]),metadata),'PROTECTED_D1_CORPUS_ROW');
   const ref=await db.prepare(`SELECT ${refColumns.join(',')} FROM statute_text_refs WHERE row_id=?`).bind(metadata[0]).first<Record<string,unknown>>();demand(ref&&same(refColumns.map(k=>ref[k]),reference),'PROTECTED_D1_TEXT_REFERENCE');
  }
@@ -130,10 +130,10 @@ export async function checkProtectedD1Text(db:D1Database,bucket:TextObjectReader
  return advance(db,l,next);
  });}
 function nextCursor(current:Cursor,page:ProtectedPage):Cursor {const index=tables.indexOf(page.table);demand(page.page===current.page+1&&index>=current.table,'PROTECTED_D1_PAGE_ORDER');let previous=index===current.table?current.key:null;
- for(const row of page.rows){const key=row[0]!;demand(previous===null||compareProtectedD1Keys(key,previous)>0,'PROTECTED_D1_KEY_ORDER');previous=key;}
+ for(const row of page.rows){const key=row[0];demand(previous===null||compareProtectedD1Keys(key,previous)>0,'PROTECTED_D1_KEY_ORDER');previous=key;}
  return {...current,page:page.page,table:index,key:previous,counts:{...current.counts,[page.table]:current.counts[page.table]+page.rows.length}};
 }
-async function verifyPageRows(db:D1Database,page:ProtectedPage){for(const row of page.rows){const found=(await db.prepare(`SELECT ${columns[page.table].join(',')} FROM ${page.table} WHERE ${columns[page.table][0]}=?`).bind(row[0]).all<Record<string,unknown>>()).results;demand(found.length===1&&same(protectedRowValues(page.table,found[0]!),row),'PROTECTED_D1_REPLAY_ROW');}}
+async function verifyPageRows(db:D1Database,page:ProtectedPage){for(const row of page.rows){const found=(await db.prepare(`SELECT ${columns[page.table].join(',')} FROM ${page.table} WHERE ${columns[page.table][0]}=?`).bind(row[0]).all<Record<string,unknown>>()).results;demand(found.length===1&&same(protectedRowValues(page.table,found[0]),row),'PROTECTED_D1_REPLAY_ROW');}}
 async function receipt(db:D1Database,page:ProtectedPage){const row=await db.prepare('SELECT sha256 FROM protected_state_pages WHERE page=?').bind(page.page).first<{sha256:string}>();demand(row?.sha256===page.sha256,'PROTECTED_D1_PAGE_RECEIPT');}
 async function boundedPage(raw:unknown){demand(new TextEncoder().encode(JSON.stringify(raw)).byteLength<=64*1024,'PROTECTED_D1_PAGE_BOUNDS');return checkedProtectedPage(structuredClone(raw));}
 function allExpected(cursor:Cursor,m:ProtectedManifest){return tables.every(t=>cursor.counts[t]===m.tables[t].rows);}

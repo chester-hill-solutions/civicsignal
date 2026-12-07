@@ -54,7 +54,7 @@ export function parseHansardSittingDate(value: string, language: HansardLanguage
     : /(?:^| )(\d{1,2})(?:er)? ([a-z]+) (\d{4})$/u.exec(folded);
   if (!match) throw new Error('Unrecognized Hansard sitting date.');
   const [, first, second, year] = match;
-  const [monthName, day] = language === 'en' ? [first!, second!] : [second!, first!];
+  const [monthName, day] = language === 'en' ? [first ?? '', second ?? ''] : [second ?? '', first ?? '']
   const month = months[language].indexOf(monthName) + 1;
   return dateFormat.parse(`${year}-${String(month).padStart(2, '0')}-${day.padStart(2, '0')}`);
 }
@@ -111,7 +111,7 @@ export function parseHansardXml(xml: string, options: { withText?: boolean } = {
   const headerField = (name: string) => {
     const matches = header.filter((node) => attribute(node, 'Name') === name);
     if (matches.length !== 1) throw new Error(`Expected one Hansard ${name} field.`);
-    return normalizeWhitespace(text(children(matches[0]!, 'ExtractedItem')));
+    return normalizeWhitespace(text(children(matches[0], 'ExtractedItem')));
   };
   const headerNumber = (name: string) => {
     const match = /^\D*([0-9]+)\D*$/u.exec(headerField(name));

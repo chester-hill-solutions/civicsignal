@@ -262,7 +262,7 @@ export function buildContextBlock(items: CitedItem[]): string {
 
   const blocks: string[] = [];
   for (const [corpusId, corpusItems] of byCorpus) {
-    const regime = corpusItems[0]!.redistribution;
+    const regime = corpusItems[0].redistribution;
     blocks.push(`## ${corpusId}\n${corpusInstruction(regime)}`);
     for (const item of corpusItems) {
       const when = item.publishedAt ? ` (${item.publishedAt.slice(0, 10)})` : "";

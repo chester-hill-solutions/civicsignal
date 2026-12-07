@@ -23,12 +23,14 @@ export function verifyLabelSources(dataset: V1Dataset, corpusRoot: string) {
         sources.set(key, source);
       }
       if (source.sha256 !== p.sourceSha256) throw new Error('source XML digest mismatch');
-      const gold = source.rows.filter((row) => question.gold!.rowIds.includes(row.id));
-      if (gold.length !== question.gold!.rowIds.length || gold.some((row) => row.language !== question.language || row.act !== question.gold!.act || row.section !== question.gold!.section || row.status !== 'in-force')) throw new Error('gold identifier, language, section or status mismatch');
+      const expectedGold = question.gold;
+      if (!expectedGold) throw new Error('verified-source question has no gold reference');
+      const gold = source.rows.filter((row) => expectedGold.rowIds.includes(row.id));
+      if (gold.length !== expectedGold.rowIds.length || gold.some((row) => row.language !== question.language || row.act !== expectedGold.act || row.section !== expectedGold.section || row.status !== 'in-force')) throw new Error('gold identifier, language, section or status mismatch');
       if (!gold.some((row) => row.text.includes(p.evidence) && createHash('sha256').update(row.text).digest('hex') === p.rowSha256)) throw new Error('parsed row evidence/digest mismatch');
       verified.push(question.id);
     } catch (error) {
-      rejected.push({ id: question.id, reason: error instanceof Error ? error.message.split('\n')[0]! : 'verification failed' });
+      rejected.push({ id: question.id, reason: error instanceof Error ? error.message.split('\n')[0] : 'verification failed' });
     }
   }
   return { revision: dataset.revision, parserVersion: SNAPSHOT_PARSER_VERSION, sourceBlobs: sources.size, verified, rejected };

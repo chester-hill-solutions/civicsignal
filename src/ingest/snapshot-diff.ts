@@ -146,6 +146,11 @@ function peekable<T>(source: AsyncIterable<T>) {
       if (value !== null) ahead = null;
       return value;
     },
+    async takeRequired(): Promise<T> {
+      const value = await this.take();
+      if (value === null) throw new Error('snapshot diff stream ended unexpectedly');
+      return value;
+    },
   };
 }
 
@@ -186,9 +191,9 @@ export async function* diffSnapshotStream(
     if (fromIndex === null && fromStore === null) break;
 
     if (fromStore === null || (fromIndex !== null && fromIndex.id < fromStore.id)) {
-      batch.came.push((await left.take())!);
+      batch.came.push(await left.takeRequired());
     } else if (fromIndex === null || fromStore.id < fromIndex.id) {
-      batch.gone.push((await right.take())!.id);
+      batch.gone.push((await right.takeRequired()).id);
     } else {
       if (fromIndex.fp !== fromStore.fp) batch.changed.push(fromIndex);
       else batch.same++;

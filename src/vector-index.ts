@@ -90,7 +90,7 @@ export class FileVectorIndex implements VectorIndex {
       let sum = 0;
       const base = i * this.dims;
       for (let d = 0; d < this.dims; d++) {
-        const value = this.vectors[base + d]!;
+        const value = this.vectors[base + d];
         sum += value * value;
       }
       this.norms[i] = Math.sqrt(sum) || 1;
@@ -100,20 +100,20 @@ export class FileVectorIndex implements VectorIndex {
   async query(vector: number[], topK: number): Promise<VectorMatch[]> {
     const width = Math.min(this.dims, vector.length);
     let queryNorm = 0;
-    for (let d = 0; d < width; d++) queryNorm += vector[d]! * vector[d]!;
+    for (let d = 0; d < width; d++) queryNorm += vector[d] * vector[d];
     queryNorm = Math.sqrt(queryNorm) || 1;
 
     const scores = new Float32Array(this.count);
     for (let i = 0; i < this.count; i++) {
       const base = i * this.dims;
       let dot = 0;
-      for (let d = 0; d < width; d++) dot += this.vectors[base + d]! * vector[d]!;
-      scores[i] = dot / (this.norms[i]! * queryNorm);
+      for (let d = 0; d < width; d++) dot += this.vectors[base + d] * vector[d];
+      scores[i] = dot / (this.norms[i] * queryNorm);
     }
 
     const order = Array.from({ length: this.count }, (_, i) => i).sort(
-      (a, b) => scores[b]! - scores[a]! || a - b,
+      (a, b) => scores[b] - scores[a] || a - b,
     );
-    return order.slice(0, topK).map((i) => ({ id: String(i), score: scores[i]!, metadata: {} }));
+    return order.slice(0, topK).map((i) => ({ id: String(i), score: scores[i], metadata: {} }));
   }
 }

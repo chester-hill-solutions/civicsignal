@@ -96,7 +96,7 @@ export async function loadD1CorpusPublication(db: D1Database | undefined): Promi
 
 /** Read publication metadata, rather than treating an empty adapter result as readiness. */
 export async function loadCorpusAvailability(ctx: CorpusContext): Promise<CorpusAvailabilityMap> {
-  if (ctx.corpusAvailability) return await ctx.corpusAvailability;
+  if (ctx.corpusAvailability) return ctx.corpusAvailability;
   const unavailable = unavailableCorpora();
   if (!ctx.db) return unavailable;
   try {

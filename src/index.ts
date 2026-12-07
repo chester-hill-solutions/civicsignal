@@ -259,13 +259,16 @@ function corpusContext(env: Env, publication: D1CorpusPublication, onRetrieval?:
   }
   const statutes = publication.availability['statutes-canada'];
   const cacheKey = (key: string) => `${key}:generation:${publication.generation}`;
+  const provisionTexts = textMode !== 'd1' && env.CIVIC_DB && env.CORPORA
+    ? createR2ProvisionTextStore(env.CIVIC_DB, env.CORPORA, textMode) : undefined;
+  const civicCache = env.CIVIC_CACHE;
   return {
     db: env.CIVIC_DB,
     fetch,
     now: () => new Date(),
     onRetrieval,
     ...(fresh ? { retrievalCacheMode: 'bypass' as const } : {}),
-    ...(textMode !== 'd1' ? { provisionTexts: createR2ProvisionTextStore(env.CIVIC_DB!, env.CORPORA!, textMode) } : {}),
+    ...(provisionTexts ? { provisionTexts } : {}),
     ...(env.VECTORIZE ? { vector: new VectorizeIndex(env.VECTORIZE) } : {}),
     ...(embedQuery ? { embedQuery } : {}),
     ...(env.JEV_KEY ? { jev: { key: env.JEV_KEY } } : {}),
@@ -273,11 +276,11 @@ function corpusContext(env: Env, publication: D1CorpusPublication, onRetrieval?:
       ? { hybrid: { key: env.SEARCH_ZEN_KEY, bucket: env.CORPORA } } : {}),
     corpusAvailability: publication.availability,
     corpusRevision: statutes?.available ? `${statutes.revision}:${statutes.parserVersion}` : 'unknown',
-    ...(env.CIVIC_CACHE ? { cache: {
-      get: (key: string) => env.CIVIC_CACHE!.get(cacheKey(key), 'json'),
+    ...(civicCache ? { cache: {
+      get: (key: string) => civicCache.get(cacheKey(key), 'json'),
       put: async (key: string, value: unknown, ttlSeconds: number) => {
         await checkPublication(env, publication);
-        await env.CIVIC_CACHE!.put(cacheKey(key), JSON.stringify(value), { expirationTtl: ttlSeconds });
+        await civicCache.put(cacheKey(key), JSON.stringify(value), { expirationTtl: ttlSeconds });
       },
     } } : {}),
   };

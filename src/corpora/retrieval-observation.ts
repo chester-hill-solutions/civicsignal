@@ -53,10 +53,12 @@ export async function retrievalTrace(ctx: CorpusContext, query: CorpusQuery, bac
   const revision = await Promise.resolve(ctx.corpusRevision).catch(() => undefined);
   const revisionKey = revision && revision !== 'unknown' ? revision : null;
   const separator = revisionKey?.indexOf(':') ?? -1;
+  const revisionPart = revisionKey === null ? null : separator >= 0 ? revisionKey.slice(0, separator) : revisionKey;
+  const parserPart = revisionKey !== null && separator >= 0 ? publishedParserVersion(revisionKey.slice(separator + 1)) : null;
   const observation: RetrievalObservation = {
     version: 1, corpusId: 'statutes-canada', backend,
-    revision: separator >= 0 ? revisionKey!.slice(0, separator) : revisionKey,
-    parserVersion: separator >= 0 ? publishedParserVersion(revisionKey!.slice(separator + 1)) : null,
+    revision: revisionPart,
+    parserVersion: parserPart,
     policy: observationPolicy(mode, backend), encoderModel: ENCODER_CONTRACT.model,
     mode, decision: 'unavailable', languageFilter: query.language?.toLowerCase() ?? null,
     preRefusalTopScore: null, scoreSource: 'none', scoredAt: null,

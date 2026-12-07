@@ -14,9 +14,9 @@ export function fixedSchemaStatements(schema:string){return schema.split(';').ma
 function normalized(sql:string){
  const tokens=(sql.match(/'(?:''|[^'])*'|"(?:""|[^"])*"|\x60(?:\x60\x60|[^\x60])*\x60|\[[^\]]*\]|--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|(?:0x[\da-f]+|\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[a-z_$\u0080-\uffff][\w$\u0080-\uffff]*|->>|->|\|\||<<|>>|<=|>=|==|!=|<>|[^\s;]/gi)??[])
   .filter(token=>!token.startsWith('--')&&!token.startsWith('/*'))
-  .map(token=>["'",'"','\x60','['].includes(token[0]!)?token:token.toLowerCase());
+  .map(token=>["'",'"','\x60','['].includes(token[0])?token:token.toLowerCase());
  const optional=tokens[1]==='unique'&&tokens[2]==='index'?3:2;
- if(tokens[0]==='create'&&['table','index'].includes(tokens[optional-1]!)&&tokens.slice(optional,optional+3).join(' ')==='if not exists')tokens.splice(optional,3);
+ if(tokens[0]==='create'&&['table','index'].includes(tokens[optional-1])&&tokens.slice(optional,optional+3).join(' ')==='if not exists')tokens.splice(optional,3);
  return JSON.stringify(tokens);
 }
 /** Shared with the offline source checker; destination normalization is unchanged. */

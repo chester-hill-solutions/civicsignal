@@ -39,7 +39,7 @@ function terms(value: string, language: SearchLanguage): string[] {
 }
 
 function queryTerms(question: string, title: string, language: SearchLanguage): string[] {
-  return [...new Set(terms(titlePhrase(question.split('?', 1)[0]!).replace(titlePhrase(title), ' '), language))].slice(0, 20);
+  return [...new Set(terms(titlePhrase(question.split('?', 1)[0]).replace(titlePhrase(title), ' '), language))].slice(0, 20);
 }
 
 export async function readLexicalCatalog(bucket: R2Bucket, revision: string) {
@@ -88,11 +88,11 @@ export async function searchScoped(bucket: R2Bucket, dataKey: string, instrument
     const counts = docs.map((row) => keys.map((key) => row.heading.filter((word) => word === key).length * 2
       + row.lead.filter((word) => word === key).length));
     const weights = keys.map((_, index) => {
-      const frequency = counts.filter((row) => row[index]! > 0).length;
+      const frequency = counts.filter((row) => row[index] > 0).length;
       return Math.max(1e-6, Math.log((total - frequency + 0.5) / (frequency + 0.5)));
     });
-    return docs.map((row, at) => ({ id: row.id, score: counts[at]!.reduce((score, count, index) => score +
-      weights[index]! * count * 2.2 / (count + 1.2 * (0.25 + 0.75 * (row.lead.length + row.heading.length) / avgLength)), 0) }))
+    return docs.map((row, at) => ({ id: row.id, score: counts[at].reduce((score, count, index) => score +
+      weights[index] * count * 2.2 / (count + 1.2 * (0.25 + 0.75 * (row.lead.length + row.heading.length) / avgLength)), 0) }))
       .filter((row) => row.score > 0).sort((a, b) => b.score - a.score).slice(0, SEARCH_DEPTH).map((row) => row.id);
   };
   const literal = queryTerms(question, instrument.title, language);
@@ -102,6 +102,6 @@ export async function searchScoped(bucket: R2Bucket, dataKey: string, instrument
   if (!useShort) return { ids: primary, heading: undefined };
   const ids = fuseRankings(primary, search(short));
   const headings = short.length >= 2 ? docs.filter((row) => row.heading.join(' ') === short.join(' ')) : [];
-  const heading = headings.length === 1 && ids.includes(headings[0]!.id) ? headings[0]!.id : undefined;
+  const heading = headings.length === 1 && ids.includes(headings[0].id) ? headings[0].id : undefined;
   return { ids: (heading ? [heading, ...ids.filter((id) => id !== heading)] : ids).slice(0, SEARCH_DEPTH), heading };
 }

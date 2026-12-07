@@ -48,8 +48,9 @@ async function fallbackOnProviderJsonError<T, R>(work: () => Promise<T>, fallbac
   }
 }
 
-async function ask<T>(ctx: CorpusContext, key: string, prompt: string, input: object, parse: (value: unknown) => T,
-  timeoutMs = DECISION_TIMEOUT_MS): Promise<T> {
+async function ask<T>(ctx: CorpusContext, key: string,
+  request: { prompt: string; input: object; parse: (value: unknown) => T; timeoutMs?: number }): Promise<T> {
+  const { prompt, input, parse, timeoutMs = DECISION_TIMEOUT_MS } = request;
   return providerJsonOnce({ url: 'https://opencode.ai/inference/openai/v1/chat/completions',
     headers: PROVIDERS.openai.headers(key), send: ctx.fetch, timeoutMs, responseBytes: 64 * 1024, requestBytes: 80_000,
     body: { model: OPENCODE_ZEN_DEEPSEEK_MODEL, max_tokens: 256, reasoning_effort: 'none',
@@ -66,7 +67,8 @@ async function ask<T>(ctx: CorpusContext, key: string, prompt: string, input: ob
 type Row = Record<string, unknown>;
 
 export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hybrid: HybridSearch, floor: number,
-  loadRows: (ctx: CorpusContext, ids: string[]) => Promise<Row[]>, eligible: (rows: Row[]) => Set<string>) {
+  options: { loadRows: (ctx: CorpusContext, ids: string[]) => Promise<Row[]>; eligible: (rows: Row[]) => Set<string> }) {
+  const { loadRows, eligible } = options;
   const question = query.topic?.trim() || (query.keywords ?? []).join(' ').trim();
   const language = query.language === 'en' || query.language === 'fr' ? query.language : detectLanguage(question);
   const trace = await retrievalTrace(ctx, { ...query, language }, 'vectorize', 'hybrid', floor);
@@ -88,11 +90,12 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
     return trace.result<Row[]>([]);
   };
   try {
-    if (!ctx.vector || !ctx.embedQuery || !trace.revisionKey || !question || !hybrid.bucket || !hybrid.key) {
+    const vectorBackend = ctx.vector, embedQuery = ctx.embedQuery, bucket = hybrid.bucket, hybridKey = hybrid.key;
+    if (!vectorBackend || !embedQuery || !trace.revisionKey || !question || !bucket || !hybridKey) {
       throw new Error('Hybrid search dependencies are unavailable.');
     }
-    const matches = trace.provider('encoder', () => ctx.embedQuery!(question))
-      .then((vector) => trace.provider('vector', () => ctx.vector!.query(vector, SEARCH_DEPTH, { language })))
+    const matches = trace.provider('encoder', () => embedQuery(question))
+      .then((vector) => trace.provider('vector', () => vectorBackend.query(vector, SEARCH_DEPTH, { language })))
       .then((results) => {
         const score = results[0]?.score;
         if (score !== undefined && !Number.isFinite(score)) throw new Error('Invalid vector score.');
@@ -102,8 +105,8 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
         return results;
       });
     const [catalogResult, routeResult, vectorResult] = await Promise.allSettled([
-      readLexicalCatalog(hybrid.bucket, trace.revisionKey),
-      timed('interpretation', () => ask(ctx, hybrid.key!, ROUTE, { question, language }, routeSchema.parse)),
+      readLexicalCatalog(bucket, trace.revisionKey),
+      timed('interpretation', () => ask(ctx, hybridKey, { prompt: ROUTE, input: { question, language }, parse: routeSchema.parse })),
       matches,
     ]);
     if (catalogResult.status === 'rejected') throw catalogResult.reason;
@@ -132,7 +135,7 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
     if (priorClarify && (!explicitFederal || (vectors[0]?.score ?? 0) < floor)) return stop('clarify');
     if (!route && !named) throw new Error('Query interpretation is unavailable.');
     if (!scope && vectorResult.status === 'rejected') throw vectorResult.reason;
-    const lexical = scope ? await timed('lexical', () => searchScoped(hybrid.bucket!, catalog.dataKey, scope, question,
+    const lexical = scope ? await timed('lexical', () => searchScoped(bucket, catalog.dataKey, scope, question,
       route?.action === 'search' ? route.phrase : undefined)) : undefined;
     stages.lexical = !!lexical;
     const fused = fuseRankings(lexical?.ids ?? [], vectors.map(({ id }) => id));
@@ -143,7 +146,8 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
     const rows = await timed('rows', () => trace.provider('rows', () => loadRows(ctx, wanted)));
     const byId = new Map(rows.filter((row) => row['language'] === language).map((row) => [String(row['id']), row]));
     const qualified = eligible(rows);
-    const candidates = wanted.filter((id) => byId.has(id) && qualified.has(id)).slice(0, 5).map((id) => byId.get(id)!);
+    const candidates = wanted.filter((id) => byId.has(id) && qualified.has(id)).slice(0, 5)
+      .flatMap((id) => { const row = byId.get(id); return row ? [row] : []; });
     if (!candidates.length) return stop(priorClarify ? 'clarify' : 'insufficient');
     const passages = candidates.map((row, index) => ({ candidate: index + 1, instrument: row['act'], section: row['section'],
       heading: row['heading'], statutoryPart: row['citation'] === 'L-2' ? catalog.labourParts[`${language}:${String(row['section'])}`] : undefined,
@@ -156,13 +160,13 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
     const evidenceResult = await fallbackOnProviderJsonError(
       () => timed('evidence', async () => {
         const started = performance.now();
-        const initial = await ask(ctx, hybrid.key!, EVIDENCE, input, evidenceSchema.parse);
+        const initial = await ask(ctx, hybridKey, { prompt: EVIDENCE, input, parse: evidenceSchema.parse });
         stages.evidence = true;
         if (initial.status !== 'supported' || matchesEvidence(initial.candidate, initial.quote)) return initial;
         const remaining = DECISION_TIMEOUT_MS - Math.ceil(performance.now() - started);
         if (remaining <= 0) return initial;
         stages.evidenceRetry = true;
-        return ask(ctx, hybrid.key!, EVIDENCE_RETRY, input, evidenceSchema.parse, remaining);
+        return ask(ctx, hybridKey, { prompt: EVIDENCE_RETRY, input, parse: evidenceSchema.parse, timeoutMs: remaining });
       }),
       () => vectorFloorFallback(candidates));
     if ('fallback' in evidenceResult) return evidenceResult.fallback;
@@ -171,7 +175,7 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
       ? 'clarify' : decision.status);
     if (!matchesEvidence(decision.candidate, decision.quote)) throw new Error('The search evidence does not match a retrieved passage.');
     stages.scope = 'supported';
-    return trace.result([candidates[decision.candidate - 1]!]);
+    return trace.result([candidates[decision.candidate - 1]]);
   } catch (error) {
     observation.decision = 'error';
     throw error;

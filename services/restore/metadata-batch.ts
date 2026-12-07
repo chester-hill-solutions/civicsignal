@@ -20,9 +20,9 @@ export async function checkedMetadataBatch(value:unknown,maximumPage:number):Pro
   if(!Array.isArray(pages)||pages.length<1||pages.length>METADATA_BATCH_CAPABILITIES.maxPages)throw new RestoreInputError('A metadata batch contains between one and four pages.');
   const checked=pages as CompactRestorePage[];let references=0;
   for(let at=0;at<checked.length;at++){
-    const page=checked[at]!;
+    const page=checked[at];
     try{await verifyCompactRestorePage(page);}catch{throw new RestoreInputError('Invalid checked metadata page.',422);}
-    if(page.page>maximumPage||at>0&&(page.page!==checked[at-1]!.page+1||page.fromAfter!==checked[at-1]!.through))throw new RestoreInputError('Metadata batch source ranges must be contiguous and within the plan.',422);
+    if(page.page>maximumPage||at>0&&(page.page!==checked[at-1].page+1||page.fromAfter!==checked[at-1].through))throw new RestoreInputError('Metadata batch source ranges must be contiguous and within the plan.',422);
     references+=metadataReferenceBytes(page);
   }
   if(metadataBatchBytes(checked)>METADATA_BATCH_CAPABILITIES.maxBytes)throw new RestoreInputError('The metadata batch exceeds 128 KiB.',413);
@@ -31,7 +31,7 @@ export async function checkedMetadataBatch(value:unknown,maximumPage:number):Pro
 }
 
 export async function applyMetadataBatch(db:D1Database,bucket:TextObjectReader,plan:RestorePlan,pages:CompactRestorePage[]):Promise<MetadataAcknowledgement[]> {
-  const first=pages[0]!;const last=pages.at(-1)!;
+  const first=pages[0];const last=pages[pages.length-1];
   // At most four requested rows, their predecessor and the latest checkpoint.
   const recorded=await db.prepare(`SELECT page,sha256,after_id,row_count FROM corpus_compact_pages
     WHERE (page>=? AND page<=?) OR page=(SELECT max(page) FROM corpus_compact_pages) ORDER BY page`)
@@ -45,7 +45,7 @@ export async function applyMetadataBatch(db:D1Database,bucket:TextObjectReader,p
   const references:ProvisionTextReference[]=pages.flatMap((page)=>page.statements.filter((_statement,at)=>at%2===1).map(({params})=>({
     rowId:String(params[0]),corpusId:String(params[1]),rowFingerprint:String(params[2]),contentSha256:String(params[3]),objectKey:String(params[4]),bytes:Number(params[5]),createdAt:String(params[6])})));
   let position=0;let failed=false;let failure:unknown;
-  async function worker(){while(!failed&&position<references.length){const reference=references[position++]!;try{await readVerifiedProvisionText(bucket,reference);}catch(error){failed=true;failure=error;}}}
+  async function worker(){while(!failed&&position<references.length){const reference=references[position++];try{await readVerifiedProvisionText(bucket,reference);}catch(error){failed=true;failure=error;}}}
   const outcomes=await Promise.allSettled(Array.from({length:Math.min(4,references.length)},()=>worker()));
   const unexpected=outcomes.find((outcome)=>outcome.status==='rejected');if(unexpected?.status==='rejected')throw unexpected.reason;
   if(failed)throw failure;
@@ -60,7 +60,7 @@ export function verifiedMetadataAcknowledgements(value:unknown,pages:readonly Co
   const response=value as {verified?:unknown;planHash?:unknown;pages?:unknown}|null;
   if(response?.verified!==true||response.planHash!==planHash||!Array.isArray(response.pages)||response.pages.length!==pages.length)return false;
   const expected=new Map(pages.map((page)=>[page.page,page]));
-  for(const value of response.pages){const ack=value as Partial<MetadataAcknowledgement>|null;const page=ack?expected.get(ack.page!):undefined;
+  for(const value of response.pages){const ack=value as Partial<MetadataAcknowledgement>|null;const page=ack?.page===undefined?undefined:expected.get(ack.page);
     if(!page||ack?.sha256!==page.sha256||ack.fromAfter!==page.fromAfter||ack.through!==page.through||ack.rows!==page.rows||typeof ack.skipped!=='boolean')return false;
     expected.delete(page.page);}
   return expected.size===0;

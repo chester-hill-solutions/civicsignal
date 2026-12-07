@@ -261,14 +261,14 @@ function scanElements(xml: string): Span[] {
   let match: RegExpExecArray | null;
   while ((match = tagRe.exec(xml)) !== null) {
     const [full, closing, rawTag, , selfClosing] = match;
-    const tag = rawTag.split(':').pop()!;
+    const tag = rawTag.split(':').pop() ?? rawTag;
     const offset = match.index;
 
     if (closing === '/') {
       // Pop to the matching open tag.
       for (let i = stack.length - 1; i >= 0; i--) {
-        if (stack[i]!.tag !== tag) continue;
-        const open = stack[i]!;
+        if (stack[i].tag !== tag) continue;
+        const open = stack[i];
         stack.length = i;
         if (open.path) {
           spans.push({ tag: open.tag, path: open.path, contentStart: open.openEnd,
@@ -515,7 +515,7 @@ function scheduleTitleOf(xml: string, heading: Span | undefined, spans: Span[]):
 function limsIdOf(xml: string, span: Span): string | null {
   const open = xml.slice(span.openStart, span.openEnd);
   const match = /\blims:id="(\d+)"/.exec(open);
-  return match ? match[1]! : null;
+  return match ? match[1] : null;
 }
 
 /* ────────────────────────────────────────────────────────────────────────────

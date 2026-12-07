@@ -37,7 +37,7 @@ export function loadVectorStore(path: string): VectorStore {
     let sum = 0;
     const base = i * dims;
     for (let d = 0; d < dims; d++) {
-      const value = vectors[base + d]!;
+      const value = vectors[base + d];
       sum += value * value;
     }
     norms[i] = Math.sqrt(sum) || 1;
@@ -67,23 +67,23 @@ export function searchVectors(
 ): ScoredDoc[] {
   const width = Math.min(dims ?? store.dims, store.dims, query.length);
   let queryNorm = 0;
-  for (let d = 0; d < width; d++) queryNorm += query[d]! * query[d]!;
+  for (let d = 0; d < width; d++) queryNorm += query[d] * query[d];
   queryNorm = Math.sqrt(queryNorm) || 1;
 
   const scores = new Float32Array(store.count);
   for (let i = 0; i < store.count; i++) {
     const base = i * store.dims;
     let dot = 0;
-    for (let d = 0; d < width; d++) dot += store.vectors[base + d]! * query[d]!;
-    scores[i] = dot / (store.norms[i]! * queryNorm);
+    for (let d = 0; d < width; d++) dot += store.vectors[base + d] * query[d];
+    scores[i] = dot / (store.norms[i] * queryNorm);
   }
 
   // Partial selection: a full sort of 191k scores per query is wasteful.
   const index = new Int32Array(store.count);
   for (let i = 0; i < store.count; i++) index[i] = i;
   const arr = Array.from(index);
-  arr.sort((a, b) => scores[b]! - scores[a]! || a - b);
-  return arr.slice(0, topK).map((docId) => ({ docId, score: scores[docId]! }));
+  arr.sort((a, b) => scores[b] - scores[a] || a - b);
+  return arr.slice(0, topK).map((docId) => ({ docId, score: scores[docId] }));
 }
 
 /**
@@ -106,7 +106,8 @@ export function reciprocalRankFusion(
     ranking.forEach((entry, index) => {
       const rank = index + 1;
       scores.set(entry.docId, (scores.get(entry.docId) ?? 0) + weight / (k + rank));
-      if (!best.has(entry.docId) || entry.score > best.get(entry.docId)!) {
+      const previousBest = best.get(entry.docId);
+      if (previousBest === undefined || entry.score > previousBest) {
         best.set(entry.docId, entry.score);
       }
     });

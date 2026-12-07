@@ -47,8 +47,8 @@ function bodyObject(value:unknown,keys:string[]):Record<string,unknown>{
 export async function handleProtectedRestoreRequest(request:Request,context:Context):Promise<Response>{
   try{
     const {db,bucket,target,planHash,pins}=context;
-    if(pins.RESTORE_PROTECTED_ENABLED!=='staging-only'||!digestPattern.test(pins.RESTORE_PROTECTED_MANIFEST_SHA256??'')||!digestPattern.test(pins.RESTORE_PROTECTED_ADMISSION_SHA256??''))throw new InputError('PROTECTED_HTTP_DISABLED',403);
-    const manifestSha256=pins.RESTORE_PROTECTED_MANIFEST_SHA256!,admissionSha256=pins.RESTORE_PROTECTED_ADMISSION_SHA256!;
+    const manifestSha256=pins.RESTORE_PROTECTED_MANIFEST_SHA256,admissionSha256=pins.RESTORE_PROTECTED_ADMISSION_SHA256;
+    if(pins.RESTORE_PROTECTED_ENABLED!=='staging-only'||!manifestSha256||!digestPattern.test(manifestSha256)||!admissionSha256||!digestPattern.test(admissionSha256))throw new InputError('PROTECTED_HTTP_DISABLED',403);
     if(request.headers.get('x-protected-manifest')!==manifestSha256||request.headers.get('x-protected-admission')!==admissionSha256)throw new InputError('PROTECTED_HTTP_PINS',403);
     const identity:ProtectedD1Identity={manifestSha256,admissionSha256,target},url=new URL(request.url);
     if(url.search||url.hash)throw new InputError('PROTECTED_HTTP_QUERY');

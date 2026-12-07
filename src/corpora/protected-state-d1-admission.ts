@@ -14,7 +14,7 @@ export function compareProtectedD1Keys(a:ProtectedScalar,b:ProtectedScalar):numb
   if(typeof a==='number'&&typeof b==='number')return a-b;
   protectedD1Assert(typeof a==='string'&&typeof b==='string','PROTECTED_KEY_TYPE');
   const left=new TextEncoder().encode(a),right=new TextEncoder().encode(b);
-  for(let n=0;n<Math.min(left.length,right.length);n++)if(left[n]!==right[n])return left[n]!-right[n]!;
+  for(let n=0;n<Math.min(left.length,right.length);n++)if(left[n]!==right[n])return left[n]-right[n];
   return left.length-right.length;
 }
 export function protectedPublication(plan:RestorePlan):ProtectedScalar[]{const p=plan.publication;return ['statutes-canada',p.commit,p.date,p.asOf,p.rows,p.lastRunAt,p.parser];}

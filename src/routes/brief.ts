@@ -215,8 +215,8 @@ export async function buildBrief(
     const statutePolicy = policies.get(statutesCorpusId);
     const statuteCorpus = byId.get(statutesCorpusId);
     let item: CorpusItem | null = null;
-    if (statuteCorpus && statutePolicy && rawByCorpus.has(statutesCorpusId)) {
-      const raw = rawByCorpus.get(statutesCorpusId)!;
+    const raw = rawByCorpus.get(statutesCorpusId);
+    if (statuteCorpus && statutePolicy && raw) {
       const requestedSection = normalizeProvisionSection(request.citation.section);
       const candidates = raw.filter((r) =>
         normalizeProvisionSection(String(r.extra?.['section'] ?? '')) === requestedSection);
@@ -234,7 +234,7 @@ export async function buildBrief(
       status: item?.extra?.['status'] as string | undefined,
     };
     if (item) {
-      sectionItems['legislation'] = [item, ...(sectionItems['legislation'] ?? []).filter((i) => i.id !== item!.id)];
+      sectionItems['legislation'] = [item, ...(sectionItems['legislation'] ?? []).filter((i) => i.id !== item.id)];
     }
   }
 

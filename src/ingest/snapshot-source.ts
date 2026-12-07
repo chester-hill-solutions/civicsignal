@@ -166,7 +166,7 @@ async function mapWithLimit<T, R>(
     for (;;) {
       const index = next++;
       if (index >= items.length) return;
-      results[index] = await work(items[index]!);
+      results[index] = await work(items[index]);
     }
   });
   await Promise.all(workers);
@@ -304,7 +304,7 @@ export class SnapshotReader implements SnapshotSource {
           !Number.isSafeInteger(entry.off) || !Number.isSafeInteger(entry.len) || entry.off < 0 || entry.len <= 0 ||
           entry.off + entry.len > manifest.rows.bytes) throw new Error('snapshot index order, fingerprint or offset is invalid');
         const { part, local } = locate(manifest, entry.off);
-        if (local + entry.len > manifest.rows.parts[part]!.bytes) throw new Error(`snapshot row crosses a part boundary: ${entry.id}`);
+        if (local + entry.len > manifest.rows.parts[part].bytes) throw new Error(`snapshot row crosses a part boundary: ${entry.id}`);
         previous = entry.id;
         count++;
         if (manifest.index.digest) digest.add(entry);
@@ -337,8 +337,8 @@ export class SnapshotReader implements SnapshotSource {
   private async bytesOf(manifest: SnapshotManifest, offset: number, length: number) {
     const { part, local } = locate(manifest, offset);
     if (!Number.isSafeInteger(offset) || !Number.isSafeInteger(length) || offset < 0 || length <= 0 ||
-      local + length > manifest.rows.parts[part]!.bytes) throw new Error('snapshot row range crosses its part');
-    const object = await this.bucket.get(manifest.rows.parts[part]!.key, {
+      local + length > manifest.rows.parts[part].bytes) throw new Error('snapshot row range crosses its part');
+    const object = await this.bucket.get(manifest.rows.parts[part].key, {
       range: { offset: local, length },
     });
     if (!object) return null;
@@ -389,8 +389,8 @@ export class SnapshotReader implements SnapshotSource {
 
     const found = new Map<string, PipelineRow>();
     await mapWithLimit(jobs, READ_CONCURRENCY, async ({ part, range }) => {
-      const object = await this.bucket.get(manifest.rows.parts[part]!.key, {
-        range: { offset: range.offset - starts[part]!, length: range.length },
+      const object = await this.bucket.get(manifest.rows.parts[part].key, {
+        range: { offset: range.offset - starts[part], length: range.length },
       });
       if (!object) return;
       // The bytes, not the text: the offsets are byte offsets.

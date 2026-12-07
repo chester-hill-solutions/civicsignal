@@ -65,13 +65,13 @@ interface ServingAcceptance {
 }
 
 function matchesSelection(observations: V1Observation[], questions: V1Question[]) {
-  return observations.length === questions.length && observations.every((row, index) => row.id === questions[index]!.id);
+  return observations.length === questions.length && observations.every((row, index) => row.id === questions[index].id);
 }
 
 function completeObservations(observations: V1Observation[], questions: V1Question[], expected: TargetProvenance) {
   return validateServingProvenance(observations, expected).every((row, index) => {
     const trace = row.retrieval?.[0];
-    return row.outcome === 'ok' && row.status === 200 && trace?.languageFilter === questions[index]!.language &&
+    return row.outcome === 'ok' && row.status === 200 && trace?.languageFilter === questions[index].language &&
       trace.mode !== 'unavailable' && trace.decision !== 'error' && trace.decision !== 'unavailable' &&
       trace.resultCount === row.items.length;
   });
@@ -92,7 +92,7 @@ function validFreshness(input: ServingAcceptance, endedAt: number) {
 function freshJevFallbacks(questions: V1Question[], observations: V1Observation[], language: 'en' | 'fr') {
   const attempts = observations.flatMap((row, index) => {
     const trace = row.retrieval?.[0];
-    if (questions[index]!.language !== language || !trace || trace.cache === 'hit') return [];
+    if (questions[index].language !== language || !trace || trace.cache === 'hit') return [];
     return trace.providers.reranker === 'ok' || trace.providers.reranker === 'error' ? [trace] : [];
   });
   return rate(attempts.filter((trace) => trace.fallback).length, attempts.length);

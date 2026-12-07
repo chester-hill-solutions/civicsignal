@@ -237,6 +237,8 @@ export async function* fingerprintsOf(
   held: Map<string, string>,
 ): AsyncGenerator<FingerprintEntry> {
   for (const id of [...held.keys()].sort()) {
-    yield { id, fp: held.get(id)! };
+    const fp = held.get(id);
+    if (fp === undefined) continue;
+    yield { id, fp };
   }
 }
