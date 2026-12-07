@@ -74,7 +74,7 @@
       "src/ingest/statutes.ts:complexity:Function 'parseStatuteXml' has a complexity of 38. Maximum allowed is 20.#1",
       "src/mcp/server.ts:complexity:Async function 'runTool' has a complexity of 22. Maximum allowed is 20.#1",
       "src/provider-json.ts:complexity:Async function 'providerJsonOnce' has a complexity of 50. Maximum allowed is 20.#1",
-      "src/routes/brief.ts:complexity:Async function 'buildBrief' has a complexity of 65. Maximum allowed is 20.#1",
+      "src/routes/brief.ts:complexity:Async function 'buildBrief' has a complexity of 55. Maximum allowed is 20.#1",
       "src/routes/chat.ts:complexity:Function 'validateAnswerCitationLinks' has a complexity of 42. Maximum allowed is 20.#1",
       "src/routes/query.ts:complexity:Function 'parseQuery' has a complexity of 21. Maximum allowed is 20.#1"
     ],

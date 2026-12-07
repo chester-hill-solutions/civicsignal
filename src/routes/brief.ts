@@ -212,34 +212,7 @@ export async function buildBrief(
   // A citation, when the question named one, is placed first in the legislation
   // section — it is the provision the caller asked for, and a search ranking is the
   // wrong way to decide it.
-  let citation: BriefResponse['citation'] = null;
-  if (request.citation) {
-    const statutePolicy = policies.get(statutesCorpusId);
-    const statuteCorpus = byId.get(statutesCorpusId);
-    let item: CorpusItem | null = null;
-    const raw = rawByCorpus.get(statutesCorpusId);
-    if (statuteCorpus && statutePolicy && raw) {
-      const requestedSection = normalizeProvisionSection(request.citation.section);
-      const candidates = raw.filter((r) =>
-        normalizeProvisionSection(String(r.extra?.['section'] ?? '')) === requestedSection);
-      // An amending instrument can hold several provisions with the same label, so
-      // the live one wins over a repealed one when both are present.
-      const match =
-        candidates.find((r) => r.extra?.['inForce'] === true) ?? candidates[0];
-      if (match) item = emitCorpusItem(statutePolicy, match);
-    }
-    citation = {
-      act: request.citation.act,
-      section: request.citation.section,
-      resolved: item !== null,
-      item,
-      status: item?.extra?.['status'] as string | undefined,
-      inForce: item?.extra?.['inForce'] as boolean | undefined,
-    };
-    if (item) {
-      sectionItems['legislation'] = [item, ...(sectionItems['legislation'] ?? []).filter((i) => i.id !== item.id)];
-    }
-  }
+  const citation = placeCitedProvision(request, { policies, corpora: byId, rawByCorpus, sectionItems });
 
   const sentimentRaw = rawByCorpus.get(gdeltCorpus.id) ?? [];
   const series = buildSentimentSeries(sentimentRaw);
@@ -275,6 +248,53 @@ export async function buildBrief(
     spread,
     coverage,
     attribution,
+  };
+}
+
+/**
+ * Resolve the provision a citation names, preferring the in-force copy, and put it
+ * first in the legislation section.
+ *
+ * A citation is the one item the caller explicitly asked for, so it is resolved
+ * here instead of being left to the corpus search order.
+ */
+function placeCitedProvision(
+  request: BriefRequest,
+  data: {
+    policies: Map<string, CorpusPolicy>;
+    corpora: Map<string, Corpus>;
+    rawByCorpus: Map<string, RawCorpusItem[]>;
+    sectionItems: Record<string, CorpusItem[]>;
+  },
+): BriefResponse['citation'] {
+  if (!request.citation) return null;
+  const statutePolicy = data.policies.get(statutesCorpusId);
+  const statuteCorpus = data.corpora.get(statutesCorpusId);
+  const raw = data.rawByCorpus.get(statutesCorpusId);
+  let item: CorpusItem | null = null;
+  if (statuteCorpus && statutePolicy && raw) {
+    const requestedSection = normalizeProvisionSection(request.citation.section);
+    const candidates = raw.filter((r) =>
+      normalizeProvisionSection(String(r.extra?.['section'] ?? '')) === requestedSection);
+    // An amending instrument can hold several provisions with the same label, so
+    // the live one wins over a repealed one when both are present.
+    const match = candidates.find((r) => r.extra?.['inForce'] === true) ?? candidates[0];
+    if (match) item = emitCorpusItem(statutePolicy, match);
+  }
+  if (item) {
+    const cited = item;
+    data.sectionItems['legislation'] = [
+      cited,
+      ...(data.sectionItems['legislation'] ?? []).filter((i) => i.id !== cited.id),
+    ];
+  }
+  return {
+    act: request.citation.act,
+    section: request.citation.section,
+    resolved: item !== null,
+    item,
+    status: item?.extra?.['status'] as string | undefined,
+    inForce: item?.extra?.['inForce'] as boolean | undefined,
   };
 }
 
