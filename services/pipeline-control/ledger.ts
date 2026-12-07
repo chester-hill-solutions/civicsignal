@@ -178,6 +178,47 @@ export async function singleFlight(db: LedgerDb, job: string, now: number = Date
   return Number(row?.n ?? 0) > 0;
 }
 
+/** Key of one occurrence claim. 'expected' claims a fresh occurrence;
+ * 'starting' reclaims an expired lease and names its current holder. */
+export interface ClaimKey {
+  job: string;
+  expected_at: number;
+  status: 'expected' | 'starting';
+  lease?: { workerId: string; claimedAt: number };
+}
+
+/** Atomic single-flight claim: one UPDATE flips the occurrence to 'starting'
+ * only while no other occurrence of the same job is in flight. The guard lives
+ * in the WHERE clause, so two overlapping ticks cannot both claim: the second
+ * statement matches no row. A reclaim also advances attempts in the same
+ * statement, so the budget moves exactly once per successful lease takeover. */
+export async function claimOccurrence(db: LedgerDb, key: ClaimKey, now: number,
+  leaseMs: number, tickId: string): Promise<boolean> {
+  const at = new Date(now).toISOString();
+  const inFlight = `NOT EXISTS (SELECT 1 FROM pipeline_runs p2
+      WHERE p2.job = pipeline_runs.job AND p2.expected_at <> pipeline_runs.expected_at
+        AND (p2.status = 'started' OR (p2.status = 'starting' AND (p2.claimed_at IS NULL OR p2.claimed_at >= ?))))`;
+  let where = 'job = ? AND expected_at = ? AND status = ?';
+  let binds: unknown[];
+  let assignments: string;
+  if (key.status === 'starting') {
+    // The holder guard is the CAS half of the reclaim; without a named holder
+    // only the status and single-flight guards apply, as with transition().
+    const holder = key.lease ? ['worker_id = ?', 'claimed_at = ?'] : [];
+    where += holder.map(guard => ' AND ' + guard).join('');
+    assignments = "status = 'starting', worker_id = ?, claimed_at = ?, attempts = attempts + 1, tick_id = ?, seen_at = ?, reason_code = 'lease-reclaimed', updated_at = ?";
+    binds = [tickId, now, tickId, at, at, key.job, key.expected_at, 'starting',
+      ...(key.lease ? [key.lease.workerId, key.lease.claimedAt] : []), now - leaseMs];
+  } else {
+    assignments = "status = 'starting', start_result = 'none', workflow_state = 'unknown', worker_id = ?, claimed_at = ?, tick_id = ?, seen_at = ?, updated_at = ?";
+    binds = [tickId, now, tickId, at, at, key.job, key.expected_at, 'expected', now - leaseMs];
+  }
+  const result = await db.prepare(`UPDATE pipeline_runs SET ${assignments} WHERE ${where} AND ${inFlight}`)
+    .bind(...binds).run() as { meta?: { changes?: number } };
+  // Strict CAS: an adapter without a change count is not evidence of a claim.
+  return (result?.meta?.changes ?? 0) > 0;
+}
+
 export async function readFlag(db: LedgerDb, name: string) {
   const row = await db.prepare('SELECT value FROM pipeline_flags WHERE name = ?').bind(name).first<{ value: string }>();
   return row?.value === '1' || row?.value === 'true';

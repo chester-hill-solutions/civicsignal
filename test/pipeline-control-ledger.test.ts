@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { admit, assertTransition, DEFAULT_CLAIM_LEASE_MS, expectedTimes, labels, readFlag, renderRow, singleFlight, transition, type LedgerDb } from '../services/pipeline-control/ledger';
+import { admit, assertTransition, claimOccurrence, DEFAULT_CLAIM_LEASE_MS, expectedTimes, labels, readFlag, renderRow, singleFlight, transition, type LedgerDb } from '../services/pipeline-control/ledger';
 import { testD1 } from './helpers/d1';
 
 const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8') + '\n' +
@@ -70,6 +70,65 @@ describe('run ledger', () => {
     expect(await singleFlight(ledger, 'publications.statcan-wds', now + 1000)).toBe(false);
     // The lease semantics for starting rows are unchanged: an expired claim does not block.
     expect(await singleFlight(ledger, row().job, now + DEFAULT_CLAIM_LEASE_MS + 1)).toBe(false);
+  });
+
+  it('refuses a direct claim while another started occurrence of the same job exists, and allows a sibling job', async () => {
+    const { db } = open();
+    const ledger = db as unknown as LedgerDb;
+    const first = row().expected_at;
+    const second = first + 24 * 3600_000;
+    await admit(ledger, row({ expected_at: first }));
+    await admit(ledger, row({ expected_at: second }));
+    await transition(ledger, { job: row().job, expected_at: first }, 'expected', 'starting', { start_result: 'none' });
+    await transition(ledger, { job: row().job, expected_at: first }, 'starting', 'started', { start_result: 'created' });
+    // Bypasses the pre-check: the UPDATE itself must refuse.
+    expect(await claimOccurrence(ledger, { job: row().job, expected_at: second, status: 'expected' }, second, DEFAULT_CLAIM_LEASE_MS, 'tick-2')).toBe(false);
+    // Single-flight is per job: a sibling in the same family is not blocked.
+    await admit(ledger, row({ job: 'publications.statcan-wds', expected_at: second }));
+    expect(await claimOccurrence(ledger, { job: 'publications.statcan-wds', expected_at: second, status: 'expected' }, second, DEFAULT_CLAIM_LEASE_MS, 'tick-2')).toBe(true);
+  });
+
+  it('refuses a direct claim while another live-leased starting occurrence exists, then allows it after expiry', async () => {
+    const { db } = open();
+    const ledger = db as unknown as LedgerDb;
+    const first = row().expected_at;
+    const second = first + 24 * 3600_000;
+    await admit(ledger, row({ expected_at: first }));
+    await admit(ledger, row({ expected_at: second }));
+    await transition(ledger, { job: row().job, expected_at: first }, 'expected', 'starting',
+      { start_result: 'none', worker_id: 'tick-1', claimed_at: 1000 });
+    expect(await claimOccurrence(ledger, { job: row().job, expected_at: second, status: 'expected' }, 1000 + DEFAULT_CLAIM_LEASE_MS, DEFAULT_CLAIM_LEASE_MS, 'tick-2')).toBe(false);
+    expect(await claimOccurrence(ledger, { job: row().job, expected_at: second, status: 'expected' }, 1000 + DEFAULT_CLAIM_LEASE_MS + 1, DEFAULT_CLAIM_LEASE_MS, 'tick-2')).toBe(true);
+  });
+
+  it('claims one occurrence exactly once across repeated attempts', async () => {
+    const { db } = open();
+    const ledger = db as unknown as LedgerDb;
+    await admit(ledger, row());
+    const key = { job: row().job, expected_at: row().expected_at, status: 'expected' as const };
+    expect(await claimOccurrence(ledger, key, 10_000, DEFAULT_CLAIM_LEASE_MS, 'tick-1')).toBe(true);
+    expect(await claimOccurrence(ledger, key, 10_000, DEFAULT_CLAIM_LEASE_MS, 'tick-2')).toBe(false);
+  });
+
+  it('reclaims an expired lease only for its holder and advances attempts once', async () => {
+    const { db, sqlite } = open();
+    const ledger = db as unknown as LedgerDb;
+    await admit(ledger, row());
+    const key = { job: row().job, expected_at: row().expected_at };
+    await transition(ledger, key, 'expected', 'starting', { start_result: 'none', worker_id: 'tick-1', claimed_at: 1000 });
+    const now = 1000 + DEFAULT_CLAIM_LEASE_MS + 1;
+    // A different holder cannot steal the expired lease.
+    expect(await claimOccurrence(ledger, { ...key, status: 'starting', lease: { workerId: 'tick-2', claimedAt: 1000 } }, now, DEFAULT_CLAIM_LEASE_MS, 'tick-2')).toBe(false);
+    expect(await claimOccurrence(ledger, { ...key, status: 'starting', lease: { workerId: 'tick-1', claimedAt: 1000 } }, now, DEFAULT_CLAIM_LEASE_MS, 'tick-2')).toBe(true);
+    expect(sqlite.prepare('SELECT status, worker_id, claimed_at, attempts, reason_code FROM pipeline_runs').get())
+      .toEqual({ status: 'starting', worker_id: 'tick-2', claimed_at: now, attempts: 1, reason_code: 'lease-reclaimed' });
+    // The old holder is stale now: the same reclaim cannot land twice.
+    expect(await claimOccurrence(ledger, { ...key, status: 'starting', lease: { workerId: 'tick-1', claimedAt: 1000 } }, now, DEFAULT_CLAIM_LEASE_MS, 'tick-3')).toBe(false);
+  });
+
+  it('does not read a missing change count as a successful claim', async () => {
+    const noMeta = { prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) } as unknown as LedgerDb;
+    expect(await claimOccurrence(noMeta, { job: 'x', expected_at: 1, status: 'expected' }, 0, DEFAULT_CLAIM_LEASE_MS, 'tick-1')).toBe(false);
   });
 
   it('does not let a started snapshot.corpus block qualification cleanup in the same family', async () => {
