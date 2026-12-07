@@ -145,21 +145,24 @@ function copyShape(value: unknown): unknown {
 describe('Policy file layout contract', () => {
   const feedSource = readFileSync(new URL('../services/home/app/policy-file-feed.tsx', import.meta.url), 'utf8');
   const routeSource = readFileSync(new URL('../services/home/app/routes/policy-file.tsx', import.meta.url), 'utf8');
+  const settingsSource = readFileSync(new URL('../services/home/app/routes/policy-file-settings.tsx', import.meta.url), 'utf8');
 
   it('keeps EN and FR feed copy in parity (keys, types and function arity)', () => {
     expect(copyShape(copy.fr)).toEqual(copyShape(copy.en));
   });
 
-  it('makes Adjust terms a real control that opens the watch settings, not a dead anchor', () => {
+  it('makes Adjust terms a real control that navigates to the settings route, not a dead anchor', () => {
     expect(feedSource).not.toContain('href="#policy-file-feed-title"');
-    expect(feedSource).toContain("openDetails('file-settings-watch')");
-    expect(routeSource).toContain('id="file-settings-watch"');
+    expect(feedSource).toContain('window.location.assign(settingsHref)');
+    expect(feedSource).not.toContain("openDetails('file-settings-watch')");
+    expect(routeSource).not.toContain('id="file-settings-watch"');
   });
 
-  it('keeps one link control and no admin setup block above the feed', () => {
+  it('keeps the link control in settings and no admin setup block above the feed', () => {
     expect(routeSource).not.toContain('policy-setup-confirmed');
     expect(routeSource).not.toContain('id="link-record-prompt"');
-    expect(routeSource.match(/id="structural-links"/g)).toHaveLength(1);
+    expect(routeSource).not.toContain('id="structural-links"');
+    expect(settingsSource.match(/id="structural-links"/g)).toHaveLength(1);
   });
 
   it('keeps coverage and saved-source labels out of inline English', () => {

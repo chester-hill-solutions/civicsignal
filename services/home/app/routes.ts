@@ -22,6 +22,7 @@ export default [
       route('members', 'routes/workspace-members.tsx'),
       route('files', 'routes/workspace-files.tsx'),
       route('files/setup', 'routes/workspace-policy-setup.tsx'),
+      route('files/:fileId/settings', 'routes/policy-file-settings.tsx'),
       route('files/:fileId', 'routes/policy-file.tsx'),
       route('files/:fileId/brief', 'routes/policy-brief.tsx'),
       route('files/:fileId/briefs', 'routes/policy-saved-briefs.tsx'),

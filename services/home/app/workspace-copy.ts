@@ -16,6 +16,7 @@ export const policyFileHref = (workspaceId: string, fileId: string) => `${worksp
 export const policyBriefHref = (workspaceId: string, fileId: string) => `${policyFileHref(workspaceId, fileId)}/brief`;
 export const savedBriefsHref = (workspaceId: string, fileId: string) => `${policyFileHref(workspaceId, fileId)}/briefs`;
 export const savedBriefHref = (workspaceId: string, fileId: string, briefId: string) => `${savedBriefsHref(workspaceId, fileId)}/${encodeURIComponent(briefId)}`;
+export const policyFileSettingsHref = (workspaceId: string, fileId: string) => `${policyFileHref(workspaceId, fileId)}/settings`;
 export const policyWatchHref = (workspaceId: string, fileId: string) => `${policyFileHref(workspaceId, fileId)}/watch`;
 export const policyGazetteHref = (workspaceId: string, fileId: string) => `${policyFileHref(workspaceId, fileId)}/gazette`;
 /** B1 pointer only: opening it still requires signed-in entitlement to the file. */
