@@ -145,6 +145,9 @@ export const NEXT_ACTION_RUNBOOK = 'docs/REFRESH.md';
 /** Occurrences older than this are kept only when they are the newest of their job. */
 export const LEDGER_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** The scheduler ticks every five minutes: four missed ticks is a dead scheduler. */
+export const HEARTBEAT_STALE_MINUTES = 20;
+
 const sqlList = (values: readonly string[]) => values.map(value => `'${value.replaceAll("'", "''")}'`).join(', ');
 
 /**
@@ -194,6 +197,45 @@ export interface LedgerDatabase {
 export interface LedgerRead {
   available: boolean;
   families: Partial<Record<string, FamilyLedger>>;
+}
+
+/** The newest heartbeat row, as stored. script_name is NULL before 0006. */
+export interface HeartbeatRow {
+  at: number;
+  tick_count: number | null;
+  script_name: string | null;
+}
+
+/** Age and staleness of one heartbeat time. Absence is stale, never healthy. */
+export interface HeartbeatReading {
+  /** Newest heartbeat, ISO-8601 UTC; null when there is none. */
+  at: string | null;
+  /** Whole minutes since the newest heartbeat, clamped at zero. */
+  ageMinutes: number | null;
+  stale: boolean;
+}
+
+export interface HeartbeatRead extends HeartbeatReading {
+  /** True only when a heartbeat row was actually read. */
+  available: boolean;
+  tickCount: number | null;
+  scriptName: string | null;
+}
+
+/** One SELECT: the newest heartbeat row. Read by Admin and the dead-man check. */
+export const HEARTBEAT_QUERY = 'SELECT at, tick_count, script_name FROM pipeline_heartbeats ORDER BY at DESC LIMIT 1';
+
+/** Classify one heartbeat time against the caller's clock. A missing or
+ * unreadable time is stale: a dead-man check must fail closed. */
+export function heartbeatReading(at: number | null | undefined, now: number): HeartbeatReading {
+  if (at === null || at === undefined || !Number.isFinite(at) || !Number.isFinite(now)) {
+    return { at: null, ageMinutes: null, stale: true };
+  }
+  return {
+    at: new Date(at).toISOString(),
+    ageMinutes: Math.max(0, Math.floor((now - at) / 60_000)),
+    stale: at < now - HEARTBEAT_STALE_MINUTES * 60_000,
+  };
 }
 
 const LOCAL_ZONE = 'America/Toronto';
@@ -368,5 +410,30 @@ export async function readPipelineLedger(database: LedgerDatabase | undefined, n
     return { available: true, families: summarizeLedger(results) };
   } catch {
     return { available: false, families: {} };
+  }
+}
+
+/** The independent dead-man read: one SELECT of the newest heartbeat row.
+ * Never throws. An absent or unreadable row is unavailable AND stale, so a
+ * stopped scheduler cannot look healthy by having written nothing. */
+export async function readHeartbeat(database: LedgerDatabase | undefined, now: number): Promise<HeartbeatRead> {
+  const unavailable: HeartbeatRead = {
+    available: false, ...heartbeatReading(null, now), tickCount: null, scriptName: null,
+  };
+  if (!database) return unavailable;
+  try {
+    // Same guard as the ledger read: Admin may only ever issue a SELECT.
+    const readOnly = /^\s*SELECT\b/iu;
+    const write = /\b(?:INSERT|UPDATE|DELETE|DROP|ALTER|ATTACH|DETACH|PRAGMA|REPLACE|CREATE|VACUUM|REINDEX)\b/iu;
+    if (!readOnly.test(HEARTBEAT_QUERY) || write.test(HEARTBEAT_QUERY)) throw new Error('The Admin heartbeat read must stay a SELECT.');
+    const { results } = await database.prepare(HEARTBEAT_QUERY).bind().all<HeartbeatRow>();
+    const row = results[0];
+    if (!row) return unavailable;
+    return {
+      available: true, ...heartbeatReading(row.at, now),
+      tickCount: row.tick_count ?? null, scriptName: row.script_name ?? null,
+    };
+  } catch {
+    return unavailable;
   }
 }

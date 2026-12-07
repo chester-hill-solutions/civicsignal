@@ -12,7 +12,8 @@ const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledge
   readFileSync('services/pipeline-control/migrations/0002_shadow_observation.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0003_occurrence_dispositions.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0004_jobqueue_claims.sql', 'utf8') + '\n' +
-  readFileSync('services/pipeline-control/migrations/0005_cron_ownership.sql', 'utf8');
+  readFileSync('services/pipeline-control/migrations/0005_cron_ownership.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0006_heartbeat_owner.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });
