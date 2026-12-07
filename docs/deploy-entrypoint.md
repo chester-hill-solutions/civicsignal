@@ -4,6 +4,21 @@
 already converted to `cf` (G-11). The other ~26 `wrangler.jsonc` configs are
 unchanged and out of scope; no new wrangler commands were added anywhere.
 
+## Standing policy (CoS, 2026-12-07)
+
+- **wrangler→cf migration is incremental, never big-bang.** Migrate one
+  service per change, only when that service is touched for other work, and
+  only where `cf` has an equivalent for what the script does. There is no
+  29-service migration project; the one-project framing in "Remaining
+  wrangler→cf migration" below is superseded.
+- **Migration state:** `services/pipeline-control/migrations/0005_cron_ownership.sql`
+  and `0006_heartbeat_owner.sql` are committed to `origin/main` but not applied
+  to stage D1 (no deploy was allowed). They must be applied at the
+  next approved deploy; `starts_enabled` stays `0`.
+
+The deploy entrypoint stays at its current cf-converted targets (the three
+projects below) until each further service is migrated incrementally.
+
 ## Targets, in order
 
 | # | Target | Directory | Worker | Why here |
