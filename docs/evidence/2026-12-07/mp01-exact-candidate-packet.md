@@ -354,3 +354,127 @@ wrangler command was used.
 **Pin diff.** `scripts/lib/staging-bundle-pin.ts`: 261869 / `7f008014...` ->
 262020 / `4d9fed5c...`. This closes the §8.2 finding: the deployed staging module now equals the
 module rebuilt from origin/main. The previous deployment remains in the deployment history.
+
+## 10. Readiness rebind - 2026-12-07 (assessed source 565e283)
+
+**Precedence.** This section supersedes §8 and §9 for the current head
+`565e283c0f26a00d48b59e6ba984b6ed30b334e7`. Sections 1-9 remain the historical record at their own
+assessed sources and are not rewritten. Where §8 or §9 differs from this section, this section wins for
+`565e283`; §8 remains the record at `46fcd90` and §9 the hosted readback record at `3ad4037`.
+
+No hosted call was made in this pass. It authorizes no deploy, no spend and no production action.
+
+### 10.1 Source binding
+
+| Item | Value | Source |
+| --- | --- | --- |
+| Exact commit | `565e283c0f26a00d48b59e6ba984b6ed30b334e7` | `git rev-parse HEAD` in the worktree below |
+| Tree | `baf970e81a586b91ec147995ba346cf5586734cc` | `git rev-parse HEAD^{tree}` |
+| Branch | `docs/mp01-mp03-readiness` | `git branch --show-current` |
+| Worktree | `/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/opencode/wt-mp23` | worktree prepared by the Engineering Manager |
+| Clean tree | `git status --porcelain=v1` returns one entry, `?? node_modules` | Measured before this section was written. `node_modules` is the gitignored symlink to the main checkout's install, an environment artifact of this pass; there is no tracked change. |
+| Earlier assessed sources | `0f4604a` (§1), `46fcd90` (§8), `3ad4037` (§9 pin source) and `c754678` (MP-02) are all ancestors | `git merge-base --is-ancestor <commit> HEAD` -> yes for each |
+| origin/main | `4f79e88`; `565e283` is its ancestor (one commit behind) | `git rev-parse origin/main`; `git merge-base --is-ancestor 565e283 origin/main` -> yes |
+| Runtime | Bun 1.3.5 (repo pin), Node v26.3.1, macOS arm64 27.2.1 | `bun --version`, `node --version`, `uname -m` |
+
+Dependency binding at this source: `bun.lock` `15cf14de...` (byte-identical to §8's),
+`package.json` `0fbee984...` (changed since §8's `11aeb7cf...`; the lockfile did not change),
+vendor manifest `b3060fa3...` revision `592aa6cb...` (7 packages / 141 files, verified by
+`check:vendor` in §10.4), vendor tree `2cbf46b1...`, and `scripts/lib/staging-bundle-pin.ts`
+`4758fb63...` carrying 262020 / `4d9fed5c...`.
+
+### 10.2 Bundle-to-source equality at 565e283
+
+Entry point `services/snapshot/qualification-worker.ts`, rebuilt with the recorded options (bundle,
+esm, platform browser, target es2022, external `cloudflare:*` and `node:*`, legal comments none,
+`tsconfigRaw: {}`) under pinned Bun 1.3.5. The tracked pin is
+`STAGING_SNAPSHOT_BUNDLE` = 262020 bytes / `4d9fed5c...` (`scripts/lib/staging-bundle-pin.ts:20-21`).
+
+| Layout | Commit | Bytes | SHA-256 | Matches pin |
+| --- | --- | --- | --- | --- |
+| Worktree with the mandated out-of-tree `node_modules` symlink | `565e283` | 263606 | `29bd3e8ad50f07b0285ba9fb67f5b66bb78fe6dcbb7d887afa19ee46b4fad719` | **no** (path strings only) |
+| Same output, module-path prefixes normalized to `node_modules` | `565e283` | **262020** | `4d9fed5c...` | **yes**, byte-identical |
+| Self-contained Bun-layout `node_modules` | `3ad4037` (pin source) | **262020** | `4d9fed5c...` | **yes** |
+| Self-contained Bun-layout `node_modules` | `565e283` | **262020** | `4d9fed5c...` | **yes** |
+
+The raw 263606 figure is an environment artifact, not drift: esbuild embeds each input module's path in
+its wrapper, and the out-of-tree symlink resolves to
+`../../../../../../../../Users/ladmin/WebProjects/civicsignal/node_modules` (73 characters) instead of
+`node_modules` (12). There are 26 such strings; 26 x (73 - 12) = 1586 = 263606 - 262020, and replacing
+the prefix reproduces the pinned bytes exactly. A self-contained Bun-layout tree in the system temp
+directory (packages copied, no install) rebuilds 262020 / `4d9fed5c...` at both commits.
+
+Input-set attribution against the pin source `3ad4037c95b2235be2636592ce916bd11d142e03`
+(`git diff --stat 3ad4037..565e283 -- <16 tracked input files>`): **empty**. The 29-input set is 16
+tracked files plus 13 dependency files; the tracked inputs and `package.json`/`bun.lock` are unchanged
+between the two commits, and esbuild 0.28.2, fast-xml-parser 4.5.7 and strnum 1.1.2 are the same on
+both sides. There is therefore no source and no toolchain drift: the pin holds at `565e283`, and §8.2's
+mismatch (measured against the earlier 261869 / `7f008014...` pin) is historical, closed by §9's pin
+refresh.
+
+### 10.3 Ten-requirement inventory at 565e283
+
+Definitions: `docs/V1-RELEASE.md:172-181`; current positions: `docs/V1-RELEASE.md:249-258`. MP-01 names
+V1-02, V1-09 and V1-10 (`docs/PLAN.md` MP-01).
+
+| Requirement | Status | Evidence at 565e283 | Remaining gap (owner; cost) |
+| --- | --- | --- | --- |
+| V1-01 One CHS identity and metering path | **UNMET** | `docs/V1-RELEASE.md:172` ("Hosted migration remains open"); local auth/key/quota/receipt suites pass in §10.4 | Hosted readback of the active auth authority and preserved key hashes/customer IDs/counters after migration. Owner: release engineer + store administrators (EM/operator; user-owned authorities). Cost: 2-4 read-only cf/d1 reads, no spend; a migration write needs D-03. |
+| V1-02 Reproducible package installation and builds | **UNKNOWN** | `bun run check:vendor` exit 0, 141 files at `592aa6cb` (§10.4); `bun.lock` unchanged at `15cf14de` since the frozen install of 1251 packages at `46fcd90` (§8.1) | No fresh install at this source (dependencies are the mandated symlink) and no 29 Worker dry-run builds (wrangler is forbidden in this pass). Owner: release engineer. Cost: local only, no hosted calls. |
+| V1-03 Retrieval and BYOK correctness | **UNMET** | `docs/V1-RELEASE.md:174`; search/cache/BYOK suites pass in §10.4 | Positive authenticated hosted Zen acceptance (sealed one-request proposal). Owner: product owner + release engineer. Cost: 1 provider generation + staging calls under D-03. |
+| V1-04 Recoverable ingestion | **UNMET** | `docs/V1-RELEASE.md:175`; recovery/outbox fault-injection suites pass in §10.4 | Hosted vector visibility and coherent serving on this candidate. Owner: release engineer/operator. Cost: bounded staging D1/R2/Vectorize reads + serving calls under D-03. |
+| V1-05 Automated immutable snapshots | **MET** | MP-02 PASS/closed 2026-12-07 (`docs/RECONCILED-PLAN.md:228`, evidence :234); pin equals this source's module (§10.2); staging module readback 262020 / `4d9fed5c...` (§9). `docs/V1-RELEASE.md:176` predates the closure. | None for the gate as recorded. |
+| V1-06 Verified restore and corpus-text migration | **UNMET** | `docs/V1-RELEASE.md:177`; restore/text mechanisms pass in §10.4 | Production acquisition, hosted protected copy, production adapter and migration/rollback rehearsal (MP-04/MP-05; D-04 writers). Owner: release engineer + store administrators. Cost: D-03 production window + D-04 maintenance interval. |
+| V1-07 Broad, measured retrieval quality | **UNMET** | D-01 **Fail** on the 2026-12-07 capped rerun at `3ad4037`: EN 20/24, FR 24/24, p95 8.81 s, benchmark not run, calibration 20/20 after offline revalidation (`docs/evidence/2026-12-07/d01-capped-rerun.md`; `docs/RECONCILED-PLAN.md:251`) | An accepted D-01 result (holdout + benchmark + calibration) after a named cause is addressed and a fresh ceiling is approved. Owner: release engineer; budget product owner; ceiling user-approved. Cost: one hosted rerun under D-03. |
+| V1-08 Honest, complete v1 surfaces | **UNMET** | D-02 closed incomplete 7/8 (FR election 502) (`docs/RECONCILED-PLAN.md:252`; `docs/V1-RELEASE.md:179`) | Full 8-case capture + independent claim review; issue-4 runtime evidence contract. Owner: product owner + release engineer. Cost: 8 hosted captures + review under D-03. |
+| V1-09 Complete engineering gates | **UNKNOWN** | `CIVICSIGNAL_WORKERD_TESTS=1 bun run validate` at `565e283`: **exit 1**; typecheck passed; 243 files passed / 2 failed / 2 skipped; 3509 tests passed / 5 failed / 34 skipped; all 5 failures are the owned-builder refusal caused by the out-of-tree `node_modules` symlink (§10.4) | A green full validate at this source with an in-tree `node_modules`, and a clean-Linux CI receipt. Owner: release engineer (EM reruns; reads PR checks). Cost: local rerun (~200 s), 1 read-only `gh pr checks`. |
+| V1-10 Reviewable release candidate | **UNMET** | `docs/V1-RELEASE.md:181` (draft candidate; final audit pending) | Item-by-item completion audit and D-05 approval on a concrete switch/rollback candidate. Owner: product/release owners via D-05. Cost: review only, no hosted calls. |
+
+Counts: **1 met, 7 unmet, 2 unknown** (previously at `46fcd90`: 3 met / 7 unmet / 0 unknown). The change
+is V1-02 and V1-09 falling from met to unknown: neither a fresh install/build receipt nor a green full
+validate exists at `565e283`. For the three MP-01-named requirements: **0 met, 1 unmet, 2 unknown**.
+
+### 10.4 Local checks at 565e283 (pinned Bun 1.3.5)
+
+| Check | Result |
+| --- | --- |
+| `bun run check:vendor` | **exit 0** - `chs-vendor: 141 files verified at 592aa6cbe4d1f84d6fa57db14e022d1c9681a1f4` |
+| `CIVICSIGNAL_WORKERD_TESTS=1 bun run validate` | **exit 1** - chain stopped at `test`; details below |
+
+The validate run used Bun 1.3.5 (pinned, first on PATH) and Node v26.3.1 for the `node` scripts on macOS arm64.
+
+- **Test files:** 243 passed | 2 failed | 2 skipped (247)
+- **Tests:** 3509 passed | 5 failed | 34 skipped (3548)
+- **Duration:** vitest 164.75 s; wall 200 s
+- **Passed before the failure:** `check:runtime-version`, `check:vendor`, `check:lint-ratchet`, `typecheck`.
+- **Not run:** the post-`test` checks (`check:runtime`, billing/corpus invariants, pipeline inventory, publications and service collections).
+
+**Failing check and classification.** All five failures are in `test/protected-state-d1-owned.test.ts`
+(4) and `test/protected-state-d1-fixture.test.ts` (1), each reported as
+`{"error":"protected_owned_preparation_refused","credentialBytesRead":0}` from
+`scripts/build-protected-state-d1-owned.mjs:43`. The builder computes
+`bundlerPhysical = relative(ROOT, realpathSync(join(ROOT, 'node_modules/esbuild/package.json')))` and later
+refuses any source name containing `..`. In this worktree `node_modules` is the mandated symlink to the
+main checkout, so `realpathSync` returns
+`../../../../../../../../Users/ladmin/WebProjects/civicsignal/node_modules/.bun/esbuild@0.28.2/node_modules/esbuild/package.json`
+and the confinement check refuses. The cause is the out-of-tree dependency symlink required by this
+pass, not product code: no protected-state source changed since the green full validate at `46fcd90`
+(`git diff --name-only 46fcd90..565e283 | grep -i protected` is empty), and the same suites passed there
+with an in-tree `node_modules`. **Classification: environmental.** A green receipt at `565e283` remains
+missing (V1-09).
+
+### 10.5 §7 gap-list disposition at 565e283
+
+| §7 gap | State | Evidence, owner, cost |
+| --- | --- | --- |
+| 1 Current deployment identity | **OPEN** | Last recorded readback (§9): version `fbf61fcf-f894-4dd7-8b2b-c7818f167da9`, deployment `177c8ec0-b9c2-4978-a0b8-6cbcba9d50f9` (100%, created 2026-12-07T12:47:55Z); not re-read in this pass. Owner: EM/operator. Cost: 2 read-only calls (`cf workers deployments list`, `cf workers versions get <id> --include modules`). |
+| 2 Bundle-to-source equality | **CLOSED locally** | §10.2: rebuild at `565e283` equals the pin (262020 / `4d9fed5c...`) and the 16 tracked inputs are unchanged from the pin source `3ad4037`. No hosted call needed. |
+| 3 Full validate on the exact source | **OPEN** | §10.4: validate exit 1 at `565e283` from 5 environmental owned-builder refusals (out-of-tree `node_modules`); clean-Linux CI receipt also absent. Owner: release engineer. Cost: local rerun with an in-tree install, plus 1 read-only `gh pr checks`. |
+| 4 Operator and credentials | **OPEN** | Name the release engineer and staging operator, the credential source/expiry and the approved window. Owner: EM/operator + user-owned authorities. Cost: organizational (D-03/D-04). |
+| 5 Committed staging config | **OPEN** | `services/snapshot/wrangler.jsonc:3` still names `civicsignal-snapshot` while the qualified staging Worker is `civicsignal-v1-stage-nov16-snapshot`. Owner: release engineer. Cost: local change + review (not this pass's files). |
+| 6 Calendar and Workflow identity | **OPEN** | §9 recorded the schedule empty after the 12:47Z deployment, but current trigger/calendar state and Workflow id are unread. Owner: EM/operator. Cost: 2 read-only calls (schedules GET, Workflow read). |
+| 7 Requirement dispositions | **REGENERATED** | §10.3 and `docs/evidence/2026-12-07/v1-candidate-inventory-v5.json` at `565e283`: 1 met / 7 unmet / 2 unknown. |
+| 8 Downstream gates | **UNCHANGED** | D-01 Fail and D-02 7/8 block MP-03/MP-06, not MP-01 (`docs/RECONCILED-PLAN.md:229`). |
+
+MP-01 remains **Open** (`docs/RECONCILED-PLAN.md:227`). This pass authorizes nothing: no deploy, no hosted
+call, no spend, no production action, and the starts flag was not touched.
