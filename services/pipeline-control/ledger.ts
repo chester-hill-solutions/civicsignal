@@ -164,11 +164,17 @@ export async function transition(db: LedgerDb, key: { job: string; expected_at: 
   return changes === undefined ? true : changes > 0;
 }
 
-export async function singleFlight(db: LedgerDb, family: string, now: number = Date.now(), leaseMs: number = DEFAULT_CLAIM_LEASE_MS) {
+/** Single-flight is per job, not per family: one in-flight occurrence of a
+ * job blocks the next occurrence of that job, while sibling jobs in the same
+ * family proceed independently. A 'started' row counts regardless of age;
+ * tick() expires started rows past MAX_LAG_MINUTES so one occurrence cannot
+ * block its job forever. 'starting' rows keep the lease semantics: a claim
+ * only blocks while its lease is live. */
+export async function singleFlight(db: LedgerDb, job: string, now: number = Date.now(), leaseMs: number = DEFAULT_CLAIM_LEASE_MS) {
   const row = await db.prepare(`SELECT COUNT(*) AS n FROM pipeline_runs
-    WHERE family = ? AND (status = 'started'
+    WHERE job = ? AND (status = 'started'
       OR (status = 'starting' AND (claimed_at IS NULL OR claimed_at >= ?)))`)
-    .bind(family, now - leaseMs).first<{ n: number }>();
+    .bind(job, now - leaseMs).first<{ n: number }>();
   return Number(row?.n ?? 0) > 0;
 }
 

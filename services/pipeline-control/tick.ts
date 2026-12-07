@@ -110,19 +110,36 @@ async function claimDue(db: LedgerDb, now: number, lag: number, summary: TickSum
         await transition(db, { ...row, lease }, 'starting', 'failed', { attempts, worker_id: null, claimed_at: null, reason_code: 'lease-expired-exhausted', verdict: 'failed-instance', next_action: 'check owner service logs; backfill allowed', updated_at: iso(now) });
         summary.skipped++; continue;
       }
-      if (await singleFlight(db, row.family, now, leaseMs)) { summary.skipped++; continue; }
+      if (await singleFlight(db, row.job, now, leaseMs)) { summary.skipped++; continue; }
       const reclaimed = await transition(db, { ...row, lease }, 'starting', 'starting', { worker_id: tickId, claimed_at: now, attempts, tick_id: tickId, seen_at: iso(now), reason_code: 'lease-reclaimed', updated_at: iso(now) });
       if (!reclaimed) { summary.skipped++; continue; }
       claimedFamilies.add(row.family);
       summary.claimed++;
       continue;
     }
-    if (await singleFlight(db, row.family, now, leaseMs)) { summary.skipped++; continue; }
+    if (await singleFlight(db, row.job, now, leaseMs)) { summary.skipped++; continue; }
     const claimed = await transition(db, row, 'expected', 'starting',
       { start_result: 'none', workflow_state: 'unknown', worker_id: tickId, claimed_at: now, tick_id: tickId, seen_at: iso(now), updated_at: iso(now) });
     if (!claimed) { summary.skipped++; continue; }
     claimedFamilies.add(row.family);
     summary.claimed++;
+  }
+}
+
+/** Expire started occurrences that outlived the maximum lag. A started row
+ * is otherwise only closed by a receipt (qualification) or an instance answer,
+ * so one stuck occurrence would block its job forever. The outcome is honest:
+ * degraded and unverified, never a fabricated 'complete'. The guarded
+ * transition makes the sweep idempotent and blind to non-started rows. */
+async function expireStarted(db: LedgerDb, now: number) {
+  const stale = await db.prepare(`SELECT job, expected_at FROM pipeline_runs
+    WHERE status = 'started' AND expected_at < ? ORDER BY expected_at`)
+    .bind(now - MAX_LAG_MINUTES * MINUTE).all<{ job: string; expected_at: number }>();
+  for (const row of stale.results) {
+    await transition(db, row, 'started', 'degraded', {
+      reason_code: 'started-expired', verdict: 'unverified-expired',
+      next_action: 'verify owner receipt; backfill allowed', updated_at: iso(now),
+    });
   }
 }
 
@@ -260,6 +277,7 @@ export async function tick(db: LedgerDb, jobs: JobFile[], options: TickOptions):
     ON CONFLICT(id) DO UPDATE SET at = excluded.at, tick_count = pipeline_heartbeats.tick_count + 1`).bind(now).run();
   await syncCronOwners(db, jobs);
   await admitDue(db, jobs, now, lag, summary);
+  await expireStarted(db, now);
   await claimDue(db, now, lag, summary, options.claimLeaseMs ?? DEFAULT_CLAIM_LEASE_MS);
   if (options.reconcile) await reconcileDue(db, jobs, now, { reconcile: options.reconcile, summary });
   if (!await readFlag(db, 'starts_enabled')) await settleShadow(db, now, summary);
