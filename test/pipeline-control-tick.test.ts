@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { occurrenceCron, tick } from '../services/pipeline-control/tick';
-import { transition } from '../services/pipeline-control/ledger';
+import { admit, transition } from '../services/pipeline-control/ledger';
+import { runCleanupPrimary } from '../services/pipeline-control/qualification';
 import { labels, type LedgerDb } from '../services/pipeline-control/ledger';
 import type { JobFile } from '../services/pipeline-control/registry';
 import { reconcileInstance, type Env } from '../services/pipeline-control/worker';
@@ -163,15 +164,113 @@ describe('shadow tick', () => {
     expect(summary.due).toBe(2);
   });
 
-  it('keeps one in-flight occurrence per family and skips the rest', async () => {
+  it('single-flights per job: a live claim on one job does not block its sibling', async () => {
     const { db, sqlite } = open();
     sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
     const first = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
     expect(first.claimed).toBe(1);
     const second = await tick(db as unknown as LedgerDb, [job({ id: 'publications.statcan-wds', collection: 'statcan-wds-catalogue' })],
       { now: at('2026-12-06T15:20:30Z'), maxLagMinutes: 10 });
-    expect(second.claimed).toBe(0);
-    expect(second.skipped).toBe(1);
+    expect(second.claimed).toBe(1);
+    expect(second.skipped).toBe(0);
+  });
+
+  it('does not let a started occurrence of one job block a sibling job in the same family', async () => {
+    const { db, sqlite } = open();
+    sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
+    const t0 = at('2026-12-06T15:20:00Z');
+    const first = job();
+    const sibling = job({ id: 'publications.statcan-wds', collection: 'statcan-wds-catalogue' });
+    await tick(db as unknown as LedgerDb, [first], { now: t0, maxLagMinutes: 10 });
+    await transition(db as unknown as LedgerDb, { job: first.id, expected_at: at('2026-12-06T15:15:00Z') },
+      'starting', 'started', { start_result: 'created', workflow_state: 'complete' });
+    const summary = await tick(db as unknown as LedgerDb, [sibling], { now: t0 + 60_000, maxLagMinutes: 10 });
+    expect(summary.claimed).toBe(1);
+    expect(summary.skipped).toBe(0);
+    expect(sqlite.prepare('SELECT status FROM pipeline_runs WHERE job = ?').get(sibling.id)).toEqual({ status: 'starting' });
+  });
+
+  it('does not let a started qualification step block snapshot.corpus in the same family', async () => {
+    const { db, sqlite } = open();
+    sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
+    await runCleanupPrimary({ db: db as unknown as LedgerDb, readTriggers: async () => [], now: new Date('2026-12-06T10:00:00Z') });
+    expect(sqlite.prepare("SELECT status, family FROM pipeline_runs WHERE job = 'snapshot.qualification-cleanup-primary'").get())
+      .toEqual({ status: 'started', family: 'snapshot' });
+    const corpus = job({ id: 'snapshot.corpus', family: 'snapshot', collection: 'corpus',
+      starts: { kind: 'cron', crons: ['13 10 * * *'], timezone: 'UTC' },
+      target: { service: 'civicsignal-snapshot', binding: 'SNAPSHOT', workflow: 'civicsignal-snapshot', class: 'CorpusSnapshot' } });
+    const summary = await tick(db as unknown as LedgerDb, [corpus], { now: at('2026-12-07T10:20:00Z'), maxLagMinutes: 60 });
+    expect(summary.claimed).toBe(1);
+    expect(summary.skipped).toBe(0);
+    expect(sqlite.prepare('SELECT status FROM pipeline_runs WHERE job = ?').get('snapshot.corpus')).toEqual({ status: 'starting' });
+  });
+
+  it('blocks the same job while a started occurrence is live, then expires it after the maximum lag', async () => {
+    const { db, sqlite } = open();
+    sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
+    const t0 = at('2026-12-06T15:20:00Z');
+    await tick(db as unknown as LedgerDb, [job()], { now: t0, maxLagMinutes: 10 });
+    const first = at('2026-12-06T15:15:00Z');
+    await transition(db as unknown as LedgerDb, { job: 'publications.statcan-daily', expected_at: first },
+      'starting', 'started', { start_result: 'created', workflow_state: 'complete' });
+
+    // 25h later a new occurrence is due, but the started row still blocks its job.
+    const blocked = await tick(db as unknown as LedgerDb, [job()], { now: t0 + 25 * 3600_000 });
+    expect(blocked.claimed).toBe(0);
+    expect(blocked.skipped).toBe(1);
+    expect(sqlite.prepare('SELECT status FROM pipeline_runs WHERE expected_at = ?').get(at('2026-12-07T15:15:00Z')))
+      .toEqual({ status: 'expected' });
+
+    // Past 26h the sweep degrades the started row honestly, and the job runs again.
+    const now = t0 + 26 * 3600_000;
+    const expired = await tick(db as unknown as LedgerDb, [job()], { now });
+    expect(expired.claimed).toBe(1);
+    expect(sqlite.prepare('SELECT status, reason_code, verdict, next_action, updated_at FROM pipeline_runs WHERE expected_at = ?').get(first))
+      .toEqual({ status: 'degraded', reason_code: 'started-expired', verdict: 'unverified-expired',
+        next_action: 'verify owner receipt; backfill allowed', updated_at: new Date(now).toISOString() });
+    expect(sqlite.prepare('SELECT status FROM pipeline_runs WHERE expected_at = ?').get(at('2026-12-07T15:15:00Z')))
+      .toEqual({ status: 'starting' });
+  });
+
+  it('expires a started row once and never rewrites a non-started row', async () => {
+    const { db, sqlite } = open();
+    sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
+    const ledger = db as unknown as LedgerDb;
+    const now = at('2026-12-06T15:20:00Z');
+    const old = now - 27 * 3600_000;
+    const admittedAt = '2026-12-01T00:00:00.000Z';
+    const start = async (jobId: string, expectedAt: number) => {
+      await admit(ledger, { job: jobId, service: 'svc', cron: 'manual', expected_at: expectedAt, family: 'fam',
+        scheduler_id: 'sched-' + expectedAt, instance_id: 'inst-' + jobId, receipt_key: 'receipt/' + jobId,
+        backfill: 0, admitted_at: admittedAt, reason: 'test', tick_id: 'tick-test' });
+      const key = { job: jobId, expected_at: expectedAt };
+      await transition(ledger, key, 'expected', 'starting', { start_result: 'none' });
+      return key;
+    };
+    const a = await start('a.started', old);
+    await transition(ledger, a, 'starting', 'started', {});
+    const b = await start('b.observed', old + 1);
+    await transition(ledger, b, 'starting', 'observed', {});
+    const c = await start('c.complete', old + 2);
+    await transition(ledger, c, 'starting', 'started', {});
+    await transition(ledger, c, 'started', 'complete', {});
+    const d = await start('d.degraded', old + 3);
+    await transition(ledger, d, 'starting', 'started', {});
+    await transition(ledger, d, 'started', 'degraded', { reason_code: 'earlier' });
+
+    const snapshot = () => sqlite.prepare('SELECT job, status, reason_code, verdict, next_action, updated_at FROM pipeline_runs ORDER BY job').all();
+    await tick(ledger, [], { now });
+    const after = snapshot();
+    expect(after).toEqual([
+      { job: 'a.started', status: 'degraded', reason_code: 'started-expired', verdict: 'unverified-expired',
+        next_action: 'verify owner receipt; backfill allowed', updated_at: new Date(now).toISOString() },
+      { job: 'b.observed', status: 'observed', reason_code: null, verdict: null, next_action: null, updated_at: admittedAt },
+      { job: 'c.complete', status: 'complete', reason_code: null, verdict: null, next_action: null, updated_at: admittedAt },
+      { job: 'd.degraded', status: 'degraded', reason_code: 'earlier', verdict: null, next_action: null, updated_at: admittedAt },
+    ]);
+    // Idempotent: the degraded row is no longer started, so a later tick rewrites nothing.
+    await tick(ledger, [], { now: now + 3600_000 });
+    expect(snapshot()).toEqual(after);
   });
 
   it('does not mark an occurrence missing when the instance cannot be read', async () => {

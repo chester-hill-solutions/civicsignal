@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { admit, assertTransition, expectedTimes, labels, readFlag, renderRow, singleFlight, transition, type LedgerDb } from '../services/pipeline-control/ledger';
+import { admit, assertTransition, DEFAULT_CLAIM_LEASE_MS, expectedTimes, labels, readFlag, renderRow, singleFlight, transition, type LedgerDb } from '../services/pipeline-control/ledger';
 import { testD1 } from './helpers/d1';
 
 const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8') + '\n' +
@@ -56,13 +56,31 @@ describe('run ledger', () => {
     expect(() => assertTransition('degraded', 'complete')).not.toThrow();
   });
 
-  it('keeps one in-flight occurrence per family', async () => {
+  it('single-flights per job, not per family, keeping the starting lease', async () => {
     const { db } = open();
     const ledger = db as unknown as LedgerDb;
     await admit(ledger, row());
-    expect(await singleFlight(ledger, 'DAT-01')).toBe(false);
-    await transition(ledger, { job: row().job, expected_at: row().expected_at }, 'expected', 'starting', { start_result: 'none' });
-    expect(await singleFlight(ledger, 'DAT-01')).toBe(true);
+    await admit(ledger, row({ job: 'publications.statcan-wds' }));
+    expect(await singleFlight(ledger, row().job)).toBe(false);
+    const now = 10_000_000;
+    const key = { job: row().job, expected_at: row().expected_at };
+    await transition(ledger, key, 'expected', 'starting', { start_result: 'none', worker_id: 'tick-1', claimed_at: now });
+    expect(await singleFlight(ledger, row().job, now + 1000)).toBe(true);
+    // A sibling job in the same family is not blocked.
+    expect(await singleFlight(ledger, 'publications.statcan-wds', now + 1000)).toBe(false);
+    // The lease semantics for starting rows are unchanged: an expired claim does not block.
+    expect(await singleFlight(ledger, row().job, now + DEFAULT_CLAIM_LEASE_MS + 1)).toBe(false);
+  });
+
+  it('does not let a started snapshot.corpus block qualification cleanup in the same family', async () => {
+    const { db } = open();
+    const ledger = db as unknown as LedgerDb;
+    const key = { job: 'snapshot.corpus', expected_at: row().expected_at };
+    await admit(ledger, row({ job: key.job, family: 'snapshot' }));
+    await transition(ledger, key, 'expected', 'starting', { start_result: 'none' });
+    await transition(ledger, key, 'starting', 'started', { start_result: 'created', workflow_state: 'complete' });
+    expect(await singleFlight(ledger, 'snapshot.corpus')).toBe(true);
+    expect(await singleFlight(ledger, 'snapshot.qualification-cleanup-primary')).toBe(false);
   });
 
   it('renders the shadow line in text with the policy version', async () => {
