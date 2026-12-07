@@ -11,7 +11,7 @@ import { pipelineInventoryResponse } from './routes/pipeline-inventory';
 import { agentLandingResponse } from './routes/agent-landing';
 import { AGENT_GUIDE, AUTH_GUIDE, PIPELINE_INVENTORY_DOC, PIPELINE_INVENTORY_PATH, agentGuide } from './routes/agent-guides';
 import { createCivicSignalMcpHandler } from './mcp/server';
-import { corsHeaders, errorResponse, jsonResponse, newCorrelationId, readJsonBody, RequestInputError } from './http';
+import { corsHeaders, errorResponse, jsonResponse, newCorrelationId, readJsonBody, RequestInputError, withSecurityHeaders } from './http';
 import type { Env } from './types';
 import { ScopeParseError } from './corpora/scope';
 import { parseQuery } from './routes/query';
@@ -83,7 +83,7 @@ export default {
             waitUntil: (task) => ctx.waitUntil(task),
           }),
         });
-        return await handler.fetch(request);
+        return withSecurityHeaders(await handler.fetch(request));
       }
       const preview = matchPreview(url);
       const isApi = preview !== undefined || isRetrievalPath(url.pathname);

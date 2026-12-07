@@ -21,7 +21,9 @@ vi.mock('react-router', async (importOriginal) => {
       headers: { 'Content-Type': 'text/html; charset=UTF-8' },
     })) as unknown as typeof actual.createRequestHandler,
     RouterContextProvider: (class {
-      set(): void {}
+      private readonly values = new Map<unknown, unknown>();
+      set(key: unknown, value: unknown): void { this.values.set(key, value); }
+      get(key: unknown): unknown { return this.values.get(key); }
     }) as unknown as typeof actual.RouterContextProvider,
   };
 });
@@ -104,6 +106,8 @@ describe('public agent landing page', () => {
     const resource = await request(path);
     expect(resource.status).toBe(200);
     expect(resource.headers.get('content-type')).toContain(contentType);
+    expect(resource.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+    expect(resource.headers.get('Content-Security-Policy')).toBe("default-src 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
     if (path === '/llms.txt') {
       const text = await resource.text();
       expect(text).toContain('CivicSignal is in pre-alpha');
@@ -185,6 +189,8 @@ describe('public documentation Worker', () => {
     expect(response.headers.get('content-type')).toContain('application/json');
     expect(response.headers.get('access-control-allow-origin')).toBe('*');
     expect(response.headers.get('link')).toContain(`<${docs}>`);
+    expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+    expect(response.headers.get('Content-Security-Policy')).toBe("default-src 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
     const snapshot = await response.json<{
       total: number; byPriority: Record<string, number>; byStatus: Record<string, number>;
       pipelines: { id: string; status: string; priority: string }[];
@@ -207,9 +213,13 @@ describe('public documentation Worker', () => {
     expect(markdown).toContain(manifestPath);
     for (const { id } of snapshot.pipelines) expect(markdown).toContain(`| \`${id}\` |`);
     expect(await (await request(docs)).text()).toBe(markdown);
-    expect(await (await viaGuides(api, 'HEAD')).text()).toBe('');
-    expect((await viaGuides(api, 'OPTIONS')).status).toBe(204);
-    expect((await viaGuides(api, 'POST')).status).toBe(405);
+    expect((await viaGuides(api, 'HEAD')).headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+    const options = await viaGuides(api, 'OPTIONS');
+    expect(options.status).toBe(204);
+    expect(options.headers.get('Content-Security-Policy')).toBe("default-src 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
+    const refused = await viaGuides(api, 'POST');
+    expect(refused.status).toBe(405);
+    expect(refused.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
     expect((await viaGuides(`${api}/other`)).status).toBe(404);
   });
 
@@ -281,6 +291,8 @@ describe('dedicated CivicSignal homepage', () => {
         const redirect = homepage.fetch(new Request(origin + path, { method }));
         expect(redirect.status).toBe(302);
         expect(redirect.headers.get('location')).toBe(apiOrigin + path);
+        expect(redirect.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+        expect(redirect.headers.get('X-Content-Type-Options')).toBe('nosniff');
       }
       expect(homepage.fetch(new Request(origin + path, { method: 'POST' })).status).toBe(405);
     }
@@ -295,10 +307,13 @@ describe('dedicated CivicSignal homepage', () => {
     expect(head.status).toBe(200);
     expect(head.headers.get('content-type')).toContain('text/html');
     expect(await head.text()).toBe('');
-    expect(homepage.fetch(new Request(origin + '/api/statutes')).status).toBe(404);
+    const missing = homepage.fetch(new Request(origin + '/api/statutes'));
+    expect(missing.status).toBe(404);
+    expect(missing.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
     const post = homepage.fetch(new Request(origin, { method: 'POST' }));
     expect(post.status).toBe(405);
     expect(post.headers.get('allow')).toBe('GET, HEAD');
+    expect(post.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
   });
 });
 
@@ -333,6 +348,24 @@ describe('home app worker security headers', () => {
 
   it('fails closed when a preview host is configured with the production origin', async () => {
     const response = await fetchHome(`${previewOrigin}/sign-in`, { APP_ORIGIN: productionOrigin } as AppEnv);
+    expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+    expect(response.headers.get('Content-Security-Policy-Report-Only')).toBeNull();
+  });
+
+  it('adds HSTS and the preview report-only CSP to the record JSON shortcut', async () => {
+    const response = await fetchHome(`${previewOrigin}/en/record/example-chain?format=json`, { APP_ORIGIN: previewOrigin } as AppEnv);
+    expect(response.status).toBe(503);
+    expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+    expect(response.headers.get('Content-Security-Policy-Report-Only')).toBe(reportOnlyCsp);
+    expect(response.headers.get('Content-Security-Policy')).toBeNull();
+    expect(response.headers.get('Referrer-Policy')).toBe('same-origin');
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(response.headers.get('X-Frame-Options')).toBe('DENY');
+  });
+
+  it('fails closed for the record JSON shortcut when the preview host is configured with the production origin', async () => {
+    const response = await fetchHome(`${previewOrigin}/en/record/example-chain?format=json`, { APP_ORIGIN: productionOrigin } as AppEnv);
+    expect(response.status).toBe(503);
     expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
     expect(response.headers.get('Content-Security-Policy-Report-Only')).toBeNull();
   });

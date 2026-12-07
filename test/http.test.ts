@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { corsHeaders, errorResponse, readJsonBody, RequestInputError, securityHeaders } from '../src/http';
+import { corsHeaders, errorResponse, readJsonBody, RequestInputError, securityHeaders, withSecurityHeaders } from '../src/http';
 import { BYOK_KEY_HEADER, BYOK_PROVIDER_HEADER } from '../src/routes/chat';
 import type { Env } from '../src/types';
 
@@ -12,6 +12,23 @@ describe('securityHeaders', () => {
       'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
       'Content-Security-Policy': "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'",
     });
+  });
+});
+
+describe('withSecurityHeaders', () => {
+  it('fills missing shared headers while preserving route-specific ones', async () => {
+    const response = withSecurityHeaders(new Response('ok', {
+      status: 201,
+      headers: { 'content-type': 'text/plain', 'Content-Security-Policy': "default-src 'self'" },
+    }));
+    expect(response.status).toBe(201);
+    expect(response.headers.get('content-type')).toBe('text/plain');
+    expect(response.headers.get('Content-Security-Policy')).toBe("default-src 'self'");
+    expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(response.headers.get('X-Frame-Options')).toBe('DENY');
+    expect(response.headers.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
+    expect(await response.text()).toBe('ok');
   });
 });
 

@@ -1,5 +1,6 @@
 import { PIPELINE_INVENTORY_DOC, PIPELINE_INVENTORY_PATH } from './agent-guides';
 import inventory from './pipeline-inventory.json';
+import { securityHeaders } from '../security-headers';
 
 const descriptions = {
   scheduled: 'Recurring intake with native run evidence for the stated pipeline scope.',
@@ -46,7 +47,7 @@ const documentation = [
 
 export function pipelineInventoryResponse(path: string, method: string): Response | undefined {
   if (path !== PIPELINE_INVENTORY_PATH && path !== PIPELINE_INVENTORY_DOC) return undefined;
-  const headers = new Headers({ 'Access-Control-Allow-Origin': '*', 'Allow': 'GET, HEAD, OPTIONS' });
+  const headers = new Headers({ 'Access-Control-Allow-Origin': '*', 'Allow': 'GET, HEAD, OPTIONS', ...securityHeaders() });
   if (method === 'OPTIONS') {
     headers.set('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
     return new Response(null, { status: 204, headers });
