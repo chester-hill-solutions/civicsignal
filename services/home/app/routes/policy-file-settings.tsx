@@ -8,7 +8,7 @@ import { createPolicyFileShares } from '../../../../src/web/policy-file-share.se
 import type { PolicyFileShare } from '../../../../src/web/policy-file-share';
 import { structuralTargetFor, type PolicyFileStructuralLink } from '../../../../src/web/policy-file-links';
 import { createPolicySetups } from '../../../../src/web/policy-setup.server';
-import { Button } from '../../components/ui/button';
+import { Button, buttonVariants } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
@@ -292,8 +292,11 @@ function PolicyFileSettingsContent({ workspace, file, setup, lanes, checksAvaila
       {setup ? <>
         <PolicySetupSummary draft={setup.draft} language={language}
           state={{ stage: 'confirmed', createdLocales: setup.confirmation.createdLocales, lanes, checksAvailable }} />
-        {canWrite && <Link to={setupHref}>{t.editWatchTerms}</Link>}
-      </> : canWrite ? <Link to={setupHref}>{t.setWatchTerms}</Link> : <p className="muted">{t.noWatchSetup}</p>}
+        {canWrite && <Link to={setupHref} data-slot="button"
+          className={buttonVariants({ variant: 'outline', size: 'touch' })}>{t.editWatchTerms}</Link>}
+      </> : canWrite ? <Link to={setupHref} data-slot="button"
+        className={buttonVariants({ variant: 'outline', size: 'touch' })}>{t.setWatchTerms}</Link>
+      : <p className="muted">{t.noWatchSetup}</p>}
     </section>
     {feedEnabled && <section className="workspace-section" aria-labelledby="linked-records-title">
       <h2 id="linked-records-title">{t.linkedRecords}</h2>

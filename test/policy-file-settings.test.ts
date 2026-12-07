@@ -121,6 +121,35 @@ describe('policy-file settings intent dispatcher', () => {
     }
   });
 
+  it('dispatches attach-link validation before any D1 or API access', async () => {
+    for (const recordKey of ['', 'r'.repeat(301)]) {
+      const form = new FormData();
+      form.set('recordKey', recordKey);
+      const result = await runPolicyFileSettingsIntent({ context, env: {} as never, actor, form, intent: 'attach-link',
+        database: {} as never, headers });
+      expect(result).not.toBeNull();
+      expect(result).toMatchObject({ data: { state: 'invalid' }, init: { status: 400 } });
+    }
+  });
+
+  // detach-link cannot reach its invalid-input branch: structuralLinkInput
+  // carries a superRefine, and zod 4 throws from .pick() on a refined object
+  // schema before safeParse runs. The fix belongs in policy-file-intents.server.ts
+  // (parse a small source/recordKey schema instead of .pick()), which is outside
+  // this follow-up's owned files.
+  it.todo('dispatches detach-link validation before any D1 access (blocked by zod .pick() on a refined schema)');
+
+  it('dispatches revoke-share validation before any D1 access', async () => {
+    const result = await runPolicyFileSettingsIntent({ context, env: {} as never, actor, form: new FormData(),
+      intent: 'revoke-share', database: {} as never, headers });
+    expect(result).not.toBeNull();
+    expect(result).toMatchObject({ data: { state: 'invalid' }, init: { status: 400 } });
+  });
+
+  // create-share is not exercised behaviourally: create() calls
+  // requireLookupAccess before validating the duration, so it cannot run
+  // without D1. The source-contract test above keeps its dispatcher case pinned.
+
   it('still searches linkable records through the moved handler', async () => {
     const record = { recordKey: 'committee:house-envi-study-1:en', source: 'committee', kind: 'study',
       title: 'Cosmetics regulation', meta: { type: 'Study', language: 'en', date: '2026-11-18' },
