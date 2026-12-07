@@ -1,0 +1,101 @@
+{
+  "scope": "Automated native readback sweep for CivicSignal (pre-alpha); CivicSignal staging only; last 48 hours; new binding occurrences; no inventory or deployment changes.",
+  "date": "2026-12-07",
+  "method": "cf workflows instances list (trigger_source=binding, created_on<=48h) + verify-publication-occurrence.py / verify-parliament-occurrence.py / verify-institution-coverage-source.py, shell timeout 600000ms, one retry on failure/empty; receipts in docs/evidence/<UTC occurrence date>/.",
+  "summary": {
+    "verifiedFamilies": 6,
+    "degradedFamilies": 2,
+    "verifiedIds": [
+      "parliament-business-status",
+      "federal-announcements",
+      "canadabuys-tender-notices",
+      "crtc-proceedings",
+      "house-business-status",
+      "health-canada-notices-of-compliance"
+    ],
+    "pendingIds": []
+  },
+  "verified": [
+    {
+      "id": "publication-parliament-business-status-1796653800000",
+      "kind": "publications",
+      "collection": "parliament-business-status",
+      "receipt": "docs/evidence/2026-12-07/publication-parliament-business-status-1796653800000.json"
+    },
+    {
+      "id": "publication-federal-announcements-1796653800000",
+      "kind": "publications",
+      "collection": "federal-announcements",
+      "receipt": "docs/evidence/2026-12-07/publication-federal-announcements-1796653800000.json"
+    },
+    {
+      "id": "publication-canadabuys-tender-notices-1796653800000",
+      "kind": "publications",
+      "collection": "canadabuys-tender-notices",
+      "receipt": "docs/evidence/2026-12-07/publication-canadabuys-tender-notices-1796653800000.json"
+    },
+    {
+      "id": "publication-crtc-proceedings-1796653800000",
+      "kind": "publications",
+      "collection": "crtc-proceedings",
+      "receipt": "docs/evidence/2026-12-07/publication-crtc-proceedings-1796653800000.json"
+    },
+    {
+      "id": "publication-house-business-status-1796653800000",
+      "kind": "publications",
+      "collection": "house-business-status",
+      "receipt": "docs/evidence/2026-12-07/publication-house-business-status-1796653800000.json"
+    },
+    {
+      "id": "publication-health-canada-notices-of-compliance-1796653800000",
+      "kind": "publications",
+      "collection": "health-canada-notices-of-compliance",
+      "receipt": "docs/evidence/2026-12-07/publication-health-canada-notices-of-compliance-1796653800000.json"
+    }
+  ],
+  "pending": [],
+  "degraded": [
+    {
+      "id": "publication-health-canada-recalls-1796653800000",
+      "kind": "publications",
+      "collection": "health-canada-recalls",
+      "receipt": "docs/evidence/2026-12-07/publication-health-canada-recalls-1796653800000.json",
+      "reason": "acquire: -B exited 1:            ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/decoder.py\", line 338, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/json/decoder.py\", line 354, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ^^^^^^^^^^^^^^^^^^^^^^\njson.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 8388246 (char 8388245)",
+      "lastGood": {
+        "collection": "health-canada-recalls",
+        "scheduledTime": 1796567400000,
+        "instanceId": "publication-health-canada-recalls-1796567400000",
+        "receiptKey": "weekly/publication-health-canada-recalls/runs/publication-health-canada-recalls-1796567400000.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-health-canada-recalls/manifests/08b068c81c033ac91218ce42d40b9e885b2488c9d7008aac5e1c6addaa838e55.json",
+          "sha256": "08b068c81c033ac91218ce42d40b9e885b2488c9d7008aac5e1c6addaa838e55",
+          "bytes": 1017
+        }
+      },
+      "status": "degraded"
+    },
+    {
+      "id": "publication-cihr-funding-opportunities-1796653800000",
+      "kind": "publications",
+      "collection": "cihr-funding-opportunities",
+      "receipt": "docs/evidence/2026-12-07/publication-cihr-funding-opportunities-1796653800000.json",
+      "reason": "acquire: -B exited 2: usage: cihr-funding-opportunities.py [-h]\n                                     (--output OUTPUT | --verify-archive VERIFY_ARCHIVE)\n                                     [--historical]\ncihr-funding-opportunities.py: error: The pinned publisher intermediate is absent: /app/scripts/lib/publisher-ca/EntrustOVTLSIssuingRSACA2.crt",
+      "lastGood": {
+        "collection": "cihr-funding-opportunities",
+        "scheduledTime": 1796481000000,
+        "instanceId": "publication-cihr-funding-opportunities-1796481000000",
+        "receiptKey": "weekly/publication-cihr-funding-opportunities/runs/publication-cihr-funding-opportunities-1796481000000.json",
+        "status": "complete",
+        "state": {
+          "key": "weekly/publication-cihr-funding-opportunities/manifests/0bc4760e9f7052b4a9d2e1e3accac15a44362cd08f86afd66a539d7a7b933684.json",
+          "sha256": "0bc4760e9f7052b4a9d2e1e3accac15a44362cd08f86afd66a539d7a7b933684",
+          "bytes": 370
+        }
+      },
+      "status": "degraded"
+    }
+  ],
+  "emptyFiles": [],
+  "note": "All 82 binding publications occurrences in the window are receipted after this sweep; parliament and institution-coverage had no un-receipted binding occurrences. Reasons and last-good pointers are verbatim. No empty files."
+}
