@@ -53,6 +53,7 @@ import { consultationsOpenApi } from './routes/consultations-openapi';
 import { PARLIAMENT_OPENAPI_PATH, prepareParliamentCatalogue } from './routes/parliament-catalogue';
 import { parliamentCatalogueOpenApi } from './routes/parliament-catalogue-openapi';
 
+import { claimBindingTelemetry } from './chat-claim-binding';
 import { prepareGeds } from './routes/geds';
 import { buildGedsOpenApi, GEDS_OPENAPI_PATH } from './geds/openapi';
 
@@ -106,6 +107,7 @@ export default {
         body = await runBillableChat(env, identity, (reserveGeneration) => runChat({
           env, byokKey, byokProvider, reserveGeneration,
           retrieve: (briefRequest) => briefFor(briefRequest, env, observe, fresh),
+          recordClaimBinding: (event) => logEvent(claimBindingTelemetry(event)),
         }, parsed), { waitUntil });
       } else if (url.pathname === '/api/match') {
         const parsed = parseMatchRequest(await readJsonBody(request));
@@ -140,13 +142,18 @@ export default {
         return errorResponse('INVALID_ARGUMENT', error.message, env, origin, correlationId,
           error instanceof RequestInputError ? error.status : 400, retrieval);
       }
-      console.error(JSON.stringify({ correlationId, event: 'request_failed', route: url.pathname,
-        errorType: error instanceof Error ? error.name : 'unknown' }));
+      logEvent({ correlationId, event: 'request_failed', route: url.pathname,
+        errorType: error instanceof Error ? error.name : 'unknown' });
       return errorResponse('UPSTREAM_UNAVAILABLE', 'The request could not complete. Retry later.', env, origin, correlationId, 502, retrieval,
         error instanceof GenerationFailureError ? error : undefined);
     }
   },
 };
+
+/** The one log sink in this Worker; event objects carry no text or key material. */
+function logEvent(event: Record<string, unknown>): void {
+  console.error(JSON.stringify(event));
+}
 
 function requireMethod(request: Request, expected: string): void {
   if (request.method !== expected) throw new AccessError('METHOD_NOT_ALLOWED', `Use ${expected} for this route.`, 405);

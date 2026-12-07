@@ -12,6 +12,7 @@
     "PRODUCT_NAME": "CivicSignal",
     "FREE_MONTHLY_ALLOWANCE": "1000",
     "CORPUS_TEXT_MODE": "d1",
+    "CHAT_CLAIM_BINDING": "off",
     "PUBLIC_API_BASE_URL": "https://api.civicsignal.chesterhillsolutions.ca",
     "COMMITTEE_CORPUS_PREVIEW": "on",
     "HANSARD_PREVIEW": "on"
