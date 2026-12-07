@@ -20,7 +20,7 @@ export const setupCopy = {
     availabilityChanged: 'Gazette availability changed. Review the proposed watches again before creating the file.', refreshReview: 'Refresh review',
     setupLink: 'Set up a policy file', fileList: 'Policy files',
     watchStates: {
-      watching: 'Watching', 'saved-not-watching': 'Saved, not watching',
+      watching: 'Watching', 'saved-not-watching': 'Saved; live checks unavailable',
       'not-watching-exclusions': 'Not watching — exclusions', 'watching-with-exclusions': 'Watching with exclusions',
     },
     preview: 'Preview on saved workspace evidence',
@@ -56,7 +56,7 @@ export const setupCopy = {
     availabilityChanged: 'La disponibilité de la Gazette a changé. Vérifiez les termes de veille proposés avant de créer le dossier.', refreshReview: 'Actualiser la vérification',
     setupLink: 'Configurer un dossier', fileList: 'Dossiers',
     watchStates: {
-      watching: 'En veille', 'saved-not-watching': 'Enregistré, pas en veille',
+      watching: 'En veille', 'saved-not-watching': 'Enregistré; vérifications en direct indisponibles',
       'not-watching-exclusions': 'Pas en veille — exclusions', 'watching-with-exclusions': 'En veille avec exclusions',
     },
     preview: 'Aperçu sur les sources enregistrées',
