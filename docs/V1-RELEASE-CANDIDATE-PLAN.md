@@ -31,7 +31,7 @@ What that means:
 
 | Gate | State | Summary |
 | --- | --- | --- |
-| MP-01 Exact candidate | **Open** | Packet rebinds `565e283` (2026-12-07): 3 met / 7 unmet / 0 unknown; staging bundle pin holds (262020 / `4d9fed5c`, deployed readback); validate green locally; clean-Linux receipt, hosted deployment readback and operator naming pending |
+| MP-01 Exact candidate | **Open** | Packet rebinds `565e283` (2026-12-07): 3 met / 7 unmet / 0 unknown; staging bundle pin holds (262020 / `4d9fed5c`, deployed readback); validate green locally; staging identity readback recorded 2026-12-07 (v16 `fbf61fcf-f894-4dd7-8b2b-c7818f167da9`, module 262020 / `4d9fed5c`, matching the local bundle); clean-Linux receipt and operator naming pending |
 | MP-02 Scheduled first publication | **PASS / closed 2026-12-07** | 238/238 artifacts, frozen manifest hash exact, canonical backup identical, calendar empty, starts 0 |
 | MP-03 Serving acceptance | **Open** | D-01 FAIL on the 2026-12-07 capped rerun at `3ad4037` (EN 20/24, FR 24/24, p95 8.81 s environmental, benchmark not run, calibration 20/20 after offline revalidation); D-02 closed incomplete 7/8; named causes #134/#136 addressed, latency remains |
 | MP-04 Production acquisition | **Open** | Fixture capture core passes; writer authorities and interval not bound; no production capture |
@@ -43,8 +43,8 @@ What that means:
 - **State:** assembled packet, not frozen and not accepted (docs/evidence/2026-12-07/mp01-exact-candidate-packet.md header).
 - **Current binding (`565e283`, 2026-12-07):** packet §10 records **3 met (V1-02, V1-05, V1-09) / 7 unmet / 0 unknown** (docs/evidence/2026-12-07/v1-candidate-inventory-v5.json). The staging bundle pin **holds**: a rebuild at `565e283` equals `STAGING_SNAPSHOT_BUNDLE` = 262020 bytes / `4d9fed5c...`, and the 16 tracked inputs are unchanged from the pin source `3ad4037` (packet §10.2). Full validate is green locally on pinned Bun 1.3.5: exit 0, 245 files passed / 2 skipped, 3514 tests passed / 34 skipped (packet §10.4); the docs-only commits after `565e283` do not change the code tree.
 - **Snapshot readback:** staging snapshot Worker v16 `fbf61fcf-f894-4dd7-8b2b-c7818f167da9`, deployment `177c8ec0-b9c2-4978-a0b8-6cbcba9d50f9`, deployed module 262020 / `4d9fed5c...` - exactly the local bundle (packet §9).
-- **Binding drift:** the packet binds `565e283`; origin/main has since moved to `4f79e88` (packet §10.1). By the packet's own drift note, any later movement requires a rebind before use. The serving API Worker is on `3ad4037`, an ancestor (docs/evidence/2026-12-07/mp03-d01-readiness.md §1).
-- **Remaining:** clean-Linux CI receipt (read the PR's Basic CI); hosted deployment identity readback (2 read-only calls); named operator, credentials and window; committed staging config; fresh calendar and Workflow read. D-01 and D-02 block MP-03 and MP-06, not MP-01. The readiness packet lists owners and costs (docs/evidence/2026-12-07/mp03-d01-readiness.md).
+- **Binding drift:** the packet binds `565e283`; origin/main has moved further since the packet (packet §10.1). The delivered head for 2026-12-07 is recorded in docs/RECONCILED-PLAN.md section 14; any later movement requires a rebind before use. The serving API Worker is on `3ad4037`, an ancestor (docs/evidence/2026-12-07/mp03-d01-readiness.md §1).
+- **Remaining:** clean-Linux CI receipt (read the PR's Basic CI); named operator, credentials and window; committed staging config; fresh calendar and Workflow read. The hosted deployment identity readback is recorded 2026-12-07: v16 `fbf61fcf-f894-4dd7-8b2b-c7818f167da9`, module 262020 / `4d9fed5c...`, matching the local bundle. D-01 and D-02 block MP-03 and MP-06, not MP-01. The readiness packet lists owners and costs (docs/evidence/2026-12-07/mp03-d01-readiness.md).
 
 ### MP-02 Scheduled first publication - PASS / closed 2026-12-07
 
@@ -107,7 +107,7 @@ Team = working roles (Engineering Manager, release engineer, operator, product o
 
 | Gate | State | Next action | Owner | Exact approval / evidence needed |
 | --- | --- | --- | --- | --- |
-| MP-01 Exact candidate | Open | Rebind if main moves; read the staging deployment identity; read the PR's Basic CI; name operator/credentials/window | **Team** (EM/operator) | Hosted readback (2 read-only calls) under the user's D-03 budget; clean-Linux receipt; named operator (docs/evidence/2026-12-07/mp03-d01-readiness.md) |
+| MP-01 Exact candidate | Open | Rebind if main moves; read the PR's Basic CI; name operator/credentials/window | **Team** (EM/operator) | The staging deployment identity is read (v16 `fbf61fcf...`, module 262020 / `4d9fed5c...`, matches the local bundle); clean-Linux receipt; named operator (docs/evidence/2026-12-07/mp03-d01-readiness.md) |
 | MP-03 Serving acceptance | Blocked on D-01 latency (environmental) + D-02 | Do not rerun until latency normalizes; finish D-02 after its budget | **User** decision (fresh ceiling / D-02 budget), then Team | Fresh D-01 ceiling and D-02 budget; a passing D-01 packet (holdout + benchmark + calibration) |
 | MP-04 Production acquisition | Open | Name writers and the maintenance interval; approve a capture window | **User** (writer names/interval), then **Team** (capture) | D-04 names + interval; D-03 window budget; consistent authenticated capture |
 | MP-05 Protected copy and rollback | Open (depends on MP-04) | Build the hosted protected copy; rehearse switch and rollback | **User** (budget), then **Team** (rehearsal) | D-03 budget; D-05 review of the switch/rollback candidate; authorization-preserving rollback proof |
@@ -250,6 +250,9 @@ principle is recorded.
   docs/evidence/2026-12-06/mp02-auth-fresh-attempt.md; docs/evidence/2026-12-07/staging-password-auth.md.
 - Decisions: docs/decisions/2026-12-07-D-01-hosted-rerun-budget.md, D-02-capture-plan.md,
   D-04-writer-authorities.md, D-06-audience.md, issue-4-runtime-evidence-contract.md.
+- Delivery records 2026-12-07: docs/decisions/2026-12-07-product-review.md,
+  docs/decisions/2026-12-07-external-sign-in.md, docs/RECONCILED-PLAN.md section 14;
+  board note 2026-12-07T21:06:41Z.
 - Methods: docs/CORPUS-ROLLBACK.md, docs/PROTECTED-STATE-COPY.md,
   docs/PROTECTED-D1-BINDING.md, docs/STAGING-REQUEST-BUDGET.md, docs/V1-OPERATIONS.md.
 
