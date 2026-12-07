@@ -58,6 +58,21 @@ export interface CiteResult {
 }
 
 /**
+ * The summary line for one resolved provision.
+ *
+ * A client that reads only the summary must still be able to tell law from a
+ * gap or a repeal: a placeholder is not "not in force" (it is in force, with
+ * its text held in an amending instrument), and a repealed provision is both
+ * repealed and not in force.
+ */
+export function describeProvision(item: ResolvedProvision): string {
+  const label = item.citation ?? item.title;
+  if (item.status === 'placeholder') return `${label} (placeholder)`;
+  if (item.status === 'repealed') return `${label} (repealed, not in force)`;
+  return item.inForce === false ? `${label} (not in force)` : label;
+}
+
+/**
  * Resolve a citation against the statute corpus.
  *
  * The language is settled before the lookup: an explicit request wins, and
@@ -96,7 +111,7 @@ export async function citeProvision(args: CiteArgs, ctx: CorpusContext): Promise
     : [];
 
   const summary = items.length
-    ? items.map((r) => `${r.citation ?? r.title}${r.inForce ? '' : ' (not in force)'}`).join('; ')
+    ? items.map(describeProvision).join('; ')
     : `no provision matches "${args.act}" s. ${args.section} in ${language}. Check the instrument title and section label, or use statute_lookup if available.`;
 
   return { summary, requestedSection: args.section, items, language };
