@@ -111,6 +111,9 @@ changed, and can I still act." **They index the purchase; we index the change**
   and the screenshot credentials/environment. Do not schedule V5.3 until
   those clear. Session lead is PM ses_db6c681ddffdAnqzGC7Xm7hmxh; the
   provisioning operator comes from the normal team job.
+  **CoS brief 2026-12-07:** V5.3 stays BLOCKED; only item-9 drafts are
+  prepared this wave (consent note, participant one-pager, evidence-store
+  plan, provisioning checklist); legal sign-off is user-owned.
   **Auth decision 2026-12-07 (CoS, notes.md:235; wired):** staging-only
   password auth for the V5.3 cohort, per checklist item 8. Staging home v22
   is 3e449847 with APP_PASSWORD_AUTH=on (PR 109 evidence
@@ -245,12 +248,12 @@ Snapshot auth fix PR 95 merged at c75467821ae9a701646c852a1ece26b7ac9549a2 on
 
 | ID | Decision | State |
 |---|---|---|
-| D-01 Retrieval quality | **Fail.** Bar: ≥22/24 correct-in-top-5 **per language**, ≤1 false refusal and ≤1 accepted-without-gold per language, 0/8 unsupported accepted per language, all requests complete, completed-client p95 ≤8s at concurrency 1 and 4, freshness ≤24h observed head / ≤7d approved ancestor. Latest measured run on candidate 5857a9c @ commit 79f5c54 (artifacts under civicsignal-d01/dist/evaluation/d01-2026-12-06 hashes match the evidence doc; board note 2026-12-07 D-01 denominator resolution, notes.md:222): **EN 22/24 (exactly at bar), FR 24/24**, unsupported 0/8 both, errors 0, missing 0, p95 3.665s @ c1 / 3.495s @ c4, freshness same-revision observed 0.07h; holdout 64/64 cases complete (cumulative 128/128 cap), benchmark 92 attempts complete (2 levels × [2 warm-up + 44 measured], cap 4000), calibration **0/20 not run**, relay 159/160 reserved vs the 131-attempt reviewed packet → overall **Fail** on completeness: docs/V1-EVALUATION.md:392 requires calibration with valid evidence and no calibration report exists. Redaction follow-up f0f54a054eb3d64ce679bd5ef6f3a08f11e4aa20 on parent 79f5c54 cleared the merge hold (coordination_state 17:04:53Z; board 17:04:53Z); no rerun. Earlier hybrid run: EN 20/24, FR 23/24, unsupported 0/8 both, accepted-without-gold 1 EN / 0 FR, errors 3/64, holdout p95 6.14s completed (within bar), benchmark not run. Vector-floor fallback alone: EN 17/24, FR 15/24 (fail). Overall 43/48 is **not** a pass. Live revision unmeasured. The live deployment is a smoke surface, not the MP candidate: pilot agents must not be qualified against live quality (Sec. 12). | Budgeted hosted rerun on the exact candidate with complete holdout + benchmark + calibration (decision packet; board 2026-12-07T04:36:12Z) |
-| D-02 Chat claims | **Closed incomplete (7 of 8 reviewed).** 8 bilingual cases preregistered (src/eval/data/v1-chat-claim-cases.json); 7 captured/reviewed with product-owner verdicts (federal EN/FR, territorial EN/FR, ferry EN/FR, recaptured election EN); FR election remains a product failure (HTTP 502, upstream 200, validationCode no-links on two authorized attempts; coordination_state 2026-12-06T17:51:20Z). Prompt fix PR 90 merged 8f329f64 at 2026-12-06T18:18:29Z with no recapture in that slice (board 18:18:42Z). Checker ready=false (reviewedCases 0). Full rerun packet deferred to a fresh budget decision (board 18:10:55Z). Runtime evidence contract is issue #4 (owner decision pending). | Full rerun decision packet + independent review; issue #4 contract |
+| D-01 Retrieval quality | **Fail.** Bar: ≥22/24 correct-in-top-5 **per language**, ≤1 false refusal and ≤1 accepted-without-gold per language, 0/8 unsupported accepted per language, all requests complete, completed-client p95 ≤8s at concurrency 1 and 4, freshness ≤24h observed head / ≤7d approved ancestor. Latest measured run on candidate 5857a9c @ commit 79f5c54 (artifacts under civicsignal-d01/dist/evaluation/d01-2026-12-06 hashes match the evidence doc; board note 2026-12-07 D-01 denominator resolution, notes.md:222): **EN 22/24 (exactly at bar), FR 24/24**, unsupported 0/8 both, errors 0, missing 0, p95 3.665s @ c1 / 3.495s @ c4, freshness same-revision observed 0.07h; holdout 64/64 cases complete (cumulative 128/128 cap), benchmark 92 attempts complete (2 levels × [2 warm-up + 44 measured], cap 4000), calibration **0/20 not run**, relay 159/160 reserved vs the 131-attempt reviewed packet → overall **Fail** on completeness: docs/V1-EVALUATION.md:392 requires calibration with valid evidence and no calibration report exists. Redaction follow-up f0f54a054eb3d64ce679bd5ef6f3a08f11e4aa20 on parent 79f5c54 cleared the merge hold (coordination_state 17:04:53Z; board 17:04:53Z); no rerun. Earlier hybrid run: EN 20/24, FR 23/24, unsupported 0/8 both, accepted-without-gold 1 EN / 0 FR, errors 3/64, holdout p95 6.14s completed (within bar), benchmark not run. Vector-floor fallback alone: EN 17/24, FR 15/24 (fail). Overall 43/48 is **not** a pass. Live revision unmeasured. The live deployment is a smoke surface, not the MP candidate: pilot agents must not be qualified against live quality (Sec. 12). | Budgeted hosted rerun on the exact candidate with complete holdout + benchmark + calibration (decision packet; board 2026-12-07T04:36:12Z). **CoS brief 2026-12-07:** hosted rerun NOT run (held behind MP-01 closure); gate remains Fail |
+| D-02 Chat claims | **Closed incomplete (7 of 8 reviewed).** 8 bilingual cases preregistered (src/eval/data/v1-chat-claim-cases.json); 7 captured/reviewed with product-owner verdicts (federal EN/FR, territorial EN/FR, ferry EN/FR, recaptured election EN); FR election remains a product failure (HTTP 502, upstream 200, validationCode no-links on two authorized attempts; coordination_state 2026-12-06T17:51:20Z). Prompt fix PR 90 merged 8f329f64 at 2026-12-06T18:18:29Z with no recapture in that slice (board 18:18:42Z). Checker ready=false (reviewedCases 0). Full rerun packet deferred to a fresh budget decision (board 18:10:55Z). Runtime evidence contract is issue #4 (owner decision pending). | Full rerun decision packet + independent review; issue #4 contract. **CoS working decision 2026-12-07 (CoS brief, notes.md:247; Q5 measurements notes.md:233):** Option B is the working direction — MIN 40 exact-excerpt binding; typed HTTP 200 refusal for claim-support failures; 502 kept for URL/markdown/provider failures; internal telemetry first; cite-only first (B) with D advisory for open/metadata-only answers. Implemented **flag-gated; refusal is NOT the default**. Independent review and the full 8-case capture remain open |
 | D-03 Operation budgets | Open — finite windows/budgets per hosted operation not yet approved | Approve per operation before execution |
-| D-04 Writer authorities | Open — blocks MP-04/MP-05 | Name production writers + maintenance interval |
+| D-04 Writer authorities | Open — blocks MP-04/MP-05 | Name production writers + maintenance interval. **CoS working decision 2026-12-07:** monthly fixed UTC window, 4 h cap, after one timed rehearsal; role table kept; naming people is user-owned |
 | D-05 Release review | Open — blocks MP-06 | Review complete evidence + switch/rollback candidate |
-| D-06 Audience/demand | Open — blocks Phase 2; also owns public name, window, stop criteria | Select cohort + recurring task; confirm name |
+| D-06 Audience/demand | Open — blocks Phase 2; also owns public name, window, stop criteria | Select cohort + recurring task; confirm name. **CoS working direction 2026-12-07:** A/T1/W2/S1; pilot materials prepared; recruitment and cohort are user-owned |
 | D-07 Usage contract | Open — unit/retry/reconciliation confirmation blocks Phase 3 qualification. Current behaviour (implemented + tested): 1 unit per successful retrieval incl. empty results; failures/discovery free; uncertain:true + operationId on lost ack | Confirm or amend explicitly |
 | D-08 Source use | **Partly signed:** FIN-13/14/15 signed 2026-12-04; FIN-16 excluded (private validation only). All other Phase-4 sources need per-source history/cadence/bilingual/permitted-use decisions before hosted serving | Record each in LICENCE-REGISTER.md |
 
@@ -496,15 +499,28 @@ own receipts and is judged on its own terms.
 
 | ID | Blocks | Notes |
 |---|---|---|
-| D-02 review completion + issue #4 contract | MP-03 chat acceptance | Reviewer: product owner; 7/8 reviewed (FR election product failure); full rerun packet + issue #4 contract |
+| D-02 review completion + issue #4 contract | MP-03 chat acceptance | Reviewer: product owner; 7/8 reviewed (FR election product failure); full rerun packet + issue #4 contract. Working direction (CoS brief 2026-12-07): Option B MIN 40, flag-gated, refusal not default (Sec. 6.2) |
 | D-03 budgets/windows | Each hosted operation | Finite, per operation |
-| D-04 writers/interval | MP-04, MP-05 | Release engineer + writer owners |
+| D-04 writers/interval | MP-04, MP-05 | Release engineer + writer owners. Working direction: monthly UTC window, 4 h cap after one timed rehearsal; naming people is user-owned |
 | D-05 release review | MP-06 | Product + release owners |
-| D-06 audience/task/name/window/stop | Phase 2 | **Decided 2026-12-06 (user): no current external users** — cohort must be recruited cold (teams already using an app/agent for federal research), not drawn from existing users. Task/window/stop criteria still to freeze (V5.3 template). Product owner owns |
+| D-06 audience/task/name/window/stop | Phase 2 | **Decided 2026-12-06 (user): no current external users** — cohort must be recruited cold (teams already using an app/agent for federal research), not drawn from existing users. Task/window/stop criteria still to freeze (V5.3 template). Product owner owns. Working direction A/T1/W2/S1; recruitment/cohort user-owned (CoS brief 2026-12-07) |
 | D-07 usage contract | Phase 3 | **Confirmed 2026-12-06 (user) as-is:** 1 unit per successful retrieval incl. empty results; failures/discovery free; uncertain:true + operationId reconciliation. No change |
 | D-08 per-source use | Each Phase-4 serving flip + FIN-16 any use | FIN-13/14/15 signed 2026-12-04; FIN-16 private-validation only |
 | Procurement V5.5 | Procurement release beyond beta | After V5.3 evidence |
 | Public product name | Phase 2 distribution | **Decided 2026-12-06 (user): one product.** Procurement ships under the single CivicSignal product/name (BRIEF working-title-TBD retired for naming; release beyond beta still gated by V5.3/V5.5). No separate procurement brand |
+
+### 11.1 User-owned items (CoS brief 2026-12-07; notes.md:247)
+
+These are not decided by the working decisions above and remain with the user:
+
+- **D-04:** naming the people who hold each writer, billing, pipeline and release role (the role table is kept).
+- **D-06:** recruiting the pilot cohort and selecting its participants.
+- **V5.3 item 9:** legal/ops sign-off and arrangements — consent/NDA, recording tool, evidence store, staging URL, provisioning operator, participant one-pager.
+- **V5.3 sessions:** session dates and the remaining legal/ops inputs after the blockers clear.
+- **D-03:** hosted operation budgets and windows, including any D-01 hosted rerun spend.
+- **D-05:** production release review and switch/rollback approval.
+- **D-07/D-08:** any amendment to the confirmed usage contract; per-source permitted-use decisions.
+- **Production release.**
 
 ## 12. Risks and unknowns (carried, not closed by being unscheduled)
 
@@ -908,3 +924,24 @@ read calendar-empty, canonical backup identical (44627 bytes),
 starts disabled, no production deploy, no keys minted. Tracked
 verifier November bundle pin drift remains a separate finding.
 MP-02 gate closes on this evidence (board 2026-12-07T04:26:50Z). Evidence branch 5979d67 (base c754678) merges on green checks (board 2026-12-07T04:36:12Z). Tracked verifier pin drift remains separate.
+
+### Wave 5 working decisions (CoS brief 2026-12-07; notes.md:247)
+
+The CoS brief ("WAVE 5 QUEUE", user: "Do the necessary work") adopted working
+decisions without closing the underlying gates:
+
+- **D-02** — Option B is the working direction: MIN 40 exact-excerpt binding;
+  typed HTTP 200 refusal for claim-support failures; 502 kept for
+  URL/markdown/provider failures; internal telemetry first; cite-only first (B)
+  with D advisory for open/metadata-only answers. Implemented flag-gated;
+  refusal is NOT the default. Source: Q5 measurement, notes.md:233.
+- **D-04** — monthly fixed UTC maintenance window, 4 h cap, after one timed
+  rehearsal; role table kept; naming people is user-owned.
+- **D-06** — working direction A/T1/W2/S1 (adapted V5.3 stop template); pilot
+  materials prepared; recruitment and cohort are user-owned.
+- **V5.3** — stays BLOCKED; item-9 drafts only; legal sign-off is user-owned.
+- **D-01** — hosted rerun NOT run (MP-01 precondition); D-01 remains Fail.
+
+These are working decisions, not user decisions: they commit no hosted spend,
+no production release and no cohort. The remaining user-owned items are listed
+in section 11.1.
