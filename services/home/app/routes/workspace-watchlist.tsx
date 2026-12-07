@@ -1,14 +1,18 @@
 import { useId } from 'react';
-import { data, Link } from 'react-router';
+import { ExternalLink } from 'lucide-react';
+import { data, Form, Link } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles } from '../../../../src/web/policy-files.server';
-import { readWorkspaceWatchlist, type WorkspaceWatch } from '../../../../src/web/workspace-watchlist.server';
+import { parseWorkspaceWatchlistFilters, readWorkspaceWatchlist, workspaceWatchCheckStates, type WorkspaceWatch, type WorkspaceWatchlistFilters } from '../../../../src/web/workspace-watchlist.server';
+import { Button } from '../../components/ui/button';
+import { NativeSelect } from '../../components/ui/native-select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
 import { appEnv } from '../env.server';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { workspaceStatuteRequest } from '../workspace-statute.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyFileHref, policyGazetteHref, policyWatchHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-copy';
-import { workspaceWatchCopy } from '../workspace-watch-copy';
+import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../workspace-watch-copy';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-watchlist';
 
@@ -18,17 +22,20 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   const env = context.get(appEnv);
   const { user, database, headers } = await workspaceRequest(env, request, url);
   const after = url.searchParams.get('after') ?? undefined;
+  const filters = parseWorkspaceWatchlistFilters(url.searchParams);
   try {
     const actor = { userId: user.id, workspaceId: params.workspaceId };
     const gazetteAvailable = Boolean(workspaceGazetteRequest(env, params.workspaceId));
     const statuteAvailable = Boolean(workspaceStatuteRequest(env, params.workspaceId));
-    const result = await readWorkspaceWatchlist(database, actor, { after });
+    const result = await readWorkspaceWatchlist(database, actor, { after, filters });
+    // The state filter above matched the stored state. When a capability is
+    // unavailable the displayed state is still downgraded, as before.
     const items = result.items.map(item => {
       const canCheck = item.kind === 'provision' ? statuteAvailable : gazetteAvailable;
       return !canCheck && item.state === 'watching' ? { ...item, state: 'saved-not-watching' as const } : item;
     });
     const files = (await createPolicyFiles(database).list(actor)).files;
-    return data({ ...result, items, files, after, gazetteAvailable, statuteAvailable }, { headers });
+    return data({ ...result, items, files, after, filters, gazetteAvailable, statuteAvailable }, { headers });
   } catch (error) {
     if (error instanceof RequestInputError) throw new Response(null, { status: error.status, headers });
     return workspaceReadError(error, headers);
@@ -41,46 +48,141 @@ export function meta({ location }: Route.MetaArgs) {
   return [{ title: `${workspaceWatchCopy[language].heading} · CivicSignal` }];
 }
 
-function WatchlistRow({ entry, language, workspaceId }: {
-  entry: WorkspaceWatch; language: Language; workspaceId: string;
+function watchlistHref(path: string, language: Language, filters: WorkspaceWatchlistFilters, after?: string) {
+  const params = new URLSearchParams();
+  if (language === 'fr') params.set('lang', 'fr');
+  if (filters.kind) params.set('kind', filters.kind);
+  if (filters.state) params.set('state', filters.state);
+  if (filters.fileId) params.set('file', filters.fileId);
+  if (after) params.set('after', after);
+  const query = params.toString();
+  return query ? `${path}?${query}` : path;
+}
+
+function formatTime(value: string | number, language: Language) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
+    dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto',
+  }).format(date);
+}
+
+function WatchlistFilters({ path, language, filters, files }: {
+  path: string; language: Language; filters: WorkspaceWatchlistFilters; files: { id: string; title: string }[];
+}) {
+  const t = workspaceWatchCopy[language];
+  const active = Boolean(filters.kind || filters.state || filters.fileId);
+  return <search>
+    <Form className="workspace-source-form" method="get" action={path} aria-label={t.filterTitle}>
+      {language === 'fr' && <input type="hidden" name="lang" value="fr" />}
+      <div>
+        <label htmlFor="watchlist-kind">{t.filterKind}</label>
+        <NativeSelect key={filters.kind ?? ''} id="watchlist-kind" name="kind" defaultValue={filters.kind ?? ''} size="touch">
+          <option value="">{t.allKinds}</option>
+          <option value="provision">{t.provision}</option>
+          <option value="gazette">{t.gazette}</option>
+        </NativeSelect>
+      </div>
+      <div>
+        <label htmlFor="watchlist-state">{t.filterState}</label>
+        <NativeSelect key={filters.state ?? ''} id="watchlist-state" name="state" defaultValue={filters.state ?? ''} size="touch">
+          <option value="">{t.allStates}</option>
+          {workspaceWatchCheckStates.map(value => <option key={value} value={value}>{t.checkStates[value]}</option>)}
+        </NativeSelect>
+      </div>
+      <div>
+        <label htmlFor="watchlist-file">{t.filterFile}</label>
+        <NativeSelect key={filters.fileId ?? ''} id="watchlist-file" name="file" defaultValue={filters.fileId ?? ''} size="touch">
+          <option value="">{t.allFiles}</option>
+          {files.map(file => <option key={file.id} value={file.id}>{file.title}</option>)}
+        </NativeSelect>
+      </div>
+      <Button type="submit" size="touch">{t.apply}</Button>
+      {active && <Link to={localeHref(path, language)}>{t.reset}</Link>}
+    </Form>
+  </search>;
+}
+
+function WatchlistRow({ entry, language, workspaceId, canCheck }: {
+  entry: WorkspaceWatch; language: Language; workspaceId: string; canCheck: boolean;
 }) {
   const t = workspaceWatchCopy[language];
   const id = useId();
   const fileHref = policyFileHref(workspaceId, entry.file.id);
   const detailHref = entry.kind === 'provision' ? policyWatchHref(workspaceId, entry.file.id) : policyGazetteHref(workspaceId, entry.file.id);
   const stateLabel = entry.state === 'not-watching-exclusions' ? t.excluded : t.states[entry.state];
-  return <li className="workspace-watch-row">
-    <div>
-      <h2 className="workspace-watch-term">
+  const checkedAt = 'checkedAt' in entry.result ? entry.result.checkedAt : null;
+  const checked = checkedAt ? formatTime(checkedAt, language) : null;
+  const followed = entry.followedAt === null ? null : formatTime(entry.followedAt, language);
+  return <TableRow>
+    <TableCell data-label={t.columns.term}>
+      <div className="workspace-watchlist-term">
         <Link to={localeHref(detailHref, language)} id={`${id}-watch`} lang={entry.language}
           aria-labelledby={`${id}-watch ${id}-file`}>{entry.title}</Link>
-      </h2>
-      <p className="workspace-watch-meta">
-        <Link id={`${id}-file`} to={localeHref(fileHref, language)}>{entry.file.title}</Link> · {t[entry.kind]} · {t[entry.language]}
-      </p>
-    </div>
-    <span className="watch-state" data-state={entry.state}>{stateLabel}</span>
-  </li>;
+        <span className="workspace-watchlist-meta">
+          {entry.sourceUrl
+            ? <a href={entry.sourceUrl} target="_blank" rel="noopener noreferrer"
+                aria-label={`${t.officialRecord} · ${entry.title}`}>{t.officialRecord}<ExternalLink size={12} aria-hidden="true" /></a>
+            : <span>{t.noSource}</span>}
+        </span>
+      </div>
+    </TableCell>
+    <TableCell data-label={t.columns.file}>
+      <Link id={`${id}-file`} to={localeHref(fileHref, language)}>{entry.file.title}</Link>
+    </TableCell>
+    <TableCell data-label={t.columns.type}>{t[entry.kind]}</TableCell>
+    <TableCell data-label={t.columns.language}>{t[entry.language]}</TableCell>
+    <TableCell data-label={t.columns.state}><span className="watch-state" data-state={entry.state}>{stateLabel}</span></TableCell>
+    <TableCell data-label={t.columns.checked}>
+      {checkedAt && checked
+        ? <time dateTime={checkedAt}>{checked}</time>
+        : <span className="workspace-watchlist-muted">{t.notChecked}</span>}
+      <span className="workspace-watchlist-meta">
+        {entry.followedAt !== null && followed
+          ? <>{t.followed} <time dateTime={new Date(entry.followedAt).toISOString()}>{followed}</time></>
+          : t.followedUnknown}
+      </span>
+    </TableCell>
+    <TableCell data-label={t.columns.result}>
+      <span className="workspace-watchlist-result">
+        {summarizeWorkspaceWatch(entry.result, t, { state: entry.state, canCheck })}
+      </span>
+    </TableCell>
+  </TableRow>;
 }
 
 export default function WorkspaceWatchlist({ loaderData: { workspace, items, files, after, next,
-  gazetteAvailable, statuteAvailable } }: Route.ComponentProps) {
+  filters, gazetteAvailable, statuteAvailable } }: Route.ComponentProps) {
   const language = useAppLanguage();
   const t = workspaceWatchCopy[language];
   const path = workspaceWatchlistHref(workspace.id);
-  const nextParams = new URLSearchParams(language === 'fr' ? { lang: language } : {});
-  if (next) nextParams.set('after', next);
+  const filtered = Boolean(filters.kind || filters.state || filters.fileId);
   return <section className="workspace-surface" aria-labelledby="watchlist-title">
     <header className="workspace-surface-header"><div>
       <h1 id="watchlist-title">{t.heading}</h1>
       <p className="workspace-surface-description">{t.description}</p>
     </div></header>
     {!gazetteAvailable && <div className="workspace-notice" role="status"><p>{t.capabilityUnavailable}</p></div>}
-    {items.length ? <ul className="workspace-editorial-list" role="list" aria-label={t.items}>
-      {items.map(entry => <WatchlistRow key={JSON.stringify([entry.file.id, entry.kind, entry.id])}
-        entry={entry} language={language} workspaceId={workspace.id} />)}</ul> : <div className="workspace-surface-empty">
-      <p>{after ? t.emptyPage : t.empty}</p>
-      <Link to={localeHref(workspaceFilesHref(workspace.id), language)}>{t.files}</Link>
+    <WatchlistFilters path={path} language={language} filters={filters} files={files} />
+    {items.length ? <div className="workspace-watchlist"><Table aria-label={t.items}>
+      <TableHeader><TableRow>
+        <TableHead scope="col">{t.columns.term}</TableHead>
+        <TableHead scope="col">{t.columns.file}</TableHead>
+        <TableHead scope="col">{t.columns.type}</TableHead>
+        <TableHead scope="col">{t.columns.language}</TableHead>
+        <TableHead scope="col">{t.columns.state}</TableHead>
+        <TableHead scope="col">{t.columns.checked}</TableHead>
+        <TableHead scope="col">{t.columns.result}</TableHead>
+      </TableRow></TableHeader>
+      <TableBody>
+        {items.map(entry => <WatchlistRow key={JSON.stringify([entry.file.id, entry.kind, entry.id])}
+          entry={entry} language={language} workspaceId={workspace.id}
+          canCheck={entry.kind === 'provision' ? statuteAvailable : gazetteAvailable} />)}
+      </TableBody>
+    </Table></div> : <div className="workspace-surface-empty">
+      <p>{filtered ? t.emptyFiltered : after ? t.emptyPage : t.empty}</p>
+      {filtered ? <Link to={localeHref(path, language)}>{t.reset}</Link>
+        : <Link to={localeHref(workspaceFilesHref(workspace.id), language)}>{t.files}</Link>}
     </div>}
     {workspace.canWritePolicy && <section className="workspace-section" aria-labelledby="watch-add-title">
       <h2 id="watch-add-title">{t.addTitle}</h2>
@@ -99,8 +201,8 @@ export default function WorkspaceWatchlist({ loaderData: { workspace, items, fil
         <Link to={localeHref(workspaceFilesHref(workspace.id), language)}>{t.createFile}</Link></p>}
     </section>}
     {(after || next) && <nav className="workspace-surface-controls" aria-label={t.pages}>
-      {after && <Link to={localeHref(path, language)}>{t.first}</Link>}
-      {next && <Link to={`${path}?${nextParams}`} rel="next">{t.next}</Link>}
+      {after && <Link to={watchlistHref(path, language, filters)}>{t.first}</Link>}
+      {next && <Link to={watchlistHref(path, language, filters, next)} rel="next">{t.next}</Link>}
     </nav>}
   </section>;
 }
