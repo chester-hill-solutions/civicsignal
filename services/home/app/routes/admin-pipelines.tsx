@@ -13,7 +13,7 @@ import {
   type FamilyEvidence, type RegistryFreshness,
 } from '../admin-freshness';
 import {
-  LEDGER_PHASES, readPipelineLedger, type AttemptOutcome, type FamilyLedger, type LedgerRead, type PhaseTone,
+  LEDGER_PHASES, readPipelineLedger, type AttemptOutcome, type FamilyLedger, type LedgerAttempt, type LedgerRead, type PhaseTone,
 } from '../../../../src/admin/pipeline-ledger';
 import { appEnv } from '../env.server';
 import '../pipeline-catalogue.css';
@@ -34,6 +34,9 @@ const strings = {
     verifiedData: 'Verified data', noVerifiedData: 'No verified data', servingCheck: 'Serving check', noServingCheck: 'No serving check',
     phases: 'Phases', ledgerDetail: 'Ledger detail', verdict: 'Verdict', nextAction: 'Next action', reasonCode: 'Reason code', backfill: 'Backfill',
     degradedPhases: 'Degraded phases',
+    familyDegraded: 'Family degraded', yes: 'Yes', no: 'No', none: 'None',
+    expected: 'Expected', owner: 'Owner', runbook: 'Runbook',
+    backfillAllowed: 'Backfill allowed', backfillNotAllowed: 'Backfill not allowed',
     phaseNames: { workflow: 'Workflow', receipt: 'Receipt', coverage: 'Coverage', serving: 'Serving' },
     phaseTones: { ok: 'OK', degraded: 'Degraded', pending: 'Pending', unknown: 'Unknown' },
     ledgerOutcomes: { succeeded: 'Succeeded', degraded: 'Degraded', failed: 'Failed', running: 'Running', pending: 'Pending', observed: 'Observed', skipped: 'Skipped', unknown: 'Unknown' },
@@ -70,6 +73,9 @@ const strings = {
     verifiedData: 'Données vérifiées', noVerifiedData: 'Aucune donnée vérifiée', servingCheck: 'Contrôle de diffusion', noServingCheck: 'Aucun contrôle de diffusion',
     phases: 'Phases', ledgerDetail: 'Détail du registre', verdict: 'Verdict', nextAction: 'Prochaine action', reasonCode: 'Code de motif', backfill: 'Reprise',
     degradedPhases: 'Phases dégradées',
+    familyDegraded: 'Famille dégradée', yes: 'Oui', no: 'Non', none: 'Aucun',
+    expected: 'Prévue', owner: 'Propriétaire', runbook: 'Procédure',
+    backfillAllowed: 'Reprise permise', backfillNotAllowed: 'Reprise non permise',
     phaseNames: { workflow: 'Exécution', receipt: 'Reçu', coverage: 'Couverture', serving: 'Diffusion' },
     phaseTones: { ok: 'OK', degraded: 'Dégradé', pending: 'En attente', unknown: 'Inconnu' },
     ledgerOutcomes: { succeeded: 'Réussie', degraded: 'Dégradée', failed: 'Échouée', running: 'En cours', pending: 'En attente', observed: 'Observée', skipped: 'Ignorée', unknown: 'Inconnue' },
@@ -160,10 +166,12 @@ export async function loader({ context, request, url }: Route.LoaderArgs) {
   const env = context.get(appEnv);
   const { headers } = await createAppAuth(env).requireStaff(request, url);
   const language = url.searchParams.get('lang') === 'fr' ? 'fr' : 'en';
-  const checkedAt = new Date().toISOString();
+  const now = Date.now();
+  const checkedAt = new Date(now).toISOString();
   // The ledger is D1 and independent of the R2 archive reads: it still renders
-  // when the archive evidence is unavailable. It never throws.
-  const ledger = await readPipelineLedger(env.PIPELINE_LEDGER_DB);
+  // when the archive evidence is unavailable. It never throws. The window is
+  // relative to the request clock, passed in rather than read inside the query.
+  const ledger = await readPipelineLedger(env.PIPELINE_LEDGER_DB, now);
   try {
     const { overview, serving, daily } = await readAdminData(env);
     const available = overview.mode === 'live';
@@ -282,20 +290,59 @@ function RowEvidence({ row, observed, available, language, t, formatTime }: {
   </TableCell>;
 }
 
+function AttemptPhases({ attempt, t }: { attempt: LedgerAttempt; t: typeof strings.en }) {
+  return <ul data-catalogue="phases" aria-label={t.phases}>
+    {LEDGER_PHASES.map(phase => {
+      const reading = attempt.phases[phase];
+      return <li key={phase}>
+        <strong>{t.phaseNames[phase]}</strong>
+        <StatusBadge tone={phaseTones[reading.tone]} status={reading.tone}>
+          {reading.tone === 'unknown' ? t.phaseTones.unknown : reading.state}
+        </StatusBadge>
+      </li>;
+    })}
+  </ul>;
+}
+
+/** One returned occurrence: time in UTC and local, outcome, the four phases
+ * kept separate, verdict and the operator action. */
+function AttemptItem({ attempt, t }: { attempt: LedgerAttempt; t: typeof strings.en }) {
+  const action = attempt.action;
+  return <li>
+    <span>
+      <StatusBadge tone={ledgerTones[attempt.outcome]} status={attempt.outcome}>{t.ledgerOutcomes[attempt.outcome]}</StatusBadge>{' '}
+      <span data-catalogue="scope">{attempt.collection}</span>
+      {attempt.backfill && <span> · {t.backfill}</span>}
+    </span>
+    <span>
+      <strong>{t.expected}</strong>{' '}
+      <time dateTime={attempt.expectedAt}>{attempt.expectedAtUtc}</time>
+      {' · '}{attempt.expectedAtLocal}
+    </span>
+    <AttemptPhases attempt={attempt} t={t} />
+    <span><strong>{t.verdict}</strong> {attempt.verdict ?? t.none}</span>
+    <span>
+      <strong>{t.nextAction}</strong> {action.text}{' '}
+      <span data-catalogue="scope">
+        {t.owner}: {action.owner} · {t.runbook}: {action.runbook} · {action.backfillAllowed ? t.backfillAllowed : t.backfillNotAllowed}
+      </span>
+    </span>
+    {attempt.reasonCode && <span><strong>{t.reasonCode}</strong> {attempt.reasonCode}</span>}
+  </li>;
+}
+
 function RowLedger({ family, ledger, t, formatTime }: {
   family: FamilyLedger | undefined; ledger: LedgerRead; t: typeof strings.en; formatTime: (value: string) => string;
 }) {
   if (!ledger.available) return <TableCell data-label={t.ledger}><span data-catalogue="muted">{t.ledgerUnavailable}</span></TableCell>;
   if (!family) return <TableCell data-label={t.ledger}><span data-catalogue="muted">{t.ledgerNoRow}</span></TableCell>;
-  const latest = family.latestAttempt;
   return <TableCell data-label={t.ledger}>
     <div data-catalogue="ledger">
-      {family.attempts.map(attempt => <p key={attempt.collection} data-catalogue="attempt">
-        <StatusBadge tone={ledgerTones[attempt.outcome]} status={attempt.outcome}>{t.ledgerOutcomes[attempt.outcome]}</StatusBadge>{' '}
-        <time dateTime={attempt.expectedAt || undefined}>{attempt.expectedAt ? formatTime(attempt.expectedAt) : t.unknown}</time>
-        {attempt.backfill && <span> · {t.backfill}</span>}
-        {family.attempts.length > 1 && <span data-catalogue="scope">{attempt.collection}</span>}
-      </p>)}
+      <p data-catalogue="attempt">
+        <StatusBadge tone={family.familyDegraded ? 'warn' : 'ok'} status={family.familyDegraded ? 'degraded' : 'ok'}>
+          {t.familyDegraded}: {family.familyDegraded ? t.yes : t.no}
+        </StatusBadge>
+      </p>
       <p data-catalogue="attempt">{t.verifiedData}: {family.lastVerified
         ? <time dateTime={family.lastVerified.expectedAt}>{formatTime(family.lastVerified.expectedAt)}</time>
         : t.noVerifiedData}
@@ -306,26 +353,14 @@ function RowLedger({ family, ledger, t, formatTime }: {
           <time dateTime={family.serving.expectedAt}>{formatTime(family.serving.expectedAt)}</time></>
         : t.noServingCheck}
       </p>
-      {latest && <ul data-catalogue="phases" aria-label={t.phases}>
-        {LEDGER_PHASES.map(phase => {
-          const reading = latest.phases[phase];
-          return <li key={phase}>
-            <strong>{t.phaseNames[phase]}</strong>
-            <StatusBadge tone={phaseTones[reading.tone]} status={reading.tone}>{reading.tone === 'unknown' ? t.phaseTones.unknown : reading.state}</StatusBadge>
-          </li>;
-        })}
-      </ul>}
-      {family.attempts.length > 1 && family.degradedPhases.length > 0 && <p data-catalogue="reason">
+      {family.degradedPhases.length > 0 && <p data-catalogue="reason">
         {t.degradedPhases}: {family.degradedPhases.map(phase => t.phaseNames[phase]).join(' · ')}
       </p>}
-      {latest && (latest.verdict || latest.nextAction || latest.reasonCode) && <details data-catalogue="checks">
-        <summary>{t.ledgerDetail}</summary>
+      <div data-catalogue="checks">
         <ul>
-          {latest.verdict && <li><strong>{t.verdict}</strong><span>{latest.verdict}</span></li>}
-          {latest.nextAction && <li><strong>{t.nextAction}</strong><span>{latest.nextAction}</span></li>}
-          {latest.reasonCode && <li><strong>{t.reasonCode}</strong><span>{latest.reasonCode}</span></li>}
+          {family.allAttempts.map(attempt => <AttemptItem key={`${attempt.job}-${attempt.expectedAt}`} attempt={attempt} t={t} />)}
         </ul>
-      </details>}
+      </div>
     </div>
   </TableCell>;
 }
@@ -375,8 +410,12 @@ export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pip
   const needle = query.trim().toLocaleLowerCase(locale);
   const summary = inventorySummary(pipelines, evidence);
 
+  // A degraded family is the first thing an operator should see, without
+  // giving up the existing group sections: stable sort, degraded first.
   const rows = pipelines.filter(row => matchesRow(row, evidence, available,
-    { view, freshness, priority, status, needle }));
+    { view, freshness, priority, status, needle }))
+    .sort((left, right) => Number(Boolean(ledger.families[right.id]?.familyDegraded))
+      - Number(Boolean(ledger.families[left.id]?.familyDegraded)));
 
   function setParam(key: string, value: string) {
     const next = new URLSearchParams(params);
@@ -397,8 +436,10 @@ export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pip
     const group = row.id.slice(0, 3);
     buckets.set(group, [...(buckets.get(group) ?? []), row]);
   }
-  const orderedGroups = [...buckets.entries()].sort(([left], [right]) =>
-    (groups as readonly string[]).indexOf(left) - (groups as readonly string[]).indexOf(right));
+  const groupDegraded = (groupRows: typeof rows) => groupRows.some(row => ledger.families[row.id]?.familyDegraded) ? 1 : 0;
+  const orderedGroups = [...buckets.entries()].sort(([left, leftRows], [right, rightRows]) =>
+    groupDegraded(rightRows) - groupDegraded(leftRows)
+    || (groups as readonly string[]).indexOf(left) - (groups as readonly string[]).indexOf(right));
   const activeFilters = Boolean(query || priority || status || freshness || params.get('view'));
   const link: LinkTo = (nextView, nextFreshness) => scopedLink(params, nextView, nextFreshness);
 
