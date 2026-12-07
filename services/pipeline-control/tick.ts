@@ -249,23 +249,26 @@ async function record(db: LedgerDb, key: { job: string; expected_at: number; lea
     .bind(...binds).run();
 }
 
-/** With starts disabled, a claim settles as 'observed' in the same tick.
- * An unreachable instance GET is kept as unknown with its retry marker: it
- * must not be rewritten into a terminal observation it never earned. */
-async function settleShadow(db: LedgerDb, now: number, summary: TickSummary) {
+/** With starts disabled, a claim settles as 'observed' in the same tick, but
+ * only a claim this tick may own: its own worker id (the id claimDue uses), an
+ * unheld row, or an expired lease. Reconcile evidence is never overwritten: a
+ * row whose workflow state or reason code was written by reconcileDue stays as
+ * the reconciliation left it. */
+async function settleShadow(db: LedgerDb, now: number, summary: TickSummary, leaseMs: number) {
+  const tickId = 'tick-' + now;
   const settled = await db.prepare(`UPDATE pipeline_runs SET status = 'observed',
       reason = CASE WHEN reason IS NULL OR reason = '' THEN 'shadow: starts disabled'
         ELSE reason || ' · shadow: starts disabled' END,
       policy = ?, policy_version = ?,
-      reason_code = CASE WHEN reason_code = 'unreachable-unknown' THEN reason_code
-        ELSE 'observed-not-started-by-policy' END,
-      verdict = CASE WHEN reason_code = 'unreachable-unknown' THEN NULL
-        WHEN backfill = 1 THEN 'backfill' ELSE 'observed-not-started' END,
-      next_action = CASE WHEN reason_code = 'unreachable-unknown' THEN 'retry instance GET after backoff'
-        ELSE 'none; starts are disabled in shadow mode' END,
+      reason_code = 'observed-not-started-by-policy',
+      verdict = CASE WHEN backfill = 1 THEN 'backfill' ELSE 'observed-not-started' END,
+      next_action = 'none; starts are disabled in shadow mode',
       updated_at = ?
-    WHERE status = 'starting' AND start_result = 'none'`)
-    .bind(SHADOW_POLICY, SHADOW_POLICY, iso(now)).run() as { meta?: { changes?: number } };
+    WHERE status = 'starting' AND start_result = 'none'
+      AND (worker_id = ? OR claimed_at IS NULL OR claimed_at < ?)
+      AND workflow_state = 'unknown'
+      AND (reason_code IS NULL OR reason_code = 'lease-reclaimed')`)
+    .bind(SHADOW_POLICY, SHADOW_POLICY, iso(now), tickId, now - leaseMs).run() as { meta?: { changes?: number } };
   summary.observed += settled?.meta?.changes ?? 0;
 }
 
@@ -281,7 +284,7 @@ export async function tick(db: LedgerDb, jobs: JobFile[], options: TickOptions):
   await expireStarted(db, now);
   await claimDue(db, now, lag, summary, options.claimLeaseMs ?? DEFAULT_CLAIM_LEASE_MS);
   if (options.reconcile) await reconcileDue(db, jobs, now, { reconcile: options.reconcile, summary });
-  if (!await readFlag(db, 'starts_enabled')) await settleShadow(db, now, summary);
+  if (!await readFlag(db, 'starts_enabled')) await settleShadow(db, now, summary, options.claimLeaseMs ?? DEFAULT_CLAIM_LEASE_MS);
   return summary;
 }
 

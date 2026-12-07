@@ -279,8 +279,9 @@ describe('shadow tick', () => {
     await tick(db as unknown as LedgerDb, [job()], { now, maxLagMinutes: 10,
       reconcile: async () => { throw new Error('unreachable'); } });
     const row = sqlite.prepare("SELECT status, workflow_state, reason_code, verdict, next_attempt_at FROM pipeline_runs WHERE status <> 'expected'").get();
-    // Unreachable is not a classification: the row stays unknown and retryable.
-    expect(row).toMatchObject({ status: 'observed', workflow_state: 'unknown', reason_code: 'unreachable-unknown', verdict: null });
+    // Unreachable is not a classification: the row stays unknown and retryable,
+    // and settleShadow leaves reconcile's marker alone.
+    expect(row).toMatchObject({ status: 'starting', workflow_state: 'unknown', reason_code: 'unreachable-unknown', verdict: null });
     expect((row as { next_attempt_at: number }).next_attempt_at).toBeGreaterThan(now);
   });
 
@@ -315,6 +316,84 @@ describe('shadow tick', () => {
     await tick(db as unknown as LedgerDb, [job()], { now: at('2027-01-06T15:20:00Z'), maxLagMinutes: 10 });
     expect(sqlite.prepare('SELECT status, reason_code, verdict FROM pipeline_runs WHERE expected_at = ?').get(stuck.expected_at))
       .toMatchObject({ status: 'observed', reason_code: 'observed-not-started-by-policy', verdict: 'observed-not-started' });
+  });
+
+  it('does not settle a fresh claim held by another tick', async () => {
+    const { db, sqlite } = open();
+    const first = at('2026-12-06T15:20:00Z');
+    sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
+    await tick(db as unknown as LedgerDb, [job()], { now: first, maxLagMinutes: 10 });
+    sqlite.exec("UPDATE pipeline_flags SET value='0' WHERE name='starts_enabled'");
+    const summary = await tick(db as unknown as LedgerDb, [job()], { now: first + 60_000, maxLagMinutes: 10 });
+    expect(summary.observed).toBe(0);
+    expect(sqlite.prepare('SELECT status, worker_id, claimed_at FROM pipeline_runs').get())
+      .toEqual({ status: 'starting', worker_id: 'tick-' + first, claimed_at: first });
+  });
+
+  it("settles this tick's own claim as observed", async () => {
+    const { db, sqlite } = open();
+    const now = at('2026-12-06T15:20:00Z');
+    const summary = await tick(db as unknown as LedgerDb, [job()], { now, maxLagMinutes: 10 });
+    expect(summary.observed).toBe(1);
+    expect(sqlite.prepare('SELECT status, worker_id, claimed_at, reason_code, verdict, next_action, policy, policy_version FROM pipeline_runs').get())
+      .toEqual({ status: 'observed', worker_id: 'tick-' + now, claimed_at: now,
+        reason_code: 'observed-not-started-by-policy', verdict: 'observed-not-started',
+        next_action: 'none; starts are disabled in shadow mode', policy: 'shadow-v1', policy_version: 'shadow-v1' });
+  });
+
+  it('preserves a reconcile-written workflow state instead of settling it', async () => {
+    const { db, sqlite } = open();
+    const now = at('2026-12-06T15:20:00Z');
+    const summary = await tick(db as unknown as LedgerDb, [job()], { now, maxLagMinutes: 10, reconcile: async () => 'running' });
+    expect(summary.observed).toBe(0);
+    expect(sqlite.prepare('SELECT status, workflow_state, reason_code, verdict, next_action FROM pipeline_runs').get())
+      .toEqual({ status: 'starting', workflow_state: 'running', reason_code: 'instance-running', verdict: null, next_action: null });
+  });
+
+  it('settles an expired lease it does not hold', async () => {
+    const { db, sqlite } = open();
+    const ledger = db as unknown as LedgerDb;
+    const now = at('2026-12-06T15:20:00Z');
+    const admittedAt = '2026-12-01T00:00:00.000Z';
+    const seed = (jobId: string, expectedAt: number) => admit(ledger, { job: jobId, service: 'svc', cron: 'manual',
+      expected_at: expectedAt, family: 'shared-family', scheduler_id: 'sched-' + jobId, instance_id: 'inst-' + jobId,
+      receipt_key: 'receipt/' + jobId, backfill: 0, admitted_at: admittedAt, reason: 'test', tick_id: 'tick-seed' });
+    await seed('a.blocker', now - 2000);
+    await seed('b.expired', now - 1000);
+    sqlite.exec(`UPDATE pipeline_runs SET status='starting', worker_id='tick-old', claimed_at=${now - 400_000} WHERE job='b.expired'`);
+    // The blocker is claimed first and takes the family, so claimDue skips the
+    // expired row; only settleShadow's own lease check can settle it.
+    const summary = await tick(ledger, [], { now });
+    expect(summary.observed).toBe(2);
+    expect(sqlite.prepare("SELECT status, reason_code, verdict FROM pipeline_runs WHERE job='b.expired'").get())
+      .toEqual({ status: 'observed', reason_code: 'observed-not-started-by-policy', verdict: 'observed-not-started' });
+  });
+
+  it('counts only the rows it actually settled', async () => {
+    const { db, sqlite } = open();
+    const ledger = db as unknown as LedgerDb;
+    const now = at('2026-12-06T15:20:00Z');
+    const admittedAt = '2026-12-01T00:00:00.000Z';
+    const seed = (jobId: string, family: string) => admit(ledger, { job: jobId, service: 'svc', cron: 'manual',
+      expected_at: now - 10_000, family, scheduler_id: 'sched-' + jobId, instance_id: 'inst-' + jobId,
+      receipt_key: 'receipt/' + jobId, backfill: 0, admitted_at: admittedAt, reason: 'test', tick_id: 'tick-seed' });
+    await seed('a.own', 'fam-a');
+    await seed('b.other-tick', 'fam-b');
+    await seed('c.unreachable', 'fam-c');
+    await seed('d.reconciled', 'fam-d');
+    await seed('e.unheld', 'fam-e');
+    sqlite.exec(`UPDATE pipeline_runs SET status='starting', worker_id='tick-${now}', claimed_at=${now} WHERE job='a.own'`);
+    sqlite.exec(`UPDATE pipeline_runs SET status='starting', worker_id='tick-other', claimed_at=${now} WHERE job='b.other-tick'`);
+    sqlite.exec(`UPDATE pipeline_runs SET status='starting', worker_id='tick-${now}', claimed_at=${now}, reason_code='unreachable-unknown' WHERE job='c.unreachable'`);
+    sqlite.exec(`UPDATE pipeline_runs SET status='starting', worker_id='tick-${now}', claimed_at=${now}, workflow_state='running', reason_code='instance-running', verdict='observed-instance-active' WHERE job='d.reconciled'`);
+    sqlite.exec("UPDATE pipeline_runs SET status='starting', worker_id=NULL, claimed_at=NULL WHERE job='e.unheld'");
+    const snapshot = () => sqlite.prepare('SELECT job, status, reason_code, verdict, next_action, policy, updated_at FROM pipeline_runs ORDER BY job').all();
+    const before = snapshot();
+    const summary = await tick(ledger, [], { now });
+    const changed = snapshot().filter((row, index) => JSON.stringify(row) !== JSON.stringify(before[index]))
+      .map(row => (row as { job: string }).job);
+    expect(summary.observed).toBe(2);
+    expect(changed).toEqual(['a.own', 'e.unheld']);
   });
 
   it('reclaims an expired lease on the next tick and bumps attempts', async () => {
