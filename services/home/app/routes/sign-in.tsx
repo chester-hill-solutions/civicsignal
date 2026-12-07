@@ -6,7 +6,7 @@ import { Input } from '../../components/ui/input';
 import { CivicSignalShell, languageFromParams } from '../root';
 import { appEnv } from '../env.server';
 import { procurementGateReturnTarget } from '../../../../src/procurement/gate';
-import { signInCopy } from '../sign-in-copy';
+import { signInCopy, signInSurface } from '../sign-in-copy';
 import type { Route } from './+types/sign-in';
 
 export function loader({ context }: Route.LoaderArgs) {
@@ -29,17 +29,15 @@ export function meta({ location }: Route.MetaArgs) {
   const search = new URLSearchParams(location.search);
   const french = languageFromParams(search) === 'fr';
   const continueTo = getOptionalStringParam(search, 'continue', { trim: false });
-  const workspace = /^\/workspaces(?:[/?]|$)/u.test(continueTo ?? '');
-  return [{ title: signInCopy({ french, workspace, passwordAuth: false }).metaTitle }];
+  return [{ title: signInCopy({ french, surface: signInSurface(continueTo), passwordAuth: false }).metaTitle }];
 }
 
 export default function SignIn({ loaderData }: Route.ComponentProps) {
   const [search] = useSearchParams();
   const french = languageFromParams(search) === 'fr';
   const continueTo = getOptionalStringParam(search, 'continue', { trim: false });
-  const workspace = /^\/workspaces(?:[/?]|$)/u.test(continueTo ?? '');
   const notNowHref = procurementGateReturnTarget(continueTo);
-  const copy = signInCopy({ french, workspace, passwordAuth: loaderData.passwordAuth, staffDomain: loaderData.staffDomain });
+  const copy = signInCopy({ french, surface: signInSurface(continueTo), passwordAuth: loaderData.passwordAuth, staffDomain: loaderData.staffDomain });
   return (
     <CivicSignalShell>
       <section className="auth-panel" aria-labelledby="sign-in-heading">
