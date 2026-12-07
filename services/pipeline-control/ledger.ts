@@ -136,6 +136,41 @@ export async function admit(db: LedgerDb, row: Pick<LedgerRow, 'job' | 'service'
       row.backfill, row.admitted_at, row.admitted_at, row.policy_version ?? null).run();
 }
 
+/** One scheduled occurrence. The occurrence is the schedule spine; a run is
+ * always written after its occurrence exists, sharing (job, expected_at). */
+export interface OccurrenceRow {
+  job: string;
+  expected_at: number;
+  service: string;
+  collection: string;
+  /** PIPELINE-INVENTORY family row id. */
+  inventory_id: string;
+  /** Every configured cron matching this occurrence, registry order, deduped. */
+  crons: string[];
+  instance_id: string;
+  receipt_key: string;
+  registry_version: string;
+  admitted_at: string;
+  updated_at: string;
+}
+
+/** Idempotent occurrence admission: the first tick that generates an
+ * occurrence writes it; later ticks keep it and its original identity.
+ * Returns whether this call inserted the row (a conflict is not a write). */
+export async function admitOccurrence(db: LedgerDb, row: OccurrenceRow): Promise<boolean> {
+  const times = expectedTimes(row.expected_at);
+  const result = await db.prepare(`INSERT INTO pipeline_occurrences
+    (job,expected_at,service,collection,inventory_id,crons,instance_id,receipt_key,
+     registry_version,expected_at_utc,expected_at_local,admitted_at,updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(job,expected_at) DO NOTHING`)
+    .bind(row.job, row.expected_at, row.service, row.collection, row.inventory_id,
+      JSON.stringify(row.crons), row.instance_id, row.receipt_key, row.registry_version,
+      times.utc, times.local, row.admitted_at, row.updated_at).run() as { meta?: { changes?: number } };
+  // Strict CAS: an adapter without a change count is not evidence of a write.
+  return (result?.meta?.changes ?? 0) > 0;
+}
+
 /** Guarded transition: the write only lands while the row is still in the
  * expected state, so two ticks cannot both claim the same occurrence. */
 export const DEFAULT_CLAIM_LEASE_MS = 300_000;

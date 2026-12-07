@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { occurrenceCron, record, tick } from '../services/pipeline-control/tick';
-import { admit, transition } from '../services/pipeline-control/ledger';
+import { OCCURRENCE_HORIZON_MINUTES, occurrenceCron, record, tick } from '../services/pipeline-control/tick';
+import { admit, admitOccurrence, transition } from '../services/pipeline-control/ledger';
 import { runCleanupPrimary } from '../services/pipeline-control/qualification';
 import { labels, type LedgerDb } from '../services/pipeline-control/ledger';
-import type { JobFile } from '../services/pipeline-control/registry';
+import { registryVersion, type JobFile } from '../services/pipeline-control/registry';
 import { reconcileInstance, type Env } from '../services/pipeline-control/worker';
 import { testD1 } from './helpers/d1';
 
@@ -13,7 +13,8 @@ const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledge
   readFileSync('services/pipeline-control/migrations/0003_occurrence_dispositions.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0004_jobqueue_claims.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0005_cron_ownership.sql', 'utf8') + '\n' +
-  readFileSync('services/pipeline-control/migrations/0006_heartbeat_owner.sql', 'utf8');
+  readFileSync('services/pipeline-control/migrations/0006_heartbeat_owner.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });
@@ -468,6 +469,117 @@ describe('shadow tick', () => {
     expect(summary.errors).toHaveLength(1);
     expect(summary.errors[0]?.job).toBe('publications.statcan-daily');
     expect(sqlite.prepare('SELECT tick_count FROM pipeline_heartbeats').get()).toEqual({ tick_count: 1 });
+  });
+});
+
+describe('forward occurrence spine', () => {
+  it('regenerates idempotently: a second tick at the same now inserts nothing and keeps every field', async () => {
+    const { db, sqlite } = open();
+    const ledger = db as unknown as LedgerDb;
+    const now = at('2026-12-06T15:20:00Z');
+    const first = await tick(ledger, [job()], { now, maxLagMinutes: 10 });
+    // One due occurrence and one forward occurrence inside the 24h horizon.
+    expect(first).toMatchObject({ due: 1, occurrences: 2, forward: 1, admitted: 1 });
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_runs').get()).toEqual({ n: 1 });
+    const before = sqlite.prepare('SELECT * FROM pipeline_occurrences ORDER BY expected_at').all();
+    const second = await tick(ledger, [job()], { now, maxLagMinutes: 10 });
+    expect(second).toMatchObject({ due: 1, occurrences: 0, forward: 0, admitted: 1 });
+    expect(sqlite.prepare('SELECT * FROM pipeline_occurrences ORDER BY expected_at').all()).toEqual(before);
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_runs').get()).toEqual({ n: 1 });
+  });
+
+  it('records one occurrence carrying every matching cron for a multi-cron minute, and one run', async () => {
+    const { db, sqlite } = open();
+    const overlapping = job({ starts: { kind: 'cron', crons: ['15 15 * * *', '*/5 15 * * *'], timezone: 'UTC' } });
+    await tick(db as unknown as LedgerDb, [overlapping], { now: at('2026-12-06T15:16:00Z'), maxLagMinutes: 2 });
+    const minute = at('2026-12-06T15:15:00Z');
+    const rows = sqlite.prepare('SELECT crons FROM pipeline_occurrences WHERE expected_at = ?').all(minute) as Array<{ crons: string }>;
+    expect(rows).toHaveLength(1);
+    expect(JSON.parse(rows[0]?.crons ?? '[]')).toEqual(['15 15 * * *', '*/5 15 * * *']);
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_runs WHERE expected_at = ?').get(minute)).toEqual({ n: 1 });
+  });
+
+  it('stamps registry_version and inventory_id, keeping the admitted version on conflict', async () => {
+    const { db, sqlite } = open();
+    const ledger = db as unknown as LedgerDb;
+    const now = at('2026-12-06T15:20:00Z');
+    const everyFive = job({ starts: { kind: 'cron', crons: ['*/5 * * * *'], timezone: 'UTC' } });
+    const v1 = registryVersion([everyFive]);
+    await tick(ledger, [everyFive], { now, maxLagMinutes: 10 });
+    expect(sqlite.prepare('SELECT DISTINCT registry_version, inventory_id FROM pipeline_occurrences').all())
+      .toEqual([{ registry_version: v1, inventory_id: 'DAT-01' }]);
+
+    // A registry change is a new version, but existing identities keep theirs.
+    const changed = job({ starts: { kind: 'cron', crons: ['*/5 * * * *'], timezone: 'UTC' },
+      target: { ...everyFive.target, workflow: 'civicsignal-stage-publications-v2' } });
+    const v2 = registryVersion([changed]);
+    expect(v2).not.toBe(v1);
+    await tick(ledger, [changed], { now: now + 10 * 60_000, maxLagMinutes: 10 });
+    expect(sqlite.prepare('SELECT registry_version FROM pipeline_occurrences WHERE expected_at = ?').get(at('2026-12-06T15:15:00Z')))
+      .toEqual({ registry_version: v1 });
+    // Rows newly generated inside the shifted horizon carry the new version.
+    expect(sqlite.prepare('SELECT registry_version FROM pipeline_occurrences WHERE expected_at = ?').get(at('2026-12-07T15:20:00Z')))
+      .toEqual({ registry_version: v2 });
+  });
+
+  it('gives every mature occurrence exactly one outcome row and leaves no orphan run', async () => {
+    const { db, sqlite } = open();
+    const ledger = db as unknown as LedgerDb;
+    const t0 = at('2026-12-06T15:20:00Z');
+    await tick(ledger, [job()], { now: t0 });
+    // Walk the horizon: every occurrence generated before is due by now.
+    const now = t0 + OCCURRENCE_HORIZON_MINUTES * 60_000;
+    await tick(ledger, [job()], { now });
+    // Forward occurrences are the spine until they mature, so the one-outcome
+    // invariant is compared over occurrences that have come due.
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_runs').get())
+      .toEqual(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_occurrences WHERE expected_at <= ?').get(now));
+    expect(sqlite.prepare(`SELECT COUNT(*) AS n FROM pipeline_runs r LEFT JOIN pipeline_occurrences o
+      ON o.job = r.job AND o.expected_at = r.expected_at WHERE o.job IS NULL`).get()).toEqual({ n: 0 });
+    expect(sqlite.prepare(`SELECT COUNT(*) AS n FROM pipeline_occurrences o LEFT JOIN pipeline_runs r
+      ON r.job = o.job AND r.expected_at = o.expected_at WHERE o.expected_at <= ? AND r.job IS NULL`).get(now)).toEqual({ n: 0 });
+    expect(sqlite.prepare(`SELECT COUNT(*) AS n FROM (SELECT o.job, o.expected_at FROM pipeline_occurrences o
+      LEFT JOIN pipeline_runs r ON r.job = o.job AND r.expected_at = o.expected_at
+      GROUP BY o.job, o.expected_at HAVING COUNT(r.job) > 1)`).get()).toEqual({ n: 0 });
+  });
+
+  it('never claims a future occurrence', async () => {
+    const { db, sqlite } = open();
+    const ledger = db as unknown as LedgerDb;
+    const now = at('2026-12-06T15:20:00Z');
+    const future = now + 60 * 60_000;
+    const admittedAt = new Date(now).toISOString();
+    await admitOccurrence(ledger, { job: 'publications.statcan-daily', expected_at: future,
+      service: 'civicsignal-stage-publications', collection: 'statcan-daily', inventory_id: 'DAT-01',
+      crons: ['15 15 * * *'], instance_id: 'future-instance', receipt_key: 'future/receipt.json',
+      registry_version: 'r1-1-00000000', admitted_at: admittedAt, updated_at: admittedAt });
+    await admit(ledger, { job: 'publications.statcan-daily', service: 'civicsignal-stage-publications',
+      cron: '15 15 * * *', expected_at: future, family: 'DAT-01', scheduler_id: 'DAT-01-' + future,
+      instance_id: 'future-instance', receipt_key: 'future/receipt.json', backfill: 0,
+      admitted_at: admittedAt, reason: 'seeded future occurrence', tick_id: 'tick-seed' });
+    const summary = await tick(ledger, [], { now });
+    expect(summary.claimed).toBe(0);
+    expect(sqlite.prepare('SELECT status, worker_id, claimed_at FROM pipeline_runs WHERE expected_at = ?').get(future))
+      .toEqual({ status: 'expected', worker_id: null, claimed_at: null });
+  });
+
+  it('keeps starts disabled: the flag stays 0 and no start path runs', async () => {
+    const { db, sqlite } = open();
+    const ledger = db as unknown as LedgerDb;
+    await tick(ledger, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
+    await tick(ledger, [job()], { now: at('2026-12-06T15:25:00Z'), maxLagMinutes: 10 });
+    expect(sqlite.prepare("SELECT value FROM pipeline_flags WHERE name = 'starts_enabled'").get()).toEqual({ value: '0' });
+    expect(sqlite.prepare("SELECT COUNT(*) AS n FROM pipeline_runs WHERE start_result = 'created' OR status IN ('started','complete')").get())
+      .toEqual({ n: 0 });
+  });
+
+  it('generates no occurrences for a manual job', async () => {
+    const { db, sqlite } = open();
+    const manual = job({ starts: { kind: 'manual', note: 'operator only' } });
+    const summary = await tick(db as unknown as LedgerDb, [manual], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
+    expect(summary).toMatchObject({ due: 0, occurrences: 0, forward: 0, admitted: 0 });
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_occurrences').get()).toEqual({ n: 0 });
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_runs').get()).toEqual({ n: 0 });
   });
 });
 

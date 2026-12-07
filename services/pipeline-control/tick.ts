@@ -1,10 +1,13 @@
 import { dueOccurrences, matchesCron } from './scheduler';
-import { admit, claimOccurrence, DEFAULT_CLAIM_LEASE_MS, labels, readFlag, retryBackoffMs, transition, type LedgerDb } from './ledger';
-import { cronBindings, cronOwner, jobCrons, renderInstance, renderReceipt, type JobFile } from './registry';
+import { admit, admitOccurrence, claimOccurrence, DEFAULT_CLAIM_LEASE_MS, labels, readFlag, retryBackoffMs, transition, type LedgerDb } from './ledger';
+import { cronBindings, cronOwner, jobCrons, registryVersion, renderInstance, renderReceipt, type JobFile } from './registry';
 
 /** A backfill is an occurrence the scheduler found late: keep its original
  * scheduledTime as identity, label it, and never let it count as on-time. */
 export const MAX_LAG_MINUTES = 26 * 60;
+/** Bounded forward horizon: occurrences are generated ahead of time so the
+ * schedule spine exists before anything is due. */
+export const OCCURRENCE_HORIZON_MINUTES = 24 * 60;
 export const SHADOW_POLICY = 'shadow-v1';
 /** The script that owns the heartbeat row; readers outside it watch for silence. */
 export const HEARTBEAT_SCRIPT_NAME = 'civicsignal-stage-pipeline-control';
@@ -23,6 +26,10 @@ export interface TickSummary {
   now: number;
   due: number;
   admitted: number;
+  /** Forward occurrences (expected_at > now) newly inserted this tick. */
+  forward: number;
+  /** Occurrence rows newly inserted this tick, due and forward. */
+  occurrences: number;
   claimed: number;
   observed: number;
   backfill: number;
@@ -66,17 +73,32 @@ async function syncCronOwners(db: LedgerDb, jobs: JobFile[]) {
 
 async function admitDue(db: LedgerDb, jobs: JobFile[], now: number, lag: number, summary: TickSummary) {
   const from = now - lag;
+  const to = now + OCCURRENCE_HORIZON_MINUTES * MINUTE;
   const tickId = `tick-${now}`;
+  const version = registryVersion(jobs);
   for (const job of jobs) {
     try {
       const crons = jobCrons(job);
+      // A manual job has no schedule: it generates no occurrences.
+      if (crons.length === 0) continue;
       const occurrences = new Set<number>();
-      for (const cron of crons) for (const at of dueOccurrences(cron, from, now + 1)) occurrences.add(at);
+      for (const cron of crons) for (const at of dueOccurrences(cron, from, to)) occurrences.add(at);
       for (const at of [...occurrences].sort((a, b) => a - b)) {
-        summary.due++;
+        const isDue = at <= now;
+        if (isDue) summary.due++;
         const instanceId = renderInstance(job, at);
-        const backfill = at < now - job.expectedWindow.graceMinutes * MINUTE ? 1 : 0;
         const label = occurrenceCron(crons, at);
+        // The occurrence is the spine: write it before any outcome row.
+        const inserted = await admitOccurrence(db, {
+          job: job.id, expected_at: at, service: job.target.service, collection: job.collection,
+          inventory_id: job.family, crons: label.crons, instance_id: instanceId,
+          receipt_key: renderReceipt(job, instanceId, at), registry_version: version,
+          admitted_at: iso(now), updated_at: iso(now),
+        });
+        if (inserted) summary.occurrences++;
+        if (inserted && !isDue) summary.forward++;
+        if (!isDue) continue;
+        const backfill = at < now - job.expectedWindow.graceMinutes * MINUTE ? 1 : 0;
         const reason = `cron ${label.cron} (UTC)`
           + (label.ambiguous.length ? ` · ambiguous: also matches ${label.ambiguous.join(', ')}` : '')
           + (label.unmatched ? ' · unmatched: no configured cron matches this occurrence' : '')
@@ -99,10 +121,10 @@ async function admitDue(db: LedgerDb, jobs: JobFile[], now: number, lag: number,
 
 async function claimDue(db: LedgerDb, now: number, lag: number, summary: TickSummary, leaseMs: number) {
   const waiting = await db.prepare(`SELECT job, expected_at, family, status, worker_id, claimed_at, attempts, max_attempts FROM pipeline_runs
-    WHERE (status = 'expected' AND expected_at >= ? AND (next_attempt_at IS NULL OR next_attempt_at <= ?))
+    WHERE (status = 'expected' AND expected_at >= ? AND expected_at <= ? AND (next_attempt_at IS NULL OR next_attempt_at <= ?))
        OR (status = 'starting' AND start_result = 'none' AND claimed_at IS NOT NULL AND claimed_at < ?)
     ORDER BY expected_at`)
-    .bind(now - lag, now, now - leaseMs).all<{ job: string; expected_at: number; family: string; status: string; worker_id: string | null; claimed_at: number | null; attempts: number; max_attempts: number }>();
+    .bind(now - lag, now, now, now - leaseMs).all<{ job: string; expected_at: number; family: string; status: string; worker_id: string | null; claimed_at: number | null; attempts: number; max_attempts: number }>();
   const claimedFamilies = new Set<string>();
   const tickId = 'tick-' + now;
   for (const row of waiting.results) {
@@ -286,7 +308,7 @@ async function settleShadow(db: LedgerDb, now: number, summary: TickSummary, lea
 export async function tick(db: LedgerDb, jobs: JobFile[], options: TickOptions): Promise<TickSummary> {
   const { now } = options;
   const lag = (options.maxLagMinutes ?? MAX_LAG_MINUTES) * MINUTE;
-  const summary: TickSummary = { now, due: 0, admitted: 0, claimed: 0, observed: 0, backfill: 0,
+  const summary: TickSummary = { now, due: 0, admitted: 0, forward: 0, occurrences: 0, claimed: 0, observed: 0, backfill: 0,
     skipped: 0, casMisses: 0, reconciled: {}, errors: [] };
   await db.prepare(`INSERT INTO pipeline_heartbeats (id, at, tick_count, script_name) VALUES ('tick', ?, 1, ?)
     ON CONFLICT(id) DO UPDATE SET at = excluded.at, tick_count = pipeline_heartbeats.tick_count + 1, script_name = excluded.script_name`)

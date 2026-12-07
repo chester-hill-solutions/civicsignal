@@ -104,3 +104,31 @@ export function cronBindings(job: JobFile): { script_name: string; cron: string;
   const script_name = cronOwner(job);
   return [...new Set(jobCrons(job))].map(cron => ({ script_name, cron, job: job.id, family: job.family }));
 }
+
+/** Canonical JSON: object keys sorted at every level, so two registries that
+ * differ only in source key order serialize identically. */
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+  if (value !== null && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b));
+    return '{' + entries.map(([key, entry]) => JSON.stringify(key) + ':' + canonical(entry)).join(',') + '}';
+  }
+  return JSON.stringify(value) ?? 'null';
+}
+
+/** Deterministic short version of the loaded registry: FNV-1a 32-bit over the
+ * canonical JSON of each job's identity tuple, tuples sorted by id. The same
+ * registry in any input order is the same string; a change to any hashed field
+ * is a different one. Format: r1-<count>-<8 hex>. */
+export function registryVersion(jobs: JobFile[]): string {
+  const tuples = [...jobs].sort((a, b) => a.id.localeCompare(b.id))
+    .map(job => canonical([job.id, job.family, job.collection, job.starts, job.instance, job.receiptKey, job.target]));
+  let hash = 0x811c9dc5;
+  for (const tuple of tuples) {
+    for (let index = 0; index < tuple.length; index++) {
+      hash ^= tuple.charCodeAt(index);
+      hash = Math.imul(hash, 0x01000193) >>> 0;
+    }
+  }
+  return 'r1-' + jobs.length + '-' + hash.toString(16).padStart(8, '0');
+}
