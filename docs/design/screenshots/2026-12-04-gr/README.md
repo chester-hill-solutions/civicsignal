@@ -1,8 +1,50 @@
 # CivicSignal — GR demo screenshots
 
-Date: 2026-12-04 (screenshots refreshed 2026-12-05 after the relevance merge)
+Date: 2026-12-04 (latest re-shoot 2026-12-07: frame 10 only; see provenance)
 Workspace: Public Policy Desk
 Data: preview/staging. Committees are partial; Hansard is a four-week excerpt preview with a search-only full-text index; Gazette is saved references plus partial coverage. Not production, not a release.
+
+**Re-shoot provenance (2026-12-07):** candidate commit `e1933f6a3d0d37d6c0fe6b2d2937d4d8091c0456` (origin/main head). The live preview https://preview-home-member-gazette.chester-hill-solutions.workers.dev serves version `3e449847-3bd2-483e-ac62-d166a6880651` (deployment `3fb2e923-1947-423d-9f1d-9d5fa4eb748c`, 100%, created 2026-12-07T05:49:38Z) built from origin/main `96a542a`; it is five commits behind the candidate. A candidate deploy from a fresh worktree at e1933f6 was attempted on 2026-12-07 and is blocked environmentally: `cf build` completes the Vite build, then fails with `Build Output Specification: no root config found at .../.cloudflare/output/v0/config.json` (BOS skew). No deploy was made and the preview stayed at version 22. Viewports are 1440x900 and 320x568 CSS px (device scale 1), headless Chromium, as in the earlier shoots.
+
+Frame **10** (EN/FR, 1440 and 320) is the only frame re-shot on 2026-12-07, from preview 3e449847. The sign-in route source is unchanged between 96a542a and the candidate, so its copy is candidate-representative even though the worker predates the candidate. Every control on that page measures 44px tall in EN and FR at both widths, and neither width overflows horizontally at 320.
+
+Frames **01-09** are retained from the 2026-12-05 preview `e13f2093` (pre-B6/pre-Phase-5). Frames **11-14** are retained from the 2026-12-06 shoots (the superseded provenance recorded `e5bde084` for 14 (and earlier 10), `7affddb3` for 12-13 and `9de650bc` for 11). They were not re-shot because the stored preview session has expired: the storage state was written 2026-12-06T09:53Z, preview sessions last 8 hours, `/workspaces` renders the sign-in form and `/api/auth/get-session` returns no session; no preview password is available in this session and a real-browser sign-in handoff timed out. Frame 11 is also no longer current for a data reason: the seeded account now belongs to a workspace. Sections 1-9 and 11-14 below are retained verbatim from those earlier shoots; their claims apply to those shoots, not to the 2026-12-07 candidate.
+
+| Frame | Status on 2026-12-07 | Source / reason |
+| --- | --- | --- |
+| 01-policy-files.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
+| 02-file-feed.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
+| 03-reader.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
+| 04-priority.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
+| 05-brief.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
+| 06-no-relevant.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
+| 07-linked-records.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
+| 08-structural-row.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
+| 09-search-related.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
+| 10-sign-in-en-1440.png | re-shot 2026-12-07 | preview 3e449847; sign-in source unchanged since 96a542a |
+| 10-sign-in-fr-1440.png | re-shot 2026-12-07 | preview 3e449847; sign-in source unchanged since 96a542a |
+| 10-sign-in-en-320.png | re-shot 2026-12-07 | preview 3e449847; sign-in source unchanged since 96a542a |
+| 10-sign-in-fr-320.png | re-shot 2026-12-07 | preview 3e449847; sign-in source unchanged since 96a542a |
+| 11-workspaces-empty-en-1440.png | retained-history | 2026-12-06 preview 9de650bc; not re-shot (expired session) and no longer current (account now belongs to a workspace) |
+| 11-workspaces-empty-en-320.png | retained-history | 2026-12-06 preview 9de650bc; not re-shot (expired session) and no longer current (account now belongs to a workspace) |
+| 12-file-prompt-en-1440.png | retained-history | 2026-12-06 shoot; not re-shot (expired session, no credentials) |
+| 12-link-disclosure-b6-en-1440.png | retained-history | 2026-12-06 shoot; not re-shot (expired session, no credentials) |
+| 12-file-prompt-en-320.png | retained-history | 2026-12-06 shoot; not re-shot (expired session, no credentials) |
+| 12-file-fr-1440.png | retained-history | 2026-12-06 shoot; not re-shot (expired session, no credentials) |
+| 12-feed-empty-en-1440.png | retained-history | 2026-12-06 shoot; not re-shot (expired session, no credentials) |
+| 12-semantic-unavailable-en-1440.png | retained-history | 2026-12-06 shoot; not re-shot (expired session, no credentials) |
+| 13-admin-403-en-1440.png | retained-history | 2026-12-06 shoot; not re-shot (expired session, no credentials) |
+| 14-feed-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
+| 14-reader-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
+| 14-link-candidates-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
+| 14-linked-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
+| 14-dismissed-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
+| 14-semantic-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
+| 14-feed-filtered-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
+| 14-weekchange-after-reviewed-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials; migration 0013 has since landed, so the Reviewed state has moved on) |
+| 14-feed-fr-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
+| 14-feed-en-320.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
+| 14-feed-fr-320.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
 
 ## 1. Policy files — the workspace
 
@@ -55,31 +97,62 @@ With the date range set to 2026-11-16 to 2026-11-20, the feed says **“1 record
 - Committees are partial; Hansard covers four weeks; live Gazette is not connected yet.
 - Excerpts are shown within source-policy limits; full text is not exposed.
 - The week view is reached through the From/To date range in Filters.
-- Search related is planned and not wired into the feed.
+- Search related is wired in preview and remains untrusted (frame 09 is the 2026-12-05 preview; not pixel-verified on c9b79ce — see provenance above).
+- On e5bde084 the populated policy-file states are pixel-verified (section 14) except deadline stated/not-stated rows (no action-bearing record in this feed) and a successful Reviewed baseline move (the action renders its error message and the baseline is unchanged).
 
-## 7. Linked records — an explicit structural link
+## 10. Sign-in — staff Google plus email/password (3e449847, re-shot 2026-12-07)
 
-![Linked records](07-linked-records.png)
+![Sign-in EN 1440](10-sign-in-en-1440.png)
+![Sign-in FR 1440](10-sign-in-fr-1440.png)
+![Sign-in EN 320](10-sign-in-en-320.png)
+![Sign-in FR 320](10-sign-in-fr-320.png)
 
-The cosmetics file now carries one structural link, chosen by the analyst: **Bill C-224, An Act to amend the Food and Drugs Act (natural health products)**, a HESA committee study. The link is stored on the file and is shown with its type, author and an Unlink action. It is not inferred from the semantic index or the watch term.
+The sign-in page renders exactly: **Staff sign-in** — "CivicSignal staff sign in with their @chsolutions.ca Google Workspace account." — **Continue with Google** — "Participants with a preview account: sign in with the email and password issued by the CivicSignal team." — Email / Password fields — **Sign in with email**. FR renders **Connexion du personnel** — "Le personnel de CivicSignal se connecte avec son compte Google Workspace @chsolutions.ca." — **Continuer avec Google** — "Participants disposant d’un compte d’aperçu : connectez-vous avec l’e-mail et le mot de passe fournis par l’équipe CivicSignal." — E-mail / Mot de passe — **Se connecter avec l’e-mail**. Re-shot 2026-12-07 on preview 3e449847: measured from the DOM, the Google button, both inputs and the email sign-in button are 44px tall in EN and FR at 1440 and 320, and neither width overflows horizontally at 320.
 
-## 8. Structural link in Likely related
+## 11. Workspaces empty state — seed-gap evidence (retained-history, 2026-12-06)
 
-![Structural row](08-structural-row.png)
+![Workspaces empty EN 1440](11-workspaces-empty-en-1440.png)
+![Workspaces empty EN 320](11-workspaces-empty-en-320.png)
 
-The linked study appears in **Likely related** as a direct row. The count is **28 mentions · 8 directly related** (the seven saved/Gazette rows plus the structural link). The row carries the explicit **Linked to this file** clause because it is a direct link, not a body mention.
+Signed in with the seeded preview account, `/workspaces` renders the full shell (brand, Workspaces nav, FR toggle, Sign out; nav compresses away at 320) and the empty state: **Your workspaces — No workspaces yet — Ask your workspace owner to add your account.** This is evidence of a provisioning gap, not a product tour frame: the seeded account belongs to no workspace and this build offers no create-workspace path, so no policy-file surface could be reached on this candidate. Admin frames were likewise not captured: `/admin` correctly returns "Staff access required" (403) for the password session, and the staff-Google browser session was unavailable (paired browser offline) — no 403 page is presented here as admin UI. (Frame 11 predates the workspace seeding described in section 12.)
 
-## 9. Search related — separate, untrusted
+## 12. Linking prompt, B6 disclosure, unavailable states (retained-history, 2026-12-06)
 
-![Search related](09-search-related.png)
+![File prompt EN 1440](12-file-prompt-en-1440.png)
+![Link disclosure with bills note EN 1440](12-link-disclosure-b6-en-1440.png)
+![File prompt EN 320](12-file-prompt-en-320.png)
+![File FR 1440](12-file-fr-1440.png)
+![Feed empty EN 1440](12-feed-empty-en-1440.png)
+![Search related unavailable EN 1440](12-semantic-unavailable-en-1440.png)
 
-**Search related** sits below the deterministic feed and is clearly labelled **Semantic preview · untrusted · never merged into Likely related**. It calls the preview API, shows the similarity score or the **Term match + semantic** label, and offers Save as note and flags. Up to three exact-term rows from the existing committee/Hansard full-text indexes are merged first, so the cosmetics top five now begins with the Animal-Free Science brief (Cosmetics Alliance), cosmetics manufacturers evidence and an NFFN cosmetics submission, followed by the semantic pesticide/specialty-products results. The remaining semantic precision gap is recorded, not promoted. Results never enter the trusted groups.
+On the seeded **Cosmetic labelling** file (question "What are the labelling requirements for cosmetics sold in Canada, including ingredient disclosure?", EN cosmetic / FR cosmétiques), Linked records renders the explicit prompt: "No structural link is recorded for this file. Choose a committee study, report or government response to connect directly to this file. Links are never inferred from watch terms." with a **Link a record** button (FR frame 12-file-fr-1440 renders the same prompt: "Aucun lien structurel n’est consigné pour ce dossier. … Lier un document"). Opening the disclosure shows the label **Find a study, report or response**, the hint "Search the covered committee sources by title or term.", and the B6 note **"Bills are not connected yet. Committee studies, reports and government responses can be linked."** — verified in pixels. Observed as rendered: the filled prompt button and the disclosure summary below it carry the same "Link a record" label stacked together.
 
-## Caveats to say out loud
+The feed on this deploy renders its unavailable/empty grammar exactly: coverage "Gazette: saved references only — live feed not connected · 8 sources not connected", "No records mention these terms." with Adjust terms, and Search related headed "Semantic preview · untrusted · never merged into Likely related" followed by the typed "Semantic search is unavailable right now." The status region announces "0 likely, 0 passing, 0 dismissed · No new records in the last 7 days (Nov 30, 2026–Dec 6, 2026)." — that week-change segment is screen-reader-only in this empty-feed state (the visual strip and Reviewed button are not rendered when the feed is empty), verified in the DOM, not in pixels. No populated states (Likely rows, structural row, semantic results, deadline lines, Dismissed) could be captured on this candidate because the preview deploy carries no workspace-API binding; candidate search likewise renders "Search is unavailable right now."
 
-- Preview/staging data, not production.
-- Committee feed coverage is partial; the semantic index covers the full committee corpus and the full retained 45-1 Hansard, excerpt-only.
-- Hansard feed coverage remains the four-week preview; its semantic vectors are broader.
-- Excerpts are shown within source-policy limits; full text is not exposed.
-- The week view is reached through the From/To date range in Filters.
-- Search related is wired in preview and remains untrusted. The cosmetics semantic top five is a precision limitation; structural links are the precision complement.
+## 14. Populated file — feed, structural row, semantic, dismissed (e5bde084, retained-history)
+
+![Feed with structural row EN 1440](14-feed-en-1440.png)
+![Reader structural EN 1440](14-reader-en-1440.png)
+![Link candidates EN 1440](14-link-candidates-en-1440.png)
+![Linked records EN 1440](14-linked-en-1440.png)
+![Dismissed EN 1440](14-dismissed-en-1440.png)
+![Semantic results EN 1440](14-semantic-en-1440.png)
+![Feed filtered EN 1440](14-feed-filtered-en-1440.png)
+![Week-change error EN 1440](14-weekchange-after-reviewed-en-1440.png)
+![Feed FR 1440](14-feed-fr-1440.png)
+![Feed EN 320](14-feed-en-320.png)
+![Feed FR 320](14-feed-fr-320.png)
+
+The seeded file (question "What are the labelling requirements for cosmetics sold in Canada, including ingredient disclosure?", EN cosmetic / FR cosmétiques) renders 20 feed records. Coverage stays separate: "Committees, Reports, Hansard, Gazette partial · 5 sources not connected". The week-change strip renders above Likely related: "No new records in the last 7 days (Nov 30, 2026–Dec 6, 2026)." with a Reviewed button (measured 44px tall) and the note "Reviewed moves the baseline to now. It does not delete this week." Clicking Reviewed on this candidate renders its error message "Couldn’t move the baseline. Try again." in red and the baseline is unchanged — captured in the week-change frame; no successful-baseline state is claimed.
+
+Link-candidate search for "cosmetic" returns candidates headed by "FAAE · Response to report 6" (Government response) with "Link to file" actions. After linking, Linked records lists that record with "Government response · government-response · UI Preview" and an Unlink action, and the feed shows **Likely related · 1** with the row "FAAE · Response to report 6 / Canada’s Arctic Strategy / Linked to this file" and the count line "20 mentions · 1 directly related". Opening that row shows the reader ("Metadata only", Type Government response, Committee FAAE Foreign Affairs and International Development, Study Canada’s Arctic Strategy) with no deadline row, because its kind is not action-bearing.
+
+No deadline line appears on any row in this feed: the 19 passing records are evidence, meetings, studies, reports and an order paper, and none carries a Due or not-stated line, so stated/not-stated deadline frames could not be captured from this data and are not claimed. Dismissing the structural row renders the Dismissed disclosure with "Off topic · Dismissed by UI Preview" and an Undo action; Undo restored the row (status counts returned to 1 likely, 19 passing, 0 dismissed). With a Nov 16–20, 2026 date filter the empty state reads "1 record mentions these terms for Nov 16, 2026–Nov 20, 2026. None appear to be about this file." followed by "No structural link appears in this view." (the link exists but the filter excludes it).
+
+Search related renders its result rows under "Semantic preview · untrusted · never merged into Likely related" with the coverage line "Committees, Reports, Hansard partial", the disclosure "Saving adds this to shared notes and the trusted feed.", per-row "Save as note" actions, and no flag controls on semantic rows. Rows carry "Term match + semantic" or "Similarity 0.53" style meta with the matched query. FR frames render the same states in French ("1 probables, 20 en passant, 0 écartés · Aucun nouveau document dans les 7 derniers jours (30 nov. 2026–6 déc. 2026).", "Aucun lien structurel n’apparaît dans cette vue.").
+
+## 13. Admin gate evidence (retained-history, 2026-12-06)
+
+![Admin 403 EN 1440](13-admin-403-en-1440.png)
+
+`/admin` under the seeded password session renders **Staff access required** with a Go back link (403). This frame is gate evidence only — it is not admin UI, and no admin surface (runs table, attention count, status badges) is pixel-verified on this candidate: those require a staff Google session, and the paired real browser was offline during the shoot.
