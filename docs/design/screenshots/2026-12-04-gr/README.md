@@ -1,50 +1,56 @@
 # CivicSignal — GR demo screenshots
 
-Date: 2026-12-04 (latest re-shoot 2026-12-07: frame 10 only; see provenance)
+Date: 2026-12-04 (latest re-shoot 2026-12-07: frames 10 and 13; see provenance)
 Workspace: Public Policy Desk
 Data: preview/staging. Committees are partial; Hansard is a four-week excerpt preview with a search-only full-text index; Gazette is saved references plus partial coverage. Not production, not a release.
 
-**Re-shoot provenance (2026-12-07):** candidate commit `e1933f6a3d0d37d6c0fe6b2d2937d4d8091c0456` (origin/main head). The live preview https://preview-home-member-gazette.chester-hill-solutions.workers.dev serves version `3e449847-3bd2-483e-ac62-d166a6880651` (deployment `3fb2e923-1947-423d-9f1d-9d5fa4eb748c`, 100%, created 2026-12-07T05:49:38Z) built from origin/main `96a542a`; it is five commits behind the candidate. A candidate deploy from a fresh worktree at e1933f6 was attempted on 2026-12-07 and is blocked environmentally: `cf build` completes the Vite build, then fails with `Build Output Specification: no root config found at .../.cloudflare/output/v0/config.json` (BOS skew). No deploy was made and the preview stayed at version 22. Viewports are 1440x900 and 320x568 CSS px (device scale 1), headless Chromium, as in the earlier shoots.
+**Re-shoot provenance (2026-12-07, latest):** candidate commit `c851911cb16414d27b68c410ab8abf6aab379742` (origin/main head at shoot time). The live preview https://preview-home-member-gazette.chester-hill-solutions.workers.dev still serves version `3e449847-3bd2-483e-ac62-d166a6880651` (deployment `3fb2e923-1947-423d-9f1d-9d5fa4eb748c`, 100%, created 2026-12-07T05:49:38Z) built from origin/main `96a542a`; it is 54 commits behind the candidate. A candidate deploy from a fresh worktree at c851911 was attempted again on 2026-12-07 and remains blocked environmentally: `cf build` completes the Vite build, then fails with `Build Output Specification: no root config found at .../.cloudflare/output/v0/config.json` (BOS skew). No deploy was made and the preview stayed at version 22. Every 2026-12-07 re-shoot below is therefore from preview 3e449847, not from the candidate. Viewports are 1440x900 and 320x568 CSS px (device scale 1), headless Chromium, as in the earlier shoots.
 
-Frame **10** (EN/FR, 1440 and 320) is the only frame re-shot on 2026-12-07, from preview 3e449847. The sign-in route source is unchanged between 96a542a and the candidate, so its copy is candidate-representative even though the worker predates the candidate. Every control on that page measures 44px tall in EN and FR at both widths, and neither width overflows horizontally at 320.
+Frame **13** (admin gate, 1440) was re-shot on 2026-12-07 from preview 3e449847 under the seeded password session: `/admin` returns HTTP 403 with **Staff access required** and a Go back link, and the image is pixel-identical to the 2026-12-06 frame. The admin gate source is unchanged between 96a542a and the candidate.
 
-Frames **01-09** are retained from the 2026-12-05 preview `e13f2093` (pre-B6/pre-Phase-5). Frames **11-14** are retained from the 2026-12-06 shoots (the superseded provenance recorded `e5bde084` for 14 (and earlier 10), `7affddb3` for 12-13 and `9de650bc` for 11). They were not re-shot because the stored preview session has expired: the storage state was written 2026-12-06T09:53Z, preview sessions last 8 hours, `/workspaces` renders the sign-in form and `/api/auth/get-session` returns no session; no preview password is available in this session and a real-browser sign-in handoff timed out. Frame 11 is also no longer current for a data reason: the seeded account now belongs to a workspace. Sections 1-9 and 11-14 below are retained verbatim from those earlier shoots; their claims apply to those shoots, not to the 2026-12-07 candidate.
+Frame **10** (EN/FR, 1440 and 320) was re-shot earlier on 2026-12-07 from preview 3e449847. The sign-in route source is unchanged between 96a542a and the candidate, so its copy is candidate-representative even though the worker predates the candidate. Every control on that page measures 44px tall in EN and FR at both widths, and neither width overflows horizontally at 320.
+
+Frames **01-09, 12 and 14** are retained-history: the seeded preview account (`preview-seed-20261207t124120z-bf763b7f@example.com`) belongs only to the freshly seeded workspace `ws-preview-seed-bf763b7f`, which has no policy files (0 files, 0 briefings; the app's Policy files page renders "No policy files yet."). The file, feed, reader, brief and link states these frames show live in other preview workspaces the account is not a member of, so the surfaces are unreachable with the seeded session; re-creating data would not reproduce the documented frames.
+
+Frame **11** (both images) is retained-history because the seeded account now belongs to a workspace: `/workspaces` lists Preview Seed Workspace instead of the empty state.
+
+Frames 01-09 come from the 2026-12-05 preview `e13f2093` (pre-B6/pre-Phase-5). The retained 11-12 and 14 frames come from the 2026-12-06 shoots (the superseded provenance recorded `e5bde084` for 14 (and earlier 10), `7affddb3` for 12-13 and `9de650bc` for 11). Sections 1-9, 11-12 and 14 below are retained verbatim from those earlier shoots; their claims apply to those shoots, not to the 2026-12-07 preview.
 
 | Frame | Status on 2026-12-07 | Source / reason |
 | --- | --- | --- |
-| 01-policy-files.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
-| 02-file-feed.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
-| 03-reader.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
-| 04-priority.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
-| 05-brief.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
-| 06-no-relevant.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
-| 07-linked-records.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
-| 08-structural-row.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
-| 09-search-related.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (expired session, no credentials) |
+| 01-policy-files.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (seeded workspace has no policy files) |
+| 02-file-feed.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (seeded workspace has no policy files) |
+| 03-reader.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (seeded workspace has no policy files) |
+| 04-priority.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (seeded workspace has no policy files) |
+| 05-brief.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (seeded workspace has no policy files) |
+| 06-no-relevant.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (seeded workspace has no policy files) |
+| 07-linked-records.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (seeded workspace has no policy files) |
+| 08-structural-row.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (seeded workspace has no policy files) |
+| 09-search-related.png | retained-history | 2026-12-05 preview e13f2093; not re-shot (seeded workspace has no policy files) |
 | 10-sign-in-en-1440.png | re-shot 2026-12-07 | preview 3e449847; sign-in source unchanged since 96a542a |
 | 10-sign-in-fr-1440.png | re-shot 2026-12-07 | preview 3e449847; sign-in source unchanged since 96a542a |
 | 10-sign-in-en-320.png | re-shot 2026-12-07 | preview 3e449847; sign-in source unchanged since 96a542a |
 | 10-sign-in-fr-320.png | re-shot 2026-12-07 | preview 3e449847; sign-in source unchanged since 96a542a |
-| 11-workspaces-empty-en-1440.png | retained-history | 2026-12-06 preview 9de650bc; not re-shot (expired session) and no longer current (account now belongs to a workspace) |
-| 11-workspaces-empty-en-320.png | retained-history | 2026-12-06 preview 9de650bc; not re-shot (expired session) and no longer current (account now belongs to a workspace) |
-| 12-file-prompt-en-1440.png | retained-history | 2026-12-06 shoot; not re-shot (expired session, no credentials) |
-| 12-link-disclosure-b6-en-1440.png | retained-history | 2026-12-06 shoot; not re-shot (expired session, no credentials) |
-| 12-file-prompt-en-320.png | retained-history | 2026-12-06 shoot; not re-shot (expired session, no credentials) |
-| 12-file-fr-1440.png | retained-history | 2026-12-06 shoot; not re-shot (expired session, no credentials) |
-| 12-feed-empty-en-1440.png | retained-history | 2026-12-06 shoot; not re-shot (expired session, no credentials) |
-| 12-semantic-unavailable-en-1440.png | retained-history | 2026-12-06 shoot; not re-shot (expired session, no credentials) |
-| 13-admin-403-en-1440.png | retained-history | 2026-12-06 shoot; not re-shot (expired session, no credentials) |
-| 14-feed-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
-| 14-reader-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
-| 14-link-candidates-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
-| 14-linked-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
-| 14-dismissed-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
-| 14-semantic-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
-| 14-feed-filtered-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
-| 14-weekchange-after-reviewed-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials; migration 0013 has since landed, so the Reviewed state has moved on) |
-| 14-feed-fr-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
-| 14-feed-en-320.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
-| 14-feed-fr-320.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (expired session, no credentials) |
+| 11-workspaces-empty-en-1440.png | retained-history | 2026-12-06 preview 9de650bc; not re-shot (seeded account now belongs to a workspace) |
+| 11-workspaces-empty-en-320.png | retained-history | 2026-12-06 preview 9de650bc; not re-shot (seeded account now belongs to a workspace) |
+| 12-file-prompt-en-1440.png | retained-history | 2026-12-06 shoot; not re-shot (seeded workspace has no policy files) |
+| 12-link-disclosure-b6-en-1440.png | retained-history | 2026-12-06 shoot; not re-shot (seeded workspace has no policy files) |
+| 12-file-prompt-en-320.png | retained-history | 2026-12-06 shoot; not re-shot (seeded workspace has no policy files) |
+| 12-file-fr-1440.png | retained-history | 2026-12-06 shoot; not re-shot (seeded workspace has no policy files) |
+| 12-feed-empty-en-1440.png | retained-history | 2026-12-06 shoot; not re-shot (seeded workspace has no policy files) |
+| 12-semantic-unavailable-en-1440.png | retained-history | 2026-12-06 shoot; not re-shot (seeded workspace has no policy files) |
+| 13-admin-403-en-1440.png | re-shot 2026-12-07 | preview 3e449847; pixel-identical to the 2026-12-06 frame |
+| 14-feed-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (seeded workspace has no policy files) |
+| 14-reader-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (seeded workspace has no policy files) |
+| 14-link-candidates-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (seeded workspace has no policy files) |
+| 14-linked-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (seeded workspace has no policy files) |
+| 14-dismissed-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (seeded workspace has no policy files) |
+| 14-semantic-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (seeded workspace has no policy files) |
+| 14-feed-filtered-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (seeded workspace has no policy files) |
+| 14-weekchange-after-reviewed-en-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (seeded workspace has no policy files; migration 0013 has since landed, so the Reviewed state has moved on) |
+| 14-feed-fr-1440.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (seeded workspace has no policy files) |
+| 14-feed-en-320.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (seeded workspace has no policy files) |
+| 14-feed-fr-320.png | retained-history | 2026-12-06 preview e5bde084; not re-shot (seeded workspace has no policy files) |
 
 ## 1. Policy files — the workspace
 
@@ -151,8 +157,8 @@ No deadline line appears on any row in this feed: the 19 passing records are evi
 
 Search related renders its result rows under "Semantic preview · untrusted · never merged into Likely related" with the coverage line "Committees, Reports, Hansard partial", the disclosure "Saving adds this to shared notes and the trusted feed.", per-row "Save as note" actions, and no flag controls on semantic rows. Rows carry "Term match + semantic" or "Similarity 0.53" style meta with the matched query. FR frames render the same states in French ("1 probables, 20 en passant, 0 écartés · Aucun nouveau document dans les 7 derniers jours (30 nov. 2026–6 déc. 2026).", "Aucun lien structurel n’apparaît dans cette vue.").
 
-## 13. Admin gate evidence (retained-history, 2026-12-06)
+## 13. Admin gate evidence (re-shot 2026-12-07, preview 3e449847)
 
 ![Admin 403 EN 1440](13-admin-403-en-1440.png)
 
-`/admin` under the seeded password session renders **Staff access required** with a Go back link (403). This frame is gate evidence only — it is not admin UI, and no admin surface (runs table, attention count, status badges) is pixel-verified on this candidate: those require a staff Google session, and the paired real browser was offline during the shoot.
+`/admin` under the seeded password session renders **Staff access required** with a Go back link (HTTP 403). Re-shot on 2026-12-07 from preview 3e449847; the image is pixel-identical to the 2026-12-06 frame. This frame is gate evidence only — it is not admin UI, and no admin surface (runs table, attention count, status badges) is pixel-verified on the 2026-12-07 preview: those require a staff Google session.
