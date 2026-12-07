@@ -28,9 +28,22 @@ Approve the 8-case recapture plan, the independent claim-by-claim review, and th
 
 | Option | Cost | Evidence / risk |
 | --- | --- | --- |
-| **1. Strict segment-level support** | Highest latency and engineering cost | Every factual segment must be bound to an exact retrieved excerpt before display; unsupported segments are refused or removed. Closes the probe gap |
-| **2. Citation-URL-only validation** | Lowest | Every claim must cite a retrieved URL. Does **not** close the probe gap: the probe's false claim had a valid retrieved URL |
-| **3. Hybrid: URL binding plus exact-excerpt overlap per factual segment, refusal when no excerpt** | Middle | Aligns with the existing checker design (`hashChatClaimCapture`, segmentation, exact excerpt) and closes the URL-only gap without a full semantic verifier |
+| **1. Strict segment-level support** | Highest latency and engineering cost | Every factual segment is bound to an exact retrieved excerpt and checked for support; unsupported segments are refused or removed. Closes more than the Q5 slice measured |
+| **2. Citation-URL-only validation** | Lowest | Rejected by the Q5 slice: 1 of 5 unsupported answers was accepted at MIN 40 |
+| **3. Deterministic binding: URL plus exact-excerpt overlap, MIN 40 (Q5 Option B)** | Middle | Recommended for cite-only answers. Binding, not support verification; the independent review remains required |
+| **4. Second-model judge (Q5 Option D), advisory** | Highest model cost | Advisory only for open and metadata-only answers; never the sole gate |
+
+## Q5 measurement slice (board notes.md:233, 2026-12-07T05:33:20Z)
+
+The local slice measured 18 fixture-derived cases. This packet cites the results and does not reproduce the harness. Full report `@blob:issue4-runtime-evidence-measurement`; raw results `@blob:issue4-runtime-evidence-results`. No hosted calls and no product change.
+
+- **MIN 40 excerpt** for a cited claim.
+- **Q1 response shape:** typed HTTP 200 refusal plus an envelope for claim-support failures; keep 502 for URL, markdown and provider failures.
+- **Q2 evidence surface:** internal telemetry first; later an additive public summary with verdict, reason, sourceUrl and hashes, never raw excerpts.
+- **Q3 threshold:** MIN 40. MIN 24 admitted a short quote; MIN 60 refused a 46-54 character supported quote and gained nothing on false accepts.
+- **Q4 contract by answer class:** Option B (deterministic binding) for cite-only; Option D (second-model judge) advisory for open and metadata-only.
+- **Residual:** a true quote with a false inference still passes, 1 of 5 at both MIN 40 and MIN 60. Option B is binding, not support verification; the independent claim-by-claim review remains required.
+- **Latency and memory:** typical p95 0.96 ms; max answer/context p95 104.4 ms; cap worst p95 464.9 ms; peak RSS 32-40 MB.
 
 ## Risks
 
@@ -39,12 +52,13 @@ Approve the 8-case recapture plan, the independent claim-by-claim review, and th
 - **Capture C:** no qualified-candidate verdict; the other seven cases stay on the old candidate.
 - **Capture D:** delays chat acceptance behind D-01.
 - **Issue-4 option 1:** higher latency and false refusals when retrieval text is partial.
-- **Issue-4 option 2:** the observed false-claim-with-valid-URL acceptance remains possible.
-- **Issue-4 option 3:** excerpt overlap can over-refuse when the answer paraphrases; the review must measure that rate.
+- **Issue-4 option 2:** rejected by the slice; the observed false-claim-with-valid-URL acceptance remains possible (1 of 5 at MIN 40).
+- **Q5 Option B:** binds citations but does not verify support; a true quote with a false inference still passes (1 of 5 at MIN 40 and 60).
+- **Q5 Option D:** advisory only; a second model adds cost and can still be wrong on open answers.
 
 ## Recommendation
 
-**Capture Option D (defer to the qualified candidate), then Option A; contract Option 3.** Rationale: 7/8 with one reviewed case missing is not a verdict, the probe shows URL-only is insufficient, and excerpt binding is the smallest contract that closes that gap.
+**Capture Option D (defer to the qualified candidate), then Option A. Contract: Q5 Option B (deterministic binding) with a MIN 40 excerpt for cite-only answers; Q5 Option D (second-model judge) advisory for open and metadata-only answers.** Rationale: 7/8 with one reviewed case missing is not a verdict; URL-only accepted 1 of 5 unsupported answers at MIN 40; B binds citations but does not verify support, so the independent claim-by-claim review remains required.
 
 ## Preconditions
 
@@ -67,4 +81,5 @@ Approve the 8-case recapture plan, the independent claim-by-claim review, and th
 - `docs/STAGING-REQUEST-BUDGET.md` (8 staging POSTs and 8 BYOK calls, 256 tokens)
 - `docs/RECONCILED-PLAN.md` sections 6.2 and 10 (P0 item 6)
 - `src/eval/data/v1-chat-claim-cases.json`; `scripts/check-chat-claim-evidence.ts`
+- board notes.md:233 (Q5 measurement slice, 2026-12-07T05:33:20Z)
 - repl `coordination_state`: `d02_status`, `d02_verdicts`, `d02_review_update` (read 2026-12-07)

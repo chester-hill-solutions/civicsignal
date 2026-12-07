@@ -96,7 +96,7 @@ changed, and can I still act." **They index the purchase; we index the change**
   2026-12-07T05:25:58Z, notes.md:229) found V5.3 NOT runnable today; the V5.3
   packet update is docs/decisions/2026-12-07-V5.3-session-scheduling.md.
   MUST-FIX before sessions:
-  1. External sign-in path + correct copy (draft wrongly claims password auth; sign-in is Google staff-only, auth.server.ts).
+  1. External sign-in path + correct copy. **Decision made 2026-12-07 (CoS, notes.md:235): staging-only password auth for the V5.3 cohort** (operator-created accounts, one workspace per firm, accounts disabled/rotated at close; V5.3 checklist item 8). Production sign-in stays Google staff-only. Magic link is fallback only if the user later rejects password auth. **Remains BLOCKED until P1 wires the staging path.**
   2. Return to the same anchor after sign-in (postLoginPath allows only /admin or /workspaces).
   3. Remove-from-watch UI, record→ledger link, procurement in workspace nav.
   4. Public DND list or honest back-link removal (record back link goes to sign-in).
@@ -110,6 +110,12 @@ changed, and can I still act." **They index the purchase; we index the change**
   ses_db6c681ddffdAnqzGC7Xm7hmxh; the provisioning operator comes from the
   normal team job. Both gates also remain open: first fresh hosted receipt
   and Appendix A chain freeze (board 2026-12-07T04:13:36Z).
+  **Auth decision 2026-12-07 (CoS, notes.md:235):** enable password auth for
+  the V5.3 cohort on the **staging deployment only**, per checklist item 8;
+  production sign-in stays Google staff-only; magic link is the fallback only
+  if the user later rejects password auth. P1 owns the UI and tests; the
+  staging-only deploy follows PR 104 merge under the existing no-production
+  rule.
 - **M2 (deferred, not in M1):** reason/context block (ACAN justification,
   planned procurement, funding, committee, Hansard, statute), supplier pages,
   spend rollups, signal cards, lobbying, all other organizations, email/push.
