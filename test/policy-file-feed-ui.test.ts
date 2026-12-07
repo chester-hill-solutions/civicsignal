@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { deadlineLineFor, readerDeadlineFor, weekChangeCopyFor, weekChangeStatusSegment } from '../services/home/app/policy-file-feed-copy';
+import { copy, deadlineLineFor, readerDeadlineFor, weekChangeCopyFor, weekChangeStatusSegment } from '../services/home/app/policy-file-feed-copy';
 import type { FeedRecord, FeedWeekChange } from '../src/web/policy-file-feed';
 
 function record(meta: FeedRecord['meta'], extra: Partial<FeedRecord> = {}): FeedRecord {
@@ -130,6 +130,42 @@ describe('Phase-5 week-change strip copy', () => {
     const view = weekChangeCopyFor(weekChange(), 'fr');
     expect(view?.text).toContain('nouveaux depuis le');
     expect(view?.note).toBe('Examiné déplace la base à maintenant. Cela ne supprime pas cette semaine.');
+  });
+});
+
+function copyShape(value: unknown): unknown {
+  if (typeof value === 'function') return 'fn:' + value.length;
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b))
+      .map(([key, nested]) => [key, copyShape(nested)]));
+  }
+  return typeof value;
+}
+
+describe('Policy file layout contract', () => {
+  const feedSource = readFileSync(new URL('../services/home/app/policy-file-feed.tsx', import.meta.url), 'utf8');
+  const routeSource = readFileSync(new URL('../services/home/app/routes/policy-file.tsx', import.meta.url), 'utf8');
+
+  it('keeps EN and FR feed copy in parity (keys, types and function arity)', () => {
+    expect(copyShape(copy.fr)).toEqual(copyShape(copy.en));
+  });
+
+  it('makes Adjust terms a real control that opens the watch settings, not a dead anchor', () => {
+    expect(feedSource).not.toContain('href="#policy-file-feed-title"');
+    expect(feedSource).toContain("openDetails('file-settings-watch')");
+    expect(routeSource).toContain('id="file-settings-watch"');
+  });
+
+  it('keeps one link control and no admin setup block above the feed', () => {
+    expect(routeSource).not.toContain('policy-setup-confirmed');
+    expect(routeSource).not.toContain('id="link-record-prompt"');
+    expect(routeSource.match(/id="structural-links"/g)).toHaveLength(1);
+  });
+
+  it('keeps coverage and saved-source labels out of inline English', () => {
+    expect(feedSource).not.toContain('aria-label="Coverage"');
+    expect(routeSource).not.toContain('Saved semantic match');
+    expect(routeSource).toContain('${copy[language].savedSource}: ${title}');
   });
 });
 

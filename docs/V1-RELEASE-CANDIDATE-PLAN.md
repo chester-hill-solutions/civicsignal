@@ -31,9 +31,9 @@ What that means:
 
 | Gate | State | Summary |
 | --- | --- | --- |
-| MP-01 Exact candidate | **Open** | Packet: 3 met / 7 unmet / 0 unknown at `46fcd90`; staging bundle pin matches only `c754678`; staging deploy + readback delegated, no result yet |
+| MP-01 Exact candidate | **Open** | Packet rebinds `565e283` (2026-12-07): 3 met / 7 unmet / 0 unknown; staging bundle pin holds (262020 / `4d9fed5c`, deployed readback); validate green locally; clean-Linux receipt, hosted deployment readback and operator naming pending |
 | MP-02 Scheduled first publication | **PASS / closed 2026-12-07** | 238/238 artifacts, frozen manifest hash exact, canonical backup identical, calendar empty, starts 0 |
-| MP-03 Serving acceptance | **Open** | D-01 FAIL on completeness (calibration 0/20 not run); D-02 closed incomplete 7/8; $5-capped rerun approved and queued behind MP-01 |
+| MP-03 Serving acceptance | **Open** | D-01 FAIL on the 2026-12-07 capped rerun at `3ad4037` (EN 20/24, FR 24/24, p95 8.81 s environmental, benchmark not run, calibration 20/20 after offline revalidation); D-02 closed incomplete 7/8; named causes #134/#136 addressed, latency remains |
 | MP-04 Production acquisition | **Open** | Fixture capture core passes; writer authorities and interval not bound; no production capture |
 | MP-05 Protected copy and rollback | **Open** | Local mechanisms pass; no production-derived hosted copy, switch or rollback proof |
 | MP-06 Final release | **Open** | Requires MP-02/03/05 acceptance plus D-05 review of the exact packet and switch/rollback candidate |
@@ -41,27 +41,10 @@ What that means:
 ### MP-01 Exact candidate - Open
 
 - **State:** assembled packet, not frozen and not accepted (docs/evidence/2026-12-07/mp01-exact-candidate-packet.md header).
-- **Evidence at the last pass (`46fcd90`):** the closure pass in that packet §8 records
-  **3 met (V1-02, V1-05, V1-09) / 7 unmet / 0 unknown** and regenerates the ten-requirement
-  inventory (docs/evidence/2026-12-07/v1-candidate-inventory-v4.json). Full validate was
-  green at that source: exit 0, 3433 passed / 34 skipped, 29 dry-run bundles
-  (docs/evidence/2026-12-07/mp01-closure-local.md).
-- **New measured finding:** bundle-to-source equality FAILS at current head. The reviewed
-  staging pin is 261869 bytes / `7f008014...` and matches `c754678` exactly; a rebuild at
-  `0f4604a` and at `46fcd90` is 262020 bytes / `4d9fed5c...`. The tracked verifier would
-  refuse a packet built from current source. Closing this needs a staging deploy of the
-  snapshot Worker from the exact source and a `cf workers versions get <id> --include
-  modules` readback (1 staging write + 2 read-only calls, starts stay 0).
-- **Staging readback:** a staging deploy plus version readback is approved and delegated
-  to the DEP worker (board 2026-12-07T12:39:20Z). It is in progress; no readback evidence is
-  recorded in this tree or in the board notes through that timestamp.
-- **Binding is stale:** the packet's last pass binds `46fcd90`; origin/main has since moved
-  to `3ad4037`. By the packet's own drift note, any later movement invalidates the binding
-  and requires a rebind before use.
-- **Remaining:** the packet §8.4 gap list - current deployment identity; bundle equality;
-  clean-Linux receipt; named operator, credentials and window; committed staging config;
-  fresh calendar and Workflow read; requirement dispositions. D-01 and D-02 block MP-03 and
-  MP-06, not MP-01.
+- **Current binding (`565e283`, 2026-12-07):** packet §10 records **3 met (V1-02, V1-05, V1-09) / 7 unmet / 0 unknown** (docs/evidence/2026-12-07/v1-candidate-inventory-v5.json). The staging bundle pin **holds**: a rebuild at `565e283` equals `STAGING_SNAPSHOT_BUNDLE` = 262020 bytes / `4d9fed5c...`, and the 16 tracked inputs are unchanged from the pin source `3ad4037` (packet §10.2). Full validate is green locally on pinned Bun 1.3.5: exit 0, 245 files passed / 2 skipped, 3514 tests passed / 34 skipped (packet §10.4); the docs-only commits after `565e283` do not change the code tree.
+- **Snapshot readback:** staging snapshot Worker v16 `fbf61fcf-f894-4dd7-8b2b-c7818f167da9`, deployment `177c8ec0-b9c2-4978-a0b8-6cbcba9d50f9`, deployed module 262020 / `4d9fed5c...` - exactly the local bundle (packet §9).
+- **Binding drift:** the packet binds `565e283`; origin/main has since moved to `4f79e88` (packet §10.1). By the packet's own drift note, any later movement requires a rebind before use. The serving API Worker is on `3ad4037`, an ancestor (docs/evidence/2026-12-07/mp03-d01-readiness.md §1).
+- **Remaining:** clean-Linux CI receipt (read the PR's Basic CI); hosted deployment identity readback (2 read-only calls); named operator, credentials and window; committed staging config; fresh calendar and Workflow read. D-01 and D-02 block MP-03 and MP-06, not MP-01. The readiness packet lists owners and costs (docs/evidence/2026-12-07/mp03-d01-readiness.md).
 
 ### MP-02 Scheduled first publication - PASS / closed 2026-12-07
 
@@ -76,22 +59,13 @@ What that means:
 
 ### MP-03 Serving acceptance - Open
 
-- **D-01 is a recorded FAIL on completeness.** Latest measured run, candidate `5857a9c` at
-  evidence commit `79f5c54`: EN 22/24 (exactly at bar), FR 24/24, unsupported 0/8 in both
-  languages, errors 0, missing 0, completed p95 3.665 s at concurrency 1 and 3.495 s at 4,
-  freshness 0.07 h with the served revision equal to the observed head. Holdout was 64/64
-  complete and the benchmark 92 attempts complete. **Calibration is 0/20 and was not run**;
-  docs/V1-EVALUATION.md:392 requires calibration with valid evidence, and the relay reserved
-  159/160 against the 131-attempt reviewed packet. Overall verdict: **Fail**
-  (docs/decisions/2026-12-07-D-01-hosted-rerun-budget.md; board notes.md:222).
+- **D-01 is a recorded FAIL on the 2026-12-07 capped rerun**, candidate `3ad4037` (serving API v16 `6ef66daa`): EN Top-5 **20/24 FAIL** (bar 22/24), FR 24/24, unsupported 0/8 both, false refusals 3 EN / 0 FR, accepted-without-gold 1 EN / 0 FR, errors 0, missing 0, holdout 64/64, completed p95 **8.81 s** (over the 8 s reference; formal c1/c4 p95 unmeasured), **benchmark not run** (stop rule), calibration 20/20 valid after offline revalidation (candidate 0.61857027 not applied), spend 90/135 relay attempts / 84 billable units, no 429, $5 cap not exceeded in attempts/units (dollar figure not exposed), temp eval key revoked. Verdict: **FAIL** (docs/evidence/2026-12-07/d01-capped-rerun.md; board 2026-12-07T14:15:00Z, notes.md:255).
+- **Named causes:** #134 (unique-containment scope resolution) and #136 (evidence-timeout refusal, deterministic decoding, scope-source recording) are addressed on `565e283` (board 2026-12-07T15:35:22Z, notes.md:260). **Latency remains and is environmental**: all stages ~1.7-2.4x with identical model constants, p95 8.81 s vs the 8 s bar, 5 s per-ask timeout (docs/evidence/2026-12-07/latency-timeout-analysis.md). A rerun is justified only when latency normalizes **and** a fresh ceiling is approved (CoS 2026-12-07T15:01:25Z, notes.md:258).
 - **D-02 is closed incomplete (7 of 8).** The FR election case remains a product failure
   (HTTP 502, upstream 200). A flag-gated claim-binding validator landed (PR 122, `ca77e65`)
   with default `off`; the working decision is Option B, MIN 40, cite-only, with an advisory
   for open/metadata-only sources (board 2026-12-07T05:33:20Z; wave-5 queue note
-  2026-12-07T07:33:07Z). The 8-case rerun and an independent review remain.
-- **Budget:** a **$5 hard total cap** is approved for the D-01 rerun, and the run is
-  queued until MP-01 binding is confirmed (board 2026-12-07T12:39:20Z). Spend must be
-  reported from the relay ledger plus provider receipts.
+  2026-12-07T07:33:07Z). The 8-case rerun and an independent review remain, under a separate budget.
 - **Also required:** the bounded 3-provider-502 reproduction inside the rerun packet, and
   route checks on the exact candidate.
 
@@ -127,21 +101,38 @@ What that means:
   maintenance, post-switch checks, stop conditions and authorization-preserving rollback;
   then the approved production switch and recorded outcomes.
 
+### Per-gate ownership and next approvals
+
+Team = working roles (Engineering Manager, release engineer, operator, product owner). User = accountable authority `ladmin` (docs/decisions/2026-12-07-D-04-writer-authorities.md:11). The owner does the work; only the named approver can approve spend, a window or a release.
+
+| Gate | State | Next action | Owner | Exact approval / evidence needed |
+| --- | --- | --- | --- | --- |
+| MP-01 Exact candidate | Open | Rebind if main moves; read the staging deployment identity; read the PR's Basic CI; name operator/credentials/window | **Team** (EM/operator) | Hosted readback (2 read-only calls) under the user's D-03 budget; clean-Linux receipt; named operator (docs/evidence/2026-12-07/mp03-d01-readiness.md) |
+| MP-03 Serving acceptance | Blocked on D-01 latency (environmental) + D-02 | Do not rerun until latency normalizes; finish D-02 after its budget | **User** decision (fresh ceiling / D-02 budget), then Team | Fresh D-01 ceiling and D-02 budget; a passing D-01 packet (holdout + benchmark + calibration) |
+| MP-04 Production acquisition | Open | Name writers and the maintenance interval; approve a capture window | **User** (writer names/interval), then **Team** (capture) | D-04 names + interval; D-03 window budget; consistent authenticated capture |
+| MP-05 Protected copy and rollback | Open (depends on MP-04) | Build the hosted protected copy; rehearse switch and rollback | **User** (budget), then **Team** (rehearsal) | D-03 budget; D-05 review of the switch/rollback candidate; authorization-preserving rollback proof |
+| MP-06 Final release | Open | Final audit of all ten requirements; D-05 review | **User** (final go) | D-05 approval of the exact packet + switch/rollback candidate; explicit final go |
+| D-01 Retrieval quality | Fail (capped rerun 2026-12-07) | Wait for latency to normalize; then propose a named-cause + fresh-ceiling packet | **User** (fresh ceiling) | A fresh D-03 ceiling; an accepted D-01 result after the rerun |
+| D-02 Chat claims | Closed incomplete 7/8 | Approve the 8-case rerun budget; capture + independent review | **User** (budget) | Separate D-03 budget; 8 reviewed cases; issue-4 contract |
+| D-04 Writer authorities | Open (register drafted) | Confirm named people and the monthly slot | **User** (names/interval) | Confirmation of every role holder and the slot (docs/decisions/2026-12-07-D-04-writer-authorities.md §7) |
+| D-05 Release review | Open | Review the complete packet and switch/rollback candidate | **User + Team** (product/release owners) | Written review approval at MP-06 |
+| V5.3 item 9 | Blocked | Complete legal/ops arrangements: consent/NDA, recording tool, evidence store, staging URL, provisioning, one-pager | **User** (legal/ops) | Signed consent/NDA and the ops choices; then the two provisioning gates |
+
 ## 3. Decision gates that shape the release
 
 | ID | State | Meaning for this release |
 | --- | --- | --- |
-| D-01 Retrieval quality | **Fail**; $5 capped rerun approved | Must pass with calibration evidence before MP-03 can close |
+| D-01 Retrieval quality | **Fail** on the 2026-12-07 capped rerun; no rerun until latency normalizes and a fresh ceiling is approved | Must pass with calibration evidence before MP-03 can close |
 | D-02 Chat claims | **Closed incomplete 7/8** | 8-case rerun plus independent review before MP-06 |
-| D-03 Operation budgets | **Open** | Only the D-01 $5 cap and the staging deploy/readback are approved; every other operation needs its own budget |
+| D-03 Operation budgets | **Open** | The prior D-01 $5 cap applied to the 2026-12-07 run; a further D-01 rerun needs a fresh ceiling. Every other operation needs its own budget |
 | D-04 Writer authorities | **Open**, register in progress | Blocks MP-04/MP-05; owner roles recorded 2026-12-07, interval not yet approved |
 | D-05 Release review | **Open** | Blocks MP-06; product owner and release engineer review the complete packet and switch/rollback candidate |
 | D-07 Usage contract | **Open** | Confirm unit/retry/reconciliation for Phase 3; not a v1 gate blocker as recorded, but it must be settled before qualifying the API for agents |
 | D-08 Source use | **Partly signed** | FIN-13/14/15 signed, FIN-16 excluded; every other Phase-4 source needs its own row before hosted serving |
 
-D-03 details: the standing decision is still open. Approved so far are the D-01 $5 hard cap
-and the staging deploy/readback. Not approved: the D-02 rerun, the MP-04 capture window and
-the MP-05 copy/switch budget.
+D-03 details: the standing decision is still open. The D-01 $5 hard cap and the staging
+deploy/readback were approved for the 2026-12-07 work; a further D-01 rerun needs a fresh
+ceiling. Not approved: the D-02 rerun, the MP-04 capture window and the MP-05 copy/switch budget.
 
 D-04 details: the user recorded `ladmin` as accountable, the EM as release engineer, and
 operators as delegated (board 2026-12-07T12:39:20Z). The register must carry roles,
@@ -230,7 +221,7 @@ principle is recorded.
 | Step | Class | Exact approval required | Recorded? |
 | --- | --- | --- | --- |
 | Staging snapshot deploy + version readback | staging write | D-03 budget; starts stay 0 | **Approved 2026-12-07** (board 12:39:20Z) |
-| D-01 capped rerun | hosted spend | $5 hard total cap; MP-01 binding confirmed | **Cap approved**; run queued |
+| D-01 capped rerun | hosted spend | Fresh ceiling; MP-01 binding confirmed | 2026-12-07 run completed under the prior $5 cap; a further rerun needs a fresh ceiling |
 | D-02 rerun | hosted spend | Separate D-03 budget | Not approved |
 | MP-04 production capture | production read/write window | D-03 window budget; D-04 writer stop/drain acknowledgements | Not approved |
 | MP-05 protected copy / switch / rollback rehearsal | production write | D-03 budget; D-05 review of the switch/rollback candidate | Not approved |
@@ -255,7 +246,7 @@ principle is recorded.
 - Board notes: 2026-12-07T04:26:44Z (MP-02 PASS), 05:33:20Z (issue-4 measurement),
   08:13:24Z (wave-5 milestone), 12:39:20Z (CoS brief: six user approvals).
 - Evidence: docs/evidence/2026-12-07/mp01-exact-candidate-packet.md,
-  mp01-closure-local.md, v1-candidate-inventory-v4.json, full-validate.md, ci-workerd.md;
+  mp01-closure-local.md, v1-candidate-inventory-v5.json, mp03-d01-readiness.md, full-validate.md, ci-workerd.md;
   docs/evidence/2026-12-06/mp02-auth-fresh-attempt.md; docs/evidence/2026-12-07/staging-password-auth.md.
 - Decisions: docs/decisions/2026-12-07-D-01-hosted-rerun-budget.md, D-02-capture-plan.md,
   D-04-writer-authorities.md, D-06-audience.md, issue-4-runtime-evidence-contract.md.

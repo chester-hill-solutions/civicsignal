@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Form, useFetcher, useSearchParams } from 'react-router';
+import { Form, Link, useFetcher, useSearchParams } from 'react-router';
 import { readFeedFilters, relevanceFor, type FeedCoverage, type FeedRecord, type FeedSource, type FeedFlag, type FeedWeekChange } from '../../../src/web/policy-file-feed';
-import { Button } from '../components/ui/button';
+import { Button, buttonVariants } from '../components/ui/button';
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../components/ui/empty';
 import { copy, formatDate, deadlineLineFor, readerDeadlineFor, weekChangeCopyFor, weekChangeStatusSegment, type WeekChangeStripView } from './policy-file-feed-copy';
 import { normalizeForSearch } from '../../../src/text';
 import type { ReaderRecord } from '../../../src/web/policy-reader';
@@ -63,6 +64,28 @@ function subtypeLabel(value: string, language: Language) {
 
 function normalize(value: string) {
   return value.normalize('NFKD').replace(/[\u0300-\u036f]/gu, '').toLowerCase();
+}
+
+/** Open a details block by id and put focus on its summary; false when it is not on the page. */
+function openDetails(id: string) {
+  const details = document.getElementById(id);
+  if (!(details instanceof HTMLDetailsElement)) return false;
+  details.open = true;
+  details.scrollIntoView({ block: 'start' });
+  details.querySelector('summary')?.focus();
+  return true;
+}
+
+function openProvisionFinder() {
+  const details = document.getElementById('evidence-finder');
+  if (!(details instanceof HTMLDetailsElement)) return;
+  details.open = true;
+  details.scrollIntoView({ block: 'start' });
+  details.querySelector<HTMLInputElement>('input')?.focus();
+}
+
+function requestNoteForm() {
+  window.dispatchEvent(new Event('civicsignal:note-focus'));
 }
 
 function hansardMeta(record: FeedRecord, language: Language) {
@@ -381,12 +404,10 @@ function SemanticRelated({ criteria, language, readerEnabled }: {
     matchReasons: [], hiddenExclusionCount: 0, flags: [], saved: false, tracked: false,
     excerpt: result.excerpt, reader: { path: '?reader=' + encodeURIComponent(result.recordKey), contentState: 'excerpt' },
   });
-  return <section className="workspace-section semantic-related" aria-labelledby="semantic-related-title">
-    <header className="semantic-related-head">
-      <div>
-        <h3 id="semantic-related-title">{t.relatedTitle}</h3>
-        <p className="muted">{t.relatedHint}</p>
-      </div>
+  return <details className="semantic-related">
+    <summary>{t.relatedTitle}</summary>
+    <p className="muted">{t.relatedHint}</p>
+    <div className="semantic-related-head">
       <search.Form method="post">
         <input type="hidden" name="intent" value="related-search" />
         <input type="hidden" name="question" value={criteria.question} />
@@ -397,7 +418,7 @@ function SemanticRelated({ criteria, language, readerEnabled }: {
           {search.state === 'idle' ? t.relatedButton : t.relatedSearching}
         </button>
       </search.Form>
-    </header>
+    </div>
     <SemanticStatus response={search.data} language={language} empty={t.relatedEmpty} unavailable={t.relatedUnavailable} saveHint={t.relatedSaveHint} />
     {results.length > 0 && <ul className="workspace-list semantic-related-list">
       {results.map(result => {
@@ -414,6 +435,7 @@ function SemanticRelated({ criteria, language, readerEnabled }: {
           <div className="semantic-related-actions">
             {result.citationUrl && <save.Form method="post">
               <input type="hidden" name="intent" value="related-save" />
+              <input type="hidden" name="language" value={language} />
               <input type="hidden" name="title" value={result.title} />
               <input type="hidden" name="citationUrl" value={result.citationUrl} />
               <input type="hidden" name="excerpt" value={result.excerpt} />
@@ -427,7 +449,7 @@ function SemanticRelated({ criteria, language, readerEnabled }: {
     {save.data?.state === 'saved' && <p role="status">{t.relatedSaved}</p>}
     {save.data?.state === 'invalid' && <p role="alert">{t.relatedSaveInvalid}</p>}
     <PolicyReaderSheet open={Boolean(readerRecord)} record={readerRecord} onClose={() => setReaderRecord(null)} returnFocus={returnFocus} />
-  </section>;
+  </details>;
 }
 
 function weekChangeStripVisible(feed: FeedData) {
@@ -462,10 +484,39 @@ export function WeekChangeStrip({ change, language }: { change: FeedWeekChange; 
   </WeekChangeStripView>;
 }
 
-export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled, canLink = false,
-  linksUnavailable = false }: {
+function BriefHint({ canWrite, briefReady, language }: { canWrite: boolean; briefReady: boolean; language: Language }) {
+  if (!canWrite || briefReady) return null;
+  return <p className="muted">{copy[language].briefHint}</p>;
+}
+
+function NewFileEmpty({ language, canWrite, lookupAvailable, setupHref, briefReady }: {
+  language: Language; canWrite: boolean; lookupAvailable: boolean; setupHref: string; briefReady: boolean;
+}) {
+  const t = copy[language];
+  return <div className="policy-file-empty">
+  <Empty>
+    <EmptyHeader>
+      <EmptyTitle>{t.newFileTitle}</EmptyTitle>
+      <EmptyDescription>{t.newFileDescription}</EmptyDescription>
+    </EmptyHeader>
+    <ol className="policy-setup-progress" aria-label={t.setupSteps}>
+      <li aria-current="step">{t.stepWatch}</li>
+      <li>{t.stepEvidence}</li>
+      <li>{t.stepBrief}</li>
+    </ol>
+    <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
+    {canWrite ? <div className="policy-file-empty-actions">
+      <Link to={setupHref} data-slot="button" className={buttonVariants({ size: 'touch' })}>{t.setWatchTerms}</Link>
+      {lookupAvailable && <Button type="button" size="touch" variant="outline" onPress={openProvisionFinder}>{t.findProvision}</Button>}
+      <Button type="button" size="touch" variant="outline" onPress={requestNoteForm}>{t.writeNote}</Button>
+    </div> : <p className="muted">{t.ownerNeedsTerms}</p>}
+  </Empty>
+  </div>;
+}
+
+export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled, setupHref, canWrite, lookupAvailable, briefReady }: {
   feed: FeedData; criteria: Criteria; language: Language; flagsEnabled: boolean; readerEnabled: boolean;
-  canLink?: boolean; linksUnavailable?: boolean;
+  setupHref: string; canWrite: boolean; lookupAvailable: boolean; briefReady: boolean;
 }) {
   const t = copy[language];
   const [params, setParams] = useSearchParams();
@@ -500,10 +551,9 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
   const passing = classified.filter(item => !item.dismissal && item.relevance === 'passing');
   const dismissed = classified.filter((item): item is typeof item & { dismissal: Dismissal } => Boolean(item.dismissal));
   const covered = feed.coverage.some(item => item.state === 'covered' || item.state === 'partial');
-  // Diagnosis over the unfiltered feed: a recorded link counts even when
-  // current filters hide it (then the filtered-view sentence applies).
-  const hasStructuralLink = feed.rows.some(record => record.matchReasons.includes('structural-link'));
+  const checkedSources = feed.coverage.filter(item => item.state === 'covered' || item.state === 'partial').length;
   const unavailableNote = feed.coverage.find(item => item.state === 'not-covered' || item.state === 'unavailable')?.note;
+  const onAdjustTerms = () => { if (!openDetails('file-settings-watch')) window.location.assign(setupHref); };
 
   const setFilter = (key: keyof typeof filters, value: string | boolean) => {
     const next = new URLSearchParams(params);
@@ -531,10 +581,13 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
 
   return <section className="workspace-section policy-file-feed" aria-labelledby="policy-file-feed-title">
     <header className="policy-file-feed-head">
-      <div><h2 id="policy-file-feed-title">{t.heading}</h2><p className="muted">{t.scope}</p></div>
+      <div><h2 id="policy-file-feed-title">{t.heading}</h2><p className="muted">{feed.checkedAt
+        ? t.statusLine(visible.length, formatDate(feed.checkedAt, language)) : t.statusUnchecked(visible.length)}</p></div>
       <span className="policy-file-feed-count">{visible.length}</span>
       <p className="sr-only" role="status" aria-live="polite">{t.status(likelyAll.length, passing.length, dismissed.length)}{weekChangeStatusSegment(feed.weekChange, language)}</p>
     </header>
+    {!feed.hasCriteria ? <NewFileEmpty language={language} canWrite={canWrite} lookupAvailable={lookupAvailable} setupHref={setupHref} briefReady={briefReady} />
+      : <>
     <div className="feed-filter-bar">
       <label className="sr-only" htmlFor="feed-type">{t.allTypes}</label>
       <select id="feed-type" value={filters.type} onChange={event => setFilter('type', event.currentTarget.value)}>
@@ -561,8 +614,8 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
       </details>
     </div>
     {coverageSummary && <details className="feed-coverage">
-      <summary aria-label={`${language === 'fr' ? 'Résumé de la couverture' : 'Coverage summary'}: ${coverageSummary}`}><span className="feed-coverage-full">{coverageSummary}</span></summary>
-      <ul aria-label="Coverage">
+      <summary aria-label={`${t.coverageSummary}: ${coverageSummary}`}><span className="feed-coverage-full">{coverageSummary}</span></summary>
+      <ul aria-label={t.coverageList}>
         {feed.coverage.map(item => <li key={item.source} data-state={item.state}>
           <span>{sourceLabels[language][item.source]}</span><span>{coverageLabels[language][item.state]}</span>
           {item.note && <span className="muted">{item.note}</span>}
@@ -570,52 +623,41 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
       </ul>
     </details>}
     {weekChangeStripVisible(feed) && <WeekChangeStrip change={feed.weekChange} language={language} />}
-    {!feed.hasCriteria ? <p className="workspace-surface-empty">{t.noCriteria}</p>
-      : visible.length === 0 ? <div className="feed-relevance-empty">
+    {visible.length === 0 ? <div className="feed-relevance-empty">
         <p className="workspace-surface-empty">{filters.type !== 'all' || filters.flag !== 'all' || filters.language !== 'all'
-          ? t.filtersOnly : covered ? t.noMatches(range) : t.notChecked}</p>
+          ? t.filtersOnly : covered ? (feed.checkedAt ? t.nothingNew(checkedSources, formatDate(feed.checkedAt, language)) : t.noMatches(range)) : t.notChecked}</p>
         {!covered && unavailableNote && <p className="muted">{unavailableNote}</p>}
-        <div className="feed-empty-actions"><a href="#policy-file-feed-title">{t.adjustTerms}</a></div>
+        <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
+        <div className="feed-empty-actions"><button type="button" className="feed-show-all" onClick={onAdjustTerms}>{t.adjustTerms}</button></div>
       </div>
         : <FeedResults likely={likely} likelyAll={likelyAll} passing={passing} dismissed={dismissed} visible={visible}
           showAllLikely={showAllLikely} onShowAll={() => setShowAllLikely(true)} criteria={criteria} language={language}
-          readerKey={readerKey} flagsEnabled={flagsEnabled} range={range} onOpen={openReader}
-          hasStructuralLink={hasStructuralLink} canLink={canLink} linksUnavailable={linksUnavailable} />}
+          readerKey={readerKey} flagsEnabled={flagsEnabled} range={range} onOpen={openReader} onAdjustTerms={onAdjustTerms} />}
     <SemanticRelated criteria={criteria} language={language} readerEnabled={readerEnabled} />
+      </>}
     <PolicyReaderSheet open={Boolean(reader)} record={reader} onClose={closeReader} returnFocus={returnFocus} />
   </section>;
 }
 
 function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLikely, onShowAll, criteria, language,
-  readerKey, flagsEnabled, range, onOpen, hasStructuralLink, canLink = false, linksUnavailable = false }: {
+  readerKey, flagsEnabled, range, onOpen, onAdjustTerms }: {
   likely: FeedRecord[]; likelyAll: FeedRecord[];
   passing: Array<{ record: FeedRecord; term: string; dismissal?: Dismissal; relevance: 'likely' | 'passing' }>;
   dismissed: Array<{ record: FeedRecord; term: string; dismissal: Dismissal; relevance: 'likely' | 'passing' }>;
   visible: FeedRecord[]; showAllLikely: boolean; onShowAll: () => void; criteria: Criteria; language: Language;
   readerKey: string | null; flagsEnabled: boolean; range: string; onOpen: (record: FeedRecord, element: HTMLButtonElement) => void;
-  hasStructuralLink: boolean; canLink?: boolean; linksUnavailable?: boolean;
+  onAdjustTerms: () => void;
 }) {
   const t = copy[language];
   return <>
     {likelyAll.length === 0 && <div className="feed-relevance-empty">
       <p className="workspace-surface-empty">{t.noRelevant(visible.length, range)}</p>
-      {linksUnavailable ? null : hasStructuralLink ? <p className="muted">{t.noStructuralFiltered}</p>
-        : canLink ? <>
-          <p className="muted">{t.noStructuralPrompt}</p>
-          <p className="muted">{t.linkPromptHint}</p>
-        </> : <p className="muted">{t.noStructural}</p>}
       <div className="feed-empty-actions">
-        {!linksUnavailable && !hasStructuralLink && canLink && <a className="feed-link-prompt"
-          href="#structural-links-title"
-          onClick={() => {
-            sessionStorage.setItem('civicsignal.link.focus', '1');
-            window.dispatchEvent(new Event('civicsignal:link-focus'));
-          }}>{t.linkRecord}</a>}
         {passing.length > 0 && <a href="#feed-passing" onClick={() => {
           const details = document.getElementById('feed-passing');
           if (details instanceof HTMLDetailsElement) details.open = true;
         }}>{t.reviewPassing}</a>}
-        <a href="#policy-file-feed-title">{t.adjustTerms}</a>
+        <button type="button" className="feed-show-all" onClick={onAdjustTerms}>{t.adjustTerms}</button>
       </div>
     </div>}
     {likely.length > 0 && <section className="feed-group" aria-labelledby="feed-group-likely">

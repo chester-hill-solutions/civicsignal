@@ -58,6 +58,9 @@ function mostSpecific(matches: Instrument[]): Instrument[] {
     titlePhrase(other.title).includes(titlePhrase(item.title))));
 }
 
+/** Which of the three scope paths produced the searched instrument. */
+export type ScopeSource = 'named-instrument' | 'llm-route' | 'containment';
+
 export function resolveInstruments(inventory: Instrument[], language: SearchLanguage, question: string, inferred?: string) {
   const query = titlePhrase(question);
   const available = inventory.filter((item) => item.language === language);
@@ -75,8 +78,10 @@ export function resolveInstruments(inventory: Instrument[], language: SearchLang
     return words(shorter).length >= 2 && (title.includes(inferredTitle) || inferredTitle.includes(title));
   });
   const proposed = mostSpecific(exact.length ? exact : contained);
-  return { named: named.length === 1 ? named[0] : undefined,
-    scope: named.length === 1 ? named[0] : named.length === 0 && proposed.length === 1 ? proposed[0] : undefined };
+  const scope = named.length === 1 ? named[0] : named.length === 0 && proposed.length === 1 ? proposed[0] : undefined;
+  const scopeSource: ScopeSource | undefined = scope === undefined ? undefined
+    : named.length === 1 ? 'named-instrument' : exact.length ? 'llm-route' : 'containment';
+  return { named: named.length === 1 ? named[0] : undefined, scope, scopeSource };
 }
 
 export function fuseRankings(...lists: string[][]): string[] {
