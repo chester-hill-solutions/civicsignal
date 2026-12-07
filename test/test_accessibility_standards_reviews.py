@@ -3,6 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -41,5 +42,42 @@ class AccessibilityStandardsTest(unittest.TestCase):
             self.assertEqual(verified["collection"],MODULE.COLLECTION)
             self.assertEqual(verified["sourcesVerified"],3)
             self.assertEqual(json.loads(output.read_text())["coverage"]["publicReviews"],{"en":0,"fr":0})
+
+class RedirectTests(unittest.TestCase):
+    """A 301 is followed only to the declared official target."""
+
+    def curl(self, status, redirect=""):
+        result = unittest.mock.Mock()
+        result.returncode = 0
+        result.stdout = b"<html><main></main></html>"
+        result.stderr = f"\n{status} text/html {redirect}".encode()
+        return result
+
+    def run_with(self, source, target):
+        calls = []
+        def run(args, **options):
+            url = args[-1]
+            calls.append(url)
+            return self.curl(301, target) if url == source else self.curl(200)
+        return calls, unittest.mock.patch.object(MODULE.subprocess, "run", run)
+
+    def test_official_canonical_redirect_is_followed(self):
+        source = MODULE.INDEXES["fr"]
+        target = MODULE.CANONICAL_REDIRECTS[source]
+        calls, patcher = self.run_with(source, target)
+        with patcher:
+            self.assertEqual(MODULE.fetch(source), b"<html><main></main></html>")
+        self.assertEqual(calls, [source, target])
+
+    def test_off_host_redirect_is_refused(self):
+        _calls, patcher = self.run_with(MODULE.INDEXES["fr"], "https://evil.example/page")
+        with patcher, self.assertRaisesRegex(OSError, "off its official hosts"):
+            MODULE.fetch(MODULE.INDEXES["fr"])
+
+    def test_undeclared_target_is_refused(self):
+        _calls, patcher = self.run_with(MODULE.INDEXES["fr"], "https://accessibilite.canada.ca/somewhere-else")
+        with patcher, self.assertRaisesRegex(OSError, "undeclared target"):
+            MODULE.fetch(MODULE.INDEXES["fr"])
+
 
 if __name__=="__main__": unittest.main()

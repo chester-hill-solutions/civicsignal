@@ -68,5 +68,29 @@ class PublicEthicsDeclarationsTest(unittest.TestCase):
             ethics.report_index(b"<html></html>")
 
 
+SCREEN_CARD = (b"<div class='card'><div class='card-header'><a href='/en/client?clientId=5497A8A3-952A-F011-8195-001DD8B72449'>Name</a></div>"
+               b"<div class='card-body'><p>A conflict of interest screen description.</p><div>Conflict of Interest Act</div></div>"
+               b"<div class='card-footer'>Modified on November 27, 2026</div></div>")
+
+
+class UnparsableCardTests(unittest.TestCase):
+    def test_screen_card_is_named_unparsable_and_does_not_fail_the_index(self):
+        pages = fixtures()
+        english = ethics.REGISTRY["en"]
+        pages[english] = pages[english].replace(b"</body>", SCREEN_CARD + b"</body>")
+        packet = ethics.collect(None, lambda url: pages[url])
+        self.assertFalse(packet["coverage"]["complete"])
+        self.assertEqual(len(packet["coverage"]["registryGaps"]), 1)
+        self.assertIn("public office", packet["coverage"]["registryGaps"][0]["reason"])
+        self.assertIn("5497a8a3-952a-f011-8195-001dd8b72449", packet["coverage"]["registryGaps"][0]["sourceUrl"].lower())
+        self.assertTrue(packet["records"])
+
+    def test_index_without_odd_cards_stays_complete(self):
+        pages = fixtures()
+        packet = ethics.collect(None, lambda url: pages[url])
+        self.assertTrue(packet["coverage"]["complete"])
+        self.assertEqual(packet["coverage"]["registryGaps"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -101,9 +101,16 @@ def collect(_scope, acquire):
     resources = {item["id"]: item for item in package["resources"]}
     if len(resources) != len(package["resources"]):
         raise ValueError("GC InfoBase catalogue has repeated resource identifiers")
-    records, tables = [], {}
+    records, tables, absent = [], {}, []
     for series, (resource, _, required) in TABLES.items():
-        entry = resources[resource]
+        entry = resources.get(resource)
+        if entry is None:
+            # The publisher dropped a declared resource. Keep the series named and
+            # empty, and never report the occurrence as complete.
+            absent.append(series)
+            tables[series] = {"resourceId": resource, "url": None, "columns": [], "rows": 0,
+                              "rowsWithoutOrganizationId": 0, "state": "absent-from-catalogue"}
+            continue
         url = entry["url"]
         if resource_identity(url) != resource or entry.get("format") != "CSV":
             raise ValueError(f"Unexpected GC InfoBase source for {series}")
@@ -112,9 +119,12 @@ def collect(_scope, acquire):
                           "rowsWithoutOrganizationId": missing_organizations}
         records.extend({"id": f"{series}/{year}", "table": series, "publisherYearLabel": year, "rows": n,
                         "sourceUrl": url} for year, n in years.items())
+    coverage = {"complete": not absent, "tables": len(tables), "sourceRows": sum(t["rows"] for t in tables.values())}
+    if absent:
+        coverage.update(reason="declared resource absent from the GC InfoBase catalogue: " + ", ".join(absent),
+                        emptyTables=absent)
     return {"schemaVersion": 1, "collection": COLLECTION, "observedAt": datetime.now(timezone.utc).isoformat(),
-            "catalogueUrl": API, "tables": tables, "records": records,
-            "coverage": {"complete": True, "tables": len(tables), "sourceRows": sum(t["rows"] for t in tables.values())}}
+            "catalogueUrl": API, "tables": tables, "records": records, "coverage": coverage}
 
 
 def verify_archive(path):

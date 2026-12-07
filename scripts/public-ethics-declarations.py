@@ -126,7 +126,12 @@ def registry_index(raw, language):
             raise ValueError("Public registry entry is missing its public office fields")
         public_fields = [norm(n.text()) for n in body.findall(lambda n: n.tag == "p") if norm(n.text())]
         if len(public_fields) < 2:
-            raise ValueError("Public registry entry does not identify public office and organization")
+            # Not an office entry (for example a conflict-of-interest screen). Keep it
+            # named and explained; one odd card must not fail the occurrence.
+            cards.append({"recordId": "registry-" + client_ids[0].lower(), "clientId": client_ids[0].lower(),
+                          "unparsable": f"card has {len(public_fields)} public office field(s); expected public office and organization",
+                          "sourceUrl": p.geturl()})
+            continue
         status = card.find(lambda n: n.tag == "span" and "badge" in n.attrs.get("class", "").split())
         regime = body.find(lambda n: n.tag == "div" and n.text().startswith(("Conflict of Interest Act", "Conflict of Interest Code for Members of the House of Commons",
                                                                                 "Loi sur les conflits d", "Code régissant les conflits")))
@@ -210,9 +215,14 @@ def collect(_session, acquire):
     record_rows = [{"recordId": key, **{k: v for k, v in value.items() if k != "recordId"}} for key, value in sorted(merged.items())]
     if not record_rows or not reports:
         raise ValueError("Ethics Commissioner metadata archive produced no records")
+    unparsable = [card for rows in pages.values() for card in rows if card.get("unparsable")]
     coverage = {"registryCards": {language: len(rows) for language, rows in pages.items()},
                 "registryProfiles": len({card["clientId"] for rows in pages.values() for card in rows}),
-                "investigationReports": len(reports), "registryGaps": [], "reportGaps": [], "complete": True}
+                "investigationReports": len(reports),
+                "registryGaps": [{"sourceUrl": card["sourceUrl"], "reason": card["unparsable"]} for card in unparsable],
+                "reportGaps": [], "complete": not unparsable}
+    if unparsable:
+        coverage["reason"] = f"{len(unparsable)} registry card(s) could not be parsed; see registryGaps"
     return {"schemaVersion": 1, "collection": COLLECTION,
             "observedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
             "registryIndexes": registry, "investigationReportIndex": report_source,

@@ -19,16 +19,33 @@ INDEXES={"en":BASE+"/standards-and-technical-guides/standards-under-public-revie
 WORK=BASE+"/standards-and-technical-guides/accessibility-standards-canada-standards-work-program"
 HOSTS={"accessible.canada.ca","accessibilite.canada.ca"}
 MAX=4*1024*1024
+# Declared canonical redirects only. The French review index answers HTTP 301 to
+# this official page; any other target is refused, and an off-host target is
+# always refused (never followed outside the official hosts).
+CANONICAL_REDIRECTS={
+    "https://accessibilite.canada.ca/elaboration-normes-accessibilite/normes-en-cours-dexamen-public":
+        "https://accessibilite.canada.ca/normes-et-guides-techniques/normes-en-cours-dexamen-public",
+}
 
 def policy(url):
     p=urlsplit(url)
     if p.scheme=="https" and p.hostname in HOSTS and not p.query and not p.fragment and p.path: return MAX
     raise ValueError(f"Unexpected Accessibility Standards Canada URL: {url}")
 
-def fetch(url):
+def fetch(url, hops=0):
     limit=policy(url)
-    r=subprocess.run(["curl","--disable","--silent","--show-error","--globoff","--proto","=https","--connect-timeout","5","--max-time","20","--max-filesize",str(limit),"--fail","--write-out","%{stderr}\\n%{http_code} %{content_type}",url],capture_output=True,timeout=23)
-    lines=r.stderr.decode("utf8","replace").strip().splitlines(); status,_,typ=(lines[-1] if lines else "").partition(" ")
+    r=subprocess.run(["curl","--disable","--silent","--show-error","--globoff","--proto","=https","--connect-timeout","5","--max-time","20","--max-filesize",str(limit),"--fail","--write-out","%{stderr}\n%{http_code} %{content_type} %{redirect_url}",url],capture_output=True,timeout=23)
+    lines=r.stderr.decode("utf8","replace").strip().splitlines(); status,_,rest=(lines[-1] if lines else "").partition(" ")
+    typ,_,location=rest.partition(" ")
+    if status in ("301","302","303","307","308") and location:
+        target=urljoin(url,location); p=urlsplit(target); declared=CANONICAL_REDIRECTS.get(url)
+        if p.scheme!="https" or p.hostname not in HOSTS:
+            raise OSError(f"Accessibility Standards Canada redirected off its official hosts: {url} -> {target}")
+        if declared is None or target!=declared:
+            raise OSError(f"Accessibility Standards Canada redirected to an undeclared target: {url} -> {target}")
+        if hops>=2:
+            raise OSError(f"Accessibility Standards Canada exceeded its redirect bound: {url}")
+        return fetch(target,hops+1)
     if r.returncode or status!="200" or typ.partition(";")[0].strip().lower()!="text/html" or not 0<len(r.stdout)<=limit: raise OSError(f"Accessibility Standards Canada source unavailable or invalid: {url} (HTTP {status or 'no response'})")
     return r.stdout
 
