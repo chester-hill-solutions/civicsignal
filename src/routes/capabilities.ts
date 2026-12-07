@@ -75,21 +75,40 @@ export function retrievalCapabilities(env: Env, populated: boolean): Capabilitie
   };
 }
 
-function retrievalEndpoints(env: Env, sources: DiscoverySource[], retrieval: Capabilities['retrieval'], authReady: boolean) {
-  const endpoints: Capabilities['endpoints'] = [];
+/**
+ * The MCP tools this deployment advertises.
+ *
+ * The capabilities manifest and the MCP server's tools/list both derive from
+ * this one list, so a tool cannot be served without being documented, or
+ * documented without being served. authReady is false on a deployment with no
+ * workspace authentication: the inventory tool is public but still requires a
+ * key to call, so it is only advertised where authentication is configured.
+ */
+export function advertisedMcpTools(env: Env, retrieval: Capabilities['retrieval'], authReady: boolean): Capabilities['mcp']['tools'] {
   const tools: Capabilities['mcp']['tools'] = [];
   if (authReady) tools.push({ name: 'list_publication_pipelines', description: MCP_TOOL_DESCRIPTIONS.list_publication_pipelines });
+  // Procurement chains are MCP only; there is no HTTP route.
+  if (env.PROCUREMENT_DB) tools.push({ name: 'procurement_chain', description: MCP_TOOL_DESCRIPTIONS.procurement_chain });
+  if (retrieval.semantic) {
+    tools.push({ name: 'brief_topic', description: MCP_TOOL_DESCRIPTIONS.brief_topic });
+    tools.push({ name: 'statute_lookup', description: MCP_TOOL_DESCRIPTIONS.statute_lookup });
+  }
+  if (retrieval.exactCitations) {
+    tools.push({ name: 'cite_provision', description: MCP_TOOL_DESCRIPTIONS.cite_provision });
+    tools.push({ name: 'statute_changes', description: MCP_TOOL_DESCRIPTIONS.statute_changes });
+  }
+  return tools;
+}
+
+function retrievalEndpoints(env: Env, sources: DiscoverySource[], retrieval: Capabilities['retrieval'], authReady: boolean) {
+  const endpoints: Capabilities['endpoints'] = [];
   if (retrieval.exactCitations) {
     endpoints.push({ path: '/api/statutes', description: retrieval.semantic ? 'Look up a federal provision or search by topic.' : 'Look up an exact federal act and section.' });
     endpoints.push({ path: '/api/brief', description: 'Federal statute brief with explicit unavailable and excluded coverage. Exact citations are resolved structurally.' });
     endpoints.push({ path: '/api/changes', description: 'Bounded, paginated metadata for observed statute corpus changes; no full text.' });
-    tools.push({ name: 'cite_provision', description: MCP_TOOL_DESCRIPTIONS.cite_provision });
-    tools.push({ name: 'statute_changes', description: MCP_TOOL_DESCRIPTIONS.statute_changes });
   }
   if (retrieval.semantic) {
     endpoints.push({ path: '/api/chat', description: 'Cited federal statute chat using the caller\'s generation key. Retrieval uses the CivicSignal key.' });
-    tools.push({ name: 'brief_topic', description: MCP_TOOL_DESCRIPTIONS.brief_topic });
-    tools.push({ name: 'statute_lookup', description: MCP_TOOL_DESCRIPTIONS.statute_lookup });
   }
   if (retrieval.exactCitations && env.VECTORIZE) {
     endpoints.push({ path: '/api/match', description: 'Nearest vector matches using the published 768-dimension encoder contract; matches do not assert answerability.' });
@@ -109,7 +128,7 @@ function retrievalEndpoints(env: Env, sources: DiscoverySource[], retrieval: Cap
       }
     }
   }
-  return { endpoints, tools };
+  return endpoints;
 }
 
 /** Supported coverage requires a queryable publication. */
@@ -118,7 +137,8 @@ function buildCapabilities(env: Env, origin: string, availability: CorpusAvailab
   const statutes = availability['statutes-canada'];
   const populated = sources.some(source => source.id === 'statutes-canada' && source.status === 'available');
   const retrieval = retrievalCapabilities(env, populated);
-  const { endpoints, tools } = retrievalEndpoints(env, sources, retrieval, authReady);
+  const endpoints = retrievalEndpoints(env, sources, retrieval, authReady);
+  const tools = advertisedMcpTools(env, retrieval, authReady);
   return {
     retrieval,
     sources, researchQuestions: apprenticeshipQuestions(sources),
