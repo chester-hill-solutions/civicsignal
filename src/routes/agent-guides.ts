@@ -42,6 +42,7 @@ export function agentGuide(path: string, origin: string): string | undefined {
       '## Errors',
       '',
       '- HTTP errors return a JSON body with `error` (human message), `code` (machine code), `correlationId`, and `timestamp`. Quote `correlationId` when reporting a problem. A response can also carry `retrieval` (bounded observations) or `generation` (a BYOK generation failure: `provider`, `phase`, and optional `upstreamStatus` or `validationCode`). Billing denials may instead carry `count`, `limit`, `month`, `operationId`, and `uncertain`, without `timestamp`.',
+      '- A missing record returns either HTTP 404 or a documented 200 shape: a null item inside a coverage wrapper, or a state union. Each linked OpenAPI document describes which.',
       '- MCP tool errors return a result with `isError: true`. `structuredContent.result` carries `code`, `message`, and optional `status` and `retrieval`; it has no `correlationId` or `timestamp`. The text content repeats that JSON.',
       `- ${manifest} lists the authoritative public error codes under \`errors\`; this section only adds detail.`,
       '',
