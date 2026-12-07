@@ -5,6 +5,7 @@ import { beforeEach, afterEach, describe, expect, it } from 'vitest';
 import { buildProcurementChains, type ChainInput, type OrganizationIdentity, type OrganizationResolver } from '../src/procurement/chain';
 import { createCitedBrief, listWatchedChainIds, markReviewed, readBrief, readProcurementWatchHome, readReviewState, unwatchChain, watchChain } from '../src/procurement/workspace';
 import { writeChain, type ProcurementDatabase, type ProcurementSqlValue, type ProcurementStatement } from '../src/procurement/store';
+import { loadProcurementBrief } from '../services/home/app/routes/procurement-brief-public.server';
 import { normalizeForSearch } from '../src/text';
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { DatabaseSync: typeof SqliteDatabase };
@@ -89,6 +90,27 @@ describe('procurement workspace state', () => {
     expect(cleared.unreadCount).toBe(0);
   });
 
+  it('opens the same chain from the pursuit watch and the DND organization watch', async () => {
+    const chainId = 'pchain:w8486-270966-a';
+    // The retained fixture's changes predate today; pick a window that
+    // contains this chain's 2026-11-18 change so both watches can list it.
+    const windowNow = '2026-11-20T00:00:00Z';
+    await watchChain(db, actor, chainId, now);
+    const pursuit = await readProcurementWatchHome(db, actor, { scope: 'pursuit', now: windowNow });
+    const organization = await readProcurementWatchHome(db, actor, { scope: 'organization', organizationId: 'org:dnd', now: windowNow });
+    const fromPursuit = pursuit.items.find(item => item.chainId === chainId);
+    const fromOrganization = organization.items.find(item => item.chainId === chainId);
+    expect(fromPursuit).toBeDefined();
+    expect(fromOrganization).toBeDefined();
+    // One identity, one citation and one canonical record URL: the diff the
+    // reader sees cannot depend on which watch opened the chain.
+    expect(fromOrganization?.title).toEqual(fromPursuit?.title);
+    expect(fromOrganization?.citation).toEqual(fromPursuit?.citation);
+    expect(fromOrganization?.changedAt).toBe(fromPursuit?.changedAt);
+    expect(fromOrganization?.action).toEqual(fromPursuit?.action);
+    expect(fromOrganization?.url).toBe(fromPursuit?.url);
+  });
+
   it('defaults organization watch to the last seven days', async () => {
     const view = await readProcurementWatchHome(db, actor, { scope: 'organization', organizationId: 'org:dnd', now });
     expect(view.scope).toBe('organization');
@@ -108,5 +130,23 @@ describe('procurement workspace state', () => {
     expect(JSON.stringify(brief)).not.toContain('proactive-disclosure');
     expect(await readBrief(db, brief.briefId)).toEqual(brief);
     expect(await readBrief(db, 'missing')).toBeNull();
+  });
+
+  it('serves a dated cited brief at a public URL with no workspace session', async () => {
+    const brief = await createCitedBrief(db, actor, {
+      title: 'DND changes, week of 1 December',
+      chainIds: ['pchain:w0107-275641', 'pchain:w8486-270966-a', 'pchain:ws5656592668'],
+      seat: 'bd-gr', name: 'Test GR', asOf: now,
+    });
+    const context = { get: () => ({ PROCUREMENT_DB: db }) as never };
+    const served = await loadProcurementBrief({ context, params: { lang: 'en', briefId: brief.briefId } });
+    expect(served.brief.briefId).toBe(brief.briefId);
+    expect(served.brief.access).toBe('public');
+    expect(served.brief.url).toBe('/en/brief/' + brief.briefId);
+    expect(served.lang).toBe('en');
+    await expect(loadProcurementBrief({ context, params: { lang: 'en', briefId: 'missing' } }))
+      .rejects.toMatchObject({ status: 404 });
+    await expect(loadProcurementBrief({ context: { get: () => ({}) as never }, params: { lang: 'en', briefId: brief.briefId } }))
+      .rejects.toMatchObject({ status: 503 });
   });
 });

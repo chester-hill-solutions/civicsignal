@@ -55,6 +55,15 @@ describe('procurement signed-out gate entry', () => {
       .toEqual(['pchain:w0107-275641']);
   });
 
+  it('opens the watch view as the default procurement home', async () => {
+    const result = await call('').catch((error: unknown) => error);
+    expect(result).toBeInstanceOf(Response);
+    const location = (result as Response).headers.get('Location') ?? '';
+    expect(location.startsWith('/workspaces/ws-entry/procurement?')).toBe(true);
+    expect(location).not.toContain('/procurement/alerts');
+    expect(location).toContain('returnTo=%2F');
+  });
+
   it('routes alerts and brief creation to the gated workspace view with the return target', async () => {
     const returnTo = '/fr/record/pchain%3Aw0107-275641#watch';
     const result = await call('?intent=alerts&returnTo=' + encodeURIComponent(returnTo)).catch((error: unknown) => error);

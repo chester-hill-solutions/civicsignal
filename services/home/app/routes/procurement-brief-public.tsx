@@ -1,7 +1,5 @@
 import { useLoaderData } from 'react-router';
-import { appEnv } from '../env.server';
-import { languageFromParams } from '../root';
-import { readBrief } from '../../../../src/procurement/workspace';
+import { loadProcurementBrief } from './procurement-brief-public.server';
 import type { Route } from './+types/procurement-brief-public';
 
 const copy = {
@@ -10,13 +8,7 @@ const copy = {
 } as const;
 
 export async function loader({ context, params }: Route.LoaderArgs) {
-  if ((params.lang !== 'en' && params.lang !== 'fr') || !params.briefId) throw new Response(null, { status: 404 });
-  const lang: 'en' | 'fr' = params.lang;
-  const db = context.get(appEnv).PROCUREMENT_DB;
-  if (!db) throw new Response('Procurement store is not connected.', { status: 503 });
-  const brief = await readBrief(db, decodeURIComponent(params.briefId));
-  if (!brief) throw new Response(null, { status: 404 });
-  return { brief, lang };
+  return loadProcurementBrief({ context, params });
 }
 
 export function headers() { return { 'Cache-Control': 'public, max-age=60' }; }

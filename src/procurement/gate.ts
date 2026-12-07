@@ -20,3 +20,17 @@ export function procurementWorkspaceHref(workspaceId: string, intent: Procuremen
   if (intent === 'brief-create') return `${base}/briefs/new`;
   return base;
 }
+
+/**
+ * The record (with its anchor) a procurement gate is holding, when `value`
+ * is a procurement entry URL. Sign-in uses it for "Not now": declining the
+ * account returns the reader to the citation they came from, not to the
+ * gate, which would immediately ask them to sign in again.
+ */
+export function procurementGateReturnTarget(value: string | null | undefined): string | null {
+  const safe = safeProcurementReturnTo(value);
+  if (!safe) return null;
+  const url = new URL(safe, 'https://civicsignal.invalid');
+  if (url.pathname !== '/procurement') return null;
+  return safeProcurementReturnTo(url.searchParams.get('returnTo'));
+}

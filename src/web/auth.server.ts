@@ -10,6 +10,7 @@ const signInPath = '/sign-in';
 const authPath = '/api/auth';
 const adminPath = '/admin';
 const workspacesPath = '/workspaces';
+const procurementPath = '/procurement';
 
 export interface AppAuthBindings {
   APP_AUTH_DB?: D1Database;
@@ -100,7 +101,10 @@ function postLoginPath(request: Request, raw: string | null | undefined): string
   const target = safePostLoginRedirectPath(request, raw);
   if (!target) return adminPath;
   const pathname = new URL(target, request.url).pathname;
-  return [adminPath, workspacesPath].some(root => pathname === root || pathname.startsWith(`${root}/`)) ? target : adminPath;
+  // /procurement is the watch gate: it validates its own returnTo and then
+  // hands the reader back to the exact record and anchor they came from.
+  return [adminPath, workspacesPath, procurementPath]
+    .some(root => pathname === root || pathname.startsWith(`${root}/`)) ? target : adminPath;
 }
 
 export function createAppAuth(env: AppAuthBindings) {

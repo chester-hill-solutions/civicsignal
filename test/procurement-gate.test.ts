@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { procurementGateHref, procurementWorkspaceHref, safeProcurementReturnTo } from '../src/procurement/gate';
+import { procurementGateHref, procurementGateReturnTarget, procurementWorkspaceHref, safeProcurementReturnTo } from '../src/procurement/gate';
 
 describe('procurement gate handoff', () => {
   it('preserves the exact record and anchor through the sign-in entry', () => {
@@ -16,6 +16,14 @@ describe('procurement gate handoff', () => {
     expect(safeProcurementReturnTo('//evil.test')).toBeNull();
     expect(safeProcurementReturnTo('/en/record/x\n')).toBeNull();
     expect(safeProcurementReturnTo('/fr/record/x#watch')).toBe('/fr/record/x#watch');
+  });
+
+  it('recovers the record anchor a procurement gate is holding for "Not now"', () => {
+    const returnTo = '/en/record/pchain%3Aw0107-275641#c4';
+    const gate = procurementGateHref('watch', returnTo);
+    expect(procurementGateReturnTarget(gate)).toBe(returnTo);
+    expect(procurementGateReturnTarget('/workspaces/ws1/procurement')).toBeNull();
+    expect(procurementGateReturnTarget('/procurement?intent=watch&returnTo=' + encodeURIComponent('https://evil.test'))).toBeNull();
   });
 
   it('maps each intent to its gated workspace view', () => {
