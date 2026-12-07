@@ -160,8 +160,8 @@ export async function transition(db: LedgerDb, key: { job: string; expected_at: 
   if (lease) { where += ' AND worker_id = ? AND claimed_at = ?'; binds.push(lease.workerId, lease.claimedAt); }
   const result = await db.prepare(`UPDATE pipeline_runs SET ${assignments} WHERE ${where}`)
     .bind(...binds).run() as { meta?: { changes?: number } };
-  const changes = result?.meta?.changes;
-  return changes === undefined ? true : changes > 0;
+  // Strict CAS: an adapter without a change count is not evidence of a write.
+  return (result?.meta?.changes ?? 0) > 0;
 }
 
 /** Single-flight is per job, not per family: one in-flight occurrence of a

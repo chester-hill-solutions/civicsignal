@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { occurrenceCron, tick } from '../services/pipeline-control/tick';
+import { occurrenceCron, record, tick } from '../services/pipeline-control/tick';
 import { admit, transition } from '../services/pipeline-control/ledger';
 import { runCleanupPrimary } from '../services/pipeline-control/qualification';
 import { labels, type LedgerDb } from '../services/pipeline-control/ledger';
@@ -421,6 +421,20 @@ describe('shadow tick', () => {
       .toEqual({ status: 'failed', attempts: 3, reason_code: 'lease-expired-exhausted', verdict: 'failed-instance' });
   });
 
+  it('record returns the changed-row count and reports a stale guard as a miss', async () => {
+    const { db, sqlite } = open();
+    const ledger = db as unknown as LedgerDb;
+    const expectedAt = at('2026-12-06T15:15:00Z');
+    await admit(ledger, { job: 'cas.job', service: 'svc', cron: 'manual', expected_at: expectedAt, family: 'cas',
+      scheduler_id: 'sched-cas', instance_id: 'inst-cas', receipt_key: 'receipt/cas', backfill: 0,
+      admitted_at: '2026-12-01T00:00:00.000Z', reason: 'test', tick_id: 'tick-seed' });
+    const key = { job: 'cas.job', expected_at: expectedAt };
+    expect(await record(ledger, key, { workflow_state: 'running' }, "workflow_state = 'unknown'")).toBe(1);
+    // The guard is stale now: the write matches no row, so it is a miss.
+    expect(await record(ledger, key, { workflow_state: 'complete' }, "workflow_state = 'unknown'")).toBe(0);
+    expect(sqlite.prepare('SELECT workflow_state FROM pipeline_runs').get()).toEqual({ workflow_state: 'running' });
+  });
+
   it('refuses settle by a wrong claim holder (CAS)', async () => {
     const { db, sqlite } = open();
     sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
@@ -513,6 +527,31 @@ describe('observed occurrence reconciliation against the real instance', () => {
     stubInstance('Complete');
     await tick(db as unknown as LedgerDb, [job()], { now: row().next_attempt_at as number, maxLagMinutes: 10, reconcile: viaApi() });
     expect(row()).toMatchObject({ workflow_state: 'complete', reason_code: 'instance-complete', verdict: 'observed-instance-complete' });
+  });
+
+  it('counts a stale record guard as casMisses instead of reporting success', async () => {
+    const { db, sqlite } = open();
+    const t0 = at('2026-12-06T15:20:00Z');
+    await tick(db as unknown as LedgerDb, [job()], { now: t0, maxLagMinutes: 10 });
+    const summary = await tick(db as unknown as LedgerDb, [job()], { now: t0 + 300_000, maxLagMinutes: 10,
+      reconcile: async () => {
+        // The row moves between the read and the guarded write.
+        sqlite.exec("UPDATE pipeline_runs SET status = 'complete' WHERE status = 'observed'");
+        return 'running';
+      } });
+    expect(summary.casMisses).toBe(1);
+    expect(sqlite.prepare('SELECT status, workflow_state FROM pipeline_runs').get())
+      .toEqual({ status: 'complete', workflow_state: 'unknown' });
+  });
+
+  it('counts no casMisses when the reconcile record lands', async () => {
+    const { db, sqlite } = open();
+    const t0 = at('2026-12-06T15:20:00Z');
+    await tick(db as unknown as LedgerDb, [job()], { now: t0, maxLagMinutes: 10 });
+    const summary = await tick(db as unknown as LedgerDb, [job()], { now: t0 + 300_000, maxLagMinutes: 10, reconcile: async () => 'running' });
+    expect(summary.casMisses).toBe(0);
+    expect(sqlite.prepare('SELECT workflow_state, reason_code, verdict FROM pipeline_runs').get())
+      .toEqual({ workflow_state: 'running', reason_code: 'instance-running', verdict: 'observed-instance-active' });
   });
 
   it('single-flights verification to one instance GET per family per tick', async () => {
