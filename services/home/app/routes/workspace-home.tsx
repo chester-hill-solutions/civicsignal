@@ -1,10 +1,13 @@
+import { useId } from 'react';
 import { data, Link } from 'react-router';
-import { readWorkspaceOverview } from '../../../../src/web/workspace-overview.server';
+import { briefCheckTime } from '../../../../src/web/policy-brief';
+import { readWorkspaceOverview, type RecentWorkspaceWatch } from '../../../../src/web/workspace-overview.server';
 import { appEnv } from '../env.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { savedBriefCopy } from '../saved-brief-copy';
-import { policyFileHref, savedBriefHref, workspaceBriefingsHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-copy';
+import { policyFileHref, policyGazetteHref, policyWatchHref, savedBriefHref, workspaceBriefingsHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-copy';
+import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../workspace-watch-copy';
 
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-home';
@@ -58,12 +61,62 @@ function SectionHeader({ id, title, link }: { id: string; title: string; link?: 
   </header>;
 }
 
+type RecentWatchOverview = Pick<Overview, 'recentChecks' | 'hasWatchedItems' | 'hasUnavailableChecks' | 'gazetteAvailable'>;
+
+// One ordered decision keeps the empty copy distinct: none watched, checks cannot run
+// (Gazette off), saved results could not be read, or nothing has completed yet.
+function recentWatchEmptyState(overview: RecentWatchOverview) {
+  if (overview.recentChecks.length > 0) return null;
+  if (!overview.hasWatchedItems) return 'noWatched' as const;
+  if (!overview.gazetteAvailable) return 'noChecksUnavailable' as const;
+  if (overview.hasUnavailableChecks) return 'unreadable' as const;
+  return 'noChecks' as const;
+}
+
+function recentWatchShowsPartial(overview: RecentWatchOverview) {
+  return overview.recentChecks.length > 0 && overview.hasUnavailableChecks;
+}
+
+function RecentWatchRow({ entry, language, workspaceId, gazetteAvailable }: {
+  entry: RecentWorkspaceWatch; language: Language; workspaceId: string; gazetteAvailable: boolean;
+}) {
+  const t = workspaceWatchCopy[language];
+  const id = useId();
+  const detail = entry.kind === 'provision' ? policyWatchHref(workspaceId, entry.file.id) : policyGazetteHref(workspaceId, entry.file.id);
+  const stateLabel = entry.state === 'not-watching-exclusions' ? t.excluded : t.states[entry.state];
+  return <li className="workspace-editorial-row">
+    <div>
+      <h3 className="workspace-editorial-title">
+        <Link to={localeHref(detail, language)} lang={entry.language} aria-describedby={id}>{entry.title}</Link>
+      </h3>
+      <p className="workspace-editorial-meta workspace-home-watch-meta" id={id}>
+        <Link to={localeHref(policyFileHref(workspaceId, entry.file.id), language)}>{entry.file.title}</Link>
+        <span>{t[entry.kind]} · {t[entry.language]}</span>
+      </p>
+    </div>
+    <div className="workspace-home-watch-result">
+      <p>{summarizeWorkspaceWatch(entry.result, t, { state: entry.state, canCheck: gazetteAvailable })}</p>
+      <p className="workspace-editorial-meta">
+        <span className="watch-state" data-state={entry.state}>{stateLabel}</span>{' · '}
+        {t.checked}{' '}
+        <time dateTime={entry.result.checkedAt}>{briefCheckTime(entry.result.checkedAt, language)}</time>
+      </p>
+    </div>
+  </li>;
+}
+
 function RecentWatch({ overview, language }: { overview: Overview; language: Language }) {
-  const { workspace, watchCount, flagCount, gazetteAvailable } = overview;
+  const { workspace, recentChecks, watchCount, flagCount, gazetteAvailable } = overview;
   const t = copy[language];
+  const empty = recentWatchEmptyState(overview);
   return <section className="workspace-home-watch workspace-surface-section" aria-labelledby="home-updated">
     <SectionHeader id="home-updated" title={t.watch} link={{ label: t.watchLink, target: localeHref(workspaceWatchlistHref(workspace.id), language) }} />
     <p className="workspace-watch-summary">{t.watchSummary(watchCount, flagCount, gazetteAvailable)}</p>
+    {recentChecks.length ? <ul className="workspace-editorial-list" role="list">
+      {recentChecks.map(entry => <RecentWatchRow key={JSON.stringify([entry.kind, entry.file.id, entry.id])}
+        entry={entry} language={language} workspaceId={workspace.id} gazetteAvailable={gazetteAvailable} />)}
+    </ul> : empty && <p className="workspace-surface-empty">{t[empty]}</p>}
+    {recentWatchShowsPartial(overview) && <p className="workspace-editorial-meta">{t.partial}</p>}
   </section>;
 }
 
