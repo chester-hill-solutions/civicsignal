@@ -33,6 +33,9 @@ export default defineConfig({
 				name: "civicsignal-stage-pipeline-control",
 				id: "5e5fc4d7-2e83-4059-b163-69698e2b5af4",
 			}),
+			// Owner receipts for this slice (publications, institution-coverage).
+			// Config only: nothing reads it until the next approved deploy.
+			RECEIPTS: bindings.r2({ name: "civicsignal-stage-weekly" }),
 		},
 	},
 });
