@@ -27,13 +27,13 @@
     },
     {
       "path": "services/snapshot/qualification.ts",
-      "bytes": 10999,
-      "sha256": "9f12f9ed20ba21d1df5752362a87a7eac66f4831e587931f9d615c642269cf57"
+      "bytes": 11115,
+      "sha256": "365e29c5f8c6c602aa324c602627079c9f0c17d8af14388b69f94e8817911337"
     },
     {
       "path": "services/snapshot/qualification-worker.ts",
-      "bytes": 3284,
-      "sha256": "1a2c5e063c95138ec8b6c38f8736e82097c7f8832be3eb0fc3415b37109fa30c"
+      "bytes": 3637,
+      "sha256": "1e5bd1c8bec0e1e924ff44202250df08caf4bd757d14d07857a7dbf3713f5b03"
     },
     {
       "path": "services/snapshot/snapshot-workflow.ts",
@@ -67,8 +67,8 @@
     },
     {
       "path": "services/snapshot/qualification-source.ts",
-      "bytes": 3512,
-      "sha256": "792918507074578960eb916021585798c256dd0ce64481cebab672ec52a2f905"
+      "bytes": 3865,
+      "sha256": "4a7e17874e4e83cd0b53c6abd3d93ddaa44e455228f476dc3b3983b162eb7644"
     },
     {
       "path": "services/snapshot/archive-source.ts",
@@ -77,8 +77,8 @@
     },
     {
       "path": "src/ingest/source-head.ts",
-      "bytes": 8218,
-      "sha256": "ee238c1211f116e58382f67e179d117b3592b3ffbd886b748eefcab5ac7b673a"
+      "bytes": 10116,
+      "sha256": "d0e0b49e1beb825b7d5cbd69bda1888d1531eac0c1ff01375b58df5f576cbfb0"
     }
   ],
   "localArchiveInventory": {
@@ -1830,6 +1830,58 @@
         "sha256": "43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34"
       },
       "reason": "Qualification reference regenerated for 855cdfc65207a6906c414e09a77d7f93267c5356 (2026-11-16, statutes-v2, 277666 rows) from the rebuilt clean Justice Canada tree and its staging inventory, byte-identical to the staging R2 manifest readback. The runtime-v2 accounting for the 0507465393c224c0491fc8c17c88340217acc656 predecessor is preserved unchanged; this successor advances logical payloads, the single-pass baseline (982 operations), source pins and the runtime policy definition to the November reference so successor proposals can prove lineage to the current source."
+    },
+    {
+      "date": "2026-12-06",
+      "path": "services/snapshot/qualification.ts",
+      "previous": {
+        "bytes": 10999,
+        "sha256": "9f12f9ed20ba21d1df5752362a87a7eac66f4831e587931f9d615c642269cf57"
+      },
+      "current": {
+        "bytes": 11115,
+        "sha256": "365e29c5f8c6c602aa324c602627079c9f0c17d8af14388b69f94e8817911337"
+      },
+      "reason": "Source head authenticates an optional GitHub token binding and retries a primary rate limit until its reset. qualificationRuntimePolicyDefinition() is byte-identical before and after, so no R2 operation count, callback bound or retry count changed; only the pinned source bytes moved."
+    },
+    {
+      "date": "2026-12-06",
+      "path": "services/snapshot/qualification-worker.ts",
+      "previous": {
+        "bytes": 3284,
+        "sha256": "1a2c5e063c95138ec8b6c38f8736e82097c7f8832be3eb0fc3415b37109fa30c"
+      },
+      "current": {
+        "bytes": 3637,
+        "sha256": "1e5bd1c8bec0e1e924ff44202250df08caf4bd757d14d07857a7dbf3713f5b03"
+      },
+      "reason": "Source head authenticates an optional GitHub token binding and retries a primary rate limit until its reset. qualificationRuntimePolicyDefinition() is byte-identical before and after, so no R2 operation count, callback bound or retry count changed; only the pinned source bytes moved."
+    },
+    {
+      "date": "2026-12-06",
+      "path": "services/snapshot/qualification-source.ts",
+      "previous": {
+        "bytes": 3512,
+        "sha256": "792918507074578960eb916021585798c256dd0ce64481cebab672ec52a2f905"
+      },
+      "current": {
+        "bytes": 3865,
+        "sha256": "4a7e17874e4e83cd0b53c6abd3d93ddaa44e455228f476dc3b3983b162eb7644"
+      },
+      "reason": "Source head authenticates an optional GitHub token binding and retries a primary rate limit until its reset. qualificationRuntimePolicyDefinition() is byte-identical before and after, so no R2 operation count, callback bound or retry count changed; only the pinned source bytes moved."
+    },
+    {
+      "date": "2026-12-06",
+      "path": "src/ingest/source-head.ts",
+      "previous": {
+        "bytes": 8218,
+        "sha256": "ee238c1211f116e58382f67e179d117b3592b3ffbd886b748eefcab5ac7b673a"
+      },
+      "current": {
+        "bytes": 10116,
+        "sha256": "d0e0b49e1beb825b7d5cbd69bda1888d1531eac0c1ff01375b58df5f576cbfb0"
+      },
+      "reason": "Source head authenticates an optional GitHub token binding and retries a primary rate limit until its reset. qualificationRuntimePolicyDefinition() is byte-identical before and after, so no R2 operation count, callback bound or retry count changed; only the pinned source bytes moved."
     }
   ]
 }
