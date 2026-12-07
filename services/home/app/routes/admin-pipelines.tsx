@@ -12,6 +12,9 @@ import {
   inventoryEvidence, inventorySummary, familyNeedsAttention, registryFreshnessLabels, registryFreshnessStates,
   type FamilyEvidence, type RegistryFreshness,
 } from '../admin-freshness';
+import {
+  LEDGER_PHASES, readPipelineLedger, type AttemptOutcome, type FamilyLedger, type LedgerRead, type PhaseTone,
+} from '../../../../src/admin/pipeline-ledger';
 import { appEnv } from '../env.server';
 import '../pipeline-catalogue.css';
 import type { Route } from './+types/admin-pipelines';
@@ -27,6 +30,13 @@ const strings = {
     name: 'Publication family', priority: 'Priority', status: 'Inventory status', allPriorities: 'All priorities', allStatuses: 'All statuses',
     freshness: 'Admin freshness', allFreshness: 'All freshness states', partialFilter: 'Partial scope',
     verified: 'Evidence', noDate: 'No verified date', retained: 'Retained last-good',
+    ledger: 'Run ledger', ledgerUnavailable: 'Ledger unavailable', ledgerNoRow: 'No ledger row',
+    verifiedData: 'Verified data', noVerifiedData: 'No verified data', servingCheck: 'Serving check', noServingCheck: 'No serving check',
+    phases: 'Phases', ledgerDetail: 'Ledger detail', verdict: 'Verdict', nextAction: 'Next action', reasonCode: 'Reason code', backfill: 'Backfill',
+    degradedPhases: 'Degraded phases',
+    phaseNames: { workflow: 'Workflow', receipt: 'Receipt', coverage: 'Coverage', serving: 'Serving' },
+    phaseTones: { ok: 'OK', degraded: 'Degraded', pending: 'Pending', unknown: 'Unknown' },
+    ledgerOutcomes: { succeeded: 'Succeeded', degraded: 'Degraded', failed: 'Failed', running: 'Running', pending: 'Pending', observed: 'Observed', skipped: 'Skipped', unknown: 'Unknown' },
     source: 'Source', lastAttempt: 'Last attempt', checks: 'checks', oneCheck: 'check',
     outcomes: { complete: 'Complete', published: 'Published', degraded: 'Degraded', failed: 'Failed', running: 'Running', 'timed-out': 'Timed out', unknown: 'Outcome unknown' },
     attempts: { succeeded: 'Succeeded', degraded: 'Degraded', failed: 'Failed', retained: 'Retained last-good', running: 'Running', 'not-run': 'Not run', unknown: 'Unknown' },
@@ -56,6 +66,13 @@ const strings = {
     name: 'Famille de publications', priority: 'Priorité', status: 'État dans l’inventaire', allPriorities: 'Toutes les priorités', allStatuses: 'Tous les états',
     freshness: 'Fraîcheur Admin', allFreshness: 'Tous les états de fraîcheur', partialFilter: 'Portée partielle',
     verified: 'Données probantes', noDate: 'Aucune date vérifiée', retained: 'Dernières données vérifiées conservées',
+    ledger: 'Registre d’exécution', ledgerUnavailable: 'Registre indisponible', ledgerNoRow: 'Aucune ligne au registre',
+    verifiedData: 'Données vérifiées', noVerifiedData: 'Aucune donnée vérifiée', servingCheck: 'Contrôle de diffusion', noServingCheck: 'Aucun contrôle de diffusion',
+    phases: 'Phases', ledgerDetail: 'Détail du registre', verdict: 'Verdict', nextAction: 'Prochaine action', reasonCode: 'Code de motif', backfill: 'Reprise',
+    degradedPhases: 'Phases dégradées',
+    phaseNames: { workflow: 'Exécution', receipt: 'Reçu', coverage: 'Couverture', serving: 'Diffusion' },
+    phaseTones: { ok: 'OK', degraded: 'Dégradé', pending: 'En attente', unknown: 'Inconnu' },
+    ledgerOutcomes: { succeeded: 'Réussie', degraded: 'Dégradée', failed: 'Échouée', running: 'En cours', pending: 'En attente', observed: 'Observée', skipped: 'Ignorée', unknown: 'Inconnue' },
     source: 'Source', lastAttempt: 'Dernière tentative', checks: 'contrôles', oneCheck: 'contrôle',
     outcomes: { complete: 'Terminé', published: 'Publié', degraded: 'Dégradé', failed: 'Échec', running: 'En cours', 'timed-out': 'Délai dépassé', unknown: 'Résultat inconnu' },
     attempts: { succeeded: 'Réussie', degraded: 'Dégradée', failed: 'Échouée', retained: 'Dernières données conservées', running: 'En cours', 'not-run': 'Non exécutée', unknown: 'Inconnue' },
@@ -87,6 +104,14 @@ const tones: Record<InventoryStatus, StatusTone> = {
 };
 const freshnessTones: Record<RowState, StatusTone> = {
   current: 'ok', stale: 'warn', unknown: 'warn', unmonitored: 'muted', local: 'muted', unavailable: 'muted',
+};
+const ledgerTones: Record<AttemptOutcome, StatusTone> = {
+  succeeded: 'ok', degraded: 'warn', failed: 'danger', running: 'action',
+  pending: 'muted', observed: 'muted', skipped: 'muted', unknown: 'muted',
+};
+const phaseTones: Record<PhaseTone, StatusTone> = { ok: 'ok', degraded: 'warn', pending: 'muted', unknown: 'muted' };
+const servingTones: Record<string, StatusTone> = {
+  verified: 'ok', current: 'ok', stale: 'warn', unverified: 'warn', mismatch: 'danger', failed: 'danger',
 };
 const groups = ['PAR', 'LAW', 'FIN', 'REG', 'GOV', 'DAT'] as const;
 const statuses = Object.keys(inventory.byStatus).filter(isInventoryStatus);
@@ -136,14 +161,17 @@ export async function loader({ context, request, url }: Route.LoaderArgs) {
   const { headers } = await createAppAuth(env).requireStaff(request, url);
   const language = url.searchParams.get('lang') === 'fr' ? 'fr' : 'en';
   const checkedAt = new Date().toISOString();
+  // The ledger is D1 and independent of the R2 archive reads: it still renders
+  // when the archive evidence is unavailable. It never throws.
+  const ledger = await readPipelineLedger(env.PIPELINE_LEDGER_DB);
   try {
     const { overview, serving, daily } = await readAdminData(env);
     const available = overview.mode === 'live';
     return data({ language, asOf: inventory.asOf, checkedAt: overview.checkedAt, available, error: false,
-      pipelines: inventory.pipelines, evidence: inventoryEvidence(overview, serving, daily) } as const, { headers });
+      pipelines: inventory.pipelines, evidence: inventoryEvidence(overview, serving, daily), ledger } as const, { headers });
   } catch {
     return data({ language, asOf: inventory.asOf, checkedAt, available: false, error: true,
-      pipelines: inventory.pipelines, evidence: {} as Partial<Record<string, FamilyEvidence>> } as const, { headers });
+      pipelines: inventory.pipelines, evidence: {} as Partial<Record<string, FamilyEvidence>>, ledger } as const, { headers });
   }
 }
 
@@ -254,9 +282,57 @@ function RowEvidence({ row, observed, available, language, t, formatTime }: {
   </TableCell>;
 }
 
-function PipelineRow({ row, observed, state, available, language, t, formatTime }: {
-  row: CatalogRow; observed: FamilyEvidence | undefined; state: RowState; available: boolean; language: 'en' | 'fr';
-  t: typeof strings.en; formatTime: (value: string) => string;
+function RowLedger({ family, ledger, t, formatTime }: {
+  family: FamilyLedger | undefined; ledger: LedgerRead; t: typeof strings.en; formatTime: (value: string) => string;
+}) {
+  if (!ledger.available) return <TableCell data-label={t.ledger}><span data-catalogue="muted">{t.ledgerUnavailable}</span></TableCell>;
+  if (!family) return <TableCell data-label={t.ledger}><span data-catalogue="muted">{t.ledgerNoRow}</span></TableCell>;
+  const latest = family.latestAttempt;
+  return <TableCell data-label={t.ledger}>
+    <div data-catalogue="ledger">
+      {family.attempts.map(attempt => <p key={attempt.collection} data-catalogue="attempt">
+        <StatusBadge tone={ledgerTones[attempt.outcome]} status={attempt.outcome}>{t.ledgerOutcomes[attempt.outcome]}</StatusBadge>{' '}
+        <time dateTime={attempt.expectedAt || undefined}>{attempt.expectedAt ? formatTime(attempt.expectedAt) : t.unknown}</time>
+        {attempt.backfill && <span> · {t.backfill}</span>}
+        {family.attempts.length > 1 && <span data-catalogue="scope">{attempt.collection}</span>}
+      </p>)}
+      <p data-catalogue="attempt">{t.verifiedData}: {family.lastVerified
+        ? <time dateTime={family.lastVerified.expectedAt}>{formatTime(family.lastVerified.expectedAt)}</time>
+        : t.noVerifiedData}
+        {family.retained && <span data-catalogue="reason">{t.retained}</span>}
+      </p>
+      <p data-catalogue="attempt">{t.servingCheck}: {family.serving
+        ? <><StatusBadge tone={servingTones[family.serving.state] ?? 'muted'} status={family.serving.state}>{family.serving.state}</StatusBadge>{' '}
+          <time dateTime={family.serving.expectedAt}>{formatTime(family.serving.expectedAt)}</time></>
+        : t.noServingCheck}
+      </p>
+      {latest && <ul data-catalogue="phases" aria-label={t.phases}>
+        {LEDGER_PHASES.map(phase => {
+          const reading = latest.phases[phase];
+          return <li key={phase}>
+            <strong>{t.phaseNames[phase]}</strong>
+            <StatusBadge tone={phaseTones[reading.tone]} status={reading.tone}>{reading.tone === 'unknown' ? t.phaseTones.unknown : reading.state}</StatusBadge>
+          </li>;
+        })}
+      </ul>}
+      {family.attempts.length > 1 && family.degradedPhases.length > 0 && <p data-catalogue="reason">
+        {t.degradedPhases}: {family.degradedPhases.map(phase => t.phaseNames[phase]).join(' · ')}
+      </p>}
+      {latest && (latest.verdict || latest.nextAction || latest.reasonCode) && <details data-catalogue="checks">
+        <summary>{t.ledgerDetail}</summary>
+        <ul>
+          {latest.verdict && <li><strong>{t.verdict}</strong><span>{latest.verdict}</span></li>}
+          {latest.nextAction && <li><strong>{t.nextAction}</strong><span>{latest.nextAction}</span></li>}
+          {latest.reasonCode && <li><strong>{t.reasonCode}</strong><span>{latest.reasonCode}</span></li>}
+        </ul>
+      </details>}
+    </div>
+  </TableCell>;
+}
+
+function PipelineRow({ row, observed, state, available, ledger, language, t, formatTime }: {
+  row: CatalogRow; observed: FamilyEvidence | undefined; state: RowState; available: boolean; ledger: LedgerRead;
+  language: 'en' | 'fr'; t: typeof strings.en; formatTime: (value: string) => string;
 }) {
   return <TableRow>
     <TableHead scope="row">
@@ -266,6 +342,7 @@ function PipelineRow({ row, observed, state, available, language, t, formatTime 
     </TableHead>
     <RowFreshness state={state} observed={observed} language={language} t={t} />
     <RowEvidence row={row} observed={observed} available={available} language={language} t={t} formatTime={formatTime} />
+    <RowLedger family={ledger.families[row.id]} ledger={ledger} t={t} formatTime={formatTime} />
   </TableRow>;
 }
 
@@ -276,9 +353,10 @@ type AdminPipelinesScreenProps = {
   available: boolean;
   pipelines: readonly CatalogRow[];
   evidence: Partial<Record<string, FamilyEvidence>>;
+  ledger: LedgerRead;
 };
 
-export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pipelines, evidence }: AdminPipelinesScreenProps) {
+export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pipelines, evidence, ledger }: AdminPipelinesScreenProps) {
   const t = strings[language];
   const locale = language === 'fr' ? 'fr-CA' : 'en-CA';
   const [params, setParams] = useSearchParams();
@@ -380,14 +458,15 @@ export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pip
           <Table data-catalogue="table" aria-labelledby="catalogue-title">
             <TableHeader><TableRow>
               <TableHead scope="col">{t.name}</TableHead><TableHead scope="col">{t.freshness}</TableHead>
-              <TableHead scope="col">{t.verified}</TableHead>
+              <TableHead scope="col">{t.verified}</TableHead><TableHead scope="col">{t.ledger}</TableHead>
             </TableRow></TableHeader>
             {orderedGroups.map(([group, groupRows]) => <TableBody key={group}>
               <TableRow data-catalogue="group">
-                <TableHead scope="colgroup" colSpan={3}>{group} <span>{number.format(groupRows.length)}</span></TableHead>
+                <TableHead scope="colgroup" colSpan={4}>{group} <span>{number.format(groupRows.length)}</span></TableHead>
               </TableRow>
               {groupRows.map(row => <PipelineRow key={row.id} row={row} observed={evidence[row.id]}
-                state={stateFor(row, evidence, available)} available={available} language={language} t={t} formatTime={formatTime} />)}
+                state={stateFor(row, evidence, available)} available={available} ledger={ledger}
+                language={language} t={t} formatTime={formatTime} />)}
 
             </TableBody>)}
           </Table>
@@ -403,7 +482,7 @@ export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pip
 }
 
 export default function AdminPipelines({ loaderData }: Route.ComponentProps) {
-  const { language, asOf, checkedAt, available, pipelines, evidence } = loaderData;
+  const { language, asOf, checkedAt, available, pipelines, evidence, ledger } = loaderData;
   return <AdminPipelinesScreen language={language} asOf={asOf} checkedAt={checkedAt} available={available}
-    pipelines={pipelines} evidence={evidence} />;
+    pipelines={pipelines} evidence={evidence} ledger={ledger} />;
 }
