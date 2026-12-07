@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { admit, admitOccurrence, assertTransition, claimOccurrence, DEFAULT_CLAIM_LEASE_MS, expectedTimes, labels, readFlag, renderRow, singleFlight, transition, type LedgerDb } from '../services/pipeline-control/ledger';
+import { runCleanupPrimary } from '../services/pipeline-control/qualification';
 import { testD1 } from './helpers/d1';
 
 const through0006 = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8') + '\n' +
@@ -218,15 +219,42 @@ describe('run ledger', () => {
   it('backfills existing runs into occurrences, preserving identity and marking legacy versions', async () => {
     const fixture = testD1({ schema: through0006 });
     close.push(fixture.close);
-    await admit(fixture.db as unknown as LedgerDb, row());
+    // A run as it existed before 0007: no occurrence row, and no pre-0005 text.
+    fixture.sqlite.exec(`INSERT INTO pipeline_runs
+      (job, service, cron, expected_at, family, collection, scheduler_id, instance_id, status,
+       start_result, workflow_state, receipt_state, coverage, serving, receipt_key, backfill, admitted_at, updated_at)
+      VALUES ('${row().job}', '${row().service}', '${row().cron}', ${row().expected_at}, '${row().family}', 'statcan-daily',
+        '${row().scheduler_id}', '${row().instance_id}', 'expected', 'none', 'unknown', 'unknown', 'unknown',
+        'unknown', '${row().receipt_key}', 0, '${row().admitted_at}', '${row().admitted_at}')`);
     fixture.sqlite.exec(readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8'));
     const times = expectedTimes(row().expected_at);
     expect(fixture.sqlite.prepare('SELECT job, expected_at, service, collection, inventory_id, crons, instance_id, receipt_key, registry_version, expected_at_utc, expected_at_local, admitted_at, updated_at FROM pipeline_occurrences').get())
       .toEqual({ job: row().job, expected_at: row().expected_at, service: row().service,
         collection: 'statcan-daily', inventory_id: row().family, crons: JSON.stringify(['0 17 * * SUN']),
         instance_id: row().instance_id, receipt_key: row().receipt_key, registry_version: 'legacy-pre-0007',
-        expected_at_utc: times.utc, expected_at_local: times.local,
+        expected_at_utc: times.utc, expected_at_local: '',
         admitted_at: row().admitted_at, updated_at: row().admitted_at });
+  });
+
+  it('writes the occurrence before the run, with fallback provenance when no tick generated it', async () => {
+    const { db, sqlite } = open();
+    const ledger = db as unknown as LedgerDb;
+    await admit(ledger, row());
+    await admit(ledger, row({ instance_id: 'different-instance' }));
+    expect(sqlite.prepare('SELECT job, expected_at, service, collection, inventory_id, crons, instance_id, receipt_key, registry_version, admitted_at, updated_at FROM pipeline_occurrences').all())
+      .toEqual([{ job: row().job, expected_at: row().expected_at, service: row().service,
+        collection: 'statcan-daily', inventory_id: row().family, crons: JSON.stringify([row().cron]),
+        instance_id: row().instance_id, receipt_key: row().receipt_key, registry_version: 'unversioned-admit',
+        admitted_at: row().admitted_at, updated_at: row().admitted_at }]);
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_runs').get()).toEqual({ n: 1 });
+  });
+
+  it('leaves no orphan run when a qualification step admits its run', async () => {
+    const { db, sqlite } = open();
+    await runCleanupPrimary({ db: db as unknown as LedgerDb, readTriggers: async () => [], now: new Date('2026-12-06T10:00:00Z') });
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_runs').get()).toEqual({ n: 1 });
+    expect(sqlite.prepare(`SELECT COUNT(*) AS n FROM pipeline_runs r LEFT JOIN pipeline_occurrences o
+      ON o.job = r.job AND o.expected_at = r.expected_at WHERE o.job IS NULL`).get()).toEqual({ n: 0 });
   });
 
   it('does not read a missing change count as a successful occurrence admit', async () => {

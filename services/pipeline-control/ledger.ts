@@ -111,18 +111,33 @@ export function labels(row: Pick<LedgerRow, 'status' | 'expected_at' | 'workflow
   return found;
 }
 
-/** Idempotent admission: the first tick that sees an occurrence writes the row;
- * later ticks keep it (and keep its original identity).
+/** Idempotent admission of one run: the first tick that sees an occurrence
+ * writes the row; later ticks keep it (and keep its original identity).
+ *
+ * This is the one function that writes runs, and a run always has exactly one
+ * occurrence: the occurrence is admitted first, sharing (job, expected_at).
+ * The tick has already written it with the real registry provenance, so the
+ * fallback below only fills identities no tick generated. Callers outside the
+ * registry tick (operator qualification steps) get explicit fallback
+ * provenance: one cron label, the run's inventory family, and the
+ * 'unversioned-admit' marker rather than a fake registry version.
  *
  * A registry-driven occurrence passes every matching cron and the owning
- * script. Non-registry callers (operator qualification steps) omit them and
- * keep the safe identity: the service owns its trigger and one cron label. */
+ * script. Non-registry callers omit them and keep the safe identity: the
+ * service owns its trigger and one cron label. */
 export async function admit(db: LedgerDb, row: Pick<LedgerRow, 'job' | 'service' | 'cron' | 'expected_at' | 'family' |
   'scheduler_id' | 'instance_id' | 'receipt_key' | 'backfill' | 'admitted_at' | 'reason' | 'tick_id'> &
   { cron_owner?: string; crons?: string[]; policy_version?: string | null }) {
   const times = expectedTimes(row.expected_at);
   const owner = row.cron_owner ?? row.service;
   const crons = row.crons ?? [row.cron];
+  // The run is the outcome extension: its occurrence exists first.
+  await admitOccurrence(db, {
+    job: row.job, expected_at: row.expected_at, service: row.service,
+    collection: row.job.slice(row.job.indexOf('.') + 1), inventory_id: row.family,
+    crons: [row.cron], instance_id: row.instance_id, receipt_key: row.receipt_key ?? '',
+    registry_version: 'unversioned-admit', admitted_at: row.admitted_at, updated_at: row.admitted_at,
+  });
   await db.prepare(`INSERT INTO pipeline_runs
     (job,service,cron,cron_owner,crons,expected_at,expected_at_utc,expected_at_local,family,collection,
      scheduler_id,instance_id,status,reason,tick_id,seen_at,
