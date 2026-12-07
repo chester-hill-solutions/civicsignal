@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  chainCoverageSchema, chainListItemSchema, chainPageSchema, procurementChainSchema, publicCoverageFor, toChainPage,
+  chainCoverageSchema, chainListItemSchema, chainPageSchema, normalizeSolicitation, procurementChainSchema, publicCoverageFor, toChainPage,
   type ChainListItem, type ChainListResult, type ProcurementChain, type ProcurementRole,
 } from './chain';
 
@@ -457,6 +457,19 @@ export async function listChains(db: ProcurementDatabase, criteria: StoredChainC
   };
 }
 
+
+/**
+ * Resolve a solicitation number to its canonical chain id. The chain id is
+ * built from the normalised solicitation (chain.ts chainIdFor), so the same
+ * key accepts case, spacing and punctuation variants a reader types.
+ */
+export async function findChainIdBySolicitation(db: ProcurementDatabase, value: string): Promise<string | null> {
+  const solicitation = normalizeSolicitation(value);
+  if (!solicitation) return null;
+  const row = await db.prepare('SELECT chain_id FROM procurement_chains WHERE chain_id=?')
+    .bind('pchain:' + solicitation).first<{ chain_id: string }>();
+  return row?.chain_id ? String(row.chain_id) : null;
+}
 
 export async function readChainsByIds(db: ProcurementDatabase, chainIds: readonly string[]): Promise<ProcurementChain[]> {
   const chains = await Promise.all(chainIds.map(chainId => readChain(db, chainId)));

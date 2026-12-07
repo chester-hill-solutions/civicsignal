@@ -56,24 +56,28 @@ describe('procurement signed-out gate entry', () => {
       .toEqual(['pchain:w0107-275641']);
   });
 
-  it('opens the watch view as the default procurement home', async () => {
-    const result = await call('').catch((error: unknown) => error);
-    expect(result).toBeInstanceOf(Response);
-    const location = (result as Response).headers.get('Location') ?? '';
-    expect(location.startsWith('/workspaces/ws-entry/procurement?')).toBe(true);
-    expect(location).not.toContain('/procurement/alerts');
-    expect(location).toContain('returnTo=%2F');
+  it('serves the public lookup for a bare request instead of the sign-in gate', async () => {
+    expect(await call('')).toEqual({ lang: 'en', query: '', notFound: false });
+    expect(await call('?lang=fr')).toEqual({ lang: 'fr', query: '', notFound: false });
   });
 
-  it('opens the watch ledger from a record without watching it', async () => {
-    const returnTo = '/en/record/pchain%3Aw0107-275641';
-    const result = await call('?intent=ledger&returnTo=' + encodeURIComponent(returnTo)).catch((error: unknown) => error);
+  it('looks up a record by solicitation number and redirects to it', async () => {
+    sqlite.prepare(`INSERT INTO procurement_chains
+      (chain_id, solicitation_number, title_json, stage, edition_count, change_count, diff_state, observation_state,
+        action_verdict_json, organizations_json, contract_history_json, coverage_json, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+      'pchain:w0107-275641', 'W0107-275641', '{"en":"Synthetic","fr":null}', 'open', 1, 0, 'complete', 'observed',
+      '{"verdict":"no","label":{"en":"No action","fr":"Aucune action"}}', '[]', '{}', '{"state":"current"}', '2026-12-05T00:00:00Z',
+    );
+    const result = await call('?solicitation=' + encodeURIComponent('w0107 275641')).catch((error: unknown) => error);
     expect(result).toBeInstanceOf(Response);
-    const location = (result as Response).headers.get('Location') ?? '';
-    expect(location.startsWith('/workspaces/ws-entry/procurement?')).toBe(true);
-    expect(location).not.toContain('/procurement/alerts');
-    expect(location).toContain('returnTo=' + encodeURIComponent(returnTo));
-    expect(await listWatchedChainIds(db, { workspaceId: 'ws-entry', userId: 'user-entry' })).toEqual([]);
+    expect((result as Response).status).toBe(302);
+    expect((result as Response).headers.get('Location')).toBe('/en/record/' + encodeURIComponent('pchain:w0107-275641'));
+  });
+
+  it('keeps the French locale in the lookup and reports an unknown solicitation', async () => {
+    expect(await call('?lang=fr&solicitation=NOT-A-NUMBER')).toEqual({ lang: 'fr', query: 'NOT-A-NUMBER', notFound: true });
+    expect(await call('?solicitation=')).toEqual({ lang: 'en', query: '', notFound: false });
   });
 
   it('routes alerts and brief creation to the gated workspace view with the return target', async () => {
