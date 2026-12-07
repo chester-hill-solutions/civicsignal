@@ -10,5 +10,6 @@
   "0009_corpus_publication_guard.sql": "92ecd31a37287c6420f6b57275b71d1d12272e003fda26925b59b89d6c629e72",
   "0011_procurement.sql": "75467b6d1289af212ae121928cad6db109e2dfe69223dd43fb13268f324859da",
   "0012_procurement_workspace.sql": "7a87d5a8f29a9b76a1ee9b07be41dc9c903ef5423bfdb66c814320c1d3e5e35a",
-  "0013_procurement_events.sql": "2b2a425a2f4a19a7d1a9e7132ec88062f310de7104bebd75e86b60e16007efcb"
+  "0013_procurement_events.sql": "2b2a425a2f4a19a7d1a9e7132ec88062f310de7104bebd75e86b60e16007efcb",
+  "0014_parlvu_live.sql": "84a973e94e5e97a1111433267875beb06b6e83cf21fcf27d1fd4aee0aff33059"
 }
