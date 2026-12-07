@@ -25,6 +25,8 @@ export interface TickSummary {
   observed: number;
   backfill: number;
   skipped: number;
+  /** Compare-and-set writes that matched no row: a stale guard or lease, not an error. */
+  casMisses: number;
   reconciled: Record<string, number>;
   errors: { job: string; message: string }[];
 }
@@ -171,6 +173,11 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
     catch { return 'unreachable'; }
   };
   const count = (state: string) => { summary.reconciled[state] = (summary.reconciled[state] ?? 0) + 1; };
+  /** A guarded write that matched no row is a miss, not a success. */
+  const recordOrMiss = async (key: { job: string; expected_at: number; lease?: { workerId: string; claimedAt: number } },
+    patch: Record<string, unknown>, guard?: string) => {
+    if (await record(db, key, patch, guard) === 0) summary.casMisses++;
+  };
 
   for (const row of starting.results) {
     const job = byId.get(row.job);
@@ -200,13 +207,13 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
       // Not a classification: keep the answer unknown and retry after a
       // backoff. settleShadow preserves this marker instead of rewriting the
       // row as a terminal observation it never earned.
-      await record(db, { ...row, lease }, { workflow_state: 'unknown', reason_code: 'unreachable-unknown',
+      await recordOrMiss({ ...row, lease }, { workflow_state: 'unknown', reason_code: 'unreachable-unknown',
         verdict: null, next_action: 'retry instance GET after backoff',
         next_attempt_at: now + retryBackoffMs(1), updated_at: iso(now) });
     } else {
       // A confirmed instance state: record it. The observed sweep keeps
       // watching non-terminal states.
-      await record(db, { ...row, lease }, { workflow_state: state, reason_code: 'instance-' + state,
+      await recordOrMiss({ ...row, lease }, { workflow_state: state, reason_code: 'instance-' + state,
         next_attempt_at: null, updated_at: iso(now) });
     }
   }
@@ -220,7 +227,7 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
     count(state);
     if (state === 'unreachable') {
       const attempts = row.attempts + 1;
-      await record(db, row, { workflow_state: 'unknown', reason_code: 'unreachable-unknown', verdict: null,
+      await recordOrMiss(row, { workflow_state: 'unknown', reason_code: 'unreachable-unknown', verdict: null,
         next_action: 'retry instance GET after backoff', attempts,
         next_attempt_at: now + retryBackoffMs(attempts), updated_at: iso(now) }, "status = 'observed'");
       continue;
@@ -232,21 +239,23 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
         : state === 'errored' || state === 'terminated'
           ? { reason_code: 'instance-' + state, verdict: 'failed-instance', next_action: 'check owner service logs; backfill allowed' }
           : { reason_code: 'instance-' + state, verdict: 'observed-instance-active', next_action: 'owner service is running this occurrence; await receipt' };
-    await record(db, row, { workflow_state: state, ...disposition, next_attempt_at: null, updated_at: iso(now) }, "status = 'observed'");
+    await recordOrMiss(row, { workflow_state: state, ...disposition, next_attempt_at: null, updated_at: iso(now) }, "status = 'observed'");
   }
 }
 
 /** Compare-and-set update on one occurrence. The guard keeps a write from
- * landing on a row another tick already moved. */
-async function record(db: LedgerDb, key: { job: string; expected_at: number; lease?: { workerId: string; claimedAt: number } },
-  patch: Record<string, unknown>, guard?: string) {
+ * landing on a row another tick already moved. Returns the changed-row count:
+ * 0 means the guard was stale and nothing was written. */
+export async function record(db: LedgerDb, key: { job: string; expected_at: number; lease?: { workerId: string; claimedAt: number } },
+  patch: Record<string, unknown>, guard?: string): Promise<number> {
   const fields = Object.keys(patch);
   let where = 'job = ? AND expected_at = ?';
   const binds: unknown[] = [...fields.map(name => patch[name]), key.job, key.expected_at];
   if (key.lease) { where += ' AND worker_id = ? AND claimed_at = ?'; binds.push(key.lease.workerId, key.lease.claimedAt); }
   if (guard) where += ' AND ' + guard;
-  await db.prepare(`UPDATE pipeline_runs SET ${fields.map(name => name + ' = ?').join(', ')} WHERE ${where}`)
-    .bind(...binds).run();
+  const result = await db.prepare(`UPDATE pipeline_runs SET ${fields.map(name => name + ' = ?').join(', ')} WHERE ${where}`)
+    .bind(...binds).run() as { meta?: { changes?: number } };
+  return result?.meta?.changes ?? 0;
 }
 
 /** With starts disabled, a claim settles as 'observed' in the same tick, but
@@ -276,7 +285,7 @@ export async function tick(db: LedgerDb, jobs: JobFile[], options: TickOptions):
   const { now } = options;
   const lag = (options.maxLagMinutes ?? MAX_LAG_MINUTES) * MINUTE;
   const summary: TickSummary = { now, due: 0, admitted: 0, claimed: 0, observed: 0, backfill: 0,
-    skipped: 0, reconciled: {}, errors: [] };
+    skipped: 0, casMisses: 0, reconciled: {}, errors: [] };
   await db.prepare(`INSERT INTO pipeline_heartbeats (id, at, tick_count) VALUES ('tick', ?, 1)
     ON CONFLICT(id) DO UPDATE SET at = excluded.at, tick_count = pipeline_heartbeats.tick_count + 1`).bind(now).run();
   await syncCronOwners(db, jobs);

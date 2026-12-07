@@ -131,6 +131,11 @@ describe('run ledger', () => {
     expect(await claimOccurrence(noMeta, { job: 'x', expected_at: 1, status: 'expected' }, 0, DEFAULT_CLAIM_LEASE_MS, 'tick-1')).toBe(false);
   });
 
+  it('does not read a missing change count as a successful transition', async () => {
+    const noMeta = { prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) } as unknown as LedgerDb;
+    expect(await transition(noMeta, { job: 'x', expected_at: 1 }, 'expected', 'starting')).toBe(false);
+  });
+
   it('does not let a started snapshot.corpus block qualification cleanup in the same family', async () => {
     const { db } = open();
     const ledger = db as unknown as LedgerDb;
