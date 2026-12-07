@@ -57,7 +57,7 @@ verifier: `STAGING_SNAPSHOT_BUNDLE`.
 
 | Pin | Value | Source |
 | --- | --- | --- |
-| Staging snapshot Worker module (`candidate.mjs`) | **261869 bytes**, SHA-256 `7f0080145a3ee3ae050d62aa04335f6053393123d37b7e0c4e4f476a45dda18c` | scripts/lib/staging-bundle-pin.ts:16-18; value first read back from the deployed version in the MP-02 attempt (same file, header comment) |
+| Staging snapshot Worker module (`candidate.mjs`) | **262020 bytes**, SHA-256 `4d9fed5c2cce4af73ae71b2b4e7de779c51fd4f6e9011dde49ed3344dbebe7fe` | scripts/lib/staging-bundle-pin.ts (`STAGING_SNAPSHOT_BUNDLE`); read back from deployed staging version `fbf61fcf-f894-4dd7-8b2b-c7818f167da9` on 2026-12-07 (§9). The MP-02 value was 261869 bytes / `7f008014...` |
 | Prepared-stage packet | 1712 bytes, SHA-256 `81d4fc25453b26c919810bfe71e4e1cf84547dbfa8c6609e27aeee94bae67828` | docs/evidence/2026-12-06/mp02-auth-fresh-attempt.md ("New packet") |
 | Prepared Worker config (triggers `[]`) | 1561 bytes, SHA-256 `86122f18abfbba4f335763f1ea0841a4f46a957a3479cbd5af3d7606cb601d02` | same |
 | Armed Worker config (one scheduled trigger) | 1635 bytes, SHA-256 `11f66a3268cd10661c47ec3828fcb8b4a0e41a133e2c48df83267e9c52e7c065` | same |
@@ -312,3 +312,45 @@ produced by the PR's Basic CI and is not read in this pass (no gh read budget), 
 
 This pass authorizes nothing: no deploy, no hosted call, no spend, no production action, and the
 starts flag was not touched.
+
+## 9. Staging bundle readback - 2026-12-07 (MP-01 bundle-pin gap)
+
+**Authority.** The user approved this staging-only deploy plus version readback on 2026-12-07
+(wave worker DEP, `ses_daf7c3d82ffdovQLIN448Xw7bQ`, under EM `ses_db13caa8bffeZD7P9tTmITxcPE`).
+It authorizes no production action and no source run.
+
+**Source.** origin/main `3ad4037c95b2235be2636592ce916bd11d142e03`, clean worktree `wt-dep`
+(`/private/var/folders/f3/n5tk3w792px0vctvqjytc6t00000gn/T/opencode/wt-dep`, branch
+`em/staging-bundle-readback`).
+origin/main advanced by eight docs-only commits (D-04, item-9, release-gate plan, D-06) during
+the session; none touches the 29 bundle inputs, so the deployed module also equals a rebuild from
+the current head.
+
+**Build.** `services/snapshot/qualification-worker.ts` with the exact esbuild options from
+`scripts/lib/snapshot-qualification-proposal.ts` (bundle, esm, browser, es2022, external
+`cloudflare:*`/`node:*`, legal comments none, empty raw tsconfig), pinned Bun 1.3.5. The 29-input
+set is unchanged from §8.2. Local bundle: **262020 bytes**, SHA-256
+`4d9fed5c2cce4af73ae71b2b4e7de779c51fd4f6e9011dde49ed3344dbebe7fe`.
+
+| Item | Value |
+| --- | --- |
+| Worker (staging only) | `civicsignal-v1-stage-nov16-snapshot`, account `ad5ec479b9a421faa2ed06c3d1c2b23a` |
+| Version BEFORE | `5388ab33-dc24-4049-8c53-b9accf11f01e` (number 15), deployment `31ec83d3-6018-49de-a6a3-af021fd4b016`; readback 261869 bytes / `7f008014...` |
+| Version uploaded | `fbf61fcf-f894-4dd7-8b2b-c7818f167da9` (number 16), tag `dep-staging-readback-20261207` |
+| Deployment AFTER | `177c8ec0-b9c2-4978-a0b8-6cbcba9d50f9`, 100%, created `2026-12-07T12:47:55.909567Z` |
+| Deployed module AFTER | `candidate.mjs`, 262020 bytes, SHA-256 `4d9fed5c...` - exactly the local bundle |
+| Bindings | 10 by name/type, unchanged: `CORPUS` r2_bucket, `GITHUB_TOKEN` secret_text (preserved by the upload, never read), `SNAPSHOT` workflow, 7 plain_text vars |
+| Cron calendar | schedules GET after deployment: `[]`; no `cf workers triggers deploy` was run |
+| starts_enabled | `"0"` (read-only D1 query; `changes: 0`) |
+
+**Commands.** `cf workers versions create --prebuilt` in the prepared BOS directory, then
+`cf workers deployments create --worker civicsignal-v1-stage-nov16-snapshot --strategy percentage
+--versions '[{"version_id":"fbf61fcf-f894-4dd7-8b2b-c7818f167da9","percentage":100}]'`, then
+`cf workers versions get fbf61fcf-f894-4dd7-8b2b-c7818f167da9 --worker-id
+civicsignal-v1-stage-nov16-snapshot --include modules`, decoding `content_base64` and hashing
+locally. The version readback was taken both before and after activation and was identical. No
+wrangler command was used.
+
+**Pin diff.** `scripts/lib/staging-bundle-pin.ts`: 261869 / `7f008014...` ->
+262020 / `4d9fed5c...`. This closes the §8.2 finding: the deployed staging module now equals the
+module rebuilt from origin/main. The previous deployment remains in the deployment history.
