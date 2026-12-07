@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  LEDGER_PHASES, LEDGER_QUERY, phaseReading, readPipelineLedger, summarizeLedger,
-  type LedgerDatabase, type LedgerRunRow,
+  LEDGER_PHASES, LEDGER_QUERY, LEDGER_WINDOW_MS, NEXT_ACTION_RUNBOOK, nextAction, phaseReading,
+  readPipelineLedger, summarizeLedger, type LedgerDatabase, type LedgerRunRow,
 } from '../src/admin/pipeline-ledger';
 import { testD1 } from './helpers/d1';
 
@@ -17,23 +17,30 @@ function open() {
 afterEach(() => { while (close.length) close.pop()?.(); });
 
 const at = (value: string) => Date.parse(value);
+const NOW = at('2026-12-06T12:00:00Z');
+const CUTOFF = NOW - LEDGER_WINDOW_MS;
 const row = (overrides: Partial<LedgerRunRow> = {}): LedgerRunRow => ({
-  family: 'FIN-07', collection: 'cihr-funding-opportunities', expected_at: at('2026-12-01T14:30:00Z'),
+  job: 'publications.cihr-funding-opportunities',
+  family: 'FIN-07', collection: 'cihr-funding-opportunities',
+  service: 'owner-service', cron: '0 14 * * *', crons: null, cron_owner: 'cron-owner-service',
+  expected_at: at('2026-12-01T14:30:00Z'), expected_at_utc: null, expected_at_local: null,
   status: 'observed', verdict: null, reason_code: null, next_action: null,
   workflow_state: 'unknown', receipt_state: 'unknown', coverage: 'unknown', serving: 'unknown',
-  receipt_key: null, backfill: 0, ...overrides,
+  receipt_key: null, backfill: 0, family_degraded: 0, ...overrides,
 });
 
 function insert(database: ReturnType<typeof open>['db'], values: Partial<LedgerRunRow> & { expected_at: number }) {
   const merged = row(values);
   return database.prepare(`INSERT INTO pipeline_runs
-    (job, service, cron, expected_at, family, collection, scheduler_id, instance_id, status,
+    (job, service, cron, cron_owner, crons, expected_at, expected_at_utc, expected_at_local,
+     family, collection, scheduler_id, instance_id, status,
      workflow_state, receipt_state, coverage, serving, receipt_key, backfill, admitted_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .bind(`${merged.family}.${merged.collection}`, 'owner-service', '0 14 * * *', merged.expected_at, merged.family,
-      merged.collection, `scheduler-${merged.expected_at}`, `instance-${merged.collection}-${merged.expected_at}`, merged.status,
-      merged.workflow_state, merged.receipt_state, merged.coverage, merged.serving, merged.receipt_key, merged.backfill,
-      '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z')
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(merged.job, merged.service, merged.cron, merged.cron_owner, merged.crons, merged.expected_at,
+      merged.expected_at_utc, merged.expected_at_local, merged.family, merged.collection,
+      `scheduler-${merged.expected_at}`, `instance-${merged.collection}-${merged.expected_at}`, merged.status,
+      merged.workflow_state, merged.receipt_state, merged.coverage, merged.serving, merged.receipt_key,
+      merged.backfill, '2026-12-06T00:00:00.000Z', '2026-12-06T00:00:00.000Z')
     .run();
 }
 
@@ -48,12 +55,17 @@ describe('Admin run-ledger join', () => {
     const fin07 = families['FIN-07'];
     expect(fin07?.latestAttempt).toMatchObject({ expectedAt: '2026-12-03T14:30:00.000Z', outcome: 'failed',
       verdict: 'failed-instance', nextAction: 'check owner service logs; backfill allowed' });
+    expect(fin07?.latestAttempt?.action).toMatchObject({ owner: 'cron-owner-service',
+      runbook: NEXT_ACTION_RUNBOOK, backfillAllowed: true });
     expect(fin07?.lastVerified).toMatchObject({ expectedAt: '2026-12-01T14:30:00.000Z',
       receiptState: 'verified', coverage: 'complete', receiptKey: 'weekly/cihr/runs/dec1.json' });
     expect(fin07?.serving).toMatchObject({ expectedAt: '2026-12-01T14:30:00.000Z', state: 'verified' });
     expect(fin07?.retained).toBe(true);
     expect(fin07?.degradedPhases).toEqual(['workflow', 'receipt']);
     expect(fin07?.latestAttempt?.phases.serving.tone).toBe('unknown');
+    expect(fin07?.allAttempts.map(attempt => attempt.expectedAt))
+      .toEqual(['2026-12-03T14:30:00.000Z', '2026-12-01T14:30:00.000Z']);
+    expect(fin07?.attempts).toHaveLength(1);
   });
 
   it('lists every degraded child phase separately instead of one family badge', () => {
@@ -78,6 +90,7 @@ describe('Admin run-ledger join', () => {
     expect(fin07?.latestAttempt?.degradedPhases).toEqual([]);
     expect(fin07?.lastVerified).toBeNull();
     expect(fin07?.serving).toBeNull();
+    expect(fin07?.familyDegraded).toBe(false);
     expect(LEDGER_PHASES.map(phase => fin07?.latestAttempt?.phases[phase].tone))
       .toEqual(['unknown', 'unknown', 'unknown', 'unknown']);
   });
@@ -90,6 +103,7 @@ describe('Admin run-ledger join', () => {
     ]);
     expect(families['FIN-06']?.attempts.map(attempt => attempt.collection).sort()).toEqual(['esdc', 'nserc']);
     expect(families['FIN-06']?.attempts.every(attempt => attempt.expectedAt === '2026-12-03T15:15:00.000Z')).toBe(true);
+    expect(families['FIN-06']?.allAttempts).toHaveLength(3);
     expect(families['FIN-06']?.latestAttempt?.outcome).toBe('observed');
   });
 
@@ -101,6 +115,101 @@ describe('Admin run-ledger join', () => {
     expect(phaseReading('coverage', 'weird')).toEqual({ state: 'weird', tone: 'pending' });
   });
 
+  it('marks the family degraded from an old degraded occurrence that is not the latest', async () => {
+    const { db } = open();
+    await insert(db, { expected_at: at('2026-11-01T14:30:00Z'), status: 'failed', verdict: 'failed-instance' });
+    await insert(db, { expected_at: at('2026-12-05T14:30:00Z'), status: 'complete', receipt_state: 'verified' });
+
+    const families = (await readPipelineLedger(db, NOW)).families;
+    const fin07 = families['FIN-07'];
+    expect(fin07?.familyDegraded).toBe(true);
+    // The old row is outside the window and is not the newest of its job.
+    expect(fin07?.allAttempts.map(attempt => attempt.expectedAt)).toEqual(['2026-12-05T14:30:00.000Z']);
+  });
+
+  it('marks the family degraded from a degraded phase vocabulary value outside the window', async () => {
+    const { db } = open();
+    await insert(db, { expected_at: at('2026-11-01T14:30:00Z'), status: 'complete', serving: 'stale' });
+    await insert(db, { expected_at: at('2026-12-05T14:30:00Z'), status: 'complete', serving: 'verified' });
+
+    const fin07 = (await readPipelineLedger(db, NOW)).families['FIN-07'];
+    expect(fin07?.familyDegraded).toBe(true);
+    expect(fin07?.allAttempts).toHaveLength(1);
+  });
+
+  it('returns every occurrence of one collection in the window, newest first', async () => {
+    const { db } = open();
+    for (const day of ['2026-12-01', '2026-12-03', '2026-12-05']) await insert(db, { expected_at: at(`${day}T14:30:00Z`) });
+
+    const fin07 = (await readPipelineLedger(db, NOW)).families['FIN-07'];
+    expect(fin07?.allAttempts.map(attempt => attempt.expectedAt)).toEqual([
+      '2026-12-05T14:30:00.000Z', '2026-12-03T14:30:00.000Z', '2026-12-01T14:30:00.000Z']);
+    // The per-collection latest view still has exactly one row.
+    expect(fin07?.attempts).toHaveLength(1);
+    expect(fin07?.latestAttempt?.expectedAt).toBe('2026-12-05T14:30:00.000Z');
+  });
+
+  it('keeps an old occurrence when it is the newest of its job', async () => {
+    const { db } = open();
+    await insert(db, { expected_at: at('2026-10-01T14:30:00Z'), status: 'complete' });
+
+    const fin07 = (await readPipelineLedger(db, NOW)).families['FIN-07'];
+    expect(fin07?.allAttempts.map(attempt => attempt.expectedAt)).toEqual(['2026-10-01T14:30:00.000Z']);
+  });
+
+  it('resolves the owner through cron_owner, then pipeline_crons, then service', async () => {
+    const { db } = open();
+    await insert(db, { job: 'job.direct', collection: 'direct', cron_owner: 'owner-direct', expected_at: at('2026-12-05T10:00:00Z') });
+    await insert(db, { job: 'job.registry', collection: 'registry', cron_owner: null, expected_at: at('2026-12-05T11:00:00Z') });
+    await insert(db, { job: 'job.service', collection: 'service', cron_owner: null, expected_at: at('2026-12-05T12:00:00Z') });
+    for (const script of ['owner-zeta', 'owner-registry']) {
+      db.prepare("INSERT INTO pipeline_crons (script_name, cron, job, family) VALUES (?, '0 14 * * *', 'job.registry', 'FIN-07')")
+        .bind(script).run();
+    }
+
+    const fin07 = (await readPipelineLedger(db, NOW)).families['FIN-07'];
+    const owners = Object.fromEntries((fin07?.allAttempts ?? []).map(attempt => [attempt.collection, attempt.cronOwner]));
+    expect(owners).toEqual({ direct: 'owner-direct', registry: 'owner-registry', service: 'owner-service' });
+    expect(nextAction(row({ cron_owner: null, service: 'fallback-service' })).owner).toBe('fallback-service');
+  });
+
+  it('allows backfill only for a failed occurrence or a failure verdict', () => {
+    const failed = nextAction(row({ status: 'failed' }));
+    expect(failed).toMatchObject({ owner: 'cron-owner-service', runbook: NEXT_ACTION_RUNBOOK, backfillAllowed: true });
+    expect(failed.text).toMatch(/Failed/u);
+    expect(failed.text).toMatch(/backfill allowed/u);
+    expect(failed.text).toContain(NEXT_ACTION_RUNBOOK);
+
+    const missing = nextAction(row({ status: 'observed', verdict: 'missing-confirmed-by-exact-get' }));
+    expect(missing.backfillAllowed).toBe(true);
+    expect(missing.text).toMatch(/missing-confirmed-by-exact-get/u);
+
+    expect(nextAction(row({ status: 'degraded', verdict: 'unverified-expired' })).backfillAllowed).toBe(true);
+    expect(nextAction(row({ status: 'degraded' })).backfillAllowed).toBe(false);
+
+    const observed = nextAction(row({ status: 'observed', verdict: 'observed-not-started' }));
+    expect(observed.backfillAllowed).toBe(false);
+    expect(observed.text).toMatch(/Observed, not started/u);
+    expect(observed.text).toMatch(/no backfill/u);
+
+    for (const status of ['expected', 'starting', 'started', 'complete', 'skipped', 'observed']) {
+      expect(nextAction(row({ status })).backfillAllowed).toBe(false);
+    }
+  });
+
+  it('carries the stored UTC and local occurrence text, deriving it when absent', async () => {
+    const { db } = open();
+    await insert(db, { expected_at: at('2026-12-01T14:30:00Z'),
+      expected_at_utc: '2026-12-01T14:30:00Z', expected_at_local: '2026-12-01 09:30 America/Toronto' });
+    await insert(db, { expected_at: at('2026-12-02T14:30:00Z'), expected_at_utc: null, expected_at_local: null });
+
+    const attempts = (await readPipelineLedger(db, NOW)).families['FIN-07']?.allAttempts ?? [];
+    expect(attempts.map(attempt => [attempt.expectedAtUtc, attempt.expectedAtLocal])).toEqual([
+      ['2026-12-02T14:30:00.000Z', '2026-12-02 09:30 America/Toronto'],
+      ['2026-12-01T14:30:00Z', '2026-12-01 09:30 America/Toronto'],
+    ]);
+  });
+
   it('reads the newest occurrence and newest phase states from D1', async () => {
     const { db } = open();
     await insert(db, { expected_at: at('2026-12-01T14:30:00Z'), status: 'complete', workflow_state: 'complete',
@@ -108,40 +217,53 @@ describe('Admin run-ledger join', () => {
     await insert(db, { expected_at: at('2026-12-02T14:30:00Z'), status: 'degraded', receipt_state: 'degraded', serving: 'stale' });
     await insert(db, { expected_at: at('2026-12-03T14:30:00Z'), status: 'expected' });
 
-    const ledger = await readPipelineLedger(db);
+    const ledger = await readPipelineLedger(db, NOW);
     expect(ledger.available).toBe(true);
     const fin07 = ledger.families['FIN-07'];
+    expect(fin07?.allAttempts).toHaveLength(3);
     expect(fin07?.latestAttempt).toMatchObject({ expectedAt: '2026-12-03T14:30:00.000Z', outcome: 'pending' });
     expect(fin07?.lastVerified).toMatchObject({ expectedAt: '2026-12-01T14:30:00.000Z',
       receiptState: 'verified', receiptKey: 'weekly/cihr/runs/dec1.json' });
     expect(fin07?.serving).toMatchObject({ expectedAt: '2026-12-02T14:30:00.000Z', state: 'stale' });
+    expect(fin07?.familyDegraded).toBe(true);
   });
 
-  it('issues exactly one SELECT and never writes to the ledger', async () => {
+  it('issues exactly one prepared SELECT and never writes to the ledger', async () => {
     const { db, sqlite } = open();
     await insert(db, { expected_at: at('2026-12-01T14:30:00Z') });
     const before = sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_runs').get();
-    const statements: string[] = [];
+    const calls: { query: string; values: unknown[]; all: number }[] = [];
     const recorder: LedgerDatabase = {
       prepare(query) {
-        statements.push(query);
-        return db.prepare(query);
+        const call = { query, values: [] as unknown[], all: 0 };
+        calls.push(call);
+        const statement = db.prepare(query);
+        return {
+          bind: (...values: unknown[]) => {
+            call.values = values;
+            const bound = statement.bind(...values);
+            return { all: <T,>() => { call.all++; return bound.all<T>(); } };
+          },
+        };
       },
     };
-    await readPipelineLedger(recorder);
-    expect(statements).toEqual([LEDGER_QUERY]);
-    expect(LEDGER_QUERY).toMatch(/^\s*SELECT\b/iu);
+
+    await readPipelineLedger(recorder, NOW);
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ query: LEDGER_QUERY, values: [CUTOFF], all: 1 });
+    expect(LEDGER_QUERY).toMatch(/^\s*WITH\b[\s\S]*\bSELECT\b/iu);
     expect(LEDGER_QUERY).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|ALTER|ATTACH|PRAGMA|REPLACE|CREATE)\b/iu);
     expect(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_runs').get()).toEqual(before);
   });
 
   it('reports unavailable, not an empty healthy family, when the binding is absent or the read fails', async () => {
-    expect(await readPipelineLedger(undefined)).toEqual({ available: false, families: {} });
+    expect(await readPipelineLedger(undefined, NOW)).toEqual({ available: false, families: {} });
     const throwing: LedgerDatabase = { prepare() { throw new Error('no such table: pipeline_runs'); } };
-    expect(await readPipelineLedger(throwing)).toEqual({ available: false, families: {} });
+    expect(await readPipelineLedger(throwing, NOW)).toEqual({ available: false, families: {} });
     const rejecting: LedgerDatabase = {
       prepare: () => ({ bind: () => ({ all: async () => { throw new Error('D1 unavailable'); } }) }),
     };
-    expect(await readPipelineLedger(rejecting)).toEqual({ available: false, families: {} });
+    expect(await readPipelineLedger(rejecting, NOW)).toEqual({ available: false, families: {} });
   });
 });

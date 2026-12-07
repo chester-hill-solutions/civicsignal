@@ -20,15 +20,39 @@ export interface PhaseReading {
   tone: PhaseTone;
 }
 
+/** The operator action for one occurrence, structured and spelled out. */
+export interface LedgerAction {
+  /** Script that owns the occurrence: cron owner, registry owner, then service. */
+  owner: string;
+  /** Operator runbook, a constant. */
+  runbook: string;
+  /** True only for a failed occurrence or a failure verdict. */
+  backfillAllowed: boolean;
+  /** The state in words, never colour alone. */
+  text: string;
+}
+
 export interface LedgerAttempt {
+  job: string;
   collection: string;
   /** Occurrence time the row was admitted for, ISO-8601 UTC. */
   expectedAt: string;
+  /** Stored UTC text, or the ISO occurrence time when the row predates 0005. */
+  expectedAtUtc: string;
+  /** Stored America/Toronto text, or derived from the occurrence time. */
+  expectedAtLocal: string;
+  /** Resolved owner: cron_owner, then pipeline_crons, then service. */
+  cronOwner: string;
+  /** Every configured cron that matched this occurrence. */
+  crons: string[];
   status: string;
   outcome: AttemptOutcome;
   verdict: string | null;
   reasonCode: string | null;
+  /** The ledger's own next-action text, if it wrote one. */
   nextAction: string | null;
+  /** Owner, runbook and backfill decision for this occurrence. */
+  action: LedgerAction;
   backfill: boolean;
   /** This occurrence's phase readings, kept separate from each other. */
   phases: Record<LedgerPhase, PhaseReading>;
@@ -53,6 +77,8 @@ export interface LedgerServing {
 export interface FamilyLedger {
   /** Latest occurrence per collection, newest first. */
   attempts: LedgerAttempt[];
+  /** Every occurrence in the bounded window, newest first. */
+  allAttempts: LedgerAttempt[];
   /** Newest attempt; the "latest attempt" state on its own. */
   latestAttempt: LedgerAttempt | null;
   /** Newest occurrence whose owner receipt was verified. Survives later failures. */
@@ -61,15 +87,26 @@ export interface FamilyLedger {
   serving: LedgerServing | null;
   /** True when verified data predates a later failed or degraded attempt. */
   retained: boolean;
-  /** Union of known-degraded child phases across the latest attempt per collection. */
+  /** Union of known-degraded child phases across the whole window. */
   degradedPhases: LedgerPhase[];
+  /** True when any row of the family, in or out of the window, is degraded. */
+  familyDegraded: boolean;
 }
 
 /** The columns Admin reads. Nothing else leaves the ledger. */
 export interface LedgerRunRow {
+  job: string;
   family: string;
   collection: string;
+  service: string;
+  cron: string;
+  /** Every configured cron that matched the occurrence, as JSON text. */
+  crons: string | null;
+  /** Resolved owner from the query: cron_owner, then registry, then service. */
+  cron_owner: string | null;
   expected_at: number;
+  expected_at_utc: string | null;
+  expected_at_local: string | null;
   status: string;
   verdict: string | null;
   reason_code: string | null;
@@ -80,37 +117,8 @@ export interface LedgerRunRow {
   serving: string;
   receipt_key: string | null;
   backfill: number;
-}
-
-/**
- * One SELECT. Per family it returns the newest occurrence of every collection,
- * plus the newest occurrence for each distinct receipt state and each distinct
- * serving state. The phase vocabulary stays in TypeScript below, so the SQL
- * never decides by itself which state means verified.
- */
-export const LEDGER_QUERY = `SELECT family, collection, expected_at, status, verdict, reason_code, next_action,
-       workflow_state, receipt_state, coverage, serving, receipt_key, backfill
-FROM (
-  SELECT family, collection, expected_at, status, verdict, reason_code, next_action,
-         workflow_state, receipt_state, coverage, serving, receipt_key, backfill,
-         RANK() OVER (PARTITION BY family, collection ORDER BY expected_at DESC) AS latest_rank,
-         RANK() OVER (PARTITION BY family, receipt_state ORDER BY expected_at DESC) AS receipt_rank,
-         RANK() OVER (PARTITION BY family, serving ORDER BY expected_at DESC) AS serving_rank
-  FROM pipeline_runs
-)
-WHERE latest_rank = 1
-   OR (receipt_rank = 1 AND receipt_state NOT IN ('unknown', ''))
-   OR (serving_rank = 1 AND serving NOT IN ('unknown', ''))
-ORDER BY family, expected_at DESC, collection`;
-
-/** The narrow D1 surface this read needs; a real D1Database satisfies it. */
-export interface LedgerDatabase {
-  prepare(query: string): { bind(...values: unknown[]): { all<T>(): Promise<{ results: T[] }> } };
-}
-
-export interface LedgerRead {
-  available: boolean;
-  families: Partial<Record<string, FamilyLedger>>;
+  /** 1 when any row of the family is degraded, in or out of the window. */
+  family_degraded: number;
 }
 
 const PHASE_VOCABULARY: Record<LedgerPhase, { ok: readonly string[]; degraded: readonly string[] }> = {
@@ -125,12 +133,99 @@ const ATTEMPT_OUTCOMES: Record<string, AttemptOutcome> = {
   complete: 'succeeded', degraded: 'degraded', failed: 'failed', skipped: 'skipped',
 };
 
+/** Lifecycle states that always mean the family is degraded. */
+const DEGRADED_STATUSES = ['failed', 'degraded'] as const;
+/** Verdicts that always mean the family is degraded (and backfill is allowed). */
+const DEGRADED_VERDICTS = ['failed-instance', 'missing-confirmed-by-exact-get', 'unverified-expired'] as const;
+const BACKFILL_VERDICTS = new Set<string>(DEGRADED_VERDICTS);
+
+/** The one operator runbook named by every next action. */
+export const NEXT_ACTION_RUNBOOK = 'docs/REFRESH.md';
+
+/** Occurrences older than this are kept only when they are the newest of their job. */
+export const LEDGER_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+const sqlList = (values: readonly string[]) => values.map(value => `'${value.replaceAll("'", "''")}'`).join(', ');
+
+/**
+ * One SELECT over the whole ledger. The window keeps every occurrence of the
+ * last seven days plus the newest occurrence of each job, so nothing recent is
+ * hidden and an old-but-latest row is kept. `family_degraded` is decided over
+ * ALL rows, not the window: a degraded occurrence outside the window still
+ * marks its family, which is how a degraded family stays visible without
+ * enumerating it. Owner falls back cron_owner -> pipeline_crons -> service.
+ * The single bound value is the window cutoff (now - LEDGER_WINDOW_MS).
+ */
+export const LEDGER_QUERY = `WITH degraded AS (
+  SELECT family,
+         MAX(CASE WHEN lower(status) IN (${sqlList(DEGRADED_STATUSES)})
+                    OR lower(verdict) IN (${sqlList(DEGRADED_VERDICTS)})
+                    OR lower(workflow_state) IN (${sqlList(PHASE_VOCABULARY.workflow.degraded)})
+                    OR lower(receipt_state) IN (${sqlList(PHASE_VOCABULARY.receipt.degraded)})
+                    OR lower(coverage) IN (${sqlList(PHASE_VOCABULARY.coverage.degraded)})
+                    OR lower(serving) IN (${sqlList(PHASE_VOCABULARY.serving.degraded)})
+                  THEN 1 ELSE 0 END) AS family_degraded
+  FROM pipeline_runs
+  GROUP BY family
+),
+newest AS (
+  SELECT job, MAX(expected_at) AS expected_at
+  FROM pipeline_runs
+  GROUP BY job
+)
+SELECT r.job, r.family, r.collection, r.service, r.cron, r.crons,
+       COALESCE(r.cron_owner, pc.script_name, r.service) AS cron_owner,
+       r.expected_at, r.expected_at_utc, r.expected_at_local,
+       r.status, r.verdict, r.reason_code, r.next_action,
+       r.workflow_state, r.receipt_state, r.coverage, r.serving,
+       r.receipt_key, r.backfill, d.family_degraded
+FROM pipeline_runs r
+LEFT JOIN (SELECT job, MIN(script_name) AS script_name FROM pipeline_crons GROUP BY job) pc ON pc.job = r.job
+LEFT JOIN newest n ON n.job = r.job
+JOIN degraded d ON d.family = r.family
+WHERE r.expected_at >= ? OR r.expected_at = n.expected_at
+ORDER BY d.family_degraded DESC, r.family, r.expected_at DESC, r.job`;
+
+/** The narrow D1 surface this read needs; a real D1Database satisfies it. */
+export interface LedgerDatabase {
+  prepare(query: string): { bind(...values: unknown[]): { all<T>(): Promise<{ results: T[] }> } };
+}
+
+export interface LedgerRead {
+  available: boolean;
+  families: Partial<Record<string, FamilyLedger>>;
+}
+
+const LOCAL_ZONE = 'America/Toronto';
+const localFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: LOCAL_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+});
+
 function cleanState(value: string | null | undefined) {
   return (value ?? '').trim().toLowerCase() || 'unknown';
 }
 
 function iso(ms: number) {
   return Number.isFinite(ms) ? new Date(ms).toISOString() : '';
+}
+
+/** Operator-local occurrence text for rows that predate the stored 0005 columns. */
+function localTime(ms: number) {
+  if (!Number.isFinite(ms)) return '';
+  const parts = localFormatter.formatToParts(new Date(ms));
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(entry => entry.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')} ${part('hour')}:${part('minute')} ${LOCAL_ZONE}`;
+}
+
+function cronsOf(value: string | null) {
+  if (!value) return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.filter((entry): entry is string => typeof entry === 'string') : [];
+  } catch {
+    return [];
+  }
 }
 
 /** Classify one phase value. A value outside the known vocabulary is pending,
@@ -147,6 +242,37 @@ export function attemptOutcome(status: string | null | undefined): AttemptOutcom
   return ATTEMPT_OUTCOMES[cleanState(status)] ?? 'unknown';
 }
 
+const OUTCOME_WORDS: Record<AttemptOutcome, string> = {
+  succeeded: 'Complete', degraded: 'Degraded', failed: 'Failed', running: 'Running',
+  pending: 'Pending', observed: 'Observed, not started', skipped: 'Skipped', unknown: 'Unknown',
+};
+
+function backfillWords(outcome: AttemptOutcome) {
+  if (outcome === 'observed') return 'no backfill: the occurrence was observed, not started';
+  if (outcome === 'pending') return 'no backfill: the occurrence has not started';
+  if (outcome === 'running') return 'no backfill: the occurrence is still running';
+  if (outcome === 'succeeded') return 'no backfill: the occurrence completed';
+  if (outcome === 'skipped') return 'no backfill: the occurrence was skipped';
+  return 'no backfill for this state';
+}
+
+/** Owner, runbook and backfill decision for one occurrence, in words.
+ * Backfill is allowed only for a failed occurrence or a failure verdict; an
+ * observed-not-started, pending, running or complete occurrence never gets it. */
+export function nextAction(row: Pick<LedgerRunRow, 'status' | 'verdict' | 'cron_owner' | 'service'>): LedgerAction {
+  const owner = row.cron_owner || row.service;
+  const status = cleanState(row.status);
+  const verdict = cleanState(row.verdict);
+  const outcome = attemptOutcome(status);
+  const backfillAllowed = status === 'failed' || BACKFILL_VERDICTS.has(verdict);
+  const words = backfillAllowed ? 'backfill allowed once the cause is understood' : backfillWords(outcome);
+  const state = verdict === 'unknown' ? OUTCOME_WORDS[outcome] : `${OUTCOME_WORDS[outcome]} (${verdict})`;
+  return {
+    owner, runbook: NEXT_ACTION_RUNBOOK, backfillAllowed,
+    text: `${state}. ${words}. Owner ${owner}; runbook ${NEXT_ACTION_RUNBOOK}.`,
+  };
+}
+
 function attemptOf(row: LedgerRunRow): LedgerAttempt {
   const phases = {
     workflow: phaseReading('workflow', row.workflow_state),
@@ -155,13 +281,19 @@ function attemptOf(row: LedgerRunRow): LedgerAttempt {
     serving: phaseReading('serving', row.serving),
   };
   return {
+    job: row.job,
     collection: row.collection,
     expectedAt: iso(row.expected_at),
+    expectedAtUtc: row.expected_at_utc || iso(row.expected_at),
+    expectedAtLocal: row.expected_at_local || localTime(row.expected_at),
+    cronOwner: row.cron_owner || row.service,
+    crons: cronsOf(row.crons),
     status: cleanState(row.status),
     outcome: attemptOutcome(row.status),
     verdict: row.verdict || null,
     reasonCode: row.reason_code || null,
     nextAction: row.next_action || null,
+    action: nextAction(row),
     backfill: row.backfill === 1,
     phases,
     degradedPhases: LEDGER_PHASES.filter(phase => phases[phase].tone === 'degraded'),
@@ -170,12 +302,16 @@ function attemptOf(row: LedgerRunRow): LedgerAttempt {
 
 function summarizeFamily(rows: readonly LedgerRunRow[]): FamilyLedger {
   const newestFirst = [...rows].sort((left, right) =>
-    right.expected_at - left.expected_at || left.collection.localeCompare(right.collection));
+    right.expected_at - left.expected_at || left.collection.localeCompare(right.collection) || left.job.localeCompare(right.job));
+
+  // The whole window, not just the latest row: an older degraded occurrence
+  // still counts, and an old-but-latest occurrence stays visible.
+  const allAttempts = newestFirst.map(attemptOf);
 
   const latestByCollection = new Map<string, LedgerRunRow>();
   for (const row of newestFirst) if (!latestByCollection.has(row.collection)) latestByCollection.set(row.collection, row);
   const attempts = [...latestByCollection.values()].map(attemptOf);
-  const latestAttempt = attempts[0] ?? null;
+  const latestAttempt = allAttempts[0] ?? null;
 
   const verifiedRow = newestFirst.find(row => phaseReading('receipt', row.receipt_state).tone === 'ok') ?? null;
   const servingRow = newestFirst.find(row => phaseReading('serving', row.serving).tone !== 'unknown') ?? null;
@@ -192,12 +328,15 @@ function summarizeFamily(rows: readonly LedgerRunRow[]): FamilyLedger {
     state: cleanState(servingRow.serving),
   } : null;
 
-  const retained = lastVerified !== null && attempts.some(attempt =>
+  const retained = lastVerified !== null && allAttempts.some(attempt =>
     Date.parse(attempt.expectedAt) > Date.parse(lastVerified.expectedAt)
     && (attempt.outcome === 'failed' || attempt.outcome === 'degraded'));
-  const degradedPhases = LEDGER_PHASES.filter(phase => attempts.some(attempt => attempt.degradedPhases.includes(phase)));
+  const degradedPhases = LEDGER_PHASES.filter(phase => allAttempts.some(attempt => attempt.degradedPhases.includes(phase)));
 
-  return { attempts, latestAttempt, lastVerified, serving, retained, degradedPhases };
+  return {
+    attempts, allAttempts, latestAttempt, lastVerified, serving, retained, degradedPhases,
+    familyDegraded: rows.some(row => row.family_degraded === 1),
+  };
 }
 
 /** Group ledger rows into per-family evidence. Rows may be the bounded set from
@@ -215,14 +354,17 @@ export function summarizeLedger(rows: readonly LedgerRunRow[]): Partial<Record<s
 }
 
 /** Never throws: a missing binding or an unreadable ledger is unavailable, which
- * is not the same as a family with no ledger row. */
-export async function readPipelineLedger(database: LedgerDatabase | undefined): Promise<LedgerRead> {
+ * is not the same as a family with no ledger row. `now` is the caller's clock:
+ * the query itself never reads one. */
+export async function readPipelineLedger(database: LedgerDatabase | undefined, now: number): Promise<LedgerRead> {
   if (!database) return { available: false, families: {} };
   try {
     // Guard even though LEDGER_QUERY is a constant: a future edit to a write
     // statement must fail before it reaches the database, not run from Admin.
-    if (!/^\s*SELECT\b/iu.test(LEDGER_QUERY)) throw new Error('The Admin ledger read must stay a SELECT.');
-    const { results } = await database.prepare(LEDGER_QUERY).bind().all<LedgerRunRow>();
+    const readOnly = /^\s*(?:WITH|SELECT)\b[\s\S]*\bSELECT\b/iu;
+    const write = /\b(?:INSERT|UPDATE|DELETE|DROP|ALTER|ATTACH|DETACH|PRAGMA|REPLACE|CREATE|VACUUM|REINDEX)\b/iu;
+    if (!readOnly.test(LEDGER_QUERY) || write.test(LEDGER_QUERY)) throw new Error('The Admin ledger read must stay a SELECT.');
+    const { results } = await database.prepare(LEDGER_QUERY).bind(now - LEDGER_WINDOW_MS).all<LedgerRunRow>();
     return { available: true, families: summarizeLedger(results) };
   } catch {
     return { available: false, families: {} };

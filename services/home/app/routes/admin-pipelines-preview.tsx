@@ -23,10 +23,14 @@ const previewDaily: Extract<AdminDailyRefresh, { state: 'available' }> = {
 };
 
 const ledgerRow = (family: string, collection: string, expectedAt: string, overrides: Partial<LedgerRunRow> = {}): LedgerRunRow => ({
-  family, collection, expected_at: Date.parse(expectedAt), status: 'observed',
-  verdict: null, reason_code: null, next_action: null,
+  job: `${family}.${collection}`, family, collection, service: 'preview-service', cron: '0 14 * * *', crons: null,
+  cron_owner: 'preview-service',
+  expected_at: Date.parse(expectedAt), expected_at_utc: null, expected_at_local: null,
+  status: 'observed', verdict: null, reason_code: null, next_action: null,
   workflow_state: 'unknown', receipt_state: 'unknown', coverage: 'unknown', serving: 'unknown',
-  receipt_key: null, backfill: 0, ...overrides,
+  receipt_key: null, backfill: 0,
+  family_degraded: ['failed', 'degraded'].includes(overrides.status ?? 'observed') ? 1 : 0,
+  ...overrides,
 });
 
 // Development preview of the four separate states: a failed latest attempt
