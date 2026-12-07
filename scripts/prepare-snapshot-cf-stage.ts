@@ -10,6 +10,13 @@ import { readSnapshotProposalPinnedFile } from './lib/snapshot-qualification-pro
 import { stagingNames } from './lib/staging-config';
 
 const novemberBundle = { bytes: creation.bootstrap.bundleBytes, sha256: creation.bootstrap.bundleSha256 };
+
+/** Secret names the staging deploy phase must provision separately from the
+ * prepared config, following the JEV_KEY/SEARCH_ZEN_KEY pattern: a 0600 temp
+ * secrets file at deploy time, never a plain-text var and never a value in the
+ * committed packet/config. GITHUB_TOKEN is declared here by name only. When
+ * it is absent at runtime the snapshot head read stays unauthenticated. */
+export const SNAPSHOT_STAGE_REQUIRED_SECRETS = ['GITHUB_TOKEN'] as const;
 const sha256 = (content: Uint8Array | string) => createHash('sha256').update(content).digest('hex');
 
 export async function publication(scheduledAt: string) {
@@ -33,7 +40,8 @@ export async function publication(scheduledAt: string) {
   const bindings = Object.fromEntries(Object.entries(vars).map(([name, value]) => [name, { type: 'text', value }]));
   return { env: { ...bindings, CORPUS: { type: 'r2', name: bucket } },
     receipt: { bucket, window, qualification, runtimeDeadline: new Date(deadline).toISOString(),
-      referenceManifestSha256: '43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34' } };
+      referenceManifestSha256: '43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34',
+      requiredSecrets: [...SNAPSHOT_STAGE_REQUIRED_SECRETS] } };
 }
 
 async function main(args: string[]) {
