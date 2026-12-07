@@ -12,5 +12,5 @@
   "0012_procurement_workspace.sql": "7a87d5a8f29a9b76a1ee9b07be41dc9c903ef5423bfdb66c814320c1d3e5e35a",
   "0013_procurement_events.sql": "2b2a425a2f4a19a7d1a9e7132ec88062f310de7104bebd75e86b60e16007efcb",
   "0014_parlvu_live.sql": "84a973e94e5e97a1111433267875beb06b6e83cf21fcf27d1fd4aee0aff33059",
-  "0015_parlvu_event_times.sql": "8a2df5f9f0aa9fb20ebe0c6c7182af6f3e50ca85bdef758dba01f2171d94424d"
+  "0015_parlvu_event_times.sql": "0c193b6f60b5c8ab18584fa5c18c6805ca6a05cc2ca010f761c663d5cdb0ec14"
 }

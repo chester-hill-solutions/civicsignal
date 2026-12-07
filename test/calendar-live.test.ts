@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { liveCopy, loadCalendarLive, mapLiveResponse } from '../services/home/app/calendar-live.server';
+import { displayStatus, liveCopy, loadCalendarLive, mapLiveResponse, type LiveSession } from '../services/home/app/calendar-live.server';
 
 const workspace = 'test-parlvu-workspace';
 const fakeKey = 'test-only-parlvu-key';
@@ -32,12 +32,28 @@ describe('calendar live mapping', () => {
       sessions: [
         { id: liveSession.id, title: liveSession.title, venue: 'West Block - Chamber',
           scheduledStartAt: '2026-12-07T11:00:00', actualStartAt: '2026-12-07T11:00:56', actualEndAt: null,
-          status: 'live', stale: false, playerUrl: player },
+          status: 'live', live: true, stale: false, playerUrl: player },
         { id: adjournedSession.id, title: 'ETHI Meeting No. 64', venue: 'Room 225 - Wellington',
           scheduledStartAt: '2026-12-07T09:00:00', actualStartAt: '2026-12-07T09:04:00', actualEndAt: '2026-12-07T10:31:00',
-          status: 'adjourned', stale: true, playerUrl: adjournedPlayer },
+          status: 'adjourned', live: false, stale: true, playerUrl: adjournedPlayer },
       ],
     });
+  });
+
+  it('never presents a stale live signal as live', () => {
+    const first = (body: unknown): LiveSession => {
+      const mapped = mapLiveResponse(body);
+      if (mapped.state !== 'ready' || !mapped.sessions[0]) throw new Error('Expected a ready session.');
+      return mapped.sessions[0];
+    };
+    const stale = first({ sessions: [{ ...liveSession, live: false, stale: true }] });
+    expect(stale).toMatchObject({ status: 'live', live: false, stale: true });
+    expect(displayStatus(stale)).toBe('unknown');
+    const fresh = first({ sessions: [liveSession] });
+    expect(fresh).toMatchObject({ status: 'live', live: true, stale: false });
+    expect(displayStatus(fresh)).toBe('live');
+    expect(displayStatus({ status: 'adjourned', live: false })).toBe('adjourned');
+    expect(displayStatus({ status: 'unknown', live: false })).toBe('unknown');
   });
 
   it('keeps an explicit empty list distinct from unavailable', () => {

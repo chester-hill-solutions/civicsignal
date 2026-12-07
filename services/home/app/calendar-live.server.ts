@@ -20,6 +20,8 @@ export interface LiveSession {
   actualStartAt: string | null;
   actualEndAt: string | null;
   status: LiveStatus;
+  /** The API's freshness flag: a stale live signal is not presented as live. */
+  live: boolean;
   stale: boolean;
   playerUrl: string;
 }
@@ -95,7 +97,16 @@ function liveSession(value: unknown): LiveSession | null {
   if (!id || !title || !playerUrl || !state) return null;
   if (venue === undefined || scheduledStartAt === undefined || actualStartAt === undefined || actualEndAt === undefined) return null;
   return { id, title, venue, scheduledStartAt, actualStartAt, actualEndAt, status: state,
-    stale: row.stale === true, playerUrl };
+    live: row.live === true, stale: row.stale === true, playerUrl };
+}
+
+/**
+ * What the pill may say. A 'live' row whose page signal is over a minute old
+ * (`live: false`) is never shown as live; it falls back to the unknown label,
+ * with the stale marker beside it.
+ */
+export function displayStatus(session: Pick<LiveSession, 'status' | 'live'>): LiveStatus {
+  return session.status === 'live' && !session.live ? 'unknown' : session.status;
 }
 
 /**

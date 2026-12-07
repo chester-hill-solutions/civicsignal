@@ -1,4 +1,4 @@
--- Migration 0015 - ParlVu event times from the E7 list API (S2).
+-- Migration 0015 - ParlVu event times from the E7 list API.
 --
 -- The list event reports its scheduled start and the actual start/end of the
 -- sitting. They are kept as the upstream wall-clock strings (America/Toronto,

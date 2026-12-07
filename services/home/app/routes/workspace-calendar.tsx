@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
 import { data, Link } from 'react-router';
 import { readWorkspaceCalendar, type CalendarWeek } from '../../../../src/web/workspace-calendar';
 import { Button, buttonVariants } from '../../components/ui/button';
-import { loadCalendarLive, liveCopy, type CalendarLive } from '../calendar-live.server';
+import { displayStatus, loadCalendarLive, liveCopy, type CalendarLive } from '../calendar-live.server';
 import { appEnv } from '../env.server';
 import { languageFromParams, useAppLanguage } from '../root';
 import { workspaceCalendarHref } from '../workspace-copy';
@@ -154,7 +154,7 @@ function LiveProceedings({ live, language }: { live: CalendarLive; language: Lan
       : live.sessions.length === 0
         ? <p className="workspace-calendar-live-state">{t.empty}</p>
         : <ul className="workspace-calendar-live-list">
-          {live.sessions.map(session => <li key={session.id} className="workspace-calendar-live-item" data-status={session.status}>
+          {live.sessions.map(session => <li key={session.id} className="workspace-calendar-live-item" data-status={displayStatus(session)}>
             <h3>{session.title}</h3>
             <p className="workspace-calendar-live-venue">{t.venue}: {session.venue ?? t.venueUnknown}</p>
             <dl className="workspace-calendar-live-times">
@@ -162,8 +162,8 @@ function LiveProceedings({ live, language }: { live: CalendarLive; language: Lan
               {session.actualStartAt && <LiveTime label={t.actualStart} value={session.actualStartAt} language={language} />}
               {session.actualEndAt && <LiveTime label={t.actualEnd} value={session.actualEndAt} language={language} />}
             </dl>
-            <p className="workspace-calendar-live-status" data-status={session.status}>
-              {t.status[session.status]}
+            <p className="workspace-calendar-live-status" data-status={displayStatus(session)}>
+              {t.status[displayStatus(session)]}
               {session.stale && <span className="workspace-calendar-live-stale"> · {t.stale}</span>}
             </p>
             <a href={session.playerUrl} target="_blank" rel="noopener noreferrer"
