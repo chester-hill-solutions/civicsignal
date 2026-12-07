@@ -35,7 +35,8 @@ export function workspaceDestinations(workspaceId: string, options: { canManageM
     { key: 'calendar' as const, href: workspaceCalendarHref(workspaceId) },
     { key: 'files' as const, href: workspaceFilesHref(workspaceId) },
     { key: 'watchlist' as const, href: workspaceWatchlistHref(workspaceId) },
-    { key: 'records' as const, href: workspaceSourceRecordsHref(workspaceId) },
+    // 'records' is no longer a destination: /records redirects to /sources. The
+    // WorkspaceDestination member stays because the rail icon map is keyed by it.
     { key: 'sources' as const, href: workspaceSourcesHref(workspaceId) },
     { key: 'briefings' as const, href: workspaceBriefingsHref(workspaceId) },
     { key: 'procurement' as const, href: workspaceProcurementHref(workspaceId) },
