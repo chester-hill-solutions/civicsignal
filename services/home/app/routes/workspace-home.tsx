@@ -12,7 +12,7 @@ import type { Route } from './+types/workspace-home';
 const copy = {
   en: {
     title: 'Overview', description: 'Catch up on saved watch results and work across your policy files.',
-    watch: 'Recent watch activity', watchLink: 'Open Watchlist', noWatched: 'No watch entries are saved yet.',
+    watch: 'Recently updated', watchLink: 'Open Watchlist', noWatched: 'No watch entries are saved yet.',
     noChecks: 'No completed checks yet.', noChecksUnavailable: 'No completed checks can run while Gazette checks are unavailable.',
     unreadable: 'No recent saved check results could be read.', partial: 'Some recent saved check results are unavailable.',
     watchSummary: (count: number, flags: number, available: boolean) => `${count} saved${flags ? ` · ${flags} flagged` : ''} · ${available ? 'checks available' : 'checks unavailable'}`,
@@ -21,7 +21,7 @@ const copy = {
   },
   fr: {
     title: 'Aperçu', description: 'Consultez les résultats de veille enregistrés et les travaux dans vos dossiers.',
-    watch: 'Activité récente de la veille', watchLink: 'Ouvrir la liste de veille', noWatched: 'Aucune entrée de veille n’est enregistrée pour le moment.',
+    watch: 'Mis à jour récemment', watchLink: 'Ouvrir la liste de veille', noWatched: 'Aucune entrée de veille n’est enregistrée pour le moment.',
     noChecks: 'Aucune vérification complète pour le moment.', noChecksUnavailable: 'Aucune vérification complète ne peut être exécutée tant que les vérifications de la Gazette sont indisponibles.',
     unreadable: 'Aucun résultat récent enregistré n’a pu être lu.', partial: 'Certains résultats récents enregistrés sont indisponibles.',
     watchSummary: (count: number, flags: number, available: boolean) => `${count} enregistrées${flags ? ` · ${flags} signalées` : ''} · ${available ? 'vérifications disponibles' : 'vérifications indisponibles'}`,
@@ -61,8 +61,8 @@ function SectionHeader({ id, title, link }: { id: string; title: string; link?: 
 function RecentWatch({ overview, language }: { overview: Overview; language: Language }) {
   const { workspace, watchCount, flagCount, gazetteAvailable } = overview;
   const t = copy[language];
-  return <section className="workspace-home-watch workspace-surface-section" aria-labelledby="home-watch">
-    <SectionHeader id="home-watch" title={t.watch} link={{ label: t.watchLink, target: localeHref(workspaceWatchlistHref(workspace.id), language) }} />
+  return <section className="workspace-home-watch workspace-surface-section" aria-labelledby="home-updated">
+    <SectionHeader id="home-updated" title={t.watch} link={{ label: t.watchLink, target: localeHref(workspaceWatchlistHref(workspace.id), language) }} />
     <p className="workspace-watch-summary">{t.watchSummary(watchCount, flagCount, gazetteAvailable)}</p>
   </section>;
 }
@@ -120,10 +120,10 @@ export default function WorkspaceHome({ loaderData: overview }: Route.ComponentP
       <p className="workspace-surface-description">{t.description}</p>
     </div></header>
     <div className="workspace-home-layout">
-      <RecentWatch overview={overview} language={language} />
+      <RecentFiles overview={overview} language={language} />
       <div className="workspace-home-rail">
         <RecentBriefings overview={overview} language={language} />
-        <RecentFiles overview={overview} language={language} />
+        <RecentWatch overview={overview} language={language} />
       </div>
     </div>
   </section>;

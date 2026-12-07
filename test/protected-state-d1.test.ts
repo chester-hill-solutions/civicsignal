@@ -47,7 +47,21 @@ beforeAll(async()=>{
   if(new URL(request.url).pathname.startsWith('/v1/restore/')){
    let reads=0;const bucket=new Proxy(env.RESTORE_TEXTS,{get(target,key){if(key==='get')return (...args:Parameters<R2Bucket['get']>)=>{reads++;return target.get(...args);};const value=Reflect.get(target,key);return typeof value==='function'?value.bind(target):value;}});
    const overrides=new URL(request.url).pathname.startsWith('/v1/restore/protected/')?JSON.parse(env.PROTECTED_FIXTURE_ENV):{};
-   const response=await handleRestoreRequest(request,{...env,...overrides,RESTORE_TEXTS:bucket});response.headers.set('x-fixture-r2-reads',String(reads));return response;
+   const response=await handleRestoreRequest(request,{...env,...overrides,RESTORE_TEXTS:bucket});
+   // An HTTP/1.1 server may close the connection instead of reading a request body it
+   // already answered early (for example the 413 for an oversized protected body).
+   // undici then rejects the whole request with UND_ERR_SOCKET ("other side closed")
+   // instead of returning that response, which made this suite flake on CI. Consume the
+   // bounded remainder before the response escapes the worker; the handler's decision
+   // is unchanged. 128 KiB is well above MAX_PROTECTED_REQUEST_BYTES (66560), so every
+   // protected request in this suite is consumed whole.
+   if(request.body&&!request.bodyUsed){
+    const reader=request.body.getReader();let discarded=0;
+    try{while(discarded<128*1024){const next=await reader.read();if(next.done)break;discarded+=next.value.byteLength;}}
+    catch{/* The runtime may already have closed the stream. */}
+    finally{await reader.cancel().catch(()=>{});}
+   }
+   response.headers.set('x-fixture-r2-reads',String(reads));return response;
   }
   let reads=0;try{const b=await readJsonBody(request,128*1024) as any;let fault=b.fault;
    const db=new Proxy(env.RESTORE_DB,{get(target,key){if(key==='batch')return async(statements:D1PreparedStatement[])=>{
