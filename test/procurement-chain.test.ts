@@ -493,7 +493,6 @@ describe('procurement chain read model — milestone 1', () => {
       title: 'DND procurement changes, week of 1 December',
       chainIds: selected.map(chain => chain.chainId),
       preparedBy: { seat: 'bd-gr', name: 'Test GR lead' },
-      asOf: AS_OF,
     }, AS_OF);
     citedBriefSchema.parse(brief);
     expect(brief.access).toBe('public');
@@ -504,14 +503,27 @@ describe('procurement chain read model — milestone 1', () => {
     expect(JSON.stringify(brief)).not.toContain('proactive-disclosure');
   });
 
+  it('dates a brief by the observed data, not by the preparation clock', () => {
+    const selected = chains.slice(0, 3);
+    const brief = buildCitedBrief(chains, {
+      briefId: 'dnd-week-of-1-dec', title: 'DND procurement changes, week of 1 December',
+      chainIds: selected.map(chain => chain.chainId), preparedBy: { seat: 'bd-gr', name: 'Test GR lead' },
+    }, AS_OF);
+    const observed = selected.map(chain => chain.coverage.sources.map(source => source.observedAt).sort().at(-1) ?? '');
+    expect(brief.asOf).toBe([...observed].sort()[0]);
+    expect(brief.asOf).not.toBe(AS_OF);
+    expect(Date.parse(brief.asOf)).toBeLessThan(Date.parse(AS_OF));
+    expect(brief.chains.every(chain => chain.coverage.state === 'stale')).toBe(true);
+  });
+
   it('refuses a brief with fewer than three or more than ten chains', () => {
     expect(() => buildCitedBrief(chains, {
       briefId: 'too-small', title: 'Too small', chainIds: chains.slice(0, 2).map(chain => chain.chainId),
-      preparedBy: { seat: 'capture', name: 'Test' }, asOf: AS_OF,
+      preparedBy: { seat: 'capture', name: 'Test' },
     }, AS_OF)).toThrow();
     expect(() => buildCitedBrief(chains, {
       briefId: 'too-large', title: 'Too large', chainIds: [...chains, ...chains].slice(0, 11).map(chain => chain.chainId),
-      preparedBy: { seat: 'capture', name: 'Test' }, asOf: AS_OF,
+      preparedBy: { seat: 'capture', name: 'Test' },
     }, AS_OF)).toThrow();
   });
 

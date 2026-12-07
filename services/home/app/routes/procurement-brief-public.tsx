@@ -1,34 +1,62 @@
 import { useLoaderData } from 'react-router';
+import { briefCopy, briefCoverageView, citedBriefDataThrough, readableCitation, sourceReceiptName } from '../../../../src/procurement/brief-view';
+import { seatLabel } from '../../../../src/procurement/brief-form';
+import { formatProcurementObserved } from '../../../../src/procurement/format';
+import { procurementLabels } from '../../../../src/procurement/labels';
 import { loadProcurementBrief } from './procurement-brief-public.server';
 import type { Route } from './+types/procurement-brief-public';
-
-const copy = {
-  en: { title: 'Cited procurement brief', prepared: 'Prepared', by: 'Prepared by', chains: 'Chains', citations: 'Citations', source: 'Sources' },
-  fr: { title: 'Note d’approvisionnement citée', prepared: 'Préparée le', by: 'Préparée par', chains: 'Chaînes', citations: 'Références', source: 'Sources' },
-} as const;
 
 export async function loader({ context, params }: Route.LoaderArgs) {
   return loadProcurementBrief({ context, params });
 }
 
 export function headers() { return { 'Cache-Control': 'public, max-age=60' }; }
-export function meta() { return [{ title: 'Cited procurement brief · CivicSignal' }]; }
+
+export function meta({ params }: Route.MetaArgs) {
+  const lang = params.lang === 'fr' ? 'fr' : 'en';
+  return [{ title: `${briefCopy[lang].heading} · CivicSignal` }];
+}
 
 export default function PublicBrief() {
   const { brief, lang } = useLoaderData<typeof loader>();
-  const t = copy[lang];
+  const t = briefCopy[lang];
+  const labels = procurementLabels[lang];
+  const dataThrough = citedBriefDataThrough(brief);
   return <main id="main-content">
     <h1>{brief.title}</h1>
-    <p>{t.prepared} {brief.preparedAt} · {t.by} {brief.preparedBy.name} ({brief.preparedBy.seat === 'capture' ? 'Capture' : 'BD / GR'})</p>
+    <p className="muted">
+      {t.prepared} <time dateTime={brief.preparedAt}>{formatProcurementObserved(brief.preparedAt, lang)}</time>
+      {' · '}{labels.dataThrough} <time dateTime={dataThrough}>{formatProcurementObserved(dataThrough, lang)}</time>
+      {' · '}{t.by} {brief.preparedBy.name} ({seatLabel(brief.preparedBy.seat, lang)})
+    </p>
     <h2>{t.chains}</h2>
     <ol>
-      {brief.chains.map(chain => <li key={chain.chainId}>
-        <h3><a href={chain.url}>{lang === 'fr' ? chain.title.fr ?? chain.title.en : chain.title.en}</a></h3>
-        <p>{chain.action.label[lang]} · {chain.latestChange?.summary[lang] ?? ''}</p>
-        <p>{t.citations}: {chain.citations.map((citation, index) => <a key={index} href={citation.url ?? citation.receipt.sourceUrl}>[{index + 1}]</a>)}</p>
-      </li>)}
+      {brief.chains.map(chain => {
+        const coverage = briefCoverageView(chain.coverage, lang);
+        return <li key={chain.chainId}>
+          <h3><a href={chain.url}>{chain.title[lang] ?? chain.title.en}</a></h3>
+          <p>{chain.action.label[lang]} · {chain.latestChange?.summary[lang] ?? t.noChange}</p>
+          <p className="muted">
+            {labels.dataThrough} {coverage.dataThrough} · {t.coverage}: {coverage.state} · {coverage.age} · {coverage.cadence} · {coverage.sourceCount}
+          </p>
+          {coverage.fields.length > 0 && <p className="muted">{t.fields}: {coverage.fields.join(' · ')}</p>}
+          {coverage.caveat && <p className="muted">{coverage.caveat}</p>}
+          <p>{t.citations}</p>
+          <ul>
+            {chain.citations.map((citation, index) => <li key={citation.source + '|' + citation.recordId + '|' + (citation.publishedAt ?? '')}>
+              <a href={citation.url ?? citation.receipt.sourceUrl}>[{index + 1}]</a> {readableCitation(citation, lang)}
+            </li>)}
+          </ul>
+        </li>;
+      })}
     </ol>
-    <h2>{t.source}</h2>
-    <ul>{brief.sources.map(source => <li key={source.sourceUrl}>{source.sourceUrl} · {source.observedAt}</li>)}</ul>
+    <h2>{t.sources}</h2>
+    <ul>
+      {brief.sources.map(source => <li key={source.sourceUrl}>
+        <a href={source.sourceUrl}>{sourceReceiptName(source.sourceUrl)}</a>
+        {' · '}{labels.observed} <time dateTime={source.observedAt}>{formatProcurementObserved(source.observedAt, lang)}</time>
+        {' · '}{labels.cadences[source.cadence]}
+      </li>)}
+    </ul>
   </main>;
 }
