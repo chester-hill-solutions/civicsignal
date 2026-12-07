@@ -4,7 +4,8 @@ import {
 } from '../corpora/consultations';
 import { CONSULTATIONS_API_PATH, CONSULTATIONS_OPENAPI_PATH, ConsultationCoverageQuery,
   ConsultationLookupQuery, ConsultationSearchQuery } from './consultations';
-import { SOURCE_FEED_ERROR_CODES, SourceFeedErrorSchema } from './source-feed-contract';
+import { ErrorEnvelopeSchema } from '../http';
+import { SOURCE_FEED_ERROR_CODES } from './source-feed-contract';
 
 function response(description: string, schema: z.ZodType) {
   const { $schema, ...document } = z.toJSONSchema(schema);
@@ -19,7 +20,7 @@ function queryParameters(shape: Record<string, z.ZodType>) {
 }
 
 const errors = Object.fromEntries(Object.entries(SOURCE_FEED_ERROR_CODES).map(([status, codes]) => [status,
-  response(`The request failed with HTTP ${status}.`, SourceFeedErrorSchema.extend({ code: z.enum(codes) }))]));
+  response(`The request failed with HTTP ${status}.`, ErrorEnvelopeSchema.extend({ code: z.enum(codes) }))]));
 const idParameter = { in: 'path', name: 'id', required: true,
   schema: { type: 'string', pattern: '^[a-z0-9.-]+_[a-z0-9.-]+$' } };
 

@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { BillBriefSchema, BillLanguageSchema } from '../corpora/bill-trace';
 import { BILL_BRIEF_PATH } from './bill-trace';
-import { SOURCE_FEED_ERROR_CODES, SourceFeedErrorSchema } from './source-feed-contract';
+import { ErrorEnvelopeSchema } from '../http';
+import { SOURCE_FEED_ERROR_CODES } from './source-feed-contract';
 
 function response(description: string, schema: z.ZodType) {
   return { description, content: { 'application/json': { schema: z.toJSONSchema(schema) } } };
@@ -9,7 +10,7 @@ function response(description: string, schema: z.ZodType) {
 
 export function billTraceOpenApi() {
   const errors = Object.fromEntries(Object.entries(SOURCE_FEED_ERROR_CODES).map(([status, codes]) =>
-    [status, response(codes.join(' / '), SourceFeedErrorSchema.extend({ code: z.enum(codes) }))]));
+    [status, response(codes.join(' / '), ErrorEnvelopeSchema.extend({ code: z.enum(codes) }))]));
   return {
     openapi: '3.1.0', info: { title: 'CivicSignal bill and committee brief', version: '0.1.0' },
     security: [{ workspaceKey: [] }],

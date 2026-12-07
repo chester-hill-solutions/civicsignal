@@ -2,8 +2,9 @@ import { attributionFor } from '@chester-hill-solutions/corpus';
 import { z } from 'zod';
 import { sourceFeedOperation } from './source-feed-openapi';
 import { hansardPolicy, type HansardChamber } from '../corpora/hansard';
+import { ErrorEnvelopeSchema } from '../http';
 import {
-  HANSARD_ERROR_CODES, HANSARD_PATHS, HansardErrorSchema, HansardLookupResponseSchema,
+  HANSARD_ERROR_CODES, HANSARD_PATHS, HansardLookupResponseSchema,
   HansardSearchResponseSchema, HansardSearchSchema, hansardSpeechIdSchema, type HansardSpeech,
 } from './hansard-contract';
 
@@ -52,7 +53,7 @@ function operations(chamber: HansardChamber) {
   const item: HansardSpeech = { ...exampleSpeech[chamber], source: policy.publisher,
     redistribution: 'cite-only', attribution: attributionFor(policy) };
   const failures = Object.fromEntries(Object.entries(HANSARD_ERROR_CODES).map(([key, codes]) => [key,
-    response(errorDescriptions[Number(key) as keyof typeof HANSARD_ERROR_CODES], HansardErrorSchema.extend({ code: z.enum(codes) }))]));
+    response(errorDescriptions[Number(key) as keyof typeof HANSARD_ERROR_CODES], ErrorEnvelopeSchema.extend({ code: z.enum(codes) }))]));
   const { '404': notFound, ...searchFailures } = failures;
   const examples: Record<keyof typeof HansardSearchSchema.shape, string | number> = {
     topic: chamber === 'house' ? 'railway' : 'réseau', language: item.language, since: item.sittingDate, until: item.sittingDate, limit: 10,

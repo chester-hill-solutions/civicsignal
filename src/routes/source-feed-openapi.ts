@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import type { FeedSource } from '../corpora/source-feed';
 import { CANADA_GAZETTE, HANSARD_FEDERAL, HANSARD_SENATE } from '../corpora/policies';
+import { ErrorEnvelopeSchema } from '../http';
 import {
-  GAZETTE_FEED_WORKSPACE_MISMATCH, SOURCE_FEED_ERROR_CODES, SourceFeedErrorSchema, SourceFeedQuerySchema, SourceFeedResponseSchema,
+  GAZETTE_FEED_WORKSPACE_MISMATCH, SOURCE_FEED_ERROR_CODES, SourceFeedQuerySchema, SourceFeedResponseSchema,
 } from './source-feed-contract';
 
 const names: Record<FeedSource, string> = {
@@ -37,7 +38,7 @@ export function sourceFeedOperation(source: FeedSource) {
   }
   const feedPolicy = policies[source];
   const errors = Object.fromEntries(Object.entries(SOURCE_FEED_ERROR_CODES).map(([status, codes]) => [status,
-    response(`The request failed with HTTP ${status}.`, SourceFeedErrorSchema.extend({
+    response(`The request failed with HTTP ${status}.`, ErrorEnvelopeSchema.extend({
       code: z.enum(source === 'gazette' && status === '403' ? [...codes, GAZETTE_FEED_WORKSPACE_MISMATCH] : codes),
     }))]));
   const example = {

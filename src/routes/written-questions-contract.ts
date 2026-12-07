@@ -71,13 +71,6 @@ export const WRITTEN_QUESTION_ERROR_CODES = {
   503: ['AUTH_UNAVAILABLE', 'RETRIEVAL_UNAVAILABLE', 'USAGE_UNAVAILABLE'],
 } as const;
 
-export const WrittenQuestionErrorSchema = z.strictObject({
-  code: z.enum(Object.values(WRITTEN_QUESTION_ERROR_CODES).flat()), error: z.string(), correlationId: z.string(),
-  timestamp: z.number().int().optional(), retrieval: z.array(z.unknown()).max(0).optional(),
-  count: z.number().int().optional(), limit: z.number().int().optional(), month: z.string().optional(),
-  operationId: z.string().optional(), uncertain: z.boolean().optional(),
-});
-
 export type WrittenQuestionSearchRequest = z.output<typeof WrittenQuestionSearchSchema>;
 export type WrittenQuestionLookupResponse = z.output<typeof WrittenQuestionLookupResponseSchema>;
 export type WrittenQuestionSearchResponse = z.output<typeof WrittenQuestionSearchResponseSchema>;

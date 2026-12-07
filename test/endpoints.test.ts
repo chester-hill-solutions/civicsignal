@@ -23,13 +23,14 @@ import type { Capabilities } from '../src/routes/capabilities';
 import type { Env } from '../src/types';
 import { testD1 } from './helpers/d1';
 import { acquiredParliamentInventory, acquiredWrittenCoverage, archivedSenateVote } from './helpers/parliament-archives';
+import { ErrorEnvelopeSchema } from '../src/http';
 import { prepareWorkspaceKey } from '../src/key-operations';
 import { workspaceStatuteLookup } from '../services/home/app/workspace-statute.server';
 import { COMPACT_CORPUS_SCHEMA, COMPACT_STATUTE_COLUMNS, INSERT_COMPACT_STATUTE_SQL, applyCompactRestorePage, compactPageDigest } from '../src/corpora/compact-restore';
 import { prepareProvisionText, rowFingerprintWithText, textReferenceBindings, UPSERT_TEXT_REFERENCE_SQL, writeImmutableProvisionText } from '../src/corpora/text-store';
 import { memoryTextBucket } from './helpers/text-bucket';
 import { hansardSpeechId, hansardPolicy, type HansardChamber, type HansardLanguage } from '../src/corpora/hansard';
-import { HANSARD_OPENAPI_PATH, HANSARD_PATHS, HansardErrorSchema, HansardLookupResponseSchema, HansardSearchResponseSchema } from '../src/routes/hansard-contract';
+import { HANSARD_OPENAPI_PATH, HANSARD_PATHS, HansardLookupResponseSchema, HansardSearchResponseSchema } from '../src/routes/hansard-contract';
 import { hansardOpenApi } from '../src/routes/hansard-openapi';
 import { GAZETTE_OPENAPI_PATH, GazetteExtraLookupResponseSchema, GazetteExtraSearchResponseSchema,
   GazetteLookupResponseSchema, GazetteSearchResponseSchema, GazetteSupplementLookupResponseSchema,
@@ -44,7 +45,7 @@ import { replayBillTrace } from '../scripts/lib/bill-trace-store';
 import { BILL_BRIEF_PATH, BILL_OPENAPI_PATH } from '../src/routes/bill-trace';
 import { billTraceOpenApi } from '../src/routes/bill-trace-openapi';
 import { COMMITTEE_STUDY_BRIEF_PATH } from '../src/routes/committee-study';
-import { SourceFeedErrorSchema, SourceFeedResponseSchema } from '../src/routes/source-feed-contract';
+import { SourceFeedResponseSchema } from '../src/routes/source-feed-contract';
 import { normalizeForSearch } from '../src/text';
 import { readHansardWeekFiles } from '../scripts/lib/hansard-week';
 import {
@@ -840,15 +841,15 @@ describe('Hansard preview HTTP contract', () => {
     const base = HANSARD_PATHS.house;
     const disabled = await fixture.send(`${base}?topic=railway&language=en`);
     expect(disabled.status).toBe(501);
-    expect(HansardErrorSchema.parse(await disabled.json()).code).toBe('UNSUPPORTED_COVERAGE');
+    expect(ErrorEnvelopeSchema.parse(await disabled.json()).code).toBe('UNSUPPORTED_COVERAGE');
     fixture.env.HANSARD_PREVIEW = 'on';
 
     const unavailable = await fixture.send(`${base}?topic=railway&language=fr`);
     expect(unavailable.status).toBe(503);
-    expect(HansardErrorSchema.parse(await unavailable.json()).code).toBe('RETRIEVAL_UNAVAILABLE');
+    expect(ErrorEnvelopeSchema.parse(await unavailable.json()).code).toBe('RETRIEVAL_UNAVAILABLE');
     const unknownSpeech = await fixture.send(`${base}/hansard:en:45-1-109:missing`);
     expect(unknownSpeech.status).toBe(404);
-    expect(HansardErrorSchema.parse(await unknownSpeech.json()).code).toBe('NOT_FOUND');
+    expect(ErrorEnvelopeSchema.parse(await unknownSpeech.json()).code).toBe('NOT_FOUND');
     expect(await fixture.count()).toBe(0);
 
     const empty = await fixture.send(`${base}?topic=missing&language=en`);
@@ -865,10 +866,10 @@ describe('Hansard preview HTTP contract', () => {
     const denied = await fixture.send(valid, {}, false);
     expect(denied.status).toBe(401);
     expect(denied.headers.get('WWW-Authenticate')).toContain('Bearer');
-    expect(HansardErrorSchema.parse(await denied.json()).code).toBe('KEY_REQUIRED');
+    expect(ErrorEnvelopeSchema.parse(await denied.json()).code).toBe('KEY_REQUIRED');
     const method = await fixture.send(valid, { method: 'POST' });
     expect(method.status).toBe(405);
-    expect(HansardErrorSchema.parse(await method.json()).code).toBe('METHOD_NOT_ALLOWED');
+    expect(ErrorEnvelopeSchema.parse(await method.json()).code).toBe('METHOD_NOT_ALLOWED');
 
     for (const path of [
       `${base}?topic=rail`, `${base}?topic=+&language=en`, `${base}?topic=rail&language=de`,
@@ -878,7 +879,7 @@ describe('Hansard preview HTTP contract', () => {
     ]) {
       const response = await fixture.send(path);
       expect(response.status, path).toBe(400);
-      expect(HansardErrorSchema.parse(await response.json()).code).toBe('INVALID_ARGUMENT');
+      expect(ErrorEnvelopeSchema.parse(await response.json()).code).toBe('INVALID_ARGUMENT');
     }
     expect(await fixture.count()).toBe(0);
   });
@@ -891,7 +892,7 @@ describe('Hansard preview HTTP contract', () => {
     expect((await fixture.send(path)).status).toBe(200);
     const refused = await fixture.send(path);
     expect(refused.status).toBe(429);
-    expect(HansardErrorSchema.parse(await refused.json())).toMatchObject({ code: 'FUSE_EXCEEDED', count: 1 });
+    expect(ErrorEnvelopeSchema.parse(await refused.json())).toMatchObject({ code: 'FUSE_EXCEEDED', count: 1 });
     expect(await fixture.count()).toBe(1);
   });
 
@@ -1503,7 +1504,7 @@ describe('source change feeds through authenticated Worker routes', () => {
       expect(await publishedEditions(fixture, 'canada-gazette')).toHaveLength(4);
       const mismatch = await fixture.send(path + '&workspace=another-workspace');
       expect(mismatch.status).toBe(403);
-      expect(SourceFeedErrorSchema.parse(await mismatch.json())).toMatchObject({ code: 'WORKSPACE_MISMATCH' });
+      expect(ErrorEnvelopeSchema.parse(await mismatch.json())).toMatchObject({ code: 'WORKSPACE_MISMATCH' });
       expect((await fixture.send(scopedPath + '&workspace=customer_kept')).status).toBe(400);
       expect((await fixture.send(path + '&workspace=')).status).toBe(400);
       expect((await fixture.send(`${path}&workspace=${'x'.repeat(161)}`)).status).toBe(400);
