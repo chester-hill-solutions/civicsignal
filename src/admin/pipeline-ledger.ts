@@ -93,7 +93,12 @@ export interface FamilyLedger {
   familyDegraded: boolean;
 }
 
-/** The columns Admin reads. Nothing else leaves the ledger. */
+/** The columns Admin reads. Nothing else leaves the ledger.
+ *
+ * The occurrence is the spine, so its identity columns are always present;
+ * the run is the outcome extension, so every run-side column is nullable. A
+ * forward occurrence with no outcome yet has no status and no phase states:
+ * it is pending, never missing and never healthy. */
 export interface LedgerRunRow {
   job: string;
   family: string;
@@ -107,18 +112,18 @@ export interface LedgerRunRow {
   expected_at: number;
   expected_at_utc: string | null;
   expected_at_local: string | null;
-  status: string;
+  status: string | null;
   verdict: string | null;
   reason_code: string | null;
   next_action: string | null;
-  workflow_state: string;
-  receipt_state: string;
-  coverage: string;
-  serving: string;
+  workflow_state: string | null;
+  receipt_state: string | null;
+  coverage: string | null;
+  serving: string | null;
   receipt_key: string | null;
-  backfill: number;
+  backfill: number | null;
   /** 1 when any row of the family is degraded, in or out of the window. */
-  family_degraded: number;
+  family_degraded: number | null;
 }
 
 const PHASE_VOCABULARY: Record<LedgerPhase, { ok: readonly string[]; degraded: readonly string[] }> = {
@@ -151,13 +156,17 @@ export const HEARTBEAT_STALE_MINUTES = 20;
 const sqlList = (values: readonly string[]) => values.map(value => `'${value.replaceAll("'", "''")}'`).join(', ');
 
 /**
- * One SELECT over the whole ledger. The window keeps every occurrence of the
- * last seven days plus the newest occurrence of each job, so nothing recent is
- * hidden and an old-but-latest row is kept. `family_degraded` is decided over
- * ALL rows, not the window: a degraded occurrence outside the window still
- * marks its family, which is how a degraded family stays visible without
- * enumerating it. Owner falls back cron_owner -> pipeline_crons -> service.
- * The single bound value is the window cutoff (now - LEDGER_WINDOW_MS).
+ * One SELECT over the occurrence spine. The occurrence is the schedule, the
+ * run is its outcome extension joined on the same (job, expected_at)
+ * identity: a forward occurrence without an outcome yet still returns, as a
+ * pending row with unknown phases, instead of disappearing. The window keeps
+ * every occurrence of the last seven days plus the newest occurrence of each
+ * job, so nothing recent is hidden and an old-but-latest row is kept.
+ * `family_degraded` is decided over ALL runs, not the window: a degraded
+ * occurrence outside the window still marks its family, which is how a
+ * degraded family stays visible without enumerating it. Owner falls back
+ * cron_owner -> pipeline_crons -> service. The single bound value is the
+ * window cutoff (now - LEDGER_WINDOW_MS).
  */
 export const LEDGER_QUERY = `WITH degraded AS (
   SELECT family,
@@ -173,21 +182,34 @@ export const LEDGER_QUERY = `WITH degraded AS (
 ),
 newest AS (
   SELECT job, MAX(expected_at) AS expected_at
-  FROM pipeline_runs
+  FROM pipeline_occurrences
   GROUP BY job
 )
-SELECT r.job, r.family, r.collection, r.service, r.cron, r.crons,
-       COALESCE(r.cron_owner, pc.script_name, r.service) AS cron_owner,
-       r.expected_at, r.expected_at_utc, r.expected_at_local,
+SELECT o.job,
+       COALESCE(r.family, o.inventory_id) AS family,
+       COALESCE(r.collection, o.collection) AS collection,
+       COALESCE(r.service, o.service) AS service,
+       COALESCE(r.cron, '') AS cron,
+       COALESCE(r.crons, o.crons) AS crons,
+       COALESCE(r.cron_owner, pc.script_name, r.service, o.service) AS cron_owner,
+       o.expected_at,
+       COALESCE(r.expected_at_utc, o.expected_at_utc) AS expected_at_utc,
+       COALESCE(r.expected_at_local, o.expected_at_local) AS expected_at_local,
        r.status, r.verdict, r.reason_code, r.next_action,
-       r.workflow_state, r.receipt_state, r.coverage, r.serving,
-       r.receipt_key, r.backfill, d.family_degraded
-FROM pipeline_runs r
-LEFT JOIN (SELECT job, MIN(script_name) AS script_name FROM pipeline_crons GROUP BY job) pc ON pc.job = r.job
-LEFT JOIN newest n ON n.job = r.job
-JOIN degraded d ON d.family = r.family
-WHERE r.expected_at >= ? OR r.expected_at = n.expected_at
-ORDER BY d.family_degraded DESC, r.family, r.expected_at DESC, r.job`;
+       COALESCE(r.workflow_state, 'unknown') AS workflow_state,
+       COALESCE(r.receipt_state, 'unknown') AS receipt_state,
+       COALESCE(r.coverage, 'unknown') AS coverage,
+       COALESCE(r.serving, 'unknown') AS serving,
+       COALESCE(r.receipt_key, o.receipt_key) AS receipt_key,
+       COALESCE(r.backfill, 0) AS backfill,
+       COALESCE(d.family_degraded, 0) AS family_degraded
+FROM pipeline_occurrences o
+LEFT JOIN pipeline_runs r ON r.job = o.job AND r.expected_at = o.expected_at
+LEFT JOIN (SELECT job, MIN(script_name) AS script_name FROM pipeline_crons GROUP BY job) pc ON pc.job = o.job
+LEFT JOIN newest n ON n.job = o.job
+LEFT JOIN degraded d ON d.family = COALESCE(r.family, o.inventory_id)
+WHERE o.expected_at >= ? OR o.expected_at = n.expected_at
+ORDER BY COALESCE(d.family_degraded, 0) DESC, COALESCE(r.family, o.inventory_id), o.expected_at DESC, o.job`;
 
 /** The narrow D1 surface this read needs; a real D1Database satisfies it. */
 export interface LedgerDatabase {
@@ -280,7 +302,10 @@ export function phaseReading(phase: LedgerPhase, value: string | null | undefine
   return { state, tone: 'pending' };
 }
 
+/** A row without a run is a forward occurrence whose outcome has not been
+ * written yet: pending, never healthy and never missing. */
 export function attemptOutcome(status: string | null | undefined): AttemptOutcome {
+  if (!status || !status.trim()) return 'pending';
   return ATTEMPT_OUTCOMES[cleanState(status)] ?? 'unknown';
 }
 
@@ -305,7 +330,9 @@ export function nextAction(row: Pick<LedgerRunRow, 'status' | 'verdict' | 'cron_
   const owner = row.cron_owner || row.service;
   const status = cleanState(row.status);
   const verdict = cleanState(row.verdict);
-  const outcome = attemptOutcome(status);
+  // The raw value, not the cleaned one: an absent status is pending, while a
+  // stored 'unknown' stays unknown.
+  const outcome = attemptOutcome(row.status);
   const backfillAllowed = status === 'failed' || BACKFILL_VERDICTS.has(verdict);
   const words = backfillAllowed ? 'backfill allowed once the cause is understood' : backfillWords(outcome);
   const state = verdict === 'unknown' ? OUTCOME_WORDS[outcome] : `${OUTCOME_WORDS[outcome]} (${verdict})`;

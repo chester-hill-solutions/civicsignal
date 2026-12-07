@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { cronBindings, cronOwner, jobCrons, loadRegistry, renderInstance, renderReceipt, type JobFile } from '../services/pipeline-control/registry';
+import { cronBindings, cronOwner, jobCrons, loadRegistry, registryVersion, renderInstance, renderReceipt, type JobFile } from '../services/pipeline-control/registry';
 import { identityProblems, parseJsonc, receiptPrefixProblems } from '../services/pipeline-control/scripts/validate';
 
 const jobs = 'services/pipeline-control/jobs';
@@ -155,5 +155,32 @@ describe('pipeline-control registry', () => {
     expect(errors).toHaveLength(1);
     expect(errors[0]?.file).toBe('jobs/broken.json');
     expect(parsed).toHaveLength(Object.keys(files).length);
+  });
+
+  it('versions the registry deterministically, independent of input order', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const version = registryVersion(parsed);
+    expect(version).toMatch(/^r1-[0-9]+-[0-9a-f]{8}$/u);
+    expect(version.startsWith('r1-' + parsed.length + '-')).toBe(true);
+    expect(registryVersion([...parsed].reverse())).toBe(version);
+    expect(registryVersion([])).toBe('r1-0-811c9dc5');
+  });
+
+  it('changes the registry version when any hashed identity field changes', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const base = parsed[0] as JobFile;
+    const version = registryVersion([base]);
+    const changed: JobFile[] = [
+      { ...base, id: base.id + '-x' },
+      { ...base, family: base.family + 'X' },
+      { ...base, collection: base.collection + '-x' },
+      { ...base, starts: { kind: 'manual', note: 'changed' } },
+      { ...base, instance: base.instance + '-x' },
+      { ...base, receiptKey: base.receiptKey + '-x' },
+      { ...base, target: { ...base.target, workflow: base.target.workflow + '-x' } },
+    ];
+    for (const mutation of changed) expect(registryVersion([mutation])).not.toBe(version);
+    // Fields outside the identity tuple do not version the registry.
+    expect(registryVersion([{ ...base, title: base.title + ' (renamed)' }])).toBe(version);
   });
 });

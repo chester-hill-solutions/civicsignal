@@ -111,18 +111,33 @@ export function labels(row: Pick<LedgerRow, 'status' | 'expected_at' | 'workflow
   return found;
 }
 
-/** Idempotent admission: the first tick that sees an occurrence writes the row;
- * later ticks keep it (and keep its original identity).
+/** Idempotent admission of one run: the first tick that sees an occurrence
+ * writes the row; later ticks keep it (and keep its original identity).
+ *
+ * This is the one function that writes runs, and a run always has exactly one
+ * occurrence: the occurrence is admitted first, sharing (job, expected_at).
+ * The tick has already written it with the real registry provenance, so the
+ * fallback below only fills identities no tick generated. Callers outside the
+ * registry tick (operator qualification steps) get explicit fallback
+ * provenance: one cron label, the run's inventory family, and the
+ * 'unversioned-admit' marker rather than a fake registry version.
  *
  * A registry-driven occurrence passes every matching cron and the owning
- * script. Non-registry callers (operator qualification steps) omit them and
- * keep the safe identity: the service owns its trigger and one cron label. */
+ * script. Non-registry callers omit them and keep the safe identity: the
+ * service owns its trigger and one cron label. */
 export async function admit(db: LedgerDb, row: Pick<LedgerRow, 'job' | 'service' | 'cron' | 'expected_at' | 'family' |
   'scheduler_id' | 'instance_id' | 'receipt_key' | 'backfill' | 'admitted_at' | 'reason' | 'tick_id'> &
   { cron_owner?: string; crons?: string[]; policy_version?: string | null }) {
   const times = expectedTimes(row.expected_at);
   const owner = row.cron_owner ?? row.service;
   const crons = row.crons ?? [row.cron];
+  // The run is the outcome extension: its occurrence exists first.
+  await admitOccurrence(db, {
+    job: row.job, expected_at: row.expected_at, service: row.service,
+    collection: row.job.slice(row.job.indexOf('.') + 1), inventory_id: row.family,
+    crons: [row.cron], instance_id: row.instance_id, receipt_key: row.receipt_key ?? '',
+    registry_version: 'unversioned-admit', admitted_at: row.admitted_at, updated_at: row.admitted_at,
+  });
   await db.prepare(`INSERT INTO pipeline_runs
     (job,service,cron,cron_owner,crons,expected_at,expected_at_utc,expected_at_local,family,collection,
      scheduler_id,instance_id,status,reason,tick_id,seen_at,
@@ -134,6 +149,41 @@ export async function admit(db: LedgerDb, row: Pick<LedgerRow, 'job' | 'service'
       times.utc, times.local, row.family, row.job.slice(row.job.indexOf('.') + 1),
       row.scheduler_id, row.instance_id, row.reason, row.tick_id, row.admitted_at, row.receipt_key,
       row.backfill, row.admitted_at, row.admitted_at, row.policy_version ?? null).run();
+}
+
+/** One scheduled occurrence. The occurrence is the schedule spine; a run is
+ * always written after its occurrence exists, sharing (job, expected_at). */
+export interface OccurrenceRow {
+  job: string;
+  expected_at: number;
+  service: string;
+  collection: string;
+  /** PIPELINE-INVENTORY family row id. */
+  inventory_id: string;
+  /** Every configured cron matching this occurrence, registry order, deduped. */
+  crons: string[];
+  instance_id: string;
+  receipt_key: string;
+  registry_version: string;
+  admitted_at: string;
+  updated_at: string;
+}
+
+/** Idempotent occurrence admission: the first tick that generates an
+ * occurrence writes it; later ticks keep it and its original identity.
+ * Returns whether this call inserted the row (a conflict is not a write). */
+export async function admitOccurrence(db: LedgerDb, row: OccurrenceRow): Promise<boolean> {
+  const times = expectedTimes(row.expected_at);
+  const result = await db.prepare(`INSERT INTO pipeline_occurrences
+    (job,expected_at,service,collection,inventory_id,crons,instance_id,receipt_key,
+     registry_version,expected_at_utc,expected_at_local,admitted_at,updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(job,expected_at) DO NOTHING`)
+    .bind(row.job, row.expected_at, row.service, row.collection, row.inventory_id,
+      JSON.stringify(row.crons), row.instance_id, row.receipt_key, row.registry_version,
+      times.utc, times.local, row.admitted_at, row.updated_at).run() as { meta?: { changes?: number } };
+  // Strict CAS: an adapter without a change count is not evidence of a write.
+  return (result?.meta?.changes ?? 0) > 0;
 }
 
 /** Guarded transition: the write only lands while the row is still in the
