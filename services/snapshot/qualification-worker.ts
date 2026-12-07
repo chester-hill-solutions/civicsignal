@@ -1,5 +1,5 @@
 /// <reference path="./env.d.ts" />
-import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
+import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowSleepDuration, type WorkflowStep } from 'cloudflare:workers';
 import { assertSourceRevision } from './revision-control';
 import { qualificationBucket, qualificationReceipt, assertQualificationReceipt } from './qualification-store';
 import { qualificationIdentity, qualificationRecord, runQualificationScheduled,
@@ -31,7 +31,7 @@ export class CorpusSnapshot extends WorkflowEntrypoint<QualificationEnv, Qualifi
     const result = await runSnapshotWorkflow(q.identity.revision, step, bucket, {
       // A primary rate limit waits for its reset (bounded); any other refusal fails at once.
       head: () => headWithRateLimitRetry(() => source.head('authoritative'),
-        (name, ms) => step.sleep(name, Math.ceil(ms / 1000) + ' seconds')),
+        (name, ms) => { const duration: WorkflowSleepDuration = `${Math.ceil(ms / 1000)} seconds`; return step.sleep(name, duration); }),
       source, sourceRetries: 0,
       qualificationStep: (name, callback) => runtime.step(step, name, callback), cleanup: runtime.cleanup,
     });
