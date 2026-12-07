@@ -6,6 +6,8 @@ import { cronBindings, cronOwner, jobCrons, renderInstance, renderReceipt, type 
  * scheduledTime as identity, label it, and never let it count as on-time. */
 export const MAX_LAG_MINUTES = 26 * 60;
 export const SHADOW_POLICY = 'shadow-v1';
+/** The script that owns the heartbeat row; readers outside it watch for silence. */
+export const HEARTBEAT_SCRIPT_NAME = 'civicsignal-stage-pipeline-control';
 const MINUTE = 60_000;
 
 export interface TickOptions {
@@ -286,8 +288,9 @@ export async function tick(db: LedgerDb, jobs: JobFile[], options: TickOptions):
   const lag = (options.maxLagMinutes ?? MAX_LAG_MINUTES) * MINUTE;
   const summary: TickSummary = { now, due: 0, admitted: 0, claimed: 0, observed: 0, backfill: 0,
     skipped: 0, casMisses: 0, reconciled: {}, errors: [] };
-  await db.prepare(`INSERT INTO pipeline_heartbeats (id, at, tick_count) VALUES ('tick', ?, 1)
-    ON CONFLICT(id) DO UPDATE SET at = excluded.at, tick_count = pipeline_heartbeats.tick_count + 1`).bind(now).run();
+  await db.prepare(`INSERT INTO pipeline_heartbeats (id, at, tick_count, script_name) VALUES ('tick', ?, 1, ?)
+    ON CONFLICT(id) DO UPDATE SET at = excluded.at, tick_count = pipeline_heartbeats.tick_count + 1, script_name = excluded.script_name`)
+    .bind(now, HEARTBEAT_SCRIPT_NAME).run();
   await syncCronOwners(db, jobs);
   await admitDue(db, jobs, now, lag, summary);
   await expireStarted(db, now);

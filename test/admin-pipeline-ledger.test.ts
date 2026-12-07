@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
-  LEDGER_PHASES, LEDGER_QUERY, LEDGER_WINDOW_MS, NEXT_ACTION_RUNBOOK, nextAction, phaseReading,
-  readPipelineLedger, summarizeLedger, type LedgerDatabase, type LedgerRunRow,
+  HEARTBEAT_QUERY, LEDGER_PHASES, LEDGER_QUERY, LEDGER_WINDOW_MS, NEXT_ACTION_RUNBOOK, nextAction, phaseReading,
+  readHeartbeat, readPipelineLedger, summarizeLedger, type LedgerDatabase, type LedgerRunRow,
 } from '../src/admin/pipeline-ledger';
 import { testD1 } from './helpers/d1';
 
-const schema = ['0001_run_ledger.sql', '0002_shadow_observation.sql', '0003_occurrence_dispositions.sql', '0004_jobqueue_claims.sql', '0005_cron_ownership.sql']
+const schema = ['0001_run_ledger.sql', '0002_shadow_observation.sql', '0003_occurrence_dispositions.sql', '0004_jobqueue_claims.sql', '0005_cron_ownership.sql', '0006_heartbeat_owner.sql']
   .map(file => readFileSync(`services/pipeline-control/migrations/${file}`, 'utf8')).join('\n');
 const close: Array<() => void> = [];
 function open() {
@@ -28,6 +28,11 @@ const row = (overrides: Partial<LedgerRunRow> = {}): LedgerRunRow => ({
   workflow_state: 'unknown', receipt_state: 'unknown', coverage: 'unknown', serving: 'unknown',
   receipt_key: null, backfill: 0, family_degraded: 0, ...overrides,
 });
+
+function heartbeat(database: ReturnType<typeof open>['db'], minutesAgo: number) {
+  database.prepare("INSERT INTO pipeline_heartbeats (id, at, tick_count, script_name) VALUES ('tick', ?, 7, 'civicsignal-stage-pipeline-control')")
+    .bind(NOW - minutesAgo * 60_000).run();
+}
 
 function insert(database: ReturnType<typeof open>['db'], values: Partial<LedgerRunRow> & { expected_at: number }) {
   const merged = row(values);
@@ -265,5 +270,54 @@ describe('Admin run-ledger join', () => {
       prepare: () => ({ bind: () => ({ all: async () => { throw new Error('D1 unavailable'); } }) }),
     };
     expect(await readPipelineLedger(rejecting, NOW)).toEqual({ available: false, families: {} });
+  });
+
+  it('reads a fresh heartbeat as available and not stale', async () => {
+    const { db } = open();
+    heartbeat(db, 5);
+    expect(await readHeartbeat(db, NOW)).toEqual({
+      available: true, at: '2026-12-06T11:55:00.000Z', tickCount: 7,
+      scriptName: 'civicsignal-stage-pipeline-control', ageMinutes: 5, stale: false,
+    });
+  });
+
+  it('marks a heartbeat older than 20 minutes stale while keeping it available', async () => {
+    const { db } = open();
+    heartbeat(db, 21);
+    expect(await readHeartbeat(db, NOW)).toMatchObject({ available: true, ageMinutes: 21, stale: true });
+  });
+
+  it('treats an absent heartbeat as unavailable and stale', async () => {
+    expect(await readHeartbeat(open().db, NOW)).toEqual({
+      available: false, at: null, tickCount: null, scriptName: null, ageMinutes: null, stale: true,
+    });
+  });
+
+  it('treats an unreadable heartbeat as unavailable and stale', async () => {
+    const throwing: LedgerDatabase = { prepare() { throw new Error('no such table: pipeline_heartbeats'); } };
+    expect(await readHeartbeat(throwing, NOW)).toMatchObject({ available: false, at: null, stale: true });
+  });
+
+  it('issues exactly one read-only SELECT for the heartbeat', async () => {
+    const { db } = open();
+    heartbeat(db, 5);
+    const calls: { query: string; values: unknown[]; all: number }[] = [];
+    const recorder: LedgerDatabase = {
+      prepare(query) {
+        const call = { query, values: [] as unknown[], all: 0 };
+        calls.push(call);
+        const statement = db.prepare(query);
+        return { bind: (...values: unknown[]) => {
+          call.values = values;
+          const bound = statement.bind(...values);
+          return { all: <T,>() => { call.all++; return bound.all<T>(); } };
+        } };
+      },
+    };
+    await readHeartbeat(recorder, NOW);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ query: HEARTBEAT_QUERY, values: [], all: 1 });
+    expect(HEARTBEAT_QUERY).toMatch(/^\s*SELECT\b/iu);
+    expect(HEARTBEAT_QUERY).not.toMatch(/\b(INSERT|UPDATE|DELETE|DROP|ALTER|ATTACH|PRAGMA|REPLACE|CREATE)\b/iu);
   });
 });

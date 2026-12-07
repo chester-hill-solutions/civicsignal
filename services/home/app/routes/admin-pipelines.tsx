@@ -13,7 +13,8 @@ import {
   type FamilyEvidence, type RegistryFreshness,
 } from '../admin-freshness';
 import {
-  LEDGER_PHASES, readPipelineLedger, type AttemptOutcome, type FamilyLedger, type LedgerAttempt, type LedgerRead, type PhaseTone,
+  LEDGER_PHASES, readPipelineLedger, readHeartbeat, type AttemptOutcome, type FamilyLedger, type HeartbeatRead,
+  type LedgerAttempt, type LedgerRead, type PhaseTone,
 } from '../../../../src/admin/pipeline-ledger';
 import { appEnv } from '../env.server';
 import '../pipeline-catalogue.css';
@@ -26,6 +27,8 @@ type View = 'attention' | 'checked' | 'all';
 const strings = {
   en: {
     title: 'Pipelines', description: 'Acquisition and verification of registered publication families.',
+    heartbeat: 'Scheduler heartbeat', heartbeatNone: 'No heartbeat recorded', heartbeatMinutes: 'min old',
+    heartbeatFresh: 'Fresh', heartbeatStale: 'Stale',
     asOf: 'Inventory as of', checkedAt: 'Checks read at', search: 'Search pipelines', placeholder: 'Enter an ID or name',
     name: 'Publication family', priority: 'Priority', status: 'Inventory status', allPriorities: 'All priorities', allStatuses: 'All statuses',
     freshness: 'Admin freshness', allFreshness: 'All freshness states', partialFilter: 'Partial scope',
@@ -65,6 +68,8 @@ const strings = {
   },
   fr: {
     title: 'Pipelines', description: 'Acquisition et vérification des familles de publications répertoriées.',
+    heartbeat: 'Battement du contrôle des pipelines', heartbeatNone: 'Aucun battement enregistré', heartbeatMinutes: 'min',
+    heartbeatFresh: 'À jour', heartbeatStale: 'Périmé',
     asOf: 'Inventaire au', checkedAt: 'Contrôles lus à', search: 'Rechercher des pipelines', placeholder: 'Saisir un identifiant ou un nom',
     name: 'Famille de publications', priority: 'Priorité', status: 'État dans l’inventaire', allPriorities: 'Toutes les priorités', allStatuses: 'Tous les états',
     freshness: 'Fraîcheur Admin', allFreshness: 'Tous les états de fraîcheur', partialFilter: 'Portée partielle',
@@ -172,14 +177,15 @@ export async function loader({ context, request, url }: Route.LoaderArgs) {
   // when the archive evidence is unavailable. It never throws. The window is
   // relative to the request clock, passed in rather than read inside the query.
   const ledger = await readPipelineLedger(env.PIPELINE_LEDGER_DB, now);
+  const heartbeat = await readHeartbeat(env.PIPELINE_LEDGER_DB, now);
   try {
     const { overview, serving, daily } = await readAdminData(env);
     const available = overview.mode === 'live';
     return data({ language, asOf: inventory.asOf, checkedAt: overview.checkedAt, available, error: false,
-      pipelines: inventory.pipelines, evidence: inventoryEvidence(overview, serving, daily), ledger } as const, { headers });
+      pipelines: inventory.pipelines, evidence: inventoryEvidence(overview, serving, daily), ledger, heartbeat } as const, { headers });
   } catch {
     return data({ language, asOf: inventory.asOf, checkedAt, available: false, error: true,
-      pipelines: inventory.pipelines, evidence: {} as Partial<Record<string, FamilyEvidence>>, ledger } as const, { headers });
+      pipelines: inventory.pipelines, evidence: {} as Partial<Record<string, FamilyEvidence>>, ledger, heartbeat } as const, { headers });
   }
 }
 
@@ -381,6 +387,20 @@ function PipelineRow({ row, observed, state, available, ledger, language, t, for
   </TableRow>;
 }
 
+/** The scheduler's own line: age and a stale badge in words, never colour alone. */
+function HeartbeatLine({ heartbeat, t, number }: {
+  /** Optional only for the development preview, which has no scheduler. */
+  heartbeat?: HeartbeatRead; t: typeof strings.en; number: Intl.NumberFormat;
+}) {
+  const age = heartbeat?.ageMinutes ?? null;
+  const stale = heartbeat?.stale ?? true;
+  return <p data-catalogue="heartbeat">
+    {t.heartbeat}: {age === null ? t.heartbeatNone : `${number.format(age)} ${t.heartbeatMinutes}`}{' '}
+    <StatusBadge tone={stale ? 'warn' : 'ok'}>{stale ? t.heartbeatStale : t.heartbeatFresh}</StatusBadge>
+    {heartbeat?.scriptName ? <span data-catalogue="scope"> · {heartbeat.scriptName}</span> : null}
+  </p>;
+}
+
 type AdminPipelinesScreenProps = {
   language: 'en' | 'fr';
   asOf: string;
@@ -389,9 +409,11 @@ type AdminPipelinesScreenProps = {
   pipelines: readonly CatalogRow[];
   evidence: Partial<Record<string, FamilyEvidence>>;
   ledger: LedgerRead;
+  /** Optional only for the development preview, which has no scheduler. */
+  heartbeat?: HeartbeatRead;
 };
 
-export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pipelines, evidence, ledger }: AdminPipelinesScreenProps) {
+export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pipelines, evidence, ledger, heartbeat }: AdminPipelinesScreenProps) {
   const t = strings[language];
   const locale = language === 'fr' ? 'fr-CA' : 'en-CA';
   const [params, setParams] = useSearchParams();
@@ -453,6 +475,7 @@ export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pip
         </div>
         <p>{t.asOf} <time dateTime={asOf}>{date.format(new Date(asOf))}</time></p>
       </header>
+      <HeartbeatLine heartbeat={heartbeat} t={t} number={number} />
       <Coverage available={available} summary={summary} checkedAt={checkedAt} t={t} number={number} time={time} link={link} />
       {pending && <p role="status" data-catalogue="pending">{t.pending}</p>}
       {!available && <div role="status" data-catalogue="banner">
@@ -523,7 +546,7 @@ export function AdminPipelinesScreen({ language, asOf, checkedAt, available, pip
 }
 
 export default function AdminPipelines({ loaderData }: Route.ComponentProps) {
-  const { language, asOf, checkedAt, available, pipelines, evidence, ledger } = loaderData;
+  const { language, asOf, checkedAt, available, pipelines, evidence, ledger, heartbeat } = loaderData;
   return <AdminPipelinesScreen language={language} asOf={asOf} checkedAt={checkedAt} available={available}
-    pipelines={pipelines} evidence={evidence} ledger={ledger} />;
+    pipelines={pipelines} evidence={evidence} ledger={ledger} heartbeat={heartbeat} />;
 }
