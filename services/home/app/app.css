@@ -109,6 +109,14 @@
   font-size: .8125rem;
 }
 
+/* Keep the state, label and checked time together as units on narrow rows. */
+.workspace-home-watch-result > p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: .35rem;
+}
+
 .workspace-files-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

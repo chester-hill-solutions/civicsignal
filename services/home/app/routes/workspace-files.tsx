@@ -151,8 +151,8 @@ export default function WorkspaceFiles({ loaderData }: Route.ComponentProps) {
       {workspace.canWritePolicy && <Link to={localeHref(policySetupHref(workspace.id), language)} data-slot="button"
         className={buttonVariants({ size: 'touch', className: 'whitespace-normal' })}>{setupCopy[language].setupLink}</Link>}
     </header>
-    {workspace.canWritePolicy && drafts.length > 0 && <DraftRow key={drafts[0].id} draft={drafts[0]} language={language}
-      workspaceId={workspace.id} destination={localeHref(path, language)} />}
+    {workspace.canWritePolicy && drafts.map(draft => <DraftRow key={draft.id} draft={draft} language={language}
+      workspaceId={workspace.id} destination={localeHref(path, language)} />)}
     <div className={workspace.canWritePolicy ? 'workspace-files-layout' : undefined}>
       {files.length ? <ul className="workspace-editorial-list">{files.map(file => <li className="workspace-editorial-row" key={file.id}>
         <Link className="workspace-editorial-title workspace-file-list-link" to={localeHref(policyFileHref(workspace.id, file.id), language)}>
