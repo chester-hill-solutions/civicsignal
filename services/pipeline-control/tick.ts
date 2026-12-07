@@ -105,22 +105,40 @@ async function claimDue(db: LedgerDb, now: number, lag: number, summary: TickSum
   }
 }
 
-/** Reconcile claimed occurrences with an exact instance GET. A classification
- * is only written from a confirmed answer; an unreachable GET stays unknown. */
+/** Compare occurrences with the exact instance GET.
+ *
+ * A starting row is a live claim: an exact answer decides its fate. An
+ * observed row is terminal for the scheduler but not for the instance: it is
+ * still compared with the real workflow, an existing instance is recorded and
+ * watched until terminal, a confirmed absence is recorded as such, and an
+ * unreachable GET stays 'unknown' with a retry rather than being frozen as a
+ * terminal observation. One GET per family per tick (single-flight).
+ */
 async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
   context: { reconcile: NonNullable<TickOptions['reconcile']>; summary: TickSummary }) {
   const { reconcile, summary } = context;
-  const starting = await db.prepare(`SELECT job, expected_at, instance_id, worker_id, claimed_at, attempts, max_attempts FROM pipeline_runs
+  const starting = await db.prepare(`SELECT job, expected_at, family, instance_id, worker_id, claimed_at, attempts, max_attempts FROM pipeline_runs
     WHERE status = 'starting' AND start_result = 'none' ORDER BY expected_at`)
-    .bind().all<{ job: string; expected_at: number; instance_id: string; worker_id: string | null; claimed_at: number | null; attempts: number; max_attempts: number }>();
+    .bind().all<{ job: string; expected_at: number; family: string; instance_id: string; worker_id: string | null; claimed_at: number | null; attempts: number; max_attempts: number }>();
+  const observed = await db.prepare(`SELECT job, expected_at, family, instance_id, workflow_state, attempts FROM pipeline_runs
+    WHERE status = 'observed' AND (next_attempt_at IS NULL OR next_attempt_at <= ?)
+      AND workflow_state NOT IN ('missing', 'complete', 'errored', 'terminated')
+    ORDER BY expected_at`)
+    .bind(now).all<{ job: string; expected_at: number; family: string; instance_id: string; workflow_state: string; attempts: number }>();
   const byId = new Map(jobs.map(job => [job.id, job]));
+  const families = new Set<string>();
+  const ask = async (job: JobFile, instanceId: string) => {
+    try { return (await reconcile(job, instanceId)) || 'unreachable'; }
+    catch { return 'unreachable'; }
+  };
+  const count = (state: string) => { summary.reconciled[state] = (summary.reconciled[state] ?? 0) + 1; };
+
   for (const row of starting.results) {
     const job = byId.get(row.job);
     if (!job) continue;
-    let state: string;
-    try { state = await reconcile(job, row.instance_id); }
-    catch { state = 'unreachable'; }
-    summary.reconciled[state] = (summary.reconciled[state] ?? 0) + 1;
+    families.add(row.family);
+    const state = await ask(job, row.instance_id);
+    count(state);
     const lease = row.worker_id !== null && row.claimed_at !== null ? { workerId: row.worker_id, claimedAt: row.claimed_at } : undefined;
     if (state === 'complete') {
       await transition(db, { ...row, lease }, 'starting', 'started', { start_result: 'created', workflow_state: 'complete',
@@ -139,28 +157,74 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
       await transition(db, { ...row, lease }, 'starting', 'failed', { workflow_state: 'missing',
         reason_code: 'missing-confirmed-by-exact-get', verdict: 'missing-confirmed-by-exact-get',
         next_action: 'escalate owner; verify schedule and script binding; backfill permitted', updated_at: iso(now) });
+    } else if (state === 'unreachable') {
+      // Not a classification: keep the answer unknown and retry after a
+      // backoff. settleShadow preserves this marker instead of rewriting the
+      // row as a terminal observation it never earned.
+      await record(db, { ...row, lease }, { workflow_state: 'unknown', reason_code: 'unreachable-unknown',
+        verdict: null, next_action: 'retry instance GET after backoff',
+        next_attempt_at: now + retryBackoffMs(1), updated_at: iso(now) });
     } else {
-      const code = state === 'unreachable' ? 'unreachable-unknown' : 'instance-' + state;
-      if (lease) {
-        await db.prepare('UPDATE pipeline_runs SET workflow_state = ?, reason_code = ?, updated_at = ? WHERE job = ? AND expected_at = ? AND worker_id = ? AND claimed_at = ?')
-          .bind(state, code, iso(now), row.job, row.expected_at, lease.workerId, lease.claimedAt).run();
-      } else {
-        await db.prepare('UPDATE pipeline_runs SET workflow_state = ?, reason_code = ?, updated_at = ? WHERE job = ? AND expected_at = ?')
-          .bind(state, code, iso(now), row.job, row.expected_at).run();
-      }
+      // A confirmed instance state: record it. The observed sweep keeps
+      // watching non-terminal states.
+      await record(db, { ...row, lease }, { workflow_state: state, reason_code: 'instance-' + state,
+        next_attempt_at: null, updated_at: iso(now) });
     }
+  }
+
+  for (const row of observed.results) {
+    const job = byId.get(row.job);
+    if (!job) continue;
+    if (families.has(row.family)) { summary.skipped++; continue; }
+    families.add(row.family);
+    const state = await ask(job, row.instance_id);
+    count(state);
+    if (state === 'unreachable') {
+      const attempts = row.attempts + 1;
+      await record(db, row, { workflow_state: 'unknown', reason_code: 'unreachable-unknown', verdict: null,
+        next_action: 'retry instance GET after backoff', attempts,
+        next_attempt_at: now + retryBackoffMs(attempts), updated_at: iso(now) }, "status = 'observed'");
+      continue;
+    }
+    const disposition = state === 'missing'
+      ? { reason_code: 'missing-confirmed-by-exact-get', verdict: 'observed-not-started', next_action: 'none; shadow: instance confirmed absent' }
+      : state === 'complete'
+        ? { reason_code: 'instance-complete', verdict: 'observed-instance-complete', next_action: 'await receipt and serving checks by owner service' }
+        : state === 'errored' || state === 'terminated'
+          ? { reason_code: 'instance-' + state, verdict: 'failed-instance', next_action: 'check owner service logs; backfill allowed' }
+          : { reason_code: 'instance-' + state, verdict: 'observed-instance-active', next_action: 'owner service is running this occurrence; await receipt' };
+    await record(db, row, { workflow_state: state, ...disposition, next_attempt_at: null, updated_at: iso(now) }, "status = 'observed'");
   }
 }
 
-/** With starts disabled, a claim settles as 'observed' in the same tick. */
+/** Compare-and-set update on one occurrence. The guard keeps a write from
+ * landing on a row another tick already moved. */
+async function record(db: LedgerDb, key: { job: string; expected_at: number; lease?: { workerId: string; claimedAt: number } },
+  patch: Record<string, unknown>, guard?: string) {
+  const fields = Object.keys(patch);
+  let where = 'job = ? AND expected_at = ?';
+  const binds: unknown[] = [...fields.map(name => patch[name]), key.job, key.expected_at];
+  if (key.lease) { where += ' AND worker_id = ? AND claimed_at = ?'; binds.push(key.lease.workerId, key.lease.claimedAt); }
+  if (guard) where += ' AND ' + guard;
+  await db.prepare(`UPDATE pipeline_runs SET ${fields.map(name => name + ' = ?').join(', ')} WHERE ${where}`)
+    .bind(...binds).run();
+}
+
+/** With starts disabled, a claim settles as 'observed' in the same tick.
+ * An unreachable instance GET is kept as unknown with its retry marker: it
+ * must not be rewritten into a terminal observation it never earned. */
 async function settleShadow(db: LedgerDb, now: number, summary: TickSummary) {
   const settled = await db.prepare(`UPDATE pipeline_runs SET status = 'observed',
       reason = CASE WHEN reason IS NULL OR reason = '' THEN 'shadow: starts disabled'
         ELSE reason || ' · shadow: starts disabled' END,
       policy = ?, policy_version = ?,
-      reason_code = 'observed-not-started-by-policy',
-      verdict = CASE WHEN backfill = 1 THEN 'backfill' ELSE 'observed-not-started' END,
-      next_action = 'none; starts are disabled in shadow mode', updated_at = ?
+      reason_code = CASE WHEN reason_code = 'unreachable-unknown' THEN reason_code
+        ELSE 'observed-not-started-by-policy' END,
+      verdict = CASE WHEN reason_code = 'unreachable-unknown' THEN NULL
+        WHEN backfill = 1 THEN 'backfill' ELSE 'observed-not-started' END,
+      next_action = CASE WHEN reason_code = 'unreachable-unknown' THEN 'retry instance GET after backoff'
+        ELSE 'none; starts are disabled in shadow mode' END,
+      updated_at = ?
     WHERE status = 'starting' AND start_result = 'none'`)
     .bind(SHADOW_POLICY, SHADOW_POLICY, iso(now)).run() as { meta?: { changes?: number } };
   summary.observed += settled?.meta?.changes ?? 0;

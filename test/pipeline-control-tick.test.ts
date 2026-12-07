@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { occurrenceCron, tick } from '../services/pipeline-control/tick';
 import { transition } from '../services/pipeline-control/ledger';
 import { labels, type LedgerDb } from '../services/pipeline-control/ledger';
 import type { JobFile } from '../services/pipeline-control/registry';
+import { reconcileInstance, type Env } from '../services/pipeline-control/worker';
 import { testD1 } from './helpers/d1';
 
 const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8') + '\n' +
@@ -16,7 +17,7 @@ function open() {
   close.push(fixture.close);
   return fixture;
 }
-afterEach(() => { while (close.length) close.pop()?.(); });
+afterEach(() => { while (close.length) close.pop()?.(); vi.unstubAllGlobals(); });
 
 const job = (overrides: Partial<JobFile> = {}): JobFile => ({
   id: 'publications.statcan-daily', family: 'DAT-01', collection: 'statcan-daily',
@@ -37,11 +38,13 @@ describe('shadow tick', () => {
     const { db, sqlite } = open();
     const summary = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
     expect(summary).toMatchObject({ claimed: 1, observed: 1, skipped: 0, errors: [] });
-    const rows = sqlite.prepare('SELECT status, start_result, reason, policy, verdict, next_action, backfill, reason_code, policy_version FROM pipeline_runs').all();
+    const rows = sqlite.prepare('SELECT status, start_result, reason, policy, verdict, next_action, backfill, reason_code, policy_version, workflow_state, next_attempt_at FROM pipeline_runs').all();
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ status: 'observed', start_result: 'none', reason: 'cron 15 15 * * * (UTC) · shadow: starts disabled',
       policy: 'shadow-v1', verdict: 'observed-not-started', next_action: 'none; starts are disabled in shadow mode', backfill: 0,
-      reason_code: 'observed-not-started-by-policy', policy_version: 'shadow-v1' });
+      reason_code: 'observed-not-started-by-policy', policy_version: 'shadow-v1',
+      // No credentials means no check was attempted: unknown, never 'unreachable'.
+      workflow_state: 'unknown', next_attempt_at: null });
     expect(sqlite.prepare("SELECT COUNT(*) AS n FROM pipeline_runs WHERE status = 'starting'").get()).toEqual({ n: 0 });
   });
 
@@ -143,10 +146,13 @@ describe('shadow tick', () => {
 
   it('does not mark an occurrence missing when the instance cannot be read', async () => {
     const { db, sqlite } = open();
-    await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10,
+    const now = at('2026-12-06T15:20:00Z');
+    await tick(db as unknown as LedgerDb, [job()], { now, maxLagMinutes: 10,
       reconcile: async () => { throw new Error('unreachable'); } });
-    const row = sqlite.prepare("SELECT status, workflow_state, verdict FROM pipeline_runs WHERE status <> 'expected'").get();
-    expect(row).toEqual({ status: 'observed', workflow_state: 'unreachable', verdict: 'observed-not-started' });
+    const row = sqlite.prepare("SELECT status, workflow_state, reason_code, verdict, next_attempt_at FROM pipeline_runs WHERE status <> 'expected'").get();
+    // Unreachable is not a classification: the row stays unknown and retryable.
+    expect(row).toMatchObject({ status: 'observed', workflow_state: 'unknown', reason_code: 'unreachable-unknown', verdict: null });
+    expect((row as { next_attempt_at: number }).next_attempt_at).toBeGreaterThan(now);
   });
 
   it('reconciles an exact instance GET before classifying anything', async () => {
@@ -226,5 +232,78 @@ describe('shadow tick', () => {
     expect(summary.errors).toHaveLength(1);
     expect(summary.errors[0]?.job).toBe('publications.statcan-daily');
     expect(sqlite.prepare('SELECT tick_count FROM pipeline_heartbeats').get()).toEqual({ tick_count: 1 });
+  });
+});
+
+const authed = { CF_API_TOKEN: 'token', CF_ACCOUNT_ID: 'acct' } as unknown as Env;
+const viaApi = (env: Env = authed) => (j: JobFile, id: string) => reconcileInstance(env, j, id);
+/** Stub the Cloudflare API: a numeric status is an HTTP error, a string is a
+ * Workflow instance status in the success envelope. */
+function stubInstance(status: string | number) {
+  const fetchSpy = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => typeof status === 'number'
+    ? new Response('{}', { status })
+    : Response.json({ result: { status } }));
+  vi.stubGlobal('fetch', fetchSpy);
+  return fetchSpy;
+}
+interface VerifiedRow {
+  status: string; workflow_state: string; reason_code: string | null;
+  verdict: string | null; next_attempt_at: number | null; attempts: number;
+}
+
+describe('observed occurrence reconciliation against the real instance', () => {
+  it('compares an observed occurrence with a running instance', async () => {
+    const { db, sqlite } = open();
+    const t0 = at('2026-12-06T15:20:00Z');
+    await tick(db as unknown as LedgerDb, [job()], { now: t0, maxLagMinutes: 10 });
+    const fetchSpy = stubInstance('Running');
+    const summary = await tick(db as unknown as LedgerDb, [job()], { now: t0 + 300_000, maxLagMinutes: 10, reconcile: viaApi() });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(String(fetchSpy.mock.calls[0]?.[0])).toContain('/workflows/civicsignal-stage-publications/instances/');
+    expect(sqlite.prepare('SELECT status, workflow_state, reason_code, verdict, next_attempt_at FROM pipeline_runs').get())
+      .toMatchObject({ status: 'observed', workflow_state: 'running', reason_code: 'instance-running',
+        verdict: 'observed-instance-active', next_attempt_at: null });
+    expect(summary.reconciled).toMatchObject({ running: 1 });
+  });
+
+  it('records a confirmed missing instance without failing the observed occurrence', async () => {
+    const { db, sqlite } = open();
+    const t0 = at('2026-12-06T15:20:00Z');
+    await tick(db as unknown as LedgerDb, [job()], { now: t0, maxLagMinutes: 10 });
+    stubInstance(404);
+    const summary = await tick(db as unknown as LedgerDb, [job()], { now: t0 + 300_000, maxLagMinutes: 10, reconcile: viaApi() });
+    expect(summary.reconciled).toMatchObject({ missing: 1 });
+    // Absence is the shadow expectation: recorded, not turned into a failure.
+    expect(sqlite.prepare('SELECT status, workflow_state, reason_code, verdict FROM pipeline_runs').get())
+      .toEqual({ status: 'observed', workflow_state: 'missing', reason_code: 'missing-confirmed-by-exact-get', verdict: 'observed-not-started' });
+  });
+
+  it('keeps an unreachable GET retryable instead of recording a terminal observation', async () => {
+    const { db, sqlite } = open();
+    const t0 = at('2026-12-06T15:20:00Z');
+    await tick(db as unknown as LedgerDb, [job()], { now: t0, maxLagMinutes: 10 });
+    stubInstance(500);
+    await tick(db as unknown as LedgerDb, [job()], { now: t0 + 300_000, maxLagMinutes: 10, reconcile: viaApi() });
+    const row = () => sqlite.prepare('SELECT status, workflow_state, reason_code, verdict, next_attempt_at, attempts FROM pipeline_runs').get() as unknown as VerifiedRow;
+    expect(row()).toMatchObject({ status: 'observed', workflow_state: 'unknown', reason_code: 'unreachable-unknown', verdict: null, attempts: 1 });
+    expect(row().next_attempt_at).toBeGreaterThan(t0 + 300_000);
+
+    // The same row is verified once the API answers: unreachable was not terminal.
+    stubInstance('Complete');
+    await tick(db as unknown as LedgerDb, [job()], { now: row().next_attempt_at as number, maxLagMinutes: 10, reconcile: viaApi() });
+    expect(row()).toMatchObject({ workflow_state: 'complete', reason_code: 'instance-complete', verdict: 'observed-instance-complete' });
+  });
+
+  it('single-flights verification to one instance GET per family per tick', async () => {
+    const { db, sqlite } = open();
+    const t0 = at('2026-12-06T15:20:00Z');
+    const sibling = job({ id: 'publications.statcan-wds', collection: 'statcan-wds-catalogue' });
+    await tick(db as unknown as LedgerDb, [job()], { now: t0, maxLagMinutes: 10 });
+    await tick(db as unknown as LedgerDb, [sibling], { now: t0, maxLagMinutes: 10 });
+    expect(sqlite.prepare("SELECT COUNT(*) AS n FROM pipeline_runs WHERE status = 'observed'").get()).toEqual({ n: 2 });
+    const fetchSpy = stubInstance('Running');
+    const summary = await tick(db as unknown as LedgerDb, [job(), sibling], { now: t0 + 300_000, maxLagMinutes: 10, reconcile: viaApi() });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(summary.skipped).toBe(1);
   });
 });

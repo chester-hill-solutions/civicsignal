@@ -4,8 +4,11 @@
 export const STATUSES = ['expected', 'starting', 'started', 'observed', 'complete', 'degraded', 'failed', 'skipped'] as const;
 export type Status = typeof STATUSES[number];
 
-/** 'observed' is terminal by policy: the occurrence was seen but not started
- * because starts are disabled in shadow mode. It is not a stuck 'starting'. */
+/** 'observed' is terminal for the scheduler: the occurrence was seen but not
+ * started because starts are disabled in shadow mode. It is not a stuck
+ * 'starting'. It is not terminal for the instance: an exact GET may still
+ * record a real workflow on the row (workflow_state), because the scheduler's
+ * disposition and the instance's existence are separate facts. */
 export const TRANSITIONS: Record<Status, Status[]> = {
   expected: ['starting', 'skipped'],
   starting: ['started', 'observed', 'failed', 'starting', 'expected'],
@@ -71,10 +74,12 @@ export function expectedTimes(ms: number) {
 }
 
 /** The operator-facing line. Text, not colour: the state is spelled out. */
-export function renderRow(row: Pick<LedgerRow, 'status' | 'seen_at' | 'policy' | 'reason' | 'backfill' | 'expected_at'>) {
+export function renderRow(row: Pick<LedgerRow, 'status' | 'seen_at' | 'policy' | 'reason' | 'backfill' | 'expected_at' | 'workflow_state'>) {
   const times = expectedTimes(row.expected_at);
   if (row.status === 'observed') {
-    return `Observed ${row.seen_at ?? 'unknown'} UTC · not started · shadow mode (starts disabled) · policy ${row.policy ?? 'unknown'}` +
+    const instance = row.workflow_state === 'unknown' || row.workflow_state === 'missing'
+      ? '' : ` · instance ${row.workflow_state}`;
+    return `Observed ${row.seen_at ?? 'unknown'} UTC · not started by scheduler · shadow mode (starts disabled)${instance} · policy ${row.policy ?? 'unknown'}` +
       (row.backfill ? ` · backfill for ${times.utc} (${times.local}), never on-time` : ` · expected ${times.utc} (${times.local})`);
   }
   return `${row.status} · ${row.reason ?? 'no reason'} · expected ${times.utc} (${times.local})`;
@@ -84,7 +89,9 @@ export function renderRow(row: Pick<LedgerRow, 'status' | 'seen_at' | 'policy' |
  * authoritative absence check, and a plain absent row is 'unknown'. */
 export function labels(row: Pick<LedgerRow, 'status' | 'expected_at' | 'workflow_state' | 'backfill'>, now: number) {
   const found: string[] = [];
-  if (row.workflow_state === 'missing') found.push('missing');
+  // An observed occurrence is not started by policy: a confirmed absent
+  // instance is the expected shadow outcome, not an operator alarm.
+  if (row.workflow_state === 'missing' && row.status !== 'observed') found.push('missing');
   if (row.status === 'starting' && now - row.expected_at > 60 * 60_000) found.push('stuck-starting');
   if (row.status === 'observed') found.push('observed-not-started');
   if (row.backfill) found.push('backfill');
