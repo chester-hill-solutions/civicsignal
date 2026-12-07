@@ -87,10 +87,14 @@ for (const job of jobs) {
   }
 }
 
-// Every configured cron must be represented by at least one job. The
-// scheduler's own tick is not a pipeline, so it is not a registry job.
+// The scheduler's own tick is not a pipeline: it starts jobs rather than being
+// one, so no registry job can represent it. It is excluded from coverage and
+// from the pipeline trigger count, but reported so every cron is accounted for.
+const scheduler = 'civicsignal-stage-pipeline-control';
+
+// Every configured cron must be represented by at least one job.
 for (const config of all) {
-  if (config.name === 'civicsignal-stage-pipeline-control') continue;
+  if (config.name === scheduler) continue;
   for (const cron of config.crons) {
     const covered = jobs.some(job => job.target.service === config.name && jobCrons(job).includes(cron)) ||
       jobs.some(job => job.starts.kind === 'coordinator' && job.starts.coordinator === config.name && job.starts.cron === cron);
@@ -98,13 +102,15 @@ for (const config of all) {
   }
 }
 
-const triggers = all.filter(config => config.name !== 'civicsignal-stage-pipeline-control')
+const triggers = all.filter(config => config.name !== scheduler)
+  .reduce((sum, config) => sum + config.crons.length, 0);
+const schedulerTicks = all.filter(config => config.name === scheduler)
   .reduce((sum, config) => sum + config.crons.length, 0);
 if (problems.length) {
   for (const problem of problems) console.error(problem);
   console.error(`${problems.length} registry problem(s)`);
   process.exit(1);
 }
-console.log(JSON.stringify({ configs: all.length, triggers, jobs: jobs.length,
+console.log(JSON.stringify({ configs: all.length, triggers, schedulerTicks, jobs: jobs.length,
   coordinatorChildren: jobs.filter(job => job.starts.kind === 'coordinator').length,
   manual: jobs.filter(job => job.starts.kind === 'manual').length }));
