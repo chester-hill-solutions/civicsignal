@@ -7,7 +7,8 @@ import { testD1 } from './helpers/d1';
 const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0002_shadow_observation.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0003_occurrence_dispositions.sql', 'utf8') + '\n' +
-  readFileSync('services/pipeline-control/migrations/0004_jobqueue_claims.sql', 'utf8');
+  readFileSync('services/pipeline-control/migrations/0004_jobqueue_claims.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0005_cron_ownership.sql', 'utf8');
 
 const job = { target: { service: 'svc', binding: 'B', workflow: 'my-workflow', class: 'C' } } as unknown as JobFile;
 const authed = { CF_API_TOKEN: 'token', CF_ACCOUNT_ID: 'acct' } as unknown as Env;

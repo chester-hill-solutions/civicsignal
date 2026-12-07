@@ -80,3 +80,17 @@ export function jobCrons(job: JobFile): string[] {
   if (job.starts.kind === 'coordinator') return [job.starts.cron];
   return [];
 }
+
+/** Cloudflare script that owns a job's cron trigger(s): the coordinator that
+ * starts it when it is a coordinator child, otherwise the service it targets. */
+export function cronOwner(job: JobFile): string {
+  return job.starts.kind === 'coordinator' ? job.starts.coordinator : job.target.service;
+}
+
+/** Every (script, cron, job) binding a registry entry represents, in registry
+ * order and deduped. A coordinator child belongs to the coordinator's trigger,
+ * not to the service it calls. */
+export function cronBindings(job: JobFile): { script_name: string; cron: string; job: string; family: string }[] {
+  const script_name = cronOwner(job);
+  return [...new Set(jobCrons(job))].map(cron => ({ script_name, cron, job: job.id, family: job.family }));
+}

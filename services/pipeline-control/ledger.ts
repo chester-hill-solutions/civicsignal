@@ -30,7 +30,14 @@ export interface LedgerRow {
   job: string;
   service: string;
   cron: string;
+  /** Cloudflare script that owns the trigger that fired this occurrence. */
+  cron_owner: string;
+  /** Every configured cron matching this occurrence, registry order, JSON. */
+  crons: string;
   expected_at: number;
+  /** expected_at as ISO-8601 UTC and as America/Toronto local text. */
+  expected_at_utc: string;
+  expected_at_local: string;
   family: string;
   collection: string;
   scheduler_id: string;
@@ -68,9 +75,15 @@ const LOCAL_ZONE = 'America/Toronto';
 const formatter = new Intl.DateTimeFormat('en-CA', { timeZone: LOCAL_ZONE, year: 'numeric', month: '2-digit',
   day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
 
-/** The occurrence time in UTC and in the operator's local zone. */
+/** The occurrence time in UTC and in the operator's local zone, as
+ * 'YYYY-MM-DD HH:mm America/Toronto' regardless of the ICU date separator. */
 export function expectedTimes(ms: number) {
-  return { utc: new Date(ms).toISOString().replace('.000Z', 'Z'), local: formatter.format(new Date(ms)) + ' ' + LOCAL_ZONE };
+  const parts = formatter.formatToParts(new Date(ms));
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(entry => entry.type === type)?.value ?? '';
+  return {
+    utc: new Date(ms).toISOString().replace('.000Z', 'Z'),
+    local: `${part('year')}-${part('month')}-${part('day')} ${part('hour')}:${part('minute')} ${LOCAL_ZONE}`,
+  };
 }
 
 /** The operator-facing line. Text, not colour: the state is spelled out. */
@@ -99,16 +112,26 @@ export function labels(row: Pick<LedgerRow, 'status' | 'expected_at' | 'workflow
 }
 
 /** Idempotent admission: the first tick that sees an occurrence writes the row;
- * later ticks keep it (and keep its original identity). */
+ * later ticks keep it (and keep its original identity).
+ *
+ * A registry-driven occurrence passes every matching cron and the owning
+ * script. Non-registry callers (operator qualification steps) omit them and
+ * keep the safe identity: the service owns its trigger and one cron label. */
 export async function admit(db: LedgerDb, row: Pick<LedgerRow, 'job' | 'service' | 'cron' | 'expected_at' | 'family' |
-  'scheduler_id' | 'instance_id' | 'receipt_key' | 'backfill' | 'admitted_at' | 'reason' | 'tick_id'> & { policy_version?: string | null }) {
+  'scheduler_id' | 'instance_id' | 'receipt_key' | 'backfill' | 'admitted_at' | 'reason' | 'tick_id'> &
+  { cron_owner?: string; crons?: string[]; policy_version?: string | null }) {
+  const times = expectedTimes(row.expected_at);
+  const owner = row.cron_owner ?? row.service;
+  const crons = row.crons ?? [row.cron];
   await db.prepare(`INSERT INTO pipeline_runs
-    (job,service,cron,expected_at,family,collection,scheduler_id,instance_id,status,reason,tick_id,seen_at,
+    (job,service,cron,cron_owner,crons,expected_at,expected_at_utc,expected_at_local,family,collection,
+     scheduler_id,instance_id,status,reason,tick_id,seen_at,
      start_result,workflow_state,receipt_state,coverage,serving,
      receipt_key,backfill,admitted_at,updated_at,policy_version,attempts,max_attempts)
-    VALUES (?,?,?,?,?,?,?,?,'expected',?,?,?,'none','unknown','unknown','unknown','unknown',?,?,?,?,?,0,3)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'expected',?,?,?,'none','unknown','unknown','unknown','unknown',?,?,?,?,?,0,3)
     ON CONFLICT(job,expected_at) DO NOTHING`)
-    .bind(row.job, row.service, row.cron, row.expected_at, row.family, row.job.slice(row.job.indexOf('.') + 1),
+    .bind(row.job, row.service, row.cron, owner, JSON.stringify(crons), row.expected_at,
+      times.utc, times.local, row.family, row.job.slice(row.job.indexOf('.') + 1),
       row.scheduler_id, row.instance_id, row.reason, row.tick_id, row.admitted_at, row.receipt_key,
       row.backfill, row.admitted_at, row.admitted_at, row.policy_version ?? null).run();
 }

@@ -6,7 +6,7 @@ import {
 } from '../src/admin/pipeline-ledger';
 import { testD1 } from './helpers/d1';
 
-const schema = ['0001_run_ledger.sql', '0002_shadow_observation.sql', '0003_occurrence_dispositions.sql', '0004_jobqueue_claims.sql']
+const schema = ['0001_run_ledger.sql', '0002_shadow_observation.sql', '0003_occurrence_dispositions.sql', '0004_jobqueue_claims.sql', '0005_cron_ownership.sql']
   .map(file => readFileSync(`services/pipeline-control/migrations/${file}`, 'utf8')).join('\n');
 const close: Array<() => void> = [];
 function open() {
