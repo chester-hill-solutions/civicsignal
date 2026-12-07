@@ -7,13 +7,15 @@ import re
 import shutil
 import sqlite3
 import sys
+from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "weekly-archive"))
-from runtime import ROOT, Archive, command, serve  # noqa: E402
+from runtime import ROOT, Archive, capture, command, serve  # noqa: E402
 sys.path.insert(0, str(ROOT / "scripts"))
 from lib.committee_files import read_object  # noqa: E402
 
 PREFIX = "weekly/committee-replay"
+NOTICES_PREFIX = "weekly/committee-replay-notices"
 GATEWAY = "http://archive.committee-replay.internal/"
 WORKSPACE = Path("/committee-replay")
 SOURCE_DIR = Path("archive/committees")
@@ -148,29 +150,73 @@ def acquire_notices(workspace, occurrence, max_committees=None):
 
     Runs scripts/committee-notices.py into a separate occurrence directory. Does
     NOT touch the pinned 8.9 GB linked-original corpus, the committee.sqlite
-    replay inputs, R2, or any shared control-plane file. No linked originals,
-    minutes, evidence, briefs, reports, responses or Senate scope; no serving.
-    Bounded URLs, per-URL byte cap, exact-URL handler, shared UA, timeout,
-    one request per host, retry_http; total <= 1 GB, <= 600 s; fail closed.
+    replay inputs, legacy R2 prefix or pointers. Stores only the selected notice
+    occurrence under the isolated notices prefix. No linked originals, minutes,
+    evidence, briefs, reports, responses or Senate scope; no serving. Bounded
+    URLs, per-URL byte cap, exact-URL handler, shared UA, timeout, one request
+    per host, retry_http; total <= 1 GB, <= 600 s; fail closed.
     """
-    out = workspace / "notices" / occurrence
+    if max_committees != 2 or not re.fullmatch(r"committee-notices-[1-9][0-9]{0,15}", occurrence):
+        raise ValueError("PAR-14 hosted notices require the bounded two-committee occurrence.")
+    root = Path("notices") / occurrence
+    out = workspace / root
     args = ["python3", "-B", str(ROOT / "scripts/committee-notices.py"), "--output", str(out / "latest.json")]
-    if max_committees is not None:
-        args += ["--max-committees", str(max_committees)]
+    args += ["--max-committees", str(max_committees)]
     command(*args, timeout=600)
     receipt = command("python3", "-B", str(ROOT / "scripts/committee-notices.py"),
                       "--verify-archive", str(out / "latest.json"), timeout=600)
     verified = json.loads(receipt.strip().splitlines()[-1])
-    if verified.get("collection") != "committee-notices":
+    coverage = verified.get("coverage") or {}
+    if (verified.get("collection") != "committee-notices"
+            or coverage.get("scope") != "house-joint-meeting-notices"
+            or coverage.get("session") != SESSION
+            or coverage.get("committeeCodesScanned") != ["ACVA", "AGRI"]
+            or coverage.get("bounded") is not True):
         raise ValueError("PAR-14 notices acquisition did not produce a verified committee-notices manifest.")
-    return {"noticesOccurrence": occurrence, "noticesVerification": verified,
-            "noticesScope": verified.get("coverage", {}).get("scope"),
-            "noticesPaired": verified.get("coverage", {}).get("paired"),
-            "noticesPerLanguage": verified.get("coverage", {}).get("noticesPerLanguage")}
+    archive = Archive(GATEWAY, workspace, NOTICES_PREFIX)
+    manifest = capture(workspace, (root.as_posix(),), archive.put,
+                       allowed=(root.as_posix(),), prefix=NOTICES_PREFIX)
+    manifest_ref = archive.document("manifests", manifest)
+    # Verify from an isolated restore so acceptance depends on the immutable archived bytes.
+    with TemporaryDirectory(prefix="committee-notices-restore-") as temporary:
+        restored = Path(temporary)
+        restored_archive = Archive(GATEWAY, restored, NOTICES_PREFIX)
+        restored_archive.restore(manifest_ref, allowed=(root.as_posix(),))
+        restored_latest = restored / root / "latest.json"
+        receipt = command("python3", "-B", str(ROOT / "scripts/committee-notices.py"),
+                          "--verify-archive", str(restored_latest), timeout=600)
+        replayed = json.loads(receipt.strip().splitlines()[-1])
+    if (replayed.get("collection") != "committee-notices"
+            or replayed.get("manifestSha256") != verified.get("manifestSha256")
+            or replayed.get("coverage") != coverage):
+        raise ValueError("PAR-14 restored notice archive differs from its verified acquisition.")
+    return {"noticesOccurrence": occurrence, "noticesVerification": replayed,
+            "noticesArchive": manifest_ref,
+            "noticesScope": coverage["scope"], "noticesPaired": coverage.get("paired"),
+            "noticesPerLanguage": coverage.get("noticesPerLanguage")}
+
+
+def refresh_notices(request, storage):
+    report = {"scheduledTime": request["scheduledTime"], "scope": "notices-preflight", "phase": "acquire-notices"}
+    try:
+        if request.get("noticesMaxCommittees") != 2:
+            raise ValueError("PAR-14 hosted notices require the bounded two-committee occurrence.")
+        WORKSPACE.mkdir(exist_ok=True)
+        occurrence = f"committee-notices-{request['scheduledTime']}"
+        report["notices"] = notices = acquire_notices(WORKSPACE, occurrence, 2)
+        report.update(workspace=notices["noticesArchive"], complete=True, phase="complete")
+    except Exception as error:
+        reason = f"{report['phase']}: {error}"[-2600:]
+        report.update(complete=False, reason=reason)
+        return {"status": "failed", "reason": reason, "report": storage.document("reports", report)}
+    return {"state": report["workspace"], "report": storage.document("reports", report)}
 
 
 def refresh(request):
-    storage = Archive(GATEWAY, WORKSPACE, PREFIX)
+    notices_only = request.get("acquireNotices") is True
+    storage = Archive(GATEWAY, WORKSPACE, NOTICES_PREFIX if notices_only else PREFIX)
+    if notices_only:
+        return refresh_notices(request, storage)
     report = {"scheduledTime": request["scheduledTime"], "scope": "offline-replay", "phase": "restore"}
     try:
         WORKSPACE.mkdir(exist_ok=True)
@@ -181,11 +227,6 @@ def refresh(request):
         if report["freeBeforeRestore"] < 15 * GIB:
             raise ValueError("The committee replay requires at least 15 GiB free before restore.")
         storage.restore(request["inputState"])
-        if request.get("acquireNotices"):
-            # optional PAR-14 notices-only acquire phase; independent of pinned linked-original replay
-            report["phase"] = "acquire-notices"
-            report["notices"] = acquire_notices(WORKSPACE, f"committee-notices-{request['scheduledTime']}",
-                                                request.get("noticesMaxCommittees"))
         replay(WORKSPACE / SOURCE_DIR, WORKSPACE / RESULT_DIR, report)
         report["phase"] = "archive-preview"
         report["servingState"] = Archive(GATEWAY, WORKSPACE / "result", PREFIX).snapshot()
@@ -199,7 +240,8 @@ def refresh(request):
 
 
 def identity(request):
-    return f"committee-replay-{request['scheduledTime']}", PREFIX
+    prefix = NOTICES_PREFIX if request.get("acquireNotices") is True else PREFIX
+    return f"committee-replay-{request['scheduledTime']}", prefix
 
 
 if __name__ == "__main__":
