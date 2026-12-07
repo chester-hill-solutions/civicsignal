@@ -24,11 +24,10 @@ import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, featureState, requireFeature, workspaceGate } from '../middleware.server';
 import { PolicyFileFeed } from '../policy-file-feed';
 import { PolicyFileEvidence, type FollowResponse } from '../policy-file-evidence';
-import { setupCopy } from '../policy-setup-copy';
 import { PolicySetupSummary } from '../policy-setup-summary';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { savedBriefCopy } from '../saved-brief-copy';
-import { policyBriefHref, policyFileHref, policyGazetteHref, policyWatchHref, savedBriefsHref, workspaceHref } from '../workspace-copy';
+import { policyBriefHref, policyFileHref, policyGazetteHref, policySetupHref, policyWatchHref, savedBriefsHref, workspaceHref } from '../workspace-copy';
 import { citationLabel, WorkspaceStatuteLookup, type CitationFields, type EvidenceSaveResponse, type LookupResponse } from '../workspace-statute-lookup';
 import { workspaceApiRequest } from '../workspace-api.server';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
@@ -43,16 +42,17 @@ export const middleware: Route.MiddlewareFunction[] = [
 
 const copy = {
   en: {
-    metaTitle: 'Policy file',
-    notes: 'Shared notes', empty: 'No notes yet.', write: 'Add a note', note: 'Note (required)', citation: 'Citation', source: 'Source URL',
+    metaTitle: 'Policy file', file: 'File', purposeFallback: 'No watch terms yet.',
+    notes: 'Team notes', empty: 'No notes yet.', write: 'Add a note', addNoteTrigger: 'Add a note…', note: 'Note (required)', citation: 'Citation', source: 'Source URL',
+    fileSettings: 'File settings', watchSetup: 'Watch setup', editWatchTerms: 'Edit watch terms', setWatchTerms: 'Set watch terms', noWatchSetup: 'No watch terms are set.', savedSource: 'Saved source',
     sourceHint: 'To cite a source, enter both its citation and its HTTPS link.', add: 'Save note', saving: 'Saving…', saved: 'Note saved.',
     invalid: 'Can’t save this note yet. Check the highlighted field.', sourceHttps: 'Source URL must start with https://.',
     sourceRequired: 'Enter a source URL to go with this citation.', citationRequired: 'Enter a citation to go with this source URL.',
     forbidden: 'Your role can read this file.',
     unavailable: 'Couldn’t save the note. Try again.', resubmit: 'Reload the file and try again.', former: 'Former user',
-    addEvidence: 'Add evidence', brief: 'Prepare brief', watch: 'Followed provisions', gazette: 'Canada Gazette',
-    fileSections: 'File sections', briefUnavailable: 'Add a source before preparing a brief.',
-    linkedRecords: 'Linked records', linkedRecordsHint: 'A structural link connects this file to a bill, committee study, report or government response you choose. It is a direct match, not an inferred one.',
+    brief: 'Prepare brief', watch: 'Followed provisions', gazette: 'Canada Gazette',
+    fileSections: 'File sections',
+    linkedRecords: 'Linked records',
     noStructuralLinks: 'No structural link is recorded for this file.', addStructuralLink: 'Link a record',
     linkPromptHint: 'Choose a committee study, report or government response to connect directly to this file. Links are never inferred from watch terms.',
     linksUnavailable: 'Linked records are unavailable right now.',
@@ -63,16 +63,17 @@ const copy = {
     linkNoCandidates: 'No linkable records found. Try a broader term.', linkNotConnected: 'Bills are not connected yet. Committee studies, reports and government responses can be linked.',
   },
   fr: {
-    metaTitle: 'Dossier',
-    notes: 'Notes partagées', empty: 'Aucune note pour le moment.', write: 'Ajouter une note', note: 'Note (obligatoire)', citation: 'Référence', source: 'Adresse de la source',
+    metaTitle: 'Dossier', file: 'Dossier', purposeFallback: 'Aucun terme de veille pour le moment.',
+    notes: 'Notes de l’équipe', empty: 'Aucune note pour le moment.', write: 'Ajouter une note', addNoteTrigger: 'Ajouter une note…', note: 'Note (obligatoire)', citation: 'Référence', source: 'Adresse de la source',
+    fileSettings: 'Réglages du dossier', watchSetup: 'Configuration de la veille', editWatchTerms: 'Modifier les termes de veille', setWatchTerms: 'Définir les termes de veille', noWatchSetup: 'Aucun terme de veille n’est défini.', savedSource: 'Source enregistrée',
     sourceHint: 'Pour citer une source, indiquez sa référence et son lien HTTPS.', add: 'Enregistrer la note', saving: 'Enregistrement…', saved: 'Note enregistrée.',
     invalid: 'Impossible d’enregistrer cette note pour le moment. Vérifiez le champ indiqué.', sourceHttps: 'L’adresse de la source doit commencer par https://.',
     sourceRequired: 'Indiquez une adresse de source pour cette référence.', citationRequired: 'Indiquez une référence pour cette adresse de source.',
     forbidden: 'Votre rôle permet de consulter ce dossier.',
     unavailable: 'Impossible d’enregistrer la note. Réessayez.', resubmit: 'Rechargez le dossier et réessayez.', former: 'Ancien compte',
-    addEvidence: 'Ajouter une source', brief: 'Préparer une note de breffage', watch: 'Dispositions suivies', gazette: 'Gazette du Canada',
-    fileSections: 'Sections du dossier', briefUnavailable: 'Ajoutez une source avant de préparer une note de breffage.',
-    linkedRecords: 'Documents liés', linkedRecordsHint: 'Un lien structurel relie ce dossier à un projet de loi, une étude de comité, un rapport ou une réponse que vous choisissez. Il s’agit d’une correspondance directe, non déduite.',
+    brief: 'Préparer une note de breffage', watch: 'Dispositions suivies', gazette: 'Gazette du Canada',
+    fileSections: 'Sections du dossier',
+    linkedRecords: 'Documents liés',
     noStructuralLinks: 'Aucun lien structurel n’est consigné pour ce dossier.', addStructuralLink: 'Lier un document',
     linkPromptHint: 'Choisissez une étude de comité, un rapport ou une réponse du gouvernement à relier directement à ce dossier. Les liens ne sont jamais déduits des termes de veille.',
     linksUnavailable: 'Les documents liés sont indisponibles pour le moment.',
@@ -256,6 +257,7 @@ async function saveRelated({ context, actor, files, form, headers }: {
 }) {
   requireFeature(context, 'workspace.file_feed');
   const title = String(form.get('title') ?? '').trim().slice(0, 240);
+  const language = form.get('language') === 'fr' ? 'fr' : 'en';
   const sourceUrl = String(form.get('citationUrl') ?? '').trim();
   const excerpt = String(form.get('excerpt') ?? '').trim().slice(0, 700);
   if (!title || !sourceUrl.startsWith('https://') || !excerpt) {
@@ -263,7 +265,7 @@ async function saveRelated({ context, actor, files, form, headers }: {
   }
   try {
     await files.addNote({ ...actor, operationId: crypto.randomUUID(),
-      body: `Saved semantic match: ${title}\n\n${excerpt}`, citation: title, sourceUrl });
+      body: `${copy[language].savedSource}: ${title}\n\n${excerpt}`, citation: title, sourceUrl });
     return data<RelatedSaveResult>({ state: 'saved' }, { headers });
   } catch (error) {
     if (error instanceof PolicyFileError) {
@@ -564,35 +566,38 @@ function NoteForm({ language, operationId, destination, prefill, bodyRef, fetche
 
 type PolicyFileData = Extract<Route.ComponentProps['loaderData'], { denied: null }>;
 
-function PolicyFileHeader({ workspace, file, language, pathname, briefReady, lookupAvailable }: {
+function PolicyFileHeader({ workspace, file, language, pathname, briefReady, purpose }: {
   workspace: PolicyFileData['workspace']; file: PolicyFileData['file']; language: 'en' | 'fr'; pathname: string;
-  briefReady: boolean; lookupAvailable: boolean;
+  briefReady: boolean; purpose: string;
 }) {
   const t = copy[language];
-  return <header className="workspace-file-heading">
-    <Link to={localeHref(workspaceHref(workspace.id), language)}>{workspace.name}</Link>
-    <h1 id="policy-file-title">{file.title}</h1>
-    <div className="policy-file-nav-row">
-      <nav className="policy-file-tabs" aria-label={t.fileSections}>
-        <Link to={localeHref(savedBriefsHref(workspace.id, file.id), language)}
-          aria-current={pathname === savedBriefsHref(workspace.id, file.id) ? 'page' : undefined}>
-          {savedBriefCopy[language].list}
-        </Link>
-        <Link to={localeHref(policyWatchHref(workspace.id, file.id), language)}
-          aria-current={pathname === policyWatchHref(workspace.id, file.id) ? 'page' : undefined}>
-          {t.watch}
-        </Link>
-        <Link to={localeHref(policyGazetteHref(workspace.id, file.id), language)}
-          aria-current={pathname === policyGazetteHref(workspace.id, file.id) ? 'page' : undefined}>
-          {t.gazette}
-        </Link>
-        {lookupAvailable && <a className="policy-file-tab-action" href="#find-provision">{t.addEvidence}</a>}
-      </nav>
+  const fileHref = policyFileHref(workspace.id, file.id);
+  return <>
+    <header className="workspace-surface-header policy-file-header">
+      <div className="policy-file-header-main">
+        <Link to={localeHref(workspaceHref(workspace.id), language)}>{workspace.name}</Link>
+        <h1 id="policy-file-title">{file.title}</h1>
+        <p className="workspace-surface-description">{purpose}</p>
+      </div>
       {workspace.canWritePolicy && briefReady && <Link to={localeHref(policyBriefHref(workspace.id, file.id), language)}
-        data-slot="button" className={buttonVariants({ size: 'lg' })}>{t.brief}</Link>}
-    </div>
-    {workspace.canWritePolicy && !briefReady && <p className="policy-file-brief-blocked">{t.briefUnavailable}</p>}
-  </header>;
+        data-slot="button" className={buttonVariants({ size: 'touch' })}>{t.brief}</Link>}
+    </header>
+    <nav className="policy-file-tabs" aria-label={t.fileSections}>
+      <Link to={localeHref(fileHref, language)} aria-current={pathname === fileHref ? 'page' : undefined}>{t.file}</Link>
+      <Link to={localeHref(savedBriefsHref(workspace.id, file.id), language)}
+        aria-current={pathname === savedBriefsHref(workspace.id, file.id) ? 'page' : undefined}>
+        {savedBriefCopy[language].list}
+      </Link>
+      <Link to={localeHref(policyWatchHref(workspace.id, file.id), language)}
+        aria-current={pathname === policyWatchHref(workspace.id, file.id) ? 'page' : undefined}>
+        {t.watch}
+      </Link>
+      <Link to={localeHref(policyGazetteHref(workspace.id, file.id), language)}
+        aria-current={pathname === policyGazetteHref(workspace.id, file.id) ? 'page' : undefined}>
+        {t.gazette}
+      </Link>
+    </nav>
+  </>;
 }
 
 const linkTypeLabels: Record<Language, Record<'bill' | 'study' | 'report' | 'government-response', string>> = {
@@ -600,48 +605,12 @@ const linkTypeLabels: Record<Language, Record<'bill' | 'study' | 'report' | 'gov
   fr: { bill: 'Projet de loi', study: 'Étude de comité', report: 'Rapport du comité', 'government-response': 'Réponse du gouvernement' },
 };
 
-function focusStructuralLinkQuery() {
-  requestAnimationFrame(() => requestAnimationFrame(() =>
-    document.getElementById('structural-link-query')?.focus()));
-}
-
-function useStructuralLinkFocus(canWrite: boolean, linksUnavailable: boolean,
-  setLinkOpen: (open: boolean) => void) {
-  useEffect(() => {
-    if (!canWrite || linksUnavailable) return;
-    const openAndFocus = () => {
-      if (sessionStorage.getItem('civicsignal.link.focus') !== '1') return;
-      sessionStorage.removeItem('civicsignal.link.focus');
-      setLinkOpen(true);
-      focusStructuralLinkQuery();
-    };
-    openAndFocus();
-    window.addEventListener('civicsignal:link-focus', openAndFocus);
-    return () => window.removeEventListener('civicsignal:link-focus', openAndFocus);
-  }, [canWrite, linksUnavailable, setLinkOpen]);
-}
-
 function structuralLinkInputKeyDown(setLinkOpen: (open: boolean) => void) {
   return (event: { key: string; currentTarget: HTMLInputElement }) => {
     if (event.key !== 'Escape') return;
     setLinkOpen(false);
-    const prompt = document.getElementById('link-record-prompt');
-    if (prompt) prompt.focus();
-    else event.currentTarget.closest('details')?.querySelector('summary')?.focus();
+    event.currentTarget.closest('details')?.querySelector('summary')?.focus();
   };
-}
-
-function StructuralLinkEmptyState({ linksUnavailable, canWrite, language, onOpen }: {
-  linksUnavailable: boolean; canWrite: boolean; language: Language; onOpen: () => void;
-}) {
-  const t = copy[language];
-  if (linksUnavailable) return <p className="muted">{t.linksUnavailable}</p>;
-  if (!canWrite) return <p className="muted">{t.noStructuralLinks}</p>;
-  return <div>
-    <p className="muted">{t.noStructuralLinks}</p>
-    <p className="muted">{t.linkPromptHint}</p>
-    <Button type="button" id="link-record-prompt" size="touch" onClick={onOpen}>{t.addStructuralLink}</Button>
-  </div>;
 }
 
 function structuralLinkNotice(state: LinkResult['state'] | undefined, t: typeof copy.en): string | null {
@@ -661,16 +630,9 @@ function PolicyFileStructuralLinks({ links, linksUnavailable = false, language, 
   const change = useFetcher<LinkResult>();
   const [query, setQuery] = useState('');
   const [linkOpen, setLinkOpen] = useState(false);
-  // The feed prompt sets civicsignal.link.focus and announces it; open the
-  // disclosure and land focus on the search input. Also consumed on mount
-  // for a direct landing on #structural-links-title.
-  useStructuralLinkFocus(canWrite, linksUnavailable, setLinkOpen);
-  const openLinkSearch = () => { setLinkOpen(true); focusStructuralLinkQuery(); };
   const candidates = search.data?.state === 'ok' ? search.data.candidates ?? [] : [];
   const notice = structuralLinkNotice(change.data?.state, t);
-  return <section className="workspace-section" aria-labelledby="structural-links-title">
-    <h2 id="structural-links-title">{t.linkedRecords}</h2>
-    <p className="muted">{t.linkedRecordsHint}</p>
+  return <section className="workspace-section" aria-label={t.linkedRecords}>
     {links.length ? <ul className="workspace-list">
       {links.map(link => <li key={`${link.source}:${link.recordKey}`}>
         <p><strong>{link.officialUrl
@@ -685,9 +647,9 @@ function PolicyFileStructuralLinks({ links, linksUnavailable = false, language, 
           <Button type="submit" size="touch" pending={change.state !== 'idle'} pendingLabel={t.detach}>{t.detach}</Button>
         </change.Form>}
       </li>)}
-    </ul> : <StructuralLinkEmptyState linksUnavailable={linksUnavailable} canWrite={canWrite}
-        language={language} onOpen={openLinkSearch} />}
-    {canWrite && !linksUnavailable && <details className="feed-filters" open={linkOpen}
+    </ul> : <p className="muted">{linksUnavailable ? t.linksUnavailable
+      : canWrite ? t.linkPromptHint : t.noStructuralLinks}</p>}
+    {canWrite && !linksUnavailable && <details className="feed-filters" id="structural-links" open={linkOpen}
       onToggle={event => setLinkOpen(event.currentTarget.open)}>
       <summary>{t.addStructuralLink}</summary>
       <search.Form method="post" action={destination} className="workspace-form">
@@ -727,7 +689,7 @@ function PolicyFileStructuralLinks({ links, linksUnavailable = false, language, 
 
 const shareCopy = {
   en: { title: 'Share a preview', hint: 'Members only: anyone with this link must sign in and already be able to read this file. The preview is read-only and expires at the date shown.',
-    create: 'Create share link', days: (n: number) => `${n} days`, created: 'Share link created. Copy it now — it is shown only once.',
+    create: 'Create share link', duration: 'Link duration', shareLink: 'Share link', days: (n: number) => `${n} days`, created: 'Share link created. Copy it now — it is shown only once.',
     views: (n: number) => `${n} ${n === 1 ? 'view' : 'views'}`, revoke: 'Revoke',
     active: 'Active', expired: 'Expired', revoked: 'Revoked',
     invalid: 'Choose 7 or 30 days.', unavailable: 'Sharing is unavailable right now.',
@@ -735,7 +697,7 @@ const shareCopy = {
     revokeConfirm: (d: string) => 'Revoke this share link? It expires on ' + d + '. Anyone using it will lose access right away.',
     shareRevoked: 'Share revoked.' },
   fr: { title: 'Partager un aperçu', hint: 'Membres seulement : toute personne ouvrant ce lien doit se connecter et déjà pouvoir lire ce dossier. L’aperçu est en lecture seule et expire à la date affichée.',
-    create: 'Créer un lien de partage', days: (n: number) => `${n} jours`, created: 'Lien de partage créé. Copiez-le dès maintenant — il n’est affiché qu’une fois.',
+    create: 'Créer un lien de partage', duration: 'Durée du lien', shareLink: 'Lien de partage', days: (n: number) => `${n} jours`, created: 'Lien de partage créé. Copiez-le dès maintenant — il n’est affiché qu’une fois.',
     views: (n: number) => `${n} consultation${n === 1 ? '' : 's'}`, revoke: 'Révoquer',
     active: 'Actif', expired: 'Expiré', revoked: 'Révoqué',
     invalid: 'Choisissez 7 ou 30 jours.', unavailable: 'Le partage est indisponible pour le moment.',
@@ -755,19 +717,18 @@ function PolicyFileShares({ shares, canWrite, destination, language }: {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto',
   });
   const statusLabel = { active: t.active, expired: t.expired, revoked: t.revoked } as const;
-  return <section className="workspace-section" aria-labelledby="policy-file-share-title">
-    <h2 id="policy-file-share-title">{t.title}</h2>
+  return <section className="workspace-section" aria-label={t.title}>
     <p className="muted">{t.hint}</p>
     {canWrite && <change.Form method="post" action={destination} className="workspace-form">
       <input type="hidden" name="intent" value="create-share" />
-      <label htmlFor="share-duration">{t.create}</label>
+      <label htmlFor="share-duration">{t.duration}</label>
       <select id="share-duration" name="durationDays" defaultValue="7">
         <option value="7">{t.days(7)}</option>
         <option value="30">{t.days(30)}</option>
       </select>
       <Button type="submit" size="touch" pending={change.state !== 'idle'} pendingLabel={t.create}>{t.create}</Button>
     </change.Form>}
-    {created && <p role="status">{t.created} <input readOnly aria-label={t.title} value={created.path}
+    {created && <p role="status">{t.created} <input readOnly aria-label={t.shareLink} value={created.path}
       onFocus={event => event.currentTarget.select()} /></p>}
     {change.data?.state === 'invalid' && <p role="alert">{t.invalid}</p>}
     {change.data?.state === 'unavailable' && <p role="alert">{t.unavailable}</p>}
@@ -787,6 +748,58 @@ function PolicyFileShares({ shares, canWrite, destination, language }: {
   </section>;
 }
 
+function PolicyNotes({ language, notes, canWrite, open, onOpen, draft, bodyRef, fetcher, destination, time }: {
+  language: Language; notes: PolicyFileData['notes']; canWrite: boolean; open: boolean; onOpen: () => void;
+  draft: { operationId: string; prefill: NotePrefill | null }; bodyRef: Ref<HTMLTextAreaElement>;
+  fetcher: FetcherWithComponents<NoteResult>; destination: string; time: Intl.DateTimeFormat;
+}) {
+  const t = copy[language];
+  return <section className="workspace-section policy-notes-section" aria-labelledby="policy-notes-title">
+    <h2 id="policy-notes-title">{t.notes}</h2>
+    {canWrite && (open
+      ? <NoteForm language={language} operationId={draft.operationId} destination={destination}
+        prefill={draft.prefill} bodyRef={bodyRef} fetcher={fetcher} />
+      : <button type="button" className="policy-note-trigger" onClick={onOpen}>{t.addNoteTrigger}</button>)}
+    {!open && fetcher.data && 'outcome' in fetcher.data && <p role="status">{t.saved}</p>}
+    {notes.length ? <ol className="workspace-list policy-notes">
+      {notes.map(note => <li key={note.id}>
+        <p><strong>{note.author ?? t.former}</strong> <time dateTime={new Date(note.createdAt).toISOString()}>{time.format(note.createdAt)}</time></p>
+        <p className="policy-note-body">{note.body}</p>
+        {note.sourceUrl && note.citation && <p><a href={note.sourceUrl} target="_blank" rel="noopener noreferrer">{note.citation}</a></p>}
+      </li>)}
+    </ol> : <p className="muted">{t.empty}</p>}
+  </section>;
+}
+
+function PolicyFileSettings({ language, workspace, setup, lanes, checksAvailable, links, linksUnavailable, shares, setupHref, destination, feedEnabled }: {
+  language: Language; workspace: PolicyFileData['workspace']; setup: PolicyFileData['setup']; lanes: PolicyFileData['lanes'];
+  checksAvailable: boolean; links: PolicyFileData['links']; linksUnavailable: boolean; shares: PolicyFileData['shares'];
+  setupHref: string; destination: string; feedEnabled: boolean;
+}) {
+  const t = copy[language];
+  const canWrite = workspace.canWritePolicy;
+  return <section className="workspace-section policy-file-settings" aria-labelledby="policy-file-settings-title">
+    <h2 id="policy-file-settings-title">{t.fileSettings}</h2>
+    <details className="file-settings-item" id="file-settings-watch">
+      <summary>{t.watchSetup}</summary>
+      {setup ? <>
+        <PolicySetupSummary draft={setup.draft} language={language}
+          state={{ stage: 'confirmed', createdLocales: setup.confirmation.createdLocales, lanes, checksAvailable }} />
+        {canWrite && <Link to={setupHref}>{t.editWatchTerms}</Link>}
+      </> : canWrite ? <Link to={setupHref}>{t.setWatchTerms}</Link> : <p className="muted">{t.noWatchSetup}</p>}
+    </details>
+    {feedEnabled && <details className="file-settings-item" id="file-settings-links">
+      <summary>{t.linkedRecords} · {links.length}</summary>
+      <PolicyFileStructuralLinks links={links} linksUnavailable={linksUnavailable} language={language}
+        canWrite={canWrite} destination={destination} />
+    </details>}
+    {(canWrite || shares.length > 0) && <details className="file-settings-item" id="file-settings-shares">
+      <summary>{shareCopy[language].title} · {shares.length}</summary>
+      <PolicyFileShares shares={shares} language={language} canWrite={canWrite} destination={destination} />
+    </details>}
+  </section>;
+}
+
 function PolicyFileContent({ workspace, file, notes, evidence, setup, lanes, links, linksUnavailable, shares, lookupAvailable, briefReady, checksAvailable,
   feed, feedEnabled, readerEnabled, flagsEnabled, operationId }: PolicyFileData) {
   const language = useAppLanguage();
@@ -794,56 +807,48 @@ function PolicyFileContent({ workspace, file, notes, evidence, setup, lanes, lin
   const t = copy[language];
   const noteFetcher = useFetcher<NoteResult>();
   const [draft, setDraft] = useState<{ operationId: string; prefill: NotePrefill | null }>({ operationId, prefill: null });
+  const [noteOpen, setNoteOpen] = useState(false);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const noteResult = noteFetcher.data;
   // Reset only after this draft was saved, even if another action refreshed the file.
   if (noteFetcher.state === 'idle' && noteResult && 'outcome' in noteResult && noteResult.operationId === draft.operationId) {
     setDraft({ operationId: noteResult.nextOperationId, prefill: null });
+    setNoteOpen(false);
   }
   const destination = localeHref(policyFileHref(workspace.id, file.id), language);
+  const setupHref = localeHref(policySetupHref(workspace.id), language);
+  const purpose = setup?.draft.question.trim() || t.purposeFallback;
   const time = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto',
   });
+  const openNote = () => { setNoteOpen(true); requestAnimationFrame(() => bodyRef.current?.focus()); };
   function cite(fields: CitationFields) {
     const key = crypto.randomUUID();
     setDraft(current => ({ ...current, prefill: { key, fields } }));
-    bodyRef.current?.focus();
+    openNote();
   }
+  useEffect(() => {
+    const open = () => { setNoteOpen(true); requestAnimationFrame(() => bodyRef.current?.focus()); };
+    window.addEventListener('civicsignal:note-focus', open);
+    return () => window.removeEventListener('civicsignal:note-focus', open);
+  }, []);
+  const finder = lookupAvailable ? <WorkspaceStatuteLookup language={language} destination={destination} onCite={cite}
+    isSaved={(sourceId, sourceLanguage) => evidence.some(source => source.sourceId === sourceId && source.language === sourceLanguage)} /> : undefined;
   return <section className="workspace-page policy-file" aria-labelledby="policy-file-title">
     <PolicyFileHeader workspace={workspace} file={file} language={language} pathname={pathname}
-      briefReady={briefReady} lookupAvailable={lookupAvailable} />
-    {setup && <section className="workspace-section policy-setup-confirmed" aria-labelledby="confirmed-setup-title">
-      <h2 id="confirmed-setup-title">{setupCopy[language].summaryTitle}</h2>
-      <PolicySetupSummary draft={setup.draft} language={language}
-        state={{ stage: 'confirmed', createdLocales: setup.confirmation.createdLocales, lanes, checksAvailable }} />
-    </section>}
-    {feedEnabled && <PolicyFileStructuralLinks links={links} linksUnavailable={linksUnavailable} language={language} canWrite={workspace.canWritePolicy}
-      destination={destination} />}
-    <PolicyFileShares shares={shares} language={language}
-      canWrite={workspace.canWritePolicy} destination={destination} />
+      briefReady={briefReady} purpose={purpose} />
     {feedEnabled && <PolicyFileFeed feed={feed} language={language} flagsEnabled={flagsEnabled} readerEnabled={readerEnabled}
-      canLink={workspace.canWritePolicy} linksUnavailable={linksUnavailable}
+      setupHref={setupHref} canWrite={workspace.canWritePolicy} lookupAvailable={lookupAvailable} briefReady={briefReady}
       criteria={{ question: setup?.draft.question ?? '', termEn: setup?.draft.termEn ?? '', termFr: setup?.draft.termFr ?? '' }} />}
-    <div className="policy-file-grid" data-finder={lookupAvailable || undefined}>
-      <div>
-        <PolicyFileEvidence language={language} evidence={evidence} canFind={lookupAvailable} destination={destination}
-          onCite={workspace.canWritePolicy ? cite : undefined} />
-        <section className="workspace-section" aria-labelledby="policy-notes-title">
-          <h2 id="policy-notes-title">{t.notes}</h2>
-          {notes.length ? <ol className="workspace-list policy-notes">
-            {notes.map(note => <li key={note.id}>
-              <p><strong>{note.author ?? t.former}</strong> <time dateTime={new Date(note.createdAt).toISOString()}>{time.format(note.createdAt)}</time></p>
-              <p className="policy-note-body">{note.body}</p>
-              {note.sourceUrl && note.citation && <p><a href={note.sourceUrl} target="_blank" rel="noopener noreferrer">{note.citation}</a></p>}
-            </li>)}
-          </ol> : <p className="muted">{t.empty}</p>}
-          {workspace.canWritePolicy && <NoteForm language={language} operationId={draft.operationId} destination={destination}
-            prefill={draft.prefill} bodyRef={bodyRef} fetcher={noteFetcher} />}
-        </section>
-      </div>
-      {lookupAvailable && <WorkspaceStatuteLookup language={language} destination={destination} onCite={cite}
-        isSaved={(sourceId, sourceLanguage) => evidence.some(source => source.sourceId === sourceId && source.language === sourceLanguage)} />}
+    <div className="policy-file-grid policy-file-band">
+      <PolicyFileEvidence language={language} evidence={evidence} canFind={lookupAvailable} destination={destination}
+        onCite={workspace.canWritePolicy ? cite : undefined} finder={finder} />
+      <PolicyNotes language={language} notes={notes} canWrite={workspace.canWritePolicy} open={noteOpen}
+        onOpen={openNote} draft={draft} bodyRef={bodyRef} fetcher={noteFetcher} destination={destination} time={time} />
     </div>
+    <PolicyFileSettings language={language} workspace={workspace} setup={setup} lanes={lanes} checksAvailable={checksAvailable}
+      links={links} linksUnavailable={linksUnavailable} shares={shares} setupHref={setupHref} destination={destination}
+      feedEnabled={feedEnabled} />
   </section>;
 }
 

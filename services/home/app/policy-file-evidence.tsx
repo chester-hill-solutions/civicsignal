@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useFetcher } from 'react-router';
 import type { PolicyFileEvidence } from '../../../src/web/policy-files.server';
 import { canFollowProvision } from '../../../src/web/policy-watch';
@@ -5,12 +6,12 @@ import { Button } from '../components/ui/button';
 import type { CitationFields } from './workspace-statute-lookup';
 
 const copy = {
-  en: { title: 'Saved evidence', empty: 'Save an official provision here for everyone with access to this file.',
+  en: { title: 'Saved sources', find: 'Find a federal provision', empty: 'Save an official provision here for everyone with access to this file.',
     readEmpty: 'No sources have been saved to this file.', en: 'English source', fr: 'French source',
     savedBy: 'Saved by', former: 'Former user', excerpt: 'Read saved excerpt', cite: 'Use citation in note',
     follow: 'Follow provision', unfollow: 'Unfollow provision', following: 'Following', adding: 'Following…', removing: 'Unfollowing…',
     followed: 'Following this provision.', unfollowed: 'Stopped following this provision.', followError: 'Couldn’t update this provision. Try again.' },
-  fr: { title: 'Sources enregistrées', empty: 'Enregistrez une disposition officielle ici pour la partager avec les personnes qui ont accès au dossier.',
+  fr: { title: 'Sources enregistrées', find: 'Trouver une disposition fédérale', empty: 'Enregistrez une disposition officielle ici pour la partager avec les personnes qui ont accès au dossier.',
     readEmpty: 'Aucune source n’a été enregistrée dans ce dossier.', en: 'Source en anglais', fr: 'Source en français',
     savedBy: 'Enregistré par', former: 'Ancien compte', excerpt: 'Lire l’extrait enregistré', cite: 'Insérer la référence dans la note',
     follow: 'Suivre la disposition', unfollow: 'Cesser de suivre la disposition', following: 'Suivie', adding: 'Activation du suivi…', removing: 'Arrêt du suivi…',
@@ -40,9 +41,9 @@ function FollowControl({ source, destination, language }: {
   </fetcher.Form>;
 }
 
-export function PolicyFileEvidence({ language, evidence, canFind, onCite, destination }: {
+export function PolicyFileEvidence({ language, evidence, canFind, onCite, destination, finder }: {
   language: keyof typeof copy; evidence: readonly PolicyFileEvidence[]; canFind: boolean; destination: string;
-  onCite?: (fields: CitationFields) => void;
+  onCite?: (fields: CitationFields) => void; finder?: ReactNode;
 }) {
   const t = copy[language];
   const date = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
@@ -70,5 +71,9 @@ export function PolicyFileEvidence({ language, evidence, canFind, onCite, destin
         </div>
       </li>)}
     </ul> : <p className="policy-evidence-empty muted">{canFind ? t.empty : t.readEmpty}</p>}
+    {canFind && <details className="policy-evidence-finder" id="evidence-finder">
+      <summary>{t.find}</summary>
+      {finder}
+    </details>}
   </section>;
 }
