@@ -32,8 +32,8 @@
     },
     {
       "path": "services/snapshot/qualification-worker.ts",
-      "bytes": 3637,
-      "sha256": "1e5bd1c8bec0e1e924ff44202250df08caf4bd757d14d07857a7dbf3713f5b03"
+      "bytes": 3727,
+      "sha256": "3097d0b95e237da1dd47be9c032a14bd9cb764e4842dc5b7b3ec23b850f05c83"
     },
     {
       "path": "services/snapshot/snapshot-workflow.ts",
@@ -1882,6 +1882,19 @@
         "sha256": "d0e0b49e1beb825b7d5cbd69bda1888d1531eac0c1ff01375b58df5f576cbfb0"
       },
       "reason": "Source head authenticates an optional GitHub token binding and retries a primary rate limit until its reset. qualificationRuntimePolicyDefinition() is byte-identical before and after, so no R2 operation count, callback bound or retry count changed; only the pinned source bytes moved."
+    },
+    {
+      "date": "2026-12-07",
+      "path": "services/snapshot/qualification-worker.ts",
+      "previous": {
+        "bytes": 3637,
+        "sha256": "1e5bd1c8bec0e1e924ff44202250df08caf4bd757d14d07857a7dbf3713f5b03"
+      },
+      "current": {
+        "bytes": 3727,
+        "sha256": "3097d0b95e237da1dd47be9c032a14bd9cb764e4842dc5b7b3ec23b850f05c83"
+      },
+      "reason": "Types-only fix binds the computed sleep duration to WorkflowSleepDuration; the value passed to step.sleep is unchanged (same Math.ceil(ms/1000) seconds string). qualificationRuntimePolicyDefinition() is byte-identical before and after, so no R2 operation count, callback bound or retry count changed; only the pinned source bytes moved."
     }
   ]
 }
