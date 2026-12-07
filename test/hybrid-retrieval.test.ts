@@ -1,0 +1,161 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { retrieveHybrid } from '../src/corpora/hybrid';
+import { resolveInstruments } from '../src/corpora/hybrid-lexical';
+import type { CorpusContext } from '../src/corpora/types';
+import type { RetrievalObservation } from '../src/corpora/retrieval-observation';
+
+const revision = 'f'.repeat(40);
+const revisionKey = `${revision}:statutes-v2`;
+
+type Language = 'en' | 'fr';
+
+const TITLES: Record<Language, string> = { en: 'Canada Transportation Act', fr: 'Loi sur les transports au Canada' };
+const QUESTIONS: Record<Language, string> = {
+  en: 'What does the federal transportation law require before operating an air service?',
+  fr: 'Que prévoit la loi fédérale sur les transports avant d’exploiter un service aérien?',
+};
+const GOLD: Record<Language, string> = { en: 'acts-en-gold', fr: 'acts-fr-gold' };
+const TEXT: Record<Language, string> = {
+  en: 'No person shall operate an air service without a licence, a Canadian aviation document and liability insurance.',
+  fr: 'L’exploitation d’un service aérien est subordonnée à une licence, à un document d’aviation canadien et à une assurance responsabilité.',
+};
+
+interface HarnessOptions {
+  score: number;
+  evidence: (call: number) => unknown;
+  act?: (language: Language) => string;
+}
+
+async function harness(language: Language, options: HarnessOptions) {
+  const instruments = (['en', 'fr'] as const).map((item) => ({
+    title: TITLES[item], citation: 'C-10.4', language: item, offset: 0, length: 0,
+  }));
+  let offset = 0;
+  const blocks = instruments.map((instrument) => {
+    const bytes = new TextEncoder().encode(JSON.stringify([
+      { id: GOLD[instrument.language as Language], heading: 'Operation', lead: TEXT[instrument.language as Language] },
+    ]));
+    instrument.offset = offset;
+    instrument.length = bytes.byteLength;
+    offset += bytes.byteLength;
+    return bytes;
+  });
+  const payload = new Uint8Array(blocks.reduce((sum, block) => sum + block.byteLength, 0));
+  let at = 0;
+  for (const block of blocks) { payload.set(block, at); at += block.byteLength; }
+  const catalog = { revision: revisionKey, instruments, labourParts: {} };
+  const bucket = {
+    async get(path: string, request?: { range?: { offset: number; length: number } }) {
+      if (path.endsWith('catalog.json')) return { size: 1, json: async () => catalog };
+      const range = request?.range;
+      if (!range) return null;
+      return { size: payload.byteLength, range,
+        arrayBuffer: async () => payload.slice(range.offset, range.offset + range.length).buffer };
+    },
+  } as unknown as R2Bucket;
+  const rows = (['en', 'fr'] as const).map((item) => ({
+    id: GOLD[item], act: TITLES[item], citation: 'C-10.4', section: '57', heading: 'Operation',
+    text: TEXT[item], language: item, status: 'in-force',
+  }));
+  const rowsById = new Map(rows.map((row) => [row.id, row]));
+  const observations: RetrievalObservation[] = [];
+  let evidenceCalls = 0;
+  const fetch = vi.fn(async (_input: Parameters<typeof globalThis.fetch>[0], init?: RequestInit) => {
+    const body = JSON.parse(String(init?.body)) as { messages: { content: string }[] };
+    const user = JSON.parse(body.messages[1].content) as { passages?: unknown[]; language: Language };
+    const decision = user.passages
+      ? (evidenceCalls++, options.evidence(evidenceCalls))
+      : { action: 'search', act: (options.act ?? ((item) => TITLES[item]))(user.language), phrase: 'operation air service' };
+    return Response.json({ choices: [{ message: { content: JSON.stringify(decision) } }] });
+  });
+  const ctx = {
+    fetch,
+    now: () => new Date('2026-12-07T00:00:00Z'),
+    vector: {
+      async query(_vector: number[], _topK: number, filter?: Record<string, string>) {
+        const item = (filter?.language === 'fr' ? 'fr' : 'en') as Language;
+        return [{ id: GOLD[item], score: options.score, metadata: {} }];
+      },
+    },
+    embedQuery: async () => [0.1],
+    corpusRevision: revisionKey,
+    onRetrieval: (observation: RetrievalObservation) => observations.push(observation),
+  } as unknown as CorpusContext;
+  const run = async () => {
+    const result = await retrieveHybrid({ topic: QUESTIONS[language], language, limit: 5 }, ctx,
+      { bucket, key: 'fixture-key' }, 0.62, {
+        loadRows: async (_ctx, ids) => ids.flatMap((id) => { const row = rowsById.get(id); return row ? [row] : []; }),
+        eligible: (items) => new Set(items.map((row) => String(row.id))),
+      });
+    return { items: result, observation: observations[0] };
+  };
+  return { run, observations, fetch, evidenceCalls: () => evidenceCalls };
+}
+
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+
+describe('resolveInstruments', () => {
+  const inventory = [
+    { title: 'Canada Transportation Act', citation: 'C-10.4', language: 'en' as const, offset: 0, length: 1 },
+    { title: 'Loi sur les transports au Canada', citation: 'C-10.4', language: 'fr' as const, offset: 0, length: 1 },
+    { title: 'Interpretation Act', citation: 'I-21', language: 'en' as const, offset: 0, length: 1 },
+  ];
+
+  it('resolves an exact proposed title in both languages', () => {
+    expect(resolveInstruments(inventory, 'en', QUESTIONS.en, TITLES.en).scope?.citation).toBe('C-10.4');
+    expect(resolveInstruments(inventory, 'fr', QUESTIONS.fr, TITLES.fr).scope?.citation).toBe('C-10.4');
+  });
+
+  it('keeps the language lens when matching a proposed title', () => {
+    expect(resolveInstruments(inventory, 'en', QUESTIONS.en, TITLES.fr).scope).toBeUndefined();
+  });
+
+  it('resolves a unique abbreviated proposal symmetrically', () => {
+    expect(resolveInstruments(inventory, 'en', QUESTIONS.en, 'Transportation Act').scope?.citation).toBe('C-10.4');
+    expect(resolveInstruments(inventory, 'fr', QUESTIONS.fr, 'Loi sur les transports').scope?.citation).toBe('C-10.4');
+  });
+
+  it('prefers the most specific title and refuses an ambiguous abbreviation', () => {
+    const ambiguous = [...inventory,
+      { title: 'Air Transportation Act', citation: 'A-1', language: 'en' as const, offset: 0, length: 1 }];
+    expect(resolveInstruments(ambiguous, 'en', QUESTIONS.en, 'Transportation Act').scope).toBeUndefined();
+    expect(resolveInstruments(ambiguous, 'en', QUESTIONS.en, 'Air Transportation Act').scope?.citation).toBe('A-1');
+    expect(resolveInstruments(inventory, 'en', QUESTIONS.en, 'Act').scope).toBeUndefined();
+  });
+});
+
+describe('hybrid retrieval language parity', () => {
+  it.each(['en', 'fr'] as const)('answers in %s when evidence supports even below the vector floor', async (language) => {
+    const fixture = await harness(language, { score: 0.55,
+      evidence: () => ({ status: 'supported', candidate: 1, quote: TEXT[language] }) });
+    const { items, observation } = await fixture.run();
+    expect(items.map((row) => row.id)).toEqual([GOLD[language]]);
+    expect(observation).toMatchObject({ preRefusalTopScore: 0.55, vectorFloor: 0.62, decision: 'answer',
+      hybrid: { scope: 'supported', evidence: true } });
+  });
+
+  it.each(['en', 'fr'] as const)('refuses in %s when evidence is insufficient even above the floor', async (language) => {
+    const fixture = await harness(language, { score: 0.9,
+      evidence: () => ({ status: 'insufficient' }) });
+    const { items, observation } = await fixture.run();
+    expect(items).toEqual([]);
+    expect(observation).toMatchObject({ preRefusalTopScore: 0.9, vectorFloor: 0.62, decision: 'refuse',
+      hybrid: { scope: 'insufficient', evidence: true } });
+  });
+});
+
+describe('hybrid evidence timeout', () => {
+  it('marks a timed-out evidence retry as an unsupported vector-floor fallback', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    const fixture = await harness('en', { score: 0.65, evidence: (call) => call === 1
+      ? { status: 'supported', candidate: 1, quote: 'An invented quote cannot support this passage.' }
+      : new Promise<Response>(() => {}) });
+    const pending = fixture.run();
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(5000);
+    const { items, observation } = await pending;
+    expect(items.map((row) => row.id)).toEqual(['acts-en-gold']);
+    expect(observation).toMatchObject({ mode: 'vector-floor', fallback: true,
+      hybrid: { scope: 'insufficient', evidenceRetry: true } });
+  });
+});
