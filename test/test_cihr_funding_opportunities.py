@@ -93,7 +93,7 @@ class PublisherChainTest(unittest.TestCase):
     def test_pinned_issuer_verifies_the_leaf(self):
         self.assertTrue(MODULE.verify_intermediate(self.leaf, self.inter))
 
-    def test_unrelated_intermediate_is_rejected_by_name_and_signature(self):
+    def test_unrelated_intermediate_is_rejected_by_signature(self):
         with self.assertRaises(OSError):
             MODULE.verify_intermediate(self.leaf, self.other)
         with self.assertRaises(OSError):
@@ -107,7 +107,7 @@ class PublisherChainTest(unittest.TestCase):
                     mock.patch.object(MODULE, "PINNED_INTERMEDIATE_SHA256", sha256(self.inter).hexdigest()), \
                     mock.patch.object(MODULE, "publisher_leaf", lambda url: self.leaf), \
                     mock.patch.object(MODULE, "system_ca_bundle", lambda: self.root), \
-                    mock.patch.object(MODULE, "_BUNDLE", None):
+                    mock.patch.object(MODULE, "_BUNDLES", {}):
                 bundle = MODULE.completed_bundle(MODULE.RN["en"]).read_bytes()
         self.assertTrue(bundle.startswith(self.root.rstrip(b"\n")))
         self.assertIn(self.inter.rstrip(b"\n"), bundle)
@@ -121,7 +121,7 @@ class PublisherChainTest(unittest.TestCase):
                     mock.patch.object(MODULE, "PINNED_INTERMEDIATE_SHA256", sha256(self.other).hexdigest()), \
                     mock.patch.object(MODULE, "publisher_leaf", lambda url: self.leaf), \
                     mock.patch.object(MODULE, "system_ca_bundle", lambda: self.root), \
-                    mock.patch.object(MODULE, "_BUNDLE", None):
+                    mock.patch.object(MODULE, "_BUNDLES", {}):
                 with self.assertRaises(OSError):
                     MODULE.completed_bundle(MODULE.RN["en"])
 
@@ -138,15 +138,8 @@ class PublisherChainTest(unittest.TestCase):
         def unavailable(url):
             raise OSError("publisher chain unreadable")
 
-        with mock.patch.object(MODULE, "publisher_leaf", unavailable), mock.patch.object(MODULE, "_BUNDLE", None):
+        with mock.patch.object(MODULE, "publisher_leaf", unavailable), mock.patch.object(MODULE, "_BUNDLES", {}):
             with self.assertRaises(OSError):
                 MODULE.completed_bundle(MODULE.RN["en"])
-
-    def test_intermediate_source_must_be_https_and_the_pinned_host(self):
-        with self.assertRaises(ValueError):
-            MODULE.fetch_intermediate("http://crt.sectigo.com/EntrustOVTLSIssuingRSACA2.crt")
-        with self.assertRaises(ValueError):
-            MODULE.fetch_intermediate("https://example.com/EntrustOVTLSIssuingRSACA2.crt")
-
 
 if __name__=="__main__": unittest.main()

@@ -44,9 +44,6 @@ def policy(url):
 CA_DIR = Path(__file__).resolve().parent / "lib" / "publisher-ca"
 PINNED_INTERMEDIATE = CA_DIR / "EntrustOVTLSIssuingRSACA2.crt"
 PINNED_INTERMEDIATE_SHA256 = "f4c06e249e484bb5916da3914674bee41ce139595954f68700bead86fba51822"
-INTERMEDIATE_URL = "https://crt.sectigo.com/EntrustOVTLSIssuingRSACA2.crt"
-INTERMEDIATE_HOST = "crt.sectigo.com"
-INTERMEDIATE_LIMIT = 64 * 1024
 SYSTEM_CA_PATHS = ("/etc/ssl/certs/ca-certificates.crt", "/etc/ssl/cert.pem", "/etc/pki/tls/certs/ca-bundle.crt")
 
 
@@ -65,33 +62,14 @@ def pem_certificate(body):
     return _openssl("x509", "-inform", "DER", "-outform", "PEM", data=body)
 
 
-def fetch_intermediate(url=INTERMEDIATE_URL):
-    """Fetch the AIA intermediate over HTTPS only, with the system trust store."""
-    parsed = urlsplit(url)
-    if parsed.scheme != "https" or parsed.hostname != INTERMEDIATE_HOST:
-        raise ValueError(f"Refusing a non-HTTPS or unexpected intermediate source: {url}")
-    result = subprocess.run(
-        ("curl", "--disable", "--silent", "--show-error", "--proto", "=https",
-         "--connect-timeout", "8", "--max-time", "24", "--max-filesize", str(INTERMEDIATE_LIMIT), "--fail", url),
-        capture_output=True, timeout=27,
-    )
-    if result.returncode != 0 or not 0 < len(result.stdout) <= INTERMEDIATE_LIMIT:
-        raise OSError(f"The publisher intermediate is unavailable over HTTPS: {url} (curl exit {result.returncode})")
-    return pem_certificate(result.stdout)
-
-
 def verify_intermediate(leaf, intermediate):
-    """The intermediate must be exactly the leaf's issuer: same DN and a valid
-    signature over the leaf by the intermediate's public key."""
+    """The intermediate must verify the leaf: openssl accepts it as the leaf's
+    issuer only when the named issuer matches and its key signed the leaf."""
     with tempfile.TemporaryDirectory() as directory:
         leaf_path = Path(directory) / "leaf.pem"
         issuer_path = Path(directory) / "issuer.pem"
         leaf_path.write_bytes(pem_certificate(leaf))
         issuer_path.write_bytes(pem_certificate(intermediate))
-        leaf_issuer = _openssl("x509", "-in", str(leaf_path), "-noout", "-issuer").decode().strip().removeprefix("issuer=")
-        subject = _openssl("x509", "-in", str(issuer_path), "-noout", "-subject").decode().strip().removeprefix("subject=")
-        if leaf_issuer != subject:
-            raise OSError(f"The pinned intermediate is not the leaf issuer: {leaf_issuer!r} != {subject!r}")
         result = subprocess.run(("openssl", "verify", "-partial_chain", "-trusted", str(issuer_path), str(leaf_path)),
                                 capture_output=True, text=True, timeout=60)
         if result.returncode != 0:
@@ -117,15 +95,15 @@ def system_ca_bundle():
     raise OSError("No system CA bundle found; refusing to continue without full verification")
 
 
-_BUNDLE = None
+_BUNDLES = {}
 
 
 def completed_bundle(url):
     """System roots plus the pinned intermediate, after verifying it against the
     live leaf. Fails closed when the pin, the leaf or the issuer disagrees."""
-    global _BUNDLE
-    if _BUNDLE is not None:
-        return _BUNDLE
+    host = urlsplit(url).hostname
+    if host in _BUNDLES:
+        return _BUNDLES[host]
     if not PINNED_INTERMEDIATE.is_file():
         raise OSError(f"The pinned publisher intermediate is absent: {PINNED_INTERMEDIATE}")
     intermediate = PINNED_INTERMEDIATE.read_bytes()
@@ -136,8 +114,8 @@ def completed_bundle(url):
     handle, name = tempfile.mkstemp(prefix="cihr-ca-", suffix=".pem")
     with os.fdopen(handle, "wb") as bundle:
         bundle.write(system_ca_bundle().rstrip(b"\n") + b"\n" + pem_certificate(intermediate))
-    _BUNDLE = Path(name)
-    return _BUNDLE
+    _BUNDLES[host] = Path(name)
+    return _BUNDLES[host]
 
 
 def fetch(url):

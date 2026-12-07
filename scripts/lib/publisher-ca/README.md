@@ -14,11 +14,11 @@ The publisher serves the leaf **without its issuer**, so clients report
 `unable to verify the first certificate`. This is the publisher's chain
 misconfiguration and should be reported upstream (ResearchNet / CIHR). The
 leaf's Authority Information Access names
-`http://crt.sectigo.com/EntrustOVTLSIssuingRSACA2.crt`; CivicSignal only ever
-fetches that intermediate over **HTTPS** and only from `crt.sectigo.com`.
+`http://crt.sectigo.com/EntrustOVTLSIssuingRSACA2.crt`; CivicSignal never
+fetches that URL at runtime. The verified copy is pinned in this directory.
 
 The acquisition verifies the pinned certificate against the live leaf
-(subject/issuer equality and the leaf signature) before adding it as an extra
+(the leaf signature, with the issuer name implied by the chain) before adding it as an extra
 trust anchor beside the system roots (`curl --cacert`). Full verification stays
 on: no `--insecure`, no http source, no fallback.
 
