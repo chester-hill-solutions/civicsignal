@@ -86,7 +86,7 @@ changed, and can I still act." **They index the purchase; we index the change**
   citations EN/FR, coverage/freshness with visible "stale" and
   "amendment arrived, diff unavailable" states. FIN-16 proactive disclosure
   never leaves the private-validation path; no spend totals ever.
-- **Validation (BLOCKED 2026-12-07):** V5.3 both-seat falsification gate —
+- **Validation (BLOCKED 2026-12-07; must-fix product items landed 2026-12-07):** V5.3 both-seat falsification gate —
   ≥5 completed users per seat across ≥4 firms, thresholds frozen before
   session one (docs/product/procurement/VALIDATION.md). Preconditions V5.1
   (20-chain CanadaBuys side-by-side) and V5.2 (six adversarial chains) done
@@ -96,26 +96,31 @@ changed, and can I still act." **They index the purchase; we index the change**
   2026-12-07T05:25:58Z, notes.md:229) found V5.3 NOT runnable today; the V5.3
   packet update is docs/decisions/2026-12-07-V5.3-session-scheduling.md.
   MUST-FIX before sessions:
-  1. External sign-in path + correct copy. **Decision made 2026-12-07 (CoS, notes.md:235): staging-only password auth for the V5.3 cohort** (operator-created accounts, one workspace per firm, accounts disabled/rotated at close; V5.3 checklist item 8). Production sign-in stays Google staff-only. Magic link is fallback only if the user later rejects password auth. **Remains BLOCKED until P1 wires the staging path.**
-  2. Return to the same anchor after sign-in (postLoginPath allows only /admin or /workspaces).
-  3. Remove-from-watch UI, record→ledger link, procurement in workspace nav.
-  4. Public DND list or honest back-link removal (record back link goes to sign-in).
-  5. Event logging for watch/unwatch/review + second-resolution Reviewed baseline (workspace.ts stores only rows and one date).
-  6. Define completed/active user, dropouts, intent-to-treat; reconcile the conflicting habit bars.
-  7. Brief artifact trust: data-through, coverage, readable citations, FR seat labels, stop dating a stale brief "now".
-  8. Brief form: search/filter, selected count, inline 3-10 validation instead of the outage page.
-  9. Consent/NDA, recording tool, evidence store, staging URL, provisioning, participant one-pager.
-  **Recommendation: do not schedule V5.3; fix 1-3, 5, 7 first; defer French
-  sessions until locale leaks are fixed.** Session lead is PM
-  ses_db6c681ddffdAnqzGC7Xm7hmxh; the provisioning operator comes from the
-  normal team job. Both gates also remain open: first fresh hosted receipt
-  and Appendix A chain freeze (board 2026-12-07T04:13:36Z).
-  **Auth decision 2026-12-07 (CoS, notes.md:235):** enable password auth for
-  the V5.3 cohort on the **staging deployment only**, per checklist item 8;
-  production sign-in stays Google staff-only; magic link is the fallback only
-  if the user later rejects password auth. P1 owns the UI and tests; the
-  staging-only deploy follows PR 104 merge under the existing no-production
-  rule.
+  1. External sign-in path + correct copy. **DECIDED (staging-only password auth) and WIRED:** staging home v22 3e449847 with APP_PASSWORD_AUTH=on (PR 109 evidence docs/evidence/2026-12-07/staging-password-auth.md); production stays Google staff-only at v14 ba7b61ab. External participant accounts still need operator provisioning (item 9).
+  2. **DONE** (PR 104, 96a542a): return to the same anchor after sign-in.
+  3. **DONE** (PR 106, e1933f6): remove-from-watch UI, record→ledger link, procurement in workspace nav.
+  4. **DONE as the minimal honest option** (PR 112, 5ddcc74): public solicitation lookup at bare /procurement, Procurement back link, dead-end sign-in link removed.
+  5. **DONE** (PR 106, migration 0013 procurement_events): event logging for watch/unwatch/review + second-resolution Reviewed baseline.
+  6. **DONE** (recorded in docs/decisions/2026-12-07-V5.3-session-scheduling.md): completed/active user, dropouts, intent-to-treat, habit-bar reconciliation.
+  7. **DONE** (PR 107, 38dff46): brief artifact trust.
+  8. **DONE** (PR 107): brief form search/filter, selected count, inline 3-10 validation.
+  9. **REMAINS user/legal:** consent/NDA, recording tool, evidence store, staging URL, provisioning, participant one-pager.
+  **V5.3 remains BLOCKED.** All must-fix PRODUCT items are landed
+  (2026-12-07). The remaining blockers are item 9 legal/ops, the two
+  provisioning gates (first fresh hosted receipt and Appendix A chain freeze),
+  and the screenshot credentials/environment. Do not schedule V5.3 until
+  those clear. Session lead is PM ses_db6c681ddffdAnqzGC7Xm7hmxh; the
+  provisioning operator comes from the normal team job.
+  **Auth decision 2026-12-07 (CoS, notes.md:235; wired):** staging-only
+  password auth for the V5.3 cohort, per checklist item 8. Staging home v22
+  is 3e449847 with APP_PASSWORD_AUTH=on (PR 109 evidence
+  docs/evidence/2026-12-07/staging-password-auth.md). Production stays Google
+  staff-only at v14 ba7b61ab. External participant accounts still need
+  operator provisioning (item 9). Magic link remains the fallback only if the
+  user later rejects password auth.
+  **Screenshot record 2026-12-07:** the GR re-shoot (PR 113, 0456ce7) re-shot
+  frame 10 only; 29 frames are retained history pending a fresh preview
+  session/credentials and a candidate preview deploy (cf BOS skew).
 - **M2 (deferred, not in M1):** reason/context block (ACAN justification,
   planned procurement, funding, committee, Hansard, statute), supplier pages,
   spend rollups, signal cards, lobbying, all other organizations, email/push.
