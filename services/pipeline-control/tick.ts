@@ -9,6 +9,8 @@ export const MAX_LAG_MINUTES = 26 * 60;
  * schedule spine exists before anything is due. */
 export const OCCURRENCE_HORIZON_MINUTES = 24 * 60;
 export const SHADOW_POLICY = 'shadow-v1';
+/** Owner receipts read per tick; the rest stay 'unknown' for a later tick. */
+export const MAX_RECEIPT_READS_PER_TICK = 25;
 /** The script that owns the heartbeat row; readers outside it watch for silence. */
 export const HEARTBEAT_SCRIPT_NAME = 'civicsignal-stage-pipeline-control';
 const MINUTE = 60_000;
@@ -20,6 +22,9 @@ export interface TickOptions {
   /** Exact instance GET. Returns a Workflow instance status, or 'missing' only
    * when the instance is confirmed absent. A transport failure is 'unreachable'. */
   reconcile?: (job: JobFile, instanceId: string) => Promise<string>;
+  /** Owner-receipt reader. Returns the receipt text, null when the object is
+   * absent, or 'unreadable' when it must not be parsed. */
+  readReceipt?: (key: string) => Promise<string | null>;
 }
 
 export interface TickSummary {
@@ -37,6 +42,8 @@ export interface TickSummary {
   /** Compare-and-set writes that matched no row: a stale guard or lease, not an error. */
   casMisses: number;
   reconciled: Record<string, number>;
+  /** Rows whose receipt_state was classified and written this tick. */
+  receipts: number;
   errors: { job: string; message: string }[];
 }
 
@@ -267,6 +274,43 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
   }
 }
 
+/** Populate ONLY the receipt phase from the run's own owner receipt. A
+ * complete receipt is 'verified' and a degraded one is 'degraded'; absent,
+ * oversized/unreadable, unparseable or unrecognised receipts stay 'unknown'.
+ * coverage and serving are deliberately not mapped here: they keep 'unknown'
+ * until a documented per-owner mapping is approved. Bounded: at most
+ * MAX_RECEIPT_READS_PER_TICK reads per tick. */
+async function populateReceipts(db: LedgerDb, now: number,
+  reader: NonNullable<TickOptions['readReceipt']>, summary: TickSummary) {
+  const rows = await db.prepare(`SELECT job, expected_at, receipt_key FROM pipeline_runs
+    WHERE receipt_state = 'unknown' AND receipt_key IS NOT NULL AND receipt_key <> ''
+      AND (status IN ('started','complete','degraded','failed')
+        OR (status = 'observed' AND workflow_state NOT IN ('unknown','missing')))
+    ORDER BY expected_at
+    LIMIT ?`)
+    .bind(MAX_RECEIPT_READS_PER_TICK)
+    .all<{ job: string; expected_at: number; receipt_key: string }>();
+  for (const row of rows.results) {
+    let state: 'verified' | 'degraded' | null = null;
+    try {
+      const text = await reader(row.receipt_key);
+      if (text !== null && text !== 'unreadable') {
+        const parsed = JSON.parse(text) as { status?: unknown };
+        if (parsed.status === 'complete') state = 'verified';
+        else if (parsed.status === 'degraded') state = 'degraded';
+      }
+    } catch {
+      // A throwing reader or malformed JSON is not a classification: the row
+      // stays 'unknown' and the tick continues.
+      state = null;
+    }
+    if (!state) continue;
+    if (await record(db, row, { receipt_state: state, updated_at: iso(now) }, "receipt_state = 'unknown'") > 0) {
+      summary.receipts++;
+    }
+  }
+}
+
 /** Compare-and-set update on one occurrence. The guard keeps a write from
  * landing on a row another tick already moved. Returns the changed-row count:
  * 0 means the guard was stale and nothing was written. */
@@ -309,7 +353,7 @@ export async function tick(db: LedgerDb, jobs: JobFile[], options: TickOptions):
   const { now } = options;
   const lag = (options.maxLagMinutes ?? MAX_LAG_MINUTES) * MINUTE;
   const summary: TickSummary = { now, due: 0, admitted: 0, forward: 0, occurrences: 0, claimed: 0, observed: 0, backfill: 0,
-    skipped: 0, casMisses: 0, reconciled: {}, errors: [] };
+    skipped: 0, casMisses: 0, reconciled: {}, receipts: 0, errors: [] };
   await db.prepare(`INSERT INTO pipeline_heartbeats (id, at, tick_count, script_name) VALUES ('tick', ?, 1, ?)
     ON CONFLICT(id) DO UPDATE SET at = excluded.at, tick_count = pipeline_heartbeats.tick_count + 1, script_name = excluded.script_name`)
     .bind(now, HEARTBEAT_SCRIPT_NAME).run();
@@ -318,6 +362,7 @@ export async function tick(db: LedgerDb, jobs: JobFile[], options: TickOptions):
   await expireStarted(db, now);
   await claimDue(db, now, lag, summary, options.claimLeaseMs ?? DEFAULT_CLAIM_LEASE_MS);
   if (options.reconcile) await reconcileDue(db, jobs, now, { reconcile: options.reconcile, summary });
+  if (options.readReceipt) await populateReceipts(db, now, options.readReceipt, summary);
   if (!await readFlag(db, 'starts_enabled')) await settleShadow(db, now, summary, options.claimLeaseMs ?? DEFAULT_CLAIM_LEASE_MS);
   return summary;
 }

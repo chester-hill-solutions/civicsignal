@@ -1,6 +1,6 @@
 import { jobFiles } from './jobs/index.generated';
 import { loadRegistry, type JobFile } from './registry';
-import { tick } from './tick';
+import { tick, type TickOptions } from './tick';
 
 export interface Env {
   DB: D1Database;
@@ -9,7 +9,13 @@ export interface Env {
    * workflow_state 'unknown' instead of claiming an unreachable answer. */
   CF_API_TOKEN?: string;
   CF_ACCOUNT_ID?: string;
+  /** Optional: enables reading the run's own owner receipt from R2.
+   * Unset in shadow deploys: nothing is read and every phase stays 'unknown'. */
+  RECEIPTS?: R2Bucket;
 }
+
+/** A receipt larger than this is 'unreadable': it is never parsed. */
+export const MAX_RECEIPT_BYTES = 65536;
 
 /** Exact instance GET. 404 is the only 'missing' answer; any other
  * failure throws so the tick records 'unreachable-unknown' instead of
@@ -36,9 +42,17 @@ export default {
     // reconcile function that could only answer 'unreachable'. The settle path
     // then records the policy observation with workflow_state 'unknown', which
     // a later credentialed tick can still verify.
-    const options = reconcileConfigured
-      ? { now, reconcile: (job: JobFile, instanceId: string) => reconcileInstance(env, job, instanceId) }
-      : { now };
+    const options: TickOptions = { now };
+    if (reconcileConfigured) options.reconcile = (job: JobFile, instanceId: string) => reconcileInstance(env, job, instanceId);
+    // Receipts are optional too: no binding means no read, and every phase
+    // stays 'unknown' (Admin already renders unknown).
+    const receipts = env.RECEIPTS;
+    if (receipts) options.readReceipt = async (key: string) => {
+      const object = await receipts.get(key);
+      if (!object) return null;
+      if (object.size > MAX_RECEIPT_BYTES) return 'unreadable';
+      return object.text();
+    };
     const summary = await tick(env.DB, jobs, options);
     console.log(JSON.stringify({ event: 'pipeline-control-tick', jobs: jobs.length, registryErrors: errors, reconcileConfigured, ...summary }));
   },
