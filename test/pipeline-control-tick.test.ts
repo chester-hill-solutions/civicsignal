@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { tick } from '../services/pipeline-control/tick';
+import { occurrenceCron, tick } from '../services/pipeline-control/tick';
 import { transition } from '../services/pipeline-control/ledger';
 import { labels, type LedgerDb } from '../services/pipeline-control/ledger';
 import type { JobFile } from '../services/pipeline-control/registry';
@@ -40,7 +40,7 @@ describe('shadow tick', () => {
     expect(summary).toMatchObject({ claimed: 1, observed: 1, skipped: 0, errors: [] });
     const rows = sqlite.prepare('SELECT status, start_result, reason, policy, verdict, next_action, backfill, reason_code, policy_version, workflow_state, next_attempt_at FROM pipeline_runs').all();
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ status: 'observed', start_result: 'none', reason: 'shadow: starts disabled',
+    expect(rows[0]).toMatchObject({ status: 'observed', start_result: 'none', reason: 'cron 15 15 * * * (UTC) · shadow: starts disabled',
       policy: 'shadow-v1', verdict: 'observed-not-started', next_action: 'none; starts are disabled in shadow mode', backfill: 0,
       reason_code: 'observed-not-started-by-policy', policy_version: 'shadow-v1',
       // No credentials means no check was attempted: unknown, never 'unreachable'.
@@ -56,6 +56,45 @@ describe('shadow tick', () => {
     const expected = at('2026-12-06T15:15:00Z');
     expect(sqlite.prepare('SELECT instance_id, receipt_key FROM pipeline_runs').get()).toEqual({
       instance_id: `daily-checks-${expected}`, receipt_key: `daily/runs/daily-refresh-${expected}.json` });
+  });
+
+  it('labels each occurrence of a two-cron job with the cron that fired', async () => {
+    const { db, sqlite } = open();
+    const twoCrons = job({ starts: { kind: 'cron', crons: ['15 15 * * *', '45 9 * * *'], timezone: 'UTC' } });
+    await tick(db as unknown as LedgerDb, [twoCrons], { now: at('2026-12-06T09:50:00Z'), maxLagMinutes: 10 });
+    await tick(db as unknown as LedgerDb, [twoCrons], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
+    const rows = sqlite.prepare('SELECT expected_at, cron FROM pipeline_runs ORDER BY expected_at').all();
+    expect(rows).toEqual([
+      { expected_at: at('2026-12-06T09:45:00Z'), cron: '45 9 * * *' },
+      { expected_at: at('2026-12-06T15:15:00Z'), cron: '15 15 * * *' },
+    ]);
+  });
+
+  it('keeps the single-cron label and reason unchanged', async () => {
+    const { db, sqlite } = open();
+    await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
+    expect(sqlite.prepare('SELECT cron, reason FROM pipeline_runs').get())
+      .toEqual({ cron: '15 15 * * *', reason: 'cron 15 15 * * * (UTC) · shadow: starts disabled' });
+  });
+
+  it('records the deterministic first cron and names the others when two crons match one minute', async () => {
+    const { db, sqlite } = open();
+    const overlapping = job({ starts: { kind: 'cron', crons: ['15 15 * * *', '*/5 15 * * *'], timezone: 'UTC' } });
+    await tick(db as unknown as LedgerDb, [overlapping], { now: at('2026-12-06T15:16:00Z'), maxLagMinutes: 2 });
+    const rows = sqlite.prepare('SELECT expected_at, cron, reason FROM pipeline_runs ORDER BY expected_at').all();
+    expect(rows).toEqual([
+      { expected_at: at('2026-12-06T15:15:00Z'), cron: '15 15 * * *',
+        reason: 'cron 15 15 * * * (UTC) · ambiguous: also matches */5 15 * * * · shadow: starts disabled' },
+    ]);
+  });
+
+  it('falls back deterministically when no configured cron matches an occurrence', () => {
+    // Enumeration and matching share scheduler.ts, so the tick cannot produce an
+    // unmatched occurrence; the defensive fallback is tested at the label helper.
+    expect(occurrenceCron(['15 15 * * *'], at('2026-12-06T09:00:00Z')))
+      .toEqual({ cron: '15 15 * * *', ambiguous: [], unmatched: true });
+    expect(occurrenceCron([], at('2026-12-06T09:00:00Z')))
+      .toEqual({ cron: 'manual', ambiguous: [], unmatched: true });
   });
 
   it('labels a late occurrence as backfill and never as on-time', async () => {

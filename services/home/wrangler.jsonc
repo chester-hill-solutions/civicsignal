@@ -29,6 +29,10 @@
     "database_name": "civicsignal",
     "database_id": "8056b1a0-f858-4f89-a332-91f7f350eb7b",
     "migrations_dir": "../../migrations"
+  }, {
+    "binding": "PIPELINE_LEDGER_DB",
+    "database_name": "civicsignal-stage-pipeline-control",
+    "database_id": "5e5fc4d7-2e83-4059-b163-69698e2b5af4"
   }],
   "observability": { "enabled": true },
   "routes": [{ "pattern": "civicsignal.chesterhillsolutions.ca", "custom_domain": true }]

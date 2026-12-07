@@ -12,7 +12,8 @@ import {
   validateAnswerCitationLinks,
   type CitedItem,
 } from '../src/routes/chat';
-import { GenerationValidationError } from '../src/byok';
+import { GenerationFailureError, GenerationValidationError } from '../src/byok';
+import type { ClaimBindingEvent } from '../src/chat-claim-binding';
 import { ENCODER_CONTRACT } from '../src/encoder';
 import type { Env } from '../src/types';
 import type { BriefResponse } from '../src/routes/brief';
@@ -569,5 +570,96 @@ describe('exact citation destination binding', () => {
         { messages: [{ role: 'user', content: 'A question with no material.' }] })).rejects.toBeInstanceOf(ChatInputError);
       expect(retrieve).not.toHaveBeenCalled(); expect(send).not.toHaveBeenCalled();
     } finally { vi.unstubAllGlobals(); }
+  });
+});
+
+
+describe('claim binding flag', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const URL_A = 'https://laws-lois.justice.gc.ca/en/acts/A-1/section-1.html';
+  const URL_B = 'https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-1/hansard';
+  const PROVISION = 'The full text of an openly-licensed provision.';
+  const DEBATE = 'We must build more homes for Canadians in every region of the country.';
+
+  function bindingBrief(): BriefResponse {
+    const value = brief();
+    const legislation = value.legislation[0];
+    const debate = value.debate[0];
+    if (legislation) legislation.body = PROVISION;
+    if (debate) debate.excerpt = DEBATE;
+    return value;
+  }
+
+  function stubAnswer(answer: string): void {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ content: [{ type: 'text', text: answer }] })));
+  }
+
+  function deps(env: Env, recordClaimBinding?: (event: ClaimBindingEvent) => void) {
+    return { env, retrieve: async () => bindingBrief(), byokKey: 'caller-key', byokProvider: 'anthropic' as const, recordClaimBinding };
+  }
+
+  const request = { messages: [{ role: 'user' as const, content: 'What does the Act say about housing?' }] };
+
+  it('leaves the default path unchanged when the flag is absent', async () => {
+    // The quoted debate is retrieved, but the answer cites the legislation URL:
+    // binding would refuse it, and the default must not.
+    stubAnswer(`The provision says "${DEBATE}" ${URL_A}`);
+    const result = await runChat(deps({} as Env), request);
+    expect(result.answer).toContain(DEBATE);
+    expect(result.refusal).toBeUndefined();
+  });
+
+  it('records the envelope without refusing in report mode', async () => {
+    stubAnswer(`The provision says "${DEBATE}" ${URL_A}`);
+    const events: ClaimBindingEvent[] = [];
+    const result = await runChat(deps({ CHAT_CLAIM_BINDING: 'report' } as Env, (event) => events.push(event)), request);
+    expect(result.answer).toContain(DEBATE);
+    expect(result.refusal).toBeUndefined();
+    expect(events).toHaveLength(1);
+    expect(events[0]?.mode).toBe('report');
+    expect(events[0]?.envelope.verdict).toBe('fail');
+    expect(events[0]?.envelope.reason).toBe('cross-source-excerpt');
+  });
+
+  it('does not refuse in report mode when no recorder is supplied', async () => {
+    stubAnswer(`The provision says "${DEBATE}" ${URL_A}`);
+    const result = await runChat(deps({ CHAT_CLAIM_BINDING: 'report' } as Env), request);
+    expect(result.answer).toContain(DEBATE);
+    expect(result.refusal).toBeUndefined();
+  });
+
+  it('returns a typed refusal in enforce mode when binding fails', async () => {
+    stubAnswer(`The provision says "${DEBATE}" ${URL_A}`);
+    const result = await runChat(deps({ CHAT_CLAIM_BINDING: 'enforce' } as Env), request);
+    expect(result.refusal).toEqual({
+      code: 'CLAIM_BINDING_FAILED',
+      reason: 'cross-source-excerpt',
+      message: 'The answer could not be verified against the retrieved material.',
+    });
+    expect(result.answer).toBe('The answer could not be verified against the retrieved material.');
+    expect(result.answer).not.toContain(DEBATE);
+    expect(result.cited.length).toBeGreaterThan(0);
+  });
+
+  it('localizes the enforce refusal from the question language', async () => {
+    stubAnswer(`La disposition dit "${DEBATE}" ${URL_A}`);
+    const result = await runChat(deps({ CHAT_CLAIM_BINDING: 'enforce' } as Env), {
+      messages: [{ role: 'user', content: 'Que prévoit la Loi sur la protection des renseignements personnels ?' }],
+    });
+    expect(result.refusal?.message).toBe('La réponse n’a pas pu être vérifiée à partir du matériel récupéré.');
+  });
+
+  it('returns the answer unchanged in enforce mode when every claim binds', async () => {
+    stubAnswer(`The provision says "${PROVISION}" ${URL_A}`);
+    const result = await runChat(deps({ CHAT_CLAIM_BINDING: 'enforce' } as Env), request);
+    expect(result.refusal).toBeUndefined();
+    expect(result.answer).toContain(PROVISION);
+  });
+
+  it('still refuses malformed destinations before binding runs', async () => {
+    stubAnswer(`The provision says "${PROVISION}" https://unretrieved.invalid/x`);
+    await expect(runChat(deps({ CHAT_CLAIM_BINDING: 'enforce' } as Env), request))
+      .rejects.toBeInstanceOf(GenerationFailureError);
   });
 });

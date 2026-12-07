@@ -229,3 +229,86 @@ Computed with `shasum -a 256` in the clean worktree, so a reader can verify each
 | package.json | `11aeb7cfc64b393d6f4103fd23449f8e152fa2c0159012609b71ba008dbba5db` |
 | bun.lock | `15cf14def0314dccd18f6c8b1c1b69105d42793160316145192af110a2cf7703` |
 | vendor/chs-manifest.json | `b3060fa31434801237b2f5722d4ff8e377bf7673b63ca2da5aa7fc2a528a4189` |
+
+---
+
+## 8. Closure pass - 2026-12-07 (assessed source `46fcd90`)
+
+**Source rebind.** origin/main advanced from `0f4604a` (§1) to
+`46fcd9036e3bcc071a59946e76e3c23c9a1854be` (PR 114, committed 2026-12-07T06:35:37Z) before this pass.
+The §1 drift note says a later head invalidates the old binding, so this pass was assessed in a fresh
+clean worktree off that head: branch `em/mp01-closure`, tree
+`e1daa3ae6fd87bbf6f664e7b060a87dabe8a2377`, 698 commits, with `d65595b` (post-G-14) and `0f4604a`
+both ancestors. Sections 1-7 remain the record at `0f4604a`; where this section differs, this section
+wins. No hosted call was made in this pass.
+
+- Local receipts: docs/evidence/2026-12-07/mp01-closure-local.md
+- Regenerated ten-requirement inventory: docs/evidence/2026-12-07/v1-candidate-inventory-v4.json
+
+### 8.1 Rerun locally at 46fcd90
+
+| Check | Result |
+| --- | --- |
+| `bun install --frozen-lockfile` (Bun 1.3.5) | 1251 packages; `bun.lock` unchanged, SHA-256 `15cf14de...` |
+| `bun run check:vendor` | 141 files verified at `592aa6cb...` |
+| `CIVICSIGNAL_WORKERD_TESTS=1 bun run validate` | **exit 0** - 242 files passed / 2 skipped, 3433 tests passed / 34 skipped, Bun 1.3.5, Node v26.3.1, wall 263 s |
+| `bun run build` | **exit 0** - 29 dry-run Worker bundles, 56 s |
+
+Dependency binding at this source is unchanged from §4: `bun.lock` `15cf14de...`,
+`package.json` `11aeb7cf...`, vendor manifest `b3060fa3...` (revision `592aa6cb...`, 7 packages /
+141 files), vendor tree `2cbf46b1...`.
+
+### 8.2 Bundle-to-source equality: measured FAIL at 46fcd90 (new finding)
+
+Rebuilding `services/snapshot/qualification-worker.ts` with the exact esbuild options from
+`scripts/lib/snapshot-qualification-proposal.ts` in a fresh archived checkout of each commit:
+
+| Commit | Bytes | SHA-256 | vs pin `261869` / `7f008014...` |
+| --- | --- | --- | --- |
+| `c754678` (MP-02 auth-fix source) | 261869 | `7f008014...` | **match** |
+| `0f4604a` (§1 source) | 262020 | `4d9fed5c...` | differs |
+| `46fcd90` (this pass) | 262020 | `4d9fed5c...` | differs |
+
+The 29-file esbuild input set is identical at all three commits; the difference is content drift after
+`c754678` in `src/ingest/reconcile.ts`, `snapshot-format.ts`, `source.ts` and `statutes.ts`. So §7
+gap 2's premise ("the snapshot source inputs did not change") no longer holds: the pin exactly
+describes the deployed MP-02 module, not the current head, and the tracked verifier would refuse any
+packet built from this source. No local rebuild can close this. It needs a staging deploy of the
+snapshot Worker from this exact source followed by
+`cf workers versions get <version-id> --include modules` to refresh the pin: **1 staging deploy
+(write) + 2 read-only calls, owner EM/operator, under a named D-03 budget; starts stay 0.**
+
+### 8.3 Per-item state (the 7 unmet and 2 unknown from §6)
+
+| Item | Prior | After | Evidence, or named gap (owner; cost) |
+| --- | --- | --- | --- |
+| V1-01 | UNMET | OPEN | Local auth/metering tests pass in 8.1. Missing: hosted auth migration readback (active authority; preserved key hashes, customer IDs, counters). Owner: release engineer + store administrators. Cost: 2-4 read-only cf/d1 reads, no spend; migration write under D-03. |
+| V1-02 | UNKNOWN | **CLOSED locally** | Frozen install, 141 vendored files, four compilers and 29 dry-run bundles at 46fcd90. Missing: clean-Linux receipt. Owner: release engineer (EM reads the PR's Basic CI). Cost: 1 read-only `gh pr checks <n>`, no spend. |
+| V1-03 | UNMET | OPEN | Local regressions pass. Missing: positive authenticated hosted Zen acceptance (sealed one-request proposal). Owner: product owner + release engineer. Cost: 1 provider generation + staging calls under D-03. |
+| V1-04 | UNMET | OPEN | Local recovery tests pass. Missing: hosted vector visibility and coherent serving on this candidate. Owner: release engineer/operator. Cost: bounded staging reads + serving calls under D-03. |
+| V1-06 | UNMET | OPEN | Local restore/text mechanisms pass. Missing: production acquisition, hosted protected copy, migration/rollback rehearsal (MP-04/MP-05). Owner: release engineer + store administrators. Cost: D-03 production window; D-04 writers/interval. |
+| V1-07 | UNMET | OPEN | D-01 measured Fail (calibration 0/20 not run). Missing: budgeted hosted rerun with holdout + benchmark + calibration and an accepted result. Owner: release engineer; budget product owner. Cost: one hosted rerun under D-03. |
+| V1-08 | UNMET | OPEN | D-02 closed incomplete 7/8 (FR election 502). Missing: 8-case rerun + independent review; issue-4 contract. Owner: product owner + release engineer. Cost: 8 hosted captures + review under D-03. |
+| V1-09 | UNKNOWN | **CLOSED locally** | Full validate green at 46fcd90 (8.1). Missing: clean-Linux CI receipt. Owner: release engineer (EM reads PR checks). Cost: 1 read-only `gh pr checks <n>`, no spend. |
+| V1-10 | UNMET | OPEN | Candidate is source-bound and re-validated; final audit and D-05 approval depend on the rows above. Owner: product/release owners via D-05. Cost: review only, no hosted calls. |
+
+Counts after this pass: **3 met (V1-02, V1-05, V1-09), 7 unmet, 0 unknown** - previously 1 met /
+7 unmet / 2 unknown. V1-02 and V1-09 are met on local evidence; their clean-Linux CI receipt is
+produced by the PR's Basic CI and is not read in this pass (no gh read budget), so
+`cleanLinuxQualifiedForThisSource` stays false.
+
+### 8.4 Effect on the §7 gap list
+
+| §7 gap | State after this pass |
+| --- | --- |
+| 1 current deployment identity | OPEN - 2 read-only calls (`cf workers deployments list`, `cf workers versions get <id> --include modules`); owner EM/operator. |
+| 2 bundle-to-source equality | OPEN and now measured as failing - §8.2; 1 staging deploy + readback under D-03. |
+| 3 full validate on exact source | **CLOSED at 46fcd90** - exit 0, 3433 passed / 34 skipped; clean-Linux readback remains. |
+| 4 operator and credentials | OPEN - naming the release engineer/staging operator, credential source/expiry and approved window is EM/operator work; no local evidence can produce it. |
+| 5 committed staging config | OPEN - `services/snapshot/wrangler.jsonc` still names `civicsignal-snapshot`; a reviewed staging config is a local change owned by the release engineer. |
+| 6 calendar and Workflow identity | OPEN - fresh schedules GET + Workflow read: 2 read-only calls, owner EM/operator. |
+| 7 requirement dispositions | **REGENERATED** - v4 inventory at 46fcd90 (§8.3). |
+| 8 downstream gates | UNCHANGED - D-01 Fail and D-02 7/8 block MP-03/MP-06, not MP-01. |
+
+This pass authorizes nothing: no deploy, no hosted call, no spend, no production action, and the
+starts flag was not touched.
