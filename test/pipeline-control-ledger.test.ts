@@ -6,7 +6,8 @@ import { testD1 } from './helpers/d1';
 const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0002_shadow_observation.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0003_occurrence_dispositions.sql', 'utf8') + '\n' +
-  readFileSync('services/pipeline-control/migrations/0004_jobqueue_claims.sql', 'utf8');
+  readFileSync('services/pipeline-control/migrations/0004_jobqueue_claims.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0005_cron_ownership.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });
@@ -17,7 +18,8 @@ afterEach(() => { while (close.length) close.pop()?.(); });
 
 const row = (overrides: Record<string, unknown> = {}) => ({
   job: 'publications.statcan-daily',
-  service: 'civicsignal-stage-publications', cron: '0 17 * * SUN', expected_at: 1796517960000,
+  service: 'civicsignal-stage-publications', cron: '0 17 * * SUN', crons: ['0 17 * * SUN'],
+  cron_owner: 'civicsignal-stage-publications', expected_at: 1796517960000,
   family: 'DAT-01', scheduler_id: 'DAT-01-1796517960000',
   instance_id: 'publication-statcan-daily-1796517960000', receipt_key: 'weekly/publication-statcan-daily/runs/x.json',
   backfill: 0, admitted_at: '2026-12-06T00:00:00.000Z',
@@ -90,6 +92,20 @@ describe('run ledger', () => {
       .toEqual(['observed-not-started', 'backfill']);
     expect(expectedTimes(1796517960000).utc).toBe('2026-12-06T00:46:00Z');
     expect(expectedTimes(1796517960000).local).toContain('America/Toronto');
+  });
+
+  it('stores expected_at as UTC and America/Toronto local text at EST and EDT', async () => {
+    expect(expectedTimes(Date.parse('2026-12-01T14:30:00Z')))
+      .toEqual({ utc: '2026-12-01T14:30:00Z', local: '2026-12-01 09:30 America/Toronto' });
+    expect(expectedTimes(Date.parse('2026-07-01T14:30:00Z')))
+      .toEqual({ utc: '2026-07-01T14:30:00Z', local: '2026-07-01 10:30 America/Toronto' });
+    const { db, sqlite } = open();
+    await admit(db as unknown as LedgerDb, row({ expected_at: Date.parse('2026-12-01T14:30:00Z') }));
+    await admit(db as unknown as LedgerDb, row({ expected_at: Date.parse('2026-07-01T14:30:00Z') }));
+    expect(sqlite.prepare('SELECT expected_at_utc, expected_at_local FROM pipeline_runs ORDER BY expected_at').all()).toEqual([
+      { expected_at_utc: '2026-07-01T14:30:00Z', expected_at_local: '2026-07-01 10:30 America/Toronto' },
+      { expected_at_utc: '2026-12-01T14:30:00Z', expected_at_local: '2026-12-01 09:30 America/Toronto' },
+    ]);
   });
 
   it('reads the persisted starts flag, defaulting to off', async () => {

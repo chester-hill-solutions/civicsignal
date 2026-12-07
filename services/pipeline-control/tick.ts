@@ -1,6 +1,6 @@
 import { dueOccurrences, matchesCron } from './scheduler';
 import { admit, DEFAULT_CLAIM_LEASE_MS, labels, readFlag, retryBackoffMs, singleFlight, transition, type LedgerDb } from './ledger';
-import { jobCrons, renderInstance, renderReceipt, type JobFile } from './registry';
+import { cronBindings, cronOwner, jobCrons, renderInstance, renderReceipt, type JobFile } from './registry';
 
 /** A backfill is an occurrence the scheduler found late: keep its original
  * scheduledTime as identity, label it, and never let it count as on-time. */
@@ -31,13 +31,33 @@ export interface TickSummary {
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
-/** The cron that scheduled one occurrence. Every configured cron matching the
- * minute is a candidate; the first in registry order is the deterministic
- * label and the rest are recorded as ambiguity. An occurrence no cron matches
- * keeps the first cron as a safe fallback instead of inventing a label. */
-export function occurrenceCron(crons: string[], at: number): { cron: string; ambiguous: string[]; unmatched: boolean } {
+/** The crons that scheduled one occurrence. Every configured cron matching
+ * the minute is recorded, deduped in registry order; the first is the
+ * deterministic label and the rest are also named as ambiguity. An occurrence
+ * no cron matches keeps the first cron as a safe fallback instead of
+ * inventing a label. */
+export function occurrenceCron(crons: string[], at: number): { cron: string; crons: string[]; ambiguous: string[]; unmatched: boolean } {
   const matched = [...new Set(crons)].filter(cron => matchesCron(cron, new Date(at)));
-  return { cron: matched[0] ?? crons[0] ?? 'manual', ambiguous: matched.slice(1), unmatched: matched.length === 0 };
+  const cron = matched[0] ?? crons[0] ?? 'manual';
+  return { cron, crons: matched.length ? matched : [cron], ambiguous: matched.slice(1), unmatched: matched.length === 0 };
+}
+
+/** D1 allows 100 bound parameters per statement; four per binding. */
+const CRON_BINDING_CHUNK = 20;
+
+/** Mirror the loaded registry's cron ownership into pipeline_crons. Upsert
+ * only: a binding that disappears from the registry is not silently reassigned
+ * here. The canonical question is answered by:
+ *   SELECT DISTINCT script_name FROM pipeline_crons WHERE cron = ? */
+async function syncCronOwners(db: LedgerDb, jobs: JobFile[]) {
+  const bindings = jobs.flatMap(cronBindings);
+  for (let index = 0; index < bindings.length; index += CRON_BINDING_CHUNK) {
+    const chunk = bindings.slice(index, index + CRON_BINDING_CHUNK);
+    await db.prepare(`INSERT INTO pipeline_crons (script_name, cron, job, family) VALUES
+      ${chunk.map(() => '(?,?,?,?)').join(',')}
+      ON CONFLICT(script_name, cron, job) DO UPDATE SET family = excluded.family`)
+      .bind(...chunk.flatMap(binding => [binding.script_name, binding.cron, binding.job, binding.family])).run();
+  }
 }
 
 async function admitDue(db: LedgerDb, jobs: JobFile[], now: number, lag: number, summary: TickSummary) {
@@ -58,7 +78,8 @@ async function admitDue(db: LedgerDb, jobs: JobFile[], now: number, lag: number,
           + (label.unmatched ? ' · unmatched: no configured cron matches this occurrence' : '')
           + (backfill ? ' · late occurrence' : '');
         await admit(db, {
-          job: job.id, service: job.target.service, cron: label.cron, expected_at: at,
+          job: job.id, service: job.target.service, cron: label.cron, crons: label.crons,
+          cron_owner: cronOwner(job), expected_at: at,
           family: job.family, scheduler_id: `${job.family}-${at}`, instance_id: instanceId,
           receipt_key: renderReceipt(job, instanceId, at), backfill, admitted_at: iso(now),
           reason, tick_id: tickId, policy_version: SHADOW_POLICY,
@@ -237,6 +258,7 @@ export async function tick(db: LedgerDb, jobs: JobFile[], options: TickOptions):
     skipped: 0, reconciled: {}, errors: [] };
   await db.prepare(`INSERT INTO pipeline_heartbeats (id, at, tick_count) VALUES ('tick', ?, 1)
     ON CONFLICT(id) DO UPDATE SET at = excluded.at, tick_count = pipeline_heartbeats.tick_count + 1`).bind(now).run();
+  await syncCronOwners(db, jobs);
   await admitDue(db, jobs, now, lag, summary);
   await claimDue(db, now, lag, summary, options.claimLeaseMs ?? DEFAULT_CLAIM_LEASE_MS);
   if (options.reconcile) await reconcileDue(db, jobs, now, { reconcile: options.reconcile, summary });

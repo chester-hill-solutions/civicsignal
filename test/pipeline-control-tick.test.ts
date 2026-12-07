@@ -10,7 +10,8 @@ import { testD1 } from './helpers/d1';
 const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0002_shadow_observation.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0003_occurrence_dispositions.sql', 'utf8') + '\n' +
-  readFileSync('services/pipeline-control/migrations/0004_jobqueue_claims.sql', 'utf8');
+  readFileSync('services/pipeline-control/migrations/0004_jobqueue_claims.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0005_cron_ownership.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });
@@ -70,6 +71,34 @@ describe('shadow tick', () => {
     ]);
   });
 
+  it('binds a coordinator child row to the coordinator script, not the service it calls', async () => {
+    const { db, sqlite } = open();
+    const child = job({ id: 'daily.house', family: 'house', collection: 'refresh',
+      starts: { kind: 'coordinator', coordinator: 'civicsignal-stage-daily', parent: 'DailyRefresh', cron: '15 15 * * *' } });
+    await tick(db as unknown as LedgerDb, [child], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
+    expect(sqlite.prepare('SELECT cron, cron_owner, service FROM pipeline_runs').get())
+      .toEqual({ cron: '15 15 * * *', cron_owner: 'civicsignal-stage-daily', service: 'civicsignal-stage-publications' });
+    expect(sqlite.prepare('SELECT DISTINCT script_name FROM pipeline_crons WHERE cron = ?').all('15 15 * * *'))
+      .toEqual([{ script_name: 'civicsignal-stage-daily' }]);
+  });
+
+  it('answers which script owns a cron from pipeline_crons, idempotently', async () => {
+    const { db, sqlite } = open();
+    const daily = job({ id: 'daily.refresh', family: 'daily', collection: 'refresh',
+      target: { service: 'civicsignal-stage-daily', binding: 'DAILY', workflow: 'civicsignal-stage-daily', class: 'DailyRefresh' } });
+    const child = job({ id: 'daily.house', family: 'house', collection: 'refresh',
+      starts: { kind: 'coordinator', coordinator: 'civicsignal-stage-daily', parent: 'DailyRefresh', cron: '15 15 * * *' } });
+    const publication = job({ starts: { kind: 'cron', crons: ['0 17 * * SUN', '45 17 * * MON-FRI'], timezone: 'UTC' } });
+    await tick(db as unknown as LedgerDb, [daily, child, publication], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
+    const owners = (cron: string) => sqlite.prepare('SELECT DISTINCT script_name FROM pipeline_crons WHERE cron = ?').all(cron);
+    expect(owners('15 15 * * *')).toEqual([{ script_name: 'civicsignal-stage-daily' }]);
+    expect(owners('0 17 * * SUN')).toEqual([{ script_name: 'civicsignal-stage-publications' }]);
+    expect(owners('45 17 * * MON-FRI')).toEqual([{ script_name: 'civicsignal-stage-publications' }]);
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_crons').get()).toEqual({ n: 4 });
+    await tick(db as unknown as LedgerDb, [daily, child, publication], { now: at('2026-12-06T15:25:00Z'), maxLagMinutes: 10 });
+    expect(sqlite.prepare('SELECT COUNT(*) AS n FROM pipeline_crons').get()).toEqual({ n: 4 });
+  });
+
   it('keeps the single-cron label and reason unchanged', async () => {
     const { db, sqlite } = open();
     await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10 });
@@ -81,9 +110,10 @@ describe('shadow tick', () => {
     const { db, sqlite } = open();
     const overlapping = job({ starts: { kind: 'cron', crons: ['15 15 * * *', '*/5 15 * * *'], timezone: 'UTC' } });
     await tick(db as unknown as LedgerDb, [overlapping], { now: at('2026-12-06T15:16:00Z'), maxLagMinutes: 2 });
-    const rows = sqlite.prepare('SELECT expected_at, cron, reason FROM pipeline_runs ORDER BY expected_at').all();
+    const rows = sqlite.prepare('SELECT expected_at, cron, crons, cron_owner, reason FROM pipeline_runs ORDER BY expected_at').all();
     expect(rows).toEqual([
       { expected_at: at('2026-12-06T15:15:00Z'), cron: '15 15 * * *',
+        crons: JSON.stringify(['15 15 * * *', '*/5 15 * * *']), cron_owner: 'civicsignal-stage-publications',
         reason: 'cron 15 15 * * * (UTC) · ambiguous: also matches */5 15 * * * · shadow: starts disabled' },
     ]);
   });
@@ -92,9 +122,9 @@ describe('shadow tick', () => {
     // Enumeration and matching share scheduler.ts, so the tick cannot produce an
     // unmatched occurrence; the defensive fallback is tested at the label helper.
     expect(occurrenceCron(['15 15 * * *'], at('2026-12-06T09:00:00Z')))
-      .toEqual({ cron: '15 15 * * *', ambiguous: [], unmatched: true });
+      .toEqual({ cron: '15 15 * * *', crons: ['15 15 * * *'], ambiguous: [], unmatched: true });
     expect(occurrenceCron([], at('2026-12-06T09:00:00Z')))
-      .toEqual({ cron: 'manual', ambiguous: [], unmatched: true });
+      .toEqual({ cron: 'manual', crons: ['manual'], ambiguous: [], unmatched: true });
   });
 
   it('labels a late occurrence as backfill and never as on-time', async () => {

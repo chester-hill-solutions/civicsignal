@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { jobCrons, loadRegistry, renderInstance, renderReceipt, type JobFile } from '../services/pipeline-control/registry';
+import { cronBindings, cronOwner, jobCrons, loadRegistry, renderInstance, renderReceipt, type JobFile } from '../services/pipeline-control/registry';
 import { parseJsonc } from '../services/pipeline-control/scripts/validate';
 
 const jobs = 'services/pipeline-control/jobs';
@@ -58,6 +58,19 @@ describe('pipeline-control registry', () => {
     expect(publications).toHaveLength(Object.keys(source.collections).length);
     const crons = new Set(publications.flatMap(jobCrons));
     expect(crons.size).toBe(9);
+  });
+
+  it('binds every cron to its owning script: coordinator for children, target otherwise', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const child = parsed.find(job => job.id === 'daily.house') as JobFile;
+    expect(cronOwner(child)).toBe('civicsignal-stage-daily');
+    expect(cronBindings(child)).toEqual([
+      { script_name: 'civicsignal-stage-daily', cron: '15 15 * * *', job: 'daily.house', family: 'house' },
+    ]);
+    const publication = parsed.find(job => job.id === 'publications.statcan-daily') as JobFile;
+    expect(cronOwner(publication)).toBe('civicsignal-stage-publications');
+    expect(cronBindings(publication).map(binding => binding.cron))
+      .toEqual(['0 17 * * SUN', '45 17 * * MON-FRI']);
   });
 
   it('renders instance and receipt identity from one occurrence', () => {
