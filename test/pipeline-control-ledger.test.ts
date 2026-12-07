@@ -65,10 +65,13 @@ describe('run ledger', () => {
 
   it('renders the shadow line in text with the policy version', async () => {
     const line = renderRow({ status: 'observed', seen_at: '2026-12-06T01:10:00.000Z', policy: 'shadow-v1',
-      reason: 'shadow: starts disabled', backfill: 0, expected_at: 1796517960000 });
+      reason: 'shadow: starts disabled', backfill: 0, expected_at: 1796517960000, workflow_state: 'unknown' });
     const times = expectedTimes(1796517960000);
-    expect(line).toBe('Observed 2026-12-06T01:10:00.000Z UTC · not started · shadow mode (starts disabled) · policy shadow-v1 · expected ' + times.utc + ' (' + times.local + ')');
+    expect(line).toBe('Observed 2026-12-06T01:10:00.000Z UTC · not started by scheduler · shadow mode (starts disabled) · policy shadow-v1 · expected ' + times.utc + ' (' + times.local + ')');
     expect(line).not.toContain('starting');
+    expect(renderRow({ status: 'observed', seen_at: '2026-12-06T01:10:00.000Z', policy: 'shadow-v1',
+      reason: 'shadow: starts disabled', backfill: 0, expected_at: 1796517960000, workflow_state: 'running' }))
+      .toContain('· instance running ·');
   });
 
   it('keeps observed, stuck-starting, missing and backfill distinguishable', async () => {
@@ -79,6 +82,10 @@ describe('run ledger', () => {
       .toEqual(['stuck-starting']);
     expect(labels({ status: 'failed', expected_at: now, workflow_state: 'missing', backfill: 0 }, now))
       .toEqual(['missing']);
+    // An observed occurrence is not started by policy: a confirmed absent
+    // instance is the shadow outcome, not an operator alarm.
+    expect(labels({ status: 'observed', expected_at: now, workflow_state: 'missing', backfill: 0 }, now))
+      .toEqual(['observed-not-started']);
     expect(labels({ status: 'observed', expected_at: now - 7 * 3600_000, workflow_state: 'unknown', backfill: 1 }, now))
       .toEqual(['observed-not-started', 'backfill']);
     expect(expectedTimes(1796517960000).utc).toBe('2026-12-06T00:46:00Z');

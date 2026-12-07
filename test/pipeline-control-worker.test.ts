@@ -1,6 +1,13 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { reconcileInstance, type Env } from '../services/pipeline-control/worker';
+import worker, { reconcileInstance, type Env } from '../services/pipeline-control/worker';
 import type { JobFile } from '../services/pipeline-control/registry';
+import { testD1 } from './helpers/d1';
+
+const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0002_shadow_observation.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0003_occurrence_dispositions.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0004_jobqueue_claims.sql', 'utf8');
 
 const job = { target: { service: 'svc', binding: 'B', workflow: 'my-workflow', class: 'C' } } as unknown as JobFile;
 const authed = { CF_API_TOKEN: 'token', CF_ACCOUNT_ID: 'acct' } as unknown as Env;
@@ -25,5 +32,20 @@ describe('reconcileInstance (exact Workflow-instance GET)', () => {
   it('throws on transport failure so the tick records unreachable-unknown', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 500 })));
     await expect(reconcileInstance(authed, job, 'inst-1')).rejects.toThrow('HTTP 500');
+  });
+
+  it('scheduled tick without credentials makes no API call and leaves instance state unknown', async () => {
+    const { db, sqlite, close } = testD1({ schema });
+    try {
+      const fetchSpy = vi.fn(async () => { throw new Error('no hosted call expected'); });
+      vi.stubGlobal('fetch', fetchSpy);
+      const event = { scheduledTime: Date.parse('2026-12-06T15:20:00Z') } as ScheduledController;
+      await worker.scheduled(event, { DB: db } as unknown as Env);
+      expect(fetchSpy).not.toHaveBeenCalled();
+      // No credentials means no check was attempted: unknown, never 'unreachable'.
+      expect(sqlite.prepare("SELECT DISTINCT workflow_state, reason_code FROM pipeline_runs WHERE status = 'observed'").all())
+        .toEqual([{ workflow_state: 'unknown', reason_code: 'observed-not-started-by-policy' }]);
+      expect(sqlite.prepare("SELECT COUNT(*) AS n FROM pipeline_runs WHERE workflow_state = 'unreachable'").get()).toEqual({ n: 0 });
+    } finally { close(); }
   });
 });

@@ -5,8 +5,8 @@ import { tick } from './tick';
 export interface Env {
   DB: D1Database;
   /** Optional: enables exact Workflow-instance GETs during reconcile.
-   * Unset in shadow deploys: reconcile reports 'unreachable' and the
-   * shadow settle path records the occurrence as observed. */
+   * Unset in shadow deploys: no reconcile is attempted, so the row keeps
+   * workflow_state 'unknown' instead of claiming an unreachable answer. */
   CF_API_TOKEN?: string;
   CF_ACCOUNT_ID?: string;
 }
@@ -32,7 +32,14 @@ export default {
     const now = Math.floor(event.scheduledTime / 60_000) * 60_000;
     const { jobs, errors } = loadRegistry(jobFiles);
     const reconcileConfigured = Boolean(env.CF_API_TOKEN && env.CF_ACCOUNT_ID);
-    const summary = await tick(env.DB, jobs, { now, reconcile: (job, instanceId) => reconcileInstance(env, job, instanceId) });
+    // Without credentials there is nothing to compare against: do not pass a
+    // reconcile function that could only answer 'unreachable'. The settle path
+    // then records the policy observation with workflow_state 'unknown', which
+    // a later credentialed tick can still verify.
+    const options = reconcileConfigured
+      ? { now, reconcile: (job: JobFile, instanceId: string) => reconcileInstance(env, job, instanceId) }
+      : { now };
+    const summary = await tick(env.DB, jobs, options);
     console.log(JSON.stringify({ event: 'pipeline-control-tick', jobs: jobs.length, registryErrors: errors, reconcileConfigured, ...summary }));
   },
 } satisfies ExportedHandler<Env>;
