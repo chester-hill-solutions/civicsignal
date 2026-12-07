@@ -24,6 +24,7 @@ export default defineConfig({
 			STAGING_DAILY_REPORTS: bindings.r2({ name: "civicsignal-stage-funding" }),
 			STAGING_CONSULTATION_REPORTS: bindings.r2({ name: "civicsignal-stage-consultations" }),
 			CIVICSIGNAL_API: bindings.worker({ worker: "civicsignal" }),
+			PARLVU_PREVIEW: bindings.text("off"),
 		},
 	},
 });

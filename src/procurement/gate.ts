@@ -1,11 +1,50 @@
 export const procurementGateIntents = ['watch', 'alerts', 'organization-watch', 'brief-create'] as const;
 export type ProcurementGateIntent = typeof procurementGateIntents[number];
 
+/** The official federal procurement source, used when no record target is held. */
+export const canadaBuysUrl = 'https://canadabuys.canada.ca/';
+
 export function safeProcurementReturnTo(value: string | null | undefined): string | null {
   if (!value) return null;
   if (!value.startsWith('/') || value.startsWith('//')) return null;
   if (/[\u0000-\u001f]/u.test(value)) return null;
   return value;
+}
+
+/**
+ * Keep the reader's language on an internal procurement link.
+ *
+ * The workspace paths are not localized by an /en or /fr segment, so a French
+ * reader only stays French when every link we build carries ?lang=fr. External
+ * links are returned untouched: another site owns its own language.
+ */
+export function procurementLangHref(href: string, lang: 'en' | 'fr'): string {
+  if (lang !== 'fr' || !href.startsWith('/')) return href;
+  const url = new URL(href, 'https://civicsignal.invalid');
+  url.searchParams.set('lang', 'fr');
+  return url.pathname + url.search + url.hash;
+}
+
+export type ProcurementWorkspaceView = 'watch' | 'alerts' | 'organization' | 'brief';
+
+/**
+ * A workspace procurement view href that preserves language and return target.
+ * view=watch is the ledger home; the other three are the gated actions.
+ */
+export function procurementWorkspaceViewHref(
+  workspaceId: string,
+  view: ProcurementWorkspaceView,
+  options: { lang?: 'en' | 'fr'; returnTo?: string | null } = {},
+): string {
+  const base = `/workspaces/${encodeURIComponent(workspaceId)}/procurement`;
+  const path = view === 'alerts' ? `${base}/alerts`
+    : view === 'organization' ? `${base}/organization`
+      : view === 'brief' ? `${base}/briefs/new` : base;
+  const query = new URLSearchParams();
+  if (options.lang === 'fr') query.set('lang', 'fr');
+  const returnTo = safeProcurementReturnTo(options.returnTo);
+  if (returnTo) query.set('returnTo', returnTo);
+  return path + (query.size ? `?${query.toString()}` : '');
 }
 
 export function procurementGateHref(intent: ProcurementGateIntent, returnTo: string): string {
@@ -14,11 +53,45 @@ export function procurementGateHref(intent: ProcurementGateIntent, returnTo: str
 }
 
 export function procurementWorkspaceHref(workspaceId: string, intent: ProcurementGateIntent): string {
-  const base = `/workspaces/${encodeURIComponent(workspaceId)}/procurement`;
-  if (intent === 'alerts') return `${base}/alerts`;
-  if (intent === 'organization-watch') return `${base}/organization`;
-  if (intent === 'brief-create') return `${base}/briefs/new`;
-  return base;
+  return procurementWorkspaceViewHref(workspaceId,
+    intent === 'alerts' ? 'alerts'
+      : intent === 'organization-watch' ? 'organization'
+        : intent === 'brief-create' ? 'brief' : 'watch');
+}
+
+/** The workspace id in a procurement workspace path, if the path is one. */
+export function procurementWorkspaceIdFromPath(pathname: string): string | null {
+  const match = /^\/workspaces\/([^/]+)\/procurement(?:\/|$)/u.exec(pathname);
+  if (!match?.[1]) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
+}
+
+export type ProcurementSourceLink = { href: string; kind: 'record' | 'canadabuys' };
+
+/**
+ * Is this the record target the reader came from?
+ *
+ * The gate also hands out returnTo='/' and workspace paths, so a safe internal
+ * path is not enough: only the public record routes (/en/record/... and
+ * /fr/record/...) are a record. The same-origin check comes first.
+ */
+export function isProcurementRecordTarget(value: string | null | undefined): value is string {
+  const safe = safeProcurementReturnTo(value);
+  return Boolean(safe && /^\/(?:en|fr)\/record\//u.test(safe));
+}
+
+/**
+ * Where "the official source" goes: back to the record the reader came from
+ * when the watch holds one, otherwise CanadaBuys. The surface says which.
+ */
+export function procurementSourceLink(returnTo: string | null | undefined): ProcurementSourceLink {
+  return isProcurementRecordTarget(returnTo)
+    ? { href: returnTo, kind: 'record' }
+    : { href: canadaBuysUrl, kind: 'canadabuys' };
 }
 
 /**

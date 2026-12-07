@@ -4,11 +4,26 @@ import { createPolicyFiles, PolicyFileError } from '../../../src/web/policy-file
 import { createWorkspaceAccess, WorkspaceAccessError } from '../../../src/web/workspace-access.server';
 import type { AppEnv } from './env.server';
 
-export async function workspaceRequest(env: AppEnv, request: Request, url: URL) {
-  const { user, headers } = await createAppAuth(env).requireWorkspaceUser(request, url);
+type WorkspaceUser = Awaited<ReturnType<ReturnType<typeof createAppAuth>['requireWorkspaceUser']>>['user'];
+
+/**
+ * The verified session a workspace request carries. `expiresAt` is optional
+ * so a caller that only needs the database and access (or a test stubbing this
+ * function) can omit it; the shell renders no expiry notice when it is absent.
+ */
+export type WorkspaceRequest = {
+  user: WorkspaceUser;
+  headers: Headers;
+  expiresAt?: number | null;
+  database: D1Database;
+  access: ReturnType<typeof createWorkspaceAccess>;
+};
+
+export async function workspaceRequest(env: AppEnv, request: Request, url: URL): Promise<WorkspaceRequest> {
+  const { user, headers, expiresAt } = await createAppAuth(env).requireWorkspaceUser(request, url);
   const database = env.APP_AUTH_DB;
   if (!database) throw new Response(null, { status: 503, headers });
-  return { user, headers, database, access: createWorkspaceAccess(database) };
+  return { user, headers, expiresAt, database, access: createWorkspaceAccess(database) };
 }
 
 export function workspaceReadError(error: unknown, headers: Headers): never {

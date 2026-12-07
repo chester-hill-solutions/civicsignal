@@ -257,6 +257,52 @@
   gap: .22rem;
 }
 
+.workspace-watchlist [data-slot='table-cell'] {
+  vertical-align: top;
+  white-space: normal;
+}
+.workspace-watchlist [data-slot='table-head'] { white-space: nowrap; }
+.workspace-watchlist-term > a { font-weight: 600; }
+.workspace-watchlist-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .1rem .4rem;
+  margin-block-start: .15rem;
+  color: var(--muted-foreground);
+  font-size: .78rem;
+  line-height: 1.4;
+}
+.workspace-watchlist-meta a { display: inline-flex; align-items: center; gap: .25rem; }
+.workspace-watchlist-muted { color: var(--muted-foreground); }
+.workspace-watchlist-result { display: inline-block; min-inline-size: 11rem; }
+
+/* Stack the dense table into labelled cards once the table container is narrow
+   (the Table primitive makes its scroll box an inline-size container). */
+@container (width < 36rem) {
+  .workspace-watchlist [data-slot='table'] { display: block; min-inline-size: 0; }
+  .workspace-watchlist [data-slot='table'] thead { display: none; }
+  .workspace-watchlist [data-slot='table'] tbody { display: block; }
+  .workspace-watchlist [data-slot='table'] tr { display: block; padding: .5rem .65rem; }
+  .workspace-watchlist [data-slot='table'] :is(th, td) {
+    display: block;
+    block-size: auto !important;
+    inline-size: auto !important;
+    border: 0;
+    padding: .18rem 0;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  .workspace-watchlist [data-slot='table-cell']::before {
+    display: block;
+    margin-block-end: .15rem;
+    content: attr(data-label);
+    color: var(--muted-foreground);
+    font-weight: 600;
+  }
+  .workspace-watchlist-result { display: block; min-inline-size: 0; }
+}
+
 .workspace-surface-empty {
   border-block-start: 1px solid var(--border);
   padding-block: .85rem;

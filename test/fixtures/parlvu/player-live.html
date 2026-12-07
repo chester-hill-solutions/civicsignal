@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>ParlVu</title>
+</head>
+<body>
+<script>
+  var strDate = '20261207';
+  var contentEntityId = 46229;
+  var meetingStatus = 1;
+  var language = 'en';
+  Root.clone( {"set_title":"HoC Sitting No. 180","set_meetingStatus":"1","set_location":"West Block - Chamber"} );
+  var availableStreams = [
+    {"IsLive":true,"Enabled":true,"AudioOnly":false,"Url":"https://parlvuvideo02.azureedge.net/HOC230-Dante-7/WB_Chamber/VH/EN/Playlist.m3u8?DVR&ContentEntity=46229","Lang":"en","Tag":"English Video","Id":583754},
+    {"IsLive":true,"Enabled":true,"AudioOnly":false,"Url":"https://parlvuvideo02.azureedge.net/HOC230-Dante-7/WB_Chamber/VH/FR/Playlist.m3u8?DVR&ContentEntity=46229","Lang":"fr","Tag":"French Video"},
+    {"IsLive":true,"Enabled":true,"AudioOnly":false,"Url":"https://parlvuvideo02.azureedge.net/HOC230-Dante-7/WB_Chamber/VH/FL/Playlist.m3u8?DVR&ContentEntity=46229","Lang":"fl","Tag":"Floor Video"},
+    {"IsLive":true,"Enabled":true,"AudioOnly":true,"Url":"https://parlvuaudio02.azureedge.net/HOC230-Dante-7/WB_Chamber/AL/EN/Playlist.m3u8?DVR&amp;ContentEntity=46229","Lang":"en","Tag":"English Audio"},
+    {"IsLive":true,"Enabled":true,"AudioOnly":true,"Url":"https://parlvuaudio02.azureedge.net/HOC230-Dante-7/WB_Chamber/AL/FR/Playlist.m3u8?DVR&ContentEntity=46229","Lang":"fr","Tag":"French Audio"},
+    {"IsLive":true,"Enabled":true,"AudioOnly":true,"Url":"https://parlvuaudio02.azureedge.net/HOC230-Dante-7/WB_Chamber/AL/FL/Playlist.m3u8?DVR&ContentEntity=46229","Lang":"fl","Tag":"Floor Audio"},
+    {"IsLive":true,"Enabled":true,"AudioOnly":true,"Url":"http://parlvuaudio02.azureedge.net/HOC230-Dante-7/WB_Chamber/AL/EN/Playlist.m3u8?DVR&ContentEntity=46229","Lang":"en","Tag":"Insecure Audio"}
+  ];
+  mediaStartTime : '2026-12-07T11:00:56',
+  venueId: '174',
+  settings.ceLanguages =  [{"Language":"fl","DisplayNameEn":"Floor","DisplayNameFr":"Parquet","AudioTrackOnly":true},{"Language":"en","DisplayNameEn":"English","DisplayNameFr":"Anglais","AudioTrackOnly":false},{"Language":"fr","DisplayNameEn":"French","DisplayNameFr":"Français","AudioTrackOnly":false}];
+</script>
+</body>
+</html>

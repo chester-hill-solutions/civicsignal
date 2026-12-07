@@ -30,7 +30,14 @@ export interface LedgerRow {
   job: string;
   service: string;
   cron: string;
+  /** Cloudflare script that owns the trigger that fired this occurrence. */
+  cron_owner: string;
+  /** Every configured cron matching this occurrence, registry order, JSON. */
+  crons: string;
   expected_at: number;
+  /** expected_at as ISO-8601 UTC and as America/Toronto local text. */
+  expected_at_utc: string;
+  expected_at_local: string;
   family: string;
   collection: string;
   scheduler_id: string;
@@ -68,9 +75,15 @@ const LOCAL_ZONE = 'America/Toronto';
 const formatter = new Intl.DateTimeFormat('en-CA', { timeZone: LOCAL_ZONE, year: 'numeric', month: '2-digit',
   day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
 
-/** The occurrence time in UTC and in the operator's local zone. */
+/** The occurrence time in UTC and in the operator's local zone, as
+ * 'YYYY-MM-DD HH:mm America/Toronto' regardless of the ICU date separator. */
 export function expectedTimes(ms: number) {
-  return { utc: new Date(ms).toISOString().replace('.000Z', 'Z'), local: formatter.format(new Date(ms)) + ' ' + LOCAL_ZONE };
+  const parts = formatter.formatToParts(new Date(ms));
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(entry => entry.type === type)?.value ?? '';
+  return {
+    utc: new Date(ms).toISOString().replace('.000Z', 'Z'),
+    local: `${part('year')}-${part('month')}-${part('day')} ${part('hour')}:${part('minute')} ${LOCAL_ZONE}`,
+  };
 }
 
 /** The operator-facing line. Text, not colour: the state is spelled out. */
@@ -99,16 +112,26 @@ export function labels(row: Pick<LedgerRow, 'status' | 'expected_at' | 'workflow
 }
 
 /** Idempotent admission: the first tick that sees an occurrence writes the row;
- * later ticks keep it (and keep its original identity). */
+ * later ticks keep it (and keep its original identity).
+ *
+ * A registry-driven occurrence passes every matching cron and the owning
+ * script. Non-registry callers (operator qualification steps) omit them and
+ * keep the safe identity: the service owns its trigger and one cron label. */
 export async function admit(db: LedgerDb, row: Pick<LedgerRow, 'job' | 'service' | 'cron' | 'expected_at' | 'family' |
-  'scheduler_id' | 'instance_id' | 'receipt_key' | 'backfill' | 'admitted_at' | 'reason' | 'tick_id'> & { policy_version?: string | null }) {
+  'scheduler_id' | 'instance_id' | 'receipt_key' | 'backfill' | 'admitted_at' | 'reason' | 'tick_id'> &
+  { cron_owner?: string; crons?: string[]; policy_version?: string | null }) {
+  const times = expectedTimes(row.expected_at);
+  const owner = row.cron_owner ?? row.service;
+  const crons = row.crons ?? [row.cron];
   await db.prepare(`INSERT INTO pipeline_runs
-    (job,service,cron,expected_at,family,collection,scheduler_id,instance_id,status,reason,tick_id,seen_at,
+    (job,service,cron,cron_owner,crons,expected_at,expected_at_utc,expected_at_local,family,collection,
+     scheduler_id,instance_id,status,reason,tick_id,seen_at,
      start_result,workflow_state,receipt_state,coverage,serving,
      receipt_key,backfill,admitted_at,updated_at,policy_version,attempts,max_attempts)
-    VALUES (?,?,?,?,?,?,?,?,'expected',?,?,?,'none','unknown','unknown','unknown','unknown',?,?,?,?,?,0,3)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'expected',?,?,?,'none','unknown','unknown','unknown','unknown',?,?,?,?,?,0,3)
     ON CONFLICT(job,expected_at) DO NOTHING`)
-    .bind(row.job, row.service, row.cron, row.expected_at, row.family, row.job.slice(row.job.indexOf('.') + 1),
+    .bind(row.job, row.service, row.cron, owner, JSON.stringify(crons), row.expected_at,
+      times.utc, times.local, row.family, row.job.slice(row.job.indexOf('.') + 1),
       row.scheduler_id, row.instance_id, row.reason, row.tick_id, row.admitted_at, row.receipt_key,
       row.backfill, row.admitted_at, row.admitted_at, row.policy_version ?? null).run();
 }
@@ -137,16 +160,63 @@ export async function transition(db: LedgerDb, key: { job: string; expected_at: 
   if (lease) { where += ' AND worker_id = ? AND claimed_at = ?'; binds.push(lease.workerId, lease.claimedAt); }
   const result = await db.prepare(`UPDATE pipeline_runs SET ${assignments} WHERE ${where}`)
     .bind(...binds).run() as { meta?: { changes?: number } };
-  const changes = result?.meta?.changes;
-  return changes === undefined ? true : changes > 0;
+  // Strict CAS: an adapter without a change count is not evidence of a write.
+  return (result?.meta?.changes ?? 0) > 0;
 }
 
-export async function singleFlight(db: LedgerDb, family: string, now: number = Date.now(), leaseMs: number = DEFAULT_CLAIM_LEASE_MS) {
+/** Single-flight is per job, not per family: one in-flight occurrence of a
+ * job blocks the next occurrence of that job, while sibling jobs in the same
+ * family proceed independently. A 'started' row counts regardless of age;
+ * tick() expires started rows past MAX_LAG_MINUTES so one occurrence cannot
+ * block its job forever. 'starting' rows keep the lease semantics: a claim
+ * only blocks while its lease is live. */
+export async function singleFlight(db: LedgerDb, job: string, now: number = Date.now(), leaseMs: number = DEFAULT_CLAIM_LEASE_MS) {
   const row = await db.prepare(`SELECT COUNT(*) AS n FROM pipeline_runs
-    WHERE family = ? AND (status = 'started'
+    WHERE job = ? AND (status = 'started'
       OR (status = 'starting' AND (claimed_at IS NULL OR claimed_at >= ?)))`)
-    .bind(family, now - leaseMs).first<{ n: number }>();
+    .bind(job, now - leaseMs).first<{ n: number }>();
   return Number(row?.n ?? 0) > 0;
+}
+
+/** Key of one occurrence claim. 'expected' claims a fresh occurrence;
+ * 'starting' reclaims an expired lease and names its current holder. */
+export interface ClaimKey {
+  job: string;
+  expected_at: number;
+  status: 'expected' | 'starting';
+  lease?: { workerId: string; claimedAt: number };
+}
+
+/** Atomic single-flight claim: one UPDATE flips the occurrence to 'starting'
+ * only while no other occurrence of the same job is in flight. The guard lives
+ * in the WHERE clause, so two overlapping ticks cannot both claim: the second
+ * statement matches no row. A reclaim also advances attempts in the same
+ * statement, so the budget moves exactly once per successful lease takeover. */
+export async function claimOccurrence(db: LedgerDb, key: ClaimKey, now: number,
+  leaseMs: number, tickId: string): Promise<boolean> {
+  const at = new Date(now).toISOString();
+  const inFlight = `NOT EXISTS (SELECT 1 FROM pipeline_runs p2
+      WHERE p2.job = pipeline_runs.job AND p2.expected_at <> pipeline_runs.expected_at
+        AND (p2.status = 'started' OR (p2.status = 'starting' AND (p2.claimed_at IS NULL OR p2.claimed_at >= ?))))`;
+  let where = 'job = ? AND expected_at = ? AND status = ?';
+  let binds: unknown[];
+  let assignments: string;
+  if (key.status === 'starting') {
+    // The holder guard is the CAS half of the reclaim; without a named holder
+    // only the status and single-flight guards apply, as with transition().
+    const holder = key.lease ? ['worker_id = ?', 'claimed_at = ?'] : [];
+    where += holder.map(guard => ' AND ' + guard).join('');
+    assignments = "status = 'starting', worker_id = ?, claimed_at = ?, attempts = attempts + 1, tick_id = ?, seen_at = ?, reason_code = 'lease-reclaimed', updated_at = ?";
+    binds = [tickId, now, tickId, at, at, key.job, key.expected_at, 'starting',
+      ...(key.lease ? [key.lease.workerId, key.lease.claimedAt] : []), now - leaseMs];
+  } else {
+    assignments = "status = 'starting', start_result = 'none', workflow_state = 'unknown', worker_id = ?, claimed_at = ?, tick_id = ?, seen_at = ?, updated_at = ?";
+    binds = [tickId, now, tickId, at, at, key.job, key.expected_at, 'expected', now - leaseMs];
+  }
+  const result = await db.prepare(`UPDATE pipeline_runs SET ${assignments} WHERE ${where} AND ${inFlight}`)
+    .bind(...binds).run() as { meta?: { changes?: number } };
+  // Strict CAS: an adapter without a change count is not evidence of a claim.
+  return (result?.meta?.changes ?? 0) > 0;
 }
 
 export async function readFlag(db: LedgerDb, name: string) {

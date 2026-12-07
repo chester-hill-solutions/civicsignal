@@ -52,6 +52,7 @@ import { prepareConsultations, CONSULTATIONS_OPENAPI_PATH } from './routes/consu
 import { consultationsOpenApi } from './routes/consultations-openapi';
 import { PARLIAMENT_OPENAPI_PATH, prepareParliamentCatalogue } from './routes/parliament-catalogue';
 import { parliamentCatalogueOpenApi } from './routes/parliament-catalogue-openapi';
+import { prepareParlvu } from './routes/parlvu';
 
 import { claimBindingTelemetry } from './chat-claim-binding';
 import { prepareGeds } from './routes/geds';
@@ -192,7 +193,7 @@ function parseRetrievalQuery(url: URL, authenticatedWorkspaceId: string) {
 }
 
 function matchPreview(url: URL): ((env: Env, workspaceId: string) => () => Promise<unknown>) | undefined {
-  const brief = prepareFunding(url) ?? prepareConsultations(url) ?? prepareDepartmentalPublications(url) ?? prepareGeds(url) ?? prepareParliamentCatalogue(url) ?? prepareBillBrief(url) ?? prepareCommitteeStudyBrief(url) ?? prepareWorkspaceFeed(url) ?? prepareWorkspaceRecord(url) ?? prepareWorkspaceRelated(url) ?? prepareCommitteeCorpus(url);
+  const brief = prepareFunding(url) ?? prepareConsultations(url) ?? prepareDepartmentalPublications(url) ?? prepareGeds(url) ?? prepareParliamentCatalogue(url) ?? prepareBillBrief(url) ?? prepareCommitteeStudyBrief(url) ?? prepareWorkspaceFeed(url) ?? prepareWorkspaceRecord(url) ?? prepareWorkspaceRelated(url) ?? prepareCommitteeCorpus(url) ?? prepareParlvu(url);
   if (brief) return brief;
   const source = matchSourceFeed(url.pathname);
   if (source) return (env, workspaceId) => {

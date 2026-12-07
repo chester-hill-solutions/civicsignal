@@ -1,4 +1,4 @@
-import { ProcurementWatchRoute } from '../workspace-procurement';
+import { ProcurementRouteErrorBoundary, ProcurementWatchRoute } from '../workspace-procurement';
 import { loadProcurementWatch, procurementWatchAction } from './workspace-procurement.server';
 import type { Route } from './+types/workspace-procurement-organization';
 
@@ -14,4 +14,8 @@ export function headers({ loaderHeaders }: Route.HeadersArgs) { return loaderHea
 
 export default function Route() {
   return <ProcurementWatchRoute scope="organization" />;
+}
+
+export function ErrorBoundary() {
+  return <ProcurementRouteErrorBoundary />;
 }

@@ -1,4 +1,4 @@
-import { buildCitedBrief, buildWatchView, citedBriefSchema, type CitedBrief, type WatchScope, type WatchView } from './chain';
+import { buildCitedBrief, buildWatchView, citedBriefSchema, type CitedBrief, type WatchScope, type WatchView, type WatchViewItem } from './chain';
 import { readReviewBaseline, recordProcurementEvent } from './events';
 import { listChainIdsForOrganization, readChainsByIds, type ProcurementDatabase } from './store';
 
@@ -56,13 +56,76 @@ export async function readProcurementWatchHome(db: ProcurementDatabase, actor: P
     const chains = await readChainsByIds(db, chainIds);
     return buildWatchView(chains, {
       scope: 'organization', organizationId, since, reviewedAt: null, now: options.now,
-      limit: 50, unreadOnly: options.unreadOnly,
+      limit: 50, unreadOnly: options.unreadOnly, watchedCount: chainIds.length,
     });
   }
-  const chains = await readChainsByIds(db, await listWatchedChainIds(db, actor));
+  const watchedChainIds = await listWatchedChainIds(db, actor);
+  const chains = await readChainsByIds(db, watchedChainIds);
   return buildWatchView(chains, {
     scope: 'pursuit', reviewedAt, now: options.now, limit: 50, unreadOnly: options.unreadOnly,
+    watchedCount: watchedChainIds.length,
   });
+}
+
+/** The in-app alert rows: unread only, whatever the view was built with. */
+export function unreadWatchItems(view: Pick<WatchView, 'items'>): WatchViewItem[] {
+  return view.items.filter(item => item.unread);
+}
+
+export type WatchEmptyState = 'has-items' | 'nothing-watched' | 'no-changes' | 'no-unread';
+
+/**
+ * Which empty state a watch view is in.
+ *
+ * "Nothing watched yet", "no changes since your last review" and "no unread
+ * alerts" are different facts and get different copy. The decision uses the
+ * watched count and the unread count, not the item count alone, and never a
+ * colour.
+ */
+export function watchEmptyState(input: {
+  scope: WatchScope;
+  itemCount: number;
+  unreadCount: number;
+  watchedCount: number;
+  unreadOnly?: boolean;
+}): WatchEmptyState {
+  if (input.unreadOnly) {
+    // The alert count is the signal, not the rendered rows: a limited page can
+    // show fewer rows than there are unread alerts.
+    if (input.unreadCount > 0) return 'has-items';
+    if (input.scope === 'pursuit' && input.watchedCount === 0) return 'nothing-watched';
+    return 'no-unread';
+  }
+  if (input.itemCount > 0) return 'has-items';
+  if (input.scope === 'pursuit' && input.watchedCount === 0) return 'nothing-watched';
+  return 'no-changes';
+}
+
+export type ProcurementStoreState = 'not-connected' | 'not-migrated';
+
+export const procurementStoreMessages = {
+  notConnected: 'Procurement store is not connected.',
+  notMigrated: 'Procurement store is not migrated.',
+} as const;
+
+/**
+ * Tell an unreachable store from an unmigrated one.
+ *
+ * D1 answers "no such table" when the deployment has no procurement schema at
+ * all; the binding being absent is a different fact (the store is not
+ * connected). Anything else is an unknown failure and keeps its own error.
+ */
+export function procurementStoreStateFromError(error: unknown): ProcurementStoreState | null {
+  // A thrown Response arrives at the boundary as an ErrorResponse whose
+  // `data` is the parsed body; a raw Error keeps its message.
+  const text = error instanceof Error ? error.message
+    : typeof error === 'object' && error !== null && 'data' in error && typeof (error as { data: unknown }).data === 'string'
+      ? (error as { data: string }).data
+      : typeof error === 'object' && error !== null && 'message' in error ? String((error as { message: unknown }).message)
+        : String(error);
+  if (/no such table|not migrated/iu.test(text)) return 'not-migrated';
+  if (/not connected/iu.test(text)) return 'not-connected';
+  return null;
 }
 
 export type BriefCreation = {

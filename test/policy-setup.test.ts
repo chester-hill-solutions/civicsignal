@@ -124,6 +124,28 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('guided policy-fil
     expect(await setups.discard({ ...actor, draftId: saved.id })).toBe(true);
   });
 
+  it('lists every open draft row, not just the newest', async () => {
+    const actor = { ...owner, workspaceId: 'drafts' };
+    // Today's schema allows one open draft per writer. Lift that guard briefly to prove
+    // listDrafts maps every row it is given, which is what the files surface renders.
+    await database.prepare('DROP INDEX policy_file_setup_open_per_writer').run();
+    try {
+      const ready = await setups.save({ ...actor, draftId: crypto.randomUUID(), expectedVersion: null,
+        draft: { ...draft, title: 'Older ready draft', termEn: '', termFr: '' } });
+      const partial = await setups.save({ ...actor, draftId: crypto.randomUUID(), expectedVersion: null,
+        draft: { ...draft, title: '' } });
+      const listed = (await setups.listDrafts(actor)).filter(row => [ready.id, partial.id].includes(row.id));
+      expect(listed.map(row => row.id).sort()).toEqual([ready.id, partial.id].sort());
+      expect(listed.find(row => row.id === ready.id)).toMatchObject({ title: 'Older ready draft', stage: 'review', updatedAt: expect.any(Number) });
+      expect(listed.find(row => row.id === partial.id)).toMatchObject({ title: '', stage: 'edit', updatedAt: expect.any(Number) });
+      expect(await setups.discard({ ...actor, draftId: ready.id })).toBe(true);
+      expect(await setups.discard({ ...actor, draftId: partial.id })).toBe(true);
+    } finally {
+      await database.prepare(`CREATE UNIQUE INDEX policy_file_setup_open_per_writer
+        ON policy_file_setup(workspace_id, created_by) WHERE confirmed_at IS NULL`).run();
+    }
+  });
+
   it('discards only the caller’s own unconfirmed draft and is idempotent', async () => {
     const actor = { ...owner, workspaceId: 'drafts' };
     const saved = await setups.save({ ...actor, draftId: crypto.randomUUID(), expectedVersion: null, draft });

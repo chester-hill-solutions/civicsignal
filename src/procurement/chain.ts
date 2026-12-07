@@ -1538,6 +1538,10 @@ export const watchViewSchema = z.strictObject({
   defaultHome: z.literal(true),
   scope: z.enum(watchScopes),
   organizationId: text.nullable(),
+  /** Display identity from the data (GEDS nameEn/nameFr), never a hardcoded department name. */
+  organizationLabel: z.strictObject({ en: text, fr: optionalText }).nullable(),
+  /** Watched chains for pursuit; organization chains in the window for organization watch. */
+  watchedCount: z.number().int().nonnegative(),
   since: isoDate,
   reviewedAt: z.union([isoDate, isoDateTime]).nullable(),
   unreadCount: z.number().int().nonnegative(),
@@ -1554,6 +1558,7 @@ export type WatchViewOptions = {
   now?: string;
   limit?: number;
   unreadOnly?: boolean;
+  watchedCount?: number;
 };
 
 /**
@@ -1596,12 +1601,23 @@ export function buildWatchView(chains: ProcurementChain[], options: WatchViewOpt
   const limited = options.limit ? ordered.slice(0, options.limit) : ordered;
   const counts: Record<string, number> = {};
   for (const item of items) counts[item.event] = (counts[item.event] ?? 0) + 1;
+  const organization = options.organizationId
+    ? chains.flatMap(chain => chain.organizations).find(org => org.id === options.organizationId) ?? null
+    : null;
   return watchViewSchema.parse({
     contract: 'civicsignal.procurement.watch.v1',
     access: 'gated',
     defaultHome: true,
     scope: options.scope,
     organizationId: options.organizationId ?? null,
+    // The label is the GEDS identity carried by the chains. With no chain
+    // there is no name to show, so say "Organization" rather than invent one.
+    organizationLabel: options.organizationId
+      ? organization
+        ? { en: organization.nameEn, fr: organization.nameFr }
+        : { en: 'Organization', fr: 'Organisation' }
+      : null,
+    watchedCount: options.watchedCount ?? chains.length,
     since,
     reviewedAt,
     unreadCount: items.filter(item => item.unread).length,

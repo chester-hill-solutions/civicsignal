@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { admit, assertTransition, expectedTimes, labels, readFlag, renderRow, singleFlight, transition, type LedgerDb } from '../services/pipeline-control/ledger';
+import { admit, assertTransition, claimOccurrence, DEFAULT_CLAIM_LEASE_MS, expectedTimes, labels, readFlag, renderRow, singleFlight, transition, type LedgerDb } from '../services/pipeline-control/ledger';
 import { testD1 } from './helpers/d1';
 
 const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledger.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0002_shadow_observation.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0003_occurrence_dispositions.sql', 'utf8') + '\n' +
-  readFileSync('services/pipeline-control/migrations/0004_jobqueue_claims.sql', 'utf8');
+  readFileSync('services/pipeline-control/migrations/0004_jobqueue_claims.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0005_cron_ownership.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0006_heartbeat_owner.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });
@@ -17,7 +19,8 @@ afterEach(() => { while (close.length) close.pop()?.(); });
 
 const row = (overrides: Record<string, unknown> = {}) => ({
   job: 'publications.statcan-daily',
-  service: 'civicsignal-stage-publications', cron: '0 17 * * SUN', expected_at: 1796517960000,
+  service: 'civicsignal-stage-publications', cron: '0 17 * * SUN', crons: ['0 17 * * SUN'],
+  cron_owner: 'civicsignal-stage-publications', expected_at: 1796517960000,
   family: 'DAT-01', scheduler_id: 'DAT-01-1796517960000',
   instance_id: 'publication-statcan-daily-1796517960000', receipt_key: 'weekly/publication-statcan-daily/runs/x.json',
   backfill: 0, admitted_at: '2026-12-06T00:00:00.000Z',
@@ -54,13 +57,95 @@ describe('run ledger', () => {
     expect(() => assertTransition('degraded', 'complete')).not.toThrow();
   });
 
-  it('keeps one in-flight occurrence per family', async () => {
+  it('single-flights per job, not per family, keeping the starting lease', async () => {
     const { db } = open();
     const ledger = db as unknown as LedgerDb;
     await admit(ledger, row());
-    expect(await singleFlight(ledger, 'DAT-01')).toBe(false);
-    await transition(ledger, { job: row().job, expected_at: row().expected_at }, 'expected', 'starting', { start_result: 'none' });
-    expect(await singleFlight(ledger, 'DAT-01')).toBe(true);
+    await admit(ledger, row({ job: 'publications.statcan-wds' }));
+    expect(await singleFlight(ledger, row().job)).toBe(false);
+    const now = 10_000_000;
+    const key = { job: row().job, expected_at: row().expected_at };
+    await transition(ledger, key, 'expected', 'starting', { start_result: 'none', worker_id: 'tick-1', claimed_at: now });
+    expect(await singleFlight(ledger, row().job, now + 1000)).toBe(true);
+    // A sibling job in the same family is not blocked.
+    expect(await singleFlight(ledger, 'publications.statcan-wds', now + 1000)).toBe(false);
+    // The lease semantics for starting rows are unchanged: an expired claim does not block.
+    expect(await singleFlight(ledger, row().job, now + DEFAULT_CLAIM_LEASE_MS + 1)).toBe(false);
+  });
+
+  it('refuses a direct claim while another started occurrence of the same job exists, and allows a sibling job', async () => {
+    const { db } = open();
+    const ledger = db as unknown as LedgerDb;
+    const first = row().expected_at;
+    const second = first + 24 * 3600_000;
+    await admit(ledger, row({ expected_at: first }));
+    await admit(ledger, row({ expected_at: second }));
+    await transition(ledger, { job: row().job, expected_at: first }, 'expected', 'starting', { start_result: 'none' });
+    await transition(ledger, { job: row().job, expected_at: first }, 'starting', 'started', { start_result: 'created' });
+    // Bypasses the pre-check: the UPDATE itself must refuse.
+    expect(await claimOccurrence(ledger, { job: row().job, expected_at: second, status: 'expected' }, second, DEFAULT_CLAIM_LEASE_MS, 'tick-2')).toBe(false);
+    // Single-flight is per job: a sibling in the same family is not blocked.
+    await admit(ledger, row({ job: 'publications.statcan-wds', expected_at: second }));
+    expect(await claimOccurrence(ledger, { job: 'publications.statcan-wds', expected_at: second, status: 'expected' }, second, DEFAULT_CLAIM_LEASE_MS, 'tick-2')).toBe(true);
+  });
+
+  it('refuses a direct claim while another live-leased starting occurrence exists, then allows it after expiry', async () => {
+    const { db } = open();
+    const ledger = db as unknown as LedgerDb;
+    const first = row().expected_at;
+    const second = first + 24 * 3600_000;
+    await admit(ledger, row({ expected_at: first }));
+    await admit(ledger, row({ expected_at: second }));
+    await transition(ledger, { job: row().job, expected_at: first }, 'expected', 'starting',
+      { start_result: 'none', worker_id: 'tick-1', claimed_at: 1000 });
+    expect(await claimOccurrence(ledger, { job: row().job, expected_at: second, status: 'expected' }, 1000 + DEFAULT_CLAIM_LEASE_MS, DEFAULT_CLAIM_LEASE_MS, 'tick-2')).toBe(false);
+    expect(await claimOccurrence(ledger, { job: row().job, expected_at: second, status: 'expected' }, 1000 + DEFAULT_CLAIM_LEASE_MS + 1, DEFAULT_CLAIM_LEASE_MS, 'tick-2')).toBe(true);
+  });
+
+  it('claims one occurrence exactly once across repeated attempts', async () => {
+    const { db } = open();
+    const ledger = db as unknown as LedgerDb;
+    await admit(ledger, row());
+    const key = { job: row().job, expected_at: row().expected_at, status: 'expected' as const };
+    expect(await claimOccurrence(ledger, key, 10_000, DEFAULT_CLAIM_LEASE_MS, 'tick-1')).toBe(true);
+    expect(await claimOccurrence(ledger, key, 10_000, DEFAULT_CLAIM_LEASE_MS, 'tick-2')).toBe(false);
+  });
+
+  it('reclaims an expired lease only for its holder and advances attempts once', async () => {
+    const { db, sqlite } = open();
+    const ledger = db as unknown as LedgerDb;
+    await admit(ledger, row());
+    const key = { job: row().job, expected_at: row().expected_at };
+    await transition(ledger, key, 'expected', 'starting', { start_result: 'none', worker_id: 'tick-1', claimed_at: 1000 });
+    const now = 1000 + DEFAULT_CLAIM_LEASE_MS + 1;
+    // A different holder cannot steal the expired lease.
+    expect(await claimOccurrence(ledger, { ...key, status: 'starting', lease: { workerId: 'tick-2', claimedAt: 1000 } }, now, DEFAULT_CLAIM_LEASE_MS, 'tick-2')).toBe(false);
+    expect(await claimOccurrence(ledger, { ...key, status: 'starting', lease: { workerId: 'tick-1', claimedAt: 1000 } }, now, DEFAULT_CLAIM_LEASE_MS, 'tick-2')).toBe(true);
+    expect(sqlite.prepare('SELECT status, worker_id, claimed_at, attempts, reason_code FROM pipeline_runs').get())
+      .toEqual({ status: 'starting', worker_id: 'tick-2', claimed_at: now, attempts: 1, reason_code: 'lease-reclaimed' });
+    // The old holder is stale now: the same reclaim cannot land twice.
+    expect(await claimOccurrence(ledger, { ...key, status: 'starting', lease: { workerId: 'tick-1', claimedAt: 1000 } }, now, DEFAULT_CLAIM_LEASE_MS, 'tick-3')).toBe(false);
+  });
+
+  it('does not read a missing change count as a successful claim', async () => {
+    const noMeta = { prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) } as unknown as LedgerDb;
+    expect(await claimOccurrence(noMeta, { job: 'x', expected_at: 1, status: 'expected' }, 0, DEFAULT_CLAIM_LEASE_MS, 'tick-1')).toBe(false);
+  });
+
+  it('does not read a missing change count as a successful transition', async () => {
+    const noMeta = { prepare: () => ({ bind: () => ({ run: async () => ({}) }) }) } as unknown as LedgerDb;
+    expect(await transition(noMeta, { job: 'x', expected_at: 1 }, 'expected', 'starting')).toBe(false);
+  });
+
+  it('does not let a started snapshot.corpus block qualification cleanup in the same family', async () => {
+    const { db } = open();
+    const ledger = db as unknown as LedgerDb;
+    const key = { job: 'snapshot.corpus', expected_at: row().expected_at };
+    await admit(ledger, row({ job: key.job, family: 'snapshot' }));
+    await transition(ledger, key, 'expected', 'starting', { start_result: 'none' });
+    await transition(ledger, key, 'starting', 'started', { start_result: 'created', workflow_state: 'complete' });
+    expect(await singleFlight(ledger, 'snapshot.corpus')).toBe(true);
+    expect(await singleFlight(ledger, 'snapshot.qualification-cleanup-primary')).toBe(false);
   });
 
   it('renders the shadow line in text with the policy version', async () => {
@@ -90,6 +175,20 @@ describe('run ledger', () => {
       .toEqual(['observed-not-started', 'backfill']);
     expect(expectedTimes(1796517960000).utc).toBe('2026-12-06T00:46:00Z');
     expect(expectedTimes(1796517960000).local).toContain('America/Toronto');
+  });
+
+  it('stores expected_at as UTC and America/Toronto local text at EST and EDT', async () => {
+    expect(expectedTimes(Date.parse('2026-12-01T14:30:00Z')))
+      .toEqual({ utc: '2026-12-01T14:30:00Z', local: '2026-12-01 09:30 America/Toronto' });
+    expect(expectedTimes(Date.parse('2026-07-01T14:30:00Z')))
+      .toEqual({ utc: '2026-07-01T14:30:00Z', local: '2026-07-01 10:30 America/Toronto' });
+    const { db, sqlite } = open();
+    await admit(db as unknown as LedgerDb, row({ expected_at: Date.parse('2026-12-01T14:30:00Z') }));
+    await admit(db as unknown as LedgerDb, row({ expected_at: Date.parse('2026-07-01T14:30:00Z') }));
+    expect(sqlite.prepare('SELECT expected_at_utc, expected_at_local FROM pipeline_runs ORDER BY expected_at').all()).toEqual([
+      { expected_at_utc: '2026-07-01T14:30:00Z', expected_at_local: '2026-07-01 10:30 America/Toronto' },
+      { expected_at_utc: '2026-12-01T14:30:00Z', expected_at_local: '2026-12-01 09:30 America/Toronto' },
+    ]);
   });
 
   it('reads the persisted starts flag, defaulting to off', async () => {

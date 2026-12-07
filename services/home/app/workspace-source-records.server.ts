@@ -29,19 +29,35 @@ async function parseSourceRecordsForm(request: Request) {
   return parsed.data;
 }
 
+export type WorkspaceSourceRecordsPanel = {
+  workspaceId: string; canWritePolicy: boolean; lookupAvailable: boolean;
+  files: { id: string; title: string }[]; selectedFileId: string | null;
+};
+
+/**
+ * The lookup panel data for one workspace request. /records used to own it,
+ * and /sources now composes it with the saved-sources library, so both callers
+ * share this reader instead of repeating the access and file checks.
+ */
+export async function readWorkspaceSourceRecordsPanel({ env, database, userId, workspaceId, url }: {
+  env: AppEnv; database: D1Database; userId: string; workspaceId: string; url: URL;
+}): Promise<WorkspaceSourceRecordsPanel> {
+  const { workspace, files } = await createPolicyFiles(database).list({ workspaceId, userId });
+  const { canWritePolicy } = workspace;
+  const fileOptions = canWritePolicy ? files : [];
+  const selected = getOptionalStringParam(url.searchParams, 'file');
+  const selectedFileId = fileOptions.find(file => file.id === selected)?.id ?? null;
+  const lookupAvailable = canWritePolicy && Boolean(workspaceStatuteLookup(env, workspaceId));
+  return { workspaceId, canWritePolicy, lookupAvailable, files: fileOptions, selectedFileId };
+}
+
 export async function loadWorkspaceSourceRecords({ context, request, url, params }: LoaderFunctionArgs) {
   const env = context.get(appEnv);
   const { user, database, headers } = await workspaceRequest(env, request, url);
   const workspaceId = params.workspaceId;
   if (!workspaceId) throw new Response(null, { status: 404, headers });
   try {
-    const { workspace, files } = await createPolicyFiles(database).list({ workspaceId, userId: user.id });
-    const { canWritePolicy } = workspace;
-    const fileOptions = canWritePolicy ? files : [];
-    const selected = getOptionalStringParam(url.searchParams, 'file');
-    const selectedFileId = fileOptions.find(file => file.id === selected)?.id ?? null;
-    const lookupAvailable = canWritePolicy && Boolean(workspaceStatuteLookup(env, workspaceId));
-    return data({ workspaceId, canWritePolicy, lookupAvailable, files: fileOptions, selectedFileId }, { headers });
+    return data(await readWorkspaceSourceRecordsPanel({ env, database, userId: user.id, workspaceId, url }), { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
   }

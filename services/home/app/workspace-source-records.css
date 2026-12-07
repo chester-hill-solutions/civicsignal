@@ -1,3 +1,11 @@
+:is(.workspace-source-lookup, .workspace-source-library) {
+  min-inline-size: 0;
+}
+
+#workspace-library {
+  scroll-margin-block-start: 4.5rem;
+}
+
 .workspace-record-companion {
   display: flex;
   flex-wrap: wrap;

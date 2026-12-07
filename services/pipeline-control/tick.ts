@@ -1,11 +1,13 @@
 import { dueOccurrences, matchesCron } from './scheduler';
-import { admit, DEFAULT_CLAIM_LEASE_MS, labels, readFlag, retryBackoffMs, singleFlight, transition, type LedgerDb } from './ledger';
-import { jobCrons, renderInstance, renderReceipt, type JobFile } from './registry';
+import { admit, claimOccurrence, DEFAULT_CLAIM_LEASE_MS, labels, readFlag, retryBackoffMs, transition, type LedgerDb } from './ledger';
+import { cronBindings, cronOwner, jobCrons, renderInstance, renderReceipt, type JobFile } from './registry';
 
 /** A backfill is an occurrence the scheduler found late: keep its original
  * scheduledTime as identity, label it, and never let it count as on-time. */
 export const MAX_LAG_MINUTES = 26 * 60;
 export const SHADOW_POLICY = 'shadow-v1';
+/** The script that owns the heartbeat row; readers outside it watch for silence. */
+export const HEARTBEAT_SCRIPT_NAME = 'civicsignal-stage-pipeline-control';
 const MINUTE = 60_000;
 
 export interface TickOptions {
@@ -25,19 +27,41 @@ export interface TickSummary {
   observed: number;
   backfill: number;
   skipped: number;
+  /** Compare-and-set writes that matched no row: a stale guard or lease, not an error. */
+  casMisses: number;
   reconciled: Record<string, number>;
   errors: { job: string; message: string }[];
 }
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
-/** The cron that scheduled one occurrence. Every configured cron matching the
- * minute is a candidate; the first in registry order is the deterministic
- * label and the rest are recorded as ambiguity. An occurrence no cron matches
- * keeps the first cron as a safe fallback instead of inventing a label. */
-export function occurrenceCron(crons: string[], at: number): { cron: string; ambiguous: string[]; unmatched: boolean } {
+/** The crons that scheduled one occurrence. Every configured cron matching
+ * the minute is recorded, deduped in registry order; the first is the
+ * deterministic label and the rest are also named as ambiguity. An occurrence
+ * no cron matches keeps the first cron as a safe fallback instead of
+ * inventing a label. */
+export function occurrenceCron(crons: string[], at: number): { cron: string; crons: string[]; ambiguous: string[]; unmatched: boolean } {
   const matched = [...new Set(crons)].filter(cron => matchesCron(cron, new Date(at)));
-  return { cron: matched[0] ?? crons[0] ?? 'manual', ambiguous: matched.slice(1), unmatched: matched.length === 0 };
+  const cron = matched[0] ?? crons[0] ?? 'manual';
+  return { cron, crons: matched.length ? matched : [cron], ambiguous: matched.slice(1), unmatched: matched.length === 0 };
+}
+
+/** D1 allows 100 bound parameters per statement; four per binding. */
+const CRON_BINDING_CHUNK = 20;
+
+/** Mirror the loaded registry's cron ownership into pipeline_crons. Upsert
+ * only: a binding that disappears from the registry is not silently reassigned
+ * here. The canonical question is answered by:
+ *   SELECT DISTINCT script_name FROM pipeline_crons WHERE cron = ? */
+async function syncCronOwners(db: LedgerDb, jobs: JobFile[]) {
+  const bindings = jobs.flatMap(cronBindings);
+  for (let index = 0; index < bindings.length; index += CRON_BINDING_CHUNK) {
+    const chunk = bindings.slice(index, index + CRON_BINDING_CHUNK);
+    await db.prepare(`INSERT INTO pipeline_crons (script_name, cron, job, family) VALUES
+      ${chunk.map(() => '(?,?,?,?)').join(',')}
+      ON CONFLICT(script_name, cron, job) DO UPDATE SET family = excluded.family`)
+      .bind(...chunk.flatMap(binding => [binding.script_name, binding.cron, binding.job, binding.family])).run();
+  }
 }
 
 async function admitDue(db: LedgerDb, jobs: JobFile[], now: number, lag: number, summary: TickSummary) {
@@ -58,7 +82,8 @@ async function admitDue(db: LedgerDb, jobs: JobFile[], now: number, lag: number,
           + (label.unmatched ? ' · unmatched: no configured cron matches this occurrence' : '')
           + (backfill ? ' · late occurrence' : '');
         await admit(db, {
-          job: job.id, service: job.target.service, cron: label.cron, expected_at: at,
+          job: job.id, service: job.target.service, cron: label.cron, crons: label.crons,
+          cron_owner: cronOwner(job), expected_at: at,
           family: job.family, scheduler_id: `${job.family}-${at}`, instance_id: instanceId,
           receipt_key: renderReceipt(job, instanceId, at), backfill, admitted_at: iso(now),
           reason, tick_id: tickId, policy_version: SHADOW_POLICY,
@@ -89,19 +114,37 @@ async function claimDue(db: LedgerDb, now: number, lag: number, summary: TickSum
         await transition(db, { ...row, lease }, 'starting', 'failed', { attempts, worker_id: null, claimed_at: null, reason_code: 'lease-expired-exhausted', verdict: 'failed-instance', next_action: 'check owner service logs; backfill allowed', updated_at: iso(now) });
         summary.skipped++; continue;
       }
-      if (await singleFlight(db, row.family, now, leaseMs)) { summary.skipped++; continue; }
-      const reclaimed = await transition(db, { ...row, lease }, 'starting', 'starting', { worker_id: tickId, claimed_at: now, attempts, tick_id: tickId, seen_at: iso(now), reason_code: 'lease-reclaimed', updated_at: iso(now) });
+      // The reclaim is one guarded UPDATE: the single-flight check is in its
+      // WHERE clause, so an overlapping tick cannot claim the same job twice.
+      const reclaimed = await claimOccurrence(db, { job: row.job, expected_at: row.expected_at, status: 'starting', lease },
+        now, leaseMs, tickId);
       if (!reclaimed) { summary.skipped++; continue; }
       claimedFamilies.add(row.family);
       summary.claimed++;
       continue;
     }
-    if (await singleFlight(db, row.family, now, leaseMs)) { summary.skipped++; continue; }
-    const claimed = await transition(db, row, 'expected', 'starting',
-      { start_result: 'none', workflow_state: 'unknown', worker_id: tickId, claimed_at: now, tick_id: tickId, seen_at: iso(now), updated_at: iso(now) });
+    const claimed = await claimOccurrence(db, { job: row.job, expected_at: row.expected_at, status: 'expected' },
+      now, leaseMs, tickId);
     if (!claimed) { summary.skipped++; continue; }
     claimedFamilies.add(row.family);
     summary.claimed++;
+  }
+}
+
+/** Expire started occurrences that outlived the maximum lag. A started row
+ * is otherwise only closed by a receipt (qualification) or an instance answer,
+ * so one stuck occurrence would block its job forever. The outcome is honest:
+ * degraded and unverified, never a fabricated 'complete'. The guarded
+ * transition makes the sweep idempotent and blind to non-started rows. */
+async function expireStarted(db: LedgerDb, now: number) {
+  const stale = await db.prepare(`SELECT job, expected_at FROM pipeline_runs
+    WHERE status = 'started' AND expected_at < ? ORDER BY expected_at`)
+    .bind(now - MAX_LAG_MINUTES * MINUTE).all<{ job: string; expected_at: number }>();
+  for (const row of stale.results) {
+    await transition(db, row, 'started', 'degraded', {
+      reason_code: 'started-expired', verdict: 'unverified-expired',
+      next_action: 'verify owner receipt; backfill allowed', updated_at: iso(now),
+    });
   }
 }
 
@@ -132,6 +175,11 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
     catch { return 'unreachable'; }
   };
   const count = (state: string) => { summary.reconciled[state] = (summary.reconciled[state] ?? 0) + 1; };
+  /** A guarded write that matched no row is a miss, not a success. */
+  const recordOrMiss = async (key: { job: string; expected_at: number; lease?: { workerId: string; claimedAt: number } },
+    patch: Record<string, unknown>, guard?: string) => {
+    if (await record(db, key, patch, guard) === 0) summary.casMisses++;
+  };
 
   for (const row of starting.results) {
     const job = byId.get(row.job);
@@ -161,13 +209,13 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
       // Not a classification: keep the answer unknown and retry after a
       // backoff. settleShadow preserves this marker instead of rewriting the
       // row as a terminal observation it never earned.
-      await record(db, { ...row, lease }, { workflow_state: 'unknown', reason_code: 'unreachable-unknown',
+      await recordOrMiss({ ...row, lease }, { workflow_state: 'unknown', reason_code: 'unreachable-unknown',
         verdict: null, next_action: 'retry instance GET after backoff',
         next_attempt_at: now + retryBackoffMs(1), updated_at: iso(now) });
     } else {
       // A confirmed instance state: record it. The observed sweep keeps
       // watching non-terminal states.
-      await record(db, { ...row, lease }, { workflow_state: state, reason_code: 'instance-' + state,
+      await recordOrMiss({ ...row, lease }, { workflow_state: state, reason_code: 'instance-' + state,
         next_attempt_at: null, updated_at: iso(now) });
     }
   }
@@ -181,7 +229,7 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
     count(state);
     if (state === 'unreachable') {
       const attempts = row.attempts + 1;
-      await record(db, row, { workflow_state: 'unknown', reason_code: 'unreachable-unknown', verdict: null,
+      await recordOrMiss(row, { workflow_state: 'unknown', reason_code: 'unreachable-unknown', verdict: null,
         next_action: 'retry instance GET after backoff', attempts,
         next_attempt_at: now + retryBackoffMs(attempts), updated_at: iso(now) }, "status = 'observed'");
       continue;
@@ -193,40 +241,45 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
         : state === 'errored' || state === 'terminated'
           ? { reason_code: 'instance-' + state, verdict: 'failed-instance', next_action: 'check owner service logs; backfill allowed' }
           : { reason_code: 'instance-' + state, verdict: 'observed-instance-active', next_action: 'owner service is running this occurrence; await receipt' };
-    await record(db, row, { workflow_state: state, ...disposition, next_attempt_at: null, updated_at: iso(now) }, "status = 'observed'");
+    await recordOrMiss(row, { workflow_state: state, ...disposition, next_attempt_at: null, updated_at: iso(now) }, "status = 'observed'");
   }
 }
 
 /** Compare-and-set update on one occurrence. The guard keeps a write from
- * landing on a row another tick already moved. */
-async function record(db: LedgerDb, key: { job: string; expected_at: number; lease?: { workerId: string; claimedAt: number } },
-  patch: Record<string, unknown>, guard?: string) {
+ * landing on a row another tick already moved. Returns the changed-row count:
+ * 0 means the guard was stale and nothing was written. */
+export async function record(db: LedgerDb, key: { job: string; expected_at: number; lease?: { workerId: string; claimedAt: number } },
+  patch: Record<string, unknown>, guard?: string): Promise<number> {
   const fields = Object.keys(patch);
   let where = 'job = ? AND expected_at = ?';
   const binds: unknown[] = [...fields.map(name => patch[name]), key.job, key.expected_at];
   if (key.lease) { where += ' AND worker_id = ? AND claimed_at = ?'; binds.push(key.lease.workerId, key.lease.claimedAt); }
   if (guard) where += ' AND ' + guard;
-  await db.prepare(`UPDATE pipeline_runs SET ${fields.map(name => name + ' = ?').join(', ')} WHERE ${where}`)
-    .bind(...binds).run();
+  const result = await db.prepare(`UPDATE pipeline_runs SET ${fields.map(name => name + ' = ?').join(', ')} WHERE ${where}`)
+    .bind(...binds).run() as { meta?: { changes?: number } };
+  return result?.meta?.changes ?? 0;
 }
 
-/** With starts disabled, a claim settles as 'observed' in the same tick.
- * An unreachable instance GET is kept as unknown with its retry marker: it
- * must not be rewritten into a terminal observation it never earned. */
-async function settleShadow(db: LedgerDb, now: number, summary: TickSummary) {
+/** With starts disabled, a claim settles as 'observed' in the same tick, but
+ * only a claim this tick may own: its own worker id (the id claimDue uses), an
+ * unheld row, or an expired lease. Reconcile evidence is never overwritten: a
+ * row whose workflow state or reason code was written by reconcileDue stays as
+ * the reconciliation left it. */
+async function settleShadow(db: LedgerDb, now: number, summary: TickSummary, leaseMs: number) {
+  const tickId = 'tick-' + now;
   const settled = await db.prepare(`UPDATE pipeline_runs SET status = 'observed',
       reason = CASE WHEN reason IS NULL OR reason = '' THEN 'shadow: starts disabled'
         ELSE reason || ' · shadow: starts disabled' END,
       policy = ?, policy_version = ?,
-      reason_code = CASE WHEN reason_code = 'unreachable-unknown' THEN reason_code
-        ELSE 'observed-not-started-by-policy' END,
-      verdict = CASE WHEN reason_code = 'unreachable-unknown' THEN NULL
-        WHEN backfill = 1 THEN 'backfill' ELSE 'observed-not-started' END,
-      next_action = CASE WHEN reason_code = 'unreachable-unknown' THEN 'retry instance GET after backoff'
-        ELSE 'none; starts are disabled in shadow mode' END,
+      reason_code = 'observed-not-started-by-policy',
+      verdict = CASE WHEN backfill = 1 THEN 'backfill' ELSE 'observed-not-started' END,
+      next_action = 'none; starts are disabled in shadow mode',
       updated_at = ?
-    WHERE status = 'starting' AND start_result = 'none'`)
-    .bind(SHADOW_POLICY, SHADOW_POLICY, iso(now)).run() as { meta?: { changes?: number } };
+    WHERE status = 'starting' AND start_result = 'none'
+      AND (worker_id = ? OR claimed_at IS NULL OR claimed_at < ?)
+      AND workflow_state = 'unknown'
+      AND (reason_code IS NULL OR reason_code = 'lease-reclaimed')`)
+    .bind(SHADOW_POLICY, SHADOW_POLICY, iso(now), tickId, now - leaseMs).run() as { meta?: { changes?: number } };
   summary.observed += settled?.meta?.changes ?? 0;
 }
 
@@ -234,13 +287,16 @@ export async function tick(db: LedgerDb, jobs: JobFile[], options: TickOptions):
   const { now } = options;
   const lag = (options.maxLagMinutes ?? MAX_LAG_MINUTES) * MINUTE;
   const summary: TickSummary = { now, due: 0, admitted: 0, claimed: 0, observed: 0, backfill: 0,
-    skipped: 0, reconciled: {}, errors: [] };
-  await db.prepare(`INSERT INTO pipeline_heartbeats (id, at, tick_count) VALUES ('tick', ?, 1)
-    ON CONFLICT(id) DO UPDATE SET at = excluded.at, tick_count = pipeline_heartbeats.tick_count + 1`).bind(now).run();
+    skipped: 0, casMisses: 0, reconciled: {}, errors: [] };
+  await db.prepare(`INSERT INTO pipeline_heartbeats (id, at, tick_count, script_name) VALUES ('tick', ?, 1, ?)
+    ON CONFLICT(id) DO UPDATE SET at = excluded.at, tick_count = pipeline_heartbeats.tick_count + 1, script_name = excluded.script_name`)
+    .bind(now, HEARTBEAT_SCRIPT_NAME).run();
+  await syncCronOwners(db, jobs);
   await admitDue(db, jobs, now, lag, summary);
+  await expireStarted(db, now);
   await claimDue(db, now, lag, summary, options.claimLeaseMs ?? DEFAULT_CLAIM_LEASE_MS);
   if (options.reconcile) await reconcileDue(db, jobs, now, { reconcile: options.reconcile, summary });
-  if (!await readFlag(db, 'starts_enabled')) await settleShadow(db, now, summary);
+  if (!await readFlag(db, 'starts_enabled')) await settleShadow(db, now, summary, options.claimLeaseMs ?? DEFAULT_CLAIM_LEASE_MS);
   return summary;
 }
 

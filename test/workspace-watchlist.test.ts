@@ -2,7 +2,8 @@ import { readFile, readdir } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readWorkspaceOverview } from '../src/web/workspace-overview.server';
-import { readWorkspaceWatchlist } from '../src/web/workspace-watchlist.server';
+import { parseWorkspaceWatchlistFilters, readWorkspaceWatchlist, workspaceWatchCheckStates } from '../src/web/workspace-watchlist.server';
+import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../services/home/app/workspace-watch-copy';
 
 const owner = { workspaceId: 'research', userId: 'owner' };
 const reader = { ...owner, userId: 'reader' };
@@ -98,6 +99,13 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace watchli
         result: { state: 'gazette', checkedAt, matchCount: 1, baseline: true, hasMore: true } }),
       expect.objectContaining({ title: 'Cosmétiques', kind: 'gazette', language: 'fr', result: { state: 'unchecked' } }),
       expect.objectContaining({ title: 'Water', kind: 'gazette', result: { state: 'unavailable' } }),
+    ]));
+    expect(result.items.filter(item => item.kind === 'provision')).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: 'recorded', followedAt: expect.any(Number), sourceUrl }),
+      expect.objectContaining({ id: 'unchecked', followedAt: expect.any(Number), sourceUrl }),
+    ]));
+    expect(result.items.filter(item => item.kind === 'gazette')).toEqual(expect.arrayContaining([
+      expect.objectContaining({ followedAt: null, sourceUrl: null }),
     ]));
     expect(JSON.stringify(result.items)).not.toMatch(/Private term|Fixture entry|rawResult|editionId/u);
     expect((await readWorkspaceWatchlist(db, owner)).items).toEqual(result.items);
@@ -207,5 +215,116 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace watchli
     await db.prepare("UPDATE policy_file_gazette_watch SET latest_page = '{', page_id = 'bad', cursor = 'cursor' WHERE workspace_id = 'overview-empty'").run();
     expect(await readWorkspaceOverview(db, actor)).toMatchObject({ recentChecks: [],
       hasWatchedItems: true, hasSavedChecks: true, hasUnavailableChecks: true });
+  });
+
+  it('filters by kind, file and derived check state on the server', async () => {
+    const gazette = await readWorkspaceWatchlist(db, reader, { filters: { kind: 'gazette' } });
+    expect(gazette.items).toHaveLength(3);
+    expect(gazette.items.every(item => item.kind === 'gazette')).toBe(true);
+
+    const provisions = await readWorkspaceWatchlist(db, reader, { filters: { kind: 'provision' } });
+    expect(provisions.items).toHaveLength(5);
+    expect(provisions.items.every(item => item.kind === 'provision')).toBe(true);
+
+    const file = await readWorkspaceWatchlist(db, reader, { filters: { fileId: 'file-1' } });
+    expect(file.items).toHaveLength(4);
+    expect(file.items.every(item => item.file.id === 'file-1')).toBe(true);
+
+    const combined = await readWorkspaceWatchlist(db, reader, { filters: { kind: 'gazette', fileId: 'file-1' } });
+    expect(combined.items.map(item => item.language)).toEqual(['en', 'fr']);
+
+    const unchecked = await readWorkspaceWatchlist(db, reader, { filters: { state: 'unchecked' } });
+    const unavailable = await readWorkspaceWatchlist(db, reader, { filters: { state: 'unavailable' } });
+    const completed = await readWorkspaceWatchlist(db, reader, { filters: { state: 'completed' } });
+    expect([unchecked.items.length, unavailable.items.length, completed.items.length]).toEqual([2, 2, 4]);
+    expect(unchecked.items.every(item => item.result.state === 'unchecked')).toBe(true);
+    expect(unavailable.items.every(item => item.result.state === 'unavailable')).toBe(true);
+    expect(completed.items.every(item => item.result.state === 'provision' || item.result.state === 'gazette')).toBe(true);
+    const key = (item: { file: { id: string }; kind: string; id: string }) => JSON.stringify([item.file.id, item.kind, item.id]);
+    expect([...unchecked.items, ...unavailable.items, ...completed.items].map(key).sort())
+      .toEqual((await readWorkspaceWatchlist(db, reader)).items.map(key).sort());
+
+    expect((await readWorkspaceWatchlist(db, reader, { filters: { kind: 'provision', state: 'unavailable' } })).items.map(item => item.id))
+      .toEqual(['bad-scope']);
+    expect((await readWorkspaceWatchlist(db, reader, { filters: { fileId: 'file-1', state: 'unchecked' } })).items.map(item => item.id))
+      .toEqual(['fr', 'unchecked']);
+    expect((await readWorkspaceWatchlist(db, other, { filters: { fileId: 'file-1' } })).items.map(item => item.title))
+      .toEqual(['Private term']);
+    expect((await readWorkspaceWatchlist(db, other, { filters: { kind: 'provision' } })).items).toEqual([]);
+  });
+
+  it('paginates under an active filter with a stable cursor', async () => {
+    const full = await readWorkspaceWatchlist(db, owner, { filters: { state: 'completed' } });
+    const pages: string[][] = [];
+    const seen: typeof full.items = [];
+    let after: string | undefined;
+    do {
+      const page = await readWorkspaceWatchlist(db, owner, { after, limit: 3, filters: { state: 'completed' } });
+      pages.push(page.items.map(item => item.id));
+      seen.push(...page.items);
+      after = page.next ?? undefined;
+    } while (after);
+    expect(full.items.map(item => item.id)).toEqual(['en', 'recorded', 'predates', 'quiet']);
+    expect(pages).toEqual([['en', 'recorded', 'predates'], ['quiet']]);
+    expect(seen).toEqual(full.items);
+    await expect(readWorkspaceWatchlist(db, owner, { after: 'malformed', filters: { state: 'completed' } }))
+      .rejects.toMatchObject({ status: 400 });
+  });
+
+  it('keeps followedAt and sourceUrl inside the tenant that owns the watch', async () => {
+    const otherSource = 'https://other.example.test/record';
+    await db.batch([
+      db.prepare(`INSERT INTO policy_file_evidence(workspace_id,file_id,corpus_id,source_id,language,act,section,citation,source_url,attribution,observed_at)
+        VALUES ('other','file-1','statutes-canada','acts-eng-900','en','Food and Drugs Act','16.1','Food and Drugs Act, other',?1,'Justice Canada',?2)`)
+        .bind(otherSource, checkedAt),
+      db.prepare(`INSERT INTO policy_file_watch(workspace_id,id,file_id,corpus_id,source_id,language,last_started_at,last_result)
+        VALUES ('other','private-recorded','file-1','statutes-canada','acts-eng-900','en',NULL,NULL)`),
+    ]);
+    try {
+      const research = await readWorkspaceWatchlist(db, owner);
+      const foreign = await readWorkspaceWatchlist(db, other);
+      expect(research.items.filter(item => item.sourceUrl !== null).map(item => item.sourceUrl))
+        .toEqual(Array(5).fill(sourceUrl));
+      expect(foreign.items).toEqual(expect.arrayContaining([
+        expect.objectContaining({ id: 'private-recorded', followedAt: expect.any(Number), sourceUrl: otherSource }),
+      ]));
+      expect(JSON.stringify(research.items)).not.toContain(otherSource);
+      expect(JSON.stringify(foreign.items)).not.toContain(sourceUrl);
+    } finally {
+      await db.batch([
+        db.prepare("DELETE FROM policy_file_watch WHERE workspace_id = 'other' AND id = 'private-recorded'"),
+        db.prepare("DELETE FROM policy_file_evidence WHERE workspace_id = 'other' AND source_id = 'acts-eng-900'"),
+      ]);
+    }
+  });
+});
+
+describe('watchlist copy', () => {
+  it('keeps never-checked, unavailable and completed results distinct in both languages', () => {
+    for (const language of ['en', 'fr'] as const) {
+      const t = workspaceWatchCopy[language];
+      expect(summarizeWorkspaceWatch({ state: 'unchecked' }, t, { state: 'watching', canCheck: true })).toBe(t.never);
+      expect(summarizeWorkspaceWatch({ state: 'unavailable' }, t, { state: 'watching', canCheck: true })).toBe(t.unavailable);
+      expect(summarizeWorkspaceWatch({ state: 'provision', checkedAt, matchCount: 1, publicationPredatesWindow: false, recordedWindow },
+        t, { state: 'watching', canCheck: true })).toBe(t.changes(1));
+    }
+  });
+
+  it('has matching copy and a label for every check state in both languages', () => {
+    for (const state of workspaceWatchCheckStates) {
+      expect(workspaceWatchCopy.en.checkStates[state]).toBeTruthy();
+      expect(workspaceWatchCopy.fr.checkStates[state]).toBeTruthy();
+    }
+    const keys = (value: object): string[] => Object.entries(value).flatMap(([key, item]) =>
+      typeof item === 'object' && item !== null ? [key, ...keys(item).map(child => `${key}.${child}`)] : [key]);
+    expect(keys(workspaceWatchCopy.fr).sort()).toEqual(keys(workspaceWatchCopy.en).sort());
+  });
+
+  it('parses URL filters and ignores unknown values', () => {
+    expect(parseWorkspaceWatchlistFilters(new URLSearchParams('kind=gazette&state=unavailable&file=file-1')))
+      .toEqual({ kind: 'gazette', state: 'unavailable', fileId: 'file-1' });
+    expect(parseWorkspaceWatchlistFilters(new URLSearchParams('kind=other&state=watching&file=')))
+      .toEqual({ kind: undefined, state: undefined, fileId: undefined });
+    expect(parseWorkspaceWatchlistFilters(new URLSearchParams(`file=${'a'.repeat(400)}`)).fileId).toHaveLength(240);
   });
 });

@@ -1,0 +1,25 @@
+{
+  "NextTime": null,
+  "PreviousTime": null,
+  "Weeks": [
+    {
+      "WeekStart": "2026-12-06T00:00:00",
+      "ContentEntityDatas": [
+        {
+          "Title": "HoC Sitting No. 180",
+          "EntityStatus": 1,
+          "EntityStatusDesc": "Live",
+          "Location": "West Block - Chamber",
+          "ScheduledStart": "2026-12-07T11:00:00",
+          "ScheduledEnd": null,
+          "ActualStart": "2026-12-07T11:00:56",
+          "ActualEnd": null,
+          "CommitteeId": null,
+          "CategoryId": 523,
+          "ForeignKey": "13721525",
+          "Id": 46229
+        }
+      ]
+    }
+  ]
+}

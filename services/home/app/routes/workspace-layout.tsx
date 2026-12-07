@@ -1,12 +1,21 @@
 import { isRouteErrorResponse, Link, Outlet } from 'react-router';
-import { workspaceAuthMiddleware } from '../middleware.server';
+import { workspaceAuthMiddleware, workspaceSessionContext } from '../middleware.server';
 import { CivicSignalShell, localeHref, useAppLanguage } from '../root';
+import { SessionExpiry } from '../session-expiry';
 import type { Route } from './+types/workspace-layout';
 
 export const middleware: Route.MiddlewareFunction[] = [workspaceAuthMiddleware];
 
-export default function WorkspaceLayout() {
-  return <CivicSignalShell section="workspaces" signOut><Outlet /></CivicSignalShell>;
+export function loader({ context }: Route.LoaderArgs) {
+  return { expiresAt: context.get(workspaceSessionContext)?.expiresAt ?? null };
+}
+
+export default function WorkspaceLayout({ loaderData }: Route.ComponentProps) {
+  const language = useAppLanguage();
+  return <CivicSignalShell section="workspaces" signOut>
+    <SessionExpiry expiresAt={loaderData.expiresAt} language={language} />
+    <Outlet />
+  </CivicSignalShell>;
 }
 
 export function ErrorBoundary({ error }: { error: unknown }) {

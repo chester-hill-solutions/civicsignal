@@ -2,6 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { updateSearchParams } from '@chester-hill-solutions/search-params';
 import { isRouteErrorResponse, Link, Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from 'react-router';
 import { languageFromPath, localeHref, type AppLanguage } from './language-path';
+import { signInSurface } from './sign-in-copy';
 import { AppShell } from '../components/ui/app-shell';
 import { Button } from '../components/ui/button';
 import { UiI18nProvider } from '../components/ui/i18n';
@@ -92,8 +93,12 @@ export default function App() {
 export function ErrorBoundary({ error }: { error: unknown }) {
   const status = isRouteErrorResponse(error) ? error.status : 500;
   const isFrench = useAppLanguage() === 'fr';
+  const { pathname } = useLocation();
+  const forbidden: [string, string] = signInSurface(pathname) === 'workspace'
+    ? ['Workspace access required', 'Accès à l’espace de travail requis']
+    : ['Staff access required', 'Accès réservé au personnel'];
   const messages: Record<number, [string, string]> = {
-    403: ['Staff access required', 'Accès réservé au personnel'],
+    403: forbidden,
     404: ['Page not found', 'Page introuvable'],
     503: ['Admin is temporarily unavailable', 'Administration temporairement indisponible'],
   };

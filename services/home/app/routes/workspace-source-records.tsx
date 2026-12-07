@@ -1,24 +1,26 @@
 import { useState } from 'react';
 import { ExternalLink } from 'lucide-react';
-import { Link, useActionData, useFetcher } from 'react-router';
+import { Link, redirect, useActionData, useFetcher } from 'react-router';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { NativeSelect } from '../../components/ui/native-select';
 import { Textarea } from '../../components/ui/textarea';
-import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyFileHref, workspaceSourceRecordsHref, workspaceSourcesHref } from '../workspace-copy';
-import { loadWorkspaceSourceRecords, submitWorkspaceSourceRecords, type WorkspaceSourceRecordsResponse } from '../workspace-source-records.server';
+import { localeHref } from '../root';
+import { policyFileHref, workspaceSourcesHref } from '../workspace-copy';
+import { submitWorkspaceSourceRecords, type WorkspaceSourceRecordsResponse } from '../workspace-source-records.server';
 import { citationLabel, workspaceStatuteCopy } from '../workspace-statute-lookup';
 import type { Route } from './+types/workspace-source-records';
 
 const copy = {
   en: {
     ...workspaceStatuteCopy.en,
-    title: 'Source records', description: 'Look up an exact provision in a federal act or regulation.', savedSources: 'Saved sources',
-    gated: 'Provision lookup is unavailable in this workspace.', forbidden: 'Your role can read sources saved in this workspace.',
+    gated: 'Provision lookup is unavailable in this workspace.',
+    forbidden: 'Your role can read sources saved in this workspace.',
+    browseSaved: 'Browse saved sources',
+    invalid: 'Check the act or regulation title, section, and source language.',
     titleHint: 'Use the full title in the language of the source.', file: 'Policy file (optional)', chooseFile: 'Lookup only',
     fileHint: 'Choose a file to save the result there after lookup.',
-    invalid: 'Check the act or regulation title, section, and source language.', en: 'English source', fr: 'French source', official: 'Open official provision',
+    en: 'English source', fr: 'French source', official: 'Open official provision',
     copy: 'Copy citation', copied: 'Citation copied.', copyManual: 'Select and copy the citation below.',
     savedTo: (name: string) => `Saved to ${name}.`,
     saveInvalid: 'This result can no longer be saved. You can open or copy the official citation.',
@@ -26,11 +28,12 @@ const copy = {
   },
   fr: {
     ...workspaceStatuteCopy.fr,
-    title: 'Documents sources', description: 'Recherchez une disposition précise dans une loi ou un règlement fédéral.', savedSources: 'Sources enregistrées',
-    gated: 'La recherche de dispositions est indisponible dans cet espace de travail.', forbidden: 'Votre rôle permet de consulter les sources enregistrées dans cet espace de travail.',
+    gated: 'La recherche de dispositions est indisponible dans cet espace de travail.',
+    forbidden: 'Votre rôle permet de consulter les sources enregistrées dans cet espace de travail.',
+    browseSaved: 'Parcourir les sources enregistrées',
+    invalid: 'Vérifiez le titre de la loi ou du règlement, l’article et la langue de la source.',
     titleHint: 'Utilisez le titre complet dans la langue de la source.', file: 'Dossier (facultatif)', chooseFile: 'Recherche seule',
     fileHint: 'Choisissez un dossier pour y enregistrer le résultat après la recherche.',
-    invalid: 'Vérifiez le titre de la loi ou du règlement, l’article et la langue de la source.',
     en: 'Source en anglais', fr: 'Source en français', official: 'Ouvrir la disposition officielle',
     copy: 'Copier la référence', copied: 'Référence copiée.', copyManual: 'Sélectionnez et copiez la référence ci-dessous.',
     savedTo: (name: string) => `Source enregistrée dans le dossier « ${name} ».`,
@@ -39,20 +42,35 @@ const copy = {
   },
 };
 
+export { copy as workspaceSourceRecordsCopy };
+
 type Language = keyof typeof copy;
 type FileOption = { id: string; title: string };
 type LookupResponse = Extract<WorkspaceSourceRecordsResponse, { kind: 'lookup' }>;
 type Found = Extract<LookupResponse['lookup'], { state: 'found' }>;
 
-export function loader(args: Route.LoaderArgs) { return loadWorkspaceSourceRecords(args); }
-export function action(args: Route.ActionArgs) { return submitWorkspaceSourceRecords(args); }
+function sourcesRedirect(workspaceId: string, url: URL, status: number) {
+  const target = new URL(workspaceSourcesHref(workspaceId), url);
+  for (const key of ['lang', 'file']) {
+    const value = url.searchParams.get(key);
+    if (value !== null) target.searchParams.set(key, value);
+  }
+  return redirect(`${target.pathname}${target.search}`, status);
+}
+
+export function loader({ url, params }: Route.LoaderArgs) {
+  if (!params.workspaceId) throw new Response(null, { status: 404 });
+  return sourcesRedirect(params.workspaceId, url, 302);
+}
+
+export function action({ request, url, params }: Route.ActionArgs) {
+  if (!params.workspaceId) throw new Response(null, { status: 404 });
+  // 307 keeps the method and body, so a stale /records form still reaches the /sources action.
+  return sourcesRedirect(params.workspaceId, url, request.method === 'POST' ? 307 : 302);
+}
 
 export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
   return actionHeaders.has('Cache-Control') ? actionHeaders : loaderHeaders;
-}
-
-export function meta({ location }: Route.MetaArgs) {
-  return [{ title: `${copy[languageFromParams(new URLSearchParams(location.search))].title} · CivicSignal` }];
 }
 
 function LookupForm({ fetcher, destination, language, files, selectedFileId }: {
@@ -62,7 +80,7 @@ function LookupForm({ fetcher, destination, language, files, selectedFileId }: {
   const t = copy[language];
   const busy = fetcher.state !== 'idle';
   return <search>
-    <fetcher.Form className="workspace-record-form" method="post" action={destination} aria-labelledby="workspace-records-title" aria-busy={busy || undefined}
+    <fetcher.Form className="workspace-record-form" method="post" action={destination} aria-labelledby="workspace-lookup-title" aria-busy={busy || undefined}
       onSubmit={event => { if (busy) event.preventDefault(); }}>
       <input type="hidden" name="intent" value="lookup" />
       <div className="workspace-record-field">
@@ -101,13 +119,17 @@ function LookupForm({ fetcher, destination, language, files, selectedFileId }: {
 function LookupStatus({ result, language }: { result?: WorkspaceSourceRecordsResponse; language: Language }) {
   const t = copy[language];
   const state = result?.kind === 'lookup' ? result.lookup : result?.kind === 'error' ? result : undefined;
-  return <p className="workspace-record-status" role="status">
-    {state && t[state.state]}
-    {state?.state === 'uncertain' && <>
-      {state.operationId && <> {t.operation} <code>{state.operationId}</code></>}
-      {state.month && <> · {t.month} <code>{state.month}</code></>}
-    </>}
-  </p>;
+  const browse = state && ['empty', 'unavailable', 'quota', 'uncertain', 'forbidden'].includes(state.state);
+  return <>
+    <p className="workspace-record-status" role="status">
+      {state && t[state.state]}
+      {state?.state === 'uncertain' && <>
+        {state.operationId && <> {t.operation} <code>{state.operationId}</code></>}
+        {state.month && <> · {t.month} <code>{state.month}</code></>}
+      </>}
+    </p>
+    {browse && <p className="workspace-record-meta"><a href="#workspace-library">{t.browseSaved}</a></p>}
+  </>;
 }
 
 function SavedNotice({ file, language, workspaceId }: { file: FileOption; language: Language; workspaceId: string }) {
@@ -186,38 +208,19 @@ function SourceRecord({ found: { provision, attribution }, file, proof, destinat
   </article>;
 }
 
-function RecordsLookup({ loaderData, language }: { loaderData: Route.ComponentProps['loaderData']; language: Language }) {
-  const { files, selectedFileId, workspaceId } = loaderData;
+export function WorkspaceSourceRecordsLookup({ workspaceId, files, selectedFileId, language }: {
+  workspaceId: string; files: FileOption[]; selectedFileId: string | null; language: Language;
+}) {
   const fetcher = useFetcher<WorkspaceSourceRecordsResponse>();
-  const documentResult = useActionData<typeof action>();
+  const documentResult = useActionData<WorkspaceSourceRecordsResponse>();
   const result = fetcher.state === 'idle' ? fetcher.data ?? documentResult : undefined;
   const file = result && result.kind !== 'error' ? files.find(option => option.id === result.fileId) : undefined;
-  const destination = localeHref(workspaceSourceRecordsHref(workspaceId), language);
+  const destination = localeHref(workspaceSourcesHref(workspaceId), language);
   return <>
     <LookupForm fetcher={fetcher} destination={destination} language={language} files={files}
       selectedFileId={result?.kind === 'lookup' ? result.fileId : selectedFileId} />
     <LookupStatus result={result} language={language} />
     {result?.kind === 'lookup' && result.lookup.state === 'found' && <SourceRecord found={result.lookup} file={file}
       proof={result.evidenceProof} destination={destination} language={language} workspaceId={workspaceId} />}
-    {result?.kind === 'save' && file && <SavedNotice file={file} language={language} workspaceId={workspaceId} />}
   </>;
-}
-
-export default function WorkspaceSourceRecords({ loaderData }: Route.ComponentProps) {
-  const { workspaceId, canWritePolicy, lookupAvailable } = loaderData;
-  const language = useAppLanguage();
-  const t = copy[language];
-  return <section className="workspace-surface" aria-labelledby="workspace-records-title">
-    <header className="workspace-surface-header">
-      <div>
-        <h1 id="workspace-records-title">{t.title}</h1>
-        <p className="workspace-surface-description">{t.description}</p>
-      </div>
-      <div className="workspace-record-companion">
-        <Link to={localeHref(workspaceSourcesHref(workspaceId), language)}>{t.savedSources}</Link>
-      </div>
-    </header>
-    {canWritePolicy && lookupAvailable ? <RecordsLookup key={workspaceId} loaderData={loaderData} language={language} />
-      : <div className="workspace-record-gate"><p>{canWritePolicy ? t.gated : t.forbidden}</p></div>}
-  </section>;
 }

@@ -1,8 +1,8 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { jobCrons, loadRegistry, renderInstance, renderReceipt, type JobFile } from '../services/pipeline-control/registry';
-import { parseJsonc } from '../services/pipeline-control/scripts/validate';
+import { cronBindings, cronOwner, jobCrons, loadRegistry, renderInstance, renderReceipt, type JobFile } from '../services/pipeline-control/registry';
+import { identityProblems, parseJsonc, receiptPrefixProblems } from '../services/pipeline-control/scripts/validate';
 
 const jobs = 'services/pipeline-control/jobs';
 function walk(directory: string): string[] {
@@ -60,6 +60,19 @@ describe('pipeline-control registry', () => {
     expect(crons.size).toBe(9);
   });
 
+  it('binds every cron to its owning script: coordinator for children, target otherwise', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const child = parsed.find(job => job.id === 'daily.house') as JobFile;
+    expect(cronOwner(child)).toBe('civicsignal-stage-daily');
+    expect(cronBindings(child)).toEqual([
+      { script_name: 'civicsignal-stage-daily', cron: '15 15 * * *', job: 'daily.house', family: 'house' },
+    ]);
+    const publication = parsed.find(job => job.id === 'publications.statcan-daily') as JobFile;
+    expect(cronOwner(publication)).toBe('civicsignal-stage-publications');
+    expect(cronBindings(publication).map(binding => binding.cron))
+      .toEqual(['0 17 * * SUN', '45 17 * * MON-FRI']);
+  });
+
   it('renders instance and receipt identity from one occurrence', () => {
     const { jobs: parsed } = loadRegistry(files);
     const job = parsed.find(entry => entry.id === 'publications.statcan-daily') as JobFile;
@@ -77,9 +90,64 @@ describe('pipeline-control registry', () => {
       params: { parserVersion: 'statutes-v2', revision: '855cdfc65207a6906c414e09a77d7f93267c5356' },
     };
     expect(renderInstance(frozen, 1796517960079)).toBe('statutes-v2-855cdfc65207a6906c414e09a77d7f93267c5356');
-    const unfilled: JobFile = { ...base, instance: '{parserVersion}-{revision}', params: {} };
-    expect(renderInstance(unfilled, 1796517960079)).toBe('{parserVersion}-{revision}');
     expect(loadRegistry({ 'jobs/snapshot.corpus.json': frozen }).errors).toEqual([]);
+  });
+
+  it('throws instead of returning a literal placeholder for an unfilled token', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const base = parsed.find(entry => entry.id === 'snapshot.corpus') as JobFile;
+    const unfilled: JobFile = { ...base, instance: '{parserVersion}-{revision}', params: {} };
+    expect(() => renderInstance(unfilled, 1796517960079))
+      .toThrow('unresolved placeholder {parserVersion} in instance pattern {parserVersion}-{revision}');
+    const receipt: JobFile = { ...base, receiptKey: 'runs/{scheduledTime}/{instanceId}.json' };
+    expect(() => renderReceipt(receipt, 'instance-1'))
+      .toThrow('unresolved placeholder {scheduledTime} in receipt key pattern runs/{scheduledTime}/instance-1.json');
+  });
+
+  it('reports a synthetic job whose identity needs a param it does not carry', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const base = parsed.find(entry => entry.id === 'snapshot.corpus') as JobFile;
+    expect(identityProblems({ ...base, instance: 'snapshot-{parserVersion}', params: {} }))
+      .toEqual(['unresolved placeholder {parserVersion} in instance pattern snapshot-{parserVersion}']);
+    expect(identityProblems({ ...base, receiptKey: 'runs/{revision}.json', params: {} }))
+      .toEqual(['unresolved placeholder {revision} in receipt key pattern runs/{revision}.json']);
+  });
+
+  it('renders every real job instance and receipt with no leftover braces', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const leftover = /\{[^}]*\}/u;
+    const unrenderable: string[] = [];
+    for (const job of parsed) {
+      const instance = renderInstance(job, 0);
+      const receipt = renderReceipt(job, instance, 0);
+      if (leftover.test(instance) || leftover.test(receipt)) unrenderable.push(job.id);
+    }
+    expect(unrenderable).toEqual([]);
+  });
+
+  it('rejects two jobs whose receipt keys share a prefix', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const base = parsed.find(entry => entry.id === 'daily.refresh') as JobFile;
+    // Two different receipt key strings that still name the same object once
+    // {instanceId} is expanded: the child writes inside the parent's namespace.
+    const parent: JobFile = { ...base, id: 'parent.job', instance: 'parent-{scheduledTime}', receiptKey: 'shared/runs/{instanceId}.json' };
+    const child: JobFile = { ...base, id: 'child.job', instance: 'child-{scheduledTime}', receiptKey: 'shared/runs/parent-{scheduledTime}.json' };
+    expect(parent.receiptKey).not.toBe(child.receiptKey);
+    const problems = receiptPrefixProblems([parent, child]);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('parent.job');
+    expect(problems[0]).toContain('child.job');
+  });
+
+  it('gives every registered job a unique receipt key prefix', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    expect(receiptPrefixProblems(parsed)).toEqual([]);
+    // Same receipt key is fine when the instance patterns differ (qualification
+    // guards); what must stay unique is the expanded prefix.
+    const prefixes = parsed.map(entry => entry.receiptKey.replaceAll('{instanceId}', entry.instance).split('{')[0]);
+    expect(new Set(prefixes).size).toBe(parsed.length);
+    const servingCheck = parsed.find(entry => entry.id === 'daily.serving-check') as JobFile;
+    expect(servingCheck.receiptKey).toBe('daily/serving-check/runs/{instanceId}.json');
   });
 
   it('keeps the rest of the registry when one job file is malformed', () => {

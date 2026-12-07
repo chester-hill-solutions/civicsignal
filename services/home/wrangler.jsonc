@@ -11,7 +11,8 @@
   "vars": {
     "APP_ORIGIN": "https://civicsignal.chesterhillsolutions.ca",
     "APP_STAFF_DOMAIN": "chsolutions.ca",
-    "STAGING_PUBLICATIONS_ACCOUNT_ID": "ad5ec479b9a421faa2ed06c3d1c2b23a"
+    "STAGING_PUBLICATIONS_ACCOUNT_ID": "ad5ec479b9a421faa2ed06c3d1c2b23a",
+    "PARLVU_PREVIEW": "off"
   },
   "r2_buckets": [
     { "binding": "STAGING_PUBLICATIONS", "bucket_name": "civicsignal-stage-weekly" },

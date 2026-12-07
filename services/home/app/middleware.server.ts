@@ -9,6 +9,8 @@ import { workspaceRequest } from './workspace.server';
 export type WorkspaceSession = {
   userId: string;
   headers: Headers;
+  /** Real session expiry (epoch ms) for the shell notice; absent means unknown. */
+  expiresAt?: number | null;
   database: D1Database;
   access: ReturnType<typeof import('../../../src/web/workspace-access.server').createWorkspaceAccess>;
 };
@@ -30,13 +32,16 @@ type AppMiddleware = MiddlewareFunction<Response | void>;
 
 export async function workspaceAuthMiddleware({ context, request }: Parameters<AppMiddleware>[0]) {
   const env = context.get(appEnv);
-  const { user, headers, database, access } = await workspaceRequest(env, request, new URL(request.url));
-  context.set(workspaceSessionContext, { userId: user.id, headers, database, access });
+  const { user, headers, expiresAt, database, access } = await workspaceRequest(env, request, new URL(request.url));
+  context.set(workspaceSessionContext, { userId: user.id, headers, expiresAt, database, access });
 }
 
-export async function workspaceScopeMiddleware({ context, params }: Parameters<AppMiddleware>[0]) {
+export async function workspaceScopeMiddleware({ context, params, request }: Parameters<AppMiddleware>[0]) {
   const session = context.get(workspaceSessionContext);
-  if (!session) throw redirect('/sign-in');
+  if (!session) {
+    const url = new URL(request.url);
+    throw redirect(`/sign-in?continue=${encodeURIComponent(`${url.pathname}${url.search}`)}`);
+  }
   const workspaceId = params.workspaceId;
   if (!workspaceId) throw new Response(null, { status: 404, headers: session.headers });
   try {

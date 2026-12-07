@@ -4,9 +4,21 @@ import { RouterContextProvider } from 'react-router';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { appEnv, type AppEnv } from '../services/home/app/env.server';
 import { loadWorkspaceSourceRecords, submitWorkspaceSourceRecords } from '../services/home/app/workspace-source-records.server';
+
+type RouteModule = {
+  loader: (args: ReturnType<typeof routeArgs>) => Promise<unknown>;
+  action: (args: ReturnType<typeof routeArgs>) => Promise<unknown>;
+  headers: (args: { loaderHeaders: Headers; actionHeaders: Headers }) => Headers;
+};
+
 import { workspaceRequest } from '../services/home/app/workspace.server';
 import { createPolicyFiles } from '../src/web/policy-files.server';
 import { createWorkspaceAccess } from '../src/web/workspace-access.server';
+
+// The routes are .tsx modules and the tooling tsconfig cannot typecheck JSX from
+// a .ts test, so import them at runtime through Vite without a static specifier.
+const sourcesRoute = await vi.importActual('../services/home/app/routes/workspace-sources.tsx') as RouteModule;
+const recordsRoute = await vi.importActual('../services/home/app/routes/workspace-source-records.tsx') as RouteModule;
 
 vi.mock('../services/home/app/workspace.server', async importOriginal => {
   const actual = await importOriginal<typeof import('../services/home/app/workspace.server')>();
@@ -25,17 +37,18 @@ const answer = async () => Response.json({ attribution: 'Justice Laws Website', 
 }] });
 
 function routeArgs(database: D1Database, { userId = 'owner', workspaceId = workspace,
-  form, search = '', fetch = vi.fn(answer), credential = key }: {
+  form, search = '', fetch = vi.fn(answer), credential = key, segment = 'records' }: {
   userId?: string; workspaceId?: string; form?: URLSearchParams; search?: string; fetch?: Fetcher['fetch']; credential?: string | null;
+  segment?: 'records' | 'sources';
 } = {}) {
-  const url = new URL(`https://local.example.test/workspaces/${workspaceId}/records${search}`);
+  const url = new URL(`https://local.example.test/workspaces/${workspaceId}/${segment}${search}`);
   const request = new Request(url, { method: form ? 'POST' : 'GET', body: form, headers: { 'x-fixture-user': userId } });
   const context = new RouterContextProvider();
   const env: AppEnv = { APP_AUTH_DB: database, APP_AUTH_SECRET: appSecret,
     WORKSPACE_STATUTE_LOOKUP_ID: workspace, WORKSPACE_STATUTE_LOOKUP_KEY: credential ?? undefined,
     CIVICSIGNAL_API: { fetch, connect: () => { throw new Error('Unexpected TCP request'); } } };
   context.set(appEnv, env);
-  return { request, url, context, params: { workspaceId }, pattern: '/workspaces/:workspaceId/records' };
+  return { request, url, context, params: { workspaceId }, pattern: `/workspaces/:workspaceId/${segment}` };
 }
 
 describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace source records actions with disposable D1', () => {
@@ -114,5 +127,74 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace source 
     const tooLarge = new URLSearchParams({ ...query, act: 'a'.repeat(66_000) });
     expect((await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form: tooLarge }))).init?.status).toBe(413);
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('serves the saved library and the exact lookup panel from one /sources request', async () => {
+    await db.prepare(`INSERT INTO policy_file_evidence(workspace_id,file_id,corpus_id,source_id,language,act,section,
+      citation,source_url,attribution,observed_at) VALUES ('scope-1','file','statutes-canada','merge-source-1','en',
+      'Cosmetics Act','1','Cosmetics Act, s. 1','https://laws-lois.justice.gc.ca/eng/acts/C-1/section-1.html',
+      'Justice Laws Website','2026-12-01')`).run();
+    const page = payload(await sourcesRoute.loader(routeArgs(db, {
+      segment: 'sources', search: '?q=cosmetic&type=provision&file=file',
+    })));
+    expect(page).toMatchObject({
+      query: 'cosmetic', kind: 'provision', page: 1, start: 1, hasNext: false, workspaceId: workspace,
+      canWritePolicy: true, lookupAvailable: true, selectedFileId: 'file',
+    });
+    expect(page.items).toEqual([expect.objectContaining({
+      kind: 'provision', fileId: 'file', id: 'merge-source-1', label: 'Cosmetics Act, s. 1',
+    })]);
+    expect(page.files).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'file' })]));
+  });
+
+  it('looks up and saves evidence from the /sources action', async () => {
+    const fetch = vi.fn(answer);
+    const lookup = payload(await sourcesRoute.action(routeArgs(db, {
+      segment: 'sources', fetch, form: new URLSearchParams({ ...query, fileId: 'other-file' }),
+    })));
+    expect(lookup).toMatchObject({ kind: 'lookup', fileId: 'other-file', lookup: { state: 'found' } });
+    const proof = lookup.evidenceProof;
+    if (typeof proof !== 'string') throw new Error('Expected a signed saved-evidence receipt');
+    const save = payload(await sourcesRoute.action(routeArgs(db, {
+      segment: 'sources', fetch, credential: null, form: new URLSearchParams({ intent: 'save', fileId: 'other-file', proof }),
+    })));
+    expect(save).toMatchObject({ kind: 'save', state: 'saved', fileId: 'other-file' });
+    const saved = await createPolicyFiles(db).read({ workspaceId: workspace, fileId: 'other-file', userId: 'viewer' });
+    expect(saved.evidence).toEqual([expect.objectContaining({ sourceUrl })]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps /records resolving by redirecting to /sources with lang and file', async () => {
+    const get = await recordsRoute.loader(routeArgs(db, { search: '?lang=fr&file=file' }));
+    expect(get).toBeInstanceOf(Response);
+    expect((get as Response).status).toBe(302);
+    expect((get as Response).headers.get('Location')).toBe('/workspaces/scope-1/sources?lang=fr&file=file');
+    const post = await recordsRoute.action(routeArgs(db, { form: new URLSearchParams({ intent: 'lookup' }), search: '?lang=fr' }));
+    expect(post).toBeInstanceOf(Response);
+    expect((post as Response).status).toBe(307);
+    expect((post as Response).headers.get('Location')).toBe('/workspaces/scope-1/sources?lang=fr');
+  });
+});
+
+function payload(result: unknown) {
+  return (result as { data: Record<string, unknown> }).data;
+}
+
+describe('Sources page composition', () => {
+  it('keeps action cache headers on /sources lookup and save responses', () => {
+    const loaderHeaders = new Headers({ 'Cache-Control': 'private, no-store' });
+    const actionHeaders = new Headers({ 'Cache-Control': 'private, no-store, max-age=0' });
+    expect(sourcesRoute.headers({ loaderHeaders, actionHeaders })).toBe(actionHeaders);
+    const bareActionHeaders = new Headers();
+    expect(sourcesRoute.headers({ loaderHeaders, actionHeaders: bareActionHeaders })).toBe(loaderHeaders);
+  });
+
+  it('renders SavedNotice once and links no-match states back to the saved library', async () => {
+    const recordsSource = await readFile(new URL('../services/home/app/routes/workspace-source-records.tsx', import.meta.url), 'utf8');
+    const sourcesSource = await readFile(new URL('../services/home/app/routes/workspace-sources.tsx', import.meta.url), 'utf8');
+    expect(recordsSource.match(/<SavedNotice/g) ?? []).toHaveLength(1);
+    expect(recordsSource).toContain('href="#workspace-library"');
+    expect(sourcesSource).toContain('id="workspace-library"');
+    expect(sourcesSource.indexOf('<WorkspaceSourceRecordsLookup')).toBeLessThan(sourcesSource.indexOf('id="workspace-library"'));
   });
 });
