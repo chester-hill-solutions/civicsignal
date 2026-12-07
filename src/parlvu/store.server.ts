@@ -11,8 +11,9 @@ export const PARLVU_FRESH_MS = 60_000;
 
 const UPSERT = `INSERT INTO parlvu_live_session (
     id, content_entity_id, event_date, title, category_id, venue, channel_kind, player_url,
-    status, media_start_at, media_end_at, streams_json, discovered_at, last_seen_at, updated_at
-  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    status, media_start_at, media_end_at, scheduled_start_at, actual_start_at, actual_end_at,
+    streams_json, discovered_at, last_seen_at, updated_at
+  ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   ON CONFLICT(id) DO UPDATE SET
     title = excluded.title,
     category_id = excluded.category_id,
@@ -22,6 +23,9 @@ const UPSERT = `INSERT INTO parlvu_live_session (
     status = excluded.status,
     media_start_at = excluded.media_start_at,
     media_end_at = excluded.media_end_at,
+    scheduled_start_at = excluded.scheduled_start_at,
+    actual_start_at = excluded.actual_start_at,
+    actual_end_at = excluded.actual_end_at,
     streams_json = excluded.streams_json,
     last_seen_at = excluded.last_seen_at,
     updated_at = excluded.updated_at`;
@@ -45,6 +49,9 @@ export async function upsertParlvuSessions(db: D1Database, sessions: DiscoveredS
     session.status,
     session.mediaStartAt,
     session.mediaEndAt,
+    session.scheduledStartAt,
+    session.actualStartAt,
+    session.actualEndAt,
     JSON.stringify(session.streams),
     now,
     now,
@@ -68,6 +75,9 @@ export interface ParlvuLiveSessionView {
   stale: boolean;
   mediaStartAt: string | null;
   mediaEndAt: string | null;
+  scheduledStartAt: string | null;
+  actualStartAt: string | null;
+  actualEndAt: string | null;
   lastSeenAt: number;
   streams: PublicParlvuStream[];
 }
@@ -132,6 +142,9 @@ function sessionView(row: Record<string, unknown>, now: number): ParlvuLiveSessi
     stale: now - lastSeenAt > PARLVU_FRESH_MS,
     mediaStartAt: nullableString(row.media_start_at),
     mediaEndAt: nullableString(row.media_end_at),
+    scheduledStartAt: nullableString(row.scheduled_start_at),
+    actualStartAt: nullableString(row.actual_start_at),
+    actualEndAt: nullableString(row.actual_end_at),
     lastSeenAt,
     streams: publicStreams(row.streams_json),
   };
@@ -140,7 +153,8 @@ function sessionView(row: Record<string, unknown>, now: number): ParlvuLiveSessi
 /** Today's rows, newest page signal first. */
 export async function readParlvuLiveSessions(db: D1Database, eventDate: string, now: number): Promise<ParlvuLiveResponse> {
   const rows = await db.prepare(`SELECT id, content_entity_id, event_date, title, venue, channel_kind,
-      player_url, status, media_start_at, media_end_at, last_seen_at, streams_json
+      player_url, status, media_start_at, media_end_at, scheduled_start_at, actual_start_at,
+      actual_end_at, last_seen_at, streams_json
     FROM parlvu_live_session WHERE event_date = ? ORDER BY last_seen_at DESC`)
     .bind(eventDate)
     .all<Record<string, unknown>>();

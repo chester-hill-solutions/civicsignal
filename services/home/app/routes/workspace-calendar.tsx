@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
 import { data, Link } from 'react-router';
 import { readWorkspaceCalendar, type CalendarWeek } from '../../../../src/web/workspace-calendar';
 import { Button, buttonVariants } from '../../components/ui/button';
+import { loadCalendarLive, liveCopy, type CalendarLive } from '../calendar-live.server';
 import { appEnv } from '../env.server';
 import { languageFromParams, useAppLanguage } from '../root';
 import { workspaceCalendarHref } from '../workspace-copy';
@@ -20,6 +21,7 @@ const copy = {
     commonsPartial: 'The verified House schedule covers part of this week.',
     senateCoverage: 'Senate dates are available in its official calendar.',
     houseCalendar: 'Official House calendar', senateCalendar: 'Official Senate calendar',
+    live: liveCopy.en,
   },
   fr: {
     title: 'Calendrier', description: 'Planifiez votre semaine selon le calendrier publié de la Chambre des communes.',
@@ -31,18 +33,21 @@ const copy = {
     commonsPartial: 'Le calendrier vérifié de la Chambre couvre une partie de cette semaine.',
     senateCoverage: 'Les dates de séance du Sénat sont disponibles dans son calendrier officiel.',
     houseCalendar: 'Calendrier officiel de la Chambre', senateCalendar: 'Calendrier officiel du Sénat',
+    live: liveCopy.fr,
   },
 };
 
 type Language = keyof typeof copy;
 
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
-  const { user, headers, access } = await workspaceRequest(context.get(appEnv), request, url);
+  const env = context.get(appEnv);
+  const { user, headers, access } = await workspaceRequest(env, request, url);
   try {
     await access.requireWorkspace({ userId: user.id, workspaceId: params.workspaceId });
     const language = languageFromParams(url.searchParams);
     const week = readWorkspaceCalendar({ week: getOptionalStringParam(url.searchParams, 'week'), language });
-    return data({ week, workspaceId: params.workspaceId }, { headers });
+    const live = await loadCalendarLive(env, params.workspaceId);
+    return data({ week, workspaceId: params.workspaceId, live }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
   }
@@ -113,6 +118,63 @@ function CalendarDays({ week, language }: { week: CalendarWeek; language: Langua
   </ol>;
 }
 
+const timeFormats = {
+  en: new Intl.DateTimeFormat('en-CA', { timeStyle: 'short', timeZone: 'UTC' }),
+  fr: new Intl.DateTimeFormat('fr-CA', { timeStyle: 'short', timeZone: 'UTC' }),
+};
+
+/** ParlVu times are Ottawa wall-clock strings without an offset; show the clock as written. */
+function wallClock(value: string): Date | null {
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/u.exec(value);
+  return match ? new Date(`${match[1]}T${match[2]}:00Z`) : null;
+}
+
+function timeText(language: Language, value: string): string {
+  const date = wallClock(value);
+  return date ? timeFormats[language].format(date) : value;
+}
+
+function LiveTime({ label, value, language }: { label: string; value: string | null; language: Language }) {
+  const t = copy[language].live;
+  return <div>
+    <dt>{label}</dt>
+    <dd>{value ? <time dateTime={value}>{timeText(language, value)}</time> : t.notListed}</dd>
+  </div>;
+}
+
+function LiveProceedings({ live, language }: { live: CalendarLive; language: Language }) {
+  const t = copy[language].live;
+  return <section className="workspace-calendar-live" aria-labelledby="calendar-live-title">
+    <header className="workspace-calendar-live-header">
+      <h2 id="calendar-live-title">{t.title}</h2>
+      <p>{t.source}</p>
+    </header>
+    {live.state === 'unavailable'
+      ? <p className="workspace-calendar-live-state">{t.unavailable}</p>
+      : live.sessions.length === 0
+        ? <p className="workspace-calendar-live-state">{t.empty}</p>
+        : <ul className="workspace-calendar-live-list">
+          {live.sessions.map(session => <li key={session.id} className="workspace-calendar-live-item" data-status={session.status}>
+            <h3>{session.title}</h3>
+            <p className="workspace-calendar-live-venue">{t.venue}: {session.venue ?? t.venueUnknown}</p>
+            <dl className="workspace-calendar-live-times">
+              <LiveTime label={t.scheduledStart} value={session.scheduledStartAt} language={language} />
+              {session.actualStartAt && <LiveTime label={t.actualStart} value={session.actualStartAt} language={language} />}
+              {session.actualEndAt && <LiveTime label={t.actualEnd} value={session.actualEndAt} language={language} />}
+            </dl>
+            <p className="workspace-calendar-live-status" data-status={session.status}>
+              {t.status[session.status]}
+              {session.stale && <span className="workspace-calendar-live-stale"> · {t.stale}</span>}
+            </p>
+            <a href={session.playerUrl} target="_blank" rel="noopener noreferrer"
+              aria-label={`${t.openEvent}: ${session.title}`}>
+              {t.watch}<ExternalLink aria-hidden="true" size={13} />
+            </a>
+          </li>)}
+        </ul>}
+  </section>;
+}
+
 function CalendarCoverage({ week, language }: { week: CalendarWeek; language: Language }) {
   const t = copy[language];
   const formatter = dateFormat(language, { dateStyle: 'medium' });
@@ -138,7 +200,7 @@ function CalendarCoverage({ week, language }: { week: CalendarWeek; language: La
   </section>;
 }
 
-export default function WorkspaceCalendar({ loaderData: { week, workspaceId } }: Route.ComponentProps) {
+export default function WorkspaceCalendar({ loaderData: { week, workspaceId, live } }: Route.ComponentProps) {
   const language = useAppLanguage();
   const t = copy[language];
   return <section className="workspace-surface" aria-labelledby="workspace-calendar-title">
@@ -147,6 +209,7 @@ export default function WorkspaceCalendar({ loaderData: { week, workspaceId } }:
       <CalendarWeekNav path={workspaceCalendarHref(workspaceId)} language={language} week={week} />
     </header>
     <CalendarDays week={week} language={language} />
+    {week.today >= week.start && week.today <= week.end && <LiveProceedings live={live} language={language} />}
     <CalendarCoverage week={week} language={language} />
   </section>;
 }
