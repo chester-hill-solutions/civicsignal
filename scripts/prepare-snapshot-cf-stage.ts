@@ -7,9 +7,13 @@ import { QUALIFICATION_STAGE_ID, qualificationIdentity } from '../services/snaps
 import { QUALIFICATION_REFERENCE } from '../services/snapshot/qualification-reference-data';
 import { FRESH_SNAPSHOT_STAGE_ID as target, snapshotEventCron } from './lib/snapshot-calendar';
 import { readSnapshotProposalPinnedFile } from './lib/snapshot-qualification-proposal';
+import { STAGING_SNAPSHOT_BUNDLE } from './lib/staging-bundle-pin';
 import { stagingNames } from './lib/staging-config';
 
-const novemberBundle = { bytes: creation.bootstrap.bundleBytes, sha256: creation.bootstrap.bundleSha256 };
+/** Read the operator bundle only when it is the reviewed staging module. */
+export async function readStagedBundle(path: string) {
+  return readSnapshotProposalPinnedFile({ path, ...STAGING_SNAPSHOT_BUNDLE }, 'private');
+}
 
 /** Secret names the staging deploy phase must provision separately from the
  * prepared config, following the JEV_KEY/SEARCH_ZEN_KEY pattern: a 0600 temp
@@ -50,7 +54,7 @@ async function main(args: string[]) {
   if ((args.length !== 2 && !preparePublication) || !bundlePath || !out || !isAbsolute(out) || out !== resolve(out)) {
     throw new Error('SNAPSHOT_CF_STAGE_ARGUMENTS');
   }
-  const bundle = await readSnapshotProposalPinnedFile({ path: bundlePath, ...novemberBundle }, 'private');
+  const bundle = await readStagedBundle(bundlePath);
   const candidate = preparePublication ? await publication(preparePublication) : undefined;
 
   const output = join(out, '.cloudflare', 'output', 'v0');
@@ -72,7 +76,7 @@ async function main(args: string[]) {
   await writeFile(join(worker, 'worker.config.json'), configBytes, { mode: 0o600, flag: 'wx' });
   await writeFile(join(worker, 'bundle', 'candidate.mjs'), bundle, { mode: 0o600, flag: 'wx' });
 
-  const receipt = { target, bundle: novemberBundle, configSha256, buildOutputVersion: 'v0',
+  const receipt = { target, bundle: STAGING_SNAPSHOT_BUNDLE, configSha256, buildOutputVersion: 'v0',
     workerCronsConfigured: 0, nativeSchedulesConfigured: 0, publicRoutesConfigured: 0, r2BindingsConfigured: candidate ? 1 : 0,
     ...(candidate && { publication: candidate.receipt }) };
   await writeFile(join(out, 'prepared-stage.json'), JSON.stringify(receipt, null, 2) + '\n', { mode: 0o600, flag: 'wx' });

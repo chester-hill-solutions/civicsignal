@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import creation from '../docs/evidence/2026-11-22/november-workflow-creation.json';
+import { STAGING_SNAPSHOT_BUNDLE } from '../scripts/lib/staging-bundle-pin';
 import { verifyStagedR2Admission, verifyStagedSnapshotMain } from '../scripts/verify-staged-snapshot';
 import { QUALIFICATION_STAGE_ID, qualificationIdentity } from '../services/snapshot/qualification';
 
@@ -25,7 +26,7 @@ async function fixture() {
     SNAPSHOT_PINNED_COMMIT: commit, SNAPSHOT_PINNED_DATE: '2026-11-16', SNAPSHOT_QUALIFICATION_ID: 'nov16-20301123-0347',
     SNAPSHOT_QUALIFICATION_CRON: '47 3 23 11 *', SNAPSHOT_QUALIFICATION_TIME: String(Date.parse(scheduledAt)),
     SNAPSHOT_QUALIFICATION_DEADLINE: String(Date.parse(runtimeDeadline)) });
-  const packet = { target: creation.worker, bundle: { bytes: creation.bootstrap.bundleBytes, sha256: creation.bootstrap.bundleSha256 },
+  const packet = { target: creation.worker, bundle: { ...STAGING_SNAPSHOT_BUNDLE },
     publication: { bucket: 'civicsignal-v1-stage-corpus-20261022', window: { scheduledAt }, runtimeDeadline, qualification,
       referenceManifestSha256: '43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34' } };
   const path = join(dir, 'prepared-stage.json');
@@ -170,6 +171,18 @@ describe('staging R2 admission CLI', () => {
     await expect(verifyStagedSnapshotMain(f.admissionArgs, credential, send)).rejects.toThrow('qualification identity differs');
     f.packet.publication.bucket = 'unreviewed-bucket';
     await f.save();
+    await expect(verifyStagedSnapshotMain(f.admissionArgs, credential, send)).rejects.toThrow('does not match the November staging resources');
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['byte length', { bytes: STAGING_SNAPSHOT_BUNDLE.bytes + 1, sha256: STAGING_SNAPSHOT_BUNDLE.sha256 }],
+    ['digest', { bytes: STAGING_SNAPSHOT_BUNDLE.bytes, sha256: '0'.repeat(64) }],
+  ])('refuses a packet whose bundle %s drifts from the staging pin before a request', async (_name, bundle) => {
+    const f = await fixture();
+    f.packet.bundle = bundle;
+    await f.save();
+    const send = vi.fn<typeof fetch>();
     await expect(verifyStagedSnapshotMain(f.admissionArgs, credential, send)).rejects.toThrow('does not match the November staging resources');
     expect(send).not.toHaveBeenCalled();
   });

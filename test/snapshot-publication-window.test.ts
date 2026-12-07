@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import creation from '../docs/evidence/2026-11-22/november-workflow-creation.json';
 import { FRESH_SNAPSHOT_STAGE_ID as worker } from '../scripts/lib/snapshot-calendar';
+import { STAGING_SNAPSHOT_BUNDLE } from '../scripts/lib/staging-bundle-pin';
 import { missingSnapshotDiagnosticKey, MissingSnapshotDiagnostic, MissingSnapshotWorkflowInstance } from '../scripts/lib/snapshot-hosted-admission';
 import { createSnapshotCfAdmissionReader, createSnapshotCfOutcomeReader } from '../scripts/lib/snapshot-publication-cf';
 import { runStagedSnapshotPublication } from '../scripts/lib/snapshot-publication-window';
@@ -40,7 +41,7 @@ async function fixture() {
     operator: { token: 'fixture-operator', validUntil: runtimeDeadline },
     guards: { primary: { token: 'fixture-primary', validUntil: runtimeDeadline }, backup: { token: 'fixture-backup', validUntil: runtimeDeadline } } };
   await writeFile(options.packetPath, JSON.stringify({ target: worker, configSha256,
-    bundle: { bytes: creation.bootstrap.bundleBytes, sha256: creation.bootstrap.bundleSha256 },
+    bundle: { ...STAGING_SNAPSHOT_BUNDLE },
     publication: { bucket: 'civicsignal-v1-stage-corpus-20261022', qualification, window, runtimeDeadline,
       referenceManifestSha256: reference.manifest.sha256 } }));
   const preflight = { reviewId: 'fixture-review', currentSource: qualification.identity.revision,

@@ -7,6 +7,7 @@ import creation from '../docs/evidence/2026-11-22/november-workflow-creation.jso
 import { QUALIFICATION_STAGE_ID, qualificationIdentity, qualificationRecord } from '../services/snapshot/qualification';
 import { QUALIFICATION_REFERENCE } from '../services/snapshot/qualification-reference-data';
 import { FRESH_SNAPSHOT_STAGE_ID as worker } from '../scripts/lib/snapshot-calendar';
+import { STAGING_SNAPSHOT_BUNDLE } from '../scripts/lib/staging-bundle-pin';
 import { writeSnapshotWindowReceipt } from '../scripts/lib/snapshot-calendar-window';
 import { MissingSnapshotDiagnostic, MissingSnapshotWorkflowInstance, readSnapshotCfBytes } from '../scripts/lib/snapshot-hosted-admission';
 import { runStagedSnapshotPublication } from '../scripts/lib/snapshot-publication-window';
@@ -48,7 +49,7 @@ async function fixture() {
   await writeFile(configPath, config, { mode: 0o600 });
   const packetPath = join(directory, 'prepared-stage.json');
   const configSha256 = sha256(config);
-  const pocket = JSON.stringify({ target: worker, configSha256, bundle: { bytes: creation.bootstrap.bundleBytes, sha256: creation.bootstrap.bundleSha256 },
+  const pocket = JSON.stringify({ target: worker, configSha256, bundle: { ...STAGING_SNAPSHOT_BUNDLE },
     publication: { bucket: 'civicsignal-v1-stage-corpus-20261022', window, qualification, runtimeDeadline,
       referenceManifestSha256: reference.manifest.sha256 } });
   await writeFile(packetPath, pocket, { mode: 0o600 });
