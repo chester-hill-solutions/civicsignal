@@ -89,7 +89,11 @@ describe('procurement public page components', () => {
     const coverage = toCoverageView(byId('pchain:w0107-275641'));
     expect(coverage.state).toBe('stale');
     expect(coverage.sourceDates.length).toBeGreaterThan(0);
-    expect(coverage.partialFields).toContain('end-user');
+    expect(coverage.partialFields.map(field => field.field)).toContain('end-user');
+    const endUser = coverage.partialFields.find(field => field.field === 'end-user');
+    expect(endUser?.source).toBe('canadabuys-tender');
+    expect(endUser?.covered).toBeLessThan(endUser?.total ?? 0);
+    expect(endUser?.note.en).toContain('tender editions');
     expect(coverage.closingTimeZone).toBe('not-stated');
     expect(coverage.sourceDates.some(source => source.sourceUrl.includes('proactive-contracts'))).toBe(false);
     expect(coverage.notes[0]?.en).toContain('2026-11-29');
@@ -208,11 +212,11 @@ describe('procurement serve-time stale threshold (shared 24h, recomputed at serv
   it('keeps partial as a separate flag, independent of the stale recomputation', () => {
     const freshPartial = toCoverageView(servedChain('stale', 500, true), '2026-12-04T01:00:00Z');
     expect(freshPartial.state).toBe('partial');
-    expect(freshPartial.partialFields).toContain('end-user');
+    expect(freshPartial.partialFields.map(field => field.field)).toContain('end-user');
 
     const stalePartial = toCoverageView(servedChain('current', 1, true), '2026-12-05T01:00:00Z');
     expect(stalePartial.state).toBe('stale');
-    expect(stalePartial.partialFields).toContain('end-user');
+    expect(stalePartial.partialFields.map(field => field.field)).toContain('end-user');
   });
 
   it('sources the record stale copy from the same constant', () => {

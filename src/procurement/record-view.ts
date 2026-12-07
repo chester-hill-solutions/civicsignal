@@ -84,6 +84,7 @@ export const recordCopy = {
     staleCaveat: (date: string) => `The date below is from the ${date} snapshot; check the official notice before acting.`,
     observation: 'Observation',
     timeZone: 'Time zone',
+    sourceDates: 'Source dates',
     notObserved: 'Not observed is not removed',
     partialFields: 'Partial fields',
     contractHistory: 'Contract history',
@@ -173,6 +174,7 @@ export const recordCopy = {
     staleCaveat: (date: string) => `La date ci-dessous provient de l’instantané du ${date}; vérifiez l’avis officiel avant d’agir.`,
     observation: 'Observation',
     timeZone: 'Fuseau horaire',
+    sourceDates: 'Dates des sources',
     notObserved: 'Non observé ne signifie pas retiré',
     partialFields: 'Champs partiels',
     contractHistory: 'Historique du contrat',
@@ -215,7 +217,9 @@ export type RecordAwardValue = { currency: string; amount: string; contractCount
 export type RecordContractRow = { contractNumber: string; title: string; url: string; retrievalDate: string; citation: number | null };
 export type RecordCoverage = {
   state: string; stateKey: 'current' | 'stale' | 'partial'; asOf: string; checked: string; age: string; ageHours: number;
-  partialFields: string[]; notes: string[]; observation: string; observationState: 'observed' | 'not-observed-in-import';
+  sourceDates: string;
+  partialFields: { field: string; source: string; covered: number; total: number; note: string }[];
+  notes: string[]; observation: string; observationState: 'observed' | 'not-observed-in-import';
   timeZone: string; sourceHeading: string; sources: { url: string; observed: string; cadence: string; citation: number | null }[];
 };
 export type ProcurementRecordView = {
@@ -312,6 +316,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
   const action = page.actionVerdict;
   const latest = page.changePanel.latest;
   const latestEdition = page.chain.editions[0] ?? null;
+  const diffUnavailable = page.changePanel.state === 'amendment-arrived-diff-unavailable';
   const showDeadline = action.deadline && action.deadlineKind !== 'recompete';
   const deadlineLabel = showDeadline
     ? action.deadlineKind === 'closing' ? copy.closing
@@ -387,7 +392,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
 
   const consequence = (() => {
     if (!latest) return copy.noChanges;
-    if (page.changePanel.state === 'amendment-arrived-diff-unavailable') return copy.diffUnavailable;
+    if (diffUnavailable) return copy.diffUnavailable;
     if (latest.kind === 'closing-date' && latest.deltaDays != null) {
       const openWindow = action.verdict === 'yes' || action.verdict === 'caution';
       if (openWindow) {
@@ -433,6 +438,11 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
   const observedAt = [...data.coverage.sourceDates].map(source => source.observedAt).sort().at(-1) ?? null;
   const dataThrough = formatObserved(observedAt ?? data.coverage.asOf, lang);
   const checked = formatObserved(data.coverage.asOf, lang);
+  const distinctSourceDates = [...new Set(data.coverage.sourceDates.map(source => source.observedAt.slice(0, 10)))].sort();
+  const sourceDates = distinctSourceDates.length === 0 ? ''
+    : distinctSourceDates.length === 1
+      ? formatDate(distinctSourceDates[0], lang) ?? distinctSourceDates[0]
+      : `${formatDate(distinctSourceDates[0], lang) ?? distinctSourceDates[0]} – ${formatDate(distinctSourceDates.at(-1), lang) ?? distinctSourceDates.at(-1)}`;
   const staleCaveat = data.coverage.state === 'stale' && observedAt
     ? copy.staleCaveat(formatDate(observedAt.slice(0, 10), lang) ?? observedAt.slice(0, 10))
     : null;
@@ -463,9 +473,12 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
     latest: latest ? {
       summary: latest.summary[lang], consequence,
       changedAt: formatDate(latest.changedAt, lang) ?? latest.changedAt,
-      before: latest.before?.[lang] ?? null, after: latest.after?.[lang] ?? null,
+      // No field-level diff exists in this state: showing an orphan "after"
+      // value beside a missing "before" would read as an invented diff.
+      before: diffUnavailable ? null : latest.before?.[lang] ?? null,
+      after: diffUnavailable ? null : latest.after?.[lang] ?? null,
       citation: citationIndex(latest.citation),
-      diffUnavailable: page.changePanel.state === 'amendment-arrived-diff-unavailable',
+      diffUnavailable,
     } : null,
     changes,
     timeline: page.timeline.map(edition => ({
@@ -505,7 +518,13 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
       checked,
       age: copy.age(data.coverage.ageHours),
       ageHours: data.coverage.ageHours,
-      partialFields: data.coverage.partialFields.map(field => copy.fields[field as keyof typeof copy.fields] ?? field),
+      sourceDates,
+      partialFields: data.coverage.partialFields.map(field => ({
+        field: copy.fields[field.field as keyof typeof copy.fields] ?? field.field,
+        source: copy.sources[field.source] ?? field.source,
+        covered: field.covered, total: field.total,
+        note: field.note[lang],
+      })),
       notes: data.coverage.notes.map(note => note[lang]),
       observation,
       observationState: data.coverage.observation.state,

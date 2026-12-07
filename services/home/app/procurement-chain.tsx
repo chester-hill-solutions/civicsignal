@@ -122,7 +122,7 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
         {view.action.caveats.length > 0 && <div className="proc-caveats">
           {view.action.caveats.map(caveat => <p key={caveat}>{caveat}</p>)}
         </div>}
-        <div className="proc-actions">
+        <div className="proc-actions" id="watch">
           <a className="proc-btn proc-btn--primary" href={view.action.watchHref}><span className="proc-btn-full">{copy.watchThis}</span><span className="proc-btn-short">{copy.watchShort}</span></a>
           {view.action.officialUrl && <a className="proc-btn" href={view.action.officialUrl} target="_blank" rel="noreferrer"><span className="proc-btn-full">{view.action.officialLabel} ↗</span><span className="proc-btn-short">{copy.source} ↗</span></a>}
           <CopyCitation view={view} />
@@ -219,7 +219,7 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
       <div className="proc-railcov">
         <div className="proc-rail-head"><h2>{copy.coverage}</h2></div>
         <p className="proc-railstatus"><span className={`proc-dot ${stateTone}`} aria-hidden="true" /><span><strong>{view.coverage.state}</strong> · {copy.dataThrough} {view.coverage.asOf}</span></p>
-        <p className="proc-railmeta">{view.coverage.age}<br />{copy.checked} {view.coverage.checked}<br />{view.coverage.partialFields.length ? copy.partialFields + ': ' + view.coverage.partialFields.join(', ') : copy.states.current}</p>
+        <p className="proc-railmeta">{view.coverage.age}<br />{copy.checked} {view.coverage.checked}<br />{view.coverage.partialFields.length ? copy.partialFields + ': ' + view.coverage.partialFields.map(field => field.field).join(', ') : copy.states.current}</p>
         <a className="proc-actby-link" href="#proc-citations">{copy.citations} ({view.citations.length}) ↓</a>
       </div>
 
@@ -268,7 +268,7 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
         <div className="proc-section-head"><h2 id="proc-coverage-heading">{copy.coverage}</h2><span className="proc-section-note">{copy.checked} {view.coverage.checked}</span></div>
         <div className="proc-freshness">
           <span className={`proc-state ${view.coverage.stateKey === 'stale' ? 'is-warning' : ''}`}><span className={`proc-dot ${stateTone}`} aria-hidden="true" />{view.coverage.state}</span>
-          <span className="proc-dates">{copy.dataThrough} {view.coverage.asOf} · {copy.checked} {view.coverage.checked} <CitationLink n={coverageCite} view={view} /></span>
+          <span className="proc-dates">{copy.dataThrough} {view.coverage.asOf} · {copy.sourceDates} {view.coverage.sourceDates} · {copy.checked} {view.coverage.checked} <CitationLink n={coverageCite} view={view} /></span>
           <span className="proc-age">{view.coverage.age}. {view.coverage.stateKey === 'stale' ? copy.staleReason : ''}</span>
         </div>
         <div className="proc-data-notes">
@@ -282,7 +282,11 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
           </div>
         </div>
         <p className="proc-observation"><span className="proc-label">{copy.observation}</span>{view.coverage.observation} <CitationLink n={coverageCite} view={view} /></p>
-        {view.coverage.partialFields.length > 0 && <p className="proc-partial">{copy.partialFields}: {view.coverage.partialFields.join(', ')}.</p>}
+        {view.coverage.partialFields.length > 0 && <div className="proc-partial">
+          {view.coverage.partialFields.map(field => <p key={field.field}>
+            <strong>{field.field}</strong> · {field.source} · {field.covered}/{field.total}. {field.note}
+          </p>)}
+        </div>}
         <details className="proc-receipts">
           <summary>{view.coverage.sourceHeading} ({view.coverage.sources.length})</summary>
           <ul>

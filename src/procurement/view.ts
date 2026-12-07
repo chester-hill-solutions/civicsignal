@@ -119,6 +119,15 @@ export function toAwardHistory(chain: ProcurementChain, rows: ContractHistoryRow
   });
 }
 
+export const coveragePartialFieldSchema = z.strictObject({
+  field: text,
+  source: z.enum(['canadabuys-tender', 'proactive-disclosure']),
+  covered: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative(),
+  note: localized,
+});
+export type CoveragePartialField = z.infer<typeof coveragePartialFieldSchema>;
+
 export const coverageViewSchema = z.strictObject({
   state: z.enum(['current', 'stale', 'partial']),
   asOf: z.iso.datetime({ offset: true }),
@@ -129,7 +138,7 @@ export const coverageViewSchema = z.strictObject({
     observedAt: z.iso.datetime({ offset: true }),
     cadence: z.enum(['daily', 'weekly', 'quarterly', 'unknown']),
   })),
-  partialFields: z.array(text),
+  partialFields: z.array(coveragePartialFieldSchema),
   notes: z.array(localized),
   observation: z.strictObject({
     state: z.enum(['observed', 'not-observed-in-import']),
@@ -157,7 +166,16 @@ export function toCoverageView(chain: ProcurementChain, now?: string | Date): Co
     sourceDates: coverage.sources.map(source => ({
       sourceUrl: source.sourceUrl, observedAt: source.observedAt, cadence: source.cadence,
     })),
-    partialFields: coverage.fields.filter(field => field.covered < field.total).map(field => field.field),
+    partialFields: coverage.fields.filter(field => field.covered < field.total).map(field => coveragePartialFieldSchema.parse({
+      field: field.field,
+      // end-user coverage comes from the CanadaBuys tender export; proactive
+      // disclosure is its own archived source. Naming the source keeps a
+      // partial freshness line actionable instead of only saying "partial".
+      source: field.field === 'end-user' ? 'canadabuys-tender' : 'proactive-disclosure',
+      covered: field.covered,
+      total: field.total,
+      note: field.note,
+    })),
     notes: coverage.notes,
     observation: { state: chain.observationState, note: noted, removedByBuyer: false },
     closingTimeZone: 'not-stated',

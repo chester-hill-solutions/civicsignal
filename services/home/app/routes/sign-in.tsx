@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { CivicSignalShell, languageFromParams } from '../root';
 import { appEnv } from '../env.server';
+import { procurementGateReturnTarget } from '../../../../src/procurement/gate';
 import type { Route } from './+types/sign-in';
 
 export function loader({ context }: Route.LoaderArgs) {
@@ -26,7 +27,9 @@ export function meta() {
 export default function SignIn({ loaderData }: Route.ComponentProps) {
   const [search] = useSearchParams();
   const french = languageFromParams(search) === 'fr';
-  const workspace = /^\/workspaces(?:[/?]|$)/u.test(getOptionalStringParam(search, 'continue', { trim: false }) ?? '');
+  const continueTo = getOptionalStringParam(search, 'continue', { trim: false });
+  const workspace = /^\/workspaces(?:[/?]|$)/u.test(continueTo ?? '');
+  const notNowHref = procurementGateReturnTarget(continueTo);
   const title = workspace ? (french ? 'Connexion à votre espace' : 'Workspace sign-in')
     : (french ? 'Connexion du personnel' : 'Staff sign-in');
   return (
@@ -45,6 +48,7 @@ export default function SignIn({ loaderData }: Route.ComponentProps) {
             <Button type="submit" size="touch">{french ? 'Se connecter avec l’e-mail' : 'Sign in with email'}</Button>
           </form>
         </>}
+        {notNowHref && <p><a href={notNowHref}>{french ? 'Pas maintenant' : 'Not now'}</a></p>}
       </section>
     </CivicSignalShell>
   );

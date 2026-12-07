@@ -246,6 +246,26 @@ describe('procurement chain read model — milestone 1', () => {
     expect(built[0]?.diffState).toBe('amendment-arrived-diff-unavailable');
     expect(built[0]?.actionVerdict.verdict).toBe('caution');
     expect(built[0]?.actionVerdict.caveats.some(caveat => caveat.en.includes('diff is unavailable'))).toBe(true);
+
+    // Smoke proof of the state the D2 audit could only call live-unproven:
+    // the served page and record view say the diff is unavailable, keep the
+    // caution verdict, and never invent a before/after value.
+    const chain = built[0]!;
+    const page = toChainPage(chain);
+    expect(page.changePanel.state).toBe('amendment-arrived-diff-unavailable');
+    const view = toProcurementRecordView({
+      page, ...toPublicPageComponents(chain), access: page.access, lang: 'en',
+    });
+    expect(view.latest?.diffUnavailable).toBe(true);
+    expect(view.latest?.consequence).toBe(view.copy.diffUnavailable);
+    expect(view.latest?.before).toBeNull();
+    expect(view.latest?.after).toBeNull();
+    expect(view.action.verdict).toBe('caution');
+    expect(view.action.caveats.some(caveat => /diff|amendment/i.test(caveat))).toBe(true);
+    const french = toProcurementRecordView({
+      page, ...toPublicPageComponents(chain), access: page.access, lang: 'fr',
+    });
+    expect(french.latest?.consequence).toBe(french.copy.diffUnavailable);
   });
 
   it('marks a real field diff as available', () => {

@@ -72,6 +72,21 @@ describe('public procurement route', () => {
     expect(data.who.roles).toHaveLength(3);
   });
 
+  it('serves a stale snapshot with the freshness line, source dates and partial source', async () => {
+    const chainId = 'pchain:w0107-275641';
+    const data = await loadProcurementRecord({ context: context(db), params: { lang: 'en', chainId: encodeURIComponent(chainId) } });
+    const view = toProcurementRecordView(data);
+    expect(view.title.length).toBeGreaterThan(0);
+    expect(view.who).toHaveLength(3);
+    // The retained fixture is the 2026-11-29 snapshot; served today it must
+    // say stale from the shared 24h threshold, not a frozen stored state.
+    expect(view.coverage.stateKey).toBe('stale');
+    expect(view.coverage.sourceDates).not.toBe('');
+    expect(view.coverage.partialFields.length).toBeGreaterThan(0);
+    expect(view.coverage.partialFields[0]?.source).toContain('CanadaBuys');
+    expect(view.coverage.partialFields[0]?.covered).toBeLessThan(view.coverage.partialFields[0]?.total ?? 0);
+  });
+
   it('serves the route JSON with the same record and no FIN-16', async () => {
     const chainId = 'pchain:s5463484';
     const data = await loadProcurementRecord({ context: context(db), params: { lang: 'en', chainId: encodeURIComponent(chainId) } });

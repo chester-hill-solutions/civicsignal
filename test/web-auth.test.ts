@@ -131,6 +131,15 @@ it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('starts Google sign-in a
     const workspaceRedirect = await database.prepare("SELECT value FROM verification WHERE value LIKE '%/workspaces/team-a%'").first<string>('value');
     expect(workspaceRedirect).toContain('"callbackURL":"/workspaces/team-a?lang=fr"');
 
+    const gateTarget = '/procurement?intent=watch&returnTo=' + encodeURIComponent('/en/record/pchain%3Aw0107-275641#c4');
+    const gateSignIn = await app.beginSignIn(new Request(`${origin}/sign-in`, {
+      method: 'POST', headers: { Origin: origin },
+    }), gateTarget);
+    expect(gateSignIn.status).toBe(303);
+    const gateRedirect = await database.prepare("SELECT value FROM verification WHERE value LIKE '%/procurement%'").first<string>('value');
+    expect(gateRedirect).toContain('"callbackURL":"/procurement?intent=watch');
+    expect(gateRedirect).toContain('%23c4');
+
     const testAuth = auth({
       baseURL: origin,
       secret: env.APP_AUTH_SECRET,
