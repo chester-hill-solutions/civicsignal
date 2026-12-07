@@ -83,6 +83,39 @@ export async function requireVerifiedBrowserSession(request: Request, getSession
   return session;
 }
 
+/**
+ * Epoch milliseconds of a better-auth session read, or null when the payload
+ * does not carry an expiry. Never estimates: an unreadable expiry is unknown.
+ */
+export function sessionExpiresAt(result: unknown): number | null {
+  if (!result || typeof result !== 'object') return null;
+  const response = (result as { response?: unknown }).response;
+  if (!response || typeof response !== 'object') return null;
+  const session = (response as { session?: unknown }).session;
+  if (!session || typeof session !== 'object') return null;
+  const value = (session as { expiresAt?: unknown }).expiresAt;
+  if (value instanceof Date) return Number.isFinite(value.getTime()) ? value.getTime() : null;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  return null;
+}
+
+type SessionExpirySource = {
+  api: { getSession: (input: { headers: Headers; returnHeaders: true }) => Promise<unknown> };
+};
+
+/**
+ * The real session expiry for the workspace shell. The CHS session reader
+ * returns only the user, so this reads the same session through the auth
+ * instance once more; a failed or shapeless read is unknown, never guessed.
+ */
+async function readSessionExpiry(instance: SessionExpirySource, request: Request): Promise<number | null> {
+  try {
+    return sessionExpiresAt(await instance.api.getSession({ headers: request.headers, returnHeaders: true }));
+  } catch {
+    return null;
+  }
+}
+
 function configuredOrigin(value: string | undefined): string | null {
   if (!value) return null;
   try {
@@ -177,7 +210,8 @@ export function createAppAuth(env: AppAuthBindings) {
     },
     async requireWorkspaceUser(request: Request, url?: URL) {
       checkOrigin(request, request.method !== 'GET' && request.method !== 'HEAD');
-      return requireVerifiedBrowserSession(request, getSessionUser, url);
+      const session = await requireVerifiedBrowserSession(request, getSessionUser, url);
+      return { ...session, expiresAt: await readSessionExpiry(instance, request) };
     },
     async beginSignIn(request: Request, redirectTo?: string | null): Promise<Response> {
       if (request.method !== 'POST') throw failure(405, 'Use POST to sign in.');

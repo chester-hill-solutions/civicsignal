@@ -70,6 +70,8 @@
 }
 .workspace-notice p { margin: 0; }
 .workspace-notice a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+.session-expiry { inline-size: min(100% - 2rem, 66rem); margin: 1rem auto 0; }
+.session-expiry a { justify-self: start; }
 
 [data-slot='button']:is([disabled], [aria-disabled='true']) {
   opacity: 1;

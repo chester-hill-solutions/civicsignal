@@ -7,7 +7,7 @@ import { testUtils } from 'better-auth/plugins';
 import { drizzle } from 'drizzle-orm/d1';
 import { Miniflare } from 'miniflare';
 import { describe, expect, it } from 'vitest';
-import { createAppAuth, postLoginPath, requireStaffSession, requireVerifiedBrowserSession } from '../src/web/auth.server';
+import { createAppAuth, postLoginPath, requireStaffSession, requireVerifiedBrowserSession, sessionExpiresAt } from '../src/web/auth.server';
 
 const setCookies = (headers: Headers): string[] =>
   (headers as Headers & { getSetCookie?: () => string[] }).getSetCookie?.()
@@ -44,6 +44,48 @@ describe('post-sign-in return paths', () => {
   it('falls back when no target was supplied', () => {
     expect(postLoginPath(request, null)).toBe('/workspaces');
     expect(postLoginPath(request, '')).toBe('/workspaces');
+  });
+});
+
+describe('workspace draft return paths', () => {
+  const draft = '/workspaces/team-a/files/setup?draft=6f1c9d0e-2b3a-4c5d-8e9f-0a1b2c3d4e5f&lang=fr';
+  const request = new Request(`${origin}${draft}`);
+
+  it('sends a signed-out draft request to sign-in with the full draft URL', async () => {
+    const result = requireVerifiedBrowserSession(request, async () => ({ user: null, headers: new Headers() }), new URL(request.url));
+    await expect(result).rejects.toMatchObject({ status: 302 });
+    const response = await result.catch(error => error as Response);
+    const login = new URL(response.headers.get('Location') ?? '/', origin);
+    expect(login.pathname).toBe('/sign-in');
+    expect(login.searchParams.get('continue')).toBe(draft);
+  });
+
+  it('returns the full draft URL after sign-in, search params included', () => {
+    expect(postLoginPath(request, draft)).toBe(draft);
+    expect(postLoginPath(request, `${draft}#setup-question`)).toBe(`${draft}#setup-question`);
+  });
+});
+
+describe('session expiry read', () => {
+  const expiresAt = new Date('2026-12-07T23:30:00Z');
+
+  it('reads the real expiry from a better-auth session payload', () => {
+    expect(sessionExpiresAt({ headers: new Headers(), response: { session: { expiresAt }, user: { id: 'operator' } } }))
+      .toBe(expiresAt.getTime());
+    expect(sessionExpiresAt({ response: { session: { expiresAt: expiresAt.getTime() } } })).toBe(expiresAt.getTime());
+  });
+
+  it.each([
+    null,
+    undefined,
+    {},
+    { response: null },
+    { response: { session: null } },
+    { response: { session: {} } },
+    { response: { session: { expiresAt: 'tomorrow' } } },
+    { response: { session: { expiresAt: Number.NaN } } },
+  ])('treats %s as unknown instead of inventing an expiry', value => {
+    expect(sessionExpiresAt(value)).toBeNull();
   });
 });
 
@@ -192,7 +234,12 @@ it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('starts Google sign-in a
     const access = await app.requireStaff(new Request(protectedUrl, { headers }));
     expect(access.user.id).toBe(operator.id);
     expect(access.headers.get('Cache-Control')).toBe('private, no-store');
-    expect((await app.requireWorkspaceUser(new Request(workspaceUrl, { headers }))).user.id).toBe(operator.id);
+    const workspaceSession = await app.requireWorkspaceUser(new Request(workspaceUrl, { headers }));
+    expect(workspaceSession.user.id).toBe(operator.id);
+    const storedExpiry = await database.prepare('SELECT expires_at FROM session WHERE user_id = ?')
+      .bind(operator.id).first<number>('expires_at');
+    expect(workspaceSession.expiresAt).toBe(storedExpiry);
+    expect(workspaceSession.expiresAt).toBeGreaterThan(Date.now());
     await expect(app.requireWorkspaceUser(new Request(workspaceUrl, {
       method: 'POST', headers: new Headers([...headers, ['Origin', 'https://another.example']]),
     }))).rejects.toMatchObject({ status: 403 });
@@ -204,6 +251,16 @@ it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('starts Google sign-in a
     expect(signedOut.headers.get('Location')).toBe('/sign-in');
     expect(signedOut.headers.get('Set-Cookie')).toContain('Max-Age=0');
     await expect(app.requireStaff(new Request(protectedUrl, { headers }))).rejects.toMatchObject({ status: 302 });
+
+    const draft = '/workspaces/team-a/files/setup?draft=6f1c9d0e-2b3a-4c5d-8e9f-0a1b2c3d4e5f&lang=fr';
+    const draftRequest = new Request(`${origin}${draft}`);
+    const draftError = await app.requireWorkspaceUser(draftRequest).catch(error => error);
+    if (!(draftError instanceof Response)) throw new Error('expected a sign-in redirect');
+    expect(draftError.status).toBe(302);
+    const draftLogin = new URL(draftError.headers.get('Location') ?? '/', origin);
+    expect(draftLogin.pathname).toBe('/sign-in');
+    expect(draftLogin.searchParams.get('continue')).toBe(draft);
+    expect(postLoginPath(draftRequest, draftLogin.searchParams.get('continue'))).toBe(draft);
 
     const signup = await app.handler(new Request(`${origin}/api/auth/sign-up/email`, { method: 'POST' }));
     expect(signup.status).toBe(404);
