@@ -15,7 +15,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,3 +34,5 @@ jobs:
         run: bun run check:pipeline-inventory
       - name: Run API discovery and MCP smoke tests
         run: bun run test test/agent-landing.test.ts test/coverage.test.ts test/mcp-surface.test.ts
+      - name: Run workerd-backed suites
+        run: bun run test:workerd
