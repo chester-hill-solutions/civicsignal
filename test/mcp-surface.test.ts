@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCivicSignalMcpHandler } from '../src/mcp/server';
+import { MCP_TOOL_DESCRIPTIONS } from '../src/mcp/tool-descriptions';
 import { buildBrief } from '../src/routes/brief';
+import { AGENT_GUIDE, agentGuide } from '../src/routes/agent-guides';
 import { deploymentCapabilities } from '../src/routes/capabilities';
 import { localD1 } from '../scripts/lib/local-d1';
 import { sqliteCorpus } from './helpers/sqlite-corpus';
@@ -127,6 +129,39 @@ describe('MCP discovery and retrieval boundary', () => {
       expect(semanticTools(listed)).toEqual(semanticTools(manifest.mcp.tools.map((tool) => tool.name)));
       expect(semanticTools(listed)).toEqual(encoder ? ['brief_topic', 'statute_lookup'] : []);
     }
+  });
+
+  it('keeps tools/list, the manifest and the agent guide in parity across deployment bindings', async () => {
+    const matrix: { label: string; overrides: Partial<Env> }[] = [
+      { label: 'base', overrides: {} },
+      { label: 'encoder bindings', overrides: { ...encoderBackend } },
+      { label: 'procurement store', overrides: { PROCUREMENT_DB: {} as NonNullable<Env['PROCUREMENT_DB']> } },
+      { label: 'encoder bindings and procurement store', overrides: { ...encoderBackend, PROCUREMENT_DB: {} as NonNullable<Env['PROCUREMENT_DB']> } },
+    ];
+    const guide = agentGuide(AGENT_GUIDE, 'https://api.example') ?? '';
+    for (const { label, overrides } of matrix) {
+      const surface = fixture(true, true, overrides);
+      // The manifest resolves coverage and authentication through the full D1
+      // adapter, so the fixture gains the workspace schema and one servable section.
+      surface.sqlite.exec(readFileSync('migrations/0005_workspace_auth.sql', 'utf8'));
+      surface.sqlite.exec(`INSERT INTO statute_sections (id, corpus_id, act, section, language, source_url, text, search_text)
+        VALUES ('parity-one', 'statutes-canada', 'Example Act', '1', 'en', 'https://example.test/1', 'Text', 'text')`);
+      surface.env.CIVIC_DB = localD1(surface.sqlite);
+      surface.env.API_KEY_USAGE = {} as NonNullable<Env['API_KEY_USAGE']>;
+      const listed = ((await surface.rpc('tools/list')).body?.result?.tools ?? []).map((tool) => tool.name);
+      const manifest = (await deploymentCapabilities(surface.env, 'https://api.example')).mcp.tools.map((tool) => tool.name);
+      expect(listed, label).toEqual(manifest);
+      if (overrides.PROCUREMENT_DB) expect(listed, label).toContain('procurement_chain');
+      for (const name of listed) {
+        expect(guide, `${label}: ${name} is in the agent guide table`).toContain(`\`${name}\``);
+        expect(Object.keys(MCP_TOOL_DESCRIPTIONS), `${label}: ${name} has a description`).toContain(name);
+      }
+    }
+  });
+
+  it('declares the HTTP-only surfaces in the agent guide', () => {
+    const guide = agentGuide(AGENT_GUIDE, 'https://api.example') ?? '';
+    for (const phrase of ['HTTP-only', 'preview sources', '/api/match', '/api/chat']) expect(guide).toContain(phrase);
   });
 
   it('executes the real change-feed read through the required callback exactly once', async () => {

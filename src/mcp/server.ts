@@ -11,7 +11,7 @@ import { citeProvision } from './cite';
 import { MCP_TOOL_DESCRIPTIONS } from './tool-descriptions';
 import { listPublicationPipelines, publicationPipelineInput, publicationPipelineOutput } from './publication-pipelines';
 import { procurementChainInput, readProcurementChainTool } from './procurement';
-import { retrievalCapabilities } from '../routes/capabilities';
+import { advertisedMcpTools, retrievalCapabilities } from '../routes/capabilities';
 import type { CorpusContext } from '../corpora/types';
 import type { Env } from '../types';
 import { observeRetrievalContext, type RetrievalObservation } from '../corpora/retrieval-observation';
@@ -81,7 +81,9 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
   return createMcpHandler(async () => {
     const availability = await loadCorpusAvailability(options.ctx);
     const populated = Boolean(options.ctx.db && availability['statutes-canada']?.available);
-    const semantic = retrievalCapabilities(options.env, populated).semantic;
+    // The manifest and tools/list share one advertised set. Authentication has
+    // already happened here, so the public inventory tool is always listed.
+    const advertised = new Set(advertisedMcpTools(options.env, retrievalCapabilities(options.env, populated), true).map(tool => tool.name));
     const server = new McpServer({ name: 'CivicSignal', version: CIVICSIGNAL_VERSION }, {
       capabilities: { tools: {} },
       maxToolInputElements: 128,
@@ -91,6 +93,7 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
         'Use statute_lookup or brief_topic to identify relevant instruments and sections. Topic results can rank transitional provisions highly when a question uses a former instrument title. Refine with the current title when needed. ' +
         'Before relying on a provision, use cite_provision with its full official instrument title and section label. Check the returned status and official source URL. Use statute_changes for observed corpus updates. ' +
         'Statute retrieval tools are listed when their published corpus and required backends are available. ' +
+        (options.env.PROCUREMENT_DB ? 'procurement_chain reads a public federal procurement chain by ID; it is MCP only, with no HTTP route. ' : '') +
         'Every MCP request requires a workspace API key with civicsignal.retrieve. Each successful retrieval consumes one workspace unit, including an empty result. ' +
         'Initialization, discovery, the pipeline inventory, notifications and retrieval failures consume no units. ' +
         'A lost usage acknowledgement can leave a committed unit and an uncertain usage error; retain the operation ID for reconciliation. ' +
@@ -108,10 +111,10 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
       return { structuredContent: payload, content: [{ type: 'text' as const, text: JSON.stringify(payload) }] };
     });
 
-    if (options.env.PROCUREMENT_DB) {
+    if (advertised.has('procurement_chain')) {
       server.registerTool('procurement_chain', {
         title: 'Read a procurement chain',
-        description: 'Read one cited Canadian federal procurement chain: action verdict, latest change, amendments, three-role Who block, award history and coverage. The record is public; FIN-16 proactive disclosure is never returned.',
+        description: MCP_TOOL_DESCRIPTIONS.procurement_chain,
         inputSchema: procurementChainInput,
         outputSchema,
         annotations,
@@ -121,7 +124,7 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
       }));
     }
 
-    if (semantic) {
+    if (advertised.has('brief_topic')) {
       server.registerTool('brief_topic', {
         title: 'Brief a federal statute topic',
         description: MCP_TOOL_DESCRIPTIONS.brief_topic,
@@ -131,8 +134,8 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
         }).strict(),
         outputSchema, annotations,
       }, async (args) => runTool(options, async (context, retrieval) => {
-        const brief = await options.retrieveBrief(args, context);
-        return result({ ...brief, retrieval }, summarise(brief));
+        const { data, summary } = await readTopicBrief(options, args, context, 'brief_topic');
+        return result({ ...data, retrieval }, summary);
       }));
 
       server.registerTool('statute_lookup', {
@@ -144,13 +147,12 @@ export function createCivicSignalMcpHandler(options: CivicSignalMcpOptions) {
         }).strict(),
         outputSchema, annotations,
       }, async (args) => runTool(options, async (context, retrieval) => {
-        const brief = await options.retrieveBrief({ ...args, include: ['statutes-canada'] }, context);
-        const data = { items: brief.legislation, coverage: brief.coverage.filter((entry) => entry.corpusId === 'statutes-canada'), attribution: brief.attribution, retrieval };
-        return result(data, `${brief.legislation.length} accepted federal statute section(s)${statusTally(brief.legislation)}.`);
+        const { data, summary } = await readTopicBrief(options, args, context, 'statute_lookup');
+        return result({ ...data, retrieval }, summary);
       }));
     }
 
-    if (populated) {
+    if (advertised.has('cite_provision')) {
       server.registerTool('cite_provision', {
         title: 'Resolve an exact federal statute citation',
         description: MCP_TOOL_DESCRIPTIONS.cite_provision,
@@ -212,4 +214,30 @@ export function statusTally(items: BriefResponse['legislation']): string {
 function summarise(brief: BriefResponse): string {
   const unavailable = brief.coverage.filter((entry) => entry.status === 'unavailable').map((entry) => entry.corpusId);
   return `${brief.legislation.length} accepted federal statute section(s)${statusTally(brief.legislation)}.${unavailable.length ? ` Unavailable: ${unavailable.join(', ')}.` : ''}`;
+}
+
+/**
+ * The one path behind brief_topic and statute_lookup.
+ *
+ * Both tools ask the same question of the same corpus, so they share the
+ * retrieval and differ only in the contract they expose. statute_lookup is the
+ * narrower projection: at most 50 matches, statutes only, with that corpus's
+ * coverage and attribution. brief_topic is the full brief: at most 100
+ * provisions across every section, with coverage, citation, sentiment and
+ * spread. Two tools, one retrieval path, two preserved public contracts.
+ */
+async function readTopicBrief(
+  options: CivicSignalMcpOptions,
+  request: BriefRequest,
+  context: CorpusContext,
+  tool: 'brief_topic' | 'statute_lookup',
+): Promise<{ data: object; summary: string }> {
+  const brief = await options.retrieveBrief(tool === 'statute_lookup' ? { ...request, include: ['statutes-canada'] } : request, context);
+  if (tool === 'statute_lookup') {
+    return {
+      data: { items: brief.legislation, coverage: brief.coverage.filter((entry) => entry.corpusId === 'statutes-canada'), attribution: brief.attribution },
+      summary: `${brief.legislation.length} accepted federal statute section(s)${statusTally(brief.legislation)}.`,
+    };
+  }
+  return { data: brief, summary: summarise(brief) };
 }
