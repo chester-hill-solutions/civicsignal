@@ -18,6 +18,7 @@ export default [
       route('records', 'routes/workspace-source-records.tsx'),
       route('sources', 'routes/workspace-sources.tsx'),
       route('briefings', 'routes/workspace-briefings.tsx'),
+      route('live', 'routes/workspace-live.tsx'),
       route('members', 'routes/workspace-members.tsx'),
       route('files', 'routes/workspace-files.tsx'),
       route('files/setup', 'routes/workspace-policy-setup.tsx'),

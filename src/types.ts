@@ -51,6 +51,8 @@ export interface Env {
   /** Session-wide committee research API backed by an isolated corpus database. */
   COMMITTEE_CORPUS_PREVIEW?: string;
   COMMITTEE_DB?: D1Database;
+  /** Enables the workspace ParlVu live shell when set to on. */
+  PARLVU_PREVIEW?: string;
   /** CHS keys and workspace billing; defaults to CIVIC_DB. Keep fixed during corpus rollback. */
   AUTH_DB?: D1Database;
   /** Static corpus snapshots and rendered briefs. */

@@ -15,7 +15,8 @@
     "CHAT_CLAIM_BINDING": "off",
     "PUBLIC_API_BASE_URL": "https://api.civicsignal.chesterhillsolutions.ca",
     "COMMITTEE_CORPUS_PREVIEW": "on",
-    "HANSARD_PREVIEW": "on"
+    "HANSARD_PREVIEW": "on",
+    "PARLVU_PREVIEW": "off"
   },
   "kv_namespaces": [{ "binding": "CIVIC_CACHE", "id": "45d4754592494e87aa7e2a62e42abbaa" }],
   "d1_databases": [

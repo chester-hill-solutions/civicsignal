@@ -19,6 +19,7 @@ export const featureKeys = [
   'workspace.brief_ai',
   'workspace.usage',
   'workspace.members',
+  'workspace.parlvu',
 ] as const;
 
 export type FeatureKey = typeof featureKeys[number];
@@ -34,6 +35,7 @@ export type FeatureDefinition = {
 
 const freeFeature = { free: true, metered: true, enterprise: true } as const;
 const paidFeature = { free: false, metered: true, enterprise: true } as const;
+const darkFeature = { free: false, metered: false, enterprise: false } as const;
 
 export const featureRegistry: Record<FeatureKey, FeatureDefinition> = {
   'workspace.core': { label: 'Workspace', access: 'read', plans: freeFeature },
@@ -50,6 +52,7 @@ export const featureRegistry: Record<FeatureKey, FeatureDefinition> = {
   'workspace.brief_ai': { label: 'AI-assisted brief', access: 'write', plans: paidFeature },
   'workspace.usage': { label: 'Usage', access: 'read', plans: freeFeature },
   'workspace.members': { label: 'Members', access: 'manage', plans: freeFeature },
+  'workspace.parlvu': { label: 'ParlVu live', access: 'read', plans: darkFeature },
 };
 
 export type GateConfig = {
