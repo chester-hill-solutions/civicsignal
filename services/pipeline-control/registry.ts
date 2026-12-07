@@ -58,19 +58,29 @@ export function loadRegistry(files: Record<string, unknown>): RegistryLoad {
   return { jobs: jobs.sort((a, b) => a.id.localeCompare(b.id)), errors };
 }
 
-export function renderInstance(job: JobFile, scheduledTime: number) {
+const placeholder = /\{[^}]*\}/u;
+
+/** An identity with an unfilled token is unqueryable: it must fail loudly
+ * rather than admit a run nobody can find under a literal "{revision}". */
+function resolved(rendered: string, kind: string): string {
+  const leftover = placeholder.exec(rendered)?.[0];
+  if (leftover) throw new Error('unresolved placeholder ' + leftover + ' in ' + kind + ' pattern ' + rendered);
+  return rendered;
+}
+
+export function renderInstance(job: JobFile, scheduledTime: number): string {
   let rendered = job.instance.replaceAll('{scheduledTime}', String(scheduledTime));
   const revision = job.params['revision'];
   if (typeof revision === 'string') rendered = rendered.replaceAll('{revision}', revision);
   const parserVersion = job.params['parserVersion'];
   if (typeof parserVersion === 'string') rendered = rendered.replaceAll('{parserVersion}', parserVersion);
-  return rendered;
+  return resolved(rendered, 'instance');
 }
 
-export function renderReceipt(job: JobFile, instanceId: string, scheduledTime?: number) {
+export function renderReceipt(job: JobFile, instanceId: string, scheduledTime?: number): string {
   const key = scheduledTime === undefined ? job.receiptKey
     : job.receiptKey.replaceAll('{scheduledTime}', String(scheduledTime));
-  return key.replaceAll('{instanceId}', instanceId);
+  return resolved(key.replaceAll('{instanceId}', instanceId), 'receipt key');
 }
 
 /** Crons a job is expected to fire on, including the parent occurrence for a

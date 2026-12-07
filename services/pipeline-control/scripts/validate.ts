@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { jobCrons, jobSchema, type JobFile } from '../registry';
+import { jobCrons, jobSchema, renderInstance, renderReceipt, type JobFile } from '../registry';
 
 const service = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repo = join(service, '..', '..');
@@ -79,6 +79,19 @@ export function receiptPrefixProblems(jobs: JobFile[]): string[] {
   return problems;
 }
 
+/** Identity is rendered for a real occurrence, not stored as a pattern: a job
+ * whose instance or receipt cannot be rendered admits an unqueryable run. */
+export function identityProblems(job: JobFile): string[] {
+  const problems: string[] = [];
+  const sample = 0;
+  let instance = 'sample-instance';
+  try { instance = renderInstance(job, sample); }
+  catch (error) { problems.push(error instanceof Error ? error.message : String(error)); }
+  try { renderReceipt(job, instance, sample); }
+  catch (error) { problems.push(error instanceof Error ? error.message : String(error)); }
+  return problems;
+}
+
 const all = configs(join(repo, 'services'));
 const byName = new Map(all.map(config => [config.name, config]));
 const problems: string[] = [];
@@ -91,6 +104,7 @@ for (const path of jobPaths(join(service, 'jobs'))) {
   if (!parsed.success) { problems.push(relative(repo, path) + ': ' + parsed.error.issues.map(issue => issue.path.join('.') + ' ' + issue.message).join('; ')); continue; }
   if (ids.has(parsed.data.id)) problems.push('duplicate job id ' + parsed.data.id);
   ids.add(parsed.data.id);
+  for (const problem of identityProblems(parsed.data)) problems.push(relative(repo, path) + ': ' + problem);
   jobs.push(parsed.data);
 }
 
