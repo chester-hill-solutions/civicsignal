@@ -35,6 +35,7 @@ describe('procurement signed-out gate entry', () => {
     sqlite = new DatabaseSync(':memory:');
     sqlite.exec(await readFile(new URL('../migrations/0011_procurement.sql', import.meta.url), 'utf8'));
     sqlite.exec(await readFile(new URL('../migrations/0012_procurement_workspace.sql', import.meta.url), 'utf8'));
+    sqlite.exec(await readFile(new URL('../migrations/0013_procurement_events.sql', import.meta.url), 'utf8'));
     db = new SqliteAdapter(sqlite);
   });
   afterEach(() => sqlite.close());
@@ -62,6 +63,17 @@ describe('procurement signed-out gate entry', () => {
     expect(location.startsWith('/workspaces/ws-entry/procurement?')).toBe(true);
     expect(location).not.toContain('/procurement/alerts');
     expect(location).toContain('returnTo=%2F');
+  });
+
+  it('opens the watch ledger from a record without watching it', async () => {
+    const returnTo = '/en/record/pchain%3Aw0107-275641';
+    const result = await call('?intent=ledger&returnTo=' + encodeURIComponent(returnTo)).catch((error: unknown) => error);
+    expect(result).toBeInstanceOf(Response);
+    const location = (result as Response).headers.get('Location') ?? '';
+    expect(location.startsWith('/workspaces/ws-entry/procurement?')).toBe(true);
+    expect(location).not.toContain('/procurement/alerts');
+    expect(location).toContain('returnTo=' + encodeURIComponent(returnTo));
+    expect(await listWatchedChainIds(db, { workspaceId: 'ws-entry', userId: 'user-entry' })).toEqual([]);
   });
 
   it('routes alerts and brief creation to the gated workspace view with the return target', async () => {

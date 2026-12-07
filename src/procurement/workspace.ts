@@ -1,4 +1,5 @@
 import { buildCitedBrief, buildWatchView, citedBriefSchema, type CitedBrief, type WatchScope, type WatchView } from './chain';
+import { readReviewBaseline, recordProcurementEvent } from './events';
 import { listChainIdsForOrganization, readChainsByIds, type ProcurementDatabase } from './store';
 
 export type ProcurementWorkspaceActor = { workspaceId: string; userId: string };
@@ -12,11 +13,16 @@ export async function watchChain(db: ProcurementDatabase, actor: ProcurementWork
   await db.prepare(`INSERT OR REPLACE INTO procurement_watches
     (workspace_id, user_id, chain_id, created_at) VALUES (?, ?, ?, ?)`)
     .bind(actor.workspaceId, actor.userId, chainId, now).run();
+  await recordProcurementEvent(db, actor, 'watch', chainId, now);
 }
 
-export async function unwatchChain(db: ProcurementDatabase, actor: ProcurementWorkspaceActor, chainId: string): Promise<void> {
-  await db.prepare('DELETE FROM procurement_watches WHERE workspace_id=? AND user_id=? AND chain_id=?')
+/** Returns true when a watch row existed and was removed. */
+export async function unwatchChain(db: ProcurementDatabase, actor: ProcurementWorkspaceActor, chainId: string, now: string): Promise<boolean> {
+  const result = await db.prepare('DELETE FROM procurement_watches WHERE workspace_id=? AND user_id=? AND chain_id=?')
     .bind(actor.workspaceId, actor.userId, chainId).run();
+  const removed = Number(result.meta?.changes ?? 0) > 0;
+  if (removed) await recordProcurementEvent(db, actor, 'unwatch', chainId, now);
+  return removed;
 }
 
 export async function listWatchedChainIds(db: ProcurementDatabase, actor: ProcurementWorkspaceActor): Promise<string[]> {
@@ -25,16 +31,13 @@ export async function listWatchedChainIds(db: ProcurementDatabase, actor: Procur
   return result.results.map(row => String(row.chain_id));
 }
 
+/** The Reviewed baseline, derived from the latest review event (second resolution). */
 export async function readReviewState(db: ProcurementDatabase, actor: ProcurementWorkspaceActor): Promise<string | null> {
-  const row = await db.prepare('SELECT reviewed_at FROM procurement_review_state WHERE workspace_id=? AND user_id=?')
-    .bind(actor.workspaceId, actor.userId).first<{ reviewed_at: string }>();
-  return row?.reviewed_at ?? null;
+  return readReviewBaseline(db, actor);
 }
 
-export async function markReviewed(db: ProcurementDatabase, actor: ProcurementWorkspaceActor, now: string): Promise<void> {
-  await db.prepare(`INSERT INTO procurement_review_state (workspace_id, user_id, reviewed_at) VALUES (?, ?, ?)
-    ON CONFLICT(workspace_id, user_id) DO UPDATE SET reviewed_at=excluded.reviewed_at`)
-    .bind(actor.workspaceId, actor.userId, now.slice(0, 10)).run();
+export async function markReviewed(db: ProcurementDatabase, actor: ProcurementWorkspaceActor, now: string): Promise<string> {
+  return recordProcurementEvent(db, actor, 'review', actor.workspaceId, now);
 }
 
 export type WatchHomeOptions = {

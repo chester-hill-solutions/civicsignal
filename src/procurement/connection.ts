@@ -27,6 +27,7 @@ export const PROCUREMENT_TABLES = [
   'procurement_chain_proactive',
   'procurement_watches',
   'procurement_review_state',
+  'procurement_events',
   'procurement_briefs',
   'procurement_materialization',
 ] as const;

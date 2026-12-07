@@ -44,10 +44,13 @@ describe('procurement store connection', () => {
     sqlite.prepare('INSERT INTO statute_sections VALUES (?, ?)').run('c1', 'corpus');
     const migration = await readFile(new URL('../migrations/0011_procurement.sql', import.meta.url), 'utf8');
     const workspace = await readFile(new URL('../migrations/0012_procurement_workspace.sql', import.meta.url), 'utf8');
+    const events = await readFile(new URL('../migrations/0013_procurement_events.sql', import.meta.url), 'utf8');
     expect(() => assertProcurementMigrationBoundary(migration)).not.toThrow();
     expect(() => assertProcurementMigrationBoundary(workspace)).not.toThrow();
+    expect(() => assertProcurementMigrationBoundary(events)).not.toThrow();
     sqlite.exec(migration);
     sqlite.exec(workspace);
+    sqlite.exec(events);
     const status = await procurementStoreStatus(new SqliteAdapter(sqlite));
     expect(status.ready).toBe(true);
     expect(status.missing).toEqual([]);
