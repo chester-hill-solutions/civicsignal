@@ -145,6 +145,19 @@ describe('procurement public page components', () => {
     expect(components.awardHistory.fin16Public).toBe(false);
     expect(components.coverage.state).toBe('stale');
   });
+
+  it('labels the record back link as the gated procurement watch, not a public list', () => {
+    const chain = byId('pchain:ws5656592668');
+    const page = toChainPage(chain);
+    const view = toProcurementRecordView({
+      page, ...toPublicPageComponents(chain), access: page.access, lang: 'en',
+    });
+    expect(view.copy.backToWatch).toBe('Procurement watch');
+    expect(view.copy.backToWatch).not.toMatch(/all|tous/i);
+    expect(recordCopy.fr.backToWatch).toBe('Veille des approvisionnements');
+    expect(view.backHref).toBe('/procurement?intent=ledger&returnTo=' + encodeURIComponent(page.canonical.path));
+    expect(view.backHref).not.toContain('#watch');
+  });
 });
 
 describe('procurement serve-time stale threshold (shared 24h, recomputed at serve)', () => {

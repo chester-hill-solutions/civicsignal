@@ -95,8 +95,8 @@ function isToday(item: WatchViewItem) {
   return item.action.verdict === 'yes' || item.action.verdict === 'caution';
 }
 
-function WatchRow({ item, lang, t }: {
-  item: WatchViewItem; lang: 'en' | 'fr'; t: typeof copy.en | typeof copy.fr;
+function WatchRow({ item, lang, t, canUnwatch }: {
+  item: WatchViewItem; lang: 'en' | 'fr'; t: typeof copy.en | typeof copy.fr; canUnwatch: boolean;
 }) {
   const title = item.title[lang] ?? item.title.en;
   const display = watchActionDisplay(item.action, lang, t.noAction);
@@ -111,6 +111,11 @@ function WatchRow({ item, lang, t }: {
       <p className="proc-watch-action">{display.label}{' '}
         <a className="proc-watch-source" href={item.citation.url ?? item.citation.receipt.sourceUrl} aria-label={t.viewSource}>{t.source} ↗</a>
       </p>
+      {canUnwatch && <form method="post">
+        <input type="hidden" name="intent" value="unwatch" />
+        <input type="hidden" name="chainId" value={item.chainId} />
+        <button className="proc-watch-unwatch" type="submit">{t.unwatch}</button>
+      </form>}
     </div>
     {display.deadline && <div className="proc-watch-side">
       <span className="proc-watch-act">{t.actBy} {fmtDate(display.deadline, lang)}</span>
@@ -119,13 +124,13 @@ function WatchRow({ item, lang, t }: {
   </article>;
 }
 
-function WatchGroup({ id, title, items, lang, t }: {
-  id: string; title: string; items: WatchViewItem[]; lang: 'en' | 'fr'; t: typeof copy.en | typeof copy.fr;
+function WatchGroup({ id, title, items, lang, t, canUnwatch }: {
+  id: string; title: string; items: WatchViewItem[]; lang: 'en' | 'fr'; t: typeof copy.en | typeof copy.fr; canUnwatch: boolean;
 }) {
   if (items.length === 0) return null;
   return <section className="proc-watch-group" aria-labelledby={id}>
     <div className="proc-watch-group-head"><h2 id={id}>{title}</h2><span>· {items.length}</span></div>
-    {items.map(item => <WatchRow key={item.chainId + ':' + item.changedAt} item={item} lang={lang} t={t} />)}
+    {items.map(item => <WatchRow key={item.chainId + ':' + item.changedAt} item={item} lang={lang} t={t} canUnwatch={canUnwatch} />)}
   </section>;
 }
 
@@ -139,6 +144,7 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
   const today = scope === 'pursuit' ? view.items.filter(isToday) : [];
   const week = scope === 'pursuit' ? view.items.filter(item => !isToday(item)) : view.items;
   const reviewed = view.reviewedAt ? fmtDateTime(view.reviewedAt, lang) : null;
+  const canUnwatch = scope !== 'organization';
   return <div className="proc-watch-page" lang={lang}>
     <div className="proc-watch-grid">
       <div className="proc-watch-main">
@@ -160,8 +166,8 @@ export function ProcurementWatchPage({ view, lang, workspaceId, returnTo, scope 
         {view.items.length === 0
           ? <p className="proc-watch-empty">{t.empty}</p>
           : <>
-            <WatchGroup id="proc-watch-today" title={scope === 'pursuit' ? t.needsActionToday : scope === 'alerts' ? t.alertsTitle : t.thisWeek} items={scope === 'pursuit' ? today : week} lang={lang} t={t} />
-            {scope === 'pursuit' && <WatchGroup id="proc-watch-week" title={t.thisWeek} items={week} lang={lang} t={t} />}
+            <WatchGroup id="proc-watch-today" title={scope === 'pursuit' ? t.needsActionToday : scope === 'alerts' ? t.alertsTitle : t.thisWeek} items={scope === 'pursuit' ? today : week} lang={lang} t={t} canUnwatch={canUnwatch} />
+            {scope === 'pursuit' && <WatchGroup id="proc-watch-week" title={t.thisWeek} items={week} lang={lang} t={t} canUnwatch={canUnwatch} />}
           </>}
         <nav className="proc-watch-nav" aria-label="Procurement watch views">
           <a href={base + '/alerts' + query}>{t.alerts}</a>

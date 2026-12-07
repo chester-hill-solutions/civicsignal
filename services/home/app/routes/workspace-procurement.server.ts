@@ -40,7 +40,7 @@ export async function procurementWatchAction(context: Parameters<typeof workspac
   const intent = String(form.get('intent') ?? '');
   const chainId = String(form.get('chainId') ?? '').trim();
   if (intent === 'watch' && chainId) await watchChain(db, actor, chainId, new Date().toISOString());
-  if (intent === 'unwatch' && chainId) await unwatchChain(db, actor, chainId);
+  if (intent === 'unwatch' && chainId) await unwatchChain(db, actor, chainId, new Date().toISOString());
   if (intent === 'review') await markReviewed(db, actor, new Date().toISOString());
   const url = new URL(request.url);
   const query = new URLSearchParams();

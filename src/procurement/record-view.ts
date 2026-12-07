@@ -20,7 +20,7 @@ type Lang = 'en' | 'fr';
 export const recordCopy = {
   en: {
     publicRecord: 'Public record',
-    backToAll: 'All DND notices',
+    backToWatch: 'Procurement watch',
     dataThrough: procurementLabels.en.dataThrough,
     checked: 'Checked',
     noticePublished: 'Notice published',
@@ -110,7 +110,7 @@ export const recordCopy = {
   },
   fr: {
     publicRecord: 'Fiche publique',
-    backToAll: 'Tous les avis du MDN',
+    backToWatch: 'Veille des approvisionnements',
     dataThrough: procurementLabels.fr.dataThrough,
     checked: 'Vérifié',
     noticePublished: 'Avis publié',
@@ -225,7 +225,7 @@ export type RecordCoverage = {
   timeZone: string; sourceHeading: string; sources: { url: string; observed: string; cadence: string; citation: number | null }[];
 };
 export type ProcurementRecordView = {
-  lang: Lang; copy: typeof recordCopy[Lang]; chainId: string; title: string; kicker: string; stageLabel: string;
+  lang: Lang; copy: typeof recordCopy[Lang]; chainId: string; backHref: string; title: string; kicker: string; stageLabel: string;
   publishedAt: string | null; changedAt: string | null; amendmentCount: number;
   action: {
     verdict: 'yes' | 'no' | 'not-yet' | 'caution';
@@ -427,7 +427,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
     : null;
 
   return {
-    lang, copy, chainId: page.chain.chainId,
+    lang, copy, chainId: page.chain.chainId, backHref: procurementGateHref('ledger', page.canonical.path),
     title: lang === 'fr' ? page.chain.title.fr ?? page.chain.title.en : page.chain.title.en,
     kicker, stageLabel: copy.stages[page.chain.stage] ?? copy.stages.unknown,
     publishedAt: formatProcurementDate(latestEdition?.publishedAt, lang),
@@ -520,6 +520,7 @@ export function toProcurementRecordView(data: PublicProcurementChain & { lang: L
       alerts: procurementGateHref('alerts', returnTo),
       'organization-watch': procurementGateHref('organization-watch', returnTo),
       'brief-create': procurementGateHref('brief-create', returnTo),
+      ledger: procurementGateHref('ledger', returnTo),
     },
   };
 }

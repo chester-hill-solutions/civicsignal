@@ -1,4 +1,4 @@
-export const procurementGateIntents = ['watch', 'alerts', 'organization-watch', 'brief-create'] as const;
+export const procurementGateIntents = ['watch', 'alerts', 'organization-watch', 'brief-create', 'ledger'] as const;
 export type ProcurementGateIntent = typeof procurementGateIntents[number];
 
 export function safeProcurementReturnTo(value: string | null | undefined): string | null {
