@@ -1,10 +1,16 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createCivicSignalMcpHandler } from '../src/mcp/server';
 import { buildBrief } from '../src/routes/brief';
+import { deploymentCapabilities } from '../src/routes/capabilities';
+import { localD1 } from '../scripts/lib/local-d1';
 import { sqliteCorpus } from './helpers/sqlite-corpus';
 import type { CorpusContext } from '../src/corpora/types';
 import type { Env } from '../src/types';
 import { BillableDenied } from '../src/metering';
+
+/** The encoder backends the capabilities manifest requires for semantic retrieval. */
+const encoderBackend = { VECTORIZE: {}, ENCODER_TOKEN: 'fixture-only', ENCODER_SERVICE: {} } as unknown as Env;
 
 interface RpcBody {
   result?: {
@@ -19,7 +25,7 @@ interface RpcBody {
 const open: ReturnType<typeof sqliteCorpus>[] = [];
 afterEach(() => { for (const fixture of open.splice(0)) fixture.close(); });
 
-function fixture(populated = true, semantic = false) {
+function fixture(populated = true, semantic = false, overrides: Partial<Env> = {}) {
   const fixture = sqliteCorpus();
   open.push(fixture);
   if (populated) fixture.sqlite.prepare(`INSERT INTO corpus_state(corpus_id,commit_sha,commit_date,as_of,row_count,last_run_at) VALUES ('statutes-canada', 'revision-1', '2026-10-20', '2026-10-20', 1, '2026-10-22T00:00:00Z')`).run();
@@ -28,6 +34,7 @@ function fixture(populated = true, semantic = false) {
     ctx.vector = { async query() { return []; } };
     ctx.embedQuery = async () => [0.1];
   }
+  const env = { ...overrides } as Env;
   let billed = 0;
   const runRetrieval = vi.fn(() => {});
   async function executeRetrieval<T>(work: () => Promise<T>): Promise<T> {
@@ -36,7 +43,7 @@ function fixture(populated = true, semantic = false) {
     billed++;
     return value;
   }
-  const handler = createCivicSignalMcpHandler({ request: new Request('https://api.example/mcp'), env: {} as Env, ctx,
+  const handler = createCivicSignalMcpHandler({ request: new Request('https://api.example/mcp'), env, ctx,
     retrieveBrief: buildBrief, runRetrieval: executeRetrieval });
   async function rpc(method: string, params?: unknown, notification = false) {
     const response = await handler.fetch(new Request('https://api.example/mcp', {
@@ -49,7 +56,7 @@ function fixture(populated = true, semantic = false) {
       : text;
     return { status: response.status, body: data ? JSON.parse(data) as RpcBody : null };
   }
-  return { ...fixture, ctx, rpc, runRetrieval, billed: () => billed };
+  return { ...fixture, ctx, env, rpc, runRetrieval, billed: () => billed };
 }
 
 describe('MCP discovery and retrieval boundary', () => {
@@ -88,15 +95,38 @@ describe('MCP discovery and retrieval boundary', () => {
     expect(billed()).toBe(2);
   });
 
-  it('lists semantic tools only when the required backend and populated corpus exist', async () => {
-    const ready = fixture(true, true);
+  it('lists semantic tools only when the capabilities manifest enables semantic retrieval', async () => {
+    const ready = fixture(true, true, encoderBackend);
     const tools = (await ready.rpc('tools/list')).body?.result?.tools;
     expect(tools?.map((tool) => tool.name)).toEqual(['list_publication_pipelines', 'brief_topic', 'statute_lookup', 'cite_provision', 'statute_changes']);
     expect(tools?.find((tool) => tool.name === 'brief_topic')?.description).toContain('cite_provision');
     expect(tools?.find((tool) => tool.name === 'statute_lookup')?.description).toContain('current instrument title');
     expect(tools?.find((tool) => tool.name === 'cite_provision')?.description).toContain('full official instrument title');
-    const empty = fixture(false, true);
+    const empty = fixture(false, true, encoderBackend);
     expect((await empty.rpc('tools/list')).body?.result?.tools?.map(tool => tool.name)).toEqual(['list_publication_pipelines']);
+    // A request context with vector and embed backends is not enough: the manifest's
+    // semantic capability also requires the encoder bindings in the environment.
+    const noEncoder = fixture(true, true);
+    expect((await noEncoder.rpc('tools/list')).body?.result?.tools?.map(tool => tool.name))
+      .toEqual(['list_publication_pipelines', 'cite_provision', 'statute_changes']);
+  });
+
+  it('agrees with the capabilities manifest about semantic tool availability', async () => {
+    const semanticTools = (names: string[]) => names.filter((name) => name === 'brief_topic' || name === 'statute_lookup');
+    for (const encoder of [true, false]) {
+      const surface = fixture(true, true, encoder ? { ...encoderBackend } : {});
+      // The manifest resolves coverage through the full D1 adapter, so the
+      // fixture gains the workspace schema and one servable section.
+      surface.sqlite.exec(readFileSync('migrations/0005_workspace_auth.sql', 'utf8'));
+      surface.sqlite.exec(`INSERT INTO statute_sections (id, corpus_id, act, section, language, source_url, text, search_text)
+        VALUES ('surface-one', 'statutes-canada', 'Example Act', '1', 'en', 'https://example.test/1', 'Text', 'text')`);
+      surface.env.CIVIC_DB = localD1(surface.sqlite);
+      surface.env.API_KEY_USAGE = {} as NonNullable<Env['API_KEY_USAGE']>;
+      const listed = ((await surface.rpc('tools/list')).body?.result?.tools ?? []).map((tool) => tool.name);
+      const manifest = await deploymentCapabilities(surface.env, 'https://api.example');
+      expect(semanticTools(listed)).toEqual(semanticTools(manifest.mcp.tools.map((tool) => tool.name)));
+      expect(semanticTools(listed)).toEqual(encoder ? ['brief_topic', 'statute_lookup'] : []);
+    }
   });
 
   it('executes the real change-feed read through the required callback exactly once', async () => {
@@ -113,7 +143,7 @@ describe('MCP discovery and retrieval boundary', () => {
   });
 
   it('rejects unsupported tool arguments and failed reads without a successful unit', async () => {
-    const { rpc, ctx, runRetrieval, billed } = fixture(true, true);
+    const { rpc, ctx, runRetrieval, billed } = fixture(true, true, encoderBackend);
     const unsupported = await rpc('tools/call', { name: 'statute_lookup', arguments: { topic: 'housing', jurisdiction: 'ON' } });
     expect(unsupported.body?.result?.isError).toBe(true);
     expect(runRetrieval).not.toHaveBeenCalled();
