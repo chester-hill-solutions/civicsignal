@@ -1,5 +1,5 @@
 import { dueOccurrences, matchesCron } from './scheduler';
-import { admit, DEFAULT_CLAIM_LEASE_MS, labels, readFlag, retryBackoffMs, singleFlight, transition, type LedgerDb } from './ledger';
+import { admit, claimOccurrence, DEFAULT_CLAIM_LEASE_MS, labels, readFlag, retryBackoffMs, transition, type LedgerDb } from './ledger';
 import { cronBindings, cronOwner, jobCrons, renderInstance, renderReceipt, type JobFile } from './registry';
 
 /** A backfill is an occurrence the scheduler found late: keep its original
@@ -110,16 +110,17 @@ async function claimDue(db: LedgerDb, now: number, lag: number, summary: TickSum
         await transition(db, { ...row, lease }, 'starting', 'failed', { attempts, worker_id: null, claimed_at: null, reason_code: 'lease-expired-exhausted', verdict: 'failed-instance', next_action: 'check owner service logs; backfill allowed', updated_at: iso(now) });
         summary.skipped++; continue;
       }
-      if (await singleFlight(db, row.job, now, leaseMs)) { summary.skipped++; continue; }
-      const reclaimed = await transition(db, { ...row, lease }, 'starting', 'starting', { worker_id: tickId, claimed_at: now, attempts, tick_id: tickId, seen_at: iso(now), reason_code: 'lease-reclaimed', updated_at: iso(now) });
+      // The reclaim is one guarded UPDATE: the single-flight check is in its
+      // WHERE clause, so an overlapping tick cannot claim the same job twice.
+      const reclaimed = await claimOccurrence(db, { job: row.job, expected_at: row.expected_at, status: 'starting', lease },
+        now, leaseMs, tickId);
       if (!reclaimed) { summary.skipped++; continue; }
       claimedFamilies.add(row.family);
       summary.claimed++;
       continue;
     }
-    if (await singleFlight(db, row.job, now, leaseMs)) { summary.skipped++; continue; }
-    const claimed = await transition(db, row, 'expected', 'starting',
-      { start_result: 'none', workflow_state: 'unknown', worker_id: tickId, claimed_at: now, tick_id: tickId, seen_at: iso(now), updated_at: iso(now) });
+    const claimed = await claimOccurrence(db, { job: row.job, expected_at: row.expected_at, status: 'expected' },
+      now, leaseMs, tickId);
     if (!claimed) { summary.skipped++; continue; }
     claimedFamilies.add(row.family);
     summary.claimed++;

@@ -329,6 +329,19 @@ describe('shadow tick', () => {
       .toMatchObject({ worker_id: 'tick-' + (first + 301_000), claimed_at: first + 301_000, attempts: 1, reason_code: 'lease-reclaimed' });
   });
 
+  it('fails a lease-expired claim at the attempt budget instead of reclaiming it again', async () => {
+    const { db, sqlite } = open();
+    sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
+    const first = at('2026-12-06T15:20:00Z');
+    await tick(db as unknown as LedgerDb, [job()], { now: first, maxLagMinutes: 10 });
+    sqlite.exec('UPDATE pipeline_runs SET attempts = 2, max_attempts = 3');
+    const summary = await tick(db as unknown as LedgerDb, [job()], { now: first + 301_000, maxLagMinutes: 10 });
+    expect(summary.claimed).toBe(0);
+    expect(summary.skipped).toBe(1);
+    expect(sqlite.prepare('SELECT status, attempts, reason_code, verdict FROM pipeline_runs').get())
+      .toEqual({ status: 'failed', attempts: 3, reason_code: 'lease-expired-exhausted', verdict: 'failed-instance' });
+  });
+
   it('refuses settle by a wrong claim holder (CAS)', async () => {
     const { db, sqlite } = open();
     sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
