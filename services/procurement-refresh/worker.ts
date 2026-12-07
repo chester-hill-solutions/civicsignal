@@ -53,7 +53,7 @@ function adapter(db: D1Database): ProcurementDatabase {
 }
 
 async function tappedBody(fetchFn: typeof fetch, url: string): Promise<{ stream: ReadableStream<Uint8Array>; done: Promise<{ sha256: string; bytes: number }> }> {
-  const response = await fetchFn(url, { redirect: 'error' });
+  const response = await fetchFn(url, { redirect: 'manual' });
   if (!response.ok || !response.body) throw new Error('Source fetch failed for ' + url + ': HTTP ' + response.status);
   const [hashBranch, parseBranch] = response.body.tee();
   const sha = new Sha256();
