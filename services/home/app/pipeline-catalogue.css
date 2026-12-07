@@ -27,9 +27,10 @@
 [data-catalogue='search'] { flex: 1 1 14rem; }
 [data-catalogue='source-note'] { margin: 0; padding: .4rem .65rem 0; color: var(--muted-foreground); font-size: .75rem; }
 [data-catalogue='count'] { padding: .35rem .65rem; color: var(--muted-foreground); font-size: .75rem; }
-[data-catalogue='table'] { table-layout: fixed; min-inline-size: 44rem; font-size: .8rem; border-collapse: separate; border-spacing: 0; }
-[data-catalogue='table'] th:first-child { inline-size: 30%; }
-[data-catalogue='table'] th:nth-child(2) { inline-size: 23%; }
+[data-catalogue='table'] { table-layout: fixed; min-inline-size: 52rem; font-size: .8rem; border-collapse: separate; border-spacing: 0; }
+[data-catalogue='table'] th:first-child { inline-size: 26%; }
+[data-catalogue='table'] th:nth-child(2) { inline-size: 17%; }
+[data-catalogue='table'] th:nth-child(3) { inline-size: 30%; }
 [data-catalogue='table'] thead { position: sticky; inset-block-start: 0; z-index: 2; background: var(--surface); }
 [data-catalogue='table'] thead th { color: var(--muted-foreground); font-size: .75rem; }
 [data-catalogue='table'] :is(th, td) { padding: .55rem .65rem; white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
@@ -51,6 +52,10 @@
 [data-catalogue='checks'] ul { display: grid; gap: .3rem; margin: .35rem 0 0; padding: 0; list-style: none; }
 [data-catalogue='checks'] li { display: grid; font-size: .75rem; color: var(--muted-foreground); }
 [data-catalogue='checks'] strong { color: var(--foreground); font-weight: 600; }
+[data-catalogue='phases'] { display: flex; flex-wrap: wrap; gap: .2rem .5rem; margin: .35rem 0 0; padding: 0; list-style: none; }
+[data-catalogue='phases'] li { display: inline-flex; align-items: baseline; gap: .25rem; font-size: .72rem; }
+[data-catalogue='phases'] li > strong { color: var(--muted-foreground); font-weight: 600; }
+[data-catalogue='phases'] [data-slot='status-badge'] { font-size: .68rem; }
 
 @container (width < 60rem) {
   [data-catalogue='coverage'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }

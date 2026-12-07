@@ -3,6 +3,7 @@ import type { AdminDailyRefresh } from '../../../../src/admin/daily-refresh';
 import inventory from '../../../../src/routes/pipeline-inventory.json';
 import { inventoryEvidence } from '../admin-freshness';
 import { AdminShell } from '../admin-shell';
+import { summarizeLedger, type LedgerRead, type LedgerRunRow } from '../../../../src/admin/pipeline-ledger';
 import { AdminPipelinesScreen } from './admin-pipelines';
 import type { Route } from './+types/admin-pipelines-preview';
 
@@ -21,6 +22,31 @@ const previewDaily: Extract<AdminDailyRefresh, { state: 'available' }> = {
   ],
 };
 
+const ledgerRow = (family: string, collection: string, expectedAt: string, overrides: Partial<LedgerRunRow> = {}): LedgerRunRow => ({
+  family, collection, expected_at: Date.parse(expectedAt), status: 'observed',
+  verdict: null, reason_code: null, next_action: null,
+  workflow_state: 'unknown', receipt_state: 'unknown', coverage: 'unknown', serving: 'unknown',
+  receipt_key: null, backfill: 0, ...overrides,
+});
+
+// Development preview of the four separate states: a failed latest attempt
+// beside older verified data and serving (FIN-07), degraded child phases, and
+// a family with nothing but an observed occurrence.
+const previewLedger: LedgerRead = {
+  available: true,
+  families: summarizeLedger([
+    ledgerRow('FIN-07', 'cihr-funding-opportunities', '2026-12-03T14:30:00Z', { status: 'failed', workflow_state: 'errored',
+      receipt_state: 'missing', verdict: 'failed-instance', next_action: 'check owner service logs; backfill allowed' }),
+    ledgerRow('FIN-07', 'cihr-funding-opportunities', '2026-12-01T14:30:00Z', { status: 'complete', workflow_state: 'complete',
+      receipt_state: 'verified', coverage: 'complete', serving: 'verified', receipt_key: 'weekly/publication-cihr-funding-opportunities/runs/dec1.json' }),
+    ledgerRow('REG-16', 'health-canada-notices-of-compliance', '2026-12-03T14:30:00Z', { status: 'degraded',
+      receipt_state: 'degraded', coverage: 'partial', serving: 'stale' }),
+    ledgerRow('REG-16', 'health-canada-notices-of-compliance', '2026-12-02T14:30:00Z', { status: 'complete',
+      receipt_state: 'verified', coverage: 'complete', serving: 'verified' }),
+    ledgerRow('DAT-01', 'statcan-daily', '2026-12-03T17:45:00Z'),
+  ]),
+};
+
 export async function loader({ url }: Route.LoaderArgs) {
   if (!import.meta.env.DEV) throw new Response(null, { status: 404 });
   const { adminPreviewOverview } = await import('../../../../src/admin/preview');
@@ -33,7 +59,7 @@ export async function loader({ url }: Route.LoaderArgs) {
   const evidence = inventoryEvidence({ ...adminPreviewOverview, mode: 'live' as const }, serving, previewDaily);
   return data({
     language, asOf: inventory.asOf, checkedAt: adminPreviewOverview.checkedAt, available: true,
-    pipelines: inventory.pipelines, evidence,
+    pipelines: inventory.pipelines, evidence, ledger: previewLedger,
   } as const);
 }
 
