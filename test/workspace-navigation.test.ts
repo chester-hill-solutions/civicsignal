@@ -4,8 +4,9 @@ import { workspaceDestinations, workspaceProcurementHref } from '../services/hom
 describe('workspace rail destinations', () => {
   it('puts procurement in the rail in reading order', () => {
     const keys = workspaceDestinations('ws-1', { canManageMembers: true }).map(item => item.key);
-    expect(keys).toEqual(['overview', 'calendar', 'files', 'watchlist', 'records', 'sources', 'briefings', 'procurement', 'members']);
+    expect(keys).toEqual(['overview', 'calendar', 'files', 'watchlist', 'sources', 'briefings', 'procurement', 'members']);
     expect(keys.indexOf('procurement')).toBeGreaterThan(keys.indexOf('briefings'));
+    expect(keys).not.toContain('records');
   });
 
   it('links procurement to the workspace procurement watch', () => {
