@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { data, Form, redirect, useActionData, useLoaderData } from 'react-router';
-import { appEnv } from '../env.server';
 import { languageFromParams } from '../root';
 import { workspaceGate } from '../middleware.server';
-import { briefChainCountMessage, briefChainCountState, filterBriefChains, seatLabel } from '../../../../src/procurement/brief-form';
-import { listChains, type ProcurementDatabase } from '../../../../src/procurement/store';
+import {
+  briefChainCountMessage, briefChainCountState, filterBriefChains, hiddenBriefChainIds, normalizeBriefChainIds, seatLabel,
+} from '../../../../src/procurement/brief-form';
+import { listChains } from '../../../../src/procurement/store';
 import { createCitedBrief } from '../../../../src/procurement/workspace';
 import { safeProcurementReturnTo } from '../../../../src/procurement/gate';
 import { readWorkspaceForm } from '../workspace.server';
+import { ProcurementRouteErrorBoundary } from '../workspace-procurement';
+import { withProcurementStore } from './workspace-procurement.server';
 import type { Route } from './+types/workspace-procurement-brief';
 
 const copy = {
@@ -29,16 +32,10 @@ const copy = {
 
 type BriefFormError = 'title' | 'chains';
 
-function store(context: Parameters<typeof workspaceGate>[0]): ProcurementDatabase {
-  const db = (context.get(appEnv) as { PROCUREMENT_DB?: D1Database }).PROCUREMENT_DB;
-  if (!db) throw new Response('Procurement store is not connected.', { status: 503 });
-  return db;
-}
-
 export async function loader({ context, request }: Route.LoaderArgs) {
   const gate = workspaceGate(context);
   const url = new URL(request.url);
-  const chains = await listChains(store(context), { limit: 100 });
+  const chains = await withProcurementStore(context, db => listChains(db, { limit: 100 }));
   return data({
     chains: chains.items.map(item => ({ chainId: item.chainId, title: item.title, action: item.actionVerdict })),
     lang: languageFromParams(url.searchParams) as 'en' | 'fr', workspaceId: gate.workspaceId,
@@ -51,7 +48,7 @@ export async function action({ context, request }: Route.ActionArgs) {
   const form = await readWorkspaceForm(request);
   const url = new URL(request.url);
   const lang = languageFromParams(url.searchParams) as 'en' | 'fr';
-  const chainIds = [...new Set(form.getAll('chainIds').map(String).filter(Boolean))];
+  const chainIds = normalizeBriefChainIds(form.getAll('chainIds').map(String));
   const title = String(form.get('title') ?? '').trim();
   const seat = form.get('seat') === 'bd-gr' ? 'bd-gr' : 'capture';
   const name = String(form.get('name') ?? '').trim() || (lang === 'fr' ? 'Utilisateur de l’espace' : 'Workspace user');
@@ -61,9 +58,8 @@ export async function action({ context, request }: Route.ActionArgs) {
   if (briefChainCountState(chainIds.length) !== 'ok') {
     return data<{ error: BriefFormError }>({ error: 'chains' }, { status: 400, headers: gate.headers });
   }
-  const brief = await createCitedBrief(store(context), { workspaceId: gate.workspaceId, userId: gate.userId }, {
-    title, chainIds, seat, name,
-  });
+  const brief = await withProcurementStore(context, db =>
+    createCitedBrief(db, { workspaceId: gate.workspaceId, userId: gate.userId }, { title, chainIds, seat, name }));
   throw redirect('/' + lang + '/brief/' + encodeURIComponent(brief.briefId), { headers: gate.headers });
 }
 
@@ -83,7 +79,7 @@ export default function CreateBrief() {
     : actionData?.error === 'chains' && countState !== 'ok' ? briefChainCountMessage(selected.length, lang) : null;
 
   function toggle(chainId: string, checked: boolean) {
-    setSelected(current => checked ? [...current, chainId] : current.filter(id => id !== chainId));
+    setSelected(current => checked ? [...new Set([...current, chainId])] : current.filter(id => id !== chainId));
   }
 
   return <section className="workspace-surface" aria-labelledby="procurement-brief-create-title">
@@ -109,8 +105,16 @@ export default function CreateBrief() {
           </li>)}
         </ul>
         {visible.length === 0 && <p className="muted">{t.noMatches}</p>}
+        {/* A selected chain hidden by the search filter has no checkbox in
+            the DOM; the hidden input keeps it in the submission. */}
+        {hiddenBriefChainIds(selected, visible).map(chainId =>
+          <input key={chainId} type="hidden" name="chainIds" value={chainId} />)}
       </fieldset>
       <button type="submit" disabled={!canSubmit}>{t.submit}</button>
     </Form>
   </section>;
+}
+
+export function ErrorBoundary() {
+  return <ProcurementRouteErrorBoundary />;
 }
