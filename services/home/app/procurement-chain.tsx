@@ -78,7 +78,7 @@ export function ProcurementRecordPage({ view }: { view: ProcurementRecordView })
 
   return <main className="proc-record" id="main-content" lang={view.lang}>
     <div className="proc-meta">
-      <a className="proc-back" href={view.backHref}>← {copy.backToWatch}</a>
+      <a className="proc-back" href={view.backHref}>← {copy.backToProcurement}</a>
       <div className="proc-meta-right">
         <span className="proc-public">{copy.publicRecord}</span>
         <span aria-hidden="true">·</span>
