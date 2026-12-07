@@ -8,9 +8,7 @@ import { drizzle } from 'drizzle-orm/d1';
 
 const signInPath = '/sign-in';
 const authPath = '/api/auth';
-const adminPath = '/admin';
 const workspacesPath = '/workspaces';
-const procurementPath = '/procurement';
 
 export interface AppAuthBindings {
   APP_AUTH_DB?: D1Database;
@@ -97,14 +95,32 @@ function configuredOrigin(value: string | undefined): string | null {
   }
 }
 
-function postLoginPath(request: Request, raw: string | null | undefined): string {
-  const target = safePostLoginRedirectPath(request, raw);
-  if (!target) return adminPath;
-  const pathname = new URL(target, request.url).pathname;
-  // /procurement is the watch gate: it validates its own returnTo and then
-  // hands the reader back to the exact record and anchor they came from.
-  return [adminPath, workspacesPath, procurementPath]
-    .some(root => pathname === root || pathname.startsWith(`${root}/`)) ? target : adminPath;
+/**
+ * The path to land on after sign-in. Any safe same-origin relative path is
+ * kept so a reader returns to the page (and anchor) that asked them to sign
+ * in: /admin, /workspaces, or a procurement gate such as
+ * /procurement?intent=watch&returnTo=%2Fen%2Frecord%2F...%23watch.
+ * Absolute, protocol-relative, backslash and javascript: targets are refused
+ * by safePostLoginRedirectPath and fall back to the workspace home.
+ */
+export function postLoginPath(request: Request, raw: string | null | undefined): string {
+  const target = safePostLoginRedirectPath(request, raw, {
+    blockedPaths: ['/', '/login', signInPath, authPath],
+  });
+  if (!target) return workspacesPath;
+  // safePostLoginRedirectPath returns path+search only; the fragment is
+  // client-side and cannot change the origin, so re-attach it after the
+  // same checks when it is well formed.
+  const fragment = safeFragment(raw);
+  return fragment ? `${target}#${fragment}` : target;
+}
+
+function safeFragment(raw: string | null | undefined): string | null {
+  const trimmed = raw?.trim();
+  const index = trimmed?.indexOf('#') ?? -1;
+  if (!trimmed || index < 0) return null;
+  const fragment = trimmed.slice(index + 1);
+  return fragment && !/[\u0000-\u001f\u007f]/u.test(fragment) ? fragment : null;
 }
 
 export function createAppAuth(env: AppAuthBindings) {

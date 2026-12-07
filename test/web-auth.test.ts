@@ -7,7 +7,7 @@ import { testUtils } from 'better-auth/plugins';
 import { drizzle } from 'drizzle-orm/d1';
 import { Miniflare } from 'miniflare';
 import { describe, expect, it } from 'vitest';
-import { createAppAuth, requireStaffSession, requireVerifiedBrowserSession } from '../src/web/auth.server';
+import { createAppAuth, postLoginPath, requireStaffSession, requireVerifiedBrowserSession } from '../src/web/auth.server';
 
 const setCookies = (headers: Headers): string[] =>
   (headers as Headers & { getSetCookie?: () => string[] }).getSetCookie?.()
@@ -16,6 +16,36 @@ const setCookies = (headers: Headers): string[] =>
 const origin = 'https://civic.example';
 const domain = 'staff.example';
 const protectedUrl = `${origin}/admin?pipeline=FIN-07`;
+
+describe('post-sign-in return paths', () => {
+  const request = new Request(`${origin}/sign-in`);
+
+  it.each([
+    '/admin?pipeline=FIN-07',
+    '/workspaces/team-a?lang=fr',
+    '/procurement?intent=watch&returnTo=%2Fen%2Frecord%2Fpchain%253Aw0107-275641%23watch',
+    '/en/record/pchain%3Aw0107-275641#watch',
+    '/en/record/pchain%3Aw0107-275641?lang=fr#c4',
+  ])('keeps the same-origin target %s', target => {
+    expect(postLoginPath(request, target)).toBe(target);
+  });
+
+  it.each([
+    'https://another.example/steal',
+    '//another.example/steal',
+    '/\\another.example/steal',
+    'javascript:alert(1)',
+    '/',
+    '/sign-in?continue=/admin',
+  ])('refuses %s and falls back to the workspace home', target => {
+    expect(postLoginPath(request, target)).toBe('/workspaces');
+  });
+
+  it('falls back when no target was supplied', () => {
+    expect(postLoginPath(request, null)).toBe('/workspaces');
+    expect(postLoginPath(request, '')).toBe('/workspaces');
+  });
+});
 
 describe('CivicSignal staff authorization', () => {
   it('fails closed when the browser-auth bindings are missing', () => {
@@ -121,7 +151,7 @@ it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('starts Google sign-in a
     expect(provider.searchParams.get('code_challenge_method')).toBe('S256');
     expect(provider.searchParams.get('redirect_uri')).toBe(`${origin}/api/auth/callback/google`);
     expect(signIn.headers.get('Set-Cookie')).toMatch(/HttpOnly; Secure/iu);
-    expect(await database.prepare('SELECT value FROM verification').first<string>('value')).toContain('"callbackURL":"/admin"');
+    expect(await database.prepare('SELECT value FROM verification').first<string>('value')).toContain('"callbackURL":"/workspaces"');
 
     const workspaceUrl = `${origin}/workspaces/team-a?lang=fr`;
     const workspaceSignIn = await app.beginSignIn(new Request(`${origin}/sign-in`, {
@@ -139,6 +169,13 @@ it.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('starts Google sign-in a
     const gateRedirect = await database.prepare("SELECT value FROM verification WHERE value LIKE '%/procurement%'").first<string>('value');
     expect(gateRedirect).toContain('"callbackURL":"/procurement?intent=watch');
     expect(gateRedirect).toContain('%23c4');
+
+    const anchorSignIn = await app.beginSignIn(new Request(`${origin}/sign-in`, {
+      method: 'POST', headers: { Origin: origin },
+    }), '/en/record/pchain%3Aw0107-275641#watch');
+    expect(anchorSignIn.status).toBe(303);
+    const anchorRedirect = await database.prepare("SELECT value FROM verification WHERE value LIKE '%\"callbackURL\":\"/en/record/%'").first<string>('value');
+    expect(anchorRedirect).toContain('"callbackURL":"/en/record/pchain%3Aw0107-275641#watch"');
 
     const testAuth = auth({
       baseURL: origin,
