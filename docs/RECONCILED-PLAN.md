@@ -1,6 +1,6 @@
 # CivicSignal — reconciled plan (single current plan)
 
-**Status:** pre-alpha until a release is stated. **Reconciled:** 2026-12-06.
+**Status:** pre-alpha until a release is stated. **Reconciled:** 2026-12-07.
 **This document supersedes** docs/PLAN.md, docs/MASTER.md, and docs/BLOCKERS.md
 as the current plan. Those three, plus docs/V1-RELEASE.md, remain the evidence
 ledger and historical record; do not edit them to change the plan — change this
@@ -86,11 +86,30 @@ changed, and can I still act." **They index the purchase; we index the change**
   citations EN/FR, coverage/freshness with visible "stale" and
   "amendment arrived, diff unavailable" states. FIN-16 proactive disclosure
   never leaves the private-validation path; no spend totals ever.
-- **Validation (open):** V5.3 both-seat falsification gate — ≥5 completed
-  users per seat across ≥4 firms, thresholds frozen before session one
-  (docs/product/procurement/VALIDATION.md). Preconditions V5.1 (20-chain
-  CanadaBuys side-by-side) and V5.2 (six adversarial chains) done per BRIEF;
-  V5.5 release decision after V5.3. Internal testers cannot substitute.
+- **Validation (BLOCKED 2026-12-07):** V5.3 both-seat falsification gate —
+  ≥5 completed users per seat across ≥4 firms, thresholds frozen before
+  session one (docs/product/procurement/VALIDATION.md). Preconditions V5.1
+  (20-chain CanadaBuys side-by-side) and V5.2 (six adversarial chains) done
+  per BRIEF; V5.5 release decision after V5.3. Internal testers cannot
+  substitute.
+  **BLOCKED, not merely unrun:** PM/UX review (board note
+  2026-12-07T05:25:58Z, notes.md:229) found V5.3 NOT runnable today; the V5.3
+  packet update is docs/decisions/2026-12-07-V5.3-session-scheduling.md.
+  MUST-FIX before sessions:
+  1. External sign-in path + correct copy (draft wrongly claims password auth; sign-in is Google staff-only, auth.server.ts).
+  2. Return to the same anchor after sign-in (postLoginPath allows only /admin or /workspaces).
+  3. Remove-from-watch UI, record→ledger link, procurement in workspace nav.
+  4. Public DND list or honest back-link removal (record back link goes to sign-in).
+  5. Event logging for watch/unwatch/review + second-resolution Reviewed baseline (workspace.ts stores only rows and one date).
+  6. Define completed/active user, dropouts, intent-to-treat; reconcile the conflicting habit bars.
+  7. Brief artifact trust: data-through, coverage, readable citations, FR seat labels, stop dating a stale brief "now".
+  8. Brief form: search/filter, selected count, inline 3-10 validation instead of the outage page.
+  9. Consent/NDA, recording tool, evidence store, staging URL, provisioning, participant one-pager.
+  **Recommendation: do not schedule V5.3; fix 1-3, 5, 7 first; defer French
+  sessions until locale leaks are fixed.** Session lead is PM
+  ses_db6c681ddffdAnqzGC7Xm7hmxh; the provisioning operator comes from the
+  normal team job. Both gates also remain open: first fresh hosted receipt
+  and Appendix A chain freeze (board 2026-12-07T04:13:36Z).
 - **M2 (deferred, not in M1):** reason/context block (ACAN justification,
   planned procurement, funding, committee, Hansard, statute), supplier pages,
   spend rollups, signal cards, lobbying, all other organizations, email/push.
@@ -108,7 +127,7 @@ SEARCH-RELATED-PLAN is superseded. Index: civicsignal-preview-related-gemma
 (768d, Workers AI @cf/google/embeddinggemma-2, template queries). Status:
 full index built 2026-12-05 (363,787 vectors); quality limitation in G-13.
 
-## 3. Current position (measured, 2026-12-05/06)
+## 3. Current position (measured 2026-12-05/06; refreshed 2026-12-07)
 
 Four distinct states — do not treat one as another:
 
@@ -137,18 +156,24 @@ runner (28 not-monitored, 8 local-only). Acquisition is ahead of serving:
 hosted citation serving, bilingual completeness, historical backfill, and D-08
 each have separate evidence per family row.
 
+Publications worker deployed 2026-12-07 as version
+7d855274-bf32-4cfd-a740-eee434179b1e carrying 8524d32 (GC InfoBase
+absent-resource degradation, declared 301 handling, unparsable Ethics
+cards; board 2026-12-07T00:29:54Z). Native receipts come from the next
+scheduled batch, so serving is deployed but not yet receipted.
+
 ## 4. Scorecard (subjective /10; before = code-only, after = against this intent)
 
 | Category | Before | After | Movement |
 |---|---:|---:|---|
 | Feature set (vs phased intent) | 6 | 6 | Disabled sources = deliberate scope; pipeline receipts real. Offset by unvalidated new surfaces and absent Phase-5 delivery/onboarding |
 | Market competitiveness (intended pilot segment) | 4 | 5 | Wedge vs CanLII metadata-API / OpenParliament / LEGISinfo is clearer than vs Lexis/Westlaw. Capped: demand unmeasured (D-06), no price |
-| Correctness / reliability | 5 | 4 | D-01 measured fail, D-02 open, MP-02 unproven, G-01 regression |
+| Correctness / reliability | 5 | 4 | D-01 measured fail, D-02 closed incomplete (7/8), MP-02 PASS 2026-12-07, G-01 regression |
 | Testing | 6 | 5 | Rigorous local gates; CI covers 51/3,212 tests and cannot see G-01/G-02 |
 | Architecture / maintainability | 4 | 5 | Sprawl acknowledged with a consolidation plan (Sec. 9); failure domains deliberate. Still 29 configs, 3 shapes |
 | Privacy & licensing | 7 | 8 | D-08 register + FIN-16 fail-closed + excerpt-only previews. Held back by G-15 |
 | Staffer usability (Phase 5) | Unrated | 4 | Grounded UAT: truthful feed, but cannot answer deadline/week-change for the test file |
-| Release readiness (MP-01…06) | Unrated | 2 | All MP gates open; D-01 Fail |
+| Release readiness (MP-01…06) | Unrated | 2 | MP-02 closed 2026-12-07; MP-01/03–06 open; D-01 Fail |
 | Pipeline programme | Unrated | 6 | 68/113 scheduled with receipts; publisher blockers + serving lag |
 | Demand validation | Unrated | 1 | D-06 decided cold-start (no users yet) but unrun; V5.3 unrun. Decisions recorded 2026-12-06 do not substitute for cohort evidence |
 
@@ -181,23 +206,36 @@ each have separate evidence per family row.
 
 ## 6. Gate and decision register
 
-### 6.1 Release gates MP-01…MP-06 — all open
+### 6.1 Release gates MP-01…MP-06 (MP-02 closed 2026-12-07; the rest open)
 
 | Gate | State | Blocking evidence | Next check |
 |---|---|---|---|
 | MP-01 Exact candidate | Open | No packet binds one exact source to operator, bundle, dependencies, deployment identity, requirement evidence | Assemble packet on the post-G-01 tree |
-| MP-02 Scheduled first publication | Open | Every completed statutes cycle was manual; new deployment's first cron occurrence produced no run; staging needs fresh event + calendar authority + cleanup guards | One cron-started cycle read back + artifact match + empty calendar |
-| MP-03 Serving acceptance | Open | D-01 fail, D-02 open, 3× 502 (local fallback done; hosted rerun open), benchmark missing | Budgeted hosted rerun on exact candidate |
+| MP-02 Scheduled first publication | **PASS/Closed (2026-12-07)** | None for the gate. Evidence: board note 2026-12-07T04:26:44Z and gate-closure note 2026-12-07T04:26:50Z (detail below). Separate product finding, not MP-02 status: tracked verifier CLI refuses the new packet on November bundle pin drift, 0 operations (board 04:26:44Z). | Merge the docs-only evidence branch (worker/mp02-auth-fresh-attempt, commit 5979d67, base c754678) on green checks (board 2026-12-07T04:36:12Z); fix pin drift separately |
+| MP-03 Serving acceptance | Open | D-01 fail, D-02 closed incomplete (7/8), 3× 502 (local fallback done; hosted rerun open), benchmark missing | Budgeted hosted rerun on exact candidate |
 | MP-04 Production acquisition | Open | Writer authorities (D-04), common maintenance interval, authenticated capture, exact schema/sequence facts | Name writers; agree interval; capture consistently |
 | MP-05 Protected copy & rollback | Open | No production-derived hosted copy/switch/rollback proof; local mechanism now broken by G-01 | Fix G-01, then MP-04 capture → hosted copy → rollback rehearsal |
 | MP-06 Final release | Open | Requires MP-02/03/05 acceptance + D-05 review of the exact packet | — |
+
+**MP-02 evidence (2026-12-07T04:26:44Z board note; gate closure 04:26:50Z):**
+authenticated fresh MP-02 attempt on worker ses_db1a1eb70ffeko5UuaSDYFW97u;
+summary commit 5979d67caa4d39e97428b815dce80e0cd4501331; base
+c75467821ae9a701646c852a1ece26b7ac9549a2 = PR 95 merge; scheduled 04:10Z cron;
+238/238 artifacts; 389760843 bytes; manifest SHA-256
+43fdb9961b0980769552df1993e106beba8f3a354ecf9bd3fbd11091ea25ba34 exactly;
+verifier core PASS 240 operations; cleanup receipts disarmed; final read
+calendar-empty; canonical 44627 bytes hash-identical; starts_enabled 0.
+Snapshot auth fix PR 95 merged at c75467821ae9a701646c852a1ece26b7ac9549a2 on
+2026-12-07T02:35:20Z (GITHUB_TOKEN declared; authenticated head read; board
+2026-12-07T02:35:37Z). The tracked-verifier November bundle pin drift refusal
+(0 operations) is a separate product finding and is not fixed by this plan.
 
 ### 6.2 Decisions D-01…D-08
 
 | ID | Decision | State |
 |---|---|---|
-| D-01 Retrieval quality | **Fail.** Bar: ≥22/24 correct-in-top-5 **per language**, ≤1 false refusal and ≤1 accepted-without-gold per language, 0/8 unsupported accepted per language, all requests complete, completed-client p95 ≤8s at concurrency 1 and 4, freshness ≤24h observed head / ≤7d approved ancestor. Recorded hybrid: **EN 20/24, FR 23/24**, unsupported 0/8 both, accepted-without-gold 1 EN / 0 FR, errors 3/64, holdout p95 6.14s completed (within bar), benchmark not run. Vector-floor fallback alone: EN 17/24, FR 15/24 (fail). Overall 43/48 is **not** a pass. Live revision unmeasured. The live deployment is a smoke surface, not the MP candidate: pilot agents must not be qualified against live quality (Sec. 12). | Rerun after G-01 fix + citation repairs, on exact candidate, with benchmark |
-| D-02 Chat claims | **Open.** 8 bilingual cases preregistered (src/eval/data/v1-chat-claim-cases.json); checker exists (scripts/check-chat-claim-evidence.ts); independent product-owner review missing, ready=false. Probe evidence: false claim + valid retrieved URL was **accepted**; same claim + unretrieved URL refused. Runtime evidence contract is issue #4 (owner decision pending) | Capture 8 cases on qualified candidate; review every factual segment |
+| D-01 Retrieval quality | **Fail.** Bar: ≥22/24 correct-in-top-5 **per language**, ≤1 false refusal and ≤1 accepted-without-gold per language, 0/8 unsupported accepted per language, all requests complete, completed-client p95 ≤8s at concurrency 1 and 4, freshness ≤24h observed head / ≤7d approved ancestor. Latest measured run on candidate 5857a9c @ commit 79f5c54 (artifacts under civicsignal-d01/dist/evaluation/d01-2026-12-06 hashes match the evidence doc; board note 2026-12-07 D-01 denominator resolution, notes.md:222): **EN 22/24 (exactly at bar), FR 24/24**, unsupported 0/8 both, errors 0, missing 0, p95 3.665s @ c1 / 3.495s @ c4, freshness same-revision observed 0.07h; holdout 64/64 cases complete (cumulative 128/128 cap), benchmark 92 attempts complete (2 levels × [2 warm-up + 44 measured], cap 4000), calibration **0/20 not run**, relay 159/160 reserved vs the 131-attempt reviewed packet → overall **Fail** on completeness: docs/V1-EVALUATION.md:392 requires calibration with valid evidence and no calibration report exists. Redaction follow-up f0f54a054eb3d64ce679bd5ef6f3a08f11e4aa20 on parent 79f5c54 cleared the merge hold (coordination_state 17:04:53Z; board 17:04:53Z); no rerun. Earlier hybrid run: EN 20/24, FR 23/24, unsupported 0/8 both, accepted-without-gold 1 EN / 0 FR, errors 3/64, holdout p95 6.14s completed (within bar), benchmark not run. Vector-floor fallback alone: EN 17/24, FR 15/24 (fail). Overall 43/48 is **not** a pass. Live revision unmeasured. The live deployment is a smoke surface, not the MP candidate: pilot agents must not be qualified against live quality (Sec. 12). | Budgeted hosted rerun on the exact candidate with complete holdout + benchmark + calibration (decision packet; board 2026-12-07T04:36:12Z) |
+| D-02 Chat claims | **Closed incomplete (7 of 8 reviewed).** 8 bilingual cases preregistered (src/eval/data/v1-chat-claim-cases.json); 7 captured/reviewed with product-owner verdicts (federal EN/FR, territorial EN/FR, ferry EN/FR, recaptured election EN); FR election remains a product failure (HTTP 502, upstream 200, validationCode no-links on two authorized attempts; coordination_state 2026-12-06T17:51:20Z). Prompt fix PR 90 merged 8f329f64 at 2026-12-06T18:18:29Z with no recapture in that slice (board 18:18:42Z). Checker ready=false (reviewedCases 0). Full rerun packet deferred to a fresh budget decision (board 18:10:55Z). Runtime evidence contract is issue #4 (owner decision pending). | Full rerun decision packet + independent review; issue #4 contract |
 | D-03 Operation budgets | Open — finite windows/budgets per hosted operation not yet approved | Approve per operation before execution |
 | D-04 Writer authorities | Open — blocks MP-04/MP-05 | Name production writers + maintenance interval |
 | D-05 Release review | Open — blocks MP-06 | Review complete evidence + switch/rollback candidate |
@@ -229,19 +267,19 @@ the hosted holdout/benchmark rerun is the open item.
 | **G-01** (new) | **DONE on main 2026-12-06 (f3c2e9d, PR #60): profiles through 0012, cap 128, 318/318 protected tests on pinned Bun 1.3.5.** Original: | Protected-state schema admission rejects current-schema sources. Profiles/digests stop at migration 0009 (scripts/lib/protected-state-schema.ts:12; protected-state-schema-assets.json); fixtures and the production-shaped DB apply 0011/0012. Probe: all-migrations DB has 11 extra procurement tables vs through-0009. 127 test failures across protected-state suites. scripts/verify-procurement-restore-audit.ts already knows the 0011/12 set — the pins were not updated with the Dec-04/05 procurement migrations | Add 0011/0012 profiles+digests (or admit superset-of-0009 explicitly), rebuild fixtures, full protected suites green on pinned Bun. Blocks MP-05 |
 | **G-02** (new) | **DONE on main 2026-12-06 (4a996f4, PR #60).** Original: | Discovery advertises workspace endpoints during an open publication (feed at HEAD; related/record in dirty tree) while corpus reads 503. retrievalEndpoints gates workspace endpoints on authReady only (src/routes/capabilities.ts). test/endpoints.test.ts:1708 fails | Gate workspace endpoints on publication state like statute endpoints; add related/record to the same test. Blocks Phase-3 discovery trust |
 | **G-03** | **Partly resolved 2026-12-06: full validate recorded on PR head (3140 passed/1 failed/34 skipped, Bun 1.3.5); policy-saved-briefs flake CONFIRMED (5s timeout under load, isolated passes); check:lint-ratchet red on 5 pre-existing shadcn identities, identical on clean main — disposition is EM decision 1 in Sec. 14.** Original: | CI runs 51 smoke tests by design; full validate ( incl. CIVICSIGNAL_WORKERD_TESTS=1 ) runs only in Workers Builds / locally, with no recorded run on the current tree — so G-01/G-02 are CI-invisible. Also flaky-under-load: policy-saved-briefs failed once in full workerd run, passes isolated (hypothesis: load/timing; unconfirmed) | Record a full validate run on the exact candidate (and consider running the workerd suite in CI); rerun policy-saved-briefs under validate config to confirm/refute flake |
-| **G-04** | MP-02: scheduled statutes publication unproven (see 6.1) | Cron-started cycle + readback |
+| **G-04** | MP-02 PASSED 2026-12-07 (authenticated fresh attempt; evidence in 6.1, board 2026-12-07T04:26:44Z). Tracked verifier November bundle pin drift remains a separate open finding (0 operations; same note) | Merge evidence branch 5979d67 on green checks; fix pin drift separately |
 | **G-05** | D-01 fail + benchmark missing + live revision unmeasured (see 6.2) | Hosted rerun per V1-EVALUATION packet |
 | **G-06** | D-02 open; chat factual-support contract undecided (issue #4) | 8-case capture + independent review; decide runtime validator scope inside successful-usage boundary |
 | **G-07** | MP-04/MP-05 production proof absent (D-04 writers/interval unnamed) | Consistent capture → protected copy → authorization-preserving rollback rehearsal |
 | **G-08** | D-06/Phase 2 demand untested; no cohort, price, name, stop criteria | D-06 decision + pilot with measured task success/repeat use |
 | **G-09** | D-08 serving lag: acquisition ≫ lawful hosted serving for Phase-4 sources; news licence URL unresolved (dormant until activation) | Per-source D-08 rows signed before serving flags on |
 | **G-10** | Publisher blockers (external but programme-critical): PAR-11 petitions (challenge page), PAR-12 House directories/studies (hosted 403; one PROC study 404 in both languages), PAR-13 House calls (403, last-good retained), LAW-10 tribunals (challenge + CIRB privacy removals), REG-09 lobbying (403), FIN-07 CIHR (incomplete TLS chain; hosted trust store unconfirmed), REG-11 (403 index), REG-26 (zero case IDs), GOV-24 captures (rate-limited), REG-02 originals 49–50/72 per language, REG-10 CRTC originals 403, LAW-08 full treaty paging 500, ECCC 6 works NRCan 202, GOV-09 38 link failures, DAT-04 CCDSS route gone, DAT-05 bulk HYDAT needs separate lane. PAR-14 works around House 403 via a private iMac lane (verified: 220 sources, 105 bilingual pairs, 2026-12-03) — effective but violates the "Cloudflare owns unattended processing, Mac offline" principle | Per-family next route in PIPELINE-INVENTORY/BLOCKERS; keep last-good archives; never weaken TLS/publisher terms to force a route |
-| **G-11** | Control plane partially landed, acceptance unmet. Landed per board Dec-06 (EM worktree, main 879c5db; **not present in this tree at 7d9704c** — branch reconciliation is EM Wave-1 task 1): pipeline-control registry (97 jobs) + shadow scheduler deployed starts_enabled=0, run-ledger D1 schema. Remaining per PM/UX review (worktree 6ae2e7a): tick() reportedly called without reconcile so rows can sit at starting/started=no (shadow-vs-crashed indistinguishable; singleFlight then suppresses the family); Admin reads a different truth (R2 pointers) with exact-instance GET for only 3 collections — no screen joins expected→workflow→receipt→serving→verdict+next-action; ledger schema lacked reason_code/next_action/policy_version; heartbeats have no external dead-man check; Gazette/Parliament/Hansard registries, base image, single cf deploy project outstanding (29 configs, 15 crons/24 triggers, duplicated container layers). Required occurrence row: expected_at (UTC+local) + admitted_at + policy_version → disposition (not-due/claimed/observed-not-started-by-policy/skipped-single-flight/missing-confirmed-by-exact-GET/unreachable-unknown) → workflow → receipt/coverage → serving → verdict + next_action (owner, runbook, backfill allowed?) | Verify the tick/reconcile claim on the landed branch first; then PLAN acceptance: one query = every expected occurrence + outcome; degraded family visible without enumeration; per-service image/limits/logs retained |
+| **G-11** | Control plane partially landed, acceptance unmet; **verified-partial 2026-12-07** (board note 2026-12-07 W5 G-11 audit, notes.md:219). Landed per board Dec-06 (EM worktree, main 879c5db; **not present in this tree at 7d9704c** — branch reconciliation is EM Wave-1 task 1): pipeline-control registry (97 jobs) + shadow scheduler deployed starts_enabled=0, run-ledger D1 schema. **Top gap: observed occurrences are never reconciled.** reconcileDue IS called (services/pipeline-control/tick.ts:162) but selects only status=starting AND start_result=none; observed is terminal, so observed rows are never compared with real instances; without CF_API_TOKEN/CF_ACCOUNT_ID every starting row settles to observed 'unreachable' (tick.ts:142-150, worker.ts:19). **Cron ownership NOT VERIFIED:** pipeline-control owns only its own */5 tick; no script_name bindings in services configs; **26 triggers across 17 configs (measured at c754678, 2026-12-07)**. Other gaps: Admin reads a different truth (R2 pointers) with exact-instance GET for only 3 collections — no screen joins expected→workflow→receipt→serving→verdict+next-action; ledger has service/reason_code/next_action/policy_version/instance_id/status/receipt_key but cron records only the first cron for multi-cron jobs (MED) and expected_at stores epoch ms only (LOW); receipt/coverage/serving/verdict never populated in shadow; heartbeats have no external dead-man check; pipeline-control validation missing from the validate chain; deploy entrypoint partial (3 projects); wrangler commands still present in package.json/services/pipeline-control despite the cf-only rule; base image unconsumed; duplicated container layers. **Verified wired:** Gazette/Parliament/Hansard collections.json drift validation in validate. Required occurrence row: expected_at (UTC+local) + admitted_at + policy_version → disposition (not-due/claimed/observed-not-started-by-policy/skipped-single-flight/missing-confirmed-by-exact-GET/unreachable-unknown) → workflow → receipt/coverage → serving → verdict + next_action (owner, runbook, backfill allowed?) | Fix the observed-never-reconciled path first (compare terminal observed rows to real instances; keep unreachable distinct); then PLAN acceptance: one query = every expected occurrence + outcome; degraded family visible without enumeration; per-service image/limits/logs retained |
 | **G-12** | Phase-5 delivery gaps: scheduled daily digest/team delivery absent; guided onboarding is first-slice only (no attachments/Drive, no multi-question agent flow, no CHS onboarding package extraction); AI brief modes are foundation-only (assembly contract exists; framing/synthesis + review-invalidation is the next slice); calendar covers House schedules 2026/27 only (Senate day-level + committee deadlines unverified) | Build in PLAN Phase-5 order, each behind feature gates |
 | **G-13** | Search-related quality + contract drift: full-index cosmetics top-5 has no cosmetics-specific record (adjacent health-regulation briefs); score floor 0.20 with 8 hardcoded synonym seeds (src/routes/workspace-related.ts). Plan sketched POST/items; shipped GET is canonical per 2.2 — docs updated by this plan | Keep untrusted/separate (no change); evaluate top-k relevance per query family before widening corpus; consider raising floor per-source with measured trade-off |
-| **G-14** (new) | **Not landed 2026-12-06 (EM Wave 1): dirty frontend byte-identical to superseded 34cb12b; nothing dirty landed. Screenshots 07-09 stale (pre-G-21) — re-shoot is a UI slice 0.5-1d. Procurement-m1 branch (25 ahead/43 behind origin/main) is the landing blocker (W2-0).** Original: | Dirty tree is the evaluated product: uncommitted workspace related/record endpoints, structural links, policy-file feed changes, capabilities additions, home UI, plus untracked scripts/migrations. Their tests pass, but there is no committed baseline; G-02 is widened by it | **UI review 2026-12-06: do not land as-is.** Dirty frontend is byte-identical to first iteration 34cb12b; origin/main already contains it plus 92cc565 and b71fb06 — verbatim commit regresses merged work (B1). Reconcile file-by-file vs main, confirm no unique delta, re-shoot screenshots from exact candidate. Blockers in G-21 must close before landing. Then re-run full validate on the clean tree; MP-01 packet binds to that commit |
+| **G-14** (new) | **Not landed 2026-12-06 (EM Wave 1): dirty frontend byte-identical to superseded 34cb12b; nothing dirty landed. Screenshots 07-09 stale (pre-G-21) — re-shoot is a UI slice 0.5-1d. Procurement-m1 branch (25 ahead/43 behind origin/main) is the landing blocker (W2-0). 2026-12-07: branch is 0 unique / 139 behind origin/main after fetch; landing in progress (board 2026-12-07T04:36:12Z).** Original: | Dirty tree is the evaluated product: uncommitted workspace related/record endpoints, structural links, policy-file feed changes, capabilities additions, home UI, plus untracked scripts/migrations. Their tests pass, but there is no committed baseline; G-02 is widened by it | **UI review 2026-12-06: do not land as-is.** Dirty frontend is byte-identical to first iteration 34cb12b; origin/main already contains it plus 92cc565 and b71fb06 — verbatim commit regresses merged work (B1). Reconcile file-by-file vs main, confirm no unique delta, re-shoot screenshots from exact candidate. Blockers in G-21 must close before landing. Then re-run full validate on the clean tree; MP-01 packet binds to that commit |
 | **G-15** (new) | Workspace-related serves excerpts/titles from Vectorize metadata (sliced to 400 chars) with no serve-time D1 licence/existence recheck, unlike every other surface which emits through the CHS corpus gate | Recheck record existence + excerpt cap against source policy at serve time, or document why preview metadata is already gated at index build and test that invariant. **No corpus widening for related until this closes** (PM/UX 2026-12-06) |
-| **G-16** | Procurement validation open: V5.3 unrun, V5.5 undecided; retained snapshot 2026-11-29 (pages show stale — honest, but freshness is the wedge and AURION claims ~2h); M2 reason layer absent despite AURION-FRAME headline | Run V5.3 protocol as written; do not claim reason-layer or freshness parity until measured |
+| **G-16** | Procurement validation open: **V5.3 BLOCKED 2026-12-07** by the PM/UX must-fix list 1-9 (Sec 2.1; board note 2026-12-07T05:25:58Z, notes.md:229; packet update docs/decisions/2026-12-07-V5.3-session-scheduling.md) — do not schedule; fix 1-3, 5, 7 first; defer French sessions until locale leaks are fixed. Both gates also open: first fresh hosted receipt and Appendix A chain freeze (board 2026-12-07T04:13:36Z). V5.5 undecided; retained snapshot 2026-11-29 (pages show stale — honest, but freshness is the wedge and AURION claims ~2h); M2 reason layer absent despite AURION-FRAME headline | Do not schedule; clear must-fix 1-3, 5, 7 and the two gates first; do not claim reason-layer or freshness parity until measured |
 | **G-17** | Corpus data quality: 23,186 placeholder + 38,108 repealed rows in the 277,666-row corpus; exact lookup returns them (status exposed). Clients that ignore status will cite non-law | Ensure MCP/HTTP summaries surface status/inForce; consider filtering placeholders from topic search (measure first) |
 | **G-18** | Edge hardening unverified: Worker sets nosniff/frame/referrer; HSTS/CSP presence at the zone unchecked in-tree | Check edge; add to Worker if absent before browser reliance (MASTER P2) |
 | **G-19** | Topic search hard-couples to Vectorize+encoder (503 without them; only exact citations degrade gracefully); encoder is a single container instance (max_instances 1) | Acceptable for pre-alpha; for release, document the coupling in discovery (mode: exact-only already reported) and consider keyword fallback measured under D-01 |
@@ -309,8 +347,10 @@ record the receipt date here by reference.
   scripts) is a reference adapter, not deployed authority.
 - **Consolidation (PLAN, adopted here as G-11):** do not merge the data plane
   (failure domains are the feature). Consolidate above it: (1) pipeline-control
-  Worker owning the 24 cron triggers via script_name bindings (daily already
-  proves the pattern); (2) one run-ledger table (service, cron, expected_at, reason_code, next_action, policy_version,
+  Worker owning all cron triggers via script_name bindings (daily already
+  proves the pattern) — **not done 2026-12-07: it owns only its own */5 tick;
+  no script_name bindings in services configs; 26 triggers across 17 configs
+  (measured at c754678, 2026-12-07)** (board note 2026-12-07 W5 G-11 audit); (2) one run-ledger table (service, cron, expected_at, reason_code, next_action, policy_version,
   instance_id, status, receipt_key); (3) collections.json registry for
   Gazette/Parliament/Hansard as done for Publications (validate fails on drift);
   (4) one container base image; (5) one ordered deploy entrypoint, with the
@@ -338,35 +378,73 @@ record the receipt date here by reference.
 
 ### P0 — unblock release evidence and the new regression
 
-1. **G-01:** add 0011/0012 protected-state profiles + digests; fixtures and
-   protected suites green on pinned Bun; record run (commit + runtime).
-2. **G-14:** land or revert the dirty workspace slice (related/record,
-   structural links, feed) as reviewed commits; re-run full validate clean.
-3. **G-02:** gate workspace discovery endpoints on publication state; extend
-   the open-publication test to related/record. **Depends on item 2** (landing related/record widens G-02) — do not attempt against the dirty tree.
-4. **MP-01:** bind the exact candidate packet (source, operator, bundle, deps,
-   deployment identity) for everything below.
-5. **D-01 (G-05):** budgeted hosted holdout + benchmark (conc. 1 and 4) on the
-   exact candidate/revision; bars in 6.2. Investigate the 3 provider 502s on
-   the hosted path (local fallback already in).
-6. **D-02 (G-06):** capture the 8 chat cases; independent claim-by-claim review;
-   owner decision on runtime evidence contract (issue #4) before any validator
-   is built outside the successful-usage boundary.
-7. **MP-02 (G-04):** qualify scheduled statutes publication on staging, then
-   production: fresh cron event, first complete publication matching frozen
-   reference, empty calendar after both cleanup guards.
-8. **MP-04/05 (G-07):** name writer authorities + maintenance interval (D-04);
-   consistent production capture; hosted protected copy, switch, and
-   authorization-preserving rollback rehearsal (usage/auth namespaces intact).
+**In flight / next (board 2026-12-07T04:36:12Z):**
+
+- **G-14:** land/reconcile `product/procurement-m1` (now 0 unique / 139
+  behind origin/main after fetch; preserve dirty work) as reviewed commits,
+  then re-run full validate clean; UI re-shoots only from the exact candidate.
+  **In progress.** Blocks MP-01.
+- **G-11 control-plane verification:** audit verified-partial at c754678
+  (board note 2026-12-07 W5 G-11 audit, notes.md:219): reconcileDue is called
+  but only for starting rows, so observed occurrences are never reconciled;
+  cron ownership not verified (26 triggers across 17 configs); collections
+  drift validation verified wired. Top fix: observed-never-reconciled path;
+  then PLAN acceptance: one query = every expected occurrence + outcome,
+  degraded family visible without enumeration. **Not done.**
+- **MP-02 evidence merge:** branch worker/mp02-auth-fresh-attempt, commit
+  5979d67 (base c754678, docs-only 407 lines), merges only on green checks
+  (board 2026-12-07T04:36:12Z). Gate is already PASS/closed (6.1; board
+  2026-12-07T04:26:44Z).
+- **Tracked verifier November bundle pin drift (separate finding):** tracked
+  verifier CLI refuses the new packet with 0 operations (board
+  2026-12-07T04:26:44Z); fix with regression tests in its own worktree off
+  origin/main; not part of MP-02.
+- **Header activation:** preview-only report-only CSP deploy is authorized;
+  production is forbidden (board 2026-12-07T04:36:12Z; PR 92 merged a025fae
+  at 2026-12-06T19:24:09Z; enforcement only after UI verification).
+
+**Decision packets (docs only, no execution; board 2026-12-07T04:36:12Z):**
+
+- **D-01 (G-05):** measured Fail on completeness (calibration 0/20 not run;
+  holdout and benchmark completed within caps at 79f5c54; board note
+  2026-12-07 D-01 denominator resolution, notes.md:222). Packet: budgeted
+  hosted holdout + benchmark + calibration protocol on the exact candidate;
+  no rerun until the budget is approved.
+- **D-02 (G-06):** closed incomplete 7/8 (FR election product failure; prompt
+  fix merged with no recapture). Packet: full rerun plan + issue #4 runtime
+  evidence contract.
+- **D-04:** writer authorities + maintenance interval; blocks MP-04/MP-05.
+- **D-06/G-08:** audience/task/name/window/stop criteria; Phase-2 pilot.
+- **V5.3 (G-16):** **BLOCKED 2026-12-07** by the PM/UX must-fix list 1-9
+  (Sec 2.1; board note 2026-12-07T05:25:58Z, notes.md:229; packet update
+  docs/decisions/2026-12-07-V5.3-session-scheduling.md). Do not schedule; fix
+  1-3, 5, 7 first; defer French sessions until locale leaks are fixed. Both
+  gates also open (first fresh hosted receipt, Appendix A chain freeze; board
+  2026-12-07T04:13:36Z).
+
+**Then release gates:**
+
+- **MP-01:** bind the exact candidate packet (source, operator, bundle, deps,
+  deployment identity) after G-14.
+- **MP-04/05 (G-07):** after D-04: name writer authorities + interval;
+  consistent production capture; hosted protected copy, switch, and
+  authorization-preserving rollback rehearsal.
+
+**Done:** G-01 (f3c2e9d, PR #60), G-02 (4a996f4), MP-02 (2026-12-07, board
+2026-12-07T04:26:44Z).
 
 ### P1 — demand, serving rights, and pipeline completion
 
 9. **D-06/G-08:** select pilot audience/task/name/window/stop criteria; run the
    Phase-2 experiment (manual keys acceptable); measure repeat use. Copy V5.3's falsification template (frozen thresholds, per-seat not averaged, explicit stops) into D-06 before any pilot. **Precedence:** neither demand test gates the other's start, but new Phase-5 build-out (item 15) and D-08 serving flips (item 11) are capped until at least one returns a repeatable-use verdict. Pilot scope is **retrieval-only** (Decided 2026-12-06, user): chat/D-02 stays off the pilot critical path and proceeds separately (Sec. 11). Cohort is recruited cold — no current external users exist.
-10. **V5.3 (G-16):** run procurement both-seat validation as written (≥5/seat,
-    ≥4 firms); gate V5.5 release decision on it. **Precondition, not parallel:** a measured recurring refresh path (freshness receipt in hours) must exist before session one — VALIDATION.md requires chains verified against CanadaBuys on the session morning; on a days-stale snapshot you would measure distrust of staleness, not the change-first record. In parallel, give the retained
+10. **V5.3 (G-16): BLOCKED 2026-12-07 - do not schedule.** Procurement
+    both-seat validation as written (≥5/seat, ≥4 firms); gate V5.5 release
+    decision on it. PM/UX must-fix list 1-9 (Sec 2.1; board note
+    2026-12-07T05:25:58Z, notes.md:229; packet update
+    docs/decisions/2026-12-07-V5.3-session-scheduling.md); fix 1-3, 5, 7
+    first; defer French sessions until locale leaks are fixed. **Precondition, not parallel:** a measured recurring refresh path (freshness receipt in hours) must exist before session one — VALIDATION.md requires chains verified against CanadaBuys on the session morning; on a days-stale snapshot you would measure distrust of staleness, not the change-first record. In parallel, give the retained
     chain snapshot a recurring refresh path so "stale" is hours, not days —
-    without claiming AURION's 2h until measured. **Cadence decided 2026-12-06 (user): daily** — a daily refresh producing a dated freshness receipt (early-morning Toronto, so chains can be verified that morning); revisit intra-day only if V5.3 evidence shows daily is insufficient.
+    without claiming AURION's 2h until measured. **Cadence decided 2026-12-06 (user): daily** — a daily refresh producing a dated freshness receipt (early-morning Toronto, so chains can be verified that morning); revisit intra-day only if V5.3 evidence shows daily is insufficient. **2026-12-07:** V5.3 is BLOCKED (see above); both gates (first fresh hosted receipt, Appendix A chain freeze) are also open (board 2026-12-07T04:13:36Z); no execution.
 11. **D-08 (G-09):** sign per-source serving decisions (history, cadence,
     bilingual coverage, permitted excerpt) family by family; only then flip
     preview flags on the serving Worker. Resolve the dormant news licence URL
@@ -407,7 +485,7 @@ own receipts and is judged on its own terms.
 
 | ID | Blocks | Notes |
 |---|---|---|
-| D-02 review completion + issue #4 contract | MP-03 chat acceptance | Reviewer: product owner; operator captures |
+| D-02 review completion + issue #4 contract | MP-03 chat acceptance | Reviewer: product owner; 7/8 reviewed (FR election product failure); full rerun packet + issue #4 contract |
 | D-03 budgets/windows | Each hosted operation | Finite, per operation |
 | D-04 writers/interval | MP-04, MP-05 | Release engineer + writer owners |
 | D-05 release review | MP-06 | Product + release owners |
@@ -581,3 +659,241 @@ and delivers UI an authenticated session (storage state) instead.
   B6/auth candidate; Phase-5 frontend design spec in prep.
 Coordination: board claims per file; EM-A claims take precedence on
 overlap; CoS relays cross-team signals (new-SHA to UI).
+
+### Swarm EM-B result (2026-12-06 overnight; CoS-verified main 1d9e797)
+
+PR #70 merged: Gazette/Parliament/Hansard collections.json registries +
+generator + drift check in validate; container base image delivered
+verified-but-unconsumed (registry publication deferred); deploy-cf.sh
+entrypoint (plan-default, refuses starts args; pipeline-control dry-run
+verified, api-worker/home dry-runs dispatched for verification);
+ledger completeness verified (starts_enabled=0, no due-but-missing;
+Hansard/Chamber-Agenda templates split, scheduledTime substitution).
+Validate x2: 3255 passed / 1 known flake. Follow-ups dispatched:
+shadow redeploy + dry-run verification (EM-B); snapshot.corpus
+revision-based identity schema question routed to EM-A/MP-02.
+
+### Swarm EM-C result (2026-12-06 overnight; CoS-verified main 6a33eeb)
+
+PRs #71/#72 merged: deadlineState allowlist (committee call + live
+Gazette; supplements absent by decision; unavailable ≠ not-stated),
+dateISO normalization boundary, week-change v1 contract (New-only,
+(baseline,now] counting, labelled 7-day no-baseline, quiet/partial/
+unavailable states, coverage preserved), migration 0013 per-user
+review-state + review-file intent, linking prompt FE with
+linksUnavailable. Full validate 3252 passed (2 load timeouts,
+isolated green), ratchet exit 0. CoS accepts EM-C's six spec
+resolutions. Follow-up dispatched: FE rendering (deadline rows,
+WeekChangeStrip + Reviewed fetcher) in swarm worktree; UI verifies
+in pixels at shoot on final candidate.
+
+### Swarm EM-B follow-up (2026-12-06; main f037846)
+
+PR #73: shadow redeployed (58f0d1e9, starts_enabled=0, tick 47→48,
+27 observed rows, 0 placeholder rows). deploy-cf.sh api-worker dry-run
+PASS after per-target install-bun fix; home dry-run BLOCKED by cf BOS
+skew (@cloudflare/vite-plugin 1.72 root vs cf beta BOS v0; pipeline-
+control works on local 2.0.0-rc.9/BOS v1) — routed to EM-A home lane
+to align plugin properly (no temp-config production deploys).
+snapshot.corpus identity {parserVersion}-{revision} board-flagged
+to EM-A for MP-02 schema proposal.
+
+### Swarm EM-C FE follow-up (2026-12-06; main d70aeab)
+
+PR #74 merged: (i) deadline rows in feed why-slot + reader
+(stated/not-stated/absent, EN/FR, formatDate-only, structural
+precedence preserved); (ii) WeekChangeStrip + Reviewed fetcher
+(intent=review-file, 44px, sr-status segment, quiet/partial/
+unavailable keying per resolution 6). 17/17 new UI-contract tests,
+typecheck 5/5, ratchet exit 0, full validate 3297 passed (1 known
+flake isolated green). No deploy: preview redeploy from current main
+remains EM-A task gating UI shoot (B6 + auth + Phase-5 slices +
+ratchet surfaces in one shoot).
+
+### Wave 3 result (EM-A overnight 2026-12-06; CoS-verified main 819f316)
+
+Done: B6 (PR67), password-auth non-admin env-gated + staff Google
+hardening (PR68, 13/13 web-auth), home plugin productionized
+(PR75, deploy dry-run passes), plan syncs (PR66/68). Preview
+redeployed 9de650bc incl Phase-5 slices; UI shoot signalled.
+Hosted procurement lane DEPLOYED (PR69/76, cron 11:00Z daily,
+first receipt due 2026-12-06 11:00Z; deviation: direct publisher
+fetch v1, R2-primary documented follow-up). Blocked: D-01 (no
+candidate target with encoder/JEV/Zen secrets; preview is
+exact-only; 0 cap requests spent), D-02 (same target + BYOK key/
+model pending; 0 calls), MP-02 (three-role schedule credential
+issuance pending since November). Snapshot identity proposal (C)
+minimal tokens vs (B) discovery callback — pending CoS/user choice
+in MP-02 work. D-04 names still pending. starts_enabled=0 throughout.
+
+### Decisions 2026-12-06 (user, round 4) + UI shoot partial
+
+- D-01/D-02 staging secrets provisioning APPROVED (temp-file pattern;
+  EM-A dispatched: seed preview workspace for UI, provision target,
+  run D-01 within caps; D-02 capture pending BYOK provider/model/key).
+- Hosted-lane R2-primary switch APPROVED as follow-up build.
+- Snapshot identity: option C (minimal {revision}/{parserVersion}
+  tokens from job params; no ledger migration).
+- UI shoot @9de650bc partial: sign-in frames pass EN/FR 1440+320
+  (finding: inputs/buttons 32px < 44px house target); civic-shell
+  PASS in pixels. Workspace/policy-file frames BLOCKED: seeded user
+  in no workspace, no create-workspace UI — EM-A to provision
+  workspace+member+cosmetics file operator-side in preview DB.
+  Admin frames blocked on Google browser session (paired-offline);
+  password-session 403 is correct behavior, not admin evidence.
+
+### Wave 3 round-4 state (EM-A overnight; CoS-verified main a6caef2)
+
+Done: preview workspace seeded (owner + Cosmetic labelling file,
+validated 200), 44px sign-in fix (PR78), final preview 7affddb3
+(UI signalled to shoot), R2-primary landed+deployed (PR80/81;
+disclosure: PR80 merged with CI red on typing, fixed forward PR81
+— CoS process correction issued: no merges on red checks),
+snapshot option-C tokens (PR79). Blocked: D-01/D-02 — secret
+VALUES absent locally (ENCODER_TOKEN/JEV_KEY exist only as prod
+worker secrets; SEARCH_ZEN_KEY nowhere found); EM stopped at 0
+spend per stop rule. Hosted receipt pending 11:00Z cron today;
+V5.3 gated until fresh. D-04 names + MP-02 provisioner/guards +
+freeze engineer + BYOK provider/model/key still pending user.
+
+### Decisions 2026-12-06 (user, round 5)
+
+- D-01 secrets: user populates temp secrets file (ENCODER_TOKEN,
+  JEV_KEY, SEARCH_ZEN_KEY, ENCODER_URL if needed); EM provisions
+  staging, deploys exact candidate, runs D-01 within approved caps.
+- D-02 provider: OpenCode Zen; BYOK key via same temp-file pattern
+  at capture time. Capture then goes to user for independent review.
+- UI shoot @7affddb3 partial: sign-in 44px PASS, linking prompt PASS,
+  B6 PASS, B4 unavailable PASS, civic-shell PASS; populated states
+  blocked — preview deploy lacked CIVICSIGNAL_API binding/env
+  (feed 0 rows). EM-A to redeploy preview with API binding/temp
+  config, then UI shoots populated set.
+
+### Wave 3 round-5 state (EM-A; main a539259+)
+
+Done: jobqueue mirror in D1 tick (PR82, shadow 49b35226, starts=0,
+36/36 pipeline tests); Workers AI query fallback (PR83, container
+first, prod config unchanged); snapshot option C (PR79).
+Zen findings: Jev 1.13/1.14 decision models are on Zen; oc_api token
+authenticates to Jev and hybrid (deepseek-v4.1-flash) roles; probes
+returned HTTP 402 (balance empty, auth passes). SEARCH_ZEN_KEY is
+the hybrid Zen chat role, not a lexical service (lexical is local).
+gemini-embedding-2: 8192 context, $0.20/M catalog; switch needs
+full rebuild (277,666 rows, $11-28 est.) — not started.
+Hosted lane: redirect fix deployed (PR84); first receipt failed,
+next due tomorrow 11:00Z; V5.3 gated until fresh receipt.
+D-01/D-02 still stopped at zero spend pending funded Zen
+entitlement or populated JEV_KEY/SEARCH_ZEN_KEY values.
+D-04 interval proposed only: Sundays 02:00-04:00 America/Toronto.
+Preview final c1292de8; UI shoot signalled.
+
+### MP-02 design decision (user, 2026-12-06)
+
+Config-as-schedule replaces token-based guard programs. The staging
+snapshot Worker config carries the qualification cron. The existing
+cf deploy credential arms the schedule by deployment. A redeploy
+without the cron disarms the schedule. Pipeline-control cleanup
+jobs become verification jobs: cleanup requested, disarm receipt
+recorded, final read proves no triggers on the deployed version.
+No new API tokens are created. Dashboard legacy token form was
+abandoned at review stage; no token was created. Freeze remains:
+no signature step (packet records exact version only).
+
+### Operating rule (user, 2026-12-06): EM delegates, workers build
+
+The EM does not build things directly. The EM writes bounded worker
+briefs (outcome, owned files, locked decisions, acceptance checks,
+evidence expected). CoS spawns workers when an EM runtime has no
+spawn tool. Workers build in worktrees. The EM reviews diffs and
+verifies evidence. The EM coordinates with CoS, PM, and UX/UI
+through CoS. Prior waves were built hands-on by EMs (recorded in
+Wave 1-3 reports); this rule applies from now on.
+
+### EM delegation fix (user-directed, 2026-12-06)
+
+New proper EM session ses_db3ee8a22ffe5tKIGX5fdztfUb runs with the
+custom engineering-manager agent (mode all, subagent allowed, edit
+denied; file .opencode/agents/engineering-manager.md). EM-A
+(ses_db6c681ddffeiIxUGGcX1Iau6s, general agent) hands over
+coordination and stops building. New EM reviews the in-flight
+MP-02/D-01 worker handoff (ses_db3f68447ffeBHbVIvOj0eZGpX) and
+spawns future workers directly. Prior EM hands-on waves stand in
+the record; the delegate rule applies from this session forward.
+
+### D-01 result (2026-12-06; EM-verified, CoS spot-verified)
+
+D-01 PASSES all bars on candidate 5857a9c deployed to staging
+(bd9ee84a, HYBRID_SEARCH=on, Workers AI query fallback):
+EN top-5 22/24, FR top-5 24/24 (bar 22/24 each), unsupported
+accepted 0/8 per language, errors 0, missing 0, benchmark p95
+3.665s @ concurrency 1 and 3.495s @ concurrency 4 (bar 8s).
+Holdout 64/128 for the EM-verified worker portion (cumulative
+128/128 across both workers per worker note; relay 159/160).
+Evidence commit 79f5c54 on worker/d01-qualification (not yet
+merged). One defect: a revoked temporary eval key appears twice
+in the evidence doc. Redaction dispatched (key already revoked;
+no rerun authorized). MP-02 armed (248476e2, event 17:47Z today);
+handoff review pending. D-02 capture spawn dispatched (Zen,
+8 cases, packet to user for product-owner review).
+
+**Correction 2026-12-07 (plan reconciliation):** the line above is superseded;
+the gate remains **Fail**. Board note 2026-12-07T04:58:08Z (D-01 denominator
+resolution, notes.md:222; artifacts under
+civicsignal-d01/dist/evaluation/d01-2026-12-06 hashes match the evidence doc)
+settles 64/128 and 92/4000 as completed-vs-cap, not planned: holdout 64/64
+cases complete (cumulative 128/128 cap), benchmark 92 attempts complete
+(2 levels × [2 warm-up + 44 measured], cap 4000), calibration 0/20 not run,
+relay 159/160 reserved vs the 131-attempt reviewed packet. Accuracy rows meet
+bars (EN 22/24 exactly, FR 24/24, unsupported 0/8 both, errors 0, missing 0,
+p95 3.665s c1 / 3.495s c4, freshness 0.07h), but V1-EVALUATION.md:392 requires
+calibration with valid evidence and no calibration report exists. Redaction
+follow-up f0f54a05 cleared the merge hold (17:04:53Z); no rerun. A budgeted
+rerun decision packet is in the P0 queue.
+
+### MP-02 first qualification attempt (2026-12-06; worker evidence, EM review pending)
+
+MP-02 executed end to end (PR #88 evidence, CI green, merge held
+for EM review). Publication FAILED: scheduledTime +56s skew vs
+pinned exact-millisecond admission rejected the event before any
+instance or source spend. Cleanup PASS: both disarm receipts,
+final read calendar-empty, canonical backup byte-identical.
+Split: environmental CF cron skew; product exact-ms admission.
+Fix dispatched via EM: bucket scheduledTime to minute + rebuilt
+bundle/packet, then one fresh event attempt under same stops.
+D-01 on this worker: EN 22/24 FR 23/24, p95 5.21s@1 3.67s@4
+(earlier run; EM-verified final run EN22/FR24 stands in Sec. 14).
+
+### MP-02 attempt 2 + V5.3 inputs (2026-12-06)
+
+MP-02 fresh attempt (bucket fix PR89): FAIL publication, PASS
+cleanup. Trigger armed (b78bb128, one schedule) but no workflow
+instance appeared; prefix empty through 20:15Z; minute-bucket
+admission never exercised; zero source spend. Diagnosis worker
+dispatched (trigger readback, cron semantics, worker identity).
+No retry authorized yet. Migration 0013 applied on shared auth DB;
+empty reviewed_at table then one Reviewed click persisted baseline.
+V5.3 user inputs: firm list F1-F7 + reserves APPROVED as drafted;
+preview URL approved as external staging URL; Sec. 5 protocol
+APPROVED; session lead and provisioning operator OPEN (V5.3 stays
+blocked on those names plus first fresh receipt).
+
+**Update 2026-12-07:** V5.3 is **BLOCKED**, not merely unrun. The PM/UX
+review (board note 2026-12-07T05:25:58Z, notes.md:229) lists must-fix 1-9
+(Sec 2.1) and the V5.3 packet update is
+docs/decisions/2026-12-07-V5.3-session-scheduling.md. Session lead is now PM
+ses_db6c681ddffdAnqzGC7Xm7hmxh with provisioning via the normal team job
+(board 2026-12-07T04:13:36Z). Recommendation: do not schedule; fix 1-3, 5, 7
+first; defer French sessions until locale leaks are fixed.
+
+### MP-02 PASS (2026-12-07 attempt; EM-verified)
+
+Authenticated fresh attempt PASSES publication: arm receipt
+(version 6e1154b7, deployed equality gate PASS), admission PASS
+(+22.252s skew within minute bucket), discovery 1/1, authenticated
+authoritative 1/1, archive 1/1, workflow create 1/1. Verifier core:
+240 operations, artifacts 238/238, bytes 389760843/389760843,
+manifest 43fdb996... exactly. Both disarm receipts PASS, final
+read calendar-empty, canonical backup identical (44627 bytes),
+starts disabled, no production deploy, no keys minted. Tracked
+verifier November bundle pin drift remains a separate finding.
+MP-02 gate closes on this evidence (board 2026-12-07T04:26:50Z). Evidence branch 5979d67 (base c754678) merges on green checks (board 2026-12-07T04:36:12Z). Tracked verifier pin drift remains separate.

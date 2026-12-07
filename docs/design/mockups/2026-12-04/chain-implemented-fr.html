@@ -1,0 +1,380 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>:root{--aqua:#85ced1;--aqua-pale:#e7f4f4;--surface:#f6f6f6;--background:#fcfcfc;--foreground:#1e2427;--card:#fff;--primary:#0f555a;--primary-foreground:#fff;--muted:#edf0f0;--muted-foreground:#5a6060;--border:#e5e6e6;--input:#8b9191;--ring:#1e8a91;--ui-success-text:#145c3b;--ui-warning-text:#754508;--ui-destructive-text:#9f2027;--style-font-sans:'Noto Sans',ui-sans-serif,system-ui,-apple-system,sans-serif;--style-font-heading:'Instrument Sans','Noto Sans',ui-sans-serif,system-ui,sans-serif;--style-font-mono:'Noto Sans Mono',ui-monospace,SFMono-Regular,Menlo,monospace;}
+*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--foreground);font:400 13px/1.55 var(--style-font-sans);-webkit-font-smoothing:antialiased}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}:focus-visible{outline:2px solid var(--ring);outline-offset:2px}.harness-shell{background:var(--surface);border-bottom:1px solid var(--border)}.harness-shell-inner{display:flex;align-items:center;gap:28px;max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,32px);min-height:56px}.harness-brand{display:inline-flex;align-items:center;gap:9px;color:var(--foreground);text-decoration:none;font:800 16px/1 var(--style-font-heading);letter-spacing:-.035em}.harness-mark{display:grid;width:27px;aspect-ratio:1;place-content:center;gap:2px;background:var(--aqua)}.harness-mark i{display:block;height:2px;width:17px;background:var(--foreground);transform:skewY(-17deg)}.harness-mark i:first-child{width:8px;justify-self:end}.harness-mark i:nth-child(2){width:12px;justify-self:center}.harness-nav{display:flex;gap:22px}.harness-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted-foreground);font-size:13px;font-weight:500;text-decoration:none}.harness-nav a[aria-current=page]{color:var(--foreground);font-weight:650}.harness-actions{display:flex;gap:10px;margin-left:auto}.harness-actions a{display:inline-flex;align-items:center;min-height:44px;color:var(--foreground);font-size:12px;font-weight:650;text-decoration:none;white-space:nowrap}@media (max-width:767px){.harness-shell-inner{min-height:52px;gap:10px}.harness-nav{display:none}.harness-brand{font-size:15px}.harness-mark{width:24px}.harness-actions{margin-left:auto}.harness-actions a{padding-inline:4px}}/*
+ * Procurement M1 visual layer.
+ *
+ * Scoped to proc-* classes. This file does not restyle shared components and
+ * does not touch app.css: it reuses the house tokens and primitives defined
+ * there. Imported by the procurement record and watch components.
+ */
+
+.proc-record {
+  max-inline-size: 1180px;
+  margin-inline: auto;
+  padding: 0 clamp(16px, 4vw, 32px) 56px;
+  color: var(--foreground);
+}
+
+.proc-record a { color: var(--link); text-underline-offset: 2px; }
+.proc-record h1, .proc-record h2 { font-family: var(--style-font-heading); color: var(--foreground); }
+.proc-record h1 { margin: 0; font-size: clamp(1.55rem, 1.15rem + 1.05vw, 2rem); line-height: 1.15; font-weight: 750; letter-spacing: -.025em; text-wrap: balance; }
+.proc-record h2 { margin: 0; font-size: 18px; line-height: 1.25; font-weight: 700; letter-spacing: -.012em; }
+.proc-record p { margin: 0; }
+.proc-record time { white-space: nowrap; }
+
+/* meta */
+.proc-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px;
+  min-block-size: 44px; border-block-end: 1px solid var(--border);
+  color: var(--muted-foreground); font-size: 12px;
+}
+.proc-back { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--muted-foreground); text-decoration: none; }
+.proc-back:hover { color: var(--foreground); }
+.proc-meta-right { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-inline-start: auto; }
+.proc-public { color: var(--foreground); font-weight: 600; }
+.proc-state-link { display: inline-flex; align-items: center; gap: 6px; color: var(--warning); font-weight: 650; text-decoration: none; }
+.proc-state-link:hover { text-decoration: underline; }
+.proc-state-link.is-current { color: var(--success); }
+
+/* layout */
+.proc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 56px; align-items: start; }
+.proc-identity { grid-column: 1; grid-row: 1; padding: 24px 0 20px; }
+.proc-verdict { grid-column: 1; grid-row: 2; background: var(--surface); border-block: 1px solid var(--border); padding: 18px 22px 16px; }
+.proc-change { grid-column: 1; grid-row: 3; margin-block-start: 22px; padding: 18px 22px 12px; border: 1px solid var(--border); border-radius: 4px; background: var(--card); scroll-margin-block-start: 24px; }
+.proc-timeline { grid-column: 1; grid-row: 4; margin-block-start: 28px; scroll-margin-block-start: 24px; }
+.proc-rail { grid-column: 2; grid-row: 1 / span 3; align-self: start; display: flex; flex-direction: column; min-inline-size: 0; }
+.proc-who { padding: 14px 0 14px; scroll-margin-block-start: 24px; }
+.proc-actby { padding: 24px 0 10px; }
+.proc-railcov { padding: 14px 0; border-block-start: 1px solid var(--border); }
+.proc-award { grid-column: 1; grid-row: 5; margin-block-start: 28px; scroll-margin-block-start: 24px; }
+.proc-coverage { grid-column: 1; grid-row: 6; margin-block-start: 28px; scroll-margin-block-start: 24px; }
+.proc-sources { grid-column: 1; grid-row: 7; margin-block-start: 28px; scroll-margin-block-start: 24px; }
+.proc-foot { grid-column: 1 / -1; grid-row: 8; margin-block-start: 36px; padding-block-start: 14px; border-block-start: 1px solid var(--border); color: var(--muted-foreground); font-size: 12px; line-height: 1.5; max-inline-size: 76ch; }
+
+/* identity */
+.proc-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-block-end: 8px; color: var(--muted-foreground); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.proc-title { max-inline-size: 26ch; }
+.proc-record-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 10px; margin-block-start: 10px; color: var(--muted-foreground); font-size: 12px; }
+.proc-meta-sep { color: #c3c7c7; }
+
+/* dots + buttons */
+.proc-dot { display: inline-block; flex: none; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--success); }
+.proc-dot--warning { background: var(--warning); }
+.proc-dot--danger { background: var(--ui-destructive-text); }
+.proc-dot--muted { background: var(--muted-foreground); }
+.proc-dot--hollow { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted-foreground); }
+.proc-dot--big { inline-size: 8px; block-size: 8px; }
+.proc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-block-size: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 3px;
+  background: var(--card); color: var(--foreground); font: 600 13px/1.2 var(--style-font-sans); text-decoration: none;
+}
+.proc-record .proc-btn, .proc-watch-page .proc-btn { color: var(--foreground); text-decoration: none; }
+.proc-record .proc-btn:hover, .proc-watch-page .proc-btn:hover { background: var(--aqua-pale); }
+.proc-btn--primary { border-color: var(--primary); background: var(--primary); }
+.proc-record .proc-btn--primary, .proc-watch-page .proc-btn--primary { color: var(--primary-foreground); }
+.proc-btn--primary:hover { background: color-mix(in oklab, var(--primary) 88%, #000); }
+.proc-btn-short { display: none; }
+.proc-record .proc-btn--text, .proc-watch-page .proc-btn--text { color: var(--link); }
+.proc-btn--text { min-block-size: 44px; padding-inline: 6px; border: 0; background: none; color: var(--link); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.proc-btn--text:hover { background: none; }
+
+/* verdict */
+.proc-eyebrow { display: block; color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+.proc-verdict-line { display: block; max-inline-size: 56ch; margin-block-start: 6px; }
+.proc-verdict-line > .proc-dot { display: inline-block; vertical-align: .38em; margin-inline-end: 8px; }
+.proc-verdict-text { font-family: var(--style-font-heading); font-size: clamp(1.18rem, 1.02rem + .55vw, 1.38rem); line-height: 1.28; font-weight: 700; letter-spacing: -.015em; }
+.proc-deadline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-block-start: 8px; font-size: 12.5px; }
+.proc-deadline-label { color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.proc-tz { display: flex; align-items: flex-start; gap: 8px; margin-block-start: 8px; max-inline-size: 62ch; color: var(--foreground); font-size: 12.5px; line-height: 1.45; }
+.proc-tz-mark { flex: none; display: inline-grid; place-items: center; inline-size: 16px; block-size: 16px; margin-block-start: 1px; border: 1px solid var(--warning); border-radius: 50%; color: var(--warning); font: 700 10px/1 var(--style-font-sans); }
+.proc-caveats { display: grid; gap: 3px; margin-block-start: 8px; max-inline-size: 68ch; color: var(--muted-foreground); font-size: 12px; line-height: 1.45; }
+.proc-compact-who { display: none; }
+.proc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-block-start: 14px; }
+
+/* change */
+.proc-change-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.proc-change-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--muted-foreground); font-size: 11.5px; }
+.proc-change-meta strong { color: var(--foreground); font-weight: 650; }
+.proc-prov { display: inline-flex; align-items: center; gap: 4px; color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+.proc-prov::before { content: '■'; font-size: 8px; line-height: 1; color: var(--foreground); }
+.proc-prov[data-provenance='publisher']::before { content: '▨'; }
+.proc-prov[data-provenance='our-record']::before { content: '◌'; }
+.proc-action-sentence { margin-block-start: 10px; max-inline-size: 52ch; font-size: 16px; line-height: 1.4; font-weight: 650; letter-spacing: -.01em; }
+.proc-diff { margin-block-start: 6px; }
+.proc-diff-row { display: grid; grid-template-columns: 16px 176px minmax(0, 1fr) 118px 26px; column-gap: 12px; align-items: start; min-block-size: 56px; padding: 12px 0; border-block-start: 1px solid var(--border); }
+.proc-diff-dot { padding-block-start: 8px; }
+.proc-diff-label { display: flex; align-items: flex-start; gap: 6px; padding-block-start: 2px; }
+.proc-diff-field { color: var(--foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; line-height: 1.35; }
+.proc-diff-class { display: block; margin-block-start: 2px; color: var(--muted-foreground); font-size: 10.5px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.proc-diff-values { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; min-inline-size: 0; padding-block-start: 1px; }
+.proc-before { color: var(--muted-foreground); font-size: 13px; }
+.proc-after { color: var(--foreground); font-size: 15px; font-weight: 650; }
+.proc-arrow { color: var(--muted-foreground); font-size: 13px; }
+.proc-diff-text { display: grid; gap: 3px; min-inline-size: 0; }
+.proc-diff-before, .proc-diff-after { position: relative; padding-inline-start: 16px; font-size: 13px; line-height: 1.45; }
+.proc-diff-before { color: var(--muted-foreground); }
+.proc-diff-after { color: var(--foreground); font-weight: 650; }
+.proc-diff-before::before, .proc-diff-after::before { position: absolute; inset-inline-start: 0; font-weight: 700; }
+.proc-diff-before::before { content: '−'; color: var(--ui-destructive-text); }
+.proc-diff-after::before { content: '+'; color: var(--primary); }
+.proc-diff-summary { color: var(--foreground); font-size: 13px; }
+.proc-diff-summary span { color: var(--muted-foreground); }
+.proc-diff-delta { text-align: end; color: var(--foreground); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; padding-block-start: 1px; }
+.proc-diff-delta span { display: block; color: var(--muted-foreground); font-size: 10px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.proc-diff-cite { text-align: end; padding-block-start: 1px; }
+.proc-change-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-block-start: 2px; padding-block-start: 8px; border-block-start: 1px solid var(--border); }
+.proc-change-foot a, .proc-change-foot summary { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--link); font-size: 12px; font-weight: 600; text-decoration: none; list-style: none; }
+.proc-change-foot a:hover { text-decoration: underline; }
+.proc-change-foot summary::-webkit-details-marker { display: none; }
+.proc-change-foot summary::after { content: '▸'; margin-inline-start: 5px; font-size: 9px; color: var(--muted-foreground); }
+.proc-change-foot details[open] summary::after { content: '▾'; }
+.proc-change-foot details p { max-inline-size: 60ch; margin-block-start: 4px; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
+.proc-statebox { margin-block-start: 10px; padding: 9px 12px; border: 1px solid var(--border); background: var(--surface); font-size: 12.5px; line-height: 1.45; }
+.proc-empty { margin-block-start: 10px; color: var(--muted-foreground); font-size: 13px; }
+
+/* timeline */
+.proc-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-block-end: 8px; border-block-end: 1px solid var(--border); }
+.proc-section-note { color: var(--muted-foreground); font-size: 12px; }
+.proc-timeline-list { list-style: none; margin: 0; padding: 0; }
+.proc-tl-node { position: relative; display: grid; grid-template-columns: 92px 16px minmax(0, 1fr) 26px; column-gap: 8px; min-block-size: 56px; padding: 11px 0; align-items: start; }
+.proc-tl-node::before { content: ''; position: absolute; left: 107px; inset-block: 0; inline-size: 1px; background: var(--border); }
+.proc-tl-node:first-child::before { inset-block-start: 16px; }
+.proc-tl-node:last-child::before { inset-block-end: calc(100% - 17px); }
+.proc-tl-date { color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; text-align: end; padding-block-start: 1px; }
+.proc-tl-marker { position: relative; z-index: 1; display: grid; justify-items: center; padding-block-start: 4px; }
+.proc-tl-marker .proc-dot { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--muted-foreground); }
+.proc-tl-node:first-child .proc-dot { background: var(--primary); box-shadow: none; }
+.proc-tl-body { min-inline-size: 0; }
+.proc-tl-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 6px; font-size: 13px; line-height: 1.45; }
+.proc-tl-line strong { font-weight: 650; }
+.proc-tl-sub { margin-block-start: 2px; color: var(--muted-foreground); font-size: 12px; line-height: 1.45; }
+.proc-tl-cite { text-align: end; padding-block-start: 1px; }
+
+/* who */
+.proc-rail-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-block-end: 4px; color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+.proc-rail-head h2 { margin: 0; color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+.proc-who-list { margin: 0; }
+.proc-who-row { display: grid; grid-template-columns: minmax(88px, .85fr) minmax(0, 1.3fr); column-gap: 10px; align-items: baseline; min-block-size: 38px; padding: 6px 0; border-block-end: 1px solid var(--border); }
+.proc-who-row dt { color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; line-height: 1.3; }
+.proc-who-row dd { margin: 0; font-size: 13px; font-weight: 650; line-height: 1.35; }
+.proc-who-row dd span { display: block; }
+.proc-who-roles { font-weight: 400; }
+.proc-who-note { margin-block-start: 8px; color: var(--muted-foreground); font-size: 11.5px; line-height: 1.45; }
+.proc-conflict { margin-block-start: 8px; padding: 8px 10px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; line-height: 1.45; }
+.proc-conflict strong { color: var(--warning); font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+
+/* act by rail */
+.proc-actby-list { border-block-start: 1px solid var(--border); }
+.proc-actby-row { display: grid; grid-template-columns: 74px minmax(0, 1fr); column-gap: 10px; align-items: baseline; padding: 8px 0; border-block-end: 1px solid var(--border); }
+.proc-actby-label { color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.proc-actby-value { font-size: 13px; font-weight: 650; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.proc-actby-sub { display: block; color: var(--muted-foreground); font-size: 11px; font-weight: 400; }
+.proc-actby-note { display: flex; align-items: flex-start; gap: 6px; margin-block-start: 9px; color: var(--foreground); font-size: 12px; line-height: 1.45; }
+.proc-actby-link { display: inline-flex; align-items: center; min-block-size: 44px; margin-block-start: 2px; color: var(--link); font-size: 12px; font-weight: 600; text-decoration: none; }
+.proc-actby-link:hover { text-decoration: underline; }
+.proc-railstatus { display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; line-height: 1.4; }
+.proc-railstatus .proc-dot { margin-block-start: .38em; }
+.proc-railmeta { margin-block-start: 4px; color: var(--muted-foreground); font-size: 11.5px; line-height: 1.45; }
+.proc-railmeta strong { color: var(--foreground); font-weight: 600; }
+
+/* award */
+.proc-award-list { list-style: none; display: grid; gap: 0; margin: 10px 0 0; padding: 0; border-block-start: 1px solid var(--border); }
+.proc-award-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 0; border-block-end: 1px solid var(--border); }
+.proc-award-row strong { font-size: 13px; font-weight: 650; }
+.proc-award-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; color: var(--muted-foreground); font-size: 12px; }
+.proc-award-value { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: end; }
+.proc-award-basis { color: var(--muted-foreground); font-size: 11px; }
+.proc-award-empty { margin-block-start: 10px; max-inline-size: 62ch; font-size: 13px; line-height: 1.55; }
+.proc-contract-state { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-block-start: 12px; font-size: 12.5px; }
+.proc-contract-state strong { font-weight: 650; }
+.proc-money-rule { margin-block-start: 10px; max-inline-size: 68ch; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
+.proc-money-rule strong { color: var(--foreground); font-weight: 600; }
+
+/* coverage */
+.proc-freshness { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 12px 0; border-block-end: 1px solid var(--border); font-size: 13px; }
+.proc-freshness .proc-state { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; }
+.proc-freshness .is-warning { color: var(--warning); }
+.proc-freshness .proc-dates { color: var(--muted-foreground); font-size: 12px; }
+.proc-freshness .proc-age { inline-size: 100%; color: var(--foreground); font-size: 12.5px; }
+.proc-data-notes { padding: 4px 0 2px; border-block-end: 1px solid var(--border); }
+.proc-data-note { display: grid; grid-template-columns: 132px minmax(0, 1fr); column-gap: 14px; padding: 12px 0; align-items: start; }
+.proc-data-note + .proc-data-note { border-block-start: 1px solid var(--border); }
+.proc-note-label { display: flex; align-items: center; gap: 6px; color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; line-height: 1.35; padding-block-start: 2px; }
+.proc-note-body { max-inline-size: 64ch; font-size: 13px; line-height: 1.55; }
+.proc-observation { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 12px 0; border-block-end: 1px solid var(--border); font-size: 12.5px; }
+.proc-observation .proc-label { color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; min-inline-size: 96px; }
+.proc-cov-table { margin-block-start: 10px; border-block-start: 1px solid var(--border); }
+.proc-cov-row { display: grid; grid-template-columns: 1.35fr .65fr .9fr .8fr 1fr; column-gap: 12px; align-items: baseline; padding: 9px 0; border-block-end: 1px solid var(--border); font-size: 12px; }
+.proc-cov-row--head { color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.proc-cov-name { font-weight: 600; overflow-wrap: anywhere; }
+.proc-cov-sub { color: var(--muted-foreground); overflow-wrap: anywhere; }
+.proc-receipts { margin-block-start: 14px; }
+.proc-receipts summary { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--muted-foreground); font-size: 12px; cursor: pointer; list-style: none; }
+.proc-receipts summary::-webkit-details-marker { display: none; }
+.proc-receipts summary::before { content: '▸'; margin-inline-end: .35rem; font-size: 9px; }
+.proc-receipts[open] summary::before { content: '▾'; }
+.proc-receipts ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .2rem 1rem; margin: .2rem 0 0; padding: 0; list-style: none; }
+.proc-receipts li { display: flex; justify-content: space-between; gap: .5rem; color: var(--muted-foreground); font-size: 11px; overflow-wrap: anywhere; }
+.proc-receipts li span:last-child { color: var(--foreground); white-space: nowrap; }
+.proc-coverage-notes { display: grid; gap: 4px; margin-block-start: 10px; color: var(--muted-foreground); font-size: 11.5px; line-height: 1.5; }
+.proc-partial { margin-block-start: 8px; color: var(--warning); font-size: 12px; line-height: 1.5; }
+
+/* sources */
+.proc-sources .proc-section-head { margin-block-end: 4px; }
+.proc-source-list { list-style: none; margin: 0; padding: 0; }
+.proc-source { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 12px; padding: 14px 0 13px; border-block-start: 1px solid var(--border); scroll-margin-block-start: 96px; }
+.proc-source:target { background: var(--aqua-pale); outline: 1px solid var(--ring); outline-offset: 2px; }
+.proc-source-num { color: var(--muted-foreground); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; padding-block-start: 1px; }
+.proc-source-main { min-inline-size: 0; }
+.proc-source-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13px; font-weight: 650; line-height: 1.4; }
+.proc-source-title span { color: var(--muted-foreground); font-weight: 400; }
+.proc-source-id { margin-block-start: 1px; color: var(--muted-foreground); font-family: var(--style-font-mono); font-size: 11.5px; overflow-wrap: anywhere; }
+.proc-source-meta { margin-block-start: 2px; color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
+.proc-source-meta .proc-used { color: var(--foreground); }
+.proc-source-url { display: block; margin-block-start: 2px; color: var(--link); font-family: var(--style-font-mono); font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; text-decoration: none; }
+.proc-source-url:hover { text-decoration: underline; }
+.proc-source-open { align-self: start; display: inline-flex; align-items: center; min-block-size: 44px; color: var(--link); font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.proc-source-open:hover { text-decoration: underline; }
+.proc-cite { position: relative; display: inline-block; color: var(--link); font-size: 11px; font-weight: 600; line-height: 1.2; text-decoration: none; vertical-align: baseline; top: -1px; white-space: nowrap; }
+.proc-cite:hover { text-decoration: underline; }
+.proc-cite::after { content: ''; position: absolute; inset: -16px -14px; }
+
+/* footer */
+.proc-foot p + p { margin-block-start: 4px; }
+
+/* watch */
+.proc-watch-page { max-inline-size: 1180px; margin-inline: auto; padding: 26px clamp(16px, 4vw, 32px) 64px; color: var(--foreground); }
+.proc-watch-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; column-gap: 56px; align-items: start; }
+.proc-watch-main { min-inline-size: 0; }
+.proc-watch-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; padding-block-end: 6px; }
+.proc-watch-title { margin: 0; font-family: var(--style-font-heading); font-size: clamp(1.45rem, 1.1rem + 1vw, 1.8rem); line-height: 1.15; letter-spacing: -.025em; font-weight: 750; }
+.proc-watch-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-block-start: 6px; color: var(--muted-foreground); font-size: 12px; }
+.proc-watch-count { color: var(--foreground); font-weight: 700; }
+.proc-watch-reviewed { flex: none; }
+.proc-watch-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-block-start: 10px; padding: 9px 12px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; line-height: 1.45; }
+.proc-watch-note strong { font-weight: 650; }
+.proc-watch-group { margin-block-start: 22px; }
+.proc-watch-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-block-end: 5px; border-block-end: 1px solid var(--border); }
+.proc-watch-group-head h2 { margin: 0; color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+.proc-watch-group-head span { color: var(--muted-foreground); font-size: 11px; }
+.proc-watch-row { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; column-gap: 10px; align-items: start; min-block-size: 72px; padding: 10px 2px 9px; border-block-end: 1px solid var(--border); position: relative; }
+.proc-watch-row:hover { background: var(--aqua-pale); }
+.proc-watch-unread { inline-size: 4px; block-size: 4px; border-radius: 50%; background: var(--primary); margin-block-start: 9px; }
+.proc-watch-row.is-read .proc-watch-unread { background: transparent; }
+.proc-watch-body { min-inline-size: 0; }
+.proc-watch-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.proc-watch-event { color: var(--muted-foreground); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.proc-watch-titlelink { color: var(--foreground); font-size: 15px; font-weight: 650; line-height: 1.3; text-decoration: none; }
+.proc-watch-titlelink:hover { text-decoration: underline; text-underline-offset: 2px; }
+.proc-watch-new { margin-inline-start: 6px; color: var(--muted-foreground); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.proc-watch-action { margin-block-start: 3px; max-inline-size: 66ch; color: var(--muted-foreground); font-size: 12px; line-height: 1.45; }
+.proc-watch-side { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-block-start: 1px; text-align: end; white-space: nowrap; }
+.proc-watch-act { color: var(--foreground); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.proc-watch-days { color: var(--muted-foreground); font-size: 11px; font-variant-numeric: tabular-nums; }
+.proc-watch-days.is-warn { color: var(--warning); font-weight: 700; }
+.proc-watch-days.is-none { color: var(--muted-foreground); font-weight: 500; }
+.proc-watch-source { color: var(--link); font-size: 11px; font-weight: 600; text-decoration: none; }
+.proc-watch-source:hover { text-decoration: underline; }
+.proc-watch-unwatch { display: inline-flex; align-items: center; min-block-size: 44px; padding: 0; border: 0; background: none; color: var(--muted-foreground); font-size: 11px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.proc-watch-rail { padding-block-start: 2px; }
+.proc-watch-card { border-block-start: 1px solid var(--border); padding: 14px 0; }
+.proc-watch-card--first { border-block-start: 0; padding-block-start: 0; }
+.proc-watch-card h2 { margin: 0; color: var(--muted-foreground); font-size: 10.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+.proc-watch-item { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 7px 0; border-block-end: 1px solid var(--border); font-size: 12px; }
+.proc-watch-item .proc-name { font-weight: 600; }
+.proc-watch-item .proc-state { color: var(--muted-foreground); font-size: 11px; }
+.proc-watch-railnote { margin-block-start: 8px; color: var(--muted-foreground); font-size: 11.5px; line-height: 1.5; }
+.proc-watch-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-block-start: 8px; }
+.proc-watch-nav a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--link); font-size: 12px; font-weight: 600; text-decoration: none; }
+.proc-watch-nav a:hover { text-decoration: underline; }
+.proc-watch-empty { margin-block-start: 10px; padding: 14px 0; color: var(--muted-foreground); font-size: 13px; }
+
+@media (max-width: 1023px) {
+  .proc-grid { display: flex; flex-direction: column; }
+  .proc-identity, .proc-verdict, .proc-change, .proc-timeline, .proc-req, .proc-award, .proc-coverage, .proc-sources, .proc-rail { grid-column: auto; grid-row: auto; }
+  .proc-identity { order: 1; }
+  .proc-verdict { order: 2; }
+  .proc-rail { order: 3; }
+  .proc-actby { padding: 0 0 6px; }
+  .proc-change { order: 4; }
+  .proc-compact-who { order: 5; }
+  .proc-timeline { order: 6; }
+  .proc-who { padding-block-start: 10px; }
+  .proc-award { order: 8; }
+  .proc-coverage { order: 9; }
+  .proc-sources { order: 10; }
+  .proc-foot { order: 99; }
+  .proc-railcov { display: none; }
+  .proc-rail { order: 7; }
+  .proc-watch-grid { grid-template-columns: minmax(0, 1fr); }
+  .proc-watch-rail { margin-block-start: 26px; }
+}
+
+@media (max-width: 767px) {
+  .proc-record { padding-inline: 16px; }
+  .proc-meta { gap: 0 10px; min-block-size: 40px; }
+  .proc-meta-right { margin-inline-start: 0; width: 100%; padding-block-end: 6px; }
+  .proc-identity { padding: 16px 0 14px; }
+  .proc-title { max-inline-size: none; font-size: 1.18rem; line-height: 1.16; }
+  .proc-record-meta { font-size: 11.5px; }
+  .proc-verdict { padding: 14px 16px; }
+  .proc-actby { display: none; }
+  .proc-verdict-text { font-size: 1.12rem; }
+  .proc-tz { font-size: 12px; }
+  .proc-compact-who { display: block; margin-block-start: 10px; color: var(--muted-foreground); font-size: 11.5px; line-height: 1.45; }
+  .proc-compact-who strong { color: var(--foreground); font-weight: 600; }
+  .proc-actions .proc-btn { flex: 1 1 0; min-inline-size: 0; padding-inline: 10px; }
+  .proc-btn-full { display: none; }
+  .proc-btn-short { display: inline; }
+  .proc-actions .proc-btn--text { flex: 1 1 100%; justify-content: flex-start; }
+  .proc-change { margin-block-start: 16px; padding: 14px 14px 8px; }
+  .proc-action-sentence { font-size: 15px; }
+  .proc-diff-row { grid-template-columns: 14px minmax(0, 1fr) auto; column-gap: 8px; padding: 10px 0; min-block-size: 70px; }
+  .proc-diff-dot { grid-column: 1; }
+  .proc-diff-label { grid-column: 2; grid-row: 1; }
+  .proc-diff-values { grid-column: 2; grid-row: 2; padding-block-start: 3px; }
+  .proc-diff-delta { grid-column: 3; grid-row: 2; }
+  .proc-diff-cite { grid-column: 3; grid-row: 1; }
+  .proc-timeline, .proc-award, .proc-coverage, .proc-sources { margin-block-start: 24px; }
+  .proc-tl-node { grid-template-columns: 14px minmax(0, 1fr) 20px; column-gap: 8px; min-block-size: 64px; padding: 10px 0; }
+  .proc-tl-node::before { left: 6px; }
+  .proc-tl-date { grid-column: 2; grid-row: 1; text-align: start; font-size: 11px; }
+  .proc-tl-marker { grid-column: 1; grid-row: 1 / span 2; padding-block-start: 2px; }
+  .proc-tl-body { grid-column: 2; grid-row: 2; }
+  .proc-tl-cite { grid-column: 3; grid-row: 1; }
+  .proc-tl-node:last-child::before { inset-block-end: calc(100% - 12px); }
+  .proc-who { padding-block-start: 20px; }
+  .proc-who-row { grid-template-columns: minmax(0, 1fr) auto; min-block-size: 44px; padding: 7px 0; }
+  .proc-who-row dt { grid-column: 1; }
+  .proc-who-row dd { grid-column: 1; grid-row: 2; }
+  .proc-who-row .proc-cite { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .proc-data-note { grid-template-columns: minmax(0, 1fr); row-gap: 3px; }
+  .proc-note-body { max-inline-size: none; }
+  .proc-cov-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; padding: 10px 0; }
+  .proc-cov-row--head { display: none; }
+  .proc-cov-name { grid-column: 1; }
+  .proc-cov-sub { grid-column: 1 / -1; }
+  .proc-source { grid-template-columns: 22px minmax(0, 1fr); }
+  .proc-source-open { grid-column: 2; grid-row: 2; justify-self: start; }
+  .proc-foot { margin-block-start: 26px; font-size: 11.5px; }
+  .proc-watch-page { padding: 18px 16px 48px; }
+  .proc-watch-head { align-items: flex-start; }
+  .proc-watch-head form { flex: 1 1 100%; }
+  .proc-watch-head .proc-watch-reviewed { width: 100%; }
+  .proc-watch-sub { font-size: 11.5px; }
+  .proc-watch-row { grid-template-columns: 4px minmax(0, 1fr); min-block-size: 88px; padding: 10px 0; }
+  .proc-watch-side { grid-column: 2; flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 3px 6px; text-align: start; padding-block-start: 4px; white-space: normal; }
+  .proc-watch-action { font-size: 11.5px; }
+  .proc-watch-titlelink { font-size: 14px; }
+  .proc-watch-rail { margin-block-start: 22px; }
+}
+</style></head><body><header class="harness-shell">
+  <div class="harness-shell-inner">
+    <a class="harness-brand" href="#"><span class="harness-mark" aria-hidden="true"><i></i><i></i><i></i></span>CivicSignal</a>
+    <nav class="harness-nav"><a href="#" aria-current="page">Approvisionnement</a><a href="#">Liste de veille</a><a href="#">Documentation API</a></nav>
+    <div class="harness-actions"><a href="#">EN | FR</a><a href="#">Se connecter</a></div>
+  </div>
+</header><main class="proc-record" id="main-content" lang="fr"><div class="proc-meta"><a class="proc-back" href="/procurement">← Tous les avis du MDN</a><div class="proc-meta-right"><span class="proc-public">Fiche publique</span><span aria-hidden="true">·</span><a class="proc-state-link " href="#proc-coverage"><span class="proc-dot proc-dot--warning" aria-hidden="true"></span>Périmé</a><span>Données au 29 nov. 2026 à 08:29 UTC · Vérifié 4 déc. 2026 à 23:59 UTC</span></div></div><div class="proc-grid"><section class="proc-identity" aria-labelledby="proc-record-title"><p class="proc-kicker">Ministère de la Défense nationale · Demande d’offre à commandes · W8486-270882A</p><h1 class="proc-title" id="proc-record-title">Tissu de nylon enduit de polyuréthane, 235 g/m², DCamCMC multiterrain (MT) – Nouvelle sollicitation</h1><p class="proc-record-meta"><span>Fermé</span><span class="proc-meta-sep" aria-hidden="true">·</span><span>Publié <time>8 oct. 2026</time></span><span class="proc-meta-sep" aria-hidden="true">·</span><span>Modifié <time>8 oct. 2026</time></span><span class="proc-meta-sep" aria-hidden="true">·</span><span>1 modification</span></p></section><section class="proc-verdict" aria-labelledby="proc-action-heading"><h2 class="proc-eyebrow" id="proc-action-heading">Puis-je encore agir ?</h2><p class="proc-verdict-line"><span class="proc-dot proc-dot--danger" aria-hidden="true"></span><span class="proc-verdict-text">Non — fermé le 23 nov. 2026. Cet avis n’accepte plus de soumissions. <a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></span></p><p class="proc-deadline"><span class="proc-deadline-label">Clôture</span><time>23 nov. 2026, 14:00</time><a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></p><p class="proc-tz"><span class="proc-tz-mark" aria-hidden="true">!</span><span>Le fuseau horaire n’est pas indiqué dans la source. <a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></span></p><div class="proc-caveats"><p>La date ci-dessous provient de l’instantané du 29 nov. 2026; vérifiez l’avis officiel avant d’agir.</p></div><div class="proc-actions"><a class="proc-btn proc-btn--primary" href="/procurement?intent=watch&amp;returnTo=%2Fen%2Frecord%2Fpchain%253Aw8486-270882a%23watch"><span class="proc-btn-full">Suivre cette poursuite</span><span class="proc-btn-short">Suivre</span></a><a class="proc-btn" href="https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv" target="_blank" rel="noreferrer"><span class="proc-btn-full">Voir la source ↗</span><span class="proc-btn-short">Source ↗</span></a><button class="proc-btn proc-btn--text" type="button">Copier la citation</button></div></section><section class="proc-change" id="proc-changes" aria-labelledby="proc-change-heading"><div class="proc-change-head"><h2 class="proc-eyebrow" id="proc-change-heading">Ce qui a changé</h2><div class="proc-change-meta"><span><strong>8 oct. 2026</strong></span><span class="proc-prov" data-provenance="publisher">Éditeur</span><a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></div></div><p class="proc-action-sentence">Clôture reportée au 23 nov. 2026, 14:00 (+56 jours). L’avis est fermé depuis le 23 nov. 2026, 14:00.</p><div class="proc-diff"><div class="proc-diff-row"><span class="proc-diff-dot"><span class="proc-dot " aria-hidden="true"></span></span><div class="proc-diff-label"><span class="proc-diff-field">Date de clôture<span class="proc-diff-class">Déterminant pour la soumission</span></span></div><div class="proc-diff-values"><span class="proc-before"><span class="visually-hidden">Avant </span>28 sept. 2026, 14:00</span><span class="proc-arrow" aria-hidden="true">→</span><span class="proc-after"><span class="visually-hidden">Après </span>23 nov. 2026, 14:00</span></div><div class="proc-diff-delta"><span>+56 jours</span><span>Prolongée</span></div><div class="proc-diff-cite"><a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></div></div><div class="proc-diff-row"><span class="proc-diff-dot"><span class="proc-dot " aria-hidden="true"></span></span><div class="proc-diff-label"><span class="proc-diff-field">Titre<span class="proc-diff-class">Déterminant pour la soumission</span></span></div><div class="proc-diff-values"><div class="proc-diff-text"><span class="proc-diff-before"><span class="visually-hidden">Avant </span>Tissu de nylon enduit de polyuréthane, 235 g/m², DCamCMC multiterrain (MT)</span><span class="proc-diff-after"><span class="visually-hidden">Après </span>Tissu de nylon enduit de polyuréthane, 235 g/m², DCamCMC multiterrain (MT) – Nouvelle sollicitation</span></div></div><div class="proc-diff-delta"><span>Réécrite</span></div><div class="proc-diff-cite"><a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></div></div></div><div class="proc-change-foot"><a href="#proc-amendments">Voir la modification ↓</a><details><summary>Comment nous classons les changements</summary><p>Les changements déterminants pour la soumission sont classés en premier : clôture, contestation, soumission, admissibilité, sécurité, portée, visite des lieux, évaluation, valeur et retrait.</p></details></div></section><p class="proc-compact-who"><span>Acheteur: Non indiqué dans l’avis</span><span><span aria-hidden="true"> · </span><strong>Ministère de la Défense nationale</strong> (autorité contractante)</span><span><span aria-hidden="true"> · </span>Utilisateur final: Non indiqué dans l’avis</span><a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></p><section class="proc-timeline" id="proc-amendments" aria-labelledby="proc-timeline-heading"><div class="proc-section-head"><h2 id="proc-timeline-heading">Modifications <span class="proc-section-note">· 2</span></h2><span class="proc-section-note">Publié 8 oct. 2026</span></div><ol class="proc-timeline-list"><li class="proc-tl-node"><time class="proc-tl-date">8 oct. 2026</time><span class="proc-tl-marker" aria-hidden="true"><span class="proc-dot proc-dot--big"></span></span><div class="proc-tl-body"><p class="proc-tl-line"><strong>Modification 001</strong><span>·</span><span>Tissu de nylon enduit de polyuréthane, 235 g/m², DCamCMC multiterrain (MT) – Nouvelle sollicitation</span></p><p class="proc-tl-sub">Clôture: 23 nov. 2026, 14:00</p></div><span class="proc-tl-cite"><a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></span></li><li class="proc-tl-node"><time class="proc-tl-date">18 août 2026</time><span class="proc-tl-marker" aria-hidden="true"><span class="proc-dot proc-dot--big"></span></span><div class="proc-tl-body"><p class="proc-tl-line"><strong>Modification 006</strong><span>·</span><span>Tissu de nylon enduit de polyuréthane, 235 g/m², DCamCMC multiterrain (MT)</span></p><p class="proc-tl-sub">Clôture: 28 sept. 2026, 14:00</p></div><span class="proc-tl-cite"><a class="proc-cite" href="#citation-2" aria-label="Référence 2: Avis d’appel d’offres CanadaBuys">[2]</a></span></li></ol></section><aside class="proc-rail" aria-label="Fiche publique"><div class="proc-actby"><div class="proc-rail-head"><h2>Agir d’ici</h2></div><div class="proc-actby-list"><div class="proc-actby-row"><span class="proc-actby-label">Clôture</span><span class="proc-actby-value">23 nov. 2026, 14:00</span></div></div><p class="proc-actby-note"><span class="proc-tz-mark" aria-hidden="true">!</span><span><strong>Fuseau horaire:</strong> Le fuseau horaire n’est pas indiqué dans la source.</span></p></div><section class="proc-who" id="proc-who" aria-labelledby="proc-who-heading"><div class="proc-rail-head"><h2 id="proc-who-heading">Qui</h2><span>3</span></div><dl class="proc-who-list"><div class="proc-who-row"><dt>Acheteur</dt><dd><span class="proc-who-roles">Non indiqué dans l’avis <a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></span></dd></div><div class="proc-who-row"><dt>Autorité contractante</dt><dd><span>Ministère de la Défense nationale <a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></span></dd></div><div class="proc-who-row"><dt>Utilisateur final</dt><dd><span class="proc-who-roles">Non indiqué dans l’avis <a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></span></dd></div></dl></section><div class="proc-railcov"><div class="proc-rail-head"><h2>Sources et couverture</h2></div><p class="proc-railstatus"><span class="proc-dot proc-dot--warning" aria-hidden="true"></span><span><strong>Périmé</strong> · Données au 29 nov. 2026 à 08:29 UTC</span></p><p class="proc-railmeta">135.5 heures<br/>Vérifié 4 déc. 2026 à 23:59 UTC<br/>Champs partiels: Utilisateur final</p><a class="proc-actby-link" href="#proc-citations">Références (2) ↓</a></div></aside><section class="proc-award" id="proc-award" aria-labelledby="proc-award-heading"><div class="proc-section-head"><h2 id="proc-award-heading">Attribution et historique du contrat</h2></div><p class="proc-award-empty">Aucun avis d’attribution n’est publié pour cette chaîne. <a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></p><p class="proc-money-rule">Valeur des avis d’attribution seulement. Nous n’additionnons jamais les avis d’attribution, l’historique des contrats et la divulgation proactive.</p><div class="proc-contract-state"><span class="proc-dot proc-dot--hollow" aria-hidden="true"></span><strong>Non relié</strong><span>Aucun numéro de contrat ne correspond exactement.</span></div><p class="proc-money-rule">L’historique du contrat n’est pas relié pour cette chaîne. Les avis d’attribution constituent le dossier public d’attribution.</p></section><section class="proc-coverage" id="proc-coverage" aria-labelledby="proc-coverage-heading"><div class="proc-section-head"><h2 id="proc-coverage-heading">Sources et couverture</h2><span class="proc-section-note">Vérifié 4 déc. 2026 à 23:59 UTC</span></div><div class="proc-freshness"><span class="proc-state is-warning"><span class="proc-dot proc-dot--warning" aria-hidden="true"></span>Périmé</span><span class="proc-dates">Données au 29 nov. 2026 à 08:29 UTC · Vérifié 4 déc. 2026 à 23:59 UTC <a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></span><span class="proc-age">135.5 heures. Plus de 24 heures. Les dates de clôture peuvent avoir changé.</span></div><div class="proc-data-notes"><div class="proc-data-note"><span class="proc-note-label"><span class="proc-tz-mark" aria-hidden="true">!</span>Fuseau horaire</span><p class="proc-note-body">Les heures de clôture sont affichées telles que publiées. La source n’indique pas de fuseau horaire; la page ne les convertit pas. <a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></p></div><div class="proc-data-note"><span class="proc-note-label"><span class="proc-dot proc-dot--muted" aria-hidden="true"></span>Non observé ne signifie pas retiré</span><p class="proc-note-body">Si une importation ultérieure omet cette fiche, la page indique « non observé ». Cela ne signifie pas que le MDN l’a retirée. <a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></p></div></div><p class="proc-observation"><span class="proc-label">Observation</span>Observé dans la dernière importation. <a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></p><p class="proc-partial">Champs partiels: Utilisateur final.</p><details class="proc-receipts"><summary>Reçus de source (5)</summary><ul><li><span>https://canadabuys.canada.ca/opendata/pub/2024-2025-TenderNotice-AvisAppelOffres.csv</span><span>29 nov. 2026 à 08:29 UTC · Quotidien </span></li><li><span>https://canadabuys.canada.ca/opendata/pub/2025-2026-TenderNotice-AvisAppelOffres.csv</span><span>29 nov. 2026 à 08:29 UTC · Quotidien </span></li><li><span>https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv</span><span>29 nov. 2026 à 08:29 UTC · Quotidien <a class="proc-cite" href="#citation-1" aria-label="Référence 1: Avis d’appel d’offres CanadaBuys">[1]</a></span></li><li><span>https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv</span><span>29 nov. 2026 à 08:29 UTC · Quotidien </span></li><li><span>https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv</span><span>29 nov. 2026 à 08:29 UTC · Quotidien </span></li></ul></details><div class="proc-coverage-notes"><p>Chaîne observée le 2026-11-29T08:29:06.355841+00:00. AchatsCanada publie les avis d’appel d’offres quotidiennement; l’âge indiqué est celui de cet instantané, et non d’une actualisation en direct.</p><p>L’historique des contrats de l’export consolidé d’AchatsCanada est « outside-inventory » pour cette chaîne. Les avis d’attribution constituent le dossier d’attribution de la chaîne.</p><p>Les heures de clôture sont affichées telles que publiées. L’export d’AchatsCanada n’indique pas de fuseau horaire; la page ne les convertit pas.</p></div></section><section class="proc-sources" id="proc-citations" aria-labelledby="proc-citations-heading"><div class="proc-section-head"><h2 id="proc-citations-heading">Références</h2><span class="proc-section-note">2 documents</span></div><ol class="proc-source-list"><li class="proc-source" id="citation-1"><span class="proc-source-num">[1]</span><div class="proc-source-main"><p class="proc-source-title">Avis d’appel d’offres CanadaBuys<span>cb-395-95380568~001</span></p><p class="proc-source-meta"><time>8 oct. 2026</time> · EN · <span class="proc-used">Utilisé pour: Puis-je encore agir ?, Ce qui a changé, Modifications, Qui</span></p><a class="proc-source-url" href="https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv">https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv</a></div><a class="proc-source-open" href="https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv">Voir la source ↗</a></li><li class="proc-source" id="citation-2"><span class="proc-source-num">[2]</span><div class="proc-source-main"><p class="proc-source-title">Avis d’appel d’offres CanadaBuys<span>cb-73-66218492~006</span></p><p class="proc-source-meta"><time>18 août 2026</time> · EN · <span class="proc-used">Utilisé pour: Modifications</span></p><a class="proc-source-url" href="https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv">https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv</a></div><a class="proc-source-open" href="https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv">Voir la source ↗</a></li></ol></section><footer class="proc-foot"><p>La version M1 surveille et prépare des briefings. Elle n’explique pas pourquoi le MDN achète. La couche de raisons citées est la M2.</p><p>Fiche publique. 2 références.</p></footer></div></main></body></html>
