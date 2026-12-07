@@ -4,6 +4,7 @@ import { assertSourceRevision } from './revision-control';
 import { qualificationBucket, qualificationReceipt, assertQualificationReceipt } from './qualification-store';
 import { qualificationIdentity, qualificationRecord, runQualificationScheduled,
   type QualificationControls, type QualificationParams, type QualificationWorkflowBinding } from './qualification';
+import { headWithRateLimitRetry } from '../../src/ingest/source-head';
 import { qualificationSource } from './qualification-source';
 import { runSnapshotWorkflow } from './snapshot-workflow';
 import { qualificationRuntime, QUALIFICATION_ADMISSION_STEP } from './qualification-reference-policy';
@@ -26,9 +27,12 @@ export class CorpusSnapshot extends WorkflowEntrypoint<QualificationEnv, Qualifi
       return true;
     });
     const bucket = qualificationBucket(runtime.bucket, q.prefix);
-    const source = qualificationSource(runtime.bucket, q);
+    const source = qualificationSource(runtime.bucket, q, fetch, { token: this.env.GITHUB_TOKEN });
     const result = await runSnapshotWorkflow(q.identity.revision, step, bucket, {
-      head: () => source.head('authoritative'), source, sourceRetries: 0,
+      // A primary rate limit waits for its reset (bounded); any other refusal fails at once.
+      head: () => headWithRateLimitRetry(() => source.head('authoritative'),
+        (name, ms) => step.sleep(name, Math.ceil(ms / 1000) + ' seconds')),
+      source, sourceRetries: 0,
       qualificationStep: (name, callback) => runtime.step(step, name, callback), cleanup: runtime.cleanup,
     });
     await runtime.step(step, 'record qualification publication outcome', async () => {
@@ -46,6 +50,6 @@ export default {
     event.noRetry();
     const q = await qualificationIdentity(env), runtime = qualificationRuntime(env.CORPUS, q);
     await runtime.run('scheduled entry', () => runQualificationScheduled({ ...env, CORPUS: runtime.bucket }, event,
-      () => qualificationSource(runtime.bucket, q).head('discovery')));
+      () => qualificationSource(runtime.bucket, q, fetch, { token: env.GITHUB_TOKEN }).head('discovery')));
   },
 };

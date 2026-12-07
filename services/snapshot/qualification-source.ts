@@ -7,14 +7,21 @@ export { SNAPSHOT_ARCHIVE_TIMEOUT_MS as QUALIFICATION_ARCHIVE_TIMEOUT_MS,
   SNAPSHOT_ARCHIVE_MAX_BYTES as QUALIFICATION_ARCHIVE_MAX_BYTES,
   SNAPSHOT_EXPANDED_MAX_BYTES as QUALIFICATION_EXPANDED_MAX_BYTES } from './archive-source';
 import { snapshotArchive } from './archive-source';
-const headers = { accept: 'application/vnd.github+json', 'user-agent': 'civicsignal-scheduled-qualification' };
+/** An optional GitHub token raises 60 requests an hour to 5,000. It is a
+ * secret binding, never a literal: set it with wrangler secret put GITHUB_TOKEN. */
+export function sourceHeaders(token?: string): Record<string, string> {
+  return { accept: 'application/vnd.github+json', 'user-agent': 'civicsignal-scheduled-qualification',
+    ...(token ? { authorization: `Bearer ${token}` } : {}) };
+}
 
 /** The stage-only transport reuses the real head parser and tar reader. It has
  * no credentials, alternate URL, redirects, pagination or hidden retries. Each
  * actual fetch is preceded by a durable phase reservation. */
 export function qualificationSource(bucket: QualificationBucket, q: Qualification, send: SourceHeadSend = fetch,
-  limits: { archiveTimeoutMs?: number; archiveBytes?: number; expandedBytes?: number; now?: () => number; monotonicNow?: () => number } = {}) {
+  limits: { archiveTimeoutMs?: number; archiveBytes?: number; expandedBytes?: number; now?: () => number;
+    monotonicNow?: () => number; token?: string } = {}) {
   const wall = limits.now ?? Date.now, monotonic = limits.monotonicNow ?? (() => performance.now());
+  const headers = sourceHeaders(limits.token);
   return {
     async head(phase: 'discovery' | 'authoritative') {
       const started = monotonic();

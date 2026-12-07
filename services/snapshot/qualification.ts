@@ -11,6 +11,8 @@ export const QUALIFICATION_SOURCE_START_WINDOW_MS = 15 * 60 * 1000;
 export const SOURCE_PHASES = ['discovery', 'authoritative', 'archive'] as const;
 export type SourcePhase = typeof SOURCE_PHASES[number];
 export interface QualificationControls extends SnapshotControlEnv {
+  /** Optional GitHub token (secret_text). Absent means the unauthenticated 60/h limit. */
+  GITHUB_TOKEN?: string;
   SNAPSHOT_STAGE_ID?: string;
   SNAPSHOT_QUALIFICATION_ID?: string;
   SNAPSHOT_QUALIFICATION_CRON?: string;

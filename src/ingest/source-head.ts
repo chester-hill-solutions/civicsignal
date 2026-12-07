@@ -75,6 +75,42 @@ export function parseSourceHeadRevision(value: unknown): CorpusRevision {
 
 export type SourceHeadSend = (url: string, init: RequestInit) => Promise<Response>;
 
+export const SOURCE_HEAD_RATE_LIMIT_ATTEMPTS = 3;
+export const SOURCE_HEAD_RATE_LIMIT_JITTER_MS = 30_000;
+export const SOURCE_HEAD_RATE_LIMIT_MAX_WAIT_MS = 60 * 60_000 + SOURCE_HEAD_RATE_LIMIT_JITTER_MS;
+
+/** How long to wait before retrying a primary rate limit: until its reset
+ * plus bounded jitter. Returns -1 when the error is not a retryable primary
+ * rate limit (an ordinary 403 never retries). */
+export function sourceHeadRetryDelay(error: SourceHeadError, now: number, jitter: number): number {
+  if (error.code !== 'primary-rate-limit' || error.rateLimits.reset === undefined) return -1;
+  const boundedJitter = Math.max(0, Math.min(SOURCE_HEAD_RATE_LIMIT_JITTER_MS, jitter));
+  const wait = error.rateLimits.reset * 1000 - now + boundedJitter;
+  return Math.min(wait <= 0 ? 1_000 : wait, SOURCE_HEAD_RATE_LIMIT_MAX_WAIT_MS);
+}
+
+/** Retry only a primary rate limit, waiting until its reset. The sleep is
+ * injected so a Workflow can use step.sleep; the bound fails closed with the
+ * original error code. */
+export async function headWithRateLimitRetry<T>(head: () => Promise<T>,
+  sleep: (name: string, milliseconds: number) => Promise<void>,
+  options: { attempts?: number; now?: () => number; jitter?: () => number } = {}): Promise<T> {
+  const attempts = options.attempts ?? SOURCE_HEAD_RATE_LIMIT_ATTEMPTS;
+  const now = options.now ?? Date.now;
+  // Deterministic spread derived from the clock: no random source enters the bundle.
+  const jitter = options.jitter ?? (() => now() % SOURCE_HEAD_RATE_LIMIT_JITTER_MS);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await head();
+    } catch (error) {
+      if (!(error instanceof SourceHeadError) || attempt >= attempts) throw error;
+      const wait = sourceHeadRetryDelay(error, now(), jitter());
+      if (wait < 0) throw error;
+      await sleep(`wait for the source rate limit ${attempt}`, wait);
+    }
+  }
+}
+
 /** The list endpoint returns commit metadata, rather than the unbounded file
  * patches in GET /commits/:ref. There is one attempt, including body reading.
  * A deadline aborts the request and cancels its body; it never retries. */
