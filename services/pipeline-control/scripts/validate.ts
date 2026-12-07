@@ -62,6 +62,23 @@ function* jobPaths(directory: string): Generator<string> {
   }
 }
 
+/** Receipt identity is the key pattern before its first placeholder, with the
+ * instance pattern expanded: two distinct jobs must never share it, or one can
+ * overwrite the other's receipt object. */
+export function receiptPrefixProblems(jobs: JobFile[]): string[] {
+  const problems: string[] = [];
+  const owners = new Map<string, string>();
+  for (const job of [...jobs].sort((a, b) => a.id.localeCompare(b.id))) {
+    const pattern = job.receiptKey.replaceAll('{instanceId}', job.instance);
+    const placeholder = pattern.indexOf('{');
+    const prefix = placeholder === -1 ? pattern : pattern.slice(0, placeholder);
+    const owner = owners.get(prefix);
+    if (owner) problems.push(`receipt key prefix "${prefix}" is shared by ${owner} and ${job.id}`);
+    else owners.set(prefix, job.id);
+  }
+  return problems;
+}
+
 const all = configs(join(repo, 'services'));
 const byName = new Map(all.map(config => [config.name, config]));
 const problems: string[] = [];
@@ -76,6 +93,8 @@ for (const path of jobPaths(join(service, 'jobs'))) {
   ids.add(parsed.data.id);
   jobs.push(parsed.data);
 }
+
+problems.push(...receiptPrefixProblems(jobs));
 
 // Every job's schedule must exist on the service (or coordinator) it names.
 for (const job of jobs) {
