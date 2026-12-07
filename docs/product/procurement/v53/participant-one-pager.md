@@ -1,8 +1,9 @@
-# CivicSignal M1 - participant one-pager (DRAFT)
+# CivicSignal M1 - participant one-pager
 
-**Status:** product framing draft, 2026-12-07.
+**Version:** v1.0-draft-for-signature · **Date:** 2026-12-07
+**Status:** product framing draft for user sign-off.
 **Audience:** a nominated capture or GR participant, handed over by the CivicSignal team.
-**Not in scope here:** legal terms. The consent note covers those.
+**Not in scope here:** legal terms. The consent note covers those. This page does not replace the consent note.
 
 ## What you are testing
 
@@ -55,7 +56,20 @@ Three weeks of participation, with a five-day-per-week commitment.
 - A findings briefing at close.
 - No cash incentive.
 
-## Privacy
+## Privacy at a glance
 
-Sessions are recorded only with consent. Evidence is stored under a cohort ID, not your name.
-Read the consent note before your session.
+- Sessions are recorded only with consent, and only the screen you share and your voice. No video of you is recorded.
+- Recording is local: the session lead records with OBS Studio on their own computer. The call runs on Google Meet with cloud recording off.
+- Evidence is stored under a cohort ID such as `V53-P01-CAP`, not your name. The mapping from cohort ID to your name is kept separately in an encrypted vault.
+- Raw recordings are deleted 90 days after the final report. Consent forms are kept 3 years. You can ask for your evidence to be deleted after withdrawing, and we action it within 10 business days.
+- Only the session lead and the PM can read raw recordings.
+- You receive your sign-in details through an expiring password-manager share, never as a password in plain text email or chat.
+
+Read the consent note before your session. It is the binding document; this page is only a summary.
+
+## CHANGELOG
+
+| Version | Date | Change |
+|---|---|---|
+| v1.0-draft-for-signature | 2026-12-07 | Adds the version and changelog and a plain-language privacy summary (local recording, cohort IDs, retention, handover). No legal terms added; the consent note remains authoritative. |
+| draft | 2026-12-07 | First draft. |
