@@ -21,6 +21,8 @@ export interface Env {
   PROCUREMENT_DB?: D1Database;
   /** Enables the Hansard HTTP preview when set to on. */
   HANSARD_PREVIEW?: string;
+  /** Claim-binding validator mode: off (default), report, or enforce. */
+  CHAT_CLAIM_BINDING?: string;
   /** Bounded Hansard preview store; falls back to CIVIC_DB. */
   HANSARD_DB?: D1Database;
   /** Local Gazette metadata preview, backed by its own edition store. */

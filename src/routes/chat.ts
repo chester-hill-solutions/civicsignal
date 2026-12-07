@@ -18,6 +18,12 @@ import { errorResponse, RequestInputError } from '../http';
 import type { CorpusItem } from '@chester-hill-solutions/corpus';
 import type { Env } from '../types';
 import { detectLanguage, languageFor, type CorpusLanguage } from '../language';
+import {
+  claimBindingMode,
+  evaluateClaimBinding,
+  type ClaimBindingReason,
+  type ClaimBindingRecorder,
+} from '../chat-claim-binding';
 
 /**
  * The chat and match surfaces.
@@ -303,6 +309,15 @@ export interface ChatResult {
   scope: BriefRequest['scope'];
   /** The selected model was not used when retrieval returned no material. */
   generation?: { status: 'skipped'; reason: 'no-retrieved-material' };
+  /**
+   * Present only when CHAT_CLAIM_BINDING=enforce refused the generated answer.
+   * The answer field then carries the fixed refusal, not the model's answer.
+   */
+  refusal?: {
+    code: 'CLAIM_BINDING_FAILED';
+    reason: ClaimBindingReason;
+    message: string;
+  };
 }
 
 export interface ChatDeps {
@@ -314,6 +329,8 @@ export interface ChatDeps {
   /** The caller's provider key. Never stored, never logged. */
   byokKey: string;
   byokProvider: string;
+  /** Receives the claim-binding envelope in report and enforce modes. */
+  recordClaimBinding?: ClaimBindingRecorder;
 }
 
 const FOLLOW_UP_QUESTIONS = [
@@ -409,13 +426,47 @@ export async function runChat(deps: ChatDeps, request: ChatRequest): Promise<Cha
     validateAnswer: (answer) => validateAnswerCitationLinks(answer, cited.map((item) => item.citationUrl)),
   });
 
+  // D-02 binding runs after the existing destination validator, never before
+  // it, and only when the deployment flag is set. Off is the default and
+  // returns the same result object as before this gate existed.
+  const refusal = await claimBindingRefusal(deps, result.answer, cited, language);
+
   return {
-    answer: result.answer,
+    answer: refusal ? refusal.message : result.answer,
     provider: result.provider,
     model: result.model,
     cited,
     scope: brief.scope,
+    ...(refusal ? { refusal } : {}),
   };
+}
+
+/**
+ * Run the flag-gated D-02 binding check and decide whether enforce refuses.
+ *
+ * Report mode records the envelope and returns nothing. Enforce returns a typed
+ * refusal only when a factual segment failed to bind; a passing answer is
+ * returned unchanged.
+ */
+async function claimBindingRefusal(
+  deps: ChatDeps,
+  answer: string,
+  cited: readonly CitedItem[],
+  language: CorpusLanguage,
+): Promise<ChatResult['refusal']> {
+  const mode = claimBindingMode(deps.env.CHAT_CLAIM_BINDING);
+  if (mode === 'off') return undefined;
+  const envelope = await evaluateClaimBinding({
+    answer,
+    sources: cited.map(({ corpusId, citationUrl, text }) => ({ corpusId, citationUrl, text })),
+  });
+  deps.recordClaimBinding?.({ mode, envelope });
+  if (mode !== 'enforce' || envelope.verdict !== 'fail') return undefined;
+  const reason = envelope.reason ?? 'uncaptured-evidence';
+  const message = language === 'fr'
+    ? 'La réponse n’a pas pu être vérifiée à partir du matériel récupéré.'
+    : 'The answer could not be verified against the retrieved material.';
+  return { code: 'CLAIM_BINDING_FAILED', reason, message };
 }
 
 /** A problem with the caller's request, as opposed to a failure. */
