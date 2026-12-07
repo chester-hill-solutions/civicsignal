@@ -1594,14 +1594,15 @@ describe('HTTP and MCP access and metering', () => {
 
   it.each([
     { name: 'interpretation', topic: 'Quels pouvoirs possède une autorité fédérale?', score: 0.5, calls: 1, evidenceCalls: 0,
-      items: [] as string[], rows: 'not-called', hybrid: { scope: 'insufficient', interpretation: false, evidence: false } },
+      status: 200, items: [] as string[], rows: 'not-called',
+      retrieval: { mode: 'vector-floor', fallback: true, decision: 'refuse', hybrid: { scope: 'insufficient', interpretation: false, evidence: false } } },
     { name: 'evidence', topic: 'Quels sont les pouvoirs du Conseil canadien des relations industrielles selon le Code canadien du travail?',
-      score: 0.9, calls: 2, evidenceCalls: 1, items: ['acts-fr-board'], rows: 'ok',
-      hybrid: { scope: 'insufficient', interpretation: true, evidence: false } },
+      score: 0.9, calls: 2, evidenceCalls: 1, status: 502, items: [] as string[], rows: 'ok',
+      retrieval: { mode: 'hybrid', fallback: false, decision: 'error', hybrid: { scope: 'insufficient', interpretation: true, evidence: false, evidenceFailure: 'upstream-http' } } },
     { name: 'retry', topic: 'Quels sont les pouvoirs du Conseil canadien des relations industrielles selon le Code canadien du travail?',
-      score: 0.9, calls: 3, evidenceCalls: 2, items: ['acts-fr-board'], rows: 'ok',
-      hybrid: { scope: 'insufficient', interpretation: true, evidence: true, evidenceRetry: true } },
-  ] as const)('uses vector-floor fallback after $name provider failure', async (scenario) => {
+      score: 0.9, calls: 3, evidenceCalls: 2, status: 502, items: [] as string[], rows: 'ok',
+      retrieval: { mode: 'hybrid', decision: 'error', hybrid: { scope: 'insufficient', interpretation: true, evidence: true, evidenceRetry: true, evidenceFailure: 'upstream-http' } } },
+  ] as const)('keeps the fallback only before evidence runs ($name provider failure)', async (scenario) => {
     const fixture = await setup();
     const revision = 'f'.repeat(40);
     const text = 'Le Conseil peut convoquer des témoins et leur ordonner de témoigner aux audiences.';
@@ -1641,24 +1642,23 @@ describe('HTTP and MCP access and metering', () => {
       return Response.json(providerText('openai', JSON.stringify(decision)));
     });
     const response = await fixture.send('/api/statutes?language=fr&topic=' + encodeURIComponent(scenario.topic));
-    const body = await response.json() as { retrieval: unknown[]; items: { id: string }[] };
-    expect(response.status).toBe(200);
+    const body = await response.json() as { retrieval: unknown[]; items?: { id: string }[] };
+    expect(response.status).toBe(scenario.status);
     expect(body.retrieval).toHaveLength(1);
     expect(body.retrieval).toMatchObject([{
-      mode: 'vector-floor', policy: 'vectorize:hybrid-scope-evidence-v2', fallback: true,
-      decision: scenario.items.length ? 'answer' : 'refuse', preRefusalTopScore: scenario.score,
-      providers: { rows: scenario.rows }, hybrid: scenario.hybrid,
+      policy: 'vectorize:hybrid-scope-evidence-v2', preRefusalTopScore: scenario.score,
+      providers: { rows: scenario.rows }, ...scenario.retrieval,
     }]);
-    expect(body.items.map(({ id }) => id)).toEqual(scenario.items);
+    if (scenario.status === 200) expect(body.items?.map(({ id }) => id)).toEqual(scenario.items);
     expect(provider).toHaveBeenCalledTimes(scenario.calls);
     expect(evidenceCalls).toBe(scenario.evidenceCalls);
     expect(vector).toHaveBeenCalledTimes(1);
   });
 
   it.each([
-    { name: 'a spent decision budget', arrival: 4999.5, status: 200, evidenceCalls: 1,
-      retrieval: { mode: 'vector-floor', fallback: true, decision: 'answer', hybrid: { evidence: true } } },
-    { name: 'an unmatched quote with retry budget', arrival: 0, status: 502, evidenceCalls: 2,
+    { name: 'a spent decision budget', arrival: 4999.5, status: 200, evidenceCalls: 1, items: [] as string[],
+      retrieval: { mode: 'hybrid', fallback: false, decision: 'refuse', hybrid: { evidence: true, evidenceFailure: 'timeout', scope: 'insufficient' } } },
+    { name: 'an unmatched quote with retry budget', arrival: 0, status: 502, evidenceCalls: 2, items: [] as string[],
       retrieval: { mode: 'hybrid', decision: 'error', hybrid: { evidence: true, evidenceRetry: true } } },
   ] as const)('separates evidence budget exhaustion from provider failure ($name)', async (scenario) => {
     const fixture = await setup();
@@ -1695,7 +1695,7 @@ describe('HTTP and MCP access and metering', () => {
     expect(response.status).toBe(scenario.status);
     expect(body.retrieval).toMatchObject([scenario.retrieval]);
     expect(evidenceCalls).toBe(scenario.evidenceCalls);
-    if (scenario.status === 200) expect(body.items?.map(({ id }) => id)).toEqual(['acts-fr-board']);
+    expect(body.items ?? []).toEqual(scenario.items);
   });
 
   it('holds the last workspace unit before the caller-paid provider starts', async () => {

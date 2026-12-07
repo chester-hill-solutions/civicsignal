@@ -24,6 +24,9 @@ interface HarnessOptions {
   score: number;
   evidence: (call: number) => unknown;
   act?: (language: Language) => string;
+  question?: string;
+  routeFailure?: boolean;
+  rejectDecoding?: boolean;
 }
 
 async function harness(language: Language, options: HarnessOptions) {
@@ -59,13 +62,22 @@ async function harness(language: Language, options: HarnessOptions) {
   }));
   const rowsById = new Map(rows.map((row) => [row.id, row]));
   const observations: RetrievalObservation[] = [];
+  const requests: { temperature?: number; seed?: number }[] = [];
   let evidenceCalls = 0;
   const fetch = vi.fn(async (_input: Parameters<typeof globalThis.fetch>[0], init?: RequestInit) => {
-    const body = JSON.parse(String(init?.body)) as { messages: { content: string }[] };
+    const body = JSON.parse(String(init?.body)) as { messages: { content: string }[]; temperature?: number; seed?: number };
+    requests.push({ temperature: body.temperature, seed: body.seed });
+    // An OpenAI-compatible provider rejects unknown decoding parameters with 400.
+    if (options.rejectDecoding && (body.temperature !== undefined || body.seed !== undefined)) {
+      return new Response(null, { status: 400 });
+    }
     const user = JSON.parse(body.messages[1].content) as { passages?: unknown[]; language: Language };
+    if (!user.passages && options.routeFailure) return new Response(null, { status: 503 });
     const decision = user.passages
       ? (evidenceCalls++, options.evidence(evidenceCalls))
       : { action: 'search', act: (options.act ?? ((item) => TITLES[item]))(user.language), phrase: 'operation air service' };
+    // A pending provider call stays pending, so a timeout test sees a real timeout.
+    if (decision instanceof Promise) return decision;
     return Response.json({ choices: [{ message: { content: JSON.stringify(decision) } }] });
   });
   const ctx = {
@@ -82,14 +94,14 @@ async function harness(language: Language, options: HarnessOptions) {
     onRetrieval: (observation: RetrievalObservation) => observations.push(observation),
   } as unknown as CorpusContext;
   const run = async () => {
-    const result = await retrieveHybrid({ topic: QUESTIONS[language], language, limit: 5 }, ctx,
+    const result = await retrieveHybrid({ topic: options.question ?? QUESTIONS[language], language, limit: 5 }, ctx,
       { bucket, key: 'fixture-key' }, 0.62, {
         loadRows: async (_ctx, ids) => ids.flatMap((id) => { const row = rowsById.get(id); return row ? [row] : []; }),
         eligible: (items) => new Set(items.map((row) => String(row.id))),
       });
     return { items: result, observation: observations[0] };
   };
-  return { run, observations, fetch, evidenceCalls: () => evidenceCalls };
+  return { run, observations, requests, fetch, evidenceCalls: () => evidenceCalls };
 }
 
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
@@ -106,8 +118,22 @@ describe('resolveInstruments', () => {
     expect(resolveInstruments(inventory, 'fr', QUESTIONS.fr, TITLES.fr).scope?.citation).toBe('C-10.4');
   });
 
+  it('names the path that resolved the scope', () => {
+    expect(resolveInstruments(inventory, 'en', QUESTIONS.en, TITLES.en).scopeSource).toBe('llm-route');
+    expect(resolveInstruments(inventory, 'en', QUESTIONS.en, 'Transportation Act').scopeSource).toBe('containment');
+    expect(resolveInstruments(inventory, 'en', `Does the ${TITLES.en} apply?`, undefined).scopeSource).toBe('named-instrument');
+    expect(resolveInstruments(inventory, 'en', QUESTIONS.en, 'Act').scopeSource).toBeUndefined();
+    expect(resolveInstruments(inventory, 'en', QUESTIONS.en, undefined).scopeSource).toBeUndefined();
+  });
+
   it('keeps the language lens when matching a proposed title', () => {
     expect(resolveInstruments(inventory, 'en', QUESTIONS.en, TITLES.fr).scope).toBeUndefined();
+  });
+
+  it('records the named instrument even when the model proposed something else', () => {
+    const resolved = resolveInstruments(inventory, 'en', `Does the ${TITLES.en} apply?`, 'Interpretation Act');
+    expect(resolved.scope?.citation).toBe('C-10.4');
+    expect(resolved.scopeSource).toBe('named-instrument');
   });
 
   it('resolves a unique abbreviated proposal symmetrically', () => {
@@ -145,7 +171,7 @@ describe('hybrid retrieval language parity', () => {
 });
 
 describe('hybrid evidence timeout', () => {
-  it('marks a timed-out evidence retry as an unsupported vector-floor fallback', async () => {
+  it('refuses with a typed reason when a started evidence retry times out', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
     const fixture = await harness('en', { score: 0.65, evidence: (call) => call === 1
       ? { status: 'supported', candidate: 1, quote: 'An invented quote cannot support this passage.' }
@@ -154,8 +180,68 @@ describe('hybrid evidence timeout', () => {
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(5000);
     const { items, observation } = await pending;
-    expect(items.map((row) => row.id)).toEqual(['acts-en-gold']);
-    expect(observation).toMatchObject({ mode: 'vector-floor', fallback: true,
-      hybrid: { scope: 'insufficient', evidenceRetry: true } });
+    // Above-floor vector candidates exist, but no evidence checked them.
+    expect(items).toEqual([]);
+    expect(observation).toMatchObject({ mode: 'hybrid', decision: 'refuse', fallback: false,
+      hybrid: { scope: 'insufficient', evidence: true, evidenceRetry: true, evidenceFailure: 'timeout' } });
+  });
+
+  it('refuses when the initial evidence call times out', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    const fixture = await harness('en', { score: 0.9, evidence: () => new Promise<Response>(() => {}) });
+    const pending = fixture.run();
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(5000);
+    const { items, observation } = await pending;
+    expect(items).toEqual([]);
+    expect(observation).toMatchObject({ mode: 'hybrid', decision: 'refuse',
+      hybrid: { scope: 'insufficient', evidence: false, evidenceFailure: 'timeout' } });
+  });
+
+  it('keeps the marked vector-floor fallback when evidence never ran', async () => {
+    const fixture = await harness('en', { score: 0.65, routeFailure: true,
+      evidence: () => ({ status: 'supported', candidate: 1, quote: TEXT.en }) });
+    const { items, observation } = await fixture.run();
+    expect(items).toEqual([]);
+    expect(observation).toMatchObject({ mode: 'vector-floor', fallback: true, decision: 'refuse',
+      hybrid: { scope: 'insufficient', interpretation: false, evidence: false } });
+    expect(observation.hybrid?.evidenceFailure).toBeUndefined();
+  });
+});
+
+describe('hybrid deterministic decoding', () => {
+  it('sends temperature 0 and a seed, and records them', async () => {
+    const fixture = await harness('en', { score: 0.9,
+      evidence: () => ({ status: 'supported', candidate: 1, quote: TEXT.en }) });
+    const { items, observation } = await fixture.run();
+    expect(items.map((row) => row.id)).toEqual([GOLD.en]);
+    expect(fixture.requests.length).toBeGreaterThan(0);
+    expect(fixture.requests.every((request) => request.temperature === 0 && typeof request.seed === 'number')).toBe(true);
+    expect(observation.hybrid?.decoding).toEqual({ temperature: 0, seed: 7 });
+  });
+
+  it('repeats once without the parameters when the provider rejects them', async () => {
+    const fixture = await harness('en', { score: 0.9, rejectDecoding: true,
+      evidence: () => ({ status: 'supported', candidate: 1, quote: TEXT.en }) });
+    const { items, observation } = await fixture.run();
+    expect(items.map((row) => row.id)).toEqual([GOLD.en]);
+    // The first attempt carries them; the repeat and every later stage do not.
+    expect(fixture.requests[0]).toEqual({ temperature: 0, seed: 7 });
+    expect(fixture.requests.slice(1).every((request) => request.temperature === undefined && request.seed === undefined)).toBe(true);
+    expect(observation.hybrid?.decoding).toEqual({ providerDefault: true });
+  });
+});
+
+describe('hybrid scope source', () => {
+  it.each([
+    { name: 'named instrument', question: `What does the ${TITLES.en} require before operating an air service?`, act: undefined },
+    { name: 'exact model route', question: undefined, act: TITLES.en },
+    { name: 'containment', question: undefined, act: 'Transportation Act' },
+  ] as const)('records %s in the observation', async ({ question, act }) => {
+    const fixture = await harness('en', { score: 0.9, question, act: act ? () => act : undefined,
+      evidence: () => ({ status: 'supported', candidate: 1, quote: TEXT.en }) });
+    const { observation } = await fixture.run();
+    expect(observation.hybrid?.scopeSource).toBe(
+      question ? 'named-instrument' : act === TITLES.en ? 'llm-route' : 'containment');
   });
 });

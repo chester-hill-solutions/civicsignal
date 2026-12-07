@@ -3,7 +3,7 @@ import { OPENCODE_ZEN_DEEPSEEK_MODEL, PROVIDERS } from '../byok';
 import { detectLanguage } from '../language';
 import { ProviderJsonError, providerJsonOnce } from '../provider-json';
 import { fuseRankings, readLexicalCatalog, resolveInstruments, SEARCH_DEPTH, searchScoped, titlePhrase } from './hybrid-lexical';
-import { retrievalTrace } from './retrieval-observation';
+import { retrievalTrace, type DecodingObservation, type RetrievalObservation } from './retrieval-observation';
 import type { CorpusContext, CorpusQuery } from './types';
 
 export interface HybridSearch {
@@ -40,20 +40,18 @@ function shouldClarifyPrior(routeClarify: boolean, hasNamed: boolean, explicitFe
   return routeClarify || (!hasNamed && !explicitFederal && personalEmployment);
 }
 
-async function fallbackOnProviderJsonError<T, R>(work: () => Promise<T>, fallback: () => R): Promise<{ decision: T } | { fallback: R }> {
-  try { return { decision: await work() }; }
-  catch (error) {
-    if (error instanceof ProviderJsonError) return { fallback: fallback() };
-    throw error;
-  }
-}
+const DECODING_SEED = 7;
 
 async function ask<T>(ctx: CorpusContext, key: string,
-  request: { prompt: string; input: object; parse: (value: unknown) => T; timeoutMs?: number }): Promise<T> {
-  const { prompt, input, parse, timeoutMs = DECISION_TIMEOUT_MS } = request;
-  return providerJsonOnce({ url: 'https://opencode.ai/inference/openai/v1/chat/completions',
-    headers: PROVIDERS.openai.headers(key), send: ctx.fetch, timeoutMs, responseBytes: 64 * 1024, requestBytes: 80_000,
+  request: { prompt: string; input: object; parse: (value: unknown) => T; timeoutMs?: number; decoding?: DecodingObservation }): Promise<T> {
+  const { prompt, input, parse, timeoutMs = DECISION_TIMEOUT_MS, decoding } = request;
+  const started = performance.now();
+  const deterministic = decoding?.providerDefault !== true;
+  const exchange = (useDeterministic: boolean, limitMs: number) => providerJsonOnce({
+    url: 'https://opencode.ai/inference/openai/v1/chat/completions',
+    headers: PROVIDERS.openai.headers(key), send: ctx.fetch, timeoutMs: limitMs, responseBytes: 64 * 1024, requestBytes: 80_000,
     body: { model: OPENCODE_ZEN_DEEPSEEK_MODEL, max_tokens: 256, reasoning_effort: 'none',
+      ...(useDeterministic ? { temperature: 0, seed: DECODING_SEED } : {}),
       response_format: { type: 'json_object' }, messages: [{ role: 'system', content: prompt },
         { role: 'user', content: JSON.stringify(input) }] },
     parse(value) {
@@ -62,6 +60,65 @@ async function ask<T>(ctx: CorpusContext, key: string,
       return parse(JSON.parse(answer));
     },
   });
+  try {
+    const decision = await exchange(deterministic, timeoutMs);
+    if (decoding && deterministic) Object.assign(decoding, { temperature: 0, seed: DECODING_SEED });
+    return decision;
+  } catch (error) {
+    // A provider that does not accept temperature or seed rejects the request.
+    // Repeat once with its defaults inside the same deadline, so the parameters
+    // stay an improvement rather than a requirement.
+    if (!deterministic || !(error instanceof ProviderJsonError) || error.phase !== 'upstream-http' ||
+        (error.httpStatus !== 400 && error.httpStatus !== 422)) throw error;
+    if (decoding) {
+      decoding.providerDefault = true;
+      delete decoding.temperature;
+      delete decoding.seed;
+    }
+    const remaining = timeoutMs - Math.ceil(performance.now() - started);
+    if (remaining <= 0) throw error;
+    return exchange(false, remaining);
+  }
+}
+
+type EvidenceDecision = z.infer<typeof evidenceSchema>;
+
+/**
+ * One evidence decision inside the request's decision window.
+ *
+ * A started stage that times out returns `timedOut`, and the caller refuses:
+ * answering from unchecked vector-floor candidates is the failure this policy
+ * exists to remove. Other provider failures stay errors.
+ */
+async function decideEvidence(request: {
+  ctx: CorpusContext; key: string; input: object;
+  matches: (candidate: number, quote: string) => boolean;
+  decoding: DecodingObservation;
+  stages: NonNullable<RetrievalObservation['hybrid']>;
+  timed: <T>(work: () => Promise<T>) => Promise<T>;
+}): Promise<{ decision: EvidenceDecision } | { timedOut: true }> {
+  const { ctx, key, input, matches, decoding, stages, timed } = request;
+  try {
+    const decision = await timed(async () => {
+      const started = performance.now();
+      const initial = await ask(ctx, key, { prompt: EVIDENCE, input, parse: evidenceSchema.parse, decoding });
+      stages.evidence = true;
+      if (initial.status !== 'supported' || matches(initial.candidate, initial.quote)) return initial;
+      const remaining = DECISION_TIMEOUT_MS - Math.ceil(performance.now() - started);
+      // The decision window is spent: an unmatched quote takes the same bounded
+      // refusal as a timeout instead of surfacing as a provider failure.
+      if (remaining <= 0) throw new ProviderJsonError('timeout');
+      stages.evidenceRetry = true;
+      return ask(ctx, key, { prompt: EVIDENCE_RETRY, input, parse: evidenceSchema.parse, timeoutMs: remaining, decoding });
+    });
+    return { decision };
+  } catch (error) {
+    if (error instanceof ProviderJsonError) {
+      stages.evidenceFailure = error.phase;
+      if (error.phase === 'timeout') return { timedOut: true };
+    }
+    throw error;
+  }
 }
 
 type Row = Record<string, unknown>;
@@ -79,6 +136,9 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
   const stages: NonNullable<typeof observation.hybrid> = { interpretation: false, lexical: false, evidence: false, scope: 'insufficient' };
   const timings: NonNullable<typeof stages.timingsMs> = {};
   stages.timingsMs = timings;
+  // Shared by both JSON stages; ask() fills in what the provider actually accepted.
+  const decoding: DecodingObservation = {};
+  stages.decoding = decoding;
   observation.hybrid = stages;
   const timed = async <T>(stage: keyof typeof timings, work: () => Promise<T>): Promise<T> => {
     const started = performance.now();
@@ -106,7 +166,7 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
       });
     const [catalogResult, routeResult, vectorResult] = await Promise.allSettled([
       readLexicalCatalog(bucket, trace.revisionKey),
-      timed('interpretation', () => ask(ctx, hybridKey, { prompt: ROUTE, input: { question, language }, parse: routeSchema.parse })),
+      timed('interpretation', () => ask(ctx, hybridKey, { prompt: ROUTE, input: { question, language }, parse: routeSchema.parse, decoding })),
       matches,
     ]);
     if (catalogResult.status === 'rejected') throw catalogResult.reason;
@@ -116,7 +176,9 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
     observation.fallback = !route || vectorResult.status === 'rejected';
     if (route?.action === 'outside') return stop('outside');
     const vectors = vectorResult.status === 'fulfilled' ? vectorResult.value : [];
-    const { named, scope } = resolveInstruments(catalog.instruments, language, question, route?.action === 'search' ? route.act : undefined);
+    const { named, scope, scopeSource } = resolveInstruments(catalog.instruments, language, question, route?.action === 'search' ? route.act : undefined);
+    // Absent when no instrument resolved; the schema drops the undefined value.
+    stages.scopeSource = scopeSource;
     const vectorFloorFallback = (candidates: Row[] = []) => {
       observation.mode = 'vector-floor';
       observation.fallback = true;
@@ -157,22 +219,13 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
       return excerpt.length >= 24 && passages[candidate - 1]?.text.includes(excerpt);
     };
     const input = { question, language, passages };
-    const evidenceResult = await fallbackOnProviderJsonError(
-      () => timed('evidence', async () => {
-        const started = performance.now();
-        const initial = await ask(ctx, hybridKey, { prompt: EVIDENCE, input, parse: evidenceSchema.parse });
-        stages.evidence = true;
-        if (initial.status !== 'supported' || matchesEvidence(initial.candidate, initial.quote)) return initial;
-        const remaining = DECISION_TIMEOUT_MS - Math.ceil(performance.now() - started);
-        // The decision window is spent: an unmatched quote takes the same bounded
-        // fallback as a timeout instead of surfacing as a provider failure.
-        if (remaining <= 0) throw new ProviderJsonError('timeout');
-        stages.evidenceRetry = true;
-        return ask(ctx, hybridKey, { prompt: EVIDENCE_RETRY, input, parse: evidenceSchema.parse, timeoutMs: remaining });
-      }),
-      () => vectorFloorFallback(candidates));
-    if ('fallback' in evidenceResult) return evidenceResult.fallback;
-    const decision = evidenceResult.decision;
+    const evidence = await decideEvidence({ ctx, key: hybridKey, input, matches: matchesEvidence, decoding, stages,
+      timed: (work) => timed('evidence', work) });
+    // Once evidence has started, a timeout refuses: accepting vector-floor
+    // candidates would answer without any evidence check. The fallback is kept
+    // for the interpretation failure above, where evidence never ran.
+    if ('timedOut' in evidence) return stop('insufficient');
+    const decision = evidence.decision;
     if (decision.status !== 'supported') return stop(priorClarify || (decision.status === 'insufficient' && !named && !explicitFederal)
       ? 'clarify' : decision.status);
     if (!matchesEvidence(decision.candidate, decision.quote)) throw new Error('The search evidence does not match a retrieved passage.');

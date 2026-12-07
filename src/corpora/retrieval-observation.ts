@@ -5,9 +5,11 @@ import { publishedParserVersion } from './parser-version';
 import type { CorpusContext, CorpusQuery } from './types';
 
 const providerStatus = z.enum(['not-called', 'ok', 'error', 'disabled']);
+/** The bounded failure phases of one provider exchange, shared by every record. */
+const providerPhase = z.enum(['request-serialization', 'transport', 'upstream-http', 'response-body',
+  'response-parse', 'timeout', 'cancelled', 'response-validation']);
 export const rerankerFailureSchema = z.object({
-  phase: z.enum(['request-serialization', 'transport', 'upstream-http', 'response-body',
-    'response-parse', 'timeout', 'cancelled', 'response-validation']),
+  phase: providerPhase,
   upstreamStatus: z.number().int().min(100).max(599).optional(),
   schemaReason: z.enum(['response-shape', 'answers-shape', 'requested-answers']).optional(),
   rejectedCount: z.number().int().min(0).max(MAX_JEV_FAILURE_COUNT).optional(),
@@ -28,6 +30,13 @@ export const retrievalObservationSchema = z.object({
   rerankerFailure: rerankerFailureSchema.optional(),
   hybrid: z.object({ interpretation: z.boolean(), lexical: z.boolean(), evidence: z.boolean(),
     evidenceRetry: z.literal(true).optional(),
+    /** Why the evidence stage ended without a decision, when it failed. */
+    evidenceFailure: providerPhase.optional(),
+    /** Path that resolved the searched instrument, when one resolved. */
+    scopeSource: z.enum(['named-instrument', 'llm-route', 'containment']).optional(),
+    /** Decoding parameters the JSON stages actually used. */
+    decoding: z.object({ temperature: z.number().optional(), seed: z.number().int().optional(),
+      providerDefault: z.literal(true).optional() }).strict().optional(),
     scope: z.enum(['supported', 'outside', 'clarify', 'insufficient']),
     timingsMs: z.object({ interpretation: z.number().nonnegative().optional(), lexical: z.number().nonnegative().optional(),
       rows: z.number().nonnegative().optional(), evidence: z.number().nonnegative().optional() }).optional() }).optional(),
@@ -35,6 +44,8 @@ export const retrievalObservationSchema = z.object({
 });
 export type RetrievalObservation = z.infer<typeof retrievalObservationSchema>;
 export type RetrievalBackend = RetrievalObservation['backend'];
+/** The decoding parameters recorded for the hybrid JSON stages. */
+export type DecodingObservation = NonNullable<NonNullable<RetrievalObservation['hybrid']>['decoding']>;
 export const RETRIEVAL_POLICY_VERSION = 'federal-authority-v5-named-statute';
 
 export function retrievalPolicyVersion(backend: string): string {
