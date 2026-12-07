@@ -38,6 +38,23 @@ export function seatLabel(seat: 'capture' | 'bd-gr', lang: ProcurementLang): str
   return seatLabels[lang][seat];
 }
 
+/**
+ * Chain ids selected in the form but hidden by the current search filter.
+ *
+ * The checkboxes of hidden chains are not in the DOM, so the browser would not
+ * submit them. The route renders these as hidden inputs; a selection survives
+ * a filter change and the brief still contains what the reader picked.
+ */
+export function hiddenBriefChainIds(selected: readonly string[], visible: readonly { chainId: string }[]): string[] {
+  const shown = new Set(visible.map(chain => chain.chainId));
+  return [...new Set(selected)].filter(chainId => !shown.has(chainId));
+}
+
+/** What a submission really means: trimmed, blank-free and deduplicated chain ids. */
+export function normalizeBriefChainIds(values: readonly string[]): string[] {
+  return [...new Set(values.map(value => value.trim()).filter(Boolean))];
+}
+
 type SearchableChain = {
   chainId: string;
   title: { en: string; fr?: string | null };

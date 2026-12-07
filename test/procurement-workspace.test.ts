@@ -2,8 +2,12 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import type { DatabaseSync as SqliteDatabase, StatementSync } from 'node:sqlite';
 import { beforeEach, afterEach, describe, expect, it } from 'vitest';
-import { buildProcurementChains, type ChainInput, type OrganizationIdentity, type OrganizationResolver } from '../src/procurement/chain';
-import { createCitedBrief, listWatchedChainIds, markReviewed, readBrief, readProcurementWatchHome, readReviewState, unwatchChain, watchChain } from '../src/procurement/workspace';
+import { buildProcurementChains, buildWatchView, type ChainInput, type OrganizationIdentity, type OrganizationResolver } from '../src/procurement/chain';
+import { hiddenBriefChainIds, normalizeBriefChainIds, briefChainCountState } from '../src/procurement/brief-form';
+import {
+  createCitedBrief, listWatchedChainIds, markReviewed, procurementStoreMessages, procurementStoreStateFromError,
+  readBrief, readProcurementWatchHome, readReviewState, unreadWatchItems, unwatchChain, watchChain, watchEmptyState,
+} from '../src/procurement/workspace';
 import { writeChain, type ProcurementDatabase, type ProcurementSqlValue, type ProcurementStatement } from '../src/procurement/store';
 import { loadProcurementBrief } from '../services/home/app/routes/procurement-brief-public.server';
 import { normalizeForSearch } from '../src/text';
@@ -70,6 +74,7 @@ describe('procurement workspace state', () => {
     expect((await listWatchedChainIds(db, actor)).sort()).toEqual(['pchain:w0107-275641', 'pchain:w8486-270966-a']);
     const view = await readProcurementWatchHome(db, actor, { scope: 'pursuit', now });
     expect(view.defaultHome).toBe(true);
+    expect(view.watchedCount).toBe(2);
     expect(view.items.length).toBeGreaterThan(0);
     expect(view.unreadCount).toBeGreaterThan(0);
     expect(await unwatchChain(db, actor, 'pchain:w8486-270966-a', now)).toBe(true);
@@ -123,15 +128,38 @@ describe('procurement workspace state', () => {
     expect(Number(legacy?.count)).toBe(0);
   });
 
-  it('returns only unread items for the in-app alert state', async () => {
+  it('returns only unread items for the in-app alert state, including after Reviewed', async () => {
     await watchChain(db, actor, 'pchain:w0107-275641', now);
     const alerts = await readProcurementWatchHome(db, actor, { scope: 'pursuit', now, unreadOnly: true });
     expect(alerts.items.every(item => item.unread)).toBe(true);
     expect(alerts.unreadCount).toBeGreaterThan(0);
+    expect(unreadWatchItems(alerts)).toEqual(alerts.items);
+    expect(watchEmptyState({
+      scope: 'pursuit', itemCount: alerts.items.length, unreadCount: alerts.unreadCount,
+      watchedCount: alerts.watchedCount, unreadOnly: true,
+    })).toBe('has-items');
     await markReviewed(db, actor, now);
     const cleared = await readProcurementWatchHome(db, actor, { scope: 'pursuit', now, unreadOnly: true });
     expect(cleared.items).toHaveLength(0);
     expect(cleared.unreadCount).toBe(0);
+    expect(unreadWatchItems(cleared)).toEqual([]);
+    expect(watchEmptyState({
+      scope: 'pursuit', itemCount: cleared.items.length, unreadCount: cleared.unreadCount,
+      watchedCount: cleared.watchedCount, unreadOnly: true,
+    })).toBe('no-unread');
+  });
+
+  it('cannot re-introduce a read row into the alerts surface', async () => {
+    await watchChain(db, actor, 'pchain:w0107-275641', now);
+    const full = await readProcurementWatchHome(db, actor, { scope: 'pursuit', now });
+    expect(full.items.length).toBeGreaterThan(0);
+    const withReadRow = {
+      ...full,
+      items: [...full.items, { ...full.items[0]!, chainId: full.items[0]!.chainId + ':read', unread: false }],
+    };
+    expect(withReadRow.items.some(item => !item.unread)).toBe(true);
+    expect(unreadWatchItems(withReadRow).some(item => !item.unread)).toBe(false);
+    expect(unreadWatchItems(withReadRow)).toHaveLength(full.items.length);
   });
 
   it('opens the same chain from the pursuit watch and the DND organization watch', async () => {
@@ -160,6 +188,104 @@ describe('procurement workspace state', () => {
     expect(view.scope).toBe('organization');
     expect(view.since).toBe('2026-11-28');
     expect(view.items.every(item => item.url.startsWith('/en/record/'))).toBe(true);
+  });
+
+  it('loads organization watch from organization chains, not the pursuit ledger', async () => {
+    const windowNow = '2026-11-20T00:00:00Z';
+    // Nothing is watched, so the pursuit ledger is empty...
+    expect((await readProcurementWatchHome(db, actor, { scope: 'pursuit', now: windowNow })).items).toHaveLength(0);
+    // ...while organization watch lists this week's DND chains from the org data.
+    const organization = await readProcurementWatchHome(db, actor, { scope: 'organization', organizationId: 'org:dnd', now: windowNow });
+    expect(organization.items.length).toBeGreaterThan(0);
+    expect(organization.items.every(item => item.changedAt >= organization.since)).toBe(true);
+    expect(organization.watchedCount).toBeGreaterThan(0);
+    // A watched chain outside the seven-day window stays in pursuit, not organization.
+    await watchChain(db, actor, 'pchain:w6570-25007', now);
+    const orgAgain = await readProcurementWatchHome(db, actor, { scope: 'organization', organizationId: 'org:dnd', now: windowNow });
+    expect(orgAgain.items.some(item => item.chainId === 'pchain:w6570-25007')).toBe(false);
+    const pursuit = await readProcurementWatchHome(db, actor, { scope: 'pursuit', now: windowNow });
+    expect(pursuit.items.some(item => item.chainId === 'pchain:w6570-25007')).toBe(true);
+  });
+
+  it('takes the organization display name from the data, never a hardcoded department', async () => {
+    const view = await readProcurementWatchHome(db, actor, {
+      scope: 'organization', organizationId: 'org:dnd', now: '2026-11-20T00:00:00Z',
+    });
+    expect(view.organizationLabel).toEqual({
+      en: 'Department of National Defence', fr: 'Ministère de la Défense nationale',
+    });
+    expect(view.organizationLabel?.en).not.toBe('DND');
+    // With no chain there is no name to show: neutral fallback, not an invented one.
+    const empty = buildWatchView([], { scope: 'organization', organizationId: 'org:dnd', now });
+    expect(empty.organizationLabel).toEqual({ en: 'Organization', fr: 'Organisation' });
+  });
+
+  it('distinguishes nothing watched from no changes and no unread alerts', () => {
+    expect(watchEmptyState({ scope: 'pursuit', itemCount: 0, unreadCount: 0, watchedCount: 0 })).toBe('nothing-watched');
+    expect(watchEmptyState({ scope: 'pursuit', itemCount: 0, unreadCount: 0, watchedCount: 3 })).toBe('no-changes');
+    expect(watchEmptyState({ scope: 'pursuit', itemCount: 0, unreadCount: 0, watchedCount: 3, unreadOnly: true })).toBe('no-unread');
+    expect(watchEmptyState({ scope: 'pursuit', itemCount: 0, unreadCount: 0, watchedCount: 0, unreadOnly: true })).toBe('nothing-watched');
+    // The alert decision follows the unread count, not the number of rows.
+    expect(watchEmptyState({ scope: 'pursuit', itemCount: 0, unreadCount: 2, watchedCount: 1, unreadOnly: true })).toBe('has-items');
+    expect(watchEmptyState({ scope: 'organization', itemCount: 0, unreadCount: 0, watchedCount: 0 })).toBe('no-changes');
+    expect(watchEmptyState({ scope: 'pursuit', itemCount: 2, unreadCount: 2, watchedCount: 1 })).toBe('has-items');
+  });
+
+  it('tells an unreachable store from an unmigrated one', () => {
+    expect(procurementStoreStateFromError(new Error('D1_ERROR: no such table: procurement_watches: SQLITE_ERROR'))).toBe('not-migrated');
+    expect(procurementStoreStateFromError(new Error('no such table: procurement_briefs'))).toBe('not-migrated');
+    expect(procurementStoreStateFromError(new Error(procurementStoreMessages.notConnected))).toBe('not-connected');
+    expect(procurementStoreStateFromError(new Error(procurementStoreMessages.notMigrated))).toBe('not-migrated');
+    // The route boundary receives a thrown Response as an ErrorResponse-shaped value.
+    expect(procurementStoreStateFromError({
+      status: 503, statusText: '', data: procurementStoreMessages.notMigrated, internal: false,
+    })).toBe('not-migrated');
+    expect(procurementStoreStateFromError({
+      status: 503, statusText: '', data: procurementStoreMessages.notConnected, internal: false,
+    })).toBe('not-connected');
+    expect(procurementStoreStateFromError(new Error('some other failure'))).toBeNull();
+    expect(procurementStoreStateFromError(new Response('gone', { status: 503 }))).toBeNull();
+  });
+
+  it('keeps hidden brief selections in the submission with no duplicates', () => {
+    const visible = [{ chainId: 'pchain:a' }, { chainId: 'pchain:b' }];
+    expect(hiddenBriefChainIds(['pchain:a', 'pchain:c'], visible)).toEqual(['pchain:c']);
+    expect(hiddenBriefChainIds(['pchain:a', 'pchain:b'], visible)).toEqual([]);
+    expect(hiddenBriefChainIds(['pchain:c', 'pchain:c'], visible)).toEqual(['pchain:c']);
+    const selected = ['pchain:a', 'pchain:b', 'pchain:c', 'pchain:d'];
+    const submitted = normalizeBriefChainIds([
+      ...visible.map(chain => chain.chainId),
+      ...hiddenBriefChainIds(selected, visible),
+      'pchain:a', '',
+    ]);
+    expect(submitted).toEqual(selected);
+    expect(briefChainCountState(submitted.length)).toBe('ok');
+    const ten = Array.from({ length: 10 }, (_, index) => 'pchain:' + index);
+    expect(normalizeBriefChainIds([...ten, ...ten]).length).toBe(10);
+    expect(briefChainCountState(normalizeBriefChainIds([...ten, ...ten]).length)).toBe('ok');
+    expect(briefChainCountState(normalizeBriefChainIds(['pchain:a', 'pchain:b']).length)).toBe('too-few');
+  });
+
+  it('gives every procurement workspace route its own error boundary and no hardcoded department', async () => {
+    const routes = [
+      'routes/workspace-procurement.tsx', 'routes/workspace-procurement-alerts.tsx',
+      'routes/workspace-procurement-organization.tsx', 'routes/workspace-procurement-brief.tsx',
+    ];
+    for (const route of routes) {
+      const source = await readFile(new URL('../services/home/app/' + route, import.meta.url), 'utf8');
+      expect(source).toContain('export function ErrorBoundary');
+      expect(source).toContain('ProcurementRouteErrorBoundary');
+    }
+    const ui = await readFile(new URL('../services/home/app/workspace-procurement.tsx', import.meta.url), 'utf8');
+    expect(ui).not.toMatch(/DND/);
+    expect(ui).not.toContain('This week for');
+    // The back link only appears for a real record target; other links keep returnTo.
+    expect(ui).toContain('isProcurementRecordTarget(returnTo)');
+    const server = await readFile(new URL('../services/home/app/routes/workspace-procurement.server.ts', import.meta.url), 'utf8');
+    expect(server).toContain('procurementStoreMessages.notConnected');
+    expect(server).toContain("state === 'not-migrated' ? procurementStoreMessages.notMigrated");
+    // A store failure must never be cached.
+    expect(server).toContain("'Cache-Control': 'private, no-store'");
   });
 
   it('creates a dated cited brief behind the workspace and reads it by unguessable id', async () => {
