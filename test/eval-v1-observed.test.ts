@@ -92,6 +92,43 @@ describe('calibration from actual serving observation contract', () => {
     expect(result.acceptedScores).toBe(20);
     expect(result.rejected).toEqual([]);
   });
+  it('accepts fresh hybrid responses when the declared provenance still names the base policy', () => {
+    // D-01 capped rerun, 2026-12-07: the operator provenance declared the base
+    // vectorize policy while the hybrid deployment reported HYBRID_RETRIEVAL_POLICY.
+    const responses = questions.map(response);
+    for (const item of responses) {
+      const trace = item.retrieval?.[0];
+      expect(trace).toBeDefined();
+      if (!trace) continue;
+      Object.assign(trace, {
+        policy: HYBRID_RETRIEVAL_POLICY, mode: 'hybrid',
+        hybrid: { interpretation: true, lexical: true, evidence: true, scope: 'supported' },
+      });
+    }
+    const validated = validateServingProvenance(responses, expected);
+    expect(validated.every((item) => item.outcome === 'ok')).toBe(true);
+    const result = observedCalibration(dataset.questions, validated, expected);
+    expect(result.ready).toBe(true);
+    expect(result.acceptedScores).toBe(20);
+    expect(result.rejected).toEqual([]);
+    expect(result.threshold).not.toBeNull();
+    expect(result.provenance.scorePolicyId).toBe(`${HYBRID_RETRIEVAL_POLICY}:language-filtered:pre-refusal`);
+  });
+  it('still rejects unknown observed or declared policies', () => {
+    const unknown = 'vectorize:federal-authority-v0-unknown';
+    const observed = questions.map(response);
+    for (const item of observed) {
+      const trace = item.retrieval?.[0];
+      if (trace) trace.policy = unknown;
+    }
+    expect(validateServingProvenance(observed, expected).every((item) => item.errorCode === 'RETRIEVAL_PROVENANCE_MISMATCH')).toBe(true);
+    const result = observedCalibration(dataset.questions, observed, expected);
+    expect(result.ready).toBe(false);
+    expect(result.acceptedScores).toBe(0);
+
+    const declared = validateServingProvenance(questions.map(response), { ...expected, retrievalPolicy: unknown });
+    expect(declared.every((item) => item.errorCode === 'RETRIEVAL_PROVENANCE_MISMATCH')).toBe(true);
+  });
   it('rejects holdout observations and duplicate cases', () => {
     expect(() => observedCalibration(dataset.questions, [response(dataset.questions[0]!)], expected)).toThrow('Holdout');
     expect(() => observedCalibration(dataset.questions, [response(questions[0]!), response(questions[0]!)], expected)).toThrow('Duplicate');
