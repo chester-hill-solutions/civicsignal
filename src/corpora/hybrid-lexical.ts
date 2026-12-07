@@ -52,13 +52,29 @@ export async function readLexicalCatalog(bucket: R2Bucket, revision: string) {
   return { ...catalog, dataKey: `${prefix}/provisions.jsonl` };
 }
 
+/** Keep the longest title of each match, so a specific title wins over one it contains. */
+function mostSpecific(matches: Instrument[]): Instrument[] {
+  return matches.filter((item) => !matches.some((other) => other.title !== item.title &&
+    titlePhrase(other.title).includes(titlePhrase(item.title))));
+}
+
 export function resolveInstruments(inventory: Instrument[], language: SearchLanguage, question: string, inferred?: string) {
   const query = titlePhrase(question);
   const available = inventory.filter((item) => item.language === language);
   const hits = available.filter((item) => query.includes(titlePhrase(item.title)) && words(item.title).length >= 2);
-  const named = hits.filter((item) => !hits.some((other) => other.title !== item.title &&
-    titlePhrase(other.title).includes(titlePhrase(item.title))));
-  const proposed = inferred ? available.filter((item) => titlePhrase(item.title) === titlePhrase(inferred)) : [];
+  const named = mostSpecific(hits);
+  const inferredTitle = inferred ? titlePhrase(inferred) : '';
+  const exact = inferredTitle ? available.filter((item) => titlePhrase(item.title) === inferredTitle) : [];
+  // The interpretation model may abbreviate or qualify an official title. Only
+  // when no exact title exists, accept a containment match, and only for a
+  // unique instrument: the shorter side keeps two words so a generic proposal
+  // cannot match everything.
+  const contained = exact.length || !inferredTitle ? [] : available.filter((item) => {
+    const title = titlePhrase(item.title);
+    const shorter = title.length <= inferredTitle.length ? title : inferredTitle;
+    return words(shorter).length >= 2 && (title.includes(inferredTitle) || inferredTitle.includes(title));
+  });
+  const proposed = mostSpecific(exact.length ? exact : contained);
   return { named: named.length === 1 ? named[0] : undefined,
     scope: named.length === 1 ? named[0] : named.length === 0 && proposed.length === 1 ? proposed[0] : undefined };
 }
