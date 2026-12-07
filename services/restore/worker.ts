@@ -30,11 +30,11 @@ async function authorize(request: Request, env: RestoreEnv) {
   const incoming = authorization.startsWith('Bearer ') && authorization.length <= 1024 ? authorization.slice(7) : '';
   const encoder = new TextEncoder();
   const [expected, supplied] = await Promise.all([env.RESTORE_TOKEN, incoming].map((value) => crypto.subtle.digest('SHA-256', encoder.encode(value))));
-  if (!incoming || !crypto.subtle.timingSafeEqual(expected!, supplied!)) throw new RestoreInputError('Restore authentication required.', 401);
+  if (!incoming || !crypto.subtle.timingSafeEqual(expected, supplied)) throw new RestoreInputError('Restore authentication required.', 401);
   const target = checkedTarget({ format: 1, stageOnly: true, stageId: env.RESTORE_STAGE_ID, accountId: env.RESTORE_ACCOUNT_ID,
     d1Id: env.RESTORE_D1_ID, r2Bucket: env.RESTORE_R2_NAME, adminUrl: new URL(request.url).origin });
   for (const [header, value] of [['x-restore-stage',target.stageId],['x-restore-account',target.accountId],['x-restore-d1',target.d1Id],['x-restore-r2',target.r2Bucket]]) {
-    if (request.headers.get(header!) !== value) throw new RestoreInputError('The staging resource identity does not match.', 403);
+    if (request.headers.get(header) !== value) throw new RestoreInputError('The staging resource identity does not match.', 403);
   }
   const planHash = request.headers.get('x-restore-plan') ?? '';
   if (!digestPattern.test(planHash)) throw new RestoreInputError('A checked restore plan identity is required.');
@@ -167,7 +167,7 @@ export async function handleRestoreRequest(request: Request, env: RestoreEnv): P
     const object = /^\/v1\/restore\/object\/([a-f0-9]{64})$/.exec(path);
     if (request.method === 'PUT' && object) {
       if (session.phase === 'complete') throw new RestoreInputError('The completed restore is read-only.',409);
-      const sha = object[1]!; const bytes = await objectBytes(request);
+      const sha = object[1]; const bytes = await objectBytes(request);
       if (await textSha256(bytes) !== sha) throw new RestoreInputError('The object content digest differs.',422);
       return json(await commitObject(db,bucket,plan,sha,bytes));
     }
@@ -179,7 +179,7 @@ export async function handleRestoreRequest(request: Request, env: RestoreEnv): P
       // Every descriptor/content pair validates before the first R2/SQL write.
       for(const item of objects){checkedUtf8(item.bytes);if(await textSha256(item.bytes)!==item.sha256)throw new RestoreInputError('The object content digest differs.',422);}
       const acknowledgements:UploadBatchAcknowledgement[]=Array(objects.length);let position=0;let failed=false;let failure:unknown;
-      async function worker(){while(!failed&&position<objects.length){const at=position++;const item=objects[at]!;
+      async function worker(){while(!failed&&position<objects.length){const at=position++;const item=objects[at];
         try{acknowledgements[at]={sourceOrdinal:item.sourceOrdinal,...await commitObject(db,bucket,plan,item.sha256,item.bytes)};}catch(error){failed=true;failure=error;}}}
       // All in-flight binding work settles before either success or error reply.
       const outcomes=await Promise.allSettled(Array.from({length:Math.min(UPLOAD_BATCH_PARALLELISM,objects.length)},()=>worker()));
@@ -198,7 +198,7 @@ export async function handleRestoreRequest(request: Request, env: RestoreEnv): P
       try { await verifyCompactRestorePage(page); } catch { throw new RestoreInputError('Invalid checked metadata page.',422); }
       if (page.page > plan.pageCount) throw new RestoreInputError('The metadata page exceeds the plan.',422);
       for (let at=1;at<page.statements.length;at+=2) {
-        const params = page.statements[at]!.params;
+        const params = page.statements[at].params;
         await readVerifiedProvisionText(bucket,{rowId:String(params[0]),corpusId:String(params[1]),rowFingerprint:String(params[2]),
           contentSha256:String(params[3]),objectKey:String(params[4]),bytes:Number(params[5]),createdAt:String(params[6])});
       }

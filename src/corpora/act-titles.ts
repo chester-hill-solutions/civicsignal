@@ -19,6 +19,6 @@ export async function loadActTitles(env: Env, publicationKey?: string): Promise<
   const result = await db.prepare('SELECT DISTINCT act FROM statute_sections WHERE corpus_id = ? ORDER BY act')
     .bind('statutes-canada').all<{ act: string }>();
   const titles = (result.results ?? []).map((row) => row.act).filter((title) => typeof title === 'string' && title.length > 0);
-  if (known) cached.set(db, { revision: revision!, titles });
+  if (revision && revision !== 'unknown') cached.set(db, { revision, titles });
   return titles;
 }

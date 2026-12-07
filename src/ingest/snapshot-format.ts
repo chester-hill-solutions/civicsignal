@@ -163,10 +163,10 @@ export function locate(
   let high = starts.length - 1;
   while (low < high) {
     const middle = Math.ceil((low + high) / 2);
-    if (starts[middle]! <= offset) low = middle;
+    if (starts[middle] <= offset) low = middle;
     else high = middle - 1;
   }
-  return { part: low, local: offset - starts[low]! };
+  return { part: low, local: offset - starts[low] };
 }
 
 /**

@@ -8,8 +8,8 @@ export function validateServingProvenance(observations: V1Observation[], expecte
   return observations.map((response) => {
     if (response.outcome !== 'ok') return response;
     const traces = response.retrieval?.filter((trace) => trace.corpusId === 'statutes-canada');
-    const matched = traces?.length === 1 && traces[0]!.backend === backend && traces[0]!.revision === expected.corpusRevision &&
-      traces[0]!.parserVersion === expected.parserVersion && traces[0]!.encoderModel === expected.encoderModel && traces[0]!.policy === expected.retrievalPolicy;
+    const matched = traces?.length === 1 && traces[0].backend === backend && traces[0].revision === expected.corpusRevision &&
+      traces[0].parserVersion === expected.parserVersion && traces[0].encoderModel === expected.encoderModel && traces[0].policy === expected.retrievalPolicy;
     return matched ? response : { ...response, outcome: 'invalid-response', errorCode: 'RETRIEVAL_PROVENANCE_MISMATCH', items: [] };
   });
 }

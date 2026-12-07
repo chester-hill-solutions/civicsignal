@@ -44,8 +44,8 @@ function checkedPage(page: CompactRestorePage): Omit<CompactRestorePage, 'sha256
       page.statements.length !== page.rows * 2) throw new Error('Invalid compact restore page bounds.');
   let previous = page.fromAfter;
   for (let at = 0; at < page.statements.length; at += 2) {
-    const metadata = page.statements[at]!;
-    const reference = page.statements[at + 1]!;
+    const metadata = page.statements[at];
+    const reference = page.statements[at + 1];
     if (!metadata || !reference || !Array.isArray(metadata.params) || !Array.isArray(reference.params) || metadata.query !== INSERT_COMPACT_STATUTE_SQL || reference.query !== UPSERT_TEXT_REFERENCE_SQL ||
         metadata.params.length !== COMPACT_STATUTE_COLUMNS.length || reference.params.length !== 7) throw new Error('Unexpected compact restore statement.');
     if (![...metadata.params, ...reference.params].every((value) => value === null || typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value)))) {

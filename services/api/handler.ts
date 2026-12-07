@@ -41,9 +41,10 @@ export function createPortabilityHandler(options: {
       let work: () => Promise<unknown>;
       if (url.pathname === '/api/match') {
         const parsed = parseMatchRequest(await readJsonBody(request));
-        if (!options.context.vector) return Response.json({ code: 'RETRIEVAL_UNAVAILABLE' }, { status: 503 });
+        const vector = options.context.vector;
+        if (!vector) return Response.json({ code: 'RETRIEVAL_UNAVAILABLE' }, { status: 503 });
         work = async () => {
-          const matches = await options.context.vector!.query(parsed.vector, parsed.topK ?? 10);
+          const matches = await vector.query(parsed.vector, parsed.topK ?? 10);
           return { matches, count: matches.length, corpus: 'statutes-canada' };
         };
       } else {

@@ -239,25 +239,27 @@ export async function runPipeline(options: {
     if (vectors.length !== batch.length) {
       throw new Error(`the encoder returned ${vectors.length} vectors for ${batch.length} documents`);
     }
-    batch.forEach((row, index) => embeddings.set(row.id, vectors[index]!));
+    batch.forEach((row, index) => embeddings.set(row.id, vectors[index]));
     if ((i + EMBED_BATCH) % (EMBED_BATCH * 10) === 0) {
       log(`  embedded ${Math.min(i + EMBED_BATCH, indexable.length)}/${indexable.length}`);
     }
   }
 
-  const upserts: UpsertRow[] = toEmbed.map((row) => ({
-    row,
-    hash: nextFingerprints.get(row.id)!,
-    embedding: embeddings.get(row.id) ?? null,
-  }));
+  const upserts: UpsertRow[] = toEmbed.map((row) => {
+    const hash = nextFingerprints.get(row.id);
+    if (hash === undefined) throw new Error(`missing fingerprint for ${row.id}`);
+    return { row, hash, embedding: embeddings.get(row.id) ?? null };
+  });
 
   const occurredAt = next.date;
   const changes: ChangeFeedEntry[] = [];
   for (const change of diff.added) {
-    changes.push(feedEntry(corpusId, 'added', byId.get(change.id)!, occurredAt));
+    const row = byId.get(change.id);
+    if (row) changes.push(feedEntry(corpusId, 'added', row, occurredAt));
   }
   for (const change of diff.changed) {
-    changes.push(feedEntry(corpusId, 'changed', byId.get(change.id)!, occurredAt));
+    const row = byId.get(change.id);
+    if (row) changes.push(feedEntry(corpusId, 'changed', row, occurredAt));
   }
   await store.applyBatch({
     corpusId, revision: next.commit, occurredAt,

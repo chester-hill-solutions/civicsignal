@@ -120,7 +120,8 @@ export class D1CorpusStore implements CorpusStore {
       const pending: { id: string; payload: string }[] = [];
       for (const unit of fresh) {
         const { row, rowId, id } = unit;
-        const change = row ? feed.get(rowId) : old.has(rowId) ? removalFeedEntry(batch, old.get(rowId)!) : null;
+        const previous = old.get(rowId);
+        const change = row ? feed.get(rowId) : previous ? removalFeedEntry(batch, previous) : null;
         if (!change) throw new Error(`missing row or change event for ${rowId}`);
         const payload = JSON.stringify(row?.embedding ? { upsert: {
           id: rowId, values: row.embedding, namespace: 'statutes',
@@ -442,7 +443,7 @@ export class D1CorpusStore implements CorpusStore {
       const rows = result.results ?? [];
       if (rows.length === 0) return;
       for (const row of rows) yield { id: row.id, fp: row.text_hash };
-      after = rows[rows.length - 1]!.id;
+      after = rows[rows.length - 1].id;
     }
   }
 

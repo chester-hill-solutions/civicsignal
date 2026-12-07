@@ -22,7 +22,7 @@ const isObject = (v: unknown): v is Record<string, unknown> => v !== null && typ
 export function balancedSchedule(questions: V1Question[], count: number): V1Question[] {
   const buckets = [true, false].flatMap((answerable) => ['en', 'fr'].map((language) => questions.filter((q) => q.answerable === answerable && q.language === language)));
   if (buckets.some((bucket) => bucket.length === 0)) throw new Error('Benchmark needs both languages and answerability classes');
-  return Array.from({ length: count }, (_, at) => buckets[at % buckets.length]![Math.floor(at / buckets.length) % buckets[at % buckets.length]!.length]!);
+  return Array.from({ length: count }, (_, at) => buckets[at % buckets.length][Math.floor(at / buckets.length) % buckets[at % buckets.length].length]);
 }
 
 export async function requestRetrieval(target: HttpTarget, question: V1Question): Promise<V1Observation> {
@@ -65,7 +65,7 @@ export async function collectObservations<T>(jobs: T[], concurrency: number, req
     for (;;) {
       const position = next++;
       if (position >= jobs.length) return;
-      observations[position] = await request(jobs[position]!);
+      observations[position] = await request(jobs[position]);
     }
   }));
   const elapsedMs = performance.now() - started;

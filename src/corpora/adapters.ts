@@ -154,8 +154,8 @@ export const statutesCorpus: Corpus = {
     }
 
     if (ctx.hybrid) {
-      const rows = await retrieveHybrid(query, ctx, ctx.hybrid, VECTOR_FLOOR, rowsById,
-        (items) => new Set(statuteItems(items, { ...query, limit: MAX_LIMIT }).map((item) => item.id)));
+      const rows = await retrieveHybrid(query, ctx, ctx.hybrid, VECTOR_FLOOR, { loadRows: rowsById,
+        eligible: (items) => new Set(statuteItems(items, { ...query, limit: MAX_LIMIT }).map((item) => item.id)) });
       return statuteItems(rows, query);
     }
 
@@ -228,7 +228,8 @@ export async function retrieveStatutesByVector(
   const trace = await retrievalTrace(ctx, query, backend.id, 'vector-floor', backend.floor);
   const observation = trace.observation;
   try {
-    if (!ctx.vector || !ctx.embedQuery) {
+    const vectorBackend = ctx.vector, embedQuery = ctx.embedQuery;
+    if (!vectorBackend || !embedQuery) {
       observation.mode = 'unavailable';
       observation.policy = 'unavailable';
       return null;
@@ -239,6 +240,14 @@ export async function retrieveStatutesByVector(
     if (!question) { observation.mode = 'unavailable'; observation.policy = 'unavailable'; return null; }
     const limit = resolveLimit(query.limit);
     const constrained = topic !== '' && keywords.length > 0;
+    const rememberRanked = async (entry: CachedRetrieval): Promise<void> => {
+      if (!ctx.cache || !cacheKey) return;
+      try {
+        await ctx.cache.put(cacheKey, entry, CACHE_SECONDS);
+      } catch {
+        observation.cacheFailure = 'write';
+      }
+    };
 
     // Cache reuse happens before embedding. Store the original safe observation
     // so a warm response never pretends that its raw score was computed now.
@@ -268,16 +277,16 @@ export async function retrieveStatutesByVector(
         const byId = new Map(rows.map((row) => [String(row['id']), row]));
         if (cached.order.every((id) => byId.has(id))) {
           trace.cached(cached.observation);
-          return trace.result(statuteItems(cached.order.map((id) => byId.get(id)!), query));
+          return trace.result(statuteItems(cached.order.flatMap((id) => { const row = byId.get(id); return row ? [row] : []; }), query));
         }
         observation.cache = 'stale';
       }
     }
 
-    const vector = await trace.provider('encoder', () => ctx.embedQuery!(question));
+    const vector = await trace.provider('encoder', () => embedQuery(question));
     const filter = query.language ? { language: query.language.toLowerCase() } : undefined;
     const depth = ctx.jev?.key ? CANDIDATE_COUNT : constrained ? Math.min(limit * 4, MAX_LIMIT) : limit;
-    const matches = await trace.provider('vector', () => ctx.vector!.query(vector, depth, filter));
+    const matches = await trace.provider('vector', () => vectorBackend.query(vector, depth, filter));
     observation.candidateCount = matches.length;
     observation.preRefusalTopScore = matches[0]?.score ?? null;
     observation.scoreSource = matches.length ? 'computed' : 'none';
@@ -287,35 +296,29 @@ export async function retrieveStatutesByVector(
 
     // The score is captured after the actual language-filtered query and before
     // any acceptance decision, including a floor that refuses the response.
-    if (!ctx.jev?.key && matches[0]!.score < backend.floor) return trace.result([]);
+    if (!ctx.jev?.key && matches[0].score < backend.floor) return trace.result([]);
     const rows = await trace.provider('rows', () => backend.loadRows(ctx, matches.map((m) => m.id)));
     const byId = new Map(rows.map((row) => [String(row['id']), row]));
     const ordered = matches.map((match) => byId.get(match.id)).filter((row): row is Record<string, unknown> => row !== undefined);
     if (!ordered.length) return trace.result([]);
 
-    if (ctx.jev?.key) {
+    const jev = ctx.jev;
+    if (jev?.key) {
       const ranked = await trace.provider('reranker', () => rankWithJev(question, ordered.map((row) => ({
         id: String(row['id']), title: `${String(row['act'])} s. ${String(row['section'])}${row['heading'] ? ` — ${String(row['heading'])}` : ''}`,
         text: String(row['text'] ?? ''),
-      })), { key: ctx.jev!.key, onFailure: (failure) => { observation.rerankerFailure = failure; } }));
+      })), { key: jev.key, onFailure: (failure) => { observation.rerankerFailure = failure; } }));
       if (ranked) {
         observation.mode = 'rerank';
         const decision = decide(ranked.flags, ranked.anyRelevant);
         const rankedRows = decision === 'answer' ? reorder(ordered, ranked.relevance) : [];
         const items = decision === 'answer' ? trace.result(statuteItems(rankedRows, query)) : trace.result([], decision);
-        if (ctx.cache && cacheKey) {
-          const entry: CachedRetrieval = {
-            decision,
-            anyRelevant: ranked.anyRelevant,
-            order: rankedRows.map((row) => String(row['id'])).slice(0, CANDIDATE_COUNT),
-            observation: { ...observation },
-          };
-          try {
-            await ctx.cache.put(cacheKey, entry, CACHE_SECONDS);
-          } catch {
-            observation.cacheFailure = 'write';
-          }
-        }
+        await rememberRanked({
+          decision,
+          anyRelevant: ranked.anyRelevant,
+          order: rankedRows.map((row) => String(row['id'])).slice(0, CANDIDATE_COUNT),
+          observation: { ...observation },
+        });
         return items;
       }
       observation.providers.reranker = 'error';
@@ -454,7 +457,9 @@ async function retrieveProvision(
     ? { sql: ' AND language = ?', binds: [query.language.toLowerCase()] }
     : { sql: '', binds: [] as string[] };
 
-  const lookupSection = normalizeProvisionSection(query.section!);
+  const act = query.act, section = query.section;
+  if (!act || !section) throw new Error('exact provision lookup requires an act and section');
+  const lookupSection = normalizeProvisionSection(section);
   const stored = await loadExactProvisionRows(lookupSection, (canonical) => queryRows(
     ctx,
     `SELECT id, corpus_id, act, citation, section, status, schedule, part, heading, text, text_hash, source_url, jurisdiction, in_force, topics, language
@@ -462,7 +467,7 @@ async function retrieveProvision(
       WHERE act = ? AND section = ?${lang.sql}${canonical}
       ORDER BY in_force DESC, id
       LIMIT ?`,
-    [query.act!, lookupSection, ...lang.binds, String(resolveLimit(query.limit))],
+    [act, lookupSection, ...lang.binds, String(resolveLimit(query.limit))],
   ));
   const rows = ctx.provisionTexts ? await ctx.provisionTexts.hydrate(stored) : stored;
 
@@ -573,7 +578,7 @@ function debateCorpus(chamber: HansardChamber): Corpus {
           if (results.length === limit) return results;
         }
         if (rows.length < limit) break;
-        const last = rows[rows.length - 1]!;
+        const last = rows[rows.length - 1];
         cursor = [String(last['sitting_date']), String(last['id'])];
       }
       return results;

@@ -163,7 +163,7 @@ export function createR2ProvisionTextStore(db: CorpusDatabase, bucket: TextObjec
       async function worker() {
         while (position < rows.length) {
           const at = position++;
-          const row = rows[at]!;
+          const row = rows[at];
           const fallback = typeof row['text'] === 'string' && row['text'].length > 0 ? row['text'] : undefined;
           try {
             const reference = refs.get(String(row['id']));

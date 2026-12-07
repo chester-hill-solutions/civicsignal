@@ -171,7 +171,7 @@ export async function exportSnapshotVectors(input: unknown, dependencies: Vector
       }
       const offset = at + chunk.findIndex((candidate) => candidate.id === item.id);
       for (let dimension = 0; dimension < DIMS; dimension++) {
-        const value = item.values[dimension]!;
+        const value = item.values[dimension];
         if (!Number.isFinite(value) || !Number.isFinite(Math.fround(value))) throw new Error(`non-finite vector: ${item.id}`);
         packed.setFloat32((offset * DIMS + dimension) * 4, value, true);
       }

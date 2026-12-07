@@ -154,7 +154,7 @@ export async function runSnapshotPipeline(options: {
           `the encoder returned ${vectors.length} vectors for ${chunk.length} documents`,
         );
       }
-      chunk.forEach((row, index) => embeddings.set(row.id, vectors[index]!));
+      chunk.forEach((row, index) => embeddings.set(row.id, vectors[index]));
     }
     embedded += indexable.length;
 

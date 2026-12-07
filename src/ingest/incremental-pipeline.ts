@@ -162,7 +162,7 @@ export async function runIncrementalPipeline(options: {
         `the encoder returned ${vectors.length} vectors for ${chunk.length} documents`,
       );
     }
-    chunk.forEach((entry, index) => { entry.embedding = vectors[index]!; });
+    chunk.forEach((entry, index) => { entry.embedding = vectors[index]; });
   }
 
   await store.applyBatch({

@@ -9,7 +9,7 @@ import { targetProvenanceSchema, type HttpTarget } from './v1-target';
 export function namedArgs(argv: string[], allowed: string[]) {
   const args = new Map<string, string>();
   for (let at = 0; at < argv.length; at++) {
-    const name = argv[at]!;
+    const name = argv[at];
     if (!allowed.includes(name) || args.has(name)) throw new Error(`Unknown or repeated option: ${name}`);
     const value = argv[++at];
     if (!value || value.startsWith('--')) throw new Error(`Missing value for ${name}`);

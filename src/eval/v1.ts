@@ -88,7 +88,7 @@ export function percentile(values: number[], quantile: number): number | null {
   if (!values.length) return null;
   if (values.some((value) => !Number.isFinite(value) || value < 0)) throw new Error('Invalid latency sample');
   const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.max(0, Math.ceil(quantile * sorted.length) - 1)]!;
+  return sorted[Math.max(0, Math.ceil(quantile * sorted.length) - 1)];
 }
 export function latencySummary(values: number[]) {
   return { samples: values.length, p50Ms: percentile(values, 0.5), p95Ms: percentile(values, 0.95), p99Ms: percentile(values, 0.99), maxMs: values.length ? Math.max(...values) : null };
@@ -131,8 +131,8 @@ export function scoreV1(questions: V1Question[], observations: V1Observation[]) 
       falseRejection: rate(refused, completedPositive.length),
       falseAcceptance: rate(completedNegative.filter(accepted).length, completedNegative.length),
       acceptedWithoutGold: completedPositive.filter((q) => accepted(q) && goldRank(q, byId.get(q.id)) === null).length,
-      latencyAllAttempts: latencySummary(selected.flatMap((q) => byId.has(q.id) ? [byId.get(q.id)!.elapsedMs] : [])),
-      latencyCompleted: latencySummary(completed.map((q) => byId.get(q.id)!.elapsedMs)),
+      latencyAllAttempts: latencySummary(selected.flatMap((q) => { const row = byId.get(q.id); return row ? [row.elapsedMs] : []; })),
+      latencyCompleted: latencySummary(completed.flatMap((q) => { const row = byId.get(q.id); return row ? [row.elapsedMs] : []; })),
     };
   };
   const pairs = new Map<string, V1Question[]>();
@@ -173,8 +173,10 @@ export function calibrateThreshold(questions: V1Question[], scores: ScoreObserva
   const sweep = thresholds.map((threshold) => {
     const positive = calibration.filter((q) => q.answerable);
     const negative = calibration.filter((q) => !q.answerable);
-    return { threshold, falseAcceptance: rate(negative.filter((q) => byId.get(q.id)! >= threshold).length, negative.length), falseRejection: rate(positive.filter((q) => byId.get(q.id)! < threshold).length, positive.length) };
+    return { threshold,
+      falseAcceptance: rate(negative.filter((q) => { const score = byId.get(q.id); return score !== undefined && score >= threshold; }).length, negative.length),
+      falseRejection: rate(positive.filter((q) => { const score = byId.get(q.id); return score !== undefined && score < threshold; }).length, positive.length) };
   });
-  const selected = [...sweep].sort((a, b) => a.falseAcceptance.numerator - b.falseAcceptance.numerator || a.falseRejection.numerator - b.falseRejection.numerator || a.threshold - b.threshold)[0]!;
+  const selected = [...sweep].sort((a, b) => a.falseAcceptance.numerator - b.falseAcceptance.numerator || a.falseRejection.numerator - b.falseRejection.numerator || a.threshold - b.threshold)[0];
   return { provenance, rule: 'minimize calibration false accepts, then false rejects, then threshold; candidate only, never applied automatically', selected, sweep };
 }

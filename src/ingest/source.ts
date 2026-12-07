@@ -287,7 +287,7 @@ export async function* readTar(
     const out = Buffer.allocUnsafe(count);
     let written = 0;
     while (written < count) {
-      const head = chunks[0]!;
+      const head = chunks[0];
       const slice = Math.min(head.length, count - written);
       head.copy(out, written, 0, slice);
       written += slice;
@@ -296,6 +296,22 @@ export async function* readTar(
     }
     queued -= count;
     return out;
+  }
+
+  /** Pull until at least `count` bytes are queued, then take exactly that many. */
+  async function takeExactly(count: number): Promise<Buffer | null> {
+    while (queued < count) {
+      if (!(await pull())) return null;
+    }
+    return take(count);
+  }
+
+  /** Pull until one full tar block is queued. */
+  async function takeBlock(): Promise<Buffer | null> {
+    while (queued < BLOCK) {
+      if (!(await pull())) return null;
+    }
+    return take(BLOCK);
   }
 
   /**
@@ -322,20 +338,16 @@ export async function* readTar(
 
   for (;;) {
     if (!pending) {
-      let block: Buffer | null = null;
-      while (!block) {
-        if (queued < BLOCK && !(await pull())) return;
-        block = take(BLOCK);
-      }
-      const header = parseTarHeader(block!);
+      const block = await takeBlock();
+      if (!block) return;
+      const header = parseTarHeader(block);
       if (!header) return; // the end-of-archive marker
       if (header.type === 'L') {
         // A long name: the body of this entry is the name, and the next header
         // is the file's own.
-        while (queued < header.size) {
-          if (!(await pull())) return;
-        }
-        longName = take(header.size)!.toString('utf8').replace(/\0+$/, '');
+        const name = await takeExactly(header.size);
+        if (!name) return;
+        longName = name.toString('utf8').replace(/\0+$/, '');
         await discardPadding(header.size);
         continue;
       }
@@ -343,10 +355,8 @@ export async function* readTar(
     }
 
     const header = pending;
-    while (queued < header.size) {
-      if (!(await pull())) return;
-    }
-    const body = take(header.size)!;
+    const body = await takeExactly(header.size);
+    if (!body) return;
     await discardPadding(header.size);
     pending = null;
 

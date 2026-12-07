@@ -78,9 +78,9 @@ function isConsonant(char: string): boolean {
 /** The Porter condition: the stem ends in consonant-vowel-consonant. */
 function endsShortSyllable(word: string): boolean {
   if (word.length < 3) return false;
-  const last = word.at(-1)!;
-  const middle = word.at(-2)!;
-  const first = word.at(-3)!;
+  const last = word[word.length - 1];
+  const middle = word[word.length - 2];
+  const first = word[word.length - 3];
   if (!isConsonant(last) || !isVowel(middle) || !isConsonant(first)) return false;
   return !'wxy'.includes(last);
 }
@@ -125,7 +125,7 @@ export function buildIndex(documents: string[]): Bm25Index {
   const docLen: number[] = [];
 
   for (let docId = 0; docId < documents.length; docId++) {
-    const tokens = tokenize(documents[docId]!);
+    const tokens = tokenize(documents[docId]);
     docLen.push(tokens.length);
     const counts = new Map<number, number>();
     for (const token of tokens) {
@@ -139,8 +139,8 @@ export function buildIndex(documents: string[]): Bm25Index {
       counts.set(id, (counts.get(id) ?? 0) + 1);
     }
     for (const [id, count] of counts) {
-      postings[id]!.push(docId);
-      termCounts[id]! += count;
+      postings[id].push(docId);
+      termCounts[id] += count;
     }
     docTfCounts.push(counts.size);
   }
@@ -153,10 +153,10 @@ export function buildIndex(documents: string[]): Bm25Index {
   let cursor = 0;
   for (let term = 0; term < postings.length; term++) {
     termStart[term] = cursor;
-    docFreq[term] = postings[term]!.length;
-    for (const docId of postings[term]!) {
+    docFreq[term] = postings[term].length;
+    for (const docId of postings[term]) {
       docIds[cursor] = docId;
-      tfs[cursor] = docTfCounts[docId]!;
+      tfs[cursor] = docTfCounts[docId];
       cursor++;
     }
   }
@@ -198,14 +198,14 @@ export function search(
   for (const token of tokenize(query)) {
     const term = index.termIds.get(token);
     if (term === undefined) continue;
-    const idf = Math.log(1 + (index.docCount - index.docFreq[term]! + 0.5) / (index.docFreq[term]! + 0.5));
-    const start = index.termStart[term]!;
-    const end = index.termStart[term + 1]!;
+    const idf = Math.log(1 + (index.docCount - index.docFreq[term] + 0.5) / (index.docFreq[term] + 0.5));
+    const start = index.termStart[term];
+    const end = index.termStart[term + 1];
     for (let p = start; p < end; p++) {
-      const docId = index.docIds[p]!;
-      const tf = index.tfs[p]!;
+      const docId = index.docIds[p];
+      const tf = index.tfs[p];
       const norm = tf * (K1 + 1);
-      const denom = tf + K1 * (1 - B + (B * index.docLen[docId]!) / (index.avgDocLen || 1));
+      const denom = tf + K1 * (1 - B + (B * index.docLen[docId]) / (index.avgDocLen || 1));
       const contribution = idf * (norm / denom);
       scores.set(docId, (scores.get(docId) ?? 0) + contribution);
     }

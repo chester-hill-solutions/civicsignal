@@ -184,5 +184,5 @@ export async function embedQuery(
     inputs: [queryText(text)],
     ...options,
   });
-  return vector!;
+  return vector;
 }

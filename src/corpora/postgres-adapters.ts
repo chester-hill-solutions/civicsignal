@@ -34,10 +34,12 @@ async function rowsById(ctx: CorpusContext, ids: string[]): Promise<Record<strin
 
 async function retrieveProvision(query: CorpusQuery, ctx: CorpusContext): Promise<RawCorpusItem[]> {
   const language = query.language ? ' AND language = ?' : '';
-  const lookupSection = normalizeProvisionSection(query.section!);
+  const act = query.act, section = query.section;
+  if (!act || !section) throw new Error('exact provision lookup requires an act and section');
+  const lookupSection = normalizeProvisionSection(section);
   const rows = await loadExactProvisionRows(lookupSection, (canonical) => queryRows(ctx, `SELECT ${COLUMNS} FROM statute_provisions
     WHERE instrument = ? AND section = ?${language}${canonical} ORDER BY in_force DESC, id LIMIT ?`,
-    [query.act!, lookupSection, ...(query.language ? [query.language.toLowerCase()] : []), resolveLimit(query.limit)]));
+    [act, lookupSection, ...(query.language ? [query.language.toLowerCase()] : []), resolveLimit(query.limit)]));
   return statuteItems(rows, { limit: query.limit });
 }
 

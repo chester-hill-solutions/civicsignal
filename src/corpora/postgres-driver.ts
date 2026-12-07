@@ -32,7 +32,7 @@ export function toPostgresPlaceholders(sql: string): string {
   let index = 0;
   let quote: "'" | '"' | null = null;
   for (let i = 0; i < sql.length; i++) {
-    const char = sql[i]!;
+    const char = sql[i];
     if (quote) {
       out += char;
       // A doubled quote inside a quoted run is an escaped quote, not the end.

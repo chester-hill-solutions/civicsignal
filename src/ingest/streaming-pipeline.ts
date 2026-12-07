@@ -106,7 +106,7 @@ export async function runStreamingPipeline(options: {
       if (vectors.length !== chunk.length) {
         throw new Error(`the encoder returned ${vectors.length} vectors for ${chunk.length} documents`);
       }
-      chunk.forEach((row, index) => embeddings.set(row.id, vectors[index]!));
+      chunk.forEach((row, index) => embeddings.set(row.id, vectors[index]));
     }
     embedded += indexable.length;
 

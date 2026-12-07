@@ -41,6 +41,10 @@ export function prepareAuthMigration(input: unknown) {
     if (hashes.has(hash) || ids.has(key.id)) throw new Error('Duplicate server key identity in the export.');
     hashes.add(hash); ids.add(key.id);
   }
+  const requireKeyHash = (key: (typeof serverKeys)[number]) => {
+    if (!key.secretHash) throw new Error(`Server key ${key.id} has no SHA-256 hash.`);
+    return key.secretHash.toLowerCase();
+  };
   const statements: AuthMigrationStatement[] = [];
   const timestamp = (value: string | undefined) => value && Number.isFinite(Date.parse(value)) ? Date.parse(value) : 0;
   for (const customer of customers.values()) {
@@ -62,7 +66,7 @@ export function prepareAuthMigration(input: unknown) {
         id=CASE WHEN workspace_api_key.id=excluded.id AND workspace_api_key.workspace_id=excluded.workspace_id
           THEN workspace_api_key.id ELSE NULL END,
         status=CASE WHEN excluded.status='revoked' THEN 'revoked' ELSE workspace_api_key.status END`,
-      params: [key.id, key.customerId, key.label ?? 'Migrated server key', key.secretHash!.toLowerCase(),
+      params: [key.id, key.customerId, key.label ?? 'Migrated server key', requireKeyHash(key),
         key.id.slice(0, 16), JSON.stringify([RETRIEVE_CAPABILITY]), key.disabled ? 'revoked' : 'active', at, at],
     });
   }
@@ -77,6 +81,6 @@ export function authMigrationSql(input: unknown): string {
     : typeof value === 'number' ? String(value) : `'${value.replace(/'/g, "''")}'`;
   return statements.map(({ sql, params }) => {
     let position = 0;
-    return sql.replace(/\?/g, () => quote(params[position++]!)) + ';';
+    return sql.replace(/\?/g, () => quote(params[position++])) + ';';
   }).join('\n');
 }

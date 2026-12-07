@@ -87,7 +87,7 @@ export class PostgresCorpusStore implements CorpusStore {
           WHERE id = ${rowId} AND corpus_id = ${batch.corpusId}
           RETURNING id, instrument, citation, section, heading, status, source_url AS "sourceUrl"`;
         if (!rows.length) throw new Error(`cannot record removal: ${rowId} is absent`);
-        await this.changesInTransaction(tx, [removalFeedEntry(batch, rows[0]!)]);
+        await this.changesInTransaction(tx, [removalFeedEntry(batch, rows[0])]);
       }
     });
   }
