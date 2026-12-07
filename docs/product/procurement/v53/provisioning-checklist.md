@@ -1,9 +1,12 @@
-# V5.3 provisioning checklist - DRAFT
+# V5.3 provisioning checklist
 
-**Status:** draft operator checklist, 2026-12-07.
+**Version:** v1.0-draft-for-signature · **Date:** 2026-12-07
+**Status:** signature-ready operator checklist for user sign-off.
 **Owner:** EM coordinates; the operator executes; the PM owns the gate; the user authorizes.
 **Account-creation procedure:** `docs/evidence/2026-12-07/staging-password-auth.md` is authoritative. This checklist tracks it and does not replace it.
 **No account, workspace or credential exists yet.** No firm has been contacted.
+
+Sign-off markers: **[USER/LEGAL SIGN-OFF REQUIRED]** = a legal term that is not approved. **[USER SIGN-OFF]** = an operational choice awaiting the user's decision.
 
 ## 0. Roles and authority
 
@@ -31,7 +34,8 @@ Where a second person is available, the session lead verifies the operator's che
 - [ ] **G3. Thresholds are frozen.** The user attests that VALIDATION.md section 4 thresholds are frozen before session one.
 - [ ] **G4. D-08 is signed for FIN-13/14/15.** No FIN-16 row, value, citation or total appears anywhere.
 - [ ] **G5. V5.1 and V5.2 evidence exists.** V5.2 has no false yes; a false yes blocks sessions.
-- [ ] **G6. Consent note, recording tool and evidence store are approved.** See `docs/product/procurement/v53/consent-note.md` and `evidence-store-plan.md`.
+- [ ] **G6. Consent note, recording tool, evidence store, staging authorization and handover method are approved.**
+  - C1 in `consent-note.md`; E1-E3 in `evidence-store-plan.md`; P1 and P2 in this document.
 - [ ] **G7. Firm list, seat nominees and economic buyer are approved by the user.**
 - [ ] **G8. Session dates and the GR five-business-day follow-up rule are set.**
 - [ ] **G9. The French arrangement is settled** if any French session runs.
@@ -55,10 +59,34 @@ Do not deploy, change config, or touch the main checkout for this check.
 
 ## 3. External access authorization
 
-- [ ] The user's authorization is recorded verbatim, with date and reference:
-  "I authorize external participant access to `<URL>` for the V5.3 cohort."
+### P1 - Staging access authorization (concrete proposal)
+
+- **Scope:** external participant access to the staging URL only, for the cohort window (start date to close date, both set by the user), for the cohort accounts (target 12 accounts across 6 firms), with no self-signup.
+- **Exclusions:** production `civicsignal-home`, staff accounts, and any other deployment.
+- **Revocation:** the user may revoke the authorization in writing at any time; the operator then disables the cohort accounts within 1 business day.
+- **Recommendation:** approve P1 with the exact authorization text below.
+
+> "I authorize external participant access to `https://preview-home-member-gazette.chester-hill-solutions.workers.dev` for the V5.3 cohort from `<START DATE>` to `<CLOSE DATE>`, for the cohort accounts approved under this checklist, on the staging deployment only. Production `civicsignal-home` remains Google staff-only. I may revoke this authorization in writing at any time."
+
+- [ ] **[USER SIGN-OFF]** P1 approved as written, or amended to: ______________________________
+- **[USER/LEGAL SIGN-OFF REQUIRED]** External access authorization is a legal term.
+
+Checklist:
+
+- [ ] The authorization is recorded verbatim, with date and reference.
 - [ ] The authorized URL matches section 2.
+- [ ] The start and close dates are recorded.
 - [ ] If the authorization is absent or narrower than the URL: stop. V5.3 is blocked.
+
+| Authorization field | Value |
+|---|---|
+| Authorized URL | `https://preview-home-member-gazette.chester-hill-solutions.workers.dev` |
+| Cohort window | `<START DATE>` to `<CLOSE DATE>` |
+| Accounts authorized | `<COUNT>` across `<FIRM COUNT>` firms |
+| Authorized by (name) | |
+| Signature | |
+| Date | |
+| Version | v1.0-draft-for-signature |
 
 ## 4. Account creation via the documented D1 procedure
 
@@ -91,11 +119,20 @@ Same database, same reviewed-batch pattern.
 
 ## 6. Participant handover, out of band
 
-- [ ] Deliver the email address and one-time password through the approved out-of-band channel: a password-manager share or a sealed message.
+### P2 - Handover method (concrete proposal)
+
+- **Method:** the operator creates a one-time password-manager share (1Password item share, or Bitwarden Send), set to expire in 7 days and to allow one view, containing the participant's sign-in email and one-time password. The link goes to the participant's work email; the password never appears in the email body.
+- **Fallback:** a sealed message split across two channels (for example, email for the address and a phone call for the password).
+- **First sign-in:** the participant changes the password if a change path exists; otherwise the operator rotates it at the midpoint.
+- **Record:** the registry records the handover date and method only. No credential, ever.
+- **Recommendation:** approve P2.
+- [ ] **[USER SIGN-OFF]** P2 approved as written, or amended to: ______________________________
+
+Checklist:
+
+- [ ] The share is one-time, expiring and revoked after the participant signs in.
 - [ ] Never email a password in plaintext.
 - [ ] Never paste a credential into the board, repl, git or chat.
-- [ ] Ask the participant to change the password at first sign-in if a change path exists; otherwise rotate at the midpoint.
-- [ ] Record only the handover date and method in the registry. No credential, ever.
 - [ ] Confirm the participant can sign in before the session is booked as ready.
 
 ## 7. Mid-cohort and close
@@ -103,15 +140,16 @@ Same database, same reviewed-batch pattern.
 - [ ] Rotate at the midpoint if no self-service change path exists.
 - [ ] No new account is created after the cohort starts without the same gates.
 - [ ] At close, delete every session:
-  - `DELETE FROM session WHERE user_id IN (...)`.
+  `DELETE FROM session WHERE user_id IN (...)`.
 - [ ] At close, delete every credential account:
-  - `DELETE FROM account WHERE provider_id = 'credential' AND user_id IN (...)`.
+  `DELETE FROM account WHERE provider_id = 'credential' AND user_id IN (...)`.
 - [ ] Optionally remove `workspace_member` rows to revoke workspace access.
 - [ ] Verify sign-in fails for every cohort account.
 - [ ] If the cohort pauses instead of closing: rotate the password, delete sessions, keep the account.
 - [ ] Remove the operator's copy of the credentials; revoke the password-manager shares.
 - [ ] Keep the `user` rows and workspace history for the record.
 - [ ] Record the close in the V5.3 evidence log with counts only, never credentials.
+- [ ] Revoke evidence-store access within 1 business day and record it in the access log.
 
 ## 8. Never do
 
@@ -133,22 +171,29 @@ Same database, same reviewed-batch pattern.
 | G3 threshold attestation | | | |
 | G4 D-08 | | | |
 | G5 V5.1 / V5.2 | | | |
-| G6 consent and store | | | |
+| G6 consent, store, staging, handover (C1, E1-E3, P1, P2) | | | |
 | G7 firms, seats, buyer | | | |
 | G8 dates and GR rule | | | |
 | G9 French arrangement | | | |
 | Staging URL reconfirmed | | | |
-| External access authorized | | | |
+| External access authorized (P1) | | | |
 | Accounts created | | | |
 | Workspaces created and checked | | | |
-| Handover complete | | | |
+| Handover complete (P2) | | | |
 | Close complete | | | |
 
 ## 10. Open items for the user
 
-1. Reconfirm the staging URL and authorize external access at session time.
-2. Approve the firm list and the seat nominees.
-3. Approve the consent note and the evidence store plan.
+1. Decide P1 (staging access authorization) and P2 (handover method).
+2. Decide C1 (recording tool and retention) and E1-E3 (store, access, retention).
+3. Approve the firm list and the seat nominees.
 4. Freeze the Appendix A chain set and attest the thresholds.
 5. Set the session dates and the GR follow-up dates.
 6. Settle the French-session arrangement.
+
+## CHANGELOG
+
+| Version | Date | Change |
+|---|---|---|
+| v1.0-draft-for-signature | 2026-12-07 | Signature-ready draft. Adds the version and changelog, the P1 staging authorization proposal with exact text and signature fields, the P2 handover proposal, and G6 cross-references to C1, E1-E3, P1 and P2. |
+| draft | 2026-12-07 | First operator checklist from the staging password-auth procedure. |
