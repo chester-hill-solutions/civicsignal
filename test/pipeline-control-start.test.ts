@@ -8,7 +8,7 @@ import { testD1 } from './helpers/d1';
 
 const schema = ['0001_run_ledger', '0002_shadow_observation', '0003_occurrence_dispositions',
   '0004_jobqueue_claims', '0005_cron_ownership', '0006_heartbeat_owner', '0007_occurrences',
-  '0008_start_authority']
+  '0008_start_authority', '0009_receipt_attempts']
   .map(name => readFileSync(`services/pipeline-control/migrations/${name}.sql`, 'utf8')).join('\n');
 
 const close: Array<() => void> = [];
