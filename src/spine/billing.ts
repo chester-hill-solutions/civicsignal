@@ -6,7 +6,7 @@
 import { Env } from './env';
 import { CustomerRecord, defaultFuseLimit, loadCustomer } from './customer';
 import { ApiKeyRecord } from './api-keys';
-import { utcMonth } from './time';
+import { utcMonth } from '@chester-hill-solutions/api-billing';
 import { durableUsageLedger, UsageLedger } from './usage-ledger';
 
 export interface BillableAuthContext {
