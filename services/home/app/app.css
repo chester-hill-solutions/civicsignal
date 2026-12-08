@@ -550,6 +550,9 @@ time { white-space: nowrap; }
 .workspace-role-form { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .55rem; max-inline-size: 100%; }
 .workspace-role-form .workspace-feedback { flex-basis: 100%; }
 .workspace-form :is(input, select), .workspace-role-form select { font-size: 1rem; }
+.workspace-invite-link { flex-basis: 100%; display: grid; gap: .35rem; min-inline-size: 0; }
+.workspace-invite-link p { margin: 0; }
+.workspace-invite-link input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
 .workspace-file-heading { display: grid; gap: .3rem; justify-items: start; }
 .workspace-note-fields { display: grid; gap: .4rem; }
 .workspace-note-fields textarea { resize: vertical; font-size: 1rem; }

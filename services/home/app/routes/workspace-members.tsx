@@ -10,6 +10,10 @@ import { Input } from '../../components/ui/input';
 import { NativeSelect } from '../../components/ui/native-select';
 import { WorkspaceAccessError, type WorkspaceMember } from '../../../../src/web/workspace-access.server';
 import { assignableWorkspaceRoles, workspaceRoles, type WorkspaceRole } from '../../../../src/web/workspace-role-policy';
+import {
+  cancelInvitationForWorkspace, inviteMember, InvitationError, limitInvitationAction, listInvitations,
+  resendInvitationForWorkspace, type InvitationErrorCode, type PendingInvitation,
+} from '../../../../src/web/invitations.server';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
@@ -28,11 +32,23 @@ const copy = {
     removeTitle: (name: string) => `Remove access for ${name}?`,
     removeDescription: (workspace: string) => `They’ll lose access to ${workspace}. Their notes and citations will stay in the workspace.`,
     accountHint: 'Use a colleague’s verified CivicSignal sign-in email.',
+    inviteTitle: 'Invite a member', inviteEmail: 'Email to invite', invite: 'Create invitation', inviting: 'Creating…',
+    inviteHint: 'They receive a one-time link. No account is created until they accept.',
+    inviteLink: 'Invitation link', linkOnce: 'Copy this link now. It is shown only once.',
+    pending: 'Pending invitations', noPending: 'No pending invitations.',
+    expires: (date: string) => `Expires ${date}`, resend: 'New link', resendHint: 'The previous link stops working.',
+    cancelInvite: 'Cancel invitation', invited: 'Invitation created.', 'invite-resent': 'New link created.', 'invite-canceled': 'Invitation canceled.',
     errors: {
       forbidden: 'You don’t have permission to make this change.', 'not-found': 'No matching verified account or workspace member was found.',
       'invalid-email': 'Enter a valid email address.', 'invalid-role': 'Choose an available workspace role.',
       'invalid-member': 'Reload the member list and try again.',
       'already-member': 'This person is already a member.', unavailable: 'Couldn’t save the change. Try again.',
+      invalid: 'This invitation is no longer valid.', expired: 'This invitation has expired.',
+      consumed: 'This invitation was already used or canceled.',
+      'wrong-email': 'This invitation belongs to another email address.',
+      'existing-account': 'An account already exists for this email. Add them as a member instead.',
+      'invalid-name': 'Enter a name.', 'invalid-password': 'Use a password of 8 to 128 characters.',
+      limited: 'Too many invitation changes. Try again later.',
     },
   },
   fr: {
@@ -42,35 +58,80 @@ const copy = {
     removeTitle: (name: string) => `Retirer l’accès à ${name} ?`,
     removeDescription: (workspace: string) => `Cette personne perdra l’accès à ${workspace}. Ses notes et ses références resteront dans l’espace.`,
     accountHint: 'Utilisez le courriel vérifié de votre collègue dans CivicSignal.',
+    inviteTitle: 'Inviter un membre', inviteEmail: 'Courriel à inviter', invite: 'Créer l’invitation', inviting: 'Création…',
+    inviteHint: 'La personne reçoit un lien à usage unique. Aucun compte n’est créé avant son acceptation.',
+    inviteLink: 'Lien d’invitation', linkOnce: 'Copiez ce lien maintenant. Il n’est affiché qu’une fois.',
+    pending: 'Invitations en attente', noPending: 'Aucune invitation en attente.',
+    expires: (date: string) => `Expire le ${date}`, resend: 'Nouveau lien', resendHint: 'L’ancien lien cessera de fonctionner.',
+    cancelInvite: 'Annuler l’invitation', invited: 'Invitation créée.', 'invite-resent': 'Nouveau lien créé.', 'invite-canceled': 'Invitation annulée.',
     errors: {
       forbidden: 'Vous n’avez pas la permission d’effectuer ce changement.', 'not-found': 'Aucun compte vérifié ni membre correspondant trouvé.',
       'invalid-email': 'Saisissez une adresse courriel valide.', 'invalid-role': 'Choisissez un rôle disponible.',
       'invalid-member': 'Rechargez la liste des membres et réessayez.',
       'already-member': 'Cette personne est déjà membre.', unavailable: 'Impossible d’enregistrer le changement. Réessayez.',
+      invalid: 'Cette invitation n’est plus valide.', expired: 'Cette invitation a expiré.',
+      consumed: 'Cette invitation a déjà été utilisée ou annulée.',
+      'wrong-email': 'Cette invitation appartient à une autre adresse courriel.',
+      'existing-account': 'Un compte existe déjà pour ce courriel. Ajoutez-le plutôt comme membre.',
+      'invalid-name': 'Saisissez un nom.', 'invalid-password': 'Utilisez un mot de passe de 8 à 128 caractères.',
+      limited: 'Trop de changements d’invitation. Réessayez plus tard.',
     },
   },
 };
 
 type Language = keyof typeof copy;
-type MembershipResult = { outcome: 'added' | 'saved' | 'removed' } | { error: keyof typeof copy.en.errors };
+type MembershipResult =
+  | { outcome: 'added' | 'saved' | 'removed' | 'invite-canceled' }
+  | { outcome: 'invited' | 'invite-resent'; link: string }
+  | { error: keyof typeof copy.en.errors };
 const membershipId = z.string().min(1).max(160);
 const membershipForm = z.discriminatedUnion('intent', [
   z.object({ intent: z.literal('add'), email: z.string().trim().max(254).pipe(EmailSchema), role: z.enum(workspaceRoles) }),
   z.object({ intent: z.literal('role'), membershipId, role: z.enum(workspaceRoles) }),
   z.object({ intent: z.literal('remove'), membershipId }),
+  z.object({ intent: z.literal('invite'), email: z.string().trim().max(254).pipe(EmailSchema), role: z.enum(workspaceRoles) }),
+  z.object({ intent: z.literal('resend-invite'), invitationId: membershipId }),
+  z.object({ intent: z.literal('cancel-invite'), invitationId: membershipId }),
 ]);
+
+function invitationLink(origin: string, rawToken: string): string {
+  return `${origin.replace(/\/$/u, '')}/accept-invite?token=${encodeURIComponent(rawToken)}`;
+}
+
+function invitationErrorCode(code: InvitationErrorCode): keyof typeof copy.en.errors {
+  return code in copy.en.errors ? code as keyof typeof copy.en.errors : 'unavailable';
+}
+
+/**
+ * Gate invitation mutations: the external path must be on, and one manager or
+ * workspace cannot mint links without bound. Null means the intent may run.
+ */
+async function guardInvitationIntent(intent: string, input: {
+  passwordAuth: boolean; database: D1Database; workspaceId: string; managerId: string; headers: Headers;
+}): Promise<{ result: MembershipResult; status: number } | null> {
+  if (intent !== 'invite' && intent !== 'resend-invite' && intent !== 'cancel-invite') return null;
+  if (!input.passwordAuth) return { result: { error: 'unavailable' }, status: 503 };
+  const retryAfter = await limitInvitationAction(input.database, { workspaceId: input.workspaceId, managerId: input.managerId });
+  if (retryAfter === null) return null;
+  input.headers.set('Retry-After', String(retryAfter));
+  return { result: { error: 'limited' }, status: 429 };
+}
 
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
   const denied = featureDenial(context, 'workspace.members');
   if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
-  const { user, headers, access } = await workspaceRequest(context.get(appEnv), request, url);
+  const env = context.get(appEnv);
+  const { user, headers, database, access } = await workspaceRequest(env, request, url);
   const actor = { userId: user.id, workspaceId: params.workspaceId };
   try {
     const workspace = await access.requireWorkspace(actor, 'manage-members');
     const members = await access.listMembers(actor);
-    return data({ workspace, members, viewerId: user.id, denied: null,
+    const invitations = await listInvitations(database, workspace.id);
+    return data({ workspace, members, invitations, viewerId: user.id, denied: null,
+      passwordAuth: env.APP_PASSWORD_AUTH?.trim().toLowerCase() === 'on',
       assignableRoles: assignableWorkspaceRoles(workspace.role) }, { headers });
   } catch (error) {
+    if (error instanceof InvitationError) throw new Response(null, { status: error.status, headers });
     return workspaceReadError(error, headers);
   }
 }
@@ -78,15 +139,22 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
 export async function action({ context, params, request, url }: Route.ActionArgs) {
   requireFeature(context, 'workspace.members');
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
-  const { user, headers, access } = await workspaceRequest(context.get(appEnv), request, url);
+  const env = context.get(appEnv);
+  const { user, headers, database, access } = await workspaceRequest(env, request, url);
   const actor = { userId: user.id, workspaceId: params.workspaceId };
+  const origin = env.APP_ORIGIN?.trim() || url.origin;
   try {
-    await access.requireWorkspace(actor, 'manage-members');
+    const workspace = await access.requireWorkspace(actor, 'manage-members');
     const parsed = await validateFormDataWithFieldErrors(membershipForm, await request.formData());
     if (!parsed.success) return data<MembershipResult>({
       error: Object.hasOwn(parsed.errors, 'email') ? 'invalid-email'
         : Object.hasOwn(parsed.errors, 'membershipId') ? 'invalid-member' : 'invalid-role',
     }, { status: 400, headers });
+    const guarded = await guardInvitationIntent(parsed.data.intent, {
+      passwordAuth: env.APP_PASSWORD_AUTH?.trim().toLowerCase() === 'on',
+      database, workspaceId: workspace.id, managerId: user.id, headers,
+    });
+    if (guarded) return data<MembershipResult>(guarded.result, { status: guarded.status, headers });
     if (parsed.data.intent === 'add') {
       await access.addMember({ ...actor, email: parsed.data.email, role: parsed.data.role });
       return data<MembershipResult>({ outcome: 'added' }, { headers });
@@ -95,10 +163,24 @@ export async function action({ context, params, request, url }: Route.ActionArgs
       await access.removeMember({ ...actor, membershipId: parsed.data.membershipId });
       return data<MembershipResult>({ outcome: 'removed' }, { headers });
     }
+    if (parsed.data.intent === 'invite') {
+      const { rawToken } = await inviteMember(database, { workspaceId: workspace.id, managerRole: workspace.role,
+        invitedByUserId: user.id, email: parsed.data.email, role: parsed.data.role });
+      return data<MembershipResult>({ outcome: 'invited', link: invitationLink(origin, rawToken) }, { headers });
+    }
+    if (parsed.data.intent === 'cancel-invite') {
+      await cancelInvitationForWorkspace(database, workspace.id, parsed.data.invitationId);
+      return data<MembershipResult>({ outcome: 'invite-canceled' }, { headers });
+    }
+    if (parsed.data.intent === 'resend-invite') {
+      const { rawToken } = await resendInvitationForWorkspace(database, workspace.id, parsed.data.invitationId);
+      return data<MembershipResult>({ outcome: 'invite-resent', link: invitationLink(origin, rawToken) }, { headers });
+    }
     await access.changeMemberRole({ ...actor, membershipId: parsed.data.membershipId, role: parsed.data.role });
     return data<MembershipResult>({ outcome: 'saved' }, { headers });
   } catch (error) {
     if (error instanceof WorkspaceAccessError) return data<MembershipResult>({ error: error.code }, { status: error.status, headers });
+    if (error instanceof InvitationError) return data<MembershipResult>({ error: invitationErrorCode(error.code) }, { status: error.status, headers });
     return data<MembershipResult>({ error: 'unavailable' }, { status: 503, headers });
   }
 }
@@ -135,6 +217,70 @@ function AddMemberForm({ roles, language, destination }: { roles: readonly Works
     <Button type="submit" size="touch" pending={fetcher.state !== 'idle'} pendingLabel={t.saving}>{t.add}</Button>
     <MembershipFeedback result={fetcher.data} language={language} />
   </fetcher.Form>;
+}
+
+function InviteLink({ link, language }: { link: string; language: Language }) {
+  const t = copy[language];
+  return <div className="workspace-invite-link" role="status">
+    <p>{t.linkOnce}</p>
+    <Input readOnly value={link} aria-label={t.inviteLink} size="touch" onFocus={event => event.currentTarget.select()} />
+  </div>;
+}
+
+function InviteMemberForm({ roles, language, destination }: { roles: readonly WorkspaceRole[]; language: Language; destination: string }) {
+  const fetcher = useFetcher<typeof action>();
+  const id = useId();
+  const t = copy[language];
+  const link = fetcher.data && 'link' in fetcher.data ? fetcher.data.link : null;
+  return <fetcher.Form className="workspace-form" method="post" action={destination} aria-labelledby={`${id}-heading`}>
+    <h3 id={`${id}-heading`}>{t.inviteTitle}</h3>
+    <input type="hidden" name="intent" value="invite" />
+    <label htmlFor={`${id}-email`}>{t.inviteEmail} ({t.required})</label>
+    <Input id={`${id}-email`} name="email" type="email" required maxLength={254} size="touch" aria-describedby={`${id}-hint`} />
+    <p className="muted" id={`${id}-hint`}>{t.inviteHint}</p>
+    <label htmlFor={`${id}-role`}>{t.role}</label>
+    <NativeSelect id={`${id}-role`} name="role" defaultValue="member" size="touch"><RoleOptions roles={roles} language={language} /></NativeSelect>
+    <Button type="submit" size="touch" pending={fetcher.state !== 'idle'} pendingLabel={t.inviting}>{t.invite}</Button>
+    <MembershipFeedback result={fetcher.data} language={language} />
+    {link && <InviteLink link={link} language={language} />}
+  </fetcher.Form>;
+}
+
+function InvitationAction({ intent, invitationId, label, variant, language, destination }: {
+  intent: 'resend-invite' | 'cancel-invite'; invitationId: string; label: string;
+  variant: 'outline' | 'ghost'; language: Language; destination: string;
+}) {
+  const fetcher = useFetcher<typeof action>();
+  const t = copy[language];
+  const link = fetcher.data && 'link' in fetcher.data ? fetcher.data.link : null;
+  return <>
+    <fetcher.Form method="post" action={destination}>
+      <input type="hidden" name="intent" value={intent} />
+      <input type="hidden" name="invitationId" value={invitationId} />
+      <Button type="submit" variant={variant} size="touch" pending={fetcher.state !== 'idle'}>{label}</Button>
+    </fetcher.Form>
+    <MembershipFeedback result={fetcher.data} language={language} />
+    {link && <><p className="muted">{t.resendHint}</p><InviteLink link={link} language={language} /></>}
+  </>;
+}
+
+function PendingInvitationRow({ invitation, language, destination }: {
+  invitation: PendingInvitation; language: Language; destination: string;
+}) {
+  const t = copy[language];
+  const role = workspaceRoles.includes(invitation.roleId as WorkspaceRole)
+    ? workspaceRolesCopy[language][invitation.roleId as WorkspaceRole] : invitation.roleId;
+  const expires = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', { dateStyle: 'medium', timeZone: 'UTC' })
+    .format(new Date(invitation.expiresAt));
+  return <li>
+    <div><strong>{invitation.email}</strong><p className="muted">{role} · {t.expires(expires)}</p></div>
+    <div className="workspace-member-controls">
+      <InvitationAction intent="resend-invite" invitationId={invitation.id} label={t.resend} variant="outline"
+        language={language} destination={destination} />
+      <InvitationAction intent="cancel-invite" invitationId={invitation.id} label={t.cancelInvite} variant="ghost"
+        language={language} destination={destination} />
+    </div>
+  </li>;
 }
 
 function MemberRoleForm({ member, roles, language, destination }: {
@@ -180,7 +326,7 @@ function RemoveMemberDialog({ member, workspaceName, language, destination, remo
 export default function WorkspaceMembers({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
   if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].members} language={language} />;
-  const { workspace, members, viewerId, assignableRoles: roles } = loaderData;
+  const { workspace, members, invitations, viewerId, passwordAuth, assignableRoles: roles } = loaderData;
   const t = copy[language];
   const roleLabels = workspaceRolesCopy[language];
   const workspacePath = workspaceHref(workspace.id);
@@ -197,6 +343,7 @@ export default function WorkspaceMembers({ loaderData }: Route.ComponentProps) {
     </header>
     <div className="workspace-section">
       <AddMemberForm roles={roles} language={language} destination={destination} />
+      {passwordAuth && <InviteMemberForm roles={roles} language={language} destination={destination} />}
       <MembershipFeedback result={removed ? removal.data : undefined} language={language} />
       <ul className="workspace-list workspace-members">
         {members.map(member => <li key={member.membershipId}>
@@ -211,6 +358,14 @@ export default function WorkspaceMembers({ loaderData }: Route.ComponentProps) {
             <Badge variant="secondary">{roleLabels[member.role]}</Badge>}
         </li>)}
       </ul>
+      {passwordAuth && <>
+        <h2>{t.pending}</h2>
+        {invitations.length === 0 ? <p className="muted">{t.noPending}</p>
+          : <ul className="workspace-list workspace-members">
+            {invitations.map(invitation => <PendingInvitationRow key={invitation.id} invitation={invitation}
+              language={language} destination={destination} />)}
+          </ul>}
+      </>}
       {target && !removed && <RemoveMemberDialog member={target} workspaceName={workspace.name} language={language}
         destination={destination} removal={removal} dismiss={() => setTarget(undefined)} />}
     </div>

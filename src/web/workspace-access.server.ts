@@ -40,6 +40,11 @@ function subordinateRole(role: string, managerRole: WorkspaceRole): WorkspaceRol
   return supported;
 }
 
+/** Rank check shared with the invitation path: a manager acts only on a strictly lower role. */
+export function requireSubordinateRole(role: string, managerRole: WorkspaceRole): WorkspaceRole {
+  return subordinateRole(role, managerRole);
+}
+
 async function readDatabase<T>(operation: Promise<T>): Promise<T> {
   return operation.catch(() => { throw new WorkspaceAccessError('unavailable'); });
 }
