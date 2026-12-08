@@ -38,6 +38,7 @@ export function agentGuide(path: string, origin: string): string | undefined {
       '- The preview sources listed under `sources`, plus `/api/match` and `/api/chat`, are HTTP-only: no MCP tool exposes them. Call them on this API origin with your workspace key.',
       '- For a preview, choose an edition from a source with status `available` and send its example request to this API origin with your workspace key. A linked OpenAPI document describes request and response fields. Private staging archives have their own access controls.',
       `- Read the dated [federal publication pipeline inventory](${origin}${PIPELINE_INVENTORY_DOC}) or fetch \`GET ${PIPELINE_INVENTORY_PATH}\` for stable IDs, priorities, and recorded acquisition statuses. Use the live capabilities manifest for queryable sources.`,
+      '- Lists use a source-specific key (`items`, `events`, `matches`, `records`, `results`) and a source-specific pagination field (`nextOffset`, `nextCursor`, `nextAfter`+`hasMore`, or an echoed `offset`/`limit`); each linked OpenAPI document shows the exact fields.',
       '',
       '## Errors',
       '',
