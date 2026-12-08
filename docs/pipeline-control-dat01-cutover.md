@@ -42,12 +42,16 @@ The binding is cross-script: `PUBLICATIONS -> civicsignal-stage-publications`
 `services/publications/collections.json` is still the declared calendar.
 `statcan-daily` is marked `controlPlane: true`:
 
-- `scheduledCollections` (the declared calendar, read by Admin monitoring) is
-  unchanged.
+- `batches` is empty: the runner's old batch entry is retired, and the
+  publications trigger `45 17 * * MON-FRI` is removed from `crons` and from
+  `services/publications/wrangler.jsonc` (24 triggers remain).
+- `controlPlaneBatches` keeps the two-cron calendar. It feeds
+  `controlPlaneSchedules` (Admin monitoring) and pipeline-control's job, so
+  the instance id and receipt key are unchanged on the control-plane side.
 - `startedCollections` (what the publications worker starts) excludes it, so
   the runner no longer starts the family.
 - pipeline-control's job is marked `controlPlane: true` and keeps the same
-  crons, so the instance id and receipt key are identical from both sides.
+  crons.
 
 `scripts/validate.ts` permits exactly one transitional duplicate: a
 control-plane job whose crons are exactly the publications collection's
@@ -94,10 +98,14 @@ accepted.
   was read back from R2 with `status: "complete"` (manifest
   `9fbff812e6bc4eb3224111a08e4583b94de9a702526882a63133069ed0294e1e`,
   report `83050cde63c2a9766c60d726b6a59a42b5b878c12b3802dca10780cf61367125`).
-- Ledger `receipt_state` is still `unknown`: the receipt reader processes 25
-  oldest unknown rows per tick and 103 older rows are permanently absent, so
-  this row is starved. The receipt itself is verified above; queue starvation
-  is a pre-existing defect and the follow-up is to bound receipt retries.
+- Ledger `receipt_state` was initially `unknown` because the receipt reader
+  was starved. After `0009_receipt_attempts` (bounded attempts, terminal
+  absent, created-instance priority) the row reconciled:
+  `receipt_state=verified`, `status=complete`, `workflow_state=complete`.
+- Canary-close occurrence `1796769600000` (`2026-12-08T22:40:00Z`) was started
+  by pipeline-control at 22:45Z, its owner completed at 22:45:44Z, and the
+  22:50Z tick reconciled its receipt. The status view reports `next action:
+  none`.
 
 ```text
 $ bun services/pipeline-control/scripts/status.ts --family DAT-01 --limit 1

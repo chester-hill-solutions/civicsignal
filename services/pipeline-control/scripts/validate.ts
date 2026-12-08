@@ -214,6 +214,9 @@ export function scheduleProblems(configs: Config[], jobs: JobFile[]): string[] {
   const byName = new Map(configs.map(config => [config.name, config]));
   const problems: string[] = [];
   for (const job of jobs) {
+    // A control-plane-owned job is scheduled by pipeline-control's own tick;
+    // its calendar is checked against the publications registry instead.
+    if (job.controlPlane) continue;
     for (const cron of jobCrons(job)) {
       const owner = job.starts.kind === 'coordinator' ? job.starts.coordinator : job.target.service;
       const config = byName.get(owner);
@@ -237,17 +240,16 @@ export function scheduleProblems(configs: Config[], jobs: JobFile[]): string[] {
 }
 
 /** The publications registry entry a control-plane job takes over. */
-export interface PublicationsCollection { batches: string[]; controlPlane?: boolean }
+export interface PublicationsCollection { batches: string[]; controlPlane?: boolean; controlPlaneBatches?: string[] }
 export interface PublicationsRegistry { collections: Record<string, PublicationsCollection> }
 
 /** Cutover parity between the publications runner and the control plane.
  *
- * The one permitted duplicate is a control-plane-owned job whose declared
- * crons are exactly the publications collection's batches: during the
- * transition both may start the same occurrence, and the shared instance id
- * makes that idempotent. A partial move (one side changed), a second moved
- * trigger, or a control-plane marker without its counterpart is a problem. An
- * empty batch list means the cutover completed, which is allowed. */
+ * Zero transitional duplicates: a control-plane-owned collection has an empty
+ * runner batch list and its declared control-plane calendar must equal the
+ * registry job's crons exactly. Every collection still owned by the runner
+ * must keep its calendar identical to its registry job, which proves no other
+ * family changed. A marker without its counterpart is a problem. */
 export function cutoverProblems(publications: PublicationsRegistry, jobs: JobFile[]): string[] {
   const problems: string[] = [];
   const owned = jobs.filter(job => job.controlPlane);
@@ -258,25 +260,34 @@ export function cutoverProblems(publications: PublicationsRegistry, jobs: JobFil
   for (const [service, group] of byOwner) {
     if (group.length > 1) problems.push(`control plane owns ${group.length} jobs on ${service}; one family per cutover slice (${group.map(job => job.id).join(', ')})`);
   }
-  const duplicates: string[] = [];
+  const byCollection = new Map(jobs.map(job => [job.collection, job]));
+  const key = (crons: string[]) => [...new Set(crons)].sort().join(',');
   for (const job of owned) {
     // Only publications jobs share a calendar registry with the runner.
     if (job.target.service !== 'civicsignal-stage-publications') continue;
     const entry = publications.collections[job.collection];
     if (!entry) { problems.push(`${job.id}: no publications collection entry`); continue; }
     if (!entry.controlPlane) problems.push(`${job.id}: pipeline-control owns it but publications/${job.collection} is not marked controlPlane`);
-    const batches = [...new Set(entry.batches)].sort();
-    const crons = [...new Set(jobCrons(job))].sort();
-    if (batches.length === 0) continue;
-    duplicates.push(job.id);
-    if (batches.join(',') !== crons.join(',')) {
-      problems.push(`${job.id}: partial cutover: publications [${batches.join(', ')}] != control plane [${crons.join(', ')}]`);
+    if (entry.batches.length) {
+      problems.push(`${job.id}: old publications batch entry is not retired: [${entry.batches.join(', ')}]`);
+    }
+    const declared = entry.controlPlaneBatches ?? [];
+    if (key(declared) !== key(jobCrons(job))) {
+      problems.push(`${job.id}: control-plane calendar [${declared.join(', ')}] != registry [${jobCrons(job).join(', ')}]`);
     }
   }
-  if (duplicates.length > 1) problems.push(`more than one transitional duplicate: ${duplicates.join(', ')}`);
   for (const [collection, entry] of Object.entries(publications.collections)) {
-    if (!entry.controlPlane) continue;
-    if (!jobs.some(job => job.collection === collection)) problems.push(`publications/${collection}: marked controlPlane with no pipeline-control job`);
+    if (entry.controlPlane) {
+      if (!jobs.some(job => job.collection === collection && job.controlPlane)) {
+        problems.push(`publications/${collection}: marked controlPlane with no control-plane job`);
+      }
+      continue;
+    }
+    const job = byCollection.get(collection);
+    if (!job) continue;
+    if (key(entry.batches) !== key(jobCrons(job))) {
+      problems.push(`publications/${collection}: calendar changed without control-plane ownership: [${entry.batches.join(', ')}] != [${jobCrons(job).join(', ')}]`);
+    }
   }
   return problems;
 }

@@ -12,15 +12,19 @@ const check = process.argv.includes('--check');
 
 type Collections = {
   defaultBatch: string;
-  collections: Record<string, { family: string; script: string; batches: string[]; controlPlane?: boolean }>;
+  collections: Record<string, { family: string; script: string; batches: string[]; controlPlane?: boolean;
+    controlPlaneBatches?: string[] }>;
 };
 
 function generated(): Map<string, string> {
   const files = new Map<string, string>();
   const source = JSON.parse(readFileSync(join(repo, 'services/publications/collections.json'), 'utf8')) as Collections;
   for (const [collection, spec] of Object.entries(source.collections)) {
-    const starts = spec.batches.length
-      ? { kind: 'cron', crons: spec.batches, timezone: 'UTC' }
+    // A control-plane-owned collection has no runner batch left; its calendar
+    // lives in controlPlaneBatches and is the schedule this job still needs.
+    const crons = spec.batches.length ? spec.batches : spec.controlPlaneBatches ?? [];
+    const starts = crons.length
+      ? { kind: 'cron', crons, timezone: 'UTC' }
       : { kind: 'manual', note: 'No cron batch in collections.json; runs only on request.' };
     const job = {
       id: `publications.${collection}`, family: spec.family, collection,

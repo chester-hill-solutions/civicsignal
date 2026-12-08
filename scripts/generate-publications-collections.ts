@@ -11,9 +11,11 @@ type Collection = {
   complete: boolean;
   family?: string;
   partial?: boolean;
-  /** Owned by pipeline-control's start path: the raw batches stay declared
-   * during the cutover, but the publications worker must not start it. */
+  /** Owned by pipeline-control's start path: the publications worker must
+   * not start it and its batches are empty. The control-plane calendar stays
+   * declared here for Admin monitoring and registry parity. */
   controlPlane?: boolean;
+  controlPlaneBatches?: string[];
   batches: string[];
   args?: string[];
   verifyArgs?: string[];
@@ -66,6 +68,23 @@ function validateFamily(id: string, entry: Collection, families: Set<string>): v
   }
 }
 
+function validateControlPlane(id: string, entry: Collection): void {
+  if (entry.controlPlane !== undefined && typeof entry.controlPlane !== 'boolean') {
+    throw new Error(`controlPlane must be boolean for ${id}`);
+  }
+  if (!entry.controlPlane) {
+    if (entry.controlPlaneBatches !== undefined) throw new Error(`controlPlaneBatches requires controlPlane: ${id}`);
+    return;
+  }
+  // Zero duplicates: the runner's batch entry is retired once the control
+  // plane owns the family.
+  if (entry.batches.length) throw new Error(`controlPlane entry must not stay in the publications batches: ${id}`);
+  const moved = entry.controlPlaneBatches ?? [];
+  if (!moved.length || new Set(moved).size !== moved.length || moved.some(cron => typeof cron !== 'string' || !cron.trim())) {
+    throw new Error(`controlPlane entry needs unique controlPlaneBatches: ${id}`);
+  }
+}
+
 function validateEntry(id: string, entry: Collection, crons: Set<string>, families: Set<string>): void {
   if (!NAME.test(id)) throw new Error(`Invalid collection id: ${id}`);
   validateFamily(id, entry, families);
@@ -75,9 +94,7 @@ function validateEntry(id: string, entry: Collection, crons: Set<string>, famili
   if (!existsSync(resolve(ROOT, 'scripts', entry.script))) throw new Error(`Missing collector script: ${entry.script}`);
   if (!PERIODS.has(entry.period)) throw new Error(`Invalid period for ${id}: ${entry.period}`);
   if (typeof entry.complete !== 'boolean') throw new Error(`complete must be boolean for ${id}`);
-  if (entry.controlPlane !== undefined && typeof entry.controlPlane !== 'boolean') {
-    throw new Error(`controlPlane must be boolean for ${id}`);
-  }
+  validateControlPlane(id, entry);
   if (!Array.isArray(entry.batches) || new Set(entry.batches).size !== entry.batches.length
       || entry.batches.some(cron => !crons.has(cron))) {
     throw new Error(`Unknown or repeated batch for ${id}: ${String(entry.batches)}`);
@@ -123,7 +140,17 @@ function generatedModule(value: Registry): string {
       .map(id => `    '${id}',`);
     return `  '${cron}': [\n${members.join('\n')}\n  ],`;
   });
-  const off = ids.filter(id => entryOf(value, id).batches.length === 0).map(quote);
+  // The calendar of control-plane-owned collections: Admin still expects these
+  // slots, but this worker never starts them.
+  const controlCrons = [...new Set(ids.flatMap(id => entryOf(value, id).controlPlaneBatches ?? []))];
+  const control = controlCrons.map(cron => {
+    const members = ids.filter(id => (entryOf(value, id).controlPlaneBatches ?? []).includes(cron))
+      .map(id => `    '${id}',`);
+    return `  '${cron}': [\n${members.join('\n')}\n  ],`;
+  });
+  // Off-calendar means no calendar at all: a control-plane collection has one.
+  const off = ids.filter(id => entryOf(value, id).batches.length === 0
+    && (entryOf(value, id).controlPlaneBatches ?? []).length === 0).map(quote);
   const monitored = ids.filter(id => entryOf(value, id).family).map(id => {
     const entry = entryOf(value, id);
     return `  { collection: '${id}', family: '${entry.family}', partial: ${entry.partial ? 'true' : 'false'} },`;
@@ -145,6 +172,9 @@ function generatedModule(value: Registry): string {
     '};',
     'export const startedCollections: Readonly<Record<string, readonly (typeof collections)[number][]>> = {',
     started.join('\n'),
+    '};',
+    'export const controlPlaneSchedules: Readonly<Record<string, readonly (typeof collections)[number][]>> = {',
+    control.join('\n'),
     '};',
     '',
   ].join('\n');

@@ -11,43 +11,47 @@ const replace = (list: JobFile[], id: string, patch: Partial<JobFile>): JobFile[
   list.map(job => job.id === id ? { ...job, ...patch } : job);
 
 describe('publications -> pipeline-control cutover parity', () => {
-  it('moves exactly one trigger and allows exactly its transitional duplicate', () => {
+  it('retires the moved family: no runner duplicate and an exact control-plane calendar', () => {
     const owned = jobs().filter(job => job.controlPlane);
     expect(owned.map(job => job.id).sort()).toEqual(['daily.consultations', 'publications.statcan-daily']);
-    // Exactly one moved family per owner service.
+    // One moved family per owner service.
     expect(new Map(owned.map(job => [job.target.service, 1])).size).toBe(owned.length);
-    const publication = owned.find(job => job.target.service === 'civicsignal-stage-publications');
     const entry = registry().collections['statcan-daily'];
+    const publication = owned.find(job => job.target.service === 'civicsignal-stage-publications');
     expect(entry?.controlPlane).toBe(true);
-    expect(entry?.batches).toEqual(publication?.starts.kind === 'cron' ? publication.starts.crons : []);
+    expect(entry?.batches).toEqual([]);
+    expect(entry?.controlPlaneBatches).toEqual(publication?.starts.kind === 'cron' ? publication.starts.crons : []);
     expect(cutoverProblems(registry(), jobs())).toEqual([]);
   });
 
-  it('fails a partial move: the job side changed but the publications batch did not', () => {
+  it('fails when the registry job calendar changed but the declared calendar did not', () => {
     const partial = replace(jobs(), 'publications.statcan-daily',
       { starts: { kind: 'cron', crons: ['0 17 * * SUN'], timezone: 'UTC' } });
-    const problems = cutoverProblems(registry(), partial);
-    expect(problems.join('\n')).toContain('partial cutover');
+    expect(cutoverProblems(registry(), partial).join('\n')).toContain('control-plane calendar');
   });
 
-  it('fails a partial move: the publications batch changed but the job side did not', () => {
+  it('fails when the declared control-plane calendar changed but the registry job did not', () => {
+    const changed = registry();
+    const entry = changed.collections['statcan-daily'];
+    if (entry) entry.controlPlaneBatches = ['0 17 * * SUN'];
+    expect(cutoverProblems(changed, jobs()).join('\n')).toContain('control-plane calendar');
+  });
+
+  it('fails when the old publications batch entry comes back', () => {
     const changed = registry();
     const entry = changed.collections['statcan-daily'];
     if (entry) entry.batches = ['45 17 * * MON-FRI'];
-    expect(cutoverProblems(changed, jobs()).join('\n')).toContain('partial cutover');
+    expect(cutoverProblems(changed, jobs()).join('\n')).toContain('old publications batch entry is not retired');
   });
 
-  it('fails a second moved trigger', () => {
+  it('fails a second moved trigger on the same owner', () => {
     const second = replace(jobs(), 'publications.statcan-wds-catalogue', { controlPlane: true });
-    const publications = registry();
-    const entry = publications.collections['statcan-wds-catalogue'];
-    if (entry) entry.controlPlane = true;
-    expect(cutoverProblems(publications, second).join('\n')).toContain('one family per cutover slice');
+    expect(cutoverProblems(registry(), second).join('\n')).toContain('one family per cutover slice');
   });
 
   it('fails a control-plane marker with no pipeline-control job', () => {
     const without = jobs().filter(job => job.id !== 'publications.statcan-daily');
-    expect(cutoverProblems(registry(), without).join('\n')).toContain('no pipeline-control job');
+    expect(cutoverProblems(registry(), without).join('\n')).toContain('no control-plane job');
   });
 
   it('fails a control-plane job whose publications entry is not marked', () => {
@@ -57,10 +61,10 @@ describe('publications -> pipeline-control cutover parity', () => {
     expect(cutoverProblems(publications, jobs()).join('\n')).toContain('is not marked controlPlane');
   });
 
-  it('accepts the completed cutover: no duplicate left', () => {
-    const publications = registry();
-    const entry = publications.collections['statcan-daily'];
-    if (entry) entry.batches = [];
-    expect(cutoverProblems(publications, jobs())).toEqual([]);
+  it('proves no other family changed: a runner calendar edit fails parity', () => {
+    const changed = registry();
+    const entry = changed.collections['health-canada-recalls'];
+    if (entry) entry.batches = ['0 18 * * SUN'];
+    expect(cutoverProblems(changed, jobs()).join('\n')).toContain('calendar changed without control-plane ownership');
   });
 });
