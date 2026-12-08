@@ -174,11 +174,7 @@ export const scheduledCollections: Readonly<Record<string, readonly (typeof coll
     'orders-in-council',
     'treasury-estimates',
     'public-accounts',
-    'statcan-daily',
     'justice-public-statutes-table',
-  ],
-  '45 17 * * MON-FRI': [
-    'statcan-daily',
   ],
   '30 14 * * *': [
     'parliament-business-status',
@@ -271,9 +267,6 @@ export const startedCollections: Readonly<Record<string, readonly (typeof collec
     'public-accounts',
     'justice-public-statutes-table',
   ],
-  '45 17 * * MON-FRI': [
-
-  ],
   '30 14 * * *': [
     'parliament-business-status',
     'house-business-status',
@@ -350,5 +343,13 @@ export const startedCollections: Readonly<Record<string, readonly (typeof collec
     'special-warrants',
     'canada-treaty-register',
     'transportation-safety-sources',
+  ],
+};
+export const controlPlaneSchedules: Readonly<Record<string, readonly (typeof collections)[number][]>> = {
+  '0 17 * * SUN': [
+    'statcan-daily',
+  ],
+  '45 17 * * MON-FRI': [
+    'statcan-daily',
   ],
 };

@@ -28,12 +28,12 @@ describe('pipeline-control registry', () => {
     expect(new Set(parsed.map(job => job.id)).size).toBe(parsed.length);
   });
 
-  it('covers every wrangler cron, all 25 triggers across the services', () => {
+  it('covers every wrangler cron, all 24 triggers across the services', () => {
     const { jobs: parsed } = loadRegistry(files);
     // The scheduler's own tick is not a pipeline job.
     const triggers = configs.filter(config => config.name !== 'civicsignal-stage-pipeline-control')
       .flatMap(config => config.crons.map(cron => ({ service: config.name, cron })));
-    expect(triggers).toHaveLength(25);
+    expect(triggers).toHaveLength(24);
     const missing = triggers.filter(({ service, cron }) => !parsed.some(job =>
       (job.target.service === service && jobCrons(job).includes(cron)) ||
       (job.starts.kind === 'coordinator' && job.starts.coordinator === service && job.starts.cron === cron)));
@@ -191,7 +191,8 @@ describe('cf config validation', () => {
   const wrangler = (crons: string[]): ServiceConfig => ({ path: 'services/test/wrangler.jsonc', name: 'civicsignal-test', crons });
   const cf = (crons: string[]): ServiceConfig => ({ path: 'services/test/cloudflare.config.ts', name: 'civicsignal-test', crons });
   const cronJob = (service: string, cron: string): JobFile => ({
-    ...base, id: 'test.job', target: { ...base.target, service }, starts: { kind: 'cron', crons: [cron], timezone: 'UTC' },
+    ...base, id: 'test.job', controlPlane: false, target: { ...base.target, service },
+    starts: { kind: 'cron', crons: [cron], timezone: 'UTC' },
   });
 
   it('parses worker.name and every scheduled trigger from cf config text', () => {
