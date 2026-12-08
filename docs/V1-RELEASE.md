@@ -10,7 +10,7 @@ The original checklist reconciles
 the code audit, the CHS package review, `docs/PLAN-HISTORY.md`, and section 9 of
 `~/.civicsignal/HANDOFF.md`. The checklist records verified outcomes, not intentions.
 Cloudflare is the only v1 deployment target. Keep the existing Vectorize index and vectors.
-Existing Railway services are outside this release. Preserve unrelated work and the Bun/Postgres portability code.
+Existing Railway services are outside this release. Preserve unrelated work. The Bun/Postgres API plane was retired on 2026-12-08; the Cloudflare Worker (`src/index.ts`) is canonical.
 
 Current hosted status: baseline restore, snapshot Workflow artifact parity and
 21 serving smokes pass, including seven checks after reconciliation. The dedicated, expiring public-read-only GitHub token was
@@ -220,7 +220,7 @@ The [master plan](PLAN.md#current-release-scope) owns current scope and future p
 | Earlier plan | v1 disposition | Reason and owner |
 | --- | --- | --- |
 | Shared commercial spine | Replace production copies with CHS auth, auth-d1, and api-billing | One identity, capability, and meter path; product keeps its billing profile |
-| Railway API migration and Cloudflare deletion | Superseded | Cloudflare is the v1 target; retained Bun/Postgres portability does not require Railway hosting |
+| Railway API migration and Cloudflare deletion | Superseded | Cloudflare is the v1 target; the Bun/Postgres API plane was retired on 2026-12-08 and the Cloudflare Worker (`src/index.ts`) is canonical |
 | Statute ingestion, snapshots, vector export, text move | Required | V1-04 through V1-07 remain release gates |
 | News, GDELT, debates, bills | Excluded from v1 | No production ingestion; discovery omits them and routes refuse unsupported coverage |
 | Riding, municipal, regional and provincial filters | Excluded from v1 | Federal statutes do not support these filters; requests fail explicitly |
@@ -372,7 +372,7 @@ thresholds by tuning on those held-out answers.
 - Release scope correction: Cloudflare is the v1 deployment target.
   The Railway workflow and its credential requirement are removed from release CI.
   The default validation command no longer runs the optional Railway graph check.
-  Bun/Postgres portability remains available independently of Railway hosting.
+  The Bun/Postgres API plane was retired on 2026-12-08; the Cloudflare Worker (`src/index.ts`) is canonical.
   Existing Railway services have not been decommissioned; no Railway API apply occurred.
   Linux release CI passes for the copy-fix candidate `06f4c062cef6be0f9e95946005c2cef92f210678`, run `39892412999`.
 - Hosted execution stop: Both copy monitors stopped their owned processes when

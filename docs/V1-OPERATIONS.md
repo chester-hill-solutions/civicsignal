@@ -8,7 +8,7 @@ Use Cloudflare for the API, corpus pipeline, storage, vector search, and encoder
 Keep the current Vectorize index, encoder artifact, usage namespace, and account identity.
 The Worker uses CHS `auth-d1` for workspace-key verification and `api-billing/durable-object` for the usage ledger.
 CHS `auth` supplies the capability check. CHS `corpus` supplies citation parsing and result emission.
-The Bun/Postgres implementation is a portability reference that uses `api-billing/postgres`.
+The Bun/Postgres API plane was retired on 2026-12-08; the Cloudflare Worker (`src/index.ts`) is canonical.
 
 | Resource | Identity |
 | --- | --- |
