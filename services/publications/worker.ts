@@ -3,7 +3,7 @@ import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloud
 import { z } from 'zod';
 import { refSchema } from '../federal-register/inventory';
 import { archiveGateway, occurrence, runArchiveRefresh } from '../weekly-archive/refresh';
-import { collections, defaultBatch, scheduledCollections } from './collections.generated';
+import { collections, defaultBatch, startedCollections } from './collections.generated';
 
 export { ContainerProxy } from '@cloudflare/containers';
 
@@ -65,7 +65,9 @@ export class PublicationRefresh extends WorkflowEntrypoint<Env, Params> {
 export default {
   async scheduled(event: ScheduledController, env: Env) {
     const scheduledTime = Math.floor(event.scheduledTime / 60_000) * 60_000;
-    const batch = scheduledCollections[event.cron] ?? scheduledCollections[defaultBatch];
+    // scheduledCollections stays the declared calendar for monitoring;
+    // startedCollections is the subset this worker still owns.
+    const batch = startedCollections[event.cron] ?? startedCollections[defaultBatch];
     const results = await Promise.allSettled(batch.map(async collection => {
       const params = { collection, scheduledTime };
       const id = instance(params);

@@ -12,7 +12,7 @@ const check = process.argv.includes('--check');
 
 type Collections = {
   defaultBatch: string;
-  collections: Record<string, { family: string; script: string; batches: string[] }>;
+  collections: Record<string, { family: string; script: string; batches: string[]; controlPlane?: boolean }>;
 };
 
 function generated(): Map<string, string> {
@@ -29,6 +29,7 @@ function generated(): Map<string, string> {
         workflow: 'civicsignal-stage-publications', class: 'PublicationRefresh' },
       starts,
       params: { collection },
+      ...(spec.controlPlane ? { controlPlane: true } : {}),
       maxConcurrency: 4,
       expectedWindow: { graceMinutes: 180 },
       instance: `publication-${collection}-{scheduledTime}`,

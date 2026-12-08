@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { collections, defaultBatch, offCalendarCollections, scheduledCollections } from '../services/publications/collections.generated';
+import { collections, defaultBatch, offCalendarCollections, scheduledCollections, startedCollections } from '../services/publications/collections.generated';
 
-type Entry = { script: string; period: string | null; complete: boolean; batches: string[] };
+type Entry = { script: string; period: string | null; complete: boolean; batches: string[]; controlPlane?: boolean };
 const registry = JSON.parse(readFileSync(new URL('../services/publications/collections.json', import.meta.url), 'utf8')) as {
   defaultBatch: string;
   crons: string[];
@@ -28,9 +28,8 @@ describe('publications collections registry', () => {
     expect(registry.crons).toContain(registry.defaultBatch);
     expect(defaultBatch).toBe(registry.defaultBatch);
     for (const cron of registry.crons) {
-      const members = scheduledCollections[cron];
-      expect(members).toEqual(ids.filter(id => entryOf(id).batches.includes(cron)));
-      expect(members?.length ?? 0).toBeGreaterThan(0);
+      expect(scheduledCollections[cron]).toEqual(ids.filter(id => entryOf(id).batches.includes(cron)));
+      expect(startedCollections[cron]).toEqual(ids.filter(id => entryOf(id).batches.includes(cron) && !entryOf(id).controlPlane));
     }
     expect(offCalendarCollections).toEqual(ids.filter(id => entryOf(id).batches.length === 0));
   });
@@ -85,6 +84,18 @@ describe('publications collections registry', () => {
         expect(dockerfile, `${script} loads ${match[1]}`).toContain(`scripts/${match[1]}`);
       }
     }
+  });
+
+  it('moves only the marked family off the worker batch, keeping its declared calendar', () => {
+    const owned = ids.filter(id => entryOf(id).controlPlane);
+    expect(owned).toEqual(['statcan-daily']);
+    expect(entryOf('statcan-daily').batches).toEqual(['0 17 * * SUN', '45 17 * * MON-FRI']);
+    // The declared calendar is unchanged for monitoring; only starts move.
+    expect(scheduledCollections['0 17 * * SUN']).toContain('statcan-daily');
+    expect(startedCollections['0 17 * * SUN']).not.toContain('statcan-daily');
+    expect(startedCollections['45 17 * * MON-FRI']).toEqual([]);
+    // It stays runnable on request: the workflow still accepts its collection.
+    expect([...collections]).toContain('statcan-daily');
   });
 
   it('keeps the entries that run on two calendars or no calendar explicit', () => {

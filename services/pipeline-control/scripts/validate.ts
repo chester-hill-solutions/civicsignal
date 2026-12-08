@@ -236,6 +236,43 @@ export function scheduleProblems(configs: Config[], jobs: JobFile[]): string[] {
   return problems;
 }
 
+/** The publications registry entry a control-plane job takes over. */
+export interface PublicationsCollection { batches: string[]; controlPlane?: boolean }
+export interface PublicationsRegistry { collections: Record<string, PublicationsCollection> }
+
+/** Cutover parity between the publications runner and the control plane.
+ *
+ * The one permitted duplicate is a control-plane-owned job whose declared
+ * crons are exactly the publications collection's batches: during the
+ * transition both may start the same occurrence, and the shared instance id
+ * makes that idempotent. A partial move (one side changed), a second moved
+ * trigger, or a control-plane marker without its counterpart is a problem. An
+ * empty batch list means the cutover completed, which is allowed. */
+export function cutoverProblems(publications: PublicationsRegistry, jobs: JobFile[]): string[] {
+  const problems: string[] = [];
+  const owned = jobs.filter(job => job.controlPlane);
+  if (owned.length > 1) problems.push(`control plane owns ${owned.length} jobs; one family per cutover slice (${owned.map(job => job.id).join(', ')})`);
+  const duplicates: string[] = [];
+  for (const job of owned) {
+    const entry = publications.collections[job.collection];
+    if (!entry) { problems.push(`${job.id}: no publications collection entry`); continue; }
+    if (!entry.controlPlane) problems.push(`${job.id}: pipeline-control owns it but publications/${job.collection} is not marked controlPlane`);
+    const batches = [...new Set(entry.batches)].sort();
+    const crons = [...new Set(jobCrons(job))].sort();
+    if (batches.length === 0) continue;
+    duplicates.push(job.id);
+    if (batches.join(',') !== crons.join(',')) {
+      problems.push(`${job.id}: partial cutover: publications [${batches.join(', ')}] != control plane [${crons.join(', ')}]`);
+    }
+  }
+  if (duplicates.length > 1) problems.push(`more than one transitional duplicate: ${duplicates.join(', ')}`);
+  for (const [collection, entry] of Object.entries(publications.collections)) {
+    if (!entry.controlPlane) continue;
+    if (!jobs.some(job => job.collection === collection)) problems.push(`publications/${collection}: marked controlPlane with no pipeline-control job`);
+  }
+  return problems;
+}
+
 function* jobPaths(directory: string): Generator<string> {
   if (!existsSync(directory)) return;
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
@@ -294,6 +331,10 @@ for (const path of jobPaths(join(service, 'jobs'))) {
 problems.push(...receiptPrefixProblems(jobs));
 
 problems.push(...scheduleProblems(all, jobs));
+
+// The runner and the control plane must agree on the one trigger being moved.
+const publicationsRegistry = JSON.parse(readFileSync(join(repo, 'services/publications/collections.json'), 'utf8')) as PublicationsRegistry;
+problems.push(...cutoverProblems(publicationsRegistry, jobs));
 
 const triggers = all.filter(config => config.name !== scheduler)
   .reduce((sum, config) => sum + config.crons.length, 0);

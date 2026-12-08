@@ -21,6 +21,9 @@ export const jobSchema = z.object({
     z.object({ kind: z.literal('manual'), note: z.string().min(1) }),
   ]),
   params: z.record(z.string(), z.unknown()).default({}),
+  /** The family is owned by the pipeline-control start path rather than only
+   * observed by the ledger. Absent means false: ownership is always explicit. */
+  controlPlane: z.boolean().default(false),
   maxConcurrency: z.number().int().positive().max(8),
   expectedWindow: z.object({ graceMinutes: z.number().int().nonnegative().max(24 * 60) }),
   instance: z.string().regex(/\{(scheduledTime|revision|parserVersion)\}/u),

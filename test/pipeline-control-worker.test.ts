@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import worker, { MAX_RECEIPT_BYTES, reconcileInstance, type Env } from '../services/pipeline-control/worker';
+import { admit, type LedgerDb } from '../services/pipeline-control/ledger';
 import type { JobFile } from '../services/pipeline-control/registry';
 import { testD1 } from './helpers/d1';
 
@@ -10,7 +11,8 @@ const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledge
   readFileSync('services/pipeline-control/migrations/0004_jobqueue_claims.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0005_cron_ownership.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0006_heartbeat_owner.sql', 'utf8') + '\n' +
-  readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8');
+  readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0008_start_authority.sql', 'utf8');
 
 const job = { target: { service: 'svc', binding: 'B', workflow: 'my-workflow', class: 'C' } } as unknown as JobFile;
 const authed = { CF_API_TOKEN: 'token', CF_ACCOUNT_ID: 'acct' } as unknown as Env;
@@ -118,6 +120,47 @@ describe('optional RECEIPTS binding', () => {
       const row = await eligibleRun(fixture);
       await worker.scheduled(event(), { DB: fixture.db } as unknown as Env);
       expect(receiptRow(fixture, row)).toEqual({ receipt_state: 'unknown', coverage: 'unknown', serving: 'unknown' });
+    } finally { fixture.close(); }
+  });
+});
+
+describe('PUBLICATIONS start binding', () => {
+  it('starts a family whose flag is on through the cross-script binding', async () => {
+    const fixture = testD1({ schema });
+    try {
+      fixture.sqlite.exec("UPDATE pipeline_flags SET value='1' WHERE name='starts_enabled'");
+      fixture.sqlite.prepare(`INSERT INTO family_flags (family, starts_enabled, kill_switch, updated_at)
+        VALUES ('DAT-01', 1, 0, ?)`).run(new Date(0).toISOString());
+      const created: { id: string; params: Record<string, unknown> }[] = [];
+      const instances = new Map<string, string>();
+      const binding = {
+        create: async ({ id, params }: { id: string; params: Record<string, unknown> }) => {
+          created.push({ id, params });
+          instances.set(id, 'queued');
+          return { id, status: async () => ({ status: instances.get(id) ?? 'unknown' }) };
+        },
+        get: async (id: string) => ({ id, status: async () => ({ status: instances.get(id) ?? 'unknown' }) }),
+      };
+      // Seed the previous day's occurrence as already handled, so the claim
+      // under test is the 17:45 occurrence of the tick's own day.
+      const previous = 1796665500000;
+      await admit(fixture.db as unknown as LedgerDb, {
+        job: 'publications.statcan-daily', service: 'civicsignal-stage-publications', cron: '45 17 * * MON-FRI',
+        expected_at: previous, family: 'DAT-01', scheduler_id: 'DAT-01-' + previous,
+        instance_id: 'publication-statcan-daily-' + previous,
+        receipt_key: 'weekly/publication-statcan-daily/runs/publication-statcan-daily-' + previous + '.json',
+        backfill: 1, admitted_at: new Date(0).toISOString(), reason: 'seeded earlier occurrence', tick_id: 'tick-seed',
+      });
+      fixture.sqlite.prepare("UPDATE pipeline_runs SET status = 'observed' WHERE expected_at = ?").run(previous);
+      const scheduledTime = Date.parse('2026-12-08T17:50:00Z');
+      await worker.scheduled({ scheduledTime } as ScheduledController,
+        { DB: fixture.db, PUBLICATIONS: binding } as unknown as Env);
+      expect(created).toEqual([{
+        id: 'publication-statcan-daily-1796751900000',
+        params: { collection: 'statcan-daily', scheduledTime: 1796751900000 },
+      }]);
+      expect(fixture.sqlite.prepare("SELECT status, start_result, workflow_state FROM pipeline_runs WHERE family = 'DAT-01' AND expected_at = 1796751900000").get())
+        .toEqual({ status: 'started', start_result: 'created', workflow_state: 'queued' });
     } finally { fixture.close(); }
   });
 });

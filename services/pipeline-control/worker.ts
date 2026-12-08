@@ -4,6 +4,9 @@ import { tick, type TickOptions } from './tick';
 
 export interface Env {
   DB: D1Database;
+  /** Cross-script Workflow binding to the publications owner. Optional so a
+   * shadow deploy without it still ticks; with it, a permitted family starts. */
+  PUBLICATIONS?: Workflow<Record<string, unknown>>;
   /** Optional: enables exact Workflow-instance GETs during reconcile.
    * Unset in shadow deploys: no reconcile is attempted, so the row keeps
    * workflow_state 'unknown' instead of claiming an unreachable answer. */
@@ -52,6 +55,13 @@ export default {
       if (!object) return null;
       if (object.size > MAX_RECEIPT_BYTES) return 'unreadable';
       return object.text();
+    };
+    // The binding is the only way to start the owner; the start path itself
+    // (gates, idempotency, ledger) lives in start.ts and is tested there.
+    const publications = env.PUBLICATIONS;
+    if (publications) options.starter = {
+      create: ({ id, params }) => publications.create({ id, params }),
+      get: (id) => publications.get(id),
     };
     const summary = await tick(env.DB, jobs, options);
     console.log(JSON.stringify({ event: 'pipeline-control-tick', jobs: jobs.length, registryErrors: errors, reconcileConfigured, ...summary }));

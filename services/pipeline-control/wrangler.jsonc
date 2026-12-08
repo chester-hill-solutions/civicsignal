@@ -15,6 +15,16 @@
     "database_id": "5e5fc4d7-2e83-4059-b163-69698e2b5af4",
     "migrations_dir": "migrations"
   }],
-  // One cron in shadow mode. It admits and claims due occurrences and starts nothing.
+  // Cross-script start binding: pipeline-control creates instances in the
+  // publications Workflow. The id is the occurrence identity, so a retry is
+  // the same instance rather than a second run.
+  "workflows": [{
+    "binding": "PUBLICATIONS",
+    "name": "civicsignal-stage-publications",
+    "class_name": "PublicationRefresh",
+    "script_name": "civicsignal-stage-publications"
+  }],
+  // One cron. It admits and claims due occurrences; a family starts only
+  // when its flags and the global kill switch allow it.
   "triggers": { "crons": ["*/5 * * * *"] }
 }
