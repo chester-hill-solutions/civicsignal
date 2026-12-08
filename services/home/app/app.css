@@ -630,16 +630,8 @@ time { white-space: nowrap; }
   gap: .5rem;
   min-inline-size: 0;
 }
-.policy-file-breadcrumb {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .25rem .5rem;
-  color: var(--muted-foreground);
-  font-size: 12px;
-}
-.policy-file-breadcrumb [aria-current='page'] { color: var(--foreground); font-weight: 600; }
-.policy-file-settings-page h2 { font-size: 1.15rem; }
+/* The layout owns the file h1, so tab pages start their own headings at h2. */
+.policy-file-page-title { font-size: 1.3rem; }
 .policy-file-links, .policy-file-shares { display: grid; gap: .5rem; min-inline-size: 0; }
 .policy-file-shares p { overflow-wrap: anywhere; }
 .policy-file-shares input[readonly] { inline-size: 100%; max-inline-size: 100%; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { workspaceDestinations, workspaceProcurementHref } from '../services/home/app/workspace-copy';
+import { policyFileTabActive, policyFileTabs, workspaceDestinations, workspaceProcurementHref } from '../services/home/app/workspace-copy';
 
 describe('workspace rail destinations', () => {
   it('puts procurement in the rail in reading order', () => {
@@ -19,5 +19,36 @@ describe('workspace rail destinations', () => {
     const destinations = workspaceDestinations('ws / 1', { canManageMembers: false });
     expect(destinations.every(destination => destination.href.startsWith('/workspaces/ws%20%2F%201'))).toBe(true);
     expect(destinations.map(destination => destination.key)).not.toContain('members');
+  });
+});
+
+describe('policy-file tab rail', () => {
+  const base = '/workspaces/ws-1/files/file-1';
+
+  it('lists the four reading tabs in order and adds Settings last for writers', () => {
+    expect(policyFileTabs('ws-1', 'file-1', 'en').map(tab => tab.key))
+      .toEqual(['file', 'briefs', 'watch', 'gazette']);
+    expect(policyFileTabs('ws-1', 'file-1', 'en', { canWritePolicy: true }).map(tab => tab.key))
+      .toEqual(['file', 'briefs', 'watch', 'gazette', 'settings']);
+    expect(policyFileTabs('ws-1', 'file-1', 'en', { canWritePolicy: true }).map(tab => tab.href)).toEqual([
+      base, `${base}/briefs`, `${base}/watch`, `${base}/gazette`, `${base}/settings`,
+    ]);
+  });
+
+  it('localizes the hrefs the way the shell does (path segment or ?lang)', () => {
+    expect(policyFileTabs('ws-1', 'file-1', 'fr')[0].href).toBe('/workspaces/ws-1/files/file-1?lang=fr');
+    expect(policyFileTabActive(base, policyFileTabs('ws-1', 'file-1', 'fr')[0])).toBe(true);
+  });
+
+  it('marks only the exact index as File, and keeps a parent tab current on its children', () => {
+    const tabs = policyFileTabs('ws-1', 'file-1', 'en', { canWritePolicy: true });
+    const [file, briefs, watch, gazette, settings] = tabs;
+    for (const tab of [file, briefs, watch, gazette, settings]) {
+      expect(policyFileTabActive(tab.href, tab)).toBe(true);
+      expect(policyFileTabActive(`${tab.href}/child`, tab)).toBe(tab.key !== 'file');
+    }
+    expect(policyFileTabActive(`${base}/briefs/brief-9`, briefs)).toBe(true);
+    expect(policyFileTabActive(`${base}/brief`, briefs)).toBe(false);
+    expect(policyFileTabActive(base, briefs)).toBe(false);
   });
 });

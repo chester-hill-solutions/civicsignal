@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useRef, useState, type Ref } from 'react';
 import { validateFormData, validateFormDataWithFieldErrors } from '@chester-hill-solutions/validation';
-import { data, Link, useFetcher, useLocation, type FetcherWithComponents, type ShouldRevalidateFunctionArgs } from 'react-router';
+import { data, useFetcher, type FetcherWithComponents, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles, maxEvidenceProofLength, PolicyFileError, policyNoteForm } from '../../../../src/web/policy-files.server';
 import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
@@ -11,18 +11,16 @@ import { workspaceRelatedResponseSchema } from '../../../../src/routes/workspace
 import { createPolicySetups } from '../../../../src/web/policy-setup.server';
 import { watchFollowForm, watchUnfollowForm } from '../../../../src/web/policy-watch';
 import { WorkspaceAccessError } from '../../../../src/web/workspace-access.server';
-import { Button, buttonVariants } from '../../components/ui/button';
+import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
 import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, featureState, requireFeature, workspaceGate } from '../middleware.server';
 import { PolicyFileFeed } from '../policy-file-feed';
-import { copy as feedCopy } from '../policy-file-feed-copy';
 import { PolicyFileEvidence, type FollowResponse } from '../policy-file-evidence';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { savedBriefCopy } from '../saved-brief-copy';
-import { policyBriefHref, policyFileHref, policyFileSettingsHref, policyGazetteHref, policySetupHref, policyWatchHref, savedBriefsHref, workspaceHref } from '../workspace-copy';
+import { policyFileHref, policyFileSettingsHref } from '../workspace-copy';
 import { citationLabel, WorkspaceStatuteLookup, type CitationFields, type EvidenceSaveResponse, type LookupResponse } from '../workspace-statute-lookup';
 import { workspaceApiRequest } from '../workspace-api.server';
 import { statuteLookupForm, workspaceStatuteLookup } from '../workspace-statute.server';
@@ -34,7 +32,7 @@ export const middleware: Route.MiddlewareFunction[] = [
   featureMiddleware('workspace.policy_view'),
 ];
 
-const copy = {
+export const copy = {
   en: {
     metaTitle: 'Policy file', file: 'File', purposeFallback: 'No watch terms yet.',
     notes: 'Team notes', empty: 'No notes yet.', write: 'Add a note', addNoteTrigger: 'Add a note…', note: 'Note (required)', citation: 'Citation', source: 'Source URL',
@@ -421,45 +419,6 @@ function NoteForm({ language, operationId, destination, prefill, bodyRef, fetche
 
 type PolicyFileData = Extract<Route.ComponentProps['loaderData'], { denied: null }>;
 
-function PolicyFileHeader({ workspace, file, language, pathname, purpose, primary }: {
-  workspace: PolicyFileData['workspace']; file: PolicyFileData['file']; language: 'en' | 'fr'; pathname: string;
-  purpose: string; primary: ReactNode;
-}) {
-  const t = copy[language];
-  const fileHref = policyFileHref(workspace.id, file.id);
-  const settingsHref = policyFileSettingsHref(workspace.id, file.id);
-  return <>
-    <header className="workspace-surface-header policy-file-header">
-      <div className="policy-file-header-main">
-        <Link to={localeHref(workspaceHref(workspace.id), language)}>{workspace.name}</Link>
-        <h1 id="policy-file-title">{file.title}</h1>
-        <p className="workspace-surface-description">{purpose}</p>
-      </div>
-      <div className="policy-file-header-actions">
-        {primary}
-        {workspace.canWritePolicy && <Link to={localeHref(settingsHref, language)}
-          data-slot="button" className={buttonVariants({ variant: 'outline', size: 'touch' })}
-          aria-current={pathname === settingsHref ? 'page' : undefined}>{t.fileSettings}</Link>}
-      </div>
-    </header>
-    <nav className="policy-file-tabs" aria-label={t.fileSections}>
-      <Link to={localeHref(fileHref, language)} aria-current={pathname === fileHref ? 'page' : undefined}>{t.file}</Link>
-      <Link to={localeHref(savedBriefsHref(workspace.id, file.id), language)}
-        aria-current={pathname === savedBriefsHref(workspace.id, file.id) ? 'page' : undefined}>
-        {savedBriefCopy[language].list}
-      </Link>
-      <Link to={localeHref(policyWatchHref(workspace.id, file.id), language)}
-        aria-current={pathname === policyWatchHref(workspace.id, file.id) ? 'page' : undefined}>
-        {t.watch}
-      </Link>
-      <Link to={localeHref(policyGazetteHref(workspace.id, file.id), language)}
-        aria-current={pathname === policyGazetteHref(workspace.id, file.id) ? 'page' : undefined}>
-        {t.gazette}
-      </Link>
-    </nav>
-  </>;
-}
-
 function PolicyNotes({ language, notes, canWrite, open, onOpen, draft, bodyRef, fetcher, destination, time }: {
   language: Language; notes: PolicyFileData['notes']; canWrite: boolean; open: boolean; onOpen: () => void;
   draft: { operationId: string; prefill: NotePrefill | null }; bodyRef: Ref<HTMLTextAreaElement>;
@@ -483,25 +442,9 @@ function PolicyNotes({ language, notes, canWrite, open, onOpen, draft, bodyRef, 
   </section>;
 }
 
-function PolicyFilePrimaryAction({ workspace, file, language, hasCriteria, briefReady, lookupAvailable, setupHref, onFind, onNote }: {
-  workspace: PolicyFileData['workspace']; file: PolicyFileData['file']; language: Language; hasCriteria: boolean;
-  briefReady: boolean; lookupAvailable: boolean; setupHref: string; onFind: () => void; onNote: () => void;
-}) {
-  // One primary action per state: set up, then brief when evidence exists,
-  // then the in-page work that is still possible.
-  if (!workspace.canWritePolicy) return null;
-  if (!hasCriteria) return <Link to={setupHref} data-slot="button" className={buttonVariants({ size: 'touch' })}>{copy[language].setWatchTerms}</Link>;
-  if (briefReady) return <Link to={localeHref(policyBriefHref(workspace.id, file.id), language)}
-    data-slot="button" className={buttonVariants({ size: 'touch' })}>{copy[language].brief}</Link>;
-  if (lookupAvailable) return <Button type="button" size="touch" onPress={onFind}>{feedCopy[language].findProvision}</Button>;
-  return <Button type="button" size="touch" onPress={onNote}>{copy[language].write}</Button>;
-}
-
 function PolicyFileContent({ workspace, file, notes, evidence, setup, lookupAvailable, briefReady,
   feed, feedEnabled, readerEnabled, flagsEnabled, operationId }: PolicyFileData) {
   const language = useAppLanguage();
-  const { pathname } = useLocation();
-  const t = copy[language];
   const noteFetcher = useFetcher<NoteResult>();
   const [draft, setDraft] = useState<{ operationId: string; prefill: NotePrefill | null }>({ operationId, prefill: null });
   const [noteOpen, setNoteOpen] = useState(false);
@@ -513,20 +456,11 @@ function PolicyFileContent({ workspace, file, notes, evidence, setup, lookupAvai
     setNoteOpen(false);
   }
   const destination = localeHref(policyFileHref(workspace.id, file.id), language);
-  const setupHref = localeHref(policySetupHref(workspace.id), language);
   const settingsHref = localeHref(policyFileSettingsHref(workspace.id, file.id), language);
-  const purpose = setup?.draft.question.trim() || t.purposeFallback;
   const time = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
     dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto',
   });
   const openNote = () => { setNoteOpen(true); requestAnimationFrame(() => bodyRef.current?.focus()); };
-  const openFinder = () => {
-    const details = document.getElementById('evidence-finder');
-    if (!(details instanceof HTMLDetailsElement)) return;
-    details.open = true;
-    details.scrollIntoView({ block: 'start' });
-    details.querySelector<HTMLInputElement>('input')?.focus();
-  };
   function cite(fields: CitationFields) {
     const key = crypto.randomUUID();
     setDraft(current => ({ ...current, prefill: { key, fields } }));
@@ -539,12 +473,7 @@ function PolicyFileContent({ workspace, file, notes, evidence, setup, lookupAvai
   }, []);
   const finder = lookupAvailable ? <WorkspaceStatuteLookup language={language} destination={destination} onCite={cite}
     isSaved={(sourceId, sourceLanguage) => evidence.some(source => source.sourceId === sourceId && source.language === sourceLanguage)} /> : undefined;
-  const primary = <PolicyFilePrimaryAction workspace={workspace} file={file} language={language}
-    hasCriteria={feed.hasCriteria} briefReady={briefReady} lookupAvailable={lookupAvailable} setupHref={setupHref}
-    onFind={openFinder} onNote={openNote} />;
-  return <section className="workspace-page policy-file" aria-labelledby="policy-file-title">
-    <PolicyFileHeader workspace={workspace} file={file} language={language} pathname={pathname}
-      purpose={purpose} primary={primary} />
+  return <>
     {feedEnabled && <PolicyFileFeed feed={feed} language={language} flagsEnabled={flagsEnabled} readerEnabled={readerEnabled}
       settingsHref={settingsHref} canWrite={workspace.canWritePolicy} briefReady={briefReady}
       criteria={{ question: setup?.draft.question ?? '', termEn: setup?.draft.termEn ?? '', termFr: setup?.draft.termFr ?? '' }} />}
@@ -554,7 +483,7 @@ function PolicyFileContent({ workspace, file, notes, evidence, setup, lookupAvai
       <PolicyNotes language={language} notes={notes} canWrite={workspace.canWritePolicy} open={noteOpen}
         onOpen={openNote} draft={draft} bodyRef={bodyRef} fetcher={noteFetcher} destination={destination} time={time} />
     </div>
-  </section>;
+  </>;
 }
 
 export default function PolicyFile({ loaderData }: Route.ComponentProps) {

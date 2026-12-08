@@ -10,7 +10,7 @@ import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.s
 import { PolicyBriefBody } from '../policy-brief-body';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime, savedBriefCopy } from '../saved-brief-copy';
-import { policyFileHref, savedBriefsHref } from '../workspace-copy';
+import { savedBriefsHref } from '../workspace-copy';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-saved-brief';
 
@@ -51,27 +51,24 @@ function SavedBriefContent({ workspaceId, file, brief }: Extract<Route.Component
     }
   }
 
-  return <section className="workspace-page policy-file" aria-labelledby="saved-brief-title">
-    <header className="workspace-file-heading policy-brief-empty">
-      <Link to={localeHref(policyFileHref(workspaceId, file.id), language)}>{file.title}</Link>
-      <div className="policy-brief-preview-head policy-saved-brief-heading">
-        <h1 id="saved-brief-title">{t.detail}</h1>
-        <Button type="button" size="touch" variant="outline" onPress={copyBrief}>{t.copy}</Button>
-      </div>
-      <p className="policy-brief-save-feedback" role="status">{copied === true ? t.copied : copied === false ? t.manual : ''}</p>
-      {copied === false && <label className="policy-saved-brief-heading">{t.plainText}
-        <Textarea lang={brief.language} rows={8} readOnly value={brief.text} />
-      </label>}
-      <p className="muted">{t.authorship(brief.author)} · <time className="policy-brief-date"
-        dateTime={new Date(brief.savedAt).toISOString()}>{formatSavedBriefTime(brief.savedAt, language)}</time> · {t[brief.language]}</p>
-      <div className="policy-file-actions"><Link to={localeHref(savedBriefsHref(workspaceId, file.id), language)}>{t.list}</Link></div>
-    </header>
+  return <>
+    <div className="policy-brief-preview-head policy-saved-brief-heading">
+      <h2 id="saved-brief-title" className="policy-file-page-title">{t.detail}</h2>
+      <Button type="button" size="touch" variant="outline" onPress={copyBrief}>{t.copy}</Button>
+    </div>
+    <p className="policy-brief-save-feedback" role="status">{copied === true ? t.copied : copied === false ? t.manual : ''}</p>
+    {copied === false && <label className="policy-saved-brief-heading">{t.plainText}
+      <Textarea lang={brief.language} rows={8} readOnly value={brief.text} />
+    </label>}
+    <p className="muted">{t.authorship(brief.author)} · <time className="policy-brief-date"
+      dateTime={new Date(brief.savedAt).toISOString()}>{formatSavedBriefTime(brief.savedAt, language)}</time> · {t[brief.language]}</p>
+    <div className="policy-file-actions"><Link to={localeHref(savedBriefsHref(workspaceId, file.id), language)}>{t.list}</Link></div>
     <div className="workspace-section policy-brief-preview policy-brief-empty">
       <div className="policy-brief-content" lang={brief.language}>
-        <PolicyBriefBody brief={brief.snapshot} title={brief.title} language={brief.language} heading="h2" />
+        <PolicyBriefBody brief={brief.snapshot} title={brief.title} language={brief.language} />
       </div>
     </div>
-  </section>;
+  </>;
 }
 
 export default function PolicySavedBrief({ loaderData }: Route.ComponentProps) {
