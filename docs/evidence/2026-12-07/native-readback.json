@@ -3,7 +3,7 @@
   "date": "2026-12-07",
   "method": "cf workflows instances list (trigger_source=binding, created_on<=48h) + verify-publication-occurrence.py / verify-parliament-occurrence.py / verify-institution-coverage-source.py, shell timeout 600000ms, one retry on failure/empty; receipts in docs/evidence/<UTC occurrence date>/.",
   "summary": {
-    "verifiedFamilies": 6,
+    "verifiedFamilies": 7,
     "degradedFamilies": 2,
     "verifiedIds": [
       "parliament-business-status",
@@ -11,7 +11,8 @@
       "canadabuys-tender-notices",
       "crtc-proceedings",
       "house-business-status",
-      "health-canada-notices-of-compliance"
+      "health-canada-notices-of-compliance",
+      "statcan-daily"
     ],
     "pendingIds": []
   },
@@ -51,6 +52,12 @@
       "kind": "publications",
       "collection": "health-canada-notices-of-compliance",
       "receipt": "docs/evidence/2026-12-07/publication-health-canada-notices-of-compliance-1796653800000.json"
+    },
+    {
+      "id": "publication-statcan-daily-1796665500000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2026-12-07/publication-statcan-daily-1796665500000.json"
     }
   ],
   "pending": [],
@@ -97,5 +104,5 @@
     }
   ],
   "emptyFiles": [],
-  "note": "All 82 binding publications occurrences in the window are receipted after this sweep; parliament and institution-coverage had no un-receipted binding occurrences. Reasons and last-good pointers are verbatim. No empty files."
+  "note": "All 82 binding publications occurrences in the window are receipted after this sweep; parliament and institution-coverage had no un-receipted binding occurrences. Reasons and last-good pointers are verbatim. No empty files. Addendum: statcan-daily 1796665500000 verified complete."
 }
