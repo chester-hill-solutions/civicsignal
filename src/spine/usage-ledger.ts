@@ -4,7 +4,7 @@
 // Extraction target: @chester-hill-solutions/api-billing (see docs/PLAN.md, step 1).
 // ─────────────────────────────────────────────────────────────────────────────
 import { Env } from './env';
-import { utcMonth } from './time';
+import { utcMonth } from '@chester-hill-solutions/api-billing';
 
 export type UsageLedgerResult = {
   allowed: boolean;
