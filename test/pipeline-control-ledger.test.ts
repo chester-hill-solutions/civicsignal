@@ -11,7 +11,8 @@ const through0006 = readFileSync('services/pipeline-control/migrations/0001_run_
   readFileSync('services/pipeline-control/migrations/0005_cron_ownership.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0006_heartbeat_owner.sql', 'utf8');
 const schema = through0006 + '\n' +
-  readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8');
+  readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0008_start_authority.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });

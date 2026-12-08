@@ -36,6 +36,13 @@ export default defineConfig({
 			// Owner receipts for this slice (publications, institution-coverage).
 			// Config only: nothing reads it until the next approved deploy.
 			RECEIPTS: bindings.r2({ name: "civicsignal-stage-weekly" }),
+			// Cross-script start binding to the publications Workflow. The
+			// occurrence id is the instance id, so starts are idempotent.
+			PUBLICATIONS: bindings.workflow({
+				name: "civicsignal-stage-publications",
+				worker: "civicsignal-stage-publications",
+				exportName: "PublicationRefresh",
+			}),
 		},
 	},
 });

@@ -14,7 +14,8 @@ const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledge
   readFileSync('services/pipeline-control/migrations/0004_jobqueue_claims.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0005_cron_ownership.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0006_heartbeat_owner.sql', 'utf8') + '\n' +
-  readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8');
+  readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8') + '\n' +
+  readFileSync('services/pipeline-control/migrations/0008_start_authority.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });
@@ -25,7 +26,7 @@ afterEach(() => { while (close.length) close.pop()?.(); vi.unstubAllGlobals(); }
 
 const job = (overrides: Partial<JobFile> = {}): JobFile => ({
   id: 'publications.statcan-daily', family: 'DAT-01', collection: 'statcan-daily',
-  title: 'Publications: statcan-daily', owner: 'publications',
+  title: 'Publications: statcan-daily', owner: 'publications', controlPlane: false,
   target: { service: 'civicsignal-stage-publications', binding: 'PUBLICATIONS', workflow: 'civicsignal-stage-publications', class: 'PublicationRefresh' },
   starts: { kind: 'cron', crons: ['15 15 * * *'], timezone: 'UTC' },
   params: { collection: 'statcan-daily' }, maxConcurrency: 4, expectedWindow: { graceMinutes: 60 },

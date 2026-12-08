@@ -273,3 +273,42 @@ export async function readFlag(db: LedgerDb, name: string) {
   const row = await db.prepare('SELECT value FROM pipeline_flags WHERE name = ?').bind(name).first<{ value: string }>();
   return row?.value === '1' || row?.value === 'true';
 }
+
+/** One family's start authority row. Absent means disabled, never inherited. */
+export interface FamilyFlag {
+  family: string;
+  starts_enabled: number;
+  kill_switch: number;
+  updated_at: string;
+}
+
+export interface StartAuthority {
+  /** Master gate in pipeline_flags. Shadow deploys keep it off. */
+  startsEnabled: boolean;
+  /** Global emergency stop in pipeline_flags. */
+  killSwitch: boolean;
+  families: Map<string, FamilyFlag>;
+}
+
+/** Why a family may not start. The order is the operator's repair order:
+ * master, global stop, family enable, family stop. */
+export type StartRefusal = 'global-starts-disabled' | 'global-kill-switch' | 'family-starts-disabled' | 'family-kill-switch';
+
+export async function readStartAuthority(db: LedgerDb): Promise<StartAuthority> {
+  const startsEnabled = await readFlag(db, 'starts_enabled');
+  const killSwitch = await readFlag(db, 'kill_switch');
+  const rows = await db.prepare('SELECT family, starts_enabled, kill_switch, updated_at FROM family_flags')
+    .bind().all<FamilyFlag>();
+  return { startsEnabled, killSwitch, families: new Map(rows.results.map(row => [row.family, row])) };
+}
+
+/** Null means this family may start. Every refusal is a named gate, never a
+ * silent skip, so the occurrence can record why it was not started. */
+export function startRefusal(authority: StartAuthority, family: string): StartRefusal | null {
+  const flag = authority.families.get(family);
+  if (!authority.startsEnabled) return 'global-starts-disabled';
+  if (authority.killSwitch) return 'global-kill-switch';
+  if (!flag || flag.starts_enabled !== 1) return 'family-starts-disabled';
+  if (flag.kill_switch === 1) return 'family-kill-switch';
+  return null;
+}

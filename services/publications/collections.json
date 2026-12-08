@@ -108,6 +108,7 @@
       "complete": false,
       "family": "DAT-01",
       "partial": true,
+      "controlPlane": true,
       "batches": [
         "0 17 * * SUN",
         "45 17 * * MON-FRI"

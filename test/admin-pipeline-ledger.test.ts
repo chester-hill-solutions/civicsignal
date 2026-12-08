@@ -8,7 +8,7 @@ import { testD1 } from './helpers/d1';
 
 const through0006 = ['0001_run_ledger.sql', '0002_shadow_observation.sql', '0003_occurrence_dispositions.sql', '0004_jobqueue_claims.sql', '0005_cron_ownership.sql', '0006_heartbeat_owner.sql']
   .map(file => readFileSync(`services/pipeline-control/migrations/${file}`, 'utf8')).join('\n');
-const schema = through0006 + '\n' + readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8');
+const schema = through0006 + '\n' + readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8') + '\n' + readFileSync('services/pipeline-control/migrations/0008_start_authority.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });

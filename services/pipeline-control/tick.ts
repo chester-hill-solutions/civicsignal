@@ -1,5 +1,6 @@
 import { dueOccurrences, matchesCron } from './scheduler';
-import { admit, admitOccurrence, claimOccurrence, DEFAULT_CLAIM_LEASE_MS, labels, readFlag, retryBackoffMs, transition, type LedgerDb } from './ledger';
+import { admit, admitOccurrence, claimOccurrence, DEFAULT_CLAIM_LEASE_MS, labels, readStartAuthority, retryBackoffMs, startRefusal, transition, type LedgerDb, type StartAuthority, type StartRefusal } from './ledger';
+import { startOccurrence, type WorkflowStarter } from './start';
 import { cronBindings, cronOwner, jobCrons, registryVersion, renderInstance, renderReceipt, type JobFile } from './registry';
 
 /** A backfill is an occurrence the scheduler found late: keep its original
@@ -25,6 +26,9 @@ export interface TickOptions {
   /** Owner-receipt reader. Returns the receipt text, null when the object is
    * absent, or 'unreadable' when it must not be parsed. */
   readReceipt?: (key: string) => Promise<string | null>;
+  /** Cross-script Workflow binding. Present only when the deploy declares it;
+   * without it a claim stays 'starting' exactly as in shadow mode. */
+  starter?: WorkflowStarter;
 }
 
 export interface TickSummary {
@@ -36,6 +40,14 @@ export interface TickSummary {
   /** Occurrence rows newly inserted this tick, due and forward. */
   occurrences: number;
   claimed: number;
+  /** Occurrences this tick created (or confirmed existing) as Workflow instances. */
+  started: number;
+  /** Of started, the ones an exact GET confirmed instead of a fresh create. */
+  startReused: number;
+  /** Create attempts that failed and were scheduled for retry or closed. */
+  startFailed: number;
+  /** Claims deliberately not started by a gate (family or kill switch). */
+  blocked: number;
   observed: number;
   backfill: number;
   skipped: number;
@@ -157,6 +169,57 @@ async function claimDue(db: LedgerDb, now: number, lag: number, summary: TickSum
     if (!claimed) { summary.skipped++; continue; }
     claimedFamilies.add(row.family);
     summary.claimed++;
+  }
+}
+
+function refusalNextAction(refusal: StartRefusal): string {
+  if (refusal === 'global-starts-disabled') return 'set pipeline_flags.starts_enabled=1 when starts are approved';
+  if (refusal === 'global-kill-switch') return 'clear pipeline_flags.kill_switch before starting';
+  if (refusal === 'family-starts-disabled') return 'enable family_flags.starts_enabled for the family';
+  return 'clear family_flags.kill_switch for the family';
+}
+
+/** Start this tick's fresh claims that pass the authority gates. A denied
+ * claim is settled as 'observed' with the named gate, never left as a stuck
+ * 'starting' row; a permitted claim is handed to startOccurrence, whose only
+ * success signal is the ledger transition. */
+async function startDue(db: LedgerDb, jobs: JobFile[], now: number,
+  context: { starter: WorkflowStarter; authority: StartAuthority; summary: TickSummary }) {
+  const { starter, authority, summary } = context;
+  const tickId = 'tick-' + now;
+  const rows = await db.prepare(`SELECT job, expected_at, family, instance_id, worker_id, claimed_at, attempts, max_attempts, reason
+    FROM pipeline_runs WHERE status = 'starting' AND start_result = 'none' AND worker_id = ?
+    ORDER BY expected_at`).bind(tickId)
+    .all<{ job: string; expected_at: number; family: string; instance_id: string; worker_id: string | null;
+      claimed_at: number | null; attempts: number; max_attempts: number; reason: string | null }>();
+  const byId = new Map(jobs.map(job => [job.id, job]));
+  for (const row of rows.results) {
+    if (row.worker_id === null || row.claimed_at === null) continue;
+    const refusal = startRefusal(authority, row.family);
+    if (refusal) {
+      const landed = await transition(db, { job: row.job, expected_at: row.expected_at,
+        lease: { workerId: row.worker_id, claimedAt: row.claimed_at } }, 'starting', 'observed', {
+        reason: (row.reason ? row.reason + ' · ' : '') + 'not started: ' + refusal,
+        policy: 'start-gate-v1', policy_version: 'start-gate-v1',
+        reason_code: refusal, verdict: 'observed-not-started',
+        next_action: refusalNextAction(refusal), updated_at: iso(now),
+      });
+      if (landed) summary.blocked++;
+      else summary.casMisses++;
+      continue;
+    }
+    // A permitted family with no registry job cannot be started: there is no
+    // target or identity to start. It stays for reconcile/lease handling.
+    const job = byId.get(row.job);
+    if (!job) continue;
+    const outcome = await startOccurrence(db, { ...row, worker_id: row.worker_id, claimed_at: row.claimed_at },
+      job, starter, now);
+    if (outcome.started) {
+      summary.started++;
+      if (outcome.reused) summary.startReused++;
+    } else {
+      summary.startFailed++;
+    }
   }
 }
 
@@ -282,14 +345,14 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
  * MAX_RECEIPT_READS_PER_TICK reads per tick. */
 async function populateReceipts(db: LedgerDb, now: number,
   reader: NonNullable<TickOptions['readReceipt']>, summary: TickSummary) {
-  const rows = await db.prepare(`SELECT job, expected_at, receipt_key FROM pipeline_runs
+  const rows = await db.prepare(`SELECT job, expected_at, receipt_key, status, workflow_state FROM pipeline_runs
     WHERE receipt_state = 'unknown' AND receipt_key IS NOT NULL AND receipt_key <> ''
       AND (status IN ('started','complete','degraded','failed')
         OR (status = 'observed' AND workflow_state NOT IN ('unknown','missing')))
     ORDER BY expected_at
     LIMIT ?`)
     .bind(MAX_RECEIPT_READS_PER_TICK)
-    .all<{ job: string; expected_at: number; receipt_key: string }>();
+    .all<{ job: string; expected_at: number; receipt_key: string; status: string; workflow_state: string }>();
   for (const row of rows.results) {
     let state: 'verified' | 'degraded' | null = null;
     try {
@@ -305,7 +368,14 @@ async function populateReceipts(db: LedgerDb, now: number,
       state = null;
     }
     if (!state) continue;
-    if (await record(db, row, { receipt_state: state, updated_at: iso(now) }, "receipt_state = 'unknown'") > 0) {
+    const patch: Record<string, unknown> = { receipt_state: state, updated_at: iso(now) };
+    // A verified receipt is completion evidence: close the started occurrence
+    // so the age sweep cannot later degrade a run that actually succeeded.
+    if (state === 'verified' && row.status === 'started') {
+      patch.status = 'complete';
+      if (!['errored', 'terminated'].includes(row.workflow_state)) patch.workflow_state = 'complete';
+    }
+    if (await record(db, row, patch, "receipt_state = 'unknown'") > 0) {
       summary.receipts++;
     }
   }
@@ -352,8 +422,10 @@ async function settleShadow(db: LedgerDb, now: number, summary: TickSummary, lea
 export async function tick(db: LedgerDb, jobs: JobFile[], options: TickOptions): Promise<TickSummary> {
   const { now } = options;
   const lag = (options.maxLagMinutes ?? MAX_LAG_MINUTES) * MINUTE;
-  const summary: TickSummary = { now, due: 0, admitted: 0, forward: 0, occurrences: 0, claimed: 0, observed: 0, backfill: 0,
+  const summary: TickSummary = { now, due: 0, admitted: 0, forward: 0, occurrences: 0, claimed: 0,
+    started: 0, startReused: 0, startFailed: 0, blocked: 0, observed: 0, backfill: 0,
     skipped: 0, casMisses: 0, reconciled: {}, receipts: 0, errors: [] };
+  const authority = await readStartAuthority(db);
   await db.prepare(`INSERT INTO pipeline_heartbeats (id, at, tick_count, script_name) VALUES ('tick', ?, 1, ?)
     ON CONFLICT(id) DO UPDATE SET at = excluded.at, tick_count = pipeline_heartbeats.tick_count + 1, script_name = excluded.script_name`)
     .bind(now, HEARTBEAT_SCRIPT_NAME).run();
@@ -361,9 +433,12 @@ export async function tick(db: LedgerDb, jobs: JobFile[], options: TickOptions):
   await admitDue(db, jobs, now, lag, summary);
   await expireStarted(db, now);
   await claimDue(db, now, lag, summary, options.claimLeaseMs ?? DEFAULT_CLAIM_LEASE_MS);
+  // Start before reconcile: a fresh claim has start_result 'none', which the
+  // reconcile sweep would otherwise read as a missing instance.
+  if (options.starter && authority.startsEnabled) await startDue(db, jobs, now, { starter: options.starter, authority, summary });
   if (options.reconcile) await reconcileDue(db, jobs, now, { reconcile: options.reconcile, summary });
   if (options.readReceipt) await populateReceipts(db, now, options.readReceipt, summary);
-  if (!await readFlag(db, 'starts_enabled')) await settleShadow(db, now, summary, options.claimLeaseMs ?? DEFAULT_CLAIM_LEASE_MS);
+  if (!authority.startsEnabled) await settleShadow(db, now, summary, options.claimLeaseMs ?? DEFAULT_CLAIM_LEASE_MS);
   return summary;
 }
 

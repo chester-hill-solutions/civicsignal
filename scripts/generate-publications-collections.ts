@@ -11,6 +11,9 @@ type Collection = {
   complete: boolean;
   family?: string;
   partial?: boolean;
+  /** Owned by pipeline-control's start path: the raw batches stay declared
+   * during the cutover, but the publications worker must not start it. */
+  controlPlane?: boolean;
   batches: string[];
   args?: string[];
   verifyArgs?: string[];
@@ -72,6 +75,9 @@ function validateEntry(id: string, entry: Collection, crons: Set<string>, famili
   if (!existsSync(resolve(ROOT, 'scripts', entry.script))) throw new Error(`Missing collector script: ${entry.script}`);
   if (!PERIODS.has(entry.period)) throw new Error(`Invalid period for ${id}: ${entry.period}`);
   if (typeof entry.complete !== 'boolean') throw new Error(`complete must be boolean for ${id}`);
+  if (entry.controlPlane !== undefined && typeof entry.controlPlane !== 'boolean') {
+    throw new Error(`controlPlane must be boolean for ${id}`);
+  }
   if (!Array.isArray(entry.batches) || new Set(entry.batches).size !== entry.batches.length
       || entry.batches.some(cron => !crons.has(cron))) {
     throw new Error(`Unknown or repeated batch for ${id}: ${String(entry.batches)}`);
@@ -104,8 +110,17 @@ function registry(): Registry {
 function generatedModule(value: Registry): string {
   const ids = Object.keys(value.collections);
   const quote = (id: string) => `  '${id}',`;
+  // scheduledCollections is the declared calendar (Admin reads it as the
+  // expected slot); startedCollections is what this worker may start. A
+  // control-plane-owned collection keeps its raw batch declaration during the
+  // cutover but is started by pipeline-control, one family at a time.
   const batches = value.crons.map(cron => {
     const members = ids.filter(id => entryOf(value, id).batches.includes(cron)).map(id => `    '${id}',`);
+    return `  '${cron}': [\n${members.join('\n')}\n  ],`;
+  });
+  const started = value.crons.map(cron => {
+    const members = ids.filter(id => entryOf(value, id).batches.includes(cron) && !entryOf(value, id).controlPlane)
+      .map(id => `    '${id}',`);
     return `  '${cron}': [\n${members.join('\n')}\n  ],`;
   });
   const off = ids.filter(id => entryOf(value, id).batches.length === 0).map(quote);
@@ -127,6 +142,9 @@ function generatedModule(value: Registry): string {
     '] as const;',
     'export const scheduledCollections: Readonly<Record<string, readonly (typeof collections)[number][]>> = {',
     batches.join('\n'),
+    '};',
+    'export const startedCollections: Readonly<Record<string, readonly (typeof collections)[number][]>> = {',
+    started.join('\n'),
     '};',
     '',
   ].join('\n');
