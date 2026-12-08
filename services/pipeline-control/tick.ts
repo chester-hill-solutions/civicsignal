@@ -12,6 +12,9 @@ export const OCCURRENCE_HORIZON_MINUTES = 24 * 60;
 export const SHADOW_POLICY = 'shadow-v1';
 /** Owner receipts read per tick; the rest stay 'unknown' for a later tick. */
 export const MAX_RECEIPT_READS_PER_TICK = 25;
+/** Reads of one receipt before it is terminalized. A receipt that never
+ * appears must not be retried forever and starve later occurrences. */
+export const MAX_RECEIPT_ATTEMPTS = 3;
 /** The script that owns the heartbeat row; readers outside it watch for silence. */
 export const HEARTBEAT_SCRIPT_NAME = 'civicsignal-stage-pipeline-control';
 const MINUTE = 60_000;
@@ -347,19 +350,27 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
  * MAX_RECEIPT_READS_PER_TICK reads per tick. */
 async function populateReceipts(db: LedgerDb, now: number,
   reader: NonNullable<TickOptions['readReceipt']>, summary: TickSummary) {
-  const rows = await db.prepare(`SELECT job, expected_at, receipt_key, instance_id, status, workflow_state FROM pipeline_runs
+  const rows = await db.prepare(`SELECT job, expected_at, receipt_key, instance_id, status, workflow_state, receipt_attempts
+    FROM pipeline_runs
     WHERE receipt_state = 'unknown' AND receipt_key IS NOT NULL AND receipt_key <> ''
+      AND receipt_attempts < ?
       AND (status IN ('started','complete','degraded','failed')
         OR (status = 'observed' AND workflow_state NOT IN ('unknown','missing')))
-    ORDER BY expected_at
+    -- A started instance first: its receipt is the one an operator is waiting
+    -- for. Then never-read receipts, then retries, oldest first.
+    ORDER BY CASE WHEN start_result = 'created' THEN 0 ELSE 1 END, receipt_attempts, expected_at
     LIMIT ?`)
-    .bind(MAX_RECEIPT_READS_PER_TICK)
-    .all<{ job: string; expected_at: number; receipt_key: string; instance_id: string; status: string; workflow_state: string }>();
+    .bind(MAX_RECEIPT_ATTEMPTS, MAX_RECEIPT_READS_PER_TICK)
+    .all<{ job: string; expected_at: number; receipt_key: string; instance_id: string;
+      status: string; workflow_state: string; receipt_attempts: number }>();
   for (const row of rows.results) {
     let state: 'verified' | 'degraded' | null = null;
+    let miss: 'absent' | 'unreadable' | null = null;
     try {
       const text = await reader(row.receipt_key);
-      if (text !== null && text !== 'unreadable') {
+      if (text === null) miss = 'absent';
+      else if (text === 'unreadable') miss = 'unreadable';
+      else {
         const parsed = JSON.parse(text) as { status?: unknown; instanceId?: unknown };
         if (parsed.status === 'complete') state = 'verified';
         else if (parsed.status === 'degraded') state = 'degraded';
@@ -367,23 +378,30 @@ async function populateReceipts(db: LedgerDb, now: number,
         // names this exact instance is still completion evidence: it is only
         // written after the occurrence's work.
         else if (parsed.instanceId === row.instance_id) state = 'verified';
+        else miss = 'unreadable';
       }
     } catch {
-      // A throwing reader or malformed JSON is not a classification: the row
-      // stays 'unknown' and the tick continues.
-      state = null;
+      // A throwing reader or malformed JSON is not a classification: it counts
+      // as an unusable read and the tick continues.
+      miss = 'unreadable';
     }
-    if (!state) continue;
-    const patch: Record<string, unknown> = { receipt_state: state, updated_at: iso(now) };
-    // A verified receipt is completion evidence: close the started occurrence
-    // so the age sweep cannot later degrade a run that actually succeeded.
-    if (state === 'verified' && row.status === 'started') {
-      patch.status = 'complete';
-      if (!['errored', 'terminated'].includes(row.workflow_state)) patch.workflow_state = 'complete';
+    const attempts = row.receipt_attempts + 1;
+    const patch: Record<string, unknown> = { receipt_attempts: attempts, updated_at: iso(now) };
+    if (state) {
+      patch.receipt_state = state;
+      // A verified receipt is completion evidence: close the started occurrence
+      // so the age sweep cannot later degrade a run that actually succeeded.
+      if (state === 'verified' && row.status === 'started') {
+        patch.status = 'complete';
+        if (!['errored', 'terminated'].includes(row.workflow_state)) patch.workflow_state = 'complete';
+      }
+    } else if (attempts >= MAX_RECEIPT_ATTEMPTS) {
+      // Terminal, named: no more reads for this row, and the queue moves on.
+      patch.receipt_state = miss ?? 'unreadable';
     }
-    if (await record(db, row, patch, "receipt_state = 'unknown'") > 0) {
-      summary.receipts++;
-    }
+    const landed = await record(db, row, patch,
+      `receipt_state = 'unknown' AND receipt_attempts = ${row.receipt_attempts}`);
+    if (landed > 0 && state) summary.receipts++;
   }
 }
 
