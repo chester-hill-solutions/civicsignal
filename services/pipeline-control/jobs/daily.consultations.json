@@ -19,6 +19,7 @@
   "params": {
     "scheduledTime": "inherited-from-parent"
   },
+  "controlPlane": true,
   "maxConcurrency": 1,
   "expectedWindow": {
     "graceMinutes": 90

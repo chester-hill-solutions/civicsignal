@@ -13,10 +13,13 @@ const replace = (list: JobFile[], id: string, patch: Partial<JobFile>): JobFile[
 describe('publications -> pipeline-control cutover parity', () => {
   it('moves exactly one trigger and allows exactly its transitional duplicate', () => {
     const owned = jobs().filter(job => job.controlPlane);
-    expect(owned.map(job => job.id)).toEqual(['publications.statcan-daily']);
+    expect(owned.map(job => job.id).sort()).toEqual(['daily.consultations', 'publications.statcan-daily']);
+    // Exactly one moved family per owner service.
+    expect(new Map(owned.map(job => [job.target.service, 1])).size).toBe(owned.length);
+    const publication = owned.find(job => job.target.service === 'civicsignal-stage-publications');
     const entry = registry().collections['statcan-daily'];
     expect(entry?.controlPlane).toBe(true);
-    expect(entry?.batches).toEqual(owned[0]?.starts.kind === 'cron' ? owned[0].starts.crons : []);
+    expect(entry?.batches).toEqual(publication?.starts.kind === 'cron' ? publication.starts.crons : []);
     expect(cutoverProblems(registry(), jobs())).toEqual([]);
   });
 
