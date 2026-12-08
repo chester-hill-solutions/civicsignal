@@ -106,29 +106,10 @@ describe('list-key and pagination matrix', () => {
   });
 });
 
-/** The JSON-schema subset the OpenAPI emitters produce and the checks below read. */
-type JsonSchema = {
-  [key: string]: unknown;
-  $ref?: string;
-  $defs?: Record<string, JsonSchema>;
-  properties?: Record<string, JsonSchema>;
-  anyOf?: JsonSchema[];
-  oneOf?: JsonSchema[];
-};
-
-type OpenApiDocument = {
-  paths: Record<string, {
-    get?: {
-      responses?: Record<string, {
-        content?: Record<string, { schema?: JsonSchema }>;
-      }>;
-    };
-  }>;
-};
-
 type OasCase = {
   family: string;
-  spec: () => OpenApiDocument;
+  /** Any OpenAPI emitter. The document is opaque JSON, introspected at runtime below. */
+  spec: () => unknown;
   path: string;
   /** Top-level response property that carries the list (the array's own name for a named array). */
   property: string;
@@ -157,29 +138,52 @@ const OAS_CASES: readonly OasCase[] = [
   { family: 'Federal directory (GEDS)', spec: buildGedsOpenApi, path: '/api/organizations', property: 'items', pagination: ['page'] },
 ];
 
-function dereference(schema: JsonSchema, root: JsonSchema): JsonSchema {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function child(value: Record<string, unknown>, key: string): Record<string, unknown> {
+  return isRecord(value[key]) ? value[key] : {};
+}
+
+/** Walk a JSON document by property names, returning undefined when a step is absent. */
+function dig(value: unknown, keys: readonly string[]): unknown {
+  let current = value;
+  for (const key of keys) {
+    if (!isRecord(current)) return undefined;
+    current = current[key];
+  }
+  return current;
+}
+
+function dereference(schema: Record<string, unknown>, root: Record<string, unknown>): Record<string, unknown> {
   let current = schema;
   const seen = new Set<string>();
   while (typeof current.$ref === 'string') {
-    if (seen.has(current.$ref)) return current;
-    seen.add(current.$ref);
-    const name = current.$ref.split('/').pop() ?? '';
-    current = root.$defs?.[name] ?? (root.components as { schemas?: Record<string, JsonSchema> } | undefined)?.schemas?.[name] ?? {};
+    const ref = current.$ref;
+    if (seen.has(ref)) return current;
+    seen.add(ref);
+    const name = ref.split('/').pop() ?? '';
+    const candidate = child(root, '$defs')[name] ?? child(child(root, 'components'), 'schemas')[name];
+    current = isRecord(candidate) ? candidate : {};
   }
   return current;
 }
 
 /** Top-level property names of a 200 schema, following refs and every union branch. */
-function topLevelProperties(schema: JsonSchema, root: JsonSchema = schema): Set<string> {
+function topLevelProperties(schema: Record<string, unknown>, root: Record<string, unknown> = schema): Set<string> {
   const resolved = dereference(schema, root);
-  const branches = resolved.anyOf ?? resolved.oneOf;
-  if (branches) return new Set(branches.flatMap((branch) => [...topLevelProperties(branch, root)]));
-  return new Set(Object.keys(resolved.properties ?? {}));
+  const branches = Array.isArray(resolved.anyOf) ? resolved.anyOf
+    : Array.isArray(resolved.oneOf) ? resolved.oneOf : undefined;
+  if (branches) {
+    return new Set(branches.flatMap((branch) => (isRecord(branch) ? [...topLevelProperties(branch, root)] : [])));
+  }
+  return new Set(Object.keys(child(resolved, 'properties')));
 }
 
-function responseSchema(document: OpenApiDocument, path: string): JsonSchema {
-  const schema = document.paths[path]?.get?.responses?.['200']?.content?.['application/json']?.schema;
-  if (!schema) throw new Error(`No 200 JSON schema for ${path}`);
+function responseSchema(document: unknown, path: string): Record<string, unknown> {
+  const schema = dig(document, ['paths', path, 'get', 'responses', '200', 'content', 'application/json', 'schema']);
+  if (!isRecord(schema)) throw new Error(`No 200 JSON schema for ${path}`);
   return schema;
 }
 
