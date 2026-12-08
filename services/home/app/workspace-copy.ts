@@ -1,3 +1,5 @@
+import { localeHref } from './language-path';
+
 export const workspaceRolesCopy = {
   en: { owner: 'Owner', admin: 'Admin', member: 'Member', viewer: 'Viewer' },
   fr: { owner: 'Propriétaire', admin: 'Administrateur', member: 'Membre', viewer: 'Lecteur' },
@@ -43,4 +45,36 @@ export function workspaceDestinations(workspaceId: string, options: { canManageM
     { key: 'procurement' as const, href: workspaceProcurementHref(workspaceId) },
     ...(options.canManageMembers ? [{ key: 'members' as const, href: `${path}/members` }] : []),
   ];
+}
+
+export type PolicyFileTabKey = 'file' | 'briefs' | 'watch' | 'gazette' | 'settings';
+
+/**
+ * The policy-file tab rail in reading order. Settings is configuration, so it
+ * is last and only offered to writers; everything else is a reading surface.
+ * Hrefs go through localeHref so they follow the shell's language handling.
+ */
+export function policyFileTabs(workspaceId: string, fileId: string, language: 'en' | 'fr',
+  options: { canWritePolicy?: boolean } = {}) {
+  const href = (path: string) => localeHref(path, language);
+  return [
+    { key: 'file' as const, href: href(policyFileHref(workspaceId, fileId)) },
+    { key: 'briefs' as const, href: href(savedBriefsHref(workspaceId, fileId)) },
+    { key: 'watch' as const, href: href(policyWatchHref(workspaceId, fileId)) },
+    { key: 'gazette' as const, href: href(policyGazetteHref(workspaceId, fileId)) },
+    ...(options.canWritePolicy
+      ? [{ key: 'settings' as const, href: href(policyFileSettingsHref(workspaceId, fileId)) }]
+      : []),
+  ];
+}
+
+/**
+ * The file tab is the index, so it matches exactly; every other tab owns its
+ * child paths too (a saved brief is still under Saved briefs).
+ */
+export function policyFileTabActive(pathname: string, tab: { key: PolicyFileTabKey; href: string }) {
+  // French may live in ?lang=fr rather than a path segment; pathname never has it.
+  const href = tab.href.split('?')[0] ?? tab.href;
+  if (tab.key === 'file') return pathname === href;
+  return pathname === href || pathname.startsWith(`${href}/`);
 }

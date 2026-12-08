@@ -245,7 +245,7 @@ function BriefSaveControls({ canCopy, selection, initialFingerprint, text, works
     <input type="hidden" name="selection" value={JSON.stringify(selection)} />
     <input type="hidden" name="expectedFingerprint" value={initialFingerprint} />
     <div className="policy-brief-preview-head">
-      <h2 id="brief-preview-title">{t.preview}</h2>
+      <h3 id="brief-preview-title">{t.preview}</h3>
       <div className="policy-brief-controls">
         <Button type={saved ? 'button' : 'submit'} size="lg" variant={saved ? 'secondary' : 'default'} isDisabled={!canCopy}
           aria-disabled={Boolean(saved) || pending}
@@ -398,13 +398,10 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, looku
     }
   }
 
-  return <section className="workspace-page policy-file" aria-labelledby="brief-title">
-    <header className="workspace-file-heading">
-      <Link to={fileHref}>{file.title}</Link>
-      <h1 id="brief-title">{t.heading}</h1>
-      <p className="workspace-surface-description">{t.description}</p>
-      {hasChoices && <a className="policy-add-evidence" href="#brief-preview">{t.preview}</a>}
-    </header>
+  return <>
+    <h2 id="brief-title" className="policy-file-page-title">{t.heading}</h2>
+    <p className="workspace-surface-description">{t.description}</p>
+    {hasChoices && <a className="policy-add-evidence" href="#brief-preview">{t.preview}</a>}
     <div className={hasChoices ? 'policy-brief-grid' : 'policy-brief-empty'}>
       {hasChoices && <div>
         {sources.length > 0 && <fieldset className="workspace-section policy-brief-picks">
@@ -446,11 +443,11 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, looku
             text={brief.text} workspaceId={workspaceId} fileId={file.id} onCopy={copyBrief} fallbackResult={fallbackResult} />
         } />
     </div>
-  </section>;
+  </>;
 }
 
 export default function PolicyBrief({ loaderData, actionData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].metaTitle} language={language} />;
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].metaTitle} language={language} level="h2" />;
   return <BriefEditor key={JSON.stringify([loaderData.workspaceId, loaderData.file.id])} {...loaderData} fallbackResult={actionData?.state === 'skeleton' ? undefined : actionData} />;
 }

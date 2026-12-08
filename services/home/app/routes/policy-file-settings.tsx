@@ -16,7 +16,7 @@ import { featureDenial, featureMiddleware, featureState, workspaceGate } from '.
 import { runPolicyFileSettingsIntent, type LinkResult, type LinkSearchResult, type ShareResult } from '../policy-file-intents.server';
 import { PolicySetupSummary } from '../policy-setup-summary';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyFileHref, policyFileSettingsHref, policySetupHref, workspaceHref } from '../workspace-copy';
+import { policyFileSettingsHref, policySetupHref } from '../workspace-copy';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
 import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-file-settings';
@@ -261,34 +261,16 @@ function PolicyFileShares({ shares, canWrite, destination, language }: {
 
 type SettingsData = Extract<Route.ComponentProps['loaderData'], { denied: null }>;
 
-function SettingsHeader({ workspace, file, language }: {
-  workspace: SettingsData['workspace']; file: SettingsData['file']; language: Language;
-}) {
-  const t = copy[language];
-  return <header className="workspace-surface-header policy-file-header">
-    <div className="policy-file-header-main">
-      <nav className="policy-file-breadcrumb" aria-label={t.breadcrumb}>
-        <Link to={localeHref(workspaceHref(workspace.id), language)}>{workspace.name}</Link>
-        <span aria-hidden="true">/</span>
-        <Link to={localeHref(policyFileHref(workspace.id, file.id), language)}>{file.title}</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{t.title}</span>
-      </nav>
-      <h1 id="policy-file-settings-title">{t.title}</h1>
-    </div>
-  </header>;
-}
-
 function PolicyFileSettingsContent({ workspace, file, setup, lanes, checksAvailable, links, linksUnavailable, shares, feedEnabled }: SettingsData) {
   const language = useAppLanguage();
   const t = copy[language];
   const canWrite = workspace.canWritePolicy;
   const setupHref = localeHref(policySetupHref(workspace.id), language);
   const destination = localeHref(policyFileSettingsHref(workspace.id, file.id), language);
-  return <section className="workspace-page policy-file policy-file-settings-page" aria-labelledby="policy-file-settings-title">
-    <SettingsHeader workspace={workspace} file={file} language={language} />
+  return <>
+    <h2 id="policy-file-settings-title" className="policy-file-page-title">{t.title}</h2>
     <section className="workspace-section" aria-labelledby="watch-setup-title">
-      <h2 id="watch-setup-title">{t.watchSetup}</h2>
+      <h3 id="watch-setup-title">{t.watchSetup}</h3>
       {setup ? <>
         <PolicySetupSummary draft={setup.draft} language={language}
           state={{ stage: 'confirmed', createdLocales: setup.confirmation.createdLocales, lanes, checksAvailable }} />
@@ -299,19 +281,19 @@ function PolicyFileSettingsContent({ workspace, file, setup, lanes, checksAvaila
       : <p className="muted">{t.noWatchSetup}</p>}
     </section>
     {feedEnabled && <section className="workspace-section" aria-labelledby="linked-records-title">
-      <h2 id="linked-records-title">{t.linkedRecords}</h2>
+      <h3 id="linked-records-title">{t.linkedRecords}</h3>
       <PolicyFileStructuralLinks links={links} linksUnavailable={linksUnavailable} language={language}
         canWrite={canWrite} destination={destination} />
     </section>}
     {canWrite && <section className="workspace-section" aria-labelledby="shares-title">
-      <h2 id="shares-title">{shareCopy[language].title}</h2>
+      <h3 id="shares-title">{shareCopy[language].title}</h3>
       <PolicyFileShares shares={shares} language={language} canWrite={canWrite} destination={destination} />
     </section>}
-  </section>;
+  </>;
 }
 
 export default function PolicyFileSettings({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].metaTitle} language={language} />;
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].metaTitle} language={language} level="h2" />;
   return <PolicyFileSettingsContent key={JSON.stringify([loaderData.workspace.id, loaderData.file.id])} {...loaderData} />;
 }

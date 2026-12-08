@@ -18,12 +18,6 @@ function copyKeys(sourceText: string, declaration: string) {
   return { en: keys(block.slice(0, french)), fr: keys(block.slice(french)) };
 }
 
-function headerActions(routeSource: string) {
-  const start = routeSource.indexOf('<div className="policy-file-header-actions">');
-  const end = routeSource.indexOf('</div>', start);
-  return routeSource.slice(start, end);
-}
-
 describe('policy-file settings copy parity', () => {
   it('keeps identical EN and FR key sets for every touched copy object', () => {
     const fileRoute = source('routes/policy-file.tsx');
@@ -46,12 +40,12 @@ describe('policy-file settings IA contract', () => {
   const routesSource = source('routes.ts');
   const feedSource = source('policy-file-feed.tsx');
 
-  it('registers the settings sub-route before the file route', () => {
-    const settings = routesSource.indexOf("route('files/:fileId/settings'");
-    const file = routesSource.indexOf("route('files/:fileId',");
-    expect(settings).toBeGreaterThan(-1);
-    expect(file).toBeGreaterThan(-1);
-    expect(settings).toBeLessThan(file);
+  it('registers settings as a child of the file layout route', () => {
+    const layout = routesSource.indexOf("route('files/:fileId', 'routes/policy-file-layout.tsx', [");
+    expect(layout).toBeGreaterThan(-1);
+    const layoutBlock = routesSource.slice(layout, routesSource.indexOf(']),', layout));
+    expect(layoutBlock).toContain("route('settings', 'routes/policy-file-settings.tsx')");
+    expect(routesSource).not.toMatch(/route\('files\/:fileId\//);
   });
 
   it('renders watch setup, linked records and shares only on the settings route', () => {
@@ -75,16 +69,22 @@ describe('policy-file settings IA contract', () => {
     expect(settingsSource).not.toContain('policy-file-tabs');
   });
 
-  it('shows writers exactly one Settings entry and readers none', () => {
-    const actions = headerActions(routeSource);
-    expect(actions.match(/\{t\.fileSettings\}/g)).toHaveLength(1);
-    expect(actions).toMatch(/workspace\.canWritePolicy && <Link[\s\S]*t\.fileSettings/);
+  it('keeps Settings in the tab rail, writer-gated, instead of the header actions', () => {
+    const layoutSource = source('routes/policy-file-layout.tsx');
+    expect(layoutSource.match(/policy-file-tabs/g)).toHaveLength(1);
+    expect(layoutSource).toContain('policyFileTabs(workspace.id, file.id, language, { canWritePolicy: workspace.canWritePolicy })');
+    expect(layoutSource).not.toContain('t.fileSettings');
+    expect(routeSource).not.toContain('t.fileSettings');
     expect(routeSource).toContain('policyFileSettingsHref(workspace.id, file.id)');
   });
 
-  it('gives the header one primary action and the empty state none', () => {
-    expect(routeSource).toContain('<PolicyFilePrimaryAction');
-    expect(routeSource).toContain('hasCriteria={feed.hasCriteria}');
+  it('gives the layout header one primary action and the empty state none', () => {
+    const layoutSource = source('routes/policy-file-layout.tsx');
+    expect(layoutSource).toContain('function primaryAction(');
+    expect(layoutSource).toContain('if (!workspace.canWritePolicy) return null;');
+    expect(layoutSource).toContain('if (!setup) return <Link');
+    expect(layoutSource).toContain('if (briefReady) return <Link');
+    expect(layoutSource).toContain('if (!isIndex) return null;');
     expect(feedSource).toMatch(/function NewFileEmpty[\s\S]*?No actions here[\s\S]*?<\/Empty>/);
     expect(feedSource).not.toContain('policy-file-empty-actions');
     expect(feedSource).not.toContain('openProvisionFinder');

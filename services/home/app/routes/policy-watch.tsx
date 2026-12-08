@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { validateFormData } from '@chester-hill-solutions/validation';
-import { data, Link, useFetcher } from 'react-router';
+import { data, useFetcher } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles, PolicyFileError } from '../../../../src/web/policy-files.server';
 import { publicationPredatesWatchWindow, sameWatchScope, watchCheckForm, watchCheckLimit, watchPeriods, watchWindow,
@@ -10,8 +10,9 @@ import { NativeSelect } from '../../components/ui/native-select';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
+import { policyFileTabLabels } from '../policy-file-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyFileHref, policyWatchHref } from '../workspace-copy';
+import { policyWatchHref } from '../workspace-copy';
 import { workspaceStatuteRequest, type WorkspaceRetrievalFailure } from '../workspace-statute.server';
 import { checkWatchedProvision } from '../workspace-watch.server';
 import { readWorkspaceForm, workspaceReadError, workspaceRequest } from '../workspace.server';
@@ -21,7 +22,7 @@ export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('worksp
 
 const copy = {
   en: {
-    title: 'Followed provisions', empty: 'No followed provisions yet.', start: 'Follow a provision from Saved evidence in the policy file.',
+    title: policyFileTabLabels.en.watch, empty: 'No followed provisions yet.', start: 'Follow a provision from Saved evidence in the policy file.',
     checkHeading: 'Review recorded changes', provision: 'Provision', period: 'Period', periods: { '1': 'Past 1 day', '7': 'Past 7 days', '30': 'Past 30 days' },
     charge: 'A successful check uses one workspace retrieval unit, including when results are empty or partial.',
     check: 'Check for changes', checking: 'Checking…', complete: 'Check completed.', partial: 'The check returned a partial result.',
@@ -37,7 +38,7 @@ const copy = {
     added: 'Added', changed: 'Changed', removed: 'Removed', en: 'English source', fr: 'French source',
   },
   fr: {
-    title: 'Dispositions suivies', empty: 'Aucune disposition suivie pour le moment.', start: 'Suivez une disposition dans les sources enregistrées du dossier.',
+    title: policyFileTabLabels.fr.watch, empty: 'Aucune disposition suivie pour le moment.', start: 'Suivez une disposition dans les sources enregistrées du dossier.',
     checkHeading: 'Consulter les changements enregistrés', provision: 'Disposition', period: 'Période', periods: { '1': 'Dernier jour', '7': '7 derniers jours', '30': '30 derniers jours' },
     charge: 'Une vérification réussie utilise une unité de consultation, même si les résultats sont vides ou partiels.',
     check: 'Vérifier les changements', checking: 'Vérification…', complete: 'Vérification terminée.', partial: 'La vérification a produit un résultat partiel.',
@@ -143,7 +144,7 @@ function WatchForm({ language, watches, destination }: { language: Language; wat
   const partial = result?.state === 'partial' ? result.check : null;
   const partialWatch = partial && watches.find(watch => sameWatchScope(partial.scope, watch));
   return <section className="workspace-section" aria-labelledby={`${id}-title`}>
-    <h2 id={`${id}-title`}>{t.checkHeading}</h2>
+    <h3 id={`${id}-title`}>{t.checkHeading}</h3>
     <fetcher.Form method="post" action={destination} className="workspace-form" aria-labelledby={`${id}-title`}
       onSubmit={event => { if (busy) event.preventDefault(); }}>
       <label htmlFor={`${id}-provision`}>{t.provision}</label>
@@ -162,7 +163,7 @@ function WatchForm({ language, watches, destination }: { language: Language; wat
       {result.month && <> · {t.month} <code>{result.month}</code></>}
     </>}</p>
     {partial && <div className="watch-card">
-      <h3>{t.partialTitle}</h3>
+      <h4>{t.partialTitle}</h4>
       {partialWatch && <p lang={partialWatch.language}>{partialWatch.citation}</p>}
       <p>{t.first} {watchCheckLimit} {t.matching}</p><ChangeCheck check={partial} language={language} />
     </div>}
@@ -171,24 +172,21 @@ function WatchForm({ language, watches, destination }: { language: Language; wat
 
 export default function PolicyWatch({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].title} language={language} />;
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].title} language={language} level="h2" />;
   const { workspace, file, watches, canCheck } = loaderData;
   const t = copy[language];
-  return <section className="workspace-page policy-file" aria-labelledby="watch-title">
-    <header className="workspace-file-heading">
-      <Link to={localeHref(policyFileHref(workspace.id, file.id), language)}>{file.title}</Link>
-      <h1 id="watch-title">{t.title}</h1>
-    </header>
+  return <>
+    <h2 id="watch-title" className="policy-file-page-title">{t.title}</h2>
     {watches.length ? <div className="watch-grid" data-checker={canCheck || undefined}>
       {canCheck && <WatchForm language={language} watches={watches} destination={localeHref(policyWatchHref(workspace.id, file.id), language)} />}
       <section className="workspace-section" aria-labelledby="watch-results-title">
-        <h2 id="watch-results-title">{t.recent}</h2>
+        <h3 id="watch-results-title">{t.recent}</h3>
         {!canCheck && workspace.canWritePolicy && <p className="muted">{t.inactive}</p>}
         {watches.map(watch => <article className="watch-card" key={watch.id}>
-          <div><h3 lang={watch.language}><a href={watch.sourceUrl} target="_blank" rel="noopener noreferrer">{watch.citation}</a></h3><p className="muted">{t[watch.language]}</p></div>
+          <div><h4 lang={watch.language}><a href={watch.sourceUrl} target="_blank" rel="noopener noreferrer">{watch.citation}</a></h4><p className="muted">{t[watch.language]}</p></div>
           {watch.lastCheck ? <ChangeCheck check={watch.lastCheck} language={language} /> : <p className="muted">{t.never}</p>}
         </article>)}
       </section>
     </div> : <div className="workspace-section"><p>{t.empty}</p>{workspace.canWritePolicy && <p className="muted">{t.start}</p>}</div>}
-  </section>;
+  </>;
 }

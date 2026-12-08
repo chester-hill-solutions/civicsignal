@@ -1,5 +1,5 @@
 import { validateFormData } from '@chester-hill-solutions/validation';
-import { data, Link } from 'react-router';
+import { data } from 'react-router';
 import { RequestInputError } from '../../../../src/http';
 import { createPolicyFiles, PolicyFileError } from '../../../../src/web/policy-files.server';
 import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
@@ -10,8 +10,9 @@ import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
 import { GazetteLanes, GazetteTerms, type GazetteResponse } from '../policy-gazette-view';
+import { policyFileTabLabels } from '../policy-file-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyBriefHref, policyFileHref, policyGazetteHref } from '../workspace-copy';
+import { policyGazetteHref } from '../workspace-copy';
 import { checkGazetteLane, workspaceGazetteRequest } from '../workspace-gazette.server';
 import { readWorkspaceForm, workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-gazette';
@@ -19,9 +20,9 @@ import type { Route } from './+types/policy-gazette';
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.gazette_watch')];
 
 const copy = {
-  en: { title: 'Canada Gazette', brief: 'Prepare brief', empty: 'No watch terms have been saved for this file.', review: 'Terms',
+  en: { title: policyFileTabLabels.en.gazette, brief: 'Prepare brief', empty: 'No watch terms have been saved for this file.', review: 'Terms',
     inactive: 'Gazette checks are unavailable in this workspace. Saved terms are not being watched.' },
-  fr: { title: 'Gazette du Canada', brief: 'Préparer une note de breffage', empty: 'Aucun terme de veille n’a été enregistré pour ce dossier.', review: 'Termes',
+  fr: { title: policyFileTabLabels.fr.gazette, brief: 'Préparer une note de breffage', empty: 'Aucun terme de veille n’a été enregistré pour ce dossier.', review: 'Termes',
     inactive: 'Les vérifications de la Gazette sont indisponibles dans cet espace. Les termes enregistrés ne sont pas en veille.' },
 };
 
@@ -112,27 +113,21 @@ export function meta({ location }: Route.MetaArgs) {
 
 export default function PolicyGazette({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].title} language={language} />;
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].title} language={language} level="h2" />;
   const { workspace, file, watches, states, savedKeys, canCheck } = loaderData;
   const t = copy[language];
   const destination = localeHref(policyGazetteHref(workspace.id, file.id), language);
-  return <section className="workspace-page policy-file" aria-labelledby="gazette-title">
-    <header className="workspace-file-heading">
-      <Link to={localeHref(policyFileHref(workspace.id, file.id), language)}>{file.title}</Link>
-      <h1 id="gazette-title">{t.title}</h1>
-      {workspace.canWritePolicy && savedKeys.length > 0 && <div className="policy-file-actions">
-        <Link to={localeHref(policyBriefHref(workspace.id, file.id), language)}>{t.brief}</Link>
-      </div>}
-    </header>
+  return <>
+    <h2 id="gazette-title" className="policy-file-page-title">{t.title}</h2>
     {!canCheck && <div className="workspace-notice" role="status"><p>{t.inactive}</p></div>}
     <div className="watch-grid" data-checker={workspace.canWritePolicy || undefined}>
       {workspace.canWritePolicy && <GazetteTerms language={language} destination={destination} watches={watches} states={states}
         disabled={!canCheck} />}
       <section className="workspace-section" aria-labelledby="gazette-review-title">
-        <h2 id="gazette-review-title">{t.review}</h2>
+        <h3 id="gazette-review-title">{t.review}</h3>
         {states.length ? <GazetteLanes language={language} destination={destination} watches={watches} states={states} savedKeys={savedKeys}
           canCheck={canCheck} canSave={workspace.canWritePolicy} /> : <p className="muted">{t.empty}</p>}
       </section>
     </div>
-  </section>;
+  </>;
 }
