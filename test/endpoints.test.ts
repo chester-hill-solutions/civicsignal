@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -19,6 +21,13 @@ import { checkCommittees, checkConsultations, checkRecommendations } from '../se
 import { verifyCombined, type CombinedEnv } from '../services/daily-checks/combined';
 import { ApiKeyUsageDO, DurableObjectUsageLedger } from '@chester-hill-solutions/api-billing/durable-object';
 import worker from '../src/index';
+import rawQuestions from '../src/eval/data/v1-questions.json';
+import { validateV1Dataset } from '../src/eval/v1';
+import { collectObservations, requestRetrieval, type HttpTarget, type TargetProvenance } from '../src/eval/v1-target';
+import { observedCalibration } from '../src/eval/v1-observed';
+import { VECTOR_FLOOR } from '../src/corpora/adapters';
+import { retrievalPolicyVersion } from '../src/corpora/retrieval-observation';
+import { ENCODER_CONTRACT } from '../src/encoder';
 import type { Capabilities } from '../src/routes/capabilities';
 import type { Env } from '../src/types';
 import { testD1 } from './helpers/d1';
@@ -3486,5 +3495,166 @@ describe('departmental publications through the Worker', () => {
       reason: 'fixture alternate extraction gap',
     }));
     expect((await fixture.send(path + '?query=test&language=en&cursor=' + 'a'.repeat(64) + '.1')).status).toBe(400);
+  });
+});
+describe('calibration collector through the metered Worker serving path', () => {
+  const dataset = validateV1Dataset(rawQuestions);
+  const questions = dataset.questions.filter((question) => question.split === 'calibration');
+  type Fixture = Awaited<ReturnType<typeof setup>>;
+
+  // The calibration labels were verified at the dataset revision, so publish the
+  // fixture corpus under that revision and seed one gold row per answerable question.
+  function seedCalibrationCorpus(fixture: Fixture) {
+    fixture.sqlite.prepare("UPDATE corpus_state SET commit_sha = ?, parser_version = ? WHERE corpus_id = 'statutes-canada'")
+      .run(dataset.revision, 'statutes-v2');
+    const insert = fixture.sqlite.prepare(`INSERT INTO statute_sections
+      (id, corpus_id, act, citation, section, status, heading, text, source_url, jurisdiction, in_force, language)
+      VALUES (?, 'statutes-canada', ?, ?, ?, 'in-force', 'Fixture provision', ?, ?, 'CA', 1, ?)`);
+    for (const question of questions) {
+      if (!question.gold) continue;
+      insert.run(question.gold.rowIds[0]!, question.gold.act, question.gold.act, question.gold.section,
+        question.provenance.evidence, question.provenance.sourceUrl ?? 'https://example.test/fixture', question.language);
+    }
+  }
+
+  // Deterministic per-question fakes: the embedded vector carries the question's
+  // position, so the encoder and the index always agree without shared state.
+  function configureDeterministicModels(fixture: Fixture) {
+    const positions = new Map(questions.map((question, position) => [question.question.trim(), position]));
+    fixture.env.ENCODER_TOKEN = 'fixture-encoder-token';
+    fixture.env.ENCODER_SERVICE = { async fetch(request: Request) {
+      const body = await request.json() as { texts?: string[] };
+      const position = positions.get(body.texts?.[0]?.trim() ?? '');
+      if (position === undefined) throw new Error('Unknown fixture question');
+      return Response.json({ vectors: [Array.from({ length: ENCODER_CONTRACT.dimensions },
+        (_, dimension) => dimension === 0 ? position + 1 : 0)] });
+    } };
+    fixture.env.VECTORIZE = { async query(vector, options) {
+      const question = questions[vector[0]! - 1]!;
+      expect(options.filter).toEqual({ language: question.language });
+      return { matches: [{ id: question.gold?.rowIds[0] ?? 'irrelevant-row', score: question.answerable ? 0.9 : 0.4 }] };
+    } };
+  }
+
+  // Bridge real HTTP to the same in-process Worker the fixture calls, including
+  // its waitUntil queue, and close the server in a finally block.
+  async function withWorkerServer(fixture: Fixture, run: (baseUrl: string) => Promise<void>) {
+    const server = createServer(async (request, response) => {
+      const headers = new Headers();
+      for (const [name, value] of Object.entries(request.headers)) if (typeof value === 'string') headers.set(name, value);
+      const tasks: Promise<unknown>[] = [];
+      const ctx = { waitUntil(task: Promise<unknown>) { tasks.push(task); }, passThroughOnException() {}, props: {} } as ExecutionContext;
+      const result = await worker.fetch(new Request('https://example.test' + (request.url ?? '/'), { method: request.method, headers }), fixture.env, ctx);
+      await Promise.all(tasks);
+      response.writeHead(result.status, Object.fromEntries(result.headers));
+      response.end(await result.text());
+    });
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    try {
+      const address = server.address();
+      if (!address || typeof address === 'string') throw new Error('No fixture server address');
+      await run(`http://127.0.0.1:${address.port}`);
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  }
+
+  const target = (baseUrl: string, overrides: Partial<HttpTarget> = {}): HttpTarget =>
+    ({ baseUrl, route: '/api/brief', limit: 10, timeoutMs: 5_000, fresh: true, ...overrides });
+
+  it('collects all 20 calibration observations and meters each served request exactly once', async () => {
+    const fixture = await setup(20);
+    seedCalibrationCorpus(fixture);
+    configureDeterministicModels(fixture);
+    await withWorkerServer(fixture, async (baseUrl) => {
+      // Rejected requests never reach the metered work.
+      expect(await requestRetrieval(target(baseUrl), questions[0]!)).toMatchObject(
+        { status: 401, outcome: 'http-error', errorCode: 'KEY_REQUIRED', items: [] });
+      expect(await requestRetrieval(target(baseUrl, { key: fixture.key.rawKey, limit: 0 }), questions[0]!)).toMatchObject(
+        { status: 400, outcome: 'http-error', errorCode: 'INVALID_ARGUMENT', items: [] });
+      expect(await fixture.count()).toBe(0);
+
+      const collected = await collectObservations(questions, 2, (question) =>
+        requestRetrieval(target(baseUrl, { key: fixture.key.rawKey }), question));
+
+      const observed = new Map(collected.observations.map((observation) => [observation.id, observation]));
+      expect(observed.size).toBe(questions.length);
+      for (const question of questions) {
+        const observation = observed.get(question.id);
+        if (!observation) throw new Error(`Missing observation for ${question.id}`);
+        expect(observation.outcome, JSON.stringify(observation)).toBe('ok');
+        expect(observation.status).toBe(200);
+        expect(observation.correlationId).toMatch(/^req_/);
+        expect(observation.retrieval).toHaveLength(1);
+        const trace = observation.retrieval![0]!;
+        expect(trace).toMatchObject({
+          corpusId: 'statutes-canada', backend: 'vectorize',
+          policy: `vectorize:${retrievalPolicyVersion('vectorize')}`,
+          mode: 'vector-floor', languageFilter: question.language,
+          scoreSource: 'computed', vectorFloor: VECTOR_FLOOR, cache: 'bypass',
+          providers: { encoder: 'ok', vector: 'ok' },
+        });
+        if (question.answerable) {
+          expect(trace.decision).toBe('answer');
+          expect(trace.providers.rows).toBe('ok');
+          expect(observation.items).toEqual([{ id: question.gold!.rowIds[0], language: question.language }]);
+        } else {
+          // The Worker refuses below the vector floor; the refusal is still a
+          // served 200 that bills one unit.
+          expect(trace).toMatchObject({ decision: 'refuse', preRefusalTopScore: 0.4, resultCount: 0 });
+          expect(trace.providers.rows).toBe('not-called');
+          expect(observation.items).toEqual([]);
+        }
+      }
+      const served = collected.observations.filter((observation) => observation.outcome === 'ok');
+      expect(served).toHaveLength(20);
+      expect(collected.observations.filter((observation) => observation.items.length === 0)).toHaveLength(8);
+      expect(await fixture.count()).toBe(served.length);
+
+      const provenance: TargetProvenance = {
+        backend: 'vectorize', environment: 'local-fixture', deployment: 'in-process-worker-fixture',
+        corpusRevision: dataset.revision, parserVersion: 'statutes-v2',
+        corpusAsOf: '2026-10-22', corpusLastRunAt: '2026-10-22T00:00:00Z',
+        upstream: { revision: dataset.revision, committedAt: '2026-10-20T00:00:00Z', observedAt: '2026-10-22T00:00:00Z' },
+        encoderModel: ENCODER_CONTRACT.model, encoderArtifact: ENCODER_CONTRACT.artefact,
+        encoderDimensions: ENCODER_CONTRACT.dimensions,
+        retrievalPolicy: `vectorize:${retrievalPolicyVersion('vectorize')}`, reranker: 'disabled',
+        evidence: { source: 'in-process Worker fixture', observedAt: '2026-10-22T00:00:00Z',
+          note: 'Synthetic vectors and scores; no production accuracy or performance claim' },
+      };
+      const calibration = observedCalibration(dataset.questions, collected.observations, provenance);
+      expect(calibration.rejected, JSON.stringify(calibration.rejected)).toEqual([]);
+      expect(calibration.ready).toBe(true);
+      expect(calibration.acceptedScores).toBe(20);
+      // The retired Postgres test compared against its 0.81 cosine floor. The
+      // Worker serves through Vectorize, whose floor is VECTOR_FLOOR; the same
+      // eight unanswerable questions sit below it.
+      expect(calibration.observations.filter((observation) => observation.bestScore < VECTOR_FLOOR)).toHaveLength(8);
+      expect(JSON.stringify(collected.observations)).not.toContain(fixture.key.rawKey);
+    });
+  });
+
+  it('returns 429 once the free fuse is exhausted and consumes no further unit', async () => {
+    // setup's workspace fuse_limit is the enforced FREE_FUSE_LIMIT equivalent.
+    const fixture = await setup(5);
+    seedCalibrationCorpus(fixture);
+    configureDeterministicModels(fixture);
+    await withWorkerServer(fixture, async (baseUrl) => {
+      const http = target(baseUrl, { key: fixture.key.rawKey });
+      const collected = await collectObservations(questions, 2, (question) => requestRetrieval(http, question));
+      const served = collected.observations.filter((observation) => observation.outcome === 'ok');
+      const refused = collected.observations.filter((observation) => observation.status === 429);
+      expect(served).toHaveLength(5);
+      expect(refused).toHaveLength(15);
+      expect(new Set(refused.map((observation) => observation.errorCode))).toEqual(new Set(['FUSE_EXCEEDED']));
+      expect(await fixture.count()).toBe(served.length);
+      // The fuse is checked before the work and again at the atomic consume, so
+      // another request is refused without moving the counter.
+      expect(await requestRetrieval(http, questions[0]!)).toMatchObject(
+        { status: 429, outcome: 'http-error', errorCode: 'FUSE_EXCEEDED' });
+      expect(await fixture.count()).toBe(served.length);
+    });
   });
 });
