@@ -346,6 +346,15 @@ describe('home app worker security headers', () => {
     expect(response.headers.get('Referrer-Policy')).toBe('same-origin');
   });
 
+  it('sends no referrer on invite and reset pages, whose URLs carry one-time tokens', async () => {
+    for (const target of ['/accept-invite?token=secret', '/reset-password?token=secret', '/accept-invite/', '/reset-password/']) {
+      const response = await fetchHome(`${productionOrigin}${target}`, { APP_ORIGIN: productionOrigin } as AppEnv);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('Referrer-Policy')).toBe('no-referrer');
+      expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
+    }
+  });
+
   it('fails closed when a preview host is configured with the production origin', async () => {
     const response = await fetchHome(`${previewOrigin}/sign-in`, { APP_ORIGIN: productionOrigin } as AppEnv);
     expect(response.headers.get('Strict-Transport-Security')).toBe('max-age=63072000; includeSubDomains');
