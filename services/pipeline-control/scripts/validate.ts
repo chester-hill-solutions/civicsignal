@@ -251,9 +251,17 @@ export interface PublicationsRegistry { collections: Record<string, Publications
 export function cutoverProblems(publications: PublicationsRegistry, jobs: JobFile[]): string[] {
   const problems: string[] = [];
   const owned = jobs.filter(job => job.controlPlane);
-  if (owned.length > 1) problems.push(`control plane owns ${owned.length} jobs; one family per cutover slice (${owned.map(job => job.id).join(', ')})`);
+  // One moved family per owner service: a second one on the same service has
+  // no parity contract yet.
+  const byOwner = new Map<string, JobFile[]>();
+  for (const job of owned) byOwner.set(job.target.service, [...(byOwner.get(job.target.service) ?? []), job]);
+  for (const [service, group] of byOwner) {
+    if (group.length > 1) problems.push(`control plane owns ${group.length} jobs on ${service}; one family per cutover slice (${group.map(job => job.id).join(', ')})`);
+  }
   const duplicates: string[] = [];
   for (const job of owned) {
+    // Only publications jobs share a calendar registry with the runner.
+    if (job.target.service !== 'civicsignal-stage-publications') continue;
     const entry = publications.collections[job.collection];
     if (!entry) { problems.push(`${job.id}: no publications collection entry`); continue; }
     if (!entry.controlPlane) problems.push(`${job.id}: pipeline-control owns it but publications/${job.collection} is not marked controlPlane`);

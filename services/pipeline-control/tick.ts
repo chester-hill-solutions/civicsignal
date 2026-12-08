@@ -26,9 +26,9 @@ export interface TickOptions {
   /** Owner-receipt reader. Returns the receipt text, null when the object is
    * absent, or 'unreadable' when it must not be parsed. */
   readReceipt?: (key: string) => Promise<string | null>;
-  /** Cross-script Workflow binding. Present only when the deploy declares it;
-   * without it a claim stays 'starting' exactly as in shadow mode. */
-  starter?: WorkflowStarter;
+  /** Cross-script Workflow bindings keyed by the job's target binding.
+   * A job whose binding is absent keeps its claim 'starting' as in shadow. */
+  starters?: Record<string, WorkflowStarter>;
 }
 
 export interface TickSummary {
@@ -184,8 +184,8 @@ function refusalNextAction(refusal: StartRefusal): string {
  * 'starting' row; a permitted claim is handed to startOccurrence, whose only
  * success signal is the ledger transition. */
 async function startDue(db: LedgerDb, jobs: JobFile[], now: number,
-  context: { starter: WorkflowStarter; authority: StartAuthority; summary: TickSummary }) {
-  const { starter, authority, summary } = context;
+  context: { starters: Record<string, WorkflowStarter>; authority: StartAuthority; summary: TickSummary }) {
+  const { starters, authority, summary } = context;
   const tickId = 'tick-' + now;
   const rows = await db.prepare(`SELECT job, expected_at, family, instance_id, worker_id, claimed_at, attempts, max_attempts, reason
     FROM pipeline_runs WHERE status = 'starting' AND start_result = 'none' AND worker_id = ?
@@ -212,6 +212,8 @@ async function startDue(db: LedgerDb, jobs: JobFile[], now: number,
     // target or identity to start. It stays for reconcile/lease handling.
     const job = byId.get(row.job);
     if (!job) continue;
+    const starter = starters[job.target.binding];
+    if (!starter) continue;
     const outcome = await startOccurrence(db, { ...row, worker_id: row.worker_id, claimed_at: row.claimed_at },
       job, starter, now);
     if (outcome.started) {
@@ -345,22 +347,26 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
  * MAX_RECEIPT_READS_PER_TICK reads per tick. */
 async function populateReceipts(db: LedgerDb, now: number,
   reader: NonNullable<TickOptions['readReceipt']>, summary: TickSummary) {
-  const rows = await db.prepare(`SELECT job, expected_at, receipt_key, status, workflow_state FROM pipeline_runs
+  const rows = await db.prepare(`SELECT job, expected_at, receipt_key, instance_id, status, workflow_state FROM pipeline_runs
     WHERE receipt_state = 'unknown' AND receipt_key IS NOT NULL AND receipt_key <> ''
       AND (status IN ('started','complete','degraded','failed')
         OR (status = 'observed' AND workflow_state NOT IN ('unknown','missing')))
     ORDER BY expected_at
     LIMIT ?`)
     .bind(MAX_RECEIPT_READS_PER_TICK)
-    .all<{ job: string; expected_at: number; receipt_key: string; status: string; workflow_state: string }>();
+    .all<{ job: string; expected_at: number; receipt_key: string; instance_id: string; status: string; workflow_state: string }>();
   for (const row of rows.results) {
     let state: 'verified' | 'degraded' | null = null;
     try {
       const text = await reader(row.receipt_key);
       if (text !== null && text !== 'unreadable') {
-        const parsed = JSON.parse(text) as { status?: unknown };
+        const parsed = JSON.parse(text) as { status?: unknown; instanceId?: unknown };
         if (parsed.status === 'complete') state = 'verified';
         else if (parsed.status === 'degraded') state = 'degraded';
+        // Some owners write a receipt without a status field. A receipt that
+        // names this exact instance is still completion evidence: it is only
+        // written after the occurrence's work.
+        else if (parsed.instanceId === row.instance_id) state = 'verified';
       }
     } catch {
       // A throwing reader or malformed JSON is not a classification: the row
@@ -435,7 +441,7 @@ export async function tick(db: LedgerDb, jobs: JobFile[], options: TickOptions):
   await claimDue(db, now, lag, summary, options.claimLeaseMs ?? DEFAULT_CLAIM_LEASE_MS);
   // Start before reconcile: a fresh claim has start_result 'none', which the
   // reconcile sweep would otherwise read as a missing instance.
-  if (options.starter && authority.startsEnabled) await startDue(db, jobs, now, { starter: options.starter, authority, summary });
+  if (options.starters && authority.startsEnabled) await startDue(db, jobs, now, { starters: options.starters, authority, summary });
   if (options.reconcile) await reconcileDue(db, jobs, now, { reconcile: options.reconcile, summary });
   if (options.readReceipt) await populateReceipts(db, now, options.readReceipt, summary);
   if (!authority.startsEnabled) await settleShadow(db, now, summary, options.claimLeaseMs ?? DEFAULT_CLAIM_LEASE_MS);

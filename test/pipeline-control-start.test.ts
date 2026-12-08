@@ -72,8 +72,8 @@ describe('control-plane start path', () => {
     authority(sqlite, { family: 'DAT-01', familyStarts: true });
     const owner = starter();
     const now = at('2026-12-06T15:20:00Z');
-    const first = await tick(db as unknown as LedgerDb, [job()], { now, maxLagMinutes: 10, starter: owner });
-    const second = await tick(db as unknown as LedgerDb, [job()], { now: now + 10_000, maxLagMinutes: 10, starter: owner });
+    const first = await tick(db as unknown as LedgerDb, [job()], { now, maxLagMinutes: 10, starters: { PUBLICATIONS: owner } });
+    const second = await tick(db as unknown as LedgerDb, [job()], { now: now + 10_000, maxLagMinutes: 10, starters: { PUBLICATIONS: owner } });
     expect(first).toMatchObject({ claimed: 1, started: 1, startReused: 0, startFailed: 0, blocked: 0, observed: 0 });
     expect(second).toMatchObject({ claimed: 0, started: 0, observed: 0 });
     expect(owner.created).toHaveLength(1);
@@ -85,7 +85,7 @@ describe('control-plane start path', () => {
     const { db, sqlite } = open();
     authority(sqlite, {});
     const owner = starter();
-    const summary = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, starter: owner });
+    const summary = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, starters: { PUBLICATIONS: owner } });
     expect(summary).toMatchObject({ started: 0, blocked: 1 });
     expect(owner.created).toHaveLength(0);
     expect(sqlite.prepare('SELECT status, reason_code, verdict FROM pipeline_runs').get())
@@ -94,7 +94,7 @@ describe('control-plane start path', () => {
     const disabled = open();
     authority(disabled.sqlite, { family: 'DAT-01', familyStarts: false });
     const second = starter();
-    await tick(disabled.db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, starter: second });
+    await tick(disabled.db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, starters: { PUBLICATIONS: second } });
     expect(second.created).toHaveLength(0);
     expect(disabled.sqlite.prepare('SELECT reason_code FROM pipeline_runs').get()).toEqual({ reason_code: 'family-starts-disabled' });
   });
@@ -103,7 +103,7 @@ describe('control-plane start path', () => {
     const global = open();
     authority(global.sqlite, { kill: true, family: 'DAT-01', familyStarts: true });
     const owner = starter();
-    await tick(global.db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, starter: owner });
+    await tick(global.db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, starters: { PUBLICATIONS: owner } });
     expect(owner.created).toHaveLength(0);
     expect(global.sqlite.prepare('SELECT status, reason_code FROM pipeline_runs').get())
       .toEqual({ status: 'observed', reason_code: 'global-kill-switch' });
@@ -111,7 +111,7 @@ describe('control-plane start path', () => {
     const family = open();
     authority(family.sqlite, { family: 'DAT-01', familyStarts: true, familyKill: true });
     const second = starter();
-    await tick(family.db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, starter: second });
+    await tick(family.db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, starters: { PUBLICATIONS: second } });
     expect(second.created).toHaveLength(0);
     expect(family.sqlite.prepare('SELECT reason_code FROM pipeline_runs').get()).toEqual({ reason_code: 'family-kill-switch' });
   });
@@ -122,7 +122,7 @@ describe('control-plane start path', () => {
     const owner = starter();
     const id = 'publication-statcan-daily-' + at('2026-12-06T15:15:00Z');
     owner.instances.set(id, 'running');
-    const summary = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, starter: owner });
+    const summary = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, starters: { PUBLICATIONS: owner } });
     expect(summary).toMatchObject({ started: 1, startReused: 1, startFailed: 0 });
     expect(owner.created).toHaveLength(1);
     expect(sqlite.prepare('SELECT status, start_result, workflow_state, reason_code, verdict FROM pipeline_runs').get())
@@ -135,7 +135,7 @@ describe('control-plane start path', () => {
     authority(sqlite, { family: 'DAT-01', familyStarts: true });
     const owner = starter();
     owner.create = async () => { throw new Error('instance already exists'); };
-    const summary = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, starter: owner });
+    const summary = await tick(db as unknown as LedgerDb, [job()], { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, starters: { PUBLICATIONS: owner } });
     expect(summary).toMatchObject({ started: 0, startFailed: 1 });
     expect(sqlite.prepare('SELECT status, start_result, attempts, next_attempt_at FROM pipeline_runs').get())
       .toMatchObject({ status: 'expected', start_result: 'failed', attempts: 1 });
@@ -147,7 +147,7 @@ describe('control-plane start path', () => {
     const owner = starter();
     owner.create = async () => { throw new Error('binding unavailable'); };
     const now = at('2026-12-06T15:20:00Z');
-    const summary = await tick(db as unknown as LedgerDb, [job()], { now, maxLagMinutes: 10, starter: owner });
+    const summary = await tick(db as unknown as LedgerDb, [job()], { now, maxLagMinutes: 10, starters: { PUBLICATIONS: owner } });
     expect(summary).toMatchObject({ started: 0, startFailed: 1 });
     expect(sqlite.prepare('SELECT status, start_result, attempts, next_attempt_at, worker_id FROM pipeline_runs').get())
       .toEqual({ status: 'expected', start_result: 'failed', attempts: 1, next_attempt_at: now + 1000, worker_id: null });
@@ -158,5 +158,28 @@ describe('control-plane start path', () => {
     expect(startParams(job(), expected)).toEqual({ collection: 'statcan-daily', scheduledTime: expected });
     // A job whose identity does not carry the time does not inject it.
     expect(startParams(job({ instance: 'publication-statcan-daily-fixed' }), expected)).toEqual({ collection: 'statcan-daily' });
+  });
+
+  it('starts a coordinator-shaped consultations occurrence through its own binding', async () => {
+    const { db, sqlite } = open();
+    authority(sqlite, { family: 'REG-05', familyStarts: true });
+    const owner = starter();
+    const consultations = job({
+      id: 'daily.consultations', family: 'REG-05', collection: 'refresh', owner: 'consultations',
+      target: { service: 'civicsignal-stage-consultations', binding: 'CONSULTATIONS',
+        workflow: 'civicsignal-stage-consultations', class: 'ConsultationsRefresh' },
+      starts: { kind: 'coordinator', coordinator: 'civicsignal-stage-daily', parent: 'DailyRefresh', cron: '15 15 * * *' },
+      params: { scheduledTime: 'inherited-from-parent' },
+      instance: 'consultations-{scheduledTime}', receiptKey: 'consultations/runs/{instanceId}.json',
+    });
+    const minute = at('2026-12-06T15:15:00Z');
+    const summary = await tick(db as unknown as LedgerDb, [consultations],
+      { now: at('2026-12-06T15:20:00Z'), maxLagMinutes: 10, starters: { CONSULTATIONS: owner } });
+    expect(summary).toMatchObject({ started: 1, startReused: 0, blocked: 0 });
+    // The non-aligned parent time is not a convention: the occurrence is the
+    // scheduled minute and the id keeps the workflow's own pattern.
+    expect(owner.created).toEqual([{ id: `consultations-${minute}`, params: { scheduledTime: minute } }]);
+    expect(sqlite.prepare('SELECT status, start_result, reason_code FROM pipeline_runs').get())
+      .toEqual({ status: 'started', start_result: 'created', reason_code: 'start-created' });
   });
 });

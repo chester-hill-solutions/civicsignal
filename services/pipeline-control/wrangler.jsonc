@@ -23,7 +23,16 @@
     "name": "civicsignal-stage-publications",
     "class_name": "PublicationRefresh",
     "script_name": "civicsignal-stage-publications"
+  }, {
+    "binding": "CONSULTATIONS",
+    "name": "civicsignal-stage-consultations",
+    "class_name": "ConsultationsRefresh",
+    "script_name": "civicsignal-stage-consultations"
   }],
+  "r2_buckets": [
+    { "binding": "RECEIPTS", "bucket_name": "civicsignal-stage-weekly" },
+    { "binding": "CONSULTATION_RECEIPTS", "bucket_name": "civicsignal-stage-consultations" }
+  ],
   // One cron. It admits and claims due occurrences; a family starts only
   // when its flags and the global kill switch allow it.
   "triggers": { "crons": ["*/5 * * * *"] }
