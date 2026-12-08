@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Form, Link, useFetcher, useSearchParams } from 'react-router';
+import { Form, useFetcher, useSearchParams } from 'react-router';
 import { readFeedFilters, relevanceFor, type FeedCoverage, type FeedRecord, type FeedSource, type FeedFlag, type FeedWeekChange } from '../../../src/web/policy-file-feed';
-import { Button, buttonVariants } from '../components/ui/button';
+import { Button } from '../components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '../components/ui/empty';
 import { copy, formatDate, deadlineLineFor, readerDeadlineFor, weekChangeCopyFor, weekChangeStatusSegment, type WeekChangeStripView } from './policy-file-feed-copy';
 import { normalizeForSearch } from '../../../src/text';
@@ -64,28 +64,6 @@ function subtypeLabel(value: string, language: Language) {
 
 function normalize(value: string) {
   return value.normalize('NFKD').replace(/[\u0300-\u036f]/gu, '').toLowerCase();
-}
-
-/** Open a details block by id and put focus on its summary; false when it is not on the page. */
-function openDetails(id: string) {
-  const details = document.getElementById(id);
-  if (!(details instanceof HTMLDetailsElement)) return false;
-  details.open = true;
-  details.scrollIntoView({ block: 'start' });
-  details.querySelector('summary')?.focus();
-  return true;
-}
-
-function openProvisionFinder() {
-  const details = document.getElementById('evidence-finder');
-  if (!(details instanceof HTMLDetailsElement)) return;
-  details.open = true;
-  details.scrollIntoView({ block: 'start' });
-  details.querySelector<HTMLInputElement>('input')?.focus();
-}
-
-function requestNoteForm() {
-  window.dispatchEvent(new Event('civicsignal:note-focus'));
 }
 
 function hansardMeta(record: FeedRecord, language: Language) {
@@ -489,10 +467,11 @@ function BriefHint({ canWrite, briefReady, language }: { canWrite: boolean; brie
   return <p className="muted">{copy[language].briefHint}</p>;
 }
 
-function NewFileEmpty({ language, canWrite, lookupAvailable, setupHref, briefReady }: {
-  language: Language; canWrite: boolean; lookupAvailable: boolean; setupHref: string; briefReady: boolean;
+function NewFileEmpty({ language, canWrite, briefReady }: {
+  language: Language; canWrite: boolean; briefReady: boolean;
 }) {
   const t = copy[language];
+  // No actions here: the header owns the one primary action for this state.
   return <div className="policy-file-empty">
   <Empty>
     <EmptyHeader>
@@ -505,18 +484,14 @@ function NewFileEmpty({ language, canWrite, lookupAvailable, setupHref, briefRea
       <li>{t.stepBrief}</li>
     </ol>
     <BriefHint canWrite={canWrite} briefReady={briefReady} language={language} />
-    {canWrite ? <div className="policy-file-empty-actions">
-      <Link to={setupHref} data-slot="button" className={buttonVariants({ size: 'touch' })}>{t.setWatchTerms}</Link>
-      {lookupAvailable && <Button type="button" size="touch" variant="outline" onPress={openProvisionFinder}>{t.findProvision}</Button>}
-      <Button type="button" size="touch" variant="outline" onPress={requestNoteForm}>{t.writeNote}</Button>
-    </div> : <p className="muted">{t.ownerNeedsTerms}</p>}
+    {!canWrite && <p className="muted">{t.ownerNeedsTerms}</p>}
   </Empty>
   </div>;
 }
 
-export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled, setupHref, canWrite, lookupAvailable, briefReady }: {
+export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerEnabled, settingsHref, canWrite, briefReady }: {
   feed: FeedData; criteria: Criteria; language: Language; flagsEnabled: boolean; readerEnabled: boolean;
-  setupHref: string; canWrite: boolean; lookupAvailable: boolean; briefReady: boolean;
+  settingsHref: string; canWrite: boolean; briefReady: boolean;
 }) {
   const t = copy[language];
   const [params, setParams] = useSearchParams();
@@ -553,7 +528,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
   const covered = feed.coverage.some(item => item.state === 'covered' || item.state === 'partial');
   const checkedSources = feed.coverage.filter(item => item.state === 'covered' || item.state === 'partial').length;
   const unavailableNote = feed.coverage.find(item => item.state === 'not-covered' || item.state === 'unavailable')?.note;
-  const onAdjustTerms = () => { if (!openDetails('file-settings-watch')) window.location.assign(setupHref); };
+  const onAdjustTerms = () => { window.location.assign(settingsHref); };
 
   const setFilter = (key: keyof typeof filters, value: string | boolean) => {
     const next = new URLSearchParams(params);
@@ -586,7 +561,7 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
       <span className="policy-file-feed-count">{visible.length}</span>
       <p className="sr-only" role="status" aria-live="polite">{t.status(likelyAll.length, passing.length, dismissed.length)}{weekChangeStatusSegment(feed.weekChange, language)}</p>
     </header>
-    {!feed.hasCriteria ? <NewFileEmpty language={language} canWrite={canWrite} lookupAvailable={lookupAvailable} setupHref={setupHref} briefReady={briefReady} />
+    {!feed.hasCriteria ? <NewFileEmpty language={language} canWrite={canWrite} briefReady={briefReady} />
       : <>
     <div className="feed-filter-bar">
       <label className="sr-only" htmlFor="feed-type">{t.allTypes}</label>
