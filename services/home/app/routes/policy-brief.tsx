@@ -448,6 +448,6 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, looku
 
 export default function PolicyBrief({ loaderData, actionData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].metaTitle} language={language} />;
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].metaTitle} language={language} level="h2" />;
   return <BriefEditor key={JSON.stringify([loaderData.workspaceId, loaderData.file.id])} {...loaderData} fallbackResult={actionData?.state === 'skeleton' ? undefined : actionData} />;
 }

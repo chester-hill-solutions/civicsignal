@@ -8,16 +8,12 @@ import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
 import { copy as feedCopy } from '../policy-file-feed-copy';
+import { policyFileTabLabels } from '../policy-file-copy';
 import { localeHref, useAppLanguage } from '../root';
-import { savedBriefCopy } from '../saved-brief-copy';
 import { policyBriefHref, policyFileHref, policyFileTabActive, policyFileTabs, policySetupHref,
   workspaceHref, type PolicyFileTabKey } from '../workspace-copy';
 import { workspaceStatuteLookup } from '../workspace-statute.server';
 import { readWorkspacePolicyFile, workspaceReadError } from '../workspace.server';
-// Tab labels stay with the surfaces they name; the layout only reuses them.
-import { copy as fileCopy } from './policy-file';
-import { copy as gazetteCopy } from './policy-gazette';
-import { copy as watchCopy } from './policy-watch';
 import type { Route } from './+types/policy-file-layout';
 
 export const middleware: Route.MiddlewareFunction[] = [
@@ -26,19 +22,21 @@ export const middleware: Route.MiddlewareFunction[] = [
 ];
 
 const copy = {
-  en: { settings: 'Settings' },
-  fr: { settings: 'Réglages' },
+  en: {
+    metaTitle: 'Policy file', purposeFallback: 'No watch terms yet.', setWatchTerms: 'Set watch terms',
+    brief: 'Prepare brief', addNote: 'Add a note', sections: 'File sections',
+  },
+  fr: {
+    metaTitle: 'Dossier', purposeFallback: 'Aucun terme de veille pour le moment.', setWatchTerms: 'Définir les termes de veille',
+    brief: 'Préparer une note de breffage', addNote: 'Ajouter une note', sections: 'Sections du dossier',
+  },
 };
 
 type Language = 'en' | 'fr';
 type LayoutData = Extract<Route.ComponentProps['loaderData'], { denied: null }>;
 
 function tabLabel(key: PolicyFileTabKey, language: Language) {
-  if (key === 'file') return fileCopy[language].file;
-  if (key === 'briefs') return savedBriefCopy[language].list;
-  if (key === 'watch') return watchCopy[language].title;
-  if (key === 'gazette') return gazetteCopy[language].title;
-  return copy[language].settings;
+  return policyFileTabLabels[language][key];
 }
 
 export async function loader({ context, request, url, params }: Route.LoaderArgs) {
@@ -78,7 +76,7 @@ function primaryAction({ workspace, file, setup, briefReady, lookupAvailable, is
   // One primary action per state: set up, then brief when evidence exists,
   // then the in-page work the file index still allows.
   if (!workspace.canWritePolicy) return null;
-  const t = fileCopy[language];
+  const t = copy[language];
   if (!setup) return <Link to={localeHref(policySetupHref(workspace.id), language)} data-slot="button"
     className={buttonVariants({ size: 'touch' })}>{t.setWatchTerms}</Link>;
   if (briefReady) return <Link to={localeHref(policyBriefHref(workspace.id, file.id), language)} data-slot="button"
@@ -86,13 +84,13 @@ function primaryAction({ workspace, file, setup, briefReady, lookupAvailable, is
   if (!isIndex) return null;
   return lookupAvailable
     ? <Button type="button" size="touch" onPress={openFinder}>{feedCopy[language].findProvision}</Button>
-    : <Button type="button" size="touch" onPress={openNote}>{t.write}</Button>;
+    : <Button type="button" size="touch" onPress={openNote}>{t.addNote}</Button>;
 }
 
 function PolicyFileLayoutContent({ workspace, file, setup, briefReady, lookupAvailable }: LayoutData) {
   const language = useAppLanguage();
   const { pathname } = useLocation();
-  const t = fileCopy[language];
+  const t = copy[language];
   const tabs = policyFileTabs(workspace.id, file.id, language, { canWritePolicy: workspace.canWritePolicy });
   const isIndex = policyFileTabActive(pathname, { key: 'file', href: localeHref(policyFileHref(workspace.id, file.id), language) });
   const openFinder = () => {
@@ -113,7 +111,7 @@ function PolicyFileLayoutContent({ workspace, file, setup, briefReady, lookupAva
       </div>
       {primary && <div className="policy-file-header-actions">{primary}</div>}
     </header>
-    <nav className="policy-file-tabs" aria-label={t.fileSections}>
+    <nav className="policy-file-tabs" aria-label={t.sections}>
       {tabs.map(tab => <Link key={tab.key} to={tab.href}
         aria-current={policyFileTabActive(pathname, tab) ? 'page' : undefined}>{tabLabel(tab.key, language)}</Link>)}
     </nav>
@@ -123,6 +121,6 @@ function PolicyFileLayoutContent({ workspace, file, setup, briefReady, lookupAva
 
 export default function PolicyFileLayout({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={fileCopy[language].metaTitle} language={language} />;
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].metaTitle} language={language} />;
   return <PolicyFileLayoutContent {...loaderData} />;
 }

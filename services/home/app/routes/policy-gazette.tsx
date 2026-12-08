@@ -10,6 +10,7 @@ import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
 import { GazetteLanes, GazetteTerms, type GazetteResponse } from '../policy-gazette-view';
+import { policyFileTabLabels } from '../policy-file-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyGazetteHref } from '../workspace-copy';
 import { checkGazetteLane, workspaceGazetteRequest } from '../workspace-gazette.server';
@@ -18,10 +19,10 @@ import type { Route } from './+types/policy-gazette';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.gazette_watch')];
 
-export const copy = {
-  en: { title: 'Canada Gazette', brief: 'Prepare brief', empty: 'No watch terms have been saved for this file.', review: 'Terms',
+const copy = {
+  en: { title: policyFileTabLabels.en.gazette, brief: 'Prepare brief', empty: 'No watch terms have been saved for this file.', review: 'Terms',
     inactive: 'Gazette checks are unavailable in this workspace. Saved terms are not being watched.' },
-  fr: { title: 'Gazette du Canada', brief: 'Préparer une note de breffage', empty: 'Aucun terme de veille n’a été enregistré pour ce dossier.', review: 'Termes',
+  fr: { title: policyFileTabLabels.fr.gazette, brief: 'Préparer une note de breffage', empty: 'Aucun terme de veille n’a été enregistré pour ce dossier.', review: 'Termes',
     inactive: 'Les vérifications de la Gazette sont indisponibles dans cet espace. Les termes enregistrés ne sont pas en veille.' },
 };
 
@@ -112,7 +113,7 @@ export function meta({ location }: Route.MetaArgs) {
 
 export default function PolicyGazette({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].title} language={language} />;
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].title} language={language} level="h2" />;
   const { workspace, file, watches, states, savedKeys, canCheck } = loaderData;
   const t = copy[language];
   const destination = localeHref(policyGazetteHref(workspace.id, file.id), language);

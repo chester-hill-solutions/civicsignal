@@ -36,7 +36,7 @@ export function meta({ location }: Route.MetaArgs) {
 
 export default function PolicySavedBriefs({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={savedBriefCopy[language].list} language={language} />;
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={savedBriefCopy[language].list} language={language} level="h2" />;
   const { workspaceId, file, briefs, before, nextCursor } = loaderData;
   const t = savedBriefCopy[language];
   const listHref = localeHref(savedBriefsHref(workspaceId, file.id), language);

@@ -73,6 +73,6 @@ function SavedBriefContent({ workspaceId, file, brief }: Extract<Route.Component
 
 export default function PolicySavedBrief({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={savedBriefCopy[language].detail} language={language} />;
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={savedBriefCopy[language].detail} language={language} level="h2" />;
   return <SavedBriefContent key={JSON.stringify([loaderData.workspaceId, loaderData.file.id, loaderData.brief.id])} {...loaderData} />;
 }

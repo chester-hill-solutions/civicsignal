@@ -15,14 +15,17 @@ const copy = {
   },
 } as const;
 
-export function FeatureDenied({ decision, title, language }: {
+export function FeatureDenied({ decision, title, language, level = 'h1' }: {
   decision: Extract<FeatureDecision, { allowed: false }> | { denial: DenialState };
   title: string;
   language: keyof typeof copy;
+  /** Nested surfaces (a tab under the file layout) demote the title to h2. */
+  level?: 'h1' | 'h2';
 }) {
+  const Title = level;
   return <section className="workspace-surface" aria-labelledby="feature-denied-title">
     <header className="workspace-surface-header"><div>
-      <h1 id="feature-denied-title">{title}</h1>
+      <Title id="feature-denied-title">{title}</Title>
     </div></header>
     <div className="workspace-notice" role="alert"><p>{copy[language][decision.denial]}</p></div>
   </section>;

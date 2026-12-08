@@ -10,6 +10,7 @@ import { NativeSelect } from '../../components/ui/native-select';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
+import { policyFileTabLabels } from '../policy-file-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyWatchHref } from '../workspace-copy';
 import { workspaceStatuteRequest, type WorkspaceRetrievalFailure } from '../workspace-statute.server';
@@ -19,9 +20,9 @@ import type { Route } from './+types/policy-watch';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.provision_watch')];
 
-export const copy = {
+const copy = {
   en: {
-    title: 'Followed provisions', empty: 'No followed provisions yet.', start: 'Follow a provision from Saved evidence in the policy file.',
+    title: policyFileTabLabels.en.watch, empty: 'No followed provisions yet.', start: 'Follow a provision from Saved evidence in the policy file.',
     checkHeading: 'Review recorded changes', provision: 'Provision', period: 'Period', periods: { '1': 'Past 1 day', '7': 'Past 7 days', '30': 'Past 30 days' },
     charge: 'A successful check uses one workspace retrieval unit, including when results are empty or partial.',
     check: 'Check for changes', checking: 'Checking…', complete: 'Check completed.', partial: 'The check returned a partial result.',
@@ -37,7 +38,7 @@ export const copy = {
     added: 'Added', changed: 'Changed', removed: 'Removed', en: 'English source', fr: 'French source',
   },
   fr: {
-    title: 'Dispositions suivies', empty: 'Aucune disposition suivie pour le moment.', start: 'Suivez une disposition dans les sources enregistrées du dossier.',
+    title: policyFileTabLabels.fr.watch, empty: 'Aucune disposition suivie pour le moment.', start: 'Suivez une disposition dans les sources enregistrées du dossier.',
     checkHeading: 'Consulter les changements enregistrés', provision: 'Disposition', period: 'Période', periods: { '1': 'Dernier jour', '7': '7 derniers jours', '30': '30 derniers jours' },
     charge: 'Une vérification réussie utilise une unité de consultation, même si les résultats sont vides ou partiels.',
     check: 'Vérifier les changements', checking: 'Vérification…', complete: 'Vérification terminée.', partial: 'La vérification a produit un résultat partiel.',
@@ -171,7 +172,7 @@ function WatchForm({ language, watches, destination }: { language: Language; wat
 
 export default function PolicyWatch({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].title} language={language} />;
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].title} language={language} level="h2" />;
   const { workspace, file, watches, canCheck } = loaderData;
   const t = copy[language];
   return <>

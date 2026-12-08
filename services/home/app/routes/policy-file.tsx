@@ -32,30 +32,26 @@ export const middleware: Route.MiddlewareFunction[] = [
   featureMiddleware('workspace.policy_view'),
 ];
 
-export const copy = {
+const copy = {
   en: {
-    metaTitle: 'Policy file', file: 'File', purposeFallback: 'No watch terms yet.',
+    metaTitle: 'Policy file',
     notes: 'Team notes', empty: 'No notes yet.', write: 'Add a note', addNoteTrigger: 'Add a note…', note: 'Note (required)', citation: 'Citation', source: 'Source URL',
-    fileSettings: 'File settings', setWatchTerms: 'Set watch terms', savedSource: 'Saved source',
+    savedSource: 'Saved source',
     sourceHint: 'To cite a source, enter both its citation and its HTTPS link.', add: 'Save note', saving: 'Saving…', saved: 'Note saved.',
     invalid: 'Can’t save this note yet. Check the highlighted field.', sourceHttps: 'Source URL must start with https://.',
     sourceRequired: 'Enter a source URL to go with this citation.', citationRequired: 'Enter a citation to go with this source URL.',
     forbidden: 'Your role can read this file.',
     unavailable: 'Couldn’t save the note. Try again.', resubmit: 'Reload the file and try again.', former: 'Former user',
-    brief: 'Prepare brief', watch: 'Followed provisions', gazette: 'Canada Gazette',
-    fileSections: 'File sections',
   },
   fr: {
-    metaTitle: 'Dossier', file: 'Dossier', purposeFallback: 'Aucun terme de veille pour le moment.',
+    metaTitle: 'Dossier',
     notes: 'Notes de l’équipe', empty: 'Aucune note pour le moment.', write: 'Ajouter une note', addNoteTrigger: 'Ajouter une note…', note: 'Note (obligatoire)', citation: 'Référence', source: 'Adresse de la source',
-    fileSettings: 'Réglages du dossier', setWatchTerms: 'Définir les termes de veille', savedSource: 'Source enregistrée',
+    savedSource: 'Source enregistrée',
     sourceHint: 'Pour citer une source, indiquez sa référence et son lien HTTPS.', add: 'Enregistrer la note', saving: 'Enregistrement…', saved: 'Note enregistrée.',
     invalid: 'Impossible d’enregistrer cette note pour le moment. Vérifiez le champ indiqué.', sourceHttps: 'L’adresse de la source doit commencer par https://.',
     sourceRequired: 'Indiquez une adresse de source pour cette référence.', citationRequired: 'Indiquez une référence pour cette adresse de source.',
     forbidden: 'Votre rôle permet de consulter ce dossier.',
     unavailable: 'Impossible d’enregistrer la note. Réessayez.', resubmit: 'Rechargez le dossier et réessayez.', former: 'Ancien compte',
-    brief: 'Préparer une note de breffage', watch: 'Dispositions suivies', gazette: 'Gazette du Canada',
-    fileSections: 'Sections du dossier',
   },
 };
 
@@ -488,6 +484,6 @@ function PolicyFileContent({ workspace, file, notes, evidence, setup, lookupAvai
 
 export default function PolicyFile({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].metaTitle} language={language} />;
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].metaTitle} language={language} level="h2" />;
   return <PolicyFileContent key={JSON.stringify([loaderData.workspace.id, loaderData.file.id])} {...loaderData} />;
 }

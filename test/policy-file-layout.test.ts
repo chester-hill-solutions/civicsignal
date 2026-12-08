@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { policyFileTabLabels } from '../services/home/app/policy-file-copy';
 import { policyFileTabActive, policyFileTabs } from '../services/home/app/workspace-copy';
 
 const source = (path: string) => readFileSync(new URL(`../services/home/app/${path}`, import.meta.url), 'utf8');
@@ -77,7 +78,7 @@ describe('policy-file layout contract', () => {
     expect(layoutSource).toContain('<h1 id="policy-file-title">{file.title}</h1>');
     expect(layoutSource).toContain('{setup?.draft.question.trim() || t.purposeFallback}');
     expect(layoutSource.match(/policy-file-tabs/g)).toHaveLength(1);
-    expect(layoutSource).toContain('aria-label={t.fileSections}');
+    expect(layoutSource).toContain('aria-label={t.sections}');
   });
 
   it('renders the child surface through an outlet', () => {
@@ -86,11 +87,7 @@ describe('policy-file layout contract', () => {
 
   it('keeps Settings writer-gated in the tab rail', () => {
     expect(layoutSource).toContain('policyFileTabs(workspace.id, file.id, language, { canWritePolicy: workspace.canWritePolicy })');
-    expect(layoutSource).toContain("if (key === 'file') return fileCopy[language].file;");
-    expect(layoutSource).toContain("if (key === 'briefs') return savedBriefCopy[language].list;");
-    expect(layoutSource).toContain("if (key === 'watch') return watchCopy[language].title;");
-    expect(layoutSource).toContain("if (key === 'gazette') return gazetteCopy[language].title;");
-    expect(layoutSource).toContain('return copy[language].settings;');
+    expect(layoutSource).toContain('return policyFileTabLabels[language][key];');
   });
 
   it('owns the primary action ladder instead of the children', () => {
@@ -100,6 +97,19 @@ describe('policy-file layout contract', () => {
     expect(layoutSource).toContain('if (!isIndex) return null;');
     expect(layoutSource).toContain("document.getElementById('evidence-finder')");
     expect(layoutSource).toContain("window.dispatchEvent(new Event('civicsignal:note-focus'))");
+  });
+
+  it('demotes a child-feature denial under the layout h1', () => {
+    for (const child of children) {
+      expect(source(`routes/${child}`)).toMatch(/<FeatureDenied[^>]*level="h2"/);
+    }
+    expect(layoutSource).toMatch(/<FeatureDenied/);
+    expect(layoutSource).not.toContain('level="h2"');
+    const denial = source('feature-denial.tsx');
+    expect(denial).toMatch(/level\?: 'h1' \| 'h2'/);
+    expect(denial).toContain("level = 'h1'");
+    expect(denial).toContain('const Title = level;');
+    expect(denial).toContain('<Title id="feature-denied-title">{title}</Title>');
   });
 
   it('renders no h1 or file-title header from a child route', () => {
@@ -126,5 +136,31 @@ describe('policy-file layout contract', () => {
     expect(source('routes/policy-saved-brief.tsx')).toMatch(/<h2[^>]*id="saved-brief-title"/);
     expect(source('routes/policy-brief.tsx')).toMatch(/<h2[^>]*id="brief-title"/);
     expect(source('routes/policy-brief.tsx')).toContain('<h3 id="brief-preview-title">');
+  });
+});
+
+describe('policy-file shared labels', () => {
+  it('keeps one bilingual source with identical EN/FR key sets', () => {
+    expect(Object.keys(policyFileTabLabels.fr).sort()).toEqual(Object.keys(policyFileTabLabels.en).sort());
+    expect(policyFileTabLabels.en).toEqual({
+      file: 'File', briefs: 'Saved briefs', watch: 'Followed provisions', gazette: 'Canada Gazette', settings: 'Settings',
+    });
+    expect(policyFileTabLabels.fr).toEqual({
+      file: 'Dossier', briefs: 'Notes de breffage enregistrées', watch: 'Dispositions suivies',
+      gazette: 'Gazette du Canada', settings: 'Réglages',
+    });
+  });
+
+  it('is the only label source the layout imports', () => {
+    const layoutSource = source('routes/policy-file-layout.tsx');
+    expect(layoutSource).toContain("import { policyFileTabLabels } from '../policy-file-copy';");
+    expect(layoutSource).not.toMatch(/from '\.\/(policy-file|policy-watch|policy-gazette)'/);
+  });
+
+  it('keeps watch and gazette page titles on the shared labels', () => {
+    expect(source('routes/policy-watch.tsx')).toContain('title: policyFileTabLabels.en.watch');
+    expect(source('routes/policy-watch.tsx')).toContain('title: policyFileTabLabels.fr.watch');
+    expect(source('routes/policy-gazette.tsx')).toContain('title: policyFileTabLabels.en.gazette');
+    expect(source('routes/policy-gazette.tsx')).toContain('title: policyFileTabLabels.fr.gazette');
   });
 });

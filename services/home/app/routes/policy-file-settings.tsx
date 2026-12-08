@@ -294,6 +294,6 @@ function PolicyFileSettingsContent({ workspace, file, setup, lanes, checksAvaila
 
 export default function PolicyFileSettings({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
-  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].metaTitle} language={language} />;
+  if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={copy[language].metaTitle} language={language} level="h2" />;
   return <PolicyFileSettingsContent key={JSON.stringify([loaderData.workspace.id, loaderData.file.id])} {...loaderData} />;
 }
