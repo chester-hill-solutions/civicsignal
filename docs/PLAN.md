@@ -459,7 +459,7 @@ These exclusions do not remove snapshot, restore, migration, recovery, or servin
 ## Decisions and invariants
 
 1. **Run CivicSignal on Cloudflare.** Keep the API, corpus pipeline, D1, R2, Vectorize, and encoder container in the existing account.
-2. **Use Bun/Postgres as a portability reference.** Cloudflare is the deployed runtime.
+2. **Keep Cloudflare canonical.** The Bun/Postgres API plane was retired on 2026-12-08; the Cloudflare Worker (`src/index.ts`) is the deployed runtime.
 3. **Preserve the encoder and index.** Keep the existing 768-dimension index and pinned encoder artifact, templates, and vector ordering.
 4. **Separate exact citations from search.** Resolve named provisions structurally; a nearby provision cannot replace a missing exact provision.
 5. **Keep language in identity and search.** English and French rows have distinct identifiers; apply the language filter before candidate selection.
@@ -736,7 +736,7 @@ The November 24 audit reproduced the existing claim-support gap and found two re
 
 Keep HTTP and MCP request and response shapes compatible for exact citation parity. Preserve successful empty results and typed failures. Raw `/api/match` continues to return nearest vectors.
 Keep chat `answer` and `cited` compatible. Review any additive clarification status or change to successful usage before implementation.
-Run hosted v1 acceptance only on Cloudflare. Bun/Postgres tests exercise the shared search adapter as local portability checks.
+Run hosted v1 acceptance only on Cloudflare. The Bun/Postgres API plane was retired on 2026-12-08; the Cloudflare Worker (`src/index.ts`) is canonical.
 Follow D-02 for any change to the public chat answer contract.
 
 #### Staging work order

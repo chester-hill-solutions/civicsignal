@@ -3,8 +3,8 @@ import { database, defineRailway, github, group, image, postgres, project, ref, 
 /**
  * CivicSignal, on one host.
  *
- * One project, one environment, one private network. A Bun service, the corpus
- * database, the encoder, the pipeline and — when it lands — the harness.
+ * One project, one environment, one private network. The corpus database, the
+ * customer database, the encoder, the pipeline and — when it lands — the harness.
  *
  * ## Why two databases
  *
@@ -25,8 +25,8 @@ import { database, defineRailway, github, group, image, postgres, project, ref, 
  *   there is no bucket: the half that cannot be rebuilt is the half the managed
  *   database protects, and the half that can be rebuilt does not need it.
  *
- * The API holds a pool for each. The corpus pool is read-mostly; the customer
- * pool is small and write-heavy.
+ * The retired Bun API held a pool for each: the corpus pool read-mostly, the
+ * customer pool small and write-heavy. The customer database is retained.
  *
  * ## Two secrets, and why they are shared
  *
@@ -210,43 +210,8 @@ export default defineRailway((ctx) => {
     },
   });
 
-  /**
-   * The API.
-   *
-   * CivicSignal's server, on Bun. The same brief, the same retrieval and the
-   * same language lens as the Cloudflare Worker, over one Postgres with
-   * pgvector instead of D1 and Vectorize.
-   *
-   * It sits **beside** the Worker rather than in front of it: the Worker stays
-   * deployable as the rollback until the cut over, so the two can answer side
-   * by side for as long as it takes to be sure.
-   */
-  const api = service('api', {
-    // The build context is the repository root, for the same reason as the
-    // pipeline's: the Dockerfile copies `package.json`, `src`, `services` and
-    // `vendor`, all of which are at the root.
-    source: github('chester-hill-solutions/civicsignal'),
-    build: {
-      builder: 'DOCKERFILE',
-      dockerfilePath: 'services/api/Dockerfile',
-    },
-    healthcheck: '/health',
-    healthcheckTimeout: 120,
-    env: {
-      // The corpus database, and the customer database, and the encoder — the
-      // three things the API talks to.
-      CORPUS_DATABASE_URL: ctx.shared.CORPUS_DATABASE_URL,
-      CUSTOMER_DATABASE_URL: customer.env.DATABASE_URL,
-      // The encoder's **domain**, not a URL, composed at run time — the private
-      // domain is not known until the service exists.
-      ENCODER_URL: `http://${encoder.env.RAILWAY_PRIVATE_DOMAIN}:8080`,
-      ENCODER_TOKEN: ctx.shared.ENCODER_TOKEN,
-      FREE_FUSE_LIMIT: '1000',
-    },
-  });
-
   const data = group("Data", [corpus, customer, corpusVolume]);
-  const compute = group('Compute', [encoder, pipeline, api]);
+  const compute = group('Compute', [encoder, pipeline]);
 
   // The harness joins here as its step lands:
   //

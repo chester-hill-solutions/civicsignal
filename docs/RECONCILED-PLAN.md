@@ -357,8 +357,9 @@ record the receipt date here by reference.
   Vectorize (statutes 768d gemma index; preview-related separate index),
   R2 archives, KV cache, Durable Object usage ledger, encoder container
   (single instance, standard-1), 15 container collectors, Workflows for
-  refresh/publication. Railway/Postgres (services/api, services/pipeline
-  scripts) is a reference adapter, not deployed authority.
+  refresh/publication. Railway/Postgres (services/pipeline
+  scripts) is a reference adapter, not deployed authority; services/api was
+  retired on 2026-12-08.
 - **Consolidation (PLAN, adopted here as G-11):** do not merge the data plane
   (failure domains are the feature). Consolidate above it: (1) pipeline-control
   Worker owning all cron triggers via script_name bindings (daily already

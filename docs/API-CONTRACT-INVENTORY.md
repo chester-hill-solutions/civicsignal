@@ -7,7 +7,8 @@ not settle a question, the cell says `UNKNOWN` and names the file that was check
 
 Scope: the Worker entry point `src/index.ts`, the route modules it dispatches to,
 and the OpenAPI emitters those routes serve. The Bun/Postgres plane (`services/api`)
-is out of scope except for the divergence recorded in §5.2.
+was retired on 2026-12-08; §5.2 is retained as the historical record of its
+divergence.
 
 ---
 
@@ -336,6 +337,8 @@ Compared with the HTTP envelope:
 | MCP `cite_provision` | success with `items: []` and a summary sentence | `src/mcp/cite.ts:112-114` |
 
 ### 5.2 Auth divergence: Worker vs Bun plane
+
+The Bun plane was retired on 2026-12-08, so the file references below no longer resolve.
 
 The Worker (`src/access.ts:30-73`) uses D1/CHS auth and a `civicsignal.retrieve`
 capability check; errors are 401 KEY_REQUIRED/KEY_INVALID, 403 WRONG_KEY_KIND,
