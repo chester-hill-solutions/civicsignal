@@ -220,9 +220,9 @@ greater than its `startMs`.
 ## 8. Deployment record (2026-12-09)
 
 - Home (`civicsignal-home`) deployed on the single public surface; Worker
-  version `5e146cd8-9e4e-4ee0-a1fd-054f6379418b` from commit `553f861` on
+  version `5e146cd8-9e4e-4ee0-a1fd-054f6379418b` from code commit `e0fab6c` on
   `feat/parlvu-captions-consumer`, rebased onto the metadata-only live layer
-  commit `f3002b1`. `PARLVU_PREVIEW` is `on` for that layer, as it already was
+  and the single-surface closure, then merged to `main` on 2026-12-09. `PARLVU_PREVIEW` is `on` for that layer, as it already was
   in the deployed task branch.
 - D1 migration `0017_parlvu_captions.sql` applied to `civicsignal`
   (`8056b1a0-f858-4f89-a332-91f7f350eb7b`); R2 bucket
