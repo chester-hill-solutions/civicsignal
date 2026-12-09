@@ -21,6 +21,14 @@
 #   scripts/deploy-cf.sh --execute --only home
 #   scripts/deploy-cf.sh --execute --migrate   also apply pipeline-control
 #                                        D1 migrations before its deploy
+#   scripts/deploy-cf.sh --execute --no-verify skip the post-deploy public
+#                                        surface verification (offline only)
+#
+# After an --execute deploy of api-worker or home, the surface is verified over
+# HTTPS by scripts/verify-public-surface.ts. A deploy that reports a new
+# version while the hostname still serves older behaviour fails the run:
+# "deployed" is not "working" (2026-12-09: a concurrent checkout deployed a
+# pre-api-surface Home over the surface and the deploy still reported success).
 #
 # This script NEVER touches pipeline_flags.starts_enabled. The shadow
 # scheduler must stay at starts_enabled=0 until a human flips it; verify
@@ -34,6 +42,7 @@ MODE="plan"
 ONLY=""
 MIGRATE=0
 TAG=""
+VERIFY=1
 
 usage() {
   sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'
@@ -53,6 +62,7 @@ while [ $# -gt 0 ]; do
     --dry-run) MODE="dry-run" ;;
     --execute) MODE="execute" ;;
     --migrate) MIGRATE=1 ;;
+    --no-verify) VERIFY=0 ;;
     --only) shift; ONLY="${1:-}" ;;
     --account) shift; ACCOUNT_ID="${1:-}" ;;
     --tag) shift; TAG="${1:-}" ;;
@@ -94,6 +104,22 @@ pick_install_bun() {
   command -v bun
 }
 
+# The deploy is not done until the hostname serves what was deployed.
+verify_surface() {
+  name="$1"
+  [ "$MODE" = "execute" ] || return 0
+  [ "$VERIFY" = "1" ] || { echo "   verify: skipped (--no-verify)"; return 0; }
+  case "$name" in
+    api-worker|home) ;;
+    *) return 0 ;;
+  esac
+  echo "   verify: public surface after $name"
+  (cd "$repo_root" && bun scripts/verify-public-surface.ts) || {
+    echo "deploy-cf: $name deployed but the public surface does not serve it" >&2
+    return 1
+  }
+}
+
 run_target() {
   name="$1"; dir="$2"; worker="$3"
   echo "== $name ($worker) in $dir =="
@@ -117,6 +143,7 @@ run_target() {
     (cd "$dir" && CLOUDFLARE_ACCOUNT_ID="$ACCOUNT_ID" cf deploy --dry-run ${TAG:+--tag "$TAG"}) || return 1
   else
     (cd "$dir" && CLOUDFLARE_ACCOUNT_ID="$ACCOUNT_ID" cf deploy ${TAG:+--tag "$TAG"}) || return 1
+    verify_surface "$name" || return 1
   fi
 }
 
