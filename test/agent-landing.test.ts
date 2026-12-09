@@ -82,6 +82,9 @@ describe('public agent landing page', () => {
     expect(html).not.toContain('Available HTTP sources');
     expect(html).not.toContain('/openapi.json');
     expect(html).not.toContain('<script');
+    for (const path of ['/docs', '/procurement', '/sign-in']) {
+      expect(html.split(`href="${path}"`)).toHaveLength(2);
+    }
   });
 
   it('lists the available sources and MCP tools, including sources without an OpenAPI document', async () => {
