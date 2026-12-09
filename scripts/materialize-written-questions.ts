@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import type { DatabaseSync } from 'node:sqlite';
@@ -10,7 +9,6 @@ import { runWrittenQuestionRequest } from '../src/routes/written-questions';
 
 export const WRITTEN_QUESTION_CHUNK_CHARS = 8192;
 const SEARCH_OVERLAP_CHARS = 64;
-const HOUSE_BINDING = /\{\s*"binding"\s*:\s*"CIVIC_DB"\s*,\s*"database_name"\s*:\s*"[^"]+"\s*,\s*"database_id"\s*:\s*"([0-9a-f-]{36})"/u;
 const PROJECT_ROOT = fileURLToPath(new URL('../', import.meta.url));
 
 type SqliteConstructor = new (path: string, options?: Record<string, boolean>) => DatabaseSync;
@@ -118,13 +116,6 @@ function firstCodePointSlice(text: string, count: number) {
   return text.slice(0, offsetByCodePoints(text, 0, count));
 }
 
-function wranglerDatabaseId() {
-  const config = readFileSync(resolve(PROJECT_ROOT, 'wrangler.jsonc'), 'utf8');
-  const id = HOUSE_BINDING.exec(config)?.[1];
-  if (!id) throw new Error('Could not read the CIVIC_DB identifier from wrangler.jsonc.');
-  return id;
-}
-
 function recordedMigrations(state: string, table: string, expected: string[]) {
   if (!existsSync(join(state, 'v3/d1/miniflare-D1DatabaseObject'))) return false;
   const sqlite = new Sqlite(databaseFile(state));
@@ -137,17 +128,36 @@ function recordedMigrations(state: string, table: string, expected: string[]) {
   } finally { sqlite.close(); }
 }
 
-function applyLocalMigrations(databaseId: string, state: string) {
+/** Apply the pending migration files directly with SQLite, one transaction
+ * each, recording them in the same ledger table. The container image has no
+ * cf CLI, and a local D1 database is plain SQLite: this is the same work
+ * `cf d1 migrations apply --local` does, without the external process. */
+function applyMigrationsDirect(state: string, table: string, dir: string, expected: string[]) {
+  const sqlite = new Sqlite(databaseFile(state));
+  try {
+    sqlite.exec(`CREATE TABLE IF NOT EXISTS ${table}(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE)`);
+    const applied = new Set((sqlite.prepare(`SELECT name FROM ${table}`).all() as Record<string, unknown>[]).map(row => String(row['name'])));
+    for (const name of expected.filter(entry => !applied.has(entry)).sort()) {
+      sqlite.exec('BEGIN');
+      try {
+        sqlite.exec(readFileSync(join(dir, name), 'utf8'));
+        sqlite.prepare(`INSERT INTO ${table}(name) VALUES(?)`).run(name);
+        sqlite.exec('COMMIT');
+      } catch (error) {
+        try { sqlite.exec('ROLLBACK'); } catch { /* the failed statement may already have rolled back */ }
+        throw new Error(`Migration ${name} failed for ${table}: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+  } finally { sqlite.close(); }
+}
+
+function applyLocalMigrations(state: string) {
   const directories = [['migrations', 'd1_migrations'], ['preview/written-questions/migrations', 'wq_preview_migrations']] as const;
   for (const [relative, table] of directories) {
     const dir = resolve(PROJECT_ROOT, relative);
     const expected = readdirSync(dir).filter(name => name.endsWith('.sql'));
     if (recordedMigrations(state, table, expected)) continue;
-    const result = spawnSync('cf', ['d1', 'migrations', 'apply', databaseId, '--local', '--persist-to', state,
-      '--dir', dir, '--table', table], { cwd: PROJECT_ROOT, encoding: 'utf8', timeout: 20000, maxBuffer: 8 * 1024 * 1024 });
-    // Some cf local versions keep the Miniflare listener open after committing the migration ledger.
-    const timedOut = (result.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT';
-    if (!timedOut && result.status !== 0) throw result.error ?? new Error(result.stderr.trim() || 'cf migration failed.');
+    applyMigrationsDirect(state, table, dir, expected);
     if (!recordedMigrations(state, table, expected)) throw new Error(`Incomplete local D1 migration ledger: ${table}.`);
   }
 }
@@ -415,8 +425,7 @@ async function main(args: string[]) {
   const digest = await sha256File(resolve(sourcePath));
   const stateDirectory = resolve(PROJECT_ROOT, statePath);
   mkdirSync(stateDirectory, { recursive: true });
-  const databaseId = wranglerDatabaseId();
-  applyLocalMigrations(databaseId, stateDirectory);
+  applyLocalMigrations(stateDirectory);
   const target = openSqlite(databaseFile(stateDirectory));
   try {
     createStage(target);
