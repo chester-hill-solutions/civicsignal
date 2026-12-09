@@ -20,6 +20,7 @@
   "params": {
     "chamber": "senate"
   },
+  "controlPlane": true,
   "maxConcurrency": 1,
   "expectedWindow": {
     "graceMinutes": 240

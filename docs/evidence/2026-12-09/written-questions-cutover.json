@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "slice": "pipeline-control batch canary: written-questions",
+  "family": "written-questions",
+  "job": "written-questions.refresh",
+  "owner": {
+    "service": "civicsignal-stage-written-questions",
+    "workflow": "civicsignal-stage-written-questions",
+    "class": "WrittenQuestionsRefresh",
+    "binding": "WRITTEN_QUESTIONS"
+  },
+  "cutOver": false,
+  "triggerRetired": false,
+  "authority": {
+    "flipped": {
+      "family": "written-questions",
+      "starts_enabled": 1,
+      "kill_switch": 0
+    },
+    "reverted": "starts_enabled back to 0 after the degraded receipt; kill_switch stayed 0; global gates untouched"
+  },
+  "realOccurrence": {
+    "id": "written-questions-1796790000000",
+    "admitted": true,
+    "expectedAtUtc": "2026-12-09T04:20:00Z",
+    "workflow": {
+      "id": "written-questions-1796790000000",
+      "status": "complete",
+      "createdOn": "2026-12-09T04:20:40.503Z",
+      "endedOn": "2026-12-09T04:37:53.000Z",
+      "triggerSource": "binding"
+    },
+    "start": {
+      "status": "started",
+      "start_result": "created",
+      "reason_code": "start-created"
+    },
+    "receipt": {
+      "key": "weekly/written-questions/runs/written-questions-1796790000000.json",
+      "status": "degraded",
+      "reason": "materialization: Written-question materialization lacks free space for SQLite transaction files.",
+      "reportKey": "weekly/written-questions/reports/eab5a7b98bbb4171fd32e836ce42b923ea3688b00564154269633a5422de3450.json"
+    },
+    "ledgerVerdict": {
+      "status": "started",
+      "workflow_state": "queued",
+      "receipt_state": "degraded",
+      "receipt_attempts": 5
+    }
+  },
+  "receiptDeadline": {
+    "deadline": 1796804400000,
+    "deadlineUtc": "2026-12-09T08:20:00Z",
+    "behavior": "The owner ran 17 minutes. Reads 1-4 happened while it was running and did NOT terminalize the row (the old cap would have settled it absent at read 3). Read 5, after the owner completed, classified the degraded receipt. This is the case migration 0010 exists for, observed live."
+  },
+  "why": "The native receipt is degraded (owner-side disk space for SQLite transaction files), so no success is claimed and the 0 17 * * SAT trigger stays deployed."
+}

@@ -20,6 +20,5 @@
   "durable_objects": { "bindings": [{ "name": "RUNTIME", "class_name": "LibrarySummariesRuntime" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LibrarySummariesRuntime"] }],
   "r2_buckets": [{ "binding": "ARCHIVE", "bucket_name": "civicsignal-stage-weekly" }],
-  "workflows": [{ "binding": "LIBRARY_SUMMARIES", "name": "civicsignal-stage-library-summaries", "class_name": "LibrarySummariesRefresh" }],
-  "triggers": { "crons": ["30 13 * * SAT"] }
+  "workflows": [{ "binding": "LIBRARY_SUMMARIES", "name": "civicsignal-stage-library-summaries", "class_name": "LibrarySummariesRefresh" }]
 }

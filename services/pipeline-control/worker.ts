@@ -11,6 +11,10 @@ export interface Env {
   CONSULTATIONS?: Workflow<Record<string, unknown>>;
   PARLIAMENT?: Workflow<Record<string, unknown>>;
   DISCOVERY?: Workflow<Record<string, unknown>>;
+  AGENDA?: Workflow<Record<string, unknown>>;
+  HANSARD?: Workflow<Record<string, unknown>>;
+  LIBRARY_SUMMARIES?: Workflow<Record<string, unknown>>;
+  WRITTEN_QUESTIONS?: Workflow<Record<string, unknown>>;
   /** Optional: enables exact Workflow-instance GETs during reconcile.
    * Unset in shadow deploys: no reconcile is attempted, so the row keeps
    * workflow_state 'unknown' instead of claiming an unreachable answer. */
@@ -67,33 +71,17 @@ export default {
     };
     // A binding is the only way to start its owner; the start path itself
     // (gates, idempotency, ledger) lives in start.ts and is tested there.
+    const bound: Record<string, Workflow<Record<string, unknown>> | undefined> = {
+      PUBLICATIONS: env.PUBLICATIONS, CONSULTATIONS: env.CONSULTATIONS, PARLIAMENT: env.PARLIAMENT,
+      DISCOVERY: env.DISCOVERY, AGENDA: env.AGENDA, HANSARD: env.HANSARD,
+      LIBRARY_SUMMARIES: env.LIBRARY_SUMMARIES, WRITTEN_QUESTIONS: env.WRITTEN_QUESTIONS,
+    };
     const starters: Record<string, WorkflowStarter> = {};
-    if (env.PUBLICATIONS) {
-      const publications = env.PUBLICATIONS;
-      starters.PUBLICATIONS = {
-        create: ({ id, params }) => publications.create({ id, params }),
-        get: (id) => publications.get(id),
-      };
-    }
-    if (env.CONSULTATIONS) {
-      const consultations = env.CONSULTATIONS;
-      starters.CONSULTATIONS = {
-        create: ({ id, params }) => consultations.create({ id, params }),
-        get: (id) => consultations.get(id),
-      };
-    }
-    if (env.PARLIAMENT) {
-      const parliament = env.PARLIAMENT;
-      starters.PARLIAMENT = {
-        create: ({ id, params }) => parliament.create({ id, params }),
-        get: (id) => parliament.get(id),
-      };
-    }
-    if (env.DISCOVERY) {
-      const discovery = env.DISCOVERY;
-      starters.DISCOVERY = {
-        create: ({ id, params }) => discovery.create({ id, params }),
-        get: (id) => discovery.get(id),
+    for (const [name, workflow] of Object.entries(bound)) {
+      if (!workflow) continue;
+      starters[name] = {
+        create: ({ id, params }) => workflow.create({ id, params }),
+        get: (id) => workflow.get(id),
       };
     }
     if (Object.keys(starters).length) options.starters = starters;

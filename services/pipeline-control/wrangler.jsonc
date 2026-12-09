@@ -38,6 +38,26 @@
     "name": "civicsignal-stage-committee-senate",
     "class_name": "SenateCommitteeDiscovery",
     "script_name": "civicsignal-stage-committee-senate"
+  }, {
+    "binding": "AGENDA",
+    "name": "civicsignal-stage-chamber-agenda",
+    "class_name": "ChamberAgendaRefresh",
+    "script_name": "civicsignal-stage-chamber-agenda"
+  }, {
+    "binding": "HANSARD",
+    "name": "civicsignal-stage-hansard",
+    "class_name": "HansardRefresh",
+    "script_name": "civicsignal-stage-hansard"
+  }, {
+    "binding": "LIBRARY_SUMMARIES",
+    "name": "civicsignal-stage-library-summaries",
+    "class_name": "LibrarySummariesRefresh",
+    "script_name": "civicsignal-stage-library-summaries"
+  }, {
+    "binding": "WRITTEN_QUESTIONS",
+    "name": "civicsignal-stage-written-questions",
+    "class_name": "WrittenQuestionsRefresh",
+    "script_name": "civicsignal-stage-written-questions"
   }],
   "r2_buckets": [
     { "binding": "RECEIPTS", "bucket_name": "civicsignal-stage-weekly" },
