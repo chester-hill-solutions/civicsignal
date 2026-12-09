@@ -206,7 +206,9 @@ function matchPreview(url: URL): ((env: Env, workspaceId: string) => () => Promi
   if (brief) return brief;
   const source = matchSourceFeed(url.pathname);
   if (source) return (env, workspaceId) => {
-    const queryUrl = source === 'gazette' ? queryForRequestedWorkspace(url, workspaceId) : url;
+    // `workspace` is a scope assertion on every change feed, not a filter:
+    // assert it (403 on mismatch, before usage) and drop it before parsing.
+    const queryUrl = queryForRequestedWorkspace(url, workspaceId);
     const db = source === 'gazette' ? gazetteDatabase(env) : hansardDatabase(env);
     const query = parseSourceFeedRequest(source, queryUrl);
     return () => readSourceFeed(db, { source, query });

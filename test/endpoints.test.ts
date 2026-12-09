@@ -1482,7 +1482,7 @@ describe('source change feeds through authenticated Worker routes', () => {
   ] as const;
 
   it.each(sources)('resumes the $source watch when a corrected edition loses its original term', async (source) => {
-    const fixture = await setup(3);
+    const fixture = await setup(source.source === 'gazette' ? 3 : 4);
     const query = new URLSearchParams({ language: 'en', topic: source.topic, limit: '1' });
     const path = source.path + '?' + query;
     expect((await fixture.send(path, {}, false)).status).toBe(401);
@@ -1518,9 +1518,9 @@ describe('source change feeds through authenticated Worker routes', () => {
       expect((await fixture.send(path + '&workspace=')).status).toBe(400);
       expect((await fixture.send(`${path}&workspace=${'x'.repeat(161)}`)).status).toBe(400);
     } else {
-      expect((await fixture.send(path + '&workspace=customer_kept')).status).toBe(400);
+      expect((await fixture.send(path + '&workspace=customer_kept')).status).toBe(200);
     }
-    expect(fixture.names).toEqual([]);
+    expect([...new Set(fixture.names)]).toEqual(source.source === 'gazette' ? [] : ['customer:customer_kept']);
     const poll = async (cursor?: string, url = scopedPath) => {
       const response = await fixture.send(url + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''));
       expect(response.status).toBe(200);
@@ -1540,7 +1540,7 @@ describe('source change feeds through authenticated Worker routes', () => {
     replay();
     expect(await poll(corrected.nextCursor, path)).toMatchObject({ events: [], hasMore: false, nextCursor: corrected.nextCursor });
     expect((await fixture.send(path)).status).toBe(429);
-    expect(await fixture.count()).toBe(3);
+    expect(await fixture.count()).toBe(source.source === 'gazette' ? 3 : 4);
   }, 30_000);
 });
 

@@ -130,7 +130,9 @@ export function parseChangesQuery(url: URL): ChangesRequest {
 
 function parseExactChangeScope(url: URL): ExactChangeScope | undefined {
   const query = url.searchParams;
-  if (!['workspace', 'sourceId', 'language', 'recordedSince', 'recordedUntil'].some(name => query.has(name))) return;
+  // `workspace` alone is a scope assertion handled before this parser; only the
+  // exact-scope fields switch the feed into exact-change mode.
+  if (!['sourceId', 'language', 'recordedSince', 'recordedUntil'].some(name => query.has(name))) return;
   const workspace = query.get('workspace');
   const sourceId = query.get('sourceId');
   const language = query.get('language');
