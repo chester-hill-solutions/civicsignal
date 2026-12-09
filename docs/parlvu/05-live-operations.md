@@ -312,4 +312,15 @@ held the playlist URLs (a targeted test asserts that), and the public projection
 dropped them. Upstream volume for the December 8 capture: one list request and
 twelve player-page requests, all carrying the identifying User-Agent.
 
+**2026-12-09 — Calendar panel.** The public Calendar's live panel now reads
+this route for any signed-in workspace. The feed credential is authenticated but
+not workspace-scoped; it is the same workspace key, sent without a workspace
+parameter. The panel keeps an explicit empty list as ready-empty, maps a
+missing credential or any non-200 to unavailable, and never shows a stale signal
+as live. Home version 37
+(`d39d09da-26f3-4638-b04d-3d664fc25975`, tag `calendar-live-layer`) serves
+the fix. Today's list was empty, so the panel showed the scheduled-sit empty
+state; the archived 2026-12-08 body renders twelve ended-awaiting-hansard rows.
+[Receipt](../evidence/2026-12-09/calendar-live-layer.md).
+
 Rollback was documented above and left unexercised; the flag is still on.
