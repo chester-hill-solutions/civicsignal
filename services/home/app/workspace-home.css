@@ -97,3 +97,148 @@
     grid-template-columns: minmax(0, 1.45fr) minmax(12rem, 1fr);
   }
 }
+
+.workspace-home-inbox {
+  display: grid;
+  gap: .5rem;
+  margin-block-end: 1.4rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: color-mix(in oklab, var(--muted) 35%, transparent);
+}
+
+.workspace-home-inbox-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem .75rem;
+}
+
+.workspace-home-inbox-head h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.workspace-home-review { margin: 0; }
+
+.workspace-home-review button {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding: .4rem 1rem;
+  border: 1px solid var(--primary);
+  border-radius: .35rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.workspace-home-review button:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--primary) 88%, black);
+}
+
+.workspace-home-review button:disabled {
+  border-color: var(--border);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  cursor: progress;
+}
+
+.workspace-home-inbox a:focus-visible,
+.workspace-home-review button:focus-visible,
+.workspace-home-panel-error a:focus-visible,
+.workspace-home-brief-drafts a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.workspace-home-inbox-new,
+.workspace-home-inbox-action,
+.workspace-home-inbox-baseline {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.45;
+}
+
+.workspace-home-inbox-baseline span,
+.workspace-home-inbox-breakdown { color: var(--muted-foreground); }
+
+.workspace-home-inbox-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .1rem .9rem;
+}
+
+.workspace-home-inbox-action a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.workspace-home-inbox-loading,
+.workspace-home-panel-loading > p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: .84rem;
+}
+
+.workspace-home-panel-error > p {
+  margin: 0;
+  font-size: .84rem;
+}
+
+.workspace-home-panel-loading {
+  display: grid;
+  gap: .45rem;
+  align-content: start;
+  min-block-size: 4.8rem;
+}
+
+.workspace-home-skeleton {
+  display: block;
+  block-size: .8rem;
+  border-radius: .25rem;
+  background: color-mix(in oklab, var(--muted) 80%, transparent);
+}
+
+.workspace-home-skeleton:first-of-type { inline-size: 68%; }
+
+.workspace-home-panel-error {
+  display: grid;
+  gap: .2rem;
+  align-content: start;
+  min-block-size: 4.8rem;
+  color: var(--ui-destructive-text);
+}
+
+.workspace-home-panel-error a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--primary);
+}
+
+.workspace-home-brief-drafts {
+  margin: 0 0 .35rem;
+  font-size: .84rem;
+  font-weight: 600;
+}
+
+.workspace-home-brief-drafts a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+@media (width <= 22rem) {
+  .workspace-home-inbox { padding-inline: .75rem; }
+  .workspace-home-inbox-head { align-items: start; }
+  .workspace-home-review,
+  .workspace-home-review button { inline-size: 100%; }
+}
