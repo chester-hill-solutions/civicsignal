@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "family": "institution-coverage",
+  "job": "institution-coverage.coverage",
+  "scope": "CivicSignal staging; native scheduled occurrence identity and per-source receipt readback for the three registered proactive sources.",
+  "rootCause": {
+    "proven": "services/institution-coverage/worker.ts scheduled() passed Cloudflare's delivery timestamp straight into the Workflow instance id. Cron delivery carries sub-minute jitter, so the owner created a different instance than the one the pipeline-control registry renders from the cron expression.",
+    "nativeOccurrence": {
+      "workflowInstance": "institution-coverage-1796486438000",
+      "triggerSource": "binding",
+      "params": {
+        "scheduledTime": 1796486438000,
+        "mode": "refresh"
+      },
+      "queuedUtc": "2026-12-05T16:00:39.477Z",
+      "startedUtc": "2026-12-05T16:00:41.999Z",
+      "endedUtc": "2026-12-05T17:52:47.941Z",
+      "workflowStatus": "complete",
+      "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1796486438000.json",
+      "receiptStatus": "degraded"
+    },
+    "controlPlaneIdentity": {
+      "source": "civicsignal-stage-pipeline-control D1 pipeline_runs row",
+      "expectedAt": 1796486400000,
+      "instanceId": "institution-coverage-1796486400000",
+      "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1796486400000.json",
+      "status": "observed",
+      "workflowState": "unknown",
+      "receiptState": "unknown",
+      "receiptAttempts": 0,
+      "reasonCode": "observed-not-started-by-policy",
+      "verdict": "observed-not-started"
+    },
+    "receiptAtRenderedKey": "absent: cf r2 objects get weekly/institution-coverage/runs/institution-coverage-1796486400000.json returns [10007] The specified key does not exist (404), while institution-coverage-1796486438000.json exists",
+    "whyRecentReceiptsAreReplay": "The only recent receipts at readable identities are API-triggered targeted replays (trigger source api, mode replay) written by verify-institution-coverage-source.py retries, e.g. institution-coverage-1796522808530 (proactive-travel). They are native reads of the pinned workspace but not scheduled occurrences, so they cannot act as a scheduled canary.",
+    "notTheCause": [
+      "missing binding trigger: the 2026-12-05 occurrence was trigger_source=binding and the deployed cron is 0 16 * * SAT",
+      "receipt written only on replay: the scheduled refresh wrote a native receipt, just at the jittered key",
+      "verifier source mismatch: verify-institution-coverage-source.py passes for all three registered sources against the pinned replays"
+    ]
+  },
+  "fix": {
+    "change": "services/institution-coverage/worker.ts scheduled(): const scheduledTime = Math.floor(event.scheduledTime / 60_000) * 60_000",
+    "why": "The occurrence is the calendar minute. Flooring makes the instance id, receipt key and params identical to the registry render and idempotent for repeat deliveries in the same minute. It matches services/gazette, hansard, publications, dat-05 and parliament.",
+    "test": {
+      "path": "test/institution-coverage-scheduled-workerd.test.ts",
+      "what": "Miniflare delivers a real unsafe scheduled event at 2026-12-05T16:00:38Z; the stub Workflow records the instance id and payload.",
+      "beforeFix": "fails: created/institution-coverage-1796486400000.json is never written (test times out), because the handler uses 1796486438000",
+      "afterFix": "passes: created/institution-coverage-1796486400000.json = {scheduledTime: 1796486400000, mode: refresh}; created/institution-coverage-1796486438000.json is absent"
+    }
+  },
+  "deployment": {
+    "worker": "civicsignal-stage-institution-coverage",
+    "versionId": "267a43d1-20bc-4c92-b796-e9cf5d9891e3",
+    "containersRollout": "none (existing container image retained; only Worker code changed)",
+    "cron": "0 16 * * SAT",
+    "method": "wrangler deploy --config services/institution-coverage/wrangler.jsonc --containers-rollout=none (the service's existing build path; cf deploy does not select a monorepo service config)"
+  },
+  "registeredSourceReadback": {
+    "nativeOccurrence": "institution-coverage-1796486438000",
+    "overallReceiptStatus": "degraded",
+    "overallReason": "The native receipt is degraded because producers outside this task failed; the three registered proactive sources all passed.",
+    "sources": [
+      {
+        "source": "proactive-travel",
+        "status": "verified",
+        "reason": "native attempt ok=true exitCodes=[0] elapsedSeconds=4.982 (no diagnostic); pinned replay institution-coverage-1796522808530 ok=true exitCodes=[0] elapsedSeconds=5.363; report sha256 matches (5a476fdcec8e7a5697dabeb6f98b88bf910e0ecc8403d9ac79568d33b32cb559); state digest verified; report has proactive-travel provenance"
+      },
+      {
+        "source": "proactive-hospitality",
+        "status": "verified",
+        "reason": "native attempt ok=true exitCodes=[0] elapsedSeconds=3.238 (no diagnostic); pinned replay institution-coverage-1796522433916 ok=true exitCodes=[0] elapsedSeconds=3.587; report sha256 matches (5a476fdcec8e7a5697dabeb6f98b88bf910e0ecc8403d9ac79568d33b32cb559); state digest verified; report has proactive-hospitality provenance"
+      },
+      {
+        "source": "proactive-contracts",
+        "status": "verified",
+        "reason": "native attempt ok=true exitCodes=[0] elapsedSeconds=24.568 (no diagnostic); pinned replay institution-coverage-1796522433671 ok=true exitCodes=[0] elapsedSeconds=28.452; report sha256 matches (5a476fdcec8e7a5697dabeb6f98b88bf910e0ecc8403d9ac79568d33b32cb559); state digest verified; report has proactive-contracts provenance"
+      }
+    ],
+    "publisherChallenge": "none observed for the three registered sources; no challenged status or migration was needed",
+    "failedProducers": [
+      {
+        "source": "federal-procurement",
+        "ok": false,
+        "exitCodes": [
+          1
+        ],
+        "diagnostic": "CanadaBuys data index is missing a tender, award, or contract-history dataset link\n"
+      },
+      {
+        "source": "departmental-report-editions",
+        "ok": false,
+        "exitCodes": [
+          2,
+          0
+        ],
+        "diagnosticBytes": 3000,
+        "diagnosticPrefix": "nks\": 36, \"expectedPages\": 86, \"failedPages\": 8, \"fetchedPages\": 78, \"gaps\": 56, \"indexLinks\": 754, \"labelledDiscoveryLi",
+        "prefixNote": "exact prefix only; the full diagnostic is in the receipt"
+      },
+      {
+        "source": "departmental-report-documents",
+        "ok": false,
+        "exitCodes": [
+          2,
+          0
+        ],
+        "diagnosticBytes": 1879,
+        "diagnosticPrefix": "{\"report\": \"data/corpus/departmental-report-documents/generations/9b437ecbce2d2bda115325d7657306f9.json\", \"runId\": \"9b43",
+        "prefixNote": "exact prefix only; the full diagnostic is in the receipt"
+      },
+      {
+        "source": "departmental-report-html",
+        "ok": false,
+        "exitCodes": [
+          2
+        ],
+        "diagnosticBytes": 578,
+        "diagnosticPrefix": "{\"freeBytes\": 3853369344, \"processedTargets\": 40, \"remainingPending\": 0, \"runId\": \"e569a278a499e42dd25299edc961948a\", \"s",
+        "prefixNote": "exact prefix only; the full diagnostic is in the receipt"
+      },
+      {
+        "source": "federal-regulatory-plans",
+        "ok": false,
+        "exitCodes": [
+          2,
+          0
+        ],
+        "diagnosticBytes": 692,
+        "diagnosticPrefix": "{\"receipt\": \"/app/data/corpus/federal-regulatory-plans/dist/receipt.json\", \"report\": \"/app/data/corpus/federal-regulator",
+        "prefixNote": "exact prefix only; the full diagnostic is in the receipt"
+      },
+      {
+        "source": "federal-publications",
+        "ok": false,
+        "exitCodes": [
+          1
+        ],
+        "diagnostic": "<urlopen error [Errno 104] Connection reset by peer>\n"
+      },
+      {
+        "source": "federal-guidance",
+        "ok": false,
+        "exitCodes": [
+          0,
+          124
+        ],
+        "diagnosticBytes": 1958,
+        "diagnosticPrefix": "Official URLs 4, cached 0, fetching 4\nFetch result [('stored', 4)]\nOfficial URLs 4, cached 0, fetching 4\nFetch result [(",
+        "prefixNote": "exact prefix only; the full diagnostic is in the receipt"
+      },
+      {
+        "source": "federal-policy-editions",
+        "ok": false,
+        "exitCodes": [
+          2,
+          0
+        ],
+        "diagnosticBytes": 998,
+        "diagnosticPrefix": "{\"reportSha256\": \"53bc326c09db2364aa709b1aedaed535ae90477e9f590f34232264f04f6c31cd\", \"summary\": {\"registeredLanguageIds\"",
+        "prefixNote": "exact prefix only; the full diagnostic is in the receipt"
+      }
+    ]
+  },
+  "pending": [
+    "native receipt for a scheduled occurrence after the fix: next cron is 2026-12-12T16:00:00Z, instance institution-coverage-1797091200000, receipt weekly/institution-coverage/runs/institution-coverage-1797091200000.json",
+    "pipeline-control's deployed shadow has no CF_API_TOKEN reconcile path yet, so its row for the 2026-12-05 occurrence still reads workflow_state=unknown even though the owner instance completed; that mapping belongs to the pipeline-control team",
+    "the family receipt stays degraded until the failed producers above are repaired; latest-complete.json remains absent"
+  ]
+}

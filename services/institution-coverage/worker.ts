@@ -236,7 +236,9 @@ export class InstitutionCoverage extends WorkflowEntrypoint<Env, Params> {
 
 export default {
   async scheduled(event: ScheduledController, env: Env) {
-    const scheduledTime = event.scheduledTime;
+    // Cloudflare delivers cron events with sub-minute jitter; the occurrence is
+    // the calendar minute so the instance id matches the registry and its receipt.
+    const scheduledTime = Math.floor(event.scheduledTime / 60_000) * 60_000;
     const id = `institution-coverage-${scheduledTime}`;
     try {
       await env.COVERAGE.create({ id, params: { scheduledTime, mode: 'refresh' } });
