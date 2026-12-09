@@ -69,7 +69,7 @@ const answerCopy = {
     officialSource: 'Official record',
     hansardPassage: 'Official Hansard text - official record',
     disclaimer: 'ParlVu captions may contain errors and are not the official record.',
-    noSummary: 'The answer is only the verbatim passages below; no summary is generated.',
+    noSummary: 'The answer is only the passages below; no summary is generated.',
   },
   fr: {
     title: 'Séance en direct',
@@ -130,7 +130,7 @@ const answerCopy = {
     officialSource: 'Compte rendu officiel',
     hansardPassage: 'Texte officiel du hansard - compte rendu officiel',
     disclaimer: 'Les sous-titres ParlVu peuvent contenir des erreurs et ne constituent pas le compte rendu officiel.',
-    noSummary: 'La réponse se limite aux passages verbatim ci-dessous; aucun résumé n’est généré.',
+    noSummary: 'La réponse se limite aux passages ci-dessous; aucun résumé n’est généré.',
   },
 } as const;
 

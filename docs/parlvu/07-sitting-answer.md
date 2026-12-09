@@ -47,8 +47,8 @@ One row per event + date + track. The answer reads:
 One row per published media sequence. The answer reads `sequence`, `start_ms`,
 `end_ms`, `language`, `text`, `avg_logprob`, `no_speech_prob` and `published_at`.
 
-- `text` is served verbatim. No summary, paraphrase or generated sentence is
-  added.
+- `text` is the capture row's ASR output served unedited. It may contain errors
+  and is not a quotation. No summary, paraphrase or generated sentence is added.
 - `sequence` is the passage identity (`run:track:sequence`), so a passage that
   appears in two snapshots has the same id, text and timestamps.
 - `published_at` is the freshness signal. A segment that was written 120
@@ -114,7 +114,7 @@ even when no row changes.
 
 ## 4. Ranking and the no-claim rule
 
-Highlights are verbatim `caption_segment` rows. Every passage carries its
+Highlights are unedited `caption_segment` rows. Every passage carries its
 session, `start_ms`/`end_ms`, both clocks and a player seek link.
 
 The deterministic order is:

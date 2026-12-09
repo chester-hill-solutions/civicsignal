@@ -84,7 +84,7 @@ export interface SittingHighlight {
   endMs: number | null;
   startClock: string | null;
   endClock: string | null;
-  /** Verbatim. Never rewritten, summarised or paraphrased. */
+  /** The capture row's text unedited. ASR output may contain errors; it is not a quotation. */
   text: string;
   speaker: string | null;
   /**
@@ -609,7 +609,7 @@ export interface SittingAnswer {
     unavailable: boolean;
   };
   coverage: SittingCoverage;
-  /** Ranked, verbatim passages. Empty means no claim is made. */
+  /** Ranked passages; each says whether its text is ASR or official. Empty means no claim is made. */
   highlights: SittingHighlight[];
   record: {
     authority: 'parlvu' | 'hansard';
