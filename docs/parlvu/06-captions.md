@@ -151,6 +151,11 @@ control plane models corpus refresh pipelines, and this team was told not to
 change it. The equivalent here is the service's own gated cron, with the same
 properties (sitting days only, bounded window, idempotent, resumable).
 
+The worker also has a bearer-gated ops endpoint (`POST /capture`,
+`POST /capture-day`, `GET /coverage`) using `CAPTIONS_TRIGGER`. It is plumbing
+for a backfill or an incident, not a product surface: it returns run metadata,
+never transcript text. The surface team owns the read API.
+
 ## 7. Rights note
 
 A machine transcript is a **derivative of the publisher's stream**. The
