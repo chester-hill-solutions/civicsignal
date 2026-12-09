@@ -95,7 +95,7 @@ async function fixture(historyMode:'highwater'|'zero'|'absent'='highwater',envOv
  sourceDb.prepare('INSERT INTO corpus_state VALUES(?,?,?,?,?,?,?)').run('statutes-canada',commit,date,date,rowCount,sourceTime,null);
  sourceDb.exec(`INSERT INTO workspace VALUES('workspace','Synthetic','synthetic',1,2);
  INSERT INTO civic_workspace_billing VALUES('workspace','free',1200,0,NULL,0);
- INSERT INTO workspace_api_key VALUES('key','workspace','Synthetic','${'b'.repeat(64)}','prefix','["civicsignal.retrieve"]','revoked',NULL,NULL,1,2);`);
+ INSERT INTO workspace_api_key VALUES('key','workspace','Synthetic','${'b'.repeat(64)}','prefix','["civicsignal.retrieve"]','revoked',NULL,NULL,1,2,NULL);`);
  sourceDb.prepare('INSERT INTO corpus_runs(id,corpus_id,commit_sha,commit_date,ran_at) VALUES(?,?,?,?,?)').run(2,'statutes-canada',commit,date,date);
  sourceDb.prepare('INSERT INTO corpus_runs(id,corpus_id,commit_sha,commit_date,ran_at) VALUES(?,?,?,?,?)').run(120,'statutes-canada',commit,date,date);sourceDb.exec('DELETE FROM corpus_runs WHERE id=120');
  const change=sourceDb.prepare('INSERT INTO corpus_changes(id,corpus_id,change,row_id,instrument,citation,section,occurred_at,recorded_at) VALUES(?,?,?,?,?,?,?,?,?)');
