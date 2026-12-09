@@ -124,9 +124,9 @@ async function trigger(env: Env, input: Params): Promise<{ id: string; created: 
   } catch {
     // No instance yet for this event.
   }
-  // A failed attempt before the stream exists retries in a 15-minute bucket, so
-  // a sitting-hours cron cannot spawn a new instance every tick.
-  const id = `${stable}-${Math.floor(Date.now() / 900_000)}`;
+  // A failed attempt before the stream exists retries in a 5-minute bucket: the
+  // next cron tick after the stream comes up, not fifteen minutes later.
+  const id = `${stable}-${Math.floor(Date.now() / 300_000)}`;
   try {
     const instance = await env.CAPTURE.create({ id, params: input });
     return { id: instance.id, created: true, state: 'queued' };
