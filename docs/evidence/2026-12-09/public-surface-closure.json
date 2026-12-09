@@ -29,8 +29,8 @@
   "survivingSurface": {
     "url": "https://civicsignal.chesterhillsolutions.ca",
     "worker": "civicsignal-home",
-    "versionId": "d0504976-b425-4cac-b6ab-a7d4b7a1c032",
-    "deployedOn": "2026-12-09T15:45:35.181445Z",
+    "versionId": "d2212799-e11d-44c2-ab38-59be7dfcfbc9",
+    "deployedOn": "2026-12-09T16:00:32.404110Z",
     "previousVersionId": "f3c1bf59-cc6a-472a-a98d-7a984405d33d",
     "customDomain": {
       "hostname": "civicsignal.chesterhillsolutions.ca",
@@ -189,7 +189,19 @@
         "/mcp",
         "/api/* except /api/auth/*"
       ]
-    }
+    },
+    "deployHistory": [
+      {
+        "versionId": "d0504976-b425-4cac-b6ab-a7d4b7a1c032",
+        "deployedOn": "2026-12-09T15:45:35.181445Z",
+        "note": "Discovery and API proxy on Home."
+      },
+      {
+        "versionId": "d2212799-e11d-44c2-ab38-59be7dfcfbc9",
+        "deployedOn": "2026-12-09T16:00:32.404110Z",
+        "note": "Adds the /api/auth root exclusion; the live version recorded here."
+      }
+    ]
   },
   "discoveryEquality": {
     "before": {
@@ -1079,8 +1091,8 @@
     "zoneRoutesForCivicsignal": [],
     "deployed": {
       "civicsignal-home": {
-        "versionId": "d0504976-b425-4cac-b6ab-a7d4b7a1c032",
-        "deployedOn": "2026-12-09T15:45:35.181445Z",
+        "versionId": "d2212799-e11d-44c2-ab38-59be7dfcfbc9",
+        "deployedOn": "2026-12-09T16:00:32.404110Z",
         "subdomain": {
           "enabled": false,
           "previews_enabled": false
@@ -1126,12 +1138,17 @@
     "homePath": "https://civicsignal.chesterhillsolutions.ca/api/parlvu/live",
     "homeResponseBeforeClosure": {
       "status": 401,
-      "body": ":KEY_REQUIRED, byte-identical to the API-host response"
+      "contentType": "application/json; charset=UTF-8",
+      "bytes": 166,
+      "bodyHead": "{\"error\":\"A Bearer API key is required.\",\"code\":\"KEY_REQUIRED\",...}",
+      "note": "Byte-identical status, content type and body shape to the API-host response at the same moment."
     },
     "homeResponseAfterClosure": {
       "status": 401,
-      "body": "A Bearer API key is required. KEY_REQUIRED; identical correlationId/timestamp shape to the API host before closure",
-      "contentType": "application/json; charset=UTF-8"
+      "contentType": "application/json; charset=UTF-8",
+      "bytes": 166,
+      "bodyHead": "{\"error\":\"A Bearer API key is required.\",\"code\":\"KEY_REQUIRED\",...}",
+      "note": "Unchanged by the closure: the route is served through the binding and the gate answers first."
     },
     "apiHostAfterClosure": {
       "status": 522,
