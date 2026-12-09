@@ -28,12 +28,12 @@ describe('pipeline-control registry', () => {
     expect(new Set(parsed.map(job => job.id)).size).toBe(parsed.length);
   });
 
-  it('covers every wrangler cron, all 25 triggers across the services', () => {
+  it('covers every wrangler cron, all 24 triggers across the services', () => {
     const { jobs: parsed } = loadRegistry(files);
     // The scheduler's own tick is not a pipeline job.
     const triggers = configs.filter(config => config.name !== 'civicsignal-stage-pipeline-control')
       .flatMap(config => config.crons.map(cron => ({ service: config.name, cron })));
-    expect(triggers).toHaveLength(25);
+    expect(triggers).toHaveLength(24);
     const missing = triggers.filter(({ service, cron }) => !parsed.some(job =>
       (job.target.service === service && jobCrons(job).includes(cron)) ||
       (job.starts.kind === 'coordinator' && job.starts.coordinator === service && job.starts.cron === cron)));
