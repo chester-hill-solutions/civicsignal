@@ -1,6 +1,6 @@
 # DAT-05 - hosted HYDAT bulk lane
 
-**Status: deployed; one real occurrence has retained the 2026-10-19 release and served both queries.**
+**Status: deployed; the 2026-10-19 release is retained, ingested and served by real occurrences.**
 
 The hosted lane is a dedicated Worker (`civicsignal-stage-dat-05`) with its own D1 serving
 database and R2 archive. It is not the institution-coverage container and not a Publications
@@ -75,8 +75,10 @@ The D1 index is the small thing; the release is the source.
 
 ## What is proven
 
-- A real occurrence probed the publisher directory, retained the dated release as content-addressed
-  chunks, gated it, ingested it and activated it.
+- A real occurrence probed the publisher directory, downloaded the dated release, retained it as
+  content-addressed chunks and gated it; it then failed on nine HYDAT stations with a null status
+  (fixed by serving the absence). The next occurrence ingested and activated the same retained
+  release.
 - A station lookup and a year-scoped daily query answered from the retained release.
 - Probe idempotency, retention pruning and both serving queries are covered by tests
   (test/dat-05-retain.test.ts, test/dat-05-serving.test.ts) over a real SQLite fixture.
