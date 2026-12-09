@@ -4,6 +4,7 @@ from html import escape
 import importlib.util
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
@@ -11,6 +12,7 @@ from unittest.mock import patch
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "iaac-assessment-registry.py"
+sys.path.insert(0, str(SCRIPT.parent))
 SPEC = importlib.util.spec_from_file_location("iaac_assessment_registry", SCRIPT)
 registry = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(registry)
@@ -43,15 +45,17 @@ def index_page(language):
             + "".join(articles) + "</div></html>").encode()
 
 
-def detail_page(project_id, language):
-    title = f"Registry project {project_id}" if language == "en" else f"Projet du registre {project_id}"
+def detail_page(project_id, language, *, title=None, canonical_id=None):
+    title = title or (f"Registry project {project_id}" if language == "en"
+                      else f"Projet du registre {project_id}")
+    canonical_id = canonical_id or project_id
     status = "In progress" if language == "en" else "En cours"
     assessment_type = "Project on federal lands" if language == "en" else "Projet situé sur le territoire domanial"
     start_date = "2026-11-01 12:00:00 AM" if language == "en" else "2026-11-01 00:00:00"
     doc_title = ("New project: Public comments invited from November 1, 2026 to November 30, 2026" if language == "en"
                  else "Nouveau projet évalué – Le public est invité à s'exprimer du 1 novembre 2026 au 30 novembre 2026")
     return f'''<html lang="{language}"><head>
-<link rel="canonical" href="https://{registry.HOST}/050/evaluations/proj/{project_id}">
+<link rel="canonical" href="https://{registry.HOST}/050/evaluations/proj/{canonical_id}">
 <meta name="Project ID" content="{project_id}"><meta name="Project Name" content="{title}">
 <meta name="Assessment Type" content="{assessment_type}">
 <meta name="Assessment Start Date" content="{start_date}">
@@ -77,6 +81,14 @@ def sources_fixture(*, bad_detail=False):
         sources[f"https://{registry.FRENCH_HOST}/050/evaluations/proj/{entry['projectId']}?culture=fr-CA"] = detail_page(
             entry["projectId"], "fr")
     return sources
+
+
+def detail_entry(project_id, title):
+    return {"projectId": project_id, "title": title, "status": "In progress"}
+
+
+def detail_source(project_id):
+    return f"https://{registry.HOST}/050/evaluations/proj/{project_id}?culture=en-CA"
 
 
 class IaacAssessmentRegistryTest(unittest.TestCase):
@@ -154,6 +166,47 @@ class IaacAssessmentRegistryTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "conflicts with index"):
                 registry.archive_inventory(manifest, None, registry.collect, bad.__getitem__)
             self.assertEqual(manifest.read_bytes(), previous)
+
+    def test_detail_accepts_index_question_mark_substitution_for_non_ascii_title(self):
+        index_title = "?aq?am Northeast Cluster Clean Drinking Water Project"
+        detail_title = "ʔaq̓am Northeast Cluster Clean Drinking Water Project"
+        record = registry.detail_record(detail_page("90876", "en", title=detail_title),
+                                        detail_entry("90876", index_title), "en", detail_source("90876"))
+        self.assertEqual(record["projectName"], detail_title)
+
+    def test_detail_accepts_title_differing_only_by_repeated_whitespace(self):
+        record = registry.detail_record(detail_page("90938", "en", title="Projet du registre 90938"),
+                                        detail_entry("90938", "Projet  du registre   90938"),
+                                        "en", detail_source("90938"))
+        self.assertEqual(record["projectName"], "Projet du registre 90938")
+
+    def test_detail_accepts_identical_non_ascii_title(self):
+        title = "Nouveau bâtiment d'hébergement d'instruction de catégorie 2 à la 19e Escadre"
+        record = registry.detail_record(detail_page("90942", "en", title=title),
+                                        detail_entry("90942", title), "en", detail_source("90942"))
+        self.assertEqual(record["projectName"], title)
+
+    def test_detail_rejects_genuinely_different_title(self):
+        with self.assertRaisesRegex(ValueError, "conflicts with index identity: 90876"):
+            registry.detail_record(detail_page("90876", "en", title="Something Else Northeast Cluster"),
+                                   detail_entry("90876", "?aq?am Northeast Cluster Clean Drinking Water Project"),
+                                   "en", detail_source("90876"))
+
+    def test_detail_rejects_title_with_non_ascii_dropped_instead_of_substituted(self):
+        with self.assertRaisesRegex(ValueError, "conflicts with index identity: 90876"):
+            registry.detail_record(detail_page("90876", "en", title="aqam Northeast Cluster Clean Drinking Water Project"),
+                                   detail_entry("90876", "?aq?am Northeast Cluster Clean Drinking Water Project"),
+                                   "en", detail_source("90876"))
+
+    def test_detail_rejects_project_id_mismatch(self):
+        with self.assertRaisesRegex(ValueError, "conflicts with index identity: 90876"):
+            registry.detail_record(detail_page("90877", "en", title="Registry project 90876", canonical_id="90876"),
+                                   detail_entry("90876", "Registry project 90876"), "en", detail_source("90876"))
+
+    def test_detail_rejects_canonical_url_mismatch(self):
+        with self.assertRaisesRegex(ValueError, "conflicts with index identity: 90876"):
+            registry.detail_record(detail_page("90876", "en", title="Registry project 90876", canonical_id="90877"),
+                                   detail_entry("90876", "Registry project 90876"), "en", detail_source("90876"))
 
     def test_corrupted_retained_detail_fails_offline_replay(self):
         sources = sources_fixture()
