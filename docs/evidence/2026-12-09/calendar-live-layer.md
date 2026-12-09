@@ -157,6 +157,13 @@ a timeout; the panel test asserts the unavailable copy while asserting the empty
 copy is absent. Screenshot of the unavailable panel:
 `/private/tmp/civicsignal-calendar-live/unavailable.png`.
 
+Direct loader checks against a dead origin (`http://127.0.0.1:9`) and against
+no configured credential returned:
+
+```json
+{"apiDown":{"state":"unavailable"},"noCredential":{"state":"unavailable"}}
+```
+
 ## Deploy and checks
 
 - Code landed on `main` as `66942b6` (`fix(calendar): reach the live feed
