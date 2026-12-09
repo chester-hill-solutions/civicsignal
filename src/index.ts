@@ -52,7 +52,7 @@ import { prepareConsultations, CONSULTATIONS_OPENAPI_PATH } from './routes/consu
 import { consultationsOpenApi } from './routes/consultations-openapi';
 import { PARLIAMENT_OPENAPI_PATH, prepareParliamentCatalogue } from './routes/parliament-catalogue';
 import { parliamentCatalogueOpenApi } from './routes/parliament-catalogue-openapi';
-import { prepareParlvu } from './routes/parlvu';
+import { prepareParlvu, prepareParlvuSitting } from './routes/parlvu';
 
 import { claimBindingTelemetry } from './chat-claim-binding';
 import { prepareGeds } from './routes/geds';
@@ -87,14 +87,22 @@ export default {
         });
         return withSecurityHeaders(await handler.fetch(request));
       }
-      const preview = matchPreview(url);
-      const isApi = preview !== undefined || isRetrievalPath(url.pathname);
+      const sitting = prepareParlvuSitting(url);
+      const preview = sitting ? undefined : matchPreview(url);
+      const isApi = sitting !== undefined || preview !== undefined || isRetrievalPath(url.pathname);
       if (!isApi && url.pathname !== '/api/chat' && url.pathname !== '/api/match') {
         return errorResponse('NOT_FOUND', `No route for ${url.pathname}`, env, origin, correlationId, 404);
       }
       requireMethod(request, isApi ? 'GET' : 'POST');
       const identity = await authenticateRequest(env, request);
       const waitUntil = (task: Promise<unknown>) => ctx.waitUntil(task);
+      if (sitting) {
+        // Conditional and long-poll reads are cache probes, not retrieval:
+        // metering them per poll would charge a viewer for waiting. Auth is
+        // still required and the route never runs ASR.
+        const response = await sitting(env, request);
+        return withSecurityHeaders(response);
+      }
       if (preview) {
         const work = preview(env, identity.actor.workspaceId);
         const body = await runBillableRetrieval(env, identity, work, { waitUntil });

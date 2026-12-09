@@ -97,21 +97,21 @@ describe('live route loader', () => {
     const provider = context({ PARLVU_PREVIEW: 'on' }, gate({ 'workspace.parlvu': deniedLive }));
     const result = payload(await live.loader(loaderArgs(provider)));
     expect(result.denied).toMatchObject({ allowed: false, denial: 'plan_upgrade_required' });
-    expect(result.playerUrl).toBeNull();
+    expect(result.initial).toBeNull();
+    expect(result.date).toBe('today');
   });
 
-  it('renders shell data when the preview and the gate are both on', async () => {
+  it('keeps the answer unavailable rather than inventing it when the API binding is absent', async () => {
     const provider = context({ PARLVU_PREVIEW: 'on' }, gate({ 'workspace.parlvu': allowedLive }));
     const result = payload(await live.loader(loaderArgs(provider)));
-    expect(result).toMatchObject({ denied: null, workspaceId: 'ws', workspaceName: 'Workspace', playerUrl: null });
+    expect(result).toMatchObject({ denied: null, workspaceId: 'ws', workspaceName: 'Workspace',
+      date: 'today', initial: null, initialEtag: null, unavailable: true });
   });
 
-  it('passes a validated player link through and rejects an invalid one with 400', async () => {
+  it('passes the requested day through to the answer loader', async () => {
     const provider = context({ PARLVU_PREVIEW: 'on' }, gate({ 'workspace.parlvu': allowedLive }));
-    const valid = 'https://senparlvu.parl.gc.ca/harmony/en/powerbrowser/powerbrowserv2?fk=123&globalstreamid=7';
-    expect(payload(await live.loader(loaderArgs(provider, `?player=${encodeURIComponent(valid)}`))).playerUrl).toBe(valid);
-    await expect(live.loader(loaderArgs(provider, `?player=${encodeURIComponent('https://example.com/harmony/en/powerbrowser?fk=1')}`)))
-      .rejects.toMatchObject({ status: 400 });
+    expect(payload(await live.loader(loaderArgs(provider, '?date=yesterday'))).date).toBe('yesterday');
+    expect(payload(await live.loader(loaderArgs(provider, '?date=2026-12-08'))).date).toBe('2026-12-08');
   });
 });
 
@@ -135,8 +135,9 @@ function routeChains(entries: RouteEntry[], file: string, chain: string[] = []):
 }
 
 describe('live route registration', () => {
-  it('registers live only inside the workspace scope', async () => {
+  it('registers live and its answer proxy only inside the workspace scope', async () => {
     const routes = (await import('../services/home/app/routes')).default as RouteEntry[];
     expect(routeChains(routes, 'routes/workspace-live.tsx')).toEqual([['workspaces', ':workspaceId', 'live']]);
+    expect(routeChains(routes, 'routes/workspace-live-answer.ts')).toEqual([['workspaces', ':workspaceId', 'live/answer']]);
   });
 });

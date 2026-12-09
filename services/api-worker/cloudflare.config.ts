@@ -27,6 +27,7 @@ export default defineConfig({
 			PROCUREMENT_DB: bindings.d1({ name: "civicsignal", id: "8056b1a0-f858-4f89-a332-91f7f350eb7b" }),
 			AUTH_DB: bindings.d1({ name: "civicsignal-api-auth", id: "e86875e3-77cb-473f-b4a1-8d37c77edafd" }),
 			COMMITTEE_DB: bindings.d1({ name: "civicsignal-stage-committees-45-1", id: "fb9b6314-4b06-4690-a893-7277a8ea00bb" }),
+			CAPTIONS_DB: bindings.d1({ name: "civicsignal-stage-parlvu-captions", id: "5c297eb4-6750-46b1-b67f-f0bec378ca74" }),
 			CIVIC_CACHE: bindings.kv({ id: "45d4754592494e87aa7e2a62e42abbaa" }),
 			CORPORA: bindings.r2({ name: "civicsignal-corpus" }),
 			VECTORIZE: bindings.vectorize({ name: "civicsignal-statutes-gemma" }),

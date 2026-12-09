@@ -20,6 +20,13 @@ function apiBase(env: WorkspaceApiEnv) {
   }
 }
 
+export type WorkspaceApiOptions = {
+  /** Forwarded to the API; used for If-None-Match on the sitting answer. */
+  headers?: HeadersInit;
+  /** Long-poll reads need more than the default 8 s. */
+  timeoutMs?: number;
+};
+
 /**
  * The workspace API key is the credential boundary. It is reused for the
  * committee and Hansard preview routes; never log it or send it anywhere but
@@ -30,13 +37,14 @@ export function workspaceApiRequest(env: WorkspaceApiEnv, workspaceId: string) {
   const base = apiBase(env);
   const key = env.WORKSPACE_STATUTE_LOOKUP_KEY?.trim();
   if ((!api && !base) || !base || !key || /\s/u.test(key) || !workspaceId || env.WORKSPACE_STATUTE_LOOKUP_ID !== workspaceId) return null;
-  return (path: string, query: Record<string, string | number> = {}) => {
+  return (path: string, query: Record<string, string | number> = {}, options: WorkspaceApiOptions = {}) => {
     const url = new URL(path, base);
     const scoped = ['/api/statutes', '/api/changes', '/api/gazette/changes'].includes(path);
     url.search = createSearchParams({ ...query, ...(scoped ? { workspace: workspaceId } : {}) }).toString();
+    const headers = new Headers({ Accept: 'application/json', Authorization: `Bearer ${key}` });
+    for (const [name, value] of new Headers(options.headers)) headers.set(name, value);
     const request = new Request(url, {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${key}` },
-      redirect: 'manual', signal: AbortSignal.timeout(8000),
+      headers, redirect: 'manual', signal: AbortSignal.timeout(options.timeoutMs ?? 8000),
     });
     if (env.CIVICSIGNAL_API_URL) return fetch(request);
     if (!api) throw new Error('The API service binding is unavailable.');

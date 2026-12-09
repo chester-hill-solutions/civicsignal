@@ -44,7 +44,9 @@ export interface ParlvuArchivedSource {
 export const PARLVU_ARCHIVE_PREFIX = 'parlvu-live/v1';
 
 export async function sha256Hex(bytes: Uint8Array): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  // The DOM lib types a Uint8Array as possibly backed by a SharedArrayBuffer;
+  // Web Crypto accepts a BufferSource and Workers never supply a shared one.
+  const digest = await crypto.subtle.digest('SHA-256', bytes as unknown as BufferSource);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 

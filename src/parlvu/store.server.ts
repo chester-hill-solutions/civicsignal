@@ -108,6 +108,9 @@ export interface ParlvuLiveSessionView {
   stale: boolean;
   mediaStartAt: string | null;
   mediaEndAt: string | null;
+  /** Stream-clock anchor written by capture; null until S3. */
+  clockAnchorMs: number | null;
+  clockAnchorWallMs: number | null;
   scheduledStartAt: string | null;
   actualStartAt: string | null;
   actualEndAt: string | null;
@@ -224,6 +227,8 @@ function sessionView(row: Record<string, unknown>, now: number): ParlvuLiveSessi
     stale: now - lastSeenAt > PARLVU_FRESH_MS,
     mediaStartAt: nullableString(row.media_start_at),
     mediaEndAt: nullableString(row.media_end_at),
+    clockAnchorMs: row.clock_anchor_ms === null || row.clock_anchor_ms === undefined ? null : Number(row.clock_anchor_ms),
+    clockAnchorWallMs: row.clock_anchor_wall_ms === null || row.clock_anchor_wall_ms === undefined ? null : Number(row.clock_anchor_wall_ms),
     scheduledStartAt: nullableString(row.scheduled_start_at),
     actualStartAt: nullableString(row.actual_start_at),
     actualEndAt: nullableString(row.actual_end_at),
@@ -237,8 +242,9 @@ function sessionView(row: Record<string, unknown>, now: number): ParlvuLiveSessi
 /** Today's rows, newest page signal first. */
 export async function readParlvuLiveSessions(db: D1Database, eventDate: string, now: number): Promise<ParlvuLiveResponse> {
   const rows = await db.prepare(`SELECT id, content_entity_id, event_date, title, venue, channel_kind,
-      player_url, status, media_start_at, media_end_at, scheduled_start_at, actual_start_at,
-      actual_end_at, last_seen_at, streams_json, hansard_chamber, hansard_sitting_id,
+      player_url, status, media_start_at, media_end_at, clock_anchor_ms, clock_anchor_wall_ms,
+      scheduled_start_at, actual_start_at, actual_end_at, last_seen_at, streams_json,
+      hansard_chamber, hansard_sitting_id,
       hansard_language, hansard_citation_url, superseded_at
     FROM parlvu_live_session WHERE event_date = ? ORDER BY last_seen_at DESC`)
     .bind(eventDate)
