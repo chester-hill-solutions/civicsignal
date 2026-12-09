@@ -361,6 +361,21 @@ describe('the API on the Home surface', () => {
     expect(seen).toHaveLength(2);
   });
 
+  it('streams a POST body to the binding unchanged', async () => {
+    const seen: Request[] = [];
+    const api = binding(async (request) => {
+      seen.push(request);
+      return Response.json({ body: await request.text() });
+    });
+    const response = await homeAppWorker.fetch(new Request(`${origin}/api/chat`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: 'session=secret' }, body: '{"question":"test"}',
+    }), api);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ body: '{"question":"test"}' });
+    expect(seen[0].method).toBe('POST');
+    expect(seen[0].headers.get('cookie')).toBeNull();
+  });
+
   it('answers 503 rather than reaching for a public host when the binding is absent', async () => {
     const response = await homeAppWorker.fetch(new Request(`${origin}/llms.txt`), { APP_ORIGIN: origin } as AppEnv);
     expect(response.status).toBe(503);

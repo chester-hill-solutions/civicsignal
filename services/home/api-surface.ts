@@ -31,7 +31,8 @@ const INVENTORY_LINK = '</api/pipelines>; rel="related"; type="application/json"
  */
 export function isPublicApiPath(pathname: string): boolean {
   if (API_PATHS.has(pathname) || pathname === '/mcp') return true;
-  return pathname.startsWith('/api/') && !pathname.startsWith('/api/auth/');
+  if (pathname === '/api/auth' || pathname.startsWith('/api/auth/')) return false;
+  return pathname.startsWith('/api/');
 }
 
 /**
