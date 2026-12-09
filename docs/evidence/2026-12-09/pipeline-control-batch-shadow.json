@@ -35,7 +35,7 @@
         "senate": "complete"
       },
       "shadowRow": "observed/none/family-starts-disabled",
-      "cutOver": "pending"
+      "cutOver": true
     },
     {
       "family": "library-summaries",
@@ -55,7 +55,8 @@
       "instance": "written-questions-1796490000000",
       "receipt": "complete (historical occurrence); the admitted verification occurrence degraded",
       "shadowRow": "observed/none/family-starts-disabled",
-      "cutOver": false
+      "cutOver": false,
+      "finalStatus": "degraded receipt; family flag reverted, trigger kept"
     }
   ],
   "excluded": [

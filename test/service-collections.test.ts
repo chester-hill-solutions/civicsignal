@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { chambers, chamberPrefixes, hansardCrons, session as hansardSession } from '../services/hansard/collections.generated';
 import {
@@ -13,6 +14,29 @@ import {
 
 const read = (relative: string) => readFileSync(new URL(`../${relative}`, import.meta.url), 'utf8');
 const registry = (service: string) => JSON.parse(read(`services/${service}/collections.json`)) as Record<string, unknown>;
+
+/** The calendar a retired trigger moved to: every control-plane job of the
+ * family, from the pipeline-control registry. */
+function controlPlaneCrons(family: string): string[] {
+  const crons = new Set<string>();
+  const walk = (directory: string): string[] => readdirSync(directory, { withFileTypes: true })
+    .flatMap(entry => entry.isDirectory() ? walk(join(directory, entry.name))
+      : entry.name.endsWith('.json') ? [join(directory, entry.name)] : []);
+  for (const file of walk('services/pipeline-control/jobs')) {
+    const job = JSON.parse(readFileSync(file, 'utf8')) as { family: string; controlPlane?: boolean;
+      starts: { kind: string; crons?: string[]; cron?: string } };
+    if (job.family !== family || !job.controlPlane) continue;
+    for (const cron of job.starts.crons ?? (job.starts.cron ? [job.starts.cron] : [])) crons.add(cron);
+  }
+  return [...crons].sort();
+}
+
+/** A family keeps its declared calendar whether its trigger is still deployed
+ * or the control plane owns it after cutover. */
+function expectCalendar(declared: readonly string[], service: string, family: string) {
+  const deployed = deployedCrons(service);
+  expect([...declared].sort()).toEqual((deployed.length ? [...deployed] : controlPlaneCrons(family)).sort());
+}
 
 function deployedCrons(service: string): string[] {
   const block = /"crons"\s*:\s*\[([^\]]*)\]/u.exec(read(`services/${service}/wrangler.jsonc`))?.[1] ?? '';
@@ -38,8 +62,8 @@ describe('hansard collections registry', () => {
     for (const chamber of chambers) expect(chamberPrefixes[chamber]).toBe(source.collections[chamber]?.prefix);
   });
 
-  it('keeps the registry calendar identical to the deployed trigger', () => {
-    expect([...hansardCrons].sort()).toEqual([...deployedCrons('hansard')].sort());
+  it('keeps the registry calendar identical to the deployed trigger or the control-plane jobs', () => {
+    expectCalendar(hansardCrons, 'hansard', 'hansard');
   });
 
   it('names existing intake scripts and replays each chamber from the registry', () => {
@@ -95,18 +119,8 @@ describe('parliament collections registry', () => {
     expect(houseSpeakerRulingsScope).toBe(phase('houseSpeakerRulings')?.scope);
   });
 
-  it('keeps the registry calendar identical to the deployed trigger or the control-plane job', () => {
-    // Until the cutover the owner trigger is the calendar. After it the
-    // trigger is retired and pipeline-control owns the same calendar, so the
-    // declared registry calendar must equal the registry job's crons.
-    const deployed = deployedCrons('parliament');
-    if (deployed.length) {
-      expect([...parliamentCrons].sort()).toEqual([...deployed].sort());
-    } else {
-      const job = JSON.parse(read('services/pipeline-control/jobs/parliament.refresh.json')) as
-        { starts: { kind: string; crons?: string[] } };
-      expect([...parliamentCrons].sort()).toEqual([...(job.starts.crons ?? [])].sort());
-    }
+  it('keeps the registry calendar identical to the deployed trigger or the control-plane jobs', () => {
+    expectCalendar(parliamentCrons, 'parliament', 'parliament');
   });
 
   it('syntax-checks every collector in the container image and copies the registry', () => {
