@@ -19,7 +19,10 @@
     { "binding": "STAGING_DAILY_REPORTS", "bucket_name": "civicsignal-stage-funding" },
     { "binding": "STAGING_CONSULTATION_REPORTS", "bucket_name": "civicsignal-stage-consultations" }
   ],
-  "services": [{ "binding": "CIVICSIGNAL_API", "service": "civicsignal" }],
+  "services": [
+    { "binding": "CIVICSIGNAL_API", "service": "civicsignal" },
+    { "binding": "DAT_05", "service": "civicsignal-stage-dat-05" }
+  ],
   "d1_databases": [{
     "binding": "APP_AUTH_DB",
     "database_name": "civicsignal-app-auth",

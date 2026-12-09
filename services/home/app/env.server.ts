@@ -9,6 +9,8 @@ export type AppEnv = Parameters<typeof createAppAuth>[0] & {
   STAGING_PUBLICATIONS_ACCOUNT_ID?: string;
   STAGING_PUBLICATIONS_METADATA_TOKEN?: string;
   CIVICSIGNAL_API?: Fetcher;
+  /** DAT-05 HYDAT serving Worker. Private: a service binding, never a public URL. */
+  DAT_05?: Fetcher;
   AI?: { run: BriefAiRunner };
   /** Procurement read model; shares the civicsignal D1 and lifecycle. */
   PROCUREMENT_DB?: D1Database;

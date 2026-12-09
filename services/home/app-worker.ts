@@ -1,17 +1,44 @@
 import { createRequestHandler, RouterContextProvider } from 'react-router';
 import { appEnv, type AppEnv } from './app/env.server';
 import publicHome from './worker';
+import { hydatPublicResponse } from './hydat-public';
 import { loadProcurementRecord, procurementRecordResponse } from './app/routes/procurement-record.server';
 import { homeSecurityHeaders } from './security-headers';
 
 const render = createRequestHandler(() => import('virtual:react-router/server-build'), import.meta.env.MODE);
 const publicPaths = new Set(['/', '/llms.txt', '/.well-known/civicsignal.json']);
 
+/**
+ * Apply the Home security headers, and — unless the route owns its own cache
+ * contract — the app's private default and noindex.
+ */
+function applyHomeHeaders(
+  response: Response,
+  request: Request,
+  url: URL,
+  env: AppEnv,
+  { preserveRouteHeaders = false }: { preserveRouteHeaders?: boolean } = {},
+): Response {
+  const headers = new Headers(response.headers);
+  const publicRecord = /^\/(en|fr)\/record\//.test(url.pathname) || /^\/(en|fr)\/brief\//.test(url.pathname);
+  if (!preserveRouteHeaders && !publicRecord) headers.set('Cache-Control', 'private, no-store');
+  const docsDocument = (url.pathname === '/docs' || url.pathname === '/docs/') && response.ok
+    && (request.method === 'GET' || request.method === 'HEAD');
+  if (!preserveRouteHeaders && !docsDocument && !publicRecord) headers.set('X-Robots-Tag', 'noindex, nofollow');
+  for (const [name, value] of Object.entries(homeSecurityHeaders(url, env.APP_ORIGIN))) headers.set(name, value);
+  return new Response(response.body, { status: response.status, headers });
+}
+
 export default {
   async fetch(request: Request, env: AppEnv): Promise<Response> {
     const url = new URL(request.url);
     const { pathname, searchParams } = url;
     if (publicPaths.has(pathname)) return publicHome.fetch(request);
+
+    // DAT-05 is reachable only through this surface, by service binding.
+    // Its route owns validation, attribution, bounds and the cache directive.
+    const hydat = await hydatPublicResponse(request, env);
+    if (hydat) return applyHomeHeaders(hydat, request, url, env, { preserveRouteHeaders: true });
 
     const context = new RouterContextProvider();
     context.set(appEnv, env);
@@ -37,13 +64,6 @@ export default {
     } else {
       response = await render(request, context);
     }
-    const headers = new Headers(response.headers);
-    const publicRecord = /^\/(en|fr)\/record\//.test(pathname) || /^\/(en|fr)\/brief\//.test(pathname);
-    if (!publicRecord) headers.set('Cache-Control', 'private, no-store');
-    const docsDocument = (pathname === '/docs' || pathname === '/docs/') && response.ok
-      && (request.method === 'GET' || request.method === 'HEAD');
-    if (!docsDocument && !publicRecord) headers.set('X-Robots-Tag', 'noindex, nofollow');
-    for (const [name, value] of Object.entries(homeSecurityHeaders(url, env.APP_ORIGIN))) headers.set(name, value);
-    return new Response(response.body, { status: response.status, headers });
+    return applyHomeHeaders(response, request, url, env);
   },
 } satisfies ExportedHandler<AppEnv>;

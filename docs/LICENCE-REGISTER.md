@@ -193,12 +193,15 @@ adaptation while requiring attribution. CivicSignal therefore:
 - does not present the values as the official record and carries ECCC's AS IS
   disclaimer.
 
-There is no `src/corpora/policies.ts` entry yet because DAT-05 has no public route
-through the corpus emission layer. Before a route is exposed, add a `hydat` policy
-with `redistribution: 'open'` and the attribution above, plus a condition that raw
-archive bytes are never emitted. A public route may then expose per-station metadata
-and a year-scoped daily series. A bulk download, the raw HYDAT database, or a
-commercial raw-data feed needs ECCC's written permission and a D-08 product sign-off.
+The `hydat` policy in `src/corpora/policies.ts` records this as
+`redistribution: 'open'` with the attribution above and a condition that raw
+archive bytes are never emitted. The public door is the Home surface
+(`GET /api/hydat/station/<id>` and `GET /api/hydat/series/<id>?series=flow&year=<year>`),
+which reaches DAT-05 over a service binding and serves one station or one
+year-scoped daily series per request with the attribution in every response.
+DAT-05 itself has no route, custom domain or workers.dev address. A bulk
+download, the raw HYDAT database, or a commercial raw-data feed needs ECCC's
+written permission and a D-08 product sign-off.
 
 ## What is deliberately excluded
 
