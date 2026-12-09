@@ -191,9 +191,12 @@ def verify_serving(name, log):
         result = json.loads(report.read_bytes())
         if (completed.returncode != 0 or result['success'] is not True
                 or result['numPassedTests'] != expected or result['numFailedTests'] != 0):
-            failures = [message for suite in result['testResults'] for test in suite['assertionResults']
-                        if test['status'] == 'failed' for message in test['failureMessages']]
-            raise ValueError(f'Expected {expected} authenticated Worker checks. ' + '\n'.join(failures)[:1800])
+            # A suite that fails to load has a message but no assertion results; keep both.
+            failures = [suite['message'] for suite in result['testResults'] if suite.get('message')]
+            failures += [message for suite in result['testResults'] for test in suite['assertionResults']
+                         if test['status'] == 'failed' for message in test['failureMessages']]
+            raise ValueError(f'Expected {expected} authenticated Worker checks; passed {result["numPassedTests"]}, '
+                             f'failed {result["numFailedTests"]}. ' + '\n'.join(failures)[:1800])
     except (OSError, subprocess.SubprocessError, ValueError, KeyError) as error:
         with log.open('a') as output:
             output.write(f'Authenticated serving checks failed: {error}\n')

@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "family": "institution-coverage",
+  "job": "institution-coverage.coverage",
+  "scope": "CivicSignal staging: triage of every failed producer in the 2026-12-05 native receipt, code fixes, one real API-triggered refresh occurrence, and an authenticated serving replay. No scheduled occurrence was forced.",
+  "code": {
+    "producerFixesCommit": "b5a3810",
+    "deployments": [
+      { "workerVersion": "957d3173-72ad-4cca-8e78-3e9c847d4cf4", "containerImage": "sha256:88b629a27b49cde84fd5b13d170cc128ff99d482777dcd746fd3110a35c91e11", "containersRollout": "immediate", "note": "producer transport/parser fixes" },
+      { "workerVersion": "c55b6a0b-3f27-490b-b297-9ccbabbe7dd3", "containerImage": "sha256:5e58cdb47b40dbbc471c54e77fecb12c56330b7b8e3ff4e2d705d3a762377041", "containersRollout": "immediate", "note": "serving-check image contents and diagnostics" }
+    ]
+  },
+  "verificationOccurrence": {
+    "id": "institution-coverage-1796792940000",
+    "trigger": "api",
+    "scheduledTime": 1796792940000,
+    "utc": "2026-12-09T05:09:00Z",
+    "workflowStart": "2026-12-09T05:09:37.701Z",
+    "workflowEnd": "2026-12-09T08:02:05.632Z",
+    "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1796792940000.json",
+    "receiptStatus": "degraded",
+    "inputFreshness": { "weekly": false, "consultations": false },
+    "whyDegraded": "The upstream weekly inputs were last published on 2026-12-05 and the consultations publication on 2026-12-08, so the same-day freshness check is false for a 2026-12-09 occurrence. This is not a scheduled occurrence: the next Saturday occurrence is the calendar proof.",
+    "latestCompletePointer": "absent before and after (weekly/institution-coverage/latest-complete.json returns 404)"
+  },
+  "producers": [
+    {
+      "source": "federal-procurement",
+      "cause": "ours",
+      "classification": "The index parser matched only exact English anchor labels and its failure named neither the page nor the anchors. The live index on 2026-12-09 still serves the same three dataset links (English and French), so the publisher did not move them.",
+      "fix": "Match the official English and French labels; the error now names the index URL and the anchors seen.",
+      "evidence": "live find_dataset_links succeeded; local refresh+verify exit 0 (5,629 award rows, 2,905 contract-history rows); occurrence attempt exitCodes [0,0] ok in 4.097 s",
+      "outcome": "verified"
+    },
+    {
+      "source": "federal-publications",
+      "cause": "transient",
+      "classification": "Connection reset by peer during the transfer; the publisher serves the three dated MARC ZIPs.",
+      "fix": "Bounded retry (3 attempts, 0.5/1 s backoff) for transient transport errors only, with partial-archive cleanup; deterministic errors are not retried.",
+      "evidence": "local refresh --download exit 0 in ~40 s with all three ZIPs validated; unit tests cover retry+cleanup and non-retry; occurrence attempt exitCodes [0] ok in 0.816 s (publisher packet reused)",
+      "outcome": "verified (occurrence [0]); the retry path is unit-tested, not exercised by the occurrence"
+    },
+    {
+      "source": "federal-regulatory-plans",
+      "cause": "transient",
+      "classification": "30 curl connect timeouts out of 72 candidates in the 2026-12-05 occurrence; the same URLs answer in under 1 s from this host.",
+      "fix": "One retry after 0.5 s for transient timeout/reset errors; publisher answers are not retried.",
+      "evidence": "local run in the deployed image environment: status complete, failedTargets 0, 72 verified plan editions, 95 named initiatives; occurrence attempt exitCodes [0,0] ok in 26.565 s",
+      "outcome": "verified"
+    },
+    {
+      "source": "departmental-report-editions",
+      "cause": "publisher",
+      "classification": "24 HTTP 403 (crtc.gc.ca, lobbycanada.gc.ca, nrc.canada.ca, oci-bec.gc.ca, www.tsb.gc.ca, www150.statcan.gc.ca, four pages each language; curl also receives 403), 6 HTTP 202 (Natural Resources Canada WAF), 2 HTTP 301 (www.rcmp-grc.gc.ca redirects to rcmp.ca/grc.ca, outside the registered host policy), 6 curl SSL connect timeouts, 1 skipped out-of-policy.",
+      "fix": "A 202 attempt is now recorded as 'challenged' in attempts/issuer_page_current (unconstrained per-attempt vocabulary); the terminal issuer_pages status stays 'failed' and no CHECK constraint was widened.",
+      "evidence": "restored 2026-12-05 workspace: 402 fetched, 32 failed, 1 skipped; re-run in the deployed image environment: same publisher failures (24x403, 6x202, 2x301); occurrence attempt exitCodes [2,0]",
+      "outcome": "degraded (publisher-blocked/challenged)"
+    },
+    {
+      "source": "departmental-report-documents",
+      "cause": "publisher",
+      "classification": "PDF acquisition gaps and review citations, not a code error: 116 unique PDF targets, 112 fetched/readable, 102 verified, 15 review, 4 failed targets in the occurrence. Exit 2 is the script's documented partial status.",
+      "fix": "none",
+      "evidence": "occurrence attempt exitCodes [2,0]; generation 1a0f4e928bb41e51e25c418e21caad39 status partial",
+      "outcome": "degraded (publisher/content)"
+    },
+    {
+      "source": "departmental-report-html",
+      "cause": "transient",
+      "classification": "All 20 fetch-failed targets in the 2026-12-05 generation were agriculture.canada.ca connection resets: urllib is reset while curl receives HTTP 200 (reproduced directly).",
+      "fix": "Curl fallback on connection reset/abort, using the same bounded transport that already checks official HTTPS hosts and redirects.",
+      "evidence": "unit test; in-container fetch of the exact URL with the fixed script returned HTTP 200 text/html, 162,368 bytes. The occurrence's 40-target batch did not include those URLs (7-day backoff), so the occurrence still reports 20 fetch-failed carried over.",
+      "outcome": "degraded in this occurrence; fix verified at the fetch level, recovery expected on the next due drain"
+    },
+    {
+      "source": "federal-policy-editions",
+      "cause": "publisher",
+      "classification": "Two PDF URLs now 307 to publications.gc.ca/site/archivee-archived.html. The notice's continue link loops back to the same URL, and following it with cookies returns HTTP 502. The prior verified editions are retained in the report.",
+      "fix": "none",
+      "evidence": "occurrence attempt exitCodes [2,0]; 535 of 537 targets retrieved, 10 title reviews",
+      "outcome": "degraded (publisher archived)"
+    },
+    {
+      "source": "federal-guidance",
+      "cause": "ours",
+      "classification": "The per-command budget is too small for a full IRCC inventory refresh: the IRCC step was killed at 3,606.99 s under the 3,600 s bound on 2026-12-05 and again at 7,204.865 s under the 7,200 s bound on 2026-12-09.",
+      "fix": "Bound raised 3,600 -> 7,200 s in services/institution-coverage/container/run.py. Still insufficient; a third blind increase would consume the 4 h Workflow window, so the next step is to profile the slow editions or scope the retry.",
+      "evidence": "occurrence attempt exitCodes [0,124], elapsedSeconds 7204.865",
+      "outcome": "not verified (timeout)"
+    },
+    {
+      "source": "eccc",
+      "cause": "ours",
+      "classification": "The ECCC intake exited 0, but the authenticated serving check failed because test/endpoints.test.ts imports services/home/app/workspace-statute.server, which the container image did not carry.",
+      "fix": "Dockerfile copies api-docs-content.ts, workspace-api.server.ts and workspace-statute.server.ts; verify_serving now reports suite load messages and passed/failed counts.",
+      "evidence": "occurrence attempt exitCodes [0,0], servingTestsPassed 0; serving replay institution-coverage-1796806020000 in the deployed image returned servingReplay {eccc:2, geds:1}",
+      "outcome": "verified by serving replay"
+    },
+    {
+      "source": "geds",
+      "cause": "ours",
+      "classification": "The GEDS import exited 0, but the authenticated serving check failed for the same missing image module.",
+      "fix": "same as eccc",
+      "evidence": "occurrence attempt exitCodes [0], servingTestsPassed 0; serving replay institution-coverage-1796806020000 returned servingReplay {eccc:2, geds:1}",
+      "outcome": "verified by serving replay"
+    }
+  ],
+  "servingReplay": {
+    "instanceId": "institution-coverage-1796806020000",
+    "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1796806020000.json",
+    "status": "replay",
+    "servingReplay": { "eccc": 2, "geds": 1 },
+    "attempts": []
+  },
+  "latestComplete": {
+    "exists": false,
+    "why": "No occurrence has satisfied every producer and same-day input freshness. The 2026-12-09 API refresh was degraded by freshness and the remaining publisher/timeout producers."
+  },
+  "pending": [
+    "The next scheduled occurrence is 2026-12-12T16:00:00Z (institution-coverage-1797091200000); it is the calendar proof for the new image with fresh inputs.",
+    "federal-guidance: the IRCC full-refresh duration exceeds 7,200 s in the container; needs scope profiling (workers, slow editions) before another budget change.",
+    "departmental publishers: 24x403, 6x202 WAF and 2 relocated RCMP pages remain blocked/challenged; 4 HTML not-found and 1 unreadable remain.",
+    "federal-policy-editions: 2 PDFs archived by the publisher; 10 title reviews remain.",
+    "departmental-report-html: the 20 agriculture.canada.ca targets recover on their next due drain."
+  ]
+}

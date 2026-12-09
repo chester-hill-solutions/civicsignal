@@ -737,6 +737,11 @@ def _start_generation(db, run_id: str, receipt_path: Path, source_receipt: dict,
                         json.dumps(recovery, ensure_ascii=False, sort_keys=True) if recovery else "{}"))
 
 
+def attempt_outcome(http_status: int | None) -> str:
+    """A 202 is an AWS WAF challenge, not a refusal; attempts carry that label."""
+    return "challenged" if http_status == 202 else "failed"
+
+
 def _record_result(db, root: Path, run_id: str, page: dict, fetched: dict, extraction: dict | None, attempted_at: str):
     family, language, url = page["family"], page["language"], page["url"]
     if page.get("preflightGap"):
@@ -803,7 +808,7 @@ def _record_result(db, root: Path, run_id: str, page: dict, fetched: dict, extra
             # per-attempt 'challenged' outcome, while issuer_pages keeps its
             # terminal 'failed' assessment (same pattern as
             # services/consultations/migrations/0003_consultation_outcome_challenged.sql).
-            outcome = "challenged" if fetched.get("http_status") == 202 else "failed"
+            outcome = attempt_outcome(fetched.get("http_status"))
             db.execute("INSERT INTO attempts(run_id,landing_url,attempted_at,outcome,http_status,detail) VALUES(?,?,?,?,?,?)",
                        (run_id, url, attempted_at, outcome, fetched.get("http_status"), fetched["detail"]))
             db.execute("INSERT INTO issuer_page_current VALUES(?,?,?,NULL,NULL,?,?,?,?,?) ON CONFLICT(family,language,published_url) DO UPDATE SET last_attempt_run_id=excluded.last_attempt_run_id,last_attempt_at=excluded.last_attempt_at,last_attempt_status=excluded.last_attempt_status,last_attempt_http_status=excluded.last_attempt_http_status,last_attempt_detail=excluded.last_attempt_detail WHERE (SELECT started_at FROM generations WHERE run_id=excluded.last_attempt_run_id) >= (SELECT started_at FROM generations WHERE run_id=issuer_page_current.last_attempt_run_id)",

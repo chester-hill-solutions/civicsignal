@@ -102,6 +102,11 @@ class DepartmentalReportEditionsTests(unittest.TestCase):
                 MODULE.fetch_page("https://grainscanada.gc.ca/en/about-us/reports/")
         opener.open.assert_called_once()
 
+    def test_a_202_attempt_is_labelled_challenged_while_a_refusal_is_failed(self):
+        self.assertEqual(MODULE.attempt_outcome(202), "challenged")
+        self.assertEqual(MODULE.attempt_outcome(403), "failed")
+        self.assertEqual(MODULE.attempt_outcome(None), "failed")
+
     def test_exact_publisher_404_recoveries_are_source_bound_and_reported(self):
         inventory = {
             "families": {
