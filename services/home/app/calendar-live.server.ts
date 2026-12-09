@@ -16,7 +16,7 @@ import {
   displayStatus, houseSittingOn, liveCopy, liveState,
   type CalendarLive, type LiveHansardEdition, type LiveSession, type LiveState, type LiveStatus,
 } from './calendar-live';
-import { workspaceApiRequest, type WorkspaceApiEnv } from './workspace-api.server';
+import { workspaceLiveRequest, type WorkspaceApiEnv } from './workspace-api.server';
 
 export { displayStatus, houseSittingOn, liveCopy, liveState };
 export type { CalendarLive, LiveHansardEdition, LiveSession, LiveState, LiveStatus };
@@ -97,12 +97,18 @@ export function mapLiveResponse(value: unknown): CalendarLive {
  * non-200, a timeout or a malformed body all become 'unavailable'; this never
  * throws into the calendar loader.
  */
-export async function loadCalendarLive(env: WorkspaceApiEnv, workspaceId: string): Promise<CalendarLive> {
-  const request = workspaceApiRequest(env, workspaceId);
-  if (!request) return { state: 'unavailable' };
+export async function loadCalendarLive(env: WorkspaceApiEnv): Promise<CalendarLive> {
+  const request = workspaceLiveRequest(env);
+  if (!request) {
+    // The panel stays unavailable, but the operator gets the reason in the
+    // Worker log instead of a silent 200 page. Never log the key.
+    console.warn('calendar-live: no API credential is configured; the live layer is unavailable.');
+    return { state: 'unavailable' };
+  }
   try {
     const response = await request('/api/parlvu/live');
     if (response.status !== 200) {
+      console.warn(`calendar-live: the API answered ${response.status}; the live layer is unavailable.`);
       await response.body?.cancel().catch(() => {});
       return { state: 'unavailable' };
     }
