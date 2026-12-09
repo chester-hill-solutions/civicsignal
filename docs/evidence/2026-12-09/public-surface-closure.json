@@ -29,8 +29,8 @@
   "survivingSurface": {
     "url": "https://civicsignal.chesterhillsolutions.ca",
     "worker": "civicsignal-home",
-    "versionId": "d2212799-e11d-44c2-ab38-59be7dfcfbc9",
-    "deployedOn": "2026-12-09T16:00:32.404110Z",
+    "versionId": "5e146cd8-9e4e-4ee0-a1fd-054f6379418b",
+    "deployedOn": "2026-12-09T16:09:54.428655Z",
     "previousVersionId": "f3c1bf59-cc6a-472a-a98d-7a984405d33d",
     "customDomain": {
       "hostname": "civicsignal.chesterhillsolutions.ca",
@@ -194,12 +194,53 @@
       {
         "versionId": "d0504976-b425-4cac-b6ab-a7d4b7a1c032",
         "deployedOn": "2026-12-09T15:45:35.181445Z",
+        "by": "this session",
         "note": "Discovery and API proxy on Home."
       },
       {
         "versionId": "d2212799-e11d-44c2-ab38-59be7dfcfbc9",
         "deployedOn": "2026-12-09T16:00:32.404110Z",
-        "note": "Adds the /api/auth root exclusion; the live version recorded here."
+        "by": "this session",
+        "note": "Adds the /api/auth root exclusion."
+      },
+      {
+        "versionId": "c4945fc4-e3a2-47ab-b4a0-db83d168aa17",
+        "deployedOn": "2026-12-09T16:09:38.600699Z",
+        "by": "this session",
+        "note": "Redeployed from main after the surface was found serving old Home."
+      },
+      {
+        "versionId": "5e146cd8-9e4e-4ee0-a1fd-054f6379418b",
+        "deployedOn": "2026-12-09T16:09:54.428655Z",
+        "by": "concurrent parlvu-captions build",
+        "note": "Latest deployment; verified to contain api-surface.ts and no old API host literal. Serves the green checks below."
+      }
+    ],
+    "deployedBy": "a concurrent Home build (parlvu-captions branch after it took main) that superseded this session's c4945fc4 sixteen seconds later; both contain services/home/api-surface.ts and neither contains the old API host literal",
+    "supersededDeployments": [
+      {
+        "versionId": "87c04fb9",
+        "deployedOn": "2026-12-09T15:54:33.095388Z",
+        "by": "parlvu-captions (pre-main)",
+        "served": "old Home (302 /llms.txt)"
+      },
+      {
+        "versionId": "51fa07a4",
+        "deployedOn": "2026-12-09T15:57:09.725240Z",
+        "by": "parlvu-captions (pre-main)",
+        "served": "old Home"
+      },
+      {
+        "versionId": "73cf91bb",
+        "deployedOn": "2026-12-09T16:02:54.151347Z",
+        "by": "parlvu-captions (pre-main)",
+        "served": "old Home - this was serving when the first report said verified"
+      },
+      {
+        "versionId": "79e59ded",
+        "deployedOn": "2026-12-09T16:06:26.766141Z",
+        "by": "parlvu-captions (pre-main)",
+        "served": "old Home"
       }
     ]
   },
@@ -1180,6 +1221,70 @@
       "no cf cloudflare.config.ts sets workersDev:true, previews:true, custom domains or routes",
       "no committed src/, services/, scripts/, ops/, tools/ source names the API host, the encoder workers.dev host or either preview host"
     ],
-    "result": "81 assertions, passing"
+    "result": "81 assertions, passing",
+    "deployGuard": {
+      "script": "scripts/verify-public-surface.ts",
+      "wiredInto": "scripts/deploy-cf.sh after an --execute deploy of api-worker or home",
+      "behaviour": "fails the deploy run when the hostname does not serve the new code; retries five times, two seconds apart, through the version-rollout window"
+    }
+  },
+  "correction": {
+    "whatWasReported": "The first report said the surface was verified green (llms 200, parlvu 401) at about 16:01Z, immediately after this session's 16:00:32Z deploy.",
+    "whatWasServing": "Version 73cf91bb, deployed at 16:02:54Z by the parlvu-captions checkout. It predates 0a940fd: no services/home/api-surface.ts, so /llms.txt 302s to the closed API host and /api/pipelines, /auth.md, /docs/agents.md, /api/parlvu/live are 404.",
+    "whyItWasWrong": "The checks were true when they ran, and then a concurrent deploy replaced the code. There was no post-deploy guard and no re-check, so a stale surface was reported as verified. The deploy record said a version had been uploaded; the hostname disagreed minutes later.",
+    "whatChanged": "scripts/verify-public-surface.ts asks the hostname what it serves (nine unauthenticated GETs) and scripts/deploy-cf.sh now runs it after any api-worker or home deploy and fails the run on drift. It was run against the broken host first: 6 of 9 checks failed, matching the report exactly.",
+    "servingVersionAtCorrection": "5e146cd8-9e4e-4ee0-a1fd-054f6379418b (contains services/home/api-surface.ts; no api.civicsignal literal in the uploaded bundle)"
+  },
+  "verificationCaptured": {
+    "at": "2026-12-09T16:14:15Z",
+    "method": "curl -sS -D -, unauthenticated, identifying User-Agent, one GET per path",
+    "results": {
+      "/": {
+        "status": 200,
+        "contentType": "text/html; charset=UTF-8"
+      },
+      "/llms.txt": {
+        "status": 200,
+        "contentType": "text/plain; charset=UTF-8",
+        "location": null,
+        "bodyHead": "# CivicSignal"
+      },
+      "/.well-known/civicsignal.json": {
+        "status": 200,
+        "contentType": "application/json; charset=UTF-8",
+        "location": null,
+        "baseUrl": "https://civicsignal.chesterhillsolutions.ca"
+      },
+      "/auth.md": {
+        "status": 200,
+        "contentType": "text/markdown; charset=UTF-8",
+        "location": null
+      },
+      "/docs/agents.md": {
+        "status": 200,
+        "contentType": "text/markdown; charset=UTF-8",
+        "location": null
+      },
+      "/api/pipelines": {
+        "status": 200,
+        "contentType": "application/json; charset=UTF-8",
+        "cacheControl": "public, max-age=300"
+      },
+      "/api/parlvu/live": {
+        "status": 401,
+        "contentType": "application/json; charset=UTF-8",
+        "body": ":KEY_REQUIRED"
+      },
+      "/api/hydat/station/05JA004": {
+        "status": 200,
+        "contentType": "application/json; charset=utf-8",
+        "cacheControl": "public, max-age=3600, stale-while-revalidate=86400"
+      },
+      "/workspaces": {
+        "status": 302,
+        "location": "/sign-in?continue=%2Fworkspaces"
+      }
+    },
+    "stability": "Four further standalone runs at 16:11:56Z, 16:12:38Z, 16:13:19Z and 16:14:01Z all passed 9/9."
   }
 }

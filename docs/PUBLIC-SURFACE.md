@@ -78,6 +78,21 @@ re-open a surface:
 A second surface needs a config change **and** a failing test, not just a
 deploy.
 
+Deploys are verified, not assumed. `scripts/deploy-cf.sh` runs
+`scripts/verify-public-surface.ts` after any `api-worker` or `home` deploy and
+fails the run when the hostname does not serve the new code. The check is nine
+unauthenticated GETs — `/llms.txt` must be 200 with **no** `Location`,
+`/auth.md`, `/docs/agents.md` and `/api/pipelines` must be 200 (not the 404 an
+older Home returns), `/api/parlvu/live` must be 401 `KEY_REQUIRED`, and
+`/workspaces` must redirect to sign-in. Run it standalone with
+`bun scripts/verify-public-surface.ts`.
+
+On 2026-12-09 a concurrent checkout deployed a pre-`api-surface` Home over the
+closure four times while this work was landing; the surface served the old
+behaviour and a "deployed" report was wrong. The check exists because of that:
+the deployment record and the hostname can disagree, and another checkout can
+replace yours minutes later.
+
 ## Why this shape
 
 - Home already held the only intentional custom domain and the product UI.
