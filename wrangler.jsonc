@@ -13,7 +13,6 @@
     "FREE_MONTHLY_ALLOWANCE": "1000",
     "CORPUS_TEXT_MODE": "d1",
     "CHAT_CLAIM_BINDING": "off",
-    "PUBLIC_API_BASE_URL": "https://api.civicsignal.chesterhillsolutions.ca",
     "COMMITTEE_CORPUS_PREVIEW": "on",
     "HANSARD_PREVIEW": "on",
     "PARLVU_PREVIEW": "off"
@@ -62,14 +61,11 @@
     }
   ],
   "ai": { "binding": "AI" },
-  // The workers.dev address as well, so there is a working URL whatever the
-  // custom domain's certificate and DNS are doing. The custom domain is the
-  // product's real address; this is the one that works today.
-  "workers_dev": true,
-  // The house's pattern: cancoder, stow and dedupe are all
-  // `<product>.chesterhillsolutions.ca`. The `civicsignal.ca` domain in the
-  // original config is not a zone in this account, so it cannot be routed to
-  // anything; registering it is the owner's decision and a subdomain works
-  // today.
-  "routes": [{ "pattern": "api.civicsignal.chesterhillsolutions.ca", "custom_domain": true }]
+  // Exactly one public surface (docs/PUBLIC-SURFACE.md): the Home Worker at
+  // https://civicsignal.chesterhillsolutions.ca. This Worker is private — Home
+  // reaches it through the CIVICSIGNAL_API service binding — so it declares no
+  // workers.dev address, no preview URL and no route or custom domain of its
+  // own. A route here would re-open a second surface on the next deploy.
+  "workers_dev": false,
+  "preview_urls": false
 }

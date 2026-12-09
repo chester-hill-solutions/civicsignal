@@ -10,13 +10,14 @@ export default defineConfig({
 		compatibilityDate: "2026-01-15",
 		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "../../src/index.ts",
-		workersDev: true,
+		// Private: Home serves the API through its CIVICSIGNAL_API binding.
+		// See docs/PUBLIC-SURFACE.md; workers_dev would re-open a second surface.
+		workersDev: false,
 		observability: { enabled: true },
 		env: {
 			PRODUCT_NAME: bindings.text("CivicSignal"),
 			FREE_MONTHLY_ALLOWANCE: bindings.text("1000"),
 			CORPUS_TEXT_MODE: bindings.text("d1"),
-			PUBLIC_API_BASE_URL: bindings.text("https://api.civicsignal.chesterhillsolutions.ca"),
 			COMMITTEE_CORPUS_PREVIEW: bindings.text("on"),
 			HANSARD_PREVIEW: bindings.text("on"),
 			PARLVU_PREVIEW: bindings.text("off"),
