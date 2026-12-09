@@ -1,10 +1,15 @@
 import { z, ZodError } from 'zod';
 import { createBriefAccess, type BriefActor } from './brief-access.server';
 import {
+  briefKeyText, briefSourceKey, resolveBriefCitations, type BriefCheckKey, type BriefCitationCheckRecord,
+  type BriefCitationLoader, type BriefCitationResolution, type BriefCitationSourceRecord, type BriefSourceKey,
+} from './brief-citation';
+import {
   briefDocumentFingerprint, briefDocumentMaxBytes, briefDocumentText, briefLanguageSchema,
   migrateBriefDocument, validateBriefDocument, type BriefDocument,
 } from './brief-document';
-import { allowedPolicyFileMember, PolicyFileError } from './policy-files.server';
+import { createPolicyGazette } from './policy-gazette.server';
+import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
 
 /**
  * D1 persistence for authored briefs: one head row per brief and one
@@ -113,6 +118,61 @@ type ReadRow = PolicyBriefSummary & {
   versionCreatedAt: number;
   parentVersion: number | null;
 };
+
+/**
+ * Resolves one document's citation keys against this file's saved records
+ * with one batched read per kind (design 4.1). Key shapes, numbering and
+ * classification stay in brief-citation.ts: this only supplies its
+ * BriefCitationLoader, so no route maps a claim to a source itself.
+ */
+async function resolveBriefCitationsFor(
+  database: D1Database,
+  actor: BriefActor,
+  document: BriefDocument,
+): Promise<BriefCitationResolution> {
+  const files = createPolicyFiles(database);
+  const gazette = createPolicyGazette(database);
+  // Saved statutes, Gazette observations and checks are official records in
+  // v1 (design 4.3); no stored field carries an unofficial origin today.
+  const loader: BriefCitationLoader = {
+    async sources(keys: readonly BriefSourceKey[]): Promise<readonly BriefCitationSourceRecord[]> {
+      const evidenceKeys = keys.filter(([isGazette]) => !isGazette);
+      const gazetteKeys = keys.filter(([isGazette]) => isGazette);
+      const [evidence, saved] = await Promise.all([
+        evidenceKeys.length
+          ? files.read(actor, { sourceIds: evidenceKeys.map(([, sourceId]) => sourceId), noteIds: [] })
+            .then(({ evidence }) => evidence)
+          : Promise.resolve([]),
+        gazetteKeys.length
+          ? gazette.references(actor, gazetteKeys.map(([, sourceId]) => sourceId))
+          : Promise.resolve([]),
+      ]);
+      const evidenceByKey = new Map(evidence.map(row => [briefSourceKey(row), row]));
+      const gazetteByKey = new Map(saved.map(row => [briefSourceKey(row), row]));
+      return keys.flatMap(key => {
+        const text = briefKeyText(key);
+        const statute = evidenceByKey.get(text);
+        if (statute) return [{ sourceKey: key, citation: statute.citation, sourceUrl: statute.sourceUrl,
+          language: statute.language, origin: 'official' as const, observedAt: statute.observedAt }];
+        const observation = gazetteByKey.get(text);
+        return observation ? [{ sourceKey: key, citation: observation.citation, sourceUrl: observation.sourceUrl,
+          language: observation.language, origin: 'official' as const, observedAt: observation.gazette.observedAt }] : [];
+      });
+    },
+    async checks(keys: readonly BriefCheckKey[]): Promise<readonly BriefCitationCheckRecord[]> {
+      const watchIds = [...new Set(keys.map(([watchId]) => watchId))];
+      const completed = await files.readSelectedCheckResults(actor, watchIds);
+      const live = new Map(completed.map(({ watch }) => [watch.id, watch]));
+      return keys.flatMap(([watchId]) => {
+        const watch = live.get(watchId);
+        if (!watch?.lastCheck) return [];
+        return [{ watchId, checkedAt: watch.lastCheck.checkedAt, citation: watch.citation,
+          sourceUrl: watch.sourceUrl, language: watch.language }];
+      });
+    },
+  };
+  return resolveBriefCitations(document, loader);
+}
 
 export function createPolicyBriefs(database: D1Database) {
   const briefAccess = createBriefAccess(database);
@@ -297,6 +357,11 @@ export function createPolicyBriefs(database: D1Database) {
     return results;
   }
 
+  /** One batched read per citation kind; the mapping lives in brief-citation.ts. */
+  async function resolveCitations(actor: BriefActor, document: BriefDocument) {
+    return resolveBriefCitationsFor(database, actor, document);
+  }
+
   /** Deletes draft heads (versions cascade) older than the retention period. Finals are kept forever (D6). */
   async function pruneDrafts(now = Date.now()): Promise<number> {
     const cutoff = now - briefDraftRetentionDays * dayMilliseconds;
@@ -305,5 +370,5 @@ export function createPolicyBriefs(database: D1Database) {
     return results.length;
   }
 
-  return { create, save, read, list, versions, pruneDrafts };
+  return { create, save, read, list, versions, resolveCitations, pruneDrafts };
 }
