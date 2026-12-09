@@ -63,22 +63,22 @@ CLOUDFLARE_ACCOUNT_ID=<account> cf d1 query 5e5fc4d7-2e83-4059-b163-69698e2b5af4
   --sql "SELECT name, value FROM pipeline_flags"
 ```
 
-## Verification status (updated 2026-12-06 follow-up)
+## Verification status (updated 2026-12-09)
 
 - Plan mode, `--only`, `--migrate` printing, and the starts_enabled guard:
   exercised locally.
 - `--dry-run --only pipeline-control`: **passes** (install + build + dry deploy).
 - `--dry-run --only api-worker`: **passes** after the lockfileVersion bun
   selection above (bindings enumerated, `--dry-run: exiting now`).
-- `--dry-run --only home`: **blocked by BOS skew, not by this script** —
-  `cf build`/`cf deploy --dry-run` fail with `no root config found at
-  services/home/.cloudflare/output/v0/config.json` after the react-router
-  vite build succeeds. Home resolves the root `@cloudflare/vite-plugin`
-  1.72.0 (emits `build/`, no BOS output) while cf beta.10 looks for a v0
-  BOS config; pipeline-control works via its local plugin 2.0.0-rc.9 (BOS
-  v1). Home needs its plugin pinned/aligned (project-level fix, deferred
-  with EM-A's home work) before its dry-run can pass. Do not improvise
-  temp-config deploys for production home.
+- `--dry-run --only home` and `--execute --only home`: **pass** (verified
+  2026-12-09 on main with the repo-pinned Bun 1.3.5). The earlier BOS skew is
+  gone: Home's own install provides `cf` 1.0.0-rc.7 and
+  `@cloudflare/vite-plugin` 2.0.0-rc.9, which emit and accept BOS v1 under
+  `services/home/.cloudflare/output/v1`. The globally installed `cf` is
+  beta.10 and expects a v0 root config, so run Home through this script (it
+  installs first) instead of a bare global `cf build`. A production Home
+  deployment on 2026-12-09 succeeded with version
+  `59375522-5165-42e0-b5cc-d5c528b8211b`.
 - `--execute --only pipeline-control` (2026-12-06, CoS-authorized shadow
   redeploy): **deployed, Version ID
   `58f0d1e9-2956-4821-9589-e8c7818a58e0`**, schedule `*/5 * * * *`
