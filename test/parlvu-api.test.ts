@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parlvuArchiveKey, sha256Hex } from '../src/parlvu/archive.server';
-import { parlvuListUrl, parlvuPlayerUrl, torontoDate } from '../src/parlvu/discovery.server';
+import { fetchParlvuText, PARLVU_USER_AGENT, parlvuListUrl, parlvuPlayerUrl, torontoDate } from '../src/parlvu/discovery.server';
 import { officialPlayerUrl } from '../src/parlvu/official-url';
 import { PARLVU_LIVE_PATH, prepareParlvu } from '../src/routes/parlvu';
 import type { KVNamespaceLike } from '../src/spine/kv-cache';
-import type { ParlvuLiveResponse } from '../src/parlvu/store.server';
+import { readParlvuLiveSessions, type ParlvuLiveResponse } from '../src/parlvu/store.server';
 import type { Env } from '../src/types';
 import { testD1 } from './helpers/d1';
 
@@ -176,6 +176,39 @@ describe('ParlVu live discovery', () => {
     }
   });
 
+  it('keeps the chamber sitting inside the 12-event cap when committees are listed first', async () => {
+    const page = (id: string) => `<html><script>{"set_title":"Meeting ${id}"}</script>
+      <script>var contentEntityId = '${id}'; var meetingStatus = -1;
+      var availableStreams = []; settings.ceLanguages = [];</script></html>`;
+    const committees = Array.from({ length: 12 }, (_, index) => String(50000 + index));
+    const chamber = '46229';
+    const rows = [
+      ...committees.map((id, index) => ({
+        Id: id, Title: `Committee Meeting ${id}`,
+        ScheduledStart: `2026-12-07T${String(9 + (index % 8)).padStart(2, '0')}:00:00`,
+        ActualStart: null, ActualEnd: null, EntityStatusDesc: 'Adjourned',
+        Location: 'Room 1', CommitteeId: '7', CategoryId: '12', ForeignKey: `fk-${id}`,
+      })),
+      {
+        Id: chamber, Title: 'HoC Sitting No. 180', ScheduledStart: '2026-12-07T11:00:00',
+        ActualStart: '2026-12-07T11:00:56', ActualEnd: null, EntityStatusDesc: 'Live',
+        Location: 'West Block - Chamber', CommitteeId: null, CategoryId: '523', ForeignKey: 'fk-chamber',
+      },
+    ];
+    const pages: Record<string, string> = {};
+    for (const id of [...committees, chamber]) pages[parlvuPlayerUrl(TODAY, id)] = page(id);
+    const h = harness({ list: JSON.stringify({ Weeks: [{ ContentEntityDatas: rows }] }), pages });
+    try {
+      const result = await get(h.env, { fetchText: h.fetchText, now: () => NOW });
+      expect(result.sessions).toHaveLength(12);
+      expect(result.sessions.map((session) => session.contentEntityId)).toContain(chamber);
+      // Still bounded: one list plus at most twelve player pages.
+      expect(h.calls).toHaveLength(13);
+    } finally {
+      h.close();
+    }
+  });
+
   it('stops reporting live once the page signal is over a minute old', async () => {
     const h = harness();
     try {
@@ -229,6 +262,72 @@ describe('ParlVu live discovery', () => {
         .toEqual({ discovered_at: NOW, last_seen_at: NOW + 5_000, updated_at: NOW + 5_000 });
     } finally {
       h.close();
+    }
+  });
+});
+
+describe('ParlVu public projection', () => {
+  it('carries attribution and the official player link in every response', async () => {
+    const h = harness();
+    try {
+      const result = await get(h.env, { fetchText: h.fetchText, now: () => NOW });
+      expect(result.attribution.parlvu.url).toBe('https://parlvu.parl.gc.ca/');
+      expect(result.attribution.hansard.url).toBe('https://www.ourcommons.ca/en/parliamentary-business/debates');
+      expect(result.attribution.notice.en).toMatch(/until Hansard publishes/);
+      expect(result.attribution.notice.fr).toMatch(/hansard officiel/);
+      expect(officialPlayerUrl(result.sessions[0].playerUrl)).toBe(result.sessions[0].playerUrl);
+    } finally {
+      h.close();
+    }
+  });
+
+  it('keeps media and playlist URLs in the store but never in the public response', async () => {
+    const h = harness();
+    const media = 'https://parlvuvideo02.azureedge.net/HOC230-Dante-7/WB_Chamber/VH/EN/Playlist.m3u8?DVR&ContentEntity=46229';
+    try {
+      await get(h.env, { fetchText: h.fetchText, now: () => NOW });
+      h.sqlite.prepare('UPDATE parlvu_live_session SET streams_json = ?').run(JSON.stringify([
+        { language: 'en', kind: 'video', audioOnly: false, isLive: true, tag: 'English Video', url: media },
+      ]));
+      // The store is the capture record and keeps the URL for its redaction window.
+      expect(String((h.sqlite.prepare('SELECT streams_json FROM parlvu_live_session').get() as { streams_json: string }).streams_json))
+        .toContain('Playlist.m3u8');
+      const view = await readParlvuLiveSessions(h.db, EVENT_DATE, NOW + 1_000);
+      expect(view.sessions[0].streams).toEqual([
+        { language: 'en', kind: 'video', audioOnly: false, isLive: true, tag: 'English Video' },
+      ]);
+      expect(JSON.stringify(view)).not.toMatch(/m3u8|Playlist|azureedge|parlvuvideo|\.mp4|\.m4s/i);
+    } finally {
+      h.close();
+    }
+  });
+});
+
+describe('ParlVu upstream request', () => {
+  it('identifies itself and refuses a redirect away from the publisher', async () => {
+    const calls: Array<{ url: string; init?: RequestInit }> = [];
+    const page = new Response('<html>ok</html>', { status: 200, headers: { 'content-type': 'text/html' } });
+    Object.defineProperty(page, 'url', { value: 'https://parlvu.parl.gc.ca/Harmony/en/PowerBrowser/PowerBrowserV2/20261207/-1/46229' });
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      calls.push({ url, init });
+      return page;
+    });
+    try {
+      await fetchParlvuText('https://parlvu.parl.gc.ca/Harmony/en/api/Data/GetListViewData?categoryId=-1');
+      expect(calls[0]?.init?.headers).toMatchObject({ 'user-agent': PARLVU_USER_AGENT });
+      expect(PARLVU_USER_AGENT).toContain('CivicSignal/0.1');
+      expect(PARLVU_USER_AGENT).toContain('https://civicsignal.chesterhillsolutions.ca/parlvu');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    const media = new Response('no', { status: 200, headers: { 'content-type': 'text/html' } });
+    Object.defineProperty(media, 'url', { value: 'https://parlvuvideo02.azureedge.net/a/Playlist.m3u8' });
+    vi.stubGlobal('fetch', async () => media);
+    try {
+      await expect(fetchParlvuText('https://parlvu.parl.gc.ca/Harmony/en/PowerBrowser/PowerBrowserV2/20261207/-1/46229'))
+        .rejects.toThrow('redirected away from the publisher');
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });

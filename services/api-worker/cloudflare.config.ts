@@ -20,7 +20,7 @@ export default defineConfig({
 			CORPUS_TEXT_MODE: bindings.text("d1"),
 			COMMITTEE_CORPUS_PREVIEW: bindings.text("on"),
 			HANSARD_PREVIEW: bindings.text("on"),
-			PARLVU_PREVIEW: bindings.text("off"),
+			PARLVU_PREVIEW: bindings.text("on"),
 			HANSARD_DB: bindings.d1({ name: "civicsignal-preview-hansard-45-1", id: "f941af18-e60e-41a2-9969-c9b5a22c445c" }),
 			GAZETTE_PREVIEW: bindings.text("on"),
 			GAZETTE_DB: bindings.d1({ name: "civicsignal-preview-gazette", id: "d57148bd-567a-4872-807f-b3be79b3845d" }),
