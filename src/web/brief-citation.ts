@@ -189,7 +189,7 @@ export type BriefCitationResolution = {
   checks: readonly ResolvedBriefCheck[];
 };
 
-type BriefCitationRunLike = { type: string; sourceKey?: unknown; checkKey?: unknown; snapshot?: BriefCitationSnapshot };
+type BriefCitationRunLike = { type: string; text?: string; sourceKey?: unknown; checkKey?: unknown; snapshot?: BriefCitationSnapshot };
 /** Structural input so the document module can depend on this one, never the reverse. */
 export type BriefCitationDocumentLike = { blocks: readonly { content: readonly BriefCitationRunLike[] }[] };
 

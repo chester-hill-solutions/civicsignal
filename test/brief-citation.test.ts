@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   briefCheckKey, briefCitationCopy, briefCitationDisplay, briefKeyText, briefSourceKey,
   classifyBriefCitation, numberBriefCitations, parseBriefKey, resolveBriefCitations,
-  type BriefCitationLoader, type BriefCitationSnapshot,
+  type BriefCitationDocumentLike, type BriefCitationLoader, type BriefCitationSnapshot,
 } from '../src/web/brief-citation';
 
 const watchId = '46f1fa12-ec1d-4c52-81fb-f790f59af509';
@@ -91,7 +91,7 @@ describe('brief citation resolution', () => {
         return [{ watchId, checkedAt: newerCheckedAt, citation: statute.citation, sourceUrl, language: 'en' }];
       },
     };
-    const document = { blocks: [{ content: [
+    const document: BriefCitationDocumentLike = { blocks: [{ content: [
       { type: 'text', text: 'Lead ' },
       { type: 'citation', sourceKey: [false, 'act-1', 'en'], snapshot },
       { type: 'text', text: ' again ' },
