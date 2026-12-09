@@ -99,8 +99,6 @@
     "no-console": [
       "src/corpora/retrieval-observation.ts:no-console:Unexpected console statement.#1",
       "src/index.ts:no-console:Unexpected console statement.#1",
-      "src/parlvu/discovery.server.ts:no-console:Unexpected console statement.#1",
-      "src/parlvu/discovery.server.ts:no-console:Unexpected console statement.#2",
       "src/spine/billing.ts:no-console:Unexpected console statement.#1",
       "src/spine/billing.ts:no-console:Unexpected console statement.#2",
       "src/spine/billing.ts:no-console:Unexpected console statement.#3",
@@ -111,6 +109,7 @@
       "src/spine/kv-cache.ts:no-console:Unexpected console statement.#5"
     ],
     "no-return-await": [],
+    "no-restricted-imports": [],
     "@typescript-eslint/no-non-null-assertion": [
       "scripts/backfill-fingerprints.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#1",
       "scripts/bench-v1.ts:@typescript-eslint/no-non-null-assertion:Forbidden non-null assertion.#1",

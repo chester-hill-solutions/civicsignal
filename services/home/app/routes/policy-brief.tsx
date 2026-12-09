@@ -2,8 +2,9 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { data, Link, useFetcher, type FetcherWithComponents, type ShouldRevalidateFunctionArgs } from 'react-router';
 import { truncate } from '@chester-hill-solutions/corpus';
 import { RequestInputError } from '../../../../src/http';
-import { assemblePolicyBrief, briefChecksCopy, briefCheckTime, policyBriefCheckKey, policyBriefFingerprint,
-  policyBriefSourceKey, briefSkeletonMaxSections, type BriefSkeleton } from '../../../../src/web/policy-brief';
+import { briefCheckKey, briefSourceKey, numberBriefCitations } from '../../../../src/web/brief-citation';
+import { assemblePolicyBrief, briefChecksCopy, briefCheckTime, policyBriefFingerprint,
+  briefSkeletonMaxSections, type BriefSkeleton } from '../../../../src/web/policy-brief';
 import { createPolicyFiles, PolicyFileError } from '../../../../src/web/policy-files.server';
 import { createPolicyGazette } from '../../../../src/web/policy-gazette.server';
 import { createSavedPolicyBriefs, savePolicyBriefInput, type SavePolicyBriefInput } from '../../../../src/web/policy-saved-briefs.server';
@@ -341,7 +342,7 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, looku
   const checkCopy = briefChecksCopy[language];
   const [operationIds, setOperationIds] = useState(() => fallbackResult?.operationId
     ? { ...initialOperationIds, [language]: fallbackResult.operationId } : initialOperationIds);
-  const [selectedSources, setSelectedSources] = useState(() => new Set(sources.map(policyBriefSourceKey)));
+  const [selectedSources, setSelectedSources] = useState(() => new Set(sources.map(briefSourceKey)));
   const [selectedNotes, setSelectedNotes] = useState<Set<string>>(() => new Set());
   const [selectedChecks, setSelectedChecks] = useState<Set<string>>(() => new Set());
   const [skeletons, setSkeletons] = useState<Record<'en' | 'fr', BriefSkeleton>>({ en: { sections: [] }, fr: { sections: [] } });
@@ -358,11 +359,11 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, looku
   const [copyResult, setCopyResult] = useState<{ text: string; ok: boolean } | null>(null);
   const activeSkeleton = pruneSkeleton(skeletons[language], selectedSources);
   const brief = assemblePolicyBrief({ title: file.title, language, skeleton: activeSkeleton,
-    sources: [...sources, ...gazette].filter(source => selectedSources.has(policyBriefSourceKey(source))),
-    notes: notes.filter(note => selectedNotes.has(note.id)), checks: checks.filter(check => selectedChecks.has(policyBriefCheckKey(check))) });
-  const referenceNumbers = new Map(brief.references.map(({ number, source }) => [policyBriefSourceKey(source), number]));
-  const selection: SaveSelection = { operationId: operationIds[language], language, sourceKeys: brief.references.map(({ source }) => policyBriefSourceKey(source)),
-    noteIds: brief.notes.map(({ note }) => note.id), checkKeys: brief.provisionChecks.map(({ watch }) => policyBriefCheckKey(watch)), skeleton: activeSkeleton.sections.length ? activeSkeleton : undefined };
+    sources: [...sources, ...gazette].filter(source => selectedSources.has(briefSourceKey(source))),
+    notes: notes.filter(note => selectedNotes.has(note.id)), checks: checks.filter(check => selectedChecks.has(briefCheckKey(check))) });
+  const referenceNumbers = numberBriefCitations(brief.references.map(({ source }) => briefSourceKey(source)));
+  const selection: SaveSelection = { operationId: operationIds[language], language, sourceKeys: brief.references.map(({ source }) => briefSourceKey(source)),
+    noteIds: brief.notes.map(({ note }) => note.id), checkKeys: brief.provisionChecks.map(({ watch }) => briefCheckKey(watch)), skeleton: activeSkeleton.sections.length ? activeSkeleton : undefined };
   const copyState = copyResult?.text === brief.text ? copyResult.ok : undefined;
   const fileHref = localeHref(policyFileHref(workspaceId, file.id), language);
   const sourceKind = sources.length > 0 ? 'statute' : gazette.length > 0 ? 'gazette' : 'empty';
@@ -406,22 +407,22 @@ function BriefEditor({ workspaceId, file, sources, notes, gazette, checks, looku
       {hasChoices && <div>
         {sources.length > 0 && <fieldset className="workspace-section policy-brief-picks">
           <legend>{bodyCopy.sources}</legend>
-          {sources.map(source => <Selection key={policyBriefSourceKey(source)} label={source.citation} lang={source.language}
-            checked={selectedSources.has(policyBriefSourceKey(source))} onChange={checked => choose(setSelectedSources, policyBriefSourceKey(source), checked)}>
+          {sources.map(source => <Selection key={briefSourceKey(source)} label={source.citation} lang={source.language}
+            checked={selectedSources.has(briefSourceKey(source))} onChange={checked => choose(setSelectedSources, briefSourceKey(source), checked)}>
             <small>{bodyCopy[source.language]}</small>
           </Selection>)}
         </fieldset>}
         {gazette.length > 0 && <fieldset className="workspace-section policy-brief-picks">
           <legend>{t.gazette}</legend>
-          {gazette.map(source => <Selection key={policyBriefSourceKey(source)} label={source.citation} lang={source.language}
-            checked={selectedSources.has(policyBriefSourceKey(source))} onChange={checked => choose(setSelectedSources, policyBriefSourceKey(source), checked)}>
+          {gazette.map(source => <Selection key={briefSourceKey(source)} label={source.citation} lang={source.language}
+            checked={selectedSources.has(briefSourceKey(source))} onChange={checked => choose(setSelectedSources, briefSourceKey(source), checked)}>
             <small>{bodyCopy[source.language]}</small>
           </Selection>)}
         </fieldset>}
         {checks.length > 0 && <fieldset className="workspace-section policy-brief-picks">
           <legend>{checkCopy.heading}</legend>
-          {checks.map(check => <Selection key={policyBriefCheckKey(check)} label={check.citation} lang={check.language}
-            checked={selectedChecks.has(policyBriefCheckKey(check))} onChange={checked => choose(setSelectedChecks, policyBriefCheckKey(check), checked)}>
+          {checks.map(check => <Selection key={briefCheckKey(check)} label={check.citation} lang={check.language}
+            checked={selectedChecks.has(briefCheckKey(check))} onChange={checked => choose(setSelectedChecks, briefCheckKey(check), checked)}>
             <small>{checkCopy.latest} · <time dateTime={check.lastCheck.checkedAt}>{briefCheckTime(check.lastCheck.checkedAt, language)}</time></small>
           </Selection>)}
         </fieldset>}

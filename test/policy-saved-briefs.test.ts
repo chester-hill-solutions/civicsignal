@@ -1,7 +1,8 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { assemblePolicyBrief, policyBriefCheckKey, policyBriefFingerprint, policyBriefSourceKey } from '../src/web/policy-brief';
+import { briefCheckKey, briefSourceKey } from '../src/web/brief-citation';
+import { assemblePolicyBrief, policyBriefFingerprint } from '../src/web/policy-brief';
 import type { GazetteReference } from '../src/web/policy-gazette';
 import { createSavedPolicyBriefs } from '../src/web/policy-saved-briefs.server';
 import type { CompletedProvisionCheck } from '../src/web/policy-watch';
@@ -31,8 +32,8 @@ async function preview({ language = 'en', sources = [source], notes = [], checks
   Partial<Parameters<typeof assemblePolicyBrief>[0]> = {}) {
   const content = assemblePolicyBrief({ title, language, sources, notes, checks });
   return { content, request: { operationId: crypto.randomUUID(), language,
-    sourceKeys: sources.map(policyBriefSourceKey), noteIds: notes.map(item => item.id),
-    checkKeys: checks.map(policyBriefCheckKey), expectedFingerprint: await policyBriefFingerprint(content.text),
+    sourceKeys: sources.map(briefSourceKey), noteIds: notes.map(item => item.id),
+    checkKeys: checks.map(briefCheckKey), expectedFingerprint: await policyBriefFingerprint(content.text),
   } };
 }
 
@@ -122,10 +123,10 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('immutable saved p
   });
 
   it('saves a brief with an author-edited skeleton and rejects skeleton bullets citing unselected sources', async () => {
-    const skeleton = { sections: [{ heading: 'Overview', bullets: [{ text: 'Review this section applies', sourceKey: policyBriefSourceKey(source) }] }] };
+    const skeleton = { sections: [{ heading: 'Overview', bullets: [{ text: 'Review this section applies', sourceKey: briefSourceKey(source) }] }] };
     const content = assemblePolicyBrief({ title, language: 'en', sources: [source], notes: [note], skeleton });
     const request = { operationId: crypto.randomUUID(), language: 'en' as const,
-      sourceKeys: [policyBriefSourceKey(source)], noteIds: [note.id], checkKeys: [],
+      sourceKeys: [briefSourceKey(source)], noteIds: [note.id], checkKeys: [],
       expectedFingerprint: await policyBriefFingerprint(content.text), skeleton };
     expect(await briefs.save({ ...writer, ...request })).toEqual({ id: request.operationId, outcome: 'saved' });
     const saved = await briefs.read({ ...viewer, briefId: request.operationId });
@@ -147,7 +148,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('immutable saved p
     for (const [overrides, status] of [
       [{ sourceKeys: [] }, 400], [{ sourceKeys: ['[ false, "key", "en"]'] }, 400],
       [{ sourceKeys: [...request.sourceKeys, ...request.sourceKeys] }, 400],
-      [{ sourceKeys: [policyBriefSourceKey({ ...source, language: 'fr' })] }, 409],
+      [{ sourceKeys: [briefSourceKey({ ...source, language: 'fr' })] }, 409],
       [{ noteIds: [crypto.randomUUID()] }, 409],
       [{ expectedFingerprint: '0'.repeat(64) }, 409],
     ] as const) {
