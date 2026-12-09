@@ -188,8 +188,8 @@ async function readPage(fetchText: (url: string) => Promise<string>, cache: KVNa
   let body: string;
   try {
     body = await fetchText(url);
-  } catch (error) {
-    console.warn(`ParlVu page ${id} could not be read:`, error);
+  } catch {
+    // An unreadable page is skipped; the caller's coverage summary counts it.
     return { page: null };
   }
   const source: ParlvuSource = { kind: 'player', url, eventId: id, body, fetchedAt: nowMs };
@@ -258,7 +258,7 @@ export async function discoverLiveSessions(deps: DiscoveryDeps = {}, cache?: KVN
     if (!page) continue;
     const playerUrl = officialEventPlayerUrl(parlvuPlayerUrl(date, event.id), event.foreignKey);
     if (!playerUrl) {
-      console.warn(`ParlVu event ${event.id} has no player URL on the official allowlist; skipping.`);
+      // A player URL outside the allowlist is skipped; the coverage summary counts it.
       continue;
     }
     sessions.push({
