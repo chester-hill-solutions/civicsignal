@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-08",
+  "family": "DAT-05",
+  "pipeline": "federal-hydrometric-data",
+  "scope": "HYDAT historical bulk lane, hosted",
+  "conclusion": "A dedicated Worker-only DAT-05 bulk service is deployed: it probes the publisher directory weekly, retains dated HYDAT releases as content-addressed chunks in R2 (latest two), ingests the station table and a per-station/series/year rowid index into its own D1 database, and serves a station lookup plus a year-scoped daily series from the retained HYDAT. One real occurrence retained the 2026-10-19 release, ingested it and answered both queries.",
+  "acceptedDefaults": {
+    "history": "Retain full HYDAT; serve the station table plus daily series with year scoping",
+    "retention": "Latest 2 dated releases (zip + package); prune older",
+    "refresh": "Weekly directory probe, download only when the dated release id changes; owned by the bulk lane",
+    "lanePlacement": "Dedicated DAT-05 bulk service with its own serving database"
+  },
+  "deployment": {
+    "worker": "civicsignal-stage-dat-05",
+    "workerVersionId": "5ed56d88-baba-461a-a894-9b3f7cb23600",
+    "firstWorkerVersionId": "c27e0d6d-f2dd-460d-a351-77f5a4bf7bd0",
+    "workflow": "civicsignal-stage-dat-05",
+    "workflowClass": "Dat05Refresh",
+    "workflowVersionIdsObserved": [
+      "967ded8d-760f-4022-90d5-14e0dcac212f",
+      "311a93cb-4b46-4fe1-a2f2-829fdab782ec"
+    ],
+    "cron": "0 4 * * MON",
+    "d1": {
+      "name": "civicsignal-stage-dat-05",
+      "id": "6fd86832-0e8d-4c67-bdca-e983a0e68977"
+    },
+    "r2": {
+      "bucket": "civicsignal-stage-dat-05"
+    },
+    "workersDev": false,
+    "deployNote": "cf deploy was attempted first and is blocked by Build Output Specification skew: @cloudflare/vite-plugin 2.0.0-rc.9 emits .cloudflare/output/v1 while cf 1.0.0-beta.10 reads v0 (the same documented blocker as services/home). The service therefore deploys with wrangler like its 26 peers; D1 migrations were applied with cf d1 migrations apply."
+  },
+  "release": {
+    "releaseId": "20261019",
+    "releaseDate": "2026-10-19",
+    "sourceDirectory": "https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/",
+    "url": "https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/Hydat_sqlite3_20261019.zip",
+    "zip": {
+      "sha256": "644d0b262963a0dd48ac25cd960d3194f02d993eed9aba8cf84f99523c602ed4",
+      "bytes": 279999388
+    },
+    "member": {
+      "name": "Hydat.sqlite3",
+      "sha256": "a2c84de258187fb91645beea56b954c4b7bd363786660c21bf48b78cb7ec315a",
+      "bytes": 1302107136
+    },
+    "internalRelease": "2026-10-19 07:27:03.999",
+    "stations": 8057,
+    "tables": 33,
+    "revision": "20261019-a2c84de25818",
+    "crossCheck": "The zip and member hashes equal the ones the offline slice proved locally (docs/evidence/2026-12-08/dat-05-hydat-bulk-slice.json on swarm/dat-05-hydat-slice): the hosted download is byte-identical."
+  },
+  "occurrences": [
+    {
+      "instanceId": "dat-05-1796798460000",
+      "trigger": "api",
+      "start": "2026-12-09T02:25:21.946Z",
+      "end": "2026-12-09T02:27:26.623Z",
+      "status": "errored",
+      "error": "HYDAT station 05JF901 is missing its name, jurisdiction or status.",
+      "note": "This occurrence performed the real 280 MB download, chunk capture, member extraction and release gate (all passed) and then failed on nine HYDAT stations whose HYD_STATUS is NULL. Fixed by serving the absence: migration 0002 makes the status column nullable."
+    },
+    {
+      "instanceId": "dat-05-1796799000000",
+      "trigger": "api",
+      "start": "2026-12-09T02:30:41Z",
+      "end": "2026-12-09T02:30:41.804Z",
+      "status": "complete",
+      "note": "Probe only: the same release id was already retained, so it finished with an idempotent receipt and zero payload bytes (changed: false)."
+    },
+    {
+      "instanceId": "dat-05-1796799600000",
+      "trigger": "api",
+      "start": "2026-12-09T02:31:39.692Z",
+      "end": "2026-12-09T02:35:58.244Z",
+      "status": "complete",
+      "receiptKey": "dat-05/runs/dat-05-1796799600000.json",
+      "steps": {
+        "probe": {
+          "releaseId": "20261019",
+          "retained": "20261019",
+          "changed": false,
+          "forced": true
+        },
+        "retain": {
+          "status": "unchanged",
+          "zipBytes": 279999388,
+          "memberBytes": 1302107136,
+          "pruned": []
+        },
+        "stations": {
+          "rows": 8057,
+          "stations": 8057
+        },
+        "flow": {
+          "rows": 1784491,
+          "stations": 6479,
+          "years": 172129,
+          "days": 53157108,
+          "firstYear": 1860,
+          "lastYear": 2026
+        },
+        "level": {
+          "rows": 845942,
+          "stations": 3743,
+          "years": 81509,
+          "days": 23587605,
+          "firstYear": 1850,
+          "lastYear": 2026
+        },
+        "activate": {
+          "revision": "20261019-a2c84de25818",
+          "active": true,
+          "pruned": []
+        }
+      },
+      "crossCheck": "The flow and level row counts and the non-null daily value totals equal the offline slice's measured inventory (DLY_FLOWS 1,784,491; DLY_LEVELS 845,942; 53,157,108 and 23,587,605 daily values), so the Worker's projection reads the same values as the Python measurement."
+    }
+  ],
+  "serving": {
+    "stationLookup": {
+      "query": "GET /stations/05JA004",
+      "result": {
+        "release": {
+          "id": "20261019",
+          "date": "2026-10-19",
+          "internalRelease": "2026-10-19 07:27:03.999"
+        },
+        "station": {
+          "id": "05JA004",
+          "name": "PINTO CREEK NEAR WOODROW",
+          "jurisdiction": "SK",
+          "status": "D",
+          "latitude": 49.66471862792969,
+          "longitude": -106.7249984741211,
+          "drainageArea": 1870,
+          "realTime": false
+        },
+        "series": {
+          "flow": {
+            "firstYear": 1975,
+            "lastYear": 1994,
+            "years": 20,
+            "days": 5108
+          }
+        }
+      }
+    },
+    "dailySeries": {
+      "query": "GET /stations/05JA004/daily?series=flow&year=1994",
+      "result": {
+        "days": 260,
+        "first": {
+          "date": "1994-03-01",
+          "value": 0,
+          "symbol": "B"
+        },
+        "last": {
+          "date": "1994-11-15",
+          "value": 0,
+          "symbol": null
+        }
+      }
+    }
+  },
+  "retention": {
+    "objects": 101,
+    "bytes": 1582148791,
+    "perRetainedReleaseBytes": 1582106524,
+    "projectedAtTwoReleasesBytes": 3164213048,
+    "policy": "Prune every dated release prefix older than the newest two; each prefix holds the zip chunks, the member chunks and the manifests."
+  },
+  "servingDatabase": {
+    "d1BytesAfter": 29466624,
+    "stations": 8057,
+    "flowStationYears": 172129,
+    "levelStationYears": 81509,
+    "activeRevision": "20261019-a2c84de25818",
+    "shape": "One row per station, series and year records the rowid range in the retained HYDAT; a year query is an index read plus a few HYDAT pages."
+  },
+  "tests": {
+    "files": [
+      "test/dat-05-retain.test.ts",
+      "test/dat-05-serving.test.ts"
+    ],
+    "passed": 7,
+    "commands": [
+      "vitest run test/dat-05-retain.test.ts test/dat-05-serving.test.ts",
+      "bun run typecheck:worker",
+      "bun run typecheck:bun",
+      "node scripts/check-lint-ratchet.mjs"
+    ],
+    "coverage": [
+      "probe idempotency (unchanged release id writes no payload bytes)",
+      "retention pruning keeps the latest two and deletes older zip and package chunks",
+      "release gate rejects a mismatched internal version date",
+      "station lookup",
+      "year-scoped daily series, including a leap February, year isolation between stations and an empty year"
+    ],
+    "fixture": "A real SQLite database built by node:sqlite with HYDAT's table and column names, 8,057 stations and daily rows, zipped by the test publisher.",
+    "realDataCrossCheck": "The SQLite reader was also cross-checked against node:sqlite on the extracted 1.21 GiB HYDAT: all 8,057 station rows and sampled station-years of DLY_FLOWS/DLY_LEVELS were byte-identical. That check needs the local file and is not committed."
+  },
+  "whatIsProven": [
+    "The publisher zip and its single member are retained as content-addressed chunks in R2 and the member passes the release gate.",
+    "The station table and a per-station/series/year rowid index are ingested into the dedicated D1 database and activated as one revision.",
+    "A station lookup and a year-scoped daily query answer from the retained HYDAT.",
+    "An unchanged release id is an idempotent probe with zero payload bytes."
+  ],
+  "whatIsNotProven": [
+    "A second dated release through the lane (the publisher lists only 2026-10-19), so pruning of a release that was ever served is covered by tests, not production.",
+    "A native scheduled occurrence (the cron is deployed; the first native run is pending).",
+    "Public serving: no route or workers.dev address is enabled; the two queries were run by the occurrence itself.",
+    "Licence terms for redistributing HYDAT-derived values.",
+    "Cross-tool replay: the Worker retains raw member chunks while the Python runner's package is a gzipped tar; both record the member hash so equality can be checked by re-derivation."
+  ],
+  "remainingDecisions": [
+    "Whether to expose a public serving route (and under which product host).",
+    "Whether to keep the zip chunks once the member package exists (they double retained bytes: 280 MB of 1.47 GiB per release).",
+    "Whether the weekly probe should also re-check the same release id for silent revisions (the plan notes this open question).",
+    "How to prune D1 revisions relative to R2 releases if retention ever diverges."
+  ]
+}

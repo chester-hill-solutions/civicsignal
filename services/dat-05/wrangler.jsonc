@@ -1,0 +1,21 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "civicsignal-stage-dat-05",
+  "account_id": "ad5ec479b9a421faa2ed06c3d1c2b23a",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-26",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "limits": { "cpu_ms": 300000, "subrequests": 10000 },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "civicsignal-stage-dat-05",
+    "database_id": "6fd86832-0e8d-4c67-bdca-e983a0e68977",
+    "migrations_dir": "migrations"
+  }],
+  "r2_buckets": [{ "binding": "ARCHIVE", "bucket_name": "civicsignal-stage-dat-05" }],
+  "workflows": [{ "binding": "REFRESH", "name": "civicsignal-stage-dat-05", "class_name": "Dat05Refresh" }],
+  "triggers": { "crons": ["0 4 * * MON"] }
+}
