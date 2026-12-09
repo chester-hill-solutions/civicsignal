@@ -14,6 +14,7 @@ export const briefCopy = {
     heading: 'Cited procurement brief',
     prepared: 'Prepared',
     by: 'Prepared by',
+    organization: 'Organization',
     chains: 'Chains',
     citations: 'Citations',
     sources: 'Source receipts',
@@ -25,6 +26,7 @@ export const briefCopy = {
     heading: 'Note d’approvisionnement citée',
     prepared: 'Préparée le',
     by: 'Préparée par',
+    organization: 'Organisation',
     chains: 'Chaînes',
     citations: 'Références',
     sources: 'Reçus de source',
@@ -67,6 +69,21 @@ export function briefCoverageView(coverage: ChainCoverage, lang: ProcurementLang
  */
 export function citedBriefDataThrough(brief: { asOf: string; chains: readonly { coverage: ChainCoverage }[] }): string {
   return oldestDataThrough([brief.asOf, ...brief.chains.map(chain => coverageDataThrough(chain.coverage))]) ?? brief.asOf;
+}
+
+/**
+ * The organization label a brief chain shows, in the reader's language.
+ *
+ * A brief stored before the organization field existed has none; the page
+ * then shows no label rather than a guessed department.
+ */
+export function briefOrganizationName(
+  organization: { nameEn: string; nameFr?: string | null } | null | undefined,
+  lang: ProcurementLang,
+): string | null {
+  if (!organization) return null;
+  const name = lang === 'fr' ? organization.nameFr ?? organization.nameEn : organization.nameEn;
+  return name?.trim() || null;
 }
 
 /** A citation a reader can recognize without opening the link: source, record, date. */

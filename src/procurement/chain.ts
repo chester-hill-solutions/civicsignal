@@ -13,9 +13,9 @@ export { PROCUREMENT_STALE_AFTER_HOURS };
  *
  * Milestone 1 rules:
  *
- * 1. Buyer, contracting authority and end user are separate. PSPC contracts
- *    for DND; the department that needs the thing is not the department that
- *    signs. They are never collapsed into one "issuer".
+ * 1. Buyer, contracting authority and end user are separate. One department
+ *    contracts for another; the department that needs the thing is not the
+ *    department that signs. They are never collapsed into one "issuer".
  * 2. Money is never summed across award notices, contract history and
  *    proactive disclosure. A chain shows one value per source, with the rule
  *    and the citation beside it. There is no portfolio total.
@@ -363,6 +363,11 @@ export const briefSelectionSchema = z.strictObject({
 });
 export type BriefSelection = z.infer<typeof briefSelectionSchema>;
 
+export const briefOrganizationSchema = z.strictObject({
+  id: text,
+  nameEn: text,
+  nameFr: optionalText,
+});
 export const citedBriefSchema = z.strictObject({
   contract: z.literal('civicsignal.procurement.brief.v1'),
   briefId: text,
@@ -375,6 +380,12 @@ export const citedBriefSchema = z.strictObject({
   chains: z.array(z.strictObject({
     chainId: text,
     title: z.strictObject({ en: text, fr: optionalText }),
+    /**
+     * The organization this chain is read as, carried on the brief so the
+     * public page can label it without re-reading the chain. Optional so a
+     * brief stored before this field still parses.
+     */
+    organization: briefOrganizationSchema.nullable().optional(),
     action: actionVerdictSchema,
     latestChange: changeSchema.nullable(),
     citations: z.array(citationSchema).nonempty(),
@@ -1161,14 +1172,20 @@ function buildOne(group: Group, input: ChainInput, options: BuildOptions): Procu
   });
 
   const money = moneyFor(group.awards, input.receipts);
+  // The contract-history note names the organization carried by this chain
+  // (authority first, then buyer), never a fixed department.
+  const historyOrganization = organizations.find(org => org.role === 'contracting-authority')
+    ?? organizations.find(org => org.role === 'buyer') ?? organizations[0] ?? null;
+  const historyOrganizationEn = historyOrganization?.nameEn ?? 'the contracting authority';
+  const historyOrganizationFr = historyOrganization?.nameFr ?? historyOrganization?.nameEn ?? 'l’autorité contractante';
   const contractHistory = contractHistorySchema.parse({
     state: proactive.length ? 'partial' : input.contractHistoryState,
     awardNoticeCount: awards.length,
     consolidatedHistoryState: input.contractHistoryState,
     proactive,
     note: {
-      en: 'Award notices are the canonical award value for this chain. Proactive disclosure is a separate contract-level view. The consolidated contract-history export currently contains no DND contract for these award numbers.',
-      fr: 'Les avis d’attribution constituent la valeur d’attribution canonique de cette chaîne. La divulgation proactive est une vue distincte au niveau du contrat. L’export consolidé de l’historique des contrats ne contient actuellement aucun contrat du MDN pour ces numéros d’attribution.',
+      en: 'Award notices are the canonical award value for this chain. Proactive disclosure is a separate contract-level view. The consolidated contract-history export currently contains no ' + historyOrganizationEn + ' contract for these award numbers.',
+      fr: 'Les avis d’attribution constituent la valeur d’attribution canonique de cette chaîne. La divulgation proactive est une vue distincte au niveau du contrat. L’export consolidé de l’historique des contrats ne contient actuellement aucun contrat rattaché à ' + historyOrganizationFr + ' pour ces numéros d’attribution.',
     },
   });
 
@@ -1207,10 +1224,20 @@ export function buildProcurementChains(input: ChainInput, options: BuildOptions)
 /* Public page, digest, organization watch, brief                              */
 /* -------------------------------------------------------------------------- */
 
-function buyerFor(chain: ProcurementChain): OrganizationRef {
-  const buyer = chain.organizations.find(org => org.role === 'buyer')
+/**
+ * The organization a chain is read as: the buyer, else the signing authority,
+ * else the first published party. Display surfaces label with this identity
+ * instead of assuming a department.
+ */
+export function primaryOrganization(chain: ProcurementChain): OrganizationRef | null {
+  return chain.organizations.find(org => org.role === 'buyer')
     ?? chain.organizations.find(org => org.role === 'contracting-authority')
-    ?? chain.organizations[0];
+    ?? chain.organizations[0]
+    ?? null;
+}
+
+function buyerFor(chain: ProcurementChain): OrganizationRef {
+  const buyer = primaryOrganization(chain);
   if (!buyer) throw new Error('A procurement chain must have at least one organization.');
   return buyer;
 }
@@ -1478,7 +1505,12 @@ export function toOrganizationWatch(chains: ProcurementChain[], options: Organiz
   const limited = options.limit ? events.slice(0, options.limit) : events;
   const counts: Record<string, number> = {};
   for (const event of events) counts[event.event] = (counts[event.event] ?? 0) + 1;
-  const label = options.label ?? { en: options.organizationId.replace(/^org:/, '').toUpperCase(), fr: null };
+  // The label is the identity the chains carry. An id is not a name: with no
+  // identity in the data, say "Organization" rather than derive an acronym.
+  const identity = chains.flatMap(chain => chain.organizations).find(org => org.id === options.organizationId) ?? null;
+  const label = options.label ?? (identity
+    ? { en: identity.nameEn, fr: identity.nameFr }
+    : { en: 'Organization', fr: 'Organisation' });
   return organizationWatchFeedSchema.parse({
     contract: 'civicsignal.procurement.organization-watch.v1',
     access: 'gated',
@@ -1648,15 +1680,19 @@ export function buildCitedBrief(chains: ProcurementChain[], selection: BriefSele
     asOf,
     access: 'public',
     url: '/en/brief/' + selection.briefId,
-    chains: entries.map(({ chain, coverage }) => ({
-      chainId: chain.chainId,
-      title: chain.title,
-      action: chain.actionVerdict,
-      latestChange: chain.latestChange,
-      citations: chain.editions.map(edition => edition.citation).concat(chain.awards.map(award => award.citation)),
-      url: canonicalPath(chain, 'en'),
-      coverage,
-    })),
+    chains: entries.map(({ chain, coverage }) => {
+      const organization = primaryOrganization(chain);
+      return {
+        chainId: chain.chainId,
+        title: chain.title,
+        organization: organization ? { id: organization.id, nameEn: organization.nameEn, nameFr: organization.nameFr } : null,
+        action: chain.actionVerdict,
+        latestChange: chain.latestChange,
+        citations: chain.editions.map(edition => edition.citation).concat(chain.awards.map(award => award.citation)),
+        url: canonicalPath(chain, 'en'),
+        coverage,
+      };
+    }),
     sources: [...sources.values()],
   });
   return brief;

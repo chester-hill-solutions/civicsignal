@@ -1,5 +1,5 @@
 import { useLoaderData } from 'react-router';
-import { briefCopy, briefCoverageView, citedBriefDataThrough, readableCitation, sourceReceiptName } from '../../../../src/procurement/brief-view';
+import { briefCopy, briefCoverageView, briefOrganizationName, citedBriefDataThrough, readableCitation, sourceReceiptName } from '../../../../src/procurement/brief-view';
 import { seatLabel } from '../../../../src/procurement/brief-form';
 import { formatProcurementObserved } from '../../../../src/procurement/format';
 import { procurementLabels } from '../../../../src/procurement/labels';
@@ -33,8 +33,10 @@ export default function PublicBrief() {
     <ol>
       {brief.chains.map(chain => {
         const coverage = briefCoverageView(chain.coverage, lang);
+        const organization = briefOrganizationName(chain.organization, lang);
         return <li key={chain.chainId}>
           <h3><a href={chain.url}>{chain.title[lang] ?? chain.title.en}</a></h3>
+          {organization && <p className="muted">{t.organization}: {organization}</p>}
           <p>{chain.action.label[lang]} · {chain.latestChange?.summary[lang] ?? t.noChange}</p>
           <p className="muted">
             {labels.dataThrough} {coverage.dataThrough} · {t.coverage}: {coverage.state} · {coverage.age} · {coverage.cadence} · {coverage.sourceCount}
