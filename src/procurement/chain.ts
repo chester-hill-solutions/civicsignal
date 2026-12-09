@@ -208,13 +208,39 @@ export const fieldCoverageSchema = z.strictObject({
 });
 export type FieldCoverage = z.infer<typeof fieldCoverageSchema>;
 
+/**
+ * What a coverage block's `sources` array is: the receipt set of the whole
+ * materialization, not the sources this chain's own records cite. A receipt
+ * cannot be attributed to one organization (a CanadaBuys CSV is
+ * whole-of-government), so the scope is stated instead of guessed.
+ */
+export const materializationSourcesProvenanceSchema = z.strictObject({
+  scope: z.literal('materialization'),
+  label: z.strictObject({ en: text, fr: text }),
+});
+export type MaterializationSourcesProvenance = z.infer<typeof materializationSourcesProvenanceSchema>;
+
+export const materializationSourcesLabel = {
+  en: 'Materialization-wide source receipts: every source observed by this import, not this chain’s own sources.',
+  fr: 'Reçus de source à l’échelle de la matérialisation : toutes les sources observées par cette importation, et non les sources propres à cette chaîne.',
+} as const;
+
 export const chainCoverageSchema = z.strictObject({
   asOf: isoDateTime,
   ageHours: z.number().nonnegative(),
   staleAfterHours: z.number().int().positive(),
   state: z.enum(['current', 'stale', 'partial']),
   cadence: z.enum(['daily', 'weekly', 'quarterly', 'unknown']),
+  /** The materialization-wide receipt set. Never this chain's own sources. */
   sources: z.array(sourceReceiptSchema).nonempty(),
+  /**
+   * The receipts this chain's own editions, awards and proactive rows cite.
+   * Optional: coverage stored before this field existed has none, and readers
+   * fall back to `sources` (which was the only list then).
+   */
+  usedSources: z.array(sourceReceiptSchema).optional(),
+  /** Says `sources` is materialization-wide, in both languages. */
+  sourcesProvenance: materializationSourcesProvenanceSchema.optional(),
   fields: z.array(fieldCoverageSchema),
   notes: z.array(z.strictObject({ en: text, fr: text })).nonempty(),
 });
@@ -1132,6 +1158,16 @@ function buildOne(group: Group, input: ChainInput, options: BuildOptions): Procu
   const state: ChainCoverage['state'] = isProcurementStale(observedAt, options.asOf) ? 'stale'
     : endUserCovered < endUserTotal || proactive.length < awards.length ? 'partial' : 'current';
 
+  // The receipts this chain's own records cite. A materialization receipt set
+  // is whole-of-government, so it cannot say which organization a chain is
+  // about; this subset can.
+  const usedSourceUrls = new Set<string>([
+    ...editions.map(edition => edition.citation.receipt.sourceUrl),
+    ...awards.map(award => award.citation.receipt.sourceUrl),
+    ...proactive.map(row => row.citation.receipt.sourceUrl),
+  ]);
+  const usedSources = input.receipts.filter(receipt => usedSourceUrls.has(receipt.sourceUrl));
+
   const coverage = chainCoverageSchema.parse({
     asOf: options.asOf,
     ageHours: age,
@@ -1139,6 +1175,8 @@ function buildOne(group: Group, input: ChainInput, options: BuildOptions): Procu
     state,
     cadence: 'daily',
     sources: input.receipts,
+    usedSources,
+    sourcesProvenance: { scope: 'materialization', label: materializationSourcesLabel },
     fields: [
       {
         field: 'end-user', covered: endUserCovered, total: endUserTotal,
@@ -1293,8 +1331,12 @@ function latestObservedAt(candidates: ChainCoverage['sources']): string | null {
  * actually current through. Falls back to the stored asOf when no source
  * timestamp is usable, so the result is always a date the page can show.
  */
-export function coverageDataThrough(coverage: Pick<ChainCoverage, 'sources' | 'asOf'>): string {
-  return latestObservedAt(coverage.sources) ?? coverage.asOf;
+export function coverageDataThrough(coverage: Pick<ChainCoverage, 'sources' | 'usedSources' | 'asOf'>): string {
+  // The chain's own evidence dates the page; the materialization set is only a
+  // fallback for coverage stored before usedSources existed.
+  return latestObservedAt(coverage.usedSources ?? coverage.sources)
+    ?? latestObservedAt(coverage.sources)
+    ?? coverage.asOf;
 }
 
 /** The oldest of several data-through dates: a set is only as current as its stalest member. */
@@ -1324,15 +1366,30 @@ export function oldestDataThrough(values: readonly string[]): string | null {
  * partially covered at build surfaces as 'partial', not 'current'.
  */
 export function publicCoverageFor(coverage: ChainCoverage, now: string | Date = new Date()): ChainCoverage {
+  // FIN-16 applies to both lists: proactive disclosure is private validation
+  // and is never public, whichever list carries it.
   const sources = coverage.sources.filter(source => source.collection !== 'federal-proactive-contracts');
+  // A receipt is identified by its source URL, and the materialization list
+  // carries the current observation of each. Reconcile the used subset against
+  // it so a stored chain cannot claim fresher evidence than the receipts it
+  // actually used (and a refreshed receipt refreshes both lists).
+  const sourceByUrl = new Map(coverage.sources.map(source => [source.sourceUrl, source]));
+  const usedSources = (coverage.usedSources ?? coverage.sources)
+    .map(source => sourceByUrl.get(source.sourceUrl) ?? source)
+    .filter(source => source.collection !== 'federal-proactive-contracts');
   const fields = coverage.fields.filter(field => field.field !== 'proactive-disclosure');
-  const dataThrough = latestObservedAt(sources) ?? coverageDataThrough(coverage);
+  const dataThrough = latestObservedAt(usedSources) ?? latestObservedAt(sources) ?? coverage.asOf;
   const partiallyCovered = coverage.state === 'partial' || coverage.fields.some(field => field.covered < field.total);
   const state: ChainCoverage['state'] = isProcurementStale(dataThrough, now) ? 'stale'
     : partiallyCovered ? 'partial' : 'current';
   return chainCoverageSchema.parse({
     ...coverage,
     sources,
+    usedSources,
+    // Old coverage stored no provenance: the public boundary states what the
+    // materialization set is rather than letting it read as this chain's own.
+    sourcesProvenance: coverage.sourcesProvenance
+      ?? { scope: 'materialization', label: materializationSourcesLabel },
     fields,
     staleAfterHours: PROCUREMENT_STALE_AFTER_HOURS,
     ageHours: procurementAgeHours(dataThrough, now),
@@ -1666,7 +1723,11 @@ export function buildCitedBrief(chains: ProcurementChain[], selection: BriefSele
   });
   const entries = chosen.map(chain => ({ chain, coverage: publicCoverageFor(chain.coverage, preparedAt) }));
   const sources = new Map<string, SourceReceipt>();
-  for (const { coverage } of entries) for (const source of coverage.sources) sources.set(source.sourceUrl, source);
+  // The brief's receipts are what its chains actually used, not the whole
+  // materialization's set: a PSPC brief must not list the DND export.
+  for (const { coverage } of entries) {
+    for (const source of coverage.usedSources ?? coverage.sources) sources.set(source.sourceUrl, source);
+  }
   // asOf is data-through, never the preparation clock: a brief about a stale
   // chain must say how old its evidence is, not imply it was checked now. The
   // oldest chain wins because the brief is only as current as its stalest part.

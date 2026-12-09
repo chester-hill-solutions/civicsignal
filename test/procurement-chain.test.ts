@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import {
-  buildCitedBrief, buildProcurementChains, canonicalPath, chainPageSchema, citedBriefSchema,
-  buildWatchView, PROCUREMENT_STALE_AFTER_HOURS, procurementChainSchema, selectChains, toAlertLine, toChainPage, toOrganizationWatch, watchActionDisplay,
+  buildCitedBrief, buildProcurementChains, canonicalPath, chainCoverageSchema, chainPageSchema, citedBriefSchema, coverageDataThrough,
+  buildWatchView, materializationSourcesLabel, PROCUREMENT_STALE_AFTER_HOURS, procurementChainSchema, publicCoverageFor, selectChains, toAlertLine, toChainPage, toOrganizationWatch, watchActionDisplay,
   type ChainInput, type OrganizationIdentity, type OrganizationResolver, type ProcurementChange, type SourceReceipt,
   type TenderNoticeInput,
 } from '../src/procurement/chain';
@@ -370,6 +370,30 @@ describe('procurement chain read model — milestone 1', () => {
       expect(chain.coverage.notes[2].en).toContain('does not state a time zone');
       expect(chain.coverage.notes[0].en).not.toMatch(/2\s*h(our)?/i);
     }
+  });
+
+  it('marks the receipt set materialization-wide and carries each chain’s own used subset', () => {
+    for (const chain of chains) {
+      const used = chain.coverage.usedSources ?? [];
+      expect(used.length).toBeGreaterThan(0);
+      const materialization = new Set(chain.coverage.sources.map(source => source.sourceUrl));
+      for (const source of used) expect(materialization.has(source.sourceUrl)).toBe(true);
+      expect(chain.coverage.sourcesProvenance).toEqual({ scope: 'materialization', label: materializationSourcesLabel });
+    }
+  });
+
+  it('parses coverage stored before used sources existed and falls back to the materialization set', () => {
+    const stored = JSON.parse(JSON.stringify(byId('pchain:w0107-275641').coverage)) as Record<string, unknown>;
+    delete stored.usedSources;
+    delete stored.sourcesProvenance;
+    const legacy = chainCoverageSchema.parse(stored);
+    expect(legacy.usedSources).toBeUndefined();
+    expect(legacy.sourcesProvenance).toBeUndefined();
+    const current = publicCoverageFor(legacy, '2026-12-04T23:59:59Z');
+    // The fallback is the old list, and the public boundary now labels it.
+    expect(current.usedSources).toEqual(current.sources);
+    expect(current.sourcesProvenance).toEqual({ scope: 'materialization', label: materializationSourcesLabel });
+    expect(coverageDataThrough(current)).toBe(coverageDataThrough(legacy));
   });
 
   it('builds coverage with the shared 24h stale threshold, fresh at exactly 24h', () => {
