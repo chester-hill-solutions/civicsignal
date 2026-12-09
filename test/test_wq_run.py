@@ -83,14 +83,23 @@ class RefreshCleanupTest(unittest.TestCase):
                     pass
 
                 def restore(self, state):
-                    (archive / "data" / "corpus" / "written-questions").mkdir(parents=True)
-                    (archive / "data" / "corpus" / "written-questions" / "coverage.json").write_text("{}")
+                    corpus = archive / "data" / "corpus" / "written-questions"
+                    corpus.mkdir(parents=True)
+                    (corpus / "coverage.json").write_text("{}")
+                    # A serving database archived before the shared D1 ledger
+                    # gained its latest migrations. The materializer applies
+                    # them; restore must not demand them up front.
+                    serving = archive / "d1" / "v3" / "d1" / "miniflare-D1DatabaseObject"
+                    serving.mkdir(parents=True)
+                    import sqlite3
+                    with sqlite3.connect(serving / "serving.sqlite") as db:
+                        db.execute("CREATE TABLE d1_migrations(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE)")
+                        db.execute("INSERT INTO d1_migrations(name) VALUES('0001_run_ledger.sql')")
 
                 def document(self, kind, report):
                     return {"kind": kind, "report": report}
 
             with patch.object(run, "WORKSPACE", workspace), patch.object(run, "Archive", FakeArchive), \
-                 patch.object(run, "check_ledgers", lambda serving: None), \
                  patch.object(run, "archive_coverage", lambda path: {"sourceCutoff": "a", "journalEvents": 0, "gaps": [], "catalogue": {}}), \
                  patch.object(run.shutil, "disk_usage", lambda path: usage(100 * GIB)), \
                  patch.object(run, "command", lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError("catalogue died"))):

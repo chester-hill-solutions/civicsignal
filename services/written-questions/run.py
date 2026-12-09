@@ -155,7 +155,11 @@ def refresh(request):
         if report["freeBeforeRestore"] < 15 * GIB:
             raise ValueError("Written-question restore requires at least 15 GiB of free workspace.")
         storage.restore(request["inputState"])
-        check_ledgers(serving)
+        # The restored serving database is one migration generation behind
+        # whenever the shared D1 ledger gains a migration: the materializer
+        # applies the pending ledger before staging (applyLocalMigrations), so
+        # checking for every repo migration here would fail every restore. The
+        # completed archive is still checked by verify_archive.
         previous = archive_coverage(coverage)
         phase = "catalogue"
         command("python3", "-B", str(ROOT / "scripts/lib/wq_catalog.py"), "--output",
