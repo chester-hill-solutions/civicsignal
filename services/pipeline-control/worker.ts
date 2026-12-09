@@ -9,6 +9,7 @@ export interface Env {
    * deploy without them still ticks; each one lets a permitted family start. */
   PUBLICATIONS?: Workflow<Record<string, unknown>>;
   CONSULTATIONS?: Workflow<Record<string, unknown>>;
+  PARLIAMENT?: Workflow<Record<string, unknown>>;
   /** Optional: enables exact Workflow-instance GETs during reconcile.
    * Unset in shadow deploys: no reconcile is attempted, so the row keeps
    * workflow_state 'unknown' instead of claiming an unreachable answer. */
@@ -78,6 +79,13 @@ export default {
       starters.CONSULTATIONS = {
         create: ({ id, params }) => consultations.create({ id, params }),
         get: (id) => consultations.get(id),
+      };
+    }
+    if (env.PARLIAMENT) {
+      const parliament = env.PARLIAMENT;
+      starters.PARLIAMENT = {
+        create: ({ id, params }) => parliament.create({ id, params }),
+        get: (id) => parliament.get(id),
       };
     }
     if (Object.keys(starters).length) options.starters = starters;

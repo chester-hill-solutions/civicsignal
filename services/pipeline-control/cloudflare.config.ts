@@ -49,6 +49,11 @@ export default defineConfig({
 				worker: "civicsignal-stage-consultations",
 				exportName: "ConsultationsRefresh",
 			}),
+			PARLIAMENT: bindings.workflow({
+				name: "civicsignal-stage-parliament",
+				worker: "civicsignal-stage-parliament",
+				exportName: "ParliamentRefresh",
+			}),
 		},
 	},
 });

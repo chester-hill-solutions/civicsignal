@@ -160,6 +160,44 @@ describe('control-plane start path', () => {
     expect(startParams(job({ instance: 'publication-statcan-daily-fixed' }), expected)).toEqual({ collection: 'statcan-daily' });
   });
 
+  it('never starts a bulk-lane family whose binding this deploy does not carry', async () => {
+    const { db, sqlite } = open();
+    authority(sqlite, { family: 'DAT-05', familyStarts: true });
+    const owner = starter();
+    const bulk = job({ id: 'dat-05.bulk', family: 'DAT-05', collection: 'bulk', owner: 'dat-05',
+      target: { service: 'civicsignal-stage-dat-05', binding: 'REFRESH',
+        workflow: 'civicsignal-stage-dat-05', class: 'Dat05Refresh' },
+      starts: { kind: 'cron', crons: ['0 4 * * MON'], timezone: 'UTC' },
+      params: {}, instance: 'dat-05-{scheduledTime}', receiptKey: 'dat-05/runs/{instanceId}.json' });
+    const summary = await tick(db as unknown as LedgerDb, [bulk],
+      { now: at('2026-12-07T04:05:00Z'), maxLagMinutes: 120, starters: { PARLIAMENT: owner } });
+    expect(summary).toMatchObject({ started: 0, blocked: 1, observed: 0 });
+    expect(owner.created).toHaveLength(0);
+    expect(sqlite.prepare('SELECT status, reason_code, verdict FROM pipeline_runs').get())
+      .toEqual({ status: 'observed', reason_code: 'no-start-binding', verdict: 'observed-not-started' });
+  });
+
+  it('starts a parliament occurrence through its own binding with the owner payload', async () => {
+    const { db, sqlite } = open();
+    authority(sqlite, { family: 'parliament', familyStarts: true });
+    const owner = starter();
+    const parliament = job({
+      id: 'parliament.refresh', family: 'parliament', collection: 'refresh', owner: 'parliament',
+      target: { service: 'civicsignal-stage-parliament', binding: 'PARLIAMENT',
+        workflow: 'civicsignal-stage-parliament', class: 'ParliamentRefresh' },
+      starts: { kind: 'cron', crons: ['0 13 * * SAT'], timezone: 'UTC' },
+      params: {}, instance: 'parliament-{scheduledTime}',
+      receiptKey: 'weekly/parliament/runs/{instanceId}.json',
+    });
+    const minute = at('2026-12-05T13:00:00Z');
+    const summary = await tick(db as unknown as LedgerDb, [parliament],
+      { now: at('2026-12-05T13:05:00Z'), maxLagMinutes: 30, starters: { PARLIAMENT: owner } });
+    expect(summary).toMatchObject({ started: 1, blocked: 0 });
+    expect(owner.created).toEqual([{ id: `parliament-${minute}`, params: { scheduledTime: minute } }]);
+    expect(sqlite.prepare('SELECT status, start_result, reason_code FROM pipeline_runs').get())
+      .toEqual({ status: 'started', start_result: 'created', reason_code: 'start-created' });
+  });
+
   it('starts a coordinator-shaped consultations occurrence through its own binding', async () => {
     const { db, sqlite } = open();
     authority(sqlite, { family: 'REG-05', familyStarts: true });
