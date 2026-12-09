@@ -2,12 +2,18 @@
  * The one public ParlVu caption surface: a session transcript page and its two
  * plain-data representations.
  *
- * Served by the Home worker on the single public origin. No media bytes, no
- * playlist or stream URL and no second public host. The data comes from the
- * capture team's D1 rows and R2 objects described in docs/parlvu/06-captions.md.
+ * Served by the Home worker on the single public origin. The capture service's
+ * D1 store (`CAPTIONS_DB`: caption_run / caption_segment) is the single source
+ * of truth. No media bytes, no playlist or stream URL and no second public host.
  */
-import { officialPlayerUrl } from '../../../../src/parlvu/official-url';
-import { captionJsonBody, captionEtag, loadParlvuCaptions } from '../../../../src/parlvu/captions.server';
+import { officialEventPageUrl, officialPlayerUrl } from '../../../../src/parlvu/official-url';
+import {
+  captionEtag,
+  captionJsonBody,
+  loadParlvuCaptions,
+  readCaptionSession,
+  type CaptionSessionView,
+} from '../../../../src/parlvu/captions.server';
 import { isValidSessionId, torontoWallClockMs, type ParlvuCaptionLanguage } from '../../../../src/parlvu/captions';
 import { readParlvuSessionById, type ParlvuLiveSessionView } from '../../../../src/parlvu/store.server';
 import type { AppEnv } from '../env.server';
@@ -32,6 +38,10 @@ export interface ParlvuPublicSession {
   actualEndAt: string | null;
   mediaStartAt: string | null;
   playerUrl: string | null;
+  /** Present only when capture has a run for this session. */
+  runStatus: CaptionSessionView['runStatus'] | null;
+  transcribedMs: number;
+  publishedThroughMs: number | null;
   hansard: {
     chamber: 'house' | 'senate';
     sittingId: string;
@@ -73,37 +83,76 @@ export function parlvuPublicPagePath(sessionId: string, uiLanguage: 'en' | 'fr')
   return `/${uiLanguage}/parlvu/${encodeURIComponent(sessionId)}`;
 }
 
-function sessionView(session: ParlvuLiveSessionView): ParlvuPublicSession {
-  return {
-    id: session.id,
-    title: session.title,
-    eventDate: session.eventDate,
-    venue: session.venue,
-    channelKind: session.channelKind,
-    status: session.status,
-    live: session.live,
-    stale: session.stale,
-    actualEndAt: session.actualEndAt,
-    mediaStartAt: session.mediaStartAt,
-    playerUrl: officialPlayerUrl(session.playerUrl),
-    hansard: session.hansard === null ? null : {
-      chamber: session.hansard.chamber,
-      sittingId: session.hansard.sittingId,
-      sittingDate: session.hansard.sittingDate,
-      language: session.hansard.language,
-      citationUrl: session.hansard.citationUrl,
-    },
-  };
-}
-
-async function readSession(env: AppEnv, sessionId: string, now: number): Promise<ParlvuPublicSession | null> {
+async function readLiveSession(env: AppEnv, sessionId: string, now: number): Promise<ParlvuLiveSessionView | null> {
   if (!env.PROCUREMENT_DB) return null;
   try {
-    const session = await readParlvuSessionById(env.PROCUREMENT_DB, sessionId, now);
-    return session === null ? null : sessionView(session);
+    return await readParlvuSessionById(env.PROCUREMENT_DB, sessionId, now);
   } catch {
     return null;
   }
+}
+
+/**
+ * The live index supplies venue, channel and Hansard supersession. The capture
+ * run supplies the player page, media start and coverage. A session with a run
+ * renders even when it is not in today's live list.
+ */
+function mergeSession(
+  sessionId: string,
+  live: ParlvuLiveSessionView | null,
+  caption: CaptionSessionView | null,
+): ParlvuPublicSession | null {
+  if (!live && !caption) return null;
+  if (live) {
+    return {
+      id: live.id,
+      title: live.title,
+      eventDate: live.eventDate,
+      venue: live.venue,
+      channelKind: live.channelKind,
+      status: live.status,
+      live: live.live,
+      stale: live.stale,
+      actualEndAt: live.actualEndAt,
+      mediaStartAt: live.mediaStartAt ?? caption?.mediaStartAt ?? null,
+      playerUrl: officialPlayerUrl(live.playerUrl)
+        ?? (caption === null ? null : officialEventPageUrl(caption.playerUrl, {
+          eventId: caption.contentEntityId,
+          eventDate: caption.eventDate,
+        })),
+      runStatus: caption?.runStatus ?? null,
+      transcribedMs: caption?.transcribedMs ?? 0,
+      publishedThroughMs: caption?.publishedThroughMs ?? null,
+      hansard: live.hansard === null ? null : {
+        chamber: live.hansard.chamber,
+        sittingId: live.hansard.sittingId,
+        sittingDate: live.hansard.sittingDate,
+        language: live.hansard.language,
+        citationUrl: live.hansard.citationUrl,
+      },
+    };
+  }
+  if (!caption) return null;
+  return {
+    id: sessionId,
+    title: caption.title,
+    eventDate: caption.eventDate,
+    venue: null,
+    channelKind: caption.title.startsWith('HoC Sitting') ? 'chamber' : 'other',
+    status: caption.status,
+    live: caption.live,
+    stale: caption.stale,
+    actualEndAt: caption.actualEndAt,
+    mediaStartAt: caption.mediaStartAt,
+    playerUrl: officialEventPageUrl(caption.playerUrl, {
+      eventId: caption.contentEntityId,
+      eventDate: caption.eventDate,
+    }),
+    runStatus: caption.runStatus,
+    transcribedMs: caption.transcribedMs,
+    publishedThroughMs: caption.publishedThroughMs,
+    hansard: null,
+  };
 }
 
 /** One read used by both the HTML page and the data endpoints. */
@@ -113,22 +162,18 @@ export async function loadParlvuPublic(
   options: { requestedLanguage?: unknown; now?: number } = {},
 ): Promise<ParlvuPublicData> {
   const now = options.now ?? Date.now();
-  const [session, captions] = await Promise.all([
-    readSession(env, match.sessionId, now),
-    env.PROCUREMENT_DB === undefined
-      ? Promise.resolve({
-          read: { state: 'degraded' as const, tracks: [], reason: 'storage' as const, language: null },
-          toggle: [],
-        })
-      : loadParlvuCaptions({
-          db: env.PROCUREMENT_DB,
-          bucket: env.PARLVU_CAPTIONS,
-          sessionId: match.sessionId,
-          requestedLanguage: options.requestedLanguage,
-          uiLanguage: match.uiLanguage,
-          now,
-        }),
+  const [live, caption, captions] = await Promise.all([
+    readLiveSession(env, match.sessionId, now),
+    readCaptionSession(env.CAPTIONS_DB, match.sessionId, now),
+    loadParlvuCaptions({
+      db: env.CAPTIONS_DB,
+      sessionId: match.sessionId,
+      requestedLanguage: options.requestedLanguage,
+      uiLanguage: match.uiLanguage,
+      now,
+    }),
   ]);
+  const session = mergeSession(match.sessionId, live, caption);
   const activeTrack = captions.read.state === 'ready'
     ? captions.read.language
     : 'language' in captions.read ? captions.read.language : null;

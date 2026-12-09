@@ -1,25 +1,27 @@
 /**
- * ParlVu captions - the client-safe half of the read contract.
+ * ParlVu captions - the client-safe half of the public read surface.
  *
- * The capture/transcription pipeline owns the write side (see
- * docs/parlvu/06-captions.md). This module only shapes what it wrote: track
- * metadata, segments on the official player timeline, a valid WebVTT document
- * and the small amount of UI state the transcript panel needs.
+ * The capture service (services/parlvu-captions, CAPTIONS_DB) owns the write
+ * side: caption_run + caption_segment. This module only shapes what it wrote:
+ * track metadata, segments on the official player timeline, a valid WebVTT
+ * document, coverage and the small amount of UI state the panel needs.
  *
  * Nothing here fetches. It is imported by both the server modules and the
  * route components, so it must stay free of D1, R2 and Node APIs.
  */
 
 export type ParlvuCaptionLanguage = 'en' | 'fr' | 'fl';
+/** UI status: capture's `running` is shown as `streaming`. */
 export type ParlvuCaptionTrackStatus = 'pending' | 'streaming' | 'complete' | 'failed';
-export type ParlvuCaptionSource = 'asr' | 'publisher';
+/** The capture run's own status vocabulary. */
+export type ParlvuCaptionRunStatus = 'pending' | 'running' | 'complete' | 'failed';
 
 export const PARLVU_CAPTION_LANGUAGES: readonly ParlvuCaptionLanguage[] = ['en', 'fr', 'fl'];
 export const PARLVU_CAPTION_SCHEMA_VERSION = 1;
-/** R2 prefix. The capture team writes exactly these keys. */
-export const PARLVU_CAPTION_R2_PREFIX = 'parlvu/captions/v1';
 /** Session ids look like `46229:2026-12-07` (content entity id + event date). */
 export const PARLVU_SESSION_ID_PATTERN = /^[0-9]+:[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+/** A capture run is live only while a segment was published this recently. */
+export const PARLVU_CAPTION_FRESH_MS = 120_000;
 
 export interface ParlvuCaptionSegment {
   /** Milliseconds from the start of the official player timeline. */
@@ -31,8 +33,22 @@ export interface ParlvuCaptionSegment {
 export interface ParlvuCaptionTrackInfo {
   language: ParlvuCaptionLanguage;
   status: ParlvuCaptionTrackStatus;
-  source: ParlvuCaptionSource;
   updatedAt: number;
+}
+
+/**
+ * Coverage is never rounded up. `transcribedMs` is the audio capture actually
+ * transcribed; `publishedThroughMs` is the live edge on the player clock. A
+ * run that has not completed is always partial, even if its last segment is
+ * close to the live edge.
+ */
+export interface ParlvuCaptionCoverage {
+  transcribedMs: number;
+  publishedThroughMs: number;
+  audioMs: number;
+  partial: boolean;
+  complete: boolean;
+  runStatus: ParlvuCaptionRunStatus;
 }
 
 export interface ParlvuTranscriptView {
@@ -40,22 +56,12 @@ export interface ParlvuTranscriptView {
   sessionId: string;
   language: ParlvuCaptionLanguage;
   status: 'ready';
-  source: ParlvuCaptionSource;
+  source: 'asr';
   /** Machine transcript, never the official record. */
   unofficial: true;
   generatedAt: number;
+  coverage: ParlvuCaptionCoverage;
   segments: ParlvuCaptionSegment[];
-}
-
-/** The shape the capture team stores in R2. */
-export interface ParlvuTranscriptDocument {
-  schemaVersion: number;
-  sessionId: string;
-  language: string;
-  source?: string;
-  status?: string;
-  generatedAt?: number;
-  segments: unknown;
 }
 
 const MAX_SEGMENT_CHARS = 4_000;
@@ -68,21 +74,19 @@ export function isCaptionTrackStatus(value: unknown): value is ParlvuCaptionTrac
   return value === 'pending' || value === 'streaming' || value === 'complete' || value === 'failed';
 }
 
-export function isCaptionSource(value: unknown): value is ParlvuCaptionSource {
-  return value === 'asr' || value === 'publisher';
+export function isCaptionRunStatus(value: unknown): value is ParlvuCaptionRunStatus {
+  return value === 'pending' || value === 'running' || value === 'complete' || value === 'failed';
 }
 
 export function isValidSessionId(value: unknown): value is string {
   return typeof value === 'string' && PARLVU_SESSION_ID_PATTERN.test(value);
 }
 
-/** The R2 object keys for one track. Kept in one place so capture and read agree. */
-export function captionTranscriptKey(sessionId: string, language: ParlvuCaptionLanguage): string {
-  return `${PARLVU_CAPTION_R2_PREFIX}/${sessionId}/${language}/transcript.json`;
-}
-
-export function captionVttKey(sessionId: string, language: ParlvuCaptionLanguage): string {
-  return `${PARLVU_CAPTION_R2_PREFIX}/${sessionId}/${language}/transcript.vtt`;
+/** `46229:2026-12-07` -> the capture run's identity fields. */
+export function parseSessionId(value: string): { contentEntityId: string; eventDate: string } | null {
+  if (!isValidSessionId(value)) return null;
+  const [contentEntityId, eventDate] = value.split(':');
+  return { contentEntityId, eventDate };
 }
 
 function cleanText(value: string): string {
@@ -237,53 +241,39 @@ export function validateWebVtt(value: string): VttValidation {
   return { valid: errors.length === 0, cues, errors };
 }
 
-/** Parses the R2 transcript document; null when it does not match the contract. */
-export function parseTranscriptDocument(
-  value: unknown,
-  sessionId: string,
-  language: ParlvuCaptionLanguage,
-): ParlvuTranscriptView | null {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
-  const doc = value as Record<string, unknown>;
-  if (doc.schemaVersion !== PARLVU_CAPTION_SCHEMA_VERSION) return null;
-  if (doc.sessionId !== sessionId || doc.language !== language) return null;
-  if (!Array.isArray(doc.segments)) return null;
-  if (!isCaptionSource(doc.source)) return null;
-  const generatedAt = finiteMs(doc.generatedAt);
-  if (generatedAt === null) return null;
-  const segments = normalizeCaptionSegments(doc.segments);
+/** Builds the public transcript view from the capture run + its segments. */
+export function buildTranscriptView(args: {
+  sessionId: string;
+  language: ParlvuCaptionLanguage;
+  generatedAt: number;
+  runStatus: ParlvuCaptionRunStatus;
+  transcribedMs: number;
+  publishedThroughMs: number | null;
+  segments: readonly unknown[];
+}): ParlvuTranscriptView | null {
+  const segments = normalizeCaptionSegments(args.segments);
   if (segments.length === 0) return null;
+  const lastEnd = segments[segments.length - 1].endMs;
+  const transcribedMs = Math.max(0, Math.round(args.transcribedMs));
+  const publishedThroughMs = Math.max(0, Math.round(args.publishedThroughMs ?? lastEnd), lastEnd);
+  const complete = args.runStatus === 'complete';
   return {
     schemaVersion: PARLVU_CAPTION_SCHEMA_VERSION,
-    sessionId,
-    language,
+    sessionId: args.sessionId,
+    language: args.language,
     status: 'ready',
-    source: doc.source,
+    source: 'asr',
     unofficial: true,
-    generatedAt,
+    generatedAt: args.generatedAt,
+    coverage: {
+      transcribedMs,
+      publishedThroughMs,
+      audioMs: transcribedMs,
+      partial: !complete,
+      complete,
+      runStatus: args.runStatus,
+    },
     segments,
-  };
-}
-
-/** Builds the same document from D1 rows when the R2 object is missing. */
-export function transcriptFromSegments(
-  sessionId: string,
-  language: ParlvuCaptionLanguage,
-  source: ParlvuCaptionSource,
-  generatedAt: number,
-  segments: readonly unknown[],
-): ParlvuTranscriptView | null {
-  const normalized = normalizeCaptionSegments(segments);
-  if (normalized.length === 0) return null;
-  return {
-    schemaVersion: PARLVU_CAPTION_SCHEMA_VERSION,
-    sessionId,
-    language,
-    status: 'ready',
-    source,
-    unofficial: true,
-    generatedAt,
-    segments: normalized,
   };
 }
 

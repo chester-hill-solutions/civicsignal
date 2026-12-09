@@ -1,11 +1,12 @@
 import { ExternalLink } from 'lucide-react';
 import { data } from 'react-router';
-import { isValidSessionId, torontoWallClockMs, type ParlvuCaptionLanguage } from '../../../../src/parlvu/captions';
-import { loadParlvuCaptions, type CaptionReadState } from '../../../../src/parlvu/captions.server';
+import { isValidSessionId, type ParlvuCaptionLanguage } from '../../../../src/parlvu/captions';
+import type { CaptionReadState } from '../../../../src/parlvu/captions.server';
 import { isoDate, torontoDate } from '../../../../src/parlvu/discovery.server';
 import { officialPlayerUrl } from '../../../../src/parlvu/official-url';
-import { readParlvuLiveSessions, readParlvuSessionById, type ParlvuLiveSessionView } from '../../../../src/parlvu/store.server';
-import { appEnv } from '../env.server';
+import { readParlvuLiveSessions } from '../../../../src/parlvu/store.server';
+import { loadParlvuPublic, type ParlvuPublicSession } from './parlvu-public.server';
+import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
 import { TranscriptPanel, type TranscriptSession } from '../parlvu-transcript';
@@ -59,7 +60,7 @@ interface LiveShellData {
   workspaceId: string;
   workspaceName: string | null;
   playerUrl: string | null;
-  session: ParlvuLiveSessionView | null;
+  session: ParlvuPublicSession | null;
   read: CaptionReadState;
   toggle: ParlvuCaptionLanguage[];
   activeTrack: ParlvuCaptionLanguage | null;
@@ -71,19 +72,66 @@ function emptyRead(): { read: CaptionReadState; toggle: ParlvuCaptionLanguage[] 
   return { read: { state: 'not-available', tracks: [] }, toggle: [] };
 }
 
-async function resolveSession(
+/**
+ * The requested session id, or today's first live-index row. A caption-only
+ * session is resolved directly by `loadParlvuPublic` from CAPTIONS_DB, so this
+ * function only needs the id, not a live-index row.
+ */
+async function resolveSessionId(
   db: D1Database | undefined,
   requested: string | null,
   now: number,
-): Promise<ParlvuLiveSessionView | null> {
+): Promise<string | null> {
+  if (requested !== null) return requested;
   if (!db) return null;
   try {
-    if (requested !== null) return await readParlvuSessionById(db, requested, now);
     const today = await readParlvuLiveSessions(db, isoDate(torontoDate(now)), now);
-    return today.sessions[0] ?? null;
+    return today.sessions[0]?.id ?? null;
   } catch {
     return null;
   }
+}
+
+/** The optional player/session overrides, validated before any read. */
+function parseLiveRequest(url: URL, headers: Headers): { requestedPlayer: string | null; requestedSession: string | null } {
+  const player = url.searchParams.get('player');
+  const requestedPlayer = player === null ? null : officialPlayerUrl(player);
+  if (player !== null && requestedPlayer === null) throw new Response(null, { status: 400, headers });
+  const requestedSession = url.searchParams.get('session');
+  if (requestedSession !== null && !isValidSessionId(requestedSession)) {
+    throw new Response(null, { status: 400, headers });
+  }
+  return { requestedPlayer, requestedSession };
+}
+
+async function liveShellData(
+  env: AppEnv,
+  gate: ReturnType<typeof workspaceGate>,
+  workspaceId: string,
+  url: URL,
+): Promise<LiveShellData> {
+  const { requestedPlayer, requestedSession } = parseLiveRequest(url, gate.headers);
+  const now = Date.now();
+  const sessionId = await resolveSessionId(env.PROCUREMENT_DB, requestedSession, now);
+  const surface = sessionId === null
+    ? null
+    : await loadParlvuPublic(env, { sessionId, uiLanguage: languageFromParams(url.searchParams) }, {
+        requestedLanguage: url.searchParams.get('track'),
+        now,
+      });
+  const fallback = emptyRead();
+  return {
+    denied: null,
+    workspaceId,
+    workspaceName: gate.workspaceName,
+    playerUrl: requestedPlayer ?? surface?.session?.playerUrl ?? null,
+    session: surface?.session ?? null,
+    read: surface?.read ?? fallback.read,
+    toggle: surface?.toggle ?? fallback.toggle,
+    activeTrack: surface?.activeTrack ?? null,
+    timelineStartMs: surface?.timelineStartMs ?? null,
+    nowMs: now,
+  };
 }
 
 export async function loader({ context, url, params }: Route.LoaderArgs) {
@@ -97,40 +145,7 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
       session: null, ...emptyRead(), activeTrack: null, timelineStartMs: null, nowMs: Date.now(),
     } satisfies LiveShellData, { headers: gate.headers });
   }
-
-  // Temporary until S2 supplies discovery data: `player` is an optional, validated link.
-  const player = url.searchParams.get('player');
-  const requestedPlayer = player === null ? null : officialPlayerUrl(player);
-  if (player !== null && requestedPlayer === null) throw new Response(null, { status: 400, headers: gate.headers });
-
-  const requestedSession = url.searchParams.get('session');
-  if (requestedSession !== null && !isValidSessionId(requestedSession)) {
-    throw new Response(null, { status: 400, headers: gate.headers });
-  }
-
-  const now = Date.now();
-  const session = await resolveSession(env.PROCUREMENT_DB, requestedSession, now);
-  const playerUrl = requestedPlayer ?? (session === null ? null : officialPlayerUrl(session.playerUrl));
-  const captions = session !== null && env.PROCUREMENT_DB
-    ? await loadParlvuCaptions({
-        db: env.PROCUREMENT_DB,
-        bucket: env.PARLVU_CAPTIONS,
-        sessionId: session.id,
-        requestedLanguage: url.searchParams.get('track'),
-        uiLanguage: languageFromParams(url.searchParams),
-        now,
-      })
-    : emptyRead();
-  const activeTrack = captions.read.state === 'ready'
-    ? captions.read.language
-    : 'language' in captions.read ? captions.read.language : null;
-
-  return data({
-    denied: null, workspaceId: params.workspaceId, workspaceName: gate.workspaceName, playerUrl, session,
-    read: captions.read, toggle: captions.toggle, activeTrack,
-    timelineStartMs: session === null ? null : torontoWallClockMs(session.mediaStartAt),
-    nowMs: now,
-  } satisfies LiveShellData, { headers: gate.headers });
+  return data(await liveShellData(env, gate, params.workspaceId, url), { headers: gate.headers });
 }
 
 export function headers({ loaderHeaders }: Route.HeadersArgs) {
@@ -141,7 +156,7 @@ export function meta({ location }: Route.MetaArgs) {
   return [{ title: `${copy[languageFromParams(new URLSearchParams(location.search))].title} · CivicSignal` }];
 }
 
-function stripState(session: ParlvuLiveSessionView | null, language: Language): string {
+function stripState(session: ParlvuPublicSession | null, language: Language): string {
   if (session === null) return liveCopy[language].empty;
   const state = liveState(session);
   if (state === 'live') return liveCopy[language].state.live;

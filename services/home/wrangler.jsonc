@@ -17,8 +17,7 @@
   "r2_buckets": [
     { "binding": "STAGING_PUBLICATIONS", "bucket_name": "civicsignal-stage-weekly" },
     { "binding": "STAGING_DAILY_REPORTS", "bucket_name": "civicsignal-stage-funding" },
-    { "binding": "STAGING_CONSULTATION_REPORTS", "bucket_name": "civicsignal-stage-consultations" },
-    { "binding": "PARLVU_CAPTIONS", "bucket_name": "civicsignal-parlvu-captions" }
+    { "binding": "STAGING_CONSULTATION_REPORTS", "bucket_name": "civicsignal-stage-consultations" }
   ],
   "services": [
     { "binding": "CIVICSIGNAL_API", "service": "civicsignal" },
@@ -34,6 +33,10 @@
     "database_name": "civicsignal",
     "database_id": "8056b1a0-f858-4f89-a332-91f7f350eb7b",
     "migrations_dir": "../../migrations"
+  }, {
+    "binding": "CAPTIONS_DB",
+    "database_name": "civicsignal-stage-parlvu-captions",
+    "database_id": "5c297eb4-6750-46b1-b67f-f0bec378ca74"
   }, {
     "binding": "PIPELINE_LEDGER_DB",
     "database_name": "civicsignal-stage-pipeline-control",
