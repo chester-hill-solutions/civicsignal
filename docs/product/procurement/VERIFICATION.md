@@ -242,3 +242,42 @@ render even when a loader returns a Response). Fixed in `4ed79a1` by serving the
 - In-app-only habit bet is unproven (no email digest in M1; week-two gate W3.6 after launch).
 - Full-suite protected-state + endpoints failures belong to the other workstream.
 - FIN-16 stays private: stored rows are never emitted publicly (licence gate + `proactive: []`).
+
+## Second organization (org:pspc) in the hosted refresh
+
+**Status:** 2026-12-09. Branch `feat/procurement-second-org` (from `1e8d5a8`). Local only: no deploy, no push.
+
+**Scope:** the hosted procurement refresh accepts `org:dnd` and `org:pspc`; the proactive owner filter
+accepts the observed DND and PSPC `owner_org` codes; a proactive source failure retains last-good
+rows instead of wiping chains.
+
+### Live source observations (2026-12-09)
+
+| Source | Command | Bytes | Observed |
+| --- | --- | ---: | --- |
+| Proactive contracts | `curl -sS -L <PROACTIVE_URL>` then a streaming Python `csv.DictReader` over `owner_org`/`owner_org_title` | 654,913,663 | 1,336,143 rows, 99 owner codes; `dnd-mdn` 371,741 ("National Defence \| Défense nationale"); `pwgsc-tpsgc` 75,171 ("Public Services and Procurement Canada \| Services publics et Approvisionnement Canada"); `ssc-spc` 29,434 (Shared Services Canada, not PSPC) |
+| CanadaBuys 2026-2027 tender notices | `curl -sS https://canadabuys.canada.ca/opendata/pub/2026-2027-TenderNotice-AvisAppelOffres.csv` | 27,975,231 | 4,623 rows; contracting entity "Department of Public Works and Government Services (PSPC)" 1,499, "Department of National Defence (DND)" 1,038 |
+| CanadaBuys 2026-2027 award notices | `curl -sS https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv` | 20,679,204 | 5,655 rows; PSPC 3,722, DND 737 |
+
+The proactive URL redirected (302) to `opencanada.blob.core.windows.net` and served plain CSV
+(no gzip content-encoding) on this fetch. The PSPC code is a measurement, not a guess:
+`pwgsc-tpsgc`. No other owner code carries a PSPC title.
+
+### Checks
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Typecheck | `bun run typecheck` | pass, all five configs (worker, bun, tooling, snapshot, app) |
+| Tests (acceptance command) | `bunx vitest run test/procurement-refresh.test.ts test/procurement-chain.test.ts test/procurement-store.test.ts` | 3 files, 53 passed, 2 skipped (the two D1 worker tests are gated by `CIVICSIGNAL_WORKERD_TESTS`) |
+| Tests (all, including D1 worker lane) | `CIVICSIGNAL_WORKERD_TESTS=1 bunx vitest run test/procurement-refresh.test.ts test/procurement-chain.test.ts test/procurement-store.test.ts` | 3 files, 55 passed |
+| Lint | `bunx eslint services/procurement-refresh/consolidate.ts services/procurement-refresh/worker.ts test/procurement-refresh.test.ts` | clean (exit 0, no warnings) |
+
+New tests in `test/procurement-refresh.test.ts`: a PSPC tender/award/proactive row is kept; an
+unrelated department is dropped; a DND row is still kept; `keepProactive` accepts the observed
+`pwgsc-tpsgc` code (and rejects `ssc-spc`); the hosted run retains last-good proactive rows and
+their original receipt when the proactive fetch fails.
+
+**Remaining known gaps:** contract history is `outside-inventory` for every organization (the
+PSPC-issued history has no DND contracts in the retained replay); the operator lane and Python
+fixture builders stay DND-only; PSPC portfolio entities reporting under other owner codes
+(`ssc-spc` etc.) are not covered; FIN-16 proactive stays private on public surfaces.

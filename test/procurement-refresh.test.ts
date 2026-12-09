@@ -2,8 +2,8 @@ import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { Sha256 } from '../services/procurement-refresh/sha256';
 import {
-  assertIdentity, csvRows, endUsersOf, keepProactive, keepTender, mapProactiveRow, mapTenderRow,
-  validateTime,
+  acceptedOrg, assertIdentity, CROSSWALK, csvRows, endUsersOf, keepAward, keepProactive, keepTender,
+  mapProactiveRow, mapTenderRow, PROACTIVE_OWNER_ORGS, resolverFrom, validateTime,
 } from '../services/procurement-refresh/consolidate';
 import { runRefresh } from '../services/procurement-refresh/worker';
 import { PROCUREMENT_SCHEMA_SQL } from '../src/procurement/store';
@@ -72,12 +72,50 @@ describe('consolidation rules', () => {
   });
 
   it('keeps tenders by issuing org, end user, or award solicitation', () => {
+    const resolver = resolverFrom(CROSSWALK);
     const base = tenderRow({});
-    expect(keepTender(base, { en: [], fr: [] }, new Set())).toBe(true);
+    expect(keepTender(base, { en: [], fr: [] }, new Set(), resolver)).toBe(true);
     const pspc = tenderRow({ 'contractingEntityName-nomEntitContractante-eng': 'Public Works and Government Services Canada' });
-    expect(keepTender(pspc, { en: [], fr: [] }, new Set())).toBe(false);
-    expect(keepTender(pspc, { en: ['National Defence'], fr: [] }, new Set())).toBe(true);
-    expect(keepTender(pspc, { en: [], fr: [] }, new Set(['SOL-1']))).toBe(true);
+    expect(keepTender(pspc, { en: [], fr: [] }, new Set(), resolver)).toBe(true);
+    expect(keepTender(pspc, { en: ['National Defence'], fr: [] }, new Set(), resolver)).toBe(true);
+    expect(keepTender(pspc, { en: [], fr: [] }, new Set(['SOL-1']), resolver)).toBe(true);
+  });
+
+  it('accepts PSPC and DND through the crosswalk and drops other departments', () => {
+    const resolver = resolverFrom(CROSSWALK);
+    const pspc = tenderRow({ 'contractingEntityName-nomEntitContractante-eng': 'Department of Public Works and Government Services (PSPC)' });
+    const pspcFr = tenderRow({ 'contractingEntityName-nomEntitContractante-eng': '', 'contractingEntityName-nomEntitContractante-fra': 'Ministère des Travaux publics et des Services gouvernementaux (SPAC)' });
+    const dnd = tenderRow({ 'contractingEntityName-nomEntitContractante-eng': 'Department of National Defence (DND)' });
+    const health = tenderRow({ 'contractingEntityName-nomEntitContractante-eng': 'Health Canada' });
+    expect(acceptedOrg({ en: pspc['contractingEntityName-nomEntitContractante-eng'], fr: null }, resolver)).toBe('org:pspc');
+    expect(acceptedOrg({ en: null, fr: pspcFr['contractingEntityName-nomEntitContractante-fra'] }, resolver)).toBe('org:pspc');
+    expect(acceptedOrg({ en: dnd['contractingEntityName-nomEntitContractante-eng'], fr: 'Ministère de la Défense nationale (MDN)' }, resolver)).toBe('org:dnd');
+    expect(acceptedOrg({ en: health['contractingEntityName-nomEntitContractante-eng'], fr: null }, resolver)).toBeNull();
+    expect(keepTender(health, { en: [], fr: [] }, new Set(), resolver)).toBe(false);
+    expect(keepTender(pspc, { en: [], fr: [] }, new Set(), resolver)).toBe(true);
+    expect(keepTender(dnd, { en: [], fr: [] }, new Set(), resolver)).toBe(true);
+  });
+
+  it('keeps PSPC awards, still keeps DND awards and drops unrelated ones', () => {
+    const resolver = resolverFrom(CROSSWALK);
+    const award = (issuing: string) => ({
+      'referenceNumber-numeroReference': 'A1',
+      'amendmentNumber-numeroModification': '1',
+      'contractingEntityName-nomEntitContractante-eng': issuing,
+      'contractingEntityName-nomEntitContractante-fra': '',
+    });
+    expect(keepAward(award('Department of Public Works and Government Services (PSPC)'), resolver)).toBe(true);
+    expect(keepAward(award('Department of National Defence (DND)'), resolver)).toBe(true);
+    expect(keepAward(award('Health Canada'), resolver)).toBe(false);
+  });
+
+  it('accepts the observed PSPC proactive owner_org code', () => {
+    expect(PROACTIVE_OWNER_ORGS['pwgsc-tpsgc']).toBe('org:pspc');
+    expect(PROACTIVE_OWNER_ORGS['dnd-mdn']).toBe('org:dnd');
+    expect(keepProactive({ owner_org: 'pwgsc-tpsgc', procurement_id: 'SOL-1' }, new Set(['SOL-1']))).toBe(true);
+    expect(keepProactive({ owner_org: 'pwgsc-tpsgc', procurement_id: 'SOL-OTHER' }, new Set(['SOL-1']))).toBe(false);
+    expect(keepProactive({ owner_org: 'ssc-spc', procurement_id: 'SOL-1' }, new Set(['SOL-1']))).toBe(false);
+    expect(keepProactive({ owner_org: 'hc', procurement_id: 'SOL-1' }, new Set(['SOL-1']))).toBe(false);
   });
 
   it('maps tender and proactive rows to chain inputs', () => {
@@ -119,7 +157,9 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('hosted refresh ru
     try {
       const annual = HEADER + ',endUserEntitiesName-nomEntitesUtilisateurFinal-eng,endUserEntitiesName-nomEntitesUtilisateurFinal-fra\n'
         + [...tenderCsvRow('R1', 'SOL-1', 'Public Works and Government Services Canada', 'National Defence'), ''].slice(0, -1).join(',') + ',National Defence,\n'
-        + tenderCsvRow('R2', 'SOL-2', 'Health Canada').join(',') + ',\n';
+        + tenderCsvRow('R2', 'SOL-2', 'Health Canada').join(',') + ',\n'
+        // PSPC issuing with no DND involvement: kept only because org:pspc is accepted.
+        + tenderCsvRow('R7', 'SOL-7', 'Department of Public Works and Government Services (PSPC)').join(',') + ',\n';
       const awardHeader = HEADER.replaceAll('tenderStatus-appelOffresStatut-eng', 'awardStatus-attributionStatut-eng')
         .replaceAll('tenderStatus-appelOffresStatut-fra', 'awardStatus-attributionStatut-fra')
         + ',contractNumber-numeroContrat,contractAwardDate-dateAttributionContrat,contractAmount-montantContrat,totalContractValue-valeurTotaleContrat,contractCurrency-contratMonnaie';
@@ -132,7 +172,8 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('hosted refresh ru
       const openCsv = csvOf([tenderCsvRow('R6', 'SOL-9', 'Health Canada')]);
       const proactiveCsv = 'reference_number,procurement_id,vendor_name,contract_value,original_value,amendment_value,contract_date,reporting_period,description_en,description_fr,owner_org\n'
         + 'R1,SOL-1,Acme,100,100,,2026-01-03,2026-01,Widget,Article,dnd-mdn\n'
-        + 'R1,SOL-OTHER,Acme,100,100,,2026-01-03,2026-01,Widget,Article,dnd-mdn\n';
+        + 'R1,SOL-OTHER,Acme,100,100,,2026-01-03,2026-01,Widget,Article,dnd-mdn\n'
+        + 'R7,SOL-7,Acme,100,100,,2026-01-03,2026-01,Widget,Article,pwgsc-tpsgc\n';
       const seenRedirects: Array<string | undefined> = [];
       const fetchFn = (async (input: string | URL | Request, init?: RequestInit) => {
         seenRedirects.push(init?.redirect);
@@ -158,13 +199,29 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('hosted refresh ru
       expect(summary).toMatchObject({ state: 'fresh', generation: 1 });
       expect(seenRedirects.length).toBeGreaterThan(0);
       expect(new Set(seenRedirects)).toEqual(new Set(['manual']));
-      expect(summary.counts).toMatchObject({ chains: 4, editions: 4, awards: 1, proactive: 1 });
+      expect(summary.counts).toMatchObject({ chains: 5, editions: 5, awards: 1, proactive: 2 });
       const receiptKey = String(summary.receiptKey);
       expect(stored.has(receiptKey)).toBe(true);
       const again = await runRefresh({
         db: fixture.db as unknown as D1Database, receipts, fetchFn, now: new Date('2026-12-07T11:00:00Z'),
       });
       expect(again).toMatchObject({ generation: 2 });
+      // A proactive source failure retains the last-good rows and their
+      // original receipt instead of wiping the chains.
+      const failingFetch = (async (input: string | URL | Request, init?: RequestInit) => {
+        if (String(input).includes('contracts.csv')) throw new Error('proactive source unavailable');
+        return fetchFn(input, init);
+      }) as typeof fetch;
+      const third = await runRefresh({
+        db: fixture.db as unknown as D1Database, receipts, fetchFn: failingFetch, now: new Date('2026-12-08T11:00:00Z'),
+      });
+      expect(third).toMatchObject({ state: 'fresh', generation: 3 });
+      expect(third.counts).toMatchObject({ chains: 5, editions: 5, awards: 1, proactive: 2 });
+      expect(third.sourceHealth).toMatchObject({
+        proactive: { state: 'last-good', rows: 2, observedAt: '2026-12-07T11:00:00.000Z', error: 'proactive source unavailable' },
+      });
+      const lastGood = (third.snapshot as { sources: Array<{ origin?: string }> }).sources.filter(source => source.origin === 'last-good');
+      expect(lastGood).toHaveLength(1);
     } finally {
       fixture.close();
     }
