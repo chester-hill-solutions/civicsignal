@@ -1,4 +1,5 @@
-import { assemblePolicyBrief, briefChecksCopy, gazetteBriefMetadata, policyBriefCheckKey, policyBriefSourceKey } from '../../../src/web/policy-brief';
+import { briefCheckKey, briefSourceKey } from '../../../src/web/brief-citation';
+import { assemblePolicyBrief, briefChecksCopy, gazetteBriefMetadata } from '../../../src/web/policy-brief';
 
 export const briefContentCopy = {
   en: { sources: 'Sources', analysis: 'Staff analysis', reference: 'Source', former: 'Former user', en: 'English source', fr: 'French source' },
@@ -30,14 +31,14 @@ export function PolicyBriefBody({ brief, title, language, heading = 'h3' }: {
     </article>)}
     {brief.references.length > 0 && <div className="policy-brief-references">
       <SectionTitle>{t.sources}</SectionTitle>
-      <ol>{brief.references.map(({ number, source }) => <li key={policyBriefSourceKey(source)} id={`brief-source-${number}`}>
+      <ol>{brief.references.map(({ number, source }) => <li key={briefSourceKey(source)} id={`brief-source-${number}`}>
         <a lang={source.language} href={source.sourceUrl}>{source.citation}</a> <span className="muted">· {t[source.language]}</span>
         {source.gazette && <p className="muted">{gazetteBriefMetadata(source.gazette, language)}</p>}
       </li>)}</ol>
     </div>}
     {brief.provisionChecks.length > 0 && <div className="policy-brief-checks">
       <SectionTitle>{checkCopy.heading}</SectionTitle>
-      {brief.provisionChecks.map(({ watch, details, events, empty }) => <div key={policyBriefCheckKey(watch)}>
+      {brief.provisionChecks.map(({ watch, details, events, empty }) => <div key={briefCheckKey(watch)}>
         <CheckTitle><a lang={watch.language} href={watch.sourceUrl}>{watch.citation}</a></CheckTitle>
         <ul className="policy-brief-check-details">{details.map(detail => <li key={detail}>{detail}</li>)}</ul>
         {empty ? <p>{empty}</p> : <ul className="watch-events">{events.map(event => <li key={event.id}>

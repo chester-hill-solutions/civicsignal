@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { assemblePolicyBrief, policyBriefSourceKey, type BriefNote } from '../src/web/policy-brief';
+import { briefSourceKey } from '../src/web/brief-citation';
+import { assemblePolicyBrief, type BriefNote } from '../src/web/policy-brief';
 import type { SavedPolicyEvidence } from '../src/web/policy-evidence.server';
 import type { GazetteReference } from '../src/web/policy-gazette';
 import type { CompletedProvisionCheck } from '../src/web/policy-watch';
@@ -95,7 +96,7 @@ describe('policy brief text', () => {
   });
 
   it('renders skeleton sections with resolved citation numbers and leaves unresolved bullets unreferenced', () => {
-    const key = policyBriefSourceKey(source);
+    const key = briefSourceKey(source);
     const result = assemblePolicyBrief({ title: 'Policy file', language: 'en', sources: [source], notes: [],
       skeleton: { sections: [{ heading: 'Overview', bullets: [
         { text: 'First point', sourceKey: key },
