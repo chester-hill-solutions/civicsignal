@@ -148,6 +148,20 @@ class FederalRegulatoryPlansTests(unittest.TestCase):
                     self.assertIs(raised.exception, failure)
             self.assertEqual(curl.call_count, 2)
 
+    def test_retries_one_transient_connect_timeout_but_not_a_publisher_answer(self):
+        url = "https://agency.gc.ca/en/forward-regulatory-plan"
+        response = (b"body", "text/html", url, 4)
+        timeout = MODULE._editions.FetchError("curl: (28) Connection timed out after 10002 milliseconds")
+        with patch.object(MODULE._editions, "fetch_page", side_effect=[timeout, response]) as page, \
+             patch.object(MODULE.time, "sleep"):
+            self.assertEqual(MODULE.fetch_plan_page(url), response)
+        self.assertEqual(page.call_count, 2)
+        refused = MODULE._editions.FetchError("HTTP 403", 403)
+        with patch.object(MODULE._editions, "fetch_page", side_effect=refused) as page:
+            with self.assertRaises(MODULE._editions.FetchError):
+                MODULE.fetch_plan_page(url)
+        self.assertEqual(page.call_count, 1)
+
     def test_canada_ca_uses_checked_curls_default_user_agent(self):
         url = "https://www.canada.ca/en/environment-climate-change/forward-regulatory-plan.html"
         response = (b"body", "text/html", url, 4)

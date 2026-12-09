@@ -64,6 +64,30 @@ class ProcurementTests(unittest.TestCase):
             "datasets": datasets,
         })
 
+    def test_discovers_the_bilingual_index_with_french_anchor_labels(self):
+        datasets = {
+            "tender-notices": "https://open.canada.ca/data/fr/dataset/6abd20d4-7a1c-4b38-baa2-9525d0bb2fd2",
+            "award-notices": "https://open.canada.ca/data/fr/dataset/a1acb126-9ce8-40a9-b889-5da2b1dd20cb",
+            "contract-history": "https://open.canada.ca/data/fr/dataset/4fe645a1-ffcd-40c1-9385-2c771be956a4",
+        }
+
+        class FakeReader:
+            def read(self, url):
+                links = (f'<a href="{datasets["tender-notices"]}">Avis d\u2019appel d\u2019offres</a>'
+                         f'<a href="{datasets["award-notices"]}">Avis d\u2019attribution</a>'
+                         f'<a href="{datasets["contract-history"]}">Historique des contrats</a>')
+                return links.encode(), {"url": url}
+
+        self.assertEqual(procurement.find_dataset_links(FakeReader())["datasets"], datasets)
+
+    def test_missing_dataset_link_names_the_index_and_its_anchors(self):
+        class FakeReader:
+            def read(self, url):
+                return b'<a href="https://open.canada.ca/data/en/dataset/x">Tender opportunities</a>', {"url": url}
+
+        with self.assertRaisesRegex(ValueError, "anchors seen: \\['Tender opportunities'\\]"):
+            procurement.find_dataset_links(FakeReader())
+
     def test_fiscal_year_boundaries_are_april_to_march(self):
         self.assertEqual(procurement.current_fiscal_year(procurement.date(2026, 3, 31)), "2025-2026")
         self.assertEqual(procurement.current_fiscal_year(procurement.date(2026, 4, 1)), "2026-2027")

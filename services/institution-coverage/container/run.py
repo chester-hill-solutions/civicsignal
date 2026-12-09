@@ -51,8 +51,10 @@ PRODUCERS = (
     ('federal-publications', (('federal-publications.py', 'refresh', '--download'),), 3600),
     ('federal-publication-checklists', (('federal-publication-checklists.py', 'refresh', '--download'),
                                        ('federal-publication-catalogue.py', 'build')), 3600),
+    # A changed guidance inventory makes the IRCC step refetch ~6,000 editions at
+    # three workers; the 3,600 s bound killed it at 3,606.99 s on 2026-12-05.
     ('federal-guidance', (('federal-guidance.py', '--refresh'), ('ircc-guidance-documents.py', 'refresh', '--incremental'),
-                          ('ircc-guidance-documents.py', 'replay', '--report', '@reportSha256')), 3600),
+                          ('ircc-guidance-documents.py', 'replay', '--report', '@reportSha256')), 7200),
     ('federal-policy-editions', (('federal-policy-editions.py', 'refresh'),
                                  ('federal-policy-editions.py', 'replay', '--portable-layout', '--report', '@reportSha256')), 3600),
     ('geds', (('geds-import.ts', '--download', '--min-new-snapshot-bytes', str(2 * 1024**3),

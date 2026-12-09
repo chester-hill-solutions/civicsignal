@@ -799,10 +799,15 @@ def _record_result(db, root: Path, run_id: str, page: dict, fetched: dict, extra
                        (attempted_at, fetched.get("http_status"), page.get("fetchUrl", url), fetched["detail"], run_id, family, language, url))
             db.execute("INSERT INTO gaps(run_id,family,issuer_key,issuer_label,language,landing_url,issue_type,code,detail,candidates_json) VALUES(?,?,?,?,?,?, 'acquisition-failure',?,?, '[]')",
                        (run_id, family, page.get("issuerKey"), page["issuerLabel"], language, url, "issuer-page-fetch-failed", fetched["detail"]))
+            # attempts.outcome is unconstrained: a 202/AWS WAF response is a
+            # per-attempt 'challenged' outcome, while issuer_pages keeps its
+            # terminal 'failed' assessment (same pattern as
+            # services/consultations/migrations/0003_consultation_outcome_challenged.sql).
+            outcome = "challenged" if fetched.get("http_status") == 202 else "failed"
             db.execute("INSERT INTO attempts(run_id,landing_url,attempted_at,outcome,http_status,detail) VALUES(?,?,?,?,?,?)",
-                       (run_id, url, attempted_at, "failed", fetched.get("http_status"), fetched["detail"]))
+                       (run_id, url, attempted_at, outcome, fetched.get("http_status"), fetched["detail"]))
             db.execute("INSERT INTO issuer_page_current VALUES(?,?,?,NULL,NULL,?,?,?,?,?) ON CONFLICT(family,language,published_url) DO UPDATE SET last_attempt_run_id=excluded.last_attempt_run_id,last_attempt_at=excluded.last_attempt_at,last_attempt_status=excluded.last_attempt_status,last_attempt_http_status=excluded.last_attempt_http_status,last_attempt_detail=excluded.last_attempt_detail WHERE (SELECT started_at FROM generations WHERE run_id=excluded.last_attempt_run_id) >= (SELECT started_at FROM generations WHERE run_id=issuer_page_current.last_attempt_run_id)",
-                       (family, language, url, run_id, attempted_at, "failed", fetched.get("http_status"), fetched["detail"]))
+                       (family, language, url, run_id, attempted_at, outcome, fetched.get("http_status"), fetched["detail"]))
 
 
 def _snapshot(db, root: Path, run_id: str, receipt_path: Path, source_receipt: dict, status: str | None = None) -> dict:

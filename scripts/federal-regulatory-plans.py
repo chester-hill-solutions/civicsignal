@@ -17,6 +17,7 @@ import shutil
 import sys
 import tempfile
 import threading
+import time
 import uuid
 import fcntl
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -359,7 +360,13 @@ def load_prior_verified(root: Path) -> dict[str, dict]:
     return editions
 
 
-def fetch_plan_page(url: str) -> tuple[bytes, str, str, int]:
+def _transient_plan_error(error: _editions.FetchError) -> bool:
+    return error.http_status is None and any(detail in str(error).casefold() for detail in (
+        "connection reset", "read operation timed out", "connection timed out", "ssl connection timeout",
+        "temporary failure", "temporarily unavailable"))
+
+
+def _fetch_plan_page_once(url: str) -> tuple[bytes, str, str, int]:
     try:
         return _editions.fetch_page(url)
     except _editions.FetchError as error:
@@ -368,6 +375,17 @@ def fetch_plan_page(url: str) -> tuple[bytes, str, str, int]:
         ):
             raise
         return _editions._fetch_with_platform_curl(url, MAX_PAGE_BYTES, error)
+
+
+def fetch_plan_page(url: str) -> tuple[bytes, str, str, int]:
+    """Retry one transient transport failure; a publisher answer is not retried."""
+    for attempt in (1, 2):
+        try:
+            return _fetch_plan_page_once(url)
+        except _editions.FetchError as error:
+            if attempt == 2 or not _transient_plan_error(error):
+                raise
+            time.sleep(0.5)
 
 
 class ArchiveBudget:

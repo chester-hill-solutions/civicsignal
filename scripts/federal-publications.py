@@ -4,17 +4,20 @@ import argparse
 from datetime import datetime, timezone
 import fcntl
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
 import sqlite3
+import ssl
 import sys
 import tempfile
+import time
 import uuid
 import xml.etree.ElementTree as ET
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 import zipfile
@@ -34,6 +37,7 @@ RESERVE_BYTES = 128 * 1024 * 1024
 CHUNK_BYTES = 1024 * 1024
 MAX_RECORD_BYTES = 2 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 1024 * 1024 * 1024
+TRANSIENT_TRANSFER_ATTEMPTS = 3
 
 
 class OfficialRedirect(HTTPRedirectHandler):
@@ -41,6 +45,27 @@ class OfficialRedirect(HTTPRedirectHandler):
         if urlsplit(newurl).scheme != "https" or urlsplit(newurl).hostname != OFFICIAL_HOST:
             raise ValueError("MARC resource redirected outside its registered official publisher host")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _transient(error):
+    """A transport hiccup worth one bounded retry; publisher answers are not."""
+    if isinstance(error, HTTPError):
+        return error.code in (408, 425, 429, 500, 502, 503, 504)
+    if isinstance(error, URLError):
+        return not isinstance(error.reason, ssl.SSLCertVerificationError)
+    return isinstance(error, (TimeoutError, ConnectionError, http.client.HTTPException))
+
+
+def _retry_transfer(operation, cleanup=None):
+    for attempt in range(1, TRANSIENT_TRANSFER_ATTEMPTS + 1):
+        try:
+            return operation()
+        except (HTTPError, URLError, TimeoutError, ConnectionError, http.client.HTTPException) as error:
+            if attempt == TRANSIENT_TRANSFER_ATTEMPTS or not _transient(error):
+                raise
+            if cleanup is not None:
+                cleanup()
+            time.sleep(0.5 * 2 ** (attempt - 1))
 
 
 def published_resources(inventory: Path = INVENTORY):
@@ -440,7 +465,7 @@ def refresh(root: Path, input_dir: Path | None, download_live: bool, inventory: 
     previous_receipt = _current_receipt(root)
     if download_live:
         for category, resource in resources.items():
-            probes[category] = probe(resource["url"], opener)
+            probes[category] = _retry_transfer(lambda: probe(resource["url"], opener))
         total_bytes = 0
         if any(size is None for size, _etag, _modified in probes.values()):
             raise ValueError("Publisher size was unavailable for at least one MARC archive; refusing a download without a full disk preflight")
@@ -491,7 +516,9 @@ def refresh(root: Path, input_dir: Path | None, download_live: bool, inventory: 
                     if transfer is not None:
                         validation = transfer
                     else:
-                        transfer = download(resource, archive_path, size, etag, opener, root)
+                        transfer = _retry_transfer(
+                            lambda: download(resource, archive_path, size, etag, opener, root),
+                            cleanup=lambda: archive_path.unlink(missing_ok=True))
                         validation = validate_zip(archive_path, category, seen_db)
                 else:
                     source = input_dir / f"{category}.zip"
