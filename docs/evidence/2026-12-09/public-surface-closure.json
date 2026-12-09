@@ -29,8 +29,8 @@
   "survivingSurface": {
     "url": "https://civicsignal.chesterhillsolutions.ca",
     "worker": "civicsignal-home",
-    "versionId": "5e146cd8-9e4e-4ee0-a1fd-054f6379418b",
-    "deployedOn": "2026-12-09T16:09:54.428655Z",
+    "versionId": "65c582bb-63fa-433a-a3c1-351448d16c20",
+    "deployedOn": "2026-12-09T16:16:57.967334Z",
     "previousVersionId": "f3c1bf59-cc6a-472a-a98d-7a984405d33d",
     "customDomain": {
       "hostname": "civicsignal.chesterhillsolutions.ca",
@@ -214,9 +214,15 @@
         "deployedOn": "2026-12-09T16:09:54.428655Z",
         "by": "concurrent parlvu-captions build",
         "note": "Latest deployment; verified to contain api-surface.ts and no old API host literal. Serves the green checks below."
+      },
+      {
+        "versionId": "65c582bb-63fa-433a-a3c1-351448d16c20",
+        "deployedOn": "2026-12-09T16:16:57.967334Z",
+        "by": "this session (merged main)",
+        "note": "Deployed from main 80e90b4 and passed the wired-in surface check inline (9/9)."
       }
     ],
-    "deployedBy": "a concurrent Home build (parlvu-captions branch after it took main) that superseded this session's c4945fc4 sixteen seconds later; both contain services/home/api-surface.ts and neither contains the old API host literal",
+    "deployedBy": "this session, from merged main (80e90b4), through scripts/deploy-cf.sh --execute --only home",
     "supersededDeployments": [
       {
         "versionId": "87c04fb9",
@@ -242,7 +248,8 @@
         "by": "parlvu-captions (pre-main)",
         "served": "old Home"
       }
-    ]
+    ],
+    "deployedByNote": "No intervening deploy as of 16:17:10Z. The 16:09:54Z build (5e146cd8) served correctly until this redeploy; both contain api-surface.ts."
   },
   "discoveryEquality": {
     "before": {
@@ -1236,18 +1243,16 @@
     "servingVersionAtCorrection": "5e146cd8-9e4e-4ee0-a1fd-054f6379418b (contains services/home/api-surface.ts; no api.civicsignal literal in the uploaded bundle)"
   },
   "verificationCaptured": {
-    "at": "2026-12-09T16:14:15Z",
+    "at": "2026-12-09T16:17:10Z",
+    "servingVersion": "65c582bb-63fa-433a-a3c1-351448d16c20 (deployment 2026-12-09T16:16:57.967334Z, 100%)",
     "method": "curl -sS -D -, unauthenticated, identifying User-Agent, one GET per path",
     "results": {
-      "/": {
-        "status": 200,
-        "contentType": "text/html; charset=UTF-8"
-      },
       "/llms.txt": {
         "status": 200,
         "contentType": "text/plain; charset=UTF-8",
         "location": null,
-        "bodyHead": "# CivicSignal"
+        "bodyHead": "# CivicSignal",
+        "note": "NO Location header"
       },
       "/.well-known/civicsignal.json": {
         "status": 200,
@@ -1283,8 +1288,12 @@
       "/workspaces": {
         "status": 302,
         "location": "/sign-in?continue=%2Fworkspaces"
+      },
+      "/": {
+        "status": 200,
+        "contentType": "text/html; charset=UTF-8"
       }
     },
-    "stability": "Four further standalone runs at 16:11:56Z, 16:12:38Z, 16:13:19Z and 16:14:01Z all passed 9/9."
+    "stability": "Earlier green rounds at 16:11:56Z, 16:12:38Z, 16:13:19Z, 16:14:01Z (9/9 each) on 5e146cd8; inline deploy check 9/9 at 16:16:57Z on 65c582bb."
   }
 }
