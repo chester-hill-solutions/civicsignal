@@ -208,3 +208,15 @@ surface is recorded in the delivery receipt attached to the merge.
   opens the official player and the timestamp is displayed.
 - Transcription/retention rights. The capture team's rights note governs; this
   surface stays `noindex` and unofficial.
+
+## 10. Deployment record (2026-12-09)
+
+- Home (`civicsignal-home`) deployed from `main`; Worker version
+  `3497172d-a0ac-40a7-ba0f-92ab894f9a34`, code commit `2197037`.
+- Live proof on `46265:2026-12-08`: page 200 with real coverage,
+  `transcript.vtt?track=fl` 200 `text/vtt`, 3,242 cues, first cue
+  `00:00:00.000`, last cue end `09:38:30.000`, monotonic and non-overlapping.
+  The JSON reports `transcript 34,881,994 ms transcribed, complete`.
+- A session with no capture run (`46229:2026-12-07`) still returns 404
+  `not-available`.
+- Receipt: `docs/evidence/2026-12-09/parlvu-captions-capture-store.json`.

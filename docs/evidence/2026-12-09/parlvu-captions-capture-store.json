@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "family": "PARLVU-CAPTIONS",
+  "scope": "The public caption read surface reads the capture service's own D1 store (CAPTIONS_DB.caption_run / caption_segment) as the single source of truth. A session resolves from a caption run when the live index has no row. WebVTT is generated from caption_segment; capture R2 stays capture-internal.",
+  "ownerDecision": "There is no second transcript table and no second read shape. D1 caption_segment is authoritative for text and timing; R2 is capture-owned cache/artifact, not a serving dependency.",
+  "store": {
+    "binding": "CAPTIONS_DB",
+    "database": "civicsignal-stage-parlvu-captions",
+    "databaseId": "5c297eb4-6750-46b1-b67f-f0bec378ca74",
+    "tables": [
+      "caption_run",
+      "caption_segment"
+    ],
+    "writer": "services/parlvu-captions (capture branch, migrations 0001_captions.sql + 0002_utterances.sql)",
+    "readOnlyColumns": {
+      "caption_run": [
+        "id",
+        "content_entity_id",
+        "event_date",
+        "title",
+        "track",
+        "mode",
+        "status",
+        "player_url",
+        "media_start_at",
+        "pre_roll_ms",
+        "published_through_ms",
+        "audio_ms",
+        "speech_ms",
+        "segments",
+        "first_published_at",
+        "updated_at",
+        "ended_at"
+      ],
+      "caption_segment": [
+        "sequence",
+        "start_ms",
+        "end_ms",
+        "language",
+        "text"
+      ]
+    },
+    "neverSelected": [
+      "caption_run.playlist_url",
+      "caption_run.vtt_key",
+      "caption_run.manifest_key",
+      "caption_run.last_error",
+      "caption_observed",
+      "caption_asr_claim"
+    ]
+  },
+  "retired": {
+    "migration": "migrations/0018_retire_parlvu_caption_read_tables.sql",
+    "tables": [
+      "parlvu_caption_track",
+      "parlvu_caption_segment"
+    ],
+    "fate": "left in place, empty, no longer read or written; dropping is irreversible and would break a rollback to the previous Home version",
+    "r2": "civicsignal-parlvu-captions and the PARLVU_CAPTIONS binding are retired. Capture R2 (civicsignal-corpus, parlvu-captions/v1/*) is untouched and not read by the public surface."
+  },
+  "deploy": {
+    "worker": "civicsignal-home",
+    "accountId": "ad5ec479b9a421faa2ed06c3d1c2b23a",
+    "versionId": "3497172d-a0ac-40a7-ba0f-92ab894f9a34",
+    "mainCommit": "2197037",
+    "deployedFrom": "main",
+    "host": "https://civicsignal.chesterhillsolutions.ca"
+  },
+  "liveChecks": {
+    "probedAtUtc": "2026-12-09T18:17:11Z",
+    "session": "46265:2026-12-08",
+    "page": {
+      "path": "/en/parlvu/46265:2026-12-08",
+      "status": 200,
+      "contentType": "text/html",
+      "cacheControl": "public, max-age=30, stale-while-revalidate=60",
+      "xRobotsTag": "noindex, nofollow",
+      "titlePresent": "HoC Sitting No. 181",
+      "coveragePresent": "Transcript covers the captured audio through 9:41:21 · 581 minutes transcribed"
+    },
+    "vtt": {
+      "path": "/en/parlvu/46265:2026-12-08/transcript.vtt?track=fl",
+      "status": 200,
+      "contentType": "text/vtt; charset=utf-8",
+      "cacheControl": "public, max-age=60, stale-while-revalidate=300",
+      "etag": "\"parlvu-capture-v2-fl-1796836452486-34881994-3242\"",
+      "xCivicSignalCaptions": "ready",
+      "cueCount": 3242,
+      "firstCueStartMs": 0,
+      "lastCueEndMs": 34710000,
+      "firstCue": "00:00:00.000",
+      "lastCue": "09:38:30.000",
+      "monotonicNonOverlapping": true
+    },
+    "json": {
+      "path": "/en/parlvu/46265:2026-12-08/transcript.json?track=fl",
+      "status": 200,
+      "language": "fl",
+      "unofficial": true,
+      "coverage": {
+        "transcribedMs": 34881994,
+        "publishedThroughMs": 34881994,
+        "partial": false,
+        "complete": true,
+        "runStatus": "complete"
+      },
+      "segments": 3242
+    },
+    "noRun": {
+      "path": "/en/parlvu/46229:2026-12-07/transcript.vtt?track=en",
+      "status": 404,
+      "meaning": "not-available only when the capture store has no run"
+    },
+    "mediaUrls": "none in the page, VTT or JSON (playlist_url, m3u8 and azureedge are not selected or emitted)"
+  },
+  "sourceFacts": {
+    "runId": "46265:2026-12-08:fl",
+    "title": "HoC Sitting No. 181",
+    "runStatus": "complete",
+    "track": "fl",
+    "audioMs": 34881994,
+    "speechMs": 31687912,
+    "segmentsInRun": 3489,
+    "nonEmptyCues": 3242,
+    "playerUrl": "https://parlvu.parl.gc.ca/Harmony/en/PowerBrowser/PowerBrowserV2/20261208/-1/46265"
+  },
+  "tests": {
+    "command": "vitest run test/parlvu-captions.test.ts test/parlvu-workspace.test.ts test/parlvu-api.test.ts test/calendar-live.test.ts test/public-surface.test.ts",
+    "passed": 164,
+    "typecheck": "bun run typecheck: pass",
+    "lintRatchet": "13 rules across 949 files: pass"
+  }
+}
