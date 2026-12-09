@@ -175,7 +175,11 @@ open, the in-app-only habit bet is unproven, and the full validate remains a sco
 | Public URL | https://civicsignal.chesterhillsolutions.ca/en/record/pchain%3Aw0107-275641 |
 | Deploy tool | `cf` v1.0.0-beta.10 (no wrangler commands added) |
 
-Commands run from a clean detached worktree at the deployed head:
+Commands run from a clean detached worktree at the deployed head. **Historical
+record, not instructions:** direct `cf deploy` against Home or the API worker is
+now forbidden (two public-surface regressions). Deploy from main through
+`scripts/deploy-cf.sh`, which refuses a stale or dirty checkout and verifies the
+surface afterwards; see [the verification standard](../../VERIFICATION-STANDARD.md).
 
 ```bash
 # API worker (services/api-worker)

@@ -52,6 +52,35 @@ Recorded so the next reviewer recognises them:
 - **Evidence written from intent.** A receipt describing what should have
   happened. Quote raw values; if the value is absent, the proof is absent.
 
+## Deploying the public host
+
+There is exactly one path: `scripts/deploy-cf.sh`. Direct `cf deploy` or
+`wrangler deploy` against the public host (`civicsignal-home`, or the API
+worker it proxies) is forbidden, including "just this once" from a service
+directory. The two service `deploy` scripts now call the entrypoint instead of
+`cf deploy`.
+
+The surface has regressed twice this way:
+
+1. A sibling checkout whose HEAD predated a closure deployed an older Home over
+   main. The deployment record said 100%; the hostname served the old surface.
+2. A temporary config was edited in place and deployed, so the artifact did not
+   correspond to any commit.
+
+The entrypoint refuses to build or deploy unless:
+
+- HEAD contains `origin/main` (`git merge-base --is-ancestor origin/main HEAD`).
+  Otherwise it prints the two commits and the exact recovery commands and exits
+  non-zero.
+- The selected service directory, root `package.json` and `bun.lock` are clean.
+  Otherwise it lists every dirty path and exits non-zero.
+
+After an `--execute` deploy of `home` or `api-worker`, the entrypoint runs the
+nine unauthenticated checks in `scripts/verify-public-surface.ts` and fails the
+run on any mismatch. `--no-verify` is refused. The only way past the check is
+`--override-surface-verification '<reason>'`, which requires a written reason,
+prints a loud warning, and leaves the deploy explicitly unverified.
+
 ## Where this is enforced
 
 - `scripts/verify-public-surface.ts` - nine unauthenticated checks, run by the
