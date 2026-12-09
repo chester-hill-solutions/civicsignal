@@ -70,6 +70,29 @@ const startedText = (row: StatusRow) => row.start_result === 'created' ? 'yes'
   : row.start_result === 'attempted' ? 'attempted'
     : row.start_result === 'failed' ? 'no (start failed)' : 'no';
 
+type ActionRow = Pick<StatusRow, 'status' | 'start_result' | 'workflow_state' | 'receipt_state' | 'next_action'>;
+
+/** Ordered operator rules. The first matching rule wins, so the terminal
+ * success is decided before the generic "still waiting" fallback. */
+export const NEXT_ACTION_RULES: ReadonlyArray<{ when: string; match: (row: ActionRow) => boolean; action: string }> = [
+  { when: 'workflow complete and receipt verified',
+    match: row => row.workflow_state === 'complete' && row.receipt_state === 'verified',
+    action: 'none' },
+  { when: 'workflow failed or receipt terminal-absent',
+    match: row => ['errored', 'terminated'].includes(row.workflow_state) || row.receipt_state === 'absent',
+    action: 'investigate the failed occurrence with the owner; backfill allowed' },
+  { when: 'occurrence claimed but not started',
+    match: row => row.status === 'starting' && row.start_result === 'none',
+    action: 'wait for the control plane to start it; check the authority line if it stays starting' },
+  { when: 'started, workflow or receipt not yet classified',
+    match: row => ['queued', 'unknown', 'running', 'waiting'].includes(row.workflow_state) || row.receipt_state === 'unknown',
+    action: 'await owner receipt; confirm workflow completion' },
+];
+
+export function nextAction(row: ActionRow): string {
+  return NEXT_ACTION_RULES.find(rule => rule.match(row))?.action ?? row.next_action ?? 'none recorded';
+}
+
 /** The operator-facing block. Text, not colour: every state is spelled out. */
 export function renderStatus(rows: StatusRow[]): string {
   if (rows.length === 0) return 'no ledger row for that family';
@@ -85,7 +108,7 @@ export function renderStatus(rows: StatusRow[]): string {
     lines.push(`  started: ${startedText(row)} (status=${row.status}, start_result=${row.start_result})`);
     lines.push(`  workflow state: ${row.workflow_state}`);
     lines.push(`  receipt state: ${row.receipt_state}`);
-    lines.push(`  next action: ${row.next_action ?? 'none recorded'}`);
+    lines.push(`  next action: ${nextAction(row)}`);
     lines.push(`  instance: ${row.instance_id}`);
     lines.push(`  receipt: ${row.receipt_key ?? 'none'}`);
     if (row.reason_code) lines.push(`  reason code: ${row.reason_code}`);

@@ -101,9 +101,11 @@ it.skipIf(process.env.CIVICSIGNAL_WORKERD_TESTS !== '1')(
       await bucket.put(`committee/house-calls/runs/${baseId}.json`, JSON.stringify({
         instanceId:baseId,scheduledTime:baseTime,packetRef,published:{observedAt,cutoff,packetSha256:hash},
       }));
-      const { DAILY } = await mf.getBindings<{DAILY:Workflow}>(name);
+      const { DAILY, CONSULTATIONS } = await mf.getBindings<{DAILY:Workflow;CONSULTATIONS:Workflow}>(name);
       const address = await mf.ready;
       async function occurrence(time: number) {
+        // pipeline-control now owns this start; the coordinator only polls it.
+        await CONSULTATIONS.create({ id: 'consultations-' + time, params: { scheduledTime: time } });
         const refresh = await fetch(new URL(`/cdn-cgi/local/scheduled?cron=30+15+*+*+*&time=${time}&format=json`,address));
         expect(await refresh.json()).toMatchObject({ outcome:'ok' });
         const id = 'daily-refresh-' + time;

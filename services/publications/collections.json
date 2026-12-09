@@ -7,7 +7,6 @@
   "defaultBatch": "0 17 * * SUN",
   "crons": [
     "0 17 * * SUN",
-    "45 17 * * MON-FRI",
     "30 14 * * *",
     "0 18 * * SUN",
     "0 19 * * SUN",
@@ -109,10 +108,11 @@
       "family": "DAT-01",
       "partial": true,
       "controlPlane": true,
-      "batches": [
+      "controlPlaneBatches": [
         "0 17 * * SUN",
         "45 17 * * MON-FRI"
-      ]
+      ],
+      "batches": []
     },
     "justice-public-statutes-table": {
       "script": "justice-public-statutes-table.py",

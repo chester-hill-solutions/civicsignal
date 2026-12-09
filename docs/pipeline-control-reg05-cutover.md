@@ -35,11 +35,15 @@ double tick or a concurrent coordinator start converges on one instance.
 
 ## Cutover
 
-During the transition the daily coordinator keeps its create/poll path and
-pipeline-control starts the same instance. Both creations are idempotent
-(create -> "already exists" -> exact GET). No trigger is removed until the
-control-plane occurrence is recorded. The daily report is unaffected because
-the coordinator still sees and verifies the instance.
+The daily coordinator no longer creates the consultations instance
+(`controlPlaneSources` in `services/daily/worker.ts`); it still polls the
+instance by occurrence id and folds its receipt into the combined daily report.
+pipeline-control is the only creator, using the same `consultations-{scheduledTime}`
+identity, so the coordinator's report is unchanged and the Workflow runs once.
+The removed create activates on the next deploy of `civicsignal-stage-daily`;
+until then the old create is an idempotent duplicate (create -> "already exists"
+-> exact GET), not a gap. Rollback is the family/global kill switch plus
+re-deploying the coordinator create.
 
 ## Operator view
 
@@ -68,10 +72,14 @@ daily coordinator remains able to start the family, so rollback has no gap.
   The receipt `consultations/runs/consultations-1796765040000.json` was read
   back from the consultations bucket and its `instanceId` matches the
   occurrence.
-- Ledger `receipt_state` is still `unknown` for the same pre-existing
-  reason as DAT-01 (receipt-reader queue starvation); the reader now also
-  accepts a receipt that names its exact instance, so this receipt shape is
-  classifiable once read.
+- Ledger `receipt_state` was initially `unknown` for the same pre-existing
+  reason as DAT-01. After `0009_receipt_attempts` the row reconciled:
+  `receipt_state=verified` (the reader accepts a receipt that names its exact
+  instance), `status=complete`, `workflow_state=complete`.
+- Canary-close occurrence `1796769600000` (`2026-12-08T22:40:00Z`) was started
+  by pipeline-control at 22:45Z, its owner completed at 22:45:39Z
+  (revision `762a8cbf…`, 5218 rows), and the 22:50Z tick reconciled its
+  receipt. The status view reports `next action: none`.
 
 ```text
 $ bun services/pipeline-control/scripts/status.ts --family REG-05 --limit 1

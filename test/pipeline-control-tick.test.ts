@@ -15,7 +15,7 @@ const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledge
   readFileSync('services/pipeline-control/migrations/0005_cron_ownership.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0006_heartbeat_owner.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8') + '\n' +
-  readFileSync('services/pipeline-control/migrations/0008_start_authority.sql', 'utf8');
+  readFileSync('services/pipeline-control/migrations/0008_start_authority.sql', 'utf8') + '\n' + readFileSync('services/pipeline-control/migrations/0009_receipt_attempts.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });
@@ -801,5 +801,77 @@ describe('receipt phase population', () => {
       { job: 'a.throws', receipt_state: 'unknown' },
       { job: 'b.works', receipt_state: 'verified' },
     ]);
+  });
+});
+
+describe('receipt attempt bound', () => {
+  const now = at('2026-12-06T15:20:00Z');
+  type Fixture = ReturnType<typeof open>;
+  /** Admit one row and put it directly in the state under test. */
+  const seed = async (fixture: Fixture, id: string, opts: {
+    at: number; status?: string; startResult?: string; workflowState?: string; instanceId?: string; receiptKey?: string;
+  }) => {
+    await admit(fixture.db as unknown as LedgerDb, { job: id, service: 'svc', cron: 'manual', expected_at: opts.at,
+      family: 'receipts', scheduler_id: 'sched-' + id, instance_id: opts.instanceId ?? 'inst-' + id,
+      receipt_key: opts.receiptKey ?? 'receipt/' + id, backfill: 0,
+      admitted_at: '2026-12-01T00:00:00.000Z', reason: 'test', tick_id: 'tick-seed' });
+    fixture.sqlite.prepare("UPDATE pipeline_runs SET status = ?, start_result = ?, workflow_state = ? WHERE job = ? AND expected_at = ?")
+      .run(opts.status ?? 'started', opts.startResult ?? 'created', opts.workflowState ?? 'complete', id, opts.at);
+  };
+  const row = (fixture: Fixture, id: string) =>
+    fixture.sqlite.prepare('SELECT receipt_state, receipt_attempts, status, workflow_state FROM pipeline_runs WHERE job = ?').get(id);
+
+  it('reads the created instance before many older absent receipts (no starvation)', async () => {
+    const fixture = open();
+    for (let index = 0; index < 30; index++) {
+      await seed(fixture, 'absent.' + String(index).padStart(2, '0'), {
+        at: now - 100_000 + index, status: 'observed', startResult: 'none', workflowState: 'running',
+      });
+    }
+    await seed(fixture, 'real.one', { at: now - 1000, instanceId: 'consultations-real' });
+    const reads: string[] = [];
+    const read = async (key: string) => {
+      reads.push(key);
+      return key === 'receipt/real.one' ? JSON.stringify({ instanceId: 'consultations-real', published: { revision: 'r' } }) : null;
+    };
+    const summary = await tick(fixture.db as unknown as LedgerDb, [], { now, readReceipt: read });
+    expect(reads[0]).toBe('receipt/real.one');
+    expect(summary.receipts).toBe(1);
+    expect(row(fixture, 'real.one')).toEqual({ receipt_state: 'verified', receipt_attempts: 1, status: 'complete', workflow_state: 'complete' });
+  });
+
+  it('bounds absent reads and terminalizes the receipt as absent', async () => {
+    const fixture = open();
+    await seed(fixture, 'gone.one', { at: now - 5000 });
+    const read = async () => null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await tick(fixture.db as unknown as LedgerDb, [], { now: now + attempt * 60_000, readReceipt: read });
+    }
+    expect(row(fixture, 'gone.one')).toEqual({ receipt_state: 'absent', receipt_attempts: 3, status: 'started', workflow_state: 'complete' });
+    const reads: string[] = [];
+    await tick(fixture.db as unknown as LedgerDb, [], { now: now + 4 * 60_000,
+      readReceipt: async (key: string) => { reads.push(key); return null; } });
+    expect(reads).toEqual([]);
+  });
+
+  it('reconciles a complete receipt and closes the started occurrence', async () => {
+    const fixture = open();
+    await seed(fixture, 'done.one', { at: now - 5000 });
+    const summary = await tick(fixture.db as unknown as LedgerDb, [], {
+      now, readReceipt: async () => JSON.stringify({ status: 'complete' }),
+    });
+    expect(summary.receipts).toBe(1);
+    expect(row(fixture, 'done.one')).toEqual({ receipt_state: 'verified', receipt_attempts: 1, status: 'complete', workflow_state: 'complete' });
+  });
+
+  it('accepts the consultations receipt shape: no status, exact instanceId', async () => {
+    const fixture = open();
+    await seed(fixture, 'daily.consultations', { at: now - 5000, instanceId: 'consultations-1796765040000' });
+    const summary = await tick(fixture.db as unknown as LedgerDb, [], {
+      now, readReceipt: async () => JSON.stringify({ instanceId: 'consultations-1796765040000',
+        published: { revision: '762a8cbf', rows: 5218 }, outcomes: { runId: '9e3f616d' } }),
+    });
+    expect(summary.receipts).toBe(1);
+    expect(row(fixture, 'daily.consultations')).toMatchObject({ receipt_state: 'verified', status: 'complete' });
   });
 });
