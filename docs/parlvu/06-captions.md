@@ -21,10 +21,11 @@ a machine transcript is **never** the official record. Hansard or the
 committee transcript is. The surface always labels a transcript as unofficial,
 and once Hansard exists the panel switches to the official text.
 
-Rights and flag posture are unchanged from
-[05-live-operations.md](05-live-operations.md): `PARLVU_PREVIEW` stays `off`,
-live ingest stays dark. This read surface is gated by data availability, not by
-the ingest flag: with no published track it says so honestly.
+Rights and flag posture are unchanged from [05-live-operations.md](05-live-operations.md): the
+metadata-only live layer is enabled on the single surface (`PARLVU_PREVIEW=on`
+for the Home and API Workers), and no media is fetched or re-served. This
+caption read surface is gated by data availability alone: with no published
+track it says so honestly, and it has no separate feature flag to drift.
 
 ## 2. D1: the caption index
 
@@ -215,3 +216,27 @@ greater than its `startMs`.
 - Transcription/retention terms are not addressed by the published ParlVu terms
   ([02](02-rights-terms.md) §(c)); this surface ships with that caveat and
   `noindex` until rights review closes it.
+
+## 8. Deployment record (2026-12-09)
+
+- Home (`civicsignal-home`) deployed on the single public surface; Worker
+  version `5e146cd8-9e4e-4ee0-a1fd-054f6379418b` from commit `553f861` on
+  `feat/parlvu-captions-consumer`, rebased onto the metadata-only live layer
+  commit `f3002b1`. `PARLVU_PREVIEW` is `on` for that layer, as it already was
+  in the deployed task branch.
+- D1 migration `0017_parlvu_captions.sql` applied to `civicsignal`
+  (`8056b1a0-f858-4f89-a332-91f7f350eb7b`); R2 bucket
+  `civicsignal-parlvu-captions` created and bound as `PARLVU_CAPTIONS`.
+- No capture output exists yet, so the live surface reports the honest empty
+  state. Probed 2026-12-09 16:11 UTC:
+
+| Request | Result |
+|---|---|
+| `GET /en/parlvu/46229:2026-12-07` | 200 HTML, `Cache-Control: public, max-age=30`, `X-Robots-Tag: noindex`, "Transcript not available yet" and "not in the live index" |
+| `GET /en/parlvu/46229:2026-12-07/transcript.vtt?track=en` | 404 `text/plain`, `X-CivicSignal-Captions: not-available`, `Cache-Control: no-store` |
+| `GET /en/parlvu/46229:2026-12-07/transcript.json?track=en` | 404 JSON `{"available":false,"status":"not-available","segments":[]}` |
+
+The page and both endpoints stay on `civicsignal.chesterhillsolutions.ca`;
+there is no second public host or endpoint. When capture writes a complete
+track, the same requests become 200 with `text/vtt` and the timed transcript,
+and the page renders the panel instead of the empty state.
