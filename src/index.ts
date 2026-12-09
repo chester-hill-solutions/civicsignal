@@ -44,6 +44,7 @@ import { matchSourceFeed, parseSourceFeedRequest, readSourceFeed } from './route
 import { matchWrittenQuestionRoute, parseWrittenQuestionRequest, runWrittenQuestionRequest, writtenQuestionDatabase } from './routes/written-questions';
 import { WRITTEN_QUESTIONS_OPENAPI_PATH } from './routes/written-questions-contract';
 import { writtenQuestionOpenApi } from './routes/written-questions-openapi';
+import { CORE_OPENAPI_PATH, coreOpenApi } from './routes/core-openapi';
 
 import { prepareFunding, FUNDING_OPENAPI_PATH } from './routes/funding';
 import { fundingOpenApi } from './routes/funding-openapi';
@@ -72,7 +73,7 @@ export default {
       return publicResponse(request, url, env, origin, correlationId);
     }
     try {
-      if (['/', '/health', '/.well-known/civicsignal.json', '/llms.txt', AGENT_GUIDE, AUTH_GUIDE, PIPELINE_INVENTORY_PATH, PIPELINE_INVENTORY_DOC, HANSARD_OPENAPI_PATH, GAZETTE_OPENAPI_PATH, BILL_OPENAPI_PATH, COMMITTEE_OPENAPI_PATH, FUNDING_OPENAPI_PATH, CONSULTATIONS_OPENAPI_PATH, DEPARTMENTAL_OPENAPI_PATH, PARLIAMENT_OPENAPI_PATH, GEDS_OPENAPI_PATH, WRITTEN_QUESTIONS_OPENAPI_PATH].includes(url.pathname)) {
+      if (['/', '/health', '/.well-known/civicsignal.json', '/llms.txt', AGENT_GUIDE, AUTH_GUIDE, PIPELINE_INVENTORY_PATH, PIPELINE_INVENTORY_DOC, HANSARD_OPENAPI_PATH, GAZETTE_OPENAPI_PATH, BILL_OPENAPI_PATH, COMMITTEE_OPENAPI_PATH, FUNDING_OPENAPI_PATH, CONSULTATIONS_OPENAPI_PATH, DEPARTMENTAL_OPENAPI_PATH, PARLIAMENT_OPENAPI_PATH, GEDS_OPENAPI_PATH, WRITTEN_QUESTIONS_OPENAPI_PATH, CORE_OPENAPI_PATH].includes(url.pathname)) {
         return publicResponse(request, url, env, origin, correlationId);
       }
       if (url.pathname === '/mcp') {
@@ -253,6 +254,7 @@ async function publicGet(url: URL, env: Env, origin: string | null, correlationI
     case HANSARD_OPENAPI_PATH: return jsonResponse(hansardOpenApi(), env, origin, correlationId);
     case GAZETTE_OPENAPI_PATH: return jsonResponse(gazetteOpenApi(), env, origin, correlationId);
     case WRITTEN_QUESTIONS_OPENAPI_PATH: return jsonResponse(writtenQuestionOpenApi(), env, origin, correlationId);
+    case CORE_OPENAPI_PATH: return jsonResponse(coreOpenApi(url.origin), env, origin, correlationId);
     default: return new Response(llmsTxt(await deploymentCapabilities(env, url.origin)), {
       headers: { 'content-type': 'text/plain; charset=UTF-8', ...corsHeaders(env, origin, correlationId) },
     });
