@@ -1,6 +1,12 @@
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  resolve: {
+    // services/home installs its own dependency tree. Tests import Home
+    // modules and root modules together, so force one react-router copy or
+    // vi.mock('react-router') only intercepts half of them.
+    dedupe: ['react-router', 'zod'],
+  },
   test: {
     include: ['test/**/*.test.ts'],
     environment: 'node',

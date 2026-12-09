@@ -6,6 +6,15 @@
     ],
     "module": "ESNext",
     "moduleResolution": "bundler",
+    // services/home is an independent install root, so with its dependencies
+    // installed the same package can appear twice (react-router, and zod at a
+    // different patch). The shared test program imports Home and root modules
+    // together; pin these specifiers to the root copy so each is one type
+    // identity. Runtime dedupe is in vitest.config.ts.
+    "paths": {
+      "react-router": ["./node_modules/react-router/dist/production/index.d.ts"],
+      "zod": ["./node_modules/zod"]
+    },
     "types": [
       "@cloudflare/workers-types"
     ],
