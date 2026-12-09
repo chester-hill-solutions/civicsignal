@@ -250,6 +250,9 @@ export async function writeChain(db: ProcurementDatabase, chain: ProcurementChai
   const updatedAt = chain.coverage.asOf;
   const statements: ProcurementStatement[] = [];
 
+  // Persist the materialization-wide receipt set, not the chain's used
+  // subset: the worker's last-good proactive retention reads this table, and
+  // a chain-scoped list would drop receipts another chain still needs.
   for (const source of chain.coverage.sources) {
     statements.push(db.prepare(`INSERT OR REPLACE INTO procurement_sources
       (source_url, collection, sha256, bytes, observed_at, cadence) VALUES (?, ?, ?, ?, ?, ?)`)

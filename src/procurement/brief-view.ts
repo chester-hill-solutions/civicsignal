@@ -54,7 +54,7 @@ export function briefCoverageView(coverage: ChainCoverage, lang: ProcurementLang
     state: labels.states[current.state],
     age: labels.age(current.ageHours),
     cadence: labels.cadences[current.cadence],
-    sourceCount: labels.sourceCount(current.sources.length),
+    sourceCount: labels.sourceCount((current.usedSources ?? current.sources).length),
     fields: current.fields.map(field => `${labels.fields[field.field]} ${field.covered}/${field.total}`),
     caveat: current.state === 'current' ? null : current.notes[0]?.[lang] ?? null,
   };
@@ -68,7 +68,10 @@ export function briefCoverageView(coverage: ChainCoverage, lang: ProcurementLang
  * that legacy artifact from claiming it is fresher than its evidence.
  */
 export function citedBriefDataThrough(brief: { asOf: string; chains: readonly { coverage: ChainCoverage }[] }): string {
-  return oldestDataThrough([brief.asOf, ...brief.chains.map(chain => coverageDataThrough(chain.coverage))]) ?? brief.asOf;
+  // publicCoverageFor drops FIN-16 receipts from both lists and dates the
+  // chain by its own used sources, so a brief is never dated by another
+  // organization's export.
+  return oldestDataThrough([brief.asOf, ...brief.chains.map(chain => coverageDataThrough(publicCoverageFor(chain.coverage)))]) ?? brief.asOf;
 }
 
 /**

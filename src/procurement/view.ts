@@ -163,7 +163,9 @@ export function toCoverageView(chain: ProcurementChain, now?: string | Date): Co
     asOf: coverage.asOf,
     ageHours: coverage.ageHours,
     staleAfterHours: coverage.staleAfterHours,
-    sourceDates: coverage.sources.map(source => ({
+    // The chain's own evidence. The materialization-wide set stays on the
+    // coverage model (labelled) but is not this record's source list.
+    sourceDates: (coverage.usedSources ?? coverage.sources).map(source => ({
       sourceUrl: source.sourceUrl, observedAt: source.observedAt, cadence: source.cadence,
     })),
     partialFields: coverage.fields.filter(field => field.covered < field.total).map(field => coveragePartialFieldSchema.parse({

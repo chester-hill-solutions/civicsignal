@@ -146,6 +146,19 @@ describe('procurement public page components', () => {
     expect(components.coverage.state).toBe('stale');
   });
 
+  it('applies the FIN-16 filter to both the materialization and used source lists', () => {
+    const chain = byId('pchain:s5463484');
+    // The raw chain really does carry proactive receipts in both lists...
+    expect(chain.coverage.sources.some(source => source.collection === 'federal-proactive-contracts')).toBe(true);
+    expect(chain.coverage.usedSources?.some(source => source.collection === 'federal-proactive-contracts')).toBe(true);
+    // ...and neither survives onto the public page.
+    const page = toChainPage(chain);
+    expect(page.coverage.sources.some(source => source.collection === 'federal-proactive-contracts')).toBe(false);
+    expect(page.coverage.usedSources?.some(source => source.collection === 'federal-proactive-contracts')).toBe(false);
+    const coverage = toCoverageView(chain);
+    expect(coverage.sourceDates.some(source => source.sourceUrl.includes('proactive-contracts'))).toBe(false);
+  });
+
   it('labels the record back link Procurement and points it at the public lookup, not sign-in', () => {
     const chain = byId('pchain:ws5656592668');
     const page = toChainPage(chain);
@@ -181,6 +194,7 @@ describe('procurement serve-time stale threshold (shared 24h, recomputed at serv
         staleAfterHours: 48,
         state: storedState,
         sources: base.coverage.sources.map(source => ({ ...source, observedAt: DATA_THROUGH })),
+        usedSources: base.coverage.usedSources?.map(source => ({ ...source, observedAt: DATA_THROUGH })),
         fields: base.coverage.fields.map(field => ({
           ...field,
           covered: partial ? Math.max(0, field.total - 1) : field.total,
