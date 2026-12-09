@@ -158,6 +158,7 @@ function publicStreams(value: unknown): PublicParlvuStream[] {
       audioOnly: raw.audioOnly === true,
       isLive: raw.isLive === true,
       tag: typeof raw.tag === 'string' ? raw.tag : '',
+      preRollSeconds: typeof raw.preRollSeconds === 'number' && Number.isFinite(raw.preRollSeconds) ? raw.preRollSeconds : 0,
     });
   }
   return streams;

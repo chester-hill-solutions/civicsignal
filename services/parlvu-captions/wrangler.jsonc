@@ -1,0 +1,35 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "civicsignal-stage-parlvu-captions",
+  "main": "worker.ts",
+  "account_id": "ad5ec479b9a421faa2ed06c3d1c2b23a",
+  "compatibility_date": "2026-12-09",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": {
+    // The capture gate is explicit: the owner directed live capture for the
+    // 2026-12-09 sitting. The rights note in docs/parlvu/06-captions.md governs
+    // any surface that republishes this text.
+    "PARLVU_CAPTIONS": "on",
+    "CAPTIONS_MAX_LIVE": "6"
+  },
+  "d1_databases": [{
+    "binding": "CAPTIONS_DB",
+    "database_name": "civicsignal-stage-parlvu-captions",
+    "database_id": "5c297eb4-6750-46b1-b67f-f0bec378ca74",
+    "migrations_dir": "migrations"
+  }],
+  "r2_buckets": [{ "binding": "CAPTIONS", "bucket_name": "civicsignal-corpus" }],
+  "ai": { "binding": "AI" },
+  "workflows": [{
+    "binding": "CAPTURE",
+    "name": "civicsignal-stage-parlvu-captions",
+    "class_name": "CaptionCapture"
+  }],
+  // The capture band is 08:30-20:30 America/Toronto on weekdays; the worker
+  // re-checks that window on every tick, so these UTC expressions only need to
+  // cover it, including the after-midnight UTC tail of a late sitting.
+  "triggers": { "crons": ["*/5 12-23 * * 1-5", "*/5 0-1 * * 2-6"] }
+}

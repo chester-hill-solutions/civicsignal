@@ -18,6 +18,8 @@ export interface ParlvuStream {
   isLive: boolean;
   tag: string;
   url: string;
+  /** Seconds of publisher pre-roll before the event clock starts. */
+  preRollSeconds: number;
 }
 
 export interface ParlvuCeLanguage {
@@ -109,6 +111,7 @@ function normalizeStreams(entries: unknown[]): ParlvuStream[] {
       isLive: raw.IsLive === true,
       tag: typeof raw.Tag === 'string' ? raw.Tag : '',
       url,
+      preRollSeconds: typeof raw.PreRoll === 'number' && Number.isFinite(raw.PreRoll) && raw.PreRoll > 0 ? raw.PreRoll : 0,
     });
   }
   return streams;
