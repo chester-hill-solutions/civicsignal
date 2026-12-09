@@ -6,14 +6,14 @@
 export const policyFileTabLabels = {
   en: {
     file: 'File',
-    briefs: 'Saved briefs',
+    briefs: 'Briefs',
     watch: 'Followed provisions',
     gazette: 'Canada Gazette',
     settings: 'Settings',
   },
   fr: {
     file: 'Dossier',
-    briefs: 'Notes de breffage enregistrées',
+    briefs: 'Notes de breffage',
     watch: 'Dispositions suivies',
     gazette: 'Gazette du Canada',
     settings: 'Réglages',
