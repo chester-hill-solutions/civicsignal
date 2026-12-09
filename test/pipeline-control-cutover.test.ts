@@ -13,9 +13,16 @@ const replace = (list: JobFile[], id: string, patch: Partial<JobFile>): JobFile[
 describe('publications -> pipeline-control cutover parity', () => {
   it('retires the moved family: no runner duplicate and an exact control-plane calendar', () => {
     const owned = jobs().filter(job => job.controlPlane);
-    expect(owned.map(job => job.id).sort()).toEqual(['committee-senate.discovery', 'daily.consultations', 'parliament.refresh', 'publications.statcan-daily']);
-    // One moved family per owner service.
-    expect(new Map(owned.map(job => [job.target.service, 1])).size).toBe(owned.length);
+    expect(owned.map(job => job.id).sort()).toEqual(['chamber-agenda.house', 'chamber-agenda.senate',
+      'committee-senate.discovery', 'daily.consultations', 'hansard.house', 'hansard.senate',
+      'library-summaries.refresh', 'parliament.refresh', 'publications.statcan-daily', 'written-questions.refresh']);
+    // One moved family per owner service; a family may have several jobs
+    // (chamber-agenda and hansard each have a house and a senate collection).
+    const familiesByOwner = new Map<string, Set<string>>();
+    for (const job of owned) {
+      familiesByOwner.set(job.target.service, (familiesByOwner.get(job.target.service) ?? new Set()).add(job.family));
+    }
+    expect([...familiesByOwner.values()].every(families => families.size === 1)).toBe(true);
     const entry = registry().collections['statcan-daily'];
     const publication = owned.find(job => job.target.service === 'civicsignal-stage-publications');
     expect(entry?.controlPlane).toBe(true);

@@ -20,6 +20,7 @@
   "params": {
     "chamber": "house"
   },
+  "controlPlane": true,
   "maxConcurrency": 1,
   "expectedWindow": {
     "graceMinutes": 240

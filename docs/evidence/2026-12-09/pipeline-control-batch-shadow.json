@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "slice": "pipeline-control batch round: shadow parity",
+  "base": "origin/main 5b94d2b",
+  "deployedPipelineControl": "5584715c-ec97-4040-a8f4-eeec8e30c8d3",
+  "shadowOccurrenceAt": "2026-12-09T04:05:00Z",
+  "note": "One admitted occurrence per candidate job with every family gate closed; all settled observed / none / family-starts-disabled.",
+  "candidates": [
+    {
+      "family": "chamber-agenda",
+      "jobs": [
+        "chamber-agenda.house",
+        "chamber-agenda.senate"
+      ],
+      "instance": "chamber-agenda-house-1796778000000 / chamber-agenda-senate-1796778000000",
+      "receipt": {
+        "house": "complete",
+        "senate": "degraded"
+      },
+      "senateReason": "acquire: -B exited 2: usage: parliament-senate-agenda.py [-h] [--session SESSION] [--issue ISSUE]\\n                                   --output OUTPUT\\nparliament-senate-agenda.py: error: Conflicting Senate order item orders:other:senate-public-bills-second-reading:1 at https://sencanada.ca/en/content/sen/chamber/451/orderpaper/110op_2026-12-03-e#orders",
+      "shadowRow": "observed/none/family-starts-disabled",
+      "cutOver": false,
+      "why": "senate native receipt is degraded (complete:false, phase acquire)"
+    },
+    {
+      "family": "hansard",
+      "jobs": [
+        "hansard.house",
+        "hansard.senate"
+      ],
+      "instance": "hansard-house-1796652000000 / hansard-senate-1796652000000",
+      "receipt": {
+        "house": "complete",
+        "senate": "complete"
+      },
+      "shadowRow": "observed/none/family-starts-disabled",
+      "cutOver": "pending"
+    },
+    {
+      "family": "library-summaries",
+      "jobs": [
+        "library-summaries.refresh"
+      ],
+      "instance": "library-summaries-1796477400000",
+      "receipt": "complete",
+      "shadowRow": "observed/none/family-starts-disabled",
+      "cutOver": true
+    },
+    {
+      "family": "written-questions",
+      "jobs": [
+        "written-questions.refresh"
+      ],
+      "instance": "written-questions-1796490000000",
+      "receipt": "complete (historical occurrence); the admitted verification occurrence degraded",
+      "shadowRow": "observed/none/family-starts-disabled",
+      "cutOver": false
+    }
+  ],
+  "excluded": [
+    "institution-coverage (another team is repairing its degraded receipt)",
+    "publications collections",
+    "coordinator children"
+  ],
+  "checks": {
+    "validate": {
+      "configs": 33,
+      "triggers": 23,
+      "jobs": 105
+    },
+    "targetedTests": "pipeline-control registry and cutover suites green"
+  }
+}

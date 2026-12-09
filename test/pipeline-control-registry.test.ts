@@ -73,6 +73,24 @@ describe('pipeline-control registry', () => {
       .toEqual(['0 17 * * SUN', '45 17 * * MON-FRI']);
   });
 
+  it('renders each batch candidate exactly as its owner names the last real occurrence', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const real: Record<string, { at: number; instance: string; receipt: string }> = {
+      'chamber-agenda.house': { at: 1796778000000, instance: 'chamber-agenda-house-1796778000000', receipt: 'weekly/chamber-agenda-house/runs/chamber-agenda-house-1796778000000.json' },
+      'chamber-agenda.senate': { at: 1796778000000, instance: 'chamber-agenda-senate-1796778000000', receipt: 'weekly/chamber-agenda-senate/runs/chamber-agenda-senate-1796778000000.json' },
+      'hansard.house': { at: 1796652000000, instance: 'hansard-house-1796652000000', receipt: 'weekly/hansard/house/runs/hansard-house-1796652000000.json' },
+      'hansard.senate': { at: 1796652000000, instance: 'hansard-senate-1796652000000', receipt: 'weekly/hansard/senate/runs/hansard-senate-1796652000000.json' },
+      'library-summaries.refresh': { at: 1796477400000, instance: 'library-summaries-1796477400000', receipt: 'weekly/library-summaries/runs/library-summaries-1796477400000.json' },
+      'written-questions.refresh': { at: 1796490000000, instance: 'written-questions-1796490000000', receipt: 'weekly/written-questions/runs/written-questions-1796490000000.json' },
+    };
+    for (const [id, expected] of Object.entries(real)) {
+      const job = parsed.find(entry => entry.id === id) as JobFile;
+      expect(job.controlPlane).toBe(true);
+      expect(renderInstance(job, expected.at)).toBe(expected.instance);
+      expect(renderReceipt(job, expected.instance, expected.at)).toBe(expected.receipt);
+    }
+  });
+
   it('registers committee-senate in shadow with the owner occurrence identity', () => {
     const { jobs: parsed } = loadRegistry(files);
     const job = parsed.find(entry => entry.id === 'committee-senate.discovery') as JobFile;

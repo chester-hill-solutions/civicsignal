@@ -59,6 +59,26 @@ export default defineConfig({
 				worker: "civicsignal-stage-committee-senate",
 				exportName: "SenateCommitteeDiscovery",
 			}),
+			AGENDA: bindings.workflow({
+				name: "civicsignal-stage-chamber-agenda",
+				worker: "civicsignal-stage-chamber-agenda",
+				exportName: "ChamberAgendaRefresh",
+			}),
+			HANSARD: bindings.workflow({
+				name: "civicsignal-stage-hansard",
+				worker: "civicsignal-stage-hansard",
+				exportName: "HansardRefresh",
+			}),
+			LIBRARY_SUMMARIES: bindings.workflow({
+				name: "civicsignal-stage-library-summaries",
+				worker: "civicsignal-stage-library-summaries",
+				exportName: "LibrarySummariesRefresh",
+			}),
+			WRITTEN_QUESTIONS: bindings.workflow({
+				name: "civicsignal-stage-written-questions",
+				worker: "civicsignal-stage-written-questions",
+				exportName: "WrittenQuestionsRefresh",
+			}),
 		},
 	},
 });
