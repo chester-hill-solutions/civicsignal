@@ -16,6 +16,8 @@ export type AppEnv = Parameters<typeof createAppAuth>[0] & {
   AI?: { run: BriefAiRunner };
   /** Procurement read model; shares the civicsignal D1 and lifecycle. */
   PROCUREMENT_DB?: D1Database;
+  /** The API's auth store (civicsignal-api-auth): workspace keys, billing, key audit. */
+  API_AUTH_DB?: D1Database;
   /** Pipeline-control run ledger (D1). Admin reads it; it never writes it. */
   PIPELINE_LEDGER_DB?: D1Database;
   /** Local/preview API origin. When set, bypasses the production service binding. */
