@@ -13,7 +13,7 @@ const replace = (list: JobFile[], id: string, patch: Partial<JobFile>): JobFile[
 describe('publications -> pipeline-control cutover parity', () => {
   it('retires the moved family: no runner duplicate and an exact control-plane calendar', () => {
     const owned = jobs().filter(job => job.controlPlane);
-    expect(owned.map(job => job.id).sort()).toEqual(['daily.consultations', 'parliament.refresh', 'publications.statcan-daily']);
+    expect(owned.map(job => job.id).sort()).toEqual(['committee-senate.discovery', 'daily.consultations', 'parliament.refresh', 'publications.statcan-daily']);
     // One moved family per owner service.
     expect(new Map(owned.map(job => [job.target.service, 1])).size).toBe(owned.length);
     const entry = registry().collections['statcan-daily'];

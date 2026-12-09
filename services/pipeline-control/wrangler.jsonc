@@ -33,6 +33,11 @@
     "name": "civicsignal-stage-parliament",
     "class_name": "ParliamentRefresh",
     "script_name": "civicsignal-stage-parliament"
+  }, {
+    "binding": "DISCOVERY",
+    "name": "civicsignal-stage-committee-senate",
+    "class_name": "SenateCommitteeDiscovery",
+    "script_name": "civicsignal-stage-committee-senate"
   }],
   "r2_buckets": [
     { "binding": "RECEIPTS", "bucket_name": "civicsignal-stage-weekly" },

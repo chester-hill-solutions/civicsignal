@@ -54,6 +54,11 @@ export default defineConfig({
 				worker: "civicsignal-stage-parliament",
 				exportName: "ParliamentRefresh",
 			}),
+			DISCOVERY: bindings.workflow({
+				name: "civicsignal-stage-committee-senate",
+				worker: "civicsignal-stage-committee-senate",
+				exportName: "SenateCommitteeDiscovery",
+			}),
 		},
 	},
 });

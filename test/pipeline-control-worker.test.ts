@@ -12,7 +12,7 @@ const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledge
   readFileSync('services/pipeline-control/migrations/0005_cron_ownership.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0006_heartbeat_owner.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8') + '\n' +
-  readFileSync('services/pipeline-control/migrations/0008_start_authority.sql', 'utf8') + '\n' + readFileSync('services/pipeline-control/migrations/0009_receipt_attempts.sql', 'utf8');
+  readFileSync('services/pipeline-control/migrations/0008_start_authority.sql', 'utf8') + '\n' + readFileSync('services/pipeline-control/migrations/0009_receipt_attempts.sql', 'utf8') + '\n' + readFileSync('services/pipeline-control/migrations/0010_receipt_deadline.sql', 'utf8');
 
 const job = { target: { service: 'svc', binding: 'B', workflow: 'my-workflow', class: 'C' } } as unknown as JobFile;
 const authed = { CF_API_TOKEN: 'token', CF_ACCOUNT_ID: 'acct' } as unknown as Env;
@@ -63,8 +63,10 @@ describe('optional RECEIPTS binding', () => {
     await worker.scheduled(event(), { DB: fixture.db } as unknown as Env);
     const row = fixture.sqlite.prepare('SELECT job, expected_at FROM pipeline_runs ORDER BY expected_at LIMIT 1')
       .get() as { job: string; expected_at: number };
-    fixture.sqlite.prepare("UPDATE pipeline_runs SET status = 'started', workflow_state = 'complete', receipt_key = 'weekly/runs/x.json' WHERE job = ? AND expected_at = ?")
-      .run(row.job, row.expected_at);
+    // A started row inside its owner window: an absent or oversized receipt
+    // stays unknown instead of terminalizing on an expired deadline.
+    fixture.sqlite.prepare("UPDATE pipeline_runs SET status = 'started', workflow_state = 'complete', receipt_key = 'weekly/runs/x.json', receipt_deadline = ? WHERE job = ? AND expected_at = ?")
+      .run(Date.parse('2026-12-06T16:20:00Z'), row.job, row.expected_at);
     return row;
   };
   const receiptRow = (fixture: Fixture, row: { job: string; expected_at: number }) =>

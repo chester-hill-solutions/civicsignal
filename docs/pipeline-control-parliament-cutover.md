@@ -65,8 +65,9 @@ Everything after admission is real.
   citations lack a publisher original"), a pre-existing owner-side gap inside
   an otherwise complete run.
 - Ledger after the 03:10Z tick: `status=complete`, `workflow_state=complete`,
-  `receipt_state=verified` (3rd and last receipt attempt; the first two read
-  while the owner was still running).
+  `receipt_state=verified` (3rd receipt read; the first two happened while the
+  owner was still running, which is why the fixed attempt cap was replaced by
+  the owner window - see [the hardening receipt](evidence/2026-12-09/pipeline-control-hardening.json)).
 
 ## Trigger retirement
 

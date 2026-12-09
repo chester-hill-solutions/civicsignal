@@ -95,8 +95,18 @@ describe('parliament collections registry', () => {
     expect(houseSpeakerRulingsScope).toBe(phase('houseSpeakerRulings')?.scope);
   });
 
-  it('keeps the registry calendar identical to the deployed trigger', () => {
-    expect([...parliamentCrons].sort()).toEqual([...deployedCrons('parliament')].sort());
+  it('keeps the registry calendar identical to the deployed trigger or the control-plane job', () => {
+    // Until the cutover the owner trigger is the calendar. After it the
+    // trigger is retired and pipeline-control owns the same calendar, so the
+    // declared registry calendar must equal the registry job's crons.
+    const deployed = deployedCrons('parliament');
+    if (deployed.length) {
+      expect([...parliamentCrons].sort()).toEqual([...deployed].sort());
+    } else {
+      const job = JSON.parse(read('services/pipeline-control/jobs/parliament.refresh.json')) as
+        { starts: { kind: string; crons?: string[] } };
+      expect([...parliamentCrons].sort()).toEqual([...(job.starts.crons ?? [])].sort());
+    }
   });
 
   it('syntax-checks every collector in the container image and copies the registry', () => {

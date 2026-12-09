@@ -15,7 +15,7 @@ const schema = readFileSync('services/pipeline-control/migrations/0001_run_ledge
   readFileSync('services/pipeline-control/migrations/0005_cron_ownership.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0006_heartbeat_owner.sql', 'utf8') + '\n' +
   readFileSync('services/pipeline-control/migrations/0007_occurrences.sql', 'utf8') + '\n' +
-  readFileSync('services/pipeline-control/migrations/0008_start_authority.sql', 'utf8') + '\n' + readFileSync('services/pipeline-control/migrations/0009_receipt_attempts.sql', 'utf8');
+  readFileSync('services/pipeline-control/migrations/0008_start_authority.sql', 'utf8') + '\n' + readFileSync('services/pipeline-control/migrations/0009_receipt_attempts.sql', 'utf8') + '\n' + readFileSync('services/pipeline-control/migrations/0010_receipt_deadline.sql', 'utf8');
 const close: Array<() => void> = [];
 function open() {
   const fixture = testD1({ schema });
@@ -615,6 +615,23 @@ describe('observed occurrence reconciliation against the real instance', () => {
     expect(summary.reconciled).toMatchObject({ running: 1 });
   });
 
+  it('replaces a started row start answer with the instance state from the exact GET', async () => {
+    const { db, sqlite } = open();
+    const t0 = at('2026-12-06T15:20:00Z');
+    const expected = t0 - 10 * 60_000;
+    await admit(db as unknown as LedgerDb, { job: 'publications.statcan-daily', service: 'civicsignal-stage-publications',
+      cron: '15 15 * * *', expected_at: expected, family: 'DAT-01', scheduler_id: 'DAT-01-' + expected,
+      instance_id: 'publication-statcan-daily-' + expected,
+      receipt_key: 'weekly/publication-statcan-daily/runs/publication-statcan-daily-' + expected + '.json',
+      backfill: 0, admitted_at: new Date(0).toISOString(), reason: 'seeded', tick_id: 'tick-seed' });
+    // The start answer is all the row knows: the instance has not been asked.
+    sqlite.exec("UPDATE pipeline_runs SET status = 'started', start_result = 'created', workflow_state = 'queued'");
+    stubInstance('Running');
+    await tick(db as unknown as LedgerDb, [job()], { now: t0, maxLagMinutes: 10, reconcile: viaApi() });
+    expect(sqlite.prepare('SELECT status, workflow_state, reason_code FROM pipeline_runs WHERE expected_at = ?').get(expected))
+      .toEqual({ status: 'started', workflow_state: 'running', reason_code: 'instance-running' });
+  });
+
   it('records a confirmed missing instance without failing the observed occurrence', async () => {
     const { db, sqlite } = open();
     const t0 = at('2026-12-06T15:20:00Z');
@@ -810,10 +827,11 @@ describe('receipt attempt bound', () => {
   /** Admit one row and put it directly in the state under test. */
   const seed = async (fixture: Fixture, id: string, opts: {
     at: number; status?: string; startResult?: string; workflowState?: string; instanceId?: string; receiptKey?: string;
+    receiptDeadline?: number;
   }) => {
     await admit(fixture.db as unknown as LedgerDb, { job: id, service: 'svc', cron: 'manual', expected_at: opts.at,
       family: 'receipts', scheduler_id: 'sched-' + id, instance_id: opts.instanceId ?? 'inst-' + id,
-      receipt_key: opts.receiptKey ?? 'receipt/' + id, backfill: 0,
+      receipt_key: opts.receiptKey ?? 'receipt/' + id, backfill: 0, receipt_deadline: opts.receiptDeadline ?? null,
       admitted_at: '2026-12-01T00:00:00.000Z', reason: 'test', tick_id: 'tick-seed' });
     fixture.sqlite.prepare("UPDATE pipeline_runs SET status = ?, start_result = ?, workflow_state = ? WHERE job = ? AND expected_at = ?")
       .run(opts.status ?? 'started', opts.startResult ?? 'created', opts.workflowState ?? 'complete', id, opts.at);
@@ -852,6 +870,36 @@ describe('receipt attempt bound', () => {
     await tick(fixture.db as unknown as LedgerDb, [], { now: now + 4 * 60_000,
       readReceipt: async (key: string) => { reads.push(key); return null; } });
     expect(reads).toEqual([]);
+  });
+
+  it('keeps retrying a still-running owner past the old attempt cap until its window closes', async () => {
+    const fixture = open();
+    const expected = now - 5 * 60_000;
+    const deadline = expected + 60 * 60_000;
+    await seed(fixture, 'slow.owner', { at: expected, receiptDeadline: deadline });
+    const absent = async () => null;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await tick(fixture.db as unknown as LedgerDb, [], { now: now + attempt * 5 * 60_000, readReceipt: absent });
+    }
+    // Five missed reads, still inside the owner's window: unknown, not absent,
+    // and the started occurrence is not failed.
+    expect(row(fixture, 'slow.owner')).toEqual({ receipt_state: 'unknown', receipt_attempts: 5, status: 'started', workflow_state: 'complete' });
+    const summary = await tick(fixture.db as unknown as LedgerDb, [], { now: now + 25 * 60_000,
+      readReceipt: async () => JSON.stringify({ status: 'complete' }) });
+    expect(summary.receipts).toBe(1);
+    expect(row(fixture, 'slow.owner')).toEqual({ receipt_state: 'verified', receipt_attempts: 6, status: 'complete', workflow_state: 'complete' });
+  });
+
+  it('settles a truly failed owner as absent only after its window closes', async () => {
+    const fixture = open();
+    const expected = now - 5 * 60_000;
+    const deadline = expected + 10 * 60_000;
+    await seed(fixture, 'failed.owner', { at: expected, receiptDeadline: deadline });
+    const absent = async () => null;
+    await tick(fixture.db as unknown as LedgerDb, [], { now, readReceipt: absent });
+    expect(row(fixture, 'failed.owner')).toMatchObject({ receipt_state: 'unknown', receipt_attempts: 1 });
+    await tick(fixture.db as unknown as LedgerDb, [], { now: deadline, readReceipt: absent });
+    expect(row(fixture, 'failed.owner')).toMatchObject({ receipt_state: 'absent', status: 'started' });
   });
 
   it('reconciles a complete receipt and closes the started occurrence', async () => {

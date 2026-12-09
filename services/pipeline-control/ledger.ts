@@ -62,6 +62,9 @@ export interface LedgerRow {
   max_attempts: number;
   next_attempt_at: number | null;
   receipt_key: string | null;
+  /** expected_at + the job's expectedWindow.graceMinutes, captured at
+   * admission. NULL on rows admitted before 0010 (attempt cap applies). */
+  receipt_deadline: number | null;
   backfill: number;
   admitted_at: string;
   updated_at: string;
@@ -127,7 +130,7 @@ export function labels(row: Pick<LedgerRow, 'status' | 'expected_at' | 'workflow
  * service owns its trigger and one cron label. */
 export async function admit(db: LedgerDb, row: Pick<LedgerRow, 'job' | 'service' | 'cron' | 'expected_at' | 'family' |
   'scheduler_id' | 'instance_id' | 'receipt_key' | 'backfill' | 'admitted_at' | 'reason' | 'tick_id'> &
-  { cron_owner?: string; crons?: string[]; policy_version?: string | null }) {
+  { cron_owner?: string; crons?: string[]; policy_version?: string | null; receipt_deadline?: number | null }) {
   const times = expectedTimes(row.expected_at);
   const owner = row.cron_owner ?? row.service;
   const crons = row.crons ?? [row.cron];
@@ -142,13 +145,13 @@ export async function admit(db: LedgerDb, row: Pick<LedgerRow, 'job' | 'service'
     (job,service,cron,cron_owner,crons,expected_at,expected_at_utc,expected_at_local,family,collection,
      scheduler_id,instance_id,status,reason,tick_id,seen_at,
      start_result,workflow_state,receipt_state,coverage,serving,
-     receipt_key,backfill,admitted_at,updated_at,policy_version,attempts,max_attempts)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'expected',?,?,?,'none','unknown','unknown','unknown','unknown',?,?,?,?,?,0,3)
+     receipt_key,receipt_deadline,backfill,admitted_at,updated_at,policy_version,attempts,max_attempts)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'expected',?,?,?,'none','unknown','unknown','unknown','unknown',?,?,?,?,?,?,0,3)
     ON CONFLICT(job,expected_at) DO NOTHING`)
     .bind(row.job, row.service, row.cron, owner, JSON.stringify(crons), row.expected_at,
       times.utc, times.local, row.family, row.job.slice(row.job.indexOf('.') + 1),
       row.scheduler_id, row.instance_id, row.reason, row.tick_id, row.admitted_at, row.receipt_key,
-      row.backfill, row.admitted_at, row.admitted_at, row.policy_version ?? null).run();
+      row.receipt_deadline ?? null, row.backfill, row.admitted_at, row.admitted_at, row.policy_version ?? null).run();
 }
 
 /** One scheduled occurrence. The occurrence is the schedule spine; a run is

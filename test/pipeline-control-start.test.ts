@@ -8,7 +8,7 @@ import { testD1 } from './helpers/d1';
 
 const schema = ['0001_run_ledger', '0002_shadow_observation', '0003_occurrence_dispositions',
   '0004_jobqueue_claims', '0005_cron_ownership', '0006_heartbeat_owner', '0007_occurrences',
-  '0008_start_authority', '0009_receipt_attempts']
+  '0008_start_authority', '0009_receipt_attempts', '0010_receipt_deadline']
   .map(name => readFileSync(`services/pipeline-control/migrations/${name}.sql`, 'utf8')).join('\n');
 
 const close: Array<() => void> = [];
@@ -175,6 +175,26 @@ describe('control-plane start path', () => {
     expect(owner.created).toHaveLength(0);
     expect(sqlite.prepare('SELECT status, reason_code, verdict FROM pipeline_runs').get())
       .toEqual({ status: 'observed', reason_code: 'no-start-binding', verdict: 'observed-not-started' });
+  });
+
+  it('keeps the next family in shadow: gate closed means no start even with its binding', async () => {
+    const { db, sqlite } = open();
+    authority(sqlite, {}); // master gate on, no family row for committee-senate
+    const owner = starter();
+    const committee = job({
+      id: 'committee-senate.discovery', family: 'committee-senate', collection: 'discovery', owner: 'committee-senate',
+      target: { service: 'civicsignal-stage-committee-senate', binding: 'DISCOVERY',
+        workflow: 'civicsignal-stage-committee-senate', class: 'SenateCommitteeDiscovery' },
+      starts: { kind: 'cron', crons: ['30 17 * * SAT'], timezone: 'UTC' },
+      params: {}, instance: 'committee-senate-{scheduledTime}',
+      receiptKey: 'weekly/committee-senate/runs/{instanceId}.json',
+    });
+    const summary = await tick(db as unknown as LedgerDb, [committee],
+      { now: at('2026-12-05T17:35:00Z'), maxLagMinutes: 60, starters: { DISCOVERY: owner } });
+    expect(summary).toMatchObject({ started: 0, blocked: 1 });
+    expect(owner.created).toHaveLength(0);
+    expect(sqlite.prepare('SELECT status, reason_code, verdict FROM pipeline_runs').get())
+      .toEqual({ status: 'observed', reason_code: 'family-starts-disabled', verdict: 'observed-not-started' });
   });
 
   it('starts a parliament occurrence through its own binding with the owner payload', async () => {

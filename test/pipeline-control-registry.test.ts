@@ -73,6 +73,19 @@ describe('pipeline-control registry', () => {
       .toEqual(['0 17 * * SUN', '45 17 * * MON-FRI']);
   });
 
+  it('registers committee-senate in shadow with the owner occurrence identity', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const job = parsed.find(entry => entry.id === 'committee-senate.discovery') as JobFile;
+    expect(job.controlPlane).toBe(true);
+    expect(jobCrons(job)).toEqual(['30 17 * * SAT']);
+    expect(cronOwner(job)).toBe('civicsignal-stage-committee-senate');
+    // The real Saturday occurrence listed from the owner Workflow.
+    const at = 1796491800000;
+    const instance = renderInstance(job, at);
+    expect(instance).toBe('committee-senate-1796491800000');
+    expect(renderReceipt(job, instance, at)).toBe('weekly/committee-senate/runs/committee-senate-1796491800000.json');
+  });
+
   it('marks parliament as control-plane owned with the owner occurrence identity', () => {
     const { jobs: parsed } = loadRegistry(files);
     const job = parsed.find(entry => entry.id === 'parliament.refresh') as JobFile;

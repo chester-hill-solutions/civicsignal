@@ -12,8 +12,9 @@ export const OCCURRENCE_HORIZON_MINUTES = 24 * 60;
 export const SHADOW_POLICY = 'shadow-v1';
 /** Owner receipts read per tick; the rest stay 'unknown' for a later tick. */
 export const MAX_RECEIPT_READS_PER_TICK = 25;
-/** Reads of one receipt before it is terminalized. A receipt that never
- * appears must not be retried forever and starve later occurrences. */
+/** Reads of one receipt before it is terminalized, for rows admitted
+ * before 0010 that carry no receipt deadline. Rows with a deadline are read
+ * until the owner's expected window closes instead. */
 export const MAX_RECEIPT_ATTEMPTS = 3;
 /** The script that owns the heartbeat row; readers outside it watch for silence. */
 export const HEARTBEAT_SCRIPT_NAME = 'civicsignal-stage-pipeline-control';
@@ -130,6 +131,7 @@ async function admitDue(db: LedgerDb, jobs: JobFile[], now: number, lag: number,
           cron_owner: cronOwner(job), expected_at: at,
           family: job.family, scheduler_id: `${job.family}-${at}`, instance_id: instanceId,
           receipt_key: renderReceipt(job, instanceId, at), backfill, admitted_at: iso(now),
+          receipt_deadline: at + job.expectedWindow.graceMinutes * MINUTE,
           reason, tick_id: tickId, policy_version: SHADOW_POLICY,
         });
         summary.admitted++;
@@ -281,6 +283,15 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
       AND workflow_state NOT IN ('missing', 'complete', 'errored', 'terminated')
     ORDER BY expected_at`)
     .bind(now).all<{ job: string; expected_at: number; family: string; instance_id: string; workflow_state: string; attempts: number }>();
+  // A started row's workflow_state initially comes from the start answer
+  // ('queued'), not from the instance. Compare it while it is non-terminal so
+  // the recorded state is the instance's. Status stays 'started': only the
+  // owner receipt is completion evidence.
+  const started = await db.prepare(`SELECT job, expected_at, family, instance_id, attempts FROM pipeline_runs
+    WHERE status = 'started' AND (next_attempt_at IS NULL OR next_attempt_at <= ?)
+      AND workflow_state NOT IN ('complete', 'errored', 'terminated')
+    ORDER BY expected_at`)
+    .bind(now).all<{ job: string; expected_at: number; family: string; instance_id: string; attempts: number }>();
   const byId = new Map(jobs.map(job => [job.id, job]));
   const families = new Set<string>();
   const ask = async (job: JobFile, instanceId: string) => {
@@ -356,6 +367,33 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
           : { reason_code: 'instance-' + state, verdict: 'observed-instance-active', next_action: 'owner service is running this occurrence; await receipt' };
     await recordOrMiss(row, { workflow_state: state, ...disposition, next_attempt_at: null, updated_at: iso(now) }, "status = 'observed'");
   }
+
+  const reconcileStarted = async (rows: { job: string; expected_at: number; family: string; instance_id: string; attempts: number }[]) => {
+    for (const row of rows) {
+      const job = byId.get(row.job);
+      if (!job) continue;
+      if (families.has(row.family)) { summary.skipped++; continue; }
+      families.add(row.family);
+      const state = await ask(job, row.instance_id);
+      count(state);
+      if (state === 'unreachable') {
+        const attempts = row.attempts + 1;
+        await recordOrMiss(row, { reason_code: 'unreachable-unknown',
+          next_action: 'retry instance GET after backoff', attempts,
+          next_attempt_at: now + retryBackoffMs(attempts), updated_at: iso(now) }, "status = 'started'");
+        continue;
+      }
+      // Record the instance's answer, not the start answer. No status
+      // transition: the receipt decides completion, this only makes the
+      // recorded workflow state true.
+      await recordOrMiss(row, { workflow_state: state, reason_code: 'instance-' + state,
+        next_action: state === 'complete' ? 'await owner receipt'
+          : state === 'missing' ? 'escalate owner; verify the instance id'
+            : 'owner service is running this occurrence; await receipt',
+        next_attempt_at: null, updated_at: iso(now) }, "status = 'started'");
+    }
+  };
+  await reconcileStarted(started.results);
 }
 
 /** Populate ONLY the receipt phase from the run's own owner receipt. A
@@ -366,10 +404,12 @@ async function reconcileDue(db: LedgerDb, jobs: JobFile[], now: number,
  * MAX_RECEIPT_READS_PER_TICK reads per tick. */
 async function populateReceipts(db: LedgerDb, now: number,
   reader: NonNullable<TickOptions['readReceipt']>, summary: TickSummary) {
-  const rows = await db.prepare(`SELECT job, expected_at, receipt_key, instance_id, status, workflow_state, receipt_attempts
+  // A row with a deadline is read until expected_at + graceMinutes closes,
+  // however many ticks its owner needs; a pre-0010 row keeps the attempt cap.
+  const rows = await db.prepare(`SELECT job, expected_at, receipt_key, instance_id, status, workflow_state, receipt_attempts, receipt_deadline
     FROM pipeline_runs
     WHERE receipt_state = 'unknown' AND receipt_key IS NOT NULL AND receipt_key <> ''
-      AND receipt_attempts < ?
+      AND (receipt_deadline IS NOT NULL OR receipt_attempts < ?)
       AND (status IN ('started','complete','degraded','failed')
         OR (status = 'observed' AND workflow_state NOT IN ('unknown','missing')))
     -- A started instance first: its receipt is the one an operator is waiting
@@ -378,7 +418,7 @@ async function populateReceipts(db: LedgerDb, now: number,
     LIMIT ?`)
     .bind(MAX_RECEIPT_ATTEMPTS, MAX_RECEIPT_READS_PER_TICK)
     .all<{ job: string; expected_at: number; receipt_key: string; instance_id: string;
-      status: string; workflow_state: string; receipt_attempts: number }>();
+      status: string; workflow_state: string; receipt_attempts: number; receipt_deadline: number | null }>();
   for (const row of rows.results) {
     let state: 'verified' | 'degraded' | null = null;
     let miss: 'absent' | 'unreadable' | null = null;
@@ -411,8 +451,10 @@ async function populateReceipts(db: LedgerDb, now: number,
         patch.status = 'complete';
         if (!['errored', 'terminated'].includes(row.workflow_state)) patch.workflow_state = 'complete';
       }
-    } else if (attempts >= MAX_RECEIPT_ATTEMPTS) {
-      // Terminal, named: no more reads for this row, and the queue moves on.
+    } else if (row.receipt_deadline === null ? attempts >= MAX_RECEIPT_ATTEMPTS : now >= row.receipt_deadline) {
+      // Terminal, named: the owner's window has closed (or a legacy row hit
+      // the attempt cap), so no more reads and the queue moves on. A still
+      // running owner inside its window stays 'unknown', never 'absent'.
       patch.receipt_state = miss ?? 'unreadable';
     }
     const landed = await record(db, row, patch,
