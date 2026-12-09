@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "slice": "pipeline-control canary: chamber-agenda (senate parser fix)",
+  "family": "chamber-agenda",
+  "jobs": [
+    "chamber-agenda.house",
+    "chamber-agenda.senate"
+  ],
+  "owner": {
+    "service": "civicsignal-stage-chamber-agenda",
+    "workflow": "civicsignal-stage-chamber-agenda",
+    "class": "ChamberAgendaRefresh",
+    "binding": "AGENDA"
+  },
+  "provenCause": {
+    "question": "publisher duplicate or our parser collapsing two items?",
+    "answer": "The publisher genuinely lists two distinct Senate Public Bills - Second Reading items as 'No. 1' in the same category (S-203 resumed debate from June 3 2025 and S-255 second reading from December 2 2026). Our key was group:category:number, so the second was rejected as a conflicting item and the whole issue failed.",
+    "evidence": "live issue 110 fetched from sencanada.ca in both languages; the DOM has two separate <p> items with the same OrderNumber span and different text"
+  },
+  "fix": {
+    "commit": "7deca4a",
+    "summary": "the publisher's number is not an identity: keep both items, disambiguate the second as '...#2', and record each collision in the edition's orderNumberCollisions. The bilingual comparison still requires identical keys in both languages.",
+    "liveProof": {
+      "issue": 110,
+      "languages": [
+        "en",
+        "fr"
+      ],
+      "orders": 95,
+      "collisions": [
+        "orders:other:senate-public-bills-second-reading:1#2",
+        "orders:other:commons-public-bills-second-reading:1#2"
+      ],
+      "preserved": [
+        "Bill S-203",
+        "Bill S-255"
+      ]
+    },
+    "ownerDeployment": "75daed92-3185-4a1f-995f-850921e38d07"
+  },
+  "realOccurrences": [
+    {
+      "id": "chamber-agenda-house-1796842500000",
+      "expectedAtUtc": "2026-12-09T18:55:00Z",
+      "instance": "complete",
+      "receipt": "weekly/chamber-agenda-house/runs/chamber-agenda-house-1796842500000.json",
+      "receiptStatus": "complete",
+      "ledger": "complete/complete/verified"
+    },
+    {
+      "id": "chamber-agenda-senate-1796842500000",
+      "expectedAtUtc": "2026-12-09T18:55:00Z",
+      "instance": "complete (ended 19:01:02Z)",
+      "receipt": "weekly/chamber-agenda-senate/runs/chamber-agenda-senate-1796842500000.json",
+      "receiptStatus": "complete",
+      "report": {
+        "complete": true,
+        "phase": "complete",
+        "records": 4,
+        "languages": {
+          "en": 2,
+          "fr": 2
+        },
+        "sources": 8,
+        "sourceObjectsVerified": 8
+      },
+      "ledger": "complete/complete/verified"
+    }
+  ],
+  "degradedSubCollections": [],
+  "authority": {
+    "familyFlagFlip": {
+      "family": "chamber-agenda",
+      "starts_enabled": 1,
+      "kill_switch": 0
+    },
+    "globalUnchanged": {
+      "starts_enabled": "1",
+      "kill_switch": "0"
+    }
+  },
+  "triggerRetirement": {
+    "retired": [
+      "0 1 * * MON-SAT",
+      "15 12 * * MON-FRI"
+    ],
+    "after": [],
+    "wranglerDeclaresTriggers": false,
+    "validateAfter": {
+      "triggers": 20
+    }
+  }
+}
