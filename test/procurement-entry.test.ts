@@ -57,8 +57,20 @@ describe('procurement signed-out gate entry', () => {
   });
 
   it('serves the public lookup for a bare request instead of the sign-in gate', async () => {
-    expect(await call('')).toEqual({ lang: 'en', query: '', notFound: false });
-    expect(await call('?lang=fr')).toEqual({ lang: 'fr', query: '', notFound: false });
+    const english = await call('');
+    expect(english.kind).toBe('list');
+    expect(english.lang).toBe('en');
+    expect(english.lookup).toEqual({ query: '', notFound: false });
+    // The front door returns the list, not just the lookup panel.
+    expect(english.items).toEqual([]);
+    expect(english.total).toBe(0);
+    await english.deferred.organizations;
+
+    const french = await call('?lang=fr');
+    expect(french.kind).toBe('list');
+    expect(french.lang).toBe('fr');
+    expect(french.lookup).toEqual({ query: '', notFound: false });
+    await french.deferred.organizations;
   });
 
   it('looks up a record by solicitation number and redirects to it', async () => {
@@ -76,8 +88,20 @@ describe('procurement signed-out gate entry', () => {
   });
 
   it('keeps the French locale in the lookup and reports an unknown solicitation', async () => {
-    expect(await call('?lang=fr&solicitation=NOT-A-NUMBER')).toEqual({ lang: 'fr', query: 'NOT-A-NUMBER', notFound: true });
-    expect(await call('?solicitation=')).toEqual({ lang: 'en', query: '', notFound: false });
+    const french = await call('?lang=fr&solicitation=NOT-A-NUMBER');
+    expect(french.kind).toBe('list');
+    expect(french.lang).toBe('fr');
+    expect(french.lookup).toEqual({ query: 'NOT-A-NUMBER', notFound: true });
+    // An unknown number is reported above the list, not instead of it.
+    expect(french.items).toEqual([]);
+    expect(french.total).toBe(0);
+    await french.deferred.organizations;
+
+    const empty = await call('?solicitation=');
+    expect(empty.kind).toBe('list');
+    expect(empty.lang).toBe('en');
+    expect(empty.lookup).toEqual({ query: '', notFound: false });
+    await empty.deferred.organizations;
   });
 
   it('routes alerts and brief creation to the gated workspace view with the return target', async () => {
