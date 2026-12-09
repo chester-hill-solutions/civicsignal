@@ -52,6 +52,17 @@ def archive_coverage(path):
     return receipt
 
 
+def acceptance_failure(result):
+    """The failed assertion text, so the receipt names what broke."""
+    messages = []
+    for suite in result.get("testResults", []):
+        for assertion in suite.get("assertionResults", []):
+            if assertion.get("status") == "failed":
+                messages.extend(assertion.get("failureMessages") or [assertion.get("title", "failed")])
+    detail = " | ".join(message.strip() for message in messages)
+    return (detail or f"passed={result.get('numPassedTests')} failed={result.get('numFailedTests')}")[-1500:]
+
+
 def acceptance(serving, coverage, result_path):
     result_path.unlink(missing_ok=True)
     command("bun", "run", "test", "test/endpoints.test.ts", "-t",
@@ -61,7 +72,7 @@ def acceptance(serving, coverage, result_path):
                  "CIVICSIGNAL_WRITTEN_QUESTIONS_COVERAGE": str(coverage)}, timeout=180)
     result = read_json(result_path)
     if result["numPassedTests"] != 1 or result["numFailedTests"] != 0:
-        raise ValueError("The authenticated written-question serving check did not pass.")
+        raise ValueError("The authenticated written-question serving check did not pass: " + acceptance_failure(result))
     return 1
 
 
