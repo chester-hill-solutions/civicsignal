@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "family": "DAT-05",
+  "pipeline": "federal-hydrometric-data",
+  "scope": "One public surface: expose the DAT-05 station lookup and year-scoped daily series only through the Home host, reached over a service binding, with attribution, bounds and cache headers.",
+  "ownerDecision": "CivicSignal has exactly one public-facing surface. The public surface is the existing Home app host (civicsignal.chesterhillsolutions.ca). DAT-05 must not get its own public domain, route or workers.dev exposure.",
+  "publicSurface": {
+    "worker": "civicsignal-home",
+    "host": "civicsignal.chesterhillsolutions.ca",
+    "reason": "services/home/wrangler.jsonc owns the only custom domain route; services/api-worker has no wrangler config and is not the public host.",
+    "routes": [
+      "GET /api/hydat/station/<id>",
+      "GET /api/hydat/series/<id>?series=flow|level&year=<year>"
+    ],
+    "entrypoint": "services/home/app-worker.ts",
+    "module": "services/home/hydat-public.ts"
+  },
+  "privateReach": {
+    "binding": "DAT_05",
+    "service": "civicsignal-stage-dat-05",
+    "mechanism": "Cloudflare service binding from civicsignal-home to civicsignal-stage-dat-05; no public URL, no separate domain, no workers.dev.",
+    "whyBinding": "Both Workers are in the same account and the Home Worker can bind DAT-05 directly. A service binding is the narrowest path and the same pattern the repo already uses for CIVICSIGNAL_API and ENCODER_SERVICE.",
+    "upstreamPaths": [
+      "/stations/<id>",
+      "/stations/<id>/daily?series=<series>&year=<year>"
+    ],
+    "upstreamOrigin": "https://dat-05.internal (a binding name, not a resolvable public address)"
+  },
+  "attribution": {
+    "where": "Every 200 response carries an attribution object; the licence register points at the same terms.",
+    "byline": "Data Source: Environment and Climate Change Canada",
+    "publisher": "Water Office, Environment and Climate Change Canada",
+    "licence": "Open Government Licence – Canada 2.0",
+    "licenceUrl": "https://open.canada.ca/en/open-government-licence-canada",
+    "stationRecordUrl": "https://wateroffice.ec.gc.ca/report/real_time_e.html?stn=<id>",
+    "notice": "Derived from HYDAT; not the official record. Environment and Climate Change Canada supplies the data \"as is\", without warranty of any kind.",
+    "corpusPolicy": "src/corpora/policies.ts#HYDAT (redistribution: open, raw archive never emitted)"
+  },
+  "bounds": {
+    "yearsPerRequest": 1,
+    "yearRange": [
+      1800,
+      2100
+    ],
+    "seriesPerRequest": 1,
+    "series": [
+      "flow",
+      "level"
+    ],
+    "maxDaysPerSeries": 366,
+    "stationFields": [
+      "id",
+      "name",
+      "jurisdiction",
+      "status",
+      "latitude",
+      "longitude",
+      "drainageArea",
+      "realTime"
+    ],
+    "rejected": [
+      "year ranges",
+      "multiple year params",
+      "multiple series params",
+      "unknown series",
+      "malformed station",
+      "extra path segments"
+    ],
+    "rawData": "No zip, SQLite member, bulk export or archive bytes are reachable from the public route."
+  },
+  "cache": {
+    "station": "public, max-age=3600, stale-while-revalidate=86400",
+    "historicalSeries": "public, max-age=86400, stale-while-revalidate=604800",
+    "currentYearSeries": "public, max-age=300, stale-while-revalidate=600"
+  },
+  "code": {
+    "commit": "94dc0ff6ebc5449778e7ef7628eb84eaad4c0bfd",
+    "subject": "feat(DAT-05): serve HYDAT lookups only through the Home surface",
+    "files": [
+      "services/home/hydat-public.ts",
+      "services/home/app-worker.ts",
+      "services/home/app/env.server.ts",
+      "services/home/wrangler.jsonc",
+      "services/home/cloudflare.config.ts",
+      "src/corpora/policies.ts",
+      "docs/LICENCE-REGISTER.md",
+      "test/hydat-public.test.ts"
+    ]
+  },
+  "deployment": {
+    "worker": "civicsignal-home",
+    "workerVersionId": "59303480-0299-419a-990b-e2f0944b1c44",
+    "deploymentId": "84dfe47a-efba-463a-b00a-49713710fe63",
+    "previousWorkerVersionId": "59375522-5165-42e0-b5cc-d5c528b8211b",
+    "tag": "dat-05-public-surface",
+    "deployedAt": "2026-12-09T15:23:26Z",
+    "method": "scripts/deploy-cf.sh --execute --only home --tag dat-05-public-surface (install + build + cf deploy; account ad5ec479b9a421faa2ed06c3d1c2b23a)",
+    "bindings": [
+      "DAT_05 -> civicsignal-stage-dat-05",
+      "CIVICSIGNAL_API -> civicsignal",
+      "APP_AUTH_DB",
+      "PROCUREMENT_DB",
+      "PIPELINE_LEDGER_DB",
+      "three staging R2 buckets",
+      "AI",
+      "APP_ORIGIN",
+      "APP_STAFF_DOMAIN",
+      "STAGING_PUBLICATIONS_ACCOUNT_ID",
+      "PARLVU_PREVIEW"
+    ],
+    "note": "Only the public Home Worker was deployed. DAT-05's own worker version (updated 2026-12-09T03:09:00Z) and exposure were not changed."
+  },
+  "dat05Privacy": {
+    "worker": "civicsignal-stage-dat-05",
+    "ownUrl": "https://civicsignal-stage-dat-05.chester-hill-solutions.workers.dev",
+    "ownUrlResult": "HTTP 404, Cloudflare error code 1042 (no Worker answers on workers.dev)",
+    "subdomain": {
+      "enabled": false,
+      "previewsEnabled": false
+    },
+    "customDomains": [],
+    "routes": "none (workers_dev false, preview_urls false, no routes block, no custom_domain)",
+    "configInvariant": "test/hydat-public.test.ts > DAT-05 has no public surface of its own"
+  },
+  "live": {
+    "stationLookup": {
+      "request": "GET https://civicsignal.chesterhillsolutions.ca/api/hydat/station/05JA004",
+      "status": 200,
+      "cacheControl": "public, max-age=3600, stale-while-revalidate=86400",
+      "body": {
+        "schemaVersion": 1,
+        "data": {
+          "release": {
+            "id": "20261019",
+            "date": "2026-10-19"
+          },
+          "station": {
+            "id": "05JA004",
+            "name": "PINTO CREEK NEAR WOODROW",
+            "jurisdiction": "SK",
+            "status": "D",
+            "latitude": 49.66471862792969,
+            "longitude": -106.7249984741211,
+            "drainageArea": 1870,
+            "realTime": false
+          },
+          "series": {
+            "flow": {
+              "firstYear": 1975,
+              "lastYear": 1994,
+              "years": 20,
+              "days": 5108
+            }
+          }
+        },
+        "attribution": {
+          "byline": "Data Source: Environment and Climate Change Canada",
+          "publisher": "Water Office, Environment and Climate Change Canada",
+          "licence": "Open Government Licence – Canada 2.0",
+          "licenceUrl": "https://open.canada.ca/en/open-government-licence-canada",
+          "sourceUrl": "https://wateroffice.ec.gc.ca/",
+          "stationRecordUrl": "https://wateroffice.ec.gc.ca/report/real_time_e.html?stn=05JA004",
+          "derived": true
+        }
+      }
+    },
+    "dailySeries": {
+      "request": "GET https://civicsignal.chesterhillsolutions.ca/api/hydat/series/05JA004?series=flow&year=1994",
+      "status": 200,
+      "cacheControl": "public, max-age=86400, stale-while-revalidate=604800",
+      "body": {
+        "schemaVersion": 1,
+        "data": {
+          "release": {
+            "id": "20261019",
+            "date": "2026-10-19"
+          },
+          "station": "05JA004",
+          "series": "flow",
+          "year": 1994,
+          "dayCount": 260,
+          "first": {
+            "date": "1994-03-01",
+            "value": 0,
+            "symbol": "B"
+          },
+          "last": {
+            "date": "1994-11-15",
+            "value": 0,
+            "symbol": null
+          },
+          "daysSample": [
+            {
+              "date": "1994-03-01",
+              "value": 0,
+              "symbol": "B"
+            },
+            {
+              "date": "1994-03-02",
+              "value": 0,
+              "symbol": "B"
+            },
+            {
+              "date": "1994-03-03",
+              "value": 0,
+              "symbol": "B"
+            }
+          ]
+        },
+        "attribution": "same ECCC / Water Office byline and OGL link as the station lookup"
+      }
+    },
+    "negativeBounds": [
+      {
+        "request": "GET /api/hydat/series/05JA004?series=flow&year=1700",
+        "status": 400,
+        "body": {
+          "error": "year must be exactly one integer between 1800 and 2100"
+        }
+      },
+      {
+        "request": "GET /api/hydat/station/99ZZ999",
+        "status": 404,
+        "body": {
+          "error": "unknown station"
+        }
+      }
+    ]
+  },
+  "tests": {
+    "files": [
+      "test/hydat-public.test.ts",
+      "test/agent-landing.test.ts",
+      "test/dat-05-serving.test.ts"
+    ],
+    "passed": 63,
+    "commands": [
+      "bun run vitest run test/hydat-public.test.ts test/dat-05-serving.test.ts test/agent-landing.test.ts",
+      "bun run typecheck:worker",
+      "bun run typecheck:bun",
+      "bun run typecheck:app",
+      "node scripts/check-lint-ratchet.mjs",
+      "node scripts/check-corpus-invariants.mjs",
+      "scripts/deploy-cf.sh --dry-run --only home"
+    ],
+    "coverage": [
+      "route shape and service-binding target for both public queries",
+      "attribution byline, OGL link, station-record link and AS IS notice present on every 200",
+      "year range, year ranges, duplicate year/series params, unknown series, malformed station and extra path segments refused before DAT-05 is called",
+      "daily series capped at 366 days; upstream station/series fields are whitelisted",
+      "cache header station vs historical year vs current year",
+      "HEAD and OPTIONS behaviour; absent binding fails closed with 503",
+      "DAT-05 wrangler config: workers_dev false, preview_urls false, no routes, no custom_domain, no workers.dev string"
+    ]
+  },
+  "whatIsProven": [
+    "civicsignal-home owns the public host and answers both DAT-05 queries live",
+    "DAT-05 is reached only through the DAT_05 service binding",
+    "DAT-05's own workers.dev URL returns 404/1042 and the Worker has no custom domain",
+    "every live response carries the ECCC / Water Office byline and the OGL-Canada link",
+    "one station, one series and one year per request; 260 days returned for 05JA004 flow 1994"
+  ],
+  "whatIsNotProven": [
+    "No load or abuse test of the public route was run; the bounds are enforced by validation and the 366-day cap, not by rate limiting.",
+    "No ECCC written permission was sought; the route relies on the OGL plus the Water Office value-added/byline reading recorded in docs/LICENCE-REGISTER.md and serves derived values only."
+  ]
+}
