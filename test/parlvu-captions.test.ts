@@ -330,7 +330,7 @@ describe('public surface', () => {
       const transcript = JSON.parse(await json.text()) as { segments: unknown[]; unofficial: boolean; vttUrl: string };
       expect(transcript.segments).toHaveLength(1);
       expect(transcript.unofficial).toBe(true);
-      expect(transcript.vttUrl).toContain('/transcript.vtt?track=en');
+      expect(transcript.vttUrl).toBe('/en/parlvu/46229%3A2026-12-07/transcript.vtt?track=en');
     } finally {
       h.close();
     }

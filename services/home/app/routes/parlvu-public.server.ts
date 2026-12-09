@@ -195,6 +195,6 @@ export async function parlvuDataResponse(
   }
 
   headers.set('Content-Type', 'application/json; charset=utf-8');
-  const body = `${JSON.stringify(captionJsonBody(match.sessionId, data))}\n`;
+  const body = `${JSON.stringify(captionJsonBody(match.sessionId, data, match.uiLanguage))}\n`;
   return new Response(head ? null : body, { status, headers });
 }

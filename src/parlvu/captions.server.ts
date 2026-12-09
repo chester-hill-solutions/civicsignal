@@ -225,12 +225,16 @@ export function captionEtag(read: CaptionReadState): string | null {
 }
 
 /** The transcript endpoint body for every state; `segments` is empty when not ready. */
-export function captionJsonBody(sessionId: string, result: CaptionReadResult): Record<string, unknown> {
+export function captionJsonBody(
+  sessionId: string,
+  result: CaptionReadResult,
+  uiLanguage: 'en' | 'fr' = 'en',
+): Record<string, unknown> {
   const { read, toggle } = result;
   if (read.state === 'ready') {
     return {
       ...read.transcript,
-      vttUrl: `/parlvu/${encodeURIComponent(sessionId)}/transcript.vtt?track=${read.language}`,
+      vttUrl: `/${uiLanguage}/parlvu/${encodeURIComponent(sessionId)}/transcript.vtt?track=${read.language}`,
       languages: toggle.length > 0 ? toggle : [read.language],
     };
   }
