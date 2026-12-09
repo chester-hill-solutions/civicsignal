@@ -21,19 +21,19 @@ function apiBase(env: WorkspaceApiEnv) {
 }
 
 /**
- * The workspace API key is the credential boundary. It is reused for the
- * committee and Hansard preview routes; never log it or send it anywhere but
- * the service binding.
+ * Build one authenticated request function. `workspaceId` is present only for
+ * workspace-scoped routes: those carry the workspace in the query and the API
+ * checks it against the key's issuing workspace.
  */
-export function workspaceApiRequest(env: WorkspaceApiEnv, workspaceId: string) {
+function apiRequest(env: WorkspaceApiEnv, workspaceId: string | null) {
   const api = env.CIVICSIGNAL_API;
   const base = apiBase(env);
   const key = env.WORKSPACE_STATUTE_LOOKUP_KEY?.trim();
-  if ((!api && !base) || !base || !key || /\s/u.test(key) || !workspaceId || env.WORKSPACE_STATUTE_LOOKUP_ID !== workspaceId) return null;
+  if ((!api && !base) || !base || !key || /\s/u.test(key)) return null;
   return (path: string, query: Record<string, string | number> = {}) => {
     const url = new URL(path, base);
     const scoped = ['/api/statutes', '/api/changes', '/api/gazette/changes'].includes(path);
-    url.search = createSearchParams({ ...query, ...(scoped ? { workspace: workspaceId } : {}) }).toString();
+    url.search = createSearchParams({ ...query, ...(scoped && workspaceId ? { workspace: workspaceId } : {}) }).toString();
     const request = new Request(url, {
       headers: { Accept: 'application/json', Authorization: `Bearer ${key}` },
       redirect: 'manual', signal: AbortSignal.timeout(8000),
@@ -42,4 +42,30 @@ export function workspaceApiRequest(env: WorkspaceApiEnv, workspaceId: string) {
     if (!api) throw new Error('The API service binding is unavailable.');
     return api.fetch(request);
   };
+}
+
+/**
+ * The workspace API key is the credential boundary. It is reused for the
+ * committee and Hansard preview routes; never log it or send it anywhere but
+ * the service binding.
+ *
+ * Workspace-scoped routes require the URL workspace to be the key's issuing
+ * workspace. This is the pilot policy-file lookup, not a general feed credential.
+ */
+export function workspaceApiRequest(env: WorkspaceApiEnv, workspaceId: string) {
+  if (!workspaceId || env.WORKSPACE_STATUTE_LOOKUP_ID !== workspaceId) return null;
+  return apiRequest(env, workspaceId);
+}
+
+/**
+ * The ParlVu live feed is authenticated but not workspace-scoped: it returns
+ * public publisher metadata, carries no workspace parameter and the API meters
+ * the call to the key's issuing workspace. Every signed-in workspace can read
+ * it with the one configured feed credential; requiring the URL workspace to
+ * equal the key's workspace would leave the panel unavailable everywhere but
+ * the pilot workspace.
+ */
+export function workspaceLiveRequest(env: WorkspaceApiEnv) {
+  const request = apiRequest(env, null);
+  return request ? (path: '/api/parlvu/live') => request(path) : null;
 }

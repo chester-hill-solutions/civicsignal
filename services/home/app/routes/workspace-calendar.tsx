@@ -47,7 +47,7 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
     await access.requireWorkspace({ userId: user.id, workspaceId: params.workspaceId });
     const language = languageFromParams(url.searchParams);
     const week = readWorkspaceCalendar({ week: getOptionalStringParam(url.searchParams, 'week'), language });
-    const live = await loadCalendarLive(env, params.workspaceId);
+    const live = await loadCalendarLive(env);
     return data({ week, workspaceId: params.workspaceId, live }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
@@ -170,7 +170,7 @@ function SessionSource({ session, language }: { session: LiveSession; language: 
   </p>;
 }
 
-function LiveProceedings({ live, language, scheduledToday }: { live: CalendarLive; language: Language; scheduledToday: boolean }) {
+export function LiveProceedings({ live, language, scheduledToday }: { live: CalendarLive; language: Language; scheduledToday: boolean }) {
   const t = copy[language].live;
   return <section className="workspace-calendar-live" aria-labelledby="calendar-live-title">
     <header className="workspace-calendar-live-header">
