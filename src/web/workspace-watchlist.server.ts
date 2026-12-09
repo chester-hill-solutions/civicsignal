@@ -6,42 +6,26 @@ import { policySetupDraftSchema } from './policy-setup';
 import { derivePolicyWatchStates, type PolicyWatchLane, type PolicyWatchState, type PolicyWatchStateKind } from './policy-watch-state';
 import { publicationPredatesWatchWindow, sameWatchScope, savedWatchCheck } from './policy-watch';
 import { createWorkspaceAccess } from './workspace-access.server';
+import {
+  parseWorkspaceWatchlistFilters, workspaceWatchCheckStates,
+  type WorkspaceWatch, type WorkspaceWatchCheckState, type WorkspaceWatchResult, type WorkspaceWatchlistFilters,
+} from './workspace-watchlist';
+
+export {
+  parseWorkspaceWatchlistFilters, workspaceWatchCheckStates,
+  type CompletedWorkspaceWatchResult, type WorkspaceWatch, type WorkspaceWatchCheckState,
+  type WorkspaceWatchResult, type WorkspaceWatchlistFilters,
+} from './workspace-watchlist';
 
 type WorkspaceActor = { workspaceId: string; userId: string };
 type Language = 'en' | 'fr';
 type WatchKind = 'provision' | 'gazette';
 
-export type CompletedWorkspaceWatchResult = { state: 'provision'; checkedAt: string; matchCount: number; publicationPredatesWindow: boolean;
-    recordedWindow: { since: string; until: string } }
-  | { state: 'gazette'; checkedAt: string; matchCount: number; baseline: boolean; hasMore: boolean };
-
-export type WorkspaceWatchResult = { state: 'unchecked' | 'unavailable' } | CompletedWorkspaceWatchResult;
-
-export type WorkspaceWatch = { kind: WatchKind; id: string; file: { id: string; title: string }; title: string;
-  language: Language; state: PolicyWatchStateKind; result: WorkspaceWatchResult;
-  followedAt: number | null; sourceUrl: string | null };
 export type SavedWatchFileState = { file: { id: string; title: string }; states: PolicyWatchState[] };
 
 export type WorkspaceWatchRow = Pick<WorkspaceWatch, 'kind' | 'id' | 'title' | 'language' | 'followedAt' | 'sourceUrl'> & {
   fileId: string; fileTitle: string; sourceId: string | null; rawResult: string | null;
 };
-
-/** The derived check state shown by the Result column, not the saved watch state. */
-export const workspaceWatchCheckStates = ['unchecked', 'unavailable', 'completed'] as const;
-export type WorkspaceWatchCheckState = typeof workspaceWatchCheckStates[number];
-
-export type WorkspaceWatchlistFilters = { kind?: WatchKind; state?: WorkspaceWatchCheckState; fileId?: string };
-
-/** URL filters are optional: unknown values are ignored rather than narrowing nothing. */
-export function parseWorkspaceWatchlistFilters(params: URLSearchParams): WorkspaceWatchlistFilters {
-  const kind = params.get('kind');
-  const state = params.get('state');
-  return {
-    kind: kind === 'provision' || kind === 'gazette' ? kind : undefined,
-    state: workspaceWatchCheckStates.find(value => value === state),
-    fileId: params.get('file')?.slice(0, 240) || undefined,
-  };
-}
 
 function matchesCheckState(result: WorkspaceWatchResult, state: WorkspaceWatchCheckState) {
   return state === 'completed' ? result.state === 'provision' || result.state === 'gazette' : result.state === state;

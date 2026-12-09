@@ -73,6 +73,37 @@ describe('pipeline-control registry', () => {
       .toEqual(['0 17 * * SUN', '45 17 * * MON-FRI']);
   });
 
+  it('marks parliament as control-plane owned with the owner occurrence identity', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const job = parsed.find(entry => entry.id === 'parliament.refresh') as JobFile;
+    expect(job.controlPlane).toBe(true);
+    expect(job.family).toBe('parliament');
+    expect(jobCrons(job)).toEqual(['0 13 * * SAT']);
+    expect(cronOwner(job)).toBe('civicsignal-stage-parliament');
+    // The real Saturday occurrence whose native receipt is complete:
+    // the owner renders the same instance and receipt key.
+    const at = 1796475600000;
+    const instance = renderInstance(job, at);
+    expect(instance).toBe('parliament-1796475600000');
+    expect(renderReceipt(job, instance, at)).toBe('weekly/parliament/runs/parliament-1796475600000.json');
+  });
+
+  it('represents the DAT-05 bulk-lane trigger without making it scheduler-startable', () => {
+    const { jobs: parsed } = loadRegistry(files);
+    const bulk = parsed.find(entry => entry.id === 'dat-05.bulk') as JobFile;
+    const owner = parseJsonc(readFileSync('services/dat-05/wrangler.jsonc', 'utf8')) as { name?: string; triggers?: { crons?: string[] } };
+    expect(bulk).toBeDefined();
+    expect(bulk.controlPlane).toBe(false);
+    expect(bulk.target.service).toBe(owner.name);
+    expect(jobCrons(bulk)).toEqual(owner.triggers?.crons ?? []);
+    expect(jobCrons(bulk)).toEqual(['0 4 * * MON']);
+    // The bulk lane owns its own trigger: this deploy carries no binding the
+    // tick could start it through, so representing it cannot double-start it.
+    const control = parseJsonc(readFileSync('services/pipeline-control/wrangler.jsonc', 'utf8')) as { workflows?: { binding?: string }[] };
+    expect((control.workflows ?? []).map(entry => entry.binding)).not.toContain('REFRESH');
+    expect(readFileSync('services/pipeline-control/cloudflare.config.ts', 'utf8')).not.toMatch(/\bREFRESH:/u);
+  });
+
   it('renders instance and receipt identity from one occurrence', () => {
     const { jobs: parsed } = loadRegistry(files);
     const job = parsed.find(entry => entry.id === 'publications.statcan-daily') as JobFile;
@@ -245,6 +276,15 @@ export default defineConfig({
       'unrepresented cron "0 2 * * *" on civicsignal-test (services/test/cloudflare.config.ts)',
     ]);
     expect(problems.join('\n')).not.toContain('wrangler');
+  });
+
+  it('does not require the owner trigger for a control-plane job', () => {
+    // Retiring the old trigger must not make the registry invalid: the
+    // control plane owns the calendar once the family is marked.
+    const owned: JobFile = { ...cronJob('civicsignal-test', '0 13 * * SAT'), controlPlane: true };
+    expect(scheduleProblems([], [owned])).toEqual([]);
+    expect(scheduleProblems([], [{ ...owned, controlPlane: false }]))
+      .toEqual(['test.job: unknown schedule owner civicsignal-test']);
   });
 
   it('still validates a service that only has a wrangler config', () => {

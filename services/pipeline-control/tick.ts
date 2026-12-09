@@ -216,7 +216,23 @@ async function startDue(db: LedgerDb, jobs: JobFile[], now: number,
     const job = byId.get(row.job);
     if (!job) continue;
     const starter = starters[job.target.binding];
-    if (!starter) continue;
+    if (!starter) {
+      // A permitted family whose owner binding this deploy does not carry
+      // (for example a bulk-lane trigger that deliberately owns its own
+      // schedule) is settled as observed with the named reason. It is never
+      // started and never left as a stuck 'starting' claim.
+      const landed = await transition(db, { job: row.job, expected_at: row.expected_at,
+        lease: { workerId: row.worker_id, claimedAt: row.claimed_at } }, 'starting', 'observed', {
+        reason: (row.reason ? row.reason + ' · ' : '') + 'not started: no-start-binding',
+        policy: 'start-gate-v1', policy_version: 'start-gate-v1',
+        reason_code: 'no-start-binding', verdict: 'observed-not-started',
+        next_action: 'the owner trigger remains the only starter for this family',
+        updated_at: iso(now),
+      });
+      if (landed) summary.blocked++;
+      else summary.casMisses++;
+      continue;
+    }
     const outcome = await startOccurrence(db, { ...row, worker_id: row.worker_id, claimed_at: row.claimed_at },
       job, starter, now);
     if (outcome.started) {

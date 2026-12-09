@@ -1,4 +1,4 @@
-import type { WorkspaceWatchResult } from '../../../src/web/workspace-watchlist.server';
+import type { WorkspaceWatchResult } from '../../../src/web/workspace-watchlist';
 
 export const workspaceWatchCopy = {
   en: {

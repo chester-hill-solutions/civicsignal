@@ -1,0 +1,28 @@
+{
+  "id": "dat-05.bulk",
+  "family": "DAT-05",
+  "collection": "bulk",
+  "title": "DAT-05 weekly bulk hydrometric refresh",
+  "owner": "dat-05",
+  "target": {
+    "service": "civicsignal-stage-dat-05",
+    "binding": "REFRESH",
+    "workflow": "civicsignal-stage-dat-05",
+    "class": "Dat05Refresh"
+  },
+  "starts": {
+    "kind": "cron",
+    "crons": [
+      "0 4 * * MON"
+    ],
+    "timezone": "UTC"
+  },
+  "params": {},
+  "maxConcurrency": 1,
+  "expectedWindow": {
+    "graceMinutes": 360
+  },
+  "instance": "dat-05-{scheduledTime}",
+  "receiptKey": "dat-05/runs/{instanceId}.json",
+  "retention": "R2 civicsignal-stage-dat-05; one immutable occurrence receipt"
+}
