@@ -128,7 +128,9 @@ const keyForm = z.discriminatedUnion('intent', [
 ]);
 
 function storeFor(env: AppEnv, database: D1Database) {
-  return env.API_AUTH_DB ? { keys: env.API_AUTH_DB, limits: database } : null;
+  // Keys live in the API's auth store; rate-limit counters and the key audit
+  // trail live in Home's app auth store.
+  return env.API_AUTH_DB ? { keys: env.API_AUTH_DB, app: database } : null;
 }
 
 function validationError(errors: Record<string, string[]>): KeyResultError {

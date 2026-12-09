@@ -37,7 +37,7 @@ vi.mock('../services/home/app/workspace-keys.server', async importOriginal => {
   return { ...actual, listWorkspaceKeys: vi.fn(actual.listWorkspaceKeys) };
 });
 
-const HOME_SCHEMA = ['0001_browser_auth.sql', '0002_workspace_membership.sql', '0014_workspace_invitation.sql']
+const HOME_SCHEMA = ['0001_browser_auth.sql', '0002_workspace_membership.sql', '0014_workspace_invitation.sql', '0015_workspace_key_audit.sql']
   .map(file => readFileSync(`services/home/auth-migrations/${file}`, 'utf8')).join('\n');
 
 type Fixture = { home: ReturnType<typeof testD1>; api: ReturnType<typeof testD1>; env: AppEnv };
@@ -186,7 +186,7 @@ describe('workspace keys route', () => {
   it('records the actor and the client IP in the audit trail', async () => {
     const f = fixture();
     await keysRoute.action(routeArgs(f, { headers: { 'cf-connecting-ip': '203.0.113.7' }, form: mintForm() }));
-    expect(f.api.sqlite.prepare('SELECT workspace_id, actor_user_id, action, key_kind, source_ip FROM workspace_key_audit').get())
+    expect(f.home.sqlite.prepare('SELECT workspace_id, actor_user_id, action, key_kind, source_ip FROM workspace_key_audit').get())
       .toEqual({ workspace_id: 'ws-a', actor_user_id: 'owner', action: 'mint', key_kind: 'server', source_ip: '203.0.113.7' });
   });
 
