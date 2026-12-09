@@ -461,7 +461,9 @@ These Workflows use the private `civicsignal-stage-weekly` bucket. Each occurren
 | `consultation-notices` | 17:00 | Pins the hosted consultations D1 revision and immutable R2 receipt. Verifies the published CSV, dictionary, notices and bilingual citations. It publishes only when no previously verified open edition loses coverage and every publisher failure matches the prior verified archive. The report retains those gaps and marks publisher coverage degraded. A new failure or exhausted archive budget preserves the previous verified publication and retains the candidate in the dated report. |
 | `written-questions` | 17:00 | Checks both official 45-1 question listings and answer objects, materializes the isolated SQLite publication, and verifies authenticated lookup against the acquired observation. |
 
-For first installation, run `python3 -B scripts/bootstrap-<job>.py` to upload the verified baseline and retain the returned manifest reference. Set that reference as `weekly/<job>/bootstrap.json` in the staging bucket and read it back before the first occurrence. Each worker has its own `services/<job>/wrangler.jsonc` with a private deployment and standing cron.
+**Parliament starts are control-plane owned.** Since 2026-12-09 pipeline-control owns the weekly `parliament.refresh` start (canary 3); `services/parliament/wrangler.jsonc` no longer declares a cron trigger. The registry start stays Saturday 13:00 UTC. Read the control-plane ledger for the start row and `weekly/parliament/runs/<instance>.json` for the owner run. The cutover occurrence `parliament-1796785200000` (an operator verification at a minute-aligned time on 2026-12-09) completed: seven collections verified, 1,193 source objects and two serving tests. Its `houseSpeakerRulings` sub-collection is degraded with `verify: Some House ruling citations lack a publisher original` (62 cited editions, 54 originals verified, 31 rulings per language, 27 sittings). No cron-triggered control-plane start has a native receipt yet; the first real Saturday occurrence is the next proof. [Parliament cutover](evidence/2026-12-09/parliament-cutover.json)
+
+For first installation, run `python3 -B scripts/bootstrap-<job>.py` to upload the verified baseline and retain the returned manifest reference. Set that reference as `weekly/<job>/bootstrap.json` in the staging bucket and read it back before the first occurrence. Each worker has its own `services/<job>/wrangler.jsonc` with a private deployment; parliament's standing start moved to pipeline-control, the other jobs keep their standing cron.
 
 Check the Workflow status and read the dated `weekly/<job>/runs/<instance>.json` receipt from R2. Its report and manifest references give the exact size and SHA-256 for independent readback. Use `weekly/<job>/latest-complete.json` for the most recent verified publication and `weekly/<job>/latest-attempt.json` for the latest retained attempt.
 
@@ -800,10 +802,21 @@ lookups per language, 8,057 records, about 33 MB and 11 s. It is hosted on the
 Publications runner (DAT-05). The collector logs each outbound URL before the
 request and the runner retains the last request marker on its acquisition timeout.
 The October 19 HYDAT release and the historical
-replay above need `--include-hydat`, which keeps the previous output schema; they
-stay out of the hosted slice until a bulk lane has a disk and time budget.
+replay above need `--include-hydat`, which keeps the previous output schema; the
+release is now retained and served by the hosted HYDAT bulk lane below.
 Both `api.weather.gc.ca` and `api.meteo.gc.ca` serve the catalogue and the
 French pages switch host between pages, so both must stay routable.
+
+### Hosted HYDAT bulk lane (DAT-05)
+
+The dedicated bulk service `civicsignal-stage-dat-05` owns HYDAT; it is not the daily control plane. A weekly Monday 04:00 UTC probe compares the publisher directory with the retained release. An unchanged id finishes with an idempotent receipt and zero payload bytes; a changed release is streamed once into R2 as content-addressed chunks and gated before the active pointer advances. R2 keeps the latest two dated releases. Read `dat-05/runs/<instance>.json` from the `civicsignal-stage-dat-05` bucket for the occurrence.
+
+The serving D1 database `civicsignal-stage-dat-05` holds the 8,057-station table and a per-station/series/year rowid index; the daily values stay in the retained HYDAT in R2. The private staging Worker answers two queries:
+
+- `GET /stations/<id>` - station fields, release identity and per-series coverage.
+- `GET /stations/<id>/daily?series=flow&year=<year>` - that year's daily values, projected from HYDAT's monthly rows.
+
+These are staging routes; no public serving route is claimed. Occurrence `dat-05-1796799600000` on revision `20261019-a2c84de25818` answered `GET /stations/05JA004` and `GET /stations/05JA004/daily?series=flow&year=1994` (260 days). [Hosted occurrence](evidence/2026-12-08/dat-05-hydat-hosted.json)
 
 ### Open Government Action Plan reporting
 
