@@ -46,6 +46,12 @@ export const transcriptCopy = {
     language: 'Transcript language',
     languageName: { en: 'English', fr: 'French', fl: 'Floor' },
     segmentLink: 'Open in the official ParlVu player at',
+    coverage: {
+      complete: 'Transcript covers the captured audio through',
+      partial: 'Partial transcript - transcribed through',
+      minutes: 'minutes transcribed',
+      status: { pending: 'capture pending', running: 'capture running', complete: 'capture complete', failed: 'capture failed' },
+    },
     notAvailable: {
       title: 'Transcript not available yet',
       body: 'No transcript has been published for this session. That does not mean there were no proceedings - open the official ParlVu player for the record of what was said.',
@@ -82,6 +88,12 @@ export const transcriptCopy = {
     language: 'Langue de la transcription',
     languageName: { en: 'Anglais', fr: 'Français', fl: 'Parquet' },
     segmentLink: 'Ouvrir dans le lecteur ParlVu officiel à',
+    coverage: {
+      complete: 'La transcription couvre l\u2019audio capté jusqu\u2019à',
+      partial: 'Transcription partielle - transcrite jusqu\u2019à',
+      minutes: 'minutes transcrites',
+      status: { pending: 'capture en attente', running: 'capture en cours', complete: 'capture terminée', failed: 'capture échouée' },
+    },
     notAvailable: {
       title: 'Transcription pas encore disponible',
       body: 'Aucune transcription n\u2019a été publiée pour cette séance. Cela ne signifie pas qu\u2019il n\u2019y a pas eu de délibérations - ouvrez le lecteur ParlVu officiel pour le compte rendu de ce qui a été dit.',
@@ -241,6 +253,14 @@ export function TranscriptPanel({ read, toggle = [], activeTrack, playerUrl, ses
     {official}
     {stateBlock}
     {read.state === 'ready' && <>
+      <p className="parlvu-coverage" data-partial={read.transcript.coverage.partial || undefined}>
+        {read.transcript.coverage.complete ? t.coverage.complete : t.coverage.partial}{' '}
+        <time dateTime={`PT${Math.floor(read.transcript.coverage.publishedThroughMs / 1_000)}S`}>
+          {formatClock(read.transcript.coverage.publishedThroughMs)}
+        </time>
+        {' · '}{Math.round(read.transcript.coverage.transcribedMs / 60_000)} {t.coverage.minutes}
+        {!read.transcript.coverage.complete && ` · ${t.coverage.status[read.transcript.coverage.runStatus]}`}
+      </p>
       <div className="parlvu-follow-bar">
         <span className="parlvu-follow-state" data-paused={follow === 'paused' || undefined}>
           {follow === 'following' ? t.follow : t.paused}

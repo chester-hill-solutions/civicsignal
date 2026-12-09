@@ -6,8 +6,8 @@ export type AppEnv = Parameters<typeof createAppAuth>[0] & {
   STAGING_PUBLICATIONS?: R2Bucket;
   STAGING_DAILY_REPORTS?: R2Bucket;
   STAGING_CONSULTATION_REPORTS?: R2Bucket;
-  /** Capture-team transcript + VTT objects (docs/parlvu/06-captions.md). */
-  PARLVU_CAPTIONS?: R2Bucket;
+  /** Capture service's own D1 (caption_run / caption_segment); read-only here. */
+  CAPTIONS_DB?: D1Database;
   STAGING_PUBLICATIONS_ACCOUNT_ID?: string;
   STAGING_PUBLICATIONS_METADATA_TOKEN?: string;
   CIVICSIGNAL_API?: Fetcher;

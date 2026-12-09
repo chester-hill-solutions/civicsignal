@@ -1,132 +1,131 @@
-# ParlVu captions - storage contract and public read surface
+# ParlVu captions - public read surface (capture store)
 
 | | |
 |---|---|
-| Status | **Proposal for the capture team.** No capture-side doc existed in the repo at 2026-12-09, so this document defines the interface the consumer builds against. Capture should implement this shape or propose a change here; the consumer must not grow a second shape. |
-| Scope | Read side + UI on the single public surface (`https://civicsignal.chesterhillsolutions.ca`, worker `civicsignal-home`). No media, no playlist URLs, no restreaming. |
-| Code | `src/parlvu/captions.ts` (client-safe), `src/parlvu/captions.server.ts` (D1/R2 reads), `services/home/app/routes/parlvu-public*.tsx`, `services/home/app/parlvu-transcript.tsx` |
-| Migration | `migrations/0017_parlvu_captions.sql` |
-| R2 bucket | `civicsignal-parlvu-captions`, binding `PARLVU_CAPTIONS` on Home |
+| Status | Read-only consumer of the capture service's own store. The capture team owns the writer and schema. |
+| Store | `CAPTIONS_DB` = `civicsignal-stage-parlvu-captions` (D1), tables `caption_run` / `caption_segment` |
+| Writer | `services/parlvu-captions` (capture branch, 2026-12-09): `migrations/0001_captions.sql`, `0002_utterances.sql` |
+| Read implementation | `src/parlvu/captions.server.ts`, `services/home/app/routes/parlvu-public.server.ts` |
+| Surface | `/{en\|fr}/parlvu/{contentEntityId}:{eventDate}`, its `transcript.vtt` and `transcript.json` |
+| Retired | `migrations/0017_parlvu_captions.sql`'s tables and the `civicsignal-parlvu-captions` R2 bucket |
 
-## 1. Why this exists
+This document replaces the earlier v1 contract, which read a
+`parlvu_caption_track` / `parlvu_caption_segment` pair in the corpus database
+that no writer ever produced. The capture service's store is the single source
+of truth. There is no second transcript table and no second read shape.
 
-The live surface promises a running transcript while a sitting is live and a
-readable transcript until Hansard publishes the official record. That promise
-needs two teams to agree on one storage shape: capture writes, Home reads. This
-document is the seam. It is deliberately narrow - tracks, segment times, text
-and two R2 objects - so neither team can drift into a second representation.
+A machine transcript is **never** the official record. Hansard (or the
+committee transcript) is. The surface labels every transcript as unofficial and
+switches to the official source once Hansard publishes the sitting.
 
-Official-record rule (unchanged from [04](04-architecture-and-slices.md) L8):
-a machine transcript is **never** the official record. Hansard or the
-committee transcript is. The surface always labels a transcript as unofficial,
-and once Hansard exists the panel switches to the official text.
+## 1. What the surface reads
 
-Rights and flag posture are unchanged from [05-live-operations.md](05-live-operations.md): the
-metadata-only live layer is enabled on the single surface (`PARLVU_PREVIEW=on`
-for the Home and API Workers), and no media is fetched or re-served. This
-caption read surface is gated by data availability alone: with no published
-track it says so honestly, and it has no separate feature flag to drift.
+### `caption_run`
 
-## 2. D1: the caption index
+One row per event + date + track. The read selects only these columns:
 
-Capture writes one row per session and language.
+| Column | Use |
+|---|---|
+| `id` | Run identity; `caption_segment.run_id`. |
+| `content_entity_id`, `event_date`, `title` | Session identity. `caption` can resolve a session the live index does not list. |
+| `track` | `fl` (Floor), `en`, `fr`. Selection: requested `?track=`, then UI language, then `fl` > `en` > `fr`. |
+| `mode` | `backfill` / `live`; recorded, not re-applied. |
+| `status` | `pending` / `running` / `complete` / `failed`. Drives the availability state and coverage. |
+| `player_url` | The official ParlVu player page. Validated against the canonical event path for this event id + date; never the playlist. |
+| `media_start_at`, `pre_roll_ms` | Player 0 in America/Toronto wall time; pre-roll is already excluded from segment times. |
+| `published_through_ms` | Live edge on the player clock. |
+| `audio_ms`, `speech_ms`, `segments` | Coverage and diagnostics. `audio_ms` is the audio actually transcribed. |
+| `first_published_at`, `updated_at`, `ended_at` | Provenance. `ended_at` is capture stopping, not the House adjourning. |
 
-```sql
-CREATE TABLE parlvu_caption_track (
-  id             TEXT PRIMARY KEY,
-  session_id     TEXT NOT NULL,        -- parlvu_live_session.id: "{content_entity_id}:{event_date}"
-  language       TEXT NOT NULL,        -- 'en' | 'fr' | 'fl'  (fl = Floor / original speech)
-  status         TEXT NOT NULL,        -- 'pending' | 'streaming' | 'complete' | 'failed'
-  source         TEXT NOT NULL,        -- 'asr' | 'publisher'
-  model          TEXT,
-  model_version  TEXT,
-  transcript_key TEXT,                 -- optional R2 override; default key below
-  vtt_key        TEXT,                 -- optional R2 override; default key below
-  started_at     INTEGER,              -- epoch ms
-  completed_at   INTEGER,              -- epoch ms
-  updated_at     INTEGER NOT NULL,     -- epoch ms; cache/ETag input
-  UNIQUE (session_id, language)
-);
-```
+`playlist_url`, `vtt_key`, `manifest_key`, `last_error` and the ASR/accounting
+columns are deliberately **not selected**. They are capture internals and must
+never reach a public response.
 
-The track row is the availability signal. `complete` is the only status whose
-transcript is served; `pending`/`streaming` mean "not ready yet"; `failed`
-means capture gave up and the UI says so rather than pretending silence was
-proceedings.
+### `caption_segment`
 
-Segments are the timed text:
+Ordered by `sequence`, the surface reads `start_ms`, `end_ms`, `language` and
+`text`.
 
-```sql
-CREATE TABLE parlvu_caption_segment (
-  id         TEXT PRIMARY KEY,
-  session_id TEXT NOT NULL,
-  language   TEXT NOT NULL,
-  seq        INTEGER NOT NULL,
-  start_ms   INTEGER NOT NULL,         -- 0 = mediaStartTime on the official player timeline
-  end_ms     INTEGER NOT NULL,
-  text       TEXT NOT NULL,
-  confidence REAL,
-  created_at INTEGER NOT NULL,
-  UNIQUE (session_id, language, seq)
-);
-```
+- `start_ms`/`end_ms` are **player milliseconds** (`mediaStartTime`-relative),
+  the same clock the official player shows and the same clock the WebVTT cues
+  use.
+- `text` is served verbatim. No summary, paraphrase or generated sentence is
+  added.
+- `sequence` is the passage identity; append-only capture means a restart
+  cannot produce a duplicate cue.
+- Empty-text rows are dropped from the transcript and VTT; a cue is never
+  padded with invented silence.
 
-Rules capture must hold, and the reader enforces defensively:
+The capture service's `caption_observed`, `caption_asr_claim` and R2 objects
+(ASR audio, raw ASR payloads, VTT, manifest) are not read by this surface.
 
-- Times are integer milliseconds on the **official player timeline**, the same
-  clock the player shows. A segment starting at 90 000 ms is 1:30 into the
-  media, not 1:30 after the capture job started.
-- `end_ms > start_ms`; a zero-length segment is invalid.
-- Segments are ordered by `start_ms` and do not overlap. If capture writes an
-  overlap, the reader truncates the later cue's start to the previous cue's end
-  (never invents a gap and never reorders text) before serving WebVTT. The
-  server-side health check below catches it first.
-- `text` is plain text. No HTML, no cue timing syntax, no `-->`.
-- `fl` is the Floor track: original speech, the best alignment source for
-  Hansard. `en`/`fr` are the interpretation tracks and drive the language
-  toggle when both exist.
+## 2. Store decision: D1 is authoritative, VTT is generated
 
-The track does not foreign-key to `parlvu_live_session`: a caption may outlive
-a pruned live row and remains readable as its own record.
+**Decision: `caption_segment` in `CAPTIONS_DB` is the authoritative transcript.
+The public WebVTT is regenerated from those rows on every read.**
 
-## 3. R2: transcript and VTT objects
+Why:
 
-Bucket `civicsignal-parlvu-captions` (binding `PARLVU_CAPTIONS`). Capture
-writes both objects atomically with the track row reaching `complete`.
+- The capture service already writes `vtt_key` and a manifest to its private
+  R2 area (`civicsignal-corpus`, keys `parlvu-captions/v1/vtt/<eventId>/<track>.vtt`).
+  That object is a capture artifact, not a public contract. Reading it would add
+  a second serving dependency and a second shape to validate.
+- Generating from D1 guarantees the JSON and the cues cannot disagree: both come
+  from the same ordered rows. It also lets the public surface serve a running
+  run's partial transcript immediately.
+- The generator orders by `start_ms`, truncates an overlap at the previous cue's
+  end, drops zero-length/empty cues and escapes `-->` / markup. A player
+  therefore never receives a non-monotonic or overlapping document.
 
-Default keys (a row may override with `transcript_key` / `vtt_key`):
+The R2 bucket `civicsignal-parlvu-captions` created for the retired v1 read path
+is no longer bound to Home. It is empty and left in place; the capture-owned
+R2 area is untouched and remains the capture team's business. Home's old
+`PARLVU_CAPTIONS` R2 binding is removed.
 
-```
-parlvu/captions/v1/{sessionId}/{language}/transcript.json
-parlvu/captions/v1/{sessionId}/{language}/transcript.vtt
-```
+## 3. Coverage is never rounded up
 
-`sessionId` is the colon form (`46229:2026-12-07`); the colon is a legal R2 key
-character.
-
-`transcript.json`:
+`caption_run.audio_ms` is the audio capture actually transcribed;
+`published_through_ms` is the live edge. The public view carries:
 
 ```json
 {
-  "schemaVersion": 1,
-  "sessionId": "46229:2026-12-07",
-  "language": "en",
-  "source": "asr",
-  "status": "complete",
-  "generatedAt": 1765293600000,
-  "segments": [
-    { "startMs": 0, "endMs": 4200, "text": "the ability to buy equity stakes" }
-  ]
+  "coverage": {
+    "transcribedMs": 34881994,
+    "publishedThroughMs": 34881994,
+    "audioMs": 34881994,
+    "partial": false,
+    "complete": true,
+    "runStatus": "complete"
+  }
 }
 ```
 
-`transcript.vtt` is a WebVTT document with cue times in the same milliseconds.
-The reader accepts a stored VTT only if it validates (signature, monotonic
-start, `end > start`, no overlap); otherwise it regenerates a valid document
-from the D1 segments. This is the guarantee behind the endpoint: a malformed
-stored object cannot reach a player.
+- `complete` is true only when the capture run itself is `complete`. A running
+  run is always `partial`, even if its newest cue is close to the live edge.
+- The panel always prints "Partial transcript - transcribed through HH:MM:SS ·
+  N minutes transcribed · capture running" while partial, and the complete
+  sentence only when the run completed.
+- A `running` run with zero segments is `pending`; a `failed` run with zero
+  segments is `failed`; a completed run with zero usable rows is `degraded`
+  (storage/data problem), never "no proceedings".
+- `not-available` is returned only when the capture store has **no run** for
+  that event + date.
 
-## 4. Read endpoints on the one public surface
+## 4. Session resolution
+
+The live index (`parlvu_live_session`) still supplies venue, channel and
+Hansard supersession when it has a row. The capture run supplies the player
+page, media start, run status and coverage. If the live index has no row, the
+page is built from `caption_run` alone, so a sitting with a completed transcript
+renders even when it is not in today's list or discovery never captured it.
+
+The official player link is validated two ways: the existing publications
+allowlist first, then the canonical event path the capture service read
+(`/Harmony/{en|fr}/PowerBrowser/PowerBrowserV2/{YYYYMMDD}/-1/{eventId}`) with
+the event id and date checked against the run. A caption row cannot smuggle an
+arbitrary ParlVu URL onto the surface.
+
+## 5. Endpoints on the one public surface
 
 All routes live on `civicsignal.chesterhillsolutions.ca` (the Home worker).
 There is no second public host or page.
@@ -134,109 +133,78 @@ There is no second public host or page.
 | Method | Path | Body |
 |---|---|---|
 | GET | `/{en\|fr}/parlvu/{sessionId}` | HTML transcript panel |
-| GET | `/{en\|fr}/parlvu/{sessionId}/transcript.vtt?track={language}` | `text/vtt; charset=utf-8` |
-| GET | `/{en\|fr}/parlvu/{sessionId}/transcript.json?track={language}` | `application/json; charset=utf-8` |
+| GET | `/{en\|fr}/parlvu/{sessionId}/transcript.vtt?track={fl\|en\|fr}` | `text/vtt; charset=utf-8` |
+| GET | `/{en\|fr}/parlvu/{sessionId}/transcript.json?track={fl\|en\|fr}` | `application/json; charset=utf-8` |
 
-`track` selects the transcript language. The path language selects only the
-UI copy; they are independent, matching the source rule in
-[01](01-source-mechanics.md) §(d). Default track: requested `?track=`, else the
-UI language if a track exists, else `en`, then `fr`, then `fl`.
-
-Status mapping:
+`track` selects the transcript language; the path language selects only the UI
+copy. Default track: requested, then UI language, then Floor > English > French.
 
 | State | VTT | JSON |
 |---|---|---|
-| `ready` | 200, VTT body | 200, transcript document + `vttUrl` + `languages` |
-| `pending` / `streaming` | 404, `X-CivicSignal-Captions: pending` | 404, `{ available: false, status: "pending", segments: [] }` |
-| `not-available` | 404, `X-CivicSignal-Captions: not-available` | 404, `{ available: false, status: "not-available", segments: [] }` |
-| `failed` | 503, `X-CivicSignal-Captions: failed` | 503, `{ available: false, status: "failed" }` |
-| `degraded` | 503, `X-CivicSignal-Captions: degraded` | 503, `{ available: false, status: "degraded", reason }` |
+| `ready` | 200, VTT body | 200, transcript + `coverage` + `vttUrl` + `languages` |
+| `pending` | 404, `X-CivicSignal-Captions: pending` | 404, `{ available: false, status: "pending" }` |
+| `not-available` | 404, `X-CivicSignal-Captions: not-available` | 404, `{ available: false, status: "not-available" }` |
+| `failed` | 503, `X-CivicSignal-Captions: failed` | 503 |
+| `degraded` | 503, `X-CivicSignal-Captions: degraded` | 503, `{ reason: "storage" \| "empty" }` |
 
-Caching: a ready response is `public, max-age=60, stale-while-revalidate=300`
-with a deterministic `ETag` built from the track `updated_at` and
-`generatedAt`; an unavailable response is `no-store` so a transcript appears
-as soon as capture writes it. The endpoint never proxies media bytes and never
-returns a stream or playlist URL.
+Ready responses are `public, max-age=60, stale-while-revalidate=300` with a
+deterministic ETag over the run update time, published edge and cue count.
+Unavailable responses are `no-store`. The endpoints never proxy media and never
+return a stream, playlist or R2 key.
 
-## 5. UI states the data must support
+## 6. UI and accessibility
 
-The panel distinguishes all of these; none of them may be collapsed into
-"no proceedings":
+The panel shows the transcript with:
 
-| State | Copy (EN) | Meaning |
-|---|---|---|
-| `not-available` | "Transcript not available yet." | No track has been written for this session. The official player is still the record for playback. |
-| `pending` | "The transcript is being prepared." | A track exists; capture is still working. |
-| `failed` | "The transcript could not be produced for this session." | Capture gave up. |
-| `degraded` | "The transcript is temporarily unavailable." | Storage read failed; retry later. |
-| `ready` | the transcript | Segments with timestamps, marked unofficial. |
+- Follow mode while live; a manual wheel/touch/arrow/page key pauses it, and
+  only "Resume following" restores it. Auto-scroll never moves focus.
+- Each segment is a keyboard-reachable link to the official player at
+  `player_url#t=<start_ms/1000>`. No embed, no restream, no proxied media.
+- A language toggle only when both `en` and `fr` runs exist.
+- Coverage text (partial/complete, transcribed minutes, capture status) before
+  the transcript, so a short transcript cannot look complete.
+- The four supersession states and the Hansard source strip when the live index
+  has superseded the sitting.
+- Honest states for `not-available`, `pending`, `failed` and `degraded`; none
+  of them says "no proceedings".
 
-When Hansard has published the sitting (`session.hansard !== null`), the panel
-shows the official record link and the existing source strip
-("Hansard published <date> - official record") instead of the machine
-transcript. The ParlVu transcript stays available below, clearly secondary.
+## 7. Retired v1 tables and migration 0018
 
-Panel behaviour:
+Nothing wrote or read `parlvu_caption_track` / `parlvu_caption_segment` after
+this switch. `migrations/0018_retire_parlvu_caption_read_tables.sql` records the
+retirement. The tables are **left in place** rather than dropped:
 
-- **Follow**: while live, the active segment tracks the session clock and
-  scrolls into view. A manual wheel, touch, arrow or page key pauses following;
-  a visible "Resume following" control restores it. Auto-scroll never moves
-  focus.
-- **Jump**: every segment is a keyboard-reachable link to the official ParlVu
-  player with `#t=<seconds>` (a media-fragment hint; the player owns seeking).
-  No embed, no restream, no proxied media. The UI says the player owns playback.
-- **Language**: a toggle appears only when both `en` and `fr` tracks exist;
-  it changes `?track=` without changing the UI language.
-- **Accessibility**: segments are an ordered list; the active one is
-  `aria-current="true"`; contrast meets the product palette's AA pairs; the
-  transcript region is labelled and has a visible focus style.
+- They are empty, so leaving them costs nothing.
+- Dropping is irreversible and would break a rollback to the previous Home
+  version that still read them.
+- The corpus database's protected-copy schema pins do not need churn for an
+  unused table.
 
-## 6. Health and validation
+A later cleanup can drop them once the previous Home version is out of the
+rollback window. 0017 is not edited, so its applied migration hash and the
+protected-schema assets stay valid.
+
+## 8. Tests and deployment
 
 ```
-bun test test/parlvu-captions.test.ts
+bun test test/parlvu-captions.test.ts test/public-surface.test.ts
 ```
 
-Covers: VTT signature, monotonic cues, no overlap, overlap truncation, JSON
-round-trip, missing track vs missing table, stored-VTT fallback, language
-selection/toggle, follow pause/resume. The migration is applied by
-`test/helpers/d1.ts` with every other migration.
+Tests cover: capture-run reads without playlist leakage, a session resolved from
+`caption_run` with no live-index row, complete and partial coverage, generated
+VTT validity and cue count, 200/404/503 endpoint states, language selection and
+toggle, the canonical player-page validator, follow pause/resume, and the
+retired 0017 tables.
 
-Before a capture deploy, run the same checks against its real output: the VTT
-must validate, cue count must equal segment count, and every `endMs` must be
-greater than its `startMs`.
+Deployment is Home only, from `main`. The literal live check on the deployed
+surface is recorded in the delivery receipt attached to the merge.
 
-## 7. Open decisions
+## 9. Open decisions
 
-- O1/RIGHTS-2 (unchanged): the canonical official player URL. Segment links use
-  the validated player URL plus a fragment; the allowlist is untouched.
+- O1/RIGHTS-2 (unchanged): the canonical player URL. The caption path accepts the
+  exact event-page form the capture service read, with id/date checks; no query
+  key is invented.
 - Whether the official player honours `#t=`. If it does not, the link still
-  opens the official player and the timestamp is displayed; we do not invent a
-  query key or add an embed.
-- Transcription/retention terms are not addressed by the published ParlVu terms
-  ([02](02-rights-terms.md) §(c)); this surface ships with that caveat and
-  `noindex` until rights review closes it.
-
-## 8. Deployment record (2026-12-09)
-
-- Home (`civicsignal-home`) deployed on the single public surface; Worker
-  version `5e146cd8-9e4e-4ee0-a1fd-054f6379418b` from code commit `e0fab6c` on
-  `feat/parlvu-captions-consumer`, rebased onto the metadata-only live layer
-  and the single-surface closure, then merged to `main` on 2026-12-09. `PARLVU_PREVIEW` is `on` for that layer, as it already was
-  in the deployed task branch.
-- D1 migration `0017_parlvu_captions.sql` applied to `civicsignal`
-  (`8056b1a0-f858-4f89-a332-91f7f350eb7b`); R2 bucket
-  `civicsignal-parlvu-captions` created and bound as `PARLVU_CAPTIONS`.
-- No capture output exists yet, so the live surface reports the honest empty
-  state. Probed 2026-12-09 16:11 UTC:
-
-| Request | Result |
-|---|---|
-| `GET /en/parlvu/46229:2026-12-07` | 200 HTML, `Cache-Control: public, max-age=30`, `X-Robots-Tag: noindex`, "Transcript not available yet" and "not in the live index" |
-| `GET /en/parlvu/46229:2026-12-07/transcript.vtt?track=en` | 404 `text/plain`, `X-CivicSignal-Captions: not-available`, `Cache-Control: no-store` |
-| `GET /en/parlvu/46229:2026-12-07/transcript.json?track=en` | 404 JSON `{"available":false,"status":"not-available","segments":[]}` |
-
-The page and both endpoints stay on `civicsignal.chesterhillsolutions.ca`;
-there is no second public host or endpoint. When capture writes a complete
-track, the same requests become 200 with `text/vtt` and the timed transcript,
-and the page renders the panel instead of the empty state.
+  opens the official player and the timestamp is displayed.
+- Transcription/retention rights. The capture team's rights note governs; this
+  surface stays `noindex` and unofficial.

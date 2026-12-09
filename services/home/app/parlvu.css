@@ -132,3 +132,16 @@
 @media (max-width: 40rem) {
   .parlvu-segment { grid-template-columns: 3.9rem minmax(0, 1fr); }
 }
+
+.parlvu-coverage {
+  margin: 0;
+  padding: .5rem .65rem;
+  border-inline-start: 3px solid var(--ui-success-text);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: .85rem;
+  line-height: 1.45;
+}
+.parlvu-coverage[data-partial] {
+  border-inline-start-color: var(--ui-warning-text);
+}

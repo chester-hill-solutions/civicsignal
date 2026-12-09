@@ -1,39 +1,30 @@
 /**
- * Server-side reads for ParlVu captions.
+ * Server-side reads for the public ParlVu caption surface.
  *
- * Storage contract: docs/parlvu/06-captions.md. The capture/transcription team
- * writes track rows and segments to D1 and the transcript/VTT objects to R2.
- * This module never writes, never proxies media and never touches a playlist.
+ * The capture service (services/parlvu-captions) owns the write side in its own
+ * D1 database (`CAPTIONS_DB`, tables `caption_run` / `caption_segment`). This
+ * module is a read-only consumer. It never writes, never proxies media, never
+ * returns a playlist URL and never reads the capture team's private R2 objects.
  *
- * Degraded reads are explicit. A missing table, a D1 error or an unreadable R2
- * object is `degraded`, not "no transcript": the UI must be able to tell a
- * storage failure apart from a session that has not been transcribed.
+ * Degraded reads are explicit. A missing binding or unreadable table is
+ * `degraded`, not "no transcript": the UI must be able to tell a storage
+ * failure apart from a session that has genuinely not been captured.
  */
 import {
+  buildTranscriptView,
   buildWebVtt,
   captionLanguageToggle,
-  captionTranscriptKey,
-  captionVttKey,
   isCaptionLanguage,
-  isCaptionSource,
-  isCaptionTrackStatus,
-  normalizeCaptionSegments,
-  parseTranscriptDocument,
+  isCaptionRunStatus,
+  parseSessionId,
   selectCaptionTrack,
-  transcriptFromSegments,
-  validateWebVtt,
+  PARLVU_CAPTION_FRESH_MS,
   type ParlvuCaptionLanguage,
-  type ParlvuCaptionSegment,
-  type ParlvuCaptionSource,
+  type ParlvuCaptionRunStatus,
   type ParlvuCaptionTrackInfo,
   type ParlvuCaptionTrackStatus,
   type ParlvuTranscriptView,
 } from './captions';
-
-/** The slice of R2 this reader needs. */
-export interface ParlvuCaptionBucket {
-  get(key: string): Promise<{ text(): Promise<string> } | null>;
-}
 
 export type CaptionReadState =
   | { state: 'not-available'; tracks: ParlvuCaptionTrackInfo[] }
@@ -47,7 +38,8 @@ export type CaptionReadState =
       track: ParlvuCaptionTrackInfo;
       transcript: ParlvuTranscriptView;
       vtt: string;
-      vttSource: 'stored' | 'generated';
+      /** D1 caption_segment is authoritative, so the VTT is always generated. */
+      vttSource: 'generated';
     };
 
 export interface CaptionReadResult {
@@ -56,172 +48,212 @@ export interface CaptionReadResult {
   toggle: ParlvuCaptionLanguage[];
 }
 
-interface TrackRow {
-  language: unknown;
-  status: unknown;
-  source: unknown;
-  updated_at: unknown;
+/** One `caption_run` row, restricted to the columns this surface may read. */
+export interface CaptionRunInfo {
+  id: string;
+  contentEntityId: string;
+  eventDate: string;
+  title: string;
+  track: ParlvuCaptionLanguage;
+  mode: 'backfill' | 'live';
+  status: ParlvuCaptionRunStatus;
+  playerUrl: string;
+  mediaStartAt: string;
+  preRollMs: number;
+  publishedThroughMs: number | null;
+  audioMs: number;
+  speechMs: number;
+  segments: number;
+  firstPublishedAt: number | null;
+  updatedAt: number;
+  endedAt: number | null;
 }
 
-function trackInfo(row: TrackRow): ParlvuCaptionTrackInfo | null {
-  if (!isCaptionLanguage(row.language) || !isCaptionTrackStatus(row.status) || !isCaptionSource(row.source)) return null;
-  const updatedAt = Number(row.updated_at);
+const RUN_COLUMNS = `id, content_entity_id, event_date, title, track, mode, status, player_url,
+  media_start_at, pre_roll_ms, published_through_ms, audio_ms, speech_ms, segments,
+  first_published_at, updated_at, ended_at`;
+
+function numberOr(value: unknown, fallback: number): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function nullableNumber(value: unknown): number | null {
+  if (value === null || value === undefined) return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function nullableString(value: unknown): string | null {
+  return typeof value === 'string' && value !== '' ? value : null;
+}
+
+function runFromRow(row: Record<string, unknown>): CaptionRunInfo | null {
+  const track = row.track;
+  const status = row.status;
+  if (!isCaptionLanguage(track) || !isCaptionRunStatus(status)) return null;
+  const id = nullableString(row.id);
+  const contentEntityId = nullableString(row.content_entity_id);
+  const eventDate = nullableString(row.event_date);
+  const title = nullableString(row.title);
+  const playerUrl = nullableString(row.player_url);
+  const mediaStartAt = nullableString(row.media_start_at);
+  if (!id || !contentEntityId || !eventDate || !title || !playerUrl || !mediaStartAt) return null;
   return {
-    language: row.language,
-    status: row.status,
-    source: row.source,
-    updatedAt: Number.isFinite(updatedAt) ? updatedAt : 0,
+    id,
+    contentEntityId,
+    eventDate,
+    title,
+    track,
+    mode: row.mode === 'backfill' ? 'backfill' : 'live',
+    status,
+    playerUrl,
+    mediaStartAt,
+    preRollMs: numberOr(row.pre_roll_ms, 0),
+    publishedThroughMs: nullableNumber(row.published_through_ms),
+    audioMs: numberOr(row.audio_ms, 0),
+    speechMs: numberOr(row.speech_ms, 0),
+    segments: numberOr(row.segments, 0),
+    firstPublishedAt: nullableNumber(row.first_published_at),
+    updatedAt: numberOr(row.updated_at, 0),
+    endedAt: nullableNumber(row.ended_at),
   };
 }
 
 /**
- * Reads the caption index. Returns null when the table cannot be read at all
- * (missing migration or storage failure); an empty array is a real "nothing
- * written yet" answer.
+ * All runs for one event + date. `playlist_url`, `vtt_key`, `manifest_key` and
+ * the ASR/accounting columns are deliberately not selected: they are capture
+ * internals and must never reach a public response.
  */
-export async function readCaptionTracks(
+export async function readCaptionRuns(
   db: D1Database,
-  sessionId: string,
-): Promise<ParlvuCaptionTrackInfo[] | null> {
+  contentEntityId: string,
+  eventDate: string,
+): Promise<CaptionRunInfo[] | null> {
   try {
     const rows = await db.prepare(
-      `SELECT language, status, source, updated_at FROM parlvu_caption_track
-        WHERE session_id = ? ORDER BY language`,
-    ).bind(sessionId).all<TrackRow>();
-    const tracks: ParlvuCaptionTrackInfo[] = [];
+      `SELECT ${RUN_COLUMNS} FROM caption_run
+        WHERE content_entity_id = ? AND event_date = ? ORDER BY updated_at DESC`,
+    ).bind(contentEntityId, eventDate).all<Record<string, unknown>>();
+    const runs: CaptionRunInfo[] = [];
     for (const row of rows.results) {
-      const info = trackInfo(row);
-      if (info) tracks.push(info);
+      const run = runFromRow(row);
+      if (run) runs.push(run);
     }
-    return tracks;
+    return runs;
   } catch {
     return null;
   }
 }
 
-interface SegmentRow {
-  start_ms: unknown;
-  end_ms: unknown;
-  text: unknown;
+function trackInfo(run: CaptionRunInfo): ParlvuCaptionTrackInfo {
+  const status: ParlvuCaptionTrackStatus = run.status === 'running' ? 'streaming' : run.status;
+  return { language: run.track, status, updatedAt: run.updatedAt };
 }
 
-async function readCaptionSegments(
+/** Requested track, then the UI language, then Floor > English > French. */
+function chooseRun(
+  runs: readonly CaptionRunInfo[],
+  requested: unknown,
+  uiLanguage: string,
+): CaptionRunInfo | null {
+  const requestedTrack = selectCaptionTrack(runs.map(trackInfo), requested, uiLanguage);
+  if (!requestedTrack) return null;
+  return runs.find((run) => run.track === requestedTrack.language) ?? null;
+}
+
+async function readSegments(
   db: D1Database,
-  sessionId: string,
-  language: ParlvuCaptionLanguage,
-): Promise<ParlvuCaptionSegment[] | null> {
+  runId: string,
+): Promise<Array<{ startMs: unknown; endMs: unknown; text: unknown }> | null> {
   try {
     const rows = await db.prepare(
-      `SELECT start_ms, end_ms, text FROM parlvu_caption_segment
-        WHERE session_id = ? AND language = ? ORDER BY start_ms, seq`,
-    ).bind(sessionId, language).all<SegmentRow>();
-    return normalizeCaptionSegments(rows.results.map((row) => ({
+      `SELECT start_ms, end_ms, text FROM caption_segment
+        WHERE run_id = ? ORDER BY sequence`,
+    ).bind(runId).all<{ start_ms: unknown; end_ms: unknown; text: unknown }>();
+    return rows.results.map((row) => ({
       startMs: row.start_ms,
       endMs: row.end_ms,
-      text: row.text,
-    })));
+      text: typeof row.text === 'string' ? row.text : '',
+    }));
   } catch {
     return null;
   }
-}
-
-async function readObject(bucket: ParlvuCaptionBucket | undefined, key: string): Promise<string | null> {
-  if (!bucket) return null;
-  try {
-    const object = await bucket.get(key);
-    return object ? await object.text() : null;
-  } catch {
-    return null;
-  }
-}
-
-function trackMeta(
-  db: D1Database,
-  sessionId: string,
-  language: ParlvuCaptionLanguage,
-): Promise<{ vttKey: string | null; transcriptKey: string | null } | null> {
-  return db.prepare(
-    `SELECT vtt_key, transcript_key FROM parlvu_caption_track WHERE session_id = ? AND language = ?`,
-  ).bind(sessionId, language).first<Record<string, unknown>>().then((row) => row === null ? null : {
-    vttKey: typeof row.vtt_key === 'string' && row.vtt_key !== '' ? row.vtt_key : null,
-    transcriptKey: typeof row.transcript_key === 'string' && row.transcript_key !== '' ? row.transcript_key : null,
-  }).catch(() => null);
 }
 
 /**
- * Loads one session's captions. `requestedLanguage` comes from `?track=` and
- * is a *transcript* language, independent of the UI language.
+ * Loads one session's transcript from the capture store. `requestedLanguage`
+ * comes from `?track=` and is a transcript language, independent of the UI
+ * language. The VTT is generated from the same rows, so the JSON and the cues
+ * can never disagree.
  */
 export async function loadParlvuCaptions(options: {
-  db: D1Database;
-  bucket?: ParlvuCaptionBucket;
+  db: D1Database | undefined;
   sessionId: string;
   requestedLanguage?: unknown;
   uiLanguage: string;
   now?: number;
 }): Promise<CaptionReadResult> {
-  const { db, bucket, sessionId, uiLanguage } = options;
+  const { db, sessionId, uiLanguage } = options;
   const now = options.now ?? Date.now();
-  const tracks = await readCaptionTracks(db, sessionId);
-  if (tracks === null) return { read: { state: 'degraded', tracks: [], reason: 'storage', language: null }, toggle: [] };
-  if (tracks.length === 0) return { read: { state: 'not-available', tracks }, toggle: [] };
+  if (!db) return { read: { state: 'degraded', tracks: [], reason: 'storage', language: null }, toggle: [] };
 
-  const track = selectCaptionTrack(tracks, options.requestedLanguage, uiLanguage);
-  if (!track) return { read: { state: 'not-available', tracks }, toggle: captionLanguageToggle(tracks) };
+  const identity = parseSessionId(sessionId);
+  if (!identity) return { read: { state: 'not-available', tracks: [] }, toggle: [] };
+
+  const runs = await readCaptionRuns(db, identity.contentEntityId, identity.eventDate);
+  if (runs === null) return { read: { state: 'degraded', tracks: [], reason: 'storage', language: null }, toggle: [] };
+  const tracks = runs.map(trackInfo);
+  if (runs.length === 0) return { read: { state: 'not-available', tracks }, toggle: [] };
+
+  const run = chooseRun(runs, options.requestedLanguage, uiLanguage);
+  if (!run) return { read: { state: 'not-available', tracks }, toggle: captionLanguageToggle(tracks) };
+  const track = trackInfo(run);
   const toggle = captionLanguageToggle(tracks);
-  if (track.status === 'pending' || track.status === 'streaming') {
-    return { read: { state: 'pending', tracks, language: track.language, track }, toggle };
-  }
-  if (track.status === 'failed') {
-    return { read: { state: 'failed', tracks, language: track.language, track }, toggle };
-  }
 
-  const keys = await trackMeta(db, sessionId, track.language);
-  const transcriptKey = keys?.transcriptKey ?? captionTranscriptKey(sessionId, track.language);
-  const vttKey = keys?.vttKey ?? captionVttKey(sessionId, track.language);
-
-  let transcript: ParlvuTranscriptView | null = null;
-  const storedTranscript = await readObject(bucket, transcriptKey);
-  if (storedTranscript !== null) {
-    try {
-      transcript = parseTranscriptDocument(JSON.parse(storedTranscript) as unknown, sessionId, track.language);
-    } catch {
-      transcript = null;
+  const segments = await readSegments(db, run.id);
+  if (segments === null) {
+    return { read: { state: 'degraded', tracks, reason: 'storage', language: run.track }, toggle };
+  }
+  if (segments.length === 0) {
+    if (run.status === 'failed') return { read: { state: 'failed', tracks, language: run.track, track }, toggle };
+    if (run.status === 'pending' || run.status === 'running') {
+      return { read: { state: 'pending', tracks, language: run.track, track }, toggle };
     }
+    return { read: { state: 'degraded', tracks, reason: 'empty', language: run.track }, toggle };
   }
+
+  const transcript = buildTranscriptView({
+    sessionId,
+    language: run.track,
+    generatedAt: run.updatedAt || now,
+    runStatus: run.status,
+    transcribedMs: run.audioMs,
+    publishedThroughMs: run.publishedThroughMs,
+    segments,
+  });
   if (!transcript) {
-    const segments = await readCaptionSegments(db, sessionId, track.language);
-    if (segments === null) {
-      return { read: { state: 'degraded', tracks, reason: 'storage', language: track.language }, toggle };
-    }
-    transcript = transcriptFromSegments(sessionId, track.language, track.source, track.updatedAt, segments);
+    return { read: { state: 'degraded', tracks, reason: 'empty', language: run.track }, toggle };
   }
-  if (!transcript) {
-    return { read: { state: 'degraded', tracks, reason: 'empty', language: track.language }, toggle };
-  }
-
-  let vtt = '';
-  let vttSource: 'stored' | 'generated' = 'generated';
-  const storedVtt = await readObject(bucket, vttKey);
-  if (storedVtt !== null) {
-    const validation = validateWebVtt(storedVtt);
-    if (validation.valid) {
-      vtt = storedVtt;
-      vttSource = 'stored';
-    }
-  }
-  if (vtt === '') vtt = buildWebVtt(sessionId, track.language, transcript.segments);
 
   return {
-    read: { state: 'ready', tracks, language: track.language, track, transcript, vtt, vttSource },
+    read: {
+      state: 'ready',
+      tracks,
+      language: run.track,
+      track,
+      transcript,
+      vtt: buildWebVtt(sessionId, run.track, transcript.segments),
+      vttSource: 'generated',
+    },
     toggle,
   };
 }
 
-/** A deterministic ETag for a cached caption object. */
+/** A deterministic ETag over the capture progress that produced the body. */
 export function captionEtag(read: CaptionReadState): string | null {
   if (read.state !== 'ready') return null;
-  return `"parlvu-v1-${read.language}-${read.track.updatedAt}-${read.transcript.generatedAt}"`;
+  return `"parlvu-capture-v2-${read.language}-${read.track.updatedAt}-${read.transcript.coverage.publishedThroughMs}-${read.transcript.segments.length}"`;
 }
 
 /** The transcript endpoint body for every state; `segments` is empty when not ready. */
@@ -247,5 +279,68 @@ export function captionJsonBody(
     ...(read.state === 'pending' || read.state === 'failed' ? { language: read.language, trackStatus: read.track.status } : {}),
     languages: toggle,
     segments: [],
+  };
+}
+
+/** Session metadata resolved from the capture run when the live index has no row. */
+export interface CaptionSessionView {
+  id: string;
+  contentEntityId: string;
+  eventDate: string;
+  title: string;
+  track: ParlvuCaptionLanguage;
+  runStatus: ParlvuCaptionRunStatus;
+  playerUrl: string;
+  mediaStartAt: string;
+  transcribedMs: number;
+  publishedThroughMs: number | null;
+  updatedAt: number;
+  endedAt: number | null;
+  status: 'live' | 'adjourned' | 'unknown';
+  live: boolean;
+  stale: boolean;
+  actualEndAt: string | null;
+}
+
+/**
+ * A session can be read even when discovery has no live-index row. The capture
+ * run carries the event id, title, player page, media start and coverage, so
+ * the page is not limited to today's list.
+ */
+export async function readCaptionSession(
+  db: D1Database | undefined,
+  sessionId: string,
+  now: number,
+): Promise<CaptionSessionView | null> {
+  if (!db) return null;
+  const identity = parseSessionId(sessionId);
+  if (!identity) return null;
+  const runs = await readCaptionRuns(db, identity.contentEntityId, identity.eventDate);
+  if (runs === null || runs.length === 0) return null;
+  // Session metadata prefers the Floor run; the transcript request may still
+  // select EN/FR independently.
+  const run = chooseRun(runs, 'fl', 'fl');
+  if (!run) return null;
+  const fresh = now - run.updatedAt <= PARLVU_CAPTION_FRESH_MS;
+  const status: CaptionSessionView['status'] = run.status === 'complete'
+    ? 'adjourned'
+    : run.status === 'running' ? 'live' : 'unknown';
+  return {
+    id: `${run.contentEntityId}:${run.eventDate}`,
+    contentEntityId: run.contentEntityId,
+    eventDate: run.eventDate,
+    title: run.title,
+    track: run.track,
+    runStatus: run.status,
+    playerUrl: run.playerUrl,
+    mediaStartAt: run.mediaStartAt,
+    transcribedMs: run.audioMs,
+    publishedThroughMs: run.publishedThroughMs,
+    updatedAt: run.updatedAt,
+    endedAt: run.endedAt,
+    status,
+    live: status === 'live' && fresh,
+    stale: !fresh,
+    actualEndAt: run.endedAt === null ? null : new Date(run.endedAt).toISOString(),
   };
 }
