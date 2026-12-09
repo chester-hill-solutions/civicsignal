@@ -17,7 +17,8 @@
   "r2_buckets": [
     { "binding": "STAGING_PUBLICATIONS", "bucket_name": "civicsignal-stage-weekly" },
     { "binding": "STAGING_DAILY_REPORTS", "bucket_name": "civicsignal-stage-funding" },
-    { "binding": "STAGING_CONSULTATION_REPORTS", "bucket_name": "civicsignal-stage-consultations" }
+    { "binding": "STAGING_CONSULTATION_REPORTS", "bucket_name": "civicsignal-stage-consultations" },
+    { "binding": "PARLVU_CAPTIONS", "bucket_name": "civicsignal-parlvu-captions" }
   ],
   "services": [
     { "binding": "CIVICSIGNAL_API", "service": "civicsignal" },

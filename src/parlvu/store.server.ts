@@ -234,16 +234,33 @@ function sessionView(row: Record<string, unknown>, now: number): ParlvuLiveSessi
   };
 }
 
+const SESSION_COLUMNS = `id, content_entity_id, event_date, title, venue, channel_kind,
+  player_url, status, media_start_at, media_end_at, scheduled_start_at, actual_start_at,
+  actual_end_at, last_seen_at, streams_json, hansard_chamber, hansard_sitting_id,
+  hansard_language, hansard_citation_url, superseded_at`;
+
 /** Today's rows, newest page signal first. */
 export async function readParlvuLiveSessions(db: D1Database, eventDate: string, now: number): Promise<ParlvuLiveResponse> {
-  const rows = await db.prepare(`SELECT id, content_entity_id, event_date, title, venue, channel_kind,
-      player_url, status, media_start_at, media_end_at, scheduled_start_at, actual_start_at,
-      actual_end_at, last_seen_at, streams_json, hansard_chamber, hansard_sitting_id,
-      hansard_language, hansard_citation_url, superseded_at
+  const rows = await db.prepare(`SELECT ${SESSION_COLUMNS}
     FROM parlvu_live_session WHERE event_date = ? ORDER BY last_seen_at DESC`)
     .bind(eventDate)
     .all<Record<string, unknown>>();
   return { fetchedAt: now, attribution: PARLVU_ATTRIBUTION, sessions: rows.results.map((row) => sessionView(row, now)) };
+}
+
+/**
+ * One session by its storage id (`content_entity_id:event_date`), for the
+ * public caption surface. Returns null when the row is absent, so a caption
+ * that outlived a pruned live row is still readable as its own record.
+ */
+export async function readParlvuSessionById(
+  db: D1Database,
+  id: string,
+  now: number,
+): Promise<ParlvuLiveSessionView | null> {
+  const row = await db.prepare(`SELECT ${SESSION_COLUMNS} FROM parlvu_live_session WHERE id = ?`)
+    .bind(id).first<Record<string, unknown>>();
+  return row === null ? null : sessionView(row, now);
 }
 
 function editionCitation(value: unknown): string | null {

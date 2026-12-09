@@ -4,6 +4,7 @@
 @import './workspace-home.css';
 @import './workspace-calendar.css';
 @import './workspace-source-records.css';
+@import './parlvu.css';
 @import './policy-setup.css';
 
 @theme inline {
@@ -642,3 +643,9 @@ time { white-space: nowrap; }
   .policy-file-header-actions { inline-size: 100%; }
   .policy-file-header-actions > * { flex: 1 1 auto; }
 }
+
+/* ParlVu public session metadata (parlvu-public.tsx). */
+.workspace-transcript-meta { display: grid; gap: .35rem; margin: 0 0 .75rem; }
+.workspace-transcript-meta > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.workspace-transcript-meta dt { font-weight: 650; }
+.workspace-transcript-meta dd { margin: 0; color: var(--muted-foreground); }

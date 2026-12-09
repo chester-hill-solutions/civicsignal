@@ -4,6 +4,7 @@ import publicHome from './worker';
 import { apiSurfaceResponse, isPublicApiPath } from './api-surface';
 import { hydatPublicResponse } from './hydat-public';
 import { loadProcurementRecord, procurementRecordResponse } from './app/routes/procurement-record.server';
+import { matchParlvuPublicPath, parlvuDataResponse } from './app/routes/parlvu-public.server';
 import { homeSecurityHeaders } from './security-headers';
 
 const render = createRequestHandler(() => import('virtual:react-router/server-build'), import.meta.env.MODE);
@@ -20,7 +21,10 @@ function applyHomeHeaders(
 ): Response {
   const headers = new Headers(response.headers);
   const publicRecord = /^\/(en|fr)\/record\//.test(url.pathname) || /^\/(en|fr)\/brief\//.test(url.pathname);
-  if (!preserveRouteHeaders && !publicRecord) headers.set('Cache-Control', 'private, no-store');
+  // ParlVu captions are public and cacheable, but stay noindex until the
+  // transcription/retention rights questions in docs/parlvu/06 close.
+  const publicCaption = /^\/(en|fr)\/parlvu\//.test(url.pathname);
+  if (!preserveRouteHeaders && !publicRecord && !publicCaption) headers.set('Cache-Control', 'private, no-store');
   const docsDocument = (url.pathname === '/docs' || url.pathname === '/docs/') && response.ok
     && (request.method === 'GET' || request.method === 'HEAD');
   if (!preserveRouteHeaders && !docsDocument && !publicRecord) headers.set('X-Robots-Tag', 'noindex, nofollow');
@@ -55,8 +59,13 @@ export default {
     const recordMatch = segments.length === 3 && (segments[0] === 'en' || segments[0] === 'fr') && segments[1] === 'record'
       ? { lang: segments[0], chainId: segments[2] }
       : null;
+    const parlvuMatch = matchParlvuPublicPath(pathname);
     let response: Response;
-    if (recordMatch && searchParams.get('format') === 'json') {
+    let preserveRouteHeaders = false;
+    if (parlvuMatch && parlvuMatch.kind !== 'page') {
+      response = await parlvuDataResponse(env, parlvuMatch, request);
+      preserveRouteHeaders = true;
+    } else if (recordMatch && searchParams.get('format') === 'json') {
       try {
         const data = await loadProcurementRecord({ context, params: recordMatch });
         const record = procurementRecordResponse(data, 'json');
@@ -70,6 +79,6 @@ export default {
     } else {
       response = await render(request, context);
     }
-    return applyHomeHeaders(response, request, url);
+    return applyHomeHeaders(response, request, url, { preserveRouteHeaders });
   },
 } satisfies ExportedHandler<AppEnv>;

@@ -1,0 +1,400 @@
+/**
+ * ParlVu captions - the client-safe half of the read contract.
+ *
+ * The capture/transcription pipeline owns the write side (see
+ * docs/parlvu/06-captions.md). This module only shapes what it wrote: track
+ * metadata, segments on the official player timeline, a valid WebVTT document
+ * and the small amount of UI state the transcript panel needs.
+ *
+ * Nothing here fetches. It is imported by both the server modules and the
+ * route components, so it must stay free of D1, R2 and Node APIs.
+ */
+
+export type ParlvuCaptionLanguage = 'en' | 'fr' | 'fl';
+export type ParlvuCaptionTrackStatus = 'pending' | 'streaming' | 'complete' | 'failed';
+export type ParlvuCaptionSource = 'asr' | 'publisher';
+
+export const PARLVU_CAPTION_LANGUAGES: readonly ParlvuCaptionLanguage[] = ['en', 'fr', 'fl'];
+export const PARLVU_CAPTION_SCHEMA_VERSION = 1;
+/** R2 prefix. The capture team writes exactly these keys. */
+export const PARLVU_CAPTION_R2_PREFIX = 'parlvu/captions/v1';
+/** Session ids look like `46229:2026-12-07` (content entity id + event date). */
+export const PARLVU_SESSION_ID_PATTERN = /^[0-9]+:[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+
+export interface ParlvuCaptionSegment {
+  /** Milliseconds from the start of the official player timeline. */
+  startMs: number;
+  endMs: number;
+  text: string;
+}
+
+export interface ParlvuCaptionTrackInfo {
+  language: ParlvuCaptionLanguage;
+  status: ParlvuCaptionTrackStatus;
+  source: ParlvuCaptionSource;
+  updatedAt: number;
+}
+
+export interface ParlvuTranscriptView {
+  schemaVersion: typeof PARLVU_CAPTION_SCHEMA_VERSION;
+  sessionId: string;
+  language: ParlvuCaptionLanguage;
+  status: 'ready';
+  source: ParlvuCaptionSource;
+  /** Machine transcript, never the official record. */
+  unofficial: true;
+  generatedAt: number;
+  segments: ParlvuCaptionSegment[];
+}
+
+/** The shape the capture team stores in R2. */
+export interface ParlvuTranscriptDocument {
+  schemaVersion: number;
+  sessionId: string;
+  language: string;
+  source?: string;
+  status?: string;
+  generatedAt?: number;
+  segments: unknown;
+}
+
+const MAX_SEGMENT_CHARS = 4_000;
+
+export function isCaptionLanguage(value: unknown): value is ParlvuCaptionLanguage {
+  return value === 'en' || value === 'fr' || value === 'fl';
+}
+
+export function isCaptionTrackStatus(value: unknown): value is ParlvuCaptionTrackStatus {
+  return value === 'pending' || value === 'streaming' || value === 'complete' || value === 'failed';
+}
+
+export function isCaptionSource(value: unknown): value is ParlvuCaptionSource {
+  return value === 'asr' || value === 'publisher';
+}
+
+export function isValidSessionId(value: unknown): value is string {
+  return typeof value === 'string' && PARLVU_SESSION_ID_PATTERN.test(value);
+}
+
+/** The R2 object keys for one track. Kept in one place so capture and read agree. */
+export function captionTranscriptKey(sessionId: string, language: ParlvuCaptionLanguage): string {
+  return `${PARLVU_CAPTION_R2_PREFIX}/${sessionId}/${language}/transcript.json`;
+}
+
+export function captionVttKey(sessionId: string, language: ParlvuCaptionLanguage): string {
+  return `${PARLVU_CAPTION_R2_PREFIX}/${sessionId}/${language}/transcript.vtt`;
+}
+
+function cleanText(value: string): string {
+  // Cue text is one line, and a literal "-->" would end the cue header.
+  return value
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .slice(0, MAX_SEGMENT_CHARS);
+}
+
+function finiteMs(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  const rounded = Math.round(value);
+  return rounded >= 0 ? rounded : null;
+}
+
+/**
+ * Normalise segment input into cues that a WebVTT player can consume:
+ * ordered by start, non-overlapping and strictly positive in length.
+ *
+ * Overlap is resolved by truncating the later cue's start to the previous
+ * cue's end. That keeps every word once, in order, and never re-invents a
+ * time that the capture pipeline did not produce. A cue that becomes empty is
+ * dropped rather than padded with invented silence.
+ */
+export function normalizeCaptionSegments(input: readonly unknown[]): ParlvuCaptionSegment[] {
+  const parsed: ParlvuCaptionSegment[] = [];
+  for (const entry of input) {
+    if (entry === null || typeof entry !== 'object') continue;
+    const row = entry as Record<string, unknown>;
+    const startMs = finiteMs(row.startMs ?? row.start_ms);
+    const endMs = finiteMs(row.endMs ?? row.end_ms);
+    const text = typeof row.text === 'string' ? cleanText(row.text) : '';
+    if (startMs === null || endMs === null || endMs <= startMs || text === '') continue;
+    parsed.push({ startMs, endMs, text });
+  }
+  parsed.sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs);
+  const result: ParlvuCaptionSegment[] = [];
+  let previousEnd = 0;
+  for (const segment of parsed) {
+    const startMs = Math.max(segment.startMs, previousEnd);
+    if (segment.endMs <= startMs) continue;
+    result.push({ startMs, endMs: segment.endMs, text: segment.text });
+    previousEnd = segment.endMs;
+  }
+  return result;
+}
+
+export function formatVttTimestamp(ms: number): string {
+  const total = Math.max(0, Math.round(ms));
+  const hours = Math.floor(total / 3_600_000);
+  const minutes = Math.floor((total % 3_600_000) / 60_000);
+  const seconds = Math.floor((total % 60_000) / 1_000);
+  const millis = total % 1_000;
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(millis).padStart(3, '0')}`;
+}
+
+function escapeCueText(text: string): string {
+  return text.replace(/&/gu, '&amp;').replace(/</gu, '&lt;').replace(/>/gu, '&gt;');
+}
+
+/**
+ * Build a deterministic WebVTT document. The NOTE is deliberately plain: it
+ * states the session, the track and that the transcript is unofficial, so a
+ * cached copy never loses its caveat.
+ */
+export function buildWebVtt(
+  sessionId: string,
+  language: ParlvuCaptionLanguage,
+  segments: readonly ParlvuCaptionSegment[],
+): string {
+  const cues = normalizeCaptionSegments(segments);
+  const lines = [
+    'WEBVTT',
+    '',
+    `NOTE ParlVu machine transcript - unofficial - session ${sessionId} - language ${language}`,
+    'NOTE Hansard is the official record of proceedings.',
+    '',
+  ];
+  for (const [index, cue] of cues.entries()) {
+    lines.push(
+      `${index + 1}`,
+      `${formatVttTimestamp(cue.startMs)} --> ${formatVttTimestamp(cue.endMs)}`,
+      escapeCueText(cue.text),
+      '',
+    );
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+export interface VttCue {
+  startMs: number;
+  endMs: number;
+  text: string;
+}
+
+export interface VttValidation {
+  valid: boolean;
+  cues: VttCue[];
+  errors: string[];
+}
+
+const TIMING = /^(\d{2,}):([0-5]\d):([0-5]\d)\.(\d{3}) --> (\d{2,}):([0-5]\d):([0-5]\d)\.(\d{3})(?:\s.*)?$/u;
+
+function timingMs(hours: string, minutes: string, seconds: string, millis: string): number {
+  return Number(hours) * 3_600_000 + Number(minutes) * 60_000 + Number(seconds) * 1_000 + Number(millis);
+}
+
+/**
+ * Validates the two properties the player depends on: every cue ends after it
+ * starts, and cues are ordered with no overlap. It also refuses a document
+ * without the WEBVTT signature. Cue text after the timing line is collected.
+ */
+export function validateWebVtt(value: string): VttValidation {
+  const text = value.replace(/^\uFEFF/u, '').replace(/\r\n/gu, '\n');
+  const errors: string[] = [];
+  const cues: VttCue[] = [];
+  if (!/^WEBVTT(?:[ \t].*)?$/u.test(text.split('\n', 1)[0] ?? '')) {
+    return { valid: false, cues, errors: ['missing WEBVTT signature'] };
+  }
+  const blocks = text.split(/\n{2,}/u).slice(1);
+  for (const block of blocks) {
+    const lines = block.split('\n').filter((line) => line !== '');
+    if (lines.length === 0) continue;
+    if (/^(NOTE|STYLE|REGION)(?:\s|$)/u.test(lines[0])) continue;
+    const timingIndex = lines.findIndex((line) => line.includes('-->'));
+    if (timingIndex === -1) {
+      errors.push('cue without a timing line');
+      continue;
+    }
+    const match = TIMING.exec(lines[timingIndex]);
+    if (!match) {
+      errors.push(`invalid timing: ${lines[timingIndex]}`);
+      continue;
+    }
+    const startMs = timingMs(match[1], match[2], match[3], match[4]);
+    const endMs = timingMs(match[5], match[6], match[7], match[8]);
+    if (endMs <= startMs) {
+      errors.push(`cue does not end after it starts: ${lines[timingIndex]}`);
+      continue;
+    }
+    const previous = cues.at(-1);
+    if (previous && startMs < previous.endMs) {
+      errors.push(`cue overlaps the previous cue: ${lines[timingIndex]}`);
+      continue;
+    }
+    const cueText = lines.slice(timingIndex + 1).join('\n').trim();
+    cues.push({ startMs, endMs, text: cueText });
+  }
+  if (cues.length === 0) errors.push('no cues');
+  return { valid: errors.length === 0, cues, errors };
+}
+
+/** Parses the R2 transcript document; null when it does not match the contract. */
+export function parseTranscriptDocument(
+  value: unknown,
+  sessionId: string,
+  language: ParlvuCaptionLanguage,
+): ParlvuTranscriptView | null {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null;
+  const doc = value as Record<string, unknown>;
+  if (doc.schemaVersion !== PARLVU_CAPTION_SCHEMA_VERSION) return null;
+  if (doc.sessionId !== sessionId || doc.language !== language) return null;
+  if (!Array.isArray(doc.segments)) return null;
+  if (!isCaptionSource(doc.source)) return null;
+  const generatedAt = finiteMs(doc.generatedAt);
+  if (generatedAt === null) return null;
+  const segments = normalizeCaptionSegments(doc.segments);
+  if (segments.length === 0) return null;
+  return {
+    schemaVersion: PARLVU_CAPTION_SCHEMA_VERSION,
+    sessionId,
+    language,
+    status: 'ready',
+    source: doc.source,
+    unofficial: true,
+    generatedAt,
+    segments,
+  };
+}
+
+/** Builds the same document from D1 rows when the R2 object is missing. */
+export function transcriptFromSegments(
+  sessionId: string,
+  language: ParlvuCaptionLanguage,
+  source: ParlvuCaptionSource,
+  generatedAt: number,
+  segments: readonly unknown[],
+): ParlvuTranscriptView | null {
+  const normalized = normalizeCaptionSegments(segments);
+  if (normalized.length === 0) return null;
+  return {
+    schemaVersion: PARLVU_CAPTION_SCHEMA_VERSION,
+    sessionId,
+    language,
+    status: 'ready',
+    source,
+    unofficial: true,
+    generatedAt,
+    segments: normalized,
+  };
+}
+
+export function captionTranscriptJson(transcript: ParlvuTranscriptView): string {
+  return `${JSON.stringify(transcript)}\n`;
+}
+
+/** Requested track, then the UI language, then a stable preference order. */
+export function selectCaptionTrack(
+  tracks: readonly ParlvuCaptionTrackInfo[],
+  requested: unknown,
+  uiLanguage: string,
+): ParlvuCaptionTrackInfo | null {
+  if (tracks.length === 0) return null;
+  const requestedTrack = isCaptionLanguage(requested) ? tracks.find((track) => track.language === requested) : undefined;
+  if (requestedTrack) return requestedTrack;
+  if (uiLanguage === 'fr' || uiLanguage === 'en') {
+    const uiTrack = tracks.find((track) => track.language === uiLanguage);
+    if (uiTrack) return uiTrack;
+  }
+  for (const language of ['en', 'fr', 'fl'] as const) {
+    const track = tracks.find((entry) => entry.language === language);
+    if (track) return track;
+  }
+  return tracks[0] ?? null;
+}
+
+/** The language toggle is offered only when both official-language tracks exist. */
+export function captionLanguageToggle(tracks: readonly ParlvuCaptionTrackInfo[]): ParlvuCaptionLanguage[] {
+  const en = tracks.some((track) => track.language === 'en');
+  const fr = tracks.some((track) => track.language === 'fr');
+  return en && fr ? ['en', 'fr'] : [];
+}
+
+export function isCaptionTrackReady(track: ParlvuCaptionTrackInfo): boolean {
+  return track.status === 'complete';
+}
+
+/** Which active segment contains the player position; -1 before the first. */
+export function activeSegmentIndex(segments: readonly ParlvuCaptionSegment[], positionMs: number): number {
+  if (segments.length === 0) return -1;
+  let low = 0;
+  let high = segments.length - 1;
+  let found = -1;
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const segment = segments[middle];
+    if (positionMs < segment.startMs) high = middle - 1;
+    else if (positionMs >= segment.endMs) low = middle + 1;
+    else {
+      found = middle;
+      break;
+    }
+  }
+  return found;
+}
+
+/**
+ * Follow mode is a small state machine so the "manual scroll pauses following"
+ * rule is testable without a DOM. Only an explicit resume or the end of a
+ * user gesture brings it back; ordinary auto-scroll ticks never do.
+ */
+export type FollowState = 'following' | 'paused';
+export type FollowEvent = 'user-scroll' | 'pause' | 'resume';
+
+export function followReducer(state: FollowState, event: FollowEvent): FollowState {
+  if (event === 'user-scroll' || event === 'pause') return 'paused';
+  if (event === 'resume') return 'following';
+  return state;
+}
+
+/** The index to scroll to, or null when the reader has taken over. */
+export function scrollTarget(state: FollowState, activeIndex: number): number | null {
+  return state === 'following' && activeIndex >= 0 ? activeIndex : null;
+}
+
+/** Clock label for a segment: 0:00, 12:34, 1:02:03. */
+export function formatClock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1_000));
+  const hours = Math.floor(total / 3_600);
+  const minutes = Math.floor((total % 3_600) / 60);
+  const seconds = total % 60;
+  return hours > 0
+    ? `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+    : `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
+
+/**
+ * Converts the player's Toronto wall-clock text (`2026-12-07T11:00:56`, no
+ * offset) to epoch milliseconds. Used only to place a live session on the
+ * transcript timeline; it returns null rather than guessing an invalid date.
+ */
+export function torontoWallClockMs(value: string | null): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})$/u.exec(value ?? '');
+  if (!match) return null;
+  const wall = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]),
+    Number(match[4]), Number(match[5]), Number(match[6]));
+  if (!Number.isFinite(wall)) return null;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(wall));
+  const part = (type: Intl.DateTimeFormatPartTypes): number => Number(parts.find((entry) => entry.type === type)?.value ?? '0');
+  const observed = Date.UTC(part('year'), part('month') - 1, part('day'), part('hour'), part('minute'), part('second'));
+  return wall - (observed - wall);
+}
+
+/** Parses a `startMs` offset from a player link fragment (`#t=754` or `#t=754s`). */
+export function playerOffsetMs(hash: string): number | null {
+  const match = /^#t=(\d+(?:\.\d+)?)s?$/u.exec(hash);
+  if (!match) return null;
+  const seconds = Number(match[1]);
+  return Number.isFinite(seconds) && seconds >= 0 ? Math.round(seconds * 1_000) : null;
+}
