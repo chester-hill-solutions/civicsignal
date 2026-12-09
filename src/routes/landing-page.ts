@@ -162,6 +162,9 @@ function renderLanding({ apiOrigin, discovery, availableSources = [], mcpTools =
         <a class="action primary" href="${discovery.instructions}">Agent instructions</a>
         <a class="action secondary" href="${discovery.capabilities}">Live capabilities (JSON)</a>
         <a class="action secondary" href="${apiOrigin ?? ''}${AGENT_GUIDE}">API and MCP guide</a>
+        <a class="action secondary" href="/docs">Developer documentation</a>
+        <a class="action secondary" href="/procurement">Procurement</a>
+        <a class="action secondary" href="/sign-in">Sign in</a>
       </nav>` : ''}
     </section>
 
