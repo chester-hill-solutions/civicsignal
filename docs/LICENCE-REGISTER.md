@@ -18,7 +18,7 @@ redistribute. If you change one, change the other. The test suite in
 | Federal and provincial election results | Open Government Licence – Canada | **Yes** | Full data |
 | House of Commons debates (Hansard) | Crown copyright | **No** | Short excerpt + speaker + date + link |
 | Senate debates (Hansard) | Senate reproduction terms | **No** | Short excerpt + speaker + date + section link |
-| ParlVu live proceedings (House AV) | House of Commons permission; robots `Disallow: /` | **No** | Nothing emitted; link-only. Ingest is gated off. |
+| ParlVu live proceedings (House AV) | House of Commons permission; robots `Disallow: /` | Metadata only (facts are not copyrightable) | Meeting metadata and the official player link, with ParlVu/Hansard attribution; no media, playlist, transcript or measured excerpt redistributed. Enabled on the single public surface; robots/rights questions open. |
 | Provincial legislative debates | Crown copyright | **No** | Short excerpt + speaker + date + link |
 | Canada Gazette | Crown copyright, mixed provenance | **No** | Metadata only |
 | Bill status and identifiers | Crown copyright | Metadata only (facts are not copyrightable) | Identifiers, sponsor, stage, dates, link |
@@ -119,17 +119,23 @@ the intended use. Confirm that basis before publishing a commercial Hansard feat
 The local importer stores short excerpts. The shared corpus policy excludes full
 speech bodies from cite-only responses.
 
-### ParlVu live proceedings — gated, not cleared
+### ParlVu live proceedings — enabled on metadata terms, rights questions open
 
-ParlVu is the House of Commons live player. It is not a corpus yet: the live
-layer is built dark and `PARLVU_PREVIEW` stays off. The published terms permit
-accurate, unofficial, non-commercial reproduction, but `robots.txt` is
+ParlVu is the House of Commons live player. The live layer is enabled on the
+single public surface (`civicsignal.chesterhillsolutions.ca` plus its API) on a
+metadata-only basis: event identity, times, venue, channel, the official player
+link-out, and the Hansard citation once published. No audio, video, playlist,
+transcript or measured excerpt is emitted, proxied or re-hosted.
+
+That is the smallest honest step, not a rights clearance. The published terms
+permit accurate, unofficial, non-commercial reproduction, but `robots.txt` is
 `Disallow: /`, distribution is not affirmatively permitted, commercial purpose
 is excluded, and transcription/retention are unaddressed. The canonical player
-URL is also unconfirmed. Nothing may be ingested or emitted until the Office of
-the Speaker (or a documented rights decision) clears the use, a D-08 sign-off
-covers customer exposure, and the commercial and transcription questions are
-decided. Detail: [parlvu/02-rights-terms.md](parlvu/02-rights-terms.md) and
+URL is unconfirmed. The fetch policy is deliberately bounded (one day, one list,
+at most twelve player pages, identified, 30 s cache, no crawl, no media) and the
+rollback is a single flag. A Speaker authorisation or documented rights decision,
+a D-08 sign-off for customer exposure, and the commercial/transcription decisions
+remain open and are listed in
 [parlvu/05-live-operations.md](parlvu/05-live-operations.md).
 
 ## News

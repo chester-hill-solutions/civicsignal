@@ -7,7 +7,7 @@
 | Date | 2026-12-07 |
 | Inputs | `docs/parlvu/01-source-mechanics.md` [01], `docs/parlvu/02-rights-terms.md` [02], `docs/parlvu/03-reuse-survey.md` [03], the EM locked decisions and the accepted PM/UX findings |
 | User scope decision | "B + transcription", workspace only |
-| Deploy | No production deploy in this wave. Every surface ships dark behind flags. |
+| Deploy | No production deploy in this wave. Every surface ships dark behind flags. **Amendment 2026-12-09:** the metadata-only live layer is now enabled on the single public surface; current flag, rollback, fetch policy and rights position are in [05-live-operations.md](05-live-operations.md), which supersedes the flag statements below. |
 
 ## 1. Context and locked decisions
 

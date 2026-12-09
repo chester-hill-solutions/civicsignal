@@ -119,8 +119,42 @@ export interface ParlvuLiveSessionView {
   hansard: ParlvuHansardEdition | null;
 }
 
+/** An official source the live response points at, never a redistributed copy. */
+export interface ParlvuAttributionLink {
+  label: string;
+  url: string;
+}
+
+/**
+ * Attribution carried by every public response: ParlVu supplied the live
+ * metadata, Hansard is the official record once published. The notice states
+ * the bridge in both languages so a client cannot present the live feed as the
+ * record of what was said.
+ */
+export interface ParlvuAttribution {
+  parlvu: ParlvuAttributionLink;
+  hansard: ParlvuAttributionLink;
+  notice: { en: string; fr: string };
+}
+
+export const PARLVU_ATTRIBUTION: ParlvuAttribution = {
+  parlvu: {
+    label: 'ParlVu (Parliament of Canada)',
+    url: 'https://parlvu.parl.gc.ca/',
+  },
+  hansard: {
+    label: 'Debates (Hansard) - official record',
+    url: 'https://www.ourcommons.ca/en/parliamentary-business/debates',
+  },
+  notice: {
+    en: 'Live meeting metadata from ParlVu. ParlVu is the only record until Hansard publishes the official debate.',
+    fr: 'Métadonnées des séances en direct de ParlVu. ParlVu est le seul compte rendu jusqu’à la publication du hansard officiel.',
+  },
+};
+
 export interface ParlvuLiveResponse {
   fetchedAt: number;
+  attribution: ParlvuAttribution;
   sessions: ParlvuLiveSessionView[];
 }
 
@@ -209,7 +243,7 @@ export async function readParlvuLiveSessions(db: D1Database, eventDate: string, 
     FROM parlvu_live_session WHERE event_date = ? ORDER BY last_seen_at DESC`)
     .bind(eventDate)
     .all<Record<string, unknown>>();
-  return { fetchedAt: now, sessions: rows.results.map((row) => sessionView(row, now)) };
+  return { fetchedAt: now, attribution: PARLVU_ATTRIBUTION, sessions: rows.results.map((row) => sessionView(row, now)) };
 }
 
 function editionCitation(value: unknown): string | null {
