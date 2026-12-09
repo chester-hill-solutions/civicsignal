@@ -895,10 +895,18 @@ function initialFeedCoverage(input: {
   return coverage;
 }
 
-export function prepareWorkspaceFeed(url: URL) {
+type WorkspaceFeedResult = {
+  records: FeedRecord[];
+  coverage: FeedCoverage[];
+  hiddenExclusionCount: number;
+  checkedAt: string | null;
+};
+
+/** The workspace id is accepted positionally by callers but not consumed: these app preview routes are not workspace-filtered. */
+export function prepareWorkspaceFeed(url: URL): ((env: Env, workspaceId?: string) => () => Promise<WorkspaceFeedResult>) | undefined {
   if (url.pathname !== WORKSPACE_FEED_PATH) return undefined;
   const query = parseQuery(url);
-  return (env: Env, _workspaceId: string) => async () => {
+  return (env: Env) => async () => {
     const { committeeDb, hansardDb, gazetteDb } = previewDatabases(env);
     const gazetteRange = query.gazetteSince && query.gazetteUntil
       ? { since: query.gazetteSince, until: query.gazetteUntil } : undefined;
