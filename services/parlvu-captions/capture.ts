@@ -433,7 +433,14 @@ interface Prepared {
 }
 
 async function prepare(ctx: StepContext, options: StepOptions, playlist: MediaPlaylist): Promise<Prepared> {
-  const fromSequence = ctx.stored.lastSequence ?? playlist.mediaSequence - 1;
+  // A live DVR window can list the whole day. On the first live run, start at
+  // the edge (one minute of look-back), never at the DVR's first sequence.
+  const firstLive = options.live && ctx.stored.lastSequence === null && ctx.stored.lastSourceEndMs === null;
+  const lookback = Math.ceil(60_000 / playlist.targetDurationMs);
+  const lastListedSequence = playlist.segments[playlist.segments.length - 1].sequence;
+  const fromSequence = firstLive
+    ? Math.max(playlist.mediaSequence - 1, lastListedSequence - lookback)
+    : ctx.stored.lastSequence ?? playlist.mediaSequence - 1;
   const observedAt = await observeSegments(ctx, playlist, fromSequence);
   const edge = options.live ? ctx.now - torontoLocalEpoch(ctx.stored.mediaStartAt) + ctx.stored.preRollMs : undefined;
   const plan = planCapture(playlist, {

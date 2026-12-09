@@ -114,6 +114,19 @@ function authorized(request: Request, env: Env): boolean {
 async function trigger(env: Env, input: Params): Promise<{ id: string; created: boolean; state: string }> {
   // Workflow instance ids allow letters, digits and dashes only.
   const stable = `${input.eventDate}-${input.eventId}-${input.track}`;
+  // One live writer per run: a fresh run row means another instance is on it.
+  // A stale one (5 minutes without progress) is a crash and may be replaced.
+  try {
+    const row = await env.CAPTIONS_DB.prepare('SELECT status, updated_at FROM caption_run WHERE id = ?')
+      .bind(`${input.eventId}:${input.eventDate}:${input.track}`)
+      .first<{ status: string; updated_at: number }>();
+    if (row?.status === 'complete') return { id: stable, created: false, state: 'complete' };
+    if (row && (row.status === 'running' || row.status === 'pending') && Date.now() - row.updated_at < 300_000) {
+      return { id: stable, created: false, state: 'capturing' };
+    }
+  } catch {
+    // No run row yet.
+  }
   try {
     const existing = await env.CAPTURE.get(stable);
     const status = await existing.status();
