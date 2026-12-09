@@ -6,6 +6,7 @@
  * taken from `availableStreams`.
  */
 import { readTimestampedEntry, writeTimestampedEntry, type KVNamespaceLike } from '../spine/kv-cache';
+import type { ParlvuSource } from './archive.server';
 import { officialPlayerUrl } from './official-url';
 import { parseListEvents, parsePlayerPage, type ParlvuListEvent, type ParlvuPlayer, type ParlvuStatus, type ParlvuStream } from './parse';
 
@@ -27,6 +28,8 @@ export type ParlvuChannelKind = 'chamber' | 'committee' | 'joint' | 'other';
 
 /** A page/event pair ready for `parlvu_live_session`. */
 export interface DiscoveredSession {
+  /** The E7 list event id the player page was read for. */
+  eventId: string;
   contentEntityId: string;
   eventDate: string;
   title: string;
@@ -46,6 +49,8 @@ export interface DiscoveredSession {
 export interface DiscoveryResult {
   fetchedAt: number;
   sessions: DiscoveredSession[];
+  /** Upstream bytes read on this call (cache misses only), for the archive. */
+  sources: ParlvuSource[];
 }
 
 interface CachedList {
@@ -130,30 +135,35 @@ async function fetchParlvuText(url: string): Promise<string> {
 }
 
 async function readList(fetchText: (url: string) => Promise<string>, cache: KVNamespaceLike | undefined,
-  date: string, nowMs: number): Promise<ParlvuListEvent[]> {
+  date: string, nowMs: number): Promise<{ events: ParlvuListEvent[]; source?: ParlvuSource }> {
   const key = `parlvu:v1:list:${date}`;
   const cached = await readTimestampedEntry<CachedList>(cache, key, PARLVU_CACHE_MAX_AGE_MS, 'ParlVu list');
-  if (cached) return cached.events;
-  const events = parseListEvents(await fetchText(parlvuListUrl(date)));
+  if (cached) return { events: cached.events };
+  const url = parlvuListUrl(date);
+  const body = await fetchText(url);
+  const events = parseListEvents(body);
   await writeTimestampedEntry(cache, key, { timestamp: nowMs, events }, PARLVU_CACHE_TTL_SECONDS, 'ParlVu list');
-  return events;
+  return { events, source: { kind: 'list', url, eventId: null, body, fetchedAt: nowMs } };
 }
 
 async function readPage(fetchText: (url: string) => Promise<string>, cache: KVNamespaceLike | undefined,
-  date: string, id: string, nowMs: number): Promise<ParlvuPlayer | null> {
+  date: string, id: string, nowMs: number): Promise<{ page: ParlvuPlayer | null; source?: ParlvuSource }> {
   const key = `parlvu:v1:page:${id}:${date}`;
   const cached = await readTimestampedEntry<CachedPage>(cache, key, PARLVU_CACHE_MAX_AGE_MS, 'ParlVu page');
-  if (cached) return cached.page;
-  let page: ParlvuPlayer | null;
+  if (cached) return { page: cached.page };
+  const url = parlvuPlayerUrl(date, id);
+  let body: string;
   try {
-    page = parsePlayerPage(await fetchText(parlvuPlayerUrl(date, id)));
+    body = await fetchText(url);
   } catch (error) {
     console.warn(`ParlVu page ${id} could not be read:`, error);
-    return null;
+    return { page: null };
   }
-  if (!page) return null;
+  const source: ParlvuSource = { kind: 'player', url, eventId: id, body, fetchedAt: nowMs };
+  const page = parsePlayerPage(body);
+  if (!page) return { page: null, source };
   await writeTimestampedEntry(cache, key, { timestamp: nowMs, page }, PARLVU_CACHE_TTL_SECONDS, 'ParlVu page');
-  return page;
+  return { page, source };
 }
 
 /**
@@ -191,13 +201,18 @@ export async function discoverLiveSessions(deps: DiscoveryDeps = {}, cache?: KVN
   const date = torontoDate(fetchedAt);
   const today = isoDate(date);
   const fetchText = deps.fetchText ?? fetchParlvuText;
-  const events = await readList(fetchText, cache, date, fetchedAt);
+  const sources: ParlvuSource[] = [];
+  const list = await readList(fetchText, cache, date, fetchedAt);
+  if (list.source) sources.push(list.source);
+  const events = list.events;
   const sessions: DiscoveredSession[] = [];
   const todaysEvents = events
     .filter((event) => (dateOf(event.actualStart) ?? dateOf(event.scheduledStart) ?? today) === today)
     .slice(0, PARLVU_MAX_EVENTS);
   for (const event of todaysEvents) {
-    const page = await readPage(fetchText, cache, date, event.id, fetchedAt);
+    const read = await readPage(fetchText, cache, date, event.id, fetchedAt);
+    if (read.source) sources.push(read.source);
+    const page = read.page;
     if (!page) continue;
     const playerUrl = officialEventPlayerUrl(parlvuPlayerUrl(date, event.id), event.foreignKey);
     if (!playerUrl) {
@@ -205,6 +220,7 @@ export async function discoverLiveSessions(deps: DiscoveryDeps = {}, cache?: KVN
       continue;
     }
     sessions.push({
+      eventId: event.id,
       contentEntityId: page.contentEntityId,
       eventDate: dateOf(event.actualStart) ?? dateOf(event.scheduledStart) ?? today,
       title: page.title || event.title,
@@ -221,5 +237,5 @@ export async function discoverLiveSessions(deps: DiscoveryDeps = {}, cache?: KVN
       streams: page.availableStreams,
     });
   }
-  return { fetchedAt, sessions };
+  return { fetchedAt, sessions, sources };
 }

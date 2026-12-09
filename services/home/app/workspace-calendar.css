@@ -339,9 +339,31 @@
   color: var(--foreground);
 }
 
-.workspace-calendar-live-status[data-status='adjourned'] {
+.workspace-calendar-live-status[data-status='adjourned'],
+.workspace-calendar-live-status[data-status='ended-awaiting-hansard'] {
   background: var(--surface);
   color: var(--foreground);
+}
+
+.workspace-calendar-live-status[data-status='hansard-published'] {
+  border-color: var(--ring);
+  color: var(--foreground);
+}
+
+.workspace-calendar-live-source {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: .78rem;
+  line-height: 1.4;
+}
+
+.workspace-calendar-live-source[data-state='hansard-published'] {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.workspace-calendar-live-source a {
+  font-weight: 700;
 }
 
 .workspace-calendar-live-stale {

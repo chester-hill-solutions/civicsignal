@@ -426,7 +426,7 @@ ASR cost scales with audio minutes transcribed, not with listeners: one pump per
 
 ### 8.6 Deploy posture
 
-No production deploy in this wave (L4). The wave merges dark: both flags off, no allowlist entries. A runbook slice (S10) documents how to enable a single workspace for a pilot after the rights gates in section 2.3 are decided.
+No production deploy in this wave (L4). The wave merges dark: both flags off, no allowlist entries. A runbook slice (S10) documents how to enable a single workspace for a pilot after the rights gates in section 2.3 are decided. Slice 1's current flag posture, Hansard-retention numbers, supersession contract and capture decision are in [05-live-operations.md](05-live-operations.md).
 
 ## 9. Scope split
 

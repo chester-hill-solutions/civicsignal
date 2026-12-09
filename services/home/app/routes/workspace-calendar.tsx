@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
 import { data, Link } from 'react-router';
 import { readWorkspaceCalendar, type CalendarWeek } from '../../../../src/web/workspace-calendar';
 import { Button, buttonVariants } from '../../components/ui/button';
-import { displayStatus, loadCalendarLive, liveCopy, type CalendarLive } from '../calendar-live.server';
+import { houseSittingOn, loadCalendarLive, liveCopy, liveState, type CalendarLive, type LiveSession } from '../calendar-live.server';
 import { appEnv } from '../env.server';
 import { languageFromParams, useAppLanguage } from '../root';
 import { workspaceCalendarHref } from '../workspace-copy';
@@ -123,6 +123,12 @@ const timeFormats = {
   fr: new Intl.DateTimeFormat('fr-CA', { timeStyle: 'short', timeZone: 'UTC' }),
 };
 
+/** The freshness stamp is a real instant, so it is shown in Ottawa time. */
+const checkedFormats = {
+  en: new Intl.DateTimeFormat('en-CA', { timeStyle: 'short', timeZone: 'America/Toronto' }),
+  fr: new Intl.DateTimeFormat('fr-CA', { timeStyle: 'short', timeZone: 'America/Toronto' }),
+};
+
 /** ParlVu times are Ottawa wall-clock strings without an offset; show the clock as written. */
 function wallClock(value: string): Date | null {
   const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/u.exec(value);
@@ -142,7 +148,28 @@ function LiveTime({ label, value, language }: { label: string; value: string | n
   </div>;
 }
 
-function LiveProceedings({ live, language }: { live: CalendarLive; language: Language }) {
+/**
+ * The persistent source strip: what is authoritative right now, and when the
+ * ParlVu signal was last checked. Hansard replaces ParlVu as the authority.
+ */
+function SessionSource({ session, language }: { session: LiveSession; language: Language }) {
+  const t = copy[language].live;
+  const state = liveState(session);
+  const date = dateFormat(language, { dateStyle: 'medium' });
+  const checked = new Date(session.lastSeenAt);
+  return <p className="workspace-calendar-live-source" data-state={state}>
+    {state === 'live' && t.state.live}
+    {(state === 'ended-awaiting-hansard' || state === 'unknown') && <>
+      {state === 'ended-awaiting-hansard' ? t.state.ended : t.state.unknown}
+      {' ('}{t.checked} <time dateTime={checked.toISOString()}>{checkedFormats[language].format(checked)}</time>)
+    </>}
+    {state === 'hansard-published' && session.hansard && <>
+      {t.state.published} <time dateTime={session.hansard.sittingDate}>{date.format(utcDate(session.hansard.sittingDate))}</time> - {t.state.official}
+    </>}
+  </p>;
+}
+
+function LiveProceedings({ live, language, scheduledToday }: { live: CalendarLive; language: Language; scheduledToday: boolean }) {
   const t = copy[language].live;
   return <section className="workspace-calendar-live" aria-labelledby="calendar-live-title">
     <header className="workspace-calendar-live-header">
@@ -152,25 +179,29 @@ function LiveProceedings({ live, language }: { live: CalendarLive; language: Lan
     {live.state === 'unavailable'
       ? <p className="workspace-calendar-live-state">{t.unavailable}</p>
       : live.sessions.length === 0
-        ? <p className="workspace-calendar-live-state">{t.empty}</p>
+        ? <p className="workspace-calendar-live-state">{scheduledToday ? t.emptyScheduled : t.empty}</p>
         : <ul className="workspace-calendar-live-list">
-          {live.sessions.map(session => <li key={session.id} className="workspace-calendar-live-item" data-status={displayStatus(session)}>
-            <h3>{session.title}</h3>
-            <p className="workspace-calendar-live-venue">{t.venue}: {session.venue ?? t.venueUnknown}</p>
-            <dl className="workspace-calendar-live-times">
-              <LiveTime label={t.scheduledStart} value={session.scheduledStartAt} language={language} />
-              {session.actualStartAt && <LiveTime label={t.actualStart} value={session.actualStartAt} language={language} />}
-              {session.actualEndAt && <LiveTime label={t.actualEnd} value={session.actualEndAt} language={language} />}
-            </dl>
-            <p className="workspace-calendar-live-status" data-status={displayStatus(session)}>
-              {t.status[displayStatus(session)]}
-              {session.stale && <span className="workspace-calendar-live-stale"> · {t.stale}</span>}
-            </p>
-            <a href={session.playerUrl} target="_blank" rel="noopener noreferrer"
-              aria-label={`${t.openEvent}: ${session.title}`}>
-              {t.watch}<ExternalLink aria-hidden="true" size={13} />
-            </a>
-          </li>)}
+          {live.sessions.map(session => {
+            const state = liveState(session);
+            return <li key={session.id} className="workspace-calendar-live-item" data-status={state}>
+              <h3>{session.title}</h3>
+              <p className="workspace-calendar-live-venue">{t.venue}: {session.venue ?? t.venueUnknown}</p>
+              <dl className="workspace-calendar-live-times">
+                <LiveTime label={t.scheduledStart} value={session.scheduledStartAt} language={language} />
+                {session.actualStartAt && <LiveTime label={t.actualStart} value={session.actualStartAt} language={language} />}
+                {session.actualEndAt && <LiveTime label={t.actualEnd} value={session.actualEndAt} language={language} />}
+              </dl>
+              <p className="workspace-calendar-live-status" data-status={state}>{t.stateLabel[state]}</p>
+              <SessionSource session={session} language={language} />
+              <a href={session.playerUrl} target="_blank" rel="noopener noreferrer"
+                aria-label={`${t.openEvent}: ${session.title}`}>
+                {t.watch}<ExternalLink aria-hidden="true" size={13} />
+              </a>
+              {session.hansard && <a href={session.hansard.citationUrl} target="_blank" rel="noopener noreferrer">
+                {t.hansardOpen}<ExternalLink aria-hidden="true" size={13} />
+              </a>}
+            </li>;
+          })}
         </ul>}
   </section>;
 }
@@ -203,13 +234,14 @@ function CalendarCoverage({ week, language }: { week: CalendarWeek; language: La
 export default function WorkspaceCalendar({ loaderData: { week, workspaceId, live } }: Route.ComponentProps) {
   const language = useAppLanguage();
   const t = copy[language];
+  const scheduledToday = houseSittingOn(week.days, week.today);
   return <section className="workspace-surface" aria-labelledby="workspace-calendar-title">
     <header className="workspace-surface-header">
       <div><h1 id="workspace-calendar-title">{t.title}</h1><p className="workspace-surface-description">{t.description}</p></div>
       <CalendarWeekNav path={workspaceCalendarHref(workspaceId)} language={language} week={week} />
     </header>
     <CalendarDays week={week} language={language} />
-    {week.today >= week.start && week.today <= week.end && <LiveProceedings live={live} language={language} />}
+    {week.today >= week.start && week.today <= week.end && <LiveProceedings live={live} language={language} scheduledToday={scheduledToday} />}
     <CalendarCoverage week={week} language={language} />
   </section>;
 }

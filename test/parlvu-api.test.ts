@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { parlvuArchiveKey, sha256Hex } from '../src/parlvu/archive.server';
 import { parlvuListUrl, parlvuPlayerUrl, torontoDate } from '../src/parlvu/discovery.server';
 import { officialPlayerUrl } from '../src/parlvu/official-url';
 import { PARLVU_LIVE_PATH, prepareParlvu } from '../src/routes/parlvu';
@@ -23,6 +24,17 @@ const ROUTE = new URL(`https://api.local${PARLVU_LIVE_PATH}`);
 
 afterEach(() => vi.useRealTimers());
 
+function memoryBucket() {
+  const objects = new Map<string, Uint8Array>();
+  return {
+    objects,
+    async put(key: string, value: Uint8Array) { objects.set(key, new Uint8Array(value)); },
+    async head(key: string) { return objects.has(key) ? {} : null; },
+    async get(key: string) { return objects.get(key) ?? null; },
+    async delete(keys: string[]) { for (const key of keys) objects.delete(key); },
+  };
+}
+
 function memoryKv(): KVNamespaceLike {
   const entries = new Map<string, unknown>();
   return {
@@ -32,7 +44,8 @@ function memoryKv(): KVNamespaceLike {
   };
 }
 
-function harness(options: { pages?: Record<string, string | (() => Promise<string>)>; cache?: KVNamespaceLike; list?: string } = {}) {
+function harness(options: { pages?: Record<string, string | (() => Promise<string>)>; cache?: KVNamespaceLike; list?: string;
+  corpora?: ReturnType<typeof memoryBucket> } = {}) {
   const state = testD1();
   const calls: string[] = [];
   const pages = options.pages ?? { [PAGE_URL]: livePage };
@@ -47,6 +60,7 @@ function harness(options: { pages?: Record<string, string | (() => Promise<strin
     PARLVU_PREVIEW: 'on',
     CIVIC_DB: state.db,
     ...(options.cache ? { CIVIC_CACHE: options.cache } : {}),
+    ...(options.corpora ? { CORPORA: options.corpora } : {}),
   } as unknown as Env;
   return { ...state, env, calls, fetchText };
 }
@@ -219,6 +233,131 @@ describe('ParlVu live discovery', () => {
   });
 });
 
+describe('ParlVu Hansard supersession', () => {
+  const HANSARD_CITATION = 'https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-180/hansard#Int-1';
+
+  function publish(h: ReturnType<typeof harness>, values: { corpus?: string; date?: string; id?: string } = {}) {
+    h.sqlite.prepare(`INSERT INTO hansard_speeches (id, corpus_id, speaker, sitting_date, excerpt, source_url, search_text)
+      VALUES (?, ?, 'Speaker', ?, 'excerpt', ?, 'excerpt')`).run(
+      values.id ?? 'hansard:en:45-1-180:1', values.corpus ?? 'hansard-federal',
+      values.date ?? EVENT_DATE, HANSARD_CITATION);
+  }
+
+  it('marks a chamber session superseded and carries the edition identity and citation', async () => {
+    const h = harness();
+    try {
+      const before = await get(h.env, { fetchText: h.fetchText, now: () => NOW });
+      expect(before.sessions[0]).toMatchObject({ superseded: false, hansard: null });
+      publish(h);
+      const after = await get(h.env, { fetchText: h.fetchText, now: () => NOW + 1_000 });
+      expect(after.sessions[0]).toMatchObject({
+        superseded: true,
+        hansard: {
+          chamber: 'house', sittingId: '45-1-180', sittingDate: EVENT_DATE, language: 'en',
+          citationUrl: HANSARD_CITATION.slice(0, HANSARD_CITATION.indexOf('#')),
+        },
+      });
+    } finally {
+      h.close();
+    }
+  });
+
+  it('does not supersede on another date or another corpus', async () => {
+    const h = harness();
+    try {
+      publish(h, { date: '2026-12-06' });
+      publish(h, { corpus: 'hansard-senate', id: 'senate-hansard:en:45-1-180:1' });
+      const result = await get(h.env, { fetchText: h.fetchText, now: () => NOW });
+      expect(result.sessions[0]).toMatchObject({ superseded: false, hansard: null });
+    } finally {
+      h.close();
+    }
+  });
+});
+
+describe('ParlVu publisher archive', () => {
+  it('stores the list and player bytes by SHA-256 and does not duplicate them', async () => {
+    const bucket = memoryBucket();
+    const h = harness({ corpora: bucket });
+    try {
+      await get(h.env, { fetchText: h.fetchText, now: () => NOW });
+      const encoder = new TextEncoder();
+      expect([...bucket.objects.keys()].sort()).toEqual([
+        parlvuArchiveKey(await sha256Hex(encoder.encode(listJson))),
+        parlvuArchiveKey(await sha256Hex(encoder.encode(livePage))),
+      ].sort());
+      const row = h.sqlite.prepare('SELECT archive_manifest_json FROM parlvu_live_session').get() as { archive_manifest_json: string };
+      const manifest = JSON.parse(row.archive_manifest_json) as Array<{ kind: string; key: string; sha256: string; eventId: string | null }>;
+      expect(manifest.map(entry => entry.kind).sort()).toEqual(['list', 'player']);
+      expect(manifest.every(entry => entry.key === parlvuArchiveKey(entry.sha256))).toBe(true);
+      expect(manifest.find(entry => entry.kind === 'player')?.eventId).toBe('46229');
+      await get(h.env, { fetchText: h.fetchText, now: () => NOW + 5_000 });
+      expect(bucket.objects.size).toBe(2);
+    } finally {
+      h.close();
+    }
+  });
+});
+
+describe('ParlVu retention', () => {
+  function seed(h: ReturnType<typeof harness>, row: {
+    id: string; event_date: string; superseded?: boolean; last_seen_at?: number;
+    streams?: unknown[]; manifest?: Array<{ key: string }>;
+  }) {
+    const lastSeen = row.last_seen_at ?? NOW;
+    h.sqlite.prepare(`INSERT INTO parlvu_live_session
+      (id, content_entity_id, event_date, title, player_url, status, streams_json,
+       discovered_at, last_seen_at, updated_at, superseded_at, hansard_chamber, hansard_sitting_id,
+       hansard_language, hansard_citation_url, archive_manifest_json)
+      VALUES (?, ?, ?, 'Seeded', 'https://parlvu.parl.gc.ca/Harmony/en/PowerBrowser/PowerBrowserV2?fk=1',
+        'adjourned', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+      row.id, row.id, row.event_date, row.streams ? JSON.stringify(row.streams) : null,
+      lastSeen, lastSeen, lastSeen,
+      row.superseded ? lastSeen : null,
+      row.superseded ? 'house' : null, row.superseded ? '45-1-1' : null,
+      row.superseded ? 'en' : null,
+      row.superseded ? 'https://www.ourcommons.ca/DocumentViewer/en/45-1/house/sitting-1/hansard' : null,
+      row.manifest ? JSON.stringify(row.manifest) : null,
+    );
+  }
+
+  it('prunes superseded rows older than 21 days, keeping the boundary and every unsuperseded row', async () => {
+    const bucket = memoryBucket();
+    bucket.objects.set('parlvu-live/v1/shared', new Uint8Array([1]));
+    bucket.objects.set('parlvu-live/v1/dead', new Uint8Array([2]));
+    const h = harness({ corpora: bucket });
+    try {
+      // NOW is 2026-12-07 in Toronto, so the cutoff is 2026-11-16.
+      seed(h, { id: 'boundary', event_date: '2026-11-16', superseded: true, manifest: [{ key: 'parlvu-live/v1/shared' }] });
+      seed(h, { id: 'older', event_date: '2026-11-15', superseded: true, manifest: [{ key: 'parlvu-live/v1/shared' }, { key: 'parlvu-live/v1/dead' }] });
+      seed(h, { id: 'awaiting', event_date: '2026-11-15', superseded: false });
+      await get(h.env, { fetchText: h.fetchText, now: () => NOW });
+      const ids = h.sqlite.prepare('SELECT id FROM parlvu_live_session ORDER BY id').all().map(row => String(row.id));
+      expect(ids).toEqual([`46229:${EVENT_DATE}`, 'awaiting', 'boundary']);
+      expect(bucket.objects.has('parlvu-live/v1/shared')).toBe(true);
+      expect(bucket.objects.has('parlvu-live/v1/dead')).toBe(false);
+    } finally {
+      h.close();
+    }
+  });
+
+  it('redacts media URLs from D1 after seven days but keeps the track metadata and the row', async () => {
+    const h = harness();
+    try {
+      const streams = [{ language: 'en', kind: 'video', audioOnly: false, isLive: true, tag: 'English Video', url: 'https://example.test/Playlist.m3u8' }];
+      seed(h, { id: 'media-old', event_date: '2026-11-30', last_seen_at: NOW - 8 * 86_400_000, streams });
+      seed(h, { id: 'media-fresh', event_date: EVENT_DATE, last_seen_at: NOW - 60_000, streams });
+      await get(h.env, { fetchText: h.fetchText, now: () => NOW });
+      const read = (id: string) => JSON.parse(String((h.sqlite.prepare('SELECT streams_json FROM parlvu_live_session WHERE id = ?').get(id) as { streams_json: string }).streams_json)) as Array<Record<string, unknown>>;
+      expect(read('media-old')).toEqual([{ language: 'en', kind: 'video', audioOnly: false, isLive: true, tag: 'English Video' }]);
+      expect(read('media-fresh')[0]).toMatchObject({ url: 'https://example.test/Playlist.m3u8' });
+      expect(h.sqlite.prepare("SELECT count(*) AS total FROM parlvu_live_session WHERE id = 'media-old'").get()).toEqual({ total: 1 });
+    } finally {
+      h.close();
+    }
+  });
+});
+
 describe('migration 0014', () => {
   it('applies on a fresh database with the documented columns, indexes and constraints', () => {
     const h = testD1();
@@ -229,6 +368,7 @@ describe('migration 0014', () => {
         'parlvu_live_session',
         'idx_parlvu_live_session_status_seen',
         'idx_parlvu_live_session_event_date',
+        'idx_parlvu_live_session_retention',
       ]));
       const columns = h.sqlite.prepare('PRAGMA table_info(parlvu_live_session)').all().map((row) => String(row.name));
       expect(columns).toEqual([
@@ -236,6 +376,8 @@ describe('migration 0014', () => {
         'player_url', 'status', 'media_start_at', 'media_end_at', 'streams_json', 'clock_anchor_ms',
         'clock_anchor_wall_ms', 'clock_source', 'asr_offset_ms', 'discovered_at', 'last_seen_at', 'updated_at',
         'scheduled_start_at', 'actual_start_at', 'actual_end_at',
+        'hansard_chamber', 'hansard_sitting_id', 'hansard_language', 'hansard_citation_url',
+        'superseded_at', 'archive_manifest_json',
       ]);
       const insert = (id: string, status: string) => h.sqlite.prepare(`INSERT INTO parlvu_live_session
         (id, content_entity_id, event_date, title, player_url, status, discovered_at, last_seen_at, updated_at)
