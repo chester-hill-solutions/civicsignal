@@ -19,6 +19,7 @@ WORKSPACE = Path("/written-questions")
 CORPUS_PATH = Path("data/corpus/written-questions")
 D1_PATH = Path("v3/d1/miniflare-D1DatabaseObject")
 SERVING_NAME = "serving.sqlite"
+SCRATCH_NAME = "scratch"
 GIB = 1024**3
 
 
@@ -62,6 +63,36 @@ def acceptance(serving, coverage, result_path):
     if result["numPassedTests"] != 1 or result["numFailedTests"] != 0:
         raise ValueError("The authenticated written-question serving check did not pass.")
     return 1
+
+
+def materialization_requirement(serving):
+    """Space the staged materialization needs: it writes a full second copy of
+    the serving tables (wq_stage_*) inside the same SQLite file before the
+    swap, so the peak is twice the serving size, with a 4 GiB floor."""
+    size = serving.stat().st_size
+    return max(4 * GIB, 2 * size), size
+
+
+def materialize(archive, corpus, state, serving, report):
+    """Run the staged materialization with a bounded SQLite scratch directory.
+    The scratch is removed on success and on failure; the error carries the
+    actual free and needed bytes."""
+    free = shutil.disk_usage(archive).free
+    needed, size = materialization_requirement(serving)
+    report["freeBeforeMaterialization"] = free
+    report["materializationSpace"] = {"free": free, "needed": needed, "servingBytes": size}
+    if free < needed:
+        raise ValueError(
+            f"Written-question materialization needs {needed} bytes free "
+            f"(max(4 GiB, 2 x serving {size})), only {free} available, short by {needed - free}.")
+    scratch = WORKSPACE / SCRATCH_NAME
+    scratch.mkdir(parents=True, exist_ok=True)
+    try:
+        return json.loads(command(
+            "bun", str(ROOT / "scripts/materialize-written-questions.ts"), str(corpus / "questions.sqlite"),
+            str(state), cwd=archive, timeout=2700, env={**os.environ, "SQLITE_TMPDIR": str(scratch)}))
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
 
 
 def verify_archive(archive):
@@ -147,12 +178,7 @@ def refresh(request):
             report["newGaps"] = new_gaps
             raise ValueError(f"The official sources introduced {len(new_gaps)} new written-question acquisition gaps.")
         phase = "materialization"
-        report["freeBeforeMaterialization"] = shutil.disk_usage(archive).free
-        if report["freeBeforeMaterialization"] < max(4 * GIB, 2 * serving.stat().st_size):
-            raise ValueError("Written-question materialization lacks free space for SQLite transaction files.")
-        report["materialization"] = materialized = json.loads(command(
-            "bun", str(ROOT / "scripts/materialize-written-questions.ts"), str(corpus / "questions.sqlite"),
-            str(state), cwd=archive, timeout=2700))
+        report["materialization"] = materialized = materialize(archive, corpus, state, serving, report)
         if (materialized["materialized"] is not True or materialized["sourceEquivalent"] is not True
                 or materialized["questions"] != 2 * acquired["catalogue"]["officialReported"]):
             raise ValueError("The written-question preview differs from the acquired archive.")
@@ -164,7 +190,11 @@ def refresh(request):
     except Exception as error:
         reason = f"{phase}: {error}"[-2600:]
         report.update({"complete": False, "failedPhase": phase, "reason": reason})
-        return {"status": "failed", "reason": reason, "report": storage.document("reports", report)}
+        document = storage.document("reports", report)
+        # The archive is a disposable restore copy: drop it on failure so a
+        # retained container does not carry it into the next attempt.
+        shutil.rmtree(archive, ignore_errors=True)
+        return {"status": "failed", "reason": reason, "report": document}
     return {"state": result, "report": storage.document("reports", report)}
 
 
