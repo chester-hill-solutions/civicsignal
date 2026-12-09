@@ -128,8 +128,9 @@ file must never read as the official record.
   segment still being written at the live edge is never taken half-formed.
 - Forward only: `last_sequence` advances; a restart resumes at the next
   sequence with no gap and no duplicate.
-- End of sitting: 18 idle polls (~3 min) after the last new segment, or the
-  20:30 Toronto bound.
+- End of sitting: after a minute with no new segments the capture asks the
+  player page; a sitting that is merely suspended keeps polling. The run ends
+  when the page reports adjourned, or at the 20:45 Toronto bound.
 - Partiality is first class: `published_through_ms` and `updated_at` are on the
   run, and the manifest exposes `status`. A reader must show "transcribed up to
   HH:MM:SS, N seconds behind live", never an empty or complete-looking
@@ -143,8 +144,8 @@ network work outside it. Discovery reads the ParlVu list API and falls back to
 the home page (on 2026-12-09 the list answered `{"Weeks":[]}` while the home
 page carried the day's sittings). Order: chamber, Question Period, committees,
 capped by `CAPTIONS_MAX_LIVE` (6). Instance ids are stable per event + day; a
-pre-stream failure retries in a 15-minute bucket, so a sitting-hours cron cannot
-spawn a new instance every tick.
+pre-stream failure retries in a 5-minute bucket, so the next tick after the
+stream appears starts capture without spawning an instance every tick.
 
 This is deliberately **not** registered in `services/pipeline-control`: that
 control plane models corpus refresh pipelines, and this team was told not to
