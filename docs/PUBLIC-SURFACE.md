@@ -44,7 +44,7 @@ per-host probes are in the closure record.
 
 | # | Exposure | Method | Now |
 |---|---|---|---|
-| 1 | `api.civicsignal.chesterhillsolutions.ca` custom domain → `civicsignal` | Removed from both config sources, redeployed the API, deleted the domain binding | Cloudflare 1016/522, no data |
+| 1 | `api.civicsignal.chesterhillsolutions.ca` custom domain → `civicsignal` | Removed from both config sources, redeployed the API, deleted the domain binding | DNS NXDOMAIN; forced to the edge, Cloudflare 530 with no data |
 | 2 | `civicsignal.chester-hill-solutions.workers.dev` + preview URLs | `workers_dev:false`, `preview_urls:false`, redeployed | `1042` |
 | 3 | Six `civicsignal-api-guides` routes on the API hostname | Deleted the zone routes; routes removed from config | Gone; only `chs-site` routes remain on the zone |
 | 4 | `civicsignal-encoder.chester-hill-solutions.workers.dev` | Account subdomain flags off; config declares both false | `1042`; `ENCODER_SERVICE` binding unchanged |

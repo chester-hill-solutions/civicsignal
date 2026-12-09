@@ -238,8 +238,10 @@
       },
       "after": {
         "domain": null,
-        "probe": "https://api.civicsignal.chesterhillsolutions.ca/ -> Cloudflare 1016 (origin DNS error), 17 bytes, no Civicsignal data",
-        "probeApiParLvu": "https://api.civicsignal.chesterhillsolutions.ca/api/parlvu/live -> Cloudflare 522 (wildcard parking origin), 16 bytes, no data"
+        "dns": "NXDOMAIN at the local resolver and at 1.1.1.1 - the hostname no longer resolves. The wildcard does not cover it after the custom-domain deletion.",
+        "forcedProbe": "https://api.civicsignal.chesterhillsolutions.ca/llms.txt, resolved by hand to the wildcard edge address 172.64.80.1:443 -> HTTP 530, Cloudflare error page (1016), no Civicsignal data",
+        "probesDuringPropagation": "Immediately after the route deletion the host answered Cloudflare 1016 (origin DNS error) or 522 (wildcard parking origin) depending on the edge; both are Cloudflare error pages with no Civicsignal data. The final state is NXDOMAIN.",
+        "parlvu": "https://api.civicsignal.chesterhillsolutions.ca/api/parlvu/live -> NXDOMAIN; forced to the edge, HTTP 530 with no session, attribution or media."
       }
     },
     {
@@ -1165,7 +1167,7 @@
       "aaronfreeman-prod",
       "api (legacy SwaggerUI worker)"
     ],
-    "wildcardDns": "*.chesterhillsolutions.ca is a proxied CNAME to 94950.bodis.com (a domain-parking origin), which is why an unclaimed Civicsignal hostname now answers Cloudflare 1016 or 522 rather than 404. It is account-level and pre-dates this work; it serves no Civicsignal data. It was not changed because it is shared by every subdomain in the zone.",
+    "wildcardDns": "*.chesterhillsolutions.ca is a proxied CNAME to 94950.bodis.com (a domain-parking origin), so an unclaimed subdomain normally answers a Cloudflare 1016/522 error page. api.civicsignal.chesterhillsolutions.ca is NXDOMAIN instead, so the deleted custom domain does not fall back to the wildcard. Either way no Civicsignal data is served. The wildcard is account-wide and was not changed.",
     "apiGuidesWorker": "civicsignal-api-guides remains deployed (version 732165e1-f666-425d-9596-faf5d5143b4a) but has no workers.dev, no preview and no route. It is inert; Home now serves those paths.",
     "encoder": "civicsignal-encoder remains deployed and is reached only through the ENCODER_SERVICE binding. Its workers.dev flags are off; it was not redeployed because its container image build requires Docker and the committed config already prevents re-opening.",
     "snapshotRestore": "services/snapshot and services/restore had no public exposure today; their configs now declare preview_urls:false so the next deploy cannot open one."
