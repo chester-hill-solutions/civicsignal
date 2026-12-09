@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Archive the bilingual national hydrometric station catalogue.
+"""Archive a compact bilingual national hydrometric station projection.
 
-The dated HYDAT SQLite release is a separate bulk lane: it is only read when
---include-hydat is passed, so a hosted catalogue run cannot fetch it by accident.
+CivicSignal keeps only the fields it can act on (number, bilingual name and
+status, jurisdiction, real-time flag, point) so a monthly run does not carry the
+publisher's full feature collection. The dated HYDAT SQLite release is a separate
+bulk lane: it is only read when --include-hydat is passed, so a hosted catalogue
+run cannot fetch it by accident.
 """
 
 import argparse
@@ -36,8 +39,10 @@ STATION = re.compile(r"\d{2}[A-Z]{2}[A-Z0-9]\d{2}")
 METADATA = f"/collections/{PRODUCT}"
 ITEMS = METADATA + "/items"
 LIMIT = 1000
-SCHEMA_CATALOGUE = 2
+SCHEMA_CATALOGUE_FULL = 2
+SCHEMA_CATALOGUE = 3
 SCHEMA_HYDAT = 1
+RETAINED = ("name", "jurisdiction", "statusEn", "statusFr", "realTime", "longitude", "latitude")
 
 
 def catalogue_byte_limit(url):
@@ -88,6 +93,19 @@ def fetch(url, limit=byte_limit):
     cap = limit(url)
     print(f"[hydrometric] GET {url}", file=sys.stderr, flush=True)
     return retry_http(url, lambda: read(url, cap))
+
+
+STATION_API = tuple(origin + "/" for origin in API.values())
+
+
+def stabilise(url, body):
+    """Drop the publisher's per-request timestamp so an unchanged page keeps one hash."""
+    if url.startswith(STATION_API) and body[:1] == b"{":
+        value = json.loads(body)
+        if isinstance(value, dict) and "timeStamp" in value:
+            value.pop("timeStamp")
+            return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
+    return body
 
 
 def check_package(body):
@@ -233,10 +251,48 @@ def inventory(get):
     return package, en, fr, en_check, fr_check
 
 
+def station(properties, geometry):
+    """Project a publisher station feature to the fields CivicSignal retains."""
+    point = (geometry or {}).get("coordinates")
+    located = (isinstance(point, list) and len(point) == 2
+               and all(isinstance(value, (int, float)) and not isinstance(value, bool) for value in point))
+    record = {"name": properties["STATION_NAME"],
+              "jurisdiction": properties.get("PROV_TERR_STATE_LOC"),
+              "statusEn": properties["STATUS_EN"],
+              "statusFr": properties["STATUS_FR"],
+              "realTime": properties.get("REAL_TIME")}
+    if located:
+        record.update(longitude=point[0], latitude=point[1])
+    return record
+
+
+def catalogue_coverage(records, en, fr):
+    return {"complete": True,
+            "scope": "National bilingual hydrometric station catalogue, compact projection; "
+                     "dated HYDAT SQLite release excluded",
+            "stationsPerLanguage": {"en": len(en), "fr": len(fr)},
+            "retainedFields": list(RETAINED),
+            "stationStatus": dict(Counter(record["statusEn"] or "Unspecified" for record in records.values())),
+            "unspecifiedStatusIds": sorted(key for key, record in records.items() if not record["statusEn"]),
+            "realTimeStations": sum(record["realTime"] == 1 for record in records.values()),
+            "hydatIncluded": False}
+
+
 def collect(_scope, get):
-    """Archive the station catalogue only; the dated HYDAT release is not fetched."""
+    """Archive the compact station projection; the dated HYDAT release is not fetched."""
     package, en, fr, en_check, fr_check = inventory(get)
+    records = {key: station(en[key]["properties"], en[key]["geometry"]) for key in sorted(en)}
     return {"schemaVersion": SCHEMA_CATALOGUE, "collection": COLLECTION,
+            "observedAt": datetime.now(timezone.utc).isoformat(), "catalogue": package,
+            "stationChecks": {"en": en_check, "fr": fr_check},
+            "records": [{"stationNumber": key, **records[key]} for key in records],
+            "coverage": catalogue_coverage(records, en, fr)}
+
+
+def collect_catalogue_full(_scope, get):
+    """Reproduce the earlier full catalogue so retained schema-2 archives still replay."""
+    package, en, fr, en_check, fr_check = inventory(get)
+    return {"schemaVersion": SCHEMA_CATALOGUE_FULL, "collection": COLLECTION,
             "observedAt": datetime.now(timezone.utc).isoformat(), "catalogue": package,
             "stationChecks": {"en": en_check, "fr": fr_check},
             "records": [{"stationNumber": key, **en[key]} for key in sorted(en)],
@@ -293,11 +349,13 @@ def main():
             packet = archive_inventory(args.output, None, collect_hydat, fetch, retain_complete=True)
         else:
             packet = archive_inventory(args.output, None, collect,
-                                       lambda url: fetch(url, catalogue_byte_limit), retain_complete=True)
+                                       lambda url: stabilise(url, fetch(url, catalogue_byte_limit)),
+                                       retain_complete=True)
         print(json.dumps(packet["coverage"], ensure_ascii=False))
     else:
         version = json.loads(args.verify_archive.read_bytes())["schemaVersion"]
-        verifier = {SCHEMA_CATALOGUE: collect, SCHEMA_HYDAT: collect_hydat}.get(version)
+        verifier = {SCHEMA_CATALOGUE: collect, SCHEMA_CATALOGUE_FULL: collect_catalogue_full,
+                    SCHEMA_HYDAT: collect_hydat}.get(version)
         if verifier is None:
             raise ValueError(f"Unsupported hydrometric archive version: {version}")
         limit = byte_limit if version == SCHEMA_HYDAT else catalogue_byte_limit
