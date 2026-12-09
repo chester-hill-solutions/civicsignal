@@ -1,7 +1,8 @@
 import { useId } from 'react';
-import { data, Link } from 'react-router';
+import { data, Link, redirect } from 'react-router';
+import { RequestInputError } from '../../../../src/http';
 import { briefCheckTime } from '../../../../src/web/policy-brief';
-import { readWorkspaceOverview, type RecentWorkspaceWatch } from '../../../../src/web/workspace-overview.server';
+import { markVisited, readWorkspaceOverview, type RecentWorkspaceWatch } from '../../../../src/web/workspace-overview.server';
 import { appEnv } from '../env.server';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { workspaceGazetteRequest } from '../workspace-gazette.server';
@@ -9,7 +10,7 @@ import { savedBriefCopy } from '../saved-brief-copy';
 import { policyFileHref, policyGazetteHref, policyWatchHref, savedBriefHref, workspaceBriefingsHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-copy';
 import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../workspace-watch-copy';
 
-import { workspaceReadError, workspaceRequest } from '../workspace.server';
+import { readWorkspaceForm, workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-home';
 
 const copy = {
@@ -40,10 +41,37 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   const { user, database, headers } = await workspaceRequest(context.get(appEnv), request, url);
   try {
     const gazetteAvailable = Boolean(workspaceGazetteRequest(context.get(appEnv), params.workspaceId));
-    return data(await readWorkspaceOverview(database, { userId: user.id, workspaceId: params.workspaceId }, { gazetteAvailable }), { headers });
+    const overview = await readWorkspaceOverview(database, { userId: user.id, workspaceId: params.workspaceId }, { gazetteAvailable });
+    // Slice 1 keeps the current overview markup; slice 2 streams these with <Await>.
+    const [recentChecks, recentBriefs, recentFiles, inbox] = await Promise.all([
+      overview.deferred.checks, overview.deferred.briefs, overview.deferred.files, overview.deferred.inbox,
+    ]);
+    return data({ workspace: overview.workspace, gazetteAvailable: overview.gazetteAvailable, visitBaseline: overview.visitBaseline,
+      recentChecks, recentBriefs, recentFiles, ...inbox }, { headers });
   } catch (error) {
     return workspaceReadError(error, headers);
   }
+}
+
+export async function action({ context, request, url, params }: Route.ActionArgs) {
+  if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
+  const { user, headers, database } = await workspaceRequest(context.get(appEnv), request, url);
+  let form: FormData;
+  try { form = await readWorkspaceForm(request); }
+  catch (error) {
+    const status = error instanceof RequestInputError ? error.status : 400;
+    return data(null, { status, headers });
+  }
+  // Only the Reviewed action moves the visit baseline; a page load never does.
+  if (form.get('intent') !== 'review') return data(null, { status: 400, headers });
+  try {
+    await markVisited(database, { userId: user.id, workspaceId: params.workspaceId }, new Date().toISOString());
+  } catch (error) {
+    if (error instanceof RequestInputError) return data(null, { status: error.status, headers });
+    return workspaceReadError(error, headers);
+  }
+  // Back to the same page, keeping the language path and any query.
+  return redirect(`${url.pathname}${url.search}`, { headers });
 }
 
 export function headers({ loaderHeaders, parentHeaders }: Route.HeadersArgs) {
