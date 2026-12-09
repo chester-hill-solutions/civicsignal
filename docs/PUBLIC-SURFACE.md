@@ -1,97 +1,144 @@
 # CivicSignal public surface
 
-**Decision (owner): exactly one public-facing surface.** Everything else — Workers,
-containers, routes, preview URLs — is private and reachable only through that
-surface. Evidence: [`docs/evidence/2026-12-09/public-surface-audit.json`](evidence/2026-12-09/public-surface-audit.json).
+**Decision (owner): exactly one public-facing surface.**
+Everything else — Workers, containers, routes, preview URLs — is private and
+reachable only through that surface.
 
-Audited 2026-12-09 against Cloudflare account *Chester Hill Solutions*
-(`ad5ec479b9a421faa2ed06c3d1c2b23a`). Read-only: no deploys, no config changes,
-one GET per hostname, no credentials, no mutation endpoint exercised.
+**Status: enforced 2026-12-09.** The audit that found the strays is
+[`docs/evidence/2026-12-09/public-surface-audit.json`](evidence/2026-12-09/public-surface-audit.json);
+the closure record — every version, config, request count and post-change probe —
+is [`docs/evidence/2026-12-09/public-surface-closure.json`](evidence/2026-12-09/public-surface-closure.json).
 
 ## The one surface
 
 **`https://civicsignal.chesterhillsolutions.ca` → `civicsignal-home`.**
 
-It is the product surface (landing, sign-in, workspace) and the only intentional
-custom domain. Home already calls the API through the `CIVICSIGNAL_API` service
-binding, so the API does not need a public hostname of its own.
+It is the product surface (landing, sign-in, workspace, documentation) and now
+also the API's public edge. Home reaches the API Worker over the
+`CIVICSIGNAL_API` service binding and republishes its product routes on this
+hostname, so the API needs no hostname of its own.
 
-## What is public today
+| Path on the surface | Served by | Notes |
+|---|---|---|
+| `/` | Home | Agent quickstart; every link points at this origin |
+| `/llms.txt` | API via binding | Same bytes as the old API-host response, origin rebased |
+| `/.well-known/civicsignal.json` | API via binding | Capabilities manifest; `baseUrl` is the Home origin |
+| `/auth.md`, `/docs/agents.md` | API via binding | Agent guides |
+| `/docs/pipelines.md`, `/api/pipelines` | API via binding | Pipeline inventory and its documentation |
+| `/docs` | Home | Product developer documentation page |
+| `/api/*` (except `/api/auth/*`), `/mcp`, `/health` | API via binding | Same auth and billing as before; 401 without a key |
+| `/api/hydat/station/<id>`, `/api/hydat/series/<id>` | DAT-05 via binding | Public HYDAT lookups, attribution and bounds |
+| `/api/auth/*` | Home | Session, invite, reset |
+| `/workspaces`, `/sign-in`, `/admin`, `/en/record/*`, … | Home | Product application |
 
-| Service | Kind | workers.dev | Custom domain | Route | Answers unauthenticated? | Verdict |
+The proxy lives in `services/home/api-surface.ts`. It forwards the incoming
+request with its Home-origin URL intact (so the manifest and guides are
+generated for this host), converts `HEAD` to `GET` and drops the body, strips
+the Home session cookie, and leaves `/api/auth/*` and DAT-05 to their own
+handlers.
+
+## Closed on 2026-12-09
+
+Closed in this order, each verified over HTTPS before the next. Methods and
+per-host probes are in the closure record.
+
+| # | Exposure | Method | Now |
+|---|---|---|---|
+| 1 | `api.civicsignal.chesterhillsolutions.ca` custom domain → `civicsignal` | Removed from both config sources, redeployed the API, deleted the domain binding | Cloudflare 1016/522, no data |
+| 2 | `civicsignal.chester-hill-solutions.workers.dev` + preview URLs | `workers_dev:false`, `preview_urls:false`, redeployed | `1042` |
+| 3 | Six `civicsignal-api-guides` routes on the API hostname | Deleted the zone routes; routes removed from config | Gone; only `chs-site` routes remain on the zone |
+| 4 | `civicsignal-encoder.chester-hill-solutions.workers.dev` | Account subdomain flags off; config declares both false | `1042`; `ENCODER_SERVICE` binding unchanged |
+| 5 | `civicsignal-pipeline.chester-hill-solutions.workers.dev` | Account subdomain flags off; config declares both false | `1042`; cron unchanged |
+| 6 | Five `civicsignal-v1-stage-*-20261022` Workers | Deleted after recording version, annotations, config and 7-day traffic | `1042` |
+| 7 | `civicsignal-v1-stage-nov16-snapshot` | Deleted after recording | `1042` |
+| 8 | `preview-home-member-gazette`, `preview-policy-feed-semantic` | Deleted after recording; `PREVIEW_HOME_HOST` removed from `services/home/security-headers.ts` | `1042` |
+
+Deletion was limited to Workers with no config on `main` and no container
+ingress (all ran `network.mode = private`, no IPv4/IPv6, no route). Traffic was
+checked first: all eight showed bursty preview/audit activity over the previous
+seven days, no recurring traffic. Nothing was deleted that still serves.
+
+Left deployed but inert: `civicsignal-api-guides` (no route, no workers.dev, no
+preview). Kept because it still runs; deleting it is a separate decision.
+
+## The invariant
+
+`test/public-surface.test.ts` fails the build if a committed config would
+re-open a surface:
+
+- every CivicSignal `wrangler.jsonc`/`wrangler.json` must declare
+  `workers_dev:false` and `preview_urls:false`;
+- no config may carry a route or custom domain except Home's
+  `civicsignal.chesterhillsolutions.ca`;
+- no `cloudflare.config.ts` may set `workersDev:true`, previews, custom domains
+  or routes;
+- no committed source under `src/`, `services/`, `scripts/`, `ops/` or `tools/`
+  may name the API host, the encoder workers.dev host or either preview host.
+
+A second surface needs a config change **and** a failing test, not just a
+deploy.
+
+## Why this shape
+
+- Home already held the only intentional custom domain and the product UI.
+- The API was already reachable from Home through the service binding, so the
+  public hostname added exposure without adding capability.
+- Deleting Home's `/llms.txt` redirect and serving discovery here keeps a
+  single origin for agents: `llms.txt`, the manifest, the guides and the API
+  all answer on one hostname.
+- The encoder has no public address at all. Operator scripts take a private
+  endpoint (`ENCODER_URL`) or fail with an instruction, instead of defaulting
+  to a workers.dev host (`scripts/lib/public-endpoints.ts`).
+
+## ParlVu
+
+`PARLVU_PREVIEW` stays `on` in all four config sites. ParlVu is served through
+the same binding at `https://civicsignal.chesterhillsolutions.ca/api/parlvu/live`
+(the same `KEY_REQUIRED` 401 as the old API host), and the workspace calendar
+consumes it server-side through `CIVICSIGNAL_API`. The closed API host serves no
+ParlVu session, attribution or media. The flag was not changed by the surface
+work.
+
+## Notes / open items
+
+- `*.chesterhillsolutions.ca` is a proxied CNAME to a domain-parking origin
+  (`94950.bodis.com`). An unclaimed CivicSignal hostname therefore answers
+  Cloudflare **1016** or **522** rather than 404 — a Cloudflare error page with
+  no Civicsignal data. The wildcard is account-wide and was not changed.
+- `/api/pipelines` now serves the API Worker's inventory (asOf 2026-12-03). The
+  removed `api-guides` route had been serving an older snapshot (asOf
+  2026-11-29); that stale copy is gone, not missed.
+- Historical documents that describe the API hostname as live
+  (`docs/V1-STAGING.md`, `docs/RECONCILED-PLAN.md`) are kept as records. The
+  operative runbooks (`docs/AGENT-DISCOVERY.md`, `docs/V1-OPERATIONS.md`,
+  `docs/V1-EVALUATION.md`, `docs/HARNESS.md`) use the Home origin.
+- The only acceptable second surface, if an external API is ever required, is
+  Cloudflare Access in front of a hostname — still temporary, never steady
+  state.
+
+## The 2026-12-09 audit snapshot (before closure)
+
+Audited 2026-12-09 against Cloudflare account *Chester Hill Solutions*
+(`ad5ec479b9a421faa2ed06c3d1c2b23a`). Read-only: no deploys, no config changes,
+one GET per hostname, no credentials, no mutation endpoint exercised.
+
+| Service | Kind | workers.dev | Custom domain | Route | Answered unauthenticated? | Verdict |
 |---|---|---|---|---|---|---|
 | `civicsignal-home` | Worker (SSR) | off | `civicsignal.chesterhillsolutions.ca` | custom domain | Yes — landing; `/workspaces` → 302 sign-in | **public — the surface** |
-| `civicsignal` | Worker (API) | **on** (+ previews) | `api.civicsignal.chesterhillsolutions.ca` | — | Partly — landing, `/.well-known/civicsignal.json` (200), `/api/pipelines` (200 JSON); `/api/statutes`, `/mcp` 401 | **stray-public** |
-| `civicsignal-api-guides` | Worker | off | — | 6 routes on the API host | Yes — `llms.txt`, `docs/*`, manifest, `/api/pipelines` | **stray-public** |
-| `civicsignal-encoder` | Worker + private container | **on** | — | — | No data — `/embed` 401; host reachable | **stray-public** |
-| `civicsignal-pipeline` | Worker (cron) | **on** | — | — | No data — 404 body advertises `POST /run`/`/vectors` (secret-gated) | **stray-public** |
-| `civicsignal-v1-stage-api-20261022` | Worker | **on** | — | — | Yes — `/api/pipelines` 200 JSON | **stray-public** |
-| `civicsignal-v1-stage-encoder-20261022` | Worker + private container | **on** | — | — | No — 404 | **stray-public** |
-| `civicsignal-v1-stage-pipeline-20261022` | Worker | **on** | — | — | No — 404 hint | **stray-public** |
-| `civicsignal-v1-stage-restore-20261022` | Worker | **on** | — | — | No — 401 | **stray-public** |
-| `civicsignal-v1-stage-snapshot-20261022` | Worker | **on** | — | — | No — 404 | **stray-public** |
-| `preview-home-member-gazette` | Worker | **on** | — | — | Yes — 200 quickstart | **stray-public** |
-| `preview-policy-feed-semantic` | Worker | **on** | — | — | Yes — 200 + `/api/pipelines` data | **stray-public** |
+| `civicsignal` | Worker (API) | **on** (+ previews) | `api.civicsignal.chesterhillsolutions.ca` | — | Partly — landing, manifest, `/api/pipelines` | stray-public |
+| `civicsignal-api-guides` | Worker | off | — | 6 routes on the API host | Yes — docs, manifest, `/api/pipelines` | stray-public |
+| `civicsignal-encoder` | Worker + private container | **on** | — | — | No data — `/embed` 401; host reachable | stray-public |
+| `civicsignal-pipeline` | Worker (cron) | **on** | — | — | No data — 404 advertised `/run` | stray-public |
+| `civicsignal-v1-stage-*-20261022` (5) | Worker (+1 container) | **on** | — | — | One served `/api/pipelines`; others 404/401 | stray-public |
+| `civicsignal-v1-stage-nov16-snapshot` | Worker | off | — | — | No | private |
+| `preview-home-member-gazette` | Worker | **on** | — | — | Yes — 200 quickstart | stray-public |
+| `preview-policy-feed-semantic` | Worker | **on** | — | — | Yes — 200 + `/api/pipelines` | stray-public |
 
-**Private today:** 27 `civicsignal-stage-*` workers plus
-`civicsignal-v1-stage-nov16-snapshot`, `civicsignal-snapshot`, and all 14
-CivicSignal container applications. Containers run with
-`network.mode = private`, no IPv4/IPv6 and no route or custom domain — there is
-no container ingress to close. Sampled workers.dev probes return the Cloudflare
-404.
+Totals then: 125 scripts on the account, 39 Civicsignal scripts + 2 preview
+scripts, 14 Civicsignal containers, 12 Civicsignal hostnames answering, 1 that
+should. After closure: 117 scripts, 33 Civicsignal scripts, **0 Workers with a
+public subdomain flag**, **1 Civicsignal custom domain**, **0 Civicsignal zone
+routes**, 1 hostname answering.
 
-Totals: 125 scripts on the account, 39 CivicSignal scripts + 2 CivicSignal
-preview scripts, 14 CivicSignal containers. 12 CivicSignal hostnames answer
-today; 1 should.
-
-Not CivicSignal and untouched: `cf-opencode`, `chs-site`, `aaronfreeman-prod`,
+Not Civicsignal and untouched: `cf-opencode`, `chs-site`, `aaronfreeman-prod`,
 and the legacy `api` SwaggerUI worker.
-
-## Close these, in this order
-
-Home must be able to serve discovery before the API hostname goes away: home's
-`/llms.txt` currently **302s to the API host**, and `worker.ts`,
-`app/api-docs-content.ts` and `app/admin-data.server.ts` hardcode
-`https://api.civicsignal.chesterhillsolutions.ca`.
-
-1. **Serve discovery from Home** — move `llms.txt`, `/docs/*`, the manifest and
-   `/api/pipelines` behind the Home origin (service binding), then update the
-   hardcoded origins.
-2. **API custom domain** — remove the `routes` entry from `wrangler.jsonc`,
-   redeploy, then delete the custom domain
-   (`DELETE /accounts/{account_id}/workers/domains/{domain_id}`).
-3. **API workers.dev** — `workers_dev:false` + `preview_urls:false` in
-   `wrangler.jsonc`; redeploy.
-4. **api-guides routes** — delete the six zone routes
-   (`DELETE /zones/{zone_id}/workers/routes/{route_id}`). Removing them makes
-   steps 2–3 actually private.
-5. **Encoder** — `workers_dev:false` + `preview_urls:false` in
-   `services/encoder/wrangler.jsonc`; keep the `ENCODER_SERVICE` binding.
-6. **Pipeline** — `workers_dev:false` + `preview_urls:false` in
-   `services/pipeline/wrangler.jsonc`.
-7. **October leftovers** — delete the five `civicsignal-v1-stage-*-20261022`
-   workers and `civicsignal-v1-stage-nov16-snapshot` (or, at minimum, set
-   subdomain `enabled:false, previews_enabled:false`).
-8. **Preview workers** — delete `preview-home-member-gazette` and
-   `preview-policy-feed-semantic`; they have no config in `main`. Then remove
-   `PREVIEW_HOME_HOST` from `services/home/security-headers.ts`.
-
-Alternative if an external API must stay reachable: put Cloudflare Access in
-front of the API hostname. That is still a second surface; it is acceptable only
-as a temporary bridge, not as the steady state.
-
-## Configs that would re-open a surface on the next deploy
-
-| File | Declares | Effect |
-|---|---|---|
-| `wrangler.jsonc` | `workers_dev:true`, no `preview_urls`, custom domain `api.civicsignal…` | Re-opens workers.dev **and** the API hostname |
-| `services/encoder/wrangler.jsonc` | no `workers_dev`, no `preview_urls` | Both default to true → encoder public on every deploy |
-| `services/pipeline/wrangler.jsonc` | `workers_dev:true`, no `preview_urls` | Pipeline public on every deploy |
-| `services/api-guides/wrangler.jsonc` | 6 routes on `api.civicsignal…` | Keeps public docs/data attached to the API hostname |
-| `services/snapshot/wrangler.jsonc`, `services/restore/wrangler.jsonc` | no `preview_urls` | Preview URLs default on |
-| `services/home/security-headers.ts` | allowlists `preview-home-member-gazette…` | Treats a stray preview host as supported |
-| `scripts/diagnose-*.ts`, `scripts/eval-*.ts`, `scripts/production-floor.ts` | hardcode API and encoder workers.dev URLs | Break when the hosts close |
-
-Everything else already declares `workers_dev:false` and
-`preview_urls:false`; `services/home/wrangler.jsonc` is correct: private
-workers.dev, public custom domain only.

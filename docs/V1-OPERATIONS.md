@@ -410,7 +410,7 @@ Retain the previous Worker version, store backup, snapshot, and key backup for r
 Verify public discovery from an external network before announcing the release and after changing its public route. An agent starting with the API URL alone must receive HTTP 200 for the landing page, discovery manifest, and agent instructions without credentials, cookies, or an MCP session. Run this against the public hostname:
 
 ```sh
-base=https://api.civicsignal.chesterhillsolutions.ca
+base=https://civicsignal.chesterhillsolutions.ca
 for path in / /.well-known/civicsignal.json /llms.txt; do
   status=$(curl --disable --silent --show-error --max-time 15 \
     --output /dev/null --write-out '%{http_code}' "$base$path") || exit 1

@@ -318,7 +318,7 @@ Supply the API key through the existing `CIVICSIGNAL_KEY` environment variable. 
 
 ```sh
 bun scripts/eval-v1.ts \
-  --target https://api.civicsignal.chesterhillsolutions.ca \
+  --target https://civicsignal.chesterhillsolutions.ca \
   --provenance /path/to/verified-vectorize-state.json \
   --split holdout \
   --concurrency 1 \
@@ -351,7 +351,7 @@ Collect the 20 calibration cases from the normal serving route:
 
 ```sh
 bun scripts/eval-v1.ts \
-  --target https://api.civicsignal.chesterhillsolutions.ca \
+  --target https://civicsignal.chesterhillsolutions.ca \
   --provenance /path/to/verified-vectorize-state.json \
   --split calibration \
   --calibrate-observed true \
@@ -368,7 +368,7 @@ The normal `/api/statutes` path and the Postgres `/api/brief` path now expose th
 
 ```sh
 bun scripts/bench-v1.ts \
-  --target https://api.civicsignal.chesterhillsolutions.ca \
+  --target https://civicsignal.chesterhillsolutions.ca \
   --provenance /path/to/verified-vectorize-state.json \
   --requests 20 \
   --warmup 2 \

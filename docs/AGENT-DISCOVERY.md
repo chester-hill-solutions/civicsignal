@@ -10,12 +10,12 @@ on 2026-12-01. The v1 release is not scheduled: the separate November 16 staging
 build with the hybrid policy is retained as a candidate, and the recorded v1
 defects remain open rather than closed. Read [the master state](MASTER.md) before
 you treat a live response as release acceptance.
-[Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) ·
+[Live manifest](https://civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) ·
 [Publication receipt](evidence/2026-11-30/serving-plane-audit.json)
 
 ## Public deployment
 
-CivicSignal is in pre-alpha. The API and MCP contracts can change between deployments. The live manifest reports the deployed version, HTTP sources, and available MCP tool names. Use a workspace key to list MCP tools and query data. [Homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://api.civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Agent instructions](https://api.civicsignal.chesterhillsolutions.ca/llms.txt) · [Agent guide](https://api.civicsignal.chesterhillsolutions.ca/docs/agents.md) · [Authentication guide](https://api.civicsignal.chesterhillsolutions.ca/auth.md)
+CivicSignal is in pre-alpha. The API and MCP contracts can change between deployments. The live manifest reports the deployed version, HTTP sources, and available MCP tool names. Use a workspace key to list MCP tools and query data. [Homepage](https://civicsignal.chesterhillsolutions.ca/) · [Live manifest](https://civicsignal.chesterhillsolutions.ca/.well-known/civicsignal.json) · [Agent instructions](https://civicsignal.chesterhillsolutions.ca/llms.txt) · [Agent guide](https://civicsignal.chesterhillsolutions.ca/docs/agents.md) · [Authentication guide](https://civicsignal.chesterhillsolutions.ca/auth.md)
 
 The public documentation Worker serves the Markdown guides and forwards the serving API’s discovery documents. The November 28 cutover verified bilingual citations, semantic statute search, the statute change feed, and MCP retrieval against the served October 15 snapshot. [Documentation Worker](../services/api-guides/wrangler.jsonc) · [Cutover verification](evidence/2026-11-28/public-api-hard-cut.json) · [Previous deployment](evidence/2026-11-28/public-discovery-cloudflare.json)
 
@@ -27,7 +27,7 @@ The serving source builds a public manifest `retrieval` object for configured to
 
 The Worker checks its configuration and serving data and reports each discoverable source in `sources[]`. Read `/.well-known/civicsignal.json` for the machine-readable contract or `/llms.txt` for the same sources and research questions in plain text. Use the `request` from an available edition on the same API origin. OpenAPI documents are anonymous and describe the collection contract, including operations that depend on preview configuration or serving data.
 
-Use the public `GET /api/pipelines` for the dated federal publication inventory. Its `pipelines` entries contain each family’s stable ID, name, priority, and acquisition status. The response includes the snapshot date and counts by priority and status. Inventory discovery requires no credentials and consumes zero workspace units. Use the live manifest’s `sources[]` to check which records you can query on this deployment. [Inventory API](https://api.civicsignal.chesterhillsolutions.ca/api/pipelines) · [Pipeline developer docs](https://api.civicsignal.chesterhillsolutions.ca/docs/pipelines.md)
+Use the public `GET /api/pipelines` for the dated federal publication inventory. Its `pipelines` entries contain each family’s stable ID, name, priority, and acquisition status. The response includes the snapshot date and counts by priority and status. Inventory discovery requires no credentials and consumes zero workspace units. Use the live manifest’s `sources[]` to check which records you can query on this deployment. [Inventory API](https://civicsignal.chesterhillsolutions.ca/api/pipelines) · [Pipeline developer docs](https://civicsignal.chesterhillsolutions.ca/docs/pipelines.md)
 
 | Source | What the authenticated preview can retrieve | Reference |
 | --- | --- | --- |
@@ -80,7 +80,7 @@ Use Streamable HTTP at `/mcp`. Configure the workspace key on the client, initia
 
 MCP content retrieval covers federal statutes and regulations. Parliamentary, Gazette and departmental preview retrieval uses HTTP.
 
-MCP clients can fetch the public HTTP pipeline catalogue to look up stable IDs and acquisition status. Use `tools/list` to determine which retrieval tools are callable on the connected deployment. [Pipeline API](https://api.civicsignal.chesterhillsolutions.ca/api/pipelines) · [Pipeline developer docs](https://api.civicsignal.chesterhillsolutions.ca/docs/pipelines.md)
+MCP clients can fetch the public HTTP pipeline catalogue to look up stable IDs and acquisition status. Use `tools/list` to determine which retrieval tools are callable on the connected deployment. [Pipeline API](https://civicsignal.chesterhillsolutions.ca/api/pipelines) · [Pipeline developer docs](https://civicsignal.chesterhillsolutions.ca/docs/pipelines.md)
 
 | Tool | Returns |
 | --- | --- |
