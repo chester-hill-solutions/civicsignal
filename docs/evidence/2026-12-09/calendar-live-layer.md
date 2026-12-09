@@ -83,6 +83,12 @@ empty, and `mapLiveResponse` maps that to ready-empty, not unavailable.
   documents a local API worker, a remote-backed local API worker, and the
   public surface, and calls out the retired preview host.
 
+Follow-up before broad use: the feed key is issued to `ws_demo_policy`, so
+every live read is metered to that workspace's allowance. The panel now works
+for every signed-in workspace, but a busy surface would exhaust one pilot
+workspace's fuse. Give the feed its own workspace/plan, or raise the allowance,
+before opening it beyond the pilot.
+
 ## The three states
 
 ### 1. Real sitting — archived 2026-12-08, 12 sessions
