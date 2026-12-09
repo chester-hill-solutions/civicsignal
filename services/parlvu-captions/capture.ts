@@ -27,7 +27,6 @@ export const PARLVU_HEADERS = {
   accept: 'text/html,application/vnd.apple.mpegurl,audio/*,*/*;q=0.8',
 } as const;
 export const CAPTION_GUARD_MS = 15_000;
-export const LIVE_IDLE_POLLS = 18;
 
 export interface CaptureEnv {
   CAPTIONS_DB: D1Database;
@@ -269,6 +268,17 @@ async function mapLimit<T, R>(items: T[], limit: number, worker: (item: T, index
   });
   await Promise.all(runners);
   return results;
+}
+
+async function pageSaysAdjourned(deps: CaptureDeps, playerUrl: string): Promise<boolean> {
+  try {
+    const response = await deps.fetch(playerUrl, { headers: PARLVU_HEADERS });
+    if (!response.ok) return false;
+    const page = parsePlayerPage(await response.text());
+    return page?.status === 'adjourned';
+  } catch {
+    return false;
+  }
 }
 
 async function loadMediaPlaylist(deps: CaptureDeps, url: string): Promise<MediaPlaylist> {
@@ -561,8 +571,10 @@ export async function captureStep(env: CaptureEnv, runId: string, options: StepO
   result.skippedIncomplete = prepared.skippedIncomplete;
 
   if (prepared.complete.length === 0) {
+    // A long pause is not adjournment, so the page decides: check it once a
+    // minute and only then mark the run complete.
     const idle = stored.idlePolls + 1;
-    const done = options.live && idle >= LIVE_IDLE_POLLS;
+    const done = options.live && idle >= 6 && idle % 6 === 0 && await pageSaysAdjourned(deps, stored.playerUrl);
     await env.CAPTIONS_DB.prepare('UPDATE caption_run SET idle_polls = ?, status = ?, ended_at = ?, updated_at = ? WHERE id = ?')
       .bind(idle, done ? 'complete' : 'running', done ? now : null, now, runId).run();
     result.lastSequence = prepared.start.sequence;
