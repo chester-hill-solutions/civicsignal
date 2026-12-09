@@ -100,11 +100,34 @@ async function fetchCheck(check: Check): Promise<string | null> {
   return null;
 }
 
-const failures: string[] = [];
-for (const check of checks) {
-  const failure = await fetchCheck(check);
-  if (failure) failures.push(failure);
-  console.log(`${failure ? 'FAIL' : ' OK '} ${String(check.status).padEnd(3)} ${baseOrigin}${check.path}`);
+/**
+ * A version switch can trail the deployment record by a few seconds, so a
+ * failure is retried before it is reported. A genuinely stale surface still
+ * fails every attempt.
+ */
+const attempts = Number(process.env.CIVICSIGNAL_VERIFY_ATTEMPTS ?? '5');
+const retryDelayMs = Number(process.env.CIVICSIGNAL_VERIFY_RETRY_MS ?? '2000');
+
+async function runAll(): Promise<string[]> {
+  const failures: string[] = [];
+  for (const check of checks) {
+    const failure = await fetchCheck(check);
+    if (failure) failures.push(failure);
+    if (process.env.CIVICSIGNAL_VERIFY_QUIET !== '1') {
+      console.log(`${failure ? 'FAIL' : ' OK '} ${String(check.status).padEnd(3)} ${baseOrigin}${check.path}`);
+    }
+  }
+  return failures;
+}
+
+let failures: string[] = [];
+for (let attempt = 1; attempt <= attempts; attempt++) {
+  failures = await runAll();
+  if (failures.length === 0) break;
+  if (attempt < attempts) {
+    console.log(`attempt ${attempt}/${attempts} saw ${failures.length} mismatch(es); retrying in ${retryDelayMs} ms`);
+    await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+  }
 }
 
 if (failures.length > 0) {
