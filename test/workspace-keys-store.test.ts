@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createApiKey } from '@chester-hill-solutions/auth-d1';
 import { workspaces } from '@chester-hill-solutions/auth-d1/schema';
 import { drizzle } from 'drizzle-orm/d1';
@@ -11,7 +12,8 @@ import {
 } from '../services/home/app/workspace-keys.server';
 import { testD1 } from './helpers/d1';
 
-// Home's auth migration owns this table; the key store only consumes it.
+// Home's auth migrations own these tables; the key store only consumes them.
+const AUDIT_DDL = readFileSync('services/home/auth-migrations/0015_workspace_key_audit.sql', 'utf8');
 const RATE_LIMIT_DDL = `CREATE TABLE IF NOT EXISTS auth_rate_limit (
   bucket TEXT NOT NULL,
   key TEXT NOT NULL,
@@ -21,14 +23,15 @@ const RATE_LIMIT_DDL = `CREATE TABLE IF NOT EXISTS auth_rate_limit (
 );`;
 
 function fixture() {
-  const local = testD1();
-  local.sqlite.exec(RATE_LIMIT_DDL);
-  local.sqlite.exec(`
+  const keys = testD1();
+  const app = testD1({ schema: `${AUDIT_DDL}\n${RATE_LIMIT_DDL}` });
+  keys.sqlite.exec(`
     INSERT INTO workspace(id, name) VALUES ('ws-a', 'Alpha'), ('ws-b', 'Beta'), ('ws-disabled', 'Suspended');
     INSERT INTO civic_workspace_billing(workspace_id, plan, fuse_limit, fuse_soft_warn, enabled) VALUES
       ('ws-a', 'free', 10, 0, 1), ('ws-b', 'free', 10, 0, 1), ('ws-disabled', 'free', 10, 0, 0);
   `);
-  return { ...local, store: { keys: local.db, limits: local.db } };
+  return { ...keys, app, store: { keys: keys.db, app: app.db },
+    close: () => { keys.close(); app.close(); } };
 }
 
 type Fixture = ReturnType<typeof fixture>;
@@ -94,7 +97,7 @@ describe('workspace key store', () => {
         workspaceId: 'ws-b', actorUserId: 'u-other', sourceIp: null, keyId: reveal.id,
       })).rejects.toMatchObject({ code: 'not-found', status: 404 });
       expect((await authenticate(f, reveal.rawKey)).customer.id).toBe('ws-a');
-      expect(f.sqlite.prepare("SELECT count(*) AS n FROM workspace_key_audit WHERE key_id = ? AND action = 'revoke'")
+      expect(f.app.sqlite.prepare("SELECT count(*) AS n FROM workspace_key_audit WHERE key_id = ? AND action = 'revoke'")
         .get(reveal.id)).toEqual({ n: 0 });
     } finally { f.close(); }
   });
@@ -195,11 +198,11 @@ describe('workspace key store', () => {
       const hour = 60 * 60 * 1000;
       const hourStart = Math.floor(Date.now() / hour) * hour;
       const dayStart = Math.floor(Date.now() / (24 * hour)) * (24 * hour);
-      f.sqlite.prepare('INSERT INTO auth_rate_limit (bucket, key, window_start, count) VALUES (?, ?, ?, ?)')
+      f.app.sqlite.prepare('INSERT INTO auth_rate_limit (bucket, key, window_start, count) VALUES (?, ?, ?, ?)')
         .run('workspace-key-mint-workspace', await rateLimitKey('key-mint-workspace', 'ws-a'), dayStart, 10);
       await expect(mint(f)).rejects.toMatchObject({ code: 'limited', status: 429 });
 
-      f.sqlite.prepare('INSERT INTO auth_rate_limit (bucket, key, window_start, count) VALUES (?, ?, ?, ?)')
+      f.app.sqlite.prepare('INSERT INTO auth_rate_limit (bucket, key, window_start, count) VALUES (?, ?, ?, ?)')
         .run('workspace-key-revoke-actor', await rateLimitKey('key-revoke-actor', 'u-owner'), hourStart, 30);
       await expect(revokeWorkspaceKey(f.store, {
         workspaceId: 'ws-a', actorUserId: 'u-owner', sourceIp: null, keyId: 'wak_missing',
@@ -234,7 +237,9 @@ describe('workspace key store', () => {
       await revokeWorkspaceKey(f.store, {
         workspaceId: 'ws-a', actorUserId: 'u-owner', sourceIp: '203.0.113.7', keyId: rotated.key.id,
       });
-      const rows = f.sqlite.prepare(`SELECT workspace_id, key_id, actor_user_id, action, key_kind, source_ip
+      // The audit lives in Home's app auth store, never beside the sealed keys.
+      expect(f.sqlite.prepare("SELECT name FROM sqlite_master WHERE name = 'workspace_key_audit'").get()).toBeUndefined();
+      const rows = f.app.sqlite.prepare(`SELECT workspace_id, key_id, actor_user_id, action, key_kind, source_ip
         FROM workspace_key_audit ORDER BY created_at, rowid`).all();
       expect(rows).toEqual([
         { workspace_id: 'ws-a', key_id: first.id, actor_user_id: 'u-owner', action: 'mint', key_kind: 'server', source_ip: '203.0.113.7' },
@@ -242,7 +247,7 @@ describe('workspace key store', () => {
         { workspace_id: 'ws-a', key_id: first.id, actor_user_id: 'u-owner', action: 'rotate', key_kind: 'server', source_ip: '203.0.113.7' },
         { workspace_id: 'ws-a', key_id: rotated.key.id, actor_user_id: 'u-owner', action: 'revoke', key_kind: 'server', source_ip: '203.0.113.7' },
       ]);
-      const dump = JSON.stringify(f.sqlite.prepare('SELECT * FROM workspace_key_audit').all());
+      const dump = JSON.stringify(f.app.sqlite.prepare('SELECT * FROM workspace_key_audit').all());
       expect(dump).not.toContain(first.rawKey);
       expect(dump).not.toContain(rotated.key.rawKey);
     } finally { f.close(); }
@@ -252,12 +257,12 @@ describe('workspace key store', () => {
     const f = fixture();
     try {
       const stale = Date.now() - AUDIT_RETENTION_MS - 1;
-      f.sqlite.prepare(`INSERT INTO workspace_key_audit
+      f.app.sqlite.prepare(`INSERT INTO workspace_key_audit
         (id, workspace_id, key_id, actor_user_id, action, key_kind, source_ip, created_at)
         VALUES ('old', 'ws-a', 'wak_old', 'u-owner', 'mint', 'server', NULL, ?)`).run(stale);
       await mint(f);
-      expect(f.sqlite.prepare("SELECT count(*) AS n FROM workspace_key_audit WHERE id = 'old'").get()).toEqual({ n: 0 });
-      expect(f.sqlite.prepare("SELECT count(*) AS n FROM workspace_key_audit WHERE action = 'mint' AND id != 'old'").get())
+      expect(f.app.sqlite.prepare("SELECT count(*) AS n FROM workspace_key_audit WHERE id = 'old'").get()).toEqual({ n: 0 });
+      expect(f.app.sqlite.prepare("SELECT count(*) AS n FROM workspace_key_audit WHERE action = 'mint' AND id != 'old'").get())
         .toEqual({ n: 1 });
     } finally { f.close(); }
   });

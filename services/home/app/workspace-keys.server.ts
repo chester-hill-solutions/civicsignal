@@ -51,10 +51,10 @@ export class KeyStoreError extends Error {
  * unit-testable. In Home they are the API_AUTH_DB and APP_AUTH_DB bindings.
  */
 export type KeyStore = {
-  /** civicsignal-api-auth: workspace_api_key, civic_workspace_billing, workspace_key_audit. */
+  /** API_AUTH_DB (civicsignal-api-auth): workspace_api_key and civic_workspace_billing. */
   keys: D1Database;
-  /** civicsignal-app-auth: auth_rate_limit counters. */
-  limits: D1Database;
+  /** APP_AUTH_DB (civicsignal-app-auth): auth_rate_limit counters and workspace_key_audit. */
+  app: D1Database;
 };
 
 /** Caller identity is already authorized by the route (requireWorkspace). */
@@ -167,28 +167,32 @@ async function activeKeyCount(keys: D1Database, workspaceId: string, now: number
   return row?.count ?? 0;
 }
 
-function auditStatement(keys: D1Database, row: {
+function auditStatement(app: D1Database, row: {
   workspaceId: string; keyId: string; actorUserId: string; action: KeyAuditAction;
   keyKind: KeyKind; sourceIp: string | null; createdAt: number;
 }): D1PreparedStatement {
-  return keys.prepare(`INSERT INTO workspace_key_audit
+  return app.prepare(`INSERT INTO workspace_key_audit
     (id, workspace_id, key_id, actor_user_id, action, key_kind, source_ip, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(crypto.randomUUID(), row.workspaceId, row.keyId, row.actorUserId, row.action,
       row.keyKind, row.sourceIp, row.createdAt);
 }
 
-function pruneAuditStatement(keys: D1Database, workspaceId: string, now: number): D1PreparedStatement {
-  return keys.prepare('DELETE FROM workspace_key_audit WHERE workspace_id = ? AND created_at < ?')
+function pruneAuditStatement(app: D1Database, workspaceId: string, now: number): D1PreparedStatement {
+  return app.prepare('DELETE FROM workspace_key_audit WHERE workspace_id = ? AND created_at < ?')
     .bind(workspaceId, now - AUDIT_RETENTION_MS);
 }
 
-async function enforceMintLimits(limits: D1Database, input: { actorUserId: string; workspaceId: string }): Promise<void> {
+async function writeAudit(app: D1Database, statements: D1PreparedStatement[], workspaceId: string, now: number): Promise<void> {
+  await app.batch([...statements, pruneAuditStatement(app, workspaceId, now)]);
+}
+
+async function enforceMintLimits(app: D1Database, input: { actorUserId: string; workspaceId: string }): Promise<void> {
   try {
     const decisions = await Promise.all([
-      consumeRateLimit(limits, { bucket: 'workspace-key-mint-actor',
+      consumeRateLimit(app, { bucket: 'workspace-key-mint-actor',
         key: await rateLimitKey('key-mint-actor', input.actorUserId), limit: 5, windowSeconds: 60 * 60 }),
-      consumeRateLimit(limits, { bucket: 'workspace-key-mint-workspace',
+      consumeRateLimit(app, { bucket: 'workspace-key-mint-workspace',
         key: await rateLimitKey('key-mint-workspace', input.workspaceId), limit: 10, windowSeconds: 24 * 60 * 60 }),
     ]);
     const retryAfter = rateLimitRetryAfter(decisions);
@@ -201,9 +205,9 @@ async function enforceMintLimits(limits: D1Database, input: { actorUserId: strin
   }
 }
 
-async function enforceRevokeLimits(limits: D1Database, actorUserId: string): Promise<void> {
+async function enforceRevokeLimits(app: D1Database, actorUserId: string): Promise<void> {
   try {
-    const decision = await consumeRateLimit(limits, { bucket: 'workspace-key-revoke-actor',
+    const decision = await consumeRateLimit(app, { bucket: 'workspace-key-revoke-actor',
       key: await rateLimitKey('key-revoke-actor', actorUserId), limit: 30, windowSeconds: 60 * 60 });
     if (!decision.allowed) {
       throw new KeyStoreError('limited', 'Too many key changes. Try again later.', 429, decision.retryAfterSeconds);
@@ -271,7 +275,7 @@ export async function listWorkspaceKeys(store: KeyStore, workspaceId: string): P
  */
 export async function mintWorkspaceKey(store: KeyStore, input: MintKeyInput): Promise<KeyReveal> {
   const now = Date.now();
-  await enforceMintLimits(store.limits, input);
+  await enforceMintLimits(store.app, input);
   const name = validateName(input.name);
   const expiresAt = validateExpiry(input.kind, input.expiresAt, now);
   await assertBillingEnabled(store.keys, input.workspaceId);
@@ -296,17 +300,13 @@ export async function mintWorkspaceKey(store: KeyStore, input: MintKeyInput): Pr
     // Post-insert count closes the race between two mints that both passed
     // the pre-check: the later row is revoked and the request answers key-limit.
     if (await activeKeyCount(store.keys, input.workspaceId, now) > MAX_ACTIVE_KEYS) throw keyLimit();
-    const statements: D1PreparedStatement[] = [];
     if (expiresAt !== null) {
-      statements.push(store.keys.prepare('UPDATE workspace_api_key SET expires_at = ?, updated_at = ? WHERE id = ? AND workspace_id = ?')
-        .bind(expiresAt, now, created.apiKey.id, input.workspaceId));
+      await store.keys.prepare('UPDATE workspace_api_key SET expires_at = ?, updated_at = ? WHERE id = ? AND workspace_id = ?')
+        .bind(expiresAt, now, created.apiKey.id, input.workspaceId).run();
     }
-    statements.push(
-      auditStatement(store.keys, { workspaceId: input.workspaceId, keyId: created.apiKey.id,
-        actorUserId: input.actorUserId, action: 'mint', keyKind: input.kind, sourceIp: input.sourceIp, createdAt: now }),
-      pruneAuditStatement(store.keys, input.workspaceId, now),
-    );
-    await store.keys.batch(statements);
+    await writeAudit(store.app, [auditStatement(store.app, { workspaceId: input.workspaceId, keyId: created.apiKey.id,
+      actorUserId: input.actorUserId, action: 'mint', keyKind: input.kind, sourceIp: input.sourceIp, createdAt: now })],
+    input.workspaceId, now);
   } catch (error) {
     await revokeApiKey(db, created.apiKey.id, input.workspaceId).catch(() => undefined);
     if (error instanceof KeyStoreError) throw error;
@@ -322,7 +322,7 @@ export async function mintWorkspaceKey(store: KeyStore, input: MintKeyInput): Pr
  */
 export async function revokeWorkspaceKey(store: KeyStore, input: RevokeKeyInput): Promise<{ keyId: string }> {
   const now = Date.now();
-  await enforceRevokeLimits(store.limits, input.actorUserId);
+  await enforceRevokeLimits(store.app, input.actorUserId);
   const keyId = validateKeyId(input.keyId);
   try {
     const row = await store.keys
@@ -330,11 +330,9 @@ export async function revokeWorkspaceKey(store: KeyStore, input: RevokeKeyInput)
       .bind(keyId, input.workspaceId).first<{ display_prefix: string }>();
     if (!row) throw notFound();
     if (!await revokeApiKey(drizzle(store.keys), keyId, input.workspaceId)) throw notFound();
-    await store.keys.batch([
-      auditStatement(store.keys, { workspaceId: input.workspaceId, keyId, actorUserId: input.actorUserId,
-        action: 'revoke', keyKind: auditKind(kindOf(row.display_prefix)), sourceIp: input.sourceIp, createdAt: now }),
-      pruneAuditStatement(store.keys, input.workspaceId, now),
-    ]);
+    await writeAudit(store.app, [auditStatement(store.app, { workspaceId: input.workspaceId, keyId,
+      actorUserId: input.actorUserId, action: 'revoke', keyKind: auditKind(kindOf(row.display_prefix)),
+      sourceIp: input.sourceIp, createdAt: now })], input.workspaceId, now);
     return { keyId };
   } catch (error) {
     if (error instanceof KeyStoreError) throw error;
@@ -349,7 +347,7 @@ export async function revokeWorkspaceKey(store: KeyStore, input: RevokeKeyInput)
  */
 export async function rotateWorkspaceKey(store: KeyStore, input: RotateKeyInput): Promise<{ key: KeyReveal; oldKeyExpiresAt: number }> {
   const now = Date.now();
-  await enforceMintLimits(store.limits, input);
+  await enforceMintLimits(store.app, input);
   const keyId = validateKeyId(input.keyId);
   const overlapHours = input.overlapHours ?? DEFAULT_ROTATE_OVERLAP_HOURS;
   if (!Number.isInteger(overlapHours) || overlapHours < 0 || overlapHours > MAX_ROTATE_OVERLAP_HOURS) {
@@ -357,15 +355,17 @@ export async function rotateWorkspaceKey(store: KeyStore, input: RotateKeyInput)
   }
 
   const db = drizzle(store.keys);
+  let previousExpiresAt: number | null = null;
   let created: { apiKey: WorkspaceApiKeyRow; rawKey: string };
   try {
     const row = await store.keys
-      .prepare("SELECT name, display_prefix FROM workspace_api_key WHERE id = ? AND workspace_id = ? AND status = 'active'")
-      .bind(keyId, input.workspaceId).first<{ name: string; display_prefix: string }>();
+      .prepare("SELECT name, display_prefix, expires_at FROM workspace_api_key WHERE id = ? AND workspace_id = ? AND status = 'active'")
+      .bind(keyId, input.workspaceId).first<{ name: string; display_prefix: string; expires_at: number | null }>();
     if (!row) throw notFound();
     if (kindOf(row.display_prefix) !== 'server') {
       throw new KeyStoreError('invalid-key', 'Only server keys rotate with an overlap.', 400);
     }
+    previousExpiresAt = row.expires_at;
     await assertBillingEnabled(store.keys, input.workspaceId);
     if (await activeKeyCount(store.keys, input.workspaceId, now) >= MAX_ACTIVE_KEYS) throw keyLimit();
     created = await createApiKey(db, {
@@ -383,17 +383,20 @@ export async function rotateWorkspaceKey(store: KeyStore, input: RotateKeyInput)
   const oldKeyExpiresAt = now + overlapHours * 60 * 60 * 1000;
   try {
     if (await activeKeyCount(store.keys, input.workspaceId, now) > MAX_ACTIVE_KEYS) throw keyLimit();
-    await store.keys.batch([
-      store.keys.prepare("UPDATE workspace_api_key SET expires_at = ?, updated_at = ? WHERE id = ? AND workspace_id = ? AND status = 'active'")
-        .bind(oldKeyExpiresAt, now, keyId, input.workspaceId),
-      auditStatement(store.keys, { workspaceId: input.workspaceId, keyId: created.apiKey.id,
+    const updated = await store.keys
+      .prepare("UPDATE workspace_api_key SET expires_at = ?, updated_at = ? WHERE id = ? AND workspace_id = ? AND status = 'active'")
+      .bind(oldKeyExpiresAt, now, keyId, input.workspaceId).run();
+    if (updated.meta.changes !== 1) throw notFound();
+    await writeAudit(store.app, [
+      auditStatement(store.app, { workspaceId: input.workspaceId, keyId: created.apiKey.id,
         actorUserId: input.actorUserId, action: 'mint', keyKind: 'server', sourceIp: input.sourceIp, createdAt: now }),
-      auditStatement(store.keys, { workspaceId: input.workspaceId, keyId, actorUserId: input.actorUserId,
-        action: 'rotate', keyKind: 'server', sourceIp: input.sourceIp, createdAt: now }),
-      pruneAuditStatement(store.keys, input.workspaceId, now),
-    ]);
+      auditStatement(store.app, { workspaceId: input.workspaceId, keyId,
+        actorUserId: input.actorUserId, action: 'rotate', keyKind: 'server', sourceIp: input.sourceIp, createdAt: now }),
+    ], input.workspaceId, now);
   } catch (error) {
     await revokeApiKey(db, created.apiKey.id, input.workspaceId).catch(() => undefined);
+    await store.keys.prepare('UPDATE workspace_api_key SET expires_at = ?, updated_at = ? WHERE id = ? AND workspace_id = ?')
+      .bind(previousExpiresAt, now, keyId, input.workspaceId).run().catch(() => undefined);
     if (error instanceof KeyStoreError) throw error;
     throw unavailable();
   }
