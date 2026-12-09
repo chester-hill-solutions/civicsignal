@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { briefCheckKeySchema, briefSourceKeySchema } from '../src/web/brief-citation';
 import {
   UnsupportedBriefDocumentVersion, briefDocumentFingerprint, briefDocumentText,
   migrateBriefDocument, validateBriefDocument, type BriefDocument,
@@ -204,6 +205,67 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('authored brief pe
       .bind(oldDraft).first()).toEqual({ n: 0 });
     expect(await db.prepare('SELECT count(*) AS n FROM policy_file_brief_version WHERE brief_id = ?')
       .bind(oldFinal).first()).toEqual({ n: 2 });
+  });
+
+  it('resolves a document’s citation keys against the file’s records in batched reads', async () => {
+    const evidenceId = 'statutes-canada:act-eng-test';
+    const evidenceCitation = 'Test Act, s. 1';
+    const evidenceUrl = 'https://laws-lois.justice.gc.ca/eng/acts/T-1/section-1.html';
+    const gazetteKey = 'a'.repeat(64);
+    const gazetteLabel = 'Avis de la Gazette';
+    const gazetteUrl = 'https://gazette.gc.ca/rp-pr/p2/2026/2026-04-22/html/sor-dors65-fra.html';
+    const watchId = uuid(777);
+    const checkedAt = '2026-12-01T12:00:00Z';
+    await db.batch([
+      db.prepare(`INSERT INTO policy_file_evidence(workspace_id, file_id, corpus_id, source_id, language, act, section,
+          citation, source_url, attribution, excerpt, observed_at, saved_by)
+        VALUES ('brief-workspace', 'file', 'statutes-canada', ?1, 'en', 'Test Act', '1', ?2, ?3, 'Justice Laws', NULL,
+          '2026-12-01T00:00:00Z', 'owner')`).bind(evidenceId, evidenceCitation, evidenceUrl),
+      db.prepare(`INSERT INTO policy_file_gazette_reference(workspace_id, file_id, event_key, language, label, source_url,
+          part, kind, publication_date, observed_at)
+        VALUES ('brief-workspace', 'file', ?1, 'fr', ?2, ?3, 'II', 'added', '2026-04-22', '2026-12-01T00:00:00Z')`)
+        .bind(gazetteKey, gazetteLabel, gazetteUrl),
+      db.prepare(`INSERT INTO policy_file_watch(id, workspace_id, file_id, corpus_id, source_id, language, followed_at,
+          last_started_at, last_result)
+        VALUES (?1, 'brief-workspace', 'file', 'statutes-canada', ?2, 'en', 1, 1, ?3)`).bind(watchId, evidenceId,
+        JSON.stringify({ scope: { sourceId: evidenceId, language: 'en' },
+          recordedWindow: { since: '2026-11-26T18:00:00Z', until: '2026-12-03T18:00:00Z' },
+          coverage: { status: 'observed-only', revision: 'abcdef1', asOf: '2026-11-16', lastRunAt: '2026-12-01T00:47:45Z' },
+          checkedAt, items: [] })),
+    ]);
+    try {
+      const citation = (citation: string, sourceUrl: string, language: 'en' | 'fr') =>
+        ({ citation, sourceUrl, language, origin: 'official' as const });
+      const document = validateBriefDocument({ schemaVersion: 1, blocks: [
+        { type: 'paragraph', id: uuid(1), content: [
+          { type: 'text', text: 'See ' },
+          { type: 'citation', id: uuid(2), sourceKey: briefSourceKeySchema.parse([false, evidenceId, 'en']),
+            checkKey: briefCheckKeySchema.parse([watchId, checkedAt]), snapshot: citation(evidenceCitation, evidenceUrl, 'en') },
+          { type: 'citation', id: uuid(3), sourceKey: briefSourceKeySchema.parse([true, gazetteKey, 'fr']),
+            snapshot: citation(gazetteLabel, gazetteUrl, 'fr') },
+          { type: 'citation', id: uuid(4), sourceKey: briefSourceKeySchema.parse([false, 'missing-source', 'en']),
+            snapshot: citation('Missing Act, s. 1', 'https://laws-lois.justice.gc.ca/eng/acts/M-1/section-1.html', 'en') },
+        ] },
+      ] });
+      const resolution = await briefs.resolveCitations(owner, document);
+      expect(resolution.references.map(({ number, status }) => ({ number, status }))).toEqual([
+        { number: 1, status: 'ok' }, { number: 2, status: 'ok' }, { number: 3, status: 'broken' },
+      ]);
+      expect(resolution.references[0]?.display).toMatchObject({ citation: evidenceCitation, sourceUrl: evidenceUrl,
+        language: 'en', origin: 'official', official: true, status: 'ok' });
+      expect(resolution.checks.map(({ watchId: id, citedAt, status, live }) =>
+        ({ watchId: id, citedAt, status, live: live?.checkedAt })))
+        .toEqual([{ watchId, citedAt: checkedAt, status: 'ok', live: checkedAt }]);
+      // Resolution is a read: a viewer may resolve, an outsider may not.
+      expect((await briefs.resolveCitations(viewer, document)).references).toHaveLength(3);
+      await expect(briefs.resolveCitations(outsider, document)).rejects.toMatchObject({ status: 404 });
+    } finally {
+      await db.batch([
+        db.prepare('DELETE FROM policy_file_watch WHERE id = ?').bind(watchId),
+        db.prepare('DELETE FROM policy_file_gazette_reference WHERE event_key = ?').bind(gazetteKey),
+        db.prepare('DELETE FROM policy_file_evidence WHERE source_id = ?').bind(evidenceId),
+      ]);
+    }
   });
 
   it('paginates heads with a stable cursor', async () => {

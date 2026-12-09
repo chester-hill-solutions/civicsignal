@@ -30,6 +30,7 @@ export default [
         route('brief', 'routes/policy-brief.tsx'),
         route('briefs', 'routes/policy-saved-briefs.tsx'),
         route('briefs/:briefId', 'routes/policy-saved-brief.tsx'),
+        route('briefs/:briefId/edit', 'routes/policy-brief-editor.tsx'),
         route('watch', 'routes/policy-watch.tsx'),
         route('gazette', 'routes/policy-gazette.tsx'),
         route('settings', 'routes/policy-file-settings.tsx'),
