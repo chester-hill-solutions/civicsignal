@@ -36,9 +36,10 @@ commercial-purpose classification, and a transcription/retention decision. Then
 update this document, the licence register and `docs/parlvu/04` before changing
 a flag.
 
-**Enabling one approved staging pilot (only after the gates clear):** set
-`PARLVU_PREVIEW=on` in the API and Home staging configuration, allowlist a
-single workspace with
+**Enabling one approved staging pilot (only after the gates clear):** apply the
+ParlVu D1 migrations (0014-0016) to the target database first - the route reads
+the 0016 columns - then set `PARLVU_PREVIEW=on` in the API and Home staging
+configuration, allowlist a single workspace with
 `WORKSPACE_GATE_ALLOW='{"workspace.parlvu":["<workspace-id>"]}'`, deploy both
 Workers, and confirm `/api/parlvu/live` answers 200 for that workspace only.
 
