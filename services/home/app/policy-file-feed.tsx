@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { Form, useFetcher, useSearchParams } from 'react-router';
 import { readFeedFilters, relevanceFor, type FeedCoverage, type FeedRecord, type FeedSource, type FeedFlag, type FeedWeekChange } from '../../../src/web/policy-file-feed';
 import { Button } from '../components/ui/button';
@@ -439,12 +439,16 @@ export function WeekChangeStripView({ view, language, reviewFailed, children }: 
   children?: ReactNode;
 }) {
   const t = copy[language];
+  // No extra keyboard stop: the note is a tooltip plus an sr-only description
+  // referenced from the status line.
+  const noteId = useId();
+  const help = [view.note, view.undated].filter(Boolean).join(' ');
   return <div className="feed-week-change">
-    <p className="feed-week-change-text">{view.text}</p>
+    <p className="feed-week-change-text" title={help || undefined}
+      aria-describedby={help ? noteId : undefined}>{view.text}</p>
+    {help && <span id={noteId} className="sr-only">{help}</span>}
     {view.showReviewed && children}
     {reviewFailed && <p role="alert" className="workspace-field-error">{t.reviewError}</p>}
-    {view.note && <p className="muted feed-week-change-note">{view.note}</p>}
-    {view.undated && <p className="muted feed-week-change-note">{view.undated}</p>}
   </div>;
 }
 
@@ -457,7 +461,7 @@ export function WeekChangeStrip({ change, language }: { change: FeedWeekChange; 
     reviewFailed={review.data?.state === 'unavailable'}>
     <review.Form method="post">
       <input type="hidden" name="intent" value="review-file" />
-      <Button type="submit" size="touch" pending={review.state !== 'idle'} pendingLabel={t.reviewed}>{t.reviewed}</Button>
+      <Button type="submit" variant="outline" size="touch" pending={review.state !== 'idle'} pendingLabel={t.reviewed}>{t.reviewed}</Button>
     </review.Form>
   </WeekChangeStripView>;
 }
@@ -556,9 +560,9 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
 
   return <section className="workspace-section policy-file-feed" aria-labelledby="policy-file-feed-title">
     <header className="policy-file-feed-head">
-      <div><h2 id="policy-file-feed-title">{t.heading}</h2><p className="muted">{feed.checkedAt
-        ? t.statusLine(visible.length, formatDate(feed.checkedAt, language)) : t.statusUnchecked(visible.length)}</p></div>
-      <span className="policy-file-feed-count">{visible.length}</span>
+      <div><h2 id="policy-file-feed-title">{t.heading} <span className="feed-count-badge">{visible.length}</span></h2>
+        <p className="muted">{feed.checkedAt
+          ? t.statusLine(visible.length, formatDate(feed.checkedAt, language)) : t.statusUnchecked(visible.length)}</p></div>
       <p className="sr-only" role="status" aria-live="polite">{t.status(likelyAll.length, passing.length, dismissed.length)}{weekChangeStatusSegment(feed.weekChange, language)}</p>
     </header>
     {!feed.hasCriteria ? <NewFileEmpty language={language} canWrite={canWrite} briefReady={briefReady} />
@@ -585,18 +589,18 @@ export function PolicyFileFeed({ feed, criteria, language, flagsEnabled, readerE
             onChange={event => setFilter('to', event.currentTarget.value)} /></label>
           <label className="feed-inline-check"><input type="checkbox" checked={filters.includeExcluded} onChange={event => setFilter('includeExcluded', event.currentTarget.checked)} />{t.include}</label>
           {feed.hiddenExclusionCount > 0 && <span className="muted">{t.hidden(feed.hiddenExclusionCount)}</span>}
+          {coverageSummary && <div className="feed-coverage">
+            <p className="feed-coverage-summary">{coverageSummary}</p>
+            <ul aria-label={t.coverageList}>
+              {feed.coverage.map(item => <li key={item.source} data-state={item.state}>
+                <span>{sourceLabels[language][item.source]}</span><span>{coverageLabels[language][item.state]}</span>
+                {item.note && <span className="muted">{item.note}</span>}
+              </li>)}
+            </ul>
+          </div>}
         </div>
       </details>
     </div>
-    {coverageSummary && <details className="feed-coverage">
-      <summary aria-label={`${t.coverageSummary}: ${coverageSummary}`}><span className="feed-coverage-full">{coverageSummary}</span></summary>
-      <ul aria-label={t.coverageList}>
-        {feed.coverage.map(item => <li key={item.source} data-state={item.state}>
-          <span>{sourceLabels[language][item.source]}</span><span>{coverageLabels[language][item.state]}</span>
-          {item.note && <span className="muted">{item.note}</span>}
-        </li>)}
-      </ul>
-    </details>}
     {weekChangeStripVisible(feed) && <WeekChangeStrip change={feed.weekChange} language={language} />}
     {visible.length === 0 ? <div className="feed-relevance-empty">
         <p className="workspace-surface-empty">{filters.type !== 'all' || filters.flag !== 'all' || filters.language !== 'all'
@@ -638,7 +642,7 @@ function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLi
     {likely.length > 0 && <section className="feed-group" aria-labelledby="feed-group-likely">
       <div className="feed-group-head">
         <h3 id="feed-group-likely">{t.likely}</h3>
-        <span>{likelyAll.length}</span>
+        <span className="feed-count-badge">{likelyAll.length}</span>
       </div>
       <ul>{likely.map(record => <FeedRow key={`likely-${record.recordKey}`} record={record} criteria={criteria}
         language={language} selected={readerKey === record.recordKey} flagsEnabled={flagsEnabled}
@@ -650,19 +654,19 @@ function FeedResults({ likely, likelyAll, passing, dismissed, visible, showAllLi
     </section>}
     {passing.length > 0 && <p className="feed-passing-note">{t.mentions(visible.length, likelyAll.length)}</p>}
     {passing.length > 0 && <details className="feed-passing" id="feed-passing">
-      <summary>{t.passing} · {passing.length}</summary>
+      <summary>{t.passing} <span className="feed-count-badge">{passing.length}</span></summary>
       <p className="feed-passing-note">{t.passingRule}</p>
       <ul>{passing.map(item => <FeedRow key={`passing-${item.record.recordKey}`} record={item.record} criteria={criteria}
         language={language} selected={readerKey === item.record.recordKey} flagsEnabled={flagsEnabled}
         term={item.term} relevance="passing" onOpen={element => onOpen(item.record, element)} />)}</ul>
     </details>}
     {dismissed.length > 0 && <details className="feed-dismissed">
-      <summary>{t.dismissed} · {dismissed.length}</summary>
+      <summary>{t.dismissed} <span className="feed-count-badge">{dismissed.length}</span></summary>
       <ul>{dismissed.map(item => <DismissedRow key={`dismissed-${item.record.recordKey}`} record={item.record}
         dismissal={item.dismissal} term={item.term} language={language} />)}</ul>
     </details>}
     <details className="feed-all">
-      <summary>{t.allMatchesAudit} · {visible.length}</summary>
+      <summary>{t.allMatchesAudit} <span className="feed-count-badge">{visible.length}</span></summary>
       <ul>{visible.map(record => <FeedRow key={`all-${record.recordKey}`} record={record} criteria={criteria}
         language={language} selected={readerKey === record.recordKey} flagsEnabled={flagsEnabled}
         term={recordTerm(record, criteria, language)} onOpen={element => onOpen(record, element)} />)}</ul>
