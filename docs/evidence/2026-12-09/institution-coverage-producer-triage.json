@@ -8,7 +8,8 @@
     "producerFixesCommit": "b5a3810",
     "deployments": [
       { "workerVersion": "957d3173-72ad-4cca-8e78-3e9c847d4cf4", "containerImage": "sha256:88b629a27b49cde84fd5b13d170cc128ff99d482777dcd746fd3110a35c91e11", "containersRollout": "immediate", "note": "producer transport/parser fixes" },
-      { "workerVersion": "c55b6a0b-3f27-490b-b297-9ccbabbe7dd3", "containerImage": "sha256:5e58cdb47b40dbbc471c54e77fecb12c56330b7b8e3ff4e2d705d3a762377041", "containersRollout": "immediate", "note": "serving-check image contents and diagnostics" }
+      { "workerVersion": "c55b6a0b-3f27-490b-b297-9ccbabbe7dd3", "containerImage": "sha256:5e58cdb47b40dbbc471c54e77fecb12c56330b7b8e3ff4e2d705d3a762377041", "containersRollout": "immediate", "note": "serving-check image contents and diagnostics; this is the image the serving replay verified" },
+      { "workerVersion": "34579759-7b03-4021-8f85-c55823c8985b", "containersRollout": "immediate", "note": "final sync deploy of commit 2b0554b; the serving path is unchanged from the verified image" }
     ]
   },
   "verificationOccurrence": {
