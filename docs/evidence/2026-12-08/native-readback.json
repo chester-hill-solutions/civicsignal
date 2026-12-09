@@ -3,7 +3,7 @@
   "date": "2026-12-08",
   "method": "cf workflows instances list (trigger_source=binding, created_on<=48h) + verify-publication-occurrence.py / verify-parliament-occurrence.py / verify-institution-coverage-source.py, shell timeout 600000ms, one retry on failure/empty; receipts in docs/evidence/<UTC occurrence date>/.",
   "summary": {
-    "verifiedFamilies": 8,
+    "verifiedFamilies": 9,
     "degradedFamilies": 0,
     "verifiedIds": [
       "parliament-business-status",
@@ -13,7 +13,8 @@
       "canadabuys-tender-notices",
       "health-canada-notices-of-compliance",
       "federal-announcements",
-      "cihr-funding-opportunities"
+      "cihr-funding-opportunities",
+      "statcan-daily"
     ],
     "pendingIds": []
   },
@@ -65,10 +66,28 @@
       "kind": "publications",
       "collection": "cihr-funding-opportunities",
       "receipt": "docs/evidence/2026-12-08/publication-cihr-funding-opportunities-1796740200000.json"
+    },
+    {
+      "id": "publication-statcan-daily-1796751900000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2026-12-08/publication-statcan-daily-1796751900000.json"
+    },
+    {
+      "id": "publication-statcan-daily-1796763000000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2026-12-08/publication-statcan-daily-1796763000000.json"
+    },
+    {
+      "id": "publication-statcan-daily-1796769600000",
+      "kind": "publications",
+      "collection": "statcan-daily",
+      "receipt": "docs/evidence/2026-12-08/publication-statcan-daily-1796769600000.json"
     }
   ],
   "pending": [],
   "degraded": [],
   "emptyFiles": [],
-  "note": "All eight new binding occurrences verified complete, including cihr-funding-opportunities (first native pass after the image fix) and health-canada-recalls (recovered from the earlier truncated export). Parliament and institution-coverage had no binding occurrences."
+  "note": "All eight new binding occurrences verified complete, including cihr-funding-opportunities (first native pass after the image fix) and health-canada-recalls (recovered from the earlier truncated export). Parliament and institution-coverage had no binding occurrences. Addendum: three control-plane-started statcan-daily occurrences (1796751900000, 1796763000000, 1796769600000) verified complete."
 }
