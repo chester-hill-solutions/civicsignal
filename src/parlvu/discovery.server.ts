@@ -8,6 +8,7 @@
 import { readTimestampedEntry, writeTimestampedEntry, type KVNamespaceLike } from '../spine/kv-cache';
 import type { ParlvuSource } from './archive.server';
 import { officialPlayerUrl } from './official-url';
+import { compactDate, isoDate, torontoDate } from './time';
 import { parseListEvents, parsePlayerPage, type ParlvuListEvent, type ParlvuPlayer, type ParlvuStatus, type ParlvuStream } from './parse';
 
 export const PARLVU_ORIGIN = 'https://parlvu.parl.gc.ca';
@@ -63,21 +64,7 @@ interface CachedPage {
   page: ParlvuPlayer;
 }
 
-const TORONTO_DATE = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit',
-});
-
-/** Today's date in America/Toronto as YYYYMMDD. */
-export function torontoDate(nowMs: number): string {
-  const parts = TORONTO_DATE.formatToParts(new Date(nowMs));
-  const part = (type: Intl.DateTimeFormatPartTypes): string => parts.find((entry) => entry.type === type)?.value ?? '';
-  return `${part('year')}${part('month')}${part('day')}`;
-}
-
-/** YYYYMMDD to YYYY-MM-DD. */
-export function isoDate(date: string): string {
-  return `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)}`;
-}
+export { isoDate, torontoDate } from './time';
 
 function dateOf(value: string | null): string | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? '');
@@ -228,10 +215,10 @@ function channelKind(event: ParlvuListEvent): ParlvuChannelKind {
  * Discovers today's sessions. `cache` is optional: without it every call is a
  * cache miss, which keeps tests deterministic.
  */
-export async function discoverLiveSessions(deps: DiscoveryDeps = {}, cache?: KVNamespaceLike): Promise<DiscoveryResult> {
+export async function discoverLiveSessions(deps: DiscoveryDeps = {}, cache?: KVNamespaceLike, dateOverride?: string): Promise<DiscoveryResult> {
   const now = deps.now ?? (() => Date.now());
   const fetchedAt = now();
-  const date = torontoDate(fetchedAt);
+  const date = dateOverride ? compactDate(dateOverride) : torontoDate(fetchedAt);
   const today = isoDate(date);
   const fetchText = deps.fetchText ?? fetchParlvuText;
   const sources: ParlvuSource[] = [];

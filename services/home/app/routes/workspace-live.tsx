@@ -11,6 +11,9 @@ import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
 import { TranscriptPanel, type TranscriptSession } from '../parlvu-transcript';
 import { liveCopy, liveState } from '../calendar-live';
+import { loadSittingAnswer } from '../parlvu-answer.server';
+import type { SittingAnswer } from '../parlvu-answer';
+import { SittingAnswerPanel } from '../workspace-sitting-answer';
 import { languageFromParams, useAppLanguage } from '../root';
 import type { Route } from './+types/workspace-live';
 
@@ -66,6 +69,10 @@ interface LiveShellData {
   activeTrack: ParlvuCaptionLanguage | null;
   timelineStartMs: number | null;
   nowMs: number;
+  answer: SittingAnswer | null;
+  answerEtag: string | null;
+  answerUnavailable: boolean;
+  answerDate: string;
 }
 
 function emptyRead(): { read: CaptionReadState; toggle: ParlvuCaptionLanguage[] } {
@@ -92,6 +99,15 @@ async function resolveSessionId(
   }
 }
 
+async function loadAnswer(env: AppEnv, workspaceId: string, date: string) {
+  const loaded = await loadSittingAnswer(env, workspaceId, { date });
+  return {
+    answer: loaded.status === 'ok' ? loaded.answer : null,
+    answerEtag: loaded.status === 'ok' ? loaded.etag : null,
+    answerUnavailable: loaded.status === 'unavailable',
+  };
+}
+
 /** The optional player/session overrides, validated before any read. */
 function parseLiveRequest(url: URL, headers: Headers): { requestedPlayer: string | null; requestedSession: string | null } {
   const player = url.searchParams.get('player');
@@ -111,6 +127,8 @@ async function liveShellData(
   url: URL,
 ): Promise<LiveShellData> {
   const { requestedPlayer, requestedSession } = parseLiveRequest(url, gate.headers);
+  const answerDate = url.searchParams.get('date') ?? 'today';
+  const { answer, answerEtag, answerUnavailable } = await loadAnswer(env, workspaceId, answerDate);
   const now = Date.now();
   const sessionId = await resolveSessionId(env.PROCUREMENT_DB, requestedSession, now);
   const surface = sessionId === null
@@ -131,6 +149,7 @@ async function liveShellData(
     activeTrack: surface?.activeTrack ?? null,
     timelineStartMs: surface?.timelineStartMs ?? null,
     nowMs: now,
+    answer, answerEtag, answerUnavailable, answerDate,
   };
 }
 
@@ -138,11 +157,13 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
   const gate = workspaceGate(context);
   const env = context.get(appEnv);
   if (env.PARLVU_PREVIEW !== 'on') throw new Response(null, { status: 404, headers: gate.headers });
+  const answerDate = url.searchParams.get('date') ?? 'today';
   const denied = featureDenial(context, 'workspace.parlvu');
   if (denied) {
     return data({
       denied, workspaceId: params.workspaceId, workspaceName: gate.workspaceName, playerUrl: null,
       session: null, ...emptyRead(), activeTrack: null, timelineStartMs: null, nowMs: Date.now(),
+      answer: null, answerEtag: null, answerUnavailable: false, answerDate,
     } satisfies LiveShellData, { headers: gate.headers });
   }
   return data(await liveShellData(env, gate, params.workspaceId, url), { headers: gate.headers });
@@ -190,6 +211,9 @@ export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
       <h1 id="parlvu-live-title">{t.title}</h1>
       <p className="workspace-surface-description">{t.description}</p>
     </div></header>
+    <SittingAnswerPanel initial={loaderData.answer} initialEtag={loaderData.answerEtag}
+      workspaceId={loaderData.workspaceId} date={loaderData.answerDate}
+      language={language} unavailable={loaderData.answerUnavailable} />
     <section className="workspace-section" aria-labelledby="parlvu-player-title">
       <h2 id="parlvu-player-title">{t.player}</h2>
       {loaderData.playerUrl

@@ -21,6 +21,9 @@ const API_PATHS = new Set([
   '/api/pipelines',
 ]);
 
+/** The sitting answer family. Auth is enforced by the API, not by this edge. */
+export const SITTING_ANSWER_PREFIX = '/api/parlvu/sitting/';
+
 /** Discovery documents carry the inventory relation their API-host route had. */
 const DISCOVERY_PATHS = new Set(['/llms.txt', '/.well-known/civicsignal.json']);
 const INVENTORY_LINK = '</api/pipelines>; rel="related"; type="application/json"';
@@ -32,6 +35,9 @@ const INVENTORY_LINK = '</api/pipelines>; rel="related"; type="application/json"
 export function isPublicApiPath(pathname: string): boolean {
   if (API_PATHS.has(pathname) || pathname === '/mcp') return true;
   if (pathname === '/api/auth' || pathname.startsWith('/api/auth/')) return false;
+  // Kept explicit so the sitting answer cannot fall out of the surface when
+  // the catch-all changes; the API still requires a workspace key.
+  if (pathname.startsWith(SITTING_ANSWER_PREFIX)) return true;
   return pathname.startsWith('/api/');
 }
 

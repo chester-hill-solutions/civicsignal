@@ -5,7 +5,7 @@ export default defineConfig({
     // services/home installs its own dependency tree. Tests import Home
     // modules and root modules together, so force one react-router copy or
     // vi.mock('react-router') only intercepts half of them.
-    dedupe: ['react-router', 'zod'],
+    dedupe: ['react-router', 'react', 'react-dom', 'zod'],
   },
   test: {
     include: ['test/**/*.test.ts'],

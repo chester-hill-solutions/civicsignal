@@ -220,3 +220,19 @@ surface is recorded in the delivery receipt attached to the merge.
 - A session with no capture run (`46229:2026-12-07`) still returns 404
   `not-available`.
 - Receipt: `docs/evidence/2026-12-09/parlvu-captions-capture-store.json`.
+
+## The sitting answer reads a different capture interface
+
+The public transcript page above is built against the proposed
+`parlvu_caption_track` / `parlvu_caption_segment` shape. The sitting answer
+(`GET /api/parlvu/sitting/<date|today|yesterday>`, Home panel
+`/workspaces/:id/live`) reads the capture worker's **actual** rows instead:
+`caption_run` and `caption_segment` in the capture service's own
+`CAPTIONS_DB` (`civicsignal-stage-parlvu-captions`). That interface is
+documented in [07-sitting-answer.md](07-sitting-answer.md).
+
+They are not the same seam. The capture worker writes `caption_run` /
+`caption_segment`; the public transcript page's proposed track/segment tables
+are not written by that worker today. The sitting answer is therefore the
+surface that can render a session with a real caption run even when the
+public-caption proposal's tables are empty.
