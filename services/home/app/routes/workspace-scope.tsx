@@ -1,6 +1,7 @@
 import { data, Link, NavLink, Outlet } from 'react-router';
-import { Binoculars, CalendarDays, FileSearch, FileStack, Files, LayoutDashboard, LibraryBig, ShoppingCart, Users } from 'lucide-react';
+import { Binoculars, CalendarDays, FileSearch, FileStack, Files, KeyRound, LayoutDashboard, LibraryBig, ShoppingCart, Users } from 'lucide-react';
 import { Badge } from '../../components/ui/badge';
+import { appEnv } from '../env.server';
 import { localeHref, useAppLanguage } from '../root';
 import { workspaceDestinations, workspaceRolesCopy, type WorkspaceDestination } from '../workspace-copy';
 import { FeatureDenied } from '../feature-denial';
@@ -14,9 +15,10 @@ export function action(args: Route.ActionArgs) { return createWorkspacePolicyFil
 
 export async function loader({ context }: Route.LoaderArgs) {
   const { workspaceId, workspaceName, role, canManageMembers, headers } = workspaceGate(context);
+  const keysEnabled = context.get(appEnv).WORKSPACE_API_KEYS === 'on';
   const core = featureDenial(context, 'workspace.core');
-  if (core) return data({ id: workspaceId, name: workspaceName, role, canManageMembers, denied: core }, { headers });
-  return data({ id: workspaceId, name: workspaceName, role, canManageMembers, denied: null }, { headers });
+  if (core) return data({ id: workspaceId, name: workspaceName, role, canManageMembers, keysEnabled, denied: core }, { headers });
+  return data({ id: workspaceId, name: workspaceName, role, canManageMembers, keysEnabled, denied: null }, { headers });
 }
 
 export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
@@ -24,13 +26,13 @@ export function headers({ loaderHeaders, actionHeaders }: Route.HeadersArgs) {
 }
 
 const copy = {
-  en: { navigation: 'Workspace navigation', overview: 'Overview', files: 'Policy files', calendar: 'Calendar', watchlist: 'Watchlist', records: 'Source records', sources: 'Saved sources', briefings: 'Briefings', procurement: 'Procurement', members: 'Members', workspaces: 'Your workspaces' },
-  fr: { navigation: 'Navigation de l’espace de travail', overview: 'Aperçu', files: 'Dossiers', calendar: 'Calendrier', watchlist: 'Liste de veille', records: 'Documents sources', sources: 'Sources enregistrées', briefings: 'Notes de breffage', procurement: 'Approvisionnement', members: 'Membres', workspaces: 'Vos espaces de travail' },
+  en: { navigation: 'Workspace navigation', overview: 'Overview', files: 'Policy files', calendar: 'Calendar', watchlist: 'Watchlist', records: 'Source records', sources: 'Saved sources', briefings: 'Briefings', procurement: 'Procurement', members: 'Members', keys: 'API keys', workspaces: 'Your workspaces' },
+  fr: { navigation: 'Navigation de l’espace de travail', overview: 'Aperçu', files: 'Dossiers', calendar: 'Calendrier', watchlist: 'Liste de veille', records: 'Documents sources', sources: 'Sources enregistrées', briefings: 'Notes de breffage', procurement: 'Approvisionnement', members: 'Membres', keys: 'Clés API', workspaces: 'Vos espaces de travail' },
 };
 
 const destinationIcons: Record<WorkspaceDestination, typeof LayoutDashboard> = {
   overview: LayoutDashboard, calendar: CalendarDays, files: Files, watchlist: Binoculars,
-  records: FileSearch, sources: LibraryBig, briefings: FileStack, procurement: ShoppingCart, members: Users,
+  records: FileSearch, sources: LibraryBig, briefings: FileStack, procurement: ShoppingCart, members: Users, keys: KeyRound,
 };
 
 export default function WorkspaceScope({ loaderData }: Route.ComponentProps) {
@@ -38,7 +40,10 @@ export default function WorkspaceScope({ loaderData }: Route.ComponentProps) {
   if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={loaderData.name} language={language} />;
   const workspace = loaderData;
   const t = copy[language];
-  const destinations = workspaceDestinations(workspace.id, { canManageMembers: workspace.canManageMembers });
+  const destinations = workspaceDestinations(workspace.id, {
+    canManageMembers: workspace.canManageMembers,
+    canManageKeys: workspace.canManageMembers && workspace.keysEnabled,
+  });
   return <div className="workspace-shell">
     <div className="workspace-rail">
       <div className="workspace-rail-identity">

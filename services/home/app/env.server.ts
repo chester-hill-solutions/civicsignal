@@ -32,6 +32,8 @@ export type AppEnv = Parameters<typeof createAppAuth>[0] & {
   WORKSPACE_GATE_OVERRIDES?: string;
   /** Enables the workspace ParlVu live shell when set to on. */
   PARLVU_PREVIEW?: string;
+  /** Enables self-serve workspace API key management when set to on. */
+  WORKSPACE_API_KEYS?: string;
 };
 
 export const appEnv = createContext<AppEnv>();

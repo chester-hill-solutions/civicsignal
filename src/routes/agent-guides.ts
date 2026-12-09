@@ -11,6 +11,7 @@ export function agentGuide(path: string, origin: string): string | undefined {
       '',
       'The capabilities manifest, `/llms.txt`, and documentation are public. Use a workspace API key with `civicsignal.retrieve` for data requests.',
       'Send `Authorization: Bearer <workspace API key>` and store the key in your client’s secret configuration.',
+      'Workspace owners and admins can mint, rotate and revoke keys in their workspace when self-serve keys are enabled; operators can still provision keys.',
       'Every MCP request also requires the key, including initialization and `tools/list`. These protocol requests use zero units.',
       '',
       '- HTTP 401 `KEY_REQUIRED` means the request omitted the authorization header. `KEY_INVALID` covers malformed headers and unknown, expired, or revoked keys.',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { policyFileTabActive, policyFileTabs, workspaceDestinations, workspaceProcurementHref } from '../services/home/app/workspace-copy';
+import { policyFileTabActive, policyFileTabs, workspaceDestinations, workspaceKeysHref, workspaceProcurementHref } from '../services/home/app/workspace-copy';
 
 describe('workspace rail destinations', () => {
   it('puts procurement in the rail in reading order', () => {
@@ -19,6 +19,22 @@ describe('workspace rail destinations', () => {
     const destinations = workspaceDestinations('ws / 1', { canManageMembers: false });
     expect(destinations.every(destination => destination.href.startsWith('/workspaces/ws%20%2F%201'))).toBe(true);
     expect(destinations.map(destination => destination.key)).not.toContain('members');
+  });
+
+  it('shows Keys for a manager only when the deployment enables key management', () => {
+    const rail = (options: { canManageMembers?: boolean; canManageKeys?: boolean }) =>
+      workspaceDestinations('ws-1', options).map(item => item.key);
+    // Manager with WORKSPACE_API_KEYS=on.
+    const manager = workspaceDestinations('ws-1', { canManageMembers: true, canManageKeys: true });
+    expect(manager.map(item => item.key))
+      .toEqual(['overview', 'calendar', 'files', 'watchlist', 'sources', 'briefings', 'procurement', 'members', 'keys']);
+    expect(manager.find(item => item.key === 'keys')?.href).toBe('/workspaces/ws-1/keys');
+    // A member never sees it, even when the flag is on.
+    expect(rail({ canManageMembers: false, canManageKeys: true })).not.toContain('keys');
+    // A manager does not see it while the flag is off.
+    expect(rail({ canManageMembers: true, canManageKeys: false })).not.toContain('keys');
+    expect(rail({ canManageMembers: true })).not.toContain('keys');
+    expect(workspaceKeysHref('ws / 1')).toBe('/workspaces/ws%20%2F%201/keys');
   });
 });
 

@@ -22,6 +22,7 @@ export default [
       route('live', 'routes/workspace-live.tsx'),
       route('live/answer', 'routes/workspace-live-answer.ts'),
       route('members', 'routes/workspace-members.tsx'),
+      route('keys', 'routes/workspace-keys.tsx'),
       route('files', 'routes/workspace-files.tsx'),
       route('files/setup', 'routes/workspace-policy-setup.tsx'),
       route('files/:fileId', 'routes/policy-file-layout.tsx', [
