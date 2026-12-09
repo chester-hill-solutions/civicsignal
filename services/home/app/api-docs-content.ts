@@ -1,4 +1,9 @@
-export const apiOrigin = 'https://api.civicsignal.chesterhillsolutions.ca';
+/**
+ * The API is served on the Home origin (docs/PUBLIC-SURFACE.md); there is no
+ * separate public API host, so this is the only base URL the documentation
+ * may show.
+ */
+export const apiOrigin = 'https://civicsignal.chesterhillsolutions.ca';
 export const capabilitiesPath = '/.well-known/civicsignal.json';
 export const authGuidePath = '/auth.md';
 export const agentGuidePath = '/docs/agents.md';

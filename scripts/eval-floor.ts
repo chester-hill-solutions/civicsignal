@@ -32,6 +32,7 @@ import { buildIndex, search } from '../src/eval/bm25';
 import { validateLabels } from '../src/eval/evaluate';
 import { QUESTIONS } from '../src/eval/questions';
 import { loadVectorStore, searchVectors } from '../src/eval/retrieval';
+import { encoderEndpoint } from './lib/public-endpoints';
 
 const args = process.argv.slice(2);
 function arg(flag: string, fallback: string): string {
@@ -43,7 +44,7 @@ const corpusPath = arg('--corpus', 'dist/eval-corpus.jsonl');
 const vectorsPath = arg('--vectors', 'dist/eval-corpus.matched.emb');
 const queriesPath = arg('--queries', 'dist/eval-query-vectors.matched.json');
 const topK = Number(arg('--topk', '50'));
-const endpoint = arg('--endpoint', 'https://civicsignal-encoder.chester-hill-solutions.workers.dev/embed');
+const endpoint = arg('--endpoint', '') || encoderEndpoint('/embed');
 const token =
   process.env.ENCODER_TOKEN ??
   readFileSync(join(process.env.HOME ?? '.', '.civicsignal', 'encoder-token'), 'utf8').trim();

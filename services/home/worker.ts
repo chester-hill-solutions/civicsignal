@@ -1,25 +1,26 @@
 import { landingPageResponse } from '../../src/routes/landing-page';
 import { homeSecurityHeaders } from './security-headers';
 
-const apiOrigin = 'https://api.civicsignal.chesterhillsolutions.ca';
-const publicPaths = new Set(['/', '/llms.txt', '/.well-known/civicsignal.json']);
-
+/**
+ * The public landing page on the Home surface.
+ *
+ * Discovery documents are not redirected here: they are served on this host by
+ * `api-surface.ts`. The page advertises the origin it was requested on, so its
+ * links stay on the one public surface.
+ */
 export default {
   fetch(request: Request): Response {
     const url = new URL(request.url);
-    const { pathname } = url;
-    if (!publicPaths.has(pathname)) {
+    if (url.pathname !== '/') {
       return new Response(null, { status: 404, headers: homeSecurityHeaders(url) });
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return new Response(null, { status: 405, headers: { ...homeSecurityHeaders(url), Allow: 'GET, HEAD' } });
     }
 
-    if (pathname !== '/') {
-      return new Response(null, { status: 302, headers: { ...homeSecurityHeaders(url), Location: apiOrigin + pathname } });
-    }
-    const discovery = { instructions: apiOrigin + '/llms.txt', capabilities: apiOrigin + '/.well-known/civicsignal.json' };
-    const page = landingPageResponse(crypto.randomUUID(), { apiOrigin, discovery });
+    const origin = url.origin;
+    const discovery = { instructions: `${origin}/llms.txt`, capabilities: `${origin}/.well-known/civicsignal.json` };
+    const page = landingPageResponse(crypto.randomUUID(), { apiOrigin: origin, discovery });
     return request.method === 'HEAD' ? new Response(null, { headers: page.headers }) : page;
   },
 } satisfies ExportedHandler;
