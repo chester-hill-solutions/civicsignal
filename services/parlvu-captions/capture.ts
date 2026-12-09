@@ -338,9 +338,12 @@ async function loadTranscript(env: CaptureEnv, model: string, sha: string): Prom
 }
 
 function dominantLanguage(languages: CaptionLanguage[]): CaptionLanguage {
+  if (languages.length === 0) return 'und';
   const counts = new Map<CaptionLanguage, number>();
   for (const language of languages) counts.set(language, (counts.get(language) ?? 0) + 1);
-  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'und';
+  const [best, count] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+  // A bilingual sitting is not an English file with French in it.
+  return count / languages.length >= 0.8 ? best : 'und';
 }
 
 async function publish(env: CaptureEnv, stored: CaptionRun, deps: CaptureDeps): Promise<void> {

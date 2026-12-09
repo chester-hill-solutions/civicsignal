@@ -84,7 +84,7 @@ export async function upsertParlvuSessions(db: D1Database, sessions: ParlvuSessi
   await db.batch(statements);
 }
 
-export type PublicParlvuStream = Omit<ParlvuStream, 'url'>;
+export type PublicParlvuStream = Omit<ParlvuStream, 'url' | 'preRollSeconds'>;
 
 /** The Hansard edition that now owns a superseded sitting. */
 export interface ParlvuHansardEdition {
@@ -158,7 +158,6 @@ function publicStreams(value: unknown): PublicParlvuStream[] {
       audioOnly: raw.audioOnly === true,
       isLive: raw.isLive === true,
       tag: typeof raw.tag === 'string' ? raw.tag : '',
-      preRollSeconds: typeof raw.preRollSeconds === 'number' && Number.isFinite(raw.preRollSeconds) ? raw.preRollSeconds : 0,
     });
   }
   return streams;

@@ -31,7 +31,7 @@ interface Env extends CaptureEnv {
 
 const LIVE_STEP_MS = 4 * 60_000;
 const LIVE_POLL_MS = 10_000;
-const BACKFILL_BATCH = 200;
+const BACKFILL_BATCH = 120;
 
 async function sleep(ms: number) {
   await new Promise((resolve) => setTimeout(resolve, ms));
@@ -62,7 +62,8 @@ export class CaptionCapture extends WorkflowEntrypoint<Env, Params> {
         let stepDone = false;
         let lastSequence: number | null = stored.lastSequence;
         let error: string | null = null;
-        while (Date.now() - started < (input.mode === 'live' ? LIVE_STEP_MS : 8 * 60_000)) {
+        const budgetMs = input.mode === 'live' ? LIVE_STEP_MS : 60_000;
+        while (Date.now() - started < budgetMs) {
           const outcome = await captureStep(this.env, stored.id, {
             limit: input.mode === 'live' ? 40 : BACKFILL_BATCH,
             live: input.mode === 'live',
@@ -73,9 +74,8 @@ export class CaptionCapture extends WorkflowEntrypoint<Env, Params> {
           error = outcome.error;
           if (outcome.done) { stepDone = true; break; }
           if (outcome.failed > 0) break;
-          if (input.mode === 'live') await sleep(LIVE_POLL_MS);
-          else if (outcome.published === 0 && outcome.error?.includes('claimed')) await sleep(5_000);
-          else if (outcome.published === 0) { stepDone = true; break; }
+          if (input.mode !== 'live') break;
+          await sleep(LIVE_POLL_MS);
         }
         const current = await readRun(this.env, stored.id);
         return { published: stepPublished, done: stepDone, error, lastSequence, status: current?.status ?? 'running' };
@@ -112,7 +112,8 @@ function authorized(request: Request, env: Env): boolean {
 }
 
 async function trigger(env: Env, input: Params): Promise<{ id: string; created: boolean; state: string }> {
-  const stable = `${input.eventDate}:${input.eventId}:${input.track}`;
+  // Workflow instance ids allow letters, digits and dashes only.
+  const stable = `${input.eventDate}-${input.eventId}-${input.track}`;
   try {
     const existing = await env.CAPTURE.get(stable);
     const status = await existing.status();
@@ -125,12 +126,12 @@ async function trigger(env: Env, input: Params): Promise<{ id: string; created: 
   }
   // A failed attempt before the stream exists retries in a 15-minute bucket, so
   // a sitting-hours cron cannot spawn a new instance every tick.
-  const id = `${stable}:${Math.floor(Date.now() / 900_000)}`;
+  const id = `${stable}-${Math.floor(Date.now() / 900_000)}`;
   try {
     const instance = await env.CAPTURE.create({ id, params: input });
     return { id: instance.id, created: true, state: 'queued' };
-  } catch {
-    return { id, created: false, state: 'exists' };
+  } catch (error) {
+    return { id, created: false, state: `create-failed: ${error instanceof Error ? error.message : 'unknown'}` };
   }
 }
 
