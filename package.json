@@ -97,7 +97,7 @@
     "react": "19.3.1",
     "react-aria-components": "1.22.1",
     "react-dom": "19.3.1",
-    "react-router": "8.5.1",
+    "react-router": "8.5.3",
     "tailwind-merge": "3.7.3",
     "isbot": "5.2.5"
   },
@@ -107,7 +107,7 @@
     "@electric-sql/pglite": "0.5.10",
     "@electric-sql/pglite-pgvector": "0.0.11",
     "@opencode/plugin": "^2.1.1",
-    "@react-router/dev": "8.5.1",
+    "@react-router/dev": "8.5.3",
     "@shadcn/lint": "0.1.1",
     "@tailwindcss/vite": "4.3.3",
     "@types/node": "^22.10.5",
