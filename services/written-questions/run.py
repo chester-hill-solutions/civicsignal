@@ -63,17 +63,26 @@ def acceptance_failure(result):
     return (detail or f"passed={result.get('numPassedTests')} failed={result.get('numFailedTests')}")[-1500:]
 
 
-def acceptance(serving, coverage, result_path):
+def acceptance(serving, coverage, result_path, report=None):
     result_path.unlink(missing_ok=True)
-    command("bun", "run", "test", "test/endpoints.test.ts", "-t",
-            "reads the materialized House session through authenticated HTTP",
-            "--reporter=json", f"--outputFile={result_path}",
-            env={**os.environ, "CIVICSIGNAL_WRITTEN_QUESTIONS_D1": str(serving),
-                 "CIVICSIGNAL_WRITTEN_QUESTIONS_COVERAGE": str(coverage)}, timeout=180)
-    result = read_json(result_path)
-    if result["numPassedTests"] != 1 or result["numFailedTests"] != 0:
-        raise ValueError("The authenticated written-question serving check did not pass: " + acceptance_failure(result))
-    return 1
+    error = None
+    try:
+        command("bun", "run", "test", "test/endpoints.test.ts", "-t",
+                "reads the materialized House session through authenticated HTTP",
+                "--reporter=json", f"--outputFile={result_path}",
+                env={**os.environ, "CIVICSIGNAL_WRITTEN_QUESTIONS_D1": str(serving),
+                     "CIVICSIGNAL_WRITTEN_QUESTIONS_COVERAGE": str(coverage)}, timeout=180)
+    except RuntimeError as exc:
+        error = exc
+    detail = ""
+    if result_path.exists():
+        result = read_json(result_path)
+        if report is not None:
+            report["servingResult"] = {"passed": result.get("numPassedTests"), "failed": result.get("numFailedTests")}
+        if result.get("numPassedTests") == 1 and result.get("numFailedTests") == 0:
+            return 1
+        detail = acceptance_failure(result)
+    raise ValueError("The authenticated written-question serving check did not pass: " + (detail or str(error)))
 
 
 def materialization_requirement(serving):
@@ -198,7 +207,7 @@ def refresh(request):
                 or materialized["questions"] != 2 * acquired["catalogue"]["officialReported"]):
             raise ValueError("The written-question preview differs from the acquired archive.")
         phase = "serving"
-        report["servingTestsPassed"] = acceptance(serving, coverage, WORKSPACE / "written-questions-vitest.json")
+        report["servingTestsPassed"] = acceptance(serving, coverage, WORKSPACE / "written-questions-vitest.json", report)
         phase = "archive"
         result = storage.snapshot()
         report["complete"] = True
