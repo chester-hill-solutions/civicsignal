@@ -26,26 +26,17 @@ export const policyGazetteHref = (workspaceId: string, fileId: string) => `${pol
 export const policyFileShareHref = (token: string) => `/workspaces/share/${encodeURIComponent(token)}`;
 
 export type WorkspaceDestination =
-  | 'overview' | 'calendar' | 'files' | 'watchlist' | 'records' | 'sources' | 'briefings' | 'procurement' | 'members';
-
-type WorkspaceRailItem = { key: WorkspaceDestination; href: string };
-type WorkspaceKeysRailItem = { key: 'keys'; href: string };
+  | 'overview' | 'calendar' | 'files' | 'watchlist' | 'records' | 'sources' | 'briefings' | 'procurement' | 'members' | 'keys';
 
 /**
  * The workspace rail in reading order. Pure so the destination set (including
  * procurement) is pinned by a test without rendering React.
  *
- * Keys is opt-in because the rail's icon map is keyed by WorkspaceDestination:
- * a caller that passes canManageKeys must handle the extra key (and check the
- * WORKSPACE_API_KEYS rollout flag) itself. The overload keeps every existing
- * call site on the narrower type.
+ * Keys is a manager surface and appears only when the viewer manages the
+ * workspace and the deployment enables key management (WORKSPACE_API_KEYS=on).
  */
 export function workspaceDestinations(workspaceId: string,
-  options?: { canManageMembers?: boolean; canManageKeys?: false }): WorkspaceRailItem[];
-export function workspaceDestinations(workspaceId: string,
-  options: { canManageMembers?: boolean; canManageKeys: true }): (WorkspaceRailItem | WorkspaceKeysRailItem)[];
-export function workspaceDestinations(workspaceId: string,
-  options: { canManageMembers?: boolean; canManageKeys?: boolean } = {}): (WorkspaceRailItem | WorkspaceKeysRailItem)[] {
+  options: { canManageMembers?: boolean; canManageKeys?: boolean } = {}) {
   const path = workspaceHref(workspaceId);
   return [
     { key: 'overview' as const, href: path },
@@ -58,7 +49,7 @@ export function workspaceDestinations(workspaceId: string,
     { key: 'briefings' as const, href: workspaceBriefingsHref(workspaceId) },
     { key: 'procurement' as const, href: workspaceProcurementHref(workspaceId) },
     ...(options.canManageMembers ? [{ key: 'members' as const, href: `${path}/members` }] : []),
-    ...(options.canManageKeys ? [{ key: 'keys' as const, href: workspaceKeysHref(workspaceId) }] : []),
+    ...(options.canManageMembers && options.canManageKeys ? [{ key: 'keys' as const, href: workspaceKeysHref(workspaceId) }] : []),
   ];
 }
 
