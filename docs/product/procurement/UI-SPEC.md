@@ -1091,3 +1091,91 @@ do.
 
 The mockup uses the house tokens and component shapes, not production code. It is a design target,
 not an implementation.
+
+---
+
+## 16. Public front door and public brief (slice 3, 2026-12-09)
+
+The two anonymous surfaces: `/procurement` (the front door) and `/:lang/brief/:briefId`
+(the forwarded brief). Both are public, both use `CivicSignalShell`, and both follow the
+standing frontend standard (Suspense loaders, critical data awaited, secondary data
+streamed).
+
+### 16.1 Front door behaviour
+
+`/procurement` is now a browsable list of the procurement read model, not only a
+solicitation lookup. The lookup stays on the same URL as a utility.
+
+| Param | Meaning | Default / fallback |
+| --- | --- | --- |
+| `q` | Case-insensitive substring of the stored title or solicitation number | absent = no text filter |
+| `organization` | An organization id the stored chains name (`org:pspc`), fed by `listProcurementOrganizations` | absent = all organizations |
+| `sort` | `active`, `closing` or `changed` | `active`; an unknown value falls back to `active` |
+| `page` | 1-based page, 25 rows per page | 1; a non-number or < 1 falls back to 1 |
+| `lang` | `fr` renders French | English |
+| `solicitation` | Lookup utility: a matching number redirects to its record; an unknown one shows an alert above the list | no lookup |
+| `intent`, `returnTo`, `workspaceId` | The signed-in gate, unchanged: watch/brief links still perform their action or land in the workspace view | no gate |
+
+Back-compatibility: the lookup URL shape, the French `?lang=fr`, the intent values and
+`returnTo` all keep their previous meaning. The only change is that a bare request now
+renders the list (and an unknown solicitation no longer replaces the page).
+
+The organization filter is data, never a hardcoded department: options are the
+organizations the stored chains actually name, unresolved placeholders excluded,
+most chains first (the same list the workspace watch uses).
+
+### 16.2 Sort definitions
+
+The store keeps its historical order when no sort is asked, so existing workspace
+callers do not move. The front door asks for one explicitly.
+
+| Sort | Order | Why |
+| --- | --- | --- |
+| `active` (default) | currently open (`open`/`closing-soon`) first, then `planned`, then the rest; most recently updated first within a group | The front door's job is "what is live now"; a closing date alone would bury planned notices and put long-closed rows first |
+| `closing` | soonest closing date first, undated rows last; stage rank and update time break ties | The reader who is chasing a deadline wants the nearest date, not the most recently touched row |
+| `changed` | most recently changed first (`latestChange.changedAt`), then most recently updated | "What moved" is the product's change-first promise |
+
+`active` is the default because it is the most useful anonymous entry: it answers
+"what can I act on" before "what is newest". `closing` is one click away for a deadline
+reader, and the URL keeps the choice (`?sort=closing`).
+
+### 16.3 Suspense split
+
+| Page | Critical (awaited in the loader) | Deferred (object of promise keys, rendered with `Await`) |
+| --- | --- | --- |
+| Front door | the page of records, total, next offset, active filters, the solicitation lookup outcome | `deferred.organizations` — the organization choices that fill one select |
+| Public brief | the brief row (header, chains, citations, sources), validated against the FIN-16 boundary | `deferred.catalogue` — the materialisation pointer for the footer's catalogue date |
+
+Both deferred blocks have a real fallback and an error UI:
+
+- Front door: a labelled, disabled select saying organizations are loading (the active
+  filter is kept in a hidden input so submitting cannot drop it), and on rejection a
+  `role="alert"` line with a reload link while the search stays usable.
+- Brief: a loading line for the catalogue date and a `role="alert"` line on rejection;
+  the brief above is unaffected.
+
+No page awaits its secondary read: the loader starts it after the critical read and
+returns it inside an object key (`{ organizations }`, `{ catalogue }`), never as a bare
+promise.
+
+### 16.4 streamTimeout
+
+`services/home/app/entry.server.tsx` exports `streamTimeout = 5_000`, this React Router
+version's default, kept deliberately. The slowest deferred read is a single indexed D1
+query, so 5s is several times its expected latency while still bounding a hung stream;
+the render abort signal fires 1s later, giving rejected `Await` boundaries time to flush
+their error UI. The entry also registers the Node `unhandledRejection` handler for early
+rejections (a no-op on Workers, which have no `process`).
+
+### 16.5 First-paint proof
+
+`test/procurement-route.test.ts` → "first paint: returns the record list before the
+deferred organization query settles": the deferred organization read is a controlled
+promise; the test calls the loader, asserts the records and total are already returned,
+asserts `deferred.organizations` is that same pending promise (not an awaited array),
+and only then resolves it and asserts the resolved value. So a slow secondary query
+cannot block first paint by construction, not by a timing guess.
+
+`test/procurement-public.test.ts` does the same for the brief's catalogue promise, and
+also proves the public brief boundary refuses a stored brief carrying a FIN-16
+proactive citation or a proactive-disclosure source receipt (404, never rendered).

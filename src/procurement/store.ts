@@ -71,6 +71,9 @@ CREATE TABLE IF NOT EXISTS procurement_chains (
 
 CREATE INDEX IF NOT EXISTS idx_procurement_chains_stage ON procurement_chains (stage, closing_at);
 CREATE INDEX IF NOT EXISTS idx_procurement_chains_changed ON procurement_chains (updated_at DESC);
+-- The public front door can order by soonest closing date. The stage index
+-- leads with stage, so it cannot serve that order on its own.
+CREATE INDEX IF NOT EXISTS idx_procurement_chains_closing ON procurement_chains (closing_at);
 
 CREATE TABLE IF NOT EXISTS procurement_chain_roles (
   chain_id      TEXT NOT NULL,
@@ -393,12 +396,49 @@ export async function readChainPage(db: ProcurementDatabase, chainId: string) {
   return chain ? chainPageSchema.parse(toChainPage(chain)) : null;
 }
 
+/**
+ * The public list orders. `active` is the front door's default; leaving
+ * `sort` undefined keeps the historical order the workspace already used.
+ *
+ * - active:  currently open (open/closing-soon) first, then planned, then the
+ *            rest; within a group, most recently updated first.
+ * - closing: soonest closing date first, undated rows last.
+ * - changed: most recently changed first (the latest change's changedAt).
+ */
+export const procurementChainSorts = ['active', 'closing', 'changed'] as const;
+export type ProcurementChainSort = (typeof procurementChainSorts)[number];
+
 export type StoredChainCriteria = {
   organizationId?: string;
   stage?: string;
+  /** Case-insensitive substring of the stored title or solicitation number. */
+  query?: string;
+  sort?: ProcurementChainSort;
   limit?: number;
   offset?: number;
 };
+
+/** The historical stage rank, kept verbatim so the default order does not move. */
+const defaultStageRankSql = `CASE c.stage WHEN 'closing-soon' THEN 0 WHEN 'open' THEN 1 WHEN 'planned' THEN 2 ELSE 3 END`;
+
+function chainOrderSql(sort: ProcurementChainSort | undefined): string {
+  switch (sort) {
+    case 'active':
+      return `ORDER BY CASE WHEN c.stage IN ('open','closing-soon') THEN 0 WHEN c.stage = 'planned' THEN 1 ELSE 2 END,
+        c.updated_at DESC, c.chain_id`;
+    case 'closing':
+      return `ORDER BY c.closing_at IS NULL, c.closing_at, ${defaultStageRankSql}, c.updated_at DESC, c.chain_id`;
+    case 'changed':
+      return `ORDER BY json_extract(c.latest_change_json, '$.changedAt') IS NULL,
+        json_extract(c.latest_change_json, '$.changedAt') DESC, c.updated_at DESC, c.chain_id`;
+    default:
+      return `ORDER BY ${defaultStageRankSql}, c.closing_at IS NULL, c.closing_at, c.updated_at DESC, c.chain_id`;
+  }
+}
+
+function likePattern(value: string): string {
+  return '%' + value.replace(/[\\%_]/gu, character => '\\' + character) + '%';
+}
 
 export async function listChains(db: ProcurementDatabase, criteria: StoredChainCriteria = {}): Promise<ChainListResult> {
   const limit = Math.min(Math.max(criteria.limit ?? 25, 1), 100);
@@ -409,9 +449,13 @@ export async function listChains(db: ProcurementDatabase, criteria: StoredChainC
     where.push('EXISTS (SELECT 1 FROM procurement_chain_roles r WHERE r.chain_id=c.chain_id AND r.org_id=?)');
     bind.push(criteria.organizationId);
   }
+  if (criteria.query) {
+    where.push(`(c.title_json LIKE ? ESCAPE '\\' OR COALESCE(c.solicitation_number, '') LIKE ? ESCAPE '\\')`);
+    const pattern = likePattern(criteria.query);
+    bind.push(pattern, pattern);
+  }
   const rows = await db.prepare(`SELECT c.* FROM procurement_chains c WHERE ${where.join(' AND ')}
-    ORDER BY CASE c.stage WHEN 'closing-soon' THEN 0 WHEN 'open' THEN 1 WHEN 'planned' THEN 2 ELSE 3 END,
-      c.closing_at IS NULL, c.closing_at, c.updated_at DESC, c.chain_id
+    ${chainOrderSql(criteria.sort)}
     LIMIT ? OFFSET ?`).bind(...bind, limit, offset).all<ChainRow>();
   const total = await db.prepare(`SELECT COUNT(*) AS count FROM procurement_chains c WHERE ${where.join(' AND ')}`)
     .bind(...bind).first<{ count: number }>();
