@@ -61,6 +61,10 @@ COPY services/home/app/api-docs-content.ts services/home/app/workspace-api.serve
 COPY services/funding/esdc-collector/html_tree.py ./services/funding/esdc-collector/html_tree.py
 COPY services/institution-coverage/container/ ./services/institution-coverage/container/
 
+# The COPY set above is hand-listed: fail here, naming the path, when an import
+# reachable from the serving-check entrypoint is not actually in the image.
+RUN bun services/institution-coverage/container/check-imports.ts --root /app --entry test/endpoints.test.ts
+
 # Keep the publisher's missing intermediate out of the system CA bundle.
 RUN cat /etc/ssl/certs/ca-certificates.crt scripts/lib/entrust-ov-tls-issuing-rsa-ca-2.pem \
       > /usr/local/share/civicsignal-publisher-ca.pem \

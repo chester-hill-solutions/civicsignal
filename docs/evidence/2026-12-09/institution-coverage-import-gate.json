@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-09",
+  "family": "institution-coverage",
+  "scope": "Container image rebuild, one authenticated serving replay, and a build-time import-closure gate for the hand-listed COPY set.",
+  "image": {
+    "worker": "civicsignal-stage-institution-coverage",
+    "workerVersion": "24d65191-117c-4a0b-84cb-c1f83a5acec6",
+    "registryDigest": "sha256:ca7fd502bf8046779f6986923e11be287105445c9571812c82695edf62672ebe",
+    "localImageId": "57ac6d572d12",
+    "builtFrom": "origin/main at 24cd6bf (contains 2b0554b) plus the import-closure gate",
+    "containersRollout": "immediate"
+  },
+  "servingReplay": {
+    "instanceId": "institution-coverage-1796823780000",
+    "scheduledTime": 1796823780000,
+    "utc": "2026-12-09T13:43:00Z",
+    "mode": "replay",
+    "checkServing": true,
+    "receiptKey": "weekly/institution-coverage/runs/institution-coverage-1796823780000.json",
+    "status": "replay",
+    "servingReplay": { "eccc": 2, "geds": 1 },
+    "attempts": [],
+    "workflowStatus": "complete",
+    "workflowStart": "2026-12-09T13:43:11.613Z",
+    "workflowEnd": "2026-12-09T13:49:16.294Z",
+    "latestAttemptPointer": "untouched; it still names the last real occurrence"
+  },
+  "importClosureCheck": {
+    "path": "services/institution-coverage/container/check-imports.ts",
+    "test": "test/institution-coverage-container-imports.test.ts (5 tests passed)",
+    "what": "Walks the static relative-import graph from test/endpoints.test.ts (the container serving-check entrypoint), resolving extensionless, directory-index and JSON specifiers. Inside the image it asserts every resolved file exists; on a checkout with --dockerfile it asserts every resolved file appears in the expanded Dockerfile COPY sources.",
+    "wiring": "services/institution-coverage/Dockerfile: RUN bun services/institution-coverage/container/check-imports.ts --root /app --entry test/endpoints.test.ts (after the hand-listed COPY set; a miss fails the image build and names the path)",
+    "demonstration": {
+      "command": "bun services/institution-coverage/container/check-imports.ts --root . --entry test/endpoints.test.ts --dockerfile /tmp/Dockerfile.missing --context .",
+      "dockerfile": "services/institution-coverage/Dockerfile with the workspace-statute.server.ts COPY line removed (the pre-2b0554b state)",
+      "exitCode": 1,
+      "output": [
+        "missing from the container: services/home/app/api-docs-content.ts (imported by services/home/app/workspace-api.server.ts)",
+        "missing from the container: services/home/app/workspace-api.server.ts (imported by services/home/app/workspace-statute.server.ts)",
+        "missing from the container: services/home/app/workspace-statute.server.ts (imported by test/endpoints.test.ts)"
+      ],
+      "realCheckout": "exit 0 with the current Dockerfile"
+    }
+  },
+  "checks": {
+    "typecheck": "bun run typecheck: passed",
+    "lintRatchet": "Ratchet Strap verified 13 rules across 929 files",
+    "vitest": "test/institution-coverage-container-imports.test.ts: 5 passed"
+  },
+  "notes": [
+    "The errored occurrence institution-coverage-1796805600000 had no receipt: it failed in the container step before publication, so its ledger object is expected to be absent.",
+    "The build ran the import gate as a Dockerfile step; the deploy succeeded, so the gate passed against the image contents."
+  ]
+}
