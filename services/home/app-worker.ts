@@ -21,7 +21,10 @@ function applyHomeHeaders(
 ): Response {
   const headers = new Headers(response.headers);
   const publicRecord = /^\/(en|fr)\/record\//.test(url.pathname) || /^\/(en|fr)\/brief\//.test(url.pathname);
-  if (!preserveRouteHeaders && !publicRecord) headers.set('Cache-Control', 'private, no-store');
+  // ParlVu captions are public and cacheable, but stay noindex until the
+  // transcription/retention rights questions in docs/parlvu/06 close.
+  const publicCaption = /^\/(en|fr)\/parlvu\//.test(url.pathname);
+  if (!preserveRouteHeaders && !publicRecord && !publicCaption) headers.set('Cache-Control', 'private, no-store');
   const docsDocument = (url.pathname === '/docs' || url.pathname === '/docs/') && response.ok
     && (request.method === 'GET' || request.method === 'HEAD');
   if (!preserveRouteHeaders && !docsDocument && !publicRecord) headers.set('X-Robots-Tag', 'noindex, nofollow');
@@ -58,8 +61,10 @@ export default {
       : null;
     const parlvuMatch = matchParlvuPublicPath(pathname);
     let response: Response;
+    let preserveRouteHeaders = false;
     if (parlvuMatch && parlvuMatch.kind !== 'page') {
       response = await parlvuDataResponse(env, parlvuMatch, request);
+      preserveRouteHeaders = true;
     } else if (recordMatch && searchParams.get('format') === 'json') {
       try {
         const data = await loadProcurementRecord({ context, params: recordMatch });
@@ -74,6 +79,6 @@ export default {
     } else {
       response = await render(request, context);
     }
-    return applyHomeHeaders(response, request, url);
+    return applyHomeHeaders(response, request, url, { preserveRouteHeaders });
   },
 } satisfies ExportedHandler<AppEnv>;

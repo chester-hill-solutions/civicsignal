@@ -153,6 +153,7 @@ function captionHeaders(read: ParlvuPublicData['read']): Headers {
   const headers = new Headers({
     'X-CivicSignal-Captions': read.state,
     'X-Content-Type-Options': 'nosniff',
+    'X-Robots-Tag': 'noindex, nofollow',
   });
   const etag = captionEtag(read);
   if (etag === null) headers.set('Cache-Control', 'no-store');
