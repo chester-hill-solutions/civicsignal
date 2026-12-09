@@ -156,7 +156,9 @@ copy is absent. Screenshot of the unavailable panel:
 - Code landed on `main` as `66942b6` (`fix(calendar): reach the live feed
   from any workspace`), deployed from a clean main worktree at that commit.
 - Home Worker version 37, `d39d09da-26f3-4638-b04d-3d664fc25975`, tag
-  `calendar-live-layer`.
+  `calendar-live-layer`. A later sibling deploy (version 38,
+  `3497172d-a0ac-40a7-ba0f-92ab894f9a34`, 18:16) was rechecked after it
+  landed and still serves the ready-empty panel with the feed secrets.
 - `scripts/deploy-cf.sh --execute --only home` verified the public surface
   9/9, including `GET /api/parlvu/live` `401 KEY_REQUIRED`.
 - Public checks after deploy:
