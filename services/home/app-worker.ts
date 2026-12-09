@@ -4,6 +4,7 @@ import publicHome from './worker';
 import { apiSurfaceResponse, isPublicApiPath } from './api-surface';
 import { hydatPublicResponse } from './hydat-public';
 import { loadProcurementRecord, procurementRecordResponse } from './app/routes/procurement-record.server';
+import { matchParlvuPublicPath, parlvuDataResponse } from './app/routes/parlvu-public.server';
 import { homeSecurityHeaders } from './security-headers';
 
 const render = createRequestHandler(() => import('virtual:react-router/server-build'), import.meta.env.MODE);
@@ -55,8 +56,11 @@ export default {
     const recordMatch = segments.length === 3 && (segments[0] === 'en' || segments[0] === 'fr') && segments[1] === 'record'
       ? { lang: segments[0], chainId: segments[2] }
       : null;
+    const parlvuMatch = matchParlvuPublicPath(pathname);
     let response: Response;
-    if (recordMatch && searchParams.get('format') === 'json') {
+    if (parlvuMatch && parlvuMatch.kind !== 'page') {
+      response = await parlvuDataResponse(env, parlvuMatch, request);
+    } else if (recordMatch && searchParams.get('format') === 'json') {
       try {
         const data = await loadProcurementRecord({ context, params: recordMatch });
         const record = procurementRecordResponse(data, 'json');

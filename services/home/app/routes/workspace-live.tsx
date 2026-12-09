@@ -1,9 +1,15 @@
 import { ExternalLink } from 'lucide-react';
 import { data } from 'react-router';
+import { isValidSessionId, torontoWallClockMs, type ParlvuCaptionLanguage } from '../../../../src/parlvu/captions';
+import { loadParlvuCaptions, type CaptionReadState } from '../../../../src/parlvu/captions.server';
+import { isoDate, torontoDate } from '../../../../src/parlvu/discovery.server';
 import { officialPlayerUrl } from '../../../../src/parlvu/official-url';
+import { readParlvuLiveSessions, readParlvuSessionById, type ParlvuLiveSessionView } from '../../../../src/parlvu/store.server';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
+import { TranscriptPanel, type TranscriptSession } from '../parlvu-transcript';
+import { liveCopy, liveState } from '../calendar-live';
 import { languageFromParams, useAppLanguage } from '../root';
 import type { Route } from './+types/workspace-live';
 
@@ -12,7 +18,7 @@ export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('worksp
 export const copy = {
   en: {
     title: 'Live proceedings',
-    description: 'Follow a live House of Commons sitting or committee meeting. Playback opens in the official ParlVu player.',
+    description: 'Follow a live House of Commons sitting or committee meeting. Playback opens in the official ParlVu player; the transcript is machine-generated and unofficial.',
     player: 'Official playback',
     openPlayer: 'Open the official ParlVu player',
     noPlayer: 'No validated ParlVu player link is available yet.',
@@ -20,12 +26,16 @@ export const copy = {
     session: 'Session',
     channel: 'Channel',
     date: 'Date',
+    status: 'Status',
     notDiscovered: 'Not discovered yet',
-    discoveryNote: 'The session, channel and date appear here once a live session is discovered.',
+    discoveryNote: 'The session, channel and date appear here once a live session is discovered. An empty live list does not mean the House is not sitting.',
+    transcript: 'Session transcript',
+    noSession: 'No live session is indexed right now. The transcript panel still reports its own state instead of claiming there were no proceedings.',
+    channels: { chamber: 'House of Commons', committee: 'Committee', joint: 'Joint committee', other: 'Proceedings' },
   },
   fr: {
     title: 'Séance en direct',
-    description: 'Suivez une séance de la Chambre des communes ou une réunion de comité en direct. La lecture s’ouvre dans le lecteur ParlVu officiel.',
+    description: 'Suivez une séance de la Chambre des communes ou une réunion de comité en direct. La lecture s’ouvre dans le lecteur ParlVu officiel; la transcription est automatique et non officielle.',
     player: 'Lecture officielle',
     openPlayer: 'Ouvrir le lecteur ParlVu officiel',
     noPlayer: 'Aucun lien validé vers le lecteur ParlVu n’est disponible pour le moment.',
@@ -33,12 +43,48 @@ export const copy = {
     session: 'Séance',
     channel: 'Canal',
     date: 'Date',
+    status: 'Statut',
     notDiscovered: 'Pas encore détecté',
-    discoveryNote: 'La séance, le canal et la date apparaîtront ici dès qu’une séance en direct sera détectée.',
+    discoveryNote: 'La séance, le canal et la date apparaîtront ici dès qu’une séance en direct sera détectée. Une liste vide ne signifie pas que la Chambre ne siège pas.',
+    transcript: 'Transcription de la séance',
+    noSession: 'Aucune séance en direct n’est indexée pour le moment. Le panneau de transcription indique son propre état au lieu d’affirmer qu’il n’y a pas eu de délibérations.',
+    channels: { chamber: 'Chambre des communes', committee: 'Comité', joint: 'Comité mixte', other: 'Délibérations' },
   },
 };
 
 type Language = keyof typeof copy;
+
+interface LiveShellData {
+  denied: ReturnType<typeof featureDenial>;
+  workspaceId: string;
+  workspaceName: string | null;
+  playerUrl: string | null;
+  session: ParlvuLiveSessionView | null;
+  read: CaptionReadState;
+  toggle: ParlvuCaptionLanguage[];
+  activeTrack: ParlvuCaptionLanguage | null;
+  timelineStartMs: number | null;
+  nowMs: number;
+}
+
+function emptyRead(): { read: CaptionReadState; toggle: ParlvuCaptionLanguage[] } {
+  return { read: { state: 'not-available', tracks: [] }, toggle: [] };
+}
+
+async function resolveSession(
+  db: D1Database | undefined,
+  requested: string | null,
+  now: number,
+): Promise<ParlvuLiveSessionView | null> {
+  if (!db) return null;
+  try {
+    if (requested !== null) return await readParlvuSessionById(db, requested, now);
+    const today = await readParlvuLiveSessions(db, isoDate(torontoDate(now)), now);
+    return today.sessions[0] ?? null;
+  } catch {
+    return null;
+  }
+}
 
 export async function loader({ context, url, params }: Route.LoaderArgs) {
   const gate = workspaceGate(context);
@@ -46,13 +92,45 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
   if (env.PARLVU_PREVIEW !== 'on') throw new Response(null, { status: 404, headers: gate.headers });
   const denied = featureDenial(context, 'workspace.parlvu');
   if (denied) {
-    return data({ denied, workspaceId: params.workspaceId, workspaceName: gate.workspaceName, playerUrl: null }, { headers: gate.headers });
+    return data({
+      denied, workspaceId: params.workspaceId, workspaceName: gate.workspaceName, playerUrl: null,
+      session: null, ...emptyRead(), activeTrack: null, timelineStartMs: null, nowMs: Date.now(),
+    } satisfies LiveShellData, { headers: gate.headers });
   }
+
   // Temporary until S2 supplies discovery data: `player` is an optional, validated link.
   const player = url.searchParams.get('player');
-  const playerUrl = player === null ? null : officialPlayerUrl(player);
-  if (player !== null && playerUrl === null) throw new Response(null, { status: 400, headers: gate.headers });
-  return data({ denied: null, workspaceId: params.workspaceId, workspaceName: gate.workspaceName, playerUrl }, { headers: gate.headers });
+  const requestedPlayer = player === null ? null : officialPlayerUrl(player);
+  if (player !== null && requestedPlayer === null) throw new Response(null, { status: 400, headers: gate.headers });
+
+  const requestedSession = url.searchParams.get('session');
+  if (requestedSession !== null && !isValidSessionId(requestedSession)) {
+    throw new Response(null, { status: 400, headers: gate.headers });
+  }
+
+  const now = Date.now();
+  const session = await resolveSession(env.PROCUREMENT_DB, requestedSession, now);
+  const playerUrl = requestedPlayer ?? (session === null ? null : officialPlayerUrl(session.playerUrl));
+  const captions = session !== null && env.PROCUREMENT_DB
+    ? await loadParlvuCaptions({
+        db: env.PROCUREMENT_DB,
+        bucket: env.PARLVU_CAPTIONS,
+        sessionId: session.id,
+        requestedLanguage: url.searchParams.get('track'),
+        uiLanguage: languageFromParams(url.searchParams),
+        now,
+      })
+    : emptyRead();
+  const activeTrack = captions.read.state === 'ready'
+    ? captions.read.language
+    : 'language' in captions.read ? captions.read.language : null;
+
+  return data({
+    denied: null, workspaceId: params.workspaceId, workspaceName: gate.workspaceName, playerUrl, session,
+    read: captions.read, toggle: captions.toggle, activeTrack,
+    timelineStartMs: session === null ? null : torontoWallClockMs(session.mediaStartAt),
+    nowMs: now,
+  } satisfies LiveShellData, { headers: gate.headers });
 }
 
 export function headers({ loaderHeaders }: Route.HeadersArgs) {
@@ -63,14 +141,34 @@ export function meta({ location }: Route.MetaArgs) {
   return [{ title: `${copy[languageFromParams(new URLSearchParams(location.search))].title} · CivicSignal` }];
 }
 
+function stripState(session: ParlvuLiveSessionView | null, language: Language): string {
+  if (session === null) return liveCopy[language].empty;
+  const state = liveState(session);
+  if (state === 'live') return liveCopy[language].state.live;
+  if (state === 'ended-awaiting-hansard') return liveCopy[language].state.ended;
+  if (state === 'hansard-published') return liveCopy[language].state.published;
+  return liveCopy[language].state.unknown;
+}
+
 export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
   const t = copy[language];
   if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={t.title} language={language} />;
+  const session = loaderData.session;
+  const transcriptSession: TranscriptSession = session === null
+    ? { status: 'unknown', live: false, stale: true, actualEndAt: null, hansard: null }
+    : {
+        status: session.status, live: session.live, stale: session.stale,
+        actualEndAt: session.actualEndAt, hansard: session.hansard,
+      };
+  const date = session === null ? null : new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
+    dateStyle: 'medium', timeZone: 'America/Toronto',
+  }).format(new Date(`${session.eventDate}T12:00:00Z`));
   const identityRows = [
-    { key: 'session', label: t.session },
-    { key: 'channel', label: t.channel },
-    { key: 'date', label: t.date },
+    { key: 'session', label: t.session, value: session?.title ?? t.notDiscovered },
+    { key: 'channel', label: t.channel, value: session === null ? t.notDiscovered : t.channels[session.channelKind] },
+    { key: 'date', label: t.date, value: date ?? t.notDiscovered },
+    { key: 'status', label: t.status, value: stripState(session, language) },
   ] as const;
   return <section className="workspace-surface" aria-labelledby="parlvu-live-title">
     <header className="workspace-surface-header"><div>
@@ -86,9 +184,16 @@ export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
     <section className="workspace-section" aria-labelledby="parlvu-identity-title">
       <h2 id="parlvu-identity-title">{t.identity}</h2>
       <dl>
-        {identityRows.map(row => <div key={row.key}><dt>{row.label}</dt><dd>{t.notDiscovered}</dd></div>)}
+        {identityRows.map(row => <div key={row.key}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
       </dl>
-      <p className="muted">{t.discoveryNote}</p>
+      {session === null && <p className="muted">{t.discoveryNote}</p>}
+    </section>
+    <section className="workspace-section" aria-labelledby="parlvu-transcript-section-title">
+      <h2 id="parlvu-transcript-section-title">{t.transcript}</h2>
+      {session === null && <p className="muted">{t.noSession}</p>}
+      <TranscriptPanel read={loaderData.read} toggle={loaderData.toggle} activeTrack={loaderData.activeTrack}
+        playerUrl={loaderData.playerUrl} session={transcriptSession}
+        timelineStartMs={loaderData.timelineStartMs} nowMs={loaderData.nowMs} uiLanguage={language} />
     </section>
   </section>;
 }

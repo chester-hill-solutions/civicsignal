@@ -1,0 +1,199 @@
+/**
+ * The one public ParlVu caption surface: a session transcript page and its two
+ * plain-data representations.
+ *
+ * Served by the Home worker on the single public origin. No media bytes, no
+ * playlist or stream URL and no second public host. The data comes from the
+ * capture team's D1 rows and R2 objects described in docs/parlvu/06-captions.md.
+ */
+import { officialPlayerUrl } from '../../../../src/parlvu/official-url';
+import { captionJsonBody, captionEtag, loadParlvuCaptions } from '../../../../src/parlvu/captions.server';
+import { isValidSessionId, torontoWallClockMs, type ParlvuCaptionLanguage } from '../../../../src/parlvu/captions';
+import { readParlvuSessionById, type ParlvuLiveSessionView } from '../../../../src/parlvu/store.server';
+import type { AppEnv } from '../env.server';
+
+export type ParlvuPublicKind = 'page' | 'vtt' | 'json';
+
+export interface ParlvuPublicMatch {
+  uiLanguage: 'en' | 'fr';
+  sessionId: string;
+  kind: ParlvuPublicKind;
+}
+
+export interface ParlvuPublicSession {
+  id: string;
+  title: string;
+  eventDate: string;
+  venue: string | null;
+  channelKind: ParlvuLiveSessionView['channelKind'];
+  status: ParlvuLiveSessionView['status'];
+  live: boolean;
+  stale: boolean;
+  actualEndAt: string | null;
+  mediaStartAt: string | null;
+  playerUrl: string | null;
+  hansard: {
+    chamber: 'house' | 'senate';
+    sittingId: string;
+    sittingDate: string;
+    language: 'en' | 'fr';
+    citationUrl: string;
+  } | null;
+}
+
+export interface ParlvuPublicData {
+  match: ParlvuPublicMatch;
+  session: ParlvuPublicSession | null;
+  read: Awaited<ReturnType<typeof loadParlvuCaptions>>['read'];
+  toggle: ParlvuCaptionLanguage[];
+  activeTrack: ParlvuCaptionLanguage | null;
+  timelineStartMs: number | null;
+  nowMs: number;
+}
+
+/**
+ * Matches the public route family. The session id contains a colon and is kept
+ * as one path segment; anything nested beyond the two data files is refused.
+ */
+export function matchParlvuPublicPath(pathname: string): ParlvuPublicMatch | null {
+  const match = /^\/(en|fr)\/parlvu\/([^/]+)(?:\/(transcript\.(vtt|json)))?\/?$/.exec(pathname);
+  if (!match) return null;
+  let sessionId: string;
+  try {
+    sessionId = decodeURIComponent(match[2]);
+  } catch {
+    return null;
+  }
+  if (!isValidSessionId(sessionId)) return null;
+  const kind: ParlvuPublicKind = match[3] === undefined ? 'page' : match[4] === 'vtt' ? 'vtt' : 'json';
+  return { uiLanguage: match[1] === 'fr' ? 'fr' : 'en', sessionId, kind };
+}
+
+export function parlvuPublicPagePath(sessionId: string, uiLanguage: 'en' | 'fr'): string {
+  return `/${uiLanguage}/parlvu/${encodeURIComponent(sessionId)}`;
+}
+
+function sessionView(session: ParlvuLiveSessionView): ParlvuPublicSession {
+  return {
+    id: session.id,
+    title: session.title,
+    eventDate: session.eventDate,
+    venue: session.venue,
+    channelKind: session.channelKind,
+    status: session.status,
+    live: session.live,
+    stale: session.stale,
+    actualEndAt: session.actualEndAt,
+    mediaStartAt: session.mediaStartAt,
+    playerUrl: officialPlayerUrl(session.playerUrl),
+    hansard: session.hansard === null ? null : {
+      chamber: session.hansard.chamber,
+      sittingId: session.hansard.sittingId,
+      sittingDate: session.hansard.sittingDate,
+      language: session.hansard.language,
+      citationUrl: session.hansard.citationUrl,
+    },
+  };
+}
+
+async function readSession(env: AppEnv, sessionId: string, now: number): Promise<ParlvuPublicSession | null> {
+  if (!env.PROCUREMENT_DB) return null;
+  try {
+    const session = await readParlvuSessionById(env.PROCUREMENT_DB, sessionId, now);
+    return session === null ? null : sessionView(session);
+  } catch {
+    return null;
+  }
+}
+
+/** One read used by both the HTML page and the data endpoints. */
+export async function loadParlvuPublic(
+  env: AppEnv,
+  match: Pick<ParlvuPublicMatch, 'sessionId' | 'uiLanguage'>,
+  options: { requestedLanguage?: unknown; now?: number } = {},
+): Promise<ParlvuPublicData> {
+  const now = options.now ?? Date.now();
+  const [session, captions] = await Promise.all([
+    readSession(env, match.sessionId, now),
+    env.PROCUREMENT_DB === undefined
+      ? Promise.resolve({
+          read: { state: 'degraded' as const, tracks: [], reason: 'storage' as const, language: null },
+          toggle: [],
+        })
+      : loadParlvuCaptions({
+          db: env.PROCUREMENT_DB,
+          bucket: env.PARLVU_CAPTIONS,
+          sessionId: match.sessionId,
+          requestedLanguage: options.requestedLanguage,
+          uiLanguage: match.uiLanguage,
+          now,
+        }),
+  ]);
+  const activeTrack = captions.read.state === 'ready'
+    ? captions.read.language
+    : 'language' in captions.read ? captions.read.language : null;
+  return {
+    match: { ...match, kind: 'page' },
+    session,
+    read: captions.read,
+    toggle: captions.toggle,
+    activeTrack,
+    timelineStartMs: torontoWallClockMs(session?.mediaStartAt ?? null),
+    nowMs: now,
+  };
+}
+
+function statusFor(read: ParlvuPublicData['read']): number {
+  if (read.state === 'ready') return 200;
+  if (read.state === 'degraded' || read.state === 'failed') return 503;
+  return 404;
+}
+
+function captionHeaders(read: ParlvuPublicData['read']): Headers {
+  const headers = new Headers({
+    'X-CivicSignal-Captions': read.state,
+    'X-Content-Type-Options': 'nosniff',
+  });
+  const etag = captionEtag(read);
+  if (etag === null) headers.set('Cache-Control', 'no-store');
+  else {
+    headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    headers.set('ETag', etag);
+  }
+  return headers;
+}
+
+/**
+ * The VTT and JSON endpoints, handled before React Router renders so a document
+ * request cannot be answered with HTML by mistake (the same reason the record
+ * JSON is handled in app-worker.ts).
+ */
+export async function parlvuDataResponse(
+  env: AppEnv,
+  match: ParlvuPublicMatch,
+  request: Request,
+): Promise<Response> {
+  const requestedLanguage = new URL(request.url).searchParams.get('track') ?? undefined;
+  const data = await loadParlvuPublic(env, match, { requestedLanguage });
+  const status = statusFor(data.read);
+  const headers = captionHeaders(data.read);
+  const head = request.method === 'HEAD';
+
+  if (match.kind === 'vtt') {
+    headers.set('Content-Type', 'text/vtt; charset=utf-8');
+    if (data.read.state === 'ready') {
+      return new Response(head ? null : data.read.vtt, { status: 200, headers });
+    }
+    const message = data.read.state === 'pending'
+      ? 'Transcript not available yet.'
+      : data.read.state === 'degraded' || data.read.state === 'failed'
+        ? 'Transcript temporarily unavailable.'
+        : 'Transcript not available.';
+    headers.set('Content-Type', 'text/plain; charset=utf-8');
+    return new Response(head ? null : message, { status, headers });
+  }
+
+  headers.set('Content-Type', 'application/json; charset=utf-8');
+  const body = `${JSON.stringify(captionJsonBody(match.sessionId, data))}\n`;
+  return new Response(head ? null : body, { status, headers });
+}

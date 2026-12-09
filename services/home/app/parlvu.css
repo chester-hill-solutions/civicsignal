@@ -1,0 +1,134 @@
+/* ParlVu transcript panel. Shared by the workspace live route and the one
+   public surface. Contrast pairs come from the product palette: foreground
+   #1e2427 on card #fff, primary #0f555a, aqua-pale #e7f4f4, muted #5a6060. */
+
+.parlvu-transcript {
+  display: grid;
+  gap: .75rem;
+  margin-block-start: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.parlvu-transcript-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.parlvu-transcript-header h2 { margin: 0; font-size: 1.05rem; }
+.parlvu-transcript-caveat { margin: .2rem 0 0; color: var(--muted-foreground); font-size: .85rem; }
+.parlvu-transcript-note { margin: 0; color: var(--muted-foreground); font-size: .85rem; line-height: 1.5; }
+
+.parlvu-language-toggle { display: inline-flex; gap: .25rem; }
+.parlvu-language-option {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: .3rem .7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--foreground);
+  font-size: .85rem;
+  text-decoration: none;
+}
+.parlvu-language-option[data-active='true'] {
+  border-color: var(--primary);
+  background: var(--aqua-pale);
+  color: var(--primary);
+  font-weight: 650;
+}
+.parlvu-language-option:focus-visible,
+.parlvu-segment-time:focus-visible,
+.parlvu-follow-button:focus-visible,
+.parlvu-transcript-scroll:focus-visible,
+.parlvu-official a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.parlvu-official {
+  display: grid;
+  gap: .35rem;
+  padding: .75rem .85rem;
+  border-inline-start: 3px solid var(--ui-warning-text);
+  background: var(--muted);
+  color: var(--foreground);
+}
+.parlvu-official-strip { margin: 0; font-size: .9rem; }
+.parlvu-official-note { margin: 0; color: var(--muted-foreground); font-size: .82rem; }
+.parlvu-official a { color: var(--primary); font-weight: 600; }
+
+.parlvu-follow-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.parlvu-follow-state { font-size: .85rem; font-weight: 600; color: var(--ui-success-text); }
+.parlvu-follow-state[data-paused] { color: var(--ui-warning-text); }
+.parlvu-follow-button {
+  min-height: 2.75rem;
+  padding: .4rem .85rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+.parlvu-follow-button:hover { background: var(--muted); }
+.parlvu-follow-hint { margin: 0; color: var(--muted-foreground); font-size: .8rem; }
+
+.parlvu-transcript-scroll {
+  max-block-size: min(60vh, 34rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--background);
+}
+.parlvu-transcript-list { margin: 0; padding: 0; list-style: none; }
+.parlvu-segment {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  gap: .65rem;
+  align-items: start;
+  padding: .55rem .7rem;
+  border-inline-start: 3px solid transparent;
+  border-block-start: 1px solid var(--border);
+}
+.parlvu-segment:first-child { border-block-start: 0; }
+.parlvu-segment[aria-current='true'] {
+  border-inline-start-color: var(--primary);
+  background: var(--aqua-pale);
+  color: var(--foreground);
+}
+.parlvu-segment-time {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  min-height: 2.75rem;
+  color: var(--primary);
+  font-family: var(--style-font-mono);
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.parlvu-segment-time[aria-disabled='true'] { color: var(--muted-foreground); cursor: default; }
+.parlvu-segment p { margin: .3rem 0; line-height: 1.5; }
+
+.parlvu-transcript-empty {
+  display: grid;
+  gap: .25rem;
+  padding: .85rem;
+  border: 1px dashed var(--input);
+  border-radius: .4rem;
+  background: var(--muted);
+  color: var(--foreground);
+}
+.parlvu-transcript-empty p { margin: 0; line-height: 1.5; }
+.parlvu-transcript-empty-title { font-weight: 650; }
+.parlvu-transcript-source { margin: 0; color: var(--muted-foreground); font-size: .78rem; }
+
+@media (max-width: 40rem) {
+  .parlvu-segment { grid-template-columns: 3.9rem minmax(0, 1fr); }
+}
