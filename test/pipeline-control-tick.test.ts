@@ -865,7 +865,9 @@ describe('receipt attempt bound', () => {
     for (let attempt = 0; attempt < 3; attempt++) {
       await tick(fixture.db as unknown as LedgerDb, [], { now: now + attempt * 60_000, readReceipt: read });
     }
-    expect(row(fixture, 'gone.one')).toEqual({ receipt_state: 'absent', receipt_attempts: 3, status: 'started', workflow_state: 'complete' });
+    // The window closed without a receipt: the started run is settled degraded,
+    // not left 'started' blocking the job's next occurrence.
+    expect(row(fixture, 'gone.one')).toEqual({ receipt_state: 'absent', receipt_attempts: 3, status: 'degraded', workflow_state: 'complete' });
     const reads: string[] = [];
     await tick(fixture.db as unknown as LedgerDb, [], { now: now + 4 * 60_000,
       readReceipt: async (key: string) => { reads.push(key); return null; } });
@@ -899,7 +901,17 @@ describe('receipt attempt bound', () => {
     await tick(fixture.db as unknown as LedgerDb, [], { now, readReceipt: absent });
     expect(row(fixture, 'failed.owner')).toMatchObject({ receipt_state: 'unknown', receipt_attempts: 1 });
     await tick(fixture.db as unknown as LedgerDb, [], { now: deadline, readReceipt: absent });
-    expect(row(fixture, 'failed.owner')).toMatchObject({ receipt_state: 'absent', status: 'started' });
+    expect(row(fixture, 'failed.owner')).toMatchObject({ receipt_state: 'absent', status: 'degraded' });
+  });
+
+  it('settles a degraded receipt as degraded instead of leaving the run started', async () => {
+    const fixture = open();
+    await seed(fixture, 'degraded.one', { at: now - 5000 });
+    const summary = await tick(fixture.db as unknown as LedgerDb, [], {
+      now, readReceipt: async () => JSON.stringify({ status: 'degraded' }),
+    });
+    expect(summary.receipts).toBe(1);
+    expect(row(fixture, 'degraded.one')).toEqual({ receipt_state: 'degraded', receipt_attempts: 1, status: 'degraded', workflow_state: 'complete' });
   });
 
   it('reconciles a complete receipt and closes the started occurrence', async () => {

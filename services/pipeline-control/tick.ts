@@ -443,19 +443,34 @@ async function populateReceipts(db: LedgerDb, now: number,
     }
     const attempts = row.receipt_attempts + 1;
     const patch: Record<string, unknown> = { receipt_attempts: attempts, updated_at: iso(now) };
+    const terminal = row.receipt_deadline === null ? attempts >= MAX_RECEIPT_ATTEMPTS : now >= row.receipt_deadline;
     if (state) {
       patch.receipt_state = state;
-      // A verified receipt is completion evidence: close the started occurrence
-      // so the age sweep cannot later degrade a run that actually succeeded.
-      if (state === 'verified' && row.status === 'started') {
-        patch.status = 'complete';
-        if (!['errored', 'terminated'].includes(row.workflow_state)) patch.workflow_state = 'complete';
+      // A receipt is the owner's outcome: a started occurrence is settled by
+      // it. Verified is completion evidence and closes the run so the age
+      // sweep cannot degrade a run that succeeded; a degraded receipt is a
+      // terminal unverified outcome and must not stay 'started' blocking the
+      // job's next occurrence through single-flight.
+      if (row.status === 'started') {
+        if (state === 'verified') {
+          patch.status = 'complete';
+          if (!['errored', 'terminated'].includes(row.workflow_state)) patch.workflow_state = 'complete';
+        } else {
+          patch.status = 'degraded';
+          patch.verdict = 'receipt-degraded';
+          patch.next_action = 'inspect the owner report; backfill allowed';
+        }
       }
-    } else if (row.receipt_deadline === null ? attempts >= MAX_RECEIPT_ATTEMPTS : now >= row.receipt_deadline) {
+    } else if (terminal) {
       // Terminal, named: the owner's window has closed (or a legacy row hit
       // the attempt cap), so no more reads and the queue moves on. A still
       // running owner inside its window stays 'unknown', never 'absent'.
       patch.receipt_state = miss ?? 'unreadable';
+      if (row.status === 'started') {
+        patch.status = 'degraded';
+        patch.verdict = 'receipt-unverified';
+        patch.next_action = 'verify the owner instance and receipt; backfill allowed';
+      }
     }
     const landed = await record(db, row, patch,
       `receipt_state = 'unknown' AND receipt_attempts = ${row.receipt_attempts}`);
