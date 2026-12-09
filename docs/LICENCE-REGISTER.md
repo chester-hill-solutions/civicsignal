@@ -28,6 +28,7 @@ redistribute. If you change one, change the other. The test suite in
 | Notices of planned procurement and ACANs (FIN-14) | Open Government Licence – Canada | **Yes** | Full record, with attribution and retrieval date |
 | CanadaBuys award notices and contract history (FIN-15) | Open Government Licence – Canada | **Yes** | Full record, with attribution and retrieval date; no cross-source totals |
 | Proactive contract disclosures (FIN-16) | Open Government Licence – Canada | **No** in public M1 | Not emitted publicly until D-08 extends and PII is removed |
+| HYDAT historical hydrometric data (DAT-05) | Open Government Licence – Canada; ECCC data-server terms; Water Office byline | **Yes** for derived values | Station metadata and derived daily values, with attribution and a source link; never the raw database |
 
 ### Procurement — scoped D-08 sign-off
 
@@ -156,6 +157,48 @@ notice came from.
 The Gazette preview stores edition metadata, record titles, official links and
 explicitly sourced dates. The API applies the `canada-gazette` metadata-only
 policy. Hosted source use and refresh frequency remain open under D-08.
+
+## Hydrometric archive (HYDAT)
+
+HYDAT is the Water Survey of Canada's historical hydrometric database: a dated
+SQLite release published by Environment and Climate Change Canada at
+[collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www](https://collaboration.cmc.ec.gc.ca/cmc/hydrometrics/www/).
+DAT-05 retains it and serves station metadata plus year-scoped daily values. Terms
+read on 2026-12-09:
+
+- The [Open Government Portal record for Historical Hydrometric Data](https://open.canada.ca/data/en/dataset/1ee9e14d-0814-5201-a3be-705809d8ee0e)
+  lists the HYDAT SQL directory as a resource under the **Open Government Licence –
+  Canada** (version 2.0). The OGL permits copying, modifying, publishing, adapting,
+  distributing and commercial use, provided the source is acknowledged and a link to
+  the licence is given where possible.
+- ECCC's [Data Services End-use Licence](https://eccc-msc.github.io/open-data/licence/readme_en)
+  (v2.1.1, August 2026) governs its data servers and has the same shape: commercial
+  use allowed, with attribution such as "Data Source: Environment and Climate Change
+  Canada".
+- The Water Office [hydrometric disclaimer](https://wateroffice.ec.gc.ca/disclaimer_info_e.html)
+  is the strictest reading of the raw product: information "may be distributed or
+  copied", but "no agency or individual can bundle the raw information and resell the
+  raw information"; value-added products may be charged for, and "an appropriate
+  byline acknowledging Environment Canada is required".
+
+**Reading.** Redistribution and commercial use of derived values are permitted. The
+Water Office's no-resale condition applies to the raw database, not to a value-added
+product; the daily projection is a derivative work and the OGL expressly permits
+adaptation while requiring attribution. CivicSignal therefore:
+
+- attributes every serving response with "Data Source: Environment and Climate Change
+  Canada", links the OGL, and points at the official station record;
+- serves derived values (station fields and daily values projected from HYDAT's
+  monthly rows), never the retained zip or SQLite member;
+- does not present the values as the official record and carries ECCC's AS IS
+  disclaimer.
+
+There is no `src/corpora/policies.ts` entry yet because DAT-05 has no public route
+through the corpus emission layer. Before a route is exposed, add a `hydat` policy
+with `redistribution: 'open'` and the attribution above, plus a condition that raw
+archive bytes are never emitted. A public route may then expose per-station metadata
+and a year-scoped daily series. A bulk download, the raw HYDAT database, or a
+commercial raw-data feed needs ECCC's written permission and a D-08 product sign-off.
 
 ## What is deliberately excluded
 

@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { activate, readRelease, retain, scanSeries, scanStations } from '../services/dat-05/release';
-import { dailySeries, stationLookup } from '../services/dat-05/serving';
+import { activeDataset, dailySeries, stationLookup } from '../services/dat-05/serving';
 import { directoryListing, hydatFixture, stationId, zipOf } from './helpers/hydat-fixture';
 import { memoryR2 } from './helpers/r2';
 import { testD1 } from './helpers/d1';
@@ -9,13 +9,15 @@ import { testD1 } from './helpers/d1';
 const schema = readdirSync('services/dat-05/migrations').filter(name => name.endsWith('.sql')).sort()
   .map(name => readFileSync(`services/dat-05/migrations/${name}`, 'utf8')).join('\n');
 
-async function ingest() {
+const releaseUrl = 'https://example.invalid/Hydat_sqlite3_20261019.zip';
+
+async function ingest(options: { zip?: Uint8Array; fetchImpl?: typeof fetch } = {}) {
   const archive = memoryR2();
-  const zip = zipOf('Hydat.sqlite3', hydatFixture());
-  const fetchImpl = (async (input: string | URL | Request) => String(input).endsWith('.zip')
+  const zip = options.zip ?? zipOf('Hydat.sqlite3', hydatFixture());
+  const fetchImpl = options.fetchImpl ?? ((async (input: string | URL | Request) => String(input).endsWith('.zip')
     ? new Response(zip, { status: 200 })
-    : new Response(directoryListing('20261019'), { status: 200 })) as typeof fetch;
-  await retain(archive.bucket, { releaseId: '20261019', url: 'https://example.invalid/Hydat_sqlite3_20261019.zip',
+    : new Response(directoryListing('20261019'), { status: 200 })) as typeof fetch);
+  await retain(archive.bucket, { releaseId: '20261019', url: releaseUrl,
     fetchImpl, now: () => '2026-12-08T00:00:00.000Z' });
   const manifest = await readRelease(archive.bucket, '20261019');
   const state = testD1({ schema });
@@ -24,6 +26,14 @@ async function ingest() {
   const level = await scanSeries(state.db, archive.bucket, manifest, 'level');
   const activated = await activate(state.db, manifest, stations, () => '2026-12-08T00:00:00.000Z');
   return { archive, state, manifest, stations, flow, level, activated };
+}
+
+/** A publisher that serves one archive as-is; HEAD carries its real length. */
+function server(bytes: () => Uint8Array): typeof fetch {
+  return (async () => {
+    const body = bytes();
+    return new Response(body, { status: 200, headers: { 'content-length': String(body.byteLength) } });
+  }) as typeof fetch;
 }
 
 it('ingests the station table and indexes each series by station and year', async () => {
@@ -80,3 +90,38 @@ it('answers a year-scoped daily series from the retained HYDAT', async () => {
     expect(await dailySeries(state.db, archive.bucket, { station: '99ZZ999', series: 'flow', year: 2025 })).toBeNull();
   } finally { state.close(); }
 });
+
+it('keeps the old revision active through a failed re-ingest, then activates a verified silent revision', async () => {
+  const first = await ingest();
+  try {
+    const oldRevision = first.activated.revision;
+    const revised = zipOf('Hydat.sqlite3', hydatFixture({ variant: 'revised' }));
+
+    // A truncated archive under the same id fails retention; nothing moves.
+    await expect(retain(first.archive.bucket, { releaseId: '20261019', url: releaseUrl,
+      fetchImpl: server(() => revised.slice(0, Math.floor(revised.byteLength / 2))),
+      now: () => '2026-12-08T01:00:00.000Z' })).rejects.toThrow();
+    expect((await activeDataset(first.state.db))?.revision).toBe(oldRevision);
+    expect((await dailySeries(first.state.db, first.archive.bucket,
+      { station: stationId(0), series: 'flow', year: 2025 }))?.days.length).toBe(3);
+
+    // The same id with a different member is retained as a new revision.
+    const replaced = await retain(first.archive.bucket, { releaseId: '20261019', url: releaseUrl,
+      fetchImpl: server(() => revised), now: () => '2026-12-08T02:00:00.000Z' });
+    expect(replaced).toMatchObject({ status: 'retained', replaced: true });
+    const manifest = await readRelease(first.archive.bucket, '20261019');
+    expect(manifest.member.sha256).not.toBe(first.manifest.member.sha256);
+    // Retaining alone does not switch serving.
+    expect((await activeDataset(first.state.db))?.revision).toBe(oldRevision);
+
+    await scanStations(first.state.db, first.archive.bucket, manifest);
+    await scanSeries(first.state.db, first.archive.bucket, manifest, 'flow');
+    await scanSeries(first.state.db, first.archive.bucket, manifest, 'level');
+    const activated = await activate(first.state.db, manifest, first.stations, () => '2026-12-08T02:00:00.000Z');
+    expect(activated.revision).not.toBe(oldRevision);
+    expect((await activeDataset(first.state.db))?.revision).toBe(activated.revision);
+    // The previous revision is kept as the second copy, not deleted on switch.
+    const rows = first.state.sqlite.prepare('SELECT revision FROM dat05_datasets ORDER BY revision').all() as { revision: string }[];
+    expect(rows.map(row => row.revision)).toContain(oldRevision);
+  } finally { first.state.close(); }
+}, 120_000);

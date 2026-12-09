@@ -8,7 +8,8 @@
  */
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
 import { latestRelease } from './hydat';
-import { activate, probe, readRelease, retain, scanSeries, scanStations, type IngestSummary } from './release';
+import { activate, probe, pruneReleaseChunks, readRelease, retain, scanSeries, scanStations,
+  type IngestSummary, type ZipPruneResult } from './release';
 import { activeDataset, dailySeries, stationLookup } from './serving';
 import type { Series } from './hydat';
 
@@ -38,6 +39,7 @@ export class Dat05Refresh extends WorkflowEntrypoint<Env, RefreshParams> {
     let retained: Awaited<ReturnType<typeof retain>> | null = null;
     const ingested: { stations?: IngestSummary; flow?: IngestSummary; level?: IngestSummary } = {};
     let activated: Awaited<ReturnType<typeof activate>> | null = null;
+    let zipPruned: ZipPruneResult | null = null;
     let served: unknown = null;
     if (probed.changed || force) {
       retained = await step.do('retain the dated HYDAT release', { timeout: '30 minutes',
@@ -56,6 +58,11 @@ export class Dat05Refresh extends WorkflowEntrypoint<Env, RefreshParams> {
       if (!stations) throw new Error('The station table was not ingested.');
       activated = await step.do('activate the ingested revision', async () => activate(this.env.DB, release,
         stations, () => new Date().toISOString()));
+      // The member is verified by replay before the zip chunks are reclaimed;
+      // activation already happened, so the retained release is never the only copy.
+      zipPruned = await step.do('reclaim the superseded zip chunks', { timeout: '30 minutes',
+        retries: { limit: 1, delay: '30 seconds' } },
+        () => pruneReleaseChunks(this.env.ARCHIVE, probed.releaseId, () => new Date().toISOString()));
       served = await step.do('verify the serving queries', async () => {
         const station = await this.sampleStation();
         const lookup = await stationLookup(this.env.DB, station);
@@ -74,7 +81,7 @@ export class Dat05Refresh extends WorkflowEntrypoint<Env, RefreshParams> {
     const receiptKey = `dat-05/runs/${event.instanceId}.json`;
     const receipt = await step.do('retain the occurrence receipt', async () => {
       const body = JSON.stringify({ schemaVersion: 1, instanceId: event.instanceId, observedAt, probed,
-        retained, ingested, activated, served });
+        retained, ingested, activated, zipPruned, served });
       const saved = await this.env.ARCHIVE.put(receiptKey, body, { onlyIf: { etagDoesNotMatch: '*' },
         httpMetadata: { contentType: 'application/json' } });
       if (!saved && await (await this.env.ARCHIVE.get(receiptKey))?.text() !== body) {

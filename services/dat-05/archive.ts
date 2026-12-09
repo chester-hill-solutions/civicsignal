@@ -154,6 +154,18 @@ export async function* readChunks(bucket: R2Bucket, manifest: Pick<ChunkedFile, 
   }
 }
 
+/**
+ * Replays a chunked file out of retained storage and returns its digest.
+ * Used before pruning anything that exists only to support a restore.
+ */
+export async function verifyChunkedFile(bucket: R2Bucket, file: Pick<ChunkedFile, 'chunks' | 'sha256'>): Promise<string> {
+  const hash = streamHash();
+  for await (const chunk of readChunks(bucket, file, { verify: true })) hash.update(chunk);
+  const digest = hash.digest();
+  if (digest !== file.sha256) throw new Error(`The retained file does not restore to its recorded hash: ${file.sha256}`);
+  return digest;
+}
+
 /** A random-access view of a chunked file. */
 export function chunkedSource(bucket: R2Bucket, file: Pick<ChunkedFile, 'chunks' | 'bytes'>,
   options: { cacheChunks?: number } = {}): ByteSource {

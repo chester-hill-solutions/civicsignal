@@ -14,10 +14,11 @@ const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as { Data
  */
 const FIXTURES = new Map<string, Uint8Array>();
 
-export function hydatFixture(options: { stations?: number; release?: string } = {}): Uint8Array {
+export function hydatFixture(options: { stations?: number; release?: string; variant?: string } = {}): Uint8Array {
   const stations = options.stations ?? 8057;
   const release = options.release ?? '2026-10-19';
-  const memo = `${stations}/${release}`;
+  const variant = options.variant ?? '';
+  const memo = `${stations}/${release}/${variant}`;
   const cached = FIXTURES.get(memo);
   if (cached) return cached;
   const directory = mkdtempSync(join(tmpdir(), 'dat-05-fixture-'));
@@ -48,7 +49,7 @@ export function hydatFixture(options: { stations?: number; release?: string } = 
     db.prepare('INSERT INTO VERSION VALUES (?,?)').run('1.0', `${release} 07:27:03.999`);
     const insertStation = db.prepare('INSERT INTO STATIONS VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
     for (let index = 0; index < stations; index++) {
-      insertStation.run(stationId(index), `Station ${index}`, index % 3 === 0 ? 'BC' : 'ON', '5',
+      insertStation.run(stationId(index), `Station ${index}${variant}`, index % 3 === 0 ? 'BC' : 'ON', '5',
         index % 13 === 5 ? null : index % 7 === 0 ? 'D' : 'A',
         null, 49 + index / 1000, -123 - index / 1000, 100 + index, null, 0, index % 11 === 0 ? 1 : 0, 1, 2, 3);
     }
@@ -135,6 +136,20 @@ export function zipOf(name: string, bytes: Uint8Array): Uint8Array {
   out.set(central, local.length);
   out.set(eocd, local.length + central.length);
   return out;
+}
+
+/**
+ * Pads a zip to an exact length with an end-of-central-directory comment.
+ * Lets a test serve two different archives with the same HTTP identity, so a
+ * silent revision can only be caught by reading the central directory.
+ */
+export function padZip(bytes: Uint8Array, length: number): Uint8Array {
+  if (length < bytes.length || length - bytes.length > 0xffff) throw new Error('Cannot pad the zip to that length.');
+  const padded = new Uint8Array(length);
+  padded.set(bytes);
+  const view = new DataView(padded.buffer);
+  view.setUint16(bytes.length - 2, length - bytes.length, true);
+  return padded;
 }
 
 /** The publisher's HYDAT directory listing. */
