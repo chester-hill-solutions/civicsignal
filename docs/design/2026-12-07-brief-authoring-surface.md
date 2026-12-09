@@ -962,6 +962,7 @@ Acceptance checks:
 - [ ] `brief-access.test.ts` covers viewer/member/author; route tests contain no role checks.
 - [ ] Editor states `empty`, `drafting`, `saved`, `conflict`, `error` are implemented; no autosave (no save on blur, debounce or unload).
 - [ ] Text and fingerprint are derived by src/web/brief-document.ts only.
+- [ ] Suspense loaders per https://reactrouter.com/how-to/suspense - await only critical data, return non-critical data as promises, render with `<Await>` inside `<Suspense>`; every streamed block has a fallback and an error UI; set streamTimeout deliberately if the 4950ms default is wrong; register the Node unhandledRejection handler.
 
 ### S3 - AI proposals
 
@@ -977,6 +978,7 @@ Acceptance checks:
 - [ ] Double accept / double reject -> one decision row; replay returns the prior outcome.
 - [ ] A proposal is stale when the head advanced and cannot be applied.
 - [ ] `workspace.brief_ai` denied -> modes hidden and the locked copy shown (existing pattern).
+- [ ] Suspense loaders per https://reactrouter.com/how-to/suspense - await only critical data, return non-critical data as promises, render with `<Await>` inside `<Suspense>`; every streamed block has a fallback and an error UI; set streamTimeout deliberately if the 4950ms default is wrong; register the Node unhandledRejection handler.
 
 ### S4 - Citation integrity surface
 
@@ -991,6 +993,7 @@ Acceptance checks:
 - [ ] Unverified markers survive save and reload.
 - [ ] The official link renders inline and in the reference list; the caveat renders for `unofficial-transcript` origin.
 - [ ] Resolution exists only in brief-citation.ts (grep in review).
+- [ ] Suspense loaders per https://reactrouter.com/how-to/suspense - await only critical data, return non-critical data as promises, render with `<Await>` inside `<Suspense>`; every streamed block has a fallback and an error UI; set streamTimeout deliberately if the 4950ms default is wrong; register the Node unhandledRejection handler.
 
 ### S5 - List, start-authored, viewer path, bilingual, conflict UX
 
@@ -1005,6 +1008,7 @@ Acceptance checks:
 - [ ] Every new string has EN and FR; the Section 11 table is implemented verbatim or the change is reviewed.
 - [ ] Conflict banner offers Copy my text and Reload; no text is lost from the editor.
 - [ ] The brief language is fixed at creation; the UI language follows the URL, independent of the brief language.
+- [ ] Suspense loaders per https://reactrouter.com/how-to/suspense - await only critical data, return non-critical data as promises, render with `<Await>` inside `<Suspense>`; every streamed block has a fallback and an error UI; set streamTimeout deliberately if the 4950ms default is wrong; register the Node unhandledRejection handler.
 
 ### S6 - Accessibility, 320px, runbook, ADR, end to end
 
@@ -1017,6 +1021,7 @@ Acceptance checks:
 - [ ] The "Brief authoring" section in docs/V1-OPERATIONS.md covers rollout, rollback and AI cost monitoring.
 - [ ] A decision-record template exists in docs/decisions/.
 - [ ] One real policy file end to end: draft -> AI draft -> accept -> resolve citations -> final.
+- [ ] Suspense loaders per https://reactrouter.com/how-to/suspense - await only critical data, return non-critical data as promises, render with `<Await>` inside `<Suspense>`; every streamed block has a fallback and an error UI; set streamTimeout deliberately if the 4950ms default is wrong; register the Node unhandledRejection handler.
 
 ---
 
