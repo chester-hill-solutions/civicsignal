@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import {
-  PROTECTED_TABLE_COLUMNS, PROTECTED_TABLE_ORDER, PROTECTED_AUTH_TABLES, PROTECTED_HISTORY_TABLES,
+  PROTECTED_FORMAT, PROTECTED_TABLE_COLUMNS, PROTECTED_TABLE_ORDER, PROTECTED_AUTH_TABLES, PROTECTED_HISTORY_TABLES,
+  protectedTableColumns,
   MAX_PROTECTED_PAGE_ROWS, MAX_PROTECTED_PAGE_BYTES, ProtectedStateError,
   checkedProtectedManifest, checkedProtectedPage, checkedProtectedRow,
   protectedPageCanonical, protectedPageDigest, protectedRowCanonical,
@@ -44,17 +45,22 @@ describe('shared protected format-1 codec',()=>{
   it('retains the original fixed tables, row limits and error identity',()=>{
     expect(PROTECTED_TABLE_ORDER).toEqual(goldens.map(g=>g.table));
     expect(PROTECTED_AUTH_TABLES).toEqual(['workspace','civic_workspace_billing','workspace_api_key']);
+    expect(PROTECTED_FORMAT).toBe(2);
+    expect(protectedTableColumns(1).workspace_api_key).toHaveLength(11);
+    expect(protectedTableColumns(2).workspace_api_key).toEqual([...protectedTableColumns(1).workspace_api_key,'expires_at']);
+    expect(PROTECTED_TABLE_COLUMNS).toBe(protectedTableColumns(2));
     expect(PROTECTED_HISTORY_TABLES).toEqual(['corpus_runs','corpus_changes']);
     expect(MAX_PROTECTED_PAGE_ROWS).toBe(16);expect(MAX_PROTECTED_PAGE_BYTES).toBe(65536);
     expect(OfflineError).toBe(ProtectedStateError);
   });
   it.each(goldens)('preserves sealed $table canonical bytes and digest',async({table,row,sha256})=>{
     const value={page:1,table,rows:[row],sha256};
-    expect(await checkedProtectedPage(value)).toBe(value);
+    // The goldens are sealed format-1 pages; they stay readable unchanged.
+    expect(await checkedProtectedPage(value,1)).toBe(value);
     expect(await protectedPageDigest(value)).toBe(sha256);
     expect(hash(protectedPageCanonical(value))).toBe(sha256);
     expect(protectedRowCanonical(row)).toBe(JSON.stringify(row)+'\n');
-    expect(checkedProtectedRow(table,row)).toEqual(row);
+    expect(checkedProtectedRow(table,row,1)).toEqual(row);
   });
   it('canonicalizes page property order and excludes its stored digest',async()=>{
     const value=page();const reordered={sha256:value.sha256,rows:value.rows,table:value.table,page:value.page};
@@ -65,6 +71,14 @@ describe('shared protected format-1 codec',()=>{
     const value=page();await expect(checkedProtectedPage({...value,sha256:'0'.repeat(64)})).rejects.toMatchObject({code:'PAGE_HASH_MISMATCH'});
     for(const altered of [{...value,table:'sqlite_master'},{...value,page:0},{...value,rows:[]},{...value,rows:[['workspace']]},
       {...value,rows:[['workspace',{},null,0,1]]},{...value,rows:[['workspace','name',null,0,Number.MAX_SAFE_INTEGER+1]]}])await expect(checkedProtectedPage(altered)).rejects.toBeInstanceOf(ProtectedStateError);
+  });
+  it('seals the format-2 expiry column while format 1 stays unchanged',async()=>{
+    const row=[...goldens.find(g=>g.table==='workspace_api_key')!.row,Date.now()];
+    expect(checkedProtectedRow('workspace_api_key',row)).toEqual(row);
+    const value={page:1,table:'workspace_api_key' as const,rows:[row],sha256:''};value.sha256=await protectedPageDigest(value);
+    await expect(checkedProtectedPage(value)).resolves.toBe(value);
+    await expect(checkedProtectedPage(value,1)).rejects.toMatchObject({code:'INVALID_PAGE'});
+    expect(()=>checkedProtectedRow('workspace_api_key',row.slice(0,11))).toThrow('INVALID_PROTECTED_VALUE');
   });
   it('measures UTF8 byte bounds and accepts exactly16 rows',async()=>{
     const full={page:1,table:'workspace' as const,rows:Array.from({length:16},()=>goldens[0]!.row.slice()),sha256:''};full.sha256=await protectedPageDigest(full);
@@ -78,7 +92,7 @@ describe('shared protected format-1 codec',()=>{
     const values=await sealedPages();expect(values.map(p=>p.page)).toEqual([1,2,3,4,5,6,7,8]);
     expect(values.map(p=>p.table)).toEqual(PROTECTED_TABLE_ORDER);
     expect(String(values[0]!.rows[0]![1])).toContain('\ud800x\udfff');
-    for(const value of values)await expect(checkedProtectedPage(value)).resolves.toBe(value);
+    for(const value of values)await expect(checkedProtectedPage(value,1)).resolves.toBe(value);
   });
   it('accepts the original exact64KiB page and refuses one extra byte',async()=>{
     const value:ProtectedPage={page:1,table:'workspace',rows:[['workspace','x'.repeat(65395),null,0,1]],sha256:'5d41dc2c21a4286b984615de6eea82540c3d1e295654576a30c05b9136645e38'};
@@ -90,13 +104,14 @@ describe('shared protected format-1 codec',()=>{
   it('retains completed mutation, key capability and original sequence checks',()=>{
     expect(()=>checkedProtectedRow('corpus_mutations',['operation','statutes-canada','pending','time'])).toThrow('PENDING_OUTBOX');
     expect(()=>checkedProtectedRow('corpus_mutations',['operation','foreign',null,'time'])).toThrow('UNSUPPORTED_CORPUS_IDENTITY');
-    const key=goldens.find(g=>g.table==='workspace_api_key')!.row.slice();key[5]='{}';expect(()=>checkedProtectedRow('workspace_api_key',key)).toThrow('INVALID_AUTH_ROW');
+    const key=goldens.find(g=>g.table==='workspace_api_key')!.row.slice();key[5]='{}';expect(()=>checkedProtectedRow('workspace_api_key',[...key,null])).toThrow('INVALID_AUTH_ROW');
     expect(()=>checkedProtectedRow('sqlite_sequence',['other_table',1001])).toThrow('INVALID_SEQUENCE');
     expect(()=>checkedProtectedRow('sqlite_sequence',['corpus_changes',-1])).toThrow('INVALID_SEQUENCE');
   });
-  it('preserves original manifest shape/order and leaves publication admission to the caller',()=>{
+  it('preserves original manifest shape/order and accepts both sealed formats',()=>{
     const value=manifest(),bytes=JSON.stringify(value);expect(checkedProtectedManifest(value)).toBe(value);expect(JSON.stringify(value)).toBe(bytes);
-    expect(()=>checkedProtectedManifest({...value,format:2})).toThrow('INVALID_MANIFEST');
+    expect(checkedProtectedManifest({...value,format:2})).toMatchObject({format:2});
+    expect(()=>checkedProtectedManifest({...value,format:3})).toThrow('INVALID_MANIFEST');
     expect(()=>checkedProtectedManifest({...value,tables:Object.fromEntries(Object.entries(value.tables).reverse())})).toThrow('INVALID_MANIFEST');
     // Historical schema validation is unchanged. Binding admission must validate
     // this row, then compare its complete publication identity to the target.
@@ -115,8 +130,8 @@ describe.skipIf(process.env['CIVICSIGNAL_WORKERD_TESTS']!=='1')('shared protecte
       import {checkedProtectedPage,checkedProtectedManifest,checkedProtectedRow,protectedPageDigest,ProtectedStateError} from './src/corpora/protected-state-format';
       const goldens=${JSON.stringify(goldens)},manifest=${JSON.stringify(manifest())},sealed=${JSON.stringify(sealed)};
       export default {async fetch(){
-        const hashes=[];for(const g of goldens){const p={page:1,table:g.table,rows:[g.row],sha256:g.sha256};await checkedProtectedPage(p);hashes.push(await protectedPageDigest(p));}
-        const sealedHashes=[];for(const p of sealed){await checkedProtectedPage(p);sealedHashes.push(await protectedPageDigest(p));}
+        const hashes=[];for(const g of goldens){const p={page:1,table:g.table,rows:[g.row],sha256:g.sha256};await checkedProtectedPage(p,1);hashes.push(await protectedPageDigest(p));}
+        const sealedHashes=[];for(const p of sealed){await checkedProtectedPage(p,1);sealedHashes.push(await protectedPageDigest(p));}
         const boundary={page:1,table:'workspace',rows:[['workspace','x'.repeat(65395),null,0,1]],sha256:'5d41dc2c21a4286b984615de6eea82540c3d1e295654576a30c05b9136645e38'};
         await checkedProtectedPage(boundary);const boundaryHash=await protectedPageDigest(boundary);
         checkedProtectedManifest(manifest);checkedProtectedRow('corpus_state',manifest.initialPublication[0]);

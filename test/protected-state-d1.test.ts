@@ -15,7 +15,7 @@ import {COMPACT_CORPUS_SCHEMA,COMPACT_STATUTE_COLUMNS,INSERT_COMPACT_STATUTE_SQL
 import {rowFingerprintWithText} from '../src/corpora/text-store';
 import {RESTORE_SUPPORT_SCHEMA,type StagingRestoreTarget} from '../services/restore/protocol';
 import {PROTECTED_TABLE_COLUMNS,PROTECTED_TABLE_ORDER,protectedPageDigest,protectedRowCanonical,type ProtectedManifest,type ProtectedPage} from '../src/corpora/protected-state-format';
-import {PROTECTED_D1_AUTH_SCHEMA} from '../src/corpora/protected-state-d1-schema';
+import {PROTECTED_D1_AUTH_SCHEMA,normalizeProtectedSchemaSql} from '../src/corpora/protected-state-d1-schema';
 import {compareProtectedD1Keys,type ProtectedD1Admission,type ProtectedD1Identity} from '../src/corpora/protected-state-d1-admission';
 import {localD1} from '../scripts/lib/local-d1';
 import {readProtectedRestoreBody,PROTECTED_BODY_TIMEOUT_MS} from '../services/restore/protected';
@@ -95,7 +95,7 @@ async function fixture(historyMode:'highwater'|'zero'|'absent'='highwater',envOv
  sourceDb.prepare('INSERT INTO corpus_state VALUES(?,?,?,?,?,?,?)').run('statutes-canada',commit,date,date,rowCount,sourceTime,null);
  sourceDb.exec(`INSERT INTO workspace VALUES('workspace','Synthetic','synthetic',1,2);
  INSERT INTO civic_workspace_billing VALUES('workspace','free',1200,0,NULL,0);
- INSERT INTO workspace_api_key VALUES('key','workspace','Synthetic','${'b'.repeat(64)}','prefix','["civicsignal.retrieve"]','revoked',NULL,NULL,1,2);`);
+ INSERT INTO workspace_api_key VALUES('key','workspace','Synthetic','${'b'.repeat(64)}','prefix','["civicsignal.retrieve"]','revoked',NULL,NULL,1,2,NULL);`);
  sourceDb.prepare('INSERT INTO corpus_runs(id,corpus_id,commit_sha,commit_date,ran_at) VALUES(?,?,?,?,?)').run(2,'statutes-canada',commit,date,date);
  sourceDb.prepare('INSERT INTO corpus_runs(id,corpus_id,commit_sha,commit_date,ran_at) VALUES(?,?,?,?,?)').run(120,'statutes-canada',commit,date,date);sourceDb.exec('DELETE FROM corpus_runs WHERE id=120');
  const change=sourceDb.prepare('INSERT INTO corpus_changes(id,corpus_id,change,row_id,instrument,citation,section,occurred_at,recorded_at) VALUES(?,?,?,?,?,?,?,?,?)');
@@ -136,7 +136,13 @@ async function fixture(historyMode:'highwater'|'zero'|'absent'='highwater',envOv
 }
 
 describe('protected D1 fixed assets',()=>{
- it('keeps the only optional auth DDL byte-identical to the checked-in migration',async()=>expect(PROTECTED_D1_AUTH_SCHEMA).toBe(await readFile('migrations/0005_workspace_auth.sql','utf8')));
+ it('keeps the only optional auth DDL identical to the checked-in migrations',async()=>{
+  // The constant is the effective schema: 0005 plus the 0019 expiry column and
+  // index. Compare what SQLite actually stores after applying both migrations.
+  const expected=await readFile('migrations/0005_workspace_auth.sql','utf8')+'\n'+await readFile('migrations/0019_workspace_key_lifecycle.sql','utf8');
+  const effective=(sql:string)=>{const db=new DatabaseSync(':memory:');try{db.exec(sql);return db.prepare("SELECT type,name,sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type,name").all().map(row=>normalizeProtectedSchemaSql(String(row['sql']))).sort();}finally{db.close();}};
+  expect(effective(PROTECTED_D1_AUTH_SCHEMA)).toEqual(effective(expected));
+ });
  it('orders string primary keys using SQLite UTF8 BINARY order',()=>{expect(compareProtectedD1Keys('\u{10000}','\ue000')).toBeGreaterThan(0);expect(compareProtectedD1Keys(1001,120)).toBeGreaterThan(0);});
 });
 describe('protected HTTP bounded input',()=>{

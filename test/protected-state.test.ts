@@ -73,8 +73,10 @@ async function fixture(alterSchema:(name:string,sql:string)=>string=(_name,sql)=
   db.prepare(`INSERT INTO corpus_state VALUES(${publication.map(()=>'?').join(',')})`).run(...publication);
   if(through>='0005')db.exec(`INSERT INTO workspace VALUES('cust_one','Private name','private-slug',100,200);
     INSERT INTO civic_workspace_billing VALUES('cust_one','metered',1200,1,'cus_private',0);
-    INSERT INTO workspace_api_key VALUES('key_one','cust_one','Private key','${'b'.repeat(64)}','prefix','["scope.restricted"]','revoked','user_private',123,100,200);
-    INSERT INTO workspace_api_key VALUES('key_two','cust_one','Tighten','${'c'.repeat(64)}','prefix2','[]','active',NULL,NULL,300,400);`);
+    INSERT INTO workspace_api_key(id,workspace_id,name,key_hash,display_prefix,capabilities,status,created_by_user_id,last_used_at,created_at,updated_at)
+      VALUES('key_one','cust_one','Private key','${'b'.repeat(64)}','prefix','["scope.restricted"]','revoked','user_private',123,100,200);
+    INSERT INTO workspace_api_key(id,workspace_id,name,key_hash,display_prefix,capabilities,status,created_by_user_id,last_used_at,created_at,updated_at)
+      VALUES('key_two','cust_one','Tighten','${'c'.repeat(64)}','prefix2','[]','active',NULL,NULL,300,400);`);
   db.prepare('INSERT INTO corpus_runs(id,corpus_id,commit_sha,commit_date,ran_at,error) VALUES(?,?,?,?,?,?)').run(2,'statutes-canada',commit,date,date,'Private diagnostic');
   db.prepare('INSERT INTO corpus_runs(id,corpus_id,commit_sha,commit_date,ran_at) VALUES(?,?,?,?,?)').run(120,'statutes-canada',commit,date,date);db.exec('DELETE FROM corpus_runs WHERE id=120');
   const insertChange=db.prepare('INSERT INTO corpus_changes(id,corpus_id,change,row_id,instrument,citation,section,summary,source_url,occurred_at,recorded_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)');

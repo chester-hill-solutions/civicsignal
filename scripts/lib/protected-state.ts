@@ -13,13 +13,14 @@ import { jsonLines, sha256File, verifyTextCutover } from '../prepare-text-cutove
 import {admitProtectedSourceSchema,checkProtectedSourceSchemaEvidence} from './protected-state-schema';
 
 import {
+  PROTECTED_FORMAT, protectedTableColumns,
   PROTECTED_TABLE_COLUMNS as tables, PROTECTED_TABLE_ORDER as order,
   PROTECTED_AUTH_TABLES as authTables, PROTECTED_HISTORY_TABLES as history,
   PROTECTED_CORPUS_ID as corpus, MAX_PROTECTED_PAGE_BYTES as maxPageBytes,
   MAX_PROTECTED_PAGE_ROWS as maxRows, PROTECTED_DIGEST_PATTERN as digestPattern,
   ProtectedStateError, protectedRowValues as rowValues, protectedRowCanonical as canonical,
   protectedPageCanonical, checkedProtectedManifest as checkedManifest, checkedProtectedPage as checkedPage,
-  type ProtectedScalar as Scalar, type ProtectedTable as Table,
+  type ProtectedScalar as Scalar, type ProtectedTable as Table, type ProtectedFormat,
   type ProtectedTableDigest as TableDigest, type ProtectedPage, type ProtectedManifest,
 } from '../../src/corpora/protected-state-format';
 export {ProtectedStateError, type ProtectedPage, type ProtectedManifest} from '../../src/corpora/protected-state-format';
@@ -69,30 +70,40 @@ function columns(db: DatabaseSync, table: Table) {
   assert(rows.every(row => row['hidden'] === 0), 'PROTECTED_SCHEMA_MISMATCH');
   return rows.map(row => String(row['name']));
 }
-function checkSchema(db: DatabaseSync, table: Table, legacy = false) {
+function checkSchema(db: DatabaseSync, table: Table, legacy = false, formats: readonly ProtectedFormat[] = [PROTECTED_FORMAT]) {
   if (!exists(db, table)) { assert(legacy && (authTables.includes(table) || table === 'corpus_mutations'), 'MISSING_PROTECTED_TABLE'); return false; }
-  const actual = columns(db, table), wanted: readonly string[] = tables[table];
-  assert(actual.length === wanted.length && wanted.every(name => actual.includes(name)) ||
-    legacy && (table === 'corpus_state' || table === 'corpus_runs') && actual.length === wanted.length - 1 &&
-    wanted.filter(name => name !== 'parser_version').every(name => actual.includes(name)), 'PROTECTED_SCHEMA_MISMATCH');
+  const actual = columns(db, table);
+  const matches = (format: ProtectedFormat) => {
+    const wanted = protectedTableColumns(format)[table];
+    return actual.length === wanted.length && wanted.every(name => actual.includes(name));
+  };
+  assert(formats.some(matches) ||
+    legacy && (table === 'corpus_state' || table === 'corpus_runs') && actual.length === tables[table].length - 1 &&
+    tables[table].filter(name => name !== 'parser_version').every(name => actual.includes(name)), 'PROTECTED_SCHEMA_MISMATCH');
   return true;
 }
-function tableRows(db: DatabaseSync, table: Table, legacy = false): Iterable<Record<string, unknown>> {
-  if (!checkSchema(db, table, legacy)) return [];
-  const actual = columns(db, table);
-  const projection = tables[table].map(name => actual.includes(name) ? name : `NULL AS ${name}`).join(',');
-  return db.prepare(`SELECT ${projection} FROM ${table}${table === 'sqlite_sequence' ? " WHERE name IN ('corpus_runs','corpus_changes')" : ''} ORDER BY ${tables[table][0]} COLLATE BINARY`).iterate();
+/** A source may be an older schema; the projection always uses `format` and
+ * fills absent appended columns with NULL (a v1 source has no expires_at). */
+function tableRows(db: DatabaseSync, table: Table, legacy = false, format: ProtectedFormat = PROTECTED_FORMAT): Iterable<Record<string, unknown>> {
+  if (!checkSchema(db, table, legacy, [1, 2])) return [];
+  const actual = columns(db, table), wanted = protectedTableColumns(format)[table];
+  const projection = wanted.map(name => actual.includes(name) ? name : `NULL AS ${name}`).join(',');
+  return db.prepare(`SELECT ${projection} FROM ${table}${table === 'sqlite_sequence' ? " WHERE name IN ('corpus_runs','corpus_changes')" : ''} ORDER BY ${wanted[0]} COLLATE BINARY`).iterate();
 }
 function count(db: DatabaseSync, table: Table | 'protected_state_pages' | 'corpus_publication_guard') { return exists(db, table) ? Number(db.prepare(`SELECT count(*) AS n FROM ${table}`).get()?.['n']) : 0; }
 function transaction<T>(db: DatabaseSync, action: () => T): T {
   db.exec('BEGIN IMMEDIATE'); try { const value = action(); db.exec('COMMIT'); return value; } catch (error) { db.exec('ROLLBACK'); throw error; }
 }
-function insert(db: DatabaseSync, table: Table, values: readonly Scalar[]) {
-  db.prepare(`INSERT INTO ${table}(${tables[table].join(',')}) VALUES(${values.map(() => '?').join(',')})`).run(...values);
+/** The restore target is current; a v1 page inserts its 11 columns by name
+ * and the appended expiry column takes its NULL default. */
+function insert(db: DatabaseSync, table: Table, values: readonly Scalar[], format: ProtectedFormat = PROTECTED_FORMAT) {
+  const target = tables[table], source = protectedTableColumns(format)[table];
+  const aligned = target.map(name => { const index = source.indexOf(name); return index === -1 ? null : values[index] ?? null; });
+  db.prepare(`INSERT INTO ${table}(${target.join(',')}) VALUES(${target.map(() => '?').join(',')})`).run(...aligned);
 }
-function hashRows(db: DatabaseSync, table: Table) {
+function hashRows(db: DatabaseSync, table: Table, format: ProtectedFormat = PROTECTED_FORMAT) {
   const hash = createHash('sha256'); let rows = 0;
-  for (const row of tableRows(db, table)) { hash.update(canonical(rowValues(table, row))); rows++; }
+  for (const row of tableRows(db, table, false, format)) { hash.update(canonical(rowValues(table, row, format))); rows++; }
   return { rows, sha256: hash.digest('hex') };
 }
 function healthy(db: DatabaseSync) {
@@ -120,6 +131,7 @@ function emptyProtectedTarget(db: DatabaseSync) {
 
 function mergeAuth(source: DatabaseSync, desired: DatabaseSync, auth: unknown) {
   desired.exec(readFileSync(new URL('../../migrations/0005_workspace_auth.sql', import.meta.url), 'utf8'));
+  desired.exec(readFileSync(new URL('../../migrations/0019_workspace_key_lifecycle.sql', import.meta.url), 'utf8'));
   const presence = authTables.filter(table => exists(source, table));
   assert(presence.length === 0 || presence.length === 3, 'PARTIAL_AUTH_SCHEMA');
   if(presence.length)assert(Number(source.prepare('SELECT count(*) AS n FROM workspace_api_key k LEFT JOIN civic_workspace_billing b ON b.workspace_id=k.workspace_id WHERE b.workspace_id IS NULL').get()?.['n'])===0,'AUTH_BILLING_MISSING');
@@ -234,7 +246,7 @@ export async function prepareProtectedState(options: {
       }
       fsyncSync(fd);
     } finally { closeSync(fd); }
-    const manifest: ProtectedManifest = {format:1,sourceKind:options.source.kind,sourceSha256:options.source.sha256,sourceSqliteSha256,legacyAuthSha256:options.legacyAuth.sha256,targetSha256:options.targetSqlite.sha256,
+    const manifest: ProtectedManifest = {format:PROTECTED_FORMAT,sourceKind:options.source.kind,sourceSha256:options.source.sha256,sourceSqliteSha256,legacyAuthSha256:options.legacyAuth.sha256,targetSha256:options.targetSqlite.sha256,
       cutoverManifestSha256:options.cutoverBundle.manifestSha256,corpusDigest,corpusMetadataSha256:metadataHash.digest('hex'),corpusRows:rows,revision:cutover.revision,initialPublication:targetState,
       pages:pageNo,pagesSha256:await sha256File(resolve(output,'pages.jsonl')),tables:stats};
     assert(await sha256File(sourcePath) === sourceSqliteSha256 && await sha256File(originalSource)===options.source.sha256 && await sha256File(targetPath) === options.targetSqlite.sha256 &&
@@ -275,7 +287,7 @@ async function loadPlan(directory: string, expected: string) {
   let n=0; const hashes = Object.fromEntries(order.map(t=>[t,createHash('sha256')])) as Record<Table,ReturnType<typeof createHash>>;
   const counts = Object.fromEntries(order.map(t=>[t,0])) as Record<Table,number>; let lastTable=-1;
   for await (const value of jsonLines(pagesPath)) {
-    const p=await checkedPage(value); assert(p.page===++n && order.indexOf(p.table)>=lastTable,'PAGE_ORDER');lastTable=order.indexOf(p.table);
+    const p=await checkedPage(value,manifest.format); assert(p.page===++n && order.indexOf(p.table)>=lastTable,'PAGE_ORDER');lastTable=order.indexOf(p.table);
     for(const row of p.rows){hashes[p.table].update(canonical(row));counts[p.table]++;}
   }
   assert(n===manifest.pages&&order.every(t=>counts[t]===manifest.tables[t].rows&&hashes[t].digest('hex')===manifest.tables[t].sha256),'PLAN_TABLE_DIGEST');
@@ -292,16 +304,16 @@ function corpusIdentity(db: DatabaseSync) {
   }
   return {rows,digest:digest.digest(),metadataSha256:metadata.digest('hex')};
 }
-function verifyRows(db: DatabaseSync, page: ProtectedPage) {
-  const key=tables[page.table][0];
+function verifyRows(db: DatabaseSync, page: ProtectedPage, format: ProtectedFormat = PROTECTED_FORMAT) {
+  const wanted=protectedTableColumns(format)[page.table],key=wanted[0]!;
   for(const row of page.rows){
-    const current=db.prepare(`SELECT ${tables[page.table].join(',')} FROM ${page.table} WHERE ${key}=?`).all(row[0]!);
-    assert(current.length===1&&equal(rowValues(page.table,current[0]!),row),'REPLAY_ROW_MISMATCH');
+    const current=db.prepare(`SELECT ${wanted.join(',')} FROM ${page.table} WHERE ${key}=?`).all(row[0]!);
+    assert(current.length===1&&equal(rowValues(page.table,current[0]!,format),row),'REPLAY_ROW_MISMATCH');
   }
 }
 function verifyFinal(db: DatabaseSync, m: ProtectedManifest) {
   const identity=corpusIdentity(db);assert(identity.rows===m.corpusRows&&identity.digest===m.corpusDigest&&identity.metadataSha256===m.corpusMetadataSha256,'CORPUS_FINGERPRINT_MISMATCH');
-  for(const table of order)assert(equal(hashRows(db,table),m.tables[table]),'TARGET_TABLE_DIGEST');
+  for(const table of order)assert(equal(hashRows(db,table,m.format),m.tables[table]),'TARGET_TABLE_DIGEST');
   healthy(db);
   requireEmptyPublicationGuard(db);
 }
@@ -311,10 +323,10 @@ async function verifyCheckpoint(db:DatabaseSync,pagesPath:string,m:ProtectedMani
   let gap=false,recorded=0,stateCopied=false,sequenceCopied=false;
   const sequences=new Map<string,number>();
   for await(const value of jsonLines(pagesPath)){
-    const page=await checkedPage(value),receipt=db.prepare('SELECT sha256 FROM protected_state_pages WHERE page=?').get(page.page);
+    const page=await checkedPage(value,m.format),receipt=db.prepare('SELECT sha256 FROM protected_state_pages WHERE page=?').get(page.page);
     if(page.table==='sqlite_sequence')for(const row of page.rows)sequences.set(String(row[0]),Number(row[1]));
     if(!receipt){gap=true;continue;}
-    assert(!gap&&receipt['sha256']===page.sha256,'PAGE_RECEIPT_MISMATCH');verifyRows(db,page);recorded++;
+    assert(!gap&&receipt['sha256']===page.sha256,'PAGE_RECEIPT_MISMATCH');verifyRows(db,page,m.format);recorded++;
     counts[page.table]+=page.rows.length;if(page.table==='corpus_state')stateCopied=true;if(page.table==='sqlite_sequence')sequenceCopied=true;
   }
   assert(count(db,'protected_state_pages')===recorded,'PAGE_RECEIPT_MISMATCH');
@@ -341,7 +353,7 @@ export async function applyProtectedState(options:{directory:string;manifestSha2
       assert(equal([...tableRows(db,'corpus_state',true)].map(row=>rowValues('corpus_state',row)),m.initialPublication),'TARGET_PUBLICATION_CHANGED');
       transaction(db,()=>{
         requireEmptyPublicationGuard(db!);
-        if(!exists(db!,'workspace'))db!.exec(readFileSync(new URL('../../migrations/0005_workspace_auth.sql',import.meta.url),'utf8'));
+        if(!exists(db!,'workspace')){db!.exec(readFileSync(new URL('../../migrations/0005_workspace_auth.sql',import.meta.url),'utf8'));db!.exec(readFileSync(new URL('../../migrations/0019_workspace_key_lifecycle.sql',import.meta.url),'utf8'));}
         for(const table of order)checkSchema(db!,table);
         db!.exec(journalSchema);db!.prepare('INSERT INTO protected_state_restore VALUES(1,?,0)').run(options.manifestSha256);
       });
@@ -351,11 +363,11 @@ export async function applyProtectedState(options:{directory:string;manifestSha2
     await verifyCheckpoint(db,pagesPath,m);
     let applied=0,skipped=0;
     for await(const value of jsonLines(pagesPath)){
-      const page=await checkedPage(value);
+      const page=await checkedPage(value,m.format);
       transaction(db,()=>{
         requireEmptyPublicationGuard(db!);
         const recorded=db!.prepare('SELECT sha256 FROM protected_state_pages WHERE page=?').get(page.page);
-        if(recorded){assert(recorded['sha256']===page.sha256,'PAGE_RECEIPT_MISMATCH');verifyRows(db!,page);skipped++;return;}
+        if(recorded){assert(recorded['sha256']===page.sha256,'PAGE_RECEIPT_MISMATCH');verifyRows(db!,page,m.format);skipped++;return;}
         assert(Number(db!.prepare('SELECT coalesce(max(page),0) AS n FROM protected_state_pages').get()?.['n'])===page.page-1,'PAGE_ORDER');
         if(page.table==='corpus_state'){
           assert(equal([...tableRows(db!,'corpus_state')].map(row=>rowValues('corpus_state',row)),m.initialPublication),'TARGET_PUBLICATION_CHANGED');
@@ -365,10 +377,10 @@ export async function applyProtectedState(options:{directory:string;manifestSha2
           if(page.table==='sqlite_sequence'){
             const current=db!.prepare('SELECT seq FROM sqlite_sequence WHERE name=?').all(row[0]!);
             assert(current.length<=1&&(!current.length||Number(current[0]!['seq'])<=Number(row[1])),'SEQUENCE_WOULD_REGRESS');
-            if(current.length)db!.prepare('UPDATE sqlite_sequence SET seq=? WHERE name=?').run(row[1]!,row[0]!);else insert(db!,page.table,row);
-          }else insert(db!,page.table,row);
+            if(current.length)db!.prepare('UPDATE sqlite_sequence SET seq=? WHERE name=?').run(row[1]!,row[0]!);else insert(db!,page.table,row,m.format);
+          }else insert(db!,page.table,row,m.format);
         }
-        verifyRows(db!,page);db!.prepare('INSERT INTO protected_state_pages VALUES(?,?)').run(page.page,page.sha256);
+        verifyRows(db!,page,m.format);db!.prepare('INSERT INTO protected_state_pages VALUES(?,?)').run(page.page,page.sha256);
         options.beforeCommit?.(page.page);applied++;
       });
       options.afterCommit?.(page.page);

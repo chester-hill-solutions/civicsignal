@@ -34,6 +34,10 @@
     "database_id": "8056b1a0-f858-4f89-a332-91f7f350eb7b",
     "migrations_dir": "../../migrations"
   }, {
+    "binding": "API_AUTH_DB",
+    "database_name": "civicsignal-api-auth",
+    "database_id": "e86875e3-77cb-473f-b4a1-8d37c77edafd"
+  }, {
     "binding": "CAPTIONS_DB",
     "database_name": "civicsignal-stage-parlvu-captions",
     "database_id": "5c297eb4-6750-46b1-b67f-f0bec378ca74"
