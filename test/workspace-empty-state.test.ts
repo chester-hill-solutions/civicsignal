@@ -1,10 +1,10 @@
 /**
  * One state vocabulary and one empty pattern.
  *
- * StatusBadge carries every watch state, with the tone from the single
- * watchStateTone map and the label still coming from the surface's copy
- * module. WorkspaceEmpty is the Empty-based empty/unavailable pattern, and
- * each adoption below replaced the surface's own empty container.
+ * WatchStateBadge carries every watch state, with the tone from the single
+ * watchStateTone map and the label from the shared watchStateLabels table.
+ * WorkspaceEmpty is the Empty-based empty/unavailable pattern, and each
+ * adoption below replaced the surface's own empty container.
  */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -46,18 +46,16 @@ describe('watch state badges', () => {
       "const stateLabel = entry.state === 'not-watching-exclusions' ? t.excluded : t.states[entry.state];",
       '<StatusBadge tone={watchStateTone[entry.state]}>{stateLabel}</StatusBadge>'],
     ['workspace watchlist', 'services/home/app/routes/workspace-watchlist.tsx',
-      "const stateLabel = entry.state === 'not-watching-exclusions' ? t.excluded : t.states[entry.state];",
-      '<StatusBadge tone={watchStateTone[entry.state]}>{stateLabel}</StatusBadge>'],
+      '', '<WatchStateBadge state={entry.state} language={language} />'],
     ['policy setup summary', 'services/home/app/policy-setup-summary.tsx',
       '',
       '<StatusBadge tone={watchStateTone[watch.kind]}>{t.watchStates[watch.kind]}</StatusBadge>'],
     ['policy gazette view', 'services/home/app/policy-gazette-view.tsx',
-      '',
-      '<StatusBadge tone={watchStateTone[effective]}>{t.states[effective]}</StatusBadge>'],
+      '', '<WatchStateBadge state={effective} language={language} />'],
   ];
 
   for (const [name, path, label, badge] of BADGES) {
-    it(`${name}: keeps the label and gives the badge its tone`, () => {
+    it(`${name}: renders the shared watch badge`, () => {
       const file = source(path);
       if (label) expect(file).toContain(label);
       expect(file).toContain(badge);

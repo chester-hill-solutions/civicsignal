@@ -4,8 +4,7 @@ import type { GazettePage, GazetteWatch } from '../../../src/web/policy-gazette'
 import type { PolicyWatchState, PolicyWatchStateKind } from '../../../src/web/policy-watch-state';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { StatusBadge } from '../components/ui/status-badge';
-import { watchStateTone } from './workspace-state';
+import { WatchStateBadge, watchCheckedTime } from './watch-presentation';
 import type { WorkspaceRetrievalFailure } from './workspace-statute.server';
 
 const copy = {
@@ -22,12 +21,6 @@ const copy = {
     quota: 'This workspace has reached its retrieval allowance.', uncertain: 'The check could not be confirmed. It may have used a retrieval unit.',
     operation: 'Operation ID', month: 'Usage month', never: 'Watching — no completed check yet.',
     pending: 'Watching — no completed check yet.',
-    states: { watching: 'Watching', 'saved-not-watching': 'Saved, not watching',
-      'not-watching-exclusions': 'Not watching — exclusions', 'watching-with-exclusions': 'Watching with exclusions' },
-    reasons: { watching: 'Gazette checks use this term.', 'saved-not-watching': 'Gazette checks are unavailable in this workspace.',
-      'not-watching-exclusions': 'Gazette terms cannot use exclusions, so this term is not watched.',
-      'watching-with-exclusions': 'This term includes exclusions. Edit the terms before checking; the existing lane is kept.' },
-    blocked: 'This term includes an exclusion. Gazette checks cannot apply exclusions, so checking is blocked until the terms change.',
     baselineRequired: 'This feed cursor needs a new archive baseline.', resetAction: 'Start a new baseline', reset: 'Ready for a new baseline check.',
     baseline: 'Archive baseline. Older entries may appear as first observations.', partial: 'More pages are available.',
     quiet: 'Checked — no matches in the covered editions.', baselineEmpty: 'No matching records in the archive baseline.',
@@ -53,12 +46,6 @@ const copy = {
     quota: 'Cet espace a atteint sa limite de consultations.', uncertain: 'La vérification n’a pas pu être confirmée. Elle a peut-être utilisé une unité de consultation.',
     operation: 'Identifiant de l’opération', month: 'Mois de facturation', never: 'En veille — aucune vérification complète pour le moment.',
     pending: 'En veille — aucune vérification complète pour le moment.',
-    states: { watching: 'En veille', 'saved-not-watching': 'Enregistré, pas en veille',
-      'not-watching-exclusions': 'Pas en veille — exclusions', 'watching-with-exclusions': 'En veille avec exclusions' },
-    reasons: { watching: 'Les vérifications de la Gazette utilisent ce terme.', 'saved-not-watching': 'Les vérifications de la Gazette sont indisponibles dans cet espace.',
-      'not-watching-exclusions': 'Les termes de la Gazette ne peuvent pas utiliser d’exclusions; ce terme n’est donc pas en veille.',
-      'watching-with-exclusions': 'Ce terme contient des exclusions. Modifiez les termes avant de vérifier; la voie existante est conservée.' },
-    blocked: 'Ce terme contient une exclusion. Les vérifications de la Gazette ne peuvent pas appliquer d’exclusions; la vérification est bloquée jusqu’à la modification des termes.',
     baselineRequired: 'Le curseur du fil nécessite un nouveau relevé de référence.', resetAction: 'Repartir des archives', reset: 'Le nouveau relevé peut être vérifié.',
     baseline: 'Relevé des archives. Des entrées anciennes peuvent être observées pour la première fois.', partial: 'D’autres pages sont disponibles.',
     quiet: 'Vérifié — aucun résultat dans les éditions couvertes.', baselineEmpty: 'Aucun résultat correspondant dans le relevé des archives.',
@@ -179,29 +166,21 @@ function SaveReference({ destination, watch, eventKey, language, saved }: {
   </fetcher.Form>;
 }
 
-function GazetteDate({ value, language }: { value: string; language: Language }) {
-  const dateOnly = value.length === 10;
-  const formatter = new Intl.DateTimeFormat(language === 'fr' ? 'fr-CA' : 'en-CA', {
-    dateStyle: 'medium', ...(dateOnly ? {} : { timeStyle: 'short' }), timeZone: 'UTC',
-  });
-  return <time dateTime={value}>{formatter.format(new Date(value))}{!dateOnly && ' UTC'}</time>;
-}
-
 function GazetteResults({ watch, page, language, canSave, savedKeys, destination }: {
   watch: GazetteWatch; page: GazettePage; language: Language; canSave: boolean; savedKeys: string[]; destination: string;
 }) {
   const t = copy[language];
   return <div className="gazette-results">
-    <p>{t.checkedAt} <GazetteDate value={page.checkedAt} language={language} /></p>
+    <p>{t.checkedAt} <time dateTime={page.checkedAt}>{watchCheckedTime(page.checkedAt, language)}</time></p>
     {page.baseline && <p>{t.baseline}</p>}
     {page.hasMore && <p>{t.partial}</p>}
     <dl className="gazette-coverage" aria-label={t.coverage}>{page.editions.map(edition => <div key={edition.part}>
-      <dt>{t.part} {edition.part}</dt><dd>{edition.editionCount} {edition.editionCount === 1 ? t.edition : t.editions} · {t.latest} <GazetteDate value={edition.latest} language={language} /></dd>
+      <dt>{t.part} {edition.part}</dt><dd>{edition.editionCount} {edition.editionCount === 1 ? t.edition : t.editions} · {t.latest} <time dateTime={edition.latest}>{watchCheckedTime(edition.latest, language)}</time></dd>
     </div>)}</dl>
     {page.events.length ? <ul className="watch-events">{page.events.map(event => <li key={event.eventKey}>
       <p><strong>{page.baseline && event.kind === 'added' ? t.firstObserved : t[event.kind]}</strong> · {t.part} {event.part}</p>
       <p lang={page.language}><a href={event.citationUrl} target="_blank" rel="noopener noreferrer">{event.label}</a></p>
-      <p>{t.published} <GazetteDate value={event.publicationDate} language={language} /> · {t.observed} <GazetteDate value={event.observedAt} language={language} /></p>
+      <p>{t.published} <time dateTime={event.publicationDate}>{watchCheckedTime(event.publicationDate, language)}</time> · {t.observed} <time dateTime={event.observedAt}>{watchCheckedTime(event.observedAt, language)}</time></p>
       <p>{t.why} · {event.matches.before ? event.matches.after ? t.both : t.previous : t.matched} <q lang={watch.language}>{watch.term}</q>.
         {event.kind === 'corrected' && event.matches.before && !event.matches.after && ` ${t.lost}`}</p>
       {canSave && <SaveReference destination={destination} watch={watch} eventKey={event.eventKey} language={language} saved={savedKeys.includes(event.eventKey)} />}
@@ -220,7 +199,7 @@ export function GazetteLanes({ watches, states, savedKeys, language, destination
     const effective: PolicyWatchStateKind = !canCheck && state.kind === 'watching' ? 'saved-not-watching' : state.kind;
     return <article className="watch-card" key={`${state.language}:${state.laneVersion ?? 'saved'}`}>
       <div><h3>{t[state.language]}</h3><p lang={state.language}><q>{state.term}</q></p>
-        <StatusBadge tone={watchStateTone[effective]}>{t.states[effective]}</StatusBadge></div>
+        <WatchStateBadge state={effective} language={language} /></div>
       {effective === 'watching' && canCheck && watch && !watch.page && <p className="muted">{t.notCheckedYet}</p>}
       {effective === 'saved-not-watching' && <p className="muted">{t.notCheckedYet}</p>}
       {effective === 'watching' && canCheck && watch && <CheckLane language={language} watch={watch} destination={destination} />}
