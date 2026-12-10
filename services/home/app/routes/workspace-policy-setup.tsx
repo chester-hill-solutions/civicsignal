@@ -102,7 +102,7 @@ function EditSetup({ language, setup, result, destination, busy }: EditProps) {
       <Button type="submit" name="intent" value="review" size="touch" aria-disabled={busy || undefined}>{t.saveReview}</Button>
       <button type="submit" name="intent" value="save" formNoValidate aria-disabled={busy || undefined}
         data-slot="button" className={buttonVariants({ variant: 'outline', size: 'touch' })}>{t.saveDraft}</button>
-      <span role="status" className="muted">{busy && t.busy}</span>
+      {busy && <span role="status" className="muted">{t.busy}</span>}
     </div>}
   </Form>;
 }
@@ -120,7 +120,7 @@ function ReviewSetup({ language, setup, result, destination, draftHref, busy }: 
       <input type="hidden" name="reviewedGazette" value={setup.gazetteAvailable ? '1' : '0'} />
       <Button type="submit" name="intent" value="confirm" size="touch" aria-disabled={busy || undefined}>{t.confirm}</Button>
       <Link to={draftHref}>{t.editDraft}</Link>
-      <span role="status" className="muted">{busy && t.busy}</span>
+      {busy && <span role="status" className="muted">{t.busy}</span>}
     </Form>}
   </div>;
 }
@@ -163,7 +163,7 @@ export default function WorkspacePolicySetup({ loaderData, actionData: result }:
       <p>{t[result.error]}</p>
       {result.error === 'conflict' && <Link to={resumeHref}>{t.openCurrent}</Link>}
       {result.error === 'availabilityChanged' && <Link to={pathname + search} reloadDocument>{t.refreshReview}</Link>}
-    </div> : !reviewing && <p className="policy-setup-status" role="status">{setup.showSaved ? t.saved : setup.saved && t.resume}</p>}
+    </div> : !reviewing && (setup.showSaved || setup.saved) && <p className="policy-setup-status" role="status">{setup.showSaved ? t.saved : t.resume}</p>}
     {!reviewing && setup.saved && <p className="policy-setup-status"><Link to={newHref}>{t.startNew}</Link></p>}
     {reviewing
       ? <ReviewSetup {...{ language, setup, result, draftHref, busy }} destination={pathname + search} />

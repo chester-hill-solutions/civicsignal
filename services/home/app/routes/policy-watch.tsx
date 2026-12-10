@@ -158,10 +158,10 @@ function WatchForm({ language, watches, destination }: { language: Language; wat
       <p className="muted">{t.charge}</p>
       <Button type="submit" size="touch" aria-disabled={busy || undefined}>{busy ? t.checking : t.check}</Button>
     </fetcher.Form>
-    <p role="status">{result && t[result.state]}{result?.state === 'uncertain' && <>
+    {result && <p role="status">{t[result.state]}{result.state === 'uncertain' && <>
       {result.operationId && <> {t.operation} <code>{result.operationId}</code></>}
       {result.month && <> · {t.month} <code>{result.month}</code></>}
-    </>}</p>
+    </>}</p>}
     {partial && <div className="watch-card">
       <h4>{t.partialTitle}</h4>
       {partialWatch && <p lang={partialWatch.language}>{partialWatch.citation}</p>}

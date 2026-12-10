@@ -193,8 +193,9 @@ export function meta() { return [{ title: 'Members · CivicSignal' }]; }
 
 function MembershipFeedback({ result, language }: { result?: MembershipResult; language: Language }) {
   const t = copy[language];
+  if (!result) return null;
   return <p className="workspace-feedback" role="status">
-    {result && ('error' in result ? t.errors[result.error] : t[result.outcome])}
+    {'error' in result ? t.errors[result.error] : t[result.outcome]}
   </p>;
 }
 

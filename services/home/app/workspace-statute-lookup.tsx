@@ -58,7 +58,7 @@ function SaveEvidence({ destination, proof, saved, language }: {
     <Button type="submit" size="touch" aria-disabled={saved || busy || undefined} variant={saved ? 'outline' : 'default'}>
       {busy ? t.saving : saved ? t.saved : t.save}
     </Button>
-    <p className="workspace-save-feedback" role="status">{status}</p>
+    {status && <p className="workspace-save-feedback" role="status">{status}</p>}
   </fetcher.Form>;
 }
 
@@ -89,10 +89,10 @@ export function WorkspaceStatuteLookup({ destination, language, onCite, isSaved 
         <Button type="submit" size="touch" pending={busy} pendingLabel={t.searching}>{t.search}</Button>
       </fetcher.Form>
     </search>
-    <p role="status">{result && t[result.state]}{result?.state === 'uncertain' && <>
+    {result && <p role="status">{t[result.state]}{result.state === 'uncertain' && <>
       {result.operationId && <> {t.operation} <code>{result.operationId}</code></>}
       {result.month && <> · {t.month} <code>{result.month}</code></>}
-    </>}</p>
+    </>}</p>}
     {result?.state === 'found' && <article className="workspace-citation" aria-labelledby={`${id}-result`}>
       <h3 id={`${id}-result`} lang={result.provision.language}>{citationLabel(result.provision)}</h3>
       <p>{result.provision.citation && <span>{result.provision.citation} · </span>}

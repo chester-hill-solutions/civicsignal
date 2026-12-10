@@ -49,7 +49,7 @@ export default function PublicBrief() {
   const labels = procurementLabels[lang];
   const dataThrough = citedBriefDataThrough(brief);
   return <CivicSignalShell>
-    <main id="main-content" className="workspace-surface" lang={lang}>
+    <div className="workspace-surface" lang={lang}>
       <header className="workspace-surface-header">
         <div>
           <p className="workspace-editorial-meta">{t.heading} · {u.publicBrief}</p>
@@ -112,6 +112,6 @@ export default function PublicBrief() {
           </Await>
         </Suspense>
       </footer>
-    </main>
+    </div>
   </CivicSignalShell>;
 }

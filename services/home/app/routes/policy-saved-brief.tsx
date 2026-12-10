@@ -56,7 +56,7 @@ function SavedBriefContent({ workspaceId, file, brief }: Extract<Route.Component
       <h2 id="saved-brief-title" className="policy-file-page-title">{t.detail}</h2>
       <Button type="button" size="touch" variant="outline" onPress={copyBrief}>{t.copy}</Button>
     </div>
-    <p className="policy-brief-save-feedback" role="status">{copied === true ? t.copied : copied === false ? t.manual : ''}</p>
+    {copied !== null && <p className="policy-brief-save-feedback" role="status">{copied ? t.copied : t.manual}</p>}
     {copied === false && <label className="policy-saved-brief-heading">{t.plainText}
       <Textarea lang={brief.language} rows={8} readOnly value={brief.text} />
     </label>}

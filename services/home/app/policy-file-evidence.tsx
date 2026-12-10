@@ -37,7 +37,7 @@ function FollowControl({ source, destination, language }: {
     <Button type="submit" size="touch" variant="outline" aria-disabled={busy || undefined}>
       {busy ? pendingLabel : t[intent]}
     </Button>
-    <p className="workspace-save-feedback" role="status">{!busy && fetcher.data && t[fetcher.data.state]}</p>
+    {!busy && fetcher.data && <p className="workspace-save-feedback" role="status">{t[fetcher.data.state]}</p>}
   </fetcher.Form>;
 }
 

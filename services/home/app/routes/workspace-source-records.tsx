@@ -121,13 +121,13 @@ function LookupStatus({ result, language }: { result?: WorkspaceSourceRecordsRes
   const state = result?.kind === 'lookup' ? result.lookup : result?.kind === 'error' ? result : undefined;
   const browse = state && ['empty', 'unavailable', 'quota', 'uncertain', 'forbidden'].includes(state.state);
   return <>
-    <p className="workspace-record-status" role="status">
-      {state && t[state.state]}
-      {state?.state === 'uncertain' && <>
+    {state && <p className="workspace-record-status" role="status">
+      {t[state.state]}
+      {state.state === 'uncertain' && <>
         {state.operationId && <> {t.operation} <code>{state.operationId}</code></>}
         {state.month && <> · {t.month} <code>{state.month}</code></>}
       </>}
-    </p>
+    </p>}
     {browse && <p className="workspace-record-meta"><a href="#workspace-library">{t.browseSaved}</a></p>}
   </>;
 }
@@ -161,9 +161,9 @@ function SaveRecord({ destination, proof, file, language, workspaceId }: {
     </Button>
     {saved ? <SavedNotice file={file} language={language} workspaceId={workspaceId} />
       : <p id="record-save-file" className="workspace-record-meta">{file.title}</p>}
-    <p className="workspace-record-status" role="status">
-      {error === 'invalid' ? t.saveInvalid : error === 'unavailable' ? t.saveUnavailable : error && t.forbidden}
-    </p>
+    {error && <p className="workspace-record-status" role="status">
+      {error === 'invalid' ? t.saveInvalid : error === 'unavailable' ? t.saveUnavailable : t.forbidden}
+    </p>}
   </fetcher.Form>;
 }
 
@@ -180,7 +180,7 @@ function CopyCitation({ value, sourceLanguage, language }: { value: string; sour
   }
   return <div className="workspace-record-copy">
     <Button type="button" variant="outline" size="touch" onPress={copyRecord}>{t.copy}</Button>
-    <p className="workspace-record-status" role="status">{copied === true ? t.copied : copied === false ? t.copyManual : ''}</p>
+    {copied !== null && <p className="workspace-record-status" role="status">{copied ? t.copied : t.copyManual}</p>}
     {copied === false && <Textarea aria-label={t.copy} lang={sourceLanguage} rows={3} readOnly value={value} />}
   </div>;
 }
