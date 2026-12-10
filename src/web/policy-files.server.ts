@@ -13,7 +13,7 @@ type FileActor = Actor & { fileId: string };
 export type PolicyFileEvidence = SavedPolicyEvidence & { watchId: string | null };
 type WatchRow = Omit<WatchedProvision, 'lastCheck'> & { lastResult: string | null };
 
-const statuses = { invalid: 400, 'not-found': 404, 'already-submitted': 409 } as const;
+const statuses = { invalid: 400, 'not-found': 404, 'already-submitted': 409, 'final-blocked': 409 } as const;
 
 export class PolicyFileError extends Error {
   readonly status: typeof statuses[keyof typeof statuses];

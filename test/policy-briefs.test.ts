@@ -37,6 +37,32 @@ const document1 = migrateBriefDocument(fixture);
 const document2 = append(document1, 901, 'Second saved version.');
 const document3 = append(document2, 902, 'Third saved version.');
 
+/** A final candidate with no citations and no unverified markers. */
+const cleanFinalDocument = validateBriefDocument({ schemaVersion: 1, blocks: [
+  { type: 'paragraph', id: uuid(903), content: [{ type: 'text', text: 'Ready for the principal.' }] },
+] });
+const brokenCitationDocument = validateBriefDocument({ schemaVersion: 1, blocks: [
+  { type: 'paragraph', id: uuid(911), content: [
+    { type: 'text', text: 'See ' },
+    { type: 'citation', id: uuid(912), sourceKey: briefSourceKeySchema.parse([false, 'missing-source', 'en']),
+      snapshot: { citation: 'Missing Act, s. 1', sourceUrl: 'https://laws-lois.justice.gc.ca/eng/acts/M-1/section-1.html',
+        language: 'en', origin: 'official' } },
+  ] },
+] });
+const unverifiedDocument = validateBriefDocument({ schemaVersion: 1, blocks: [
+  { type: 'paragraph', id: uuid(913), content: [
+    { type: 'unverified', id: uuid(914), text: 'Officials expect the guidance to change.' },
+  ] },
+] });
+const verifiedDocument = validateBriefDocument({ schemaVersion: 1, blocks: [
+  { type: 'paragraph', id: uuid(915), content: [
+    { type: 'text', text: 'Per the record ' },
+    { type: 'citation', id: uuid(916), sourceKey: briefSourceKeySchema.parse([false, proposalEvidenceId, 'en']),
+      snapshot: { citation: proposalCitation, sourceUrl: proposalUrl, language: 'en', origin: 'official' } },
+    { type: 'text', text: ' the point is settled.' },
+  ] },
+] });
+
 function fingerprint(document: BriefDocument): Promise<string> {
   return briefDocumentFingerprint(document, { title, language });
 }
@@ -202,8 +228,8 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('authored brief pe
     await expect(briefs.read({ ...owner, fileId: 'other-file' }, briefId)).rejects.toMatchObject({ status: 404 });
     expect((await briefs.list(viewer)).briefs).toEqual([]);
     expect((await briefs.list(writer)).briefs.map(brief => brief.id)).toEqual([briefId]);
-    await briefs.save(owner, { briefId, expectedVersion: 1, expectedFingerprint: await fingerprint(document2),
-      operationId: crypto.randomUUID(), status: 'final', document: document2 });
+    await briefs.save(owner, { briefId, expectedVersion: 1, expectedFingerprint: await fingerprint(cleanFinalDocument),
+      operationId: crypto.randomUUID(), status: 'final', document: cleanFinalDocument });
     expect((await briefs.read(viewer, briefId)).status).toBe('final');
     expect((await briefs.list(viewer)).briefs.map(brief => brief.id)).toEqual([briefId]);
     await expect(briefs.save(owner, { briefId, expectedVersion: 2, expectedFingerprint: await fingerprint(document3),
@@ -216,8 +242,8 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('authored brief pe
     const youngDraft = crypto.randomUUID();
     const oldFinal = crypto.randomUUID();
     for (const id of [oldDraft, youngDraft, oldFinal]) await briefs.create(owner, request(document1, id));
-    await briefs.save(owner, { briefId: oldFinal, expectedVersion: 1, expectedFingerprint: await fingerprint(document2),
-      operationId: crypto.randomUUID(), status: 'final', document: document2 });
+    await briefs.save(owner, { briefId: oldFinal, expectedVersion: 1, expectedFingerprint: await fingerprint(cleanFinalDocument),
+      operationId: crypto.randomUUID(), status: 'final', document: cleanFinalDocument });
     await db.batch([
       db.prepare('UPDATE policy_file_brief SET updated_at = ? WHERE id IN (?, ?)')
         .bind(now - (briefDraftRetentionDays + 1) * day, oldDraft, oldFinal),
@@ -291,6 +317,90 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('authored brief pe
         db.prepare('DELETE FROM policy_file_gazette_reference WHERE event_key = ?').bind(gazetteKey),
         db.prepare('DELETE FROM policy_file_evidence WHERE source_id = ?').bind(evidenceId),
       ]);
+    }
+  });
+
+  it('blocks a final save with a broken citation and writes no version', async () => {
+    const briefId = await createBrief();
+    await expect(briefs.save(owner, { briefId, expectedVersion: 1,
+      expectedFingerprint: await fingerprint(brokenCitationDocument),
+      operationId: crypto.randomUUID(), status: 'final', document: brokenCitationDocument }))
+      .rejects.toMatchObject({ status: 409, code: 'final-blocked' });
+    expect(await count('policy_file_brief_version')).toBe(1);
+    expect(await db.prepare('SELECT status, current_version AS currentVersion FROM policy_file_brief WHERE id = ?')
+      .bind(briefId).first()).toEqual({ status: 'draft', currentVersion: 1 });
+  });
+
+  it('blocks a final save with an unverified marker and writes no version', async () => {
+    const briefId = await createBrief();
+    await expect(briefs.save(owner, { briefId, expectedVersion: 1,
+      expectedFingerprint: await fingerprint(unverifiedDocument),
+      operationId: crypto.randomUUID(), status: 'final', document: unverifiedDocument }))
+      .rejects.toMatchObject({ status: 409, code: 'final-blocked' });
+    expect(await count('policy_file_brief_version')).toBe(1);
+    expect(await db.prepare('SELECT status, current_version AS currentVersion FROM policy_file_brief WHERE id = ?')
+      .bind(briefId).first()).toEqual({ status: 'draft', currentVersion: 1 });
+  });
+
+  it('allows a final save when every citation resolves and no marker is unverified', async () => {
+    const briefId = await createBrief();
+    expect(await briefs.save(owner, { briefId, expectedVersion: 1,
+      expectedFingerprint: await fingerprint(verifiedDocument),
+      operationId: crypto.randomUUID(), status: 'final', document: verifiedDocument }))
+      .toEqual({ id: briefId, version: 2, outcome: 'saved' });
+    const read = await briefs.read(owner, briefId);
+    expect(read.status).toBe('final');
+    expect(read.version.document).toEqual(verifiedDocument);
+  });
+
+  it('allows a draft save with a broken citation and an unverified marker', async () => {
+    const briefId = await createBrief();
+    expect(await briefs.save(owner, { briefId, expectedVersion: 1, expectedFingerprint: await fingerprint(document2),
+      operationId: crypto.randomUUID(), status: 'draft', document: document2 }))
+      .toEqual({ id: briefId, version: 2, outcome: 'saved' });
+    expect((await briefs.read(owner, briefId)).version.document).toEqual(document2);
+  });
+
+  it('keeps unverified markers across a save and read round trip', async () => {
+    const briefId = await createBrief();
+    await briefs.save(owner, { briefId, expectedVersion: 1, expectedFingerprint: await fingerprint(unverifiedDocument),
+      operationId: crypto.randomUUID(), document: unverifiedDocument });
+    const saved = (await briefs.read(owner, briefId)).version.document;
+    expect(saved).toEqual(unverifiedDocument);
+    expect(saved.blocks[0]?.content).toContainEqual({ type: 'unverified', id: uuid(914),
+      text: 'Officials expect the guidance to change.' });
+  });
+
+  it('keeps reference numbers stable when a source breaks', async () => {
+    const stableEvidenceId = 'statutes-canada:stable-source';
+    const stableCitation = 'Stable Act, s. 3';
+    const stableUrl = 'https://laws-lois.justice.gc.ca/eng/acts/S-1/section-3.html';
+    await db.prepare(`INSERT INTO policy_file_evidence(workspace_id, file_id, corpus_id, source_id, language, act, section,
+        citation, source_url, attribution, excerpt, observed_at, saved_by)
+      VALUES ('brief-workspace', 'file', 'statutes-canada', ?1, 'en', 'Stable Act', '3', ?2, ?3, 'Justice Laws', NULL,
+        '2026-12-01T00:00:00Z', 'owner')`).bind(stableEvidenceId, stableCitation, stableUrl).run();
+    try {
+      const document = validateBriefDocument({ schemaVersion: 1, blocks: [
+        { type: 'paragraph', id: uuid(920), content: [
+          { type: 'citation', id: uuid(921), sourceKey: briefSourceKeySchema.parse([false, proposalEvidenceId, 'en']),
+            snapshot: { citation: proposalCitation, sourceUrl: proposalUrl, language: 'en', origin: 'official' } },
+          { type: 'text', text: ' then ' },
+          { type: 'citation', id: uuid(922), sourceKey: briefSourceKeySchema.parse([false, 'missing-source', 'en']),
+            snapshot: { citation: 'Missing Act, s. 1', sourceUrl: 'https://laws-lois.justice.gc.ca/eng/acts/M-1/section-1.html',
+              language: 'en', origin: 'official' } },
+          { type: 'text', text: ' then ' },
+          { type: 'citation', id: uuid(923), sourceKey: briefSourceKeySchema.parse([false, stableEvidenceId, 'en']),
+            snapshot: { citation: stableCitation, sourceUrl: stableUrl, language: 'en', origin: 'official' } },
+        ] },
+      ] });
+      const resolution = await briefs.resolveCitations(owner, document);
+      expect(resolution.references.map(({ number, status }) => ({ number, status }))).toEqual([
+        { number: 1, status: 'ok' }, { number: 2, status: 'broken' }, { number: 3, status: 'ok' },
+      ]);
+      // The broken entry keeps number 2; nothing after it is renumbered.
+      expect(resolution.byKey.get(JSON.stringify([false, 'missing-source', 'en']))?.number).toBe(2);
+    } finally {
+      await db.prepare('DELETE FROM policy_file_evidence WHERE source_id = ?').bind(stableEvidenceId).run();
     }
   });
 
