@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-09",
-  "slice": "pipeline-control batch canary: written-questions",
+  "slice": "pipeline-control canary: written-questions",
   "family": "written-questions",
   "job": "written-questions.refresh",
   "owner": {
@@ -10,49 +10,87 @@
     "class": "WrittenQuestionsRefresh",
     "binding": "WRITTEN_QUESTIONS"
   },
-  "cutOver": false,
-  "triggerRetired": false,
-  "authority": {
-    "flipped": {
-      "family": "written-questions",
-      "starts_enabled": 1,
-      "kill_switch": 0
+  "cutOver": true,
+  "triggerRetired": true,
+  "provenCauses": [
+    {
+      "cause": "materialization space guard had a generic message, no bounded scratch and no cleanup on failure",
+      "evidence": "first degraded run: freeBeforeMaterialization 5779005440, serving 3151998976, needed 6303997952 (short by 524992512)",
+      "fix": "materialization_requirement() = max(4 GiB, 2 x serving); error names free, needed, serving and shortfall; SQLITE_TMPDIR in a bounded scratch dir removed in a finally; a failed refresh removes the restored archive copy"
     },
-    "reverted": "starts_enabled back to 0 after the degraded receipt; kill_switch stayed 0; global gates untouched"
-  },
-  "realOccurrence": {
-    "id": "written-questions-1796790000000",
+    {
+      "cause": "restore demanded every repo migration in the shared D1 ledger, but the archive predates new migrations (0011-0017)",
+      "evidence": "'restore: Written-question SQLite needs the migration ledger d1_migrations: [0011_procurement.sql, ... 0017_parlvu_captions.sql]'",
+      "fix": "removed that early check from the refresh path: the materializer applies the pending ledger (verify_archive still checks a completed archive)"
+    },
+    {
+      "cause": "the materializer applied migrations by spawning the cf CLI, which the container image does not have",
+      "evidence": "'materialize-written-questions.ts exited 1: Executable not found in $PATH: \"cf\"'",
+      "fix": "apply each pending migration file directly with SQLite in its own transaction and record it in the same ledger table"
+    },
+    {
+      "cause": "the acceptance test imports services/home/app/workspace-statute.server.ts, which the image never copied",
+      "evidence": "vitest JSON had zero passed and zero failed tests (collection error) after every earlier phase passed",
+      "fix": "copy the three-file closure (workspace-statute.server.ts, workspace-api.server.ts, api-docs-content.ts); they import only src/ and published packages"
+    },
+    {
+      "cause": "a terminal degraded receipt left its run 'started', so single-flight blocked the job",
+      "evidence": "the previous degraded occurrence stayed started for 26h",
+      "fix": "pipeline-control settles a started occurrence from a terminal receipt (degraded -> degraded, deadline -> degraded)"
+    }
+  ],
+  "finalOccurrence": {
+    "id": "written-questions-1796865900000",
     "admitted": true,
-    "expectedAtUtc": "2026-12-09T04:20:00Z",
+    "expectedAtUtc": "2026-12-10T01:25:00Z",
     "workflow": {
-      "id": "written-questions-1796790000000",
       "status": "complete",
-      "createdOn": "2026-12-09T04:20:40.503Z",
-      "endedOn": "2026-12-09T04:37:53.000Z",
       "triggerSource": "binding"
     },
-    "start": {
-      "status": "started",
-      "start_result": "created",
-      "reason_code": "start-created"
-    },
     "receipt": {
-      "key": "weekly/written-questions/runs/written-questions-1796790000000.json",
-      "status": "degraded",
-      "reason": "materialization: Written-question materialization lacks free space for SQLite transaction files.",
-      "reportKey": "weekly/written-questions/reports/eab5a7b98bbb4171fd32e836ce42b923ea3688b00564154269633a5422de3450.json"
+      "key": "weekly/written-questions/runs/written-questions-1796865900000.json",
+      "status": "complete",
+      "state": "weekly/written-questions/manifests/a923c6c4615ab48f6c85effbd4bc825f056ffd214829aa3531ec6af2fa1e38b4.json",
+      "report": "weekly/written-questions/reports/997b697dd2d372477c949338ec3527a9d40b13f5937c7cad9f3e73407997ebf5.json"
     },
-    "ledgerVerdict": {
-      "status": "started",
-      "workflow_state": "queued",
-      "receipt_state": "degraded",
-      "receipt_attempts": 5
+    "report": {
+      "complete": true,
+      "servingTestsPassed": 1,
+      "servingResult": {
+        "passed": 1,
+        "failed": 0
+      },
+      "freeBeforeMaterialization": 6921412608,
+      "materializationSpace": {
+        "free": 6921412608,
+        "needed": 6303997952,
+        "servingBytes": 3151998976
+      },
+      "materialization": {
+        "materialized": true,
+        "sourceEquivalent": true,
+        "questions": 3678,
+        "documents": 14873,
+        "chunks": 57499
+      }
+    },
+    "ledger": {
+      "status": "complete",
+      "workflow_state": "complete",
+      "receipt_state": "verified",
+      "receipt_attempts": 6
     }
   },
-  "receiptDeadline": {
-    "deadline": 1796804400000,
-    "deadlineUtc": "2026-12-09T08:20:00Z",
-    "behavior": "The owner ran 17 minutes. Reads 1-4 happened while it was running and did NOT terminalize the row (the old cap would have settled it absent at read 3). Read 5, after the owner completed, classified the degraded receipt. This is the case migration 0010 exists for, observed live."
-  },
-  "why": "The native receipt is degraded (owner-side disk space for SQLite transaction files), so no success is claimed and the 0 17 * * SAT trigger stays deployed."
+  "receiptDeadline": "The run took about 26 minutes. Reads 1-5 happened while it was running and none terminalized the row (deadline 05:25Z); read 6 verified it. The 0010 deadline is what kept it alive.",
+  "deployment": "dd916c6b-0cfc-480b-948c-4aaf8213f769",
+  "triggerRetirement": {
+    "retired": [
+      "0 17 * * SAT"
+    ],
+    "after": [],
+    "wranglerDeclaresTriggers": false,
+    "validateAfter": {
+      "triggers": 21
+    }
+  }
 }

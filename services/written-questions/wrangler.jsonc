@@ -20,6 +20,5 @@
   "durable_objects": { "bindings": [{ "name": "RUNTIME", "class_name": "WrittenQuestionsRuntime" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["WrittenQuestionsRuntime"] }],
   "r2_buckets": [{ "binding": "ARCHIVE", "bucket_name": "civicsignal-stage-weekly" }],
-  "workflows": [{ "binding": "WRITTEN_QUESTIONS", "name": "civicsignal-stage-written-questions", "class_name": "WrittenQuestionsRefresh" }],
-  "triggers": { "crons": ["0 17 * * SAT"] }
+  "workflows": [{ "binding": "WRITTEN_QUESTIONS", "name": "civicsignal-stage-written-questions", "class_name": "WrittenQuestionsRefresh" }]
 }
