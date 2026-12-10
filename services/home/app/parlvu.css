@@ -22,8 +22,8 @@
 }
 
 .parlvu-transcript-header h2 { margin: 0; font-size: 1.05rem; }
-.parlvu-transcript-caveat { margin: .2rem 0 0; color: var(--muted-foreground); font-size: .85rem; }
-.parlvu-transcript-note { margin: 0; color: var(--muted-foreground); font-size: .85rem; line-height: 1.5; }
+.parlvu-transcript-caveat { margin: .2rem 0 0; color: var(--muted-foreground); font-size: 12px; }
+.parlvu-transcript-note { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 1.5; }
 
 .parlvu-language-toggle { display: inline-flex; gap: .25rem; }
 .parlvu-language-option {
@@ -34,7 +34,7 @@
   border: 1px solid var(--border);
   border-radius: 999px;
   color: var(--foreground);
-  font-size: .85rem;
+  font-size: 12px;
   text-decoration: none;
 }
 .parlvu-language-option[data-active='true'] {
@@ -62,7 +62,7 @@
 .parlvu-official a { color: var(--primary); font-weight: 600; }
 
 .parlvu-follow-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
-.parlvu-follow-state { font-size: .85rem; font-weight: 600; color: var(--ui-success-text); }
+.parlvu-follow-state { font-size: 12px; font-weight: 600; color: var(--ui-success-text); }
 .parlvu-follow-state[data-paused] { color: var(--ui-warning-text); }
 .parlvu-follow-button {
   min-height: 2.75rem;
@@ -72,7 +72,7 @@
   background: var(--card);
   color: var(--foreground);
   font: inherit;
-  font-size: .85rem;
+  font-size: 13px;
   cursor: pointer;
 }
 .parlvu-follow-button:hover { background: var(--muted); }
@@ -139,7 +139,7 @@
   border-inline-start: 3px solid var(--ui-success-text);
   background: var(--muted);
   color: var(--foreground);
-  font-size: .85rem;
+  font-size: 13px;
   line-height: 1.45;
 }
 .parlvu-coverage[data-partial] {

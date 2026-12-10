@@ -50,7 +50,7 @@
 .policy-setup-field p,
 .policy-setup-languages > header p {
   color: var(--muted-foreground);
-  font-size: .825rem;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -137,7 +137,7 @@
 
 .policy-setup-summary dt {
   color: var(--muted-foreground);
-  font-size: .85rem;
+  font-size: 12px;
   font-weight: 650;
 }
 

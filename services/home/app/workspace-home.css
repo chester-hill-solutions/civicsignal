@@ -185,12 +185,12 @@
 .workspace-home-panel-loading > p {
   margin: 0;
   color: var(--muted-foreground);
-  font-size: .84rem;
+  font-size: 12px;
 }
 
 .workspace-home-panel-error > p {
   margin: 0;
-  font-size: .84rem;
+  font-size: 13px;
 }
 
 .workspace-home-panel-loading {
@@ -226,7 +226,7 @@
 
 .workspace-home-brief-drafts {
   margin: 0 0 .35rem;
-  font-size: .84rem;
+  font-size: 12px;
   font-weight: 600;
 }
 
