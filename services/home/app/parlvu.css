@@ -44,6 +44,7 @@
   font-weight: 650;
 }
 .parlvu-language-option:focus-visible,
+.parlvu-earlier-button:focus-visible,
 .parlvu-segment-time:focus-visible,
 .parlvu-follow-button:focus-visible,
 .parlvu-announce-button:focus-visible,
@@ -110,6 +111,20 @@
   line-height: 1.45;
 }
 
+.parlvu-transcript-window { display: grid; gap: .5rem; }
+.parlvu-earlier-button {
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: .4rem .85rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.parlvu-earlier-button:hover { background: var(--muted); }
 .parlvu-transcript-scroll {
   max-block-size: min(60vh, 34rem);
   overflow-y: auto;

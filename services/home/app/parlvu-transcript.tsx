@@ -49,6 +49,7 @@ export const transcriptCopy = {
     announceOn: 'New lines will be announced',
     announceOff: 'New lines are not announced',
     segmentLink: 'Open in the official ParlVu player at',
+    showEarlier: 'Show earlier lines',
     coverage: {
       complete: 'Transcript covers the captured audio through',
       partial: 'Partial transcript - transcribed through',
@@ -95,6 +96,7 @@ export const transcriptCopy = {
     announceOn: 'Les nouvelles lignes seront annoncées',
     announceOff: 'Les nouvelles lignes ne sont pas annoncées',
     segmentLink: 'Ouvrir dans le lecteur ParlVu officiel à',
+    showEarlier: 'Afficher les lignes précédentes',
     coverage: {
       complete: 'La transcription couvre l\u2019audio capté jusqu\u2019à',
       partial: 'Transcription partielle - transcrite jusqu\u2019à',
@@ -220,6 +222,38 @@ export function segmentLang(track: ParlvuCaptionLanguage): 'en' | 'fr' | undefin
   return undefined;
 }
 
+/** The transcript keeps the most recent 500 lines; history expands in pages of 500. */
+export const TRANSCRIPT_WINDOW_LINES = 500;
+
+export interface BoundedSegments {
+  /** The visible slice, contiguous and in order. */
+  segments: ParlvuCaptionSegment[];
+  /** Index of the first visible segment in the full list. */
+  start: number;
+  /** True when lines before the window exist and can be requested. */
+  hasEarlier: boolean;
+}
+
+/**
+ * The visible transcript window. It is the tail of `shown` lines, shifted back
+ * just enough to keep the active line visible when the reader has paused on an
+ * older line; a normal following position is always inside the tail. The
+ * returned array is a fresh slice, so a caller never retains the full sitting.
+ */
+export function boundedSegments(
+  segments: readonly ParlvuCaptionSegment[],
+  limit = TRANSCRIPT_WINDOW_LINES,
+  shown = limit,
+  activeIndex = -1,
+): BoundedSegments {
+  const requested = Math.max(1, Math.floor(shown));
+  const tailStart = Math.max(0, segments.length - requested);
+  const start = activeIndex >= 0 && activeIndex < segments.length
+    ? Math.min(activeIndex, tailStart)
+    : tailStart;
+  return { segments: segments.slice(start, start + requested), start, hasEarlier: start > 0 };
+}
+
 export interface TranscriptPanelProps {
   read: CaptionReadState;
   toggle?: ParlvuCaptionLanguage[];
@@ -248,18 +282,21 @@ function SegmentList({ segments, playerUrl, language, trackLanguage, announce, f
   const scrollRef = useRef<HTMLDivElement>(null);
   const autoScrolling = useRef(0);
   const [positionMs, setPositionMs] = useState(() => timelineStartMs === null ? 0 : Math.max(0, nowMs - timelineStartMs));
+  const [shown, setShown] = useState(TRANSCRIPT_WINDOW_LINES);
   const active = activeSegmentIndex(segments, positionMs);
   const target = scrollTarget(following ? 'following' : 'paused', active);
+  const windowed = boundedSegments(segments, TRANSCRIPT_WINDOW_LINES, shown, active);
 
   useEffect(() => {
     if (target === null) return;
     const container = scrollRef.current;
     const list = container?.querySelector('ol');
-    const item = list?.children.item(target);
+    // The list renders only the window, so the full-list index maps to an offset.
+    const item = list?.children.item(target - windowed.start);
     if (!container || !(item instanceof HTMLElement)) return;
     autoScrolling.current = Date.now();
     container.scrollTo({ top: item.offsetTop - 8, behavior: 'auto' });
-  }, [target]);
+  }, [target, windowed.start]);
 
   useEffect(() => {
     if (!following || timelineStartMs === null) return;
@@ -270,31 +307,38 @@ function SegmentList({ segments, playerUrl, language, trackLanguage, announce, f
     return () => window.clearInterval(timer);
   }, [following, timelineStartMs]);
 
-  return <div ref={scrollRef} className="parlvu-transcript-scroll"
-    tabIndex={0}
-    onWheel={onUserScroll}
-    onTouchMove={onUserScroll}
-    onKeyDown={(event) => {
-      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) onUserScroll();
-    }}
-    onScroll={() => {
-      if (Date.now() - autoScrolling.current > 150) onUserScroll();
-    }}>
-  <ol className="parlvu-transcript-list" aria-label={t.heading} role="log" aria-live={announcementLive(announce)}>
-    {segments.map((segment, index) => {
-      const label = formatClock(segment.startMs);
-      const href = playerUrl === null ? null : `${playerUrl}#t=${Math.floor(segment.startMs / 1_000)}`;
-      return <li key={`${segment.startMs}-${index}`} className="parlvu-segment" lang={segmentLang(trackLanguage)} aria-current={index === active ? 'true' : undefined}>
-        <a className="parlvu-segment-time" href={href ?? undefined} target={href ? '_blank' : undefined}
-          rel={href ? 'noopener noreferrer' : undefined} aria-disabled={href ? undefined : 'true'}
-          aria-label={`${t.segmentLink} ${label}`}>
-          <time dateTime={`PT${Math.floor(segment.startMs / 1_000)}S`}>{label}</time>
-          {href && <ExternalLink aria-hidden="true" size={12} />}
-        </a>
-        <p>{segment.text}</p>
-      </li>;
-    })}
-  </ol>
+  return <div className="parlvu-transcript-window">
+    {windowed.hasEarlier && <button type="button" className="parlvu-earlier-button"
+      onClick={() => setShown((value) => value + TRANSCRIPT_WINDOW_LINES)}>
+      {t.showEarlier}
+    </button>}
+    <div ref={scrollRef} className="parlvu-transcript-scroll"
+      tabIndex={0}
+      onWheel={onUserScroll}
+      onTouchMove={onUserScroll}
+      onKeyDown={(event) => {
+        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) onUserScroll();
+      }}
+      onScroll={() => {
+        if (Date.now() - autoScrolling.current > 150) onUserScroll();
+      }}>
+      <ol className="parlvu-transcript-list" aria-label={t.heading} role="log" aria-live={announcementLive(announce)}>
+        {windowed.segments.map((segment, index) => {
+          const position = windowed.start + index;
+          const label = formatClock(segment.startMs);
+          const href = playerUrl === null ? null : `${playerUrl}#t=${Math.floor(segment.startMs / 1_000)}`;
+          return <li key={`${segment.startMs}-${position}`} className="parlvu-segment" lang={segmentLang(trackLanguage)} aria-current={position === active ? 'true' : undefined}>
+            <a className="parlvu-segment-time" href={href ?? undefined} target={href ? '_blank' : undefined}
+              rel={href ? 'noopener noreferrer' : undefined} aria-disabled={href ? undefined : 'true'}
+              aria-label={`${t.segmentLink} ${label}`}>
+              <time dateTime={`PT${Math.floor(segment.startMs / 1_000)}S`}>{label}</time>
+              {href && <ExternalLink aria-hidden="true" size={12} />}
+            </a>
+            <p>{segment.text}</p>
+          </li>;
+        })}
+      </ol>
+    </div>
   </div>;
 }
 
