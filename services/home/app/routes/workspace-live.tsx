@@ -1,5 +1,9 @@
 import { ExternalLink } from 'lucide-react';
-import { data } from 'react-router';
+import { data, type ShouldRevalidateFunctionArgs } from 'react-router';
+import { RequestInputError } from '../../../../src/http';
+import { createPolicyClips, type ClipExcerptInput } from '../../../../src/web/policy-clips.server';
+import { createPolicyFiles, PolicyFileError } from '../../../../src/web/policy-files.server';
+import { WorkspaceAccessError } from '../../../../src/web/workspace-access.server';
 import { isValidSessionId, type ParlvuCaptionLanguage } from '../../../../src/parlvu/captions';
 import type { CaptionReadState } from '../../../../src/parlvu/captions.server';
 import { isoDate, torontoDate } from '../../../../src/parlvu/discovery.server';
@@ -7,18 +11,28 @@ import { officialPlayerUrl } from '../../../../src/parlvu/official-url';
 import { readParlvuLiveSessions } from '../../../../src/parlvu/store.server';
 import { readWorkspaceCalendar } from '../../../../src/web/workspace-calendar';
 import { nextSittingDate } from '../workspace-copy';
-import { loadParlvuPublic, type ParlvuPublicSession } from './parlvu-public.server';
+import { loadParlvuPublic, type ParlvuPublicData, type ParlvuPublicSession } from './parlvu-public.server';
 import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
+import { featureDenial, featureMiddleware, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { optionalProcurementStore } from '../procurement-env.server';
 import { ParlvuMarkPanel } from '../parlvu-marks-panel';
+import {
+  NOTE_MAX,
+  clipClockSource,
+  excerptTrack,
+  selectMarkExcerpts,
+  type ClipClockSource,
+  type PolicyFileOptions,
+  type SaveClipResponse,
+} from '../parlvu-marks';
 import { TranscriptPanel, type TranscriptSession } from '../parlvu-transcript';
 import { liveCopy, liveState } from '../calendar-live';
 import { loadSittingAnswer } from '../parlvu-answer.server';
 import type { SittingAnswer } from '../parlvu-answer';
 import { SittingAnswerPanel } from '../workspace-sitting-answer';
 import { languageFromParams, useAppLanguage } from '../root';
+import { readWorkspaceForm } from '../workspace.server';
 import type { Route } from './+types/workspace-live';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.parlvu')];
@@ -87,7 +101,14 @@ interface LiveShellData {
   answerDate: string;
   /** The next published House sitting date, or null when the calendar has none. */
   nextSitting: string | null;
+  /** True when the role may save policy content; viewers get no save controls. */
+  canWrite: boolean;
+  /** Bounded policy files for the save selector, streamed after first paint. Null for viewers. */
+  files: Promise<PolicyFileOptions> | null;
 }
+
+/** How many policy files the save selector offers; the full list lives on Files. */
+const POLICY_FILE_OPTIONS_LIMIT = 100;
 
 function emptyRead(): { read: CaptionReadState; toggle: ParlvuCaptionLanguage[] } {
   return { read: { state: 'not-available', tracks: [] }, toggle: [] };
@@ -153,6 +174,15 @@ async function liveShellData(
         now,
       });
   const fallback = emptyRead();
+  // The session and its transcript are critical; the file selector list is
+  // secondary, so it streams like the Overview panels do.
+  const files = gate.canWritePolicy
+    ? createPolicyFiles(gate.database)
+        .list({ userId: gate.userId, workspaceId }, resolvedWorkspace(gate))
+        .then(result => ({ state: 'ok' as const, files: result.files.slice(0, POLICY_FILE_OPTIONS_LIMIT) }))
+        // A secondary read failure is shown in the selector, not thrown at the page.
+        .catch(() => ({ state: 'unavailable' as const }))
+    : null;
   return {
     denied: null,
     workspaceId,
@@ -165,6 +195,8 @@ async function liveShellData(
     timelineStartMs: surface?.timelineStartMs ?? null,
     nowMs: now,
     answer, answerEtag, answerUnavailable, answerDate, nextSitting,
+    canWrite: gate.canWritePolicy,
+    files,
   };
 }
 
@@ -179,9 +211,184 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
       denied, workspaceId: params.workspaceId, workspaceName: gate.workspaceName, playerUrl: null,
       session: null, ...emptyRead(), activeTrack: null, timelineStartMs: null, nowMs: Date.now(),
       answer: null, answerEtag: null, answerUnavailable: false, answerDate, nextSitting: null,
+      canWrite: false, files: null,
     } satisfies LiveShellData, { headers: gate.headers });
   }
   return data(await liveShellData(env, gate, params.workspaceId, url), { headers: gate.headers });
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
+function textField(form: FormData, name: string): string | null {
+  const value = form.get(name);
+  return typeof value === 'string' ? value : null;
+}
+
+function intField(form: FormData, name: string, fallback?: number): number | null {
+  const value = textField(form, name);
+  if (value === null || value === '') return fallback ?? null;
+  if (!/^\d+$/u.test(value)) return null;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) ? parsed : null;
+}
+
+/** The saved file's title for the confirmation; the save already succeeded if this read fails. */
+async function savedFileTitle(gate: ReturnType<typeof workspaceGate>, fileId: string): Promise<string> {
+  try {
+    const { files } = await createPolicyFiles(gate.database).list(
+      { userId: gate.userId, workspaceId: gate.workspaceId }, resolvedWorkspace(gate));
+    return files.find(file => file.id === fileId)?.title ?? '';
+  } catch {
+    return '';
+  }
+}
+
+const invalidSave = (headers: Headers, status = 400) =>
+  data<SaveClipResponse>({ state: 'invalid' }, { status, headers });
+const failedSave = (headers: Headers, status: number) =>
+  data<SaveClipResponse>({ state: 'failed' }, { status, headers });
+const uncertainSave = (headers: Headers) =>
+  data<SaveClipResponse>({ state: 'uncertain' }, { status: 503, headers });
+const permissionSave = (headers: Headers) =>
+  data<SaveClipResponse>({ state: 'permission' }, { status: 403, headers });
+
+type SaveFields = {
+  fileId: string;
+  operationId: string;
+  inMs: number;
+  outMs: number;
+  note: string;
+  asrOffsetMs: number;
+  clockSource: ClipClockSource;
+  sessionId: string;
+  playerUrl: string;
+};
+
+/** The submitted draft, strictly parsed; null means the client sent something invalid. */
+function parseSaveFields(form: FormData): SaveFields | null {
+  const fileId = textField(form, 'fileId');
+  const operationId = textField(form, 'operationId');
+  const inMs = intField(form, 'inMs');
+  const outMs = intField(form, 'outMs');
+  const note = textField(form, 'note') ?? '';
+  const asrOffsetMs = intField(form, 'asrOffsetMs', 0);
+  const clockSource = clipClockSource(form.get('clockSource'));
+  const sessionId = textField(form, 'sessionId');
+  const playerUrl = officialPlayerUrl(textField(form, 'playerUrl'));
+  if (fileId === null || operationId === null || !UUID.test(operationId)
+    || inMs === null || outMs === null || outMs <= inMs || note.length > NOTE_MAX
+    || asrOffsetMs === null || clockSource === null || sessionId === null
+    || !isValidSessionId(sessionId) || playerUrl === null) return null;
+  return { fileId, operationId, inMs, outMs, note, asrOffsetMs, clockSource, sessionId, playerUrl };
+}
+
+type ClipContext =
+  | { state: 'ok'; session: ParlvuPublicSession; excerpts: ClipExcerptInput[]; transcriptAvailable: boolean }
+  | { state: 'unknown-session' }
+  | { state: 'unavailable' };
+
+/** Re-read the session's transcript and copy only the segments overlapping the mark. */
+async function readClipContext(env: AppEnv, fields: SaveFields, url: URL): Promise<ClipContext> {
+  let surface: ParlvuPublicData;
+  try {
+    surface = await loadParlvuPublic(env, {
+      sessionId: fields.sessionId, uiLanguage: languageFromParams(url.searchParams),
+    });
+  } catch {
+    return { state: 'unavailable' };
+  }
+  if (surface.session === null) return { state: 'unknown-session' };
+  const read = surface.read;
+  const excerpts = read.state === 'ready'
+    ? selectMarkExcerpts(read.transcript.segments, fields.inMs, fields.outMs).map(segment => ({
+        ...excerptTrack(read.language),
+        startMs: segment.startMs,
+        endMs: segment.endMs,
+        text: segment.text,
+      }))
+    : [];
+  return {
+    state: 'ok',
+    session: surface.session,
+    excerpts,
+    transcriptAvailable: read.state === 'ready' && excerpts.length > 0,
+  };
+}
+
+async function saveClip(gate: ReturnType<typeof workspaceGate>, fields: SaveFields, context: Extract<ClipContext, { state: 'ok' }>) {
+  const { headers, database } = gate;
+  try {
+    const result = await createPolicyClips(database).saveClip(
+      { userId: gate.userId, workspaceId: gate.workspaceId, fileId: fields.fileId },
+      {
+        operationId: fields.operationId,
+        sessionKey: fields.sessionId,
+        channel: context.session.title,
+        officialUrl: fields.playerUrl,
+        inMs: fields.inMs,
+        outMs: fields.outMs,
+        clockSource: fields.clockSource,
+        asrOffsetMs: fields.asrOffsetMs,
+        note: fields.note,
+        transcriptAvailable: context.transcriptAvailable,
+        officialRecordUrl: context.session.hansard?.citationUrl ?? undefined,
+        excerpts: context.excerpts,
+        // TODO(S4/S5): asrModel, asrVersion and confidenceFlag once the caption read exposes them.
+      },
+    );
+    return data<SaveClipResponse>({
+      state: result.result === 'saved' ? 'saved' : 'duplicate',
+      fileId: fields.fileId,
+      fileTitle: await savedFileTitle(gate, fields.fileId),
+      clipId: result.clipId,
+    }, { headers });
+  } catch (error) {
+    if (error instanceof PolicyFileError) {
+      if (error.code === 'invalid') return invalidSave(headers);
+      return failedSave(headers, error.status);
+    }
+    if (error instanceof WorkspaceAccessError) {
+      if (error.status === 403) return permissionSave(headers);
+      return failedSave(headers, error.status);
+    }
+    // The write may have landed: the client shows the uncertain state and never retries on its own.
+    return uncertainSave(headers);
+  }
+}
+
+/**
+ * Save a marked moment as a clip (S6). The client sends the draft's times and
+ * operation id; the server re-reads the transcript for the session and never
+ * trusts client text for the excerpt. The operation id makes a retry idempotent
+ * and an overlapping save a duplicate. Viewers are refused here even if they
+ * post the form by hand.
+ */
+export async function action({ context, request, url }: Route.ActionArgs) {
+  if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
+  const gate = workspaceGate(context);
+  const { headers } = gate;
+  if (!gate.canWritePolicy) return permissionSave(headers);
+  const env = context.get(appEnv);
+  if (env.PARLVU_PREVIEW !== 'on') throw new Response(null, { status: 404, headers });
+  let form: FormData;
+  try {
+    form = await readWorkspaceForm(request);
+  } catch (error) {
+    return invalidSave(headers, error instanceof RequestInputError ? error.status : 400);
+  }
+  if (form.get('intent') !== 'save-clip') return invalidSave(headers);
+  const fields = parseSaveFields(form);
+  if (fields === null) return invalidSave(headers);
+  const read = await readClipContext(env, fields, url);
+  if (read.state === 'unknown-session') return invalidSave(headers);
+  if (read.state === 'unavailable') return failedSave(headers, 503);
+  return saveClip(gate, fields, read);
+}
+
+export function shouldRevalidate({ formData, defaultShouldRevalidate }: ShouldRevalidateFunctionArgs) {
+  // A saved clip changes nothing this loader reads; keep the clock and draft in place.
+  if (formData?.get('intent') === 'save-clip') return false;
+  return defaultShouldRevalidate;
 }
 
 export function headers({ loaderHeaders }: Route.HeadersArgs) {
@@ -202,16 +409,19 @@ function stripState(session: ParlvuPublicSession | null, language: Language): st
 }
 
 /** Keeps the session-to-mark prop mapping out of the page component's complexity budget. */
-function LiveMarkMoment({ workspaceId, session, timelineStartMs, nowMs, language }: {
+function LiveMarkMoment({ workspaceId, session, timelineStartMs, nowMs, language, canWrite, files, playerUrl }: {
   workspaceId: string;
   session: ParlvuPublicSession | null;
   timelineStartMs: number | null;
   nowMs: number;
   language: Language;
+  canWrite: boolean;
+  files: Promise<PolicyFileOptions> | null;
+  playerUrl: string | null;
 }) {
   return <ParlvuMarkPanel workspaceId={workspaceId} sessionId={session?.id ?? null}
     timelineStartMs={timelineStartMs} mediaStartAt={session?.mediaStartAt ?? null}
-    nowMs={nowMs} uiLanguage={language} />;
+    nowMs={nowMs} uiLanguage={language} canWrite={canWrite} files={files} playerUrl={playerUrl} />;
 }
 
 export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
@@ -267,7 +477,8 @@ export default function WorkspaceLive({ loaderData }: Route.ComponentProps) {
       {session === null && <p className="muted">{t.discoveryNote}</p>}
     </section>
     <LiveMarkMoment workspaceId={loaderData.workspaceId} session={session}
-      timelineStartMs={loaderData.timelineStartMs} nowMs={loaderData.nowMs} language={language} />
+      timelineStartMs={loaderData.timelineStartMs} nowMs={loaderData.nowMs} language={language}
+      canWrite={loaderData.canWrite} files={loaderData.files} playerUrl={loaderData.playerUrl} />
     <section className="workspace-section" aria-labelledby="parlvu-transcript-section-title">
       <h2 id="parlvu-transcript-section-title">{t.transcript}</h2>
       {session === null && <p className="muted">{t.noSession}</p>}

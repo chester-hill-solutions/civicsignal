@@ -492,3 +492,88 @@
   color: var(--muted-foreground);
   font-size: .78rem;
 }
+
+/* Clip save (S6). The selector, action and one status region share the panel;
+   every target keeps the 44 px touch size via size="touch". */
+.parlvu-mark-save {
+  display: grid;
+  gap: .5rem;
+  padding: .65rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--card);
+}
+
+.parlvu-mark-save-file {
+  display: grid;
+  gap: .3rem;
+  font-weight: 700;
+}
+
+.parlvu-mark-save-file > span {
+  font-size: .85rem;
+}
+
+.parlvu-mark-save-file select {
+  max-inline-size: 28rem;
+}
+
+.parlvu-mark-save-loading,
+.parlvu-mark-save-empty,
+.parlvu-mark-save-unavailable {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: .85rem;
+}
+
+.parlvu-mark-save-error {
+  margin: 0;
+  color: var(--ui-warning-text);
+  font-size: .85rem;
+}
+
+.parlvu-mark-save-status {
+  display: grid;
+  gap: .25rem;
+  min-block-size: 1.2em;
+  border-radius: .3rem;
+  font-size: .85rem;
+  font-weight: 650;
+}
+
+.parlvu-mark-save-status:focus {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.parlvu-mark-save-status p {
+  margin: 0;
+}
+
+.parlvu-mark-save-status[data-state='saved'] p,
+.parlvu-mark-save-status[data-state='duplicate'] p {
+  color: var(--ui-success-text);
+}
+
+.parlvu-mark-save-status[data-state='failed'] p,
+.parlvu-mark-save-status[data-state='uncertain'] p,
+.parlvu-mark-save-status[data-state='permission'] p {
+  color: var(--ui-warning-text);
+}
+
+.parlvu-mark-save-clip {
+  display: inline-block;
+  padding: .1rem .3rem;
+  border-radius: .25rem;
+  background: var(--muted);
+  color: inherit;
+  font-weight: 750;
+  text-underline-offset: .15em;
+}
+
+.parlvu-mark-permission {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: .85rem;
+  font-weight: 650;
+}
