@@ -17,7 +17,7 @@ import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
 import { localeHref, useAppLanguage } from '../root';
-import { workspaceHref } from '../workspace-copy';
+import { workspaceHref } from '../workspace-paths';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import {
   DEFAULT_ROTATE_OVERLAP_HOURS, KeyStoreError, listWorkspaceKeys, MAX_ROTATE_OVERLAP_HOURS,

@@ -7,7 +7,7 @@ import { houseSittingOn, liveCopy, liveState, type CalendarLive, type LiveSessio
 import { loadCalendarLive } from '../calendar-live.server';
 import { appEnv } from '../env.server';
 import { languageFromParams, useAppLanguage } from '../root';
-import { workspaceCalendarHref } from '../workspace-copy';
+import { workspaceCalendarHref } from '../workspace-paths';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-calendar';
 

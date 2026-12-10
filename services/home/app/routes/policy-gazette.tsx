@@ -12,7 +12,7 @@ import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from 
 import { GazetteLanes, GazetteTerms, type GazetteResponse } from '../policy-gazette-view';
 import { policyFileTabLabels } from '../policy-file-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyGazetteHref } from '../workspace-copy';
+import { policyGazetteHref } from '../workspace-paths';
 import { checkGazetteLane, workspaceGazetteRequest } from '../workspace-gazette.server';
 import { readWorkspaceForm, workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-gazette';

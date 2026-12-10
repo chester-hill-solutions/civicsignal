@@ -8,7 +8,7 @@ import {
   accountExistsForEmail, findInvitation, hasMembership, invitationAcceptanceState, InvitationError, redeemForUser,
   signUpWithInvitation, type InvitationAcceptState, type InvitationView,
 } from '../../../../src/web/invitations.server';
-import { workspaceHref } from '../workspace-copy';
+import { workspaceHref } from '../workspace-paths';
 import { appEnv } from '../env.server';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';

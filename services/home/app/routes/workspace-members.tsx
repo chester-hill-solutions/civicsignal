@@ -18,7 +18,8 @@ import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
 import { localeHref, useAppLanguage } from '../root';
-import { workspaceHref, workspaceRolesCopy } from '../workspace-copy';
+import { workspaceRolesCopy } from '../workspace-copy';
+import { workspaceHref } from '../workspace-paths';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/workspace-members';
 

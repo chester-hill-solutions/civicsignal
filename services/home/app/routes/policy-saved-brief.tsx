@@ -10,7 +10,7 @@ import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.s
 import { PolicyBriefBody } from '../policy-brief-body';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { formatSavedBriefTime, savedBriefCopy } from '../saved-brief-copy';
-import { savedBriefsHref } from '../workspace-copy';
+import { savedBriefsHref } from '../workspace-paths';
 import { workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-saved-brief';
 

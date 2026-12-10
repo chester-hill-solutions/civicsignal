@@ -21,7 +21,7 @@ import { policyBriefCopy as copy, type PolicyBriefCopy } from '../policy-brief-c
 import { briefEditorDocumentForSave } from '../brief-editor-state';
 import { seedBriefDocument } from '../brief-seed';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { briefEditorHref, policyBriefHref, policyFileHref, savedBriefHref } from '../workspace-copy';
+import { briefEditorHref, policyBriefHref, policyFileHref, savedBriefHref } from '../workspace-paths';
 import { workspaceStatuteLookup } from '../workspace-statute.server';
 import { readWorkspaceForm, readWorkspacePolicyFile, workspaceReadError, workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-brief';

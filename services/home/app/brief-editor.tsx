@@ -27,7 +27,7 @@ import {
 import type { DenialState } from './gates';
 import { localeHref } from './language-path';
 import { useAppLanguage } from './root';
-import { savedBriefsHref } from './workspace-copy';
+import { savedBriefsHref } from './workspace-paths';
 
 /**
  * What the editor's actions return; the route maps repository errors onto

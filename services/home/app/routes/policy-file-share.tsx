@@ -12,7 +12,7 @@ import { PolicyFileEvidence } from '../policy-file-evidence';
 import { PolicyReaderSheet } from '../policy-reader-sheet';
 import { buildReader } from '../policy-file-feed';
 import { CivicSignalShell, languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyFileHref } from '../workspace-copy';
+import { policyFileHref } from '../workspace-paths';
 import { workspaceApiRequest } from '../workspace-api.server';
 import { workspaceRequest } from '../workspace.server';
 import type { Route } from './+types/policy-file-share';

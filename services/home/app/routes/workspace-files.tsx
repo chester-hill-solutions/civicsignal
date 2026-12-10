@@ -9,7 +9,7 @@ import { Input } from '../../components/ui/input';
 import { WorkspaceEmpty } from '../../components/ui/workspace-empty';
 import { setupCopy } from '../policy-setup-copy';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyFileHref, policySetupHref, workspaceFilesHref } from '../workspace-copy';
+import { policyFileHref, policySetupHref, workspaceFilesHref } from '../workspace-paths';
 import { createWorkspacePolicyFile } from '../workspace-file-create.server';
 import { workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/workspace-files';

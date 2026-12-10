@@ -20,7 +20,7 @@ import { featureDenial, featureMiddleware, featureState, requireFeature, workspa
 import { PolicyFileFeed } from '../policy-file-feed';
 import { PolicyFileEvidence, type FollowResponse } from '../policy-file-evidence';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
-import { policyFileHref, policyFileSettingsHref } from '../workspace-copy';
+import { policyFileHref, policyFileSettingsHref } from '../workspace-paths';
 import { citationLabel, WorkspaceStatuteLookup, type CitationFields, type EvidenceSaveResponse, type LookupResponse } from '../workspace-statute-lookup';
 import { workspaceApiRequest } from '../workspace-api.server';
 import { statuteLookupForm, workspaceStatuteLookup } from '../workspace-statute.server';

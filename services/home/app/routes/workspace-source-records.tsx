@@ -6,7 +6,7 @@ import { Input } from '../../components/ui/input';
 import { NativeSelect } from '../../components/ui/native-select';
 import { Textarea } from '../../components/ui/textarea';
 import { localeHref } from '../root';
-import { policyFileHref, workspaceSourcesHref } from '../workspace-copy';
+import { policyFileHref, workspaceSourcesHref } from '../workspace-paths';
 import { submitWorkspaceSourceRecords, type WorkspaceSourceRecordsResponse } from '../workspace-source-records.server';
 import { citationLabel, workspaceStatuteCopy } from '../workspace-statute-lookup';
 import type { Route } from './+types/workspace-source-records';
