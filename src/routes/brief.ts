@@ -12,10 +12,23 @@ export function policyMap(): Map<string, CorpusPolicy> {
 }
 
 export interface BriefRequest extends CorpusQuery {
-  /** Restrict the brief to specific corpora. */
+  /**
+   * Restrict the brief to specific corpora, by corpus id.
+   *
+   * Kept for callers that already send it; `includeCorpora` is the same filter
+   * under a name that says what it matches. `include` and `exclude` are not a
+   * pair: `include` names corpora and `exclude` names sections, so each has an
+   * explicit alias rather than a shared shape.
+   */
   include?: string[];
-  /** Sections to omit. */
+  /** Alias of `include`. */
+  includeCorpora?: string[];
+  /** Sections to omit, by section key (`news`, `debate`, `legislation`, `bills`). */
   exclude?: string[];
+  /** Alias of `exclude`. */
+  excludeSections?: string[];
+  /** Omit these corpora, by corpus id. */
+  excludeCorpora?: string[];
   /** How the question is framed geographically. */
   scope?: Scope;
   /**
@@ -103,6 +116,25 @@ export interface BriefResponse {
 
 const statutesCorpusId = statutesCorpus.id;
 
+/**
+ * The one filter shape a brief request describes.
+ *
+ * `include` matches corpus ids and `exclude` matches section keys, which the
+ * names do not say. The aliases are folded here so the assembly reads one set
+ * per filter rather than deciding the semantics at the match site.
+ */
+export function briefFilters(request: Pick<BriefRequest, 'include' | 'includeCorpora' | 'exclude' | 'excludeSections' | 'excludeCorpora'>): {
+  corpora: Set<string>;
+  sections: Set<string>;
+  excludedCorpora: Set<string>;
+} {
+  return {
+    corpora: new Set([...(request.include ?? []), ...(request.includeCorpora ?? [])]),
+    sections: new Set([...(request.exclude ?? []), ...(request.excludeSections ?? [])]),
+    excludedCorpora: new Set(request.excludeCorpora ?? []),
+  };
+}
+
 const SENTIMENT_NOTE =
   'Tone is GDELT\'s document-tone metric for the matching window, averaged by day. It is a measure of tone in coverage, not of public opinion.';
 
@@ -156,8 +188,12 @@ export async function buildBrief(
     limit: request.limit,
   };
 
-  const wanted = new Set(request.include ?? []);
-  const excluded = new Set(request.exclude ?? []);
+  // One filter, after the aliases are folded: `include`/`exclude` are the
+  // legacy names for the same two sets, so there is exactly one matching path.
+  const filters = briefFilters(request);
+  const wanted = filters.corpora;
+  const excluded = filters.sections;
+  const omitted = filters.excludedCorpora;
   const policies = policyMap();
   const byId = new Map(corpora.map((c) => [c.id, c]));
 
@@ -175,7 +211,7 @@ export async function buildBrief(
         status: 'unavailable', reason: 'No retrieval adapter is enabled for this corpus.',
       };
       coverageByCorpus.set(corpusId, coverage);
-      if (excluded.has(section.key) || (wanted.size > 0 && !wanted.has(corpusId))) {
+      if (excluded.has(section.key) || omitted.has(corpusId) || (wanted.size > 0 && !wanted.has(corpusId))) {
         coverage.status = 'excluded';
         coverage.reason = 'Excluded by this request.';
         continue;
