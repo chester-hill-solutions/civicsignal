@@ -158,7 +158,7 @@ export default function ProcurementEntry({ loaderData }: Route.ComponentProps) {
   const state: FrontDoorState = { lang, query, organization, sort, page };
   const pageCount = Math.max(1, Math.ceil(total / limit));
   return <CivicSignalShell>
-    <main id="main-content" className="workspace-surface">
+    <div className="workspace-surface">
       <header className="workspace-surface-header">
         <div>
           <h1>{t.title}</h1>
@@ -238,6 +238,6 @@ export default function ProcurementEntry({ loaderData }: Route.ComponentProps) {
           {nextOffset !== null && <a href={frontDoorHref(state, { page: page + 1 })}>{t.next}</a>}
         </nav>}
       </section>
-    </main>
+    </div>
   </CivicSignalShell>;
 }
