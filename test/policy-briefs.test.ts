@@ -195,6 +195,52 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('authored brief pe
       .toEqual({ currentVersion: 2 });
   });
 
+  it('keeps one winner across two sessions: the stale save is 409, the head and versions stay, and a retry replays', async () => {
+    const briefId = await createBrief();
+    // Both sessions read the same head at version 1.
+    const sessionOne = await briefs.read(owner, briefId);
+    const sessionTwo = await briefs.read(writer, briefId);
+    expect([sessionOne.currentVersion, sessionTwo.currentVersion]).toEqual([1, 1]);
+    const sessionOneSave = { briefId, expectedVersion: sessionOne.currentVersion,
+      expectedFingerprint: await fingerprint(document2), operationId: crypto.randomUUID(), document: document2 };
+    expect(await briefs.save(writer, sessionOneSave)).toEqual({ id: briefId, version: 2, outcome: 'saved' });
+    // Session two still holds version 1: the guarded write appends nothing.
+    await expect(briefs.save(owner, { briefId, expectedVersion: sessionTwo.currentVersion,
+      expectedFingerprint: await fingerprint(document3), operationId: crypto.randomUUID(), document: document3 }))
+      .rejects.toMatchObject({ status: 409, code: 'already-submitted' });
+    expect(await db.prepare('SELECT current_version AS currentVersion FROM policy_file_brief WHERE id = ?')
+      .bind(briefId).first()).toEqual({ currentVersion: 2 });
+    expect(await count('policy_file_brief_version')).toBe(2);
+    // Session two reloads the winner's version rather than losing its text silently.
+    const reloaded = await briefs.read(owner, briefId);
+    expect(reloaded.currentVersion).toBe(2);
+    expect(reloaded.version.document).toEqual(document2);
+    // A retried operation id from session one replays its stored version.
+    expect(await briefs.save(writer, sessionOneSave)).toEqual({ id: briefId, version: 2, outcome: 'existing' });
+    expect(await count('policy_file_brief_version')).toBe(2);
+  });
+
+  it('refuses a save on a final head and forks a new draft instead (D1)', async () => {
+    const briefId = await createBrief();
+    await briefs.save(owner, { briefId, expectedVersion: 1, expectedFingerprint: await fingerprint(cleanFinalDocument),
+      operationId: crypto.randomUUID(), status: 'final', document: cleanFinalDocument });
+    const final = await briefs.read(owner, briefId);
+    expect(final.status).toBe('final');
+    await expect(briefs.save(writer, { briefId, expectedVersion: final.currentVersion,
+      expectedFingerprint: await fingerprint(document3), operationId: crypto.randomUUID(), document: document3 }))
+      .rejects.toMatchObject({ status: 409 });
+    expect(await db.prepare('SELECT status, current_version AS currentVersion FROM policy_file_brief WHERE id = ?')
+      .bind(briefId).first()).toEqual({ status: 'final', currentVersion: 2 });
+    expect(await count('policy_file_brief_version')).toBe(2);
+    // D1: revising a final is a new brief, not an edit of the final head.
+    const forkId = crypto.randomUUID();
+    expect(await briefs.create(writer, request(final.version.document, forkId))).toEqual({ id: forkId, outcome: 'created' });
+    const fork = await briefs.read(writer, forkId);
+    expect(fork).toMatchObject({ id: forkId, status: 'draft', currentVersion: 1,
+      version: { version: 1, parentVersion: null } });
+    expect(fork.version.document).toEqual(final.version.document);
+  });
+
   it('rejects documents over the 256 KiB stored bound', async () => {
     const big = validateBriefDocument({ schemaVersion: 1, blocks: Array.from({ length: 40 }, (_, index) => ({
       type: 'paragraph', id: uuid(index + 1), content: [{ type: 'text', text: 'a'.repeat(4000) }],
