@@ -13,7 +13,8 @@ import { inSittingWindow, parseHomeEvents, captureOrder } from '../services/parl
 import { testD1 } from './helpers/d1';
 
 const SCHEMA = readFileSync('services/parlvu-captions/migrations/0001_captions.sql', 'utf8')
-  + readFileSync('services/parlvu-captions/migrations/0002_utterances.sql', 'utf8');
+  + readFileSync('services/parlvu-captions/migrations/0002_utterances.sql', 'utf8')
+  + readFileSync('services/parlvu-captions/migrations/0003_live_end.sql', 'utf8');
 
 function memoryBucket() {
   const objects = new Map<string, Uint8Array>();
@@ -32,9 +33,14 @@ function memoryBucket() {
   };
 }
 
-const PLAYER = `var contentEntityId = 900; var meetingStatus = -1;
-mediaStartTime : '2026-12-08T10:00:00'; mediaEndTime : '2026-12-08T11:00:00';
-var availableStreams = [{"IsLive":false,"AudioOnly":true,"Lang":"fl","Tag":"Floor Audio","PreRoll":30.0,"Url":"https://cdn.example/event/playlist.m3u8?audioindex=0"}];`;
+interface PageOverride { status: number; end: string | null; preRoll?: number; stream?: string }
+
+function playerHtml(page: PageOverride): string {
+  const end = page.end ? `'${page.end}'` : "''";
+  return `var contentEntityId = 900; var meetingStatus = ${page.status};
+mediaStartTime : '2026-12-08T10:00:00'; mediaEndTime : ${end};
+var availableStreams = [{"IsLive":${page.status === 1},"AudioOnly":true,"Lang":"fl","Tag":"Floor Audio","PreRoll":${page.preRoll ?? 30},"Url":"${page.stream ?? 'https://cdn.example/event/playlist.m3u8?audioindex=0'}"}];`;
+}
 
 function playlist(count: number, sequence = 0): string {
   const lines = ['#EXTM3U', '#EXT-X-VERSION:3', '#EXT-X-TARGETDURATION:10', `#EXT-X-MEDIA-SEQUENCE:${sequence}`];
@@ -44,7 +50,17 @@ function playlist(count: number, sequence = 0): string {
   return lines.join('\n');
 }
 
-function harness(options: { now?: () => number; audio?: (url: string) => Uint8Array; playlists?: string[] } = {}) {
+interface HarnessOptions {
+  now?: () => number;
+  audio?: (url: string) => Uint8Array;
+  playlists?: string[];
+  /** When true, ASR returns empty text (silence). */
+  empty?: () => boolean;
+  page?: () => PageOverride;
+  pageThrows?: () => boolean;
+}
+
+function harness(options: HarnessOptions = {}) {
   const d1 = testD1({ schema: SCHEMA });
   const bucket = memoryBucket();
   const calls: string[] = [];
@@ -56,6 +72,12 @@ function harness(options: { now?: () => number; audio?: (url: string) => Uint8Ar
     id: 'test-asr',
     async transcribe() {
       asrCalls++;
+      if (options.empty?.()) {
+        return {
+          text: '', language: 'en', languageProbability: 1, durationSec: 10, speechSec: 0,
+          utterances: [], avgLogprob: null, noSpeechProb: 0.99, neurons: 7.76,
+        };
+      }
       return {
         text: 'hello world', language: 'en', languageProbability: 1, durationSec: 10, speechSec: 10,
         utterances: [{ startSec: 0, endSec: 4, text: 'hello' }, { startSec: 4.5, endSec: 9, text: 'world' }],
@@ -63,10 +85,14 @@ function harness(options: { now?: () => number; audio?: (url: string) => Uint8Ar
       };
     },
   };
+  const page = () => options.page?.() ?? { status: -1 as const, end: '2026-12-08T11:00:00' };
   const fetchImpl = (async (input: RequestInfo | URL) => {
     const url = String(input);
     calls.push(url);
-    if (url.includes('/PowerBrowser/') || url.endsWith('/player')) return new Response(PLAYER, { status: 200 });
+    if (url.includes('/PowerBrowser/') || url.endsWith('/player')) {
+      if (options.pageThrows?.()) throw new Error('player page unavailable');
+      return new Response(playerHtml(page()), { status: 200 });
+    }
     if (url.includes('playlist.m3u8')) return new Response(playlistText, { status: 200 });
     const bytes = options.audio ? options.audio(url) : new TextEncoder().encode('x'.repeat(2048) + url);
     return new Response(bytes, { status: 200, headers: { 'content-type': 'audio/x-aac' } });
@@ -88,7 +114,6 @@ function harness(options: { now?: () => number; audio?: (url: string) => Uint8Ar
     now: () => now,
   };
 }
-
 describe('HLS media playlist', () => {
   it('reads the target, sequence and per-segment durations', () => {
     const parsed = parseMediaPlaylist(playlist(3, 7));
@@ -286,5 +311,120 @@ describe('capture', () => {
     const result = await captureStep(h.env, run.id, { limit: 10, live: true, now: t1 }, h.deps);
     expect(result.published).toBeGreaterThan(0);
     expect(result.latenciesMs.every((value) => value >= 20_000)).toBe(true);
+  });
+});
+describe('live end detection', () => {
+  const START = Date.UTC(2026, 11, 8, 15, 0, 0); // 10:00 America/Toronto
+
+  it('ends an adjourned run on a silent tail and never publishes the silence', async () => {
+    let live = true;
+    let empty = false;
+    const h = harness({
+      page: () => ({ status: live ? 1 : -1, end: live ? null : '2026-12-08T11:07:00', preRoll: 0 }),
+      empty: () => empty,
+      playlists: [playlist(11)],
+    });
+    const run = await startRun(h.env, { contentEntityId: '900', eventDate: '2026-12-08', mode: 'live' }, h.deps);
+
+    await captureStep(h.env, run.id, { limit: 40, live: true, now: START + 100_000 }, h.deps);
+    const withText = await readRun(h.env, run.id);
+    expect(withText?.segments).toBeGreaterThan(0);
+    const textRows = withText?.segments ?? 0;
+    const textThrough = withText?.publishedThroughMs ?? 0;
+
+    empty = true;
+    h.setPlaylist(playlist(21));
+    await captureStep(h.env, run.id, { limit: 40, live: true, now: START + 200_000 }, h.deps);
+    const silent = await readRun(h.env, run.id);
+    expect(silent?.segments).toBe(textRows); // no rows for silence
+    expect(silent?.publishedThroughMs).toBe(textThrough); // no inflated timeline
+    expect(silent?.emptyTail).toBeGreaterThanOrEqual(6);
+    expect(silent?.status).toBe('running');
+
+    live = false; // the page now says Adjourned with an end time
+    const ended = await captureStep(h.env, run.id, { limit: 40, live: true, now: START + 330_000 }, h.deps);
+    expect(ended.done).toBe(true);
+    const final = await readRun(h.env, run.id);
+    expect(final?.status).toBe('complete');
+    expect(final?.endedAt).not.toBeNull();
+    expect(final?.mediaEndAt).toBe('2026-12-08T11:07:00');
+    expect(final?.segments).toBe(textRows);
+  });
+
+  it('keeps a paused sitting alive and resumes when text returns', async () => {
+    let empty = false;
+    const h = harness({
+      page: () => ({ status: 1, end: null, preRoll: 0 }),
+      empty: () => empty,
+      playlists: [playlist(10)],
+    });
+    const run = await startRun(h.env, { contentEntityId: '900', eventDate: '2026-12-08', mode: 'live' }, h.deps);
+    await captureStep(h.env, run.id, { limit: 40, live: true, now: START + 90_000 }, h.deps);
+    empty = true;
+    h.setPlaylist(playlist(16));
+    await captureStep(h.env, run.id, { limit: 40, live: true, now: START + 150_000 }, h.deps);
+    const paused = await readRun(h.env, run.id);
+    expect(paused?.status).toBe('running');
+    expect(paused?.emptyTail).toBeGreaterThanOrEqual(6);
+
+    empty = false;
+    h.setPlaylist(playlist(27));
+    await captureStep(h.env, run.id, { limit: 40, live: true, now: START + 260_000 }, h.deps);
+    const resumed = await readRun(h.env, run.id);
+    expect(resumed?.status).toBe('running');
+    expect(resumed?.emptyTail).toBe(0);
+    expect(resumed?.segments).toBeGreaterThan(paused?.segments ?? 0);
+  });
+
+  it('does not end when the page cannot be read', async () => {
+    let live = true;
+    let empty = true;
+    let unreadable = false;
+    const h = harness({
+      page: () => ({ status: live ? 1 : -1, end: '2026-12-08T11:07:00', preRoll: 0 }),
+      pageThrows: () => unreadable,
+      empty: () => empty,
+      playlists: [playlist(31)],
+    });
+    const run = await startRun(h.env, { contentEntityId: '900', eventDate: '2026-12-08', mode: 'live' }, h.deps);
+    await captureStep(h.env, run.id, { limit: 40, live: true, now: START + 300_000 }, h.deps);
+    empty = true; live = false; unreadable = true;
+    const result = await captureStep(h.env, run.id, { limit: 40, live: true, now: START + 300_000 }, h.deps);
+    expect(result.done).toBe(false);
+    expect((await readRun(h.env, run.id))?.status).toBe('running');
+  });
+});
+
+describe('bounded capture failure', () => {
+  it('fails the run after three too-small segments instead of running forever', async () => {
+    const h = harness({
+      page: () => ({ status: 1, end: null, preRoll: 0 }),
+      audio: () => new TextEncoder().encode('e'.repeat(255)),
+      playlists: [playlist(30)],
+    });
+    const run = await startRun(h.env, { contentEntityId: '900', eventDate: '2026-12-08', mode: 'live' }, h.deps);
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      await captureStep(h.env, run.id, { limit: 1, live: true, now: Date.UTC(2026, 11, 8, 15, 0, 0) + 300_000 + attempt * 30_000 }, h.deps);
+    }
+    const failed = await readRun(h.env, run.id);
+    expect(failed?.status).toBe('failed');
+    expect(failed?.consecutiveFailures).toBeGreaterThanOrEqual(3);
+    expect(failed?.lastError).toContain('too small');
+    expect(failed?.endedAt).not.toBeNull();
+  });
+});
+
+describe('run identity', () => {
+  it('keeps the live playlist when the page later resolves to the archive', async () => {
+    let stream = 'https://cdn.example/live/playlist.m3u8?DVR';
+    const h = harness({
+      page: () => ({ status: 1, end: null, preRoll: 0, stream }),
+      playlists: [playlist(10)],
+    });
+    const run = await startRun(h.env, { contentEntityId: '900', eventDate: '2026-12-08', mode: 'live' }, h.deps);
+    expect(run.playlistUrl).toContain('/live/');
+    stream = 'https://cdn.example/vod/playlist.m3u8?audioindex=0';
+    const resumed = await startRun(h.env, { contentEntityId: '900', eventDate: '2026-12-08', mode: 'live' }, h.deps);
+    expect(resumed.playlistUrl).toBe('https://cdn.example/live/playlist.m3u8?DVR');
   });
 });

@@ -28,29 +28,38 @@ ParlVu resolves 2026-12-08 to **13** events with usable audio (the chamber, a
 separate Question Period event, and 11 committees). All 13 were captured,
 floor track (`fl`), backfill mode.
 
-| Event | Session | Audio min | Transcribed min | Coverage | Segments | Cost (USD) |
+| Event | Session | Audio min | Transcribed min | Captions | Speech min | Cost (USD) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 46265 | HoC Sitting No. 181 | 581.9 | 581.4 | 99.9% | 3,489 | $0.298 |
-| 46332 | Question Period for HoC Sitting No. 181 | 71.4 | 70.9 | 99.3% | 426 | $0.036 |
-| 46292 | CHPC Meeting No. 59 | 237.6 | 237.1 | 99.8% | 1,423 | $0.122 |
-| 46306 | HUMA Meeting No. 61 | 163.1 | 162.6 | 99.7% | 976 | $0.083 |
-| 46308 | CIMM Meeting No. 52 | 121.6 | 121.1 | 99.6% | 727 | $0.062 |
-| 46318 | OGGO Meeting No. 64 | 120.0 | 119.5 | 99.6% | 718 | $0.061 |
-| 46321 | FINA Meeting No. 65 | 119.9 | 119.4 | 99.6% | 717 | $0.061 |
-| 46319 | INAN Meeting No. 52 | 116.8 | 116.3 | 99.6% | 698 | $0.060 |
-| 46315 | AGRI Meeting No. 54 | 113.6 | 113.1 | 99.6% | 679 | $0.058 |
-| 46317 | CIIT Meeting No. 59 | 111.7 | 111.2 | 99.6% | 667 | $0.057 |
-| 46325 | ENVI Meeting No. 60 | 109.7 | 109.2 | 99.5% | 656 | $0.056 |
-| 46324 | TRAN Meeting No. 35 | 106.3 | 105.8 | 99.5% | 635 | $0.054 |
-| 46310 | SRSR Meeting No. 54 | 81.2 | 80.7 | 99.4% | 485 | $0.041 |
-| **total** | **13 sessions** | **2,054.8** | **2,048.3** | **99.7%** | **12,296** | **$1.051** |
+| 46265 | HoC Sitting No. 181 | 581.9 | 581.4 | 3,242 | 528.1 | $0.298 |
+| 46332 | Question Period for HoC Sitting No. 181 | 71.4 | 70.9 | 418 | 67.3 | $0.036 |
+| 46292 | CHPC Meeting No. 59 | 237.6 | 237.1 | 1,116 | 183.2 | $0.122 |
+| 46306 | HUMA Meeting No. 61 | 163.1 | 162.6 | 754 | 122.9 | $0.083 |
+| 46308 | CIMM Meeting No. 52 | 121.6 | 121.1 | 684 | 112.8 | $0.062 |
+| 46318 | OGGO Meeting No. 64 | 120.0 | 119.5 | 707 | 116.7 | $0.061 |
+| 46321 | FINA Meeting No. 65 | 119.9 | 119.4 | 383 | 63.5 | $0.061 |
+| 46319 | INAN Meeting No. 52 | 116.8 | 116.3 | 600 | 91.5 | $0.060 |
+| 46315 | AGRI Meeting No. 54 | 113.6 | 113.1 | **0** | 0.0 | $0.058 |
+| 46317 | CIIT Meeting No. 59 | 111.7 | 111.2 | 650 | 106.9 | $0.057 |
+| 46325 | ENVI Meeting No. 60 | 109.7 | 109.2 | 184 | 28.4 | $0.056 |
+| 46324 | TRAN Meeting No. 35 | 106.3 | 105.8 | 583 | 95.9 | $0.054 |
+| 46310 | SRSR Meeting No. 54 | 81.2 | 80.7 | **0** | 0.0 | $0.041 |
+| **total** | **13 sessions** | **2,054.8** | **2,048.3** | **9,321** | **1,517.2** | **$1.051** |
 
+Two committee recordings have **no usable audio**: SRSR (46310) and AGRI
+(46315) are silent on the floor track *and* on the English interpretation
+track (and SRSR on French too) - 0 speech seconds in 194 minutes. ENVI (46325)
+has speech in only 28 of 109 minutes; the rest of that recording is silent.
+These are publisher recording defects, not capture failures: every segment was
+fetched, decoded and sent to ASR, and ASR reported no speech. The retries on
+the `en`/`fr` tracks cost a further $0.14; the day's total is **$1.19**.
 The 0.3% gap is the publisher's 30 s pre-roll per event (13 x 30 s = 6.5 min),
 which is deliberately not transcribed.
 
-**Sessions with no usable audio: none.** All 13 events had a floor audio track.
-(Note: the day resolves to 13 events - 11 committees - not the 12 sessions the
-brief anticipated. No committee was dropped.)
+**Sessions with no usable audio:** SRSR (46310) and AGRI (46315) - silent on
+`fl`, `en` and (SRSR) `fr`, verified by re-capturing both alternative tracks.
+ENVI (46325) is partially silent. The day resolves to 13 events - 11
+committees - not the 12 sessions the brief anticipated. No committee was
+dropped.
 
 ## 3. WER against published Hansard (same passage)
 
@@ -195,3 +204,79 @@ curl -X POST -H "Authorization: Bearer $CAPTIONS_TRIGGER" \
 # replay proof (real audio, 1x, needs a Cloudflare OAuth token)
 PARLVU_REPLAY=1 bun run test test/parlvu-captions-replay.test.ts
 ```
+## 12. Live sitting 2026-12-09 (real) and the adjournment defect
+
+The House sat: **HoC Sitting No. 182**, 14:01:32 -> 17:07:18 ET (ParlVu). It was
+captured live on the floor track from 14:05, together with Question Period
+(46336) and FEWO (46326), which also ran live.
+
+**Measured latency (audio end -> published), 46266:**
+
+| Window | p50 | p95 | max |
+| --- | ---: | ---: | ---: |
+| Steady state at 14:40 (60 recent segments) | 25.9 s | 44.3 s | 54.7 s |
+| Full sitting (1,098 captions) | 56.4 s | 272 s | 419 s |
+
+The full-run tail is three catch-up stalls of ~6 minutes at audio minutes 82,
+104 and 134 (123 captions over 120 s). They line up with workflow steps that
+exceeded their 10-minute budget while six live captures and the sitting-181
+backfill shared the AI capacity; the content-addressed claims stopped duplicate
+ASR, but the catch-up was visible. The 60 s target holds in steady state, not
+across a step retry. First caption: 295 s after `mediaStartTime`, which is the
+DVR fix below, not steady-state latency.
+
+### Why the run never ended
+
+`pageSaysAdjourned` was only called from the idle branch, i.e. when
+`complete.length === 0`. After adjournment the publisher kept serving silent
+10-second segments for **137 minutes**, so that branch never ran and the page
+was never read. 821 empty transcripts were stored and published, and
+`published_through_ms` advanced to 321.7 minutes on a 185.8-minute event. The
+page did say Adjourned; nothing asked it.
+
+### Fix
+
+- The page is read **before** the playlist once the empty tail reaches 5
+  segments or the poll count reaches 6. The run ends when the page says
+  Adjourned **and** the last real caption is at least 120 s old.
+- Grace period justification: the longest empty run during the actual sitting
+  was **4 segments (0.7 min)**; after adjournment it was **821 segments
+  (137 min)**. Six segments (1 min) plus 120 s is 50% longer than the
+  in-sitting maximum and still ends two minutes after adjournment. A recess
+  cannot end a run because the page stays live.
+- Empty ASR output is **not stored at all**: no caption row, no
+  `published_through` movement, no VTT cue. The ASR JSON stays in R2
+  (content-addressed) and the sequence advances. Empty rows would force every
+  reader to filter them and would make a silent stream look like a complete
+  transcript.
+- A too-small segment now carries its content type
+  (`segment too small (255 bytes, text/html)`) and three consecutive failed
+  polls end the run as `failed` with `ended_at`, instead of running forever.
+- `startRun` no longer overwrites the source on resume, so a page that later
+  resolves to the archive cannot rewrite a live run's playlist.
+- On end, capture mirrors the sitting into `parlvu_live_session`
+  (status `adjourned`, `media_end_at`), so the workspace answer can say
+  "ended, awaiting Hansard".
+
+### Final state, 2026-12-09
+
+- `46266:2026-12-09:fl`: **complete**, `ended_at` 19:43 ET,
+  `media_end_at` 2026-12-09T17:08:18, **1,098 captions**, published through
+  184.8 min, 0 empty rows (832 deleted across today and sitting 181).
+- `parlvu_live_session` `46266:2026-12-09`: status **adjourned**, media start
+  14:01:32, media end 17:08:18, `superseded_at` NULL. With no Hansard edition
+  for 2026-12-09 (corpus latest 2026-11-27), the answer is **ended, awaiting
+  Hansard**. The route that serves it is still `PARLVU_PREVIEW=off`, so the
+  surface cannot render it until the rights gate clears; the data is correct.
+- SECU (46328) hit the 255-byte segment after 50 s and ended by adjournment
+  with **0 captions** - a real 50 s coverage gap, recorded rather than filled.
+
+### Defect tests
+
+`test/parlvu-captions.test.ts` (22 tests) covers: adjourned page + silent tail
+ends the run and stores no empty rows; a pause with the page live continues and
+resumes on text; an unreadable page keeps the run alive; three too-small
+segments end as `failed` with the reason; a resumed run keeps its live playlist;
+empty output does not move `published_through`; VTT alignment, resume and
+dedupe. `bun run test test/parlvu-captions.test.ts`, `bun run typecheck` and
+`bun run check:lint-ratchet` are green.

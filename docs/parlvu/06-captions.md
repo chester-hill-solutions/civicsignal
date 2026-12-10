@@ -128,9 +128,15 @@ file must never read as the official record.
   segment still being written at the live edge is never taken half-formed.
 - Forward only: `last_sequence` advances; a restart resumes at the next
   sequence with no gap and no duplicate.
-- End of sitting: after a minute with no new segments the capture asks the
-  player page; a sitting that is merely suspended keeps polling. The run ends
-  when the page reports adjourned, or at the 20:45 Toronto bound.
+- End of sitting: the page is consulted before the playlist once the empty tail
+  reaches 5 segments or a minute passes without new segments. The run ends when
+  the page says Adjourned **and** the last real caption is at least 120 s old;
+  a recess keeps the page live, so it cannot end a run. The 20:45 Toronto bound
+  is the backstop. Measured on sitting 182: longest empty run during the sitting
+  4 segments, after adjournment 821; six segments is 50% above the in-sitting
+  maximum.
+- Empty ASR output is not stored: no caption row, no `published_through`
+  movement, no cue. The ASR JSON stays in R2; the sequence advances.
 - Partiality is first class: `published_through_ms` and `updated_at` are on the
   run, and the manifest exposes `status`. A reader must show "transcribed up to
   HH:MM:SS, N seconds behind live", never an empty or complete-looking

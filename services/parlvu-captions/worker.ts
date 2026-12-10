@@ -121,6 +121,8 @@ async function trigger(env: Env, input: Params): Promise<{ id: string; created: 
       .bind(`${input.eventId}:${input.eventDate}:${input.track}`)
       .first<{ status: string; updated_at: number }>();
     if (row?.status === 'complete') return { id: stable, created: false, state: 'complete' };
+    // A bounded capture failure is terminal for the day; an operator resets it.
+    if (row?.status === 'failed') return { id: stable, created: false, state: 'failed' };
     if (row && (row.status === 'running' || row.status === 'pending') && Date.now() - row.updated_at < 300_000) {
       return { id: stable, created: false, state: 'capturing' };
     }

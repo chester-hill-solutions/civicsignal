@@ -13,7 +13,8 @@ import { base64, type AsrProvider } from '../services/parlvu-captions/provider';
 import { testD1 } from './helpers/d1';
 
 const SCHEMA = readFileSync('services/parlvu-captions/migrations/0001_captions.sql', 'utf8')
-  + readFileSync('services/parlvu-captions/migrations/0002_utterances.sql', 'utf8');
+  + readFileSync('services/parlvu-captions/migrations/0002_utterances.sql', 'utf8')
+  + readFileSync('services/parlvu-captions/migrations/0003_live_end.sql', 'utf8');
 
 function memoryBucket() {
   const objects = new Map<string, Uint8Array>();

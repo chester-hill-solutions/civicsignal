@@ -32,6 +32,8 @@ export interface CaptureEnv {
   CAPTIONS_DB: D1Database;
   CAPTIONS: R2Bucket;
   AI: AiBinding;
+  /** Live-session record read by the workspace surface; optional. */
+  CIVIC_DB?: D1Database;
   PARLVU_CAPTIONS?: string;
 }
 
@@ -82,6 +84,12 @@ export interface CaptionRun {
   updatedAt: number;
   endedAt: number | null;
   lastError: string | null;
+  mediaEndAt: string | null;
+  /** Consecutive segments whose ASR output was empty. */
+  emptyTail: number;
+  /** Publish time of the last non-empty segment. */
+  lastTextAt: number | null;
+  consecutiveFailures: number;
 }
 
 interface RunRow {
@@ -90,7 +98,8 @@ interface RunRow {
   last_sequence: number | null; last_source_end_ms: number | null; audio_ms: number; speech_ms: number; segments: number;
   asr_calls: number; neurons: number; idle_polls: number; vtt_key: string | null; manifest_key: string | null;
   first_published_at: number | null; published_through_ms: number | null; updated_at: number; ended_at: number | null;
-  last_error: string | null;
+  last_error: string | null; media_end_at: string | null; empty_tail: number; last_text_at: number | null;
+  consecutive_failures: number;
 }
 
 const ISO_LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/;
@@ -149,6 +158,8 @@ function run(row: RunRow): CaptionRun {
     idlePolls: row.idle_polls, vttKey: row.vtt_key, manifestKey: row.manifest_key,
     firstPublishedAt: row.first_published_at, publishedThroughMs: row.published_through_ms,
     updatedAt: row.updated_at, endedAt: row.ended_at, lastError: row.last_error,
+    mediaEndAt: row.media_end_at, emptyTail: row.empty_tail, lastTextAt: row.last_text_at,
+    consecutiveFailures: row.consecutive_failures,
   };
 }
 
@@ -189,8 +200,7 @@ export async function startRun(env: CaptureEnv, input: StartInput, deps: Capture
       pre_roll_ms, model, status, updated_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
     ON CONFLICT(id) DO UPDATE SET
-      title = excluded.title, player_url = excluded.player_url, playlist_url = excluded.playlist_url,
-      media_start_at = excluded.media_start_at, pre_roll_ms = excluded.pre_roll_ms, updated_at = excluded.updated_at`)
+      title = excluded.title, player_url = excluded.player_url, updated_at = excluded.updated_at`)
     .bind(id, input.contentEntityId, input.eventDate, page.title, track, input.mode ?? 'backfill',
       playerUrl, stream.url, page.mediaStartTime, Math.round(stream.preRollSeconds * 1000), deps.provider.id, now)
     .run();
@@ -270,17 +280,6 @@ async function mapLimit<T, R>(items: T[], limit: number, worker: (item: T, index
   return results;
 }
 
-async function pageSaysAdjourned(deps: CaptureDeps, playerUrl: string): Promise<boolean> {
-  try {
-    const response = await deps.fetch(playerUrl, { headers: PARLVU_HEADERS });
-    if (!response.ok) return false;
-    const page = parsePlayerPage(await response.text());
-    return page?.status === 'adjourned';
-  } catch {
-    return false;
-  }
-}
-
 async function loadMediaPlaylist(deps: CaptureDeps, url: string): Promise<MediaPlaylist> {
   let current = url;
   for (let depth = 0; depth < 2; depth++) {
@@ -307,8 +306,9 @@ async function fetchAudio(fetchImpl: typeof fetch, url: string): Promise<Uint8Ar
       const bytes = new Uint8Array(await response.arrayBuffer());
       // A 404, an empty body or an HTML error page is not audio. A partial AAC
       // segment is detectable by size: every observed 10 s segment is > 60 KB.
-      if (bytes.byteLength < 1024) { lastError = `segment too small (${bytes.byteLength} bytes)`; }
-      else return bytes;
+      if (bytes.byteLength < 1024) {
+        lastError = `segment too small (${bytes.byteLength} bytes, ${response.headers.get('content-type') ?? 'no content type'})`;
+      } else return bytes;
     } else {
       lastError = `HTTP ${response.status}`;
     }
@@ -492,10 +492,72 @@ async function processSegment(ctx: StepContext, segment: PlannedSegment, observe
   }
 }
 
+export const EMPTY_TAIL_FOR_PAGE_CHECK = 5;
+export const EMPTY_TAIL_TO_END = 6;
+export const ADJOURN_GRACE_MS = 120_000;
+export const MAX_CONSECUTIVE_FAILURES = 3;
+
+interface PageState {
+  status: 'live' | 'adjourned' | 'unknown';
+  mediaEndAt: string | null;
+}
+
+async function readPageState(deps: CaptureDeps, playerUrl: string): Promise<PageState | null> {
+  try {
+    const response = await deps.fetch(playerUrl, { headers: PARLVU_HEADERS });
+    if (!response.ok) return null;
+    const page = parsePlayerPage(await response.text());
+    return page ? { status: page.status, mediaEndAt: page.mediaEndTime } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The page must say adjourned and the last real caption must be older than the grace. */
+function adjournGracePassed(lastTextAt: number | null, now: number): boolean {
+  return lastTextAt === null || now - lastTextAt >= ADJOURN_GRACE_MS;
+}
+
+async function finishRun(env: CaptureEnv, runId: string, now: number, mediaEndAt: string | null): Promise<void> {
+  const stored = await readRun(env, runId);
+  await env.CAPTIONS_DB.prepare(
+    `UPDATE caption_run SET status = 'complete', ended_at = ?, media_end_at = COALESCE(?, media_end_at),
+       last_error = NULL, updated_at = ? WHERE id = ?`)
+    .bind(now, mediaEndAt, now, runId).run();
+  if (stored) await recordSessionEnd(env, stored, now, mediaEndAt);
+}
+
+/** Mirrors the end of a sitting into `parlvu_live_session`, so the workspace
+ * answer says "ended, awaiting Hansard" instead of having no record at all.
+ * Best effort: capture must not fail because the surface store is absent. */
+async function recordSessionEnd(env: CaptureEnv, stored: CaptionRun, now: number, mediaEndAt: string | null): Promise<void> {
+  if (!env.CIVIC_DB) return;
+  try {
+    await env.CIVIC_DB.prepare(
+      `INSERT INTO parlvu_live_session (
+         id, content_entity_id, event_date, title, player_url, status, media_start_at, media_end_at,
+         discovered_at, last_seen_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, 'adjourned', ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET
+         status = 'adjourned', media_end_at = COALESCE(excluded.media_end_at, media_end_at),
+         last_seen_at = excluded.last_seen_at, updated_at = excluded.updated_at`)
+      .bind(`${stored.contentEntityId}:${stored.eventDate}`, stored.contentEntityId, stored.eventDate,
+        stored.title, stored.playerUrl, stored.mediaStartAt, mediaEndAt, now, now, now)
+      .run();
+  } catch {
+    // The caption record is authoritative for capture; this mirror is advisory.
+  }
+}
+
 interface CommitTotals {
   published: number; reused: number; failed: number; calls: number; neurons: number;
   audioMs: number; speechMs: number; lastSequence: number | null; lastSourceEnd: number | null;
   latenciesMs: number[]; error: string | null; claimed: boolean;
+  /** Trailing run of empty ASR outputs, carried from the stored run. */
+  emptyTail: number;
+  lastTextAt: number | null;
+  /** End of the last non-empty caption, on the player clock. */
+  lastTextEndMs: number | null;
 }
 
 async function commitSegments(
@@ -504,6 +566,7 @@ async function commitSegments(
   const totals: CommitTotals = {
     published: 0, reused: 0, failed: 0, calls: 0, neurons: 0, audioMs: 0, speechMs: 0,
     lastSequence: start.sequence, lastSourceEnd: start.endMs, latenciesMs: [], error: null, claimed: false,
+    emptyTail: ctx.stored.emptyTail, lastTextAt: ctx.stored.lastTextAt, lastTextEndMs: null,
   };
   for (const outcome of outcomes) {
     if (outcome.error === 'claim') { totals.claimed = true; totals.error = 'segment claimed by another run'; break; }
@@ -514,6 +577,17 @@ async function commitSegments(
     const language = captionLanguage(outcome.transcript.language, outcome.transcript.languageProbability);
     const cues = cuesForSegment({ startMs: outcome.segment.startMs, endMs: outcome.segment.endMs }, outcome.transcript.utterances);
     const text = normalizeCues(cues).map((cue) => cue.text).join(' ').trim() || outcome.transcript.text;
+    totals.audioMs += outcome.segment.durationMs;
+    totals.speechMs += Math.round((outcome.transcript.speechSec ?? outcome.transcript.durationSec ?? 0) * 1000);
+    totals.lastSequence = outcome.segment.sequence;
+    totals.lastSourceEnd = outcome.segment.sourceEndMs;
+    if (!text) {
+      // Silence is not a caption. Keep the ASR JSON in R2 for audit, advance the
+      // sequence so a restart does not redo it, and leave published_through at
+      // the last real caption.
+      totals.emptyTail++;
+      continue;
+    }
     await ctx.env.CAPTIONS_DB.prepare(
       `INSERT INTO caption_segment (
          id, run_id, sequence, source_start_ms, source_end_ms, start_ms, end_ms, language, text,
@@ -526,29 +600,38 @@ async function commitSegments(
         JSON.stringify(outcome.transcript.utterances), outcome.observedAt, ctx.now)
       .run();
     totals.published++;
+    totals.emptyTail = 0;
+    totals.lastTextAt = ctx.now;
+    totals.lastTextEndMs = outcome.segment.endMs;
     totals.latenciesMs.push(ctx.now - outcome.observedAt);
-    totals.audioMs += outcome.segment.durationMs;
-    totals.speechMs += Math.round((outcome.transcript.speechSec ?? outcome.transcript.durationSec ?? 0) * 1000);
-    totals.lastSequence = outcome.segment.sequence;
-    totals.lastSourceEnd = outcome.segment.sourceEndMs;
   }
   return totals;
 }
 
-async function saveProgress(ctx: StepContext, totals: CommitTotals, status: RunStatus, done: boolean): Promise<void> {
-  const publishedThrough = totals.lastSequence === null ? ctx.stored.publishedThroughMs
-    : Math.max(ctx.stored.publishedThroughMs ?? 0, (totals.lastSourceEnd ?? 0) - ctx.stored.preRollMs);
+interface ProgressOutcome {
+  status: RunStatus;
+  done: boolean;
+  mediaEndAt: string | null;
+  failures: number;
+}
+
+async function saveProgress(ctx: StepContext, totals: CommitTotals, outcome: ProgressOutcome): Promise<void> {
+  const publishedThrough = totals.lastTextEndMs === null ? ctx.stored.publishedThroughMs
+    : Math.max(ctx.stored.publishedThroughMs ?? 0, totals.lastTextEndMs);
   await ctx.env.CAPTIONS_DB.prepare(`UPDATE caption_run SET
       status = ?, last_sequence = ?, last_source_end_ms = ?, audio_ms = audio_ms + ?, speech_ms = speech_ms + ?,
       segments = segments + ?, asr_calls = asr_calls + ?, neurons = neurons + ?, idle_polls = ?,
+      empty_tail = ?, last_text_at = ?, consecutive_failures = ?, media_end_at = COALESCE(?, media_end_at),
       vtt_key = ?, manifest_key = ?, first_published_at = COALESCE(first_published_at, ?),
       published_through_ms = ?, updated_at = ?, ended_at = ?, last_error = ?
     WHERE id = ?`)
-    .bind(status, totals.lastSequence, totals.lastSourceEnd, totals.audioMs, totals.speechMs,
+    .bind(outcome.status, totals.lastSequence, totals.lastSourceEnd, totals.audioMs, totals.speechMs,
       totals.published, totals.calls, totals.neurons, totals.published > 0 ? 0 : ctx.stored.idlePolls + 1,
-      ctx.stored.vttKey ?? vttKeyFor(ctx.stored.contentEntityId, ctx.stored.track),
+      totals.emptyTail, totals.lastTextAt, outcome.failures,
+      outcome.mediaEndAt, ctx.stored.vttKey ?? vttKeyFor(ctx.stored.contentEntityId, ctx.stored.track),
       ctx.stored.manifestKey ?? manifestKeyFor(ctx.stored.contentEntityId, ctx.stored.track),
-      totals.published > 0 ? ctx.now : null, publishedThrough, ctx.now, done ? ctx.now : null, totals.error, ctx.runId)
+      totals.published > 0 ? ctx.now : null, publishedThrough, ctx.now,
+      outcome.done ? ctx.now : null, totals.error, ctx.runId)
     .run();
 }
 
@@ -558,6 +641,55 @@ async function ensureKeys(env: CaptureEnv, stored: CaptionRun): Promise<CaptionR
   await env.CAPTIONS_DB.prepare('UPDATE caption_run SET vtt_key = ?, manifest_key = ? WHERE id = ?')
     .bind(vttKey, manifestKey, stored.id).run();
   return { ...stored, vttKey, manifestKey };
+}
+
+/** Pre-playlist check: an adjourned page plus a silent tail ends the run even
+ * when the publisher keeps serving segments or the playlist is gone. */
+async function liveEndBeforePlaylist(ctx: StepContext, options: StepOptions): Promise<PageState | null> {
+  if (!options.live) return null;
+  const shouldAsk = ctx.stored.emptyTail >= EMPTY_TAIL_FOR_PAGE_CHECK || ctx.stored.idlePolls >= 6;
+  if (!shouldAsk || !adjournGracePassed(ctx.stored.lastTextAt, ctx.now)) return null;
+  const page = await readPageState(ctx.deps, ctx.stored.playerUrl);
+  return page?.status === 'adjourned' ? page : null;
+}
+
+/** Post-commit decision: page adjourned, terminal failure, or a finished backfill. */
+async function decideCompletion(
+  ctx: StepContext, options: StepOptions, totals: CommitTotals, playlist: MediaPlaylist, plannedRest: number,
+): Promise<ProgressOutcome> {
+  const failures = totals.failed > 0 ? ctx.stored.consecutiveFailures + 1 : 0;
+  const terminal = failures >= MAX_CONSECUTIVE_FAILURES;
+  let adjourned: PageState | null = null;
+  if (options.live && !terminal && totals.emptyTail >= EMPTY_TAIL_TO_END
+    && adjournGracePassed(totals.lastTextAt, ctx.now)) {
+    const page = await readPageState(ctx.deps, ctx.stored.playerUrl);
+    if (page?.status === 'adjourned') adjourned = page;
+  }
+  const lastListed = playlist.segments[playlist.segments.length - 1].sequence;
+  const exhausted = !options.live && totals.failed === 0 && totals.lastSequence !== null
+    && totals.lastSequence >= lastListed && plannedRest >= 0;
+  const done = terminal || Boolean(adjourned) || exhausted;
+  return {
+    status: terminal ? 'failed' : done ? 'complete' : 'running',
+    done,
+    mediaEndAt: adjourned?.mediaEndAt ?? null,
+    failures,
+  };
+}
+
+async function idleStep(
+  ctx: StepContext, prepared: Prepared, options: StepOptions, result: StepResult,
+): Promise<StepResult> {
+  const idle = ctx.stored.idlePolls + 1;
+  const page = options.live && idle % 6 === 0 ? await readPageState(ctx.deps, ctx.stored.playerUrl) : null;
+  const done = Boolean(page?.status === 'adjourned' && adjournGracePassed(ctx.stored.lastTextAt, ctx.now));
+  await ctx.env.CAPTIONS_DB.prepare(
+    `UPDATE caption_run SET idle_polls = ?, status = ?, ended_at = ?, media_end_at = COALESCE(?, media_end_at),
+       updated_at = ? WHERE id = ?`)
+    .bind(idle, done ? 'complete' : 'running', done ? ctx.now : null, page?.mediaEndAt ?? null, ctx.now, ctx.runId).run();
+  result.lastSequence = prepared.start.sequence;
+  result.done = done;
+  return result;
 }
 
 /** One bounded pass: fetch the playlist, transcribe new complete segments, publish. */
@@ -572,31 +704,24 @@ export async function captureStep(env: CaptureEnv, runId: string, options: StepO
   };
   if (result.done) return result;
 
-  const playlist = await loadMediaPlaylist(deps, stored.playlistUrl);
   const ctx: StepContext = { env, runId, stored, now, deps };
-  const prepared = await prepare(ctx, options, playlist);
-  result.skippedIncomplete = prepared.skippedIncomplete;
-
-  if (prepared.complete.length === 0) {
-    // A long pause is not adjournment, so the page decides: check it once a
-    // minute and only then mark the run complete.
-    const idle = stored.idlePolls + 1;
-    const done = options.live && idle >= 6 && idle % 6 === 0 && await pageSaysAdjourned(deps, stored.playerUrl);
-    await env.CAPTIONS_DB.prepare('UPDATE caption_run SET idle_polls = ?, status = ?, ended_at = ?, updated_at = ? WHERE id = ?')
-      .bind(idle, done ? 'complete' : 'running', done ? now : null, now, runId).run();
-    result.lastSequence = prepared.start.sequence;
-    result.done = done;
+  const end = await liveEndBeforePlaylist(ctx, options);
+  if (end) {
+    await finishRun(env, runId, now, end.mediaEndAt);
+    result.done = true;
     return result;
   }
+
+  const playlist = await loadMediaPlaylist(deps, stored.playlistUrl);
+  const prepared = await prepare(ctx, options, playlist);
+  result.skippedIncomplete = prepared.skippedIncomplete;
+  if (prepared.complete.length === 0) return idleStep(ctx, prepared, options, result);
 
   const outcomes = await mapLimit(prepared.complete, options.concurrency ?? 6, (segment) =>
     processSegment(ctx, segment, prepared.observedAt.get(segment.sequence) ?? now));
   const totals = await commitSegments(ctx, outcomes, prepared.start);
-  const lastListed = playlist.segments[playlist.segments.length - 1].sequence;
-  const done = totals.failed === 0 && !options.live
-    && prepared.complete.length === prepared.plannedRest
-    && totals.lastSequence !== null && totals.lastSequence >= lastListed;
-  await saveProgress(ctx, totals, done ? 'complete' : 'running', done);
+  const outcome = await decideCompletion(ctx, options, totals, playlist, prepared.plannedRest - prepared.complete.length);
+  await saveProgress(ctx, totals, outcome);
 
   result.published = totals.published;
   result.reused = totals.reused;
@@ -605,7 +730,7 @@ export async function captureStep(env: CaptureEnv, runId: string, options: StepO
   result.error = totals.error;
   result.latenciesMs = totals.latenciesMs;
   result.lastSequence = totals.lastSequence;
-  result.done = done;
+  result.done = outcome.done;
 
   const updated = await readRun(env, runId);
   if (updated) await publish(env, updated.vttKey && updated.manifestKey ? updated : await ensureKeys(env, updated), deps);
