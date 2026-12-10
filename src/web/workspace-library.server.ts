@@ -1,5 +1,5 @@
 import { normalizeForSearch } from '../text';
-import { allowedPolicyFileMember } from './policy-files.server';
+import { allowedWorkspaceMember } from './workspace-permissions';
 import { createWorkspaceAccess } from './workspace-access.server';
 
 type Actor = { userId: string; workspaceId: string };
@@ -15,7 +15,7 @@ export type WorkspaceBriefEntry = FileContext & Edition & { id: string; title: s
 
 export const workspaceLibraryPageSize = 24;
 export const workspaceLibraryMaxPage = Math.floor(Number.MAX_SAFE_INTEGER / workspaceLibraryPageSize);
-const readable = allowedPolicyFileMember('workspace.read');
+const readable = allowedWorkspaceMember('workspace.read');
 
 // SQLite lower() covers ASCII. Fold the French publisher's characters before a literal comparison.
 const frenchAccents = [...'àâäçéèêëîïôöùûüÿœÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŸŒ'];

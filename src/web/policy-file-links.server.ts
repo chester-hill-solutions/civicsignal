@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { allowedWorkspaceMember } from './workspace-permissions';
 import {
   structuralLinkInput, structuralLinkSources, type PolicyFileStructuralLink, type StructuralLinkInput,
 } from './policy-file-links';
@@ -17,8 +18,8 @@ const structuralLinkKeyInput = z.object({
 });
 
 type FileActor = { workspaceId: string; userId: string; fileId: string };
-const readable = allowedPolicyFileMember('workspace.read');
-const writable = `${readable} AND ${allowedPolicyFileMember('workspace.policy.write')}`;
+const readable = allowedWorkspaceMember('workspace.read');
+const writable = `${readable} AND ${allowedWorkspaceMember('workspace.policy.write')}`;
 const actorArgs = ({ workspaceId, userId, fileId }: FileActor) => [workspaceId, userId, fileId] as const;
 
 export function createPolicyFileStructuralLinks(database: D1Database) {

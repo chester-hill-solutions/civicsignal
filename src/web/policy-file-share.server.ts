@@ -1,5 +1,6 @@
 import { textSha256 } from '../corpora/text-store';
-import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { allowedWorkspaceMember, workspaceRoleList } from './workspace-permissions';
 import { WorkspaceAccessError } from './workspace-access.server';
 import {
   createPolicyFileShareInput, policyFileShareStatus, policyFileShareTokenSchema,
@@ -23,8 +24,8 @@ type ShareRow = {
   id: string; createdBy: string | null; createdById: string | null; createdAt: number; expiresAt: number;
   revokedAt: number | null; accessCount: number;
 };
-const readable = allowedPolicyFileMember('workspace.read');
-const writable = `${readable} AND ${allowedPolicyFileMember('workspace.policy.write')}`;
+const readable = allowedWorkspaceMember('workspace.read');
+const writable = `${readable} AND ${allowedWorkspaceMember('workspace.policy.write')}`;
 const actorArgs = ({ workspaceId, userId, fileId }: FileActor) => [workspaceId, userId, fileId] as const;
 const dayMs = 24 * 60 * 60 * 1000;
 
@@ -112,7 +113,7 @@ export function createPolicyFileShares(database: D1Database, options: ShareOptio
         AND (created_by = ?2 OR EXISTS (
           SELECT 1 FROM workspace_member AS member
           WHERE member.workspace_id = ?1 AND member.user_id = ?2
-            AND member.role_id IN ('owner', 'admin')))`)
+            AND member.role_id IN (${workspaceRoleList('workspace.members.manage')})))`)
       .bind(...actorArgs(actor), actor.shareId, at).run();
     if (result.meta.changes > 0) return true;
     // Distinguish a share the actor may not revoke (forbidden) from a missing one.

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { gazetteLanguages, type GazetteLanguage } from './policy-gazette';
-import { allowedPolicyFileMember, PolicyFileError } from './policy-files.server';
+import { PolicyFileError } from './policy-files.server';
+import { allowedWorkspaceMember } from './workspace-permissions';
 import { policySetupDraftSchema, readyPolicySetupDraftSchema, type PolicySetupDraft } from './policy-setup';
 import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
 
@@ -25,8 +26,8 @@ const locales = z.array(z.enum(gazetteLanguages)).max(2).refine(value => new Set
 const columns = `setup.id, setup.draft_json AS draftJson, setup.version, setup.updated_at AS updatedAt,
   setup.confirmed_at AS confirmedAt, setup.created_locales AS createdLocales`;
 const returning = columns.replaceAll('setup.', '');
-const readable = allowedPolicyFileMember('workspace.read');
-const writable = `${readable} AND ${allowedPolicyFileMember('workspace.policy.write')}`;
+const readable = allowedWorkspaceMember('workspace.read');
+const writable = `${readable} AND ${allowedWorkspaceMember('workspace.policy.write')}`;
 const ownDraft = `setup.workspace_id = ?1 AND setup.created_by = ?2`;
 const claimedDraft = `${ownDraft} AND setup.id = ?3 AND setup.confirmation_token = ?4 AND ${writable}`;
 const actorKeys = ({ workspaceId, userId }: Actor) => [workspaceId, userId] as const;

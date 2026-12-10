@@ -1,5 +1,5 @@
 import { RequestInputError } from '../http';
-import { allowedPolicyFileMember } from './policy-files.server';
+import { allowedWorkspaceMember } from './workspace-permissions';
 import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
 import { workspaceBriefingsQuery, type WorkspaceBriefEntry } from './workspace-library.server';
 import { checkedAt, watchUnion } from './workspace-watch-sql';
@@ -14,7 +14,7 @@ type WatchPresence = { watchCount: number };
 const recentLimit = 3;
 // Give valid checks room to fill the overview when recent saved payloads fail validation.
 const checkCandidateLimit = 12;
-const readable = allowedPolicyFileMember('workspace.read');
+const readable = allowedWorkspaceMember('workspace.read');
 const savedChecks = watchUnion('?1', {
   provision: {
     select: `watch.file_id AS fileId, 'provision' AS kind, watch.id,

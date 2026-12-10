@@ -21,7 +21,8 @@ import {
 } from './brief-prompts';
 import { createPolicyGazette } from './policy-gazette.server';
 import { deterministicBriefSkeleton, type BriefAiRunner } from './policy-brief-skeleton.server';
-import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { createPolicyFiles, PolicyFileError } from './policy-files.server';
+import { allowedWorkspaceMember } from './workspace-permissions';
 
 /**
  * D1 persistence for authored briefs: one head row per brief and one
@@ -36,8 +37,8 @@ import { allowedPolicyFileMember, createPolicyFiles, PolicyFileError } from './p
  */
 
 const pageSize = 20;
-const readable = allowedPolicyFileMember('workspace.read');
-const writable = `${readable} AND ${allowedPolicyFileMember('workspace.policy.write')}`;
+const readable = allowedWorkspaceMember('workspace.read');
+const writable = `${readable} AND ${allowedWorkspaceMember('workspace.policy.write')}`;
 const actorArgs = ({ workspaceId, userId, fileId }: BriefActor) => [workspaceId, userId, fileId] as const;
 
 export const briefStatusSchema = z.enum(['draft', 'final']);
