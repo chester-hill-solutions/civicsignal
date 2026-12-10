@@ -151,7 +151,7 @@ function applyMigrationsDirect(state: string, table: string, dir: string, expect
   } finally { sqlite.close(); }
 }
 
-function applyLocalMigrations(state: string) {
+export function applyLocalMigrations(state: string) {
   const directories = [['migrations', 'd1_migrations'], ['preview/written-questions/migrations', 'wq_preview_migrations']] as const;
   for (const [relative, table] of directories) {
     const dir = resolve(PROJECT_ROOT, relative);
