@@ -281,7 +281,8 @@ describe('procurement workspace state', () => {
     expect(ui).not.toContain('This week for');
     // The back link only appears for a real record target; other links keep returnTo.
     expect(ui).toContain('isProcurementRecordTarget(returnTo)');
-    const server = await readFile(new URL('../services/home/app/routes/workspace-procurement.server.ts', import.meta.url), 'utf8');
+    // The store normaliser lives in the one procurement env helper.
+    const server = await readFile(new URL('../services/home/app/procurement-env.server.ts', import.meta.url), 'utf8');
     expect(server).toContain('procurementStoreMessages.notConnected');
     expect(server).toContain("state === 'not-migrated' ? procurementStoreMessages.notMigrated");
     // A store failure must never be cached.

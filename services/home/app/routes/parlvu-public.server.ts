@@ -17,6 +17,7 @@ import {
 import { isValidSessionId, torontoWallClockMs, type ParlvuCaptionLanguage } from '../../../../src/parlvu/captions';
 import { readParlvuSessionById, type ParlvuLiveSessionView } from '../../../../src/parlvu/store.server';
 import type { AppEnv } from '../env.server';
+import { optionalProcurementStore } from '../procurement-env.server';
 
 export type ParlvuPublicKind = 'page' | 'vtt' | 'json';
 
@@ -84,9 +85,10 @@ export function parlvuPublicPagePath(sessionId: string, uiLanguage: 'en' | 'fr')
 }
 
 async function readLiveSession(env: AppEnv, sessionId: string, now: number): Promise<ParlvuLiveSessionView | null> {
-  if (!env.PROCUREMENT_DB) return null;
+  const db = optionalProcurementStore(env);
+  if (!db) return null;
   try {
-    return await readParlvuSessionById(env.PROCUREMENT_DB, sessionId, now);
+    return await readParlvuSessionById(db, sessionId, now);
   } catch {
     return null;
   }

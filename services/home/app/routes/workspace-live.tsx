@@ -9,6 +9,7 @@ import { loadParlvuPublic, type ParlvuPublicSession } from './parlvu-public.serv
 import { appEnv, type AppEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
+import { optionalProcurementStore } from '../procurement-env.server';
 import { TranscriptPanel, type TranscriptSession } from '../parlvu-transcript';
 import { liveCopy, liveState } from '../calendar-live';
 import { loadSittingAnswer } from '../parlvu-answer.server';
@@ -85,7 +86,7 @@ function emptyRead(): { read: CaptionReadState; toggle: ParlvuCaptionLanguage[] 
  * function only needs the id, not a live-index row.
  */
 async function resolveSessionId(
-  db: D1Database | undefined,
+  db: D1Database | null,
   requested: string | null,
   now: number,
 ): Promise<string | null> {
@@ -130,7 +131,7 @@ async function liveShellData(
   const answerDate = url.searchParams.get('date') ?? 'today';
   const { answer, answerEtag, answerUnavailable } = await loadAnswer(env, workspaceId, answerDate);
   const now = Date.now();
-  const sessionId = await resolveSessionId(env.PROCUREMENT_DB, requestedSession, now);
+  const sessionId = await resolveSessionId(optionalProcurementStore(env), requestedSession, now);
   const surface = sessionId === null
     ? null
     : await loadParlvuPublic(env, { sessionId, uiLanguage: languageFromParams(url.searchParams) }, {
