@@ -96,7 +96,7 @@ function CodeSample({ label, value, language }: { label: string; value: string; 
         </Button>
       </figcaption>
       <pre tabIndex={0} role="region" aria-label={label}><code>{value}</code></pre>
-      <p data-docs-part="copy-status" role="status">{notice ? t[notice] : ''}</p>
+      {notice && <p data-docs-part="copy-status" role="status">{t[notice]}</p>}
     </figure>
   );
 }
@@ -184,7 +184,7 @@ export default function ApiDocs() {
             <LinkButton href={docsUrl(capabilitiesPath)} variant="outline" size="touch">{t.liveCapabilities}<ArrowUpRight aria-hidden="true" /></LinkButton>
           </header>
           <div id="docs-search-results">
-            <p className="sr-only" role="status">{terms.length > 0 ? `${results.length} ${t.matches}` : ''}</p>
+            {terms.length > 0 && <p className="sr-only" role="status">{`${results.length} ${t.matches}`}</p>}
             {terms.length > 0 && <section data-docs-part="results" aria-labelledby="docs-search-heading">
               <h2 id="docs-search-heading">{t.results}</h2>
               {results.length > 0 ? <EndpointList endpoints={results} language={language} summary /> : <p>{t.noResults}</p>}

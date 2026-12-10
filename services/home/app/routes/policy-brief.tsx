@@ -201,6 +201,11 @@ type BriefData = Extract<Route.ComponentProps['loaderData'], { denied: null }>;
 type SourceKind = 'statute' | 'gazette' | 'empty';
 type SaveSelection = Omit<SavePolicyBriefInput, 'expectedFingerprint'>;
 
+function BriefSaveStatus({ pending, feedback }: { pending: boolean; feedback?: string }) {
+  if (pending || !feedback) return null;
+  return <p className="policy-brief-save-feedback" role="status">{feedback}</p>;
+}
+
 function BriefSaveControls({ canCopy, selection, initialFingerprint, text, workspaceId, fileId, fallbackResult, onCopy }: {
   canCopy: boolean; selection: SaveSelection; initialFingerprint: string; text: string; workspaceId: string; fileId: string;
   fallbackResult: SaveBriefResult | undefined; onCopy: () => Promise<void>;
@@ -249,7 +254,7 @@ function BriefSaveControls({ canCopy, selection, initialFingerprint, text, works
       </div>
     </div>
     {canCopy && <p id="brief-save-audience" className="muted">{t.audience}</p>}
-    <p className="policy-brief-save-feedback" role="status">{pending ? '' : feedback}</p>
+    <BriefSaveStatus pending={pending} feedback={feedback} />
     {saved && <div className="policy-file-actions">
       <Link to={localeHref(savedBriefHref(workspaceId, fileId, saved.briefId), selection.language)}>{t.open}</Link>
     </div>}
@@ -297,7 +302,7 @@ function BriefPreview({ brief, title, language, fileHref, sourceKind, lookupAvai
       <p>{sourceKind === 'empty' ? t.blocked : t.selectSource}</p>
       <Link to={fileHref}>{t.backToFile}</Link>
     </div>}
-    <p className="policy-brief-save-feedback" role="status">{copyState === true ? t.copied : copyState === false ? t.manual : ''}</p>
+    {copyState !== undefined && <p className="policy-brief-save-feedback" role="status">{copyState ? t.copied : t.manual}</p>}
     {copyState === false && <label>{t.plainText}<Textarea rows={8} readOnly value={brief.text} /></label>}
     <PolicyBriefBody brief={brief} title={title} language={language} />
   </section>;

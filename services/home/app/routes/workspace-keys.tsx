@@ -233,7 +233,7 @@ function CopyKey({ value, language }: { value: string; language: Language }) {
       try { await navigator.clipboard.writeText(value); setNotice('copied'); }
       catch { setNotice('failed'); }
     }}>{t.copy}</Button>
-    <span className="muted" role="status">{notice === 'copied' ? t.copied : notice === 'failed' ? t.copyFailed : ''}</span>
+    {notice && <span className="muted" role="status">{notice === 'copied' ? t.copied : t.copyFailed}</span>}
   </>;
 }
 

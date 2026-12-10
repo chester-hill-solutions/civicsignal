@@ -127,7 +127,7 @@ export function GazetteTerms({ language, watches, states, destination, disabled 
         {busy ? t.saving : confirming ? t.confirm : t.saveTerms}
       </Button>
     </fetcher.Form>
-    <p role="status">{!busy && fetcher.data && t[fetcher.data.state]}</p>
+    {!busy && fetcher.data && <p role="status">{t[fetcher.data.state]}</p>}
   </section>;
 }
 
@@ -150,10 +150,10 @@ function CheckLane({ language, watch, destination }: { language: Language; watch
       <LaneInputs watch={watch} intent="check" />
       <Button type="submit" size="touch" aria-disabled={busy || undefined}>{busy ? t.checking : watch.page?.hasMore ? t.next : t.check}</Button>
     </fetcher.Form>
-    <p role="status">{result && t[result.state]}{result && ['uncertain', 'unavailable', 'quota'].includes(result.state) && <> {t.partialCheck}</>}{result?.state === 'uncertain' && <>
+    {result && <p role="status">{t[result.state]}{['uncertain', 'unavailable', 'quota'].includes(result.state) && <> {t.partialCheck}</>}{result.state === 'uncertain' && <>
       {result.operationId && <> {t.operation} <code>{result.operationId}</code></>}
       {result.month && <> · {t.month} <code>{result.month}</code></>}
-    </>}</p>
+    </>}</p>}
     {result?.state === 'baselineRequired' && <fetcher.Form method="post" action={destination}>
       <LaneInputs watch={watch} intent="reset" /><Button type="submit" variant="outline" size="touch">{t.resetAction}</Button>
     </fetcher.Form>}
@@ -173,7 +173,7 @@ function SaveReference({ destination, watch, eventKey, language, saved }: {
     <Button type="submit" variant="outline" size="touch" aria-disabled={saved || busy || undefined}>
       {busy ? t.saving : saved ? t.savedReference : t.saveReference}
     </Button>
-    <p role="status">{!busy && fetcher.data && t[fetcher.data.state]}</p>
+    {!busy && fetcher.data && <p role="status">{t[fetcher.data.state]}</p>}
   </fetcher.Form>;
 }
 
