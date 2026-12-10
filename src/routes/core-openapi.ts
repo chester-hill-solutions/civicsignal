@@ -355,6 +355,7 @@ const matchBodySchema = z.object({
   vector: z.array(z.number()).length(ENCODER_CONTRACT.dimensions),
   corpus: z.enum(['statutes-canada']).optional().describe('Omitted: statutes-canada.'),
   topK: z.number().int().min(1).max(50).optional().describe('Neighbours to return. Omitted: 10.'),
+  language: z.enum(['en', 'fr']).optional().describe('Restrict matches to one language edition. Omitted: no language filter.'),
 });
 
 function requestBody(schema: z.ZodType, description: string,
@@ -443,7 +444,7 @@ export function coreOpenApi(origin: string) {
       '/api/match': { post: {
         operationId: 'matchVectors', tags: ['Match'],
         summary: 'Find nearest statute vectors for a client-made embedding',
-        description: 'Send exactly 768 finite coordinates with non-zero magnitude from the published encoder contract. Matches do not assert answerability. Only statutes-canada is supported, and vector retrieval must be configured.',
+        description: 'Send exactly 768 finite coordinates with non-zero magnitude from the published encoder contract. Matches do not assert answerability. Only statutes-canada is supported, and vector retrieval must be configured. An optional language narrows the index filter to one official edition, exactly as /api/statutes does; omitted, both editions compete as before.',
         requestBody: requestBody(matchBodySchema, 'The query vector and optional bounds.',
           { example: { summary: 'One vector from the published encoder', value: { vector: Array.from({ length: ENCODER_CONTRACT.dimensions }, () => 0.1), topK: 10, corpus: 'statutes-canada' } } }),
         responses: {

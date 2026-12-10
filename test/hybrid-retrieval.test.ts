@@ -49,6 +49,10 @@ interface HarnessOptions {
   routeDelayMs?: number;
   /** Delay before the row load answers. */
   rowsDelayMs?: number;
+  /** Give the context a cache handle, as a deployment with a cache would. */
+  cache?: boolean;
+  /** The request asked for the uncached path (X-CivicSignal-Evaluation: fresh). */
+  fresh?: boolean;
 }
 
 function abortedAfter(call: ProviderCall | undefined): number | undefined {
@@ -135,6 +139,8 @@ async function harness(language: Language, options: HarnessOptions) {
     },
     embedQuery: async () => [0.1],
     corpusRevision: revisionKey,
+    ...(options.cache ? { cache: { get: async () => null, put: async () => {} } } : {}),
+    ...(options.fresh ? { retrievalCacheMode: 'bypass' as const } : {}),
     onRetrieval: (observation: RetrievalObservation) => observations.push(observation),
   } as unknown as CorpusContext;
   const run = async () => {
@@ -216,6 +222,25 @@ describe('hybrid retrieval language parity', () => {
     expect(items).toEqual([]);
     expect(observation).toMatchObject({ preRefusalTopScore: 0.9, vectorFloor: 0.62, decision: 'refuse',
       hybrid: { scope: 'insufficient', evidence: true } });
+  });
+});
+
+describe('hybrid cache observation', () => {
+  // Hybrid search never reads the cache: the vector arm's cache handle on the
+  // context must not be reported as a miss, and a bypass belongs only to a
+  // request that explicitly asked for the uncached path.
+  it('records a disabled cache when the request did not ask for a bypass', async () => {
+    const fixture = await harness('en', { score: 0.9, cache: true,
+      evidence: () => ({ status: 'supported', candidate: 1, quote: TEXT.en }) });
+    const { observation } = await fixture.run();
+    expect(observation.cache).toBe('disabled');
+  });
+
+  it('records a bypass only when the request explicitly asked for one', async () => {
+    const fixture = await harness('en', { score: 0.9, cache: true, fresh: true,
+      evidence: () => ({ status: 'supported', candidate: 1, quote: TEXT.en }) });
+    const { observation } = await fixture.run();
+    expect(observation.cache).toBe('bypass');
   });
 });
 
