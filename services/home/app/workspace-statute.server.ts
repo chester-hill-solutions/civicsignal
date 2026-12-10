@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { normalizeProvisionSection } from '../../../src/corpora/citation-resolution';
 import { readJsonBody } from '../../../src/http';
 import { isOfficialStatutesUrl } from '../../../src/web/policy-evidence.server';
+import type { AppEnv } from './env.server';
 import { workspaceApiRequest } from './workspace-api.server';
 
 export const statuteLookupForm = z.object({ act: z.string().trim().min(1).max(200), section: z.string().trim().min(1).max(60),
@@ -26,11 +27,7 @@ export type WorkspaceRetrievalFailure = { state: 'unavailable' | 'quota' } | { s
 export type StatuteLookup = { state: 'found'; provision: WorkspaceStatute; attribution: string }
   | { state: 'empty' } | WorkspaceRetrievalFailure;
 
-type LookupEnv = {
-  CIVICSIGNAL_API?: Pick<Fetcher, 'fetch'>;
-  WORKSPACE_STATUTE_LOOKUP_ID?: string;
-  WORKSPACE_STATUTE_LOOKUP_KEY?: string;
-};
+type LookupEnv = Pick<AppEnv, 'CIVICSIGNAL_API' | 'WORKSPACE_STATUTE_LOOKUP_ID' | 'WORKSPACE_STATUTE_LOOKUP_KEY'>;
 
 export function workspaceStatuteRequest(env: LookupEnv, workspaceId: string) {
   const request = workspaceApiRequest(env, workspaceId);
