@@ -45,6 +45,9 @@ export const transcriptCopy = {
     followHint: 'Scrolling the transcript pauses following. Use Resume following to catch up.',
     language: 'Transcript language',
     languageName: { en: 'English', fr: 'French', fl: 'Floor' },
+    announce: 'Announce new lines',
+    announceOn: 'New lines will be announced',
+    announceOff: 'New lines are not announced',
     segmentLink: 'Open in the official ParlVu player at',
     coverage: {
       complete: 'Transcript covers the captured audio through',
@@ -52,6 +55,7 @@ export const transcriptCopy = {
       minutes: 'minutes transcribed',
       status: { pending: 'capture pending', running: 'capture running', complete: 'capture complete', failed: 'capture failed' },
     },
+    lag: (seconds: number) => `Transcript lagging ~${seconds} seconds`,
     notAvailable: {
       title: 'Transcript not available yet',
       body: 'No transcript has been published for this session. That does not mean there were no proceedings - open the official ParlVu player for the record of what was said.',
@@ -87,6 +91,9 @@ export const transcriptCopy = {
     followHint: 'Faire défiler la transcription met le suivi en pause. Utilisez Reprendre le suivi pour rattraper.',
     language: 'Langue de la transcription',
     languageName: { en: 'Anglais', fr: 'Français', fl: 'Parquet' },
+    announce: 'Annoncer les nouvelles lignes',
+    announceOn: 'Les nouvelles lignes seront annoncées',
+    announceOff: 'Les nouvelles lignes ne sont pas annoncées',
     segmentLink: 'Ouvrir dans le lecteur ParlVu officiel à',
     coverage: {
       complete: 'La transcription couvre l\u2019audio capté jusqu\u2019à',
@@ -94,6 +101,7 @@ export const transcriptCopy = {
       minutes: 'minutes transcrites',
       status: { pending: 'capture en attente', running: 'capture en cours', complete: 'capture terminée', failed: 'capture échouée' },
     },
+    lag: (seconds: number) => `Transcription en retard d\u2019environ ${seconds} secondes`,
     notAvailable: {
       title: 'Transcription pas encore disponible',
       body: 'Aucune transcription n\u2019a été publiée pour cette séance. Cela ne signifie pas qu\u2019il n\u2019y a pas eu de délibérations - ouvrez le lecteur ParlVu officiel pour le compte rendu de ce qui a été dit.',
@@ -122,6 +130,96 @@ export const transcriptCopy = {
 
 type UiLanguage = keyof typeof transcriptCopy;
 
+/** Lag is shown from 10 s (docs/parlvu/04 section 5, state 4); below that it is noise. */
+export const TRANSCRIPT_LAG_THRESHOLD_SECONDS = 10;
+
+/**
+ * Seconds behind the live edge, or null when there is nothing trustworthy to
+ * show. lastSegmentEndMs is the last published segment end (or the coverage
+ * edge). A stale or non-live session never reports lag, and a future edge
+ * clamps to zero rather than going negative.
+ */
+export function transcriptLagSeconds(args: {
+  nowMs: number;
+  lastSegmentEndMs: number | null;
+  stale: boolean;
+  live: boolean;
+}): number | null {
+  if (!args.live || args.stale) return null;
+  if (args.lastSegmentEndMs === null || !Number.isFinite(args.lastSegmentEndMs) || !Number.isFinite(args.nowMs)) return null;
+  const seconds = Math.max(0, Math.round((args.nowMs - args.lastSegmentEndMs) / 1_000));
+  return seconds >= TRANSCRIPT_LAG_THRESHOLD_SECONDS ? seconds : null;
+}
+
+/**
+ * Announcement preference, per browser session. sessionStorage is deliberate:
+ * this is a view setting, not an account preference, and it never changes the
+ * transcript content. Only an exact 'on' enables it, so a malformed value is
+ * treated as off.
+ */
+export const TRANSCRIPT_ANNOUNCE_STORAGE_KEY = 'civicsignal.parlvu.announce-new-lines';
+
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+export function readAnnouncePreference(storage: StorageLike | null): boolean {
+  if (storage === null) return false;
+  try {
+    return storage.getItem(TRANSCRIPT_ANNOUNCE_STORAGE_KEY) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+export function writeAnnouncePreference(storage: StorageLike | null, announce: boolean): void {
+  if (storage === null) return;
+  try {
+    storage.setItem(TRANSCRIPT_ANNOUNCE_STORAGE_KEY, announce ? 'on' : 'off');
+  } catch {
+    // Storage can be blocked or full; the toggle still applies to this view.
+  }
+}
+
+/**
+ * Lag for the panel. The last published segment end is the honest source;
+ * coverage is the edge when no segment has been published yet. Non-ready
+ * reads have no timeline to be behind.
+ */
+export function transcriptLagFor(read: CaptionReadState, session: TranscriptSession, nowMs: number, timelineStartMs: number | null): number | null {
+  if (read.state !== 'ready' || timelineStartMs === null) return null;
+  const segments = read.transcript.segments;
+  const lastSegmentEndMs = segments.length > 0
+    ? segments[segments.length - 1].endMs
+    : read.transcript.coverage.publishedThroughMs;
+  // Segments are on the official player timeline; nowMs is wall clock, so the
+  // comparison needs the player's timeline origin.
+  return transcriptLagSeconds({
+    nowMs: Math.max(0, nowMs - timelineStartMs),
+    lastSegmentEndMs,
+    stale: session.stale,
+    live: session.live,
+  });
+}
+
+/** role="log" is aria-live="off" unless the reader asked for announcements. */
+export function announcementLive(announce: boolean): 'off' | 'polite' {
+  return announce ? 'polite' : 'off';
+}
+
+/**
+ * BCP 47 language for a segment line. English and French text are labelled;
+ * the Floor track is original speech whose language is undetermined, so no
+ * lang is emitted (und would be valid, but omitting it lets the document
+ * language apply without asserting a language we do not know).
+ */
+export function segmentLang(track: ParlvuCaptionLanguage): 'en' | 'fr' | undefined {
+  if (track === 'en') return 'en';
+  if (track === 'fr') return 'fr';
+  return undefined;
+}
+
 export interface TranscriptPanelProps {
   read: CaptionReadState;
   toggle?: ParlvuCaptionLanguage[];
@@ -135,10 +233,12 @@ export interface TranscriptPanelProps {
   uiLanguage: UiLanguage;
 }
 
-function SegmentList({ segments, playerUrl, language, following, timelineStartMs, nowMs, onUserScroll }: {
+function SegmentList({ segments, playerUrl, language, trackLanguage, announce, following, timelineStartMs, nowMs, onUserScroll }: {
   segments: readonly ParlvuCaptionSegment[];
   playerUrl: string | null;
   language: UiLanguage;
+  trackLanguage: ParlvuCaptionLanguage;
+  announce: boolean;
   following: boolean;
   timelineStartMs: number | null;
   nowMs: number;
@@ -180,11 +280,11 @@ function SegmentList({ segments, playerUrl, language, following, timelineStartMs
     onScroll={() => {
       if (Date.now() - autoScrolling.current > 150) onUserScroll();
     }}>
-  <ol className="parlvu-transcript-list" aria-label={t.heading}>
+  <ol className="parlvu-transcript-list" aria-label={t.heading} role="log" aria-live={announcementLive(announce)}>
     {segments.map((segment, index) => {
       const label = formatClock(segment.startMs);
       const href = playerUrl === null ? null : `${playerUrl}#t=${Math.floor(segment.startMs / 1_000)}`;
-      return <li key={`${segment.startMs}-${index}`} className="parlvu-segment" aria-current={index === active ? 'true' : undefined}>
+      return <li key={`${segment.startMs}-${index}`} className="parlvu-segment" lang={segmentLang(trackLanguage)} aria-current={index === active ? 'true' : undefined}>
         <a className="parlvu-segment-time" href={href ?? undefined} target={href ? '_blank' : undefined}
           rel={href ? 'noopener noreferrer' : undefined} aria-disabled={href ? undefined : 'true'}
           aria-label={`${t.segmentLink} ${label}`}>
@@ -208,8 +308,39 @@ function EmptyState({ title, body }: { title: string; body: string }) {
 export function TranscriptPanel({ read, toggle = [], activeTrack, playerUrl, session, timelineStartMs, nowMs, uiLanguage }: TranscriptPanelProps) {
   const t = transcriptCopy[uiLanguage];
   const [follow, dispatch] = useReducer(followReducer, session.live ? 'following' : 'paused');
+  const [announce, setAnnounce] = useState(false);
+  const [clockMs, setClockMs] = useState(nowMs);
   const canToggle = toggle.length > 1;
   const state = liveState(session);
+
+  useEffect(() => {
+    try {
+      setAnnounce(readAnnouncePreference(window.sessionStorage));
+    } catch {
+      // Storage is blocked in this context; announcements stay off.
+    }
+  }, []);
+
+  useEffect(() => {
+    setClockMs(Date.now());
+    if (!session.live || session.stale) return;
+    // The lag figure is approximate: a 5 s tick keeps it current without a
+    // per-second stream of role="status" updates.
+    const timer = window.setInterval(() => setClockMs(Date.now()), 5_000);
+    return () => window.clearInterval(timer);
+  }, [session.live, session.stale]);
+
+  function toggleAnnounce() {
+    const next = !announce;
+    setAnnounce(next);
+    try {
+      writeAnnouncePreference(window.sessionStorage, next);
+    } catch {
+      // Storage is blocked; the preference lasts for this view only.
+    }
+  }
+
+  const lagSeconds = transcriptLagFor(read, session, clockMs, timelineStartMs);
 
   const stateBlock = (() => {
     if (read.state === 'ready') return null;
@@ -271,7 +402,17 @@ export function TranscriptPanel({ read, toggle = [], activeTrack, playerUrl, ses
         </button>
       </div>
       <p className="parlvu-follow-hint">{t.followHint}</p>
+      <div className="parlvu-announce-bar">
+        <button type="button" className="parlvu-announce-button" aria-pressed={announce} onClick={toggleAnnounce}>
+          {t.announce}
+        </button>
+        <span className="parlvu-announce-state" role="status" data-active={announce || undefined}>
+          {announce ? t.announceOn : t.announceOff}
+        </span>
+      </div>
+      {lagSeconds !== null && <p className="parlvu-lag" role="status">{t.lag(lagSeconds)}</p>}
       <SegmentList segments={read.transcript.segments} playerUrl={playerUrl} language={uiLanguage}
+        trackLanguage={read.transcript.language} announce={announce}
         following={follow === 'following'} timelineStartMs={timelineStartMs} nowMs={nowMs}
         onUserScroll={() => dispatch('user-scroll')} />
     </>}

@@ -46,6 +46,7 @@
 .parlvu-language-option:focus-visible,
 .parlvu-segment-time:focus-visible,
 .parlvu-follow-button:focus-visible,
+.parlvu-announce-button:focus-visible,
 .parlvu-transcript-scroll:focus-visible,
 .parlvu-official a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
@@ -77,6 +78,37 @@
 }
 .parlvu-follow-button:hover { background: var(--muted); }
 .parlvu-follow-hint { margin: 0; color: var(--muted-foreground); font-size: .8rem; }
+
+.parlvu-announce-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.parlvu-announce-button {
+  min-height: 2.75rem;
+  padding: .4rem .85rem;
+  border: 1px solid var(--border);
+  border-radius: .4rem;
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.parlvu-announce-button:hover { background: var(--muted); }
+.parlvu-announce-button[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--aqua-pale);
+  color: var(--primary);
+  font-weight: 650;
+}
+.parlvu-announce-state { font-size: 12px; color: var(--muted-foreground); }
+.parlvu-announce-state[data-active] { color: var(--primary); font-weight: 600; }
+.parlvu-lag {
+  margin: 0;
+  padding: .5rem .65rem;
+  border-inline-start: 3px solid var(--ui-warning-text);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 1.45;
+}
 
 .parlvu-transcript-scroll {
   max-block-size: min(60vh, 34rem);
