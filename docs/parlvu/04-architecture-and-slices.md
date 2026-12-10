@@ -474,7 +474,7 @@ Each PM/UX item appears in exactly one bucket. Items marked † are engineering 
 
 ## 10. Slice plan
 
-Every slice is independently mergeable and ships behind the wave flag (`workspace.parlvu` + `PARLVU_PREVIEW`, both off). S4 additionally sits behind `PARLVU_ASR_ENABLED`. The owner roles are the team roles named in the brief.
+Every slice is independently mergeable and ships behind the wave flag (`workspace.parlvu` + `PARLVU_PREVIEW`, both off). S4 and S4b additionally sit behind `PARLVU_CAPTIONS`. The owner roles are the team roles named in the brief.
 
 ### 10.1 V1 coverage
 
@@ -510,9 +510,21 @@ Every slice is independently mergeable and ships behind the wave flag (`workspac
 - Clock display and provenance, M to start/end, +/-1 s and +/-5 s, sessionStorage persistence, incomplete mark, Escape.
 - Acceptance: M works only outside inputs; mark survives reload and navigation; +/- nudges update each edge; incomplete mark blocks save; `clock_source` and `asr_offset_ms` are recorded in the draft.
 
-**S4 - ASR pump and transcript storage** (Owner: Realtime/ASR; depends on S1)
-- `ParlvuLiveSession` and `ParlvuAsrBudget` DOs, HLS fetch, Whisper call, `parlvu_transcript_segment`, TTL purge, caps, metrics hooks.
-- Acceptance: pump starts on first subscriber and stops on last (mock clock); concurrency and daily-minute caps deny correctly; segments carry model/version/confidence/expiry; no media persisted; ASR failure degrades to state 5/6; `PARLVU_ASR_ENABLED` off means no pump.
+**S4 - ASR pump and transcript storage** (Owner: Realtime/ASR; depends on S1) - delivered by `services/parlvu-captions` ([05](05-live-operations.md), [06](06-captions.md), [08](08-capture.md)), not by a DO pump.
+- "pump starts on first subscriber and stops on last" -> NOT APPLICABLE: capture is cron/Workflow driven, not subscriber driven. Deferred (see below).
+- "concurrency and daily-minute caps deny correctly" -> `CAPTIONS_MAX_LIVE=6` bounds concurrent live runs per tick (`services/parlvu-captions/worker.ts` `scheduled`); the daily audio-minute cap is added by this slice (`CAPTIONS_DAILY_MINUTES`).
+- "segments carry model/version/confidence/expiry" -> `caption_run.model`, per-segment language confidence via `captionLanguage` (low confidence -> `'und'`) in `capture.ts`; retention/supersession in `migrations/0016` and [05](05-live-operations.md).
+- "no media persisted" -> [08](08-capture.md) section 3 storage contract: R2 holds content-addressed publisher bytes and transcripts; D1 holds `caption_run`/`caption_segment` rows, no media.
+- "ASR failure degrades to state 5/6" -> bounded capture failure (`MAX_CONSECUTIVE_FAILURES`), live-end detection and run status in `capture.ts`; transcript states in `services/home/app/parlvu-transcript.tsx`.
+- "PARLVU_ASR_ENABLED off means no pump" -> `PARLVU_CAPTIONS` is the single ASR kill switch (there is one ASR path; no duplicate flag). This slice enforces it at every entry point.
+
+Deferred to a future re-plan. The unresolved rights gates (robots, embedding, transcription, redistribution - section 2.3) are the prerequisite for any realtime ASR work:
+1. Durable Object pump - the delivered service already captures through cron + Workflow; a DO pump would be a second ASR path.
+2. Subscriber-counted start/stop - no subscriber transport exists; capture runs whether or not anyone is watching.
+3. WebSocket realtime feed - no realtime transport is built; the surface reads stored transcripts from D1/R2.
+4. A DO-owned `ParlvuAsrBudget` - the daily cap is enforced in `captureStep` from `caption_run.audio_ms`, so a singleton DO would duplicate it.
+
+**S4b - Caption cost safety** - enforces the single `PARLVU_CAPTIONS` kill switch at every entry point (cron, `POST /capture`, `POST /capture-day`, `startRun`) and adds the `CAPTIONS_DAILY_MINUTES` daily audio-minute cap (default 240), checked before any ASR call in `captureStep`.
 
 **S5 - Transcript UI** (Owner: Workspace UI + Accessibility/QA; depends on S3, S4)
 - `role="log"`, announcements toggle off by default, `<time>`/`lang`, lag indicator, transcript language selector, persistent caveat, ASR stopped state.

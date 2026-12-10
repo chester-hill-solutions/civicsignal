@@ -35,6 +35,8 @@ export interface CaptureEnv {
   /** Live-session record read by the workspace surface; optional. */
   CIVIC_DB?: D1Database;
   PARLVU_CAPTIONS?: string;
+  /** Daily ASR audio-minute cap, shared by every run. Defaults to 240. */
+  CAPTIONS_DAILY_MINUTES?: string;
 }
 
 export interface CaptureDeps {
@@ -113,6 +115,22 @@ function torontoOffsetMs(at: number): number {
   const get = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value ?? 0);
   const wall = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour') % 24, get('minute'), get('second'));
   return wall - Math.floor(at / 1000) * 1000;
+}
+
+/** Toronto calendar date (YYYY-MM-DD), the key the daily ASR cap sums over. */
+function torontoDate(at: number): string {
+  const parts = TORONTO.formatToParts(new Date(at));
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
+
+/** Matches the design default in docs/parlvu/04 section 8.2. */
+export const DEFAULT_DAILY_MINUTES = 240;
+
+export function dailyCapMs(env: CaptureEnv): number {
+  const raw = env.CAPTIONS_DAILY_MINUTES?.trim();
+  const minutes = raw ? Number(raw) : DEFAULT_DAILY_MINUTES;
+  return (Number.isFinite(minutes) && minutes >= 0 ? minutes : DEFAULT_DAILY_MINUTES) * 60_000;
 }
 
 /** ParlVu gives a wall-clock timestamp in America/Toronto without an offset. */
@@ -703,6 +721,24 @@ export async function captureStep(env: CaptureEnv, runId: string, options: StepO
     error: null,
   };
   if (result.done) return result;
+
+  // Cost safety, checked before any ASR call. One ASR path, one daily
+  // audio-minute budget: CAPTIONS_MAX_LIVE already bounds concurrent live runs
+  // per tick, so this is not a second concurrency mechanism. A run stopped here
+  // is a bounded failure: terminal for the day, reset by an operator.
+  const capMs = dailyCapMs(env);
+  const used = await env.CAPTIONS_DB.prepare(
+    'SELECT COALESCE(SUM(audio_ms), 0) AS used FROM caption_run WHERE event_date = ?')
+    .bind(torontoDate(now)).first<{ used: number }>();
+  if ((used?.used ?? 0) >= capMs) {
+    const error = `Daily audio-minute cap reached (CAPTIONS_DAILY_MINUTES=${capMs / 60_000}).`;
+    await env.CAPTIONS_DB.prepare(
+      `UPDATE caption_run SET status = 'failed', ended_at = ?, last_error = ?, updated_at = ? WHERE id = ?`)
+      .bind(now, error, now, runId).run();
+    result.error = error;
+    result.done = true;
+    return result;
+  }
 
   const ctx: StepContext = { env, runId, stored, now, deps };
   const end = await liveEndBeforePlaylist(ctx, options);

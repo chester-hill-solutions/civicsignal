@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   captionLanguage, cuesForSegment, normalizeCues, parseMediaPlaylist, planCapture, resolvePlaylistUri,
   variantPlaylistUri, vttFromCues,
@@ -10,7 +10,15 @@ import {
   type CaptureDeps, type CaptureEnv,
 } from '../services/parlvu-captions/capture';
 import { inSittingWindow, parseHomeEvents, captureOrder } from '../services/parlvu-captions/schedule';
+import worker from '../services/parlvu-captions/worker';
 import { testD1 } from './helpers/d1';
+
+// The worker extends WorkflowEntrypoint; tests only exercise its handlers.
+vi.mock('cloudflare:workers', () => ({
+  WorkflowEntrypoint: class {
+    constructor(readonly ctx: unknown, readonly env: unknown) {}
+  },
+}));
 
 const SCHEMA = readFileSync('services/parlvu-captions/migrations/0001_captions.sql', 'utf8')
   + readFileSync('services/parlvu-captions/migrations/0002_utterances.sql', 'utf8')
@@ -411,6 +419,67 @@ describe('bounded capture failure', () => {
     expect(failed?.consecutiveFailures).toBeGreaterThanOrEqual(3);
     expect(failed?.lastError).toContain('too small');
     expect(failed?.endedAt).not.toBeNull();
+  });
+});
+
+describe('ASR kill switch', () => {
+  it('starts no workflow when PARLVU_CAPTIONS is off', async () => {
+    const create = vi.fn();
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    try {
+      const env = { PARLVU_CAPTIONS: 'off', CAPTURE: { create } } as unknown as Parameters<typeof worker.scheduled>[1];
+      const event = { scheduledTime: Date.now(), cron: '*/5 * * * *', noRetry() { /* unused */ } };
+      await worker.scheduled(event as unknown as Parameters<typeof worker.scheduled>[0], env);
+      expect(create).not.toHaveBeenCalled();
+      expect(fetchSpy).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('refuses POST /capture with 503 when PARLVU_CAPTIONS is off', async () => {
+    const env = { PARLVU_CAPTIONS: 'off', CAPTIONS_TRIGGER: 'secret' } as unknown as Parameters<typeof worker.fetch>[1];
+    const response = await worker.fetch(new Request('https://captions.example/capture', {
+      method: 'POST',
+      headers: { authorization: 'Bearer secret', 'content-type': 'application/json' },
+      body: JSON.stringify({ eventId: '900', eventDate: '2026-12-08' }),
+    }), env);
+    expect(response.status).toBe(503);
+    expect(((await response.json()) as { error: string }).error).toContain('PARLVU_CAPTIONS');
+  });
+
+  it('keeps startRun refusing when PARLVU_CAPTIONS is off', async () => {
+    const h = harness();
+    h.env.PARLVU_CAPTIONS = 'off';
+    await expect(startRun(h.env, { contentEntityId: '900', eventDate: '2026-12-08' }, h.deps))
+      .rejects.toThrow(/PARLVU_CAPTIONS/u);
+  });
+});
+
+describe('daily audio-minute cap', () => {
+  it('makes no ASR call and fails the run when the day is at the cap', async () => {
+    const h = harness();
+    h.env.CAPTIONS_DAILY_MINUTES = '1';
+    const run = await startRun(h.env, { contentEntityId: '900', eventDate: '2026-12-08' }, h.deps);
+    await h.env.CAPTIONS_DB.prepare('UPDATE caption_run SET audio_ms = 60000 WHERE id = ?').bind(run.id).run();
+    const result = await captureStep(h.env, run.id, { limit: 10, live: false }, h.deps);
+    expect(h.stats.asrCalls).toBe(0);
+    expect(result.published).toBe(0);
+    expect(result.error).toContain('CAPTIONS_DAILY_MINUTES');
+    const stored = await readRun(h.env, run.id);
+    expect(stored?.status).toBe('failed');
+    expect(stored?.lastError).toContain('CAPTIONS_DAILY_MINUTES');
+  });
+
+  it('transcribes normally while the day is under the cap', async () => {
+    const h = harness();
+    h.env.CAPTIONS_DAILY_MINUTES = '1';
+    const run = await startRun(h.env, { contentEntityId: '900', eventDate: '2026-12-08' }, h.deps);
+    const result = await captureStep(h.env, run.id, { limit: 10, live: false }, h.deps);
+    expect(h.stats.asrCalls).toBeGreaterThan(0);
+    expect(result.published).toBeGreaterThan(0);
+    expect((await readRun(h.env, run.id))?.status).not.toBe('failed');
   });
 });
 
