@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   captionLanguage, cuesForSegment, normalizeCues, parseMediaPlaylist, planCapture, resolvePlaylistUri,
   variantPlaylistUri, vttFromCues,
-} from '../src/parlvu/captions';
+} from '../src/parlvu/caption-geometry';
 import type { AsrProvider } from '../services/parlvu-captions/provider';
 import {
   CAPTION_GUARD_MS, captureEvent, captureStep, readRun, readSegments, startRun, torontoLocalEpoch,

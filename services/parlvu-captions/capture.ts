@@ -16,7 +16,7 @@ import {
   captionLanguage, cuesForSegment, normalizeCues, parseMediaPlaylist, planCapture,
   resolvePlaylistUri, variantPlaylistUri, vttFromCues, type CaptionLanguage, type CaptionTrack, type Cue,
   type MediaPlaylist, type PlannedSegment,
-} from '../../src/parlvu/captions';
+} from '../../src/parlvu/caption-geometry';
 import { workersAiAsr, type AiBinding, type AsrProvider, type TranscriptionResult } from './provider';
 
 export const CAPTIONS_PREFIX = 'parlvu-captions/v1';
