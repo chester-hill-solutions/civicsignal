@@ -14,7 +14,7 @@
   min-inline-size: 0;
 }
 
-.workspace-home-section-header {
+.workspace-home-layout [data-slot='section-header'] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -23,12 +23,12 @@
   min-block-size: 2.75rem;
 }
 
-.workspace-home-rail .workspace-home-section-header h2 {
+.workspace-home-rail [data-slot='section-header'] h2 {
   font-size: clamp(1.125rem, 1.025rem + .44vw, 1.35rem);
   line-height: 1.25;
 }
 
-.workspace-home-section-header > a,
+.workspace-home-layout [data-slot='section-header'] > a,
 .workspace-home-watch-meta > a {
   display: inline-flex;
   align-items: center;
@@ -38,7 +38,7 @@
   max-inline-size: 100%;
 }
 
-.workspace-home-section-header > a {
+.workspace-home-layout [data-slot='section-header'] > a {
   font-size: .8rem;
   font-weight: 650;
 }

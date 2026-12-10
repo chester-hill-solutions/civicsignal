@@ -5,6 +5,7 @@ import {
   procurementWorkspaceViewHref, safeProcurementReturnTo, type ProcurementWorkspaceView,
 } from '../../../src/procurement/gate';
 import { procurementStoreStateFromError, unreadWatchItems, watchEmptyState } from '../../../src/procurement/workspace';
+import { SectionHeader } from '../components/ui/section-header';
 import { useAppLanguage } from './root';
 import './procurement.css';
 
@@ -183,7 +184,7 @@ function WatchGroup({ id, title, items, lang, t, canUnwatch }: {
 }) {
   if (items.length === 0) return null;
   return <section className="proc-watch-group" aria-labelledby={id}>
-    <div className="proc-watch-group-head"><h2 id={id}>{title}</h2><span>· {items.length}</span></div>
+    <SectionHeader id={id} title={title} count={<>· {items.length}</>} />
     {items.map(item => <WatchRow key={item.chainId + ':' + item.changedAt} item={item} lang={lang} t={t} canUnwatch={canUnwatch} />)}
   </section>;
 }
