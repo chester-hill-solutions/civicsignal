@@ -1,8 +1,8 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { Await, useLocation } from 'react-router';
+import { Await, useFetcher, useLocation } from 'react-router';
 import { ExternalLink } from 'lucide-react';
 import {
-  clipCopyText, clipListCopy, clipSection, type ClipCitationLanguage, type ClipListLanguage,
+  clipCopyText, clipEventDate, clipListCopy, clipSection, type ClipCitationLanguage, type ClipListLanguage,
 } from '../../../src/web/policy-clip-citation';
 import type { ClipRecord } from '../../../src/web/policy-clips.server';
 import { officialPlayerUrl } from '../../../src/parlvu/official-url';
@@ -13,16 +13,28 @@ type Language = ClipListLanguage;
 /** The streamed clip read: a failed read is `unavailable`, never an empty list. */
 export type ClipListState = { state: 'ok'; clips: ClipRecord[] } | { state: 'unavailable' };
 
-const torontoDate = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit',
-});
+export type ClipCiteResponse = {
+  state: 'saved' | 'already-saved' | 'saveInvalid' | 'saveForbidden' | 'saveUnavailable';
+};
 
-/** `YYYY-MM-DD` on the parliamentary clock, the date the citation records. */
-function eventDate(createdAt: number): string {
-  const parts = torontoDate.formatToParts(createdAt);
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(value => value.type === type)?.value ?? '';
-  return `${part('year')}-${part('month')}-${part('day')}`;
-}
+// Bilingual copy for citing a clip into the file's saved sources. The shapes are
+// identical, so a missing translation is a type error and a test failure.
+export const clipCiteCopy = {
+  en: {
+    cite: 'Cite this clip', citing: 'Citing…',
+    saved: 'Added to saved sources.', alreadySaved: 'Already in saved sources.',
+    saveInvalid: 'Couldn’t cite this clip. Try again.',
+    saveForbidden: 'Your role can’t add sources to this file.',
+    saveUnavailable: 'Couldn’t cite this clip right now. Try again.',
+  },
+  fr: {
+    cite: 'Citer cet extrait', citing: 'Citation…',
+    saved: 'Ajouté aux sources enregistrées.', alreadySaved: 'Déjà dans les sources enregistrées.',
+    saveInvalid: 'Impossible de citer cet extrait. Réessayez.',
+    saveForbidden: 'Votre rôle ne permet pas d’ajouter des sources à ce dossier.',
+    saveUnavailable: 'Impossible de citer cet extrait pour le moment. Réessayez.',
+  },
+} as const;
 
 /** Cite the spoken language when it is known; otherwise the interface language. */
 function citationLanguage(clip: ClipRecord, interfaceLanguage: Language): ClipCitationLanguage {
@@ -41,7 +53,7 @@ function CopyCitation({ clip, language }: { clip: ClipRecord; language: Language
     fallbackRef.current?.select();
   }, [state]);
   const text = clipCopyText({
-    title: clip.channel, eventDate: eventDate(clip.createdAt), inMs: clip.inMs, outMs: clip.outMs,
+    title: clip.channel, eventDate: clipEventDate(clip.createdAt), inMs: clip.inMs, outMs: clip.outMs,
     language: citationLanguage(clip, language), officialUrl: clip.officialUrl,
   });
   async function copy() {
@@ -66,8 +78,32 @@ function CopyCitation({ clip, language }: { clip: ClipRecord; language: Language
   </div>;
 }
 
-function ClipItem({ clip, language, highlighted }: {
-  clip: ClipRecord; language: Language; highlighted: boolean;
+function CiteClip({ clip, language, destination }: {
+  clip: ClipRecord; language: Language; destination: string;
+}) {
+  const t = clipCiteCopy[language];
+  const fetcher = useFetcher<ClipCiteResponse>();
+  const busy = fetcher.state !== 'idle';
+  const state = busy ? undefined : fetcher.data?.state;
+  const done = state === 'saved' || state === 'already-saved';
+  const message = state === 'saved' ? t.saved : state === 'already-saved' ? t.alreadySaved
+    : state === 'saveInvalid' ? t.saveInvalid : state === 'saveForbidden' ? t.saveForbidden
+      : state === 'saveUnavailable' ? t.saveUnavailable : '';
+  const failed = state === 'saveInvalid' || state === 'saveForbidden' || state === 'saveUnavailable';
+  return <fetcher.Form method="post" action={destination}
+    onSubmit={event => { if (done || busy) event.preventDefault(); }}>
+    <input type="hidden" name="intent" value="cite-clip" />
+    <input type="hidden" name="clipId" value={clip.id} />
+    <input type="hidden" name="language" value={citationLanguage(clip, language)} />
+    <Button type="submit" variant="outline" size="touch" aria-disabled={done || busy || undefined}>
+      {busy ? t.citing : t.cite}
+    </Button>
+    {message && <p className="policy-clip-copy-status" role={failed ? 'alert' : 'status'}>{message}</p>}
+  </fetcher.Form>;
+}
+
+function ClipItem({ clip, language, highlighted, canWrite, destination }: {
+  clip: ClipRecord; language: Language; highlighted: boolean; canWrite: boolean; destination: string;
 }) {
   const t = clipListCopy[language];
   const itemRef = useRef<HTMLLIElement>(null);
@@ -112,6 +148,7 @@ function ClipItem({ clip, language, highlighted }: {
         {t.open}<ExternalLink aria-hidden="true" size={13} />
       </a>}
       <CopyCitation clip={clip} language={language} />
+      {canWrite && <CiteClip clip={clip} language={language} destination={destination} />}
     </div>
   </li>;
 }
@@ -121,8 +158,8 @@ function ClipItem({ clip, language, highlighted }: {
  * so this section never blocks the file itself; a rejected read renders the
  * honest unavailable state through the Await error element as well.
  */
-export function PolicyFileClips({ language, clips, canWrite }: {
-  language: Language; clips: Promise<ClipListState>; canWrite: boolean;
+export function PolicyFileClips({ language, clips, canWrite, destination }: {
+  language: Language; clips: Promise<ClipListState>; canWrite: boolean; destination: string;
 }) {
   const t = clipListCopy[language];
   const { hash } = useLocation();
@@ -137,7 +174,7 @@ export function PolicyFileClips({ language, clips, canWrite }: {
             ? <p className="muted">{t.empty}</p>
             : <ul className="workspace-list policy-clips">
               {read.clips.map(clip => <ClipItem key={clip.id} clip={clip} language={language}
-                highlighted={hash === `#clip-${clip.id}`} />)}
+                highlighted={hash === `#clip-${clip.id}`} canWrite={canWrite} destination={destination} />)}
             </ul>}
       </Await>
     </Suspense>

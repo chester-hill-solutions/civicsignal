@@ -282,5 +282,17 @@ export function createPolicyClips(database: D1Database, options: { now?: () => n
     return { workspace, file: record, clips: rows.map(row => clipRecord(row, excerpts.get(row.id) ?? [])) };
   }
 
-  return { saveClip, listClips };
+  /** The same file and read gate as listClips, without loading clips or excerpts. */
+  async function countClips(actor: Actor, input: { fileId: string }, resolved?: ResolvedWorkspace) {
+    await authorizeWorkspace(access, actor, resolved);
+    const row = await database.prepare(`SELECT (SELECT count(*) FROM policy_file_clip AS clip
+        WHERE clip.workspace_id = ?1 AND clip.file_id = ?3 AND ${allowedWorkspaceMember('workspace.read')}) AS total
+      FROM policy_file AS file
+      WHERE file.workspace_id = ?1 AND file.id = ?3 AND ${allowedWorkspaceMember('workspace.read')}`)
+      .bind(actor.workspaceId, actor.userId, input.fileId).first<{ total: number }>();
+    if (!row) throw new PolicyFileError('not-found');
+    return row.total;
+  }
+
+  return { saveClip, listClips, countClips };
 }
