@@ -1,6 +1,6 @@
 import { RequestInputError } from '../http';
 import { allowedWorkspaceMember } from './workspace-permissions';
-import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
+import { authorizeWorkspace, createWorkspaceAccess, WorkspaceAccessError, type ResolvedWorkspace } from './workspace-access.server';
 import { workspaceBriefingsQuery, type WorkspaceBriefEntry } from './workspace-library.server';
 import { checkedAt, watchUnion } from './workspace-watch-sql';
 import { summarizeWorkspaceWatch, type CompletedWorkspaceWatchResult, type WorkspaceWatch,
@@ -65,8 +65,8 @@ async function readVisitRow(database: D1Database, actor: WorkspaceActor): Promis
 }
 
 /** This member's Reviewed baseline; authorizes the workspace before reading. */
-export async function readVisitBaseline(database: D1Database, actor: WorkspaceActor): Promise<string | null> {
-  await createWorkspaceAccess(database).requireWorkspace(actor);
+export async function readVisitBaseline(database: D1Database, actor: WorkspaceActor, resolved?: ResolvedWorkspace): Promise<string | null> {
+  await authorizeWorkspace(createWorkspaceAccess(database), actor, resolved);
   return readVisitRow(database, actor);
 }
 
@@ -75,8 +75,8 @@ export async function readVisitBaseline(database: D1Database, actor: WorkspaceAc
  * the workspace may move only their own baseline; it writes no shared state and
  * deletes nothing. Page loads never call this — only the Reviewed action does.
  */
-export async function markVisited(database: D1Database, actor: WorkspaceActor, now: string): Promise<string> {
-  await createWorkspaceAccess(database).requireWorkspace(actor);
+export async function markVisited(database: D1Database, actor: WorkspaceActor, now: string, resolved?: ResolvedWorkspace): Promise<string> {
+  await authorizeWorkspace(createWorkspaceAccess(database), actor, resolved);
   const visitedAt = visitTimestamp(now);
   const row = await database.prepare(`INSERT INTO workspace_visit_state(workspace_id, user_id, visited_at)
     VALUES (?1, ?2, ?3)
@@ -127,8 +127,8 @@ function shared<T>(promise: Promise<T>): Promise<T> {
  * empty list, so a broken read cannot look like a quiet week.
  */
 export async function readWorkspaceOverview(database: D1Database, actor: WorkspaceActor,
-  { gazetteAvailable = true }: { gazetteAvailable?: boolean } = {}): Promise<WorkspaceOverview> {
-  const workspace = await createWorkspaceAccess(database).requireWorkspace(actor);
+  { gazetteAvailable = true }: { gazetteAvailable?: boolean } = {}, resolved?: ResolvedWorkspace): Promise<WorkspaceOverview> {
+  const workspace = await authorizeWorkspace(createWorkspaceAccess(database), actor, resolved);
   const visitBaseline = await readVisitRow(database, actor);
   const parsedVisit = visitBaseline === null ? Number.NaN : Date.parse(visitBaseline);
   const visitedMs = Number.isFinite(parsedVisit) ? parsedVisit : null;

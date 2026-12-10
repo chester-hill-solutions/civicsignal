@@ -3,11 +3,12 @@ import { Miniflare } from 'miniflare';
 import { RouterContextProvider } from 'react-router';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { appEnv, type AppEnv } from '../services/home/app/env.server';
+import { workspaceGateContext, type WorkspaceGate } from '../services/home/app/middleware.server';
 import { loadWorkspaceSourceRecords, submitWorkspaceSourceRecords } from '../services/home/app/workspace-source-records.server';
 
 type RouteModule = {
-  loader: (args: ReturnType<typeof routeArgs>) => Promise<unknown>;
-  action: (args: ReturnType<typeof routeArgs>) => Promise<unknown>;
+  loader: (args: Awaited<ReturnType<typeof routeArgs>>) => Promise<unknown>;
+  action: (args: Awaited<ReturnType<typeof routeArgs>>) => Promise<unknown>;
   headers: (args: { loaderHeaders: Headers; actionHeaders: Headers }) => Headers;
 };
 
@@ -36,7 +37,7 @@ const answer = async () => Response.json({ attribution: 'Justice Laws Website', 
   extra: { act: query.act, section: query.section, inForce: true },
 }] });
 
-function routeArgs(database: D1Database, { userId = 'owner', workspaceId = workspace,
+async function routeArgs(database: D1Database, { userId = 'owner', workspaceId = workspace,
   form, search = '', fetch = vi.fn(answer), credential = key, segment = 'records' }: {
   userId?: string; workspaceId?: string; form?: URLSearchParams; search?: string; fetch?: Fetcher['fetch']; credential?: string | null;
   segment?: 'records' | 'sources';
@@ -48,6 +49,15 @@ function routeArgs(database: D1Database, { userId = 'owner', workspaceId = works
     WORKSPACE_STATUTE_LOOKUP_ID: workspace, WORKSPACE_STATUTE_LOOKUP_KEY: credential ?? undefined,
     CIVICSIGNAL_API: { fetch, connect: () => { throw new Error('Unexpected TCP request'); } } };
   context.set(appEnv, env);
+  // The workspace scope middleware resolves this gate before a child route runs.
+  const access = createWorkspaceAccess(database);
+  const resolved = await access.requireWorkspace({ userId, workspaceId });
+  context.set(workspaceGateContext, {
+    userId, workspaceId, workspaceName: resolved.name, role: resolved.role,
+    canManageMembers: resolved.canManageMembers, canWritePolicy: resolved.canWritePolicy,
+    plan: 'free', features: {} as WorkspaceGate['features'],
+    headers: new Headers({ 'Cache-Control': 'private, no-store' }), database, access,
+  });
   return { request, url, context, params: { workspaceId }, pattern: `/workspaces/:workspaceId/${segment}` };
 }
 
@@ -93,17 +103,17 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace source 
       expect(Object.fromEntries(url.searchParams)).toEqual({ act: query.act, section: query.section, language: 'en', limit: '1', workspace });
       return answer();
     });
-    const lookup = await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form: new URLSearchParams({ ...query, fileId: 'file' }) }));
+    const lookup = await submitWorkspaceSourceRecords(await routeArgs(db, { fetch, form: new URLSearchParams({ ...query, fileId: 'file' }) }));
     if (lookup.data.kind !== 'lookup' || !lookup.data.evidenceProof) throw new Error('Expected a signed saved-evidence receipt');
     const proof = lookup.data.evidenceProof;
     expect(lookup.data.lookup).toMatchObject({ state: 'found', provision: { sourceUrl } });
     const form = new URLSearchParams({ intent: 'save', fileId: 'file', proof });
-    const save = await submitWorkspaceSourceRecords(routeArgs(db, { fetch, credential: null, form }));
+    const save = await submitWorkspaceSourceRecords(await routeArgs(db, { fetch, credential: null, form }));
     expect(save.data).toEqual({ kind: 'save', state: 'saved', fileId: 'file' });
-    expect((await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form }))).data).toMatchObject({ state: 'already-saved' });
-    expect((await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form, userId: 'writer' }))).data).toMatchObject({ state: 'invalid' });
+    expect((await submitWorkspaceSourceRecords(await routeArgs(db, { fetch, form }))).data).toMatchObject({ state: 'already-saved' });
+    expect((await submitWorkspaceSourceRecords(await routeArgs(db, { fetch, form, userId: 'writer' }))).data).toMatchObject({ state: 'invalid' });
     const other = new URLSearchParams({ intent: 'save', fileId: 'other-file', proof });
-    expect((await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form: other }))).data).toMatchObject({ state: 'invalid' });
+    expect((await submitWorkspaceSourceRecords(await routeArgs(db, { fetch, form: other }))).data).toMatchObject({ state: 'invalid' });
     const saved = await createPolicyFiles(db).read({ workspaceId: workspace, fileId: 'file', userId: 'viewer' });
     expect(saved.evidence).toHaveLength(1);
     expect(saved.evidence[0]).toMatchObject({ sourceUrl, citation: 'Food and Drugs Act, s. 16.1' });
@@ -112,20 +122,20 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace source 
 
   it('makes zero calls for GET, wrong workspace or file, viewers, invalid or repeated fields, and oversized input', async () => {
     const fetch = vi.fn(answer);
-    const page = await loadWorkspaceSourceRecords(routeArgs(db, { fetch, search: '?file=file' }));
+    const page = await loadWorkspaceSourceRecords(await routeArgs(db, { fetch, search: '?file=file' }));
     expect(page.data).toMatchObject({ selectedFileId: 'file', lookupAvailable: true, canWritePolicy: true });
-    expect((await loadWorkspaceSourceRecords(routeArgs(db, { fetch, search: '?file=private-file' }))).data.selectedFileId).toBeNull();
+    expect((await loadWorkspaceSourceRecords(await routeArgs(db, { fetch, search: '?file=private-file' }))).data.selectedFileId).toBeNull();
     const form = new URLSearchParams(query);
-    const viewer = await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form, userId: 'viewer' }));
+    const viewer = await submitWorkspaceSourceRecords(await routeArgs(db, { fetch, form, userId: 'viewer' }));
     expect(viewer).toMatchObject({ data: { kind: 'error', state: 'forbidden' }, init: { status: 403 } });
-    const wrong = await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form, workspaceId: 'scope-2' }));
+    const wrong = await submitWorkspaceSourceRecords(await routeArgs(db, { fetch, form, workspaceId: 'scope-2' }));
     expect(wrong.data).toMatchObject({ kind: 'lookup', lookup: { state: 'unavailable' } });
-    await expect(submitWorkspaceSourceRecords(routeArgs(db, { fetch, form: new URLSearchParams({ ...query, fileId: 'private-file' }) })))
+    await expect(submitWorkspaceSourceRecords(await routeArgs(db, { fetch, form: new URLSearchParams({ ...query, fileId: 'private-file' }) })))
       .rejects.toMatchObject({ status: 404 });
     form.append('act', 'A second title');
-    expect((await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form }))).init?.status).toBe(400);
+    expect((await submitWorkspaceSourceRecords(await routeArgs(db, { fetch, form }))).init?.status).toBe(400);
     const tooLarge = new URLSearchParams({ ...query, act: 'a'.repeat(66_000) });
-    expect((await submitWorkspaceSourceRecords(routeArgs(db, { fetch, form: tooLarge }))).init?.status).toBe(413);
+    expect((await submitWorkspaceSourceRecords(await routeArgs(db, { fetch, form: tooLarge }))).init?.status).toBe(413);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -134,7 +144,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace source 
       citation,source_url,attribution,observed_at) VALUES ('scope-1','file','statutes-canada','merge-source-1','en',
       'Cosmetics Act','1','Cosmetics Act, s. 1','https://laws-lois.justice.gc.ca/eng/acts/C-1/section-1.html',
       'Justice Laws Website','2026-12-01')`).run();
-    const page = payload(await sourcesRoute.loader(routeArgs(db, {
+    const page = payload(await sourcesRoute.loader(await routeArgs(db, {
       segment: 'sources', search: '?q=cosmetic&type=provision&file=file',
     })));
     expect(page).toMatchObject({
@@ -149,13 +159,13 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace source 
 
   it('looks up and saves evidence from the /sources action', async () => {
     const fetch = vi.fn(answer);
-    const lookup = payload(await sourcesRoute.action(routeArgs(db, {
+    const lookup = payload(await sourcesRoute.action(await routeArgs(db, {
       segment: 'sources', fetch, form: new URLSearchParams({ ...query, fileId: 'other-file' }),
     })));
     expect(lookup).toMatchObject({ kind: 'lookup', fileId: 'other-file', lookup: { state: 'found' } });
     const proof = lookup.evidenceProof;
     if (typeof proof !== 'string') throw new Error('Expected a signed saved-evidence receipt');
-    const save = payload(await sourcesRoute.action(routeArgs(db, {
+    const save = payload(await sourcesRoute.action(await routeArgs(db, {
       segment: 'sources', fetch, credential: null, form: new URLSearchParams({ intent: 'save', fileId: 'other-file', proof }),
     })));
     expect(save).toMatchObject({ kind: 'save', state: 'saved', fileId: 'other-file' });
@@ -165,11 +175,11 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('workspace source 
   });
 
   it('keeps /records resolving by redirecting to /sources with lang and file', async () => {
-    const get = await recordsRoute.loader(routeArgs(db, { search: '?lang=fr&file=file' }));
+    const get = await recordsRoute.loader(await routeArgs(db, { search: '?lang=fr&file=file' }));
     expect(get).toBeInstanceOf(Response);
     expect((get as Response).status).toBe(302);
     expect((get as Response).headers.get('Location')).toBe('/workspaces/scope-1/sources?lang=fr&file=file');
-    const post = await recordsRoute.action(routeArgs(db, { form: new URLSearchParams({ intent: 'lookup' }), search: '?lang=fr' }));
+    const post = await recordsRoute.action(await routeArgs(db, { form: new URLSearchParams({ intent: 'lookup' }), search: '?lang=fr' }));
     expect(post).toBeInstanceOf(Response);
     expect((post as Response).status).toBe(307);
     expect((post as Response).headers.get('Location')).toBe('/workspaces/scope-1/sources?lang=fr');

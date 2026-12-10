@@ -1,5 +1,6 @@
 import { createPolicyFiles, PolicyFileError } from './policy-files.server';
 import { allowedWorkspaceMember } from './workspace-permissions';
+import type { ResolvedWorkspace } from './workspace-access.server';
 import { textSha256 } from '../corpora/text-store';
 import { parseGazetteRecordId } from '../corpora/gazette';
 import { gazetteLanguages, gazetteLiveSaveForm, gazettePage, isOfficialGazetteUrl, type GazetteLanguage, type GazettePage, type GazetteReference, type GazetteWatch } from './policy-gazette';
@@ -37,8 +38,8 @@ export function createPolicyGazette(database: D1Database) {
     }));
   }
 
-  async function read(actor: FileActor) {
-    const record = await files.readFile(actor);
+  async function read(actor: FileActor, resolved?: ResolvedWorkspace) {
+    const record = await files.readFile(actor, resolved);
     const [lanes, saved] = await Promise.all([
       database.prepare(`SELECT language, term, version, page_id AS pageId, latest_page AS latestPage
         FROM policy_file_gazette_watch WHERE workspace_id = ?1 AND file_id = ?3 AND ${readable}

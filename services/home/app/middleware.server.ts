@@ -1,5 +1,5 @@
 import { createContext, redirect, type MiddlewareFunction, type RouterContextProvider } from 'react-router';
-import { WorkspaceAccessError } from '../../../src/web/workspace-access.server';
+import { WorkspaceAccessError, type ResolvedWorkspace } from '../../../src/web/workspace-access.server';
 import type { WorkspaceRole } from '../../../src/web/workspace-role-policy';
 import { appEnv, type AppEnv } from './env.server';
 import { denialStatus, roleAllows, type DenialState, type FeatureAccess, type FeatureDecision, type FeatureKey, type Plan } from './gates';
@@ -64,6 +64,12 @@ export function workspaceGate(context: Readonly<RouterContextProvider>): Workspa
   const gate = context.get(workspaceGateContext);
   if (!gate) throw new Response(null, { status: 503 });
   return gate;
+}
+
+/** The gate's workspace in requireWorkspace's shape, for readers that skip their own lookup. */
+export function resolvedWorkspace(gate: WorkspaceGate): ResolvedWorkspace {
+  return { id: gate.workspaceId, name: gate.workspaceName, role: gate.role,
+    canManageMembers: gate.canManageMembers, canWritePolicy: gate.canWritePolicy };
 }
 
 export type FeatureDenial = Extract<FeatureDecision, { allowed: false }>;

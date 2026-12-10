@@ -6,7 +6,7 @@ import { PolicyFileError } from '../../../../src/web/policy-files.server';
 import { Button, buttonVariants } from '../../components/ui/button';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, workspaceGate } from '../middleware.server';
+import { featureDenial, featureMiddleware, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { copy as feedCopy } from '../policy-file-feed-copy';
 import { policyFileTabLabels } from '../policy-file-copy';
 import { localeHref, useAppLanguage } from '../root';
@@ -39,16 +39,19 @@ function tabLabel(key: PolicyFileTabKey, language: Language) {
   return policyFileTabLabels[language][key];
 }
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context, params }: Route.LoaderArgs) {
+  const gate = workspaceGate(context);
   const denied = featureDenial(context, 'workspace.policy_files');
-  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
+  if (denied) return data({ denied, workspaceId: gate.workspaceId }, { headers: gate.headers });
   const env = context.get(appEnv);
-  const { record, headers, database, userId } = await readWorkspacePolicyFile(env, request, url, params);
+  const resolved = resolvedWorkspace(gate);
+  const { record, headers, database, userId } = await readWorkspacePolicyFile(
+    { database: gate.database, userId: gate.userId, headers: gate.headers }, params, resolved);
   try {
     const actor = { ...params, userId };
     const [setup, gazette] = await Promise.all([
-      createPolicySetups(database).readFileSetup(actor),
-      createPolicyGazette(database).read(actor),
+      createPolicySetups(database).readFileSetup(actor, resolved),
+      createPolicyGazette(database).read(actor, resolved),
     ]);
     return data({
       workspace: record.workspace,

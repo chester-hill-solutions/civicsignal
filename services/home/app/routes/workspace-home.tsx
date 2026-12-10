@@ -14,7 +14,8 @@ import { savedBriefCopy } from '../saved-brief-copy';
 import { policyFileHref, policyGazetteHref, policyWatchHref, savedBriefHref, workspaceBriefingsHref, workspaceFilesHref, workspaceWatchlistHref } from '../workspace-paths';
 import { summarizeWorkspaceWatch, workspaceWatchCopy } from '../workspace-watch-copy';
 
-import { readWorkspaceForm, workspaceReadError, workspaceRequest } from '../workspace.server';
+import { readWorkspaceForm, workspaceReadError } from '../workspace.server';
+import { resolvedWorkspace, workspaceGate } from '../middleware.server';
 import type { Route } from './+types/workspace-home';
 
 const copy = {
@@ -77,13 +78,15 @@ type Overview = Route.ComponentProps['loaderData'];
 type Deferred = Overview['deferred'];
 type Workspace = Overview['workspace'];
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
-  const { user, database, headers } = await workspaceRequest(context.get(appEnv), request, url);
+export async function loader({ context }: Route.LoaderArgs) {
+  const gate = workspaceGate(context);
+  const { headers } = gate;
   try {
-    const gazetteAvailable = Boolean(workspaceGazetteRequest(context.get(appEnv), params.workspaceId));
+    const gazetteAvailable = Boolean(workspaceGazetteRequest(context.get(appEnv), gate.workspaceId));
     // Workspace access and the visit baseline are awaited; every list and count
     // streams from the shared batch so a slow secondary read cannot block first paint.
-    const overview = await readWorkspaceOverview(database, { userId: user.id, workspaceId: params.workspaceId }, { gazetteAvailable });
+    const overview = await readWorkspaceOverview(gate.database, { userId: gate.userId, workspaceId: gate.workspaceId },
+      { gazetteAvailable }, resolvedWorkspace(gate));
     return data({
       workspace: overview.workspace, gazetteAvailable: overview.gazetteAvailable,
       visitBaseline: overview.visitBaseline, deferred: overview.deferred,
@@ -93,9 +96,10 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   }
 }
 
-export async function action({ context, request, url, params }: Route.ActionArgs) {
+export async function action({ context, request, url }: Route.ActionArgs) {
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
-  const { user, headers, database } = await workspaceRequest(context.get(appEnv), request, url);
+  const gate = workspaceGate(context);
+  const { headers, database } = gate;
   let form: FormData;
   try { form = await readWorkspaceForm(request); }
   catch (error) {
@@ -105,7 +109,8 @@ export async function action({ context, request, url, params }: Route.ActionArgs
   // Only the Reviewed action moves the visit baseline; a page load never does.
   if (form.get('intent') !== 'review') return data(null, { status: 400, headers });
   try {
-    await markVisited(database, { userId: user.id, workspaceId: params.workspaceId }, new Date().toISOString());
+    // The write keeps its own requireWorkspace; only the extra auth call is gone.
+    await markVisited(database, { userId: gate.userId, workspaceId: gate.workspaceId }, new Date().toISOString());
   } catch (error) {
     if (error instanceof RequestInputError) return data(null, { status: error.status, headers });
     return workspaceReadError(error, headers);

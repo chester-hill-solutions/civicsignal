@@ -3,7 +3,7 @@ import { gazetteLanguages, type GazetteLanguage } from './policy-gazette';
 import { PolicyFileError } from './policy-files.server';
 import { allowedWorkspaceMember } from './workspace-permissions';
 import { policySetupDraftSchema, readyPolicySetupDraftSchema, type PolicySetupDraft } from './policy-setup';
-import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
+import { authorizeWorkspace, createWorkspaceAccess, WorkspaceAccessError, type ResolvedWorkspace } from './workspace-access.server';
 
 type Actor = { workspaceId: string; userId: string };
 type DraftActor = Actor & { draftId: string };
@@ -178,8 +178,8 @@ export function createPolicySetups(database: D1Database) {
     return Boolean(row);
   }
 
-  async function readFileSetup(actor: Actor & { fileId: string }) {
-    await access.requireWorkspace(actor);
+  async function readFileSetup(actor: Actor & { fileId: string }, resolved?: ResolvedWorkspace) {
+    await authorizeWorkspace(access, actor, resolved);
     const row = await database.prepare(`SELECT ${columns} FROM policy_file_setup AS setup
       JOIN policy_file AS file ON file.workspace_id = setup.workspace_id AND file.id = setup.id
       WHERE setup.workspace_id = ?1 AND setup.id = ?3 AND setup.confirmed_at IS NOT NULL AND ${readable}`)

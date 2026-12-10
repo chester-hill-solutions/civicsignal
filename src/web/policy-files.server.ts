@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createEvidenceProofs, type EvidenceProofOptions, type SavedPolicyEvidence } from './policy-evidence.server';
 import { canFollowProvision, isCompletedProvisionCheck, sameWatchScope, savedWatchCheck, type SavedWatchCheck, type WatchedProvision } from './policy-watch';
-import { createWorkspaceAccess, WorkspaceAccessError } from './workspace-access.server';
+import { authorizeWorkspace, createWorkspaceAccess, WorkspaceAccessError, type ResolvedWorkspace } from './workspace-access.server';
 import { allowedWorkspaceMember } from './workspace-permissions';
 
 export { maxEvidenceProofLength, type PolicySourceEvidence, type SavedPolicyEvidence } from './policy-evidence.server';
@@ -59,16 +59,17 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
   const access = createWorkspaceAccess(database);
   const proofs = createEvidenceProofs(options);
 
-  async function list(actor: Actor) {
-    const workspace = await access.requireWorkspace(actor);
+  async function list(actor: Actor, resolved?: ResolvedWorkspace) {
+    const workspace = await authorizeWorkspace(access, actor, resolved);
     const { results } = await database.prepare(`SELECT id, title FROM policy_file
       WHERE workspace_id = ?1 AND ${allowedMember('workspace.read')} ORDER BY created_at DESC, id`)
       .bind(actor.workspaceId, actor.userId).all<PolicyFile>();
     return { workspace, files: results };
   }
 
-  async function read(actor: FileActor, selected?: { sourceIds: readonly string[]; noteIds: readonly string[] }) {
-    const workspace = await access.requireWorkspace(actor);
+  async function read(actor: FileActor, selected?: { sourceIds: readonly string[]; noteIds: readonly string[] },
+    resolved?: ResolvedWorkspace) {
+    const workspace = await authorizeWorkspace(access, actor, resolved);
     const identity = [actor.workspaceId, actor.userId, actor.fileId] as const;
     const [file, notes, evidence] = await database.batch<PolicyFile | PolicyNote | PolicyFileEvidence>([
       fileQuery(actor),
@@ -98,8 +99,8 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
       AND ${allowedMember('workspace.read')}`).bind(actor.workspaceId, actor.userId, actor.fileId);
   }
 
-  async function readFile(actor: FileActor) {
-    const workspace = await access.requireWorkspace(actor);
+  async function readFile(actor: FileActor, resolved?: ResolvedWorkspace) {
+    const workspace = await authorizeWorkspace(access, actor, resolved);
     const file = await fileQuery(actor).first<PolicyFile>();
     if (!file) throw new PolicyFileError('not-found');
     return { workspace, file };
@@ -205,8 +206,8 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
     if (!removed) await requireLookupAccess(actor);
   }
 
-  async function readWatchRows(actor: FileActor, watchIds?: readonly string[]) {
-    const workspace = await access.requireWorkspace(actor);
+  async function readWatchRows(actor: FileActor, watchIds?: readonly string[], resolved?: ResolvedWorkspace) {
+    const workspace = await authorizeWorkspace(access, actor, resolved);
     const [file, watches] = await database.batch<PolicyFile | WatchRow>([fileQuery(actor), database.prepare(`SELECT watch.id,
         watch.source_id AS sourceId, watch.language, evidence.citation, evidence.source_url AS sourceUrl,
         watch.followed_at AS followedAt, watch.last_result AS lastResult
@@ -219,8 +220,8 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
     return { workspace, file: record, rows: watches.results as WatchRow[] };
   }
 
-  async function readWatches(actor: FileActor) {
-    const { workspace, file, rows } = await readWatchRows(actor);
+  async function readWatches(actor: FileActor, resolved?: ResolvedWorkspace) {
+    const { workspace, file, rows } = await readWatchRows(actor, undefined, resolved);
     return { workspace, file, watches: rows.map(readWatchResult) };
   }
 

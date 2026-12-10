@@ -16,11 +16,11 @@ import {
 } from '../../../../src/web/invitations.server';
 import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
-import { featureDenial, featureMiddleware, requireFeature, workspaceGate } from '../middleware.server';
+import { featureDenial, featureMiddleware, requireFeature, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { localeHref, useAppLanguage } from '../root';
 import { workspaceRolesCopy } from '../workspace-copy';
 import { workspaceHref } from '../workspace-paths';
-import { workspaceReadError, workspaceRequest } from '../workspace.server';
+import { workspaceReadError } from '../workspace.server';
 import type { Route } from './+types/workspace-members';
 
 export const middleware: Route.MiddlewareFunction[] = [featureMiddleware('workspace.members')];
@@ -118,17 +118,21 @@ async function guardInvitationIntent(intent: string, input: {
   return { result: { error: 'limited' }, status: 429 };
 }
 
-export async function loader({ context, request, url, params }: Route.LoaderArgs) {
+export async function loader({ context }: Route.LoaderArgs) {
+  const gate = workspaceGate(context);
+  const { headers, database } = gate;
   const denied = featureDenial(context, 'workspace.members');
-  if (denied) return data({ denied, workspaceId: params.workspaceId }, { headers: workspaceGate(context).headers });
+  if (denied) return data({ denied, workspaceId: gate.workspaceId }, { headers });
   const env = context.get(appEnv);
-  const { user, headers, database, access } = await workspaceRequest(env, request, url);
-  const actor = { userId: user.id, workspaceId: params.workspaceId };
+  const workspace = resolvedWorkspace(gate);
+  // The gate carries the manager decision the layout already resolved; the
+  // member statements keep their own in-query manager predicate.
+  if (!workspace.canManageMembers) throw new Response(null, { status: 403, headers });
+  const actor = { userId: gate.userId, workspaceId: gate.workspaceId };
   try {
-    const workspace = await access.requireWorkspace(actor, 'manage-members');
-    const members = await access.listMembers(actor);
+    const members = await gate.access.listMembers(actor, workspace);
     const invitations = await listInvitations(database, workspace.id);
-    return data({ workspace, members, invitations, viewerId: user.id, denied: null,
+    return data({ workspace, members, invitations, viewerId: gate.userId, denied: null,
       passwordAuth: env.APP_PASSWORD_AUTH?.trim().toLowerCase() === 'on',
       assignableRoles: assignableWorkspaceRoles(workspace.role) }, { headers });
   } catch (error) {
@@ -137,12 +141,17 @@ export async function loader({ context, request, url, params }: Route.LoaderArgs
   }
 }
 
-export async function action({ context, params, request, url }: Route.ActionArgs) {
+export async function action({ context, request, url }: Route.ActionArgs) {
   requireFeature(context, 'workspace.members');
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const env = context.get(appEnv);
-  const { user, headers, database, access } = await workspaceRequest(env, request, url);
-  const actor = { userId: user.id, workspaceId: params.workspaceId };
+  const gate = workspaceGate(context);
+  // A copy: this action sets Retry-After, and revalidation loaders in the same
+  // request share the gate headers.
+  const headers = new Headers(gate.headers);
+  const database = gate.database;
+  const access = gate.access;
+  const actor = { userId: gate.userId, workspaceId: gate.workspaceId };
   const origin = env.APP_ORIGIN?.trim() || url.origin;
   try {
     const workspace = await access.requireWorkspace(actor, 'manage-members');
@@ -153,7 +162,7 @@ export async function action({ context, params, request, url }: Route.ActionArgs
     }, { status: 400, headers });
     const guarded = await guardInvitationIntent(parsed.data.intent, {
       passwordAuth: env.APP_PASSWORD_AUTH?.trim().toLowerCase() === 'on',
-      database, workspaceId: workspace.id, managerId: user.id, headers,
+      database, workspaceId: workspace.id, managerId: gate.userId, headers,
     });
     if (guarded) return data<MembershipResult>(guarded.result, { status: guarded.status, headers });
     if (parsed.data.intent === 'add') {
@@ -166,7 +175,7 @@ export async function action({ context, params, request, url }: Route.ActionArgs
     }
     if (parsed.data.intent === 'invite') {
       const { rawToken } = await inviteMember(database, { workspaceId: workspace.id, managerRole: workspace.role,
-        invitedByUserId: user.id, email: parsed.data.email, role: parsed.data.role });
+        invitedByUserId: gate.userId, email: parsed.data.email, role: parsed.data.role });
       return data<MembershipResult>({ outcome: 'invited', link: invitationLink(origin, rawToken) }, { headers });
     }
     if (parsed.data.intent === 'cancel-invite') {
