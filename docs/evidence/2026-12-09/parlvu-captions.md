@@ -1,7 +1,8 @@
 # ParlVu captions - sitting 181 and live capture
 
 Date: 2026-12-09. Capture worker `civicsignal-stage-parlvu-captions`
-(version `029a8e6a-bf5d-4000-ab6b-05cb36c16d8a`, later revisions noted below).
+(final version `edf6e390-424b-43b6-bd6e-ede9049c4f19`, with the live-end fix; earlier revisions `029a8e6a`, `372cbb7a`, `aa062234`).
+Landed: PR #210, merge `0594b284f6ee9526c3cec33d35a2736d7ca96703`.
 D1 `civicsignal-stage-parlvu-captions` (`5c297eb4-6750-46b1-b67f-f0bec378ca74`).
 R2 `civicsignal-corpus`, prefix `parlvu-captions/v1/`.
 
