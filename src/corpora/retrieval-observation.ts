@@ -30,6 +30,11 @@ export const retrievalObservationSchema = z.object({
   rerankerFailure: rerankerFailureSchema.optional(),
   hybrid: z.object({ interpretation: z.boolean(), lexical: z.boolean(), evidence: z.boolean(),
     evidenceRetry: z.literal(true).optional(),
+    /** A supported decision could not be verified against the passage it cites.
+     * Set exactly once, at that branch, which refuses instead of failing: the
+     * answer is unverifiable, not the provider. Never set for timeouts or
+     * provider errors. */
+    evidenceUnverified: z.literal(true).optional(),
     /** Why the evidence stage ended without a decision, when it failed. */
     evidenceFailure: providerPhase.optional(),
     /** Path that resolved the searched instrument, when one resolved. */

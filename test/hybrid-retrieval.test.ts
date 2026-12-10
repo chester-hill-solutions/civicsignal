@@ -255,6 +255,34 @@ describe('hybrid evidence timeout', () => {
   });
 });
 
+describe('hybrid unverifiable evidence', () => {
+  it('refuses a supported decision whose quote is not in the cited passage', async () => {
+    const fixture = await harness('en', { score: 0.9,
+      evidence: () => ({ status: 'supported', candidate: 1, quote: 'An invented quote cannot support this passage.' }) });
+    const { items, observation } = await fixture.run();
+    expect(items).toEqual([]);
+    // A bounded refusal with one recorded reason, not a provider failure.
+    expect(observation).toMatchObject({ mode: 'hybrid', fallback: false, decision: 'refuse',
+      hybrid: { scope: 'insufficient', evidence: true, evidenceRetry: true, evidenceUnverified: true } });
+    expect(observation.hybrid?.evidenceFailure).toBeUndefined();
+  });
+
+  it.each([
+    { name: 'an unknown evidence status', evidence: () => ({ status: 'certain' }), phase: 'response-validation' },
+    // The per-request schema bounds the candidate to the passages sent, so an
+    // out-of-range index is unrepresentable and stays a provider failure.
+    { name: 'a candidate beyond the sent passages', evidence: () => ({ status: 'supported', candidate: 2, quote: TEXT.en }), phase: 'response-validation' },
+    { name: 'an unparseable body', evidence: () => Promise.resolve(new Response('not json')), phase: 'response-parse' },
+  ])('keeps a provider failure for $name', async ({ evidence, phase }) => {
+    const fixture = await harness('en', { score: 0.9, evidence });
+    await expect(fixture.run()).rejects.toMatchObject({ name: 'ProviderJsonError', phase });
+    const observation = fixture.observations[0];
+    expect(observation.decision).toBe('error');
+    expect(observation.hybrid?.evidenceFailure).toBe(phase);
+    expect(observation.hybrid?.evidenceUnverified).toBeUndefined();
+  });
+});
+
 describe('hybrid deterministic decoding', () => {
   it('sends temperature 0 and a seed, and records them', async () => {
     const fixture = await harness('en', { score: 0.9,

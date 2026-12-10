@@ -265,9 +265,19 @@ export async function retrieveHybrid(query: CorpusQuery, ctx: CorpusContext, hyb
     const decision = evidence.decision;
     if (decision.status !== 'supported') return stop(priorClarify || (decision.status === 'insufficient' && !named && !explicitFederal)
       ? 'clarify' : decision.status);
-    if (!matchesEvidence(decision.candidate, decision.quote)) throw new Error('The search evidence does not match a retrieved passage.');
+    // A supported decision answers only if it cites one of the passages sent and
+    // copies words from it. Anything else is an unverifiable answer, not a
+    // provider failure: refuse it once, with a reason, instead of raising a 502.
+    // The per-request evidence schema already bounds the candidate to the
+    // passages sent, so the range check is unreachable; it stays as a guard
+    // because the index is arithmetic on model output.
+    const chosen = candidates[decision.candidate - 1];
+    if (!chosen || !matchesEvidence(decision.candidate, decision.quote)) {
+      stages.evidenceUnverified = true;
+      return stop('insufficient');
+    }
     stages.scope = 'supported';
-    return trace.result([candidates[decision.candidate - 1]]);
+    return trace.result([chosen]);
   } catch (error) {
     observation.decision = 'error';
     throw error;
