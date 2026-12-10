@@ -170,7 +170,7 @@ export function createSavedPolicyBriefs(database: D1Database, options?: { ai?: {
             WHERE reference.workspace_id = ?1 AND reference.file_id = ?3 AND reference.event_key = json_extract(source.value, '$[1]')
               AND reference.language = json_extract(source.value, '$[2]'))
           ELSE NOT EXISTS (SELECT 1 FROM policy_file_evidence AS evidence
-            WHERE evidence.workspace_id = ?1 AND evidence.file_id = ?3 AND evidence.corpus_id = 'statutes-canada'
+            WHERE evidence.workspace_id = ?1 AND evidence.file_id = ?3 AND evidence.corpus_id IN ('statutes-canada','parlvu-hoc')
               AND evidence.source_id = json_extract(source.value, '$[1]') AND evidence.language = json_extract(source.value, '$[2]'))
         END)
       AND NOT EXISTS (SELECT 1 FROM json_each(?12) AS picked

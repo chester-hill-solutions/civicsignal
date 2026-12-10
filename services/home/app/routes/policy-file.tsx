@@ -93,17 +93,22 @@ export async function loader({ context, url, params }: Route.LoaderArgs) {
     // The clip list is secondary: it streams beside the awaited file reads, and a
     // failed read resolves to unavailable rather than pretending the list is empty.
     const clipsEnabled = featureState(context, 'workspace.parlvu').allowed && env.PARLVU_PREVIEW === 'on';
-    const clips = clipsEnabled
-      ? createPolicyClips(database)
-        .listClips({ userId, workspaceId: params.workspaceId }, { fileId: params.fileId }, resolved)
+    const clipReader = clipsEnabled ? createPolicyClips(database) : null;
+    const clips = clipReader
+      ? clipReader.listClips({ userId, workspaceId: params.workspaceId }, { fileId: params.fileId }, resolved)
         .then((result): ClipListState => ({ state: 'ok', clips: result.clips }))
         .catch((): ClipListState => ({ state: 'unavailable' }))
       : null;
-    const [setup, gazette] = await Promise.all([
+    // The count is cheap and awaited so the brief action knows a clip alone is a source;
+    // the clip list itself stays streamed above.
+    const [setup, gazette, clipCount] = await Promise.all([
       createPolicySetups(database).readFileSetup(actor, resolved),
       createPolicyGazette(database).read(actor, resolved),
+      clipReader
+        ? clipReader.countClips({ userId, workspaceId: params.workspaceId }, { fileId: params.fileId }, resolved).catch(() => 0)
+        : 0,
     ]);
-    const briefReady = record.evidence.length > 0 || gazette.savedKeys.length > 0;
+    const briefReady = record.evidence.length > 0 || gazette.savedKeys.length > 0 || clipCount > 0;
     const committeeRequest = workspaceApiRequest(env, params.workspaceId);
     const feed = await readPolicyFileFeed(database, actor, { committeeRequest: committeeRequest ?? undefined,
       language: languageFromParams(url.searchParams), resolved });
@@ -158,6 +163,34 @@ async function saveEvidence(files: ReturnType<typeof createPolicyFiles>, actor: 
       throw new Response(null, { status: 404, headers });
     }
     return data<EvidenceSaveResponse>({ state: 'saveUnavailable' }, { headers, status: 503 });
+  }
+}
+
+type ClipCiteResult = { state: 'saved' | 'already-saved' | 'saveInvalid' | 'saveForbidden' | 'saveUnavailable' };
+
+async function citeClip({ context, env, files, actor, form, headers }: {
+  context: Route.ActionArgs['context']; env: AppEnv; files: ReturnType<typeof createPolicyFiles>;
+  actor: Actor; form: FormData; headers: Headers;
+}) {
+  if (!(featureState(context, 'workspace.parlvu').allowed && env.PARLVU_PREVIEW === 'on')) {
+    throw new Response(null, { status: 404, headers });
+  }
+  const clipId = form.get('clipId');
+  const language = form.get('language');
+  if (typeof clipId !== 'string' || !clipId || (language !== 'en' && language !== 'fr')) {
+    return data<ClipCiteResult>({ state: 'saveInvalid' }, { status: 400, headers });
+  }
+  try {
+    const state = await files.saveClipCitation(actor, clipId, language);
+    return data<ClipCiteResult>({ state }, { headers });
+  } catch (error) {
+    if (error instanceof PolicyFileError) return data<ClipCiteResult>({ state: 'saveInvalid' }, { status: 400, headers });
+    if (error instanceof WorkspaceAccessError) {
+      return error.status === 403
+        ? data<ClipCiteResult>({ state: 'saveForbidden' }, { status: 403, headers })
+        : data<ClipCiteResult>({ state: 'saveInvalid' }, { status: 400, headers });
+    }
+    return data<ClipCiteResult>({ state: 'saveUnavailable' }, { status: 503, headers });
   }
 }
 
@@ -331,6 +364,25 @@ async function submitFeedIntent(options: {
   return null;
 }
 
+async function submitFileIntent(options: {
+  context: Route.ActionArgs['context'];
+  env: AppEnv;
+  actor: Actor;
+  files: ReturnType<typeof createPolicyFiles>;
+  form: FormData;
+  intent: string;
+  headers: Headers;
+}) {
+  if (options.intent === 'lookup') return runLookup(options.env, options.files, options.actor, options.form, options.headers);
+  if (options.intent === 'save-evidence') return saveEvidence(options.files, options.actor, options.form, options.headers);
+  if (options.intent === 'cite-clip') return citeClip(options);
+  if (options.intent === 'follow' || options.intent === 'unfollow') {
+    requireFeature(options.context, 'workspace.provision_watch');
+    return changeFollow(options.files, options.actor, options.form, options.intent, options.headers);
+  }
+  return null;
+}
+
 export async function action({ context, request, url, params }: Route.ActionArgs) {
   if (request.method !== 'POST') throw new Response(null, { status: 405, headers: { Allow: 'POST' } });
   const env = context.get(appEnv);
@@ -349,11 +401,9 @@ export async function action({ context, request, url, params }: Route.ActionArgs
     const feedIntent = await submitFeedIntent({ context, env, actor, files, form, intent, database, headers });
     if (feedIntent) return feedIntent;
   }
-  if (intent === 'lookup') return runLookup(env, files, actor, form, headers);
-  if (intent === 'save-evidence') return saveEvidence(files, actor, form, headers);
-  if (intent === 'follow' || intent === 'unfollow') {
-    requireFeature(context, 'workspace.provision_watch');
-    return changeFollow(files, actor, form, intent, headers);
+  if (typeof intent === 'string') {
+    const fileIntent = await submitFileIntent({ context, env, actor, files, form, intent, headers });
+    if (fileIntent) return fileIntent;
   }
   try {
     const parsed = await validateFormDataWithFieldErrors(policyNoteForm, form);
@@ -494,7 +544,7 @@ function PolicyFileContent({ workspace, file, notes, evidence, setup, lookupAvai
       <PolicyNotes language={language} notes={notes} canWrite={workspace.canWritePolicy} open={noteOpen}
         onOpen={openNote} draft={draft} bodyRef={bodyRef} fetcher={noteFetcher} destination={destination} time={time} />
     </div>
-    {clips && <PolicyFileClips language={language} clips={clips} canWrite={workspace.canWritePolicy} />}
+    {clips && <PolicyFileClips language={language} clips={clips} canWrite={workspace.canWritePolicy} destination={destination} />}
   </>;
 }
 
