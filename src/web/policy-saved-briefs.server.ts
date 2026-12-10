@@ -5,6 +5,7 @@ import { generateBriefSkeleton, type BriefAiRunner, type BriefSkeletonNote, type
 import { createPolicyFiles, PolicyFileError } from './policy-files.server';
 import { allowedWorkspaceMember } from './workspace-permissions';
 import { createPolicyGazette } from './policy-gazette.server';
+import type { ResolvedWorkspace } from './workspace-access.server';
 
 const language = z.enum(['en', 'fr']);
 const uuid = z.uuid();
@@ -81,8 +82,8 @@ export function createSavedPolicyBriefs(database: D1Database, options?: { ai?: {
   const files = createPolicyFiles(database);
   const gazette = createPolicyGazette(database);
 
-  async function list(actor: FileActor, cursor?: string) {
-    await files.readFile(actor);
+  async function list(actor: FileActor, cursor?: string, resolved?: ResolvedWorkspace) {
+    await files.readFile(actor, resolved);
     if (cursor !== undefined && !uuid.safeParse(cursor).success) throw new PolicyFileError('invalid');
     const { results } = await database.prepare(`SELECT ${summaryColumns} FROM policy_file_saved_brief
       WHERE workspace_id = ?1 AND file_id = ?3 AND ${readable}
@@ -95,8 +96,8 @@ export function createSavedPolicyBriefs(database: D1Database, options?: { ai?: {
     return { briefs, nextCursor: results.length > pageSize ? briefs.at(-1)?.id ?? null : null };
   }
 
-  async function read(actor: FileActor & { briefId: string }): Promise<SavedPolicyBrief> {
-    await files.readFile(actor);
+  async function read(actor: FileActor & { briefId: string }, resolved?: ResolvedWorkspace): Promise<SavedPolicyBrief> {
+    await files.readFile(actor, resolved);
     if (!uuid.safeParse(actor.briefId).success) throw new PolicyFileError('not-found');
     const row = await database.prepare(`SELECT ${summaryColumns}, copy_text AS text, snapshot_json AS snapshotJson
       FROM policy_file_saved_brief WHERE workspace_id = ?1 AND file_id = ?3 AND id = ?4 AND ${readable}`)
