@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { clipAttribution, clipCitation, clipSection } from './policy-clip-citation';
+import { clipAttribution, clipCitation, clipEventDate, clipSection, clipSourceId, clipSourceIdMaxClipId } from './policy-clip-citation';
 import { createEvidenceProofs, type EvidenceProofOptions, type SavedPolicyEvidence } from './policy-evidence.server';
 import { canFollowProvision, isCompletedProvisionCheck, sameWatchScope, savedWatchCheck, type SavedWatchCheck, type WatchedProvision } from './policy-watch';
 import { authorizeWorkspace, createWorkspaceAccess, WorkspaceAccessError, type ResolvedWorkspace } from './workspace-access.server';
@@ -35,17 +35,6 @@ type EvidenceValues = {
   citation: string; sourceUrl: string; attribution: string; excerpt: string | null; observedAt: string;
 };
 type EvidenceSource = { join: string; binds: readonly unknown[] };
-
-// The S7 copy button records the House's calendar date; this is the same format for the stored citation.
-const clipDate = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit',
-});
-
-function clipEventDate(createdAt: number): string {
-  const parts = clipDate.formatToParts(createdAt);
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(value => value.type === type)?.value ?? '';
-  return `${part('year')}-${part('month')}-${part('day')}`;
-}
 
 function firstExcerptText(excerpts: readonly { text: string }[]): string | null {
   const text = excerpts[0]?.text;
@@ -202,7 +191,8 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
   async function saveClipCitation(actor: FileActor, clipId: string, requested: unknown) {
     await requireLookupAccess(actor);
     const language = z.enum(['en', 'fr']).safeParse(requested);
-    if (!language.success || typeof clipId !== 'string' || clipId.length < 1 || clipId.length > 229) {
+    if (!language.success || typeof clipId !== 'string' || clipId.length < 1
+      || clipId.length > clipSourceIdMaxClipId) {
       throw new PolicyFileError('invalid');
     }
     const clip = await readCitationClip(database, actor, clipId);
@@ -211,7 +201,7 @@ export function createPolicyFiles(database: D1Database, options?: EvidenceProofO
       WHERE clip_id = ?1 ORDER BY start_ms, end_ms, id`).bind(clip.id)
       .all<{ language: string | null; text: string }>();
     const chosen = citationLanguage(excerpts, language.data);
-    const sourceId = `parlvu:clip:${clip.id}`;
+    const sourceId = clipSourceId(clip.id);
     const state = await insertEvidence(database, actor, {
       corpusId: 'parlvu-hoc', sourceId, language: chosen, act: clip.channel.slice(0, 200),
       section: clipSection(clip.inMs, clip.outMs), attribution: clipAttribution(chosen),

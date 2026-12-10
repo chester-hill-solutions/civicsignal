@@ -10,6 +10,27 @@ export type ClipCitationLanguage = 'en' | 'fr';
 /** The design caps a stored citation at 240 characters (docs/parlvu/04 §4.3). */
 export const clipCitationMaxLength = 240;
 
+// The House's calendar date. It lives here with the rest of the citation format so
+// the copy button, the stored citation and the tests share one implementation.
+const torontoDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+
+/** `YYYY-MM-DD` on the parliamentary clock (America/Toronto), DST included. */
+export function clipEventDate(createdAtMs: number): string {
+  const parts = torontoDate.formatToParts(createdAtMs);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(value => value.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
+/** The evidence source id for a cited clip. The evidence column caps it at 240 characters. */
+export const clipSourcePrefix = 'parlvu:clip:';
+export const clipSourceIdMaxClipId = 240 - clipSourcePrefix.length;
+
+export function clipSourceId(clipId: string): string {
+  return `${clipSourcePrefix}${clipId}`;
+}
+
 function clock(ms: number): string {
   const total = Number.isFinite(ms) ? Math.max(0, Math.floor(ms / 1000)) : 0;
   const hours = Math.floor(total / 3600);

@@ -3,7 +3,9 @@ import { Miniflare } from 'miniflare';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { briefSourceKey } from '../src/web/brief-citation';
 import { assemblePolicyBrief, policyBriefFingerprint } from '../src/web/policy-brief';
-import { clipAttribution, clipCitation, clipSection } from '../src/web/policy-clip-citation';
+import {
+  clipAttribution, clipCitation, clipEventDate, clipSection, clipSourceId, clipSourceIdMaxClipId,
+} from '../src/web/policy-clip-citation';
 import { createPolicyClips } from '../src/web/policy-clips.server';
 import { createPolicyFiles } from '../src/web/policy-files.server';
 import { createSavedPolicyBriefs } from '../src/web/policy-saved-briefs.server';
@@ -65,6 +67,13 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('ParlVu clip citat
   async function evidenceCount(id: string) {
     return (await db.prepare('SELECT count(*) AS total FROM policy_file_evidence WHERE workspace_id = ? AND file_id = ?')
       .bind('workspace-a', id).first<{ total: number }>())?.total ?? 0;
+  }
+
+  function rawClip(id: string) {
+    return db.prepare(`INSERT INTO policy_file_clip(id, workspace_id, file_id, session_key, channel, official_url,
+        in_ms, out_ms, clock_source, asr_offset_ms, created_at, operation_id, transcript_available)
+      VALUES (?1, 'workspace-a', ?2, 'session-raw', ?3, ?4, 0, 1000, 'stream', 0, ?5, ?6, 1)`)
+      .bind(id, fileId, clipChannel, clipUrl, clipCreatedAt, crypto.randomUUID());
   }
 
   beforeAll(async () => {
@@ -143,9 +152,9 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('ParlVu clip citat
       inMs: clipIn, outMs: clipOut, language: 'en' });
     const row = await db.prepare(`SELECT corpus_id AS corpusId, source_id AS sourceId, language, act, section,
         citation, source_url AS sourceUrl, attribution, excerpt, observed_at AS observedAt, saved_by AS savedBy
-      FROM policy_file_evidence WHERE file_id = ? AND source_id = ?`).bind(fileId, `parlvu:clip:${clipId}`).first();
+      FROM policy_file_evidence WHERE file_id = ? AND source_id = ?`).bind(fileId, clipSourceId(clipId)).first();
     expect(row).toEqual({
-      corpusId: 'parlvu-hoc', sourceId: `parlvu:clip:${clipId}`, language: 'en', act: clipChannel,
+      corpusId: 'parlvu-hoc', sourceId: clipSourceId(clipId), language: 'en', act: clipChannel,
       section: clipSection(clipIn, clipOut), citation: expected, sourceUrl: clipUrl,
       attribution: clipAttribution('en'), excerpt: 'English excerpt text',
       observedAt: new Date(clipCreatedAt).toISOString(), savedBy: 'owner',
@@ -160,7 +169,7 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('ParlVu clip citat
     });
     await expect(files.saveClipCitation({ ...owner, fileId }, saved.clipId, 'en')).resolves.toBe('saved');
     const row = await db.prepare(`SELECT language, citation FROM policy_file_evidence WHERE file_id = ? AND source_id = ?`)
-      .bind(fileId, `parlvu:clip:${saved.clipId}`).first<{ language: string; citation: string }>();
+      .bind(fileId, clipSourceId(saved.clipId)).first<{ language: string; citation: string }>();
     const expected = clipCitation({ title: clipChannel, eventDate: eventDate(clipCreatedAt),
       inMs: 10_000, outMs: 12_000, language: 'fr' });
     expect(row).toEqual({ language: 'fr', citation: expected });
@@ -176,6 +185,20 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('ParlVu clip citat
     expect(await evidenceCount(fileId)).toBe(before);
   });
 
+  it('caps the clip id at the evidence source-id length', async () => {
+    const longest = 'c'.repeat(clipSourceIdMaxClipId);
+    await rawClip(longest).run();
+    await expect(files.saveClipCitation({ ...owner, fileId }, longest, 'en')).resolves.toBe('saved');
+    expect(await db.prepare('SELECT length(source_id) AS length FROM policy_file_evidence WHERE file_id = ? AND source_id = ?')
+      .bind(fileId, clipSourceId(longest)).first()).toEqual({ length: 240 });
+
+    const tooLong = 'c'.repeat(clipSourceIdMaxClipId + 1);
+    await rawClip(tooLong).run();
+    const before = await evidenceCount(fileId);
+    await expect(files.saveClipCitation({ ...owner, fileId }, tooLong, 'en')).rejects.toMatchObject({ status: 400 });
+    expect(await evidenceCount(fileId)).toBe(before);
+  });
+
   it('counts clips under the same file and permission gate as the list', async () => {
     const listed = await clips.listClips(owner, { fileId });
     await expect(clips.countClips(owner, { fileId })).resolves.toBe(listed.clips.length);
@@ -187,8 +210,8 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('ParlVu clip citat
 
   it('accepts a ParlVu evidence row in the saved-brief selection', async () => {
     const row = await db.prepare(`SELECT source_id AS sourceId, language, citation, source_url AS sourceUrl
-      FROM policy_file_evidence WHERE file_id = ? AND corpus_id = 'parlvu-hoc' ORDER BY saved_at LIMIT 1`)
-      .bind(fileId).first<{ sourceId: string; language: 'en' | 'fr'; citation: string; sourceUrl: string }>();
+      FROM policy_file_evidence WHERE file_id = ? AND corpus_id = 'parlvu-hoc' AND source_id = ?`)
+      .bind(fileId, clipSourceId(clipId)).first<{ sourceId: string; language: 'en' | 'fr'; citation: string; sourceUrl: string }>();
     if (!row) throw new Error('The clip citation was not saved.');
     const content = assemblePolicyBrief({ title: fileTitle, language: 'en', sources: [row], notes: [] });
     const request = { operationId: crypto.randomUUID(), language: 'en' as const, sourceKeys: [briefSourceKey(row)],
@@ -198,6 +221,20 @@ describe.runIf(process.env.CIVICSIGNAL_WORKERD_TESTS === '1')('ParlVu clip citat
     const saved = await briefs.read({ ...owner, fileId, briefId: request.operationId });
     expect(saved.text).toContain(row.citation);
     expect(saved.text).toContain(row.sourceUrl);
+  });
+});
+
+describe('ParlVu citation format', () => {
+  it('formats the House calendar date across the Toronto DST boundary', () => {
+    expect(clipEventDate(Date.parse('2026-12-07T21:30:00Z'))).toBe('2026-12-07');
+    expect(clipEventDate(Date.parse('2026-12-08T03:30:00Z'))).toBe('2026-12-07');
+    // Spring forward on 2026-03-08: 02:00 EST becomes 03:00 EDT.
+    expect(clipEventDate(Date.parse('2026-03-08T06:59:00Z'))).toBe('2026-03-08');
+    expect(clipEventDate(Date.parse('2026-03-08T07:00:00Z'))).toBe('2026-03-08');
+    // 04:30Z on the 9th is 00:30 EDT; a fixed EST offset would still say the 8th.
+    expect(clipEventDate(Date.parse('2026-03-09T04:30:00Z'))).toBe('2026-03-09');
+    // Fall back on 2026-11-01: 04:30Z on the 2nd is 23:30 EST on the 1st.
+    expect(clipEventDate(Date.parse('2026-11-02T04:30:00Z'))).toBe('2026-11-01');
   });
 });
 

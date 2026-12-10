@@ -2,7 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { Await, useFetcher, useLocation } from 'react-router';
 import { ExternalLink } from 'lucide-react';
 import {
-  clipCopyText, clipListCopy, clipSection, type ClipCitationLanguage, type ClipListLanguage,
+  clipCopyText, clipEventDate, clipListCopy, clipSection, type ClipCitationLanguage, type ClipListLanguage,
 } from '../../../src/web/policy-clip-citation';
 import type { ClipRecord } from '../../../src/web/policy-clips.server';
 import { officialPlayerUrl } from '../../../src/parlvu/official-url';
@@ -36,17 +36,6 @@ export const clipCiteCopy = {
   },
 } as const;
 
-const torontoDate = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit',
-});
-
-/** `YYYY-MM-DD` on the parliamentary clock, the date the citation records. */
-function eventDate(createdAt: number): string {
-  const parts = torontoDate.formatToParts(createdAt);
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find(value => value.type === type)?.value ?? '';
-  return `${part('year')}-${part('month')}-${part('day')}`;
-}
-
 /** Cite the spoken language when it is known; otherwise the interface language. */
 function citationLanguage(clip: ClipRecord, interfaceLanguage: Language): ClipCitationLanguage {
   const spoken = clip.excerpts.find(excerpt => excerpt.language === 'en' || excerpt.language === 'fr')?.language;
@@ -64,7 +53,7 @@ function CopyCitation({ clip, language }: { clip: ClipRecord; language: Language
     fallbackRef.current?.select();
   }, [state]);
   const text = clipCopyText({
-    title: clip.channel, eventDate: eventDate(clip.createdAt), inMs: clip.inMs, outMs: clip.outMs,
+    title: clip.channel, eventDate: clipEventDate(clip.createdAt), inMs: clip.inMs, outMs: clip.outMs,
     language: citationLanguage(clip, language), officialUrl: clip.officialUrl,
   });
   async function copy() {
