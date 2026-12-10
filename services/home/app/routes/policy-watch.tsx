@@ -11,6 +11,7 @@ import { appEnv } from '../env.server';
 import { FeatureDenied } from '../feature-denial';
 import { featureDenial, featureMiddleware, requireFeature, resolvedWorkspace, workspaceGate } from '../middleware.server';
 import { policyFileTabLabels } from '../policy-file-copy';
+import { WatchResultText } from '../watch-presentation';
 import { languageFromParams, localeHref, useAppLanguage } from '../root';
 import { policyWatchHref } from '../workspace-paths';
 import { workspaceStatuteRequest, type WorkspaceRetrievalFailure } from '../workspace-statute.server';
@@ -29,10 +30,9 @@ const copy = {
     unavailable: 'The published change feed is unavailable.', inactive: 'Change checks are unavailable for this workspace.',
     invalid: 'Choose a followed provision and a supported period.', quota: 'This workspace has reached its retrieval allowance.',
     uncertain: 'The check could not be confirmed. It may have used a retrieval unit.', operation: 'Operation ID', month: 'Usage month',
-    unrecorded: 'The check completed, but its result could not be saved.', recent: 'Last completed check', never: 'No completed check yet.',
+    unrecorded: 'The check completed, but its result could not be saved.', recent: 'Last completed check',
     partialTitle: 'Partial results', first: 'Showing the first', matching: 'matching records.', results: 'Recorded changes',
-    noChanges: 'No matching changes were recorded in this published feed window.',
-    noUpdate: 'The latest publication predates this window.', window: 'Recording window', dataAsOf: 'Source data as of', revision: 'Revision',
+    window: 'Recording window', dataAsOf: 'Source data as of', revision: 'Revision',
     checkedAt: 'Checked', revised: 'Source revision date', recorded: 'Recorded in feed', open: 'Open official source',
     coverage: 'The feed records published corpus differences, including parser changes. It may miss changes between snapshots. Dates describe observations.',
     added: 'Added', changed: 'Changed', removed: 'Removed', en: 'English source', fr: 'French source',
@@ -45,10 +45,9 @@ const copy = {
     unavailable: 'Le fil des changements publiés est indisponible.', inactive: 'Les vérifications sont indisponibles dans cet espace.',
     invalid: 'Choisissez une disposition suivie et une période proposée.', quota: 'Cet espace a atteint sa limite de consultations.',
     uncertain: 'La vérification n’a pas pu être confirmée. Elle a peut-être utilisé une unité de consultation.', operation: 'Identifiant de l’opération', month: 'Mois de facturation',
-    unrecorded: 'La vérification est terminée, mais le résultat n’a pas pu être enregistré.', recent: 'Dernière vérification complète', never: 'Aucune vérification complète pour le moment.',
+    unrecorded: 'La vérification est terminée, mais le résultat n’a pas pu être enregistré.', recent: 'Dernière vérification complète',
     partialTitle: 'Résultats partiels', first: 'Affichage des', matching: 'premiers enregistrements correspondants.', results: 'Changements enregistrés',
-    noChanges: 'Aucun changement correspondant n’a été enregistré dans le fil publié pendant cette période.',
-    noUpdate: 'La dernière publication est antérieure à cette période.', window: 'Période d’enregistrement', dataAsOf: 'Données source au', revision: 'Révision',
+    window: 'Période d’enregistrement', dataAsOf: 'Données source au', revision: 'Révision',
     checkedAt: 'Vérifié', revised: 'Date de révision de la source', recorded: 'Enregistré dans le fil', open: 'Ouvrir la source officielle',
     coverage: 'Le fil présente les différences enregistrées dans le corpus, y compris celles liées à son traitement. Des changements peuvent survenir entre les publications.',
     added: 'Ajout', changed: 'Modification', removed: 'Retrait', en: 'Source en anglais', fr: 'Source en français',
@@ -133,7 +132,7 @@ function ChangeCheck({ check, language }: { check: SavedWatchCheck; language: La
       <strong>{t[item.change]}</strong>
       <p>{t.revised} {time(item.occurredAt)} · {t.recorded} {time(item.recordedAt)}</p>
       {item.sourceUrl && <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer">{t.open}</a>}
-    </li>)}</ul> : <p>{publicationPredatesWatchWindow(check) ? t.noUpdate : t.noChanges}</p>}
+    </li>)}</ul> : <WatchResultText state={publicationPredatesWatchWindow(check) ? 'predates' : 'quiet'} language={language} />}
     <p className="muted">{t.coverage}</p>
   </div>;
 }
@@ -187,7 +186,7 @@ export default function PolicyWatch({ loaderData }: Route.ComponentProps) {
         {!canCheck && workspace.canWritePolicy && <p className="muted">{t.inactive}</p>}
         {watches.map(watch => <article className="watch-card" key={watch.id}>
           <div><h4 lang={watch.language}><a href={watch.sourceUrl} target="_blank" rel="noopener noreferrer">{watch.citation}</a></h4><p className="muted">{t[watch.language]}</p></div>
-          {watch.lastCheck ? <ChangeCheck check={watch.lastCheck} language={language} /> : <p className="muted">{t.never}</p>}
+          {watch.lastCheck ? <ChangeCheck check={watch.lastCheck} language={language} /> : <WatchResultText state="never" language={language} className="muted" />}
         </article>)}
       </section>
     </div> : <div className="workspace-section"><p>{t.empty}</p>{workspace.canWritePolicy && <p className="muted">{t.start}</p>}</div>}
