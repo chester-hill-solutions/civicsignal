@@ -5,7 +5,7 @@
   "account_id": "ad5ec479b9a421faa2ed06c3d1c2b23a",
   "compatibility_date": "2026-12-09",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true,
+  "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true },
   "vars": {
