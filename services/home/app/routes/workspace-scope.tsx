@@ -57,9 +57,10 @@ const destinationIcons: Record<WorkspaceDestination, typeof LayoutDashboard> = {
 
 export default function WorkspaceScope({ loaderData }: Route.ComponentProps) {
   const language = useAppLanguage();
+  // Hooks run before any early return so the hook count never changes.
+  const narrow = useNarrowRail();
   if (loaderData.denied) return <FeatureDenied decision={loaderData.denied} title={loaderData.name} language={language} />;
   const workspace = loaderData;
-  const narrow = useNarrowRail();
   const t = copy[language];
   const destinations = workspaceDestinations(workspace.id, {
     canManageMembers: workspace.canManageMembers,

@@ -76,12 +76,24 @@ export function policyFileTabs(workspaceId: string, fileId: string, language: 'e
 }
 
 /**
+ * Brief paths that do not live under the Briefs tab href: the authored-brief
+ * start page is /brief, a sibling of /briefs, so a prefix match cannot see it.
+ */
+function isBriefPath(pathname: string, briefsHref: string) {
+  const fileHref = briefsHref.replace(/\/briefs$/, '');
+  return pathname === `${fileHref}/brief` || pathname.startsWith(`${fileHref}/brief/`);
+}
+
+/**
  * The file tab is the index, so it matches exactly; every other tab owns its
- * child paths too (a saved brief is still under Saved briefs).
+ * child paths too (a saved brief is still under Saved briefs). The Briefs tab
+ * also owns the brief start page and the brief editor, which are not children
+ * of its href.
  */
 export function policyFileTabActive(pathname: string, tab: { key: PolicyFileTabKey; href: string }) {
   // French may live in ?lang=fr rather than a path segment; pathname never has it.
   const href = tab.href.split('?')[0] ?? tab.href;
   if (tab.key === 'file') return pathname === href;
+  if (tab.key === 'briefs') return pathname === href || pathname.startsWith(`${href}/`) || isBriefPath(pathname, href);
   return pathname === href || pathname.startsWith(`${href}/`);
 }

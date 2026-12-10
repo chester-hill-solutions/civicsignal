@@ -57,9 +57,14 @@ describe('policy-file tab active state', () => {
   });
 
   it('marks exactly one tab on each surface path', () => {
+    const briefsBase = tab('briefs').href.replace(/\/briefs$/, '');
     const surfaces = [
       [tab('file').href, 'file'],
+      // Every brief path keeps Briefs current, including /brief and the editor.
+      [`${briefsBase}/brief`, 'briefs'],
+      [tab('briefs').href, 'briefs'],
       [`${tab('briefs').href}/brief-9`, 'briefs'],
+      [`${tab('briefs').href}/brief-9/edit`, 'briefs'],
       [tab('watch').href, 'watch'],
       [tab('gazette').href, 'gazette'],
       [tab('settings').href, 'settings'],

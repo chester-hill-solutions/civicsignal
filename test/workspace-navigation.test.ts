@@ -64,7 +64,8 @@ describe('policy-file tab rail', () => {
       expect(policyFileTabActive(`${tab.href}/child`, tab)).toBe(tab.key !== 'file');
     }
     expect(policyFileTabActive(`${base}/briefs/brief-9`, briefs)).toBe(true);
-    expect(policyFileTabActive(`${base}/brief`, briefs)).toBe(false);
+    // /brief is a brief path and keeps the Briefs tab current (orientation finding, 2026-12-10).
+    expect(policyFileTabActive(`${base}/brief`, briefs)).toBe(true);
     expect(policyFileTabActive(base, briefs)).toBe(false);
   });
 });
